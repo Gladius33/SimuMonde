@@ -75,11 +75,7 @@ fn reference_world_trace() {
     let mut checkpoint = 0;
     for i in 1..=60 {
         world.set_paused(i == 7);
-        let observer = if i <= 30 {
-            [1100.0, 740.0]
-        } else {
-            [0.0, 0.0]
-        };
+        let observer = if i <= 30 { [1100.0, 740.0] } else { [0.0, 0.0] };
         let real = match i {
             3 => 0.75,
             4 => -0.5,

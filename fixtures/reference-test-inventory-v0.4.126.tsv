@@ -1,0 +1,321 @@
+id	status	evidence	title
+1	unassessed	-	administrative closure settles all historical workplaces, including farm job 4
+2	unassessed	-	closure isolates employers and preserves work on overflow
+3	unassessed	-	close and reopen between cycles settles once without moving cash
+4	unassessed	-	restoration does not settle old closed workplace until economic cycle
+5	unassessed	-	clock commits economic boundary without periodic autosave
+6	unassessed	-	economic commit failure blocks HTTP and stops clock
+7	unassessed	-	four simulated days: autonomous wages, purchases, care and monetary balance
+8	unassessed	-	distant worker accounts for multiple completed wage periods
+9	unassessed	-	direct arrival credits only time remaining after travel
+10	unassessed	-	food access diagnostics partitions hungry residents without mutation
+11	unassessed	-	detailed food navigation partitions routes and movement without mutation
+12	unassessed	-	worker keeps existing workplace destination while present and eligible
+13	unassessed	-	outside worker earns only after direct arrival inside assigned building
+14	unassessed	-	work at a destination outside the assigned building earns no credit
+15	unassessed	-	blocked final approach cannot earn fractional arrival credit
+16	unassessed	-	fractional arrival credit survives JSON v3 round trip
+17	unassessed	-	closed workplace redirects even unreachable workers and converts earned fraction to debt
+18	unassessed	-	periodic production and wholesale deliveries respect closures after restore
+19	unassessed	-	eligible commercial outlet enters irreversible liquidation without monetary mutation
+20	unassessed	-	last outlet, administrative closure, temporary distress and remaining assets are protected
+21	unassessed	-	economic cycle initiates liquidation after recovery opportunities
+22	unassessed	-	isolated resident prevents autonomous closure until road reopens
+23	unassessed	-	pure route query agrees with destination planner at isolated junction
+24	unassessed	-	backend autoritaire : santé, jeton, règles, snapshots et registre comptable
+25	unassessed	-	backend : sauvegarde atomique et reprise à état identique
+26	unassessed	-	backend : limite corps HTTP et changements de vitesse validés
+27	unassessed	-	authenticated capacity command validates and persists through journal replay
+28	unassessed	-	admission diagnostics HTTP endpoint is read-only and validates threshold
+29	unassessed	-	collecteur HTTP réel : authentification, 17 scénarios, cohérence et publication unique
+30	unassessed	-	journal causal : fermeture, blocage, prix et restauration
+31	unassessed	-	rétention bornée, séquence et migration
+32	unassessed	-	central market grace persists and protects essential jobs
+33	unassessed	-	central recruitment and closure reset; old saves and invalid counters
+34	unassessed	-	central suspension closes work, persists and respects administrative closure
+35	unassessed	-	central suspension defaults false and rejects malformed state
+36	unassessed	-	receipt survives restart and returns original positive result; conflicting payload rejected
+37	unassessed	-	receipt retention bounded and malformed persisted receipts rejected
+38	unassessed	-	partial kernel mutation is rolled back before persistence; key remains reusable
+39	unassessed	-	compaction: normal
+40	unassessed	-	compaction: intent
+41	unassessed	-	compaction: checkpoint
+42	unassessed	-	compaction: rotation
+43	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	initialisation déterministe, tableaux compacts par agent
+44	unassessed	-	déterminisme de la simulation à population élevée
+45	partial	crates/simumonde-core/tests/reference_lod.rs#legacy_world_schedule	LOD proche, moyen, distant et respect des limites
+46	unassessed	-	soins et échanges
+47	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	métier, domicile, activité, besoins et économie initialisés
+48	partial	crates/simumonde-agents/tests/scheduled_world.rs#pause_discards_debt_and_invalid_input_does_not_consume_time	la pause bloque le monde mais les actions restent possibles
+49	unassessed	-	plugin déclaratif validé, aucune exécution arbitraire
+50	unassessed	-	sauvegarde version 0.4 et restauration complète
+51	unassessed	-	migration de sauvegarde v0.1, valeurs sociales initialisées
+52	unassessed	-	sauvegarde corrompue et champs non finis refusés
+53	unassessed	-	conditions extrêmes et métriques sans NaN
+54	partial	crates/simumonde-agents/tests/reference_agents.rs#population_bounds_and_payload	100000 agents : données compactes sans multiplier les objets JS
+55	unassessed	-	déplacement et météo contrôlés
+56	unassessed	-	automatic layoffs wait three consecutive cycles, including across restore
+57	unassessed	-	recovery resets grace period and old saves default to zero
+58	unassessed	-	economic layoffs preserve claims, money and protected work
+59	unassessed	-	solvent employer retains staff and invalid quotas are rejected
+60	unassessed	-	economic suspension persists and respects administrative closure
+61	unassessed	-	suspension field is optional and validated
+62	unassessed	-	empty market without payroll suspends and blocks direct sales and recruitment
+63	unassessed	-	suspension converts partial work to claims once, preserving cash and previous claims
+64	unassessed	-	old suspended saves with accrued work are repaired on economic cycle
+65	unassessed	-	claim overflow preserves accrued work
+66	unassessed	-	economic batch scans once and maintains counts through employment changes
+67	unassessed	-	public array edits and restored saves never reuse stale counts; exception clears cache
+68	unassessed	-	employment transition protects accrued work and retains former employer claims
+69	unassessed	-	solvency agrees with independent reserves after mutations and restore
+70	unassessed	-	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
+71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
+72	unassessed	-	aide alimentaire ciblée, ménage prioritaire et conservation
+73	unassessed	-	refus atomique, plafond, réserve et ancienne sauvegarde
+74	unassessed	-	emergency alternative is funded once, preserves treasury floor and survives restore
+75	unassessed	-	emergency alternative respects administrative closures, supply and public reserve
+76	unassessed	-	existing suspended alternative receives exact restart capital, not repeated after restore
+77	unassessed	-	recovery refuses partial bailout and administrative closure without mutations
+78	unassessed	-	cumulative rescue budget survives restore and blocks repeated bailouts
+79	unassessed	-	rescue budget is optional in old saves and rejects malformed values
+80	unassessed	-	generic layoff isolates firms, preserves accrued work and claims
+81	unassessed	-	generic recruitment respects reserve, closure, health and limit
+82	unassessed	-	entraide ménage et achat atomique sans création monétaire
+83	unassessed	-	salaires entreprise, subvention explicite et insolvabilité
+84	unassessed	-	migration v3 et conservation après simulation et restauration
+85	unassessed	-	transport HTTP réel : commandes, snapshot autoritaire, ressources et refus de chargement local
+86	unassessed	-	reconnexion : prévol indisponible conserve les commandes non envoyées
+87	unassessed	-	réponse perdue après mutation : aucun rejeu de pause, commandes suivantes conservées
+88	unassessed	-	independent firm rotation survives save and preserves money
+89	unassessed	-	legacy fair allocation caps saturated wallets and validates cursor
+90	unassessed	-	legacy firms retain unpaid wages and settle from own cash
+91	unassessed	-	historical saves and malformed claims
+92	unassessed	-	acknowledged positive write-off survives SIGKILL of actual backend
+93	unassessed	-	real filesystem write failure blocks acknowledgements and subsequent saves
+94	unassessed	-	explicit save failure returns 503 and prevents further commands
+95	unassessed	-	empty estate radiation is irreversible, idempotent and persists
+96	unassessed	-	residual assets and claims block radiation without mutation; malformed saves rejected
+97	unassessed	-	clinic medicine is counted as an asset
+98	unassessed	-	positive write-off HTTP is durable without explicit save and report survives restart
+99	unassessed	-	liquidation inventory includes former workers and unbooked time without mutation
+100	unassessed	-	eastern inventory remains separate from central market
+101	unassessed	-	liquidation lock persists, prevents reopening and recruitment, retains estate
+102	unassessed	-	legacy saves remain reopenable; malformed liquidation states rejected
+103	unassessed	-	explicit losses preserve creditor history and money through radiation and reload
+104	unassessed	-	write-off refuses remaining assets without mutation and validates persisted loss rows
+105	unassessed	-	medical export bounded, accounted and restored
+106	unassessed	-	medical export rejects active clinic and invalid lots without mutation
+107	unassessed	-	medical export blocked by route or ledger overflow
+108	unassessed	-	medical liquidation pays claims before public residual
+109	unassessed	-	orchestration sells assets, pays claims, distributes residual and radiates
+110	unassessed	-	blocked stock retains claims until a buyer becomes available
+111	unassessed	-	periodic economy advances only declared liquidations
+112	unassessed	-	medical stock and wallet-blocked claims prevent premature radiation
+113	unassessed	-	final payroll rounds once per creditor and includes former workers
+114	unassessed	-	cash plan uses exact proportional allocation, wallet limits and stable ties
+115	unassessed	-	release requires liquidation and final payroll, preserves unpaid claims and survives reload
+116	unassessed	-	release cancels work activity and updates cached headcounts
+117	unassessed	-	closed payroll settlement conserves money, persists unpaid claims and does not duplicate fractions
+118	unassessed	-	settlement rejects open workplaces and counter overflow without mutation
+119	unassessed	-	liquidation sale conserves money and stock, protects buyer payroll and persists
+120	unassessed	-	liquidation sale rejects invalid counterparties and overflow before mutation
+121	unassessed	-	buyer payroll reserve and blocked supply route constrain sale
+122	unassessed	-	public residual distribution conserves money, persists and permits radiation
+123	unassessed	-	surplus refuses creditors, stock, active firms and overflow without mutation
+124	unassessed	-	activation is funded once and east wages debit only the actual employer
+125	unassessed	-	east wages cannot draw on other accounts or municipal treasury
+126	unassessed	-	authenticated backend activation and assignment
+127	unassessed	-	recruitment is bounded by reserve and preserves money and saved employers
+128	unassessed	-	closed market and accrued work prevent recruitment
+129	unassessed	-	economy period recruits automatically and closed market does not restock
+130	unassessed	-	commerce de gros borné par stock, demande et trésorerie
+131	unassessed	-	prix de pénurie et entraide au prix réel
+132	unassessed	-	production plafonnée, migration et validation du stock
+133	unassessed	-	closed endpoints reject direct transactions without side effects across restoration
+134	unassessed	-	invalid production quantities cannot corrupt stock or counters
+135	unassessed	-	invalid agent indices cannot debit households or corrupt wage ledger
+136	unassessed	-	odd household population preserves singleton and valid wages after restoration
+137	unassessed	-	restoration rejects wallet wraparound and invalid economic quantities in all supported versions
+138	unassessed	-	economic operations preserve safe integer limits for destination balances and production
+139	unassessed	-	exhausted economic counters reject transactions atomically
+140	unassessed	-	economic counters reject malformed restored values
+141	unassessed	-	strict manifest and legacy compatibility
+142	unassessed	-	activation idempotent, conflicts atomic, defensive copies
+143	unassessed	-	save roundtrip and legacy migration
+144	unassessed	-	HTTP mod contract
+145	unassessed	-	physical east market selected autonomously and independently serves arrivals
+146	unassessed	-	closure redirects hungry agent and survives save restoration
+147	unassessed	-	legacy world retains original geometry; second market has independent service throughput
+148	unassessed	-	graphe routier : chemins continus, reproductibles, copie indépendante
+149	unassessed	-	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent
+150	unassessed	-	registre comptable borné et transfert sans création d’argent interne
+151	unassessed	-	sauvegarde v3 : route, salaires et registre sont persistants
+152	unassessed	-	migration depuis l’ancien format v2, et rejet d’itinéraires invalides
+153	unassessed	-	déterminisme du routage et des salaires au fil de 1000 ticks
+154	unassessed	-	stationary observations track unchanged position and reset on progress
+155	unassessed	-	unreachable and arrived agents are excluded from stationary travel observation
+156	unassessed	-	fine sampling counts only observed spans, not time until disappearance
+157	unassessed	-	unchanged samples distinguish no update from at least one update
+158	unassessed	-	full building rejects entry but allows exit and subsequent entry
+159	unassessed	-	occupancy reconstructed from v3 and report does not mutate save
+160	unassessed	-	world movement refuses entry into saturated building
+161	unassessed	-	allocation-free rectangle count matches exact candidates including boundaries and clamped cells
+162	unassessed	-	incremental occupancy matches full reconstruction across overlapping rectangles
+163	unassessed	-	saturation index tracks overlapping buildings and rebuilds
+164	unassessed	-	empty occupancy and exterior movements preserve counts
+165	unassessed	-	saturated building rejects swept crossing even with both endpoints outside
+166	unassessed	-	swept admission opens immediately after departure and handles overlapping full places
+167	unassessed	-	capacity depends on building use and explicit limits override defaults
+168	unassessed	-	zero capacity closes admission while existing occupants may leave; invalid limits fail closed
+169	unassessed	-	dynamic capacity persists, restores defaults and leaves occupants free to exit
+170	unassessed	-	invalid dynamic capacities and duplicate saved overrides rejected
+171	unassessed	-	observed blocked entrants retain FIFO priority when capacity opens
+172	unassessed	-	abandoned entrance requests expire or can be cancelled; closed buildings do not queue
+173	unassessed	-	admission queues preserve insertion order across JSON restoration and capacity changes
+174	unassessed	-	malformed admission queues fail restoration
+175	unassessed	-	sparse queue index remains consistent through expiry, admission, closure and restore
+176	unassessed	-	nonempty admission queues survive journal replay and compaction
+177	unassessed	-	unchanged hungry agent decision preserves queued goal and FIFO order
+178	unassessed	-	changed urgent destination cancels obsolete admission request
+179	unassessed	-	renewal preserves original arrival and expires only after last contact
+180	unassessed	-	renewed admission timestamps round trip and invalid chronology is rejected atomically
+181	unassessed	-	waiting diagnostics distinguish age from renewal and do not mutate queues
+182	unassessed	-	world admission diagnostics survive save and restore without mutating state
+183	unassessed	-	linked admission FIFO survives middle and head deletion, renewal and re-entry
+184	unassessed	-	linked admission FIFO prunes consecutive expired nodes and restores head
+185	unassessed	-	sparse admission fast path still blocks a later saturated building
+186	unassessed	-	direct queue traversal handles alternating expired nodes and empty diagnostics
+187	unassessed	-	incidental requests are cancelled after moving away but destination requests survive
+188	unassessed	-	reverse admission index tracks multiple queues, renewal, expiry and closure
+189	unassessed	-	reverse index survives rejected restore and cancels all memberships
+190	unassessed	-	reverse index promotes and demotes singleton including index zero
+191	unassessed	-	multi-queue traversal cancels every membership after demotion
+192	unassessed	-	historical reserves isolate firms and include former employees after restore
+193	unassessed	-	historical market procurement preserves payroll and money
+194	unassessed	-	incremental claims preserve exact totals after saturation, replacement and deletion
+195	unassessed	-	claim index rebuilt on restore and updated by settlement
+196	unassessed	-	payroll snapshot counts current workers and former worker claims
+197	unassessed	-	closed market releases idle workers only and retains claims
+198	unassessed	-	economic cycle releases one worker from closed east market
+199	unassessed	-	east procurement protects payroll and retains actual cash
+200	unassessed	-	reserve includes former workers claims and survives restoration
+201	unassessed	-	SIGKILL persistance : journal-synced
+202	unassessed	-	SIGKILL persistance : intent-synced
+203	unassessed	-	SIGKILL persistance : checkpoint-synced
+204	unassessed	-	SIGKILL persistance : journal-cleared
+205	unassessed	-	journal inaccessible : instance bloquée même après correction externe
+206	unassessed	-	journal incrémental : reprise et queue incomplète
+207	unassessed	-	journal incrémental : corruption refusée
+208	unassessed	-	fully repaid wage claims stay cleared after journal replay
+209	unassessed	-	legacy wage cursor and cleared claims survive delta replay
+210	unassessed	-	registry supports multiple providers without mutable geometry
+211	unassessed	-	catalogue reports capacities and survives restoration without changing geometry
+212	unassessed	-	HTTP catalogue is authoritative and read-only
+213	unassessed	-	daily appropriations reset once without monetary creation or accumulation
+214	unassessed	-	budget epoch survives save and legacy saves retain spent allowances
+215	unassessed	-	economic cycle renews budgets but treasury reserve still limits spending
+216	unassessed	-	daily surplus levy preserves payroll and money, and is not repeated after reload
+217	unassessed	-	tax refuses overflow without mutation and legacy migration avoids retroactive levy
+218	unassessed	-	economic cycle collects tax once and preserves operating buffer
+219	unassessed	-	isolement agricole : pénurie, conservation, restauration et reprise
+220	unassessed	-	détour logistique et migration du compteur
+221	unassessed	-	lien symétrique borné et entraide conditionnée
+222	unassessed	-	migration et validation des relations persistantes
+223	unassessed	-	choix social orienté vers le partenaire sans supplanter les urgences
+224	unassessed	-	rencontre effective renforce le lien, absence de partenaire ne le renforce pas
+225	unassessed	-	render frame bounded, stable IDs and no world mutation
+226	unassessed	-	delta tracks additions removals changes and reset
+227	unassessed	-	interpolation clamps and does not mutate
+228	unassessed	-	HTTP render contract and reset epoch
+229	unassessed	-	stream reconstructs sparse changes, including same tick
+230	unassessed	-	bounded history, reset and limit changes force full frames
+231	unassessed	-	dense changes fall back to full frame
+232	unassessed	-	HTTP stream round trip and invalid revision
+233	unassessed	-	fermeture, détour, isolement, reprise et sauvegarde
+234	unassessed	-	fermetures HTTP authentifiées et validation
+235	unassessed	-	fermeture ciblée : les routes indépendantes ne sont pas recalculées
+236	unassessed	-	un agent atteint exactement un carrefour avant de tourner
+237	unassessed	-	un trajet direct en cours est replanifié lors de la fermeture
+238	unassessed	-	barrière géométrique : traversée, contact, chevauchement et évacuation
+239	unassessed	-	destination sur segment fermé : attente persistante puis reprise
+240	unassessed	-	fermeture sur le segment en cours : évacuation vers un carrefour
+241	unassessed	-	accès alternatif hors carrefour isolé et déterminisme après restauration
+242	unassessed	-	distance calculée vers la destination bornée au monde
+243	unassessed	-	exclusive backend lock and release
+244	unassessed	-	byte threshold compacts before count threshold
+245	unassessed	-	SIGKILL backend releases lock and restores committed save
+246	partial	crates/simumonde-core/tests/reference_clock.rs#reference_trace	horloge a pas fixe suit le temps reel y compris minuterie irreguliere
+247	partial	crates/simumonde-core/tests/reference_clock.rs#reference_trace	rattrapage borne : dette suivie, temps ecarte rendu visible
+248	partial	crates/simumonde-core/tests/reference_clock.rs#reject_invalid_and_reset_without_retroactive_ticks	pause et rechargement ne provoquent pas une avance retroactive
+249	partial	crates/simumonde-core/tests/reference_clock.rs#equivalent_wakeups	parcours temporel identique donne le meme etat (independant des reveils)
+250	unassessed	-	vitesse sauvegardee et retrocompatibilite v0.1
+251	partial	crates/simumonde-core/tests/reference_telemetry.rs#legacy_window_trace	percentiles et budget correspondent a des observations mesurées
+252	unassessed	-	market throughput is bounded and money conserved
+253	unassessed	-	clinic prioritizes critical patients and never treats twice per pass
+254	unassessed	-	services require actual building presence and completed route
+255	unassessed	-	service selection survives save restoration
+256	unassessed	-	indexed service selection matches exhaustive rotation and triage
+257	unassessed	-	rectangle query tracks moves and excludes points outside exact bounds
+258	unassessed	-	indexed filtering preserves live triage and stock exhaustion across ticks
+259	unassessed	-	profiling isolates service phase without changing saved state
+260	unassessed	-	service throughput follows simulated time across subdivisions
+261	unassessed	-	zero elapsed time cannot dispense services; fractional boundaries survive restoration
+262	unassessed	-	waiting order survives restoration and precedes new arrivals
+263	unassessed	-	departures cancel waiting and legacy saves migrate
+264	unassessed	-	observed service waiting duration survives save and is measured on admission
+265	unassessed	-	abandoned requests count once and retain observed duration
+266	unassessed	-	long waiting ordinary patients receive reserved capacity despite urgent demand
+267	unassessed	-	unused reserved medical capacity returns to urgent patients
+268	unassessed	-	waiting customers retain destination during stock outage and decision expiry
+269	unassessed	-	saturated market clears backlog after replenishment without monetary loss
+270	unassessed	-	clinic backlog clears under sustained service and replenishment
+271	unassessed	-	partial medical treatment retains destination through decision expiry and restoration
+272	unassessed	-	insolvent waiting customer can resume work rather than remain trapped
+273	unassessed	-	insolvent customers do not accumulate waiting priority before becoming solvent
+274	unassessed	-	stale commercial queue cannot suppress a decision outside the market
+275	unassessed	-	closed market cancels waiting and suspends sales across restoration, reopening resumes
+276	unassessed	-	closed clinic suspends care and releases destination even before decision expiry
+277	unassessed	-	independent provider accounts and household purchase conserve money
+278	unassessed	-	wholesale plans preserve inventory and cash and reject malformed accounts
+279	unassessed	-	market account view follows legacy fields and restored cash without duplication
+280	unassessed	-	additional market capital, wholesale and purchases preserve independent balances and restore
+281	unassessed	-	additional accounts reject invalid capital and malformed or duplicate saved accounts
+282	unassessed	-	additional accounts survive journal replay and compaction
+283	unassessed	-	swept disc prevents tunnelling and permits departure
+284	unassessed	-	index updates across cells and removes old occupancy
+285	unassessed	-	world local movement stops before occupied position
+286	unassessed	-	spatial allocation reported separately and included in total
+287	unassessed	-	grid keys remain bounded at map edges
+288	unassessed	-	unaffordable hunger does not replan every tick
+289	partial	crates/simumonde-agents/tests/reference_decisions.rs#reference_activity_and_delay	medical priority suppresses lower priority urgent replanning
+290	unassessed	-	spatial counters distinguish budget exhaustion from geometric blocking
+291	unassessed	-	density counts occupancy after moving across cells
+292	unassessed	-	profiling is opt-in, resettable and does not change saved state
+293	unassessed	-	cell admission prevents new overcrowding and allows departures
+294	unassessed	-	distant LOD cannot add occupants to a saturated cell
+295	unassessed	-	blocked distant agent can take a deterministic forward detour
+296	unassessed	-	detour decisions survive save restoration without extra state
+297	unassessed	-	blocked agents defer alternate searches on staggered LOD phases
+298	unassessed	-	arrival metric counts crossing into final activity radius, not repeated presence
+299	unassessed	-	arrival counters classify activity and remain outside saves
+300	unassessed	-	waiting time counts blocked agents without counting destination presence
+301	unassessed	-	distributed junction access is bounded, stable and spreads traffic
+302	unassessed	-	junction distribution retains exact geometry on closed network and survives save
+303	unassessed	-	blocked intermediate junction allows a forward detour within 18 metres
+304	unassessed	-	final blocked moves partition by primary refusal, including food activity
+305	unassessed	-	steep sidestep escapes a real overlapping neighbour while progressing
+306	unassessed	-	steep sidesteps remain disabled on closed networks
+307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims
+308	unassessed	-	recruitment respects closures, empty stocks and protected work
+309	unassessed	-	partial wages accrue claims, survive reassignment and restore, then settle without minting
+310	unassessed	-	full wallet preserves claim; malformed claims rejected
+311	unassessed	-	periodic settlement also works when market is closed
+312	unassessed	-	HTTP claims endpoint exposes detached data
+313	unassessed	-	limited cash is shared, independent of insertion order; saturated wallets excluded
+314	unassessed	-	small claims release unused share to other creditors
+315	unassessed	-	residual rotates across save and restore
+316	unassessed	-	legacy cursor defaults to zero and invalid cursor rejected
+317	unassessed	-	exact base allocation preserves cursor
+318	unassessed	-	heterogeneous caps and cyclic order are independent of insertion
+319	unassessed	-	fractional closures accumulate across saves and isolate employers
+320	unassessed	-	remainder validation and old saves

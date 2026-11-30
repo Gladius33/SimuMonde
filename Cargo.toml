@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/simumonde-core"]
+members = ["crates/simumonde-core", "crates/simumonde-agents"]
 resolver = "3"
 
 [workspace.package]

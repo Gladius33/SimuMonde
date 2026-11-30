@@ -20,3 +20,5 @@ jobs:
       - run: cargo +1.100.1 test --locked --workspace
       - run: cargo +1.100.1 build --locked --release -p simumonde-core --no-default-features
       - run: cargo +1.100.1 tree --locked -p simumonde-core --no-default-features
+      - run: cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features
+      - run: cargo +1.100.1 tree --locked -p simumonde-agents --no-default-features

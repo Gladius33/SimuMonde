@@ -7,7 +7,6 @@
   "rust_candidate": "M02-selective-agent-capabilities",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
-  "brave_pop_os_verified": false,
   "mvp_ready": false,
   "rust_tests_passed_per_platform": 15,
   "rust_ci_platforms": [
@@ -32,5 +31,6 @@
     "behavior": 2200000,
     "physiology-navigation": 6900000,
     "legacy-full": 8450000
-  }
+  },
+  "browser_e2e_verified": false
 }

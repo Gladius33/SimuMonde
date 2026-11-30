@@ -18,7 +18,7 @@ M03: navigation, obstacles, geography and logistics.
 M04: economic accounting, firms, households, wages, fiscal policy, liquidations.
 M05: behavior/AI, relationships, health and all remaining reference features.
 M06: persistence and crash recovery, authoritative backend, modding, render contract, test launcher and legacy compatibility.
-M07: differential parity, reproduce 320 historical tests (or map each to equivalent Rust tests; no silent omissions), benchmark CPU/RAM, audit safety and dependency isolation. Historical 24 Brave scenarios remain unverified on user's PC. Reference JS frozen except instrumentation. Migration gate requires demonstrated parity or explicitly approved deviations; no new domain release declared beforehand.
+M07: differential parity, reproduce 320 historical tests (or map each to equivalent Rust tests; no silent omissions), benchmark CPU/RAM, audit safety and dependency isolation. Historical 24 browser end-to-end scenarios remain pending validation. Reference JS frozen except instrumentation. Migration gate requires demonstrated parity or explicitly approved deviations; no new domain release declared beforehand.
 
 ## 3. Phase P — sequential commercially usable domain releases
 

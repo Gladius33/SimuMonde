@@ -54,3 +54,7 @@ jobs:
         env:
           CARGO_TARGET_DIR: target/profile-legacy-full
         run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features legacy-full
+      - name: Test isolated agents economy-social
+        env:
+          CARGO_TARGET_DIR: target/profile-economy-social
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features economy,social

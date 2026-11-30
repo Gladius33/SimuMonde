@@ -1,0 +1,60 @@
+# SimuMonde — Product and engineering roadmap / Feuille de route
+
+Decision: 2026-11-30. Supersedes the previous monolithic G01–G20 release sequencing; historical iteration numbers are retained. This is a plan, not a claim of implemented functionality.
+
+## 1. Non-negotiable architecture / Architecture impérative
+
+- Rust-first, headless, renderer-independent. Minimal shared core: time, scheduling, stable entity IDs, causal events, capabilities and contracts. Domain state lives in separate crates.
+- Each domain can be consumed as a library without a server or renderer. Independently selectable crates and optional Cargo dependencies; empty default feature set for the composition facade, additive features, acyclic dependency graph, no mandatory cross-domain coupling. Use edition 2024/resolver 3 where compatible with the supported toolchain.
+- Compose optional bridges in separate crates (e.g. medical-physics); absent capabilities must be explicit, not silently simulated. No domain imports another unrelated domain. Shared units, coordinate/time conventions, random streams, state schemas, versioned events and deterministic scheduling rules.
+- Build profiles: core-only, individual component, medical, economy, territorial, security, military, justice, full integration. Separate Cargo invocations and clean CI target directories for isolation tests; cargo tree/metadata, build logs, artifact sizes, runtime RSS and CPU demonstrate excluded domains are not compiled/linked. Cargo.lock may list unselected packages; it is not evidence that they were built. See https://doc.rust-lang.org/cargo/reference/features.html and https://doc.rust-lang.org/cargo/reference/resolver.html.
+- Commercial SDK, libraries, executable/server and bindings can be released independently; no license for SimuMonde is selected without owner approval. Do not equate public source with permissive licensing.
+
+## 2. Phase M — complete reference migration first / Portage de l'existant
+
+M01 (G01 continuation): locate and verify original V0.4 and newest descendant V0.4.126/iteration 127 (or verified successor); audit secrets and provenance, import reference, inventory API and JSON v3, scenarios, fixtures and tests; bootstrap Cargo and CI.
+M02: deterministic core, RNG, scheduler, agent storage/LOD and reference fixtures.
+M03: navigation, obstacles, geography and logistics.
+M04: economic accounting, firms, households, wages, fiscal policy, liquidations.
+M05: behavior/AI, relationships, health and all remaining reference features.
+M06: persistence and crash recovery, authoritative backend, modding, render contract, test launcher and legacy compatibility.
+M07: differential parity, reproduce 320 historical tests (or map each to equivalent Rust tests; no silent omissions), benchmark CPU/RAM, audit safety and dependency isolation. Historical 24 Brave scenarios remain unverified on user's PC. Reference JS frozen except instrumentation. Migration gate requires demonstrated parity or explicitly approved deviations; no new domain release declared beforehand.
+
+## 3. Phase P — sequential commercially usable domain releases
+
+Proposed sequence, subject to initial benchmark/customer evidence and owner confirmation for medical-first versus economy-first. Finish one bounded, validated product before expanding into the next. Cross-cutting improvements are allowed when they unblock the active product; optional modules are never required solely to satisfy the global roadmap.
+
+| Release | Domain | Minimal scope and optional composition |
+|---|---|---|
+| P01 | Medical simulation | physiology, anatomy, clinical scenarios, pathophysiology and interventions; optional trauma/biomechanics, thermodynamics, pharmacology, surgery, physics, medical event replay. No military/security/economy dependency. Start with a defined training use case, not a claim to model every human condition. |
+| P02 | Economic simulation | firms, households, finance, fiscal policy, markets, resources; optional society, logistics, territory. |
+| P03 | Territorial and mobility | geography, routing, traffic, infrastructure, logistics, resource flows; optional climate, economy. |
+| P04 | Social and demographic | population, relationships, institutions, behavior, migration; optional economics/health. |
+| P05 | Agriculture/environment | resources, climate, production, environmental processes; optional geography and trade. |
+| P06 | Security | public/private institutions, prevention, incident management, public trust, lawful investigations, infrastructure and cyber resilience; optional geography, society, justice. |
+| P07 | Military | defense institutions, personnel, training, readiness, logistics, budgets and aggregate fictional conflict consequences; separate from policing and domestic security; optional geography, economy, medical. |
+| P08 | Justice and governance | due process, institutional authority, courts, public administration; optional society, security. |
+| P09 | Full world integration | tested cross-domain bridges, multi-domain orchestration, unified save compatibility and renderer-independent full simulation. |
+
+Order is a planning choice, not a fixed customer commitment. Generic physics/math/thermodynamics may themselves be independently released when they pass the same gates. No unrelated domain is required for a domain SDK. Each release has its own version, changelog, dependency manifest and support scope; partial product release does not disable ongoing development.
+
+## 4. Gate before any new domain/component: survey -> decision -> proof
+
+Record a dated ADR and evaluation dossier before implementation: existing open-source and commercial alternatives, scientific literature and standards, version/commit and provenance; functional coverage and model fidelity; validation datasets/uncertainty; reproducible CPU/RAM/latency/throughput and portability benchmarks; maintenance/security; direct and transitive licenses, data/assets/model rights, patents and commercial redistribution implications; integration effort and orchestration compatibility. No invented measurements.
+Decision choices: reuse/integrate; wrap/adapt; port if authorized; independent clean implementation from lawful public specifications; innovate only when evidence shows a gap or better results. No translation of incompatible copyrighted code. Compare equivalent fidelity/workloads, not just speed. No third-party adoption until license review and benchmark gates pass. Initial candidate inventory: docs/EXISTING_SOLUTIONS.md.
+
+## 5. Per-component interface ADR: API and/or ABI
+
+Default: typed native Rust API, semver and documented contracts; no guaranteed stable Rust binary ABI. Choose external boundary only when justified: versioned C ABI (extern C, repr(C), opaque handles, explicit allocator ownership, error codes, panic containment, thread safety, sizes/version negotiation, no Rust-layout objects across boundary); remote API (versioned schemas, authentication, rate limits, batching); isolated WASM/WIT plugins; FMI 3.x/FMU co-simulation where needed; shared memory only with explicit synchronization and proven performance need. C++ providers may require thin C shim or isolated process. ABI compatibility tests using independent clients on supported OS/architectures, header generation and layout checks. Model time/units, step/replay/checkpoint, tolerances, ownership and failure behavior in each contract. Prefer coarse-grained/batched data transfer. Do not force network calls inside numerical hot loops. Reference: https://doc.rust-lang.org/reference/items/external-blocks.html and https://fmi-standard.org/docs/3.0.2/.
+
+## 6. Per-domain commercial release gate
+
+- Defined use cases and explicit non-goals; working SDK/executable with example integration; independent build and composition CI, supported OS/architecture matrix, deterministic replay or documented numerical tolerance, regressions and fault tests.
+- Scientific validation appropriate to intended use: reference datasets, uncertainty/error bounds, reproducible scenarios and independent expert review where required; medical education/research only within validated scope, no diagnosis/treatment or regulatory claims without separate evidence and assessment.
+- Benchmarks on CPU-only baseline and realistic workloads; target budgets defined per component, no fabricated speedups. Security review, SBOM, notices, license compatibility, release provenance/checksums, versioned docs/API/ABI, customer installation and support, upgrade/rollback.
+- Product-ready release and commercial rights are separate gates; the owner must decide licensing/business terms. Domain release does not imply full-platform MVP.
+- Keep hourly automation active until full agreed MVP criteria, including actual local browser validation if required, are met. Increment historical iteration counter only for real verified development deliveries, not planning edits.
+
+## 7. Current status / État réel
+
+G01 open; historical Node suite reported 320/320, Rust parity not yet demonstrated. No claim that proposed components, feature flags, external integrations, or commercial releases exist. Military and security remain separate domains; lawful authority, civilian protection and institutional accountability are explicit model constraints. Documentation in French and English; technical identifiers remain English.

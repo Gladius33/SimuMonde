@@ -46,3 +46,6 @@ PR #6 merged at 32795676504feb1e8fc50798875a7367d48d90eb; validated head d81fcd2
 
 ## M02 candidate — scheduled needs world
 Integrates the existing fixed-step scheduler and needs-only world without new dependencies. Bounded catch-up, pause debt discard, prevalidated inputs and direct-step comparison tests. Fixed steps above 500 ms rejected to avoid world clamping. Activity frames are constant within a batch. No new historical differential evidence or performance measurement; previous reference provenance retained. Counter remains 132 pending CI and merge.
+
+## Iteration 133 — validated scheduled needs world
+PR #7 merged at 5644c5d9102e6c7aa8650b647b0d6cd6ab524d19; validated head b79d3a08fde68062d4beae5bdfc3307783e3d93e. [CI 46513597693](https://github.com/Gladius33/SimuMonde/actions/runs/46513597693) succeeded on Linux, Windows and macOS: format, check, strict clippy, 24 full-workspace tests per platform, separate release builds, dependency trees and nine isolated profiles. Two new scheduler integration tests passed. Previous reference results retained, not rerun in this validation. No new dependency, license, benchmark or full-world parity claim. Next: deterministic decision and movement context, then navigation. M01 import/audit and M02 remain open.

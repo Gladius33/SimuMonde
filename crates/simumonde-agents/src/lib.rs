@@ -5,6 +5,8 @@
 
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod needs;
+#[cfg(any(feature = "physiology", feature = "social"))]
+pub mod world;
 
 use simumonde_core::rng::LegacyRng;
 use std::mem::size_of;

@@ -162,7 +162,8 @@ impl Scheduler {
         for _ in 0..count {
             let started = Instant::now();
             step(self.config.tick_ms / 1000.0);
-            self.samples.record(started.elapsed().as_secs_f64() * 1000.0);
+            self.samples
+                .record(started.elapsed().as_secs_f64() * 1000.0);
             next.debt_ms -= self.config.tick_ms;
         }
         next.debt_ms = next.debt_ms.max(0.0);

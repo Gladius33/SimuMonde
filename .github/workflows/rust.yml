@@ -15,10 +15,42 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - run: cargo +1.100.1 fmt --all -- --check
-      - run: cargo +1.100.1 check --locked --workspace --all-targets
-      - run: cargo +1.100.1 clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo +1.100.1 test --locked --workspace
+      - run: cargo +1.100.1 check --locked --workspace --all-targets --all-features
+      - run: cargo +1.100.1 clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo +1.100.1 test --locked --workspace --all-features
       - run: cargo +1.100.1 build --locked --release -p simumonde-core --no-default-features
       - run: cargo +1.100.1 tree --locked -p simumonde-core --no-default-features
       - run: cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features
       - run: cargo +1.100.1 tree --locked -p simumonde-agents --no-default-features
+      - name: Test isolated agents minimal
+        env:
+          CARGO_TARGET_DIR: target/profile-minimal
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features
+      - name: Test isolated agents physiology
+        env:
+          CARGO_TARGET_DIR: target/profile-physiology
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features physiology
+      - name: Test isolated agents navigation
+        env:
+          CARGO_TARGET_DIR: target/profile-navigation
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features navigation
+      - name: Test isolated agents social
+        env:
+          CARGO_TARGET_DIR: target/profile-social
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features social
+      - name: Test isolated agents economy
+        env:
+          CARGO_TARGET_DIR: target/profile-economy
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features economy
+      - name: Test isolated agents behavior
+        env:
+          CARGO_TARGET_DIR: target/profile-behavior
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features behavior
+      - name: Test isolated agents physiology-navigation
+        env:
+          CARGO_TARGET_DIR: target/profile-physiology-navigation
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features physiology,navigation
+      - name: Test isolated agents legacy-full
+        env:
+          CARGO_TARGET_DIR: target/profile-legacy-full
+        run: cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features legacy-full

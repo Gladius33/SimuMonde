@@ -4,9 +4,9 @@
 //! No domain is enabled by default. `legacy-full` preserves the old API.
 
 #[cfg(any(feature = "physiology", feature = "social"))]
-pub mod needs;
-#[cfg(any(feature = "physiology", feature = "social"))]
 pub mod driver;
+#[cfg(any(feature = "physiology", feature = "social"))]
+pub mod needs;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod world;
 

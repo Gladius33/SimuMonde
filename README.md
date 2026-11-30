@@ -23,4 +23,10 @@ Military and security are separate domains; organizational status, authority, mi
 
 G01: import and audit the reference, initialize a Cargo workspace and CI, preserve tests and fixtures. Subsequent lots port deterministic core, agents, navigation, economy, AI, society, health, territories, persistence, network, mods and render contracts. The new military and security domains follow as separately tested modules integrated with the common core. No new functional JavaScript development; reference instrumentation only.
 
+## Modular product strategy / Stratégie modulaire
+
+Select only the needed Rust crates or optional features; no mandatory server, graphics or unrelated domains. After reference migration, deliver independently usable and validated domain SDKs in sequence, with medical-first proposed and economic-first as an alternative. Each component requires an existing-solutions review and an API/ABI decision. See [ROADMAP.md](ROADMAP.md) and [initial candidate inventory](docs/EXISTING_SOLUTIONS.md).
+
+Le portage intégral précède les versions commercialisables par domaine. Compilation sélective, étude de l'existant, validation et choix API/ABI par composant sont obligatoires.
+
 The repository is public; no license has yet been selected.

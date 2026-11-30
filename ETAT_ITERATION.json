@@ -1,0 +1,12 @@
+{
+  "projet": "SimuMonde",
+  "iteration": 127,
+  "reference_version": "0.4.126",
+  "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
+  "reference_tests_passed": 320,
+  "rust_candidate": "M01-bootstrap",
+  "rust_tests_verified": false,
+  "iteration_increment_pending_ci": true,
+  "brave_pop_os_verified": false,
+  "mvp_ready": false
+}

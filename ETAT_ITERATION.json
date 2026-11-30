@@ -1,27 +1,27 @@
 {
   "projet": "SimuMonde",
-  "iteration": 130,
+  "iteration": 131,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M02-selective-agent-capabilities",
+  "rust_candidate": "M02-needs-lod",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 15,
+  "rust_tests_passed_per_platform": 19,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46461521153,
-  "rust_validated_head": "24ca449dc7b60b99001b17976c9bd4078ab8482e",
-  "rust_merge_commit": "05b55eaf954b0978f4ecad6953c5737d9a8323b6",
-  "reference_tests_duration_ms": 5122.03258,
+  "rust_ci_run": 46463130535,
+  "rust_validated_head": "5bed59c80ac7209e5bc3bb525716b6110c6c4f52",
+  "rust_merge_commit": "c06638a726c4e557688e80a0f6849af13dd8fb5c",
+  "reference_tests_duration_ms": 5245.458437,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
-  "agent_profiles_validated_per_platform": 8,
+  "agent_profiles_validated_per_platform": 9,
   "agent_profile_payload_bytes_100k": {
     "minimal": 2000000,
     "physiology": 3100000,
@@ -32,5 +32,7 @@
     "physiology-navigation": 6900000,
     "legacy-full": 8450000
   },
-  "browser_e2e_verified": false
+  "browser_e2e_verified": false,
+  "needs_reference_rows": 13,
+  "lod_reference_rows": 12
 }

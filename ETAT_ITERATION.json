@@ -1,24 +1,25 @@
 {
   "projet": "SimuMonde",
-  "iteration": 128,
+  "iteration": 129,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M01-M02-clock-rng",
+  "rust_candidate": "M02-telemetry-agents",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "brave_pop_os_verified": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 6,
+  "rust_tests_passed_per_platform": 12,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46453765736,
-  "rust_validated_head": "760f335ae58d628ad7263ba9b063657a74f659ab",
-  "rust_merge_commit": "a43447f99e7db2a11a9b83341de84fe1a7606d4e",
-  "reference_tests_duration_ms": 5052.924724,
+  "rust_ci_run": 46454918151,
+  "rust_validated_head": "51adcb7c2fa9c9da9f270162177b843a6e3d2261",
+  "rust_merge_commit": "4b971d9eeec0f2aed5f686dd427b86bb2c7f67f4",
+  "reference_tests_duration_ms": 4879.156237,
   "reference_import_complete": false,
-  "full_rust_parity": false
+  "full_rust_parity": false,
+  "legacy_population_payload_bytes_100k": 8450000
 }

@@ -1,25 +1,36 @@
 {
   "projet": "SimuMonde",
-  "iteration": 129,
+  "iteration": 130,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M02-telemetry-agents",
+  "rust_candidate": "M02-selective-agent-capabilities",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "brave_pop_os_verified": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 12,
+  "rust_tests_passed_per_platform": 15,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46454918151,
-  "rust_validated_head": "51adcb7c2fa9c9da9f270162177b843a6e3d2261",
-  "rust_merge_commit": "4b971d9eeec0f2aed5f686dd427b86bb2c7f67f4",
-  "reference_tests_duration_ms": 4879.156237,
+  "rust_ci_run": 46461521153,
+  "rust_validated_head": "24ca449dc7b60b99001b17976c9bd4078ab8482e",
+  "rust_merge_commit": "05b55eaf954b0978f4ecad6953c5737d9a8323b6",
+  "reference_tests_duration_ms": 5122.03258,
   "reference_import_complete": false,
   "full_rust_parity": false,
-  "legacy_population_payload_bytes_100k": 8450000
+  "legacy_population_payload_bytes_100k": 8450000,
+  "agent_profiles_validated_per_platform": 8,
+  "agent_profile_payload_bytes_100k": {
+    "minimal": 2000000,
+    "physiology": 3100000,
+    "navigation": 5800000,
+    "social": 2550000,
+    "economy": 2800000,
+    "behavior": 2200000,
+    "physiology-navigation": 6900000,
+    "legacy-full": 8450000
+  }
 }

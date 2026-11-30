@@ -22,7 +22,7 @@ The source inventory includes 15 selected runtime modules (2,042 physical lines,
 | outils/save-lock.mjs | 13 |
 | outils/navigation-observer.mjs | 23 |
 
-The inventory TSV has 320 ordered historical test entries derived from the recorded successful TAP report, with 11 preliminary partial evidence links (one candidate), 309 unassessed and zero certified full test equivalents. A partial link is not a passed historical test; titles alone are insufficient to establish assertion-level parity. A fresh complete reference run passed 320/320 (4641.475453 ms). Browser E2E is still unverified.
+The inventory TSV has 320 ordered historical test entries derived from the recorded successful TAP report, with 11 preliminary partial evidence links, 309 unassessed and zero certified full test equivalents. A partial link is not a passed historical test; titles alone are insufficient to establish assertion-level parity. A fresh complete reference run passed 320/320 (4641.475453 ms). Browser E2E is still unverified.
 
 ## Initial function/behavior map
 
@@ -33,7 +33,7 @@ The inventory TSV has 320 ordered historical test entries derived from the recor
 | scheduler.mjs telemetry | core telemetry | partial |
 | core.mjs World constructor | agents LegacyPopulation | tested selected columns |
 | core.mjs World.step LOD and needs | core lod; agents needs/world/driver | partial; movement/services/economy stubbed |
-| core.mjs decide lines 572–581, 603 | agents decision select_activity/replan_delay | candidate; 22 reference observations |
+| core.mjs decide lines 572–581, 603 | agents decision select_activity/replan_delay | validated component; 22 reference observations (CI 46527931501) |
 | core.mjs decide remaining lines | none | pending: destination retention, partner, route, queue, RNG order |
 | core.mjs _agentStep urgency and movement | none | pending |
 | core.mjs remaining economy, services, social, save, other modules | none or inventory pending | pending |

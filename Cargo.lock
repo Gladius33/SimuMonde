@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
+name = "simumonde-agents"
+version = "0.1.0"
+dependencies = [
+ "simumonde-core",
+]
+
+[[package]]
 name = "simumonde-core"
 version = "0.1.0"

@@ -1,0 +1,12 @@
+[package]
+name = "simumonde-agents"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+default = []
+
+[dependencies]
+simumonde-core = { path = "../simumonde-core", default-features = false }

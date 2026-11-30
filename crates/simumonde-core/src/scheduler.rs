@@ -1,5 +1,8 @@
 //! Fixed-step scheduler port, with explicit debt and bounded catch-up.
 
+use crate::telemetry::{SampleSummary, TickSamples};
+use std::time::Instant;
+
 #[derive(Debug, Clone, Copy)]
 pub struct Config {
     pub tick_ms: f64,
@@ -40,10 +43,15 @@ pub struct Scheduler {
     config: Config,
     last_now: Option<f64>,
     counters: Counters,
+    samples: TickSamples,
 }
 
 impl Scheduler {
     pub fn new(config: Config) -> Result<Self, Error> {
+        Self::with_sample_window(config, 256)
+    }
+
+    pub fn with_sample_window(config: Config, window: usize) -> Result<Self, Error> {
         if ![config.tick_ms, config.max_gap_ms, config.max_debt_ms]
             .iter()
             .all(|x| x.is_finite() && *x > 0.0)
@@ -57,11 +65,20 @@ impl Scheduler {
             config,
             last_now: None,
             counters: Counters::default(),
+            samples: TickSamples::new(window).ok_or(Error::InvalidConfig)?,
         })
     }
 
     pub fn counters(&self) -> Counters {
         self.counters
+    }
+
+    pub fn telemetry(&self) -> SampleSummary {
+        self.samples.summary(self.config.tick_ms)
+    }
+
+    pub fn overdue_ms(&self) -> f64 {
+        (self.counters.debt_ms - self.config.tick_ms).max(0.0)
     }
 
     pub fn reset(&mut self, now: Option<f64>) -> Result<(), Error> {
@@ -70,6 +87,7 @@ impl Scheduler {
         }
         self.last_now = now;
         self.counters = Counters::default();
+        self.samples.clear();
         Ok(())
     }
 
@@ -142,7 +160,9 @@ impl Scheduler {
             .checked_add(u64::from(count))
             .ok_or(Error::CounterOverflow)?;
         for _ in 0..count {
+            let started = Instant::now();
             step(self.config.tick_ms / 1000.0);
+            self.samples.record(started.elapsed().as_secs_f64() * 1000.0);
             next.debt_ms -= self.config.tick_ms;
         }
         next.debt_ms = next.debt_ms.max(0.0);

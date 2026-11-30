@@ -108,7 +108,10 @@ impl Scheduler {
         let elapsed = observed.min(self.config.max_gap_ms);
         if observed > elapsed {
             next.dropped_ms += observed - elapsed;
-            next.gap_events = next.gap_events.checked_add(1).ok_or(Error::CounterOverflow)?;
+            next.gap_events = next
+                .gap_events
+                .checked_add(1)
+                .ok_or(Error::CounterOverflow)?;
         }
         let debt = next.debt_ms + elapsed;
         if !debt.is_finite() {
@@ -117,12 +120,16 @@ impl Scheduler {
         next.debt_ms = debt.min(self.config.max_debt_ms);
         if debt > next.debt_ms {
             next.dropped_ms += debt - next.debt_ms;
-            next.gap_events = next.gap_events.checked_add(1).ok_or(Error::CounterOverflow)?;
+            next.gap_events = next
+                .gap_events
+                .checked_add(1)
+                .ok_or(Error::CounterOverflow)?;
         }
         if !next.dropped_ms.is_finite() {
             return Err(Error::CounterOverflow);
         }
-        let count = (((next.debt_ms + 1e-8) / self.config.tick_ms).floor()
+        let count = (((next.debt_ms + 1e-8) / self.config.tick_ms)
+            .floor()
             .min(f64::from(self.config.max_catch_up))) as u32;
         if count > 1 {
             next.catch_up_events = next

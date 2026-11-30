@@ -7,15 +7,16 @@ permissions:
 jobs:
   test:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
-      - run: cargo +stable fmt --all -- --check
-      - run: cargo +stable check --locked --workspace --all-targets
-      - run: cargo +stable clippy --locked --workspace --all-targets -- -D warnings
-      - run: cargo +stable test --locked --workspace
-      - run: cargo +stable build --locked --release -p simumonde-core --no-default-features
-      - run: cargo +stable tree --locked -p simumonde-core --no-default-features
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - run: cargo +1.100.1 fmt --all -- --check
+      - run: cargo +1.100.1 check --locked --workspace --all-targets
+      - run: cargo +1.100.1 clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo +1.100.1 test --locked --workspace
+      - run: cargo +1.100.1 build --locked --release -p simumonde-core --no-default-features
+      - run: cargo +1.100.1 tree --locked -p simumonde-core --no-default-features

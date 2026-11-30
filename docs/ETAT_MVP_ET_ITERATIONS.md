@@ -11,3 +11,8 @@ API Rust only, no ABI yet: internal strongly typed component, std-only, fixed-st
 admissions, command, ledger, liquidation-inventory, liquidation-losses, liquidation-plan, market-accounts, mods, payroll-solvency, places, render, render-stream, save, schema, snapshot, status, wage-arrears (all /api/v1/). Request/response contracts, save JSON v3 fields, journal, 24 Brave scenarios, full mapping of 320 tests and historical branch reconciliation remain pending.
 
 M01 not closed; M02–M07 and P01–P09 remain open; see ROADMAP.md. Next: review/import full reference, validate CI, port scheduler telemetry and RNG, map tests and contracts. Keep hourly schedule active.
+
+## M01/M02 follow-up
+Initial CI run 46453118176 failed at rustfmt on Linux (three formatting diffs); Windows/macOS cancelled by fail-fast. Corrected the reported diffs, disabled matrix fail-fast and pinned the observed stable toolchain 1.100.1 and checkout action commit. All Rust validation remains pending on new head until observed. MSRV 1.85 is declared but not validated yet.
+
+Legacy RNG: xorshift32, shifts 13/17/5; seed zero maps to one at construction; exact state restoration is intentionally separate (world save validation still pending). Seven historical seeds and eight transitions each (56), including high-bit values, generated using actual V0.4.126 World.rand(). Three Rust tests cover vectors, normalized fractions and state roundtrip; no cryptographic use. Native API only, zero third-party dependencies. No substitute RNG introduced to preserve legacy behavior. No claim of full-world parity, performance gain or validated state persistence. Original archive absent; historical branch reconciliation (104–118) still required per reference metadata. Scheduler telemetry remains next.

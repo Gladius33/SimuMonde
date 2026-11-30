@@ -3,6 +3,9 @@
 //! Selectable legacy-compatible population columns.
 //! No domain is enabled by default. `legacy-full` preserves the old API.
 
+#[cfg(any(feature = "physiology", feature = "social"))]
+pub mod needs;
+
 use simumonde_core::rng::LegacyRng;
 use std::mem::size_of;
 

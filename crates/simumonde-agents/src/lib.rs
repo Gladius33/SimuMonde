@@ -198,8 +198,8 @@ impl LegacyPopulation {
     /// Logical array payload, excluding Vec metadata, allocator and other world state.
     pub fn payload_bytes(&self) -> usize {
         let bytes = self.agent_ids.len() * size_of::<u32>()
-        + self.last_update.len() * size_of::<f64>()
-        + self.next_decision.len() * size_of::<f64>();
+            + self.last_update.len() * size_of::<f64>()
+            + self.next_decision.len() * size_of::<f64>();
         #[cfg(feature = "navigation")]
         let bytes = bytes
             + self.x.len() * size_of::<f32>()
@@ -230,9 +230,7 @@ impl LegacyPopulation {
             + self.wallet.len() * size_of::<u16>()
             + self.work_seconds.len() * size_of::<f32>();
         #[cfg(feature = "behavior")]
-        let bytes = bytes
-            + self.state.len() * size_of::<u8>()
-            + self.activity.len() * size_of::<u8>();
+        let bytes = bytes + self.state.len() + self.activity.len();
         bytes
     }
 

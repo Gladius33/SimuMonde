@@ -1,3 +1,5 @@
+#![cfg(feature = "legacy-full")]
+
 use simumonde_agents::{LegacyPopulation, MAX_AGENTS, ROUTE_CAP};
 
 #[test]

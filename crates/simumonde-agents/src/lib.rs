@@ -3,6 +3,8 @@
 //! Selectable legacy-compatible population columns.
 //! No domain is enabled by default. `legacy-full` preserves the old API.
 
+#[cfg(feature = "behavior")]
+pub mod decision;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod driver;
 #[cfg(any(feature = "physiology", feature = "social"))]

@@ -4,9 +4,9 @@
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M02-scheduled-world",
+  "rust_candidate": "M02-decision-selection",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": false,
+  "iteration_increment_pending_ci": true,
   "mvp_ready": false,
   "rust_tests_passed_per_platform": 24,
   "rust_ci_platforms": [
@@ -17,7 +17,7 @@
   "rust_ci_run": 46513597693,
   "rust_validated_head": "b79d3a08fde68062d4beae5bdfc3307783e3d93e",
   "rust_merge_commit": "5644c5d9102e6c7aa8650b647b0d6cd6ab524d19",
-  "reference_tests_duration_ms": 5328.721066,
+  "reference_tests_duration_ms": 4641.475453,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -39,5 +39,29 @@
   "world_needs_reference_checkpoints": 10,
   "world_needs_reference_calls": 60,
   "world_lod_test_agents": 100000,
-  "world_lod_test_ticks": 50
+  "world_lod_test_ticks": 50,
+  "original_reference_recovered": true,
+  "original_reference_sha256": "3c4e18b9ffb5698e69a991fc2956d98efa6ed9bfaa51b368e07f0bf23ae1efbb",
+  "migration_coverage": {
+    "functional_source_lines": {
+      "ported": null,
+      "total": null
+    },
+    "features": {
+      "ported": null,
+      "total": null
+    },
+    "behavioral_parity": {
+      "verified": null,
+      "total": null
+    },
+    "historical_tests": {
+      "verified": 0,
+      "partial": 11,
+      "unassessed": 309,
+      "total": 320
+    },
+    "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
+  },
+  "candidate_decision_reference_rows": 22
 }

@@ -22,11 +22,11 @@ M07: differential parity, reproduce 320 historical tests (or map each to equival
 
 ## 3. Phase P — sequential commercially usable domain releases
 
-Proposed sequence, subject to initial benchmark/customer evidence and owner confirmation for medical-first versus economy-first. Finish one bounded, validated product before expanding into the next. Cross-cutting improvements are allowed when they unblock the active product; optional modules are never required solely to satisfy the global roadmap.
+Proposed sequence, subject to initial benchmark/customer evidence and owner confirmation for medical-first versus economy-first. Finish one bounded, technically qualified product before expanding into the next. Cross-cutting improvements are allowed when they unblock the active product; optional modules are never required solely to satisfy the global roadmap.
 
 | Release | Domain | Minimal scope and optional composition |
 |---|---|---|
-| P01 | Medical simulation | physiology, anatomy, clinical scenarios, pathophysiology and interventions; optional trauma/biomechanics, thermodynamics, pharmacology, surgery, physics, medical event replay. No military/security/economy dependency. Start with a defined training use case, not a claim to model every human condition. |
+| P01 | Medical simulation | physiology, anatomy, clinical scenarios, pathophysiology and interventions; optional trauma/biomechanics, thermodynamics, pharmacology, surgery, physics, medical event replay. No military/security/economy dependency. Start with a defined simulation use case and explicit limitations, not a claim to model every human condition. Initial release is technical, without a requirement for prior clinical validation. |
 | P02 | Economic simulation | firms, households, finance, fiscal policy, markets, resources; optional society, logistics, territory. |
 | P03 | Territorial and mobility | geography, routing, traffic, infrastructure, logistics, resource flows; optional climate, economy. |
 | P04 | Social and demographic | population, relationships, institutions, behavior, migration; optional economics/health. |
@@ -47,12 +47,14 @@ Decision choices: reuse/integrate; wrap/adapt; port if authorized; independent c
 
 Default: typed native Rust API, semver and documented contracts; no guaranteed stable Rust binary ABI. Choose external boundary only when justified: versioned C ABI (extern C, repr(C), opaque handles, explicit allocator ownership, error codes, panic containment, thread safety, sizes/version negotiation, no Rust-layout objects across boundary); remote API (versioned schemas, authentication, rate limits, batching); isolated WASM/WIT plugins; FMI 3.x/FMU co-simulation where needed; shared memory only with explicit synchronization and proven performance need. C++ providers may require thin C shim or isolated process. ABI compatibility tests using independent clients on supported OS/architectures, header generation and layout checks. Model time/units, step/replay/checkpoint, tolerances, ownership and failure behavior in each contract. Prefer coarse-grained/batched data transfer. Do not force network calls inside numerical hot loops. Reference: https://doc.rust-lang.org/reference/items/external-blocks.html and https://fmi-standard.org/docs/3.0.2/.
 
-## 6. Per-domain commercial release gate
+## 6. Per-domain technical release gate / Critères de livraison technique
 
 - Defined use cases and explicit non-goals; working SDK/executable with example integration; independent build and composition CI, supported OS/architecture matrix, deterministic replay or documented numerical tolerance, regressions and fault tests.
-- Scientific validation appropriate to intended use: reference datasets, uncertainty/error bounds, reproducible scenarios and independent expert review where required; medical education/research only within validated scope, no diagnosis/treatment or regulatory claims without separate evidence and assessment.
+- Numerical and functional verification: reproducible scenarios, reference comparisons where available, documented assumptions, uncertainty/error bounds where established, and explicit model limitations. Do not equate numerical correctness with clinical validity.
+- Owner decision 2026-12-01 — P01: formal medical/clinical validation and independent healthcare-professional review are **not prerequisites for the initial technical release**. They may follow release if justified by a commercial or intended-use requirement. Release documentation must state the actual evidence and limitations; no claim of clinically validated training, diagnosis, treatment, or regulatory suitability without the corresponding evidence and assessment.
+- Décision du propriétaire du 01/12/2026 — P01 : la validation médicale ou clinique formelle et la revue par des professionnels de santé ne conditionnent pas la première release technique. Elles pourront être réalisées après livraison si un besoin commercial ou un usage le justifie. Les tests fonctionnels, numériques, de reproductibilité et de sécurité restent exigés ; aucune allégation clinique ou réglementaire non démontrée.
 - Benchmarks on CPU-only baseline and realistic workloads; target budgets defined per component, no fabricated speedups. Security review, SBOM, notices, license compatibility, release provenance/checksums, versioned docs/API/ABI, customer installation and support, upgrade/rollback.
-- Product-ready release and commercial rights are separate gates; the owner must decide licensing/business terms. Domain release does not imply full-platform MVP.
+- Technical release, commercial rights and validation for a specific intended use are separate gates; the owner must decide licensing/business terms. Domain release does not imply full-platform MVP.
 - Keep hourly automation active until full agreed MVP criteria, including actual local browser validation if required, are met. Increment historical iteration counter only for real verified development deliveries, not planning edits.
 
 ## 7. Current status / État réel

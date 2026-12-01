@@ -355,3 +355,88 @@ mod production_tests {
         assert_eq!(p, before);
     }
 }
+
+/// Compose sparse worker credits and farm output as one atomic transaction.
+impl FarmProduction {
+    pub fn credit_batch_and_produce(
+        &mut self,
+        credits: &mut [f32],
+        updates: &[WorkUpdate],
+    ) -> Result<Vec<(WorkCredit, u64)>, WorkError> {
+        let mut seen = std::collections::BTreeSet::new();
+        let mut staged = *self;
+        let mut results = Vec::with_capacity(updates.len());
+        for update in updates {
+            if !seen.insert(update.slot) {
+                return Err(WorkError);
+            }
+            let previous = *credits.get(update.slot).ok_or(WorkError)?;
+            results.push(staged.credit_and_produce(previous, update.frame)?);
+        }
+        for (update, (credit, _)) in updates.iter().zip(&results) {
+            credits[update.slot] = credit.remaining;
+        }
+        *self = staged;
+        Ok(results)
+    }
+}
+
+#[cfg(test)]
+mod farm_batch_tests {
+    use super::*;
+
+    fn frame() -> WorkFrame {
+        WorkFrame {
+            at_destination: true,
+            working: true,
+            employed: true,
+            workplace_open: true,
+            previous_working: true,
+            unchanged_goal: true,
+            inside_workplace: true,
+            goal_inside_workplace: true,
+            previous_arrived: true,
+            previous_inside_workplace: true,
+            elapsed: 1200.0,
+            direct_arrival_seconds: 0.0,
+        }
+    }
+
+    #[test]
+    fn shared_stock_ceiling_and_late_error_rollback() {
+        let mut farm = FarmProduction {
+            stock: 19_999,
+            produced: 0,
+        };
+        let mut credits = [10.0, 20.0];
+        let first = WorkUpdate {
+            slot: 0,
+            frame: frame(),
+        };
+        let second = WorkUpdate {
+            slot: 1,
+            frame: frame(),
+        };
+        let before = farm;
+        let bad = WorkUpdate { slot: 2, ..second };
+        assert_eq!(
+            farm.credit_batch_and_produce(&mut credits, &[first, bad]),
+            Err(WorkError)
+        );
+        assert_eq!(farm, before);
+        assert_eq!(
+            farm.credit_batch_and_produce(&mut credits, &[first, first]),
+            Err(WorkError)
+        );
+        assert_eq!(farm, before);
+        assert_eq!(credits, [10.0, 20.0]);
+        let result = farm
+            .credit_batch_and_produce(&mut credits, &[first, second])
+            .unwrap();
+        assert_eq!(result[0].1, 1);
+        assert_eq!(result[1].1, 0);
+        assert_eq!(farm.stock, 20_000);
+        assert_eq!(farm.produced, 1);
+        assert_eq!(credits, [10.0, 20.0]);
+    }
+}

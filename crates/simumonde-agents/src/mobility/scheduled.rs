@@ -14,6 +14,8 @@ pub enum ScheduleError {
     Speed,
     Observer,
     TickOverflow,
+    #[cfg(feature = "legacy-full")]
+    DecisionInput,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -26,6 +28,31 @@ pub struct MobilityTick {
     pub distant: usize,
     pub simulated: usize,
     pub travelling: usize,
+}
+
+/// Externally resolved market eligibility and service status for one slot.
+/// Building geometry and queue membership are checked by the owner.
+#[cfg(feature = "legacy-full")]
+#[derive(Debug, Clone, Copy)]
+pub struct DecisionFrame {
+    pub places: crate::decision_transaction::DecisionPlaces,
+    pub current_market: crate::decision_transaction::Place,
+    pub market_open: bool,
+    pub market_has_stock: bool,
+    pub market_accessible: bool,
+    pub food_waiting: bool,
+}
+
+#[cfg(feature = "legacy-full")]
+impl DecisionFrame {
+    fn valid(self) -> bool {
+        self.current_market.valid()
+            && self.places.park.valid()
+            && [self.places.workplace, self.places.clinic, self.places.food]
+                .into_iter()
+                .flatten()
+                .all(crate::decision_transaction::Place::valid)
+    }
 }
 
 /// Owns the population, grid, admission queues and logical clock.
@@ -116,9 +143,14 @@ impl MobilityWorld {
     /// prune admission requests, then advance only agents due at their LOD.
     /// Elapsed time is measured since each agent's own last update.
     pub fn step(&mut self, real_seconds: f64, speed: f64) -> Result<MobilityTick, ScheduleError> {
-        self.step_inner(real_seconds, speed, |p, slot, time, _| {
-            p.last_update[slot] = time;
-        })
+        self.step_inner(
+            real_seconds,
+            speed,
+            |_, _, _| {},
+            |p, slot, time, _| {
+                p.last_update[slot] = time;
+            },
+        )
     }
 
     /// Compose movement with the selected abstract needs, using the final
@@ -129,22 +161,121 @@ impl MobilityWorld {
         real_seconds: f64,
         speed: f64,
     ) -> Result<MobilityTick, ScheduleError> {
-        self.step_inner(real_seconds, speed, |p, slot, time, outcome| {
-            let context = crate::needs::ActivityContext {
-                resting_at_destination: outcome.at_destination
-                    && p.activity[slot] == crate::decision::Activity::Rest as u8,
-                socialising_at_destination: outcome.at_destination
-                    && p.activity[slot] == crate::decision::Activity::Social as u8,
-            };
-            p.advance_needs(slot, time, context)
-                .expect("validated owned slot and monotonic clock");
-        })
+        self.step_inner(
+            real_seconds,
+            speed,
+            |_, _, _| {},
+            |p, slot, time, outcome| {
+                let context = crate::needs::ActivityContext {
+                    resting_at_destination: outcome.at_destination
+                        && p.activity[slot] == crate::decision::Activity::Rest as u8,
+                    socialising_at_destination: outcome.at_destination
+                        && p.activity[slot] == crate::decision::Activity::Social as u8,
+                };
+                p.advance_needs(slot, time, context)
+                    .expect("validated owned slot and monotonic clock");
+            },
+        )
+    }
+
+    /// Integrate autonomous decisions before movement and needs. The caller
+    /// resolves economic eligibility; cancelled food requests are reported.
+    #[cfg(feature = "legacy-full")]
+    pub fn step_with_decisions(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        cancelled_food: &mut Vec<usize>,
+    ) -> Result<MobilityTick, ScheduleError> {
+        if frames.len() != self.mobility.population.count()
+            || !frames.iter().copied().all(DecisionFrame::valid)
+        {
+            return Err(ScheduleError::DecisionInput);
+        }
+        let mut cancelled = Vec::new();
+        let stats = self.step_inner(
+            real_seconds,
+            speed,
+            |m, slot, now| {
+                use crate::decision::{DecisionGateContext, JourneyStatus};
+                use crate::decision_transaction::RouteProposal;
+                let input = frames[slot];
+                let p = &mut m.population;
+                let from = [f64::from(p.x[slot]), f64::from(p.y[slot])];
+                let dx = from[0] - f64::from(p.goal_x[slot]);
+                let dy = from[1] - f64::from(p.goal_y[slot]);
+                let inside = |place: crate::decision_transaction::Place| {
+                    (place.x..=place.x + place.width).contains(&from[0])
+                        && (place.y..=place.y + place.height).contains(&from[1])
+                };
+                let gate = DecisionGateContext {
+                    current_activity: p.activity[slot],
+                    health: p.health[slot],
+                    hunger: p.hunger[slot],
+                    energy: p.energy[slot],
+                    employed: p.jobs[slot] > 0,
+                    workplace_open: input.places.workplace.is_some(),
+                    clinic_open: input.places.clinic.is_some(),
+                    market_open: input.market_open,
+                    alternative_market: input.places.alternative_market_exists,
+                    market_has_stock: input.market_has_stock,
+                    market_accessible: input.market_accessible,
+                    food_possible: input.places.food.is_some(),
+                    inside_clinic: input.places.clinic.is_some_and(inside),
+                    inside_market: inside(input.current_market),
+                    food_waiting: input.food_waiting,
+                    journey: JourneyStatus {
+                        route_count: p.route_count[slot],
+                        route_cursor: p.route_cursor[slot],
+                        distance_squared: dx * dx + dy * dy,
+                    },
+                    deadline_reached: now >= p.next_decision[slot],
+                };
+                if !gate.should_redecide() {
+                    return;
+                }
+                let mut places = input.places;
+                places.has_admission_request = m.occupancy.has_waiting(slot as u32);
+                let road = &m.road;
+                let effect = p
+                    .decide_agent(slot, now, places, |goal| {
+                        road.plan(from, goal.map(f64::from))
+                            .ok()
+                            .map(|route| RouteProposal {
+                                count: route.count,
+                                nodes: route.nodes,
+                                distance: route.distance,
+                            })
+                    })
+                    .expect("validated owned decision geometry and clock");
+                if effect.cancel_admission {
+                    m.occupancy.cancel(slot as u32);
+                }
+                if effect.cancel_food_wait {
+                    cancelled.push(slot);
+                }
+            },
+            |p, slot, now, outcome| {
+                let context = crate::needs::ActivityContext {
+                    resting_at_destination: outcome.at_destination
+                        && p.activity[slot] == crate::decision::Activity::Rest as u8,
+                    socialising_at_destination: outcome.at_destination
+                        && p.activity[slot] == crate::decision::Activity::Social as u8,
+                };
+                p.advance_needs(slot, now, context)
+                    .expect("validated owned slot and monotonic clock");
+            },
+        )?;
+        *cancelled_food = cancelled;
+        Ok(stats)
     }
 
     fn step_inner(
         &mut self,
         real_seconds: f64,
         speed: f64,
+        mut before: impl FnMut(&mut Mobility, usize, f64),
         mut after: impl FnMut(&mut LegacyPopulation, usize, f64, crate::movement::MovementOutcome),
     ) -> Result<MobilityTick, ScheduleError> {
         if !real_seconds.is_finite() {
@@ -213,11 +344,16 @@ impl MobilityWorld {
                 radius: 0.6,
                 cell_limit: 32,
             };
+            before(m, slot, time);
             let step = m
                 .advance(slot, frame)
                 .expect("validated owned movement frame");
             after(&mut m.population, slot, time, step.outcome);
             self.moving[slot] = step.outcome.moving;
+            #[cfg(feature = "behavior")]
+            {
+                m.population.state[slot] = u8::from(step.outcome.moving);
+            }
             stats.simulated += 1;
             stats.travelling += usize::from(step.outcome.moving);
         }
@@ -296,6 +432,55 @@ mod tests {
         world.set_observer([1000.0, 1000.0]).unwrap();
         assert_eq!(world.step(0.0, 1.0).unwrap().tick, 1);
         assert_eq!(world.time(), 28_800.0);
+    }
+
+    #[cfg(feature = "legacy-full")]
+    #[test]
+    fn decisions_run_before_motion_only_for_due_slots() {
+        use crate::decision_transaction::{DecisionPlaces, Place};
+        let mut p = LegacyPopulation::new(2, 1).unwrap();
+        p.x.copy_from_slice(&[100.0, 1000.0]);
+        p.y.fill(100.0);
+        p.health.fill(20);
+        let m = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        let mut world = MobilityWorld::from_initial_mobility(m);
+        world.set_observer([100.0, 100.0]).unwrap();
+        let place = Place {
+            x: 120.0,
+            y: 90.0,
+            width: 40.0,
+            height: 40.0,
+        };
+        let input = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: Some(place),
+                food: None,
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        let mut cancelled = Vec::new();
+        assert_eq!(
+            world.step_with_decisions(0.1, 1.0, &[input], &mut cancelled),
+            Err(ScheduleError::DecisionInput)
+        );
+        assert_eq!(world.tick(), 0);
+        world
+            .step_with_decisions(0.1, 1.0, &[input; 2], &mut cancelled)
+            .unwrap();
+        let p = world.mobility().population();
+        assert_eq!(p.activity(), &[5, 5]);
+        assert!(p.x()[0] > 100.0);
+        assert!(p.next_decision().iter().all(|&t| t > 28_801.2));
+        assert_eq!(p.state()[0], 1);
     }
 
     #[cfg(feature = "legacy-full")]

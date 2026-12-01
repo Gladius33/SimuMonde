@@ -14,7 +14,7 @@ pub struct Place {
 }
 
 impl Place {
-    fn valid(self) -> bool {
+    pub(crate) fn valid(self) -> bool {
         self.x >= 0.0
             && self.y >= 0.0
             && self.width > 0.0

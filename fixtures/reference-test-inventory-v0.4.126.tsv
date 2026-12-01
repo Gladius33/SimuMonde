@@ -287,7 +287,7 @@ id	status	evidence	title
 286	partial	crates/simumonde-agents/tests/reference_spatial.rs#bounded_allocation_and_saturation	spatial allocation reported separately and included in total
 287	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index	grid keys remain bounded at map edges
 288	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	unaffordable hunger does not replan every tick
-289	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	medical priority suppresses lower priority urgent replanning
+289	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled.rs#decisions_run_before_motion_only_for_due_slots	medical priority suppresses lower priority urgent replanning
 290	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	spatial counters distinguish budget exhaustion from geometric blocking
 291	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	density counts occupancy after moving across cells
 292	unassessed	-	profiling is opt-in, resettable and does not change saved state

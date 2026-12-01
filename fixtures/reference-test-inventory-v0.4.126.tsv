@@ -68,7 +68,7 @@ id	status	evidence	title
 67	unassessed	-	public array edits and restored saves never reuse stale counts; exception clears cache
 68	unassessed	-	employment transition protects accrued work and retains former employer claims
 69	unassessed	-	solvency agrees with independent reserves after mutations and restore
-70	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
+70	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages;crates/simumonde-agents/src/wage.rs#workers_share_cash_and_subsidy_budget	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
 71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
 72	unassessed	-	aide alimentaire ciblée, ménage prioritaire et conservation
 73	unassessed	-	refus atomique, plafond, réserve et ancienne sauvegarde

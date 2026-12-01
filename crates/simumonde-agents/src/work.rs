@@ -251,7 +251,10 @@ mod batch_tests {
         assert_eq!(accrue_batch(&mut credits, &[valid, valid]), Err(WorkError));
         assert_eq!(credits, before);
         let invalid = WorkUpdate { slot: 2, ..valid };
-        assert_eq!(accrue_batch(&mut credits, &[valid, invalid]), Err(WorkError));
+        assert_eq!(
+            accrue_batch(&mut credits, &[valid, invalid]),
+            Err(WorkError)
+        );
         assert_eq!(credits, before);
     }
 }

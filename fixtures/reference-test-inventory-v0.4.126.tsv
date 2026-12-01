@@ -6,15 +6,15 @@ id	status	evidence	title
 5	unassessed	-	clock commits economic boundary without periodic autosave
 6	unassessed	-	economic commit failure blocks HTTP and stops clock
 7	unassessed	-	four simulated days: autonomous wages, purchases, care and monetary balance
-8	unassessed	-	distant worker accounts for multiple completed wage periods
-9	unassessed	-	direct arrival credits only time remaining after travel
+8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	distant worker accounts for multiple completed wage periods
+9	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	direct arrival credits only time remaining after travel
 10	unassessed	-	food access diagnostics partitions hungry residents without mutation
 11	unassessed	-	detailed food navigation partitions routes and movement without mutation
 12	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	worker keeps existing workplace destination while present and eligible
-13	unassessed	-	outside worker earns only after direct arrival inside assigned building
-14	unassessed	-	work at a destination outside the assigned building earns no credit
-15	unassessed	-	blocked final approach cannot earn fractional arrival credit
-16	unassessed	-	fractional arrival credit survives JSON v3 round trip
+13	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	outside worker earns only after direct arrival inside assigned building
+14	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	work at a destination outside the assigned building earns no credit
+15	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	blocked final approach cannot earn fractional arrival credit
+16	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	fractional arrival credit survives JSON v3 round trip
 17	unassessed	-	closed workplace redirects even unreachable workers and converts earned fraction to debt
 18	unassessed	-	periodic production and wholesale deliveries respect closures after restore
 19	unassessed	-	eligible commercial outlet enters irreversible liquidation without monetary mutation

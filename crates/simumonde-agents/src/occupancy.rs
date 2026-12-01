@@ -321,9 +321,7 @@ impl Occupancy {
             return Err(OccupancyError::Geometry);
         }
         Ok(!self.buildings.iter().any(|b| {
-            b.count >= b.limit
-                && !b.rectangle.contains(from)
-                && b.rectangle.intersects(from, to)
+            b.count >= b.limit && !b.rectangle.contains(from) && b.rectangle.intersects(from, to)
         }))
     }
 

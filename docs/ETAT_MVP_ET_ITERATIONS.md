@@ -104,3 +104,14 @@ Reference V0.4.126 SHA-256 checked again. Generated eleven observations by calli
 
 
 Validation: iteration 141 merged as `f2b86bb8e9fc2afb702a37b89a08996b32e8148f` after successful [CI 46624016645](https://github.com/Gladius33/SimuMonde/actions/runs/46624016645). Initial rustfmt-only failure corrected. Three OS jobs succeeded; Linux logs confirm all three primary movement tests. 47 workspace tests per platform, 42 partial historical links, 278 unassessed, zero certified full. Reference 11 fixture cases recorded above; collision/admission orchestration remains pending. Next detour fixture and generator are prepared in commit b916d6af61d40ea55bba72f6127ce737d1d62a07 (branch prep-detour-reference-142), nine actual observations; cherry-pick only that preparation commit into the next candidate. No full-world parity or performance claim.
+
+## Candidate 142 — bounded forward detours
+
+Reused the prepared nine-case fixture from commit b916d6af61d40ea55bba72f6127ce737d1d62a07. V0.4.126 archive SHA-256 verified against sidecar; actual full Node test suite 320/320 passed (5149.420926 ms). The nine fixture rows were regenerated with actual World._agentStep and controlled collision responses. Ported phase/slot eligibility, alternating sides, 45-degree and steeper forward movement, refusal-specific attempt limits, closed-road and final-arrival guards, callback-based admission. Two Rust tests added; local Cargo unavailable; CI pending. Full movement transaction, real gate orchestration and metrics still pending. No new dependency or license. Official iteration 141 until CI and merge.
+
+
+Validation: iteration 142 merged as `16930673976f906c8cf9bc8153fc3f83af6d05fe` after successful [CI 46627057704](https://github.com/Gladius33/SimuMonde/actions/runs/46627057704). All three OS jobs passed; Linux logs confirm both detour tests and 49 workspace tests. Full historical suite rerun 320/320, nine actual detour observations reproduced. Historical inventory: 47 partial, 273 unassessed, zero certified full. No full-world parity or performance claim.
+
+## Candidate 143 — occupancy reconstruction and incidental requests
+
+Nine actual historical trace rows, 34 historical occupancy tests passed, two Rust tests added. Derived counts rebuilt atomically from the spatial grid; incidental admission requests cancelled outside the 40 m margin, destination requests retained; reference area-based capacity and read-only gate. Candidate developed concurrently with 142, then integrated into the latest main tree before requalification. No additional dependencies; official counter remains 142 until validated merge.

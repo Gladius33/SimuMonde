@@ -160,12 +160,12 @@ id	status	evidence	title
 159	unassessed	-	occupancy reconstructed from v3 and report does not mutate save
 160	unassessed	-	world movement refuses entry into saturated building
 161	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index	allocation-free rectangle count matches exact candidates including boundaries and clamped cells
-162	unassessed	-	incremental occupancy matches full reconstruction across overlapping rectangles
-163	unassessed	-	saturation index tracks overlapping buildings and rebuilds
+162	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incremental occupancy matches full reconstruction across overlapping rectangles
+163	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	saturation index tracks overlapping buildings and rebuilds
 164	unassessed	-	empty occupancy and exterior movements preserve counts
-165	unassessed	-	saturated building rejects swept crossing even with both endpoints outside
+165	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate	saturated building rejects swept crossing even with both endpoints outside
 166	unassessed	-	swept admission opens immediately after departure and handles overlapping full places
-167	unassessed	-	capacity depends on building use and explicit limits override defaults
+167	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate	capacity depends on building use and explicit limits override defaults
 168	unassessed	-	zero capacity closes admission while existing occupants may leave; invalid limits fail closed
 169	unassessed	-	dynamic capacity persists, restores defaults and leaves occupants free to exit
 170	unassessed	-	invalid dynamic capacities and duplicate saved overrides rejected
@@ -185,7 +185,7 @@ id	status	evidence	title
 184	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO prunes consecutive expired nodes and restores head
 185	unassessed	-	sparse admission fast path still blocks a later saturated building
 186	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	direct queue traversal handles alternating expired nodes and empty diagnostics
-187	unassessed	-	incidental requests are cancelled after moving away but destination requests survive
+187	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incidental requests are cancelled after moving away but destination requests survive
 188	partial	crates/simumonde-agents/tests/reference_occupancy.rs#historical_multi_building_trace	reverse admission index tracks multiple queues, renewal, expiry and closure
 189	unassessed	-	reverse index survives rejected restore and cancels all memberships
 190	unassessed	-	reverse index promotes and demotes singleton including index zero
@@ -293,18 +293,18 @@ id	status	evidence	title
 292	unassessed	-	profiling is opt-in, resettable and does not change saved state
 293	partial	crates/simumonde-agents/tests/reference_spatial.rs#bounded_allocation_and_saturation	cell admission prevents new overcrowding and allows departures
 294	unassessed	-	distant LOD cannot add occupants to a saturated cell
-295	unassessed	-	blocked distant agent can take a deterministic forward detour
-296	unassessed	-	detour decisions survive save restoration without extra state
+295	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked distant agent can take a deterministic forward detour
+296	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	detour decisions survive save restoration without extra state
 297	unassessed	-	blocked agents defer alternate searches on staggered LOD phases
 298	partial	crates/simumonde-agents/tests/reference_movement.rs#arrival_and_conservative_idle_time	arrival metric counts crossing into final activity radius, not repeated presence
 299	unassessed	-	arrival counters classify activity and remain outside saves
 300	unassessed	-	waiting time counts blocked agents without counting destination presence
 301	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	distributed junction access is bounded, stable and spreads traffic
 302	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	junction distribution retains exact geometry on closed network and survives save
-303	unassessed	-	blocked intermediate junction allows a forward detour within 18 metres
+303	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked intermediate junction allows a forward detour within 18 metres
 304	unassessed	-	final blocked moves partition by primary refusal, including food activity
-305	unassessed	-	steep sidestep escapes a real overlapping neighbour while progressing
-306	unassessed	-	steep sidesteps remain disabled on closed networks
+305	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidestep escapes a real overlapping neighbour while progressing
+306	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidesteps remain disabled on closed networks
 307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims
 308	unassessed	-	recruitment respects closures, empty stocks and protected work
 309	unassessed	-	partial wages accrue claims, survive reassignment and restore, then settle without minting

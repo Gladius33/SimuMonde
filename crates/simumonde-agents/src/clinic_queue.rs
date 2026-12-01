@@ -157,3 +157,68 @@ mod tests {
         assert_eq!(q.waiting().get(&0), Some(&1.0));
     }
 }
+
+/// Restore the clinic queue without losing its original waiting timestamps.
+impl ClinicQueue {
+    pub fn restore_waiting(
+        &mut self,
+        population: usize,
+        now: f64,
+        entries: &[(usize, f64)],
+    ) -> Result<(), ClinicError> {
+        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 4.0
+        {
+            return Err(ClinicError);
+        }
+        let mut staged = BTreeMap::new();
+        for &(slot, since) in entries {
+            if slot >= population
+                || !since.is_finite()
+                || since < 0.0
+                || since > now
+                || staged.insert(slot, since).is_some()
+            {
+                return Err(ClinicError);
+            }
+        }
+        self.waiting = staged;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod checkpoint_tests {
+    use super::*;
+
+    #[test]
+    fn restored_wait_retains_ordinary_reservation_and_atomicity() {
+        let mut queue = ClinicQueue::default();
+        queue
+            .restore_waiting(2, 60.0, &[(0, 0.0), (1, 59.0)])
+            .unwrap();
+        let before = queue.waiting().clone();
+        for entries in [
+            vec![(0, 1.0), (0, 2.0)],
+            vec![(2, 1.0)],
+            vec![(1, f64::INFINITY)],
+            vec![(1, 61.0)],
+            vec![(1, -1.0)],
+        ] {
+            assert_eq!(queue.restore_waiting(2, 60.0, &entries), Err(ClinicError));
+            assert_eq!(queue.waiting(), &before);
+        }
+        let candidates = [
+            ClinicCandidate {
+                slot: 0,
+                health: 40,
+            },
+            ClinicCandidate {
+                slot: 1,
+                health: 20,
+            },
+        ];
+        let report = queue.serve(61.2, 60.0, 1, 2, 1, &candidates).unwrap();
+        assert_eq!(report.treated, [0]);
+        assert_eq!(queue.waiting().get(&1), Some(&59.0));
+    }
+}

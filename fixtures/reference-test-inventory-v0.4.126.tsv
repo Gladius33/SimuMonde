@@ -6,7 +6,7 @@ id	status	evidence	title
 5	unassessed	-	clock commits economic boundary without periodic autosave
 6	unassessed	-	economic commit failure blocks HTTP and stops clock
 7	unassessed	-	four simulated days: autonomous wages, purchases, care and monetary balance
-8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace;crates/simumonde-agents/src/wage.rs#work_batch_is_atomic_on_overflow	distant worker accounts for multiple completed wage periods
+8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace;crates/simumonde-agents/src/wage.rs#work_batch_is_atomic_on_overflow;crates/simumonde-agents/src/work.rs#sparse_batch_preserves_order_and_untouched_columns	distant worker accounts for multiple completed wage periods
 9	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	direct arrival credits only time remaining after travel
 10	unassessed	-	food access diagnostics partitions hungry residents without mutation
 11	unassessed	-	detailed food navigation partitions routes and movement without mutation

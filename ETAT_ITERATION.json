@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 157,
+  "iteration": 158,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M04-shared-payroll",
+  "rust_candidate": "M04-work-credit-batch",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 77,
+  "rust_tests_passed_per_platform": 79,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46752406786,
-  "rust_validated_head": "5b85d2022ccdc9676db60d0665fb9e8d68d48037",
-  "rust_merge_commit": "a2cc92d996237aa48594da95caf2ffbacb25ce36",
+  "rust_ci_run": 46753023813,
+  "rust_validated_head": "045bb62d8c4f2602b36aa33d921f871c542211a7",
+  "rust_merge_commit": "41f7f3799ecf08bfaa1f41e1f11e20ece4e9c64e",
   "reference_tests_duration_ms": 4425.663386,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -98,6 +98,6 @@
   "reference_service_payroll_tests_passed": 41,
   "reference_service_payroll_duration_ms": 392.370629,
   "reference_latest_reverified": true,
-  "reference_original_reverified_this_delivery": false,
+  "reference_original_reverified_this_delivery": true,
   "shared_payroll_reference_rows": 1
 }

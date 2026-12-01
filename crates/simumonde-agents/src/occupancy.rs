@@ -441,7 +441,11 @@ mod occupancy_checkpoint_tests {
         assert_eq!(occupancy.waiting_places(1).collect::<Vec<_>>(), [0]);
         let mut invalid = snapshot.clone();
         invalid[0].limit = 0;
-        assert!(occupancy.restore_checkpoint(&invalid, &[1.0; 3], &[5.0; 3], 7.0).is_err());
+        assert!(
+            occupancy
+                .restore_checkpoint(&invalid, &[1.0; 3], &[5.0; 3], 7.0)
+                .is_err()
+        );
         assert_eq!(occupancy.checkpoint(), snapshot);
         assert_eq!(occupancy.counts().collect::<Vec<_>>(), [1]);
     }

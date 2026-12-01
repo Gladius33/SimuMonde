@@ -6,7 +6,7 @@
   "reference_tests_passed": 320,
   "rust_candidate": "M03-admission-fifo",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": false,
+  "iteration_increment_pending_ci": true,
   "mvp_ready": false,
   "rust_tests_passed_per_platform": 35,
   "rust_ci_platforms": [
@@ -69,5 +69,18 @@
   "decision_transaction_reference_rows": 10,
   "admission_reference_rows": 20,
   "reference_occupancy_tests_passed": 34,
-  "reference_occupancy_duration_ms": 215.540088
+  "reference_occupancy_duration_ms": 215.540088,
+  "pending_candidate": {
+    "iteration": 138,
+    "scope": "M03-multi-building-occupancy",
+    "occupancy_reference_rows": 18,
+    "rust_tests_added": 3,
+    "ci_verified": false,
+    "migration_candidate": {
+      "verified": 0,
+      "partial": 28,
+      "unassessed": 292,
+      "total": 320
+    }
+  }
 }

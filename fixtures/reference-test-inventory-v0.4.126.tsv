@@ -70,8 +70,8 @@ id	status	evidence	title
 69	unassessed	-	solvency agrees with independent reserves after mutations and restore
 70	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages;crates/simumonde-agents/src/wage.rs#workers_share_cash_and_subsidy_budget	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
 71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
-72	unassessed	-	aide alimentaire ciblée, ménage prioritaire et conservation
-73	unassessed	-	refus atomique, plafond, réserve et ancienne sauvegarde
+72	partial	crates/simumonde-agents/src/food_queue.rs#household_and_targeted_aid_preserve_cash	aide alimentaire ciblée, ménage prioritaire et conservation
+73	partial	crates/simumonde-agents/src/food_queue.rs#invalid_purchase_is_atomic_and_service_has_hunger_floor	refus atomique, plafond, réserve et ancienne sauvegarde
 74	unassessed	-	emergency alternative is funded once, preserves treasury floor and survives restore
 75	unassessed	-	emergency alternative respects administrative closures, supply and public reserve
 76	unassessed	-	existing suspended alternative receives exact restart capital, not repeated after restore
@@ -80,7 +80,7 @@ id	status	evidence	title
 79	unassessed	-	rescue budget is optional in old saves and rejects malformed values
 80	unassessed	-	generic layoff isolates firms, preserves accrued work and claims
 81	unassessed	-	generic recruitment respects reserve, closure, health and limit
-82	unassessed	-	entraide ménage et achat atomique sans création monétaire
+82	partial	crates/simumonde-agents/src/food_queue.rs#household_and_targeted_aid_preserve_cash	entraide ménage et achat atomique sans création monétaire
 83	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	salaires entreprise, subvention explicite et insolvabilité
 84	unassessed	-	migration v3 et conservation après simulation et restauration
 85	unassessed	-	transport HTTP réel : commandes, snapshot autoritaire, ressources et refus de chargement local
@@ -275,7 +275,7 @@ id	status	evidence	title
 274	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	stale commercial queue cannot suppress a decision outside the market
 275	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed market cancels waiting and suspends sales across restoration, reopening resumes
 276	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	closed clinic suspends care and releases destination even before decision expiry
-277	unassessed	-	independent provider accounts and household purchase conserve money
+277	verified	crates/simumonde-agents/src/food_queue.rs#historical_purchase_planner	independent provider accounts and household purchase conserve money
 278	unassessed	-	wholesale plans preserve inventory and cash and reject malformed accounts
 279	unassessed	-	market account view follows legacy fields and restored cash without duplication
 280	unassessed	-	additional market capital, wholesale and purchases preserve independent balances and restore

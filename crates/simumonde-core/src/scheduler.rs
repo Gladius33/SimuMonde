@@ -173,3 +173,63 @@ impl Scheduler {
         Ok(count)
     }
 }
+
+/// Portable scheduler checkpoint. Host-clock timestamps and profiling samples
+/// are deliberately not persisted: they are local to the running process.
+impl Scheduler {
+    pub fn checkpoint(&self) -> Counters {
+        self.counters
+    }
+
+    /// Restore a checkpoint against a new host clock without simulating
+    /// downtime. Invalid checkpoint data leaves the scheduler untouched.
+    pub fn restore_checkpoint(&mut self, saved: Counters, now: f64) -> Result<(), Error> {
+        if !now.is_finite() {
+            return Err(Error::InvalidTimestamp);
+        }
+        if !saved.debt_ms.is_finite()
+            || !(0.0..=self.config.max_debt_ms).contains(&saved.debt_ms)
+            || !saved.dropped_ms.is_finite()
+            || saved.dropped_ms < 0.0
+            || saved.last_batch > self.config.max_catch_up
+            || u64::from(saved.last_batch) > saved.ticks
+            || saved.catch_up_events > saved.ticks / 2
+        {
+            return Err(Error::InvalidConfig);
+        }
+        self.counters = saved;
+        self.last_now = Some(now);
+        self.samples.clear();
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod checkpoint_tests {
+    use super::*;
+
+    #[test]
+    fn restore_keeps_debt_but_does_not_count_downtime() {
+        let mut original = Scheduler::new(Config::default()).unwrap();
+        original.advance(0.0, false, |_| {}).unwrap();
+        original.advance(650.0, false, |_| {}).unwrap();
+        let saved = original.checkpoint();
+        assert_eq!(saved.ticks, 4);
+        assert_eq!(saved.debt_ms, 250.0);
+        let mut restored = Scheduler::new(Config::default()).unwrap();
+        restored.restore_checkpoint(saved, 50_000.0).unwrap();
+        assert_eq!(restored.checkpoint(), saved);
+        let invalid = Counters {
+            debt_ms: f64::NAN,
+            ..saved
+        };
+        assert_eq!(
+            restored.restore_checkpoint(invalid, 60_000.0),
+            Err(Error::InvalidConfig)
+        );
+        assert_eq!(restored.checkpoint(), saved);
+        assert_eq!(restored.advance(50_050.0, false, |_| {}), Ok(3));
+        assert_eq!(original.advance(700.0, false, |_| {}), Ok(3));
+        assert_eq!(restored.checkpoint(), original.checkpoint());
+    }
+}

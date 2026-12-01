@@ -612,3 +612,65 @@ mod wholesale_tests {
         assert_eq!((m, s), before);
     }
 }
+
+/// Restore a food queue from a saved simulation checkpoint.
+/// Validate the complete snapshot before replacing any existing state.
+impl FoodQueue {
+    pub fn restore_waiting(
+        &mut self,
+        population: usize,
+        now: f64,
+        entries: &[(usize, f64)],
+    ) -> Result<(), FoodError> {
+        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 8.0
+        {
+            return Err(FoodError);
+        }
+        let mut staged = BTreeMap::new();
+        for &(slot, since) in entries {
+            if slot >= population
+                || !since.is_finite()
+                || since < 0.0
+                || since > now
+                || staged.insert(slot, since).is_some()
+            {
+                return Err(FoodError);
+            }
+        }
+        self.waiting = staged;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod checkpoint_tests {
+    use super::*;
+
+    #[test]
+    fn restored_food_wait_preserves_fifo_and_rejects_bad_snapshot() {
+        let mut queue = FoodQueue::default();
+        queue
+            .restore_waiting(3, 10.0, &[(2, 1.0), (0, 5.0)])
+            .unwrap();
+        let before = queue.waiting().clone();
+        for entries in [
+            vec![(0, 1.0), (0, 2.0)],
+            vec![(3, 1.0)],
+            vec![(1, f64::NAN)],
+            vec![(1, 11.0)],
+            vec![(1, -1.0)],
+        ] {
+            assert_eq!(queue.restore_waiting(3, 10.0, &entries), Err(FoodError));
+            assert_eq!(queue.waiting(), &before);
+        }
+        let frame = FoodFrame {
+            now: 10.15,
+            previous: 10.0,
+            tick: 0,
+            population: 3,
+        };
+        let report = queue.serve(frame, &[0, 1, 2], |_| true).unwrap();
+        assert_eq!(report.served, [2]);
+        assert_eq!(queue.waiting().get(&0), Some(&5.0));
+    }
+}

@@ -133,9 +133,10 @@ impl RoadNetwork {
     }
 
     pub fn blocked_leg(&self, from: [f64; 2], to: [f64; 2]) -> bool {
-        ROAD_EDGES.iter().zip(self.closed).any(|(&(a, b), closed)| {
-            closed && crosses(from, to, usize::from(a), usize::from(b))
-        })
+        ROAD_EDGES
+            .iter()
+            .zip(self.closed)
+            .any(|(&(a, b), closed)| closed && crosses(from, to, usize::from(a), usize::from(b)))
     }
 
     /// Dijkstra with strict relaxation and ascending node tie-breaking.
@@ -210,13 +211,7 @@ impl RoadNetwork {
         (0..N).filter(|&i| clear(i)).collect()
     }
 
-    fn search(
-        &self,
-        from: [f64; 2],
-        to: [f64; 2],
-        starts: &[usize],
-        ends: &[usize],
-    ) -> Vec<u8> {
+    fn search(&self, from: [f64; 2], to: [f64; 2], starts: &[usize], ends: &[usize]) -> Vec<u8> {
         let mut best = f64::INFINITY;
         let mut path = Vec::new();
         for &u in starts {
@@ -294,7 +289,10 @@ impl RoadNetwork {
                 ROAD_NODES[usize::from(pair[1])],
             );
         }
-        metres += distance(to, ROAD_NODES[usize::from(*path.last().expect("nonempty path"))]);
+        metres += distance(
+            to,
+            ROAD_NODES[usize::from(*path.last().expect("nonempty path"))],
+        );
         route.distance = metres;
         Ok(route)
     }

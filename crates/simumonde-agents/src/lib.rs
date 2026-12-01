@@ -13,6 +13,8 @@ pub mod decision_transaction;
 pub mod driver;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod needs;
+#[cfg(feature = "economy")]
+pub mod work;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod world;
 

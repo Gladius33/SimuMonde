@@ -128,3 +128,7 @@ PR #21 merged (`3b022ecf36b7f2d99c1c72db40761fb5801f39f9`). CI 46632876356 passe
 ### Candidate 147 — selective dynamic road replanning
 
 Eight actual reference observations and two Rust tests. Stage affected routes before topology commit, preserve goals and unaffected routes and admission queues, retry unreachable routes on reopening. No causal world event orchestration yet. Reconciled with iteration 146; official counter remains 146 pending successful CI and merge.
+
+### Qualification confirmed — iteration 147
+
+PR #22 merged (`effa8071fa5e98581ea05f49041bc4506188165d`). Reconciled CI 46633268659 passed Linux, Windows and macOS: 59 Rust tests per platform including eight historical observations and invalid-change atomicity; nine selective profiles retained. Initial formatting failure corrected. Historical inventory remains unchanged; no full-test equivalence claimed.

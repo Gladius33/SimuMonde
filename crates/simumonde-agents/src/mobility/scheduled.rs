@@ -1,10 +1,10 @@
 //! Clocked navigation stage of the reference world, without services or economy.
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
+use crate::LegacyPopulation;
 use crate::movement::MovementError;
 use crate::occupancy::Rectangle;
 use crate::road::RoadNetwork;
-use crate::LegacyPopulation;
 use simumonde_core::lod::Lod;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -88,7 +88,10 @@ impl MobilityWorld {
         if !observer.into_iter().all(f64::is_finite) {
             return Err(ScheduleError::Observer);
         }
-        self.observer = [observer[0].clamp(0.0, 2400.0), observer[1].clamp(0.0, 1600.0)];
+        self.observer = [
+            observer[0].clamp(0.0, 2400.0),
+            observer[1].clamp(0.0, 1600.0),
+        ];
         Ok(())
     }
 
@@ -131,7 +134,10 @@ impl MobilityWorld {
         if !time.is_finite() {
             return Err(ScheduleError::Time);
         }
-        let tick = self.tick.checked_add(1).ok_or(ScheduleError::TickOverflow)?;
+        let tick = self
+            .tick
+            .checked_add(1)
+            .ok_or(ScheduleError::TickOverflow)?;
 
         let m = &mut self.mobility;
         // The owner never exposes mutable positions or routes. All grid and
@@ -176,7 +182,9 @@ impl MobilityWorld {
                 radius: 0.6,
                 cell_limit: 32,
             };
-            let step = m.advance(slot, frame).expect("validated owned movement frame");
+            let step = m
+                .advance(slot, frame)
+                .expect("validated owned movement frame");
             m.population.last_update[slot] = time;
             self.moving[slot] = step.outcome.moving;
             stats.simulated += 1;

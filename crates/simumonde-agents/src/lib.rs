@@ -11,10 +11,10 @@ pub mod decision;
 pub mod decision_transaction;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod driver;
-#[cfg(any(feature = "physiology", feature = "social"))]
-pub mod needs;
 #[cfg(feature = "economy")]
 pub mod food_queue;
+#[cfg(any(feature = "physiology", feature = "social"))]
+pub mod needs;
 #[cfg(feature = "economy")]
 pub mod work;
 #[cfg(any(feature = "physiology", feature = "social"))]

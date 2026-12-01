@@ -91,9 +91,8 @@ impl FoodQueue {
                 .then_with(|| rank(*a).cmp(&rank(*b)))
         });
         let rate = 20.0 / 3.0;
-        let budget = ((f.now * rate + 1e-7).floor()
-            - (f.previous * rate + 1e-7).floor())
-        .max(0.0) as usize;
+        let budget =
+            ((f.now * rate + 1e-7).floor() - (f.previous * rate + 1e-7).floor()).max(0.0) as usize;
         for i in order {
             if report.served.len() == budget {
                 break;
@@ -124,7 +123,10 @@ mod tests {
         let candidates: Vec<_> = (0..12).collect();
         let report = q.serve(f, &candidates, |_| true).unwrap();
         assert_eq!(report.served, [5, 6, 7, 8, 9, 10, 11, 0]);
-        assert_eq!(q.waiting().keys().copied().collect::<Vec<_>>(), [1, 2, 3, 4]);
+        assert_eq!(
+            q.waiting().keys().copied().collect::<Vec<_>>(),
+            [1, 2, 3, 4]
+        );
     }
 
     #[test]

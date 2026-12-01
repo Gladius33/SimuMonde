@@ -293,18 +293,18 @@ id	status	evidence	title
 292	unassessed	-	profiling is opt-in, resettable and does not change saved state
 293	partial	crates/simumonde-agents/tests/reference_spatial.rs#bounded_allocation_and_saturation	cell admission prevents new overcrowding and allows departures
 294	unassessed	-	distant LOD cannot add occupants to a saturated cell
-295	unassessed	-	blocked distant agent can take a deterministic forward detour
-296	unassessed	-	detour decisions survive save restoration without extra state
+295	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked distant agent can take a deterministic forward detour
+296	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	detour decisions survive save restoration without extra state
 297	unassessed	-	blocked agents defer alternate searches on staggered LOD phases
 298	partial	crates/simumonde-agents/tests/reference_movement.rs#arrival_and_conservative_idle_time	arrival metric counts crossing into final activity radius, not repeated presence
 299	unassessed	-	arrival counters classify activity and remain outside saves
 300	unassessed	-	waiting time counts blocked agents without counting destination presence
 301	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	distributed junction access is bounded, stable and spreads traffic
 302	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	junction distribution retains exact geometry on closed network and survives save
-303	unassessed	-	blocked intermediate junction allows a forward detour within 18 metres
+303	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked intermediate junction allows a forward detour within 18 metres
 304	unassessed	-	final blocked moves partition by primary refusal, including food activity
-305	unassessed	-	steep sidestep escapes a real overlapping neighbour while progressing
-306	unassessed	-	steep sidesteps remain disabled on closed networks
+305	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidestep escapes a real overlapping neighbour while progressing
+306	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidesteps remain disabled on closed networks
 307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims
 308	unassessed	-	recruitment respects closures, empty stocks and protected work
 309	unassessed	-	partial wages accrue claims, survive reassignment and restore, then settle without minting

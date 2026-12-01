@@ -342,11 +342,12 @@ pub struct ArrearsAccount {
 
 impl ArrearsAccount {
     fn pay_claim(&mut self, claim: &mut ArrearsClaim, limit: u64) -> u64 {
-        let amount = claim.due.min(self.cash).min(limit).min(u64::from(u16::MAX - claim.wallet));
-        if amount == 0
-            || self.wages_paid > MAX_SAFE - amount
-            || self.ledger_seq == MAX_SAFE
-        {
+        let amount = claim
+            .due
+            .min(self.cash)
+            .min(limit)
+            .min(u64::from(u16::MAX - claim.wallet));
+        if amount == 0 || self.wages_paid > MAX_SAFE - amount || self.ledger_seq == MAX_SAFE {
             return 0;
         }
         claim.wallet += amount as u16;
@@ -375,9 +376,10 @@ impl ArrearsAccount {
             return Err(WorkError);
         }
         let mut seen = std::collections::BTreeSet::new();
-        if claims.iter().any(|c| {
-            c.slot >= population || c.due > MAX_SAFE || !seen.insert(c.slot)
-        }) {
+        if claims
+            .iter()
+            .any(|c| c.slot >= population || c.due > MAX_SAFE || !seen.insert(c.slot))
+        {
             return Err(WorkError);
         }
         if liquidating || self.cash == 0 {
@@ -410,9 +412,8 @@ impl ArrearsAccount {
                     self.pay_claim(&mut claims[i], base);
                 }
             }
-            remaining.sort_by_key(|&(i, _)| {
-                (claims[i].slot + population - self.cursor) % population
-            });
+            remaining
+                .sort_by_key(|&(i, _)| (claims[i].slot + population - self.cursor) % population);
             for &(i, _) in remaining.iter() {
                 if self.cash == 0 {
                     break;

@@ -16,6 +16,8 @@ pub mod world;
 
 #[cfg(feature = "navigation")]
 pub mod admission;
+#[cfg(feature = "navigation")]
+pub mod occupancy;
 
 use simumonde_core::rng::LegacyRng;
 use std::mem::size_of;

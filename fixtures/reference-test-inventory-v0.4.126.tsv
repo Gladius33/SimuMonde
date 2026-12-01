@@ -186,7 +186,7 @@ id	status	evidence	title
 185	unassessed	-	sparse admission fast path still blocks a later saturated building
 186	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	direct queue traversal handles alternating expired nodes and empty diagnostics
 187	unassessed	-	incidental requests are cancelled after moving away but destination requests survive
-188	unassessed	-	reverse admission index tracks multiple queues, renewal, expiry and closure
+188	partial	crates/simumonde-agents/tests/reference_occupancy.rs#historical_multi_building_trace	reverse admission index tracks multiple queues, renewal, expiry and closure
 189	unassessed	-	reverse index survives rejected restore and cancels all memberships
 190	unassessed	-	reverse index promotes and demotes singleton including index zero
 191	unassessed	-	multi-queue traversal cancels every membership after demotion

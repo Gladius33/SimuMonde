@@ -204,3 +204,11 @@ PR #38 merged as `b99fb690b608437c3622d4cebf3869ea7edf00da` after [CI 4675521893
 ## Iteration 163 — transactional collective farm production
 
 PR #41 merged as `da688e67e9cf528d8dcce65f034b0652ad0bce34` after [CI 46755972813](https://github.com/Gladius33/SimuMonde/actions/runs/46755972813) passed on Linux, Windows and macOS. Linux logs show 87 workspace tests on the candidate based on iteration 161, including `shared_stock_ceiling_and_late_error_rollback`. The intervening wage and documentation changes were disjoint; combined main test count is not measured. Atomic sparse batch shares farm stock and production ceilings, rejecting duplicate or invalid slots without changing credit or stock. Existing historical production and work-credit evidence reused; no new differential scenario executed. Historical inventory remains 1 verified, 88 partial, 231 unassessed; other coverage metrics remain null. Whole-world production, accounting and persistence remain pending. No new dependency or license.
+
+## Iteration 164 — clinic queue checkpoint restore
+
+PR #39 merged as `f120b87fd499bcbf1711e2e124408d25a5030d1e` after [CI 46756147200](https://github.com/Gladius33/SimuMonde/actions/runs/46756147200) passed all three platforms. Linux logs show 89 workspace tests on the candidate. Preserves wait timestamps and reservation after restore; malformed snapshot leaves state intact. Initial formatting failure corrected. Serialization and full historical save parity remain pending.
+
+## Iteration 165 — food queue checkpoint restore
+
+PR #40 merged as `976725b12af98a892d96e0fe03a86d7c3a44269b` after [CI 46756151744](https://github.com/Gladius33/SimuMonde/actions/runs/46756151744) passed all three platforms. Linux logs show 89 workspace tests on the candidate. Preserves FIFO timestamps; rejects invalid slots, duplicates, negative, future or nonfinite times atomically. Initial formatting failure corrected. Intervening changes were disjoint; combined main suite not measured. No new historical differential evidence; inventory remains 1 verified, 88 partial, 231 unassessed. Other coverage metrics null. No dependencies or license added.

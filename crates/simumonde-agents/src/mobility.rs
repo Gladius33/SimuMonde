@@ -492,11 +492,18 @@ mod tests {
             }
             assert_eq!(m.wait_agent_seconds, v[22], "{name}");
             assert_eq!(m.destination_agent_seconds, v[23], "{name}");
-            assert_eq!(world.occupancy().counts().next().unwrap_or(0), v[24] as u32, "{name}");
+            assert_eq!(
+                world.occupancy().counts().next().unwrap_or(0),
+                v[24] as u32,
+                "{name}"
+            );
             assert_eq!(world.occupancy().has_waiting(0), v[25] != 0.0, "{name}");
             world.reset_metrics();
             assert_eq!(world.metrics(), MobilityMetrics::default());
-            assert_eq!(world.grid().metrics(), crate::spatial::GridMetrics::default());
+            assert_eq!(
+                world.grid().metrics(),
+                crate::spatial::GridMetrics::default()
+            );
             cases += 1;
         }
         assert_eq!(cases, 9);

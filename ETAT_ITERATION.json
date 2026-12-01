@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 142,
+  "iteration": 143,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-detours",
+  "rust_candidate": "M03-occupancy-reconstruction",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": true,
+  "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 49,
+  "rust_tests_passed_per_platform": 51,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46627057704,
-  "rust_validated_head": "5b3e9a6b5becdc8fd7179daff0f9867ed2872497",
-  "rust_merge_commit": "16930673976f906c8cf9bc8153fc3f83af6d05fe",
+  "rust_ci_run": 46627728269,
+  "rust_validated_head": "1008b0001896cc3588d6e0125cdf99ac28fd507d",
+  "rust_merge_commit": "f045be5718ea6727de26f41861578ef80220d312",
   "reference_tests_duration_ms": 5149.420926,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 47,
-      "unassessed": 273,
+      "partial": 52,
+      "unassessed": 268,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -69,7 +69,7 @@
   "decision_transaction_reference_rows": 10,
   "admission_reference_rows": 20,
   "reference_occupancy_tests_passed": 34,
-  "reference_occupancy_duration_ms": 215.540088,
+  "reference_occupancy_duration_ms": 246.927026,
   "occupancy_reference_rows": 18,
   "road_route_reference_rows": 11,
   "reference_navigation_tests_passed": 10,
@@ -80,19 +80,5 @@
   "spatial_logical_payload_bytes_100k": 3128008,
   "movement_reference_rows": 11,
   "detour_reference_rows": 9,
-  "pending_candidate": {
-    "iteration": 143,
-    "scope": "M03-occupancy-reconstruction",
-    "occupancy_rebuild_reference_rows": 9,
-    "reference_occupancy_tests_passed": 34,
-    "reference_occupancy_duration_ms": 246.927026,
-    "rust_tests_added": 2,
-    "ci_verified": false,
-    "migration_candidate": {
-      "verified": 0,
-      "partial": 52,
-      "unassessed": 268,
-      "total": 320
-    }
-  }
+  "occupancy_rebuild_reference_rows": 9
 }

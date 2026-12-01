@@ -101,3 +101,6 @@ Validation: iteration 142 merged as `16930673976f906c8cf9bc8153fc3f83af6d05fe` a
 ## Candidate 143 — occupancy reconstruction and incidental requests
 
 Nine actual historical trace rows, 34 historical occupancy tests passed, two Rust tests added. Derived counts rebuilt atomically from the spatial grid; incidental admission requests cancelled outside the 40 m margin, destination requests retained; reference area-based capacity and read-only gate. Candidate developed concurrently with 142, then integrated into the latest main tree before requalification. No additional dependencies; official counter remains 142 until validated merge.
+
+
+Validation: iteration 143 merged as `f045be5718ea6727de26f41861578ef80220d312` after successful [CI 46627728269](https://github.com/Gladius33/SimuMonde/actions/runs/46627728269). Three OS jobs succeeded; Linux workspace log confirms 51 tests with no failures, including both new reconstruction tests. Historical reference observations and 34/34 occupancy tests recorded in candidate report. Inventory: 52 partial, 268 unassessed, zero certified full. No full-world parity or performance claim.

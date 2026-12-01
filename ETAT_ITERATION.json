@@ -86,5 +86,12 @@
   "road_replan_reference_rows": 8,
   "spatial_candidates_reference_rows": 8,
   "world_mobility_reference_rows": 10,
-  "world_mobility_reference_ticks": 55
+  "world_mobility_reference_ticks": 55,
+  "pending_candidate": {
+    "iteration": 150,
+    "name": "M03-world-needs-composition",
+    "qualification": "pending",
+    "new_rust_tests": 1,
+    "reference_rows": 10
+  }
 }

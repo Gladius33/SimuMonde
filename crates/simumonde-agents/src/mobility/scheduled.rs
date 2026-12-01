@@ -116,6 +116,37 @@ impl MobilityWorld {
     /// prune admission requests, then advance only agents due at their LOD.
     /// Elapsed time is measured since each agent's own last update.
     pub fn step(&mut self, real_seconds: f64, speed: f64) -> Result<MobilityTick, ScheduleError> {
+        self.step_inner(real_seconds, speed, |p, slot, time, _| {
+            p.last_update[slot] = time;
+        })
+    }
+
+    /// Compose movement with the selected abstract needs, using the final
+    /// arrival status. Autonomous decisions and service effects remain separate.
+    #[cfg(all(feature = "behavior", any(feature = "physiology", feature = "social")))]
+    pub fn step_with_needs(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+    ) -> Result<MobilityTick, ScheduleError> {
+        self.step_inner(real_seconds, speed, |p, slot, time, outcome| {
+            let context = crate::needs::ActivityContext {
+                resting_at_destination: outcome.at_destination
+                    && p.activity[slot] == crate::decision::Activity::Rest as u8,
+                socialising_at_destination: outcome.at_destination
+                    && p.activity[slot] == crate::decision::Activity::Social as u8,
+            };
+            p.advance_needs(slot, time, context)
+                .expect("validated owned slot and monotonic clock");
+        })
+    }
+
+    fn step_inner(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        mut after: impl FnMut(&mut LegacyPopulation, usize, f64, crate::movement::MovementOutcome),
+    ) -> Result<MobilityTick, ScheduleError> {
         if !real_seconds.is_finite() {
             return Err(ScheduleError::Time);
         }
@@ -185,7 +216,7 @@ impl MobilityWorld {
             let step = m
                 .advance(slot, frame)
                 .expect("validated owned movement frame");
-            m.population.last_update[slot] = time;
+            after(&mut m.population, slot, time, step.outcome);
             self.moving[slot] = step.outcome.moving;
             stats.simulated += 1;
             stats.travelling += usize::from(step.outcome.moving);
@@ -265,5 +296,62 @@ mod tests {
         world.set_observer([1000.0, 1000.0]).unwrap();
         assert_eq!(world.step(0.0, 1.0).unwrap().tick, 1);
         assert_eq!(world.time(), 28_800.0);
+    }
+
+    #[cfg(feature = "legacy-full")]
+    #[test]
+    fn historical_world_mobility_and_needs_share_elapsed_time() {
+        let mut p = LegacyPopulation::new(3, 1).unwrap();
+        p.x.copy_from_slice(&[100.0, 500.0, 1000.0]);
+        p.y.fill(100.0);
+        p.health.fill(100);
+        p.hunger.fill(20);
+        p.energy.fill(60);
+        p.social.fill(55);
+        p.activity.copy_from_slice(&[3, 6, 3]);
+        let mut m = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        for (slot, x) in [200.0, 600.0, 1100.0].into_iter().enumerate() {
+            m.set_goal(slot, [x, 100.0]).unwrap();
+        }
+        let mut world = MobilityWorld::from_initial_mobility(m);
+        world.set_observer([100.0, 100.0]).unwrap();
+        let mut previous = 0;
+        let mut cases = 0;
+        for row in include_str!("../../../../fixtures/world-mobility-needs-v0.4.126.tsv")
+            .lines()
+            .skip(1)
+        {
+            let v: Vec<u64> = row.split('\t').map(|s| s.parse().unwrap()).collect();
+            assert_eq!(v.len(), 19);
+            let tick = v[0];
+            for _ in previous..tick {
+                world.step_with_needs(0.5, 1.0).unwrap();
+            }
+            previous = tick;
+            let p = world.mobility().population();
+            for slot in 0..3 {
+                assert_eq!(u64::from(p.hunger[slot]), v[1 + slot], "tick {tick}");
+                assert_eq!(u64::from(p.energy[slot]), v[4 + slot], "tick {tick}");
+                assert_eq!(u64::from(p.social[slot]), v[7 + slot], "tick {tick}");
+                assert_eq!(
+                    u64::from(p.hunger_acc[slot].to_bits()),
+                    v[10 + slot],
+                    "tick {tick}"
+                );
+                assert_eq!(
+                    u64::from(p.energy_acc[slot].to_bits()),
+                    v[13 + slot],
+                    "tick {tick}"
+                );
+                assert_eq!(
+                    u64::from(p.social_acc[slot].to_bits()),
+                    v[16 + slot],
+                    "tick {tick}"
+                );
+            }
+            cases += 1;
+        }
+        assert_eq!(cases, 10);
+        assert_eq!(world.tick(), 55);
     }
 }

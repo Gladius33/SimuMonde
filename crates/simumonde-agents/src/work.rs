@@ -258,3 +258,100 @@ mod batch_tests {
         assert_eq!(credits, before);
     }
 }
+
+const FARM_STOCK_LIMIT: u64 = 20_000;
+const MAX_PRODUCTION: u64 = 9_007_199_254_740_991;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FarmProduction {
+    pub stock: u64,
+    pub produced: u64,
+}
+
+impl FarmProduction {
+    /// Match the legacy numerical boundary, including noninteger inputs.
+    pub fn produce(&mut self, quantity: f64, open: bool) -> Result<u64, WorkError> {
+        if !quantity.is_finite()
+            || quantity < 0.0
+            || quantity > MAX_PRODUCTION as f64
+            || quantity.fract() != 0.0
+            || self.stock > FARM_STOCK_LIMIT
+            || self.produced > MAX_PRODUCTION
+        {
+            return Err(WorkError);
+        }
+        if !open {
+            return Ok(0);
+        }
+        let accepted = (quantity as u64)
+            .min(FARM_STOCK_LIMIT - self.stock)
+            .min(MAX_PRODUCTION - self.produced);
+        self.stock += accepted;
+        self.produced += accepted;
+        Ok(accepted)
+    }
+
+    /// The reference periodic economy produces 1..300 units before stock limits.
+    pub fn periodic(
+        &mut self,
+        farmers: u32,
+        yield_factor: f64,
+        open: bool,
+    ) -> Result<u64, WorkError> {
+        if !yield_factor.is_finite() || yield_factor < 0.0 {
+            return Err(WorkError);
+        }
+        let raw = (1.0 + f64::from(farmers) / 80.0) * yield_factor;
+        self.produce(raw.round().clamp(1.0, 300.0), open)
+    }
+
+    /// Stage work credit and the associated production together.
+    pub fn credit_and_produce(
+        &mut self,
+        previous: f32,
+        frame: WorkFrame,
+    ) -> Result<(WorkCredit, u64), WorkError> {
+        let credit = accrue_work(previous, frame)?;
+        let produced = self.produce(f64::from(credit.periods), frame.workplace_open)?;
+        Ok((credit, produced))
+    }
+}
+
+#[cfg(test)]
+mod production_tests {
+    use super::*;
+
+    #[test]
+    fn historical_production_limits_and_rejection() {
+        let mut p = FarmProduction {
+            stock: 19_999,
+            produced: 0,
+        };
+        assert_eq!(p.produce(5.0, true), Ok(1));
+        assert_eq!(p.stock, 20_000);
+        assert_eq!(p.produced, 1);
+        let before = p;
+        for q in [-1.0, f64::NAN, f64::INFINITY, 0.5, 9_007_199_254_740_992.0] {
+            assert_eq!(p.produce(q, true), Err(WorkError));
+            assert_eq!(p, before);
+        }
+        p.stock = 0;
+        p.produced = MAX_PRODUCTION - 1;
+        assert_eq!(p.produce(5.0, true), Ok(1));
+        assert_eq!(p.produce(5.0, true), Ok(0));
+    }
+
+    #[test]
+    fn periodic_formula_and_closure() {
+        let mut p = FarmProduction {
+            stock: 0,
+            produced: 0,
+        };
+        assert_eq!(p.periodic(80, 2.5, true), Ok(5));
+        assert_eq!(p.periodic(0, 0.0, true), Ok(1));
+        assert_eq!(p.periodic(80_000, 10.0, true), Ok(300));
+        let before = p;
+        assert_eq!(p.periodic(80, 2.5, false), Ok(0));
+        assert_eq!(p, before);
+    }
+}

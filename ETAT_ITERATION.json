@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 159,
+  "iteration": 160,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M04-food-purchase-household-aid",
+  "rust_candidate": "M04-wholesale-procurement",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 82,
+  "rust_tests_passed_per_platform": 84,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46753451775,
-  "rust_validated_head": "3ce472e935658074b678fc812bf863f0eef9a3d6",
-  "rust_merge_commit": "4b4784c1271bc8b01d636a4267885a18745711cf",
-  "reference_tests_duration_ms": 4425.663386,
+  "rust_ci_run": 46754464096,
+  "rust_validated_head": "5d5e01f9824888b8e55022bbf995bf0a23b8da87",
+  "rust_merge_commit": "3e57ad472d271a4dd7b29586daba36e3c5ac406a",
+  "reference_tests_duration_ms": 4531.712679,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 1,
-      "partial": 81,
-      "unassessed": 238,
+      "partial": 85,
+      "unassessed": 234,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -100,5 +100,8 @@
   "reference_latest_reverified": true,
   "reference_original_reverified_this_delivery": true,
   "shared_payroll_reference_rows": 1,
-  "reference_food_purchase_observations": 2
+  "reference_food_purchase_observations": 2,
+  "reference_economy_targeted_tests_passed": 35,
+  "reference_economy_targeted_duration_ms": 281.237352,
+  "reference_wholesale_observations": 3
 }

@@ -142,6 +142,18 @@ impl MovementPlan {
         self.desired
     }
 
+    pub(crate) fn origin(&self) -> [f64; 2] {
+        self.from
+    }
+
+    pub(crate) fn travel(&self) -> f64 {
+        self.travel
+    }
+
+    pub(crate) fn has_pending_node(&self) -> bool {
+        self.cursor < self.count && self.count != 255
+    }
+
     pub fn target(&self) -> [f64; 2] {
         self.target
     }

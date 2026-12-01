@@ -108,11 +108,7 @@ impl Occupancy {
     }
 
     pub fn waiting_places(&self, id: u32) -> impl Iterator<Item = usize> + '_ {
-        self.by_agent
-            .get(&id)
-            .into_iter()
-            .flatten()
-            .copied()
+        self.by_agent.get(&id).into_iter().flatten().copied()
     }
 
     fn remove(&mut self, place: usize, id: u32) {
@@ -132,10 +128,7 @@ impl Occupancy {
     }
 
     pub fn set_limit(&mut self, place: usize, limit: u32) -> Result<(), OccupancyError> {
-        let b = self
-            .buildings
-            .get_mut(place)
-            .ok_or(OccupancyError::Place)?;
+        let b = self.buildings.get_mut(place).ok_or(OccupancyError::Place)?;
         b.limit = limit;
         if limit == 0 {
             while let Some(id) = self.buildings[place].queue.first_id() {

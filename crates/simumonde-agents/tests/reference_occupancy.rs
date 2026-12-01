@@ -72,7 +72,8 @@ fn historical_multi_building_trace() {
                     format!(
                         "{name}={}",
                         joined(
-                            q.requests().map(|r| format!("{}:{}:{}", r.id, r.first, r.last)),
+                            q.requests()
+                                .map(|r| format!("{}:{}:{}", r.id, r.first, r.last)),
                             ","
                         )
                     )

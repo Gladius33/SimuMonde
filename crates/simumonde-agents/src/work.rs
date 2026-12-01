@@ -39,7 +39,10 @@ pub fn accrue_work(previous: f32, f: WorkFrame) -> Result<WorkCredit, WorkError>
     }
     let mut remaining = previous;
     if !(f.at_destination && f.working && f.employed && f.workplace_open) {
-        return Ok(WorkCredit { remaining, periods: 0 });
+        return Ok(WorkCredit {
+            remaining,
+            periods: 0,
+        });
     }
     if f.previous_working && f.unchanged_goal && f.inside_workplace && f.goal_inside_workplace {
         let credit = if f.direct_arrival_seconds > 0.0 {
@@ -51,7 +54,7 @@ pub fn accrue_work(previous: f32, f: WorkFrame) -> Result<WorkCredit, WorkError>
         };
         remaining = (f64::from(remaining) + credit) as f32;
     }
-    let periods = (remaining / 1200.0).floor() as u32;
+    let periods = (f64::from(remaining) / 1200.0).floor() as u32;
     if periods > 0 {
         remaining %= 1200.0;
     }
@@ -82,22 +85,55 @@ mod tests {
     #[test]
     fn historical_work_periods_and_direct_arrival() {
         let f = frame();
-        assert_eq!(accrue_work(1100.0, f), Ok(WorkCredit { remaining: 1100.0, periods: 2 }));
+        assert_eq!(
+            accrue_work(1100.0, f),
+            Ok(WorkCredit {
+                remaining: 1100.0,
+                periods: 2
+            })
+        );
         let f = WorkFrame {
             previous_arrived: false,
             direct_arrival_seconds: 2350.0,
             ..f
         };
-        assert_eq!(accrue_work(1100.0, f), Ok(WorkCredit { remaining: 1050.0, periods: 2 }));
-        let f = WorkFrame { previous_working: false, ..f };
-        assert_eq!(accrue_work(1100.0, f), Ok(WorkCredit { remaining: 1100.0, periods: 0 }));
+        assert_eq!(
+            accrue_work(1100.0, f),
+            Ok(WorkCredit {
+                remaining: 1050.0,
+                periods: 2
+            })
+        );
+        let f = WorkFrame {
+            previous_working: false,
+            ..f
+        };
+        assert_eq!(
+            accrue_work(1100.0, f),
+            Ok(WorkCredit {
+                remaining: 1100.0,
+                periods: 0
+            })
+        );
     }
 
     #[test]
     fn closure_and_invalid_elapsed_do_not_accrue() {
-        let f = WorkFrame { workplace_open: false, ..frame() };
-        assert_eq!(accrue_work(1199.0, f), Ok(WorkCredit { remaining: 1199.0, periods: 0 }));
-        let f = WorkFrame { direct_arrival_seconds: 2401.0, ..frame() };
+        let f = WorkFrame {
+            workplace_open: false,
+            ..frame()
+        };
+        assert_eq!(
+            accrue_work(1199.0, f),
+            Ok(WorkCredit {
+                remaining: 1199.0,
+                periods: 0
+            })
+        );
+        let f = WorkFrame {
+            direct_arrival_seconds: 2401.0,
+            ..frame()
+        };
         assert_eq!(accrue_work(1199.0, f), Err(WorkError));
     }
 }

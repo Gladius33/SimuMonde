@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 141,
+  "iteration": 142,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-primary-movement",
+  "rust_candidate": "M03-detours",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": true,
+  "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 47,
+  "rust_tests_passed_per_platform": 49,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46624016645,
-  "rust_validated_head": "20cec13ddfbb23374c6dd23c057a4a5d8fc939a7",
-  "rust_merge_commit": "f2b86bb8e9fc2afb702a37b89a08996b32e8148f",
-  "reference_tests_duration_ms": 5404.901473,
+  "rust_ci_run": 46627057704,
+  "rust_validated_head": "5b3e9a6b5becdc8fd7179daff0f9867ed2872497",
+  "rust_merge_commit": "16930673976f906c8cf9bc8153fc3f83af6d05fe",
+  "reference_tests_duration_ms": 5149.420926,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 42,
-      "unassessed": 278,
+      "partial": 47,
+      "unassessed": 273,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -79,19 +79,5 @@
   "reference_spatial_occupancy_duration_ms": 319.669579,
   "spatial_logical_payload_bytes_100k": 3128008,
   "movement_reference_rows": 11,
-  "pending_candidate": {
-    "iteration": 142,
-    "scope": "M03-detours",
-    "reference_tests_passed": 320,
-    "reference_duration_ms": 5149.420926,
-    "detour_reference_rows": 9,
-    "rust_tests_added": 2,
-    "ci_verified": false,
-    "migration_candidate": {
-      "verified": 0,
-      "partial": 47,
-      "unassessed": 273,
-      "total": 320
-    }
-  }
+  "detour_reference_rows": 9
 }

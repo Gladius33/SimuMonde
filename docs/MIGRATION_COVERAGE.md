@@ -94,3 +94,6 @@ Validation: iteration 141 merged as `f2b86bb8e9fc2afb702a37b89a08996b32e8148f` a
 ## Candidate 142 — bounded forward detours
 
 Reused the prepared nine-case fixture from commit b916d6af61d40ea55bba72f6127ce737d1d62a07. V0.4.126 archive SHA-256 verified against sidecar; actual full Node test suite 320/320 passed (5149.420926 ms). The nine fixture rows were regenerated with actual World._agentStep and controlled collision responses. Ported phase/slot eligibility, alternating sides, 45-degree and steeper forward movement, refusal-specific attempt limits, closed-road and final-arrival guards, callback-based admission. Two Rust tests added; local Cargo unavailable; CI pending. Full movement transaction, real gate orchestration and metrics still pending. No new dependency or license. Official iteration 141 until CI and merge.
+
+
+Validation: iteration 142 merged as `16930673976f906c8cf9bc8153fc3f83af6d05fe` after successful [CI 46627057704](https://github.com/Gladius33/SimuMonde/actions/runs/46627057704). All three OS jobs passed; Linux logs confirm both detour tests and 49 workspace tests. Full historical suite rerun 320/320, nine actual detour observations reproduced. Historical inventory: 47 partial, 273 unassessed, zero certified full. No full-world parity or performance claim.

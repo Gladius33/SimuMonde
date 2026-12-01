@@ -5,6 +5,8 @@
 
 #[cfg(feature = "behavior")]
 pub mod decision;
+#[cfg(feature = "legacy-full")]
+pub mod decision_transaction;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod driver;
 #[cfg(any(feature = "physiology", feature = "social"))]

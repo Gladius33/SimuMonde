@@ -82,5 +82,11 @@
   "detour_reference_rows": 9,
   "occupancy_rebuild_reference_rows": 9,
   "reference_archives_reverified": true,
-  "mobility_transaction_reference_rows": 9
+  "mobility_transaction_reference_rows": 9,
+  "pending_candidate": {
+    "iteration": 147,
+    "name": "M03-dynamic-road-replan",
+    "status": "awaiting_reconciled_ci",
+    "reference_rows": 8
+  }
 }

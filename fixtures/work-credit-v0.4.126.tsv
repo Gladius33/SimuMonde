@@ -1,0 +1,8 @@
+case	previous	elapsed	directArrival	atDestination	inside	goalInside	previousArrived	previousInside	remainingBits	periods
+stationary	1100	2400	0	1	1	1	1	1	1149861888	2
+direct	1100	2400	2350	1	1	1	0	1	1149452288	2
+outside-arrival	1199	100	97.77777777777777	1	1	1	1	0	1119981120	1
+fractional	0	10	7.777777777777778	1	1	1	1	0	1090053006	0
+outside-goal	0	2400	0	1	0	0	1	0	0	0
+blocked	0	100	0	1	0	1	1	0	0	0
+zero-elapsed	1199	0	0	1	1	1	1	1	1150672896	0

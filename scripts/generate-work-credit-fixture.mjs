@@ -1,0 +1,6 @@
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const {World,PLACES}=await import(pathToFileURL(resolve(process.argv[2],'src/core.mjs')));
+const scenarios=[['stationary',430,430,2400,1100,false],['direct',430,520,2400,1100,false],['outside-arrival',418,422,100,1199,false],['fractional',418,422,10,0,false],['outside-goal',400,400,2400,0,false],['blocked',418,422,100,0,true],['zero-elapsed',430,430,0,1199,false]];
+console.log('case\tprevious\telapsed\tdirectArrival\tatDestination\tinside\tgoalInside\tpreviousArrived\tpreviousInside\tremainingBits\tperiods');
+for(const [name,x,g,dt,previous,blocked] of scenarios){const w=new World(1,93),p=PLACES[0],y=p.y+10;w.jobs[0]=1;w.activity[0]=1;w.health[0]=100;w.hunger[0]=0;w.energy[0]=100;w.x[0]=x;w.goalX[0]=g;w.y[0]=w.goalY[0]=y;w.routeCount[0]=w.routeCursor[0]=0;w.nextDecision[0]=w.time+100000;w.workSeconds[0]=previous;if(blocked)w._occupancy={admit:()=>false};w._agentStep(0,w.time+dt);const inside=v=>v>=p.x&&v<=p.x+p.w;const direct=x!==g&&w.x[0]===g?Math.max(0,dt-Math.abs(g-x)/1.8):0;console.log([name,previous,dt,direct,+(Math.abs(w.x[0]-g)<=18),+inside(w.x[0]),+inside(g),+(Math.abs(x-g)<=18),+inside(x),new Uint32Array(w.workSeconds.buffer)[0],w.wagesPaid/3].join('\t'));}

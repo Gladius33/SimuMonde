@@ -251,7 +251,7 @@ id	status	evidence	title
 250	unassessed	-	vitesse sauvegardee et retrocompatibilite v0.1
 251	partial	crates/simumonde-core/tests/reference_telemetry.rs#legacy_window_trace	percentiles et budget correspondent a des observations mesurées
 252	unassessed	-	market throughput is bounded and money conserved
-253	unassessed	-	clinic prioritizes critical patients and never treats twice per pass
+253	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	clinic prioritizes critical patients and never treats twice per pass
 254	unassessed	-	services require actual building presence and completed route
 255	unassessed	-	service selection survives save restoration
 256	unassessed	-	indexed service selection matches exhaustive rotation and triage
@@ -261,10 +261,10 @@ id	status	evidence	title
 260	unassessed	-	service throughput follows simulated time across subdivisions
 261	unassessed	-	zero elapsed time cannot dispense services; fractional boundaries survive restoration
 262	unassessed	-	waiting order survives restoration and precedes new arrivals
-263	unassessed	-	departures cancel waiting and legacy saves migrate
+263	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	departures cancel waiting and legacy saves migrate
 264	unassessed	-	observed service waiting duration survives save and is measured on admission
-265	unassessed	-	abandoned requests count once and retain observed duration
-266	unassessed	-	long waiting ordinary patients receive reserved capacity despite urgent demand
+265	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	abandoned requests count once and retain observed duration
+266	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	long waiting ordinary patients receive reserved capacity despite urgent demand
 267	unassessed	-	unused reserved medical capacity returns to urgent patients
 268	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	waiting customers retain destination during stock outage and decision expiry
 269	unassessed	-	saturated market clears backlog after replenishment without monetary loss
@@ -287,7 +287,7 @@ id	status	evidence	title
 286	partial	crates/simumonde-agents/tests/reference_spatial.rs#bounded_allocation_and_saturation	spatial allocation reported separately and included in total
 287	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index	grid keys remain bounded at map edges
 288	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	unaffordable hunger does not replan every tick
-289	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	medical priority suppresses lower priority urgent replanning
+289	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled.rs#decisions_run_before_motion_only_for_due_slots	medical priority suppresses lower priority urgent replanning
 290	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	spatial counters distinguish budget exhaustion from geometric blocking
 291	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	density counts occupancy after moving across cells
 292	unassessed	-	profiling is opt-in, resettable and does not change saved state

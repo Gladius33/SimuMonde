@@ -118,6 +118,34 @@ mod tests {
     }
 
     #[test]
+    fn exact_historical_work_credit_trace() {
+        let mut cases = 0;
+        for row in include_str!("../../../fixtures/work-credit-v0.4.126.tsv")
+            .lines()
+            .skip(1)
+        {
+            let fields: Vec<_> = row.split('\t').collect();
+            let v: Vec<f64> = fields[1..].iter().map(|s| s.parse().unwrap()).collect();
+            assert_eq!(v.len(), 10);
+            let f = WorkFrame {
+                elapsed: v[1],
+                direct_arrival_seconds: v[2],
+                at_destination: v[3] != 0.0,
+                inside_workplace: v[4] != 0.0,
+                goal_inside_workplace: v[5] != 0.0,
+                previous_arrived: v[6] != 0.0,
+                previous_inside_workplace: v[7] != 0.0,
+                ..frame()
+            };
+            let credit = accrue_work(v[0] as f32, f).unwrap();
+            assert_eq!(credit.remaining.to_bits(), v[8] as u32, "{}", fields[0]);
+            assert_eq!(credit.periods, v[9] as u32, "{}", fields[0]);
+            cases += 1;
+        }
+        assert_eq!(cases, 7);
+    }
+
+    #[test]
     fn closure_and_invalid_elapsed_do_not_accrue() {
         let f = WorkFrame {
             workplace_open: false,

@@ -1,0 +1,159 @@
+//! Selective, staged route changes after road closures or reopening.
+
+use super::{Mobility, MobilityError};
+use crate::ROUTE_CAP;
+use crate::movement::MovementError;
+use crate::road::{ROAD_NODES, RoadNetwork};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoadChange {
+    pub changed: bool,
+    pub replanned: usize,
+}
+
+impl Mobility {
+    /// Stage affected routes against the new topology before publishing any
+    /// mutation. Reopening retries unreachable routes only; closing preserves
+    /// unaffected journeys. Existing admission requests are not discarded.
+    pub fn set_road_closed(
+        &mut self,
+        a: u8,
+        b: u8,
+        closed: bool,
+    ) -> Result<RoadChange, MobilityError> {
+        let mut road = self.road.clone();
+        let changed = road.set_closed(a, b, closed).map_err(MobilityError::Road)?;
+        if !changed {
+            return Ok(RoadChange {
+                changed: false,
+                replanned: 0,
+            });
+        }
+        let mut single = RoadNetwork::default();
+        single.set_closed(a, b, true).map_err(MobilityError::Road)?;
+        let p = &self.population;
+        let mut staged = Vec::new();
+        for slot in 0..p.count() {
+            let count = p.route_count[slot];
+            let cursor = usize::from(p.route_cursor[slot]);
+            let from = [f64::from(p.x[slot]), f64::from(p.y[slot])];
+            let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
+            let affected = if count == 255 {
+                !closed
+            } else if !closed {
+                false
+            } else {
+                let count = usize::from(count);
+                if count > ROUTE_CAP || cursor > count {
+                    return Err(MobilityError::Movement(MovementError::Route));
+                }
+                if cursor >= count {
+                    let dx = from[0] - goal[0];
+                    let dy = from[1] - goal[1];
+                    dx * dx + dy * dy > 4.0
+                } else {
+                    let offset = slot * ROUTE_CAP;
+                    let nodes = &p.route_nodes[offset..offset + count];
+                    if nodes.iter().any(|&n| usize::from(n) >= ROAD_NODES.len()) {
+                        return Err(MobilityError::Movement(MovementError::Route));
+                    }
+                    let first = ROAD_NODES[usize::from(nodes[cursor])];
+                    let last = ROAD_NODES[usize::from(nodes[count - 1])];
+                    single.blocked_leg(from, first)
+                        || single.blocked_leg(last, goal)
+                        || (cursor.max(1)..count).any(|k| {
+                            let (u, v) = (nodes[k - 1], nodes[k]);
+                            (u == a && v == b) || (u == b && v == a)
+                        })
+                }
+            };
+            if affected {
+                let route = road.plan(from, goal).map_err(MobilityError::Road)?;
+                staged.push((slot, route));
+            }
+        }
+        let replanned = staged.len();
+        self.road = road;
+        let p = &mut self.population;
+        for (slot, route) in staged {
+            p.route_count[slot] = route.count;
+            p.route_cursor[slot] = 0;
+            if route.count != 255 {
+                let offset = slot * ROUTE_CAP;
+                let len = usize::from(route.count);
+                p.route_nodes[offset..offset + len].copy_from_slice(&route.nodes[..len]);
+            }
+        }
+        Ok(RoadChange {
+            changed: true,
+            replanned,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::LegacyPopulation;
+
+    #[test]
+    fn historical_road_changes_preserve_unaffected_routes() {
+        let fixture = include_str!("../../../../fixtures/road-replan-v0.4.126.tsv");
+        let mut cases = 0;
+        for line in fixture.lines().skip(1) {
+            let fields: Vec<_> = line.split('\t').collect();
+            let name = fields[0];
+            let v: Vec<u16> = fields[1..15].iter().map(|s| s.parse().unwrap()).collect();
+            let mut road = RoadNetwork::default();
+            if v[5] != 255 {
+                road.set_closed(v[5] as u8, v[6] as u8, true).unwrap();
+            }
+            let mut p = LegacyPopulation::new(1, 1).unwrap();
+            p.x[0] = f32::from(v[0]);
+            p.y[0] = f32::from(v[1]);
+            let mut world = Mobility::new(p, road, &[]).unwrap();
+            world
+                .set_goal(0, [f32::from(v[2]), f32::from(v[3])])
+                .unwrap();
+            world.population.route_cursor[0] = v[4] as u8;
+            let effect = world
+                .set_road_closed(v[7] as u8, v[8] as u8, v[9] != 0)
+                .unwrap();
+            assert_eq!(effect.changed, v[10] != 0, "{name}");
+            assert_eq!(effect.replanned, usize::from(v[11]), "{name}");
+            let p = world.population();
+            assert_eq!(p.route_count[0], v[12] as u8, "{name}");
+            assert_eq!(p.route_cursor[0], v[13] as u8, "{name}");
+            assert_eq!(
+                [p.goal_x[0], p.goal_y[0]],
+                [f32::from(v[2]), f32::from(v[3])]
+            );
+            if fields[15] != "-" {
+                let expected: Vec<u8> = fields[15].split(',').map(|s| s.parse().unwrap()).collect();
+                assert_eq!(
+                    &p.route_nodes[..expected.len()],
+                    expected.as_slice(),
+                    "{name}"
+                );
+            }
+            cases += 1;
+        }
+        assert_eq!(cases, 8);
+    }
+
+    #[test]
+    fn invalid_edge_or_route_leaves_network_and_routes_unchanged() {
+        let mut p = LegacyPopulation::new(2, 1).unwrap();
+        p.x.fill(0.0);
+        p.y.fill(690.0);
+        let mut world = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        world.set_goal(0, [700.0, 690.0]).unwrap();
+        world.set_goal(1, [700.0, 690.0]).unwrap();
+        world.population.route_count[1] = 13;
+        assert!(world.set_road_closed(0, 9, true).is_err());
+        assert!(world.set_road_closed(0, 1, true).is_err());
+        assert!(!world.road.any_closed());
+        assert_eq!(world.population.route_count, vec![2, 13]);
+        assert_eq!(world.population.route_cursor, vec![0, 0]);
+    }
+}

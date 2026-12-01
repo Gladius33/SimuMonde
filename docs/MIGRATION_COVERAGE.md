@@ -48,3 +48,7 @@ Maintain a stable, exhaustive function and assertion inventory before reporting 
 
 
 Validation 2026-12-01: candidate 135 merged as `26c3a41e9a8ff59459d53e19fde36a29e4b036c8` after successful CI run 46597265562 on Linux, Windows and macOS (format, check, clippy, tests and isolated profiles). Pure predicates only; integrated queue, routing and RNG parity remain unverified. Historical inventory: 21 partial, 299 unassessed, 0 fully verified.
+
+## Candidate 136 — stateful agent decision transaction
+
+Reference SHA-256 verified against sidecar; V0.4.126 metadata iteration 127, 320/320 historical tests freshly rerun (5404.901473 ms). Ten observations from actual World.decide with controlled eligibility, real historical RNG and a stub returning 600 m for routing. The full legacy profile composes existing selection and continuity rules, commits activity, rounded goal, route columns, next decision and RNG atomically after route validation. Partner home selected for eligible strong household bonds. Queue cancellation is an explicit effect only; caller owns queue and route planning. No actual queue mutation, full tick-loop integration or road graph port yet. Three Rust tests written, pending CI. No additional dependencies or license. Historical inventory remains 21 partial, 299 unassessed, zero certified full; global denominators remain null. No comparative performance or browser validation. Counter remains 135 pending CI and merge.

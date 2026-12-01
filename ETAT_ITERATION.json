@@ -6,7 +6,7 @@
   "reference_tests_passed": 320,
   "rust_candidate": "M02-decision-continuity",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": false,
+  "iteration_increment_pending_ci": true,
   "mvp_ready": false,
   "rust_tests_passed_per_platform": 29,
   "rust_ci_platforms": [
@@ -65,5 +65,15 @@
   },
   "decision_reference_rows": 22,
   "decision_gate_reference_rows": 28,
-  "destination_continuity_reference_rows": 13
+  "destination_continuity_reference_rows": 13,
+  "pending_candidate": {
+    "iteration": 136,
+    "scope": "M02-agent-decision-transaction",
+    "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
+    "reference_tests_rerun": 320,
+    "reference_duration_ms": 5404.901473,
+    "decision_transaction_reference_rows": 10,
+    "rust_tests_added": 3,
+    "ci_verified": false
+  }
 }

@@ -150,3 +150,127 @@ mod tests {
         assert_eq!(q.waiting(), &before);
     }
 }
+
+const MAX_ACCOUNT_VALUE: u64 = 9_007_199_254_740_991;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodMarket {
+    pub cash: u64,
+    pub stock: u64,
+    pub ledger_seq: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodBuyer {
+    pub wallet: u16,
+    pub hunger: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodTerms {
+    pub price: u16,
+    pub units: u64,
+    pub hunger_reduction: u8,
+}
+
+/// Explicit transaction terms; price and eligibility policy remain with the
+/// reference world adapter. No partial debit or stock mutation on rejection.
+impl FoodMarket {
+    pub fn purchase(&mut self, buyer: &mut FoodBuyer, terms: FoodTerms) -> bool {
+        if terms.units == 0
+            || terms.price == 0
+            || terms.hunger_reduction == 0
+            || buyer.hunger > 100
+            || buyer.hunger == 0
+            || buyer.wallet < terms.price
+            || self.stock < terms.units
+            || self.stock > MAX_ACCOUNT_VALUE
+            || self.ledger_seq >= MAX_ACCOUNT_VALUE
+            || self.cash > MAX_ACCOUNT_VALUE - u64::from(terms.price)
+        {
+            return false;
+        }
+        self.cash += u64::from(terms.price);
+        self.stock -= terms.units;
+        self.ledger_seq += 1;
+        buyer.wallet -= terms.price;
+        buyer.hunger = buyer.hunger.saturating_sub(terms.hunger_reduction);
+        true
+    }
+}
+
+#[cfg(test)]
+mod purchase_tests {
+    use super::*;
+
+    #[test]
+    fn queue_only_consumes_capacity_for_committed_purchases() {
+        let mut q = FoodQueue::default();
+        let mut market = FoodMarket {
+            cash: 0,
+            stock: 1,
+            ledger_seq: 0,
+        };
+        let mut buyers = [
+            FoodBuyer {
+                wallet: 0,
+                hunger: 90,
+            },
+            FoodBuyer {
+                wallet: 10,
+                hunger: 90,
+            },
+            FoodBuyer {
+                wallet: 10,
+                hunger: 90,
+            },
+        ];
+        let terms = FoodTerms {
+            price: 4,
+            units: 1,
+            hunger_reduction: 42,
+        };
+        let frame = FoodFrame {
+            now: 0.3,
+            previous: 0.0,
+            tick: 0,
+            population: 3,
+        };
+        let report = q
+            .serve(frame, &[0, 1, 2], |i| market.purchase(&mut buyers[i], terms))
+            .unwrap();
+        assert_eq!(report.served, [1]);
+        assert_eq!(buyers[1].hunger, 48);
+        assert_eq!(buyers[1].wallet, 6);
+        assert_eq!(buyers[2].wallet, 10);
+        assert_eq!(market.stock, 0);
+        assert_eq!(market.cash, 4);
+        assert_eq!(market.ledger_seq, 1);
+    }
+
+    #[test]
+    fn overflow_and_insufficient_stock_leave_state_unchanged() {
+        let mut market = FoodMarket {
+            cash: MAX_ACCOUNT_VALUE,
+            stock: 1,
+            ledger_seq: 0,
+        };
+        let mut buyer = FoodBuyer {
+                wallet: 10,
+                hunger: 90,
+            };
+        let terms = FoodTerms {
+            price: 4,
+            units: 1,
+            hunger_reduction: 42,
+        };
+        let before = (market, buyer);
+        assert!(!market.purchase(&mut buyer, terms));
+        assert_eq!((market, buyer), before);
+        market.cash = 0;
+        market.stock = 0;
+        let before = (market, buyer);
+        assert!(!market.purchase(&mut buyer, terms));
+        assert_eq!((market, buyer), before);
+    }
+}

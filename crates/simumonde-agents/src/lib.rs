@@ -16,6 +16,8 @@ pub mod food_queue;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod needs;
 #[cfg(feature = "economy")]
+pub mod wage;
+#[cfg(feature = "economy")]
 pub mod work;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod world;

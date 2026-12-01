@@ -622,8 +622,7 @@ impl FoodQueue {
         now: f64,
         entries: &[(usize, f64)],
     ) -> Result<(), FoodError> {
-        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 8.0
-        {
+        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 8.0 {
             return Err(FoodError);
         }
         let mut staged = BTreeMap::new();

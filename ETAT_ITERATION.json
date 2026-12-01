@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 143,
+  "iteration": 144,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-occupancy-reconstruction",
+  "rust_candidate": "M03-mobility-transaction",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 51,
+  "rust_tests_passed_per_platform": 54,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46627728269,
-  "rust_validated_head": "1008b0001896cc3588d6e0125cdf99ac28fd507d",
-  "rust_merge_commit": "f045be5718ea6727de26f41861578ef80220d312",
+  "rust_ci_run": 46631002357,
+  "rust_validated_head": "ecbcf305fb03e177e3f5c096dbbbfd65495559a5",
+  "rust_merge_commit": "73f994de8ac09557fe10fdbcf7761d2e00e32824",
   "reference_tests_duration_ms": 5149.420926,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -80,11 +80,5 @@
   "spatial_logical_payload_bytes_100k": 3128008,
   "movement_reference_rows": 11,
   "detour_reference_rows": 9,
-  "occupancy_rebuild_reference_rows": 9,
-  "pending_candidate": {
-    "iteration": 144,
-    "name": "M03-mobility-transaction",
-    "qualification": "pending",
-    "new_rust_tests": 3
-  }
+  "occupancy_rebuild_reference_rows": 9
 }

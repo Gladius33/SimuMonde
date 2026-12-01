@@ -17,6 +17,8 @@ pub mod world;
 #[cfg(feature = "navigation")]
 pub mod admission;
 #[cfg(feature = "navigation")]
+pub mod movement;
+#[cfg(feature = "navigation")]
 pub mod occupancy;
 #[cfg(feature = "navigation")]
 pub mod road;

@@ -165,3 +165,93 @@ mod tests {
         assert_eq!(accrue_work(1199.0, f), Err(WorkError));
     }
 }
+
+#[derive(Debug, Clone, Copy)]
+pub struct WorkUpdate {
+    pub slot: usize,
+    pub frame: WorkFrame,
+}
+
+/// Stage a sparse, deterministic work-credit batch. The caller publishes
+/// production and wages separately; no economic side effect occurs here.
+/// Duplicate slots are rejected rather than crediting one worker twice.
+pub fn accrue_batch(
+    credits: &mut [f32],
+    updates: &[WorkUpdate],
+) -> Result<Vec<WorkCredit>, WorkError> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut staged = Vec::with_capacity(updates.len());
+    for update in updates {
+        if !seen.insert(update.slot) {
+            return Err(WorkError);
+        }
+        let previous = *credits.get(update.slot).ok_or(WorkError)?;
+        staged.push(accrue_work(previous, update.frame)?);
+    }
+    for (update, credit) in updates.iter().zip(&staged) {
+        credits[update.slot] = credit.remaining;
+    }
+    Ok(staged)
+}
+
+#[cfg(test)]
+mod batch_tests {
+    use super::*;
+
+    fn frame() -> WorkFrame {
+        WorkFrame {
+            at_destination: true,
+            working: true,
+            employed: true,
+            workplace_open: true,
+            previous_working: true,
+            unchanged_goal: true,
+            inside_workplace: true,
+            goal_inside_workplace: true,
+            previous_arrived: true,
+            previous_inside_workplace: true,
+            elapsed: 2400.0,
+            direct_arrival_seconds: 0.0,
+        }
+    }
+
+    #[test]
+    fn sparse_batch_preserves_order_and_untouched_columns() {
+        let mut credits = [1100.0, 50.0, 100.0];
+        let updates = [
+            WorkUpdate {
+                slot: 2,
+                frame: frame(),
+            },
+            WorkUpdate {
+                slot: 0,
+                frame: WorkFrame {
+                    elapsed: 150.0,
+                    ..frame()
+                },
+            },
+        ];
+        let result = accrue_batch(&mut credits, &updates).unwrap();
+        assert_eq!(result[0].periods, 2);
+        assert_eq!(result[1].periods, 1);
+        assert_eq!(credits, [50.0, 50.0, 100.0]);
+    }
+
+    #[test]
+    fn duplicate_and_invalid_slots_do_not_publish_any_credit() {
+        let mut credits = [1100.0, 50.0];
+        let valid = WorkUpdate {
+            slot: 0,
+            frame: WorkFrame {
+                elapsed: 150.0,
+                ..frame()
+            },
+        };
+        let before = credits;
+        assert_eq!(accrue_batch(&mut credits, &[valid, valid]), Err(WorkError));
+        assert_eq!(credits, before);
+        let invalid = WorkUpdate { slot: 2, ..valid };
+        assert_eq!(accrue_batch(&mut credits, &[valid, invalid]), Err(WorkError));
+        assert_eq!(credits, before);
+    }
+}

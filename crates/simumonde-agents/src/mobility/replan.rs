@@ -124,10 +124,17 @@ mod tests {
             let p = world.population();
             assert_eq!(p.route_count[0], v[12] as u8, "{name}");
             assert_eq!(p.route_cursor[0], v[13] as u8, "{name}");
-            assert_eq!([p.goal_x[0], p.goal_y[0]], [f32::from(v[2]), f32::from(v[3])]);
+            assert_eq!(
+                [p.goal_x[0], p.goal_y[0]],
+                [f32::from(v[2]), f32::from(v[3])]
+            );
             if fields[15] != "-" {
                 let expected: Vec<u8> = fields[15].split(',').map(|s| s.parse().unwrap()).collect();
-                assert_eq!(&p.route_nodes[..expected.len()], expected.as_slice(), "{name}");
+                assert_eq!(
+                    &p.route_nodes[..expected.len()],
+                    expected.as_slice(),
+                    "{name}"
+                );
             }
             cases += 1;
         }

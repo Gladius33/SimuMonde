@@ -143,9 +143,14 @@ impl MobilityWorld {
     /// prune admission requests, then advance only agents due at their LOD.
     /// Elapsed time is measured since each agent's own last update.
     pub fn step(&mut self, real_seconds: f64, speed: f64) -> Result<MobilityTick, ScheduleError> {
-        self.step_inner(real_seconds, speed, |_, _, _| {}, |p, slot, time, _| {
-            p.last_update[slot] = time;
-        })
+        self.step_inner(
+            real_seconds,
+            speed,
+            |_, _, _| {},
+            |p, slot, time, _| {
+                p.last_update[slot] = time;
+            },
+        )
     }
 
     /// Compose movement with the selected abstract needs, using the final
@@ -156,16 +161,21 @@ impl MobilityWorld {
         real_seconds: f64,
         speed: f64,
     ) -> Result<MobilityTick, ScheduleError> {
-        self.step_inner(real_seconds, speed, |_, _, _| {}, |p, slot, time, outcome| {
-            let context = crate::needs::ActivityContext {
-                resting_at_destination: outcome.at_destination
-                    && p.activity[slot] == crate::decision::Activity::Rest as u8,
-                socialising_at_destination: outcome.at_destination
-                    && p.activity[slot] == crate::decision::Activity::Social as u8,
-            };
-            p.advance_needs(slot, time, context)
-                .expect("validated owned slot and monotonic clock");
-        })
+        self.step_inner(
+            real_seconds,
+            speed,
+            |_, _, _| {},
+            |p, slot, time, outcome| {
+                let context = crate::needs::ActivityContext {
+                    resting_at_destination: outcome.at_destination
+                        && p.activity[slot] == crate::decision::Activity::Rest as u8,
+                    socialising_at_destination: outcome.at_destination
+                        && p.activity[slot] == crate::decision::Activity::Social as u8,
+                };
+                p.advance_needs(slot, time, context)
+                    .expect("validated owned slot and monotonic clock");
+            },
+        )
     }
 
     /// Integrate autonomous decisions before movement and needs. The caller
@@ -230,13 +240,13 @@ impl MobilityWorld {
                 let road = &m.road;
                 let effect = p
                     .decide_agent(slot, now, places, |goal| {
-                        road.plan(from, goal.map(f64::from)).ok().map(|route| {
-                            RouteProposal {
+                        road.plan(from, goal.map(f64::from))
+                            .ok()
+                            .map(|route| RouteProposal {
                                 count: route.count,
                                 nodes: route.nodes,
                                 distance: route.distance,
-                            }
-                        })
+                            })
                     })
                     .expect("validated owned decision geometry and clock");
                 if effect.cancel_admission {

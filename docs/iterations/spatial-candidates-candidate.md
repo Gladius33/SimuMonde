@@ -1,0 +1,3 @@
+# Candidate: exact spatial service queries
+
+Port the historical rectangleCandidates traversal with a reusable caller-owned buffer. Preserve cell order and intrusive-list order, inclusive edges and incremental updates. Reject invalid geometry before altering output. Eight reference observations generated from the verified original SpatialGrid implementation; two Rust tests added. This is a prerequisite for efficient service candidate selection, not the service economy itself. No dependency or CI configuration changes. Official iteration unchanged pending reconciliation, qualification and merge.

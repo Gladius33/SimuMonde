@@ -183,6 +183,37 @@ impl SpatialGrid {
         Ok(())
     }
 
+    /// Exact closed rectangle query in legacy cell and linked-list order.
+    /// Reuse a caller-owned output buffer; rejected geometry leaves it unchanged.
+    pub fn rectangle_candidates_into(
+        &self,
+        r: Rectangle,
+        x: &[f32],
+        y: &[f32],
+        out: &mut Vec<usize>,
+    ) -> Result<(), GridError> {
+        self.lengths(x, y)?;
+        if r.width < 0.0 || r.height < 0.0 {
+            return Err(GridError::Geometry);
+        }
+        let lo = self.key(r.x, r.y)?;
+        let hi = self.key(r.x + r.width, r.y + r.height)?;
+        out.clear();
+        for row in lo / self.cols..=hi / self.cols {
+            for col in lo % self.cols..=hi % self.cols {
+                let mut i = self.head[row * self.cols + col];
+                while i != NONE {
+                    let j = i as usize;
+                    if r.contains([f64::from(x[j]), f64::from(y[j])]) {
+                        out.push(j);
+                    }
+                    i = self.next[j];
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Count fully covered interior cells without walking their linked lists.
     pub fn rectangle_count(&self, r: Rectangle, x: &[f32], y: &[f32]) -> Result<usize, GridError> {
         self.lengths(x, y)?;

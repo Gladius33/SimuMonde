@@ -263,3 +263,95 @@ impl Occupancy {
         Ok(())
     }
 }
+
+/// Indicative usable-area density, not a regulatory building capacity.
+pub fn capacity_for(
+    kind: &str,
+    width: f64,
+    height: f64,
+    explicit: Option<u32>,
+) -> Result<u32, OccupancyError> {
+    if let Some(value) = explicit {
+        return Ok(value);
+    }
+    if !width.is_finite() || !height.is_finite() || width <= 0.0 || height <= 0.0 {
+        return Err(OccupancyError::Geometry);
+    }
+    let area = match kind {
+        "farm" => 12.0,
+        "clinic" => 10.0,
+        "homes" => 20.0,
+        "depot" => 15.0,
+        _ => 4.0,
+    };
+    Ok(((width * height / area).floor().max(1.0)) as u32)
+}
+
+impl Occupancy {
+    /// Reconstruct derived counters from the grid without changing queues.
+    /// Stage every count before publication to avoid partial rebuilds.
+    pub fn rebuild(
+        &mut self,
+        grid: &crate::spatial::SpatialGrid,
+        x: &[f32],
+        y: &[f32],
+    ) -> Result<(), OccupancyError> {
+        let counts = self
+            .buildings
+            .iter()
+            .map(|b| {
+                grid.rectangle_count(b.rectangle, x, y)
+                    .map_err(|_| OccupancyError::Geometry)
+                    .and_then(|n| u32::try_from(n).map_err(|_| OccupancyError::Count))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for (b, count) in self.buildings.iter_mut().zip(counts) {
+            b.count = count;
+        }
+        Ok(())
+    }
+
+    pub fn has_waiting(&self, id: u32) -> bool {
+        self.by_agent.contains_key(&id)
+    }
+
+    /// Read-only saturation gate, independent of FIFO priority.
+    pub fn allows(&self, from: [f64; 2], to: [f64; 2]) -> Result<bool, OccupancyError> {
+        if !valid_points(from, to) {
+            return Err(OccupancyError::Geometry);
+        }
+        Ok(!self.buildings.iter().any(|b| {
+            b.count >= b.limit
+                && !b.rectangle.contains(from)
+                && b.rectangle.intersects(from, to)
+        }))
+    }
+
+    /// Cancel incidental queues beyond the margin, preserving goal queues.
+    pub fn cancel_distant(
+        &mut self,
+        id: u32,
+        position: [f64; 2],
+        goal: [f64; 2],
+        margin: f64,
+    ) -> Result<(), OccupancyError> {
+        if !valid_points(position, goal) || !margin.is_finite() || margin < 0.0 {
+            return Err(OccupancyError::Geometry);
+        }
+        let remove: Vec<_> = self
+            .waiting_places(id)
+            .filter(|&j| {
+                let r = self.buildings[j].rectangle;
+                !r.contains(goal)
+                    && (position[0] < r.x - margin
+                        || position[0] > r.x + r.width + margin
+                        || position[1] < r.y - margin
+                        || position[1] > r.y + r.height + margin)
+            })
+            .collect();
+        for j in remove {
+            self.remove(j, id);
+        }
+        Ok(())
+    }
+}

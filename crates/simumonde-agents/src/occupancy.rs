@@ -353,3 +353,100 @@ impl Occupancy {
         Ok(())
     }
 }
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BuildingCheckpoint {
+    pub limit: u32,
+    pub requests: Vec<Request>,
+}
+
+impl Occupancy {
+    /// Capture mutable capacity and queue order; counts are derived from positions.
+    pub fn checkpoint(&self) -> Vec<BuildingCheckpoint> {
+        self.buildings
+            .iter()
+            .map(|b| BuildingCheckpoint {
+                limit: b.limit,
+                requests: b.queue.requests().collect(),
+            })
+            .collect()
+    }
+
+    /// Restore against the existing geometry and authoritative positions.
+    /// No state is replaced unless all queues and positions are valid.
+    pub fn restore_checkpoint(
+        &mut self,
+        snapshot: &[BuildingCheckpoint],
+        x: &[f32],
+        y: &[f32],
+        now: f64,
+    ) -> Result<(), OccupancyError> {
+        if snapshot.len() != self.buildings.len() || x.len() != y.len() {
+            return Err(OccupancyError::Count);
+        }
+        if x.iter().chain(y).any(|v| !v.is_finite()) {
+            return Err(OccupancyError::Geometry);
+        }
+        let population = u32::try_from(x.len()).map_err(|_| OccupancyError::Count)?;
+        let places: Vec<_> = self
+            .buildings
+            .iter()
+            .zip(snapshot)
+            .map(|(b, s)| (b.rectangle, s.limit))
+            .collect();
+        let mut candidate = Self::new(&places)?;
+        let mut rows = Vec::new();
+        for (i, s) in snapshot.iter().enumerate() {
+            if !s.requests.is_empty() {
+                rows.push((i, s.requests.clone()));
+            }
+        }
+        candidate.restore(&rows, population, now)?;
+        for b in &mut candidate.buildings {
+            b.count = x
+                .iter()
+                .zip(y)
+                .filter(|&(&px, &py)| b.rectangle.contains([f64::from(px), f64::from(py)]))
+                .count() as u32;
+        }
+        *self = candidate;
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod occupancy_checkpoint_tests {
+    use super::*;
+
+    #[test]
+    fn restores_limits_order_reverse_index_and_derived_counts() {
+        let r = Rectangle {
+            x: 0.0,
+            y: 0.0,
+            width: 10.0,
+            height: 10.0,
+        };
+        let mut occupancy = Occupancy::new(&[(r, 1)]).unwrap();
+        occupancy.moved([-1.0, 5.0], [1.0, 5.0]).unwrap();
+        assert!(!occupancy.admit(2, [-1.0, 5.0], [1.0, 5.0], 5.0).unwrap());
+        assert!(!occupancy.admit(1, [-1.0, 5.0], [1.0, 5.0], 6.0).unwrap());
+        let snapshot = occupancy.checkpoint();
+        occupancy.set_limit(0, 0).unwrap();
+        occupancy
+            .restore_checkpoint(&snapshot, &[1.0, -1.0, -1.0], &[5.0; 3], 7.0)
+            .unwrap();
+        assert_eq!(occupancy.checkpoint(), snapshot);
+        assert_eq!(occupancy.counts().collect::<Vec<_>>(), [1]);
+        assert_eq!(occupancy.queue(0).unwrap().first_id(), Some(2));
+        assert_eq!(occupancy.waiting_places(1).collect::<Vec<_>>(), [0]);
+        let mut invalid = snapshot.clone();
+        invalid[0].limit = 0;
+        assert!(
+            occupancy
+                .restore_checkpoint(&invalid, &[1.0; 3], &[5.0; 3], 7.0)
+                .is_err()
+        );
+        assert_eq!(occupancy.checkpoint(), snapshot);
+        assert_eq!(occupancy.counts().collect::<Vec<_>>(), [1]);
+    }
+}

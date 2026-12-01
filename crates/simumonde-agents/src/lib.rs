@@ -13,6 +13,8 @@ pub mod driver;
 pub mod needs;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod world;
+#[cfg(feature = "economy")]
+pub mod work;
 
 #[cfg(feature = "navigation")]
 pub mod admission;

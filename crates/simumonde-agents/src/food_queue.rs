@@ -751,3 +751,146 @@ mod shared_supply_tests {
         assert_eq!(markets[0].stock + markets[1].stock, 12);
     }
 }
+
+pub struct FoodServiceAccounts<'a> {
+    pub market: &'a mut FoodMarket,
+    pub buyers: &'a mut [FoodBuyer],
+    pub trust: &'a mut [u8],
+    pub aid: &'a mut FoodAid,
+    pub open: bool,
+}
+
+impl FoodQueue {
+    /// Serve one market against shared, paired household wallets and municipal aid.
+    /// Slots are paired by XOR 1; the final odd slot has no partner.
+    /// Malformed frame or account shape is rejected before any purchase.
+    pub fn serve_accounts(
+        &mut self,
+        frame: FoodFrame,
+        candidates: &[usize],
+        accounts: FoodServiceAccounts<'_>,
+    ) -> Result<FoodReport, FoodError> {
+        let FoodServiceAccounts {
+            market,
+            buyers,
+            trust,
+            aid,
+            open,
+        } = accounts;
+        if buyers.len() != frame.population
+            || trust.len() != frame.population.div_ceil(2)
+            || buyers.iter().any(|b| b.hunger > 100)
+            || trust.iter().any(|&t| t > 100)
+            || aid.spent > 120
+            || aid.treasury > MAX_ACCOUNT_VALUE
+            || aid.household_transfers > MAX_ACCOUNT_VALUE
+            || market.cash > MAX_ACCOUNT_VALUE
+            || market.stock > MAX_ACCOUNT_VALUE
+            || market.sales > MAX_ACCOUNT_VALUE
+            || market.ledger_seq > MAX_ACCOUNT_VALUE
+        {
+            return Err(FoodError);
+        }
+        self.serve(frame, candidates, |slot| {
+            let mut buyer = buyers[slot];
+            let partner = slot ^ 1;
+            let mut household = buyers.get(partner).map(|p| FoodHousehold {
+                partner_wallet: p.wallet,
+                trust: trust[slot / 2],
+            });
+            if !market.serve_buyer(&mut buyer, household.as_mut(), aid, open) {
+                return false;
+            }
+            buyers[slot] = buyer;
+            if let Some(h) = household {
+                buyers[partner].wallet = h.partner_wallet;
+                trust[slot / 2] = h.trust;
+            }
+            true
+        })
+    }
+}
+
+#[cfg(test)]
+mod shared_food_service_tests {
+    use super::*;
+
+    #[test]
+    fn paired_buyers_share_real_wallet_and_aid() {
+        let mut queue = FoodQueue::default();
+        let mut market = FoodMarket {
+            cash: 0,
+            stock: 3,
+            price: 2,
+            ledger_seq: 0,
+            sales: 0,
+        };
+        let mut buyers = [
+            FoodBuyer {
+                wallet: 0,
+                hunger: 95,
+            },
+            FoodBuyer {
+                wallet: 2,
+                hunger: 60,
+            },
+            FoodBuyer {
+                wallet: 0,
+                hunger: 95,
+            },
+        ];
+        let mut trust = [60, 60];
+        let mut aid = FoodAid {
+            treasury: 122,
+            spent: 0,
+            household_transfers: 0,
+        };
+        let frame = FoodFrame {
+            now: 1.0,
+            previous: 0.0,
+            tick: 0,
+            population: 3,
+        };
+        let report = queue
+            .serve_accounts(
+                frame,
+                &[0, 1, 2],
+                FoodServiceAccounts {
+                    market: &mut market,
+                    buyers: &mut buyers,
+                    trust: &mut trust,
+                    aid: &mut aid,
+                    open: true,
+                },
+            )
+            .unwrap();
+        assert_eq!(report.served, [0, 2]);
+        assert_eq!(market.cash, 4);
+        assert_eq!(market.stock, 1);
+        assert_eq!(aid.treasury, 120);
+        assert_eq!(aid.household_transfers, 2);
+        assert_eq!(trust, [62, 60]);
+        assert_eq!(buyers.map(|b| b.wallet), [0, 0, 0]);
+        assert_eq!(buyers.map(|b| b.hunger), [53, 60, 53]);
+        assert!(queue.waiting().contains_key(&1));
+        let before = (market, buyers, trust, aid, queue.waiting().clone());
+        assert_eq!(
+            queue.serve_accounts(
+                frame,
+                &[1, 1],
+                FoodServiceAccounts {
+                    market: &mut market,
+                    buyers: &mut buyers,
+                    trust: &mut trust,
+                    aid: &mut aid,
+                    open: true,
+                },
+            ),
+            Err(FoodError)
+        );
+        assert_eq!(
+            (market, buyers, trust, aid, queue.waiting().clone()),
+            before
+        );
+    }
+}

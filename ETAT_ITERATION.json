@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 138,
+  "iteration": 139,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-multi-building-occupancy",
+  "rust_candidate": "M03-road-routing",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": true,
+  "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 38,
+  "rust_tests_passed_per_platform": 41,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46613752183,
-  "rust_validated_head": "9bf1d8b3af5422b1b575435c35028a89d588ecdf",
-  "rust_merge_commit": "343a10eaad293100dc2d5ccb5a1db73e19ce81c6",
+  "rust_ci_run": 46621357691,
+  "rust_validated_head": "6e1ca1289692a8f9e0879576e3f1f469ee36fd72",
+  "rust_merge_commit": "46949325dfd8b36afdc5f04d372e61e5128d1583",
   "reference_tests_duration_ms": 5404.901473,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 28,
-      "unassessed": 292,
+      "partial": 31,
+      "unassessed": 289,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -71,20 +71,7 @@
   "reference_occupancy_tests_passed": 34,
   "reference_occupancy_duration_ms": 215.540088,
   "occupancy_reference_rows": 18,
-  "pending_candidate": {
-    "iteration": 139,
-    "scope": "M03-road-routing",
-    "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
-    "reference_navigation_tests_passed": 10,
-    "reference_navigation_duration_ms": 603.678343,
-    "road_route_reference_rows": 11,
-    "rust_tests_added": 3,
-    "ci_verified": false,
-    "migration_candidate": {
-      "verified": 0,
-      "partial": 31,
-      "unassessed": 289,
-      "total": 320
-    }
-  }
+  "road_route_reference_rows": 11,
+  "reference_navigation_tests_passed": 10,
+  "reference_navigation_duration_ms": 603.678343
 }

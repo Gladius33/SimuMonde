@@ -1,6 +1,7 @@
 //! Deterministic reference road graph and closed-segment routing.
 
 use crate::ROUTE_CAP;
+use std::sync::OnceLock;
 
 pub const ROAD_NODES: [[f64; 2]; 14] = [
     [0.0, 690.0],
@@ -115,9 +116,17 @@ fn crosses(from: [f64; 2], to: [f64; 2], a: usize, b: usize) -> bool {
     hit > low && hit < high
 }
 
+#[derive(Debug, Clone, Copy, Default)]
+struct CachedPath {
+    nodes: [u8; N],
+    len: usize,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct RoadNetwork {
     closed: [bool; 15],
+    // One bounded, lazily initialized row for each source junction.
+    paths: [OnceLock<[CachedPath; N]>; N],
 }
 
 impl RoadNetwork {
@@ -125,6 +134,9 @@ impl RoadNetwork {
         let i = edge_index(a, b).ok_or(RoadError::Edge)?;
         let changed = self.closed[i] != closed;
         self.closed[i] = closed;
+        if changed {
+            self.paths = Default::default();
+        }
         Ok(changed)
     }
 
@@ -140,12 +152,8 @@ impl RoadNetwork {
     }
 
     /// Dijkstra with strict relaxation and ascending node tie-breaking.
-    pub fn path(&self, start: u8, end: u8) -> Result<Vec<u8>, RoadError> {
-        let start = usize::from(start);
-        let end = usize::from(end);
-        if start >= N || end >= N {
-            return Err(RoadError::Node);
-        }
+    /// All destinations from a source share the same predecessor tree.
+    fn paths_from(&self, start: usize) -> [CachedPath; N] {
         let mut d = [f64::INFINITY; N];
         let mut prev = [None; N];
         let mut used = [false; N];
@@ -160,9 +168,6 @@ impl RoadNetwork {
                 }
             }
             let Some(u) = u else { break };
-            if u == end {
-                break;
-            }
             used[u] = true;
             for (i, &(a, b)) in ROAD_EDGES.iter().enumerate() {
                 if self.closed[i] {
@@ -183,17 +188,36 @@ impl RoadNetwork {
                 }
             }
         }
-        let mut path = vec![end as u8];
-        let mut v = end;
-        while v != start {
-            let Some(p) = prev[v] else {
-                return Ok(Vec::new());
-            };
-            v = p;
-            path.push(v as u8);
+        std::array::from_fn(|end| {
+            let mut path = CachedPath::default();
+            let mut v = end;
+            path.nodes[0] = end as u8;
+            path.len = 1;
+            while v != start {
+                let Some(p) = prev[v] else {
+                    return CachedPath::default();
+                };
+                v = p;
+                path.nodes[path.len] = v as u8;
+                path.len += 1;
+            }
+            path.nodes[..path.len].reverse();
+            path
+        })
+    }
+
+    fn cached_path(&self, start: usize, end: usize) -> &[u8] {
+        let row = self.paths[start].get_or_init(|| self.paths_from(start));
+        &row[end].nodes[..row[end].len]
+    }
+
+    pub fn path(&self, start: u8, end: u8) -> Result<Vec<u8>, RoadError> {
+        let start = usize::from(start);
+        let end = usize::from(end);
+        if start >= N || end >= N {
+            return Err(RoadError::Node);
         }
-        path.reverse();
-        Ok(path)
+        Ok(self.cached_path(start, end).to_vec())
     }
 
     fn access(&self, p: [f64; 2], n: usize, reverse: bool, expand: bool) -> Vec<usize> {
@@ -213,10 +237,10 @@ impl RoadNetwork {
 
     fn search(&self, from: [f64; 2], to: [f64; 2], starts: &[usize], ends: &[usize]) -> Vec<u8> {
         let mut best = f64::INFINITY;
-        let mut path = Vec::new();
+        let mut path: &[u8] = &[];
         for &u in starts {
             for &v in ends {
-                let candidate = self.path(u as u8, v as u8).expect("known nodes");
+                let candidate = self.cached_path(u, v);
                 if candidate.is_empty() || candidate.len() > ROUTE_CAP {
                     continue;
                 }
@@ -233,7 +257,7 @@ impl RoadNetwork {
                 }
             }
         }
-        path
+        path.to_vec()
     }
 
     pub fn plan_path(&self, from: [f64; 2], to: [f64; 2]) -> Result<Vec<u8>, RoadError> {
@@ -318,6 +342,46 @@ impl From<RoadRoute> for crate::decision_transaction::RouteProposal {
             count: route.count,
             nodes: route.nodes,
             distance: route.distance,
+        }
+    }
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    #[test]
+    fn caches_by_source_and_invalidates_only_on_topology_change() {
+        let mut road = RoadNetwork::default();
+        assert_eq!(road.path(0, 1).unwrap(), vec![0, 1]);
+        assert!(road.paths[0].get().is_some());
+        assert!(road.paths[1].get().is_none());
+        assert!(!road.set_closed(0, 1, false).unwrap());
+        assert!(road.paths[0].get().is_some());
+        assert!(road.set_closed(0, 1, true).unwrap());
+        assert!(road.paths.iter().all(|row| row.get().is_none()));
+        assert!(road.path(0, 1).unwrap().is_empty());
+        assert_eq!(road.path(0, 0).unwrap(), vec![0]);
+        assert!(road.set_closed(1, 0, false).unwrap());
+        assert_eq!(road.path(0, 1).unwrap(), vec![0, 1]);
+    }
+
+    #[test]
+    fn warm_and_cold_routes_agree_after_cloning_and_closures() {
+        let mut road = RoadNetwork::default();
+        road.set_closed(1, 2, true).unwrap();
+        let routes: Vec<_> = (0..N as u8)
+            .flat_map(|start| (0..N as u8).map(move |end| (start, end)))
+            .map(|(start, end)| road.path(start, end).unwrap())
+            .collect();
+        let cloned = road.clone();
+        let mut fresh = RoadNetwork::default();
+        fresh.set_closed(1, 2, true).unwrap();
+        for (index, expected) in routes.iter().enumerate() {
+            let start = (index / N) as u8;
+            let end = (index % N) as u8;
+            assert_eq!(&cloned.path(start, end).unwrap(), expected);
+            assert_eq!(&fresh.path(start, end).unwrap(), expected);
         }
     }
 }

@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 149,
+  "iteration": 150,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-scheduled-world-mobility",
+  "rust_candidate": "M03-world-needs-composition",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 63,
+  "rust_tests_passed_per_platform": 64,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46649730829,
-  "rust_validated_head": "4f53232b181319cb95703e9c01d9ed84bd4de046",
-  "rust_merge_commit": "fbeba397877be845e18977e29f828c13c7b055fa",
+  "rust_ci_run": 46650209216,
+  "rust_validated_head": "0c0bbf7788f876af5bb982b8ffa174c13c5efab8",
+  "rust_merge_commit": "d6588b9db233f7b9057baeae7a0378e216dd7525",
   "reference_tests_duration_ms": 4967.668891,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -87,11 +87,6 @@
   "spatial_candidates_reference_rows": 8,
   "world_mobility_reference_rows": 10,
   "world_mobility_reference_ticks": 55,
-  "pending_candidate": {
-    "iteration": 150,
-    "name": "M03-world-needs-composition",
-    "qualification": "pending",
-    "new_rust_tests": 1,
-    "reference_rows": 10
-  }
+  "world_mobility_needs_reference_rows": 10,
+  "world_mobility_needs_reference_ticks": 55
 }

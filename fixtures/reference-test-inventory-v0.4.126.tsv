@@ -43,10 +43,10 @@ id	status	evidence	title
 42	unassessed	-	compaction: rotation
 43	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	initialisation déterministe, tableaux compacts par agent
 44	unassessed	-	déterminisme de la simulation à population élevée
-45	partial	crates/simumonde-core/tests/reference_lod.rs#legacy_world_schedule	LOD proche, moyen, distant et respect des limites
+45	partial	crates/simumonde-core/tests/reference_lod.rs#legacy_world_schedule;crates/simumonde-agents/src/mobility/scheduled.rs#historical_world_mobility_clock	LOD proche, moyen, distant et respect des limites
 46	unassessed	-	soins et échanges
 47	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	métier, domicile, activité, besoins et économie initialisés
-48	partial	crates/simumonde-agents/tests/scheduled_world.rs#pause_discards_debt_and_invalid_input_does_not_consume_time	la pause bloque le monde mais les actions restent possibles
+48	partial	crates/simumonde-agents/tests/scheduled_world.rs#pause_discards_debt_and_invalid_input_does_not_consume_time;crates/simumonde-agents/src/mobility/scheduled.rs#paused_and_invalid_frames_preserve_clock_and_state	la pause bloque le monde mais les actions restent possibles
 49	unassessed	-	plugin déclaratif validé, aucune exécution arbitraire
 50	unassessed	-	sauvegarde version 0.4 et restauration complète
 51	unassessed	-	migration de sauvegarde v0.1, valeurs sociales initialisées

@@ -99,8 +99,8 @@ impl ClinicWorld {
                 }
             }
         }
-        let available = (9_007_199_254_740_991_u64 - self.treated)
-            .min(self.medicine as u64) as usize;
+        let available =
+            (9_007_199_254_740_991_u64 - self.treated).min(self.medicine as u64) as usize;
         let report = self
             .queue
             .serve(
@@ -173,8 +173,18 @@ mod tests {
         assert_eq!(report.treated, [1, 0]);
         assert_eq!(clinic.medicine(), 0);
         assert_eq!(clinic.treated(), 2);
-        assert_eq!(clinic.world().mobility().population().health(), &[60, 30, 40]);
+        assert_eq!(
+            clinic.world().mobility().population().health(),
+            &[60, 30, 40]
+        );
         clinic.set_paused(true);
-        assert!(clinic.step(0.1, 1.0, &[input; 3], &mut cancelled).unwrap().1.treated.is_empty());
+        assert!(
+            clinic
+                .step(0.1, 1.0, &[input; 3], &mut cancelled)
+                .unwrap()
+                .1
+                .treated
+                .is_empty()
+        );
     }
 }

@@ -1,0 +1,180 @@
+//! Post-movement clinic service integration for the historical world.
+use super::{DecisionFrame, MobilityTick, MobilityWorld, ScheduleError};
+use crate::clinic_queue::{ClinicCandidate, ClinicQueue, ClinicReport};
+use crate::decision::Activity;
+use crate::decision_transaction::Place;
+
+pub struct ClinicWorld {
+    world: MobilityWorld,
+    place: Place,
+    queue: ClinicQueue,
+    medicine: usize,
+    treated: u64,
+    open: bool,
+}
+
+impl ClinicWorld {
+    pub fn new(world: MobilityWorld, place: Place, medicine: usize) -> Result<Self, ScheduleError> {
+        if !place.valid() {
+            return Err(ScheduleError::DecisionInput);
+        }
+        Ok(Self {
+            world,
+            place,
+            queue: ClinicQueue::default(),
+            medicine,
+            treated: 0,
+            open: true,
+        })
+    }
+
+    pub fn world(&self) -> &MobilityWorld {
+        &self.world
+    }
+
+    pub fn medicine(&self) -> usize {
+        self.medicine
+    }
+
+    pub fn treated(&self) -> u64 {
+        self.treated
+    }
+
+    pub fn set_open(&mut self, open: bool) {
+        self.open = open;
+    }
+
+    pub fn set_medicine(&mut self, medicine: usize) {
+        self.medicine = medicine;
+    }
+
+    pub fn set_paused(&mut self, paused: bool) {
+        self.world.set_paused(paused);
+    }
+
+    pub fn set_observer(&mut self, observer: [f64; 2]) -> Result<(), ScheduleError> {
+        self.world.set_observer(observer)
+    }
+
+    /// Decisions, movement, needs, then service over every slot, regardless of LOD.
+    /// The caller still resolves market and employment inputs.
+    pub fn step(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        cancelled_food: &mut Vec<usize>,
+    ) -> Result<(MobilityTick, ClinicReport), ScheduleError> {
+        let previous = self.world.time();
+        let old_tick = self.world.tick();
+        if previous > 9_007_199_254_740_991.0 / 4.0 - 48.0 {
+            return Err(ScheduleError::Time);
+        }
+        let stats = self
+            .world
+            .step_with_decisions(real_seconds, speed, frames, cancelled_food)?;
+        if stats.tick == old_tick {
+            return Ok((stats, ClinicReport::default()));
+        }
+        let p = &mut self.world.mobility.population;
+        let mut candidates = Vec::new();
+        if self.open {
+            for i in 0..p.count() {
+                let x = f64::from(p.x[i]);
+                let y = f64::from(p.y[i]);
+                let dx = x - f64::from(p.goal_x[i]);
+                let dy = y - f64::from(p.goal_y[i]);
+                if p.activity[i] == Activity::Care as u8
+                    && p.health[i] < 75
+                    && p.route_count[i] != 255
+                    && p.route_cursor[i] >= p.route_count[i]
+                    && dx * dx + dy * dy <= 324.0
+                    && (self.place.x..=self.place.x + self.place.width).contains(&x)
+                    && (self.place.y..=self.place.y + self.place.height).contains(&y)
+                {
+                    candidates.push(ClinicCandidate {
+                        slot: i,
+                        health: p.health[i],
+                    });
+                }
+            }
+        }
+        let available = (9_007_199_254_740_991_u64 - self.treated)
+            .min(self.medicine as u64) as usize;
+        let report = self
+            .queue
+            .serve(
+                stats.time,
+                previous,
+                stats.tick,
+                p.count(),
+                available,
+                &candidates,
+            )
+            .expect("owned monotonic clock and unique eligible slots");
+        for &i in &report.treated {
+            p.health[i] = (p.health[i] + 20).min(100);
+            p.next_decision[i] = stats.time;
+        }
+        self.medicine -= report.treated.len();
+        self.treated += report.treated.len() as u64;
+        Ok((stats, report))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::LegacyPopulation;
+    use crate::decision_transaction::DecisionPlaces;
+    use crate::mobility::Mobility;
+    use crate::road::RoadNetwork;
+
+    #[test]
+    fn clinic_serves_arrived_slots_even_when_lod_skips_them() {
+        let place = Place {
+            x: 100.0,
+            y: 100.0,
+            width: 40.0,
+            height: 40.0,
+        };
+        let mut p = LegacyPopulation::new(3, 1).unwrap();
+        p.x.fill(120.0);
+        p.y.fill(120.0);
+        p.goal_x.fill(120.0);
+        p.goal_y.fill(120.0);
+        p.activity.fill(Activity::Care as u8);
+        p.health.fill(40);
+        p.health[1] = 10;
+        p.route_count[2] = 255;
+        p.next_decision.fill(1e9);
+        let m = Mobility::new(p, RoadNetwork::default(), &[]).unwrap();
+        let world = MobilityWorld::from_initial_mobility(m);
+        let mut clinic = ClinicWorld::new(world, place, 2).unwrap();
+        clinic.set_observer([2400.0, 1600.0]).unwrap();
+        let input = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: Some(place),
+                food: None,
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        let mut cancelled = Vec::new();
+        let (_, report) = clinic.step(0.1, 1.0, &[input; 3], &mut cancelled).unwrap();
+        assert_eq!(report.treated, [1, 0]);
+        assert_eq!(clinic.medicine(), 0);
+        assert_eq!(clinic.treated(), 2);
+        assert_eq!(clinic.world().mobility().population().health(), &[60, 30, 40]);
+        clinic.set_paused(true);
+        assert!(clinic.step(0.1, 1.0, &[input; 3], &mut cancelled).unwrap().1.treated.is_empty());
+    }
+}

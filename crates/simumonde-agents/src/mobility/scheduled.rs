@@ -1,5 +1,10 @@
 //! Clocked navigation stage of the reference world, without services or economy.
 
+#[cfg(feature = "legacy-full")]
+mod clinic;
+#[cfg(feature = "legacy-full")]
+pub use clinic::ClinicWorld;
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;

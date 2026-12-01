@@ -1,0 +1,10 @@
+case	count	otherX	otherY	physical	tick	stride	wasMoving	goalX	building	xBits	yBits	moving	arrivals	attempts	blocked	capacityStops	primaryCapacity	primaryCollision	primaryBudget	detours	steep	deferred	waitSeconds	destinationSeconds	occupants	queued
+clear	1	0	0	0	50	50	0	200	0	1122762752	1120403456	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0
+partial-before-full-cell	33	108.2	100	1	1	1	0	200	0	1121399472	1120403456	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0
+distant-full-cell	33	118.5	100	0	50	50	0	200	0	1120403456	1120403456	0	0	1	1	1	1	0	0	0	0	1	10	0	0	0
+closed-building	1	0	0	0	50	50	0	200	1	1120403456	1120403456	0	0	1	1	0	1	0	0	0	0	1	10	0	0	0
+fifo-refusal	2	130	100	0	50	50	0	200	2	1120403456	1120403456	0	0	1	1	0	1	0	0	0	0	1	10	0	1	1
+detour	1	0	0	0	150	50	1	200	3	1122071730	1122071730	1	0	1	0	0	0	0	0	1	0	0	0	0	0	0
+arrival	1	0	0	0	50	50	0	106	0	1121189888	1120403456	1	0	1	0	0	0	0	0	0	0	0	0	10	0	0
+collision	2	100.3	100	1	1	1	0	200	0	1120403456	1120403456	0	0	1	1	0	0	1	0	0	0	1	10	0	0	0
+new-arrival	1	0	0	0	50	50	0	130	0	1122762752	1120403456	1	1	1	0	0	0	0	0	0	0	0	0	10	0	0

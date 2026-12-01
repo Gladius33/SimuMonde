@@ -292,7 +292,12 @@ impl FarmProduction {
     }
 
     /// The reference periodic economy produces 1..300 units before stock limits.
-    pub fn periodic(&mut self, farmers: u32, yield_factor: f64, open: bool) -> Result<u64, WorkError> {
+    pub fn periodic(
+        &mut self,
+        farmers: u32,
+        yield_factor: f64,
+        open: bool,
+    ) -> Result<u64, WorkError> {
         if !yield_factor.is_finite() || yield_factor < 0.0 {
             return Err(WorkError);
         }

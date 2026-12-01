@@ -252,7 +252,7 @@ id	status	evidence	title
 251	partial	crates/simumonde-core/tests/reference_telemetry.rs#legacy_window_trace	percentiles et budget correspondent a des observations mesurées
 252	partial	crates/simumonde-agents/src/food_queue.rs#historical_market_rotation_and_capacity	market throughput is bounded and money conserved
 253	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	clinic prioritizes critical patients and never treats twice per pass
-254	unassessed	-	services require actual building presence and completed route
+254	partial	crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	services require actual building presence and completed route
 255	unassessed	-	service selection survives save restoration
 256	unassessed	-	indexed service selection matches exhaustive rotation and triage
 257	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index;crates/simumonde-agents/tests/reference_spatial_candidates.rs#historical_rectangle_candidates_preserve_order	rectangle query tracks moves and excludes points outside exact bounds
@@ -274,7 +274,7 @@ id	status	evidence	title
 273	unassessed	-	insolvent customers do not accumulate waiting priority before becoming solvent
 274	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	stale commercial queue cannot suppress a decision outside the market
 275	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed market cancels waiting and suspends sales across restoration, reopening resumes
-276	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed clinic suspends care and releases destination even before decision expiry
+276	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	closed clinic suspends care and releases destination even before decision expiry
 277	unassessed	-	independent provider accounts and household purchase conserve money
 278	unassessed	-	wholesale plans preserve inventory and cash and reject malformed accounts
 279	unassessed	-	market account view follows legacy fields and restored cash without duplication

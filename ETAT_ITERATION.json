@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 156,
+  "iteration": 157,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M04-wage-settlement",
+  "rust_candidate": "M04-shared-payroll",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 75,
+  "rust_tests_passed_per_platform": 77,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46660217036,
-  "rust_validated_head": "9d28085300b557b758d8b701a7b9556a83480438",
-  "rust_merge_commit": "a12e7e347b623576d209603d0613b94fd0c71c95",
-  "reference_tests_duration_ms": 4595.371467,
+  "rust_ci_run": 46752406786,
+  "rust_validated_head": "5b85d2022ccdc9676db60d0665fb9e8d68d48037",
+  "rust_merge_commit": "a2cc92d996237aa48594da95caf2ffbacb25ce36",
+  "reference_tests_duration_ms": 4425.663386,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -96,5 +96,8 @@
   "clinic_world_reference_rows": 1,
   "wage_settlement_reference_rows": 6,
   "reference_service_payroll_tests_passed": 41,
-  "reference_service_payroll_duration_ms": 392.370629
+  "reference_service_payroll_duration_ms": 392.370629,
+  "reference_latest_reverified": true,
+  "reference_original_reverified_this_delivery": false,
+  "shared_payroll_reference_rows": 1
 }

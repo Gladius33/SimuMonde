@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 162,
+  "iteration": 163,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M04-fair-arrears",
+  "rust_candidate": "M04-farm-batch-transaction",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 88,
+  "rust_tests_passed_per_platform": 87,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46755218934,
-  "rust_validated_head": "5436bc7c66916adab4ed3c08638d837f72844958",
-  "rust_merge_commit": "b99fb690b608437c3622d4cebf3869ea7edf00da",
+  "rust_ci_run": 46755972813,
+  "rust_validated_head": "84ba77515fed8703c73ac00339209531cdfd8420",
+  "rust_merge_commit": "da688e67e9cf528d8dcce65f034b0652ad0bce34",
   "reference_tests_duration_ms": 4531.712679,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -104,5 +104,6 @@
   "reference_economy_targeted_tests_passed": 35,
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
-  "reference_production_observations": 3
+  "reference_production_observations": 3,
+  "rust_test_count_scope": "PR head based on iteration 161; combined main count not yet measured"
 }

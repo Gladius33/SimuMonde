@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 139,
+  "iteration": 140,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-road-routing",
+  "rust_candidate": "M03-spatial-grid",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": true,
+  "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 41,
+  "rust_tests_passed_per_platform": 44,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46621357691,
-  "rust_validated_head": "6e1ca1289692a8f9e0879576e3f1f469ee36fd72",
-  "rust_merge_commit": "46949325dfd8b36afdc5f04d372e61e5128d1583",
+  "rust_ci_run": 46623303407,
+  "rust_validated_head": "c6dcafd8ddd539312df86c17bcc720a82195206f",
+  "rust_merge_commit": "9e0acb3e6bbaf554e64a3cb5b9adf5f3aa6b4707",
   "reference_tests_duration_ms": 5404.901473,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 31,
-      "unassessed": 289,
+      "partial": 40,
+      "unassessed": 280,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -74,20 +74,8 @@
   "road_route_reference_rows": 11,
   "reference_navigation_tests_passed": 10,
   "reference_navigation_duration_ms": 603.678343,
-  "pending_candidate": {
-    "iteration": 140,
-    "scope": "M03-spatial-grid",
-    "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
-    "reference_spatial_occupancy_tests_passed": 58,
-    "reference_spatial_occupancy_duration_ms": 319.669579,
-    "spatial_reference_rows": 8,
-    "rust_tests_added": 3,
-    "ci_verified": false,
-    "migration_candidate": {
-      "verified": 0,
-      "partial": 40,
-      "unassessed": 280,
-      "total": 320
-    }
-  }
+  "spatial_reference_rows": 8,
+  "reference_spatial_occupancy_tests_passed": 58,
+  "reference_spatial_occupancy_duration_ms": 319.669579,
+  "spatial_logical_payload_bytes_100k": 3128008
 }

@@ -158,3 +158,9 @@ PR #23 merged (`5846f2af7a6dddebd7641849e4c461e2494427bf`). Reconciled CI 466337
 ## Candidate 149 — scheduled world mobility stage
 
 Both reference archives independently matched the recorded SHA-256 values. Generated ten checkpoints across 55 actual V0.4.126 World.step calls for three agents in near, medium and distant LOD; fixed goals, decision suppression, empty occupancy places and disabled service/economy stages isolate navigation. Rust world stage owns clock, rebuilds indexes each tick, prunes expired admissions, uses historical per-slot elapsed time and deterministic LOD cadence, supports pause and observer updates. Two Rust tests, including exact Float32 position bits and timestamps across the trace. Full decision, needs, service and economy composition remains pending. No new dependency or CI configuration; inventory and official iteration remain unchanged pending qualification and merge.
+
+Qualification: PR #24 merged as `fbeba397877be845e18977e29f828c13c7b055fa` after successful [CI 46649730829](https://github.com/Gladius33/SimuMonde/actions/runs/46649730829). All three OS jobs and nine selective profiles succeeded; Linux logs confirm 63 tests including both clock and pause regressions. Initial formatting failure corrected. Historical inventory remains 0 verified, 58 partial, 262 unassessed. No full-world parity, benchmark or MVP claim.
+
+## Candidate 150 — shared mobility and needs clock
+
+Compose existing abstract physiological and social needs after scheduled movement using the actual final arrival state and current activity. Each agent's elapsed interval is consumed once; modular builds without behavior or needs keep the movement-only API. Ten checkpoints generated from 55 historical ticks with fixed goals and isolated decisions, services and economy. One new Rust test pending qualification. No clinical claim, new dependency or CI configuration; historical inventory unchanged.

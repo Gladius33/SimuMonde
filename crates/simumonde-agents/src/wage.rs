@@ -324,3 +324,168 @@ mod shared_payroll_tests {
         assert_eq!(claims, before);
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ArrearsClaim {
+    pub slot: usize,
+    pub wallet: u16,
+    pub due: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ArrearsAccount {
+    pub cash: u64,
+    pub wages_paid: u64,
+    pub ledger_seq: u64,
+    pub cursor: usize,
+}
+
+impl ArrearsAccount {
+    fn pay_claim(&mut self, claim: &mut ArrearsClaim, limit: u64) -> u64 {
+        let amount = claim
+            .due
+            .min(self.cash)
+            .min(limit)
+            .min(u64::from(u16::MAX - claim.wallet));
+        if amount == 0 || self.wages_paid > MAX_SAFE - amount || self.ledger_seq == MAX_SAFE {
+            return 0;
+        }
+        claim.wallet += amount as u16;
+        claim.due -= amount;
+        self.cash -= amount;
+        self.wages_paid += amount;
+        self.ledger_seq += 1;
+        amount
+    }
+
+    /// Fair settlement for one debtor's claims, even former workers. No aid or
+    /// new accrual. Returns cash actually transferred, not the claim total.
+    pub fn settle_fair(
+        &mut self,
+        claims: &mut [ArrearsClaim],
+        population: usize,
+        liquidating: bool,
+    ) -> Result<u64, WorkError> {
+        if population == 0
+            || population > crate::MAX_AGENTS
+            || self.cursor >= population
+            || self.cash > MAX_SAFE
+            || self.wages_paid > MAX_SAFE
+            || self.ledger_seq > MAX_SAFE
+        {
+            return Err(WorkError);
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        if claims
+            .iter()
+            .any(|c| c.slot >= population || c.due > MAX_SAFE || !seen.insert(c.slot))
+        {
+            return Err(WorkError);
+        }
+        if liquidating || self.cash == 0 {
+            return Ok(0);
+        }
+        let mut eligible: Vec<_> = claims
+            .iter()
+            .enumerate()
+            .filter_map(|(i, c)| {
+                let cap = c.due.min(u64::from(u16::MAX - c.wallet));
+                (cap > 0).then_some((i, cap))
+            })
+            .collect();
+        eligible.sort_by_key(|&(i, cap)| (cap, claims[i].slot));
+        let initial_cash = self.cash;
+        let mut j = 0;
+        while j < eligible.len() {
+            let (i, cap) = eligible[j];
+            if cap > self.cash / (eligible.len() - j) as u64 {
+                break;
+            }
+            self.pay_claim(&mut claims[i], cap);
+            j += 1;
+        }
+        let remaining = &mut eligible[j..];
+        if !remaining.is_empty() && self.cash > 0 {
+            let base = self.cash / remaining.len() as u64;
+            for &(i, _) in remaining.iter() {
+                if base > 0 {
+                    self.pay_claim(&mut claims[i], base);
+                }
+            }
+            remaining
+                .sort_by_key(|&(i, _)| (claims[i].slot + population - self.cursor) % population);
+            for &(i, _) in remaining.iter() {
+                if self.cash == 0 {
+                    break;
+                }
+                if self.pay_claim(&mut claims[i], 1) > 0 {
+                    self.cursor = (claims[i].slot + 1) % population;
+                }
+            }
+        }
+        Ok(initial_cash - self.cash)
+    }
+}
+
+#[cfg(test)]
+mod arrears_tests {
+    use super::*;
+
+    #[test]
+    fn equal_shares_rotate_residuals_and_preserve_claims() {
+        let mut a = ArrearsAccount {
+            cash: 5,
+            wages_paid: 0,
+            ledger_seq: 0,
+            cursor: 1,
+        };
+        let mut claims = [
+            ArrearsClaim {
+                slot: 0,
+                wallet: 0,
+                due: 8,
+            },
+            ArrearsClaim {
+                slot: 1,
+                wallet: 0,
+                due: 4,
+            },
+        ];
+        assert_eq!(a.settle_fair(&mut claims, 2, false), Ok(5));
+        assert_eq!([claims[0].wallet, claims[1].wallet], [2, 3]);
+        assert_eq!([claims[0].due, claims[1].due], [6, 1]);
+        assert_eq!(a.cursor, 0);
+        assert_eq!(a.cash, 0);
+        assert_eq!(a.wages_paid, 5);
+        assert_eq!(a.ledger_seq, 3);
+        a.cash = 2;
+        assert_eq!(a.settle_fair(&mut claims, 2, false), Ok(2));
+        assert_eq!([claims[0].due, claims[1].due], [5, 0]);
+    }
+
+    #[test]
+    fn malformed_claims_and_liquidation_do_not_mutate() {
+        let mut a = ArrearsAccount {
+            cash: 5,
+            wages_paid: 0,
+            ledger_seq: 0,
+            cursor: 0,
+        };
+        let mut claims = [ArrearsClaim {
+            slot: 0,
+            wallet: 0,
+            due: 4,
+        }; 2];
+        let before = (a, claims);
+        assert_eq!(a.settle_fair(&mut claims, 2, false), Err(WorkError));
+        assert_eq!((a, claims), before);
+        claims[1].slot = 1;
+        let before = (a, claims);
+        assert_eq!(a.settle_fair(&mut claims, 2, true), Ok(0));
+        assert_eq!((a, claims), before);
+        claims[0].wallet = u16::MAX;
+        assert_eq!(a.settle_fair(&mut claims, 2, false), Ok(4));
+        assert_eq!(claims[0].due, 4);
+        assert_eq!(claims[1].due, 0);
+    }
+}

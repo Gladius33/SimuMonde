@@ -130,13 +130,13 @@ id	status	evidence	title
 129	unassessed	-	economy period recruits automatically and closed market does not restock
 130	partial	crates/simumonde-agents/src/food_queue.rs#historical_wholesale_planner	commerce de gros borné par stock, demande et trésorerie
 131	unassessed	-	prix de pénurie et entraide au prix réel
-132	unassessed	-	production plafonnée, migration et validation du stock
+132	partial	crates/simumonde-agents/src/work.rs#historical_production_limits_and_rejection	production plafonnée, migration et validation du stock
 133	unassessed	-	closed endpoints reject direct transactions without side effects across restoration
-134	unassessed	-	invalid production quantities cannot corrupt stock or counters
+134	partial	crates/simumonde-agents/src/work.rs#historical_production_limits_and_rejection	invalid production quantities cannot corrupt stock or counters
 135	unassessed	-	invalid agent indices cannot debit households or corrupt wage ledger
 136	unassessed	-	odd household population preserves singleton and valid wages after restoration
 137	unassessed	-	restoration rejects wallet wraparound and invalid economic quantities in all supported versions
-138	unassessed	-	economic operations preserve safe integer limits for destination balances and production
+138	partial	crates/simumonde-agents/src/work.rs#historical_production_limits_and_rejection	economic operations preserve safe integer limits for destination balances and production
 139	unassessed	-	exhausted economic counters reject transactions atomically
 140	unassessed	-	economic counters reject malformed restored values
 141	unassessed	-	strict manifest and legacy compatibility

@@ -1,0 +1,9 @@
+case	x	y	goalX	goalY	cursor	initialA	initialB	a	b	closed	changed	replanned	count	newCursor	nodes
+isolate	0	690	700	690	0	255	255	0	1	1	1	1	255	0	-
+reopen	0	690	700	690	0	0	1	0	1	0	1	1	2	0	0,1
+unaffected	0	1030	700	1030	1	255	255	0	1	1	1	0	2	1	5,6
+direct-replan	350	680	350	800	0	255	255	0	1	1	1	1	1	0	0
+settled	350	680	351	680	0	255	255	0	1	1	1	0	0	0	-
+later-edge	0	690	1600	690	1	255	255	1	2	1	1	1	6	0	0,1,6,7,2,3
+valid-open	0	1030	700	1030	1	0	1	0	1	0	1	0	2	1	5,6
+unchanged	0	1030	700	1030	1	0	1	1	0	1	0	0	2	1	5,6

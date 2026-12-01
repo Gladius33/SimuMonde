@@ -1,6 +1,9 @@
 //! Compose the existing movement, collision and admission primitives.
 //! This navigation-only owner keeps derived indexes and coordinates in sync.
 
+mod replan;
+pub use replan::RoadChange;
+
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};
 use crate::movement::{MovementError, MovementInput, MovementOutcome, MovementPlan};

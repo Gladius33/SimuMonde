@@ -150,3 +150,7 @@ PR #22 merged (`effa8071fa5e98581ea05f49041bc4506188165d`). Reconciled CI 466332
 ### Candidate 148 — exact spatial candidate queries
 
 Eight actual reference observations and two Rust tests. Reusable result buffer, inclusive rectangle boundaries and reference traversal order, including incremental updates and rebuild. This supports future service selection without full population scans. Official counter remains 147 pending qualified merge.
+
+### Qualification confirmed — iteration 148
+
+PR #23 merged (`5846f2af7a6dddebd7641849e4c461e2494427bf`). Reconciled CI 46633711421 passed Linux, Windows and macOS: 61 Rust tests per platform including eight historical exact rectangle observations and invalid-input buffer preservation; nine selective profiles retained. Initial formatting failure corrected. Inventory audit after qualified iterations 146–148: six newly partial mappings (235, 237, 294, 297, 300, 304), and additional evidence for existing partial mappings 161 and 257. These are isolated behavioral overlaps, not full historical scenarios; in particular saving, integrated scheduling, multi-agent and food-activity cases remain to be demonstrated where relevant. Total: 0 fully verified, 58 partial, 262 unassessed, 320 total. Functional source volume, feature coverage and overall behavioral parity remain null. No benchmark or MVP claim.

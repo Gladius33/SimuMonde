@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 147,
+  "iteration": 148,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-dynamic-road-replan",
+  "rust_candidate": "M03-spatial-candidates",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 59,
+  "rust_tests_passed_per_platform": 61,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46633268659,
-  "rust_validated_head": "ae9211b7ab59b5ff5b6fd7f15cda6ebb64f1b042",
-  "rust_merge_commit": "effa8071fa5e98581ea05f49041bc4506188165d",
+  "rust_ci_run": 46633711421,
+  "rust_validated_head": "82585b17a5e674fe694efec7694ee1fa959dffd9",
+  "rust_merge_commit": "5846f2af7a6dddebd7641849e4c461e2494427bf",
   "reference_tests_duration_ms": 4967.668891,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 52,
-      "unassessed": 268,
+      "partial": 58,
+      "unassessed": 262,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -84,10 +84,5 @@
   "reference_archives_reverified": true,
   "mobility_transaction_reference_rows": 9,
   "road_replan_reference_rows": 8,
-  "pending_candidate": {
-    "iteration": 148,
-    "name": "M03-spatial-candidates",
-    "status": "awaiting_reconciled_ci",
-    "reference_rows": 8
-  }
+  "spatial_candidates_reference_rows": 8
 }

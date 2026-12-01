@@ -159,7 +159,7 @@ id	status	evidence	title
 158	unassessed	-	full building rejects entry but allows exit and subsequent entry
 159	unassessed	-	occupancy reconstructed from v3 and report does not mutate save
 160	unassessed	-	world movement refuses entry into saturated building
-161	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index	allocation-free rectangle count matches exact candidates including boundaries and clamped cells
+161	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index;crates/simumonde-agents/tests/reference_spatial_candidates.rs#historical_rectangle_candidates_preserve_order	allocation-free rectangle count matches exact candidates including boundaries and clamped cells
 162	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incremental occupancy matches full reconstruction across overlapping rectangles
 163	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	saturation index tracks overlapping buildings and rebuilds
 164	unassessed	-	empty occupancy and exterior movements preserve counts
@@ -233,9 +233,9 @@ id	status	evidence	title
 232	unassessed	-	HTTP stream round trip and invalid revision
 233	unassessed	-	fermeture, détour, isolement, reprise et sauvegarde
 234	unassessed	-	fermetures HTTP authentifiées et validation
-235	unassessed	-	fermeture ciblée : les routes indépendantes ne sont pas recalculées
+235	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	fermeture ciblée : les routes indépendantes ne sont pas recalculées
 236	unassessed	-	un agent atteint exactement un carrefour avant de tourner
-237	unassessed	-	un trajet direct en cours est replanifié lors de la fermeture
+237	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	un trajet direct en cours est replanifié lors de la fermeture
 238	unassessed	-	barrière géométrique : traversée, contact, chevauchement et évacuation
 239	unassessed	-	destination sur segment fermé : attente persistante puis reprise
 240	unassessed	-	fermeture sur le segment en cours : évacuation vers un carrefour
@@ -255,7 +255,7 @@ id	status	evidence	title
 254	unassessed	-	services require actual building presence and completed route
 255	unassessed	-	service selection survives save restoration
 256	unassessed	-	indexed service selection matches exhaustive rotation and triage
-257	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index	rectangle query tracks moves and excludes points outside exact bounds
+257	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index;crates/simumonde-agents/tests/reference_spatial_candidates.rs#historical_rectangle_candidates_preserve_order	rectangle query tracks moves and excludes points outside exact bounds
 258	unassessed	-	indexed filtering preserves live triage and stock exhaustion across ticks
 259	unassessed	-	profiling isolates service phase without changing saved state
 260	unassessed	-	service throughput follows simulated time across subdivisions
@@ -292,17 +292,17 @@ id	status	evidence	title
 291	partial	crates/simumonde-agents/tests/reference_spatial.rs#historical_swept_collision_trace	density counts occupancy after moving across cells
 292	unassessed	-	profiling is opt-in, resettable and does not change saved state
 293	partial	crates/simumonde-agents/tests/reference_spatial.rs#bounded_allocation_and_saturation	cell admission prevents new overcrowding and allows departures
-294	unassessed	-	distant LOD cannot add occupants to a saturated cell
+294	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	distant LOD cannot add occupants to a saturated cell
 295	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked distant agent can take a deterministic forward detour
 296	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	detour decisions survive save restoration without extra state
-297	unassessed	-	blocked agents defer alternate searches on staggered LOD phases
+297	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	blocked agents defer alternate searches on staggered LOD phases
 298	partial	crates/simumonde-agents/tests/reference_movement.rs#arrival_and_conservative_idle_time	arrival metric counts crossing into final activity radius, not repeated presence
 299	unassessed	-	arrival counters classify activity and remain outside saves
-300	unassessed	-	waiting time counts blocked agents without counting destination presence
+300	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	waiting time counts blocked agents without counting destination presence
 301	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	distributed junction access is bounded, stable and spreads traffic
 302	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	junction distribution retains exact geometry on closed network and survives save
 303	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	blocked intermediate junction allows a forward detour within 18 metres
-304	unassessed	-	final blocked moves partition by primary refusal, including food activity
+304	partial	crates/simumonde-agents/src/mobility.rs#historical_mobility_transactions_and_metrics	final blocked moves partition by primary refusal, including food activity
 305	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidestep escapes a real overlapping neighbour while progressing
 306	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidesteps remain disabled on closed networks
 307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims

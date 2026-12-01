@@ -65,6 +65,19 @@ impl ClinicWorld {
         frames: &[DecisionFrame],
         cancelled_food: &mut Vec<usize>,
     ) -> Result<(MobilityTick, ClinicReport), ScheduleError> {
+        // Closure and geometry must agree with the decisions used this tick.
+        if frames.iter().any(|frame| match frame.places.clinic {
+            Some(p) => {
+                !self.open
+                    || p.x != self.place.x
+                    || p.y != self.place.y
+                    || p.width != self.place.width
+                    || p.height != self.place.height
+            }
+            None => self.open,
+        }) {
+            return Err(ScheduleError::DecisionInput);
+        }
         let previous = self.world.time();
         let old_tick = self.world.tick();
         if previous > 9_007_199_254_740_991.0 / 4.0 - 48.0 {
@@ -177,6 +190,13 @@ mod tests {
             clinic.world().mobility().population().health(),
             &[60, 30, 40]
         );
+        clinic.set_open(false);
+        assert!(matches!(
+            clinic.step(0.1, 1.0, &[input; 3], &mut cancelled),
+            Err(ScheduleError::DecisionInput)
+        ));
+        assert_eq!(clinic.world().tick(), 1);
+        clinic.set_open(true);
         clinic.set_paused(true);
         assert!(
             clinic

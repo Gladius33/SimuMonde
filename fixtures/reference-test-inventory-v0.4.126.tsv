@@ -6,7 +6,7 @@ id	status	evidence	title
 5	unassessed	-	clock commits economic boundary without periodic autosave
 6	unassessed	-	economic commit failure blocks HTTP and stops clock
 7	unassessed	-	four simulated days: autonomous wages, purchases, care and monetary balance
-8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	distant worker accounts for multiple completed wage periods
+8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace;crates/simumonde-agents/src/wage.rs#work_batch_is_atomic_on_overflow	distant worker accounts for multiple completed wage periods
 9	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	direct arrival credits only time remaining after travel
 10	unassessed	-	food access diagnostics partitions hungry residents without mutation
 11	unassessed	-	detailed food navigation partitions routes and movement without mutation
@@ -68,7 +68,7 @@ id	status	evidence	title
 67	unassessed	-	public array edits and restored saves never reuse stale counts; exception clears cache
 68	unassessed	-	employment transition protects accrued work and retains former employer claims
 69	unassessed	-	solvency agrees with independent reserves after mutations and restore
-70	unassessed	-	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
+70	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
 71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
 72	unassessed	-	aide alimentaire ciblée, ménage prioritaire et conservation
 73	unassessed	-	refus atomique, plafond, réserve et ancienne sauvegarde
@@ -81,14 +81,14 @@ id	status	evidence	title
 80	unassessed	-	generic layoff isolates firms, preserves accrued work and claims
 81	unassessed	-	generic recruitment respects reserve, closure, health and limit
 82	unassessed	-	entraide ménage et achat atomique sans création monétaire
-83	unassessed	-	salaires entreprise, subvention explicite et insolvabilité
+83	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	salaires entreprise, subvention explicite et insolvabilité
 84	unassessed	-	migration v3 et conservation après simulation et restauration
 85	unassessed	-	transport HTTP réel : commandes, snapshot autoritaire, ressources et refus de chargement local
 86	unassessed	-	reconnexion : prévol indisponible conserve les commandes non envoyées
 87	unassessed	-	réponse perdue après mutation : aucun rejeu de pause, commandes suivantes conservées
 88	unassessed	-	independent firm rotation survives save and preserves money
 89	unassessed	-	legacy fair allocation caps saturated wallets and validates cursor
-90	unassessed	-	legacy firms retain unpaid wages and settle from own cash
+90	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	legacy firms retain unpaid wages and settle from own cash
 91	unassessed	-	historical saves and malformed claims
 92	unassessed	-	acknowledged positive write-off survives SIGKILL of actual backend
 93	unassessed	-	real filesystem write failure blocks acknowledgements and subsequent saves
@@ -123,7 +123,7 @@ id	status	evidence	title
 122	unassessed	-	public residual distribution conserves money, persists and permits radiation
 123	unassessed	-	surplus refuses creditors, stock, active firms and overflow without mutation
 124	unassessed	-	activation is funded once and east wages debit only the actual employer
-125	unassessed	-	east wages cannot draw on other accounts or municipal treasury
+125	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	east wages cannot draw on other accounts or municipal treasury
 126	unassessed	-	authenticated backend activation and assignment
 127	unassessed	-	recruitment is bounded by reserve and preserves money and saved employers
 128	unassessed	-	closed market and accrued work prevent recruitment
@@ -307,7 +307,7 @@ id	status	evidence	title
 306	partial	crates/simumonde-agents/tests/reference_detour.rs#historical_detour_trace	steep sidesteps remain disabled on closed networks
 307	unassessed	-	unemployed recruitment is bounded by reserve and preserves money and claims
 308	unassessed	-	recruitment respects closures, empty stocks and protected work
-309	unassessed	-	partial wages accrue claims, survive reassignment and restore, then settle without minting
+309	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	partial wages accrue claims, survive reassignment and restore, then settle without minting
 310	unassessed	-	full wallet preserves claim; malformed claims rejected
 311	unassessed	-	periodic settlement also works when market is closed
 312	unassessed	-	HTTP claims endpoint exposes detached data

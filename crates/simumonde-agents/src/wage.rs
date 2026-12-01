@@ -231,6 +231,14 @@ impl PayrollPool {
         firm: Firm,
         claims: &mut [PayrollClaim],
     ) -> Result<Vec<WagePayment>, WorkError> {
+        if [self.cash, self.treasury, self.wages_paid, self.ledger_seq]
+            .iter()
+            .any(|&v| v > MAX_SAFE)
+            || self.essential_aid_spent > 120
+            || claims.len() > crate::MAX_AGENTS
+        {
+            return Err(WorkError);
+        }
         let mut pool = *self;
         let mut staged = claims.to_vec();
         let mut payments = Vec::with_capacity(staged.len());
@@ -590,5 +598,26 @@ mod payroll_work_tests {
         assert_eq!(claims[1].arrears, 3);
         assert_eq!(credits, [100.0, 200.0]);
         assert_eq!(pool.cash, 0);
+    }
+}
+
+#[cfg(test)]
+mod empty_payroll_tests {
+    use super::*;
+
+    #[test]
+    fn empty_batch_rejects_invalid_shared_balances() {
+        let mut pool = PayrollPool {
+            cash: MAX_SAFE + 1,
+            treasury: 120,
+            wages_paid: 0,
+            ledger_seq: 0,
+            essential_aid_spent: 0,
+        };
+        let before = pool;
+        assert_eq!(pool.settle(Firm::Farm, &mut []), Err(WorkError));
+        assert_eq!(pool, before);
+        pool.cash = 0;
+        assert_eq!(pool.settle(Firm::Farm, &mut []), Ok(Vec::new()));
     }
 }

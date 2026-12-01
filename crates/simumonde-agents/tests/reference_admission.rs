@@ -89,13 +89,7 @@ fn diagnostics_use_first_arrival_and_do_not_mutate() {
         }
     );
     assert_eq!(queue.requests().collect::<Vec<_>>(), before);
-    assert_eq!(
-        queue.report(f64::NAN, 250.0),
-        Err(QueueError::InvalidTime)
-    );
+    assert_eq!(queue.report(f64::NAN, 250.0), Err(QueueError::InvalidTime));
     queue.clear();
-    assert_eq!(
-        queue.report(400.0, 250.0).unwrap(),
-        WaitingStats::default()
-    );
+    assert_eq!(queue.report(400.0, 250.0).unwrap(), WaitingStats::default());
 }

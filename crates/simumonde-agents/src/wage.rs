@@ -489,3 +489,106 @@ mod arrears_tests {
         assert_eq!(claims[1].due, 0);
     }
 }
+
+/// Atomically credit work and pay completed periods in supplied worker order.
+/// Claims and credits use the same population slots; no new work is accrued
+/// for workers omitted from this sparse batch.
+impl PayrollPool {
+    pub fn credit_and_settle(
+        &mut self,
+        firm: Firm,
+        credits: &mut [f32],
+        claims: &mut [PayrollClaim],
+        updates: &[crate::work::WorkUpdate],
+    ) -> Result<Vec<(WorkCredit, Vec<WagePayment>)>, WorkError> {
+        if credits.len() != claims.len()
+            || credits.len() > crate::MAX_AGENTS
+            || [self.cash, self.treasury, self.wages_paid, self.ledger_seq]
+                .iter()
+                .any(|&v| v > MAX_SAFE)
+            || self.essential_aid_spent > 120
+        {
+            return Err(WorkError);
+        }
+        let mut pool = *self;
+        let mut seen = std::collections::BTreeSet::new();
+        let mut staged = Vec::with_capacity(updates.len());
+        let mut results = Vec::with_capacity(updates.len());
+        for update in updates {
+            if !seen.insert(update.slot) {
+                return Err(WorkError);
+            }
+            let previous = *credits.get(update.slot).ok_or(WorkError)?;
+            let mut claim = claims[update.slot];
+            if claim.arrears > MAX_SAFE {
+                return Err(WorkError);
+            }
+            let credit = accrue_work(previous, update.frame)?;
+            let mut payments = Vec::with_capacity(credit.periods as usize);
+            for _ in 0..credit.periods {
+                payments.extend(pool.settle(firm, std::slice::from_mut(&mut claim))?);
+            }
+            staged.push((update.slot, credit.remaining, claim));
+            results.push((credit, payments));
+        }
+        for (slot, credit, claim) in staged {
+            credits[slot] = credit;
+            claims[slot] = claim;
+        }
+        *self = pool;
+        Ok(results)
+    }
+}
+
+#[cfg(test)]
+mod payroll_work_tests {
+    use super::*;
+    use crate::work::WorkUpdate;
+
+    #[test]
+    fn shared_payroll_and_credits_commit_together() {
+        let mut pool = PayrollPool {
+            cash: 3,
+            treasury: 120,
+            wages_paid: 0,
+            ledger_seq: 0,
+            essential_aid_spent: 0,
+        };
+        let mut credits = [100.0, 200.0];
+        let mut claims = [PayrollClaim {
+            wallet: 0,
+            arrears: 0,
+        }; 2];
+        let frame = WorkFrame {
+            at_destination: true,
+            working: true,
+            employed: true,
+            workplace_open: true,
+            previous_working: true,
+            unchanged_goal: true,
+            inside_workplace: true,
+            goal_inside_workplace: true,
+            previous_arrived: true,
+            previous_inside_workplace: true,
+            elapsed: 1200.0,
+            direct_arrival_seconds: 0.0,
+        };
+        let a = WorkUpdate { slot: 0, frame };
+        let b = WorkUpdate { slot: 1, frame };
+        let before = (pool, credits, claims);
+        assert_eq!(
+            pool.credit_and_settle(Firm::Farm, &mut credits, &mut claims, &[a, a]),
+            Err(WorkError)
+        );
+        assert_eq!((pool, credits, claims), before);
+        let results = pool
+            .credit_and_settle(Firm::Farm, &mut credits, &mut claims, &[a, b])
+            .unwrap();
+        assert_eq!(results[0].1[0].wage, 3);
+        assert_eq!(results[1].1[0].wage, 0);
+        assert_eq!(claims[0].wallet, 3);
+        assert_eq!(claims[1].arrears, 3);
+        assert_eq!(credits, [100.0, 200.0]);
+        assert_eq!(pool.cash, 0);
+    }
+}

@@ -461,7 +461,11 @@ pub fn plan_wholesale(a: WholesaleInput) -> Result<WholesalePlan, FoodError> {
     {
         return Err(FoodError);
     }
-    let demand = a.target.saturating_sub(a.stock).min(a.supplier_stock).min(a.cash);
+    let demand = a
+        .target
+        .saturating_sub(a.stock)
+        .min(a.supplier_stock)
+        .min(a.cash);
     let quantity = if a.connected {
         demand.min(MAX_ACCOUNT_VALUE - a.supplier_cash)
     } else {

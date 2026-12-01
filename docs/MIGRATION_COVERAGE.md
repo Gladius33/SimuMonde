@@ -45,3 +45,6 @@ Maintain a stable, exhaustive function and assertion inventory before reporting 
 - Historical `World._agentStep` lines 870–888: pure urgent-decision gate, continuing care, food waiting, unreachable-route guard. 28 observed calls with external eligibility/geometry inputs controlled.
 - Historical `World.decide` lines 582–595: retain arrived workplace or queued destination, 420-second deadline. 13 observations with external routing stubbed; historical RNG and cancellation counts recorded, but Rust only verifies the pure retention result, not integrated RNG or queue mutation.
 - Candidate inventory: 21 partial, 299 unassessed, 0 certified full, total 320. Pending CI; full source/feature/parity denominators still unknown. No new complete test equivalence claimed. Prior verified counts remain in the official iteration register until merge.
+
+
+Validation 2026-12-01: candidate 135 merged as `26c3a41e9a8ff59459d53e19fde36a29e4b036c8` after successful CI run 46597265562 on Linux, Windows and macOS (format, check, clippy, tests and isolated profiles). Pure predicates only; integrated queue, routing and RNG parity remain unverified. Historical inventory: 21 partial, 299 unassessed, 0 fully verified.

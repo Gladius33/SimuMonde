@@ -39,3 +39,9 @@ The inventory TSV has 320 ordered historical test entries derived from the recor
 | core.mjs remaining economy, services, social, save, other modules | none or inventory pending | pending |
 
 Maintain a stable, exhaustive function and assertion inventory before reporting global percentages. Full test coverage = certified historical test equivalents / 320, not number of Rust tests. Mark verified only after all assertions are mapped and run against a validated Rust head; partial never contributes to the numerator.
+
+## Candidate 135 — decision continuity
+
+- Historical `World._agentStep` lines 870–888: pure urgent-decision gate, continuing care, food waiting, unreachable-route guard. 28 observed calls with external eligibility/geometry inputs controlled.
+- Historical `World.decide` lines 582–595: retain arrived workplace or queued destination, 420-second deadline. 13 observations with external routing stubbed; historical RNG and cancellation counts recorded, but Rust only verifies the pure retention result, not integrated RNG or queue mutation.
+- Candidate inventory: 21 partial, 299 unassessed, 0 certified full, total 320. Pending CI; full source/feature/parity denominators still unknown. No new complete test equivalence claimed. Prior verified counts remain in the official iteration register until merge.

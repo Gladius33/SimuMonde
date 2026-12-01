@@ -220,3 +220,12 @@ PR #40 merged as `976725b12af98a892d96e0fe03a86d7c3a44269b` after [CI 4675615174
 - 168: PR #44 merged as `a9a95d095b092706326129593911c82fa26a1f44` after CI [46756816983](https://github.com/Gladius33/SimuMonde/actions/runs/46756816983) passed all three platforms. Linux logs: 92 workspace tests. Ordered shared supplier procurement commits or rolls back atomically.
 
 The three PRs use the same iteration-165 base and modify separate source files. Combined main test count not yet measured. Historical inventory remains 1 verified, 88 partial, 231 unassessed; no new differential scenario. No dependency or license added. P01 planning changes are not functional iterations.
+
+
+## Iterations 169–171 — food accounts, occupancy checkpoints and decision batches
+
+- 169: PR #47 merged as `cb66a1b5fc8ea4060acc7400c27d1c5a3e693874` after CI [46759589276](https://github.com/Gladius33/SimuMonde/actions/runs/46759589276) passed Linux, Windows and macOS. Food queue service uses shared paired wallets, trust, market stock and municipal aid; malformed frame or account shape is rejected before purchases. Single-market adapter; no global journal or multi-market world integration.
+- 170: PR #48 merged as `3ca7e494bd460acec284ee6eef83a5334a128de7` after CI [46759594100](https://github.com/Gladius33/SimuMonde/actions/runs/46759594100) passed all three platforms. Occupancy checkpoint restores capacity and ordered queues, reconstructs the reverse index and derives counts from supplied authoritative positions. Restore scans positions for each building; no performance measurement or serialized save format claim.
+- 171: PR #49 merged as `038b97402bc08bfb5c4e1b275c54923431cd36bb` after CI [46759509165](https://github.com/Gladius33/SimuMonde/actions/runs/46759509165) passed all three platforms. Ordered sparse decision batch preserves RNG order and rolls back affected slots and RNG on returned errors. Route planner must be read-only; external effects and panics are outside the rollback contract.
+
+Each candidate was based on commit `81a7fa1525b5407cf5c794c7fd2d405664e3f62e`, modifies a separate source file, and passed 95 workspace tests in Linux logs plus nine isolated profiles. Merged in completion order (171, 170, 169). Combined main test count not yet measured. Historical inventory remains 1 verified, 88 partial, 231 unassessed; no new differential scenario executed. No dependency or license added. Full-world parity and medical product release remain pending.

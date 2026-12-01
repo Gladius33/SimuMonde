@@ -10,7 +10,7 @@ id	status	evidence	title
 9	unassessed	-	direct arrival credits only time remaining after travel
 10	unassessed	-	food access diagnostics partitions hungry residents without mutation
 11	unassessed	-	detailed food navigation partitions routes and movement without mutation
-12	unassessed	-	worker keeps existing workplace destination while present and eligible
+12	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	worker keeps existing workplace destination while present and eligible
 13	unassessed	-	outside worker earns only after direct arrival inside assigned building
 14	unassessed	-	work at a destination outside the assigned building earns no credit
 15	unassessed	-	blocked final approach cannot earn fractional arrival credit
@@ -175,8 +175,8 @@ id	status	evidence	title
 174	unassessed	-	malformed admission queues fail restoration
 175	unassessed	-	sparse queue index remains consistent through expiry, admission, closure and restore
 176	unassessed	-	nonempty admission queues survive journal replay and compaction
-177	unassessed	-	unchanged hungry agent decision preserves queued goal and FIFO order
-178	unassessed	-	changed urgent destination cancels obsolete admission request
+177	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	unchanged hungry agent decision preserves queued goal and FIFO order
+178	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	changed urgent destination cancels obsolete admission request
 179	unassessed	-	renewal preserves original arrival and expires only after last contact
 180	unassessed	-	renewed admission timestamps round trip and invalid chronology is rejected atomically
 181	unassessed	-	waiting diagnostics distinguish age from renewal and do not mutate queues
@@ -266,15 +266,15 @@ id	status	evidence	title
 265	unassessed	-	abandoned requests count once and retain observed duration
 266	unassessed	-	long waiting ordinary patients receive reserved capacity despite urgent demand
 267	unassessed	-	unused reserved medical capacity returns to urgent patients
-268	unassessed	-	waiting customers retain destination during stock outage and decision expiry
+268	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	waiting customers retain destination during stock outage and decision expiry
 269	unassessed	-	saturated market clears backlog after replenishment without monetary loss
 270	unassessed	-	clinic backlog clears under sustained service and replenishment
-271	unassessed	-	partial medical treatment retains destination through decision expiry and restoration
-272	unassessed	-	insolvent waiting customer can resume work rather than remain trapped
+271	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	partial medical treatment retains destination through decision expiry and restoration
+272	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	insolvent waiting customer can resume work rather than remain trapped
 273	unassessed	-	insolvent customers do not accumulate waiting priority before becoming solvent
-274	unassessed	-	stale commercial queue cannot suppress a decision outside the market
-275	unassessed	-	closed market cancels waiting and suspends sales across restoration, reopening resumes
-276	unassessed	-	closed clinic suspends care and releases destination even before decision expiry
+274	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	stale commercial queue cannot suppress a decision outside the market
+275	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed market cancels waiting and suspends sales across restoration, reopening resumes
+276	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed clinic suspends care and releases destination even before decision expiry
 277	unassessed	-	independent provider accounts and household purchase conserve money
 278	unassessed	-	wholesale plans preserve inventory and cash and reject malformed accounts
 279	unassessed	-	market account view follows legacy fields and restored cash without duplication
@@ -286,8 +286,8 @@ id	status	evidence	title
 285	unassessed	-	world local movement stops before occupied position
 286	unassessed	-	spatial allocation reported separately and included in total
 287	unassessed	-	grid keys remain bounded at map edges
-288	unassessed	-	unaffordable hunger does not replan every tick
-289	partial	crates/simumonde-agents/tests/reference_decisions.rs#reference_activity_and_delay	medical priority suppresses lower priority urgent replanning
+288	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	unaffordable hunger does not replan every tick
+289	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	medical priority suppresses lower priority urgent replanning
 290	unassessed	-	spatial counters distinguish budget exhaustion from geometric blocking
 291	unassessed	-	density counts occupancy after moving across cells
 292	unassessed	-	profiling is opt-in, resettable and does not change saved state

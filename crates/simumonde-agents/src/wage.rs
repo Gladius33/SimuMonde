@@ -53,12 +53,15 @@ impl WageAccount {
             wage: 0,
             subsidy: 0,
         };
-        if firm != Firm::EastMarket
-            && (next.wages_paid == MAX_SAFE || next.ledger_seq == MAX_SAFE)
+        if firm != Firm::EastMarket && (next.wages_paid == MAX_SAFE || next.ledger_seq == MAX_SAFE)
         {
             return Ok(none);
         }
-        next.arrears = next.arrears.checked_add(3).filter(|v| *v <= MAX_SAFE).ok_or(WorkError)?;
+        next.arrears = next
+            .arrears
+            .checked_add(3)
+            .filter(|v| *v <= MAX_SAFE)
+            .ok_or(WorkError)?;
         let aid = match firm {
             Firm::Farm | Firm::Clinic => {
                 (120 - next.essential_aid_spent).min(next.treasury.saturating_sub(120))
@@ -119,10 +122,18 @@ mod tests {
     fn historical_two_period_wages() {
         let cases = [
             (Firm::Farm, [0, 500, 0, 119], [0, 499, 1, 5, 1, 2, 120]),
-            (Firm::Clinic, [1, 121, 65534, 0], [0, 121, 65535, 5, 1, 1, 0]),
+            (
+                Firm::Clinic,
+                [1, 121, 65534, 0],
+                [0, 121, 65535, 5, 1, 1, 0],
+            ),
             (Firm::Market, [0, 50, 5, 0], [0, 44, 11, 0, 6, 4, 0]),
             (Firm::EastMarket, [1, 500, 0, 0], [0, 500, 1, 5, 1, 1, 0]),
-            (Firm::Farm, [10, 120, 65535, 0], [10, 120, 65535, 6, 0, 0, 0]),
+            (
+                Firm::Farm,
+                [10, 120, 65535, 0],
+                [10, 120, 65535, 6, 0, 0, 0],
+            ),
             (Firm::Farm, [0, 120, 0, 0], [0, 120, 0, 6, 0, 0, 0]),
         ];
         for (firm, input, expected) in cases {
@@ -150,7 +161,10 @@ mod tests {
                 ],
                 expected
             );
-            assert_eq!(a.cash + a.treasury + u64::from(a.wallet), input[0] + input[1] + input[2]);
+            assert_eq!(
+                a.cash + a.treasury + u64::from(a.wallet),
+                input[0] + input[1] + input[2]
+            );
         }
     }
 

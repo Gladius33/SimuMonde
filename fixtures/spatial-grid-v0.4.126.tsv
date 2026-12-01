@@ -1,0 +1,9 @@
+case	fraction	queries	checks	budget	blocked	capacity	occupied	max	total
+cross	0.42487500000000006	1	1	0	0	0	2	1	2
+departure	1	1	0	0	0	0	2	1	2
+overlap-out	1	1	1	0	0	0	1	2	2
+overlap-in	0	1	1	0	1	0	1	2	2
+moved-away	1	1	0	0	0	0	2	1	2
+zero	1	0	0	0	0	0	2	1	2
+budget	0	1	513	1	0	0	2	514	515
+capacity	0	0	0	0	0	1	2	33	34

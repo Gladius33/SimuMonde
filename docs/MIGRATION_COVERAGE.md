@@ -76,3 +76,7 @@ Reference V0.4.126 archive checksum checked against sidecar and iteration 127 me
 
 
 Validation: iteration 139 merged as `46949325dfd8b36afdc5f04d372e61e5128d1583` after successful [CI 46621357691](https://github.com/Gladius33/SimuMonde/actions/runs/46621357691). Three OS jobs succeeded; Linux logs confirm all three road tests. 41 workspace tests per platform, 31 partial historical links, 289 unassessed, zero certified full. Reference route evidence recorded in candidate report. No fresh local reference run or performance claim in this qualification step.
+
+## Candidate 140 — spatial grid and swept collision
+
+Verified V0.4.126 archive checksum; actual spatial and occupancy suites passed 58/58 (319.669579 ms). Generated eight observations from actual historical SpatialGrid using Float32Array coordinates. Ported intrusive grid with incremental updates, clamped cell keys, density, exact rectangle counts, capacity admission and swept-disc collision with 512-check budget and separate refusal counters. The grid retains no coordinate copies. Checked inputs and a bounded allocation cap intentionally reject invalid dimensions. Logical array payload for 100000 agents at 2400x1600 and 4 m cells is 3128008 bytes (not measured RSS). Three Rust tests written, pending CI. World integration, rectangle candidate enumeration and detour orchestration remain open. No new dependency or license. Candidate inventory: 40 partial, 280 unassessed, zero certified full; global denominators remain null. Official iteration 139 pending successful CI and merge.

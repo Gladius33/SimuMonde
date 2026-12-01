@@ -100,14 +100,22 @@ impl MovementPlan {
             let threshold = if road.any_closed() { 0.000001 } else { 9.0 };
             if squared(from, target) < threshold {
                 cursor += 1;
-                target = if cursor < count { junction(cursor) } else { goal };
+                target = if cursor < count {
+                    junction(cursor)
+                } else {
+                    goal
+                };
             }
         }
         let (dx, dy) = (target[0] - from[0], target[1] - from[1]);
         let distance = dx.hypot(dy);
         let elapsed = input.elapsed.clamp(0.0, 86_400.0);
         let travel = distance.min(elapsed * 1.8);
-        let travel = if input.physical { travel.min(8.0) } else { travel };
+        let travel = if input.physical {
+            travel.min(8.0)
+        } else {
+            travel
+        };
         let desired = if distance > 0.001 && travel > 0.0 {
             [
                 (from[0] + dx / distance * travel).clamp(0.0, 2400.0),

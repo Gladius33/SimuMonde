@@ -42,7 +42,10 @@ fn historical_primary_movement_trace() {
         input.physical = n(9) != 0.0;
         input.previous_final_leg =
             input.route_count != 255 && input.route_cursor >= input.route_count;
-        let result = MovementPlan::new(input, &road).unwrap().commit(n(11)).unwrap();
+        let result = MovementPlan::new(input, &road)
+            .unwrap()
+            .commit(n(11))
+            .unwrap();
         assert_eq!(
             result.position.map(f32::to_bits),
             [n(12) as f32, n(13) as f32].map(f32::to_bits),
@@ -60,15 +63,24 @@ fn historical_primary_movement_trace() {
 fn arrival_and_conservative_idle_time() {
     let road = RoadNetwork::default();
     let mut input = direct();
-    let result = MovementPlan::new(input, &road).unwrap().commit(1.0).unwrap();
+    let result = MovementPlan::new(input, &road)
+        .unwrap()
+        .commit(1.0)
+        .unwrap();
     assert!(result.arrived && result.at_destination);
     assert_eq!(result.direct_arrival_seconds, 0.0);
     input.elapsed = 20.0;
-    let result = MovementPlan::new(input, &road).unwrap().commit(1.0).unwrap();
+    let result = MovementPlan::new(input, &road)
+        .unwrap()
+        .commit(1.0)
+        .unwrap();
     assert_eq!(result.position, input.goal);
     assert_eq!(result.direct_arrival_seconds, 20.0 - 20.0 / 1.8);
     input.previous_final_leg = false;
-    let result = MovementPlan::new(input, &road).unwrap().commit(1.0).unwrap();
+    let result = MovementPlan::new(input, &road)
+        .unwrap()
+        .commit(1.0)
+        .unwrap();
     assert_eq!(result.direct_arrival_seconds, 0.0);
 }
 
@@ -77,10 +89,16 @@ fn reject_invalid_route_and_fraction() {
     let road = RoadNetwork::default();
     let mut input = direct();
     input.route_count = 13;
-    assert!(matches!(MovementPlan::new(input, &road), Err(MovementError::Route)));
+    assert!(matches!(
+        MovementPlan::new(input, &road),
+        Err(MovementError::Route)
+    ));
     let plan = MovementPlan::new(direct(), &road).unwrap();
     assert_eq!(plan.commit(f64::NAN), Err(MovementError::Fraction));
     input = direct();
     input.elapsed = f64::INFINITY;
-    assert!(matches!(MovementPlan::new(input, &road), Err(MovementError::Time)));
+    assert!(matches!(
+        MovementPlan::new(input, &road),
+        Err(MovementError::Time)
+    ));
 }

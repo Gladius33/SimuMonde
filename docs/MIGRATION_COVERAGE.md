@@ -132,3 +132,7 @@ Eight actual reference observations and two Rust tests. Stage affected routes be
 ### Qualification confirmed — iteration 147
 
 PR #22 merged (`effa8071fa5e98581ea05f49041bc4506188165d`). Reconciled CI 46633268659 passed Linux, Windows and macOS: 59 Rust tests per platform including eight historical observations and invalid-change atomicity; nine selective profiles retained. Initial formatting failure corrected. Historical inventory remains unchanged; no full-test equivalence claimed.
+
+### Candidate 148 — exact spatial candidate queries
+
+Eight actual reference observations and two Rust tests. Reusable result buffer, inclusive rectangle boundaries and reference traversal order, including incremental updates and rebuild. This supports future service selection without full population scans. Official counter remains 147 pending qualified merge.

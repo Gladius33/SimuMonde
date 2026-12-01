@@ -83,5 +83,11 @@
   "occupancy_rebuild_reference_rows": 9,
   "reference_archives_reverified": true,
   "mobility_transaction_reference_rows": 9,
-  "road_replan_reference_rows": 8
+  "road_replan_reference_rows": 8,
+  "pending_candidate": {
+    "iteration": 148,
+    "name": "M03-spatial-candidates",
+    "status": "awaiting_reconciled_ci",
+    "reference_rows": 8
+  }
 }

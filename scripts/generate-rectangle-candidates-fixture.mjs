@@ -1,0 +1,13 @@
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const {SpatialGrid}=await import(pathToFileURL(resolve(process.argv[2],'src/spatial.mjs')));
+const x=Float32Array.from([0,4,4,8,7.9,12,16,16]);
+const y=Float32Array.from([0,4,4,4,7.9,12,16,4]);
+const grid=new SpatialGrid(16,16,x.length,4);grid.rebuild(x,y);
+const cases=[['all',0,0,16,16],['boundary',4,4,4,4],['point',4,4,0,0],['empty',0,12,3,3],['clipped',-2,-2,7,7],['right-edge',16,0,0,16]];
+console.log('case\tx\ty\tw\th\tindices');
+for(const [name,a,b,w,h] of cases)console.log([name,a,b,w,h,grid.rectangleCandidates({x:a,y:b,w,h},x,y).join(',')||'-'].join('\t'));
+x[0]=4;y[0]=4;grid.update(0,4,4);
+console.log(['moved',4,4,0,0,grid.rectangleCandidates({x:4,y:4,w:0,h:0},x,y).join(',')].join('\t'));
+grid.rebuild(x,y);
+console.log(['rebuilt',4,4,0,0,grid.rectangleCandidates({x:4,y:4,w:0,h:0},x,y).join(',')].join('\t'));

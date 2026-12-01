@@ -233,3 +233,56 @@ mod checkpoint_tests {
         assert_eq!(restored.checkpoint(), original.checkpoint());
     }
 }
+
+#[derive(Debug, Clone, Copy)]
+pub struct SchedulerSnapshot {
+    pub config: Config,
+    pub counters: Counters,
+}
+
+impl Scheduler {
+    pub fn snapshot(&self) -> SchedulerSnapshot {
+        SchedulerSnapshot {
+            config: self.config,
+            counters: self.counters,
+        }
+    }
+
+    /// Reject snapshots from a different simulation time configuration.
+    pub fn restore_snapshot(&mut self, snapshot: SchedulerSnapshot, now: f64) -> Result<(), Error> {
+        let c = snapshot.config;
+        if c.tick_ms != self.config.tick_ms
+            || c.max_catch_up != self.config.max_catch_up
+            || c.max_gap_ms != self.config.max_gap_ms
+            || c.max_debt_ms != self.config.max_debt_ms
+        {
+            return Err(Error::InvalidConfig);
+        }
+        self.restore_checkpoint(snapshot.counters, now)
+    }
+}
+
+#[cfg(test)]
+mod snapshot_tests {
+    use super::*;
+
+    #[test]
+    fn incompatible_tick_rate_is_rejected_without_mutation() {
+        let mut a = Scheduler::new(Config::default()).unwrap();
+        a.advance(0.0, false, |_| {}).unwrap();
+        a.advance(150.0, false, |_| {}).unwrap();
+        let mut b = Scheduler::new(Config {
+            tick_ms: 50.0,
+            ..Config::default()
+        })
+        .unwrap();
+        let before = b.counters();
+        assert_eq!(
+            b.restore_snapshot(a.snapshot(), 1000.0),
+            Err(Error::InvalidConfig)
+        );
+        assert_eq!(b.counters(), before);
+        assert_eq!(a.restore_snapshot(a.snapshot(), 1000.0), Ok(()));
+        assert_eq!(a.advance(1050.0, false, |_| {}), Ok(1));
+    }
+}

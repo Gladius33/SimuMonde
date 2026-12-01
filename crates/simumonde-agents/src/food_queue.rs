@@ -752,6 +752,14 @@ mod shared_supply_tests {
     }
 }
 
+pub struct FoodServiceAccounts<'a> {
+    pub market: &'a mut FoodMarket,
+    pub buyers: &'a mut [FoodBuyer],
+    pub trust: &'a mut [u8],
+    pub aid: &'a mut FoodAid,
+    pub open: bool,
+}
+
 impl FoodQueue {
     /// Serve one market against shared, paired household wallets and municipal aid.
     /// Slots are paired by XOR 1; the final odd slot has no partner.
@@ -760,12 +768,15 @@ impl FoodQueue {
         &mut self,
         frame: FoodFrame,
         candidates: &[usize],
-        market: &mut FoodMarket,
-        buyers: &mut [FoodBuyer],
-        trust: &mut [u8],
-        aid: &mut FoodAid,
-        open: bool,
+        accounts: FoodServiceAccounts<'_>,
     ) -> Result<FoodReport, FoodError> {
+        let FoodServiceAccounts {
+            market,
+            buyers,
+            trust,
+            aid,
+            open,
+        } = accounts;
         if buyers.len() != frame.population
             || trust.len() != frame.population.div_ceil(2)
             || buyers.iter().any(|b| b.hunger > 100)
@@ -844,11 +855,13 @@ mod shared_food_service_tests {
             .serve_accounts(
                 frame,
                 &[0, 1, 2],
-                &mut market,
-                &mut buyers,
-                &mut trust,
-                &mut aid,
-                true,
+                FoodServiceAccounts {
+                    market: &mut market,
+                    buyers: &mut buyers,
+                    trust: &mut trust,
+                    aid: &mut aid,
+                    open: true,
+                },
             )
             .unwrap();
         assert_eq!(report.served, [0, 2]);
@@ -865,14 +878,19 @@ mod shared_food_service_tests {
             queue.serve_accounts(
                 frame,
                 &[1, 1],
-                &mut market,
-                &mut buyers,
-                &mut trust,
-                &mut aid,
-                true,
+                FoodServiceAccounts {
+                    market: &mut market,
+                    buyers: &mut buyers,
+                    trust: &mut trust,
+                    aid: &mut aid,
+                    open: true,
+                },
             ),
             Err(FoodError)
         );
-        assert_eq!((market, buyers, trust, aid, queue.waiting().clone()), before);
+        assert_eq!(
+            (market, buyers, trust, aid, queue.waiting().clone()),
+            before
+        );
     }
 }

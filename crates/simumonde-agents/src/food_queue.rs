@@ -175,9 +175,16 @@ pub struct FoodPurchasePlan {
 /// Pure port of the historical service-economy purchase planner.
 pub fn plan_food_purchase(input: FoodPurchaseInput) -> Option<FoodPurchasePlan> {
     let a = input;
-    if [a.stock, a.price, a.cash, a.wallet, a.partner_wallet, a.trust]
-        .into_iter()
-        .any(|v| v > MAX_ACCOUNT_VALUE)
+    if [
+        a.stock,
+        a.price,
+        a.cash,
+        a.wallet,
+        a.partner_wallet,
+        a.trust,
+    ]
+    .into_iter()
+    .any(|v| v > MAX_ACCOUNT_VALUE)
         || a.stock == 0
         || a.price == 0
         || a.cash > MAX_ACCOUNT_VALUE - a.price

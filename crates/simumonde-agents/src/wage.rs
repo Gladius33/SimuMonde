@@ -283,8 +283,20 @@ mod shared_payroll_tests {
             arrears: 0,
         }; 2];
         let paid = p.settle(Firm::Farm, &mut claims).unwrap();
-        assert_eq!(paid[0], WagePayment { wage: 3, subsidy: 1 });
-        assert_eq!(paid[1], WagePayment { wage: 0, subsidy: 0 });
+        assert_eq!(
+            paid[0],
+            WagePayment {
+                wage: 3,
+                subsidy: 1
+            }
+        );
+        assert_eq!(
+            paid[1],
+            WagePayment {
+                wage: 0,
+                subsidy: 0
+            }
+        );
         assert_eq!(p.cash, 0);
         assert_eq!(p.treasury, 120);
         assert_eq!(p.essential_aid_spent, 120);

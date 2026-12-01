@@ -173,7 +173,7 @@ impl MovementPlan {
         MovementOutcome {
             position,
             route_cursor: self.cursor,
-            moving: rounded != self.from,
+            moving: true,
             at_destination,
             arrived: at_destination && !self.at(self.from),
             direct_arrival_seconds: 0.0,

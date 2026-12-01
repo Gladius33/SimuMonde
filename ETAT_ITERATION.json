@@ -81,5 +81,12 @@
   "movement_reference_rows": 11,
   "detour_reference_rows": 9,
   "occupancy_rebuild_reference_rows": 9,
-  "reference_archives_reverified": true
+  "reference_archives_reverified": true,
+  "pending_candidate": {
+    "iteration": 146,
+    "name": "M03-mobility-metrics",
+    "qualification": "pending",
+    "new_rust_tests": 1,
+    "reference_rows": 9
+  }
 }

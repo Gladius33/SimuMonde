@@ -226,3 +226,11 @@ PR #39 merged as `f120b87fd499bcbf1711e2e124408d25a5030d1e` after [CI 4675614720
 ## Iteration 165 — food queue checkpoint restore
 
 PR #40 merged as `976725b12af98a892d96e0fe03a86d7c3a44269b` after [CI 46756151744](https://github.com/Gladius33/SimuMonde/actions/runs/46756151744) passed all three platforms. Linux logs show 89 workspace tests on the candidate. Preserves FIFO timestamps; rejects invalid slots, duplicates, negative, future or nonfinite times atomically. Initial formatting failure corrected. Intervening changes were disjoint; combined main suite not measured. No new historical differential evidence; inventory remains 1 verified, 88 partial, 231 unassessed. Other coverage metrics null. No dependencies or license added.
+
+## Iterations 166–168 — shared economic transactions and scheduler restore
+
+- 166: PR #42 merged as `66b4c7739e0e0ad686adaee78914e65afee61595` after CI [46756797493](https://github.com/Gladius33/SimuMonde/actions/runs/46756797493) passed Linux, Windows and macOS. Linux logs: 92 workspace tests. Work credit and payroll settle atomically across ordered workers.
+- 167: PR #43 merged as `cfdc929a57fb81a7b9f3be4105770c9a18e03ff4` after CI [46756806338](https://github.com/Gladius33/SimuMonde/actions/runs/46756806338) passed all three platforms. Linux logs: 92 workspace tests. Scheduler checkpoint retains debt, rebases host clock, rejects invalid snapshots.
+- 168: PR #44 merged as `a9a95d095b092706326129593911c82fa26a1f44` after CI [46756816983](https://github.com/Gladius33/SimuMonde/actions/runs/46756816983) passed all three platforms. Linux logs: 92 workspace tests. Ordered shared supplier procurement commits or rolls back atomically.
+
+The three PRs use the same iteration-165 base and modify separate source files. Combined main test count not yet measured. Historical inventory remains 1 verified, 88 partial, 231 unassessed; no new differential scenario. No dependency or license added. P01 planning changes are not functional iterations.

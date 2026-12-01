@@ -86,7 +86,11 @@ impl MovementPlan {
             let steep = attempt >= 2;
             let sign = if attempt % 2 == 0 { side } else { -side };
             let (forward, lateral, length) = if steep {
-                (0.25, 15.0_f64.sqrt() / 4.0, self.travel().min(distance * 0.4))
+                (
+                    0.25,
+                    15.0_f64.sqrt() / 4.0,
+                    self.travel().min(distance * 0.4),
+                )
             } else {
                 (
                     std::f64::consts::FRAC_1_SQRT_2,

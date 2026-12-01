@@ -5,7 +5,7 @@ mod replan;
 pub use replan::RoadChange;
 mod scheduled;
 #[cfg(feature = "legacy-full")]
-pub use scheduled::DecisionFrame;
+pub use scheduled::{ClinicWorld, DecisionFrame};
 pub use scheduled::{MobilityTick, MobilityWorld, ScheduleError};
 
 use crate::LegacyPopulation;

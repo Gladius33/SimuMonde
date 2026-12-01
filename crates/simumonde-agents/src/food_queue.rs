@@ -673,3 +673,81 @@ mod checkpoint_tests {
         assert_eq!(queue.waiting().get(&0), Some(&5.0));
     }
 }
+
+/// One market request in the caller's deterministic procurement order.
+#[derive(Debug, Clone, Copy)]
+pub struct RestockRequest {
+    pub market: usize,
+    pub reserve: u64,
+    pub open: bool,
+    pub connected: bool,
+}
+
+/// Multiple markets share a single supplier. Stage touched accounts only.
+/// Ledger counters remain local to each market; the caller owns the journal.
+pub fn restock_batch(
+    markets: &mut [FoodMarket],
+    supplier: &mut WholesaleSupplier,
+    requests: &[RestockRequest],
+) -> Result<Vec<RestockReport>, FoodError> {
+    if supplier.cash > MAX_ACCOUNT_VALUE || supplier.stock > MAX_ACCOUNT_VALUE {
+        return Err(FoodError);
+    }
+    let mut next_supplier = *supplier;
+    let mut seen = BTreeSet::new();
+    let mut staged = Vec::with_capacity(requests.len());
+    let mut reports = Vec::with_capacity(requests.len());
+    for r in requests {
+        if !seen.insert(r.market) {
+            return Err(FoodError);
+        }
+        let mut market = *markets.get(r.market).ok_or(FoodError)?;
+        if market.stock > MAX_ACCOUNT_VALUE || market.sales > MAX_ACCOUNT_VALUE {
+            return Err(FoodError);
+        }
+        reports.push(market.restock(&mut next_supplier, r.reserve, r.open, r.connected)?);
+        staged.push((r.market, market));
+    }
+    for (slot, market) in staged {
+        markets[slot] = market;
+    }
+    *supplier = next_supplier;
+    Ok(reports)
+}
+
+#[cfg(test)]
+mod shared_supply_tests {
+    use super::*;
+
+    #[test]
+    fn markets_share_supply_and_bad_later_request_rolls_back() {
+        let mut markets = [FoodMarket {
+            cash: 10,
+            stock: 0,
+            price: 2,
+            ledger_seq: 0,
+            sales: 0,
+        }; 2];
+        let mut supplier = WholesaleSupplier { stock: 12, cash: 0 };
+        let a = RestockRequest {
+            market: 0,
+            reserve: 2,
+            open: true,
+            connected: true,
+        };
+        let b = RestockRequest { market: 1, ..a };
+        let before = (markets, supplier);
+        assert_eq!(
+            restock_batch(&mut markets, &mut supplier, &[a, a]),
+            Err(FoodError)
+        );
+        assert_eq!((markets, supplier), before);
+        let reports = restock_batch(&mut markets, &mut supplier, &[a, b]).unwrap();
+        assert_eq!(reports[0].quantity, 8);
+        assert_eq!(reports[1].quantity, 4);
+        assert_eq!(supplier.stock, 0);
+        assert_eq!(supplier.cash, 12);
+        assert_eq!(markets[0].cash + markets[1].cash + supplier.cash, 20);
+        assert_eq!(markets[0].stock + markets[1].stock, 12);
+    }
+}

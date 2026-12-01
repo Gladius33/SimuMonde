@@ -21,7 +21,7 @@ id	status	evidence	title
 20	unassessed	-	last outlet, administrative closure, temporary distress and remaining assets are protected
 21	unassessed	-	economic cycle initiates liquidation after recovery opportunities
 22	unassessed	-	isolated resident prevents autonomous closure until road reopens
-23	unassessed	-	pure route query agrees with destination planner at isolated junction
+23	partial	crates/simumonde-agents/tests/reference_road.rs#historical_road_routes	pure route query agrees with destination planner at isolated junction
 24	unassessed	-	backend autoritaire : santé, jeton, règles, snapshots et registre comptable
 25	unassessed	-	backend : sauvegarde atomique et reprise à état identique
 26	unassessed	-	backend : limite corps HTTP et changements de vitesse validés
@@ -299,8 +299,8 @@ id	status	evidence	title
 298	unassessed	-	arrival metric counts crossing into final activity radius, not repeated presence
 299	unassessed	-	arrival counters classify activity and remain outside saves
 300	unassessed	-	waiting time counts blocked agents without counting destination presence
-301	unassessed	-	distributed junction access is bounded, stable and spreads traffic
-302	unassessed	-	junction distribution retains exact geometry on closed network and survives save
+301	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	distributed junction access is bounded, stable and spreads traffic
+302	partial	crates/simumonde-agents/tests/reference_road.rs#stable_junction_lanes_and_geometry	junction distribution retains exact geometry on closed network and survives save
 303	unassessed	-	blocked intermediate junction allows a forward detour within 18 metres
 304	unassessed	-	final blocked moves partition by primary refusal, including food activity
 305	unassessed	-	steep sidestep escapes a real overlapping neighbour while progressing

@@ -104,3 +104,7 @@ Nine actual historical trace rows, 34 historical occupancy tests passed, two Rus
 
 
 Validation: iteration 143 merged as `f045be5718ea6727de26f41861578ef80220d312` after successful [CI 46627728269](https://github.com/Gladius33/SimuMonde/actions/runs/46627728269). Three OS jobs succeeded; Linux workspace log confirms 51 tests with no failures, including both new reconstruction tests. Historical reference observations and 34/34 occupancy tests recorded in candidate report. Inventory: 52 partial, 268 unassessed, zero certified full. No full-world parity or performance claim.
+
+## Candidate 144 — coordinated mobility
+
+Compose the existing movement plan, spatial gates, occupancy and detour policy in a navigation-only owner. Coordinates, grid and derived occupancy commit together; invalid frame inputs are rejected before mutation. The queue retains legitimate refusal effects; obsolete incidental requests are cleared. Three new Rust regression tests, CI pending. Gate ordering is a candidate composition pending differential confirmation against the original archive. No new historical tests certified or reassigned; no performance claim, new dependency or license. Official iteration remains 143 until verified merge. Dynamic road replanning, full scheduling and movement metrics remain open.

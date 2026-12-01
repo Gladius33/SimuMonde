@@ -328,3 +328,137 @@ mod tests {
         assert_eq!(&p.route_nodes[..2], &[1, 6]);
     }
 }
+
+#[derive(Debug, Clone, Copy)]
+pub struct DecisionRequest {
+    pub slot: usize,
+    pub places: DecisionPlaces,
+}
+
+impl LegacyPopulation {
+    /// Execute an ordered decision pass, retaining legacy RNG draw order.
+    /// A late invalid route restores every affected slot and the original RNG.
+    /// The route planner must be read-only; external effects are returned only
+    /// after the whole batch succeeds.
+    pub fn decide_batch(
+        &mut self,
+        now: f64,
+        requests: &[DecisionRequest],
+        mut plan: impl FnMut(usize, [f32; 2]) -> Option<RouteProposal>,
+    ) -> Result<Vec<DecisionEffect>, DecisionError> {
+        if !now.is_finite() || now < 0.0 {
+            return Err(DecisionError::Time);
+        }
+        let mut seen = std::collections::BTreeSet::new();
+        if requests
+            .iter()
+            .any(|r| r.slot >= self.count() || !seen.insert(r.slot))
+        {
+            return Err(DecisionError::Slot);
+        }
+        let rng = self.rng;
+        let mut undo = Vec::with_capacity(requests.len());
+        let mut effects = Vec::with_capacity(requests.len());
+        for request in requests {
+            let i = request.slot;
+            let offset = i * ROUTE_CAP;
+            let mut nodes = [0; ROUTE_CAP];
+            nodes.copy_from_slice(&self.route_nodes[offset..offset + ROUTE_CAP]);
+            undo.push((
+                i,
+                self.activity[i],
+                self.goal_x[i],
+                self.goal_y[i],
+                self.route_count[i],
+                self.route_cursor[i],
+                self.next_decision[i],
+                nodes,
+            ));
+            match self.decide_agent(i, now, request.places, |goal| plan(i, goal)) {
+                Ok(effect) => effects.push(effect),
+                Err(error) => {
+                    for (slot, activity, x, y, count, cursor, deadline, nodes) in undo {
+                        self.activity[slot] = activity;
+                        self.goal_x[slot] = x;
+                        self.goal_y[slot] = y;
+                        self.route_count[slot] = count;
+                        self.route_cursor[slot] = cursor;
+                        self.next_decision[slot] = deadline;
+                        let offset = slot * ROUTE_CAP;
+                        self.route_nodes[offset..offset + ROUTE_CAP].copy_from_slice(&nodes);
+                    }
+                    self.rng = rng;
+                    return Err(error);
+                }
+            }
+        }
+        Ok(effects)
+    }
+}
+
+#[cfg(test)]
+mod decision_batch_tests {
+    use super::*;
+
+    #[test]
+    fn ordered_batch_matches_single_calls_and_rolls_back_late_failure() {
+        let mut batch = LegacyPopulation::new(2, 731).unwrap();
+        let mut sequential = LegacyPopulation::new(2, 731).unwrap();
+        let places = DecisionPlaces {
+            workplace: None,
+            clinic: None,
+            food: None,
+            park: Place {
+                x: 950.0,
+                y: 265.0,
+                width: 205.0,
+                height: 160.0,
+            },
+            has_admission_request: false,
+            alternative_market_exists: false,
+            selected_market_changed: false,
+        };
+        let requests = [
+            DecisionRequest { slot: 1, places },
+            DecisionRequest { slot: 0, places },
+        ];
+        let route = RouteProposal {
+            count: 1,
+            nodes: [1; ROUTE_CAP],
+            distance: 100.0,
+        };
+        let initial_rng = batch.rng_state();
+        let initial_goals = batch.goal_x.clone();
+        let initial_deadlines = batch.next_decision.clone();
+        assert_eq!(
+            batch.decide_batch(28_800.0, &requests, |slot, _| {
+                (slot == 1).then_some(route)
+            }),
+            Err(DecisionError::Route)
+        );
+        assert_eq!(batch.rng_state(), initial_rng);
+        assert_eq!(batch.goal_x, initial_goals);
+        assert_eq!(batch.next_decision, initial_deadlines);
+        assert_eq!(batch.route_count, [0, 0]);
+        assert!(batch.route_nodes.iter().all(|&n| n == 0));
+        let expected: Vec<_> = requests
+            .iter()
+            .map(|r| {
+                sequential
+                    .decide_agent(r.slot, 28_800.0, r.places, |_| Some(route))
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(
+            batch
+                .decide_batch(28_800.0, &requests, |_, _| Some(route))
+                .unwrap(),
+            expected
+        );
+        assert_eq!(batch.rng_state(), sequential.rng_state());
+        assert_eq!(batch.goal_x, sequential.goal_x);
+        assert_eq!(batch.goal_y, sequential.goal_y);
+        assert_eq!(batch.route_nodes, sequential.route_nodes);
+        assert_eq!(batch.next_decision, sequential.next_decision);
+    }
+}

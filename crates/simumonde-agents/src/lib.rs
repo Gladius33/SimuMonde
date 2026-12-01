@@ -19,6 +19,8 @@ pub mod admission;
 #[cfg(feature = "navigation")]
 pub mod detour;
 #[cfg(feature = "navigation")]
+pub mod mobility;
+#[cfg(feature = "navigation")]
 pub mod movement;
 #[cfg(feature = "navigation")]
 pub mod occupancy;

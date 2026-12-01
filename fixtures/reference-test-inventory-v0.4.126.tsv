@@ -250,7 +250,7 @@ id	status	evidence	title
 249	partial	crates/simumonde-core/tests/reference_clock.rs#equivalent_wakeups	parcours temporel identique donne le meme etat (independant des reveils)
 250	unassessed	-	vitesse sauvegardee et retrocompatibilite v0.1
 251	partial	crates/simumonde-core/tests/reference_telemetry.rs#legacy_window_trace	percentiles et budget correspondent a des observations mesurées
-252	unassessed	-	market throughput is bounded and money conserved
+252	partial	crates/simumonde-agents/src/food_queue.rs#historical_market_rotation_and_capacity	market throughput is bounded and money conserved
 253	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	clinic prioritizes critical patients and never treats twice per pass
 254	unassessed	-	services require actual building presence and completed route
 255	unassessed	-	service selection survives save restoration
@@ -259,10 +259,10 @@ id	status	evidence	title
 258	unassessed	-	indexed filtering preserves live triage and stock exhaustion across ticks
 259	unassessed	-	profiling isolates service phase without changing saved state
 260	unassessed	-	service throughput follows simulated time across subdivisions
-261	unassessed	-	zero elapsed time cannot dispense services; fractional boundaries survive restoration
-262	unassessed	-	waiting order survives restoration and precedes new arrivals
+261	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order	zero elapsed time cannot dispense services; fractional boundaries survive restoration
+262	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order	waiting order survives restoration and precedes new arrivals
 263	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	departures cancel waiting and legacy saves migrate
-264	unassessed	-	observed service waiting duration survives save and is measured on admission
+264	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order	observed service waiting duration survives save and is measured on admission
 265	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	abandoned requests count once and retain observed duration
 266	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	long waiting ordinary patients receive reserved capacity despite urgent demand
 267	unassessed	-	unused reserved medical capacity returns to urgent patients

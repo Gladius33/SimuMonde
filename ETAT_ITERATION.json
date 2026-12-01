@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 153,
+  "iteration": 154,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M04-work-period-credit",
+  "rust_candidate": "M03-food-service-queue",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 70,
+  "rust_tests_passed_per_platform": 72,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46654855032,
-  "rust_validated_head": "300b696ac38c9e417e9d501983c21d481d74493c",
-  "rust_merge_commit": "a7b899f77e072b4ff7a1fa7e7b7c303560d51d17",
-  "reference_tests_duration_ms": 4836.249335,
+  "rust_ci_run": 46659264502,
+  "rust_validated_head": "985b5a922d67bc202ce30a7c40c9b38dfdeceabd",
+  "rust_merge_commit": "931a224b449322acd930b5db6569afdd75a43477",
+  "reference_tests_duration_ms": 4595.371467,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 68,
-      "unassessed": 252,
+      "partial": 72,
+      "unassessed": 248,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -91,5 +91,6 @@
   "world_mobility_needs_reference_ticks": 55,
   "reference_service_work_tests_passed": 37,
   "reference_service_work_duration_ms": 2187.511842,
-  "work_credit_reference_rows": 7
+  "work_credit_reference_rows": 7,
+  "food_queue_reference_rows": 1
 }

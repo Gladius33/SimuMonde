@@ -35,8 +35,7 @@ fn historical_rectangle_candidates_preserve_order() {
         } else {
             v[5].split(',').map(|s| s.parse().unwrap()).collect()
         };
-        grid.rectangle_candidates_into(r, &x, &y, &mut out)
-            .unwrap();
+        grid.rectangle_candidates_into(r, &x, &y, &mut out).unwrap();
         assert_eq!(out, expected, "{name}");
         assert_eq!(out.len(), grid.rectangle_count(r, &x, &y).unwrap());
         cases += 1;

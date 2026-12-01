@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 165,
+  "iteration": 168,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M06-food-queue-checkpoint",
+  "rust_candidate": "M04-shared-wholesale-batch",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 89,
+  "rust_tests_passed_per_platform": 92,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46756151744,
-  "rust_validated_head": "e9d709070c8532a6cdc911997d336ce7cdca995a",
-  "rust_merge_commit": "976725b12af98a892d96e0fe03a86d7c3a44269b",
+  "rust_ci_run": 46756816983,
+  "rust_validated_head": "16bce227bc5ae724855da926acbfae753eda7a1d",
+  "rust_merge_commit": "a9a95d095b092706326129593911c82fa26a1f44",
   "reference_tests_duration_ms": 4531.712679,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -105,5 +105,5 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "PR head based on iteration 161; combined main count not yet measured"
+  "rust_test_count_scope": "PR head based on iteration 165; combined main count not yet measured"
 }

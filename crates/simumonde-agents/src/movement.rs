@@ -166,6 +166,20 @@ impl MovementPlan {
         self.count != 255 && self.cursor >= self.count && squared(position, self.goal) <= 324.0
     }
 
+    /// Commit an accepted sidestep without crediting direct-arrival idle time.
+    pub(crate) fn commit_detour(self, position: [f32; 2]) -> MovementOutcome {
+        let rounded = position.map(f64::from);
+        let at_destination = self.at(rounded);
+        MovementOutcome {
+            position,
+            route_cursor: self.cursor,
+            moving: rounded != self.from,
+            at_destination,
+            arrived: at_destination && !self.at(self.from),
+            direct_arrival_seconds: 0.0,
+        }
+    }
+
     /// The caller obtains the allowed fraction from collision and capacity
     /// gates; this pure commit rounds once to legacy Float32Array coordinates.
     pub fn commit(self, fraction: f64) -> Result<MovementOutcome, MovementError> {

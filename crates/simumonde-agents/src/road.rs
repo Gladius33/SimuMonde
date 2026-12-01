@@ -1,0 +1,325 @@
+//! Deterministic reference road graph and closed-segment routing.
+
+use crate::ROUTE_CAP;
+
+pub const ROAD_NODES: [[f64; 2]; 14] = [
+    [0.0, 690.0],
+    [700.0, 690.0],
+    [1100.0, 690.0],
+    [1600.0, 690.0],
+    [2400.0, 690.0],
+    [0.0, 1030.0],
+    [700.0, 1030.0],
+    [1100.0, 1030.0],
+    [1600.0, 1030.0],
+    [2400.0, 1030.0],
+    [700.0, 0.0],
+    [700.0, 1600.0],
+    [1600.0, 0.0],
+    [1600.0, 1600.0],
+];
+
+pub const ROAD_EDGES: [(u8, u8); 15] = [
+    (0, 1),
+    (1, 2),
+    (2, 3),
+    (3, 4),
+    (5, 6),
+    (6, 7),
+    (7, 8),
+    (8, 9),
+    (1, 6),
+    (2, 7),
+    (3, 8),
+    (1, 10),
+    (6, 11),
+    (3, 12),
+    (8, 13),
+];
+
+const N: usize = ROAD_NODES.len();
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RoadError {
+    Node,
+    Edge,
+    Geometry,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RoadRoute {
+    pub count: u8,
+    pub nodes: [u8; ROUTE_CAP],
+    pub distance: f64,
+}
+
+fn distance(a: [f64; 2], b: [f64; 2]) -> f64 {
+    (a[0] - b[0]).hypot(a[1] - b[1])
+}
+
+fn squared(a: [f64; 2], b: [f64; 2]) -> f64 {
+    let x = a[0] - b[0];
+    let y = a[1] - b[1];
+    x * x + y * y
+}
+
+fn valid_point(p: [f64; 2]) -> bool {
+    (0.0..=2400.0).contains(&p[0]) && (0.0..=1600.0).contains(&p[1])
+}
+
+fn nearest(p: [f64; 2]) -> usize {
+    let mut best = 0;
+    let mut score = f64::INFINITY;
+    for (i, &node) in ROAD_NODES.iter().enumerate() {
+        let d = squared(p, node);
+        if d < score {
+            score = d;
+            best = i;
+        }
+    }
+    best
+}
+
+fn edge_index(a: u8, b: u8) -> Option<usize> {
+    ROAD_EDGES
+        .iter()
+        .position(|&(u, v)| (u == a && v == b) || (u == b && v == a))
+}
+
+/// A closed road is a zero-width barrier. Endpoints remain accessible.
+fn crosses(from: [f64; 2], to: [f64; 2], a: usize, b: usize) -> bool {
+    let [ax, ay] = ROAD_NODES[a];
+    let [bx, by] = ROAD_NODES[b];
+    let (u, v, uu, vv, low, high, axis) = if ay == by {
+        (from[0], from[1], to[0], to[1], ax.min(bx), ax.max(bx), ay)
+    } else {
+        (from[1], from[0], to[1], to[0], ay.min(by), ay.max(by), ax)
+    };
+    if u == uu && v == vv {
+        return false;
+    }
+    if v == axis && vv == axis {
+        if u > low && u < high && (uu == low || uu == high) {
+            return false;
+        }
+        return u.min(uu).max(low) < u.max(uu).min(high);
+    }
+    if v == vv {
+        return false;
+    }
+    let t = (axis - v) / (vv - v);
+    if !(0.0..=1.0).contains(&t) {
+        return false;
+    }
+    let hit = u + t * (uu - u);
+    hit > low && hit < high
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct RoadNetwork {
+    closed: [bool; 15],
+}
+
+impl RoadNetwork {
+    pub fn set_closed(&mut self, a: u8, b: u8, closed: bool) -> Result<bool, RoadError> {
+        let i = edge_index(a, b).ok_or(RoadError::Edge)?;
+        let changed = self.closed[i] != closed;
+        self.closed[i] = closed;
+        Ok(changed)
+    }
+
+    pub fn any_closed(&self) -> bool {
+        self.closed.iter().any(|&v| v)
+    }
+
+    pub fn blocked_leg(&self, from: [f64; 2], to: [f64; 2]) -> bool {
+        ROAD_EDGES.iter().zip(self.closed).any(|(&(a, b), closed)| {
+            closed && crosses(from, to, usize::from(a), usize::from(b))
+        })
+    }
+
+    /// Dijkstra with strict relaxation and ascending node tie-breaking.
+    pub fn path(&self, start: u8, end: u8) -> Result<Vec<u8>, RoadError> {
+        let start = usize::from(start);
+        let end = usize::from(end);
+        if start >= N || end >= N {
+            return Err(RoadError::Node);
+        }
+        let mut d = [f64::INFINITY; N];
+        let mut prev = [None; N];
+        let mut used = [false; N];
+        d[start] = 0.0;
+        for _ in 0..N {
+            let mut u = None;
+            let mut best = f64::INFINITY;
+            for i in 0..N {
+                if !used[i] && d[i] < best {
+                    best = d[i];
+                    u = Some(i);
+                }
+            }
+            let Some(u) = u else { break };
+            if u == end {
+                break;
+            }
+            used[u] = true;
+            for (i, &(a, b)) in ROAD_EDGES.iter().enumerate() {
+                if self.closed[i] {
+                    continue;
+                }
+                let (a, b) = (usize::from(a), usize::from(b));
+                let v = if a == u {
+                    b
+                } else if b == u {
+                    a
+                } else {
+                    continue;
+                };
+                let cost = d[u] + distance(ROAD_NODES[u], ROAD_NODES[v]);
+                if cost < d[v] {
+                    d[v] = cost;
+                    prev[v] = Some(u);
+                }
+            }
+        }
+        let mut path = vec![end as u8];
+        let mut v = end;
+        while v != start {
+            let Some(p) = prev[v] else {
+                return Ok(Vec::new());
+            };
+            v = p;
+            path.push(v as u8);
+        }
+        path.reverse();
+        Ok(path)
+    }
+
+    fn access(&self, p: [f64; 2], n: usize, reverse: bool, expand: bool) -> Vec<usize> {
+        let clear = |i: usize| {
+            let node = ROAD_NODES[i];
+            if reverse {
+                !self.blocked_leg(node, p)
+            } else {
+                !self.blocked_leg(p, node)
+            }
+        };
+        if clear(n) && (!expand || squared(p, ROAD_NODES[n]) < 1e-8) {
+            return vec![n];
+        }
+        (0..N).filter(|&i| clear(i)).collect()
+    }
+
+    fn search(
+        &self,
+        from: [f64; 2],
+        to: [f64; 2],
+        starts: &[usize],
+        ends: &[usize],
+    ) -> Vec<u8> {
+        let mut best = f64::INFINITY;
+        let mut path = Vec::new();
+        for &u in starts {
+            for &v in ends {
+                let candidate = self.path(u as u8, v as u8).expect("known nodes");
+                if candidate.is_empty() || candidate.len() > ROUTE_CAP {
+                    continue;
+                }
+                let mut cost = distance(from, ROAD_NODES[u]) + distance(to, ROAD_NODES[v]);
+                for pair in candidate.windows(2) {
+                    cost += distance(
+                        ROAD_NODES[usize::from(pair[0])],
+                        ROAD_NODES[usize::from(pair[1])],
+                    );
+                }
+                if cost < best {
+                    best = cost;
+                    path = candidate;
+                }
+            }
+        }
+        path
+    }
+
+    pub fn plan_path(&self, from: [f64; 2], to: [f64; 2]) -> Result<Vec<u8>, RoadError> {
+        if !valid_point(from) || !valid_point(to) {
+            return Err(RoadError::Geometry);
+        }
+        let start = nearest(from);
+        let end = nearest(to);
+        if self.any_closed()
+            && start != end
+            && squared(from, ROAD_NODES[start]) < 1e-8
+            && ROAD_EDGES.iter().zip(self.closed).all(|(&(a, b), closed)| {
+                (usize::from(a) != start && usize::from(b) != start) || closed
+            })
+        {
+            return Ok(Vec::new());
+        }
+        let starts = self.access(from, start, false, false);
+        let ends = self.access(to, end, true, false);
+        let mut path = self.search(from, to, &starts, &ends);
+        if path.is_empty() && self.any_closed() {
+            let starts = self.access(from, start, false, true);
+            let ends = self.access(to, end, true, true);
+            path = self.search(from, to, &starts, &ends);
+        }
+        Ok(path)
+    }
+
+    /// Same direct-route threshold and unreachable sentinel as the reference.
+    pub fn plan(&self, from: [f64; 2], to: [f64; 2]) -> Result<RoadRoute, RoadError> {
+        if !valid_point(from) || !valid_point(to) {
+            return Err(RoadError::Geometry);
+        }
+        let mut route = RoadRoute {
+            count: 0,
+            nodes: [0; ROUTE_CAP],
+            distance: distance(from, to),
+        };
+        if !self.any_closed() && route.distance < 320.0 {
+            return Ok(route);
+        }
+        let path = self.plan_path(from, to)?;
+        if path.is_empty() {
+            route.count = 255;
+            return Ok(route);
+        }
+        route.count = path.len() as u8;
+        route.nodes[..path.len()].copy_from_slice(&path);
+        let mut metres = distance(from, ROAD_NODES[usize::from(path[0])]);
+        for pair in path.windows(2) {
+            metres += distance(
+                ROAD_NODES[usize::from(pair[0])],
+                ROAD_NODES[usize::from(pair[1])],
+            );
+        }
+        metres += distance(to, ROAD_NODES[usize::from(*path.last().expect("nonempty path"))]);
+        route.distance = metres;
+        Ok(route)
+    }
+
+    /// Distributed lanes only on an entirely open network.
+    pub fn junction(&self, node: u8, id: u32) -> Result<[f64; 2], RoadError> {
+        let [x, y] = *ROAD_NODES.get(usize::from(node)).ok_or(RoadError::Node)?;
+        if self.any_closed() {
+            return Ok([x, y]);
+        }
+        let slot = id.wrapping_mul(2_654_435_761) % 49;
+        Ok([
+            (x + (f64::from(slot % 7) - 3.0) * 4.0).clamp(0.0, 2400.0),
+            (y + (f64::from(slot / 7) - 3.0) * 4.0).clamp(0.0, 1600.0),
+        ])
+    }
+}
+
+#[cfg(feature = "legacy-full")]
+impl From<RoadRoute> for crate::decision_transaction::RouteProposal {
+    fn from(route: RoadRoute) -> Self {
+        Self {
+            count: route.count,
+            nodes: route.nodes,
+            distance: route.distance,
+        }
+    }
+}

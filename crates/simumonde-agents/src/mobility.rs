@@ -3,6 +3,8 @@
 
 mod replan;
 pub use replan::RoadChange;
+mod scheduled;
+pub use scheduled::{MobilityTick, MobilityWorld, ScheduleError};
 
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};

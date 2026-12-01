@@ -14,6 +14,9 @@ pub mod needs;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod world;
 
+#[cfg(feature = "navigation")]
+pub mod admission;
+
 use simumonde_core::rng::LegacyRng;
 use std::mem::size_of;
 

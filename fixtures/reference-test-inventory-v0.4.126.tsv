@@ -177,14 +177,14 @@ id	status	evidence	title
 176	unassessed	-	nonempty admission queues survive journal replay and compaction
 177	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	unchanged hungry agent decision preserves queued goal and FIFO order
 178	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	changed urgent destination cancels obsolete admission request
-179	unassessed	-	renewal preserves original arrival and expires only after last contact
-180	unassessed	-	renewed admission timestamps round trip and invalid chronology is rejected atomically
-181	unassessed	-	waiting diagnostics distinguish age from renewal and do not mutate queues
+179	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	renewal preserves original arrival and expires only after last contact
+180	partial	crates/simumonde-agents/tests/reference_admission.rs#restore_rejects_bad_chronology_and_duplicates_atomically	renewed admission timestamps round trip and invalid chronology is rejected atomically
+181	partial	crates/simumonde-agents/tests/reference_admission.rs#diagnostics_use_first_arrival_and_do_not_mutate	waiting diagnostics distinguish age from renewal and do not mutate queues
 182	unassessed	-	world admission diagnostics survive save and restore without mutating state
-183	unassessed	-	linked admission FIFO survives middle and head deletion, renewal and re-entry
-184	unassessed	-	linked admission FIFO prunes consecutive expired nodes and restores head
+183	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO survives middle and head deletion, renewal and re-entry
+184	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO prunes consecutive expired nodes and restores head
 185	unassessed	-	sparse admission fast path still blocks a later saturated building
-186	unassessed	-	direct queue traversal handles alternating expired nodes and empty diagnostics
+186	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	direct queue traversal handles alternating expired nodes and empty diagnostics
 187	unassessed	-	incidental requests are cancelled after moving away but destination requests survive
 188	unassessed	-	reverse admission index tracks multiple queues, renewal, expiry and closure
 189	unassessed	-	reverse index survives rejected restore and cancels all memberships

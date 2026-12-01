@@ -6,7 +6,7 @@
   "reference_tests_passed": 320,
   "rust_candidate": "M02-agent-decision-transaction",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": false,
+  "iteration_increment_pending_ci": true,
   "mvp_ready": false,
   "rust_tests_passed_per_platform": 32,
   "rust_ci_platforms": [
@@ -66,5 +66,21 @@
   "decision_reference_rows": 22,
   "decision_gate_reference_rows": 28,
   "destination_continuity_reference_rows": 13,
-  "decision_transaction_reference_rows": 10
+  "decision_transaction_reference_rows": 10,
+  "pending_candidate": {
+    "iteration": 137,
+    "scope": "M03-admission-fifo",
+    "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
+    "reference_occupancy_tests_passed": 34,
+    "reference_occupancy_duration_ms": 219.469408,
+    "admission_reference_rows": 20,
+    "rust_tests_added": 3,
+    "ci_verified": false,
+    "migration_candidate": {
+      "verified": 0,
+      "partial": 27,
+      "unassessed": 293,
+      "total": 320
+    }
+  }
 }

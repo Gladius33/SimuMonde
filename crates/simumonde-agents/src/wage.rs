@@ -205,3 +205,110 @@ mod tests {
         assert_eq!(a.arrears, 0);
     }
 }
+
+/// Shared firm and public accounts, with caller-owned claim and worker balances.
+/// Claim ownership (firm-wide or individual) is selected by the caller.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PayrollPool {
+    pub cash: u64,
+    pub treasury: u64,
+    pub wages_paid: u64,
+    pub ledger_seq: u64,
+    pub essential_aid_spent: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PayrollClaim {
+    pub wallet: u16,
+    pub arrears: u64,
+}
+
+impl PayrollPool {
+    /// Settle claims in caller-specified order, sharing liquidity and aid limits.
+    /// No balances are published if any claim fails validation.
+    pub fn settle(
+        &mut self,
+        firm: Firm,
+        claims: &mut [PayrollClaim],
+    ) -> Result<Vec<WagePayment>, WorkError> {
+        let mut pool = *self;
+        let mut staged = claims.to_vec();
+        let mut payments = Vec::with_capacity(staged.len());
+        for claim in &mut staged {
+            let mut account = WageAccount {
+                cash: pool.cash,
+                treasury: pool.treasury,
+                wallet: claim.wallet,
+                arrears: claim.arrears,
+                wages_paid: pool.wages_paid,
+                ledger_seq: pool.ledger_seq,
+                essential_aid_spent: pool.essential_aid_spent,
+            };
+            payments.push(account.pay_period(firm)?);
+            pool = Self {
+                cash: account.cash,
+                treasury: account.treasury,
+                wages_paid: account.wages_paid,
+                ledger_seq: account.ledger_seq,
+                essential_aid_spent: account.essential_aid_spent,
+            };
+            claim.wallet = account.wallet;
+            claim.arrears = account.arrears;
+        }
+        claims.copy_from_slice(&staged);
+        *self = pool;
+        Ok(payments)
+    }
+}
+
+#[cfg(test)]
+mod shared_payroll_tests {
+    use super::*;
+
+    fn pool() -> PayrollPool {
+        PayrollPool {
+            cash: 2,
+            treasury: 121,
+            wages_paid: 0,
+            ledger_seq: 0,
+            essential_aid_spent: 119,
+        }
+    }
+
+    #[test]
+    fn workers_share_cash_and_subsidy_budget() {
+        let mut p = pool();
+        let mut claims = [PayrollClaim {
+            wallet: 0,
+            arrears: 0,
+        }; 2];
+        let paid = p.settle(Firm::Farm, &mut claims).unwrap();
+        assert_eq!(paid[0], WagePayment { wage: 3, subsidy: 1 });
+        assert_eq!(paid[1], WagePayment { wage: 0, subsidy: 0 });
+        assert_eq!(p.cash, 0);
+        assert_eq!(p.treasury, 120);
+        assert_eq!(p.essential_aid_spent, 120);
+        assert_eq!(p.ledger_seq, 2);
+        assert_eq!(claims[0].wallet, 3);
+        assert_eq!(claims[1].arrears, 3);
+    }
+
+    #[test]
+    fn invalid_later_claim_rolls_back_earlier_payment() {
+        let mut p = pool();
+        let mut claims = [
+            PayrollClaim {
+                wallet: 0,
+                arrears: 0,
+            },
+            PayrollClaim {
+                wallet: 0,
+                arrears: MAX_SAFE,
+            },
+        ];
+        let before = claims;
+        assert_eq!(p.settle(Firm::Farm, &mut claims), Err(WorkError));
+        assert_eq!(p, pool());
+        assert_eq!(claims, before);
+    }
+}

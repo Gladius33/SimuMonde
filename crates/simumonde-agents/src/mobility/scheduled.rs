@@ -333,9 +333,21 @@ mod tests {
                 assert_eq!(u64::from(p.hunger[slot]), v[1 + slot], "tick {tick}");
                 assert_eq!(u64::from(p.energy[slot]), v[4 + slot], "tick {tick}");
                 assert_eq!(u64::from(p.social[slot]), v[7 + slot], "tick {tick}");
-                assert_eq!(u64::from(p.hunger_acc[slot].to_bits()), v[10 + slot], "tick {tick}");
-                assert_eq!(u64::from(p.energy_acc[slot].to_bits()), v[13 + slot], "tick {tick}");
-                assert_eq!(u64::from(p.social_acc[slot].to_bits()), v[16 + slot], "tick {tick}");
+                assert_eq!(
+                    u64::from(p.hunger_acc[slot].to_bits()),
+                    v[10 + slot],
+                    "tick {tick}"
+                );
+                assert_eq!(
+                    u64::from(p.energy_acc[slot].to_bits()),
+                    v[13 + slot],
+                    "tick {tick}"
+                );
+                assert_eq!(
+                    u64::from(p.social_acc[slot].to_bits()),
+                    v[16 + slot],
+                    "tick {tick}"
+                );
             }
             cases += 1;
         }

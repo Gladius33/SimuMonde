@@ -150,3 +150,285 @@ mod tests {
         assert_eq!(q.waiting(), &before);
     }
 }
+
+const MAX_ACCOUNT_VALUE: u64 = 9_007_199_254_740_991;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodPurchaseInput {
+    pub stock: u64,
+    pub price: u64,
+    pub cash: u64,
+    pub wallet: u64,
+    pub partner_wallet: u64,
+    pub trust: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodPurchasePlan {
+    pub stock: u64,
+    pub cash: u64,
+    pub wallet: u64,
+    pub partner_wallet: u64,
+    pub missing: u64,
+}
+
+/// Pure port of the historical service-economy purchase planner.
+pub fn plan_food_purchase(input: FoodPurchaseInput) -> Option<FoodPurchasePlan> {
+    let a = input;
+    if [
+        a.stock,
+        a.price,
+        a.cash,
+        a.wallet,
+        a.partner_wallet,
+        a.trust,
+    ]
+    .into_iter()
+    .any(|v| v > MAX_ACCOUNT_VALUE)
+        || a.stock == 0
+        || a.price == 0
+        || a.cash > MAX_ACCOUNT_VALUE - a.price
+    {
+        return None;
+    }
+    let missing = a.price.saturating_sub(a.wallet);
+    if missing > 0 && (a.trust < 30 || a.partner_wallet < missing) {
+        return None;
+    }
+    Some(FoodPurchasePlan {
+        stock: a.stock - 1,
+        cash: a.cash + a.price,
+        wallet: a.wallet + missing - a.price,
+        partner_wallet: a.partner_wallet - missing,
+        missing,
+    })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodMarket {
+    pub cash: u64,
+    pub stock: u64,
+    pub price: u16,
+    pub ledger_seq: u64,
+    pub sales: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodBuyer {
+    pub wallet: u16,
+    pub hunger: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodHousehold {
+    pub partner_wallet: u16,
+    pub trust: u8,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodAid {
+    pub treasury: u64,
+    pub spent: u64,
+    pub household_transfers: u64,
+}
+
+impl FoodMarket {
+    /// Compact account adapter for historical purchases. Journal ownership and
+    /// place eligibility stay with the caller; a rejection leaves all fields intact.
+    pub fn purchase(
+        &mut self,
+        buyer: &mut FoodBuyer,
+        household: Option<&mut FoodHousehold>,
+        aid: &mut FoodAid,
+        open: bool,
+    ) -> bool {
+        if !open
+            || self.sales >= MAX_ACCOUNT_VALUE
+            || self.ledger_seq > MAX_ACCOUNT_VALUE
+            || aid.spent > 120
+            || aid.treasury > MAX_ACCOUNT_VALUE
+            || aid.household_transfers > MAX_ACCOUNT_VALUE
+            || buyer.hunger > 100
+        {
+            return false;
+        }
+        let partner = household.as_deref().copied();
+        let (partner_wallet, trust) = partner
+            .map(|p| (u64::from(p.partner_wallet), u64::from(p.trust)))
+            .unwrap_or_default();
+        if trust > 100 {
+            return false;
+        }
+        let funds = u64::from(buyer.wallet) + if trust >= 30 { partner_wallet } else { 0 };
+        let deficit = u64::from(self.price).saturating_sub(funds);
+        let subsidy = if buyer.hunger >= 90
+            && deficit <= 120 - aid.spent
+            && deficit <= aid.treasury.saturating_sub(120)
+        {
+            deficit
+        } else {
+            0
+        };
+        let Some(plan) = plan_food_purchase(FoodPurchaseInput {
+            stock: self.stock,
+            price: u64::from(self.price),
+            cash: self.cash,
+            wallet: u64::from(buyer.wallet) + subsidy,
+            partner_wallet,
+            trust,
+        }) else {
+            return false;
+        };
+        let entries = 1 + u64::from(subsidy > 0) + u64::from(plan.missing > 0);
+        if self.ledger_seq > MAX_ACCOUNT_VALUE - entries
+            || aid.household_transfers > MAX_ACCOUNT_VALUE - plan.missing
+        {
+            return false;
+        }
+        self.cash = plan.cash;
+        self.stock = plan.stock;
+        self.sales += 1;
+        self.ledger_seq += entries;
+        buyer.wallet = plan.wallet as u16;
+        aid.treasury -= subsidy;
+        aid.spent += subsidy;
+        aid.household_transfers += plan.missing;
+        if let Some(partner) = household {
+            partner.partner_wallet = plan.partner_wallet as u16;
+            if plan.missing > 0 {
+                partner.trust = (partner.trust + 2).min(100);
+            }
+        }
+        true
+    }
+
+    /// The reference service loop applies hunger reduction only after a purchase.
+    pub fn serve_buyer(
+        &mut self,
+        buyer: &mut FoodBuyer,
+        household: Option<&mut FoodHousehold>,
+        aid: &mut FoodAid,
+        open: bool,
+    ) -> bool {
+        if buyer.hunger < 50 || !self.purchase(buyer, household, aid, open) {
+            return false;
+        }
+        buyer.hunger = buyer.hunger.saturating_sub(42).max(15);
+        true
+    }
+}
+
+#[cfg(test)]
+mod purchase_tests {
+    use super::*;
+
+    fn market() -> FoodMarket {
+        FoodMarket {
+            cash: 0,
+            stock: 120,
+            price: 2,
+            ledger_seq: 0,
+            sales: 0,
+        }
+    }
+
+    fn aid() -> FoodAid {
+        FoodAid {
+            treasury: 200,
+            spent: 0,
+            household_transfers: 0,
+        }
+    }
+
+    // service-economy.test.mjs: independent provider accounts and household
+    // purchase conserve money. The independent account and input are unchanged.
+    #[test]
+    fn historical_purchase_planner() {
+        let a = FoodPurchaseInput {
+            stock: 3,
+            price: 4,
+            cash: 7,
+            wallet: 1,
+            partner_wallet: 8,
+            trust: 60,
+        };
+        let b = FoodPurchaseInput { cash: 99, ..a };
+        let p = plan_food_purchase(a).unwrap();
+        assert_eq!(
+            p,
+            FoodPurchasePlan {
+                stock: 2,
+                cash: 11,
+                wallet: 0,
+                partner_wallet: 5,
+                missing: 3
+            }
+        );
+        assert_eq!(
+            p.cash + p.wallet + p.partner_wallet,
+            a.cash + a.wallet + a.partner_wallet
+        );
+        assert_eq!(b.cash, 99);
+        assert_eq!(a.stock, 3);
+        assert_eq!(
+            plan_food_purchase(FoodPurchaseInput { trust: 29, ..a }),
+            None
+        );
+        assert_eq!(
+            plan_food_purchase(FoodPurchaseInput {
+                cash: MAX_ACCOUNT_VALUE,
+                ..a
+            }),
+            None
+        );
+    }
+
+    #[test]
+    fn household_and_targeted_aid_preserve_cash() {
+        let mut m = market();
+        let mut a = aid();
+        let mut buyer = FoodBuyer {
+            wallet: 0,
+            hunger: 95,
+        };
+        let mut partner = FoodHousehold {
+            partner_wallet: 1,
+            trust: 50,
+        };
+        assert!(m.purchase(&mut buyer, Some(&mut partner), &mut a, true));
+        assert_eq!(a.spent, 1);
+        assert_eq!(a.treasury, 199);
+        assert_eq!(a.household_transfers, 1);
+        assert_eq!(partner.partner_wallet, 0);
+        assert_eq!(partner.trust, 52);
+        assert_eq!(buyer.wallet, 0);
+        assert_eq!(m.cash + a.treasury, 201);
+        assert_eq!(m.ledger_seq, 3);
+        assert_eq!(m.sales, 1);
+        assert_eq!(buyer.hunger, 95);
+    }
+
+    #[test]
+    fn invalid_purchase_is_atomic_and_service_has_hunger_floor() {
+        let mut m = market();
+        let mut a = aid();
+        let mut buyer = FoodBuyer {
+            wallet: 0,
+            hunger: 95,
+        };
+        a.spent = 119;
+        let before = (m, a, buyer);
+        assert!(!m.purchase(&mut buyer, None, &mut a, true));
+        assert_eq!((m, a, buyer), before);
+        a.spent = 0;
+        a.treasury = 121;
+        let before = (m, a, buyer);
+        assert!(!m.purchase(&mut buyer, None, &mut a, true));
+        assert_eq!((m, a, buyer), before);
+        buyer.wallet = 2;
+        buyer.hunger = 50;
+        assert!(m.serve_buyer(&mut buyer, None, &mut a, true));
+        assert_eq!(buyer.hunger, 15);
+        assert_eq!(m.stock, 119);
+    }
+}

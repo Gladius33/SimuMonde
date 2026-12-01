@@ -116,3 +116,15 @@ Validation: iteration 144 merged as `73f994de8ac09557fe10fdbcf7761d2e00e32824` a
 Reconciled with iteration 144. Cache all destination paths for a source on first use; invalidate only when the closure state changes. Reuse borrowed cached paths in route search. Two regression tests, no new dependency, no benchmark or historical parity claim. Official iteration remains 144 until verified merge. Historical inventory unchanged.
 
 Validation: iteration 145 merged as `521fc4803accea0677d62b8d0295324a71bdebbc` after successful [CI 46631506242](https://github.com/Gladius33/SimuMonde/actions/runs/46631506242). All three OS jobs and nine selective profiles succeeded; Linux workspace log confirms 56 tests including both cache regressions. Both reference archive SHA-256 values independently matched the recorded hashes; ZIP CRC checks passed (original 43 entries, 70899 bytes; latest 130 entries, 219876 bytes). V0.4.126 historical suite rerun: 320/320, 4967.668891 ms. Inventory remains 0 verified, 52 partial, 268 unassessed. No benchmark or full-world parity claim. Reference inspection identified gate order in mobility requiring correction: primary swept collision before rounded endpoint cell admission, including distant cell admission; detours use both endpoint checks. Correct in next functional candidate.
+
+## Candidate 146 — reference movement gate ordering and metrics
+
+Verified V0.4.126 archive and instrumented the actual World._agentStep with real SpatialGrid and Occupancy in nine cases, including partial local progress before a saturated cell, distant capacity, building admission and detours. Primary collision precedes rounded endpoint admission; detours check both endpoints; cell limits apply at distant LOD too. Movement metrics cover blocked reason, detours, arrivals and simulated wait/destination seconds, with activity counters when behavior is enabled. One new Rust test covering nine observations, pending CI. Historical inventory remains unchanged; no full-world parity claim. Official iteration 145 pending qualified merge. Road closure replanning is separate.
+
+### Qualification confirmed — iteration 146
+
+PR #21 merged (`3b022ecf36b7f2d99c1c72db40761fb5801f39f9`). CI 46632876356 passed Linux, Windows and macOS: 57 Rust tests per platform, including nine reference mobility observations in one differential test; nine selective profiles retained. Initial formatting failure corrected. Historical inventory remains unchanged; no full-test equivalence claimed.
+
+### Candidate 147 — selective dynamic road replanning
+
+Eight actual reference observations and two Rust tests. Stage affected routes before topology commit, preserve goals and unaffected routes and admission queues, retry unreachable routes on reopening. No causal world event orchestration yet. Reconciled with iteration 146; official counter remains 146 pending successful CI and merge.

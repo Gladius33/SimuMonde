@@ -39,6 +39,27 @@ pub struct MobilityStep {
     pub primary_refusal: Option<Refusal>,
     pub detoured: bool,
     pub detour_deferred: bool,
+    pub steep_detour: bool,
+}
+
+/// Reference movement counters, independent of renderer and service economy.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct MobilityMetrics {
+    pub move_attempts: u64,
+    pub move_blocked: u64,
+    pub blocked_primary_budget: u64,
+    pub blocked_primary_capacity: u64,
+    pub blocked_primary_collision: u64,
+    pub detours: u64,
+    pub steep_detours: u64,
+    pub detours_deferred: u64,
+    pub arrivals: u64,
+    pub wait_agent_seconds: f64,
+    pub destination_agent_seconds: f64,
+    #[cfg(feature = "behavior")]
+    pub arrivals_activity: [u64; 7],
+    #[cfg(feature = "behavior")]
+    pub food_move_blocked: u64,
 }
 
 pub struct Mobility {
@@ -46,6 +67,7 @@ pub struct Mobility {
     road: RoadNetwork,
     grid: SpatialGrid,
     occupancy: Occupancy,
+    metrics: MobilityMetrics,
 }
 
 impl Mobility {
@@ -67,6 +89,7 @@ impl Mobility {
             road,
             grid,
             occupancy,
+            metrics: MobilityMetrics::default(),
         })
     }
 
@@ -80,6 +103,15 @@ impl Mobility {
 
     pub fn grid(&self) -> &SpatialGrid {
         &self.grid
+    }
+
+    pub fn metrics(&self) -> MobilityMetrics {
+        self.metrics
+    }
+
+    pub fn reset_metrics(&mut self) {
+        self.metrics = MobilityMetrics::default();
+        self.grid.reset_metrics();
     }
 
     /// Install a new goal and route together, cancelling obsolete admission requests.
@@ -111,19 +143,24 @@ impl Mobility {
         from: [f64; 2],
         to: [f64; 2],
         frame: MobilityFrame,
+        detour: bool,
     ) -> Result<f64, Refusal> {
-        if self.road.blocked_leg(from, to) {
-            return Err(Refusal::Collision);
+        // Only a sidestep checks the full endpoint before swept collision.
+        if detour
+            && !self
+                .grid
+                .admit(
+                    slot,
+                    f64::from(to[0] as f32),
+                    f64::from(to[1] as f32),
+                    frame.cell_limit,
+                )
+                .expect("owned grid and validated coordinates")
+        {
+            return Err(Refusal::Capacity);
         }
         let mut fraction = 1.0;
         if frame.physical {
-            if !self
-                .grid
-                .admit(slot, to[0], to[1], frame.cell_limit)
-                .expect("owned grid and validated coordinates")
-            {
-                return Err(Refusal::Capacity);
-            }
             let before = self.grid.metrics().budget_stops;
             fraction = self
                 .grid
@@ -149,8 +186,14 @@ impl Mobility {
             (from[1] + (to[1] - from[1]) * fraction) as f32,
         ]
         .map(f64::from);
-        if endpoint == from {
-            return Err(Refusal::Collision);
+        // A partial swept move may end outside a saturated intended cell.
+        // Cell admission also applies to agents outside the physical LOD.
+        if !self
+            .grid
+            .admit(slot, endpoint[0], endpoint[1], frame.cell_limit)
+            .expect("owned grid and validated coordinates")
+        {
+            return Err(Refusal::Capacity);
         }
         if !self
             .occupancy
@@ -204,9 +247,10 @@ impl Mobility {
         let mut refusal = None;
         let mut detoured = false;
         let mut deferred = false;
+        let mut steep = false;
         let mut outcome = plan.commit(0.0).expect("constant fraction");
         if plan.attempts_movement() {
-            match self.attempt(slot, from, plan.desired(), frame) {
+            match self.attempt(slot, from, plan.desired(), frame, false) {
                 Ok(fraction) => outcome = plan.commit(fraction).expect("validated fraction"),
                 Err(reason) => {
                     refusal = Some(reason);
@@ -221,7 +265,9 @@ impl Mobility {
                     };
                     let result = plan
                         .detour(context, |candidate| {
-                            let fraction = self.attempt(slot, from, candidate.point, frame).ok()?;
+                            let fraction = self
+                                .attempt(slot, from, candidate.point, frame, true)
+                                .ok()?;
                             Some([
                                 (from[0] + (candidate.point[0] - from[0]) * fraction) as f32,
                                 (from[1] + (candidate.point[1] - from[1]) * fraction) as f32,
@@ -229,6 +275,7 @@ impl Mobility {
                         })
                         .expect("validated LOD stride");
                     deferred = result.deferred;
+                    steep = result.steep;
                     if let Some(endpoint) = result.endpoint {
                         outcome = plan.commit_detour(endpoint);
                         detoured = true;
@@ -237,7 +284,7 @@ impl Mobility {
             }
         }
         let to = outcome.position.map(f64::from);
-        if from != to {
+        if outcome.moving {
             self.occupancy
                 .moved(from, to)
                 .expect("derived counts match owned positions");
@@ -252,19 +299,58 @@ impl Mobility {
         p.x[slot] = outcome.position[0];
         p.y[slot] = outcome.position[1];
         p.route_cursor[slot] = outcome.route_cursor;
-        self.occupancy
-            .cancel_distant(
-                slot as u32,
-                to,
-                [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])],
-                40.0,
-            )
-            .expect("validated geometry");
+        #[cfg(feature = "behavior")]
+        {
+            p.state[slot] = u8::from(outcome.moving);
+        }
+        if outcome.moving {
+            self.occupancy
+                .cancel_distant(
+                    slot as u32,
+                    to,
+                    [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])],
+                    40.0,
+                )
+                .expect("validated geometry");
+        }
+        let m = &mut self.metrics;
+        if plan.attempts_movement() {
+            m.move_attempts += 1;
+            if !outcome.moving {
+                m.move_blocked += 1;
+                match refusal {
+                    Some(Refusal::Budget) => m.blocked_primary_budget += 1,
+                    Some(Refusal::Capacity) => m.blocked_primary_capacity += 1,
+                    _ => m.blocked_primary_collision += 1,
+                }
+                #[cfg(feature = "behavior")]
+                if p.activity[slot] == 4 {
+                    m.food_move_blocked += 1;
+                }
+            }
+        }
+        m.detours += u64::from(detoured);
+        m.steep_detours += u64::from(steep);
+        m.detours_deferred += u64::from(deferred);
+        if outcome.arrived {
+            m.arrivals += 1;
+            #[cfg(feature = "behavior")]
+            if let Some(count) = m.arrivals_activity.get_mut(usize::from(p.activity[slot])) {
+                *count += 1;
+            }
+        }
+        let elapsed = frame.elapsed.clamp(0.0, 86_400.0);
+        if outcome.at_destination {
+            m.destination_agent_seconds += elapsed;
+        } else if !outcome.moving {
+            m.wait_agent_seconds += elapsed;
+        }
         Ok(MobilityStep {
             outcome,
             primary_refusal: refusal,
             detoured,
             detour_deferred: deferred,
+            steep_detour: steep,
         })
     }
 }
@@ -340,5 +426,89 @@ mod tests {
         assert_eq!(world.population().x(), &[100.0]);
         assert_eq!(world.grid().metrics(), before);
         assert_eq!(world.occupancy().counts().collect::<Vec<_>>(), vec![0]);
+    }
+
+    #[test]
+    fn historical_mobility_transactions_and_metrics() {
+        let fixture = include_str!("../../../fixtures/mobility-transaction-v0.4.126.tsv");
+        let mut cases = 0;
+        for row in fixture.lines().skip(1) {
+            let fields: Vec<_> = row.split('\t').collect();
+            let name = fields[0];
+            let v: Vec<f64> = fields[1..].iter().map(|s| s.parse().unwrap()).collect();
+            assert_eq!(v.len(), 26);
+            let mut p = LegacyPopulation::new(v[0] as usize, 1).unwrap();
+            p.x.fill(v[1] as f32);
+            p.y.fill(v[2] as f32);
+            p.x[0] = 100.0;
+            p.y[0] = 100.0;
+            let building = v[8] as u8;
+            let places = if building == 0 {
+                vec![]
+            } else {
+                vec![(
+                    Rectangle {
+                        x: 110.0,
+                        y: if building == 3 { 99.0 } else { 90.0 },
+                        width: 40.0,
+                        height: if building == 3 { 2.0 } else { 20.0 },
+                    },
+                    u32::from(building == 2),
+                )]
+            };
+            let mut world = Mobility::new(p, RoadNetwork::default(), &places).unwrap();
+            world.set_goal(0, [v[7] as f32, 100.0]).unwrap();
+            let step = world
+                .advance(
+                    0,
+                    MobilityFrame {
+                        now: 28_810.0,
+                        elapsed: 10.0,
+                        tick: v[4] as u64,
+                        lod_stride: v[5] as u64,
+                        physical: v[3] != 0.0,
+                        was_moving: v[6] != 0.0,
+                        previous_final_leg: true,
+                        radius: 0.6,
+                        cell_limit: 32,
+                    },
+                )
+                .unwrap();
+            let m = world.metrics();
+            assert_eq!(step.outcome.position[0].to_bits(), v[9] as u32, "{name}");
+            assert_eq!(step.outcome.position[1].to_bits(), v[10] as u32, "{name}");
+            let actual = [
+                u64::from(step.outcome.moving),
+                m.arrivals,
+                m.move_attempts,
+                m.move_blocked,
+                world.grid().metrics().capacity_stops,
+                m.blocked_primary_capacity,
+                m.blocked_primary_collision,
+                m.blocked_primary_budget,
+                m.detours,
+                m.steep_detours,
+                m.detours_deferred,
+            ];
+            for (i, &value) in actual.iter().enumerate() {
+                assert_eq!(value, v[11 + i] as u64, "{name}: metric {i}");
+            }
+            assert_eq!(m.wait_agent_seconds, v[22], "{name}");
+            assert_eq!(m.destination_agent_seconds, v[23], "{name}");
+            assert_eq!(
+                world.occupancy().counts().next().unwrap_or(0),
+                v[24] as u32,
+                "{name}"
+            );
+            assert_eq!(world.occupancy().has_waiting(0), v[25] != 0.0, "{name}");
+            world.reset_metrics();
+            assert_eq!(world.metrics(), MobilityMetrics::default());
+            assert_eq!(
+                world.grid().metrics(),
+                crate::spatial::GridMetrics::default()
+            );
+            cases += 1;
+        }
+        assert_eq!(cases, 9);
     }
 }

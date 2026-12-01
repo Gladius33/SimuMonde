@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 145,
+  "iteration": 146,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-road-cache",
+  "rust_candidate": "M03-mobility-metrics",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 56,
+  "rust_tests_passed_per_platform": 57,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46631506242,
-  "rust_validated_head": "d80b80ccbaba43e3db1744a1571ca4454d7610fe",
-  "rust_merge_commit": "521fc4803accea0677d62b8d0295324a71bdebbc",
+  "rust_ci_run": 46632876356,
+  "rust_validated_head": "74be75e3c2eeaf2387f79915c1316e02fb0c8ea3",
+  "rust_merge_commit": "3b022ecf36b7f2d99c1c72db40761fb5801f39f9",
   "reference_tests_duration_ms": 4967.668891,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -81,5 +81,12 @@
   "movement_reference_rows": 11,
   "detour_reference_rows": 9,
   "occupancy_rebuild_reference_rows": 9,
-  "reference_archives_reverified": true
+  "reference_archives_reverified": true,
+  "mobility_transaction_reference_rows": 9,
+  "pending_candidate": {
+    "iteration": 147,
+    "name": "M03-dynamic-road-replan",
+    "status": "awaiting_reconciled_ci",
+    "reference_rows": 8
+  }
 }

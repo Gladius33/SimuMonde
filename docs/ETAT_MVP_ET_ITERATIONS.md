@@ -111,3 +111,7 @@ Reused the prepared nine-case fixture from commit b916d6af61d40ea55bba72f6127ce7
 
 
 Validation: iteration 142 merged as `16930673976f906c8cf9bc8153fc3f83af6d05fe` after successful [CI 46627057704](https://github.com/Gladius33/SimuMonde/actions/runs/46627057704). All three OS jobs passed; Linux logs confirm both detour tests and 49 workspace tests. Full historical suite rerun 320/320, nine actual detour observations reproduced. Historical inventory: 47 partial, 273 unassessed, zero certified full. No full-world parity or performance claim.
+
+## Candidate 143 — occupancy reconstruction and incidental requests
+
+Nine actual historical trace rows, 34 historical occupancy tests passed, two Rust tests added. Derived counts rebuilt atomically from the spatial grid; incidental admission requests cancelled outside the 40 m margin, destination requests retained; reference area-based capacity and read-only gate. Candidate developed concurrently with 142, then integrated into the latest main tree before requalification. No additional dependencies; official counter remains 142 until validated merge.

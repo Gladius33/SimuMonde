@@ -6,7 +6,7 @@
   "reference_tests_passed": 320,
   "rust_candidate": "M03-detours",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": false,
+  "iteration_increment_pending_ci": true,
   "mvp_ready": false,
   "rust_tests_passed_per_platform": 49,
   "rust_ci_platforms": [
@@ -79,5 +79,20 @@
   "reference_spatial_occupancy_duration_ms": 319.669579,
   "spatial_logical_payload_bytes_100k": 3128008,
   "movement_reference_rows": 11,
-  "detour_reference_rows": 9
+  "detour_reference_rows": 9,
+  "pending_candidate": {
+    "iteration": 143,
+    "scope": "M03-occupancy-reconstruction",
+    "occupancy_rebuild_reference_rows": 9,
+    "reference_occupancy_tests_passed": 34,
+    "reference_occupancy_duration_ms": 246.927026,
+    "rust_tests_added": 2,
+    "ci_verified": false,
+    "migration_candidate": {
+      "verified": 0,
+      "partial": 52,
+      "unassessed": 268,
+      "total": 320
+    }
+  }
 }

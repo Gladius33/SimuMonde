@@ -432,3 +432,183 @@ mod purchase_tests {
         assert_eq!(m.stock, 119);
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WholesaleInput {
+    pub stock: u64,
+    pub target: u64,
+    pub supplier_stock: u64,
+    pub cash: u64,
+    pub supplier_cash: u64,
+    pub connected: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WholesalePlan {
+    pub demand: u64,
+    pub quantity: u64,
+    pub stock: u64,
+    pub supplier_stock: u64,
+    pub cash: u64,
+    pub supplier_cash: u64,
+}
+
+/// Historical one-unit wholesale price. Cash is the caller's spendable balance.
+pub fn plan_wholesale(a: WholesaleInput) -> Result<WholesalePlan, FoodError> {
+    if [a.stock, a.target, a.supplier_stock, a.cash, a.supplier_cash]
+        .into_iter()
+        .any(|v| v > MAX_ACCOUNT_VALUE)
+    {
+        return Err(FoodError);
+    }
+    let demand = a
+        .target
+        .saturating_sub(a.stock)
+        .min(a.supplier_stock)
+        .min(a.cash);
+    let quantity = if a.connected {
+        demand.min(MAX_ACCOUNT_VALUE - a.supplier_cash)
+    } else {
+        0
+    };
+    Ok(WholesalePlan {
+        demand,
+        quantity,
+        stock: a.stock + quantity,
+        supplier_stock: a.supplier_stock - quantity,
+        cash: a.cash - quantity,
+        supplier_cash: a.supplier_cash + quantity,
+    })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WholesaleSupplier {
+    pub stock: u64,
+    pub cash: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RestockReport {
+    pub quantity: u64,
+    pub blocked_demand: u64,
+    pub price_changed: bool,
+}
+
+impl FoodMarket {
+    /// Reserve is supplied by the payroll owner. The caller owns causal and
+    /// ledger records; sequence capacity is checked before moving cash.
+    pub fn restock(
+        &mut self,
+        supplier: &mut WholesaleSupplier,
+        reserve: u64,
+        open: bool,
+        connected: bool,
+    ) -> Result<RestockReport, FoodError> {
+        if self.cash > MAX_ACCOUNT_VALUE
+            || self.ledger_seq > MAX_ACCOUNT_VALUE
+            || reserve > MAX_ACCOUNT_VALUE
+        {
+            return Err(FoodError);
+        }
+        let mut report = RestockReport {
+            quantity: 0,
+            blocked_demand: 0,
+            price_changed: false,
+        };
+        if !open {
+            return Ok(report);
+        }
+        let cash = if connected && self.stock < 120 && supplier.stock > 0 {
+            self.cash.saturating_sub(reserve)
+        } else {
+            self.cash
+        };
+        let plan = plan_wholesale(WholesaleInput {
+            stock: self.stock,
+            target: 120,
+            supplier_stock: supplier.stock,
+            cash,
+            supplier_cash: supplier.cash,
+            connected: connected && self.ledger_seq < MAX_ACCOUNT_VALUE,
+        })?;
+        report.quantity = plan.quantity;
+        if !connected {
+            report.blocked_demand = plan.demand;
+        }
+        let price = if plan.stock < 20 {
+            4
+        } else if plan.stock < 60 {
+            3
+        } else {
+            2
+        };
+        report.price_changed = self.price != price;
+        self.price = price;
+        self.stock = plan.stock;
+        self.cash -= plan.quantity;
+        self.ledger_seq += u64::from(plan.quantity > 0);
+        supplier.stock = plan.supplier_stock;
+        supplier.cash = plan.supplier_cash;
+        Ok(report)
+    }
+}
+
+#[cfg(test)]
+mod wholesale_tests {
+    use super::*;
+
+    #[test]
+    fn historical_wholesale_planner() {
+        let a = WholesaleInput {
+            stock: 10,
+            target: 120,
+            supplier_stock: 50,
+            cash: 15,
+            supplier_cash: 3,
+            connected: true,
+        };
+        let p = plan_wholesale(a).unwrap();
+        assert_eq!(p.quantity, 15);
+        assert_eq!(p.stock + p.supplier_stock, 60);
+        assert_eq!(p.cash + p.supplier_cash, 18);
+        let mut b = a;
+        b.connected = false;
+        assert_eq!(plan_wholesale(b).unwrap().quantity, 0);
+        b = a;
+        b.supplier_cash = MAX_ACCOUNT_VALUE - 1;
+        assert_eq!(plan_wholesale(b).unwrap().quantity, 1);
+        b = a;
+        b.cash = u64::MAX;
+        assert_eq!(plan_wholesale(b), Err(FoodError));
+    }
+
+    #[test]
+    fn procurement_protects_payroll_and_reports_blocked_supply() {
+        let mut m = FoodMarket {
+            cash: 20,
+            stock: 10,
+            price: 2,
+            ledger_seq: 0,
+            sales: 0,
+        };
+        let mut s = WholesaleSupplier {
+            cash: 0,
+            stock: 100,
+        };
+        let r = m.restock(&mut s, 10, true, true).unwrap();
+        assert_eq!(r.quantity, 10);
+        assert_eq!(m.cash, 10);
+        assert_eq!(m.stock, 20);
+        assert_eq!(m.price, 3);
+        assert_eq!(s.cash, 10);
+        assert_eq!(s.stock, 90);
+        assert_eq!(m.restock(&mut s, 10, true, true).unwrap().quantity, 0);
+        let r = m.restock(&mut s, 10, true, false).unwrap();
+        assert_eq!(r.blocked_demand, 10);
+        assert_eq!(r.quantity, 0);
+        assert_eq!(m.ledger_seq, 1);
+        let before = (m, s);
+        assert_eq!(m.restock(&mut s, 0, false, true).unwrap().quantity, 0);
+        assert_eq!((m, s), before);
+    }
+}

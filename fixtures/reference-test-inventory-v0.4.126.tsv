@@ -128,7 +128,7 @@ id	status	evidence	title
 127	unassessed	-	recruitment is bounded by reserve and preserves money and saved employers
 128	unassessed	-	closed market and accrued work prevent recruitment
 129	unassessed	-	economy period recruits automatically and closed market does not restock
-130	unassessed	-	commerce de gros borné par stock, demande et trésorerie
+130	partial	crates/simumonde-agents/src/food_queue.rs#historical_wholesale_planner	commerce de gros borné par stock, demande et trésorerie
 131	unassessed	-	prix de pénurie et entraide au prix réel
 132	unassessed	-	production plafonnée, migration et validation du stock
 133	unassessed	-	closed endpoints reject direct transactions without side effects across restoration
@@ -191,13 +191,13 @@ id	status	evidence	title
 190	unassessed	-	reverse index promotes and demotes singleton including index zero
 191	unassessed	-	multi-queue traversal cancels every membership after demotion
 192	unassessed	-	historical reserves isolate firms and include former employees after restore
-193	unassessed	-	historical market procurement preserves payroll and money
+193	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	historical market procurement preserves payroll and money
 194	unassessed	-	incremental claims preserve exact totals after saturation, replacement and deletion
 195	unassessed	-	claim index rebuilt on restore and updated by settlement
 196	unassessed	-	payroll snapshot counts current workers and former worker claims
 197	unassessed	-	closed market releases idle workers only and retains claims
 198	unassessed	-	economic cycle releases one worker from closed east market
-199	unassessed	-	east procurement protects payroll and retains actual cash
+199	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	east procurement protects payroll and retains actual cash
 200	unassessed	-	reserve includes former workers claims and survives restoration
 201	unassessed	-	SIGKILL persistance : journal-synced
 202	unassessed	-	SIGKILL persistance : intent-synced
@@ -276,7 +276,7 @@ id	status	evidence	title
 275	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed market cancels waiting and suspends sales across restoration, reopening resumes
 276	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	closed clinic suspends care and releases destination even before decision expiry
 277	verified	crates/simumonde-agents/src/food_queue.rs#historical_purchase_planner	independent provider accounts and household purchase conserve money
-278	unassessed	-	wholesale plans preserve inventory and cash and reject malformed accounts
+278	partial	crates/simumonde-agents/src/food_queue.rs#historical_wholesale_planner	wholesale plans preserve inventory and cash and reject malformed accounts
 279	unassessed	-	market account view follows legacy fields and restored cash without duplication
 280	unassessed	-	additional market capital, wholesale and purchases preserve independent balances and restore
 281	unassessed	-	additional accounts reject invalid capital and malformed or duplicate saved accounts

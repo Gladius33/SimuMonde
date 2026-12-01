@@ -237,7 +237,9 @@ mod purchase_tests {
             population: 3,
         };
         let report = q
-            .serve(frame, &[0, 1, 2], |i| market.purchase(&mut buyers[i], terms))
+            .serve(frame, &[0, 1, 2], |i| {
+                market.purchase(&mut buyers[i], terms)
+            })
             .unwrap();
         assert_eq!(report.served, [1]);
         assert_eq!(buyers[1].hunger, 48);
@@ -256,9 +258,9 @@ mod purchase_tests {
             ledger_seq: 0,
         };
         let mut buyer = FoodBuyer {
-                wallet: 10,
-                hunger: 90,
-            };
+            wallet: 10,
+            hunger: 90,
+        };
         let terms = FoodTerms {
             price: 4,
             units: 1,

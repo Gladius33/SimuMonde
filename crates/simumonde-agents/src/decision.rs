@@ -159,9 +159,8 @@ impl DestinationContinuity {
         if self.current_activity != self.selected_activity as u8 || !self.goal_matches {
             return None;
         }
-        let keep_work = self.selected_activity == Activity::Work
-            && self.journey.arrived()
-            && self.at_workplace;
+        let keep_work =
+            self.selected_activity == Activity::Work && self.journey.arrived() && self.at_workplace;
         let keep_queue = self.has_admission_request && self.journey.reachable();
         (keep_work || keep_queue).then_some(420)
     }

@@ -85,7 +85,11 @@ impl SpatialGrid {
     }
 
     pub fn allocated_bytes(&self) -> usize {
-        4 * (self.count.len() + self.head.len() + self.next.len() + self.prev.len() + self.keys.len())
+        4 * (self.count.len()
+            + self.head.len()
+            + self.next.len()
+            + self.prev.len()
+            + self.keys.len())
     }
 
     pub fn key(&self, x: f64, y: f64) -> Result<usize, GridError> {

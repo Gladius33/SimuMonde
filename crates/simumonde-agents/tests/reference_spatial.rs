@@ -56,10 +56,19 @@ fn historical_swept_collision_trace() {
         let m = grid.metrics();
         let d = grid.density();
         assert_eq!(
-            [m.queries, m.checks, m.budget_stops, m.blocked, m.capacity_stops],
+            [
+                m.queries,
+                m.checks,
+                m.budget_stops,
+                m.blocked,
+                m.capacity_stops
+            ],
             [n(2), n(3), n(4), n(5), n(6)]
         );
-        assert_eq!([d.occupied as u64, u64::from(d.max), d.total as u64], [n(7), n(8), n(9)]);
+        assert_eq!(
+            [d.occupied as u64, u64::from(d.max), d.total as u64],
+            [n(7), n(8), n(9)]
+        );
         count += 1;
     }
     assert_eq!(count, 8);

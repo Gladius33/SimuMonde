@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 134,
+  "iteration": 135,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M02-decision-selection",
+  "rust_candidate": "M02-decision-continuity",
   "rust_tests_verified": true,
-  "iteration_increment_pending_ci": true,
+  "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 27,
+  "rust_tests_passed_per_platform": 29,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46527931501,
-  "rust_validated_head": "d0a2f5b87df1441a4bea17a66ed503db4e78c507",
-  "rust_merge_commit": "378bd91b39c107a3ea15b8b250d9f3b890ec5f00",
-  "reference_tests_duration_ms": 4641.475453,
+  "rust_ci_run": 46597265562,
+  "rust_validated_head": "2969a30c2ef3203810406cf990ea295c77142ec0",
+  "rust_merge_commit": "26c3a41e9a8ff59459d53e19fde36a29e4b036c8",
+  "reference_tests_duration_ms": 4638.190309,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -57,27 +57,13 @@
     },
     "historical_tests": {
       "verified": 0,
-      "partial": 11,
-      "unassessed": 309,
+      "partial": 21,
+      "unassessed": 299,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
   },
   "decision_reference_rows": 22,
-  "pending_candidate": {
-    "iteration": 135,
-    "scope": "M02-decision-continuity",
-    "historical_gate_rows": 28,
-    "historical_destination_rows": 13,
-    "rust_tests_added": 2,
-    "ci_verified": false,
-    "reference_tests_rerun": 320,
-    "reference_duration_ms": 4638.190309,
-    "migration_candidate": {
-      "verified": 0,
-      "partial": 21,
-      "unassessed": 299,
-      "total": 320
-    }
-  }
+  "decision_gate_reference_rows": 28,
+  "destination_continuity_reference_rows": 13
 }

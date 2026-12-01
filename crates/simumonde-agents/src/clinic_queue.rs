@@ -166,8 +166,7 @@ impl ClinicQueue {
         now: f64,
         entries: &[(usize, f64)],
     ) -> Result<(), ClinicError> {
-        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 4.0
-        {
+        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 4.0 {
             return Err(ClinicError);
         }
         let mut staged = BTreeMap::new();

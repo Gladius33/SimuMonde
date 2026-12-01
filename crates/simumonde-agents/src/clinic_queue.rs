@@ -75,7 +75,11 @@ impl ClinicQueue {
         }
         let start = (tick % capacity as u64) as usize;
         let rank = |i: usize| {
-            if i >= start { i - start } else { capacity - (start - i) }
+            if i >= start {
+                i - start
+            } else {
+                capacity - (start - i)
+            }
         };
         let mut order = candidates.to_vec();
         order.sort_by(|a, b| {
@@ -127,7 +131,12 @@ mod tests {
                 health: if slot < 4 { 40 } else { 20 },
             })
             .collect::<Vec<_>>();
-        assert!(q.serve(28_800.0, 28_800.0, 0, 8, 0, &patients).unwrap().treated.is_empty());
+        assert!(
+            q.serve(28_800.0, 28_800.0, 0, 8, 0, &patients)
+                .unwrap()
+                .treated
+                .is_empty()
+        );
         let r = q.serve(28_861.2, 28_860.0, 2, 8, 10, &patients).unwrap();
         assert_eq!(r.treated, [2, 4, 5, 6]);
         assert_eq!(q.waiting().len(), 4);
@@ -139,7 +148,10 @@ mod tests {
     #[test]
     fn invalid_inputs_do_not_mutate_waiting() {
         let mut q = ClinicQueue::default();
-        let p = ClinicCandidate { slot: 0, health: 20 };
+        let p = ClinicCandidate {
+            slot: 0,
+            health: 20,
+        };
         q.serve(1.0, 1.0, 0, 1, 0, &[p]).unwrap();
         assert_eq!(q.serve(2.0, 1.0, 0, 1, 1, &[p, p]), Err(ClinicError));
         assert_eq!(q.waiting().get(&0), Some(&1.0));

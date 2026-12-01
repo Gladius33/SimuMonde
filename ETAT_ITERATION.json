@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 144,
+  "iteration": 145,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-mobility-transaction",
+  "rust_candidate": "M03-road-cache",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 54,
+  "rust_tests_passed_per_platform": 56,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46631002357,
-  "rust_validated_head": "ecbcf305fb03e177e3f5c096dbbbfd65495559a5",
-  "rust_merge_commit": "73f994de8ac09557fe10fdbcf7761d2e00e32824",
-  "reference_tests_duration_ms": 5149.420926,
+  "rust_ci_run": 46631506242,
+  "rust_validated_head": "d80b80ccbaba43e3db1744a1571ca4454d7610fe",
+  "rust_merge_commit": "521fc4803accea0677d62b8d0295324a71bdebbc",
+  "reference_tests_duration_ms": 4967.668891,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -81,10 +81,5 @@
   "movement_reference_rows": 11,
   "detour_reference_rows": 9,
   "occupancy_rebuild_reference_rows": 9,
-  "pending_candidate": {
-    "iteration": 145,
-    "name": "M03-road-cache",
-    "qualification": "pending",
-    "new_rust_tests": 2
-  }
+  "reference_archives_reverified": true
 }

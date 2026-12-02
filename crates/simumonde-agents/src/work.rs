@@ -440,3 +440,32 @@ mod farm_batch_tests {
         assert_eq!(credits, [10.0, 20.0]);
     }
 }
+
+/** Restore the complete work-credit column without publishing malformed data. */
+pub fn restore_work_credits(credits: &mut [f32], saved: &[f32]) -> Result<(), WorkError> {
+    if credits.len() != saved.len()
+        || saved.len() > crate::MAX_AGENTS
+        || saved.iter().any(|v| !(0.0..1200.0).contains(v))
+    {
+        return Err(WorkError);
+    }
+    credits.copy_from_slice(saved);
+    Ok(())
+}
+
+#[cfg(test)]
+mod restore_tests {
+    use super::*;
+
+    #[test]
+    fn invalid_checkpoint_does_not_replace_any_credit() {
+        let mut credits = [10.0, 20.0];
+        for saved in [[30.0, f32::NAN], [30.0, 1200.0], [30.0, -1.0]] {
+            assert_eq!(restore_work_credits(&mut credits, &saved), Err(WorkError));
+            assert_eq!(credits, [10.0, 20.0]);
+        }
+        assert_eq!(restore_work_credits(&mut credits, &[30.0]), Err(WorkError));
+        assert_eq!(restore_work_credits(&mut credits, &[30.0, 1199.0]), Ok(()));
+        assert_eq!(credits, [30.0, 1199.0]);
+    }
+}

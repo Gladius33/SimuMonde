@@ -16,3 +16,8 @@ legacy-full = ["navigation", "physiology", "social", "economy", "behavior"]
 
 [dependencies]
 simumonde-core = { path = "../simumonde-core", default-features = false }
+
+[[bench]]
+name = "occupancy_gates"
+harness = false
+required-features = ["navigation"]

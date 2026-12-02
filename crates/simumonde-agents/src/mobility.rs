@@ -118,6 +118,14 @@ impl Mobility {
         self.grid.reset_metrics();
     }
 
+    /// Change admission capacity immediately. A zero limit closes new entries
+    /// and clears waiting requests. Existing occupants can still leave.
+    pub fn set_building_limit(&mut self, place: usize, limit: u32) -> Result<(), MobilityError> {
+        self.occupancy
+            .set_limit(place, limit)
+            .map_err(MobilityError::Occupancy)
+    }
+
     /// Install a new goal and route together, cancelling obsolete admission requests.
     pub fn set_goal(&mut self, slot: usize, goal: [f32; 2]) -> Result<(), MobilityError> {
         let p = &mut self.population;

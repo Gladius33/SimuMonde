@@ -22,7 +22,7 @@ M07: differential parity, reproduce 320 historical tests (or map each to equival
 
 ## 3. Phase P — sequential commercially usable domain releases
 
-Proposed sequence, subject to initial benchmark/customer evidence and owner confirmation for medical-first versus economy-first. Finish one bounded, technically qualified product before expanding into the next. Cross-cutting improvements are allowed when they unblock the active product; optional modules are never required solely to satisfy the global roadmap.
+Owner directive 2026-12-01: medical P01 first after the existing migration gate; refine the remaining sequence with benchmark/customer evidence. Finish one bounded, technically qualified product before expanding into the next. Cross-cutting improvements are allowed when they unblock the active product; optional modules are never required solely to satisfy the global roadmap.
 
 | Release | Domain | Minimal scope and optional composition |
 |---|---|---|
@@ -36,7 +36,7 @@ Proposed sequence, subject to initial benchmark/customer evidence and owner conf
 | P08 | Justice and governance | due process, institutional authority, courts, public administration; optional society, security. |
 | P09 | Full world integration | tested cross-domain bridges, multi-domain orchestration, unified save compatibility and renderer-independent full simulation. |
 
-Order is a planning choice, not a fixed customer commitment. Generic physics/math/thermodynamics may themselves be independently released when they pass the same gates. No unrelated domain is required for a domain SDK. Each release has its own version, changelog, dependency manifest and support scope; partial product release does not disable ongoing development.
+P01 is the first planned domain after M01–M07, as detailed in [P01 medical engine requirements](docs/P01_MEDICAL_ENGINE.md) and [coverage matrix](docs/P01_COVERAGE.tsv). Its first vertical release is an initialized adult with coupled cardiovascular-respiratory physiology, a fictional evolving clinical scenario, interventions and computed observations, standalone SDK/test interface, replay, numerical tests and benchmarks. Arma 3 is an optional later experimental adapter only. The universal human-body scope is a progressive target, not a first-release claim. Other domain sequencing remains subject to planning decisions. Generic physics/math/thermodynamics may themselves be independently released when they pass the same gates. No unrelated domain is required for a domain SDK. Each release has its own version, changelog, dependency manifest and support scope; partial product release does not disable ongoing development.
 
 ## 4. Gate before any new domain/component: survey -> decision -> proof
 

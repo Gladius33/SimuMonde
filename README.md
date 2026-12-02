@@ -25,8 +25,10 @@ G01: import and audit the reference, initialize a Cargo workspace and CI, preser
 
 ## Modular product strategy / Stratégie modulaire
 
-Select only the needed Rust crates or optional features; no mandatory server, graphics or unrelated domains. After reference migration, deliver independently usable and validated domain SDKs in sequence, with medical-first proposed and economic-first as an alternative. Each component requires an existing-solutions review and an API/ABI decision. See [ROADMAP.md](ROADMAP.md) and [initial candidate inventory](docs/EXISTING_SOLUTIONS.md).
+Select only the needed Rust crates or optional features; no mandatory server, graphics or unrelated domains. After reference migration, deliver independently usable and validated domain SDKs in sequence, with P01 medical first. Each component requires an existing-solutions review and an API/ABI decision. See [ROADMAP.md](ROADMAP.md) and [initial candidate inventory](docs/EXISTING_SOLUTIONS.md).
 
 Le portage intégral précède les versions commercialisables par domaine. Compilation sélective, étude de l'existant, validation et choix API/ABI par composant sont obligatoires.
+
+P01 targets a progressively mechanistic universal human-body engine, independent of historical abstract health scores and of graphics. See [scientific architecture and backlog](docs/P01_MEDICAL_ENGINE.md) and [coverage matrix](docs/P01_COVERAGE.tsv). First technical release is bounded, not clinically validated by default; optional graphical adapter follows.
 
 The repository is public; no license has yet been selected.

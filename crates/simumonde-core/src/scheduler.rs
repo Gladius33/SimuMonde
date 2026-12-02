@@ -147,7 +147,8 @@ impl Scheduler {
         if !next.dropped_ms.is_finite() {
             return Err(Error::CounterOverflow);
         }
-        let count = (((next.debt_ms + 1e-8) / self.config.tick_ms)
+        let tolerance = 1e-8_f64.min(self.config.tick_ms * 1e-8);
+        let count = (((next.debt_ms + tolerance) / self.config.tick_ms)
             .floor()
             .min(f64::from(self.config.max_catch_up))) as u32;
         if count > 1 {
@@ -305,5 +306,24 @@ mod clock_overflow_tests {
             Ok(0)
         );
         assert_eq!(s.counters(), Counters::default());
+    }
+}
+
+#[cfg(test)]
+mod tiny_tick_tests {
+    use super::*;
+
+    #[test]
+    fn zero_elapsed_never_creates_ticks_for_tiny_step() {
+        let mut scheduler = Scheduler::new(Config {
+            tick_ms: 1e-10,
+            ..Config::default()
+        })
+        .unwrap();
+        scheduler.advance(0.0, false, |_| {}).unwrap();
+        assert_eq!(
+            scheduler.advance(0.0, false, |_| panic!("unexpected tick")),
+            Ok(0)
+        );
     }
 }

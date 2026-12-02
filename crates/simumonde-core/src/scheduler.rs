@@ -296,8 +296,14 @@ mod clock_overflow_tests {
     fn backwards_overflow_is_rejected_without_rebasing() {
         let mut s = Scheduler::new(Config::default()).unwrap();
         s.reset(Some(f64::MAX)).unwrap();
-        assert_eq!(s.advance(-f64::MAX, false, |_| panic!("unexpected step")), Err(Error::InvalidTimestamp));
-        assert_eq!(s.advance(f64::MAX, false, |_| panic!("unexpected step")), Ok(0));
+        assert_eq!(
+            s.advance(-f64::MAX, false, |_| panic!("unexpected step")),
+            Err(Error::InvalidTimestamp)
+        );
+        assert_eq!(
+            s.advance(f64::MAX, false, |_| panic!("unexpected step")),
+            Ok(0)
+        );
         assert_eq!(s.counters(), Counters::default());
     }
 }

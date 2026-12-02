@@ -179,6 +179,9 @@ pub fn accrue_batch(
     credits: &mut [f32],
     updates: &[WorkUpdate],
 ) -> Result<Vec<WorkCredit>, WorkError> {
+    if credits.len() > crate::MAX_AGENTS || updates.len() > credits.len() {
+        return Err(WorkError);
+    }
     let mut seen = std::collections::BTreeSet::new();
     let mut staged = Vec::with_capacity(updates.len());
     for update in updates {
@@ -489,5 +492,17 @@ mod farm_bound_tests {
             Err(WorkError)
         );
         assert_eq!(farm.stock, 0);
+    }
+}
+
+#[cfg(test)]
+mod credit_limit_tests {
+    use super::*;
+
+    #[test]
+    fn oversized_population_is_rejected_even_without_updates() {
+        let mut credits = vec![0.0; crate::MAX_AGENTS + 1];
+        assert_eq!(accrue_batch(&mut credits, &[]), Err(WorkError));
+        assert!(credits.iter().all(|&v| v == 0.0));
     }
 }

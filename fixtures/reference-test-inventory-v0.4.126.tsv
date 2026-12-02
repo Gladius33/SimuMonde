@@ -169,7 +169,7 @@ id	status	evidence	title
 168	unassessed	-	zero capacity closes admission while existing occupants may leave; invalid limits fail closed
 169	unassessed	-	dynamic capacity persists, restores defaults and leaves occupants free to exit
 170	unassessed	-	invalid dynamic capacities and duplicate saved overrides rejected
-171	unassessed	-	observed blocked entrants retain FIFO priority when capacity opens
+171	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_head_retains_priority_when_a_slot_opens	observed blocked entrants retain FIFO priority when capacity opens
 172	unassessed	-	abandoned entrance requests expire or can be cancelled; closed buildings do not queue
 173	unassessed	-	admission queues preserve insertion order across JSON restoration and capacity changes
 174	unassessed	-	malformed admission queues fail restoration
@@ -183,7 +183,7 @@ id	status	evidence	title
 182	unassessed	-	world admission diagnostics survive save and restore without mutating state
 183	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO survives middle and head deletion, renewal and re-entry
 184	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO prunes consecutive expired nodes and restores head
-185	unassessed	-	sparse admission fast path still blocks a later saturated building
+185	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_detects_a_later_saturated_building	sparse admission fast path still blocks a later saturated building
 186	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	direct queue traversal handles alternating expired nodes and empty diagnostics
 187	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incidental requests are cancelled after moving away but destination requests survive
 188	partial	crates/simumonde-agents/tests/reference_occupancy.rs#historical_multi_building_trace	reverse admission index tracks multiple queues, renewal, expiry and closure

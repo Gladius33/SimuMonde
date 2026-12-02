@@ -1,23 +1,23 @@
 {
   "projet": "SimuMonde",
-  "iteration": 168,
+  "iteration": 181,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M04-shared-wholesale-batch",
+  "rust_candidate": "M03-live-building-capacity",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 92,
+  "rust_tests_passed_per_platform": 111,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46756816983,
-  "rust_validated_head": "16bce227bc5ae724855da926acbfae753eda7a1d",
-  "rust_merge_commit": "a9a95d095b092706326129593911c82fa26a1f44",
-  "reference_tests_duration_ms": 4531.712679,
+  "rust_ci_run": 46980800949,
+  "rust_validated_head": "04b2a8d82580e2d667d4b152143d728f6700f3dd",
+  "rust_merge_commit": "a3f0545bc6059f7afdc34c90520e92455164cc5f",
+  "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
   "legacy_population_payload_bytes_100k": 8450000,
@@ -56,9 +56,9 @@
       "total": null
     },
     "historical_tests": {
-      "verified": 1,
+      "verified": 3,
       "partial": 88,
-      "unassessed": 231,
+      "unassessed": 229,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -105,5 +105,5 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "PR head based on iteration 165; combined main count not yet measured"
+  "rust_test_count_scope": "All-feature workspace tests per OS on the latest qualified merged PR #61; excludes isolated-profile reruns. Iteration 181 is the latest functional delivery (PR #59)."
 }

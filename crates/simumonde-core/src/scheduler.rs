@@ -55,6 +55,8 @@ impl Scheduler {
         if ![config.tick_ms, config.max_gap_ms, config.max_debt_ms]
             .iter()
             .all(|x| x.is_finite() && *x > 0.0)
+            // The step callback receives seconds; its duration must stay positive.
+            || config.tick_ms / 1000.0 == 0.0
             || config.max_catch_up == 0
             || config.max_gap_ms < config.tick_ms
             || config.max_debt_ms < config.tick_ms

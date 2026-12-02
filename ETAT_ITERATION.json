@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 181,
+  "iteration": 183,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-live-building-capacity",
+  "rust_candidate": "M06-positive-scheduler-step-seconds",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 111,
+  "rust_tests_passed_per_platform": 115,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46980800949,
-  "rust_validated_head": "04b2a8d82580e2d667d4b152143d728f6700f3dd",
-  "rust_merge_commit": "a3f0545bc6059f7afdc34c90520e92455164cc5f",
+  "rust_ci_run": 46987198523,
+  "rust_validated_head": "3bca7c8e6edb68ba41a31b3799184128f6fe623f",
+  "rust_merge_commit": "3bca7c8e6edb68ba41a31b3799184128f6fe623f",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -105,5 +105,5 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the latest qualified merged PR #61; excludes isolated-profile reruns. Iteration 181 is the latest functional delivery (PR #59)."
+  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 46987198523; isolated-profile reruns are excluded."
 }

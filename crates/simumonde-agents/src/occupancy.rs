@@ -64,6 +64,7 @@ pub enum OccupancyError {
 
 struct Building {
     rectangle: Rectangle,
+    default_limit: u32,
     limit: u32,
     count: u32,
     queue: AdmissionQueue,
@@ -73,6 +74,14 @@ impl Building {
     fn gates_admission(&self) -> bool {
         self.count >= self.limit || !self.queue.is_empty()
     }
+}
+
+/// Current capacity and attendance for a configured place.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BuildingLoad {
+    pub capacity: u32,
+    pub occupants: u32,
+    pub over_capacity: u32,
 }
 
 pub struct Occupancy {
@@ -98,6 +107,7 @@ impl Occupancy {
                 .iter()
                 .map(|&(rectangle, limit)| Building {
                     rectangle,
+                    default_limit: limit,
                     limit,
                     count: 0,
                     queue: AdmissionQueue::default(),
@@ -114,6 +124,15 @@ impl Occupancy {
 
     pub fn counts(&self) -> impl Iterator<Item = u32> + '_ {
         self.buildings.iter().map(|b| b.count)
+    }
+
+    /// Includes existing occupants when a place closes or its limit falls.
+    pub fn building_load(&self, place: usize) -> Option<BuildingLoad> {
+        self.buildings.get(place).map(|building| BuildingLoad {
+            capacity: building.limit,
+            occupants: building.count,
+            over_capacity: building.count.saturating_sub(building.limit),
+        })
     }
 
     pub fn queue(&self, place: usize) -> Option<&AdmissionQueue> {
@@ -171,6 +190,16 @@ impl Occupancy {
         }
         self.refresh_gate(place);
         Ok(())
+    }
+
+    /// Restore the configured limit, not the limit from the latest checkpoint.
+    pub fn reset_limit(&mut self, place: usize) -> Result<(), OccupancyError> {
+        let limit = self
+            .buildings
+            .get(place)
+            .ok_or(OccupancyError::Place)?
+            .default_limit;
+        self.set_limit(place, limit)
     }
 
     /// Check every gated and crossed building, recording blocked requests without
@@ -435,12 +464,12 @@ impl Occupancy {
         let places: Vec<_> = self
             .buildings
             .iter()
-            .zip(snapshot)
-            .map(|(b, s)| (b.rectangle, s.limit))
+            .map(|b| (b.rectangle, b.default_limit))
             .collect();
         let mut candidate = Self::new(&places)?;
         let mut rows = Vec::new();
         for (i, s) in snapshot.iter().enumerate() {
+            candidate.buildings[i].limit = s.limit;
             if !s.requests.is_empty() {
                 rows.push((i, s.requests.clone()));
             }

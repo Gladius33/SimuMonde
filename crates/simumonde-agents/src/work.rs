@@ -364,6 +364,9 @@ impl FarmProduction {
         updates: &[WorkUpdate],
     ) -> Result<Vec<(WorkCredit, u64)>, WorkError> {
         let mut seen = std::collections::BTreeSet::new();
+        if credits.len() > crate::MAX_AGENTS || updates.len() > credits.len() {
+            return Err(WorkError);
+        }
         let mut staged = *self;
         let mut results = Vec::with_capacity(updates.len());
         for update in updates {
@@ -467,5 +470,24 @@ mod restore_tests {
         assert_eq!(restore_work_credits(&mut credits, &[30.0]), Err(WorkError));
         assert_eq!(restore_work_credits(&mut credits, &[30.0, 1199.0]), Ok(()));
         assert_eq!(credits, [30.0, 1199.0]);
+    }
+}
+
+#[cfg(test)]
+mod farm_bound_tests {
+    use super::*;
+
+    #[test]
+    fn oversized_population_is_rejected_even_without_updates() {
+        let mut farm = FarmProduction {
+            stock: 0,
+            produced: 0,
+        };
+        let mut credits = vec![0.0; crate::MAX_AGENTS + 1];
+        assert_eq!(
+            farm.credit_batch_and_produce(&mut credits, &[]),
+            Err(WorkError)
+        );
+        assert_eq!(farm.stock, 0);
     }
 }

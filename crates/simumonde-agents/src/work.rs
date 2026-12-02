@@ -479,9 +479,15 @@ mod farm_bound_tests {
 
     #[test]
     fn oversized_population_is_rejected_even_without_updates() {
-        let mut farm = FarmProduction { stock: 0, produced: 0 };
+        let mut farm = FarmProduction {
+            stock: 0,
+            produced: 0,
+        };
         let mut credits = vec![0.0; crate::MAX_AGENTS + 1];
-        assert_eq!(farm.credit_batch_and_produce(&mut credits, &[]), Err(WorkError));
+        assert_eq!(
+            farm.credit_batch_and_produce(&mut credits, &[]),
+            Err(WorkError)
+        );
         assert_eq!(farm.stock, 0);
     }
 }

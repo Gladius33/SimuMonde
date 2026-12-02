@@ -133,6 +133,17 @@ impl MobilityWorld {
             .map_err(ScheduleError::Mobility)
     }
 
+    /// Observe admission waits at the authoritative simulation time.
+    pub fn admission_diagnostics(
+        &self,
+        threshold: f64,
+    ) -> Result<Vec<crate::occupancy::AdmissionDiagnostic>, ScheduleError> {
+        self.mobility
+            .occupancy()
+            .waiting_report(self.time(), threshold)
+            .map_err(|error| ScheduleError::Mobility(MobilityError::Occupancy(error)))
+    }
+
     /// Apply a building capacity change before the next simulated movement.
     pub fn set_building_limit(&mut self, place: usize, limit: u32) -> Result<(), ScheduleError> {
         self.mobility

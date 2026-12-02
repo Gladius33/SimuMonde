@@ -1,6 +1,6 @@
 //! Multi-building occupancy and sparse admission index.
 
-use crate::admission::{AdmissionQueue, QueueError, Request};
+use crate::admission::{AdmissionQueue, QueueError, Request, WaitingStats};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, Copy)]
@@ -84,6 +84,13 @@ pub struct BuildingLoad {
     pub over_capacity: u32,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct AdmissionDiagnostic {
+    pub place: usize,
+    pub waiting: WaitingStats,
+    pub available: u32,
+}
+
 pub struct Occupancy {
     buildings: Vec<Building>,
     // Sorted so overlapping building crossings keep their original evaluation order.
@@ -137,6 +144,47 @@ impl Occupancy {
 
     pub fn queue(&self, place: usize) -> Option<&AdmissionQueue> {
         self.buildings.get(place).map(|b| &b.queue)
+    }
+
+    /// Read-only admission statistics in configured building order.
+    pub fn waiting_report(
+        &self,
+        now: f64,
+        threshold: f64,
+    ) -> Result<Vec<AdmissionDiagnostic>, OccupancyError> {
+        if !now.is_finite() || now < 0.0 || !threshold.is_finite() || threshold < 0.0 {
+            return Err(OccupancyError::Queue(QueueError::InvalidTime));
+        }
+        self.buildings
+            .iter()
+            .enumerate()
+            .map(|(place, building)| {
+                let waiting = building
+                    .queue
+                    .report(now, threshold)
+                    .map_err(OccupancyError::Queue)?;
+                Ok(AdmissionDiagnostic {
+                    place,
+                    waiting,
+                    available: building.limit.saturating_sub(building.count),
+                })
+            })
+            .collect()
+    }
+
+    /// An unknown place or an agent without a request has no waiting age.
+    pub fn waiting_age(
+        &self,
+        id: u32,
+        place: usize,
+        now: f64,
+    ) -> Result<Option<f64>, OccupancyError> {
+        if !now.is_finite() || now < 0.0 {
+            return Err(OccupancyError::Queue(QueueError::InvalidTime));
+        }
+        self.queue(place).map_or(Ok(None), |queue| {
+            queue.waiting_age(id, now).map_err(OccupancyError::Queue)
+        })
     }
 
     pub fn waiting_places(&self, id: u32) -> impl Iterator<Item = usize> + '_ {

@@ -175,6 +175,17 @@ impl AdmissionQueue {
         Ok(())
     }
 
+    /// Look up the age from first arrival, independent of later renewal.
+    pub fn waiting_age(&self, id: u32, now: f64) -> Result<Option<f64>, QueueError> {
+        if !valid_time(now) {
+            return Err(QueueError::InvalidTime);
+        }
+        Ok(self
+            .nodes
+            .get(&id)
+            .map(|node| (now - node.request.first).max(0.0)))
+    }
+
     pub fn report(&self, now: f64, threshold: f64) -> Result<WaitingStats, QueueError> {
         if !valid_time(now) || !valid_time(threshold) {
             return Err(QueueError::InvalidTime);

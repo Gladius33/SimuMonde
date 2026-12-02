@@ -377,6 +377,7 @@ impl ArrearsAccount {
         if population == 0
             || population > crate::MAX_AGENTS
             || self.cursor >= population
+            || claims.len() > population
             || self.cash > MAX_SAFE
             || self.wages_paid > MAX_SAFE
             || self.ledger_seq > MAX_SAFE
@@ -658,5 +659,28 @@ mod sparse_payroll_bound_tests {
             Err(WorkError)
         );
         assert_eq!(pool, before);
+    }
+}
+
+#[cfg(test)]
+mod arrears_limit_tests {
+    use super::*;
+
+    #[test]
+    fn excess_claims_leave_account_and_claims_unchanged() {
+        let mut account = ArrearsAccount {
+            cash: 10,
+            wages_paid: 0,
+            ledger_seq: 0,
+            cursor: 0,
+        };
+        let mut claims = [ArrearsClaim {
+            slot: 0,
+            wallet: 0,
+            due: 2,
+        }; 2];
+        let before = (account, claims);
+        assert_eq!(account.settle_fair(&mut claims, 1, false), Err(WorkError));
+        assert_eq!((account, claims), before);
     }
 }

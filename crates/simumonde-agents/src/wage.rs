@@ -510,6 +510,7 @@ impl PayrollPool {
         updates: &[crate::work::WorkUpdate],
     ) -> Result<Vec<(WorkCredit, Vec<WagePayment>)>, WorkError> {
         if credits.len() != claims.len()
+            || updates.len() > credits.len()
             || credits.len() > crate::MAX_AGENTS
             || [self.cash, self.treasury, self.wages_paid, self.ledger_seq]
                 .iter()
@@ -619,5 +620,21 @@ mod empty_payroll_tests {
         assert_eq!(pool, before);
         pool.cash = 0;
         assert_eq!(pool.settle(Firm::Farm, &mut []), Ok(Vec::new()));
+    }
+}
+
+#[cfg(test)]
+mod sparse_payroll_bound_tests {
+    use super::*;
+    use crate::work::WorkUpdate;
+
+    #[test]
+    fn updates_cannot_outnumber_population() {
+        let mut pool = PayrollPool { cash: 3, treasury: 120, wages_paid: 0, ledger_seq: 0, essential_aid_spent: 0 };
+        let before = pool;
+        let frame = WorkFrame { at_destination: true, working: true, employed: true, workplace_open: true, previous_working: true, unchanged_goal: true, inside_workplace: true, goal_inside_workplace: true, previous_arrived: true, previous_inside_workplace: true, elapsed: 1200.0, direct_arrival_seconds: 0.0 };
+        let update = WorkUpdate { slot: 0, frame };
+        assert_eq!(pool.credit_and_settle(Firm::Farm, &mut [], &mut [], &[update]), Err(WorkError));
+        assert_eq!(pool, before);
     }
 }

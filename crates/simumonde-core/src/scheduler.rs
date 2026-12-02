@@ -118,10 +118,11 @@ impl Scheduler {
             self.freeze(now)?;
             return Ok(0);
         }
-        let observed = (now - last).max(0.0);
-        if !observed.is_finite() {
+        let delta = now - last;
+        if !delta.is_finite() {
             return Err(Error::InvalidTimestamp);
         }
+        let observed = delta.max(0.0);
         let mut next = self.counters;
         let elapsed = observed.min(self.config.max_gap_ms);
         if observed > elapsed {
@@ -284,5 +285,25 @@ mod snapshot_tests {
         assert_eq!(b.counters(), before);
         assert_eq!(a.restore_snapshot(a.snapshot(), 1000.0), Ok(()));
         assert_eq!(a.advance(1050.0, false, |_| {}), Ok(1));
+    }
+}
+
+#[cfg(test)]
+mod clock_overflow_tests {
+    use super::*;
+
+    #[test]
+    fn backwards_overflow_is_rejected_without_rebasing() {
+        let mut s = Scheduler::new(Config::default()).unwrap();
+        s.reset(Some(f64::MAX)).unwrap();
+        assert_eq!(
+            s.advance(-f64::MAX, false, |_| panic!("unexpected step")),
+            Err(Error::InvalidTimestamp)
+        );
+        assert_eq!(
+            s.advance(f64::MAX, false, |_| panic!("unexpected step")),
+            Ok(0)
+        );
+        assert_eq!(s.counters(), Counters::default());
     }
 }

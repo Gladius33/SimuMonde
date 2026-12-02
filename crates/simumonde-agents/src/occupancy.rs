@@ -69,8 +69,16 @@ struct Building {
     queue: AdmissionQueue,
 }
 
+impl Building {
+    fn gates_admission(&self) -> bool {
+        self.count >= self.limit || !self.queue.is_empty()
+    }
+}
+
 pub struct Occupancy {
     buildings: Vec<Building>,
+    // Sorted so overlapping building crossings keep their original evaluation order.
+    admission_gates: BTreeSet<usize>,
     by_agent: BTreeMap<u32, BTreeSet<usize>>,
 }
 
@@ -95,6 +103,11 @@ impl Occupancy {
                     queue: AdmissionQueue::default(),
                 })
                 .collect(),
+            admission_gates: places
+                .iter()
+                .enumerate()
+                .filter_map(|(place, &(_, limit))| (limit == 0).then_some(place))
+                .collect(),
             by_agent: BTreeMap::new(),
         })
     }
@@ -111,8 +124,29 @@ impl Occupancy {
         self.by_agent.get(&id).into_iter().flatten().copied()
     }
 
+    fn refresh_gate(&mut self, place: usize) {
+        if self.buildings[place].gates_admission() {
+            self.admission_gates.insert(place);
+        } else {
+            self.admission_gates.remove(&place);
+        }
+    }
+
+    fn rebuild_gates(&mut self) {
+        self.admission_gates.clear();
+        self.admission_gates.extend(
+            self.buildings
+                .iter()
+                .enumerate()
+                .filter_map(|(place, b)| b.gates_admission().then_some(place)),
+        );
+    }
+
     fn remove(&mut self, place: usize, id: u32) {
         if self.buildings[place].queue.cancel(id) {
+            if !self.buildings[place].gates_admission() {
+                self.admission_gates.remove(&place);
+            }
             let set = self.by_agent.get_mut(&id).expect("reverse index");
             set.remove(&place);
             if set.is_empty() {
@@ -135,10 +169,11 @@ impl Occupancy {
                 self.remove(place, id);
             }
         }
+        self.refresh_gate(place);
         Ok(())
     }
 
-    /// Check every crossed building, recording blocked requests without
+    /// Check every gated and crossed building, recording blocked requests without
     /// consuming the head until movement actually succeeds.
     pub fn admit(
         &mut self,
@@ -154,7 +189,8 @@ impl Occupancy {
             return Err(OccupancyError::Queue(QueueError::InvalidTime));
         }
         let mut allowed = true;
-        for (j, b) in self.buildings.iter_mut().enumerate() {
+        for &j in &self.admission_gates {
+            let b = &mut self.buildings[j];
             if b.rectangle.contains(from) || !b.rectangle.intersects(from, to) {
                 continue;
             }
@@ -202,11 +238,16 @@ impl Occupancy {
                 _ => {}
             }
         }
-        for b in &mut self.buildings {
+        for place in 0..self.buildings.len() {
+            let b = &mut self.buildings[place];
+            let was_gated = b.gates_admission();
             match (b.rectangle.contains(from), b.rectangle.contains(to)) {
                 (true, false) => b.count -= 1,
                 (false, true) => b.count += 1,
-                _ => {}
+                _ => continue,
+            }
+            if was_gated != b.gates_admission() {
+                self.refresh_gate(place);
             }
         }
         Ok(())
@@ -260,6 +301,7 @@ impl Occupancy {
             b.queue = q;
         }
         self.by_agent = index;
+        self.rebuild_gates();
         Ok(())
     }
 }
@@ -308,6 +350,7 @@ impl Occupancy {
         for (b, count) in self.buildings.iter_mut().zip(counts) {
             b.count = count;
         }
+        self.rebuild_gates();
         Ok(())
     }
 
@@ -320,7 +363,8 @@ impl Occupancy {
         if !valid_points(from, to) {
             return Err(OccupancyError::Geometry);
         }
-        Ok(!self.buildings.iter().any(|b| {
+        Ok(!self.admission_gates.iter().any(|&place| {
+            let b = &self.buildings[place];
             b.count >= b.limit && !b.rectangle.contains(from) && b.rectangle.intersects(from, to)
         }))
     }
@@ -409,6 +453,7 @@ impl Occupancy {
                 .filter(|&(&px, &py)| b.rectangle.contains([f64::from(px), f64::from(py)]))
                 .count() as u32;
         }
+        candidate.rebuild_gates();
         *self = candidate;
         Ok(())
     }

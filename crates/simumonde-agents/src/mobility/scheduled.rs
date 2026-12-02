@@ -133,6 +133,13 @@ impl MobilityWorld {
             .map_err(ScheduleError::Mobility)
     }
 
+    /// Apply a building capacity change before the next simulated movement.
+    pub fn set_building_limit(&mut self, place: usize, limit: u32) -> Result<(), ScheduleError> {
+        self.mobility
+            .set_building_limit(place, limit)
+            .map_err(ScheduleError::Mobility)
+    }
+
     pub fn set_road_closed(
         &mut self,
         a: u8,

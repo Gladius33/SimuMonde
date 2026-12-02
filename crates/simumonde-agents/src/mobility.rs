@@ -126,6 +126,13 @@ impl Mobility {
             .map_err(MobilityError::Occupancy)
     }
 
+    /// Restore the building limit configured when the world was created.
+    pub fn reset_building_limit(&mut self, place: usize) -> Result<(), MobilityError> {
+        self.occupancy
+            .reset_limit(place)
+            .map_err(MobilityError::Occupancy)
+    }
+
     /// Install a new goal and route together, cancelling obsolete admission requests.
     pub fn set_goal(&mut self, slot: usize, goal: [f32; 2]) -> Result<(), MobilityError> {
         let p = &mut self.population;

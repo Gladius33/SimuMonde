@@ -140,6 +140,13 @@ impl MobilityWorld {
             .map_err(ScheduleError::Mobility)
     }
 
+    /// Restore the building limit configured when the world was created.
+    pub fn reset_building_limit(&mut self, place: usize) -> Result<(), ScheduleError> {
+        self.mobility
+            .reset_building_limit(place)
+            .map_err(ScheduleError::Mobility)
+    }
+
     pub fn set_road_closed(
         &mut self,
         a: u8,

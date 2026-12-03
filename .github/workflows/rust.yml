@@ -28,6 +28,16 @@ jobs:
       - run: cargo +1.100.1 tree --locked -p simumonde-core --no-default-features
       - run: cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features
       - run: cargo +1.100.1 tree --locked -p simumonde-agents --no-default-features
+      - name: Verify the standalone fictional medical crate
+        shell: bash
+        env:
+          CARGO_TARGET_DIR: target/profile-medical-only
+        run: |
+          set -euo pipefail
+          graph=$(cargo +1.100.1 tree --locked --offline -p simumonde-medical --no-default-features --edges normal,build,dev --prefix none --format '{p}')
+          test "$(printf '%s\n' "$graph" | wc -l)" -eq 1
+          [[ "$graph" == "simumonde-medical v0.1.0" || "$graph" == "simumonde-medical v0.1.0 ("* ]]
+          cargo +1.100.1 test --locked --offline -p simumonde-medical --no-default-features
       - name: Test isolated agents minimal
         env:
           CARGO_TARGET_DIR: target/profile-minimal

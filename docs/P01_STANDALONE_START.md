@@ -1,0 +1,45 @@
+# P01 : démarrage du modèle adulte fictif
+
+Décision du 3 décembre 2026 : P01 peut démarrer sur le socle technique
+autonome vérifié à l’itération 493. La parité du moteur historique reste
+ouverte, suivie séparément et non déclarée acquise. Cette décision porte
+sur l’ordre de développement, pas sur la qualification ou le compteur V1.
+
+## Périmètre du premier lot (494–496)
+
+- Un paquet Rust exécutable sans interface, données externes, serveur,
+  moteur 3D ou autre module de domaine. Le graphe du paquet est vide ;
+  aucun nouvel arc ne part du socle vers P01.
+- Entrées actuelles : commande de lecture des capacités, identifiant
+  d’un sujet adulte fictif et durées en millisecondes entières.
+  Sorties terminal actuelles : registre de capacités versionné et fiche
+  d’identification du sujet fictif, sans valeurs cliniques.
+  Aucune grandeur physiologique observée ni intervention n’est annoncée.
+- Nouveau code et identifiant fictif créés pour le dépôt ; aucun jeu de
+  données, dossier patient, code tiers, atlas ou modèle tiers incorporé.
+  Aucun changement de licence.
+- Pas de décision clinique ni de conclusion médicale, anatomie détaillée,
+  patient réel, pathologie, précision physiologique ou validation clinique.
+
+## Choix d’interface, d’unités et de méthode
+
+Le paquet ne requiert pour ce lot aucune résolution d’équation.
+Le temps entier borné évite l’arrondi dans le contrat initial ; un pas nul
+ou un dépassement ne doivent pas être acceptés. Les paramètres et unités
+physiologiques n’entreront qu’avec les premiers modèles et leur dossier.
+
+Le [dossier existant](EXISTING_SOLUTIONS.md#p01-medical-candidate-register--2026-12-01)
+recense les moteurs, modèles et solveurs à comparer. Aucun n’est nécessaire
+au contrôle des capacités, au type d’identifiant ou aux opérations entières
+de ce lot. Ce choix ne tranche ni l’adoption, ni la licence, ni le choix du
+solveur pour la physiologie ; comparaison et vérification des droits restent
+préalables à leur incorporation. Les contrôles reproductibles de cette tranche
+portent sur les bornes, le graphe Cargo et le vrai exécutable, pas sur la
+validité d’un modèle.
+
+```sh
+cargo +1.100.1 test --locked --offline -p simumonde-medical --no-default-features
+cargo +1.100.1 tree --locked --offline -p simumonde-medical --no-default-features --edges normal,build,dev
+cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- capabilities
+cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- fixture
+```

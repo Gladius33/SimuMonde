@@ -1,0 +1,27 @@
+//! Headless domain crate for fictional physiology simulation.
+//!
+//! The initial contract exposes capabilities, not measurements or guidance for
+//! real people. The crate has no runtime or domain dependencies.
+
+#![forbid(unsafe_code)]
+
+/// Version of the machine-readable capability record.
+pub const CAPABILITY_SCHEMA: u32 = 1;
+
+/// Capability record used to verify that the standalone binary can run.
+///
+/// An empty model list means no physiological model is available. Callers must
+/// not infer support for a model from the presence of the executable.
+#[must_use]
+pub fn capability_record() -> String {
+    format!(
+        "schema={}\nproduct=simumonde-medical\nintended_use=fictional-simulation\nphysiological_models=none\n",
+        CAPABILITY_SCHEMA
+    )
+}
+
+/// Exact simulation clock primitives.
+pub mod units;
+
+/// Fictional adult fixture and validated identifiers.
+pub mod subject;

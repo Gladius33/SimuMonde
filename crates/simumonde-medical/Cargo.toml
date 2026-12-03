@@ -1,0 +1,6 @@
+[package]
+name = "simumonde-medical"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Standalone SimuMonde engine for fictional physiology simulation"

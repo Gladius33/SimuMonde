@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/simumonde-core", "crates/simumonde-agents", "crates/simumonde-legacy-needs"]
+members = ["crates/simumonde-core", "crates/simumonde-agents", "crates/simumonde-legacy-needs", "crates/simumonde-medical"]
 resolver = "3"
 
 [workspace.package]

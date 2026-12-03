@@ -52,33 +52,62 @@ impl MobilityWorld {
         real_seconds: f64,
         speed: f64,
     ) -> Result<MobilityTick, ScheduledSocialVisitError> {
+        self.step_with_ordinary_social_routines(&[slot], park, real_seconds, speed)
+    }
+
+    /// Enable ordinary home/social decisions for multiple caller-designated
+    /// off-duty residents in the same movement/needs tick. Slots must be
+    /// unique and ascending (an empty slice advances without decisions).
+    /// Each decision sees contacts and bond changes already published by
+    /// earlier scheduled slots, rather than a start-of-tick bond snapshot.
+    pub fn step_with_ordinary_social_routines(
+        &mut self,
+        slots: &[usize],
+        park: Place,
+        real_seconds: f64,
+        speed: f64,
+    ) -> Result<MobilityTick, ScheduledSocialVisitError> {
         if !park.valid() {
             return Err(ScheduledSocialVisitError::Park);
         }
         let p = &self.mobility.population;
-        if slot >= p.count() {
+        if slots.len() > p.count()
+            || slots.last().is_some_and(|&last| last >= p.count())
+            || slots.windows(2).any(|pair| pair[0] >= pair[1])
+        {
             return Err(ScheduledSocialVisitError::Slot);
         }
-        // Check the home sources before advancing any clock, including the
-        // partner's home because the bond could change during this tick.
-        for resident in [Some(slot), p.household_partner(slot)]
-            .into_iter()
-            .flatten()
-        {
-            if !(0.0..=2400.0).contains(&p.home_x[resident])
-                || !(0.0..=1600.0).contains(&p.home_y[resident])
+        // Check homes before advancing any clock, including the partner's
+        // home because their bond can change during this tick.
+        for &slot in slots {
+            for resident in [Some(slot), p.household_partner(slot)]
+                .into_iter()
+                .flatten()
             {
-                return Err(ScheduledSocialVisitError::Mobility(MobilityError::Road(
-                    crate::road::RoadError::Geometry,
-                )));
+                if !(0.0..=2400.0).contains(&p.home_x[resident])
+                    || !(0.0..=1600.0).contains(&p.home_y[resident])
+                {
+                    return Err(ScheduledSocialVisitError::Mobility(MobilityError::Road(
+                        crate::road::RoadError::Geometry,
+                    )));
+                }
             }
         }
+        let mut selected = slots.iter().copied().peekable();
         self.step_inner(
             real_seconds,
             speed,
             |m, agent, now| {
                 let p = &m.population;
-                if agent == slot && p.route_count[agent] != 255 && now >= p.next_decision[agent] {
+                // step_inner visits only LOD-due rows, so consume any
+                // selected slots skipped by the owner's LOD schedule.
+                while selected.peek().is_some_and(|&slot| slot < agent) {
+                    selected.next();
+                }
+                if selected.peek() == Some(&agent)
+                    && p.route_count[agent] != 255
+                    && now >= p.next_decision[agent]
+                {
                     commit_ordinary(m, agent, now, park, true)
                         .expect("world positions, homes, park, and tick time were validated");
                 }
@@ -377,6 +406,104 @@ mod tests {
                     routine_observation(&world),
                     expected,
                     "{scenario} step {step}"
+                );
+            }
+        }
+        assert_eq!(fixture.lines().count(), 15);
+    }
+
+    #[test]
+    fn archived_earlier_contact_changes_later_residents_decision_in_the_same_tick() {
+        let fixture = include_str!("../../../../fixtures/ordered-social-contact-v0.4.126.tsv");
+        let observe_pair = |w: &MobilityWorld| {
+            let p = w.mobility.population();
+            let mut row = vec![
+                w.tick() as f64,
+                w.time(),
+                f64::from(p.household_bond(0).unwrap()),
+                f64::from(p.rng_state()),
+            ];
+            for slot in 0..2 {
+                row.extend([
+                    f64::from(p.x[slot]),
+                    f64::from(p.goal_x[slot]),
+                    f64::from(p.activity[slot]),
+                    f64::from(p.social[slot]),
+                    f64::from(p.social_acc[slot].to_bits()),
+                    p.next_decision[slot],
+                ]);
+            }
+            row
+        };
+        for (scenario, x1) in [("meeting", 142.0), ("absent", 154.0)] {
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[130.0, x1]);
+            p.y.fill(100.0);
+            p.goal_x.copy_from_slice(&[130.0, x1]);
+            p.goal_y.fill(100.0);
+            p.home_x.copy_from_slice(&[100.0, 130.0]);
+            p.home_y.fill(100.0);
+            p.activity
+                .copy_from_slice(&[Activity::Social as u8, Activity::Rest as u8]);
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.social.copy_from_slice(&[50, 35]);
+            p.social_acc[0] = 0.8;
+            p.rng = simumonde_core::rng::LegacyRng::new(1);
+            p.adjust_household_bond(0, 14);
+            p.last_update.fill(72_000.0);
+            p.next_decision.copy_from_slice(&[72_144.0, 72_048.0]);
+            #[cfg(feature = "physiology")]
+            p.energy.fill(80);
+
+            let mut world = MobilityWorld::from_initial_mobility(
+                Mobility::new(p, RoadNetwork::default(), &[]).unwrap(),
+            );
+            world.time = 72_000.0;
+            world.set_observer([100.0; 2]).unwrap();
+            let temp = TempDir::new();
+            let path = temp.0.join("pair.bin");
+            let replay_path = temp.0.join("replay.bin");
+            world.save_household_visit_file(&path).unwrap();
+            let checkpoint = std::fs::read(&path).unwrap();
+            for invalid in [[1, 0], [0, 0], [0, 2]] {
+                assert_eq!(
+                    world.step_with_ordinary_social_routines(&invalid, PARK, 0.5, 8.0),
+                    Err(ScheduledSocialVisitError::Slot)
+                );
+                world.save_household_visit_file(&replay_path).unwrap();
+                assert_eq!(std::fs::read(&replay_path).unwrap(), checkpoint);
+            }
+            let mut resumed = MobilityWorld::new(2, 366, RoadNetwork::default(), &[]).unwrap();
+            #[cfg(feature = "physiology")]
+            resumed.mobility.population.energy.fill(80);
+            resumed.recover_household_visit_file(&path).unwrap();
+            assert_eq!(resumed.mobility.population().agent_ids(), &[1, 2]);
+
+            for (step, (_, row)) in fixture
+                .lines()
+                .skip(1)
+                .filter_map(|line| line.split_once('\t'))
+                .filter(|(label, _)| *label == scenario)
+                .enumerate()
+            {
+                if step != 0 {
+                    assert_eq!(
+                        world
+                            .step_with_ordinary_social_routines(&[0, 1], PARK, 0.5, 8.0)
+                            .unwrap(),
+                        resumed
+                            .step_with_ordinary_social_routines(&[0, 1], PARK, 0.5, 8.0)
+                            .unwrap()
+                    );
+                }
+                let expected: Vec<f64> = row.split('\t').map(|col| col.parse().unwrap()).collect();
+                assert_eq!(observe_pair(&world), expected, "{scenario} {step}");
+                world.save_household_visit_file(&path).unwrap();
+                resumed.save_household_visit_file(&replay_path).unwrap();
+                assert_eq!(
+                    std::fs::read(&path).unwrap(),
+                    std::fs::read(&replay_path).unwrap()
                 );
             }
         }

@@ -7,7 +7,7 @@
 mod clocked;
 pub use clocked::{
     ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
-    ClockedExtensionReceipt,
+    ClockedExtensionReceipt, ClockedExtensionUpgradeError,
 };
 mod receipted;
 pub use receipted::{
@@ -256,106 +256,12 @@ impl ExtensionCheckpoint {
         target: &[ExtensionSpec],
         converters: &[ExtensionConverter<E>],
     ) -> Result<Self, ExtensionUpgradeError<E>> {
-        use ExtensionUpgradeError as UpgradeError;
-
         let path = published_path(destination)?;
         let target = manifest(target)?;
-        if !self
-            .specs
-            .iter()
-            .map(|spec| spec.schema.namespace)
-            .eq(target.iter().map(|spec| spec.schema.namespace))
-        {
-            return Err(UpgradeError::DifferentNamespaces);
-        }
-        if self
-            .specs
-            .iter()
-            .zip(&target)
-            .any(|(old, new)| old.schema.version > new.schema.version)
-        {
-            return Err(UpgradeError::InvalidVersionOrder);
-        }
-        if self
-            .specs
-            .iter()
-            .zip(&target)
-            .all(|(old, new)| old.schema == new.schema)
-        {
-            return Err(UpgradeError::NoSchemaChange);
-        }
-        if converters.len() > MAX_EXTENSIONS {
-            return Err(Error::TooLarge.into());
-        }
-        let mut planned = vec![None; target.len()];
-        for converter in converters {
-            let slot = locate(&self.specs, converter.from.namespace)?;
-            if self.specs[slot].schema != converter.from
-                || target[slot].schema != converter.to
-                || converter.from == converter.to
-            {
-                return Err(UpgradeError::UnapprovedPair {
-                    from: converter.from,
-                    to: converter.to,
-                });
-            }
-            if planned[slot].replace(converter).is_some() {
-                return Err(Error::DuplicateNamespace.into());
-            }
-        }
-        for (slot, (old, new)) in self.specs.iter().zip(&target).enumerate() {
-            if old.schema != new.schema && planned[slot].is_none() {
-                return Err(UpgradeError::MissingConverter(new.schema));
-            }
-        }
+        let planned = plan_converters(&self.specs, &target, converters)?;
         self.ensure_current()?;
-        match std::fs::symlink_metadata(&path) {
-            Ok(_) => {
-                return Err(Error::Storage(CheckpointError::Io(
-                    std::io::ErrorKind::AlreadyExists.into(),
-                ))
-                .into());
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => return Err(Error::Storage(error.into()).into()),
-        }
-
-        let snapshot = ExtensionSnapshot {
-            specs: &self.specs,
-            sections: &self.sections,
-            step: None,
-        };
-        let mut sections = Vec::with_capacity(target.len());
-        let mut retained_payload = 0;
-        for (slot, converter) in planned.into_iter().enumerate() {
-            let spec = target[slot];
-            let bytes = if let Some(converter) = converter {
-                let mut draft = ExtensionDraft {
-                    limit: spec.max_payload,
-                    bytes: Vec::new(),
-                    overflow: false,
-                };
-                (converter.convert)(snapshot, &mut draft).map_err(|error| {
-                    UpgradeError::Converter {
-                        from: converter.from,
-                        to: converter.to,
-                        error,
-                    }
-                })?;
-                if draft.overflow {
-                    return Err(Error::TooLarge.into());
-                }
-                draft.bytes
-            } else {
-                self.sections[slot].clone()
-            };
-            retained_payload += bytes.len();
-            if retained_payload > MAX_EXTENSION_STATE_BYTES {
-                return Err(Error::TooLarge.into());
-            }
-            validate_payload(spec, spec.schema.version, &bytes)?;
-            sections.push(bytes);
-        }
+        ensure_vacant(&path)?;
+        let sections = stage_converters(&self.specs, &self.sections, &target, &planned)?;
         let published = encode(&target, &sections)?;
         self.ensure_current()?;
         CommandSession::create(&path, published.clone()).map_err(Error::from)?;
@@ -459,6 +365,114 @@ fn stage_processors_at<E>(
         staged[slot] = draft.bytes;
     }
     Ok(staged)
+}
+
+fn plan_converters<'a, E>(
+    specs: &[ExtensionSpec],
+    target: &[ExtensionSpec],
+    converters: &'a [ExtensionConverter<E>],
+) -> Result<Vec<Option<&'a ExtensionConverter<E>>>, ExtensionUpgradeError<E>> {
+    use ExtensionUpgradeError as UpgradeError;
+    if !specs
+        .iter()
+        .map(|spec| spec.schema.namespace)
+        .eq(target.iter().map(|spec| spec.schema.namespace))
+    {
+        return Err(UpgradeError::DifferentNamespaces);
+    }
+    if specs
+        .iter()
+        .zip(target)
+        .any(|(old, new)| old.schema.version > new.schema.version)
+    {
+        return Err(UpgradeError::InvalidVersionOrder);
+    }
+    if specs
+        .iter()
+        .zip(target)
+        .all(|(old, new)| old.schema == new.schema)
+    {
+        return Err(UpgradeError::NoSchemaChange);
+    }
+    if converters.len() > MAX_EXTENSIONS {
+        return Err(Error::TooLarge.into());
+    }
+    let mut planned = vec![None; target.len()];
+    for converter in converters {
+        let slot = locate(specs, converter.from.namespace)?;
+        if specs[slot].schema != converter.from
+            || target[slot].schema != converter.to
+            || converter.from == converter.to
+        {
+            return Err(UpgradeError::UnapprovedPair {
+                from: converter.from,
+                to: converter.to,
+            });
+        }
+        if planned[slot].replace(converter).is_some() {
+            return Err(Error::DuplicateNamespace.into());
+        }
+    }
+    for (slot, (old, new)) in specs.iter().zip(target).enumerate() {
+        if old.schema != new.schema && planned[slot].is_none() {
+            return Err(UpgradeError::MissingConverter(new.schema));
+        }
+    }
+    Ok(planned)
+}
+
+fn stage_converters<E>(
+    specs: &[ExtensionSpec],
+    previous: &[Vec<u8>],
+    target: &[ExtensionSpec],
+    planned: &[Option<&ExtensionConverter<E>>],
+) -> Result<Vec<Vec<u8>>, ExtensionUpgradeError<E>> {
+    use ExtensionUpgradeError as UpgradeError;
+    let snapshot = ExtensionSnapshot {
+        specs,
+        sections: previous,
+        step: None,
+    };
+    let mut sections = Vec::with_capacity(target.len());
+    let mut retained_payload = 0;
+    for (slot, converter) in planned.iter().enumerate() {
+        let spec = target[slot];
+        let bytes = if let Some(converter) = converter {
+            let mut draft = ExtensionDraft {
+                limit: spec.max_payload,
+                bytes: Vec::new(),
+                overflow: false,
+            };
+            (converter.convert)(snapshot, &mut draft).map_err(|error| UpgradeError::Converter {
+                from: converter.from,
+                to: converter.to,
+                error,
+            })?;
+            if draft.overflow {
+                return Err(Error::TooLarge.into());
+            }
+            draft.bytes
+        } else {
+            previous[slot].clone()
+        };
+        retained_payload += bytes.len();
+        if retained_payload > MAX_EXTENSION_STATE_BYTES {
+            return Err(Error::TooLarge.into());
+        }
+        validate_payload(spec, spec.schema.version, &bytes)?;
+        sections.push(bytes);
+    }
+    Ok(sections)
+}
+
+fn ensure_vacant(path: &Path) -> Result<(), Error> {
+    match std::fs::symlink_metadata(path) {
+        Ok(_) => Err(Error::Storage(CheckpointError::Io(
+            std::io::ErrorKind::AlreadyExists.into(),
+        ))),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(Error::Storage(error.into())),
+    }
 }
 
 fn published_path(path: &Path) -> Result<PathBuf, Error> {

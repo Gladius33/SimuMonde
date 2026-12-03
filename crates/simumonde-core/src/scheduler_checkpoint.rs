@@ -217,7 +217,7 @@ fn validate_backup_clock(checkpoint: &CommandCheckpoint) -> Result<SchedulerSnap
     Ok(snapshot)
 }
 
-fn encode(clock: &Scheduler) -> Vec<u8> {
+pub(crate) fn encode(clock: &Scheduler) -> Vec<u8> {
     let v = clock.snapshot();
     let c = v.config;
     let s = v.counters;
@@ -237,7 +237,7 @@ fn encode(clock: &Scheduler) -> Vec<u8> {
     .concat()
 }
 
-fn decode(bytes: &[u8]) -> Result<Scheduler, ClockError> {
+pub(crate) fn decode(bytes: &[u8]) -> Result<Scheduler, ClockError> {
     let mut bytes = bytes.strip_prefix(MAGIC).ok_or(ClockError::InvalidState)?;
     fn field<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], ClockError> {
         let (value, rest) = bytes.split_first_chunk().ok_or(ClockError::InvalidState)?;
@@ -268,7 +268,7 @@ fn decode(bytes: &[u8]) -> Result<Scheduler, ClockError> {
     Ok(scheduler)
 }
 
-fn clock_from_config(config: Config) -> Result<Scheduler, ClockError> {
+pub(crate) fn clock_from_config(config: Config) -> Result<Scheduler, ClockError> {
     if config.max_catch_up > MAX_CATCH_UP {
         return Err(ClockError::Scheduler(Error::InvalidConfig));
     }

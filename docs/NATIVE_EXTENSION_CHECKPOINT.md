@@ -90,3 +90,22 @@ The request encoding is injective for its fixed fields, not a signature.
 The contained receipt history is checked before resume; this is still a
 single-writer native boundary, not a proof of authentication or power-loss
 recovery.
+
+## Clocked neutral phases
+
+`ClockedExtensionCheckpoint` keeps the deterministic scheduler, all
+registered sections and the native receipt window in one authoritative
+checkpoint. Use the explicit clocked API; plain and unclocked receipted
+files are never implicitly converted. Each accepted command supplies a
+bounded scheduler interval, phase ID, expected revision, pause flag and
+idempotency key. A trusted processor runs only for an emitted fixed step;
+`snapshot.step()` supplies the exact tick number and delta in seconds.
+Each step still uses a shared immutable snapshot, while the next emitted
+step sees that step's staged results.
+
+Paused intervals discard the elapsed time but keep prior accumulated debt.
+An interval that emits no ticks still records its clock/receipt frontier
+without running a component. An error on any tick discards the entire
+interval, including previously staged ticks, clock counters and receipt.
+The caller supplies elapsed time, not a host clock anchor; this is not a
+general World runtime or a guarantee about crash/power-loss durability.

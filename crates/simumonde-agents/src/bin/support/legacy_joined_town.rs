@@ -12,7 +12,7 @@ use simumonde_agents::{
         HouseholdMarketRow, HouseholdVisitRow, MobilityWorld, RegionalHouseholdLink, Weather,
     },
     occupancy::Rectangle,
-    road::RoadNetwork,
+    road::{ROAD_EDGES, ROAD_NODES, RoadNetwork},
 };
 use std::ffi::OsString;
 use std::path::Path;
@@ -114,6 +114,10 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
         return Err(bad.into());
     }
     let (household_bonds, mut rows) = rows.split_at(bonds);
+    let mut roads = RoadNetwork::default();
+    roads
+        .restore_closures(&state.supply.closures)
+        .map_err(|_| bad)?;
     let mut town = MobilityWorld::new(
         count,
         rng,
@@ -163,6 +167,50 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
                 "changed employment or unknown movement flag requires an explicit future adapter"
                     .into(),
             );
+        }
+        let count = usize::from(route_count);
+        let cursor = usize::from(route_cursor);
+        // The native navigation restore checks individual indices, but a
+        // valid index is not proof of a historical road leg. Verify the
+        // original chain and only check closures on edges not yet passed.
+        // Leave stale storage after route_count intact and never replan.
+        if route_count != 255 {
+            let path = route_nodes.get(..count).ok_or(bad)?;
+            if cursor > count
+                || path
+                    .iter()
+                    .any(|&node| usize::from(node) >= ROAD_NODES.len())
+            {
+                return Err("invalid legacy journey cursor or waypoint".into());
+            }
+            let mut seen = [false; ROAD_NODES.len()];
+            for &node in path {
+                if std::mem::replace(&mut seen[usize::from(node)], true) {
+                    return Err("repeated legacy journey waypoint".into());
+                }
+            }
+            for (index, edge) in path.windows(2).enumerate() {
+                let [a, b] = [edge[0].min(edge[1]), edge[0].max(edge[1])];
+                if !ROAD_EDGES.contains(&(a, b))
+                    || (index + 1 >= cursor
+                        && visits
+                            .navigation
+                            .infrastructure
+                            .0
+                            .closed_edges
+                            .contains(&(a, b)))
+                {
+                    return Err("unsupported legacy journey road leg".into());
+                }
+            }
+            if cursor < count {
+                // With any road closure, both engines use the exact
+                // junction coordinates (no stable lane offset).
+                let next = ROAD_NODES[usize::from(path[cursor])];
+                if roads.blocked_leg(position.map(f64::from), next) {
+                    return Err("legacy journey approach crosses a closed road".into());
+                }
+            }
         }
         let nav = &mut visits.navigation.agents[slot];
         nav.id = id;

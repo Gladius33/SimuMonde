@@ -20,21 +20,23 @@ fn main() -> std::process::ExitCode {
 }
 
 #[cfg(feature = "navigation")]
+#[path = "support/navigation_demo_setup.rs"]
+mod navigation_demo_setup;
+
+#[cfg(feature = "navigation")]
 mod demo {
-    use simumonde_agents::LegacyPopulation;
+    use super::navigation_demo_setup::{DEFAULT_POPULATION, SEED, population_arg, setup};
     use simumonde_agents::mobility::MobilityWorld;
     use simumonde_agents::mobility_observation::observe_mobility;
-    use simumonde_agents::navigation_session::{NavigationSession, NavigationSetup};
-    use simumonde_agents::occupancy::Rectangle;
+    use simumonde_agents::navigation_session::NavigationSession;
     use simumonde_agents::road::RoadNetwork;
     use simumonde_core::command_transaction::CommandOutcome;
     use std::ffi::OsString;
     use std::io::Write;
     use std::path::Path;
 
-    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON.";
-    const SEED: u32 = 1;
-    const AGENTS: usize = 4;
+    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON. Append [--population N] to any session command (1..=1024, default 4); use the same N on every open.";
+    const AGENTS: usize = DEFAULT_POPULATION as usize;
     const STEP: f64 = 0.125;
 
     enum Mode<'a> {
@@ -94,7 +96,7 @@ mod demo {
             _ => return Err(USAGE.to_owned()),
         };
 
-        let (setup, start) = scenario()?;
+        let (setup, start) = setup(DEFAULT_POPULATION)?;
         let [x, y] = start.map(f64::from);
         let fresh = || {
             MobilityWorld::new(AGENTS, SEED, RoadNetwork::default(), &setup.places).map_err(fail)
@@ -145,26 +147,6 @@ mod demo {
             .map_err(fail)
     }
 
-    fn scenario() -> Result<(NavigationSetup, [f32; 2]), String> {
-        let population = LegacyPopulation::new(AGENTS, SEED).map_err(fail)?;
-        let start = [population.x()[0], population.y()[0]];
-        let [x, y] = start.map(f64::from);
-        let setup = NavigationSetup {
-            population: AGENTS as u16,
-            seed: SEED,
-            places: vec![(
-                Rectangle {
-                    x: x - 1.0,
-                    y: y - 1.0,
-                    width: 2.0,
-                    height: 2.0,
-                },
-                3,
-            )],
-        };
-        Ok((setup, start))
-    }
-
     fn road_node(input: &OsString) -> Result<u8, &'static str> {
         input
             .to_str()
@@ -174,7 +156,13 @@ mod demo {
     }
 
     fn session_command(args: &[OsString], mut output: impl Write) -> Result<(), String> {
-        let (setup, start) = scenario()?;
+        let (args, count) = match args {
+            [session @ .., flag, value] if flag == "--population" => {
+                (session, population_arg(value)?)
+            }
+            _ => (args, DEFAULT_POPULATION),
+        };
+        let (setup, start) = setup(count)?;
         let mut reply = Vec::new();
         match args {
             [command, path] if command == "session-init" || command == "session-status" => {

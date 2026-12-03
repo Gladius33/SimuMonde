@@ -70,3 +70,21 @@ starts a fresh server and browser, sees the retained closure, reopens the
 edge, and confirms that replaying the old closure receipt does not reclose
 it. This covers the remote road transition in a native acceptance fixture,
 not migration of the historical renderer or the full historical browser suite.
+
+### Selecting the initial population
+
+Create a fresh checkpoint for a different population and pass the same
+population on every open:
+
+```sh
+simumonde-mobility session-init navigation-250.bin --population 250
+simumonde-navigation-http navigation-250.bin 8080 --population 250
+```
+
+All mobility `session-*` commands accept trailing `--population N`. The
+native navigation release bound is 1–1024 agents, and omitting the option
+retains the original 4-agent demo. The actual frame contains IDs 1 through
+N, retained across restart. Use a separate new file to initialize 1000
+agents. Initialization never replaces an existing checkpoint, and a
+mismatched population cannot reopen a checkpoint or start serving it.
+This is start-time selection, not live resizing or a browser setup form.

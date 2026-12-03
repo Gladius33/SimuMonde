@@ -14,7 +14,8 @@ use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
 use std::path::Path;
 
 const MAGIC: &[u8; 8] = b"SMNSES01";
-const MAX_POPULATION: u16 = 1024;
+/// Largest population supported by an authoritative navigation session.
+pub const MAX_POPULATION: u16 = 1024;
 const MAX_PLACES: usize = 1024;
 const MAX_ELAPSED_MS: u16 = 1000;
 

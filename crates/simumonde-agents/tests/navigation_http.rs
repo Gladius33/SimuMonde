@@ -43,9 +43,14 @@ struct Server {
 
 impl Server {
     fn start(path: &Path) -> Self {
+        Self::start_with(path, &[])
+    }
+
+    fn start_with(path: &Path, options: &[&str]) -> Self {
         let process = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-http"))
             .arg(path)
             .arg("0")
+            .args(options)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .spawn()
@@ -275,4 +280,67 @@ fn historical_road_edge_detours_and_reopens_through_native_http_across_restart()
     );
     assert_eq!(server.road("/route/1/2", None, &origin), opened);
     assert_eq!(fs::read(&path).unwrap(), reopened);
+}
+
+#[test]
+fn separate_native_sessions_have_250_and_1000_stable_ids_and_reject_wrong_population() {
+    let dir = Scratch::new();
+    for count in [250_u32, 1000] {
+        let population = count.to_string();
+        let other = if count == 250 { "1000" } else { "250" };
+        let path = dir.0.join(population.as_str());
+        let cli = |operation: &str, count: &str| {
+            Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+                .arg(operation)
+                .arg(&path)
+                .args(["--population", count])
+                .output()
+                .unwrap()
+        };
+        for bad in ["0", "1025", "+250", "2e2"] {
+            assert!(!cli("session-init", bad).status.success());
+            assert!(!path.exists());
+        }
+        let initial = cli("session-init", &population);
+        assert!(initial.status.success(), "{initial:?}");
+        let bytes = fs::read(&path).unwrap();
+        assert!(!cli("session-init", other).status.success());
+        assert!(!cli("session-status", other).status.success());
+        let wrong_server = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-http"))
+            .arg(&path)
+            .args(["0", "--population", other])
+            .output()
+            .unwrap();
+        assert!(!wrong_server.status.success());
+        assert!(wrong_server.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        {
+            let server = Server::start_with(&path, &["--population", &population]);
+            let (code, data) = server.call(None);
+            assert_eq!(code, 200);
+            let frame = ObservationFrame::read_from(&mut data.as_slice())
+                .unwrap()
+                .unwrap();
+            assert_eq!(frame.tick, 0);
+            assert!(frame.agents.iter().map(|agent| agent.id).eq(1..=count));
+            assert_eq!(
+                server.call(Some("navigation-population-advance 100")).0,
+                200
+            );
+        }
+        let persisted = fs::read(&path).unwrap();
+        let server = Server::start_with(&path, &["--population", &population]);
+        let (code, data) = server.call(None);
+        assert_eq!(code, 200);
+        let frame = ObservationFrame::read_from(&mut data.as_slice())
+            .unwrap()
+            .unwrap();
+        assert_eq!(frame.tick, 1);
+        assert!(frame.agents.iter().map(|agent| agent.id).eq(1..=count));
+        assert_eq!(
+            server.call(Some("navigation-population-advance 100")).0,
+            200
+        );
+        assert_eq!(fs::read(&path).unwrap(), persisted);
+    }
 }

@@ -15,13 +15,14 @@ fn main() -> std::process::ExitCode {
 }
 
 #[cfg(feature = "navigation")]
+#[path = "support/navigation_demo_setup.rs"]
+mod navigation_demo_setup;
+
+#[cfg(feature = "navigation")]
 mod server {
-    use simumonde_agents::LegacyPopulation;
+    use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
-    use simumonde_agents::navigation_session::{
-        NavigationSession, NavigationSessionError, NavigationSetup,
-    };
-    use simumonde_agents::occupancy::Rectangle;
+    use simumonde_agents::navigation_session::{NavigationSession, NavigationSessionError};
     use simumonde_core::command_receipts::ReceiptError;
     use simumonde_core::command_transaction::{CommandError, CommandOutcome};
     use std::collections::BTreeMap;
@@ -39,34 +40,24 @@ mod server {
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        let (checkpoint, port, acceptance_page) = match args.as_slice() {
-            [checkpoint, port] => (checkpoint, port, false),
-            [checkpoint, port, flag] if flag == "--road-acceptance-page" => (checkpoint, port, true),
-            _ => return Err(
-                "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--road-acceptance-page]".into(),
-            ),
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page]";
+        let [checkpoint, port, options @ ..] = args.as_slice() else {
+            return Err(USAGE.into());
+        };
+        let (options, count) = match options {
+            [flag, value, rest @ ..] if flag == "--population" => (rest, population_arg(value)?),
+            _ => (options, DEFAULT_POPULATION),
+        };
+        let acceptance_page = match options {
+            [] => false,
+            [flag] if flag == "--road-acceptance-page" => true,
+            _ => return Err(USAGE.into()),
         };
         let port = port
             .to_str()
             .and_then(|s| s.parse::<u16>().ok())
             .ok_or("invalid port")?;
-        // Keep this small fixture aligned with mobility session-init. Files
-        // with a different layout or seed are rejected by the owner.
-        let population = LegacyPopulation::new(4, 1).map_err(|e| format!("{e:?}"))?;
-        let (x, y) = (f64::from(population.x()[0]), f64::from(population.y()[0]));
-        let setup = NavigationSetup {
-            population: 4,
-            seed: 1,
-            places: vec![(
-                Rectangle {
-                    x: x - 1.0,
-                    y: y - 1.0,
-                    width: 2.0,
-                    height: 2.0,
-                },
-                3,
-            )],
-        };
+        let (setup, _) = setup(count)?;
         let mut session = NavigationSession::open(Path::new(checkpoint), setup)
             .map_err(|e| format!("cannot open navigation session: {e:?}"))?;
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map_err(|e| e.to_string())?;

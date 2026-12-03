@@ -123,6 +123,30 @@ impl PairedCustomerState {
         })
     }
 
+    pub(super) fn can_access(
+        &self,
+        market: crate::food_queue::FoodMarket,
+        slot: usize,
+        wallets: &[u16],
+    ) -> bool {
+        let available = u32::from(wallets[slot])
+            + self
+                .partner(slot, wallets)
+                .filter(|pair| pair.trust >= 30)
+                .map_or(0, |pair| u32::from(pair.partner_wallet));
+        let need = u32::from(market.price).saturating_sub(available);
+        need == 0
+            || (market.stock != 0
+                && self.hunger[slot] >= 90
+                && self.public.is_some_and(|public| public.covers(need)))
+    }
+
+    #[cfg(all(feature = "behavior", feature = "social"))]
+    pub(super) fn abandon_wait_if_redirected(&mut self, slot: usize) {
+        self.waiting.remove(&slot);
+        self.clear_waiting_seal();
+    }
+
     pub fn public_food_aid(&self) -> Option<PairedPublicAid> {
         self.public
     }
@@ -427,17 +451,8 @@ impl PairedMarketFile {
                 }
                 let open = [next.policy.central_open, next.policy.east_open][branch]
                     && !next.payroll.accounts[branch].liquidating;
-                let available = u32::from(next.payroll.wallets[slot])
-                    + customers
-                        .partner(slot, &next.payroll.wallets)
-                        .filter(|pair| pair.trust >= 30)
-                        .map_or(0, |pair| u32::from(pair.partner_wallet));
-                let market = next.markets[branch];
-                let need = u32::from(market.price).saturating_sub(available);
-                let access = need == 0
-                    || (market.stock != 0
-                        && customers.hunger[slot] >= 90
-                        && customers.public.is_some_and(|public| public.covers(need)));
+                let access =
+                    customers.can_access(next.markets[branch], slot, &next.payroll.wallets);
                 if open && customers.hunger[slot] >= 50 && access {
                     eligible[branch].push(slot);
                     *found = 2;

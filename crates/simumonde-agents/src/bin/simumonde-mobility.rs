@@ -3,13 +3,8 @@
 #[cfg(feature = "navigation")]
 fn main() -> std::process::ExitCode {
     use std::io::Write;
-    let args: Result<Vec<_>, _> = std::env::args_os()
-        .skip(1)
-        .map(|arg| arg.into_string())
-        .collect();
-    let result = args
-        .map_err(|_| demo::USAGE.to_owned())
-        .and_then(|args| demo::run(&args, std::io::BufWriter::new(std::io::stdout().lock())));
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    let result = demo::run(&args, std::io::BufWriter::new(std::io::stdout().lock()));
     if let Err(message) = result {
         let _ = writeln!(std::io::stderr().lock(), "{message}");
         std::process::ExitCode::FAILURE
@@ -30,38 +25,54 @@ mod demo {
     use simumonde_agents::mobility::MobilityWorld;
     use simumonde_agents::occupancy::Rectangle;
     use simumonde_agents::road::RoadNetwork;
+    use std::ffi::OsString;
     use std::io::Write;
+    use std::path::Path;
 
-    pub const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. Resume restores an in-memory typed checkpoint into a new world.";
+    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header.";
     const SEED: u32 = 1;
     const AGENTS: usize = 4;
     const STEP: f64 = 0.125;
 
-    pub fn run(args: &[String], mut output: impl Write) -> Result<(), String> {
-        let (ticks, split) = match args {
+    enum Mode<'a> {
+        Run,
+        Split(u32),
+        Save(&'a Path),
+        Recover(&'a Path),
+    }
+
+    fn bounded_ticks(value: &OsString) -> Option<u32> {
+        value
+            .to_str()?
+            .parse()
+            .ok()
+            .filter(|n| (1..=1000).contains(n))
+    }
+
+    pub fn run(args: &[OsString], mut output: impl Write) -> Result<(), String> {
+        let ticks_from = |value| bounded_ticks(value).ok_or("ticks must be in 1..=1000");
+        let (mode, ticks) = match args {
             [help] if help == "-h" || help == "--help" => {
                 return writeln!(output, "{USAGE}")
                     .and_then(|()| output.flush())
                     .map_err(fail);
             }
-            [command, ticks] if command == "run" => (ticks, None),
-            [command, ticks, split] if command == "resume" => (ticks, Some(split)),
+            [command, ticks] if command == "run" => (Mode::Run, ticks_from(ticks)?),
+            [command, ticks, split] if command == "resume" => {
+                let ticks = ticks_from(ticks)?;
+                let split = bounded_ticks(split)
+                    .filter(|n| *n < ticks)
+                    .ok_or("checkpoint-after must be positive and smaller than ticks")?;
+                (Mode::Split(split), ticks)
+            }
+            [command, path, ticks] if command == "save" => {
+                (Mode::Save(Path::new(path)), ticks_from(ticks)?)
+            }
+            [command, path, ticks] if command == "resume-file" => {
+                (Mode::Recover(Path::new(path)), ticks_from(ticks)?)
+            }
             _ => return Err(USAGE.to_owned()),
         };
-        let ticks = ticks
-            .parse::<u32>()
-            .ok()
-            .filter(|n| (1..=1000).contains(n))
-            .ok_or("ticks must be in 1..=1000")?;
-        let split = split
-            .map(|value| {
-                value
-                    .parse::<u32>()
-                    .ok()
-                    .filter(|n| (1..ticks).contains(n))
-                    .ok_or("checkpoint-after must be positive and smaller than ticks")
-            })
-            .transpose()?;
 
         let population = LegacyPopulation::new(AGENTS, SEED).map_err(fail)?;
         let start = [population.x()[0], population.y()[0]];
@@ -78,19 +89,29 @@ mod demo {
         let fresh =
             || MobilityWorld::new(AGENTS, SEED, RoadNetwork::default(), &places).map_err(fail);
         let mut world = fresh()?;
-        world.set_observer([x, y]).map_err(fail)?;
-        world
-            .set_goal(0, [start[0] + 30.0, start[1]])
+        let mut trajectory = Vec::new();
+        if let Mode::Recover(path) = mode {
+            world
+                .recover_navigation_file(path)
+                .map_err(|error| format!("cannot resume navigation checkpoint: {error:?}"))?;
+            if world.navigation_checkpoint().paused {
+                return Err("cannot resume a paused checkpoint in this demo".to_owned());
+            }
+        } else {
+            world.set_observer([x, y]).map_err(fail)?;
+            world
+                .set_goal(0, [start[0] + 30.0, start[1]])
+                .map_err(fail)?;
+            writeln!(
+                trajectory,
+                "tick\tsim_time_s\tagent_0_x\tagent_0_y\tmoving\tat_goal\thome_occupants"
+            )
             .map_err(fail)?;
-        writeln!(
-            output,
-            "tick\tsim_time_s\tagent_0_x\tagent_0_y\tmoving\tat_goal\thome_occupants"
-        )
-        .map_err(fail)?;
-        emit(&mut output, &world)?;
+            emit(&mut trajectory, &world)?;
+        }
         for tick in 1..=ticks {
             world.step(STEP, 1.0).map_err(fail)?;
-            if Some(tick) == split {
+            if matches!(mode, Mode::Split(split) if split == tick) {
                 let saved = world.navigation_checkpoint();
                 let mut restored = fresh()?;
                 restored
@@ -98,9 +119,17 @@ mod demo {
                     .map_err(fail)?;
                 world = restored;
             }
-            emit(&mut output, &world)?;
+            emit(&mut trajectory, &world)?;
         }
-        output.flush().map_err(fail)
+        if let Mode::Save(path) = mode {
+            world
+                .save_navigation_file(path)
+                .map_err(|error| format!("cannot save navigation checkpoint: {error:?}"))?;
+        }
+        output
+            .write_all(&trajectory)
+            .and_then(|()| output.flush())
+            .map_err(fail)
     }
 
     fn emit(output: &mut impl Write, world: &MobilityWorld) -> Result<(), String> {

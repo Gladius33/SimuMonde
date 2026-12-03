@@ -83,7 +83,9 @@ fn expected_size(
         .ok_or(NavigationFileError::TooLarge)
 }
 
-fn encode(checkpoint: &NavigationCheckpoint) -> Result<Vec<u8>, NavigationFileError> {
+pub(in super::super) fn encode(
+    checkpoint: &NavigationCheckpoint,
+) -> Result<Vec<u8>, NavigationFileError> {
     let places = checkpoint.configured_places.len();
     let agents = checkpoint.agents.len();
     expected_size(places, agents, 0)?;
@@ -132,7 +134,7 @@ fn encode(checkpoint: &NavigationCheckpoint) -> Result<Vec<u8>, NavigationFileEr
     Ok(output)
 }
 
-fn decode(
+pub(in super::super) fn decode(
     data: &[u8],
     expected_places: usize,
     expected_agents: usize,

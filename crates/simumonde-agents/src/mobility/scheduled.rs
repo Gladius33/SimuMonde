@@ -18,7 +18,7 @@ mod visit_checkpoint;
 #[cfg(all(feature = "social", feature = "behavior"))]
 pub use visit_checkpoint::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitRow,
+    HouseholdVisitFileError, HouseholdVisitRow,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};

@@ -27,3 +27,7 @@ required-features = ["navigation"]
 name = "navigation_resume"
 harness = false
 required-features = ["navigation"]
+
+[[bin]]
+name = "simumonde-social"
+required-features = ["navigation", "behavior", "social"]

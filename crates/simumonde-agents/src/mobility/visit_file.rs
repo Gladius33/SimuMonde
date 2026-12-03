@@ -38,6 +38,14 @@ impl MobilityWorld {
             .map_err(HouseholdVisitFileError::Storage)
     }
 
+    /// Create a new scheduled visit file without replacing an existing path.
+    pub fn create_household_visit_file(&self, path: &Path) -> Result<(), HouseholdVisitFileError> {
+        let data = encode(&self.household_visit_checkpoint())?;
+        command_checkpoint::CommandSession::create(path, data)
+            .map(|_| ())
+            .map_err(HouseholdVisitFileError::Storage)
+    }
+
     /// Reopen into a matching world, validating both disk sections and then
     /// restoring them together. V1 files contain no weather and explicitly
     /// restore clear; unknown V2 labels are invalid. External eligibility

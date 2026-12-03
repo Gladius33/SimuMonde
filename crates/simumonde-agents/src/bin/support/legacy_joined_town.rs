@@ -33,6 +33,18 @@ const CENTRAL: Rectangle = Rectangle {
 };
 const CENTRAL_CAPACITY: u32 = 5700; // measured from unmodified v0.4.126 place catalogue
 
+pub(super) fn check(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
+    if args.len() != 1 {
+        return Err("diagnostic never takes a destination".into());
+    }
+    let bytes = stdin_bytes(MAX)?;
+    let (town, link) = import(&bytes)?;
+    link.validate_file_payload(&town)
+        .map_err(|error| format!("native checkpoint payload rejected: {error:?}"))?;
+    println!("SMEV3-CHECK-JOINED-01");
+    Ok(())
+}
+
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     if args.len() != 2 {
         return Err("use --seed-regional-town via the legacy JSON frontend".into());

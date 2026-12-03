@@ -121,3 +121,29 @@ if it changes before the first decision, but an edit after the decision
 does not interrupt the active trip across a restart. The native subprocess
 test reads homes separately and compares exact clocks, bond, seed, both
 coordinates of the real motion and goal, activity and decision deadline.
+
+## Request a real ordinary social trip
+
+```sh
+target/debug/simumonde-social init visit.bin absent
+target/debug/simumonde-social request-visit visit.bin 2
+target/debug/simumonde-social advance visit.bin 1
+```
+
+This optional command schedules one actual ordinary trip by stable resident
+ID, without advancing time or granting a contact or reward. It is restricted
+to residents already resting at their destination, with a social meter below
+43, while the simulation is unpaused and the time is between 06:00 and 22:00
+(exclusive at 22:00). The ordinary planner selects the park or the partner's
+home from the saved bond and must find a route. Existing trips and ongoing
+social activities are not interrupted. Retrying an accepted request while the
+social activity is active is rejected with the same stored route and draws;
+this is not a permanent receipt for use after that activity ends.
+
+The native tests use `fixtures/household-visit-request-v0.4.126.tsv`: the
+known-hash archive ran its actual low-social ordinary decision before
+advancing the clock, then serialized and reopened for each step. The two
+branches compare the planned park or partner-home destination and actual
+movement after restart. The explicit command is native; the historical
+comparison is with the ordinary decision, not a legacy command or broader
+priority policies.

@@ -22,14 +22,14 @@ fn main() -> std::process::ExitCode {
 #[cfg(not(any(feature = "economy", feature = "physiology")))]
 mod reduced {
     use simumonde_agents::{
-        decision::{Activity, Place},
+        decision::{Activity, JourneyStatus, Place},
         mobility::MobilityWorld,
         road::RoadNetwork,
     };
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y";
+        Usage:\n  simumonde-social init FILE meeting|absent\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -64,6 +64,13 @@ mod reduced {
                 world
                     .recover_household_visit_file(Path::new(file))
                     .map_err(fail)?;
+            }
+            (Some("request-visit"), [file, id]) => {
+                let id = resident_id(id)?;
+                let path = Path::new(file);
+                world.recover_household_visit_file(path).map_err(fail)?;
+                request_visit(&mut world, id)?;
+                world.save_household_visit_file(path).map_err(fail)?;
             }
             (Some("homes"), [file]) => {
                 world
@@ -175,6 +182,46 @@ mod reduced {
         world
             .restore_household_visit_checkpoint(&seeded)
             .map_err(fail)
+    }
+
+    fn request_visit(world: &mut MobilityWorld, id: u32) -> Result<(), String> {
+        let checkpoint = world.household_visit_checkpoint();
+        if checkpoint.navigation.paused {
+            return Err("Cannot request a visit in a paused household".into());
+        }
+        let hour = (checkpoint.captured_time / 3600.0) % 24.0;
+        if !(6.0..22.0).contains(&hour) {
+            return Err(
+                "A visit request is only available during ordinary daytime or evening".into(),
+            );
+        }
+        let slot = checkpoint
+            .visits
+            .binary_search_by_key(&id, |resident| resident.id)
+            .map_err(|_| "Unknown resident ID")?;
+        let visit = &checkpoint.visits[slot];
+        let motion = &checkpoint.navigation.agents[slot];
+        let dx = f64::from(motion.position[0]) - f64::from(motion.goal[0]);
+        let dy = f64::from(motion.position[1]) - f64::from(motion.goal[1]);
+        let journey = JourneyStatus {
+            route_count: motion.route_count,
+            route_cursor: motion.route_cursor,
+            distance_squared: dx * dx + dy * dy,
+        };
+        // Same deterministic low-social threshold as an ordinary decision.
+        // Leave the evening random branch and competing policies to the normal schedule.
+        if visit.activity != Activity::Rest as u8 || visit.social >= 43 || !journey.arrived() {
+            return Err(
+                "Resident must be resting at their destination and need social time".into(),
+            );
+        }
+        world.schedule_social_visit(slot, PARK).map_err(fail)?;
+        if world.navigation_checkpoint().agents[slot].route_count == 255 {
+            // The one-shot CLI publishes only on success. A blocked candidate
+            // and its staged decision draws are discarded with this local world.
+            return Err("No reachable route for the selected social visit".into());
+        }
+        Ok(())
     }
 
     fn resident_id(value: &OsStr) -> Result<u32, String> {

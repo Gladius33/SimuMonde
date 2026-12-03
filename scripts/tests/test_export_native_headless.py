@@ -19,6 +19,95 @@ class HeadlessExport(unittest.TestCase):
             capture_output=True, timeout=180,
         )
 
+    def inspect(self, source, profile, cwd):
+        return subprocess.run(
+            [sys.executable, SCRIPT, "inspect", source, "--expect", profile],
+            cwd=cwd, capture_output=True, timeout=8,
+        )
+
+    def test_read_only_inspection_rejects_bad_profile_companion_binary_path_and_sidecar(self):
+        module = runpy.run_path(str(SCRIPT))
+        packer = runpy.run_path(str(SCRIPT.parent / "package-native-clock.py"))
+        with tempfile.TemporaryDirectory(prefix="simumonde-inspection-test-") as directory:
+            root = Path(directory)
+            actual = {}
+            for profile in "core", "gameplay":
+                result = self.invoke(profile, root / profile)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                actual[profile] = json.loads(result.stdout)
+            core = actual["core"]
+            core_tar = Path(core["archive"])
+            good = self.inspect(core_tar, "core", root)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            identifiers = json.loads(good.stdout)
+            self.assertEqual(identifiers["format"], "simumonde-headless-ustar-v1")
+            self.assertEqual(identifiers["sha256"], core["sha256"])
+            mismatched = self.inspect(core_tar, "gameplay", root)
+            self.assertNotEqual(mismatched.returncode, 0)
+            self.assertIn(b"expected profile gameplay", mismatched.stderr)
+
+            # Read original payload bytes without extracting or executing.
+            data = {}
+            for profile, record in actual.items():
+                with tarfile.open(record["archive"], "r:") as archive:
+                    data[profile] = archive.extractfile("bin/" + record["executable"]).read()
+            binary = root / "binary"
+            binary.write_bytes(data["core"])
+            swapped = root / "swapped"
+            swapped.write_bytes(data["gameplay"])
+            selected = module["SELECTIONS"]["core"]
+            source = SCRIPT.parent.parent
+            guide = source / selected.guide_source
+            sample = source / selected.sample_source
+            cases = [
+                ("traversal", [("../outside", guide, 0o644), (selected.sample, sample, 0o644),
+                                ("bin/" + selected.executable, binary, 0o755)],
+                 b"unexpected archive member"),
+                ("wrong-module", [("QUICKSTART.md", guide, 0o644), (selected.sample, sample, 0o644),
+                                   ("bin/" + selected.executable, swapped, 0o755)],
+                 b"selected module marker"),
+                ("wrong-revision", [("QUICKSTART.md", sample, 0o644), (selected.sample, sample, 0o644),
+                                     ("bin/" + selected.executable, binary, 0o755)],
+                 b"unsupported companion revision"),
+            ]
+            for name, members, error in cases:
+                challenge = packer["write_archive"](
+                    members, root / name, selected.archive_profile, core["target"],
+                )
+                before = {path.name: path.read_bytes() for path in challenge.parent.iterdir()}
+                refused = self.inspect(challenge, "core", root)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn(error, refused.stderr)
+                self.assertFalse(refused.stdout)
+                self.assertEqual({path.name: path.read_bytes() for path in challenge.parent.iterdir()},
+                                 before)
+
+            tamper_dir = root / "bad-manifest"
+            tamper_dir.mkdir()
+            tampered = tamper_dir / core_tar.name
+            raw = bytearray(core_tar.read_bytes())
+            with tarfile.open(core_tar, "r:") as archive:
+                manifest_offset = archive.getmember("SHA256SUMS").offset_data
+            raw[manifest_offset] = ord("1") if raw[manifest_offset] == ord("0") else ord("0")
+            tampered.write_bytes(raw)
+            tampered.with_suffix(".tar.sha256").write_text(
+                f"{hashlib.sha256(raw).hexdigest()}  {tampered.name}\n", encoding="ascii",
+            )
+            rejected = self.inspect(tampered, "core", root)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn(b"member checksum manifest differs", rejected.stderr)
+            self.assertEqual(tampered.read_bytes(), raw)
+
+            bad_sidecar = core_tar.with_suffix(".tar.sha256")
+            bad_sidecar.write_bytes(f"{'0' * 64}  {core_tar.name}\n".encode("ascii"))
+            invalid = self.inspect(core_tar, "core", root)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn(b"outer archive checksum differs", invalid.stderr)
+            with core_tar.open("rb") as stream:
+                self.assertEqual(hashlib.file_digest(stream, "sha256").hexdigest(), core["sha256"])
+            self.assertFalse((root / "outside").exists())
+            self.assertFalse((root / "bin").exists())
+
     def test_real_separate_native_products_and_refused_extra_output(self):
         module = runpy.run_path(str(SCRIPT))
         profiles = [

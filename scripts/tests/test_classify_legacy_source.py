@@ -1,0 +1,229 @@
+"""Actual historical World versions, compaction states and browser slot writer."""
+
+import functools
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
+import json
+import os
+from pathlib import Path
+from queue import Empty, Queue
+import subprocess
+import sys
+import tempfile
+from threading import Thread
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPT = SCRIPTS / "import-legacy-economy.py"
+BROWSER_PROBE = b"""<!doctype html><meta charset=utf-8>
+<iframe id=view src="/index.html?auto"></iframe>
+<script>
+const frame = document.getElementById('view');
+const deadline = Date.now()+12000;
+async function until(get) {
+  while(Date.now()<deadline) {
+    const found=get();
+    if(found) return found;
+    await new Promise(resolve=>setTimeout(resolve,25));
+  }
+  throw Error('browser fixture timed out');
+}
+frame.addEventListener('load',async()=>{
+  try {
+    const view=frame.contentWindow;
+    const slot='simumonde-save-v1';
+    await until(()=>view.__simuTest?.snapshot());
+    view.__simuTest.command('reset',{count:6});
+    await until(()=>view.__simuTest.snapshot()?.capacity===6);
+    view.document.getElementById('save').click();
+    const raw=await until(()=>view.localStorage.getItem(slot));
+    view.__simuTest.command('reset',{count:4});
+    await until(()=>view.__simuTest.snapshot()?.capacity===4);
+    view.document.getElementById('load').click();
+    await until(()=>view.__simuTest.snapshot()?.capacity===6);
+    await fetch('/__save_probe',{method:'POST',body:raw,redirect:'error'});
+  } catch {
+    await fetch('/__save_probe',{method:'POST',body:'error',redirect:'error'});
+  }
+});
+</script>"""
+
+
+def call(*args):
+    return subprocess.run(list(map(str, args)), capture_output=True, timeout=30, check=False)
+
+
+def classify(source, *args):
+    result = call(sys.executable, SCRIPT, source, "--classify-legacy-source", *args)
+    return result.returncode, json.loads(result.stdout)
+
+
+def reference_support():
+    spec = importlib.util.spec_from_file_location("archive_reference", SCRIPTS / "verify-reference-browser.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ClassificationGuard(unittest.TestCase):
+    def test_refuses_unpublished_input_and_unknown_shape(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, raw, expected in (
+                ("save.new-12", b"{}", "not_a_published_save"),
+                ("save.lock", b"", "not_a_save"),
+                ("native", b"SMCMIT02", "use_native_owner"),
+                ("invalid.json", b'{"v":4}', "refused"),
+                ("duplicate.json", b'{"v":3,"v":3}', "refused"),
+                ("bad.journal", b'{"seq":1}', "refused"),
+            ):
+                with self.subTest(name=name):
+                    path = root / name
+                    path.write_bytes(raw)
+                    code, report = classify(path)
+                    self.assertEqual(code, 2)
+                    self.assertEqual(report["disposition"], expected)
+                    self.assertEqual(path.read_bytes(), raw)
+
+
+@unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference archive not supplied")
+class ArchivedSourceClassification(unittest.TestCase):
+    def setUp(self):
+        self.temp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.support = reference_support()
+        self.reference = self.support.extract_reference(
+            Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), self.temp
+        )
+
+    def test_real_archived_legacy_readers_and_pending_compaction(self):
+        subprocess.run(
+            ["node", "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                import {openPersistence} from './outils/persistence.mjs';
+                const world = new World(6,7341);
+                world.step();
+                const current = world.serialize();
+                const v2 = structuredClone(current);
+                for(const key of ['routeCount','routeCursor','routeNodes','workSeconds']) delete v2.arrays[key];
+                v2.v = 2;
+                const r2 = World.deserialize(v2);
+                assert.equal(r2.serialize().v,3);
+                assert.deepEqual(Array.from(r2.homeX),v2.arrays.homeX);
+                assert(Array.from(r2.routeCount).every(n=>n===0));
+                assert.throws(()=>World.deserialize({...v2,arrays:{...v2.arrays,employer:[]}}));
+                const v1 = structuredClone(v2);
+                v1.v=1;
+                for(const key of ['homeX','homeY','social','activity','nextDecision','lastUpdate','employer',
+                                  'hungerAcc','energyAcc','socialAcc']) delete v1.arrays[key];
+                const r1=World.deserialize(v1);
+                assert.equal(r1.serialize().v,3);
+                assert(Array.from(r1.lastUpdate).every(t=>t===current.time));
+                assert(Array.from(r1.nextDecision).every(t=>t===current.time));
+                assert.throws(()=>World.deserialize({...v1,arrays:{...v1.arrays,jobs:[]}}));
+                await writeFile('sample-v1.json',JSON.stringify(v1));
+                await writeFile('sample-v2.json',JSON.stringify(v2));
+                await writeFile('sample-v3.json',JSON.stringify(current));
+
+                for(const phase of ['intent-synced','checkpoint-synced']) {
+                  const storage=await openPersistence(phase+'.json',{
+                    compactAfter:1,onPhase:observed=>{if(observed===phase) throw Error('test interruption');}
+                  });
+                  assert.equal((await storage.save(current)).mode,'checkpoint');
+                  world.setWeather('pluie');
+                  world.setPlayer(123,456);
+                  const next=world.serialize();
+                  await assert.rejects(storage.save(next),/test interruption/);
+                }
+            """],
+            cwd=self.reference, capture_output=True, timeout=20, check=True,
+            env={key: value for key, value in os.environ.items()
+                 if not key.upper().startswith("NODE_")},
+        )
+        for version in (1, 2, 3):
+            source = self.reference / f"sample-v{version}.json"
+            before = source.read_bytes()
+            code, report = classify(source)
+            self.assertEqual(report["format"], f"legacy_world_v{version}")
+            if version == 3:
+                self.assertEqual(code, 0)
+                self.assertEqual(report["disposition"], "candidate_typed_compatibility_check")
+            else:
+                self.assertEqual(code, 2)
+                self.assertEqual(report["disposition"], "archived_reader_only")
+            self.assertEqual(source.read_bytes(), before)
+        for phase, relation in (("intent-synced", "previous"), ("checkpoint-synced", "next")):
+            source = self.reference / f"{phase}.json"
+            intent = source.with_name(source.name + ".compact")
+            journal = source.with_name(source.name + ".journal")
+            originals = {path: (path.read_bytes(), path.stat().st_mtime_ns)
+                         for path in (source, intent, journal)}
+            code, report = classify(source)
+            self.assertEqual(code, 2)
+            self.assertEqual(report["disposition"], "pending_compaction")
+            self.assertEqual(report["raw_base_matches"], relation)
+            self.assertEqual(report["raw_journal_matches"], "matches")
+            self.assertEqual(classify(intent)[1]["format"], "legacy_compaction_intent")
+            self.assertEqual(classify(journal)[1]["disposition"], "requires_base_and_verified_replay")
+            for path, state in originals.items():
+                self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), state)
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_BROWSER"), "sandboxed Chromium not supplied")
+    def test_real_archived_browser_save_slot_name_is_not_world_version(self):
+        received = Queue(1)
+        browser = Path(os.environ["SIMUMONDE_REFERENCE_BROWSER"]).resolve()
+        (self.reference / "source-probe.html").write_bytes(BROWSER_PROBE)
+
+        class Handler(SimpleHTTPRequestHandler):
+            def log_message(self, _format, *_args):
+                pass
+
+            def do_POST(self):
+                size = int(self.headers.get("Content-Length", "0"))
+                if (self.path != "/__save_probe"
+                        or self.headers.get("Origin") != origin or not 1 <= size <= 100_000):
+                    self.send_error(400)
+                    return
+                raw = self.rfile.read(size)
+                self.send_response(204)
+                self.end_headers()
+                received.put_nowait(raw)
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(
+                Handler, directory=self.reference)) as server:
+            origin = f"http://127.0.0.1:{server.server_port}"
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                args = [str(browser), "--headless", "--disable-background-networking",
+                        "--no-first-run", "--no-default-browser-check",
+                        f"--user-data-dir={self.temp / 'profile'}", origin + "/source-probe.html"]
+                with self.support.child(args, log=self.temp / "browser.log", cwd=self.temp):
+                    try:
+                        raw = received.get(timeout=20)
+                    except Empty:
+                        self.fail("archived browser Save/Load did not complete")
+            finally:
+                server.shutdown()
+                thread.join(timeout=3)
+        self.assertNotEqual(raw, b"error", "archived browser worker probe timed out")
+        document = json.loads(raw)
+        self.assertEqual(document["v"], 3)
+        self.assertEqual(document["capacity"], 6)
+        self.assertNotIn("commandReceipts", document)
+        browser_value = self.temp / "exported-browser-value.json"
+        browser_value.write_bytes(raw)
+        ordinary = classify(browser_value)[1]
+        self.assertNotIn("declared_browser_slot", ordinary)
+        code, annotated = classify(browser_value, "--browser-slot-value")
+        self.assertEqual(code, 0)
+        self.assertEqual(annotated["format"], "legacy_world_v3")
+        self.assertEqual(annotated["declared_browser_slot"], "simumonde-save-v1")
+        wrapper = self.temp / "export-wrapper.json"
+        wrapper.write_text(json.dumps({"simumonde-save-v1": raw.decode()}), encoding="utf-8")
+        self.assertEqual(classify(wrapper)[1]["disposition"], "extract_slot_value")
+
+
+if __name__ == "__main__":
+    unittest.main()

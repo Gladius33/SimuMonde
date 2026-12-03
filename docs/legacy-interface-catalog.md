@@ -45,9 +45,9 @@ Do not place the reference ZIP in Git.
 |---|---|
 | Standalone `World.serialize()` JSON v3 | Explicit bounded projections only. Use the [compatibility check](legacy-v3-compatibility.md) against the receiving layout. Treat other state as unmigrated. Neither re-export nor historical file equivalence is promised. |
 | Backend base checkpoint JSON v3 | Same World field inventory plus `commandReceipts`. Backend receipt history is not migrated. Resolving a snapshot and reconciling outstanding commands is separate from checking a JSON projection. |
-| v1 / v2 World JSON read branches | Present in archived deserializer; no Rust native import or compatibility promise. Not exercised by this probe. |
+| v1 / v2 World JSON read branches | The archived deserializer successfully reads bounded synthetic v1 and v2 envelopes in the separate classification audit. No Rust native import or compatibility promise. |
 | `.journal` JSON-lines delta chain | Not a standalone native import. An old base alone may omit still-authoritative deltas. Explicit [bounded pair replay](legacy-v3-compatibility.md#historical-base-plus-journal) can verify an uncompacted frozen v3 base and journal before the typed Central projection; do not treat records alone as a save. |
-| `.compact` compaction intent and save lock / temporary sidecars | Old recovery and coordination artifacts, not saves. Do not feed them to a native importer; no crash-recovery or compaction compatibility promise. Their behavior is not exercised by this probe. |
+| `.compact` compaction intent and save lock / temporary sidecars | Old recovery and coordination artifacts, not saves. Do not feed them to a native importer; no crash-recovery or compaction compatibility promise. The separate classification audit provokes real intent-synced and checkpoint-synced interruptions; phase observations are not repairs. |
 | HTTP v1 and its browser/module consumers | The native HTTP, rendering, command and receipt contracts are separate. Do not connect a historical client or serve a historical mod by assuming endpoints, payloads, and semantics match. Browser flow evidence lives in the [browser case map](historical-browser-case-map.md). |
 
 The remaining checks include response and request schema mapping per endpoint,
@@ -55,3 +55,50 @@ nested JSON-state representations and unexercised historical modes/recovery
 cases. No permission to drop a historical requirement is inferred from a TSV
 status; an explicitly approved scope change belongs in the V1 acceptance
 record, not in this verifier.
+
+## Read-only classification and observed recovery surface
+
+```sh
+python3 scripts/import-legacy-economy.py state.json --classify-legacy-source
+python3 scripts/import-legacy-economy.py exported-slot-value.json \
+  --classify-legacy-source --browser-slot-value
+```
+
+This classification does not require the Rust engine or Node, cannot read a
+live browser store, and does not execute a selected file, run journal replay,
+or publish anything. It reports no saved values, paths or hashes. Exit 0 means
+**candidate for typed checking**, not compatible, current or authenticated.
+Other dispositions exit 2. A raw browser value and a standalone World JSON
+can have the same envelope; the browser flag records the caller's declaration
+rather than inferring a source.
+
+| Surface | Evidence and classifier disposition |
+|---|---|
+| World v1 JSON | Archived `World.deserialize` with bounded v1 example without social/route columns reconstructs both decision/update clocks from saved time; missing classic column failed. `archived_reader_only`. The test establishes the v0.4.126 reader branch, not original v1 writer provenance. |
+| World v2 JSON | Same actual reader, with social columns retained and no route arrays; stored home coordinate restored and route count defaults to zero. Missing employer column failed. `archived_reader_only`. Not certification of a historical v2 writer or Rust migration. |
+| World v3 JSON | Actual serializer produces bounded known column envelope. A bare source without observed sidecars is a candidate for typed validation only; the classifier does not prove a detached copy is current. |
+| Browser `simumonde-save-v1` | Actual archived Chromium Save stores v3 World JSON in a clean localStorage slot under this key, then Load restores its six-resident world after a reset to four. The key is **not** payload version 1. An outer exported key/value wrapper is not World JSON; extract only the raw selected slot value outside this tool. |
+| Backend base v3 JSON | The authoritative backend adds `commandReceipts` to World v3. Classifier recognizes the receipt envelope after structural checks; actual legacy receipts are not migrated. |
+| Legacy `.journal` | The archived writer emitted ordered sparse/full records in the separate pair-replay test. A standalone journal shows recognizable record envelopes, not a valid or authoritative chain. A known v3 base with this sibling requires explicit verified replay. |
+| `.compact` before or after checkpoint publication | Genuine archived interruptions just after intent sync and checkpoint sync produced a frozen pending intent. The classifier reports raw base bytes matching the intent's `previous` or `next` digest and whether the raw journal matches; these are observations, not a choice between versions or permission to repair. Noncanonical or mismatched bytes can be unknown. All pending intents refuse import. |
+| `.lock` and `.new-&lt;pid&gt;` | Separate coordination/staging names, never candidate saves. Identifying a lock file alone does not establish an active writer. Classification of an associated base uses the existing nonblocking shared lock check where supported. No orphans are promoted. |
+| Native command envelope | Native v1/v2 magic is a routing hint only. The owning native command must verify its checksum/payload; the historical classifier does not. |
+
+The archive catalog and this audit now cover the listed envelope branches and
+two compaction phase offsets. **M01-03 remains open:** the evidence still needs
+an assertion-level request/response matrix for all in-scope HTTP endpoints
+(including failures, command receipt/replay and stream revisions), nested
+schema and option coverage for the supported save projections, documented
+dispositions for native-unsupported state and remaining historical recovery
+phases, and reviewed parity/approved differences. No full coverage is inferred
+from names, a SHA match or successful test-only synthetic branches.
+
+The separate audit can be reproduced with Node.js 24 and a pinned private
+archive outside Git. Set a sandboxed Chromium executable for the actual
+browser test:
+
+```sh
+SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
+SIMUMONDE_REFERENCE_BROWSER=/path/to/chromium \
+  python3 -m unittest discover -s scripts/tests -p test_classify_legacy_source.py
+```

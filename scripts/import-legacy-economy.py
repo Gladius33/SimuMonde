@@ -2,7 +2,9 @@
 """Read only the economic projection of a legacy World.serialize() v3 JSON."""
 import argparse
 from contextlib import contextmanager
+import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -185,6 +187,181 @@ def capture_legacy_pair(source, journal, verify_lock):
     if file_identity(source.lstat()) != identity or file_identity(sidecar.lstat()) != journal_identity:
         raise LegacyJournalError("legacy base or journal changed during replay")
     return decoded.stdout, raw.count(b"\n")
+
+
+class LegacySourceClassificationError(ValueError):
+    """The selected historical envelope cannot be classified safely."""
+
+
+CLASSIC_COLUMNS = set("x y goalX goalY health energy hunger jobs state agentIds wallet".split())
+SOCIAL_COLUMNS = set("homeX homeY social activity nextDecision lastUpdate employer hungerAcc energyAcc socialAcc".split())
+ROUTE_COLUMNS = set("routeCount routeCursor routeNodes workSeconds".split())
+ALL_COLUMNS = CLASSIC_COLUMNS | SOCIAL_COLUMNS | ROUTE_COLUMNS
+DIGEST = re.compile(r"[a-f0-9]{64}")
+
+
+def digest(value):
+    return type(value) is str and DIGEST.fullmatch(value) is not None
+
+
+def finite_number(value):
+    return ((type(value) is int and -MAX_SAFE <= value <= MAX_SAFE)
+            or (type(value) is float and math.isfinite(value)))
+
+
+def known_world_shape(document, version):
+    count = uint(document["capacity"], "capacity")
+    if not 1 <= count <= MAX_AGENTS:
+        raise LegacySourceClassificationError("legacy population is outside the classifier bound")
+    core_fields = ("time", "tickCount", "playerX", "playerY", "treasury", "food",
+                   "medicine", "production", "treated", "farmYield")
+    if not all(finite_number(document.get(field)) for field in core_fields):
+        raise LegacySourceClassificationError("legacy World is missing bounded numeric core fields")
+    columns = obj(document["arrays"], "arrays")
+    needed = CLASSIC_COLUMNS | (SOCIAL_COLUMNS if version >= 2 else set())
+    if version >= 3:
+        needed |= ROUTE_COLUMNS
+    if not needed <= columns.keys() <= ALL_COLUMNS:
+        raise LegacySourceClassificationError("resident columns do not match the declared legacy version")
+    for field in columns:
+        values = columns[field]
+        length = 12 * count if field == "routeNodes" else count
+        if not isinstance(values, list) or len(values) != length or not all(map(finite_number, values)):
+            raise LegacySourceClassificationError("resident column lengths or numeric values are invalid")
+    if "commandReceipts" in document:
+        receipts = sequence(document["commandReceipts"], "commandReceipts", 1024)
+        seen = set()
+        for row in receipts:
+            if (not isinstance(row, list) or len(row) != 3 or type(row[0]) is not str
+                    or re.fullmatch(r"[a-zA-Z0-9_-]{16,128}", row[0]) is None
+                    or row[0] in seen or not digest(row[1])
+                    or not isinstance(row[2], dict) or row[2].get("ok") is not True):
+                raise LegacySourceClassificationError("legacy receipt envelope is malformed")
+            seen.add(row[0])
+
+
+def observed_compaction_marker(info):
+    if len(info) > 1024:
+        raise LegacySourceClassificationError("legacy compaction marker exceeds its shape bound")
+    marker = parse_save(info)
+    if set(marker) != {"previous", "next", "journal"} or not all(map(digest, marker.values())):
+        raise LegacySourceClassificationError("legacy compaction marker shape is invalid")
+    return marker
+
+
+def classify_historical(source, browser_slot_value=False):
+    """Classify an envelope only. Do not execute it, replay records or migrate state."""
+    report = {"schema": "simumonde-legacy-source-classification-v1",
+              "proof": "envelope_and_local_sidecars_only"}
+    code = 2
+
+    def result(kind, disposition, reason, **observed):
+        report.update(format=kind, disposition=disposition, reason=reason, **observed)
+
+    try:
+        # This command reads the selected regular file and, for a known
+        # World envelope only, its exact standard companions. It never
+        # trusts a path recorded by input JSON or touches a live browser.
+        raw, identity = regular_input(source, "legacy classification input")
+        if file_identity(source.lstat()) != identity:
+            raise LegacySourceClassificationError("classification input changed during reading")
+        if browser_slot_value:
+            report["declared_browser_slot"] = "simumonde-save-v1"
+
+        if source.name.endswith(".compact"):
+            observed_compaction_marker(raw)
+            result("legacy_compaction_intent", "pending_compaction",
+                   "intent is not a checkpoint; classify the frozen base with its original companions")
+        elif source.name.endswith(".lock"):
+            result("legacy_writer_lock_marker", "not_a_save",
+                   "an advisory lock marker is not a save or proof that a writer is active")
+        elif re.search(r"\.new-[0-9]+$", source.name):
+            result("legacy_unpublished_stage", "not_a_published_save",
+                   "staged names are never promoted by the classifier")
+        elif source.name.endswith(".journal"):
+            if raw and not raw.endswith(b"\n"):
+                raise LegacySourceClassificationError("journal fragment has an incomplete line")
+            count = raw.count(b"\n")
+            if count > MAX_JOURNAL_RECORDS:
+                raise LegacySourceClassificationError("journal fragment exceeds the bounded record limit")
+            for line in raw.split(b"\n")[:-1]:
+                item = parse_save(line)
+                if (set(item) != {"seq", "prev", "delta", "hash"}
+                        or type(item["seq"]) is not int or item["seq"] < 1
+                        or not digest(item["prev"]) or not digest(item["hash"])
+                        or not isinstance(item["delta"], dict)):
+                    raise LegacySourceClassificationError("journal fragment has an invalid record envelope")
+            result("legacy_journal_fragment", "requires_base_and_verified_replay",
+                   "record shape is not chain verification; a journal alone is not a save", records=count)
+        elif raw[:8] in (b"SMCMIT01", b"SMCMIT02"):
+            result("native_command_checkpoint", "use_native_owner",
+                   "magic only; the native owning CLI must check payload, version and integrity",
+                   envelope_version=int(raw[6:8]))
+        else:
+            document = parse_save(raw)
+            if set(document) == {"simumonde-save-v1"}:
+                if type(document["simumonde-save-v1"]) is not str:
+                    raise LegacySourceClassificationError("browser export wrapper must hold a text slot value")
+                result("browser_storage_export_wrapper", "extract_slot_value",
+                       "the outer key is a browser export wrapper, not World JSON")
+            else:
+                version = document.get("v")
+                if type(version) is not int or version not in (1, 2, 3):
+                    raise LegacySourceClassificationError("unknown or absent World save version")
+                known_world_shape(document, version)
+                kind = f"legacy_world_v{version}"
+                if browser_slot_value and "commandReceipts" in document:
+                    raise LegacySourceClassificationError("declared browser slot value carries backend-only receipts")
+                if "commandReceipts" in document:
+                    report["backend_receipts_present"] = True
+
+                base = source.name
+                journal = source.with_name(base + ".journal")
+                intent = source.with_name(base + ".compact")
+                lock = source.with_name(base + ".lock")
+                with frozen_legacy_marker(lock) as verify_lock:
+                    if sidecar_exists(intent):
+                        intent_bytes, intent_id = regular_input(intent, "legacy compaction intent")
+                        marker = observed_compaction_marker(intent_bytes)
+                        base_hash = hashlib.sha256(raw).hexdigest()
+                        matching = [key for key in ("previous", "next") if base_hash == marker[key]]
+                        base_relation = "and_".join(matching) or "unknown"
+                        journal_relation = "absent"
+                        if sidecar_exists(journal):
+                            journal_bytes, journal_id = regular_input(journal, "legacy journal")
+                            journal_relation = ("matches" if hashlib.sha256(journal_bytes).hexdigest()
+                                                == marker["journal"] else "not_matched")
+                            if file_identity(journal.lstat()) != journal_id:
+                                raise LegacySourceClassificationError("legacy journal changed during classification")
+                        if file_identity(intent.lstat()) != intent_id:
+                            raise LegacySourceClassificationError("compaction marker changed during classification")
+                        result(kind, "pending_compaction", "the classifier never repairs or selects a compaction owner",
+                               raw_base_matches=base_relation, raw_journal_matches=journal_relation)
+                    elif version < 3:
+                        result(kind, "archived_reader_only",
+                               "recognized historical reader version; no native legacy importer for this version")
+                    elif sidecar_exists(journal):
+                        result(kind, "requires_verified_replay",
+                               "the selected base alone is not authoritative with a sibling journal")
+                    else:
+                        result(kind, "candidate_typed_compatibility_check",
+                               "no companion observed; envelope shape does not prove provenance or typed compatibility")
+                        code = 0
+                    verify_lock()
+                    if file_identity(source.lstat()) != identity:
+                        raise LegacySourceClassificationError("legacy base changed during classification")
+                    if code == 0 and (sidecar_exists(intent) or sidecar_exists(journal)):
+                        raise LegacySourceClassificationError("legacy sidecar appeared during classification")
+    except (LegacyJournalError, LegacySourceClassificationError) as error:
+        # Only fixed diagnostic vocabulary, never paths, identifiers or saved values.
+        result(report.get("format", "unclassified"), "refused", str(error))
+        code = 2
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        result("unclassified", "refused", "input is unavailable, malformed or outside the bounded envelope")
+        code = 2
+
+    print(json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(",", ":")))
+    return code
 
 
 def projection(doc):
@@ -557,8 +734,12 @@ def main():
                "--features legacy-full --bin simumonde-legacy-economy-import",
     )
     parser.add_argument("save", type=Path, help="legacy JSON (≤16 MiB), or native input for --advance-east")
-    parser.add_argument("--engine", type=Path, required=True, help="path to the compiled Rust importer")
+    parser.add_argument("--engine", type=Path, help="path to the compiled Rust importer (not needed for classification)")
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--classify-legacy-source", action="store_true",
+                       help="classify a historical file and its local recovery disposition without replay")
+    parser.add_argument("--browser-slot-value", action="store_true",
+                        help="declare that the selected file is the raw historical browser slot value")
     modes.add_argument("--seed-east", type=Path, metavar="NEW", help="create a fresh East native checkpoint")
     modes.add_argument("--advance-east", type=Path, metavar="NEW", help="advance an East checkpoint into a new file")
     modes.add_argument("--seed-regional-town", type=Path, metavar="NEW",
@@ -581,6 +762,17 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
+    if options.classify_legacy_source:
+        if (options.engine is not None or options.legacy_journal is not None
+                or options.known_layout is not None or options.fresh_local_counters
+                or options.clinic is not None or options.close_slot
+                or any(value is not None for value in advance_options)):
+            parser.error("--classify-legacy-source does not run the importer, replay or advance")
+        return classify_historical(options.save, options.browser_slot_value)
+    if options.browser_slot_value:
+        parser.error("--browser-slot-value requires --classify-legacy-source")
+    if options.engine is None:
+        parser.error("--engine is required for native importer modes")
     if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
     if bool(options.seed_regional_town or options.check_regional_town) != bool(options.known_layout):

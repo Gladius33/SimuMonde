@@ -225,3 +225,6 @@ native CLIs, use the same archive/binary test command as above with
 `-p test_import_legacy_journal.py`. The real historical producer writes a
 base and sparse/full records; replay produces native bytes identical to a
 direct live serializer snapshot, including after process restart.
+
+For envelope identification without replay or engine use, see the [read-only
+legacy source classifier](legacy-interface-catalog.md#read-only-classification-and-observed-recovery-surface).

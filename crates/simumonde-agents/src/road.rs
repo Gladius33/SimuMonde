@@ -58,6 +58,13 @@ pub struct RoadClosureCheckpoint {
     pub closed_edges: Vec<(u8, u8)>,
 }
 
+/// One temporary road-work edit. Endpoint direction is immaterial.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoadClosureEdit {
+    pub endpoints: (u8, u8),
+    pub closed: bool,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RoadRoute {
     pub count: u8,
@@ -185,12 +192,37 @@ impl RoadNetwork {
             }
             closed[i] = true;
         }
+        Ok(self.commit_closures(closed))
+    }
+
+    /// Apply sparse road-work edits as one graph change. Others are untouched.
+    /// Invalid or repeated undirected edges leave both closures and cached routes
+    /// unchanged; a valid no-op also keeps warm caches.
+    pub fn edit_closures(&mut self, edits: &[RoadClosureEdit]) -> Result<bool, RoadError> {
+        let mut closed = self.closed;
+        let mut seen = [false; ROAD_EDGES.len()];
+        for &RoadClosureEdit {
+            endpoints: (a, b),
+            closed: value,
+        } in edits
+        {
+            let i = edge_index(a, b).ok_or(RoadError::Edge)?;
+            if seen[i] {
+                return Err(RoadError::DuplicateEdge);
+            }
+            seen[i] = true;
+            closed[i] = value;
+        }
+        Ok(self.commit_closures(closed))
+    }
+
+    fn commit_closures(&mut self, closed: [bool; ROAD_EDGES.len()]) -> bool {
         if closed == self.closed {
-            return Ok(false);
+            return false;
         }
         self.closed = closed;
         self.paths = Default::default();
-        Ok(true)
+        true
     }
 
     pub fn any_closed(&self) -> bool {
@@ -417,6 +449,30 @@ mod cache_tests {
         assert_eq!(road.path(0, 0).unwrap(), vec![0]);
         assert!(road.set_closed(1, 0, false).unwrap());
         assert_eq!(road.path(0, 1).unwrap(), vec![0, 1]);
+    }
+
+    #[test]
+    fn batch_invalidates_warm_cache_only_on_real_change() {
+        let mut road = RoadNetwork::default();
+        road.path(1, 2).unwrap();
+        road.path(2, 1).unwrap();
+        let open = RoadClosureEdit {
+            endpoints: (1, 2),
+            closed: false,
+        };
+        let close = RoadClosureEdit {
+            closed: true,
+            ..open
+        };
+        assert_eq!(road.edit_closures(&[open]), Ok(false));
+        assert_eq!(
+            road.edit_closures(&[close, open]),
+            Err(RoadError::DuplicateEdge)
+        );
+        assert!(road.paths[1].get().is_some());
+        assert!(road.paths[2].get().is_some());
+        assert_eq!(road.edit_closures(&[close]), Ok(true));
+        assert!(road.paths.iter().all(|row| row.get().is_none()));
     }
 
     #[test]

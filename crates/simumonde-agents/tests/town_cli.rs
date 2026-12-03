@@ -115,3 +115,68 @@ fn invalid_operation_and_second_initialize_never_reset_the_destination() {
     }
     assert_eq!(fs::read_dir(&temp.0).unwrap().count(), 1);
 }
+
+#[test]
+fn single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_after_restart() {
+    let temp = Temp::new();
+    let path = temp.0.join("town");
+    run("init", &path, &[]);
+    let original = fs::read(&path).unwrap();
+    let initial = run("capacity", &path, &[]);
+    assert!(
+        initial.contains(r#""capacity":{"workplace":20,"central-market":20,"east-market":20}"#)
+    );
+    assert_eq!(fs::read(&path).unwrap(), original);
+    for invalid in [
+        vec!["workplace=close", "central-market=close", "unknown=reset"],
+        vec!["workplace=close", "central-market=close", "workplace=reset"],
+        vec!["workplace=close", "central-market=invalid"],
+    ] {
+        let rejected = invoke("capacity", &path, &invalid);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), original);
+    }
+    let closed = run(
+        "capacity",
+        &path,
+        &["workplace=close", "central-market=close"],
+    );
+    assert_eq!(
+        closed,
+        concat!(
+            r#"{"tick":1,"sim_time_s":28800,"capacity":{"workplace":0,"central-market":0,"east-market":20},"released_workers":[1],"cancelled_waiters":{"central-market":1,"east-market":0}}"#,
+            "\n"
+        )
+    );
+    let closed_file = fs::read(&path).unwrap();
+    let loaded = run("capacity", &path, &[]);
+    assert!(loaded.contains(
+        r#""capacity":{"workplace":0,"central-market":0,"east-market":20},"released_workers":[]"#
+    ));
+    assert_eq!(fs::read(&path).unwrap(), closed_file);
+    let first = run("advance", &path, &["1"]);
+    assert!(first.contains(r#""central":{"stock":1,"sales":0,"cash":0,"waiting":0}"#));
+    assert!(first.contains(r#"{"id":1,"workplace":0,"activity":4,"x":1792.0687"#));
+    let rerouted = run("advance", &path, &["9"]);
+    assert!(
+        rerouted.contains(
+            r#""east":{"stock":0,"sales":1,"cash":3,"waiting":0},"household_transfers":3"#
+        )
+    );
+    assert!(rerouted.contains(r#""central":{"stock":1,"sales":0,"cash":0,"waiting":0}"#));
+
+    let reopened = run(
+        "capacity",
+        &path,
+        &["workplace=reset", "central-market=open"],
+    );
+    assert!(reopened.starts_with(r#"{"tick":11,"sim_time_s":"#));
+    assert!(
+        reopened.contains(r#""capacity":{"workplace":20,"central-market":20,"east-market":20}"#)
+    );
+    assert_eq!(run("capacity", &path, &[]), reopened);
+    assert!(
+        run("status", &path, &[]).contains(r#""east":{"stock":0,"sales":1,"cash":3,"waiting":0}"#)
+    );
+}

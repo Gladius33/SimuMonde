@@ -19,14 +19,16 @@ mod town {
     use simumonde_agents::decision::Activity;
     use simumonde_agents::decision_transaction::{DecisionPlaces, Place};
     use simumonde_agents::food_queue::{FoodAid, FoodMarket, FoodQueue};
-    use simumonde_agents::mobility::{DecisionFrame, HouseholdMarketOutlet, MobilityWorld};
-    use simumonde_agents::occupancy::Rectangle;
+    use simumonde_agents::mobility::{
+        DecisionFrame, HouseholdMarketOutlet, HouseholdTownCapacityReport, MobilityWorld,
+    };
+    use simumonde_agents::occupancy::{CapacityChange, Rectangle};
     use simumonde_agents::road::RoadNetwork;
     use std::fs;
     use std::io::{self, Write};
     use std::path::{Path, PathBuf};
 
-    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town advance <checkpoint> <steps:1..64>";
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -204,6 +206,45 @@ mod town {
                 .map_err(fail)
         }
 
+        fn capacity(
+            &mut self,
+            edits: &[CapacityChange],
+        ) -> Result<HouseholdTownCapacityReport, String> {
+            self.world
+                .edit_household_town_capacities(
+                    &self.workplaces,
+                    outlets(&mut self.markets, &mut self.queues),
+                    edits,
+                )
+                .map_err(fail)
+        }
+
+        fn output_capacity(&self, report: &HouseholdTownCapacityReport) -> Result<(), String> {
+            let mobility = self.world.mobility();
+            let limits = (0..BUILDINGS.len())
+                .map(|building| {
+                    mobility
+                        .occupancy()
+                        .building_load(building)
+                        .map(|load| load.capacity)
+                        .ok_or("missing configured building")
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            let ids = mobility.population().agent_ids();
+            let released = report
+                .released_workers
+                .iter()
+                .map(|&slot| ids.get(slot).copied().ok_or("unknown released resident"))
+                .collect::<Result<Vec<_>, _>>()?;
+            let mut output = io::stdout().lock();
+            writeln!(
+                output,
+                r#"{{"tick":{},"sim_time_s":{},"capacity":{{"workplace":{},"central-market":{},"east-market":{}}},"released_workers":{:?},"cancelled_waiters":{{"central-market":{},"east-market":{}}}}}"#,
+                self.world.tick(), self.world.time(), limits[0], limits[1], limits[2],
+                released, report.cancelled_waiters[0], report.cancelled_waiters[1],
+            ).and_then(|()| output.flush()).map_err(fail)
+        }
+
         fn step(&mut self, elapsed: f64) -> Result<(), String> {
             self.world
                 .step_household_town(
@@ -302,6 +343,28 @@ mod town {
         Err("cannot allocate a town staging directory".into())
     }
 
+    fn capacity_change(value: &std::ffi::OsStr) -> Result<CapacityChange, String> {
+        let (building, action) = value
+            .to_str()
+            .and_then(|value| value.split_once('='))
+            .ok_or("use <building>=<close|open|reset>")?;
+        let place = match building {
+            "workplace" => 0,
+            "central-market" => 1,
+            "east-market" => 2,
+            _ => return Err(format!("unknown capacity target: {building}")),
+        };
+        match action {
+            "close" => Ok(CapacityChange::Set { place, limit: 0 }),
+            "open" => Ok(CapacityChange::Set {
+                place,
+                limit: BUILDINGS[place].1,
+            }),
+            "reset" => Ok(CapacityChange::Reset { place }),
+            _ => Err("capacity action must be close, open or reset".into()),
+        }
+    }
+
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         match args.as_slice() {
@@ -315,6 +378,25 @@ mod town {
                 town.output()
             }
             [command, file] if command == "status" => Town::load(Path::new(file))?.output(),
+            [command, file, edits @ ..] if command == "capacity" => {
+                if edits.len() > BUILDINGS.len() {
+                    return Err("at most three distinct capacity targets are allowed".into());
+                }
+                let changes = edits
+                    .iter()
+                    .map(|value| capacity_change(value))
+                    .collect::<Result<Vec<_>, _>>()?;
+                let path = Path::new(file);
+                let mut town = Town::load(path)?;
+                let report = if changes.is_empty() {
+                    HouseholdTownCapacityReport::default()
+                } else {
+                    let updated = town.capacity(&changes)?;
+                    town.save(path)?;
+                    updated
+                };
+                town.output_capacity(&report)
+            }
             [command, file, action] if command == "workplace" => {
                 let capacity = match action.to_str() {
                     Some("open") => 20,

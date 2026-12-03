@@ -7,7 +7,9 @@ mod observer_command;
 mod road_command;
 mod timing;
 use crate::mobility::{MobilityWorld, NavigationFileError, ScheduleError, Weather};
-use crate::mobility_observation::observe_mobility;
+use crate::mobility_observation::{
+    VISIBLE_FRAME_LIMIT, observe_mobility, observe_visible_mobility,
+};
 use crate::occupancy::Rectangle;
 use crate::road::RoadNetwork;
 pub use checkpoint_preview::{
@@ -174,6 +176,15 @@ impl NavigationSession {
             clock,
             frame: observe_mobility(&world),
         })
+    }
+
+    /// Read only the published observer's bounded visible projection.
+    pub fn visible_frame(&self, limit: usize) -> Result<ObservationFrame, NavigationSessionError> {
+        if !(1..=VISIBLE_FRAME_LIMIT).contains(&limit) {
+            return Err(NavigationSessionError::InvalidSetup);
+        }
+        let (world, _, _) = decode(&self.setup, self.session.state())?;
+        observe_visible_mobility(&world, limit).ok_or(NavigationSessionError::InvalidSetup)
     }
 
     /// Publish the current state and a save receipt without stepping or

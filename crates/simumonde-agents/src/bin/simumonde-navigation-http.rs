@@ -890,7 +890,14 @@ mod server {
             }
             ("GET", "/timing") => Err(Problem::Invalid),
             ("GET", _) if visible_frame.is_some() => {
-                if length.unwrap_or_default() != 0 {
+                if let Some(count) = length.filter(|&count| count != 0) {
+                    if count <= BODY_LIMIT {
+                        // Consume a bounded malformed body before the response, so
+                        // closing with unread bytes does not discard the rejection.
+                        let mut discarded = [0; BODY_LIMIT];
+                        io.read_exact(&mut discarded[..count])
+                            .map_err(|_| Problem::Invalid)?;
+                    }
                     return Err(Problem::Invalid);
                 }
                 let limit =

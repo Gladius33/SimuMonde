@@ -1,4 +1,7 @@
 //! An independent deterministic core workload, with no World or module model.
+#[path = "support/scenario_causal.rs"]
+mod causal;
+
 use simumonde_core::command_checkpoint::{self, CommandSession};
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::rng::LegacyRng;
@@ -15,7 +18,7 @@ const COMMAND: &[u8; 8] = b"SMSCMD01";
 const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy)]
 enum Operation {
@@ -120,10 +123,17 @@ impl Registers {
             }
         };
         self.tick = tick;
-        events.push(format!(
-            r#"{{"tick":{tick},"instruction":{index},"op":"{}","register":{},"value":"{value}","rng_state":{}}}"#,
-            instruction.op.name(), instruction.reg, self.rng.state(),
-        ));
+        events.push(
+            causal::StepEvent {
+                tick,
+                index: index as u8,
+                op: instruction.op,
+                register: instruction.reg,
+                value: *value,
+                rng_state: self.rng.state(),
+            }
+            .json(),
+        );
         Ok(())
     }
 }
@@ -388,6 +398,30 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
             };
             let response = std::str::from_utf8(&response).map_err(fail)?;
             Ok(format!(r#"{{"outcome":"{outcome}","result":{response}}}"#))
+        }
+        [op, checkpoint, new_trace, stream] if op == "export-causal" => {
+            let stream = stream
+                .to_str()
+                .filter(|value| {
+                    !value.is_empty()
+                        && value.len() <= 20
+                        && value.bytes().all(|b| b.is_ascii_digit())
+                })
+                .and_then(|value| value.parse::<u64>().ok())
+                .filter(|&value| value != 0)
+                .ok_or("stream ID must be a positive unsigned 64-bit integer")?;
+            causal::export(Path::new(checkpoint), Path::new(new_trace), stream)
+        }
+        [op, path] if op == "replay-causal" => causal::replay(Path::new(path), None),
+        [op, path, subscription] if op == "replay-causal" => {
+            let subscription = subscription
+                .to_str()
+                .and_then(Operation::from_name)
+                .ok_or("incompatible scenario capability")?;
+            causal::replay(Path::new(path), Some(subscription))
+        }
+        [op, checkpoint, trace] if op == "verify-causal" => {
+            causal::verify(Path::new(checkpoint), Path::new(trace))
         }
         _ => Err(USAGE.to_owned()),
     }

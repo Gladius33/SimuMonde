@@ -48,3 +48,34 @@ Register values are emitted as decimal JSON strings to preserve their
 full precision. Initialization refuses existing paths. Use a single local
 writer and a filesystem supporting hard links for no-clobber creation.
 The checkpoint is checksummed, not authenticated or a power-loss guarantee.
+
+## Export and verify causal events
+
+The state and receipts file above is still the only authority. Export a
+new, immutable versioned causal projection and consume it independently:
+
+```sh
+"$cli" export-causal scenario.bin scenario-causes.bin 873
+"$cli" replay-causal scenario-causes.bin
+"$cli" replay-causal scenario-causes.bin draw
+"$cli" verify-causal scenario.bin scenario-causes.bin
+```
+
+Choose a positive stream ID for the exported artifact. The export only
+contains committed tick events from the retained receipts, in order; a
+retry, a failed command or a successful zero-tick call adds none.
+The fixed-step tick is also expressed in exact integer nanoseconds.
+Event subjects 1–4 correspond to registers 0–3. Each event points to the
+previous retained event in this sequential workload, not an inferred
+causal dependency between unrelated models.
+
+The capability contract is producer 1, kinds 1–5 for set, add, multiply,
+draw and require. A consumer can replay all events or one of those
+kinds. Replay returns the original canonical event results; it executes
+no operations. Verification independently regenerates the projection
+from the current checkpoint's retained receipts and compares exact
+events, clocks, causal references and capability declarations. Export
+refuses to overwrite a path. If the scenario has advanced or retained its
+history no longer reaches the same events, export a new artifact.
+The core trace limit is 4,096 events. This is observation replay, not
+another command journal, authentication or an external module capability host.

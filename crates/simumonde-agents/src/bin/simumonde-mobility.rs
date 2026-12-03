@@ -32,7 +32,7 @@ mod demo {
     use std::io::Write;
     use std::path::Path;
 
-    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON.";
+    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON.";
     const SEED: u32 = 1;
     const AGENTS: usize = 4;
     const STEP: f64 = 0.125;
@@ -57,7 +57,13 @@ mod demo {
         if let [command, ..] = args
             && matches!(
                 command.to_str(),
-                Some("session-init" | "session-status" | "session-advance")
+                Some(
+                    "session-init"
+                        | "session-status"
+                        | "session-advance"
+                        | "session-road"
+                        | "session-route"
+                )
             )
         {
             return session_command(args, output);
@@ -159,6 +165,14 @@ mod demo {
         Ok((setup, start))
     }
 
+    fn road_node(input: &OsString) -> Result<u8, &'static str> {
+        input
+            .to_str()
+            .filter(|value| !value.is_empty() && value.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|value| value.parse::<u8>().ok())
+            .ok_or("road node must be an integer in 0..=255")
+    }
+
     fn session_command(args: &[OsString], mut output: impl Write) -> Result<(), String> {
         let (setup, start) = scenario()?;
         let mut reply = Vec::new();
@@ -215,6 +229,41 @@ mod demo {
                     result.ticks, result.world_tick
                 )
                 .map_err(fail)?;
+            }
+            [command, path, key, a, b, action] if command == "session-road" => {
+                let key = key.to_str().ok_or("receipt key must be ASCII")?;
+                let (a, b) = (road_node(a)?, road_node(b)?);
+                let closed = match action.to_str() {
+                    Some("close") => true,
+                    Some("open") => false,
+                    _ => return Err("road action must be close or open".to_owned()),
+                };
+                let mut session = NavigationSession::open(Path::new(path), setup).map_err(fail)?;
+                let (outcome, result) = match session.edit_road(key, a, b, closed).map_err(fail)? {
+                    CommandOutcome::Applied(result) => ("applied", result),
+                    CommandOutcome::Replayed(result) => ("replayed", result),
+                };
+                writeln!(reply, r#"{{"outcome":"{outcome}","edge":[{},{}],"closed":{},"changed":{},"replanned":{},"world_tick":{}}}"#,
+                    result.endpoints.0, result.endpoints.1, result.closed, result.changed, result.replanned, result.world_tick)
+                    .map_err(fail)?;
+            }
+            [command, path, from, to] if command == "session-route" => {
+                let (from, to) = (road_node(from)?, road_node(to)?);
+                let session = NavigationSession::open(Path::new(path), setup).map_err(fail)?;
+                let status = session.observe_road(from, to).map_err(fail)?;
+                write!(
+                    reply,
+                    r#"{{"world_tick":{},"closed_edges":["#,
+                    status.world_tick
+                )
+                .map_err(fail)?;
+                for (i, (a, b)) in status.closed_edges.iter().enumerate() {
+                    if i != 0 {
+                        reply.push(b',');
+                    }
+                    write!(reply, "[{a},{b}]").map_err(fail)?;
+                }
+                writeln!(reply, r#"],"route":{:?}}}"#, status.route).map_err(fail)?;
             }
             _ => return Err(USAGE.to_owned()),
         }

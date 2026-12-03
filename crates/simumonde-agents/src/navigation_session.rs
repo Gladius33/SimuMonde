@@ -1,10 +1,12 @@
 //! Single-writer native navigation owner. Each receipt, scheduler state and
 //! actual MobilityWorld state share one checkpoint. Omits services, economy,
 //! social/behaviour, rendering/UI and legacy World compatibility.
+mod road_command;
 use crate::mobility::{MobilityWorld, NavigationFileError, ScheduleError};
 use crate::mobility_observation::observe_mobility;
 use crate::occupancy::Rectangle;
 use crate::road::RoadNetwork;
+pub use road_command::{RoadCommandReply, RoadObservation};
 use simumonde_core::command_checkpoint::{CheckpointError, CommandSession};
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::render_frame::ObservationFrame;
@@ -39,6 +41,7 @@ pub enum NavigationSessionError {
     Checkpoint(CheckpointError),
     Navigation(NavigationFileError),
     World(ScheduleError),
+    Road(crate::road::RoadError),
     Clock(Error),
     InvalidState,
     InvalidSetup,

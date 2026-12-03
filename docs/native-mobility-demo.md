@@ -73,3 +73,24 @@ elapsed time for a retained key returns an error. The fixture runs at
 not run overlapping writers on the same session; receipt history is
 bounded. The session file is not interchangeable with `save` or
 `resume-file`, and does not include other simulation domains.
+
+### Close and reopen a real road
+
+On the same receipt-bearing navigation file:
+
+```text
+simumonde-mobility session-route demo.session 1 2
+simumonde-mobility session-road demo.session navigation-road-01 1 2 close
+simumonde-mobility session-route demo.session 1 2
+simumonde-mobility session-road demo.session navigation-road-02 1 2 open
+simumonde-mobility session-route demo.session 1 2
+```
+
+The graph changes the direct 1→2 route to 1→6→7→2 and restores the
+direct route on reopening. These operations do not consume simulation
+time, and the closure plus receipt persist together. An old closure
+receipt returns its original result after reopening without closing the
+road again. Endpoint order is immaterial for the edit; route queries
+retain direction. This covers the road state transition of the
+historical browser scenario, not its remote/frontend assertions or
+the rest of the historical renderer.

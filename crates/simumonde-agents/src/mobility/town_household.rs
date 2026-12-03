@@ -1,0 +1,344 @@
+//! One scheduled owner for ordinary workplace and two-market household behavior.
+
+use super::{
+    DecisionFrame, HouseholdMarketCheckpointError, HouseholdMarketOutlet,
+    HouseholdTwoMarketCheckpoint, MobilityTick, MobilityWorld, ScheduleError,
+};
+use crate::food_queue::{FoodAid, FoodReport};
+
+pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 1;
+
+#[derive(Debug, Clone)]
+pub struct HouseholdTownCheckpoint {
+    pub version: u16,
+    /// Owns the sole clock, population, jobs, routes, admission, cash and aid.
+    pub markets: HouseholdTwoMarketCheckpoint,
+    /// Ordered by the same validated resident IDs as the shared population.
+    pub workplaces: Vec<Option<usize>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HouseholdTownError {
+    Version,
+    Workplaces,
+    Markets(HouseholdMarketCheckpointError),
+}
+
+impl MobilityWorld {
+    /// Resolve actual workplace availability and reachable food destinations,
+    /// move each scheduled resident once, then serve both real market queues.
+    /// Operator assignments and external non-work/non-food frame inputs must
+    /// be supplied by the caller. No payroll or external journal is written.
+    pub fn step_household_town(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        workplaces: &[Option<usize>],
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut FoodAid,
+    ) -> Result<(MobilityTick, [FoodReport; 2]), ScheduleError> {
+        let derived = self.workplace_frames(frames, workplaces)?;
+        self.step_with_household_markets(real_seconds, speed, &derived, outlets, aid)
+    }
+
+    /// Capture one compatible workplace and two-market continuation. No
+    /// independently dated workplace or market snapshots are composed.
+    pub fn household_town_checkpoint(
+        &self,
+        workplaces: &[Option<usize>],
+        outlets: &[HouseholdMarketOutlet<'_>; 2],
+        aid: &FoodAid,
+    ) -> Result<HouseholdTownCheckpoint, HouseholdTownError> {
+        self.workplace_places(workplaces)
+            .map_err(|_| HouseholdTownError::Workplaces)?;
+        let markets = self
+            .household_two_market_checkpoint(outlets, aid)
+            .map_err(HouseholdTownError::Markets)?;
+        Ok(HouseholdTownCheckpoint {
+            version: HOUSEHOLD_TOWN_CHECKPOINT_VERSION,
+            markets,
+            workplaces: workplaces.to_vec(),
+        })
+    }
+
+    /// Restore the receiving town slice with exactly matching layout and market
+    /// bindings, then return its original workplace assignments. Invalid
+    /// operator data is rejected before the atomic shared owner restore.
+    pub fn restore_household_town_checkpoint(
+        &mut self,
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut FoodAid,
+        saved: &HouseholdTownCheckpoint,
+    ) -> Result<Vec<Option<usize>>, HouseholdTownError> {
+        if saved.version != HOUSEHOLD_TOWN_CHECKPOINT_VERSION {
+            return Err(HouseholdTownError::Version);
+        }
+        self.workplace_places(&saved.workplaces)
+            .map_err(|_| HouseholdTownError::Workplaces)?;
+        self.restore_household_two_market_checkpoint(outlets, aid, &saved.markets)
+            .map_err(HouseholdTownError::Markets)?;
+        Ok(saved.workplaces.clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::LegacyPopulation;
+    use crate::decision::Activity;
+    use crate::decision_transaction::{DecisionPlaces, Place};
+    use crate::food_queue::{FoodMarket, FoodQueue};
+    use crate::mobility::Mobility;
+    use crate::occupancy::Rectangle;
+    use crate::road::RoadNetwork;
+
+    const PARK: Place = Place {
+        x: 950.0,
+        y: 265.0,
+        width: 205.0,
+        height: 160.0,
+    };
+    const FRAME: DecisionFrame = DecisionFrame {
+        places: DecisionPlaces {
+            workplace: None,
+            clinic: None,
+            food: None,
+            park: PARK,
+            has_admission_request: false,
+            alternative_market_exists: false,
+            selected_market_changed: false,
+        },
+        current_market: PARK,
+        market_open: false,
+        market_has_stock: false,
+        market_accessible: false,
+        food_waiting: false,
+    };
+    const ASSIGNMENTS: [Option<usize>; 2] = [Some(0), Some(1)];
+
+    struct Accounts {
+        primary: FoodMarket,
+        alternate: FoodMarket,
+        a: FoodQueue,
+        b: FoodQueue,
+        aid: FoodAid,
+    }
+
+    impl Accounts {
+        fn new() -> Self {
+            let market = FoodMarket {
+                stock: 1,
+                price: 3,
+                cash: 0,
+                sales: 0,
+                ledger_seq: 0,
+            };
+            Self {
+                primary: market,
+                alternate: market,
+                a: FoodQueue::default(),
+                b: FoodQueue::default(),
+                aid: FoodAid {
+                    treasury: 0,
+                    spent: 0,
+                    household_transfers: 0,
+                },
+            }
+        }
+
+        fn bind(&mut self) -> ([HouseholdMarketOutlet<'_>; 2], &mut FoodAid) {
+            (
+                [
+                    HouseholdMarketOutlet {
+                        building: 1,
+                        market: &mut self.primary,
+                        queue: &mut self.a,
+                    },
+                    HouseholdMarketOutlet {
+                        building: 2,
+                        market: &mut self.alternate,
+                        queue: &mut self.b,
+                    },
+                ],
+                &mut self.aid,
+            )
+        }
+
+        fn step(
+            &mut self,
+            world: &mut MobilityWorld,
+            dt: f64,
+            workplaces: &[Option<usize>],
+        ) -> (MobilityTick, [FoodReport; 2]) {
+            let (outlets, aid) = self.bind();
+            world
+                .step_household_town(dt, 1.0, &[FRAME; 2], workplaces, outlets, aid)
+                .unwrap()
+        }
+    }
+
+    fn observe(world: &MobilityWorld, a: &Accounts) -> [f64; 19] {
+        let p = world.mobility.population();
+        [
+            world.tick() as f64,
+            world.time(),
+            f64::from(p.activity[0]),
+            f64::from(p.goal_x[0]),
+            f64::from(p.goal_y[0]),
+            f64::from(p.x[0]),
+            f64::from(p.y[0]),
+            f64::from(p.hunger[0]),
+            f64::from(p.hunger[1]),
+            f64::from(p.wallet[0]),
+            f64::from(p.wallet[1]),
+            f64::from(p.household_bond(0).unwrap()),
+            (a.primary.sales + a.alternate.sales) as f64,
+            a.aid.household_transfers as f64,
+            a.primary.stock as f64,
+            a.primary.cash as f64,
+            a.alternate.stock as f64,
+            a.alternate.cash as f64,
+            p.next_decision[0],
+        ]
+    }
+
+    #[test]
+    fn v04126_closed_workplace_and_live_fifo_resume_in_one_town_owner() {
+        let buildings = [
+            (
+                Rectangle {
+                    x: 420.0,
+                    y: 340.0,
+                    width: 200.0,
+                    height: 130.0,
+                },
+                20,
+            ),
+            (
+                Rectangle {
+                    x: 830.0,
+                    y: 850.0,
+                    width: 190.0,
+                    height: 120.0,
+                },
+                20,
+            ),
+            (
+                Rectangle {
+                    x: 1800.0,
+                    y: 780.0,
+                    width: 190.0,
+                    height: 120.0,
+                },
+                20,
+            ),
+        ];
+        let mut p = LegacyPopulation::new(2, 1).unwrap();
+        p.x.copy_from_slice(&[1790.0, 900.0]);
+        p.y.copy_from_slice(&[840.0, 910.0]);
+        p.goal_x.copy_from_slice(&[500.0, 900.0]);
+        p.goal_y.copy_from_slice(&[400.0, 910.0]);
+        p.route_count.fill(0);
+        p.route_cursor.fill(0);
+        p.activity
+            .copy_from_slice(&[Activity::Work as u8, Activity::Food as u8]);
+        p.jobs.copy_from_slice(&[1, 3]);
+        p.hunger.copy_from_slice(&[80, 52]);
+        p.health.fill(100);
+        p.energy.fill(60);
+        p.social.fill(20);
+        p.wallet.copy_from_slice(&[0, 8]);
+        p.next_decision.fill(29_800.0);
+        let mut live = MobilityWorld::from_initial_mobility(
+            Mobility::new(p, RoadNetwork::default(), &buildings).unwrap(),
+        );
+        live.set_observer([1790.0, 840.0]).unwrap();
+        let mut control = Accounts::new();
+        let (_, reports) = control.step(&mut live, 0.0, &ASSIGNMENTS);
+        assert!(reports.iter().all(|report| report.served.is_empty()));
+        assert_eq!(control.a.waiting().get(&1), Some(&28_800.0));
+        assert_eq!(live.set_workplace_capacity(0, 0, &ASSIGNMENTS), Ok(1));
+
+        let (outlets, aid) = control.bind();
+        let saved = live
+            .household_town_checkpoint(&ASSIGNMENTS, &outlets, aid)
+            .unwrap();
+        let mut receiving = MobilityWorld::new(2, 315, RoadNetwork::default(), &buildings).unwrap();
+        let mut fresh = Accounts::new();
+        let original = (fresh.primary, fresh.alternate, fresh.aid);
+        let initial_wallet = receiving.mobility.population().wallet().to_vec();
+        let mut invalid = saved.clone();
+        invalid.workplaces[1] = Some(3);
+        let (outlets, aid) = fresh.bind();
+        assert_eq!(
+            receiving.restore_household_town_checkpoint(outlets, aid, &invalid),
+            Err(HouseholdTownError::Workplaces)
+        );
+        assert_eq!(
+            (
+                receiving.tick(),
+                receiving
+                    .mobility
+                    .occupancy()
+                    .building_load(0)
+                    .unwrap()
+                    .capacity
+            ),
+            (0, 20)
+        );
+        assert_eq!(receiving.mobility.population().wallet(), initial_wallet);
+        assert_eq!((fresh.primary, fresh.alternate, fresh.aid), original);
+        assert!(fresh.a.waiting().is_empty());
+
+        let (outlets, aid) = fresh.bind();
+        let assignments = receiving
+            .restore_household_town_checkpoint(outlets, aid, &saved)
+            .unwrap();
+        assert_eq!(assignments, ASSIGNMENTS);
+        assert_eq!(
+            receiving
+                .mobility
+                .occupancy()
+                .building_load(0)
+                .unwrap()
+                .capacity,
+            0
+        );
+        assert_eq!(fresh.a.waiting(), control.a.waiting());
+        let fixture = include_str!("../../../../fixtures/household-town-v0.4.126.tsv");
+        let archive = |phase: &str| {
+            fixture
+                .lines()
+                .skip(1)
+                .filter_map(|line| line.split_once('\t'))
+                .find(|(name, _)| *name == phase)
+                .unwrap()
+                .1
+                .split('\t')
+                .map(|column| column.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(observe(&receiving, &fresh).as_slice(), archive("close"));
+        for i in 1..=11 {
+            let actual = fresh.step(&mut receiving, 0.2, &assignments);
+            assert_eq!(actual, control.step(&mut live, 0.2, &ASSIGNMENTS));
+            assert_eq!(fresh.a.waiting(), control.a.waiting());
+            assert_eq!(fresh.b.waiting(), control.b.waiting());
+            let record = observe(&receiving, &fresh);
+            assert_eq!(record, observe(&live, &control));
+            if [1, 10, 11].contains(&i) {
+                assert_eq!(record.as_slice(), archive(&format!("step{i}")));
+            }
+            if i == 1 {
+                assert_eq!(actual.1[0].served, [1]);
+            } else if i == 10 {
+                assert_eq!(actual.1[1].served, [0]);
+            } else {
+                assert!(actual.1.iter().all(|report| report.served.is_empty()));
+            }
+        }
+        assert_eq!((fresh.primary.sales, fresh.alternate.sales), (1, 1));
+        assert_eq!(fresh.aid.household_transfers, 3);
+    }
+}

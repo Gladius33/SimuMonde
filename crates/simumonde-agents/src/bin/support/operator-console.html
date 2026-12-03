@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cDzzKNpC4Ewm/LqaSw0jSpq+8PtNxZ9gQAQA/DawC5g='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0vthauSKsxmEoBhO4K54wSSRXEx8dlSEeC2uZy4QNB8='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -27,13 +27,16 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <dt>Pas simulé</dt><dd id="tick">—</dd>
 <dt>Temps simulé</dt><dd id="time">—</dd>
 <dt>Temps en attente</dt><dd id="debt">—</dd>
+<dt>Météo</dt><dd id="weather-label">—</dd>
 <dt>Vitesse</dt><dd id="rate">—</dd>
 </dl>
 <fieldset>
 <legend>Commandes de la session</legend>
 <div class="controls">
 <label>Vitesse <select id="speed" disabled><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select></label>
-<button id="apply-speed" disabled>Appliquer</button>
+<button id="apply-speed" disabled>Appliquer la vitesse</button>
+<label>Météo <select id="weather" disabled><option value="clair">Clair</option><option value="nuageux">Nuageux</option><option value="pluie">Pluie</option></select></label>
+<button id="apply-weather" disabled>Appliquer la météo</button>
 <button id="pause" disabled>Mettre en pause</button>
 <button id="resume" disabled>Reprendre</button>
 <button id="advance" disabled>Avancer (100 ms)</button>
@@ -74,6 +77,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     function controls() {
         const unavailable = busy || !status || Boolean(pending);
         node('speed').disabled = unavailable;
+        node('weather').disabled = unavailable;
+        node('apply-weather').disabled = unavailable;
         node('apply-speed').disabled = unavailable;
         node('pause').disabled = unavailable || status.paused;
         node('resume').disabled = unavailable || !status.paused;
@@ -98,12 +103,15 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             if (clock.world_tick === agents.world_tick) break;
             if (attempt === 2) throw Error('Le monde change. Actualisez pour réessayer.');
         }
+        const weather = await read('/weather');
         status = clock;
         page = agents;
         node('state').textContent = clock.paused ? 'En pause' : 'En marche';
         node('tick').textContent = String(clock.world_tick);
         node('time').textContent = number.format(clock.sim_time_s) + ' s';
         node('debt').textContent = number.format(clock.debt_ms) + ' ms';
+        node('weather-label').textContent = weather.weather;
+        node('weather').value = weather.weather;
         node('rate').textContent = '×' + clock.speed;
         node('speed').value = String(clock.speed);
         node('population').textContent = 'Agents ' + agents.first_id + ' à ' +
@@ -160,6 +168,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    node('apply-weather').addEventListener('click', () => command('/weather', 'weather', node('weather').value));
     node('apply-speed').addEventListener('click', () => command('/speed', 'speed', node('speed').value));
     node('pause').addEventListener('click', () => command('/pause', 'pause'));
     node('resume').addEventListener('click', () => command('/resume', 'pause'));

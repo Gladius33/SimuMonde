@@ -50,12 +50,16 @@ try {
     execFileSync(executable('simumonde-mobility'),
         ['session-init', path, '--population', '250'], {timeout: 8000, stdio: 'ignore'});
     const before = await readFile(path);
-    const server = start(executable('simumonde-navigation-http'),
-        [path, '0', '--population', '250', '--operator-console']);
-    let address = '';
-    server.stdout.setEncoding('ascii').on('data', chunk => { address += chunk; });
-    const base = await until(() => /^127[.]0[.]0[.]1:[1-9][0-9]{0,4}\r?\n$/.test(address)
-        && ('http://' + address.trim()), 'native readiness');
+    async function launchServer() {
+        const child = start(executable('simumonde-navigation-http'),
+            [path, '0', '--population', '250', '--operator-console']);
+        let address = '';
+        child.stdout.setEncoding('ascii').on('data', chunk => { address += chunk; });
+        const base = await until(() => /^127[.]0[.]0[.]1:[1-9][0-9]{0,4}\r?\n$/.test(address)
+            && ('http://' + address.trim()), 'native readiness');
+        return {child, base};
+    }
+    const server = await launchServer();
     start(resolve(browser), ['--headless', '--disable-background-networking',
         '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1',
         '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank']);
@@ -104,7 +108,7 @@ try {
     const text = id => element(id) + '?.textContent';
     const expect = (predicate, label) => until(() => evalPage(predicate), label);
     const click = id => evalPage(element(id) + '.click()');
-    await cdp('Page.navigate', {url: base + '/console'});
+    await cdp('Page.navigate', {url: server.base + '/console'});
     await expect(text('population') + " === 'Agents 1 à 25 sur 250'", 'first page');
     assert.deepEqual(await readFile(path), before, 'loading the page must not write');
     await click('next');
@@ -129,7 +133,24 @@ try {
     await cdp('Page.reload', {});
     await expect(text('tick') + " === '1' && " + text('rate') + " === '×8'", 'read persisted controls');
     assert.deepEqual(await readFile(path), after, 'reload must not write');
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent}));
+    assert.equal(await evalPage(text('weather-label')), 'clair');
+    await evalPage(element('weather') + ".value = 'pluie'");
+    await click('apply-weather');
+    await expect(text('weather-label') + " === 'pluie' && !" + element('refresh') + '.disabled', 'rain');
+    assert.equal(await evalPage(text('tick')), '1');
+    assert.equal(await evalPage("document.querySelector('#agents td:nth-child(2)').textContent"), finalAgent);
+    const rainBytes = await readFile(path);
+    const exited = once(server.child, 'close');
+    server.child.kill();
+    await exited;
+    const restarted = await launchServer();
+    await cdp('Page.navigate', {url: restarted.base + '/console'});
+    await expect(text('weather-label') + " === 'pluie' && " + text('tick') + " === '1'", 'persisted rain');
+    assert.deepEqual(await readFile(path), rainBytes);
+    await evalPage(element('weather') + ".value = 'clair'");
+    await click('apply-weather');
+    await expect(text('weather-label') + " === 'clair'", 'return to clear');
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair"}));
 } finally {
     await stop();
 }

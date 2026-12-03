@@ -195,3 +195,14 @@ sandboxed Chromium to click the actual controls:
 ```sh
 node scripts/verify-native-operator-console.mjs /path/to/chrome-headless-shell target/debug
 ```
+
+### Descriptive weather
+
+The console and `GET /weather` display `clair`, `nuageux` or `pluie`.
+A local client can use `POST /weather` with
+`application/vnd.simumonde.weather-command` and body `<receipt-key> <label>`.
+The archived remote weather control is descriptive: changing weather does
+not move agents or run the clock, and subsequent navigation steps use the
+same movement rules. Older navigation checkpoints open as `clair`; the
+new weather state survives restart. Replaying a receipt returns its original
+weather without overwriting the current setting.

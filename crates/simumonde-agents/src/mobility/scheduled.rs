@@ -37,6 +37,14 @@ mod workplace_file;
 #[cfg(feature = "legacy-full")]
 pub use workplace_file::WorkplaceFileError;
 
+#[cfg(feature = "legacy-full")]
+#[path = "town_household.rs"]
+mod town_household;
+#[cfg(feature = "legacy-full")]
+pub use town_household::{
+    HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdTownCheckpoint, HouseholdTownError,
+};
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;
@@ -473,6 +481,16 @@ impl MobilityWorld {
         assignments: &[Option<usize>],
         cancelled_food: &mut Vec<usize>,
     ) -> Result<MobilityTick, ScheduleError> {
+        let derived = self.workplace_frames(frames, assignments)?;
+        self.step_with_decisions(real_seconds, speed, &derived, cancelled_food)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    fn workplace_frames(
+        &self,
+        frames: &[DecisionFrame],
+        assignments: &[Option<usize>],
+    ) -> Result<Vec<DecisionFrame>, ScheduleError> {
         if frames.len() != self.mobility.population.count() {
             return Err(ScheduleError::DecisionInput);
         }
@@ -486,7 +504,7 @@ impl MobilityWorld {
                 frame
             })
             .collect();
-        self.step_with_decisions(real_seconds, speed, &derived, cancelled_food)
+        Ok(derived)
     }
 
     #[cfg(feature = "legacy-full")]

@@ -2,6 +2,7 @@
 //! operating cash, and never creates money.
 mod cycle;
 mod disk;
+mod essential;
 mod liquidation;
 mod liquidation_disk;
 mod scheduled_checkpoint;
@@ -11,6 +12,7 @@ pub use cycle::{
     FiscalCycle, FiscalCycleResult, FiscalEconomyAccounts, FiscalMarketAccount, FiscalOperating,
 };
 pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
+pub use essential::{EssentialAidBudget, EssentialArrearsAccount, EssentialFunding};
 pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicResidual};
 pub use liquidation_disk::{PublicLiquidationCheckpoint, PublicLiquidationPayroll};
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;

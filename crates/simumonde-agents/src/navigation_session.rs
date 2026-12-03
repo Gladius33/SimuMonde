@@ -2,7 +2,7 @@
 //! actual MobilityWorld state share one checkpoint. Omits services, economy,
 //! social/behaviour, rendering/UI and legacy World compatibility.
 mod road_command;
-use crate::mobility::{MobilityWorld, NavigationFileError, ScheduleError};
+use crate::mobility::{MobilityWorld, NavigationFileError, ScheduleError, Weather};
 use crate::mobility_observation::observe_mobility;
 use crate::occupancy::Rectangle;
 use crate::road::RoadNetwork;
@@ -18,6 +18,8 @@ const SPEED_STATE_MAGIC: &[u8; 8] = b"SMNSES02";
 const SPEED_COMMAND: &[u8; 8] = b"SMNSPD01";
 const PAUSED_STATE_MAGIC: &[u8; 8] = b"SMNSES03";
 const PAUSE_COMMAND: &[u8; 8] = b"SMNPAU01";
+const WEATHER_STATE_MAGIC: &[u8; 8] = b"SMNSES04";
+const WEATHER_COMMAND: &[u8; 8] = b"SMNWTH01";
 
 #[derive(Clone, Copy, Default)]
 struct NavigationControls {
@@ -64,6 +66,7 @@ pub struct NavigationSetup {
 }
 
 pub struct NavigationStatus {
+    pub weather: Weather,
     pub paused: bool,
     pub speed: NavigationSpeed,
     pub clock: Counters,
@@ -138,6 +141,7 @@ impl NavigationSession {
     pub fn status(&self) -> Result<NavigationStatus, NavigationSessionError> {
         let (world, clock, controls) = decode(&self.setup, self.session.state())?;
         Ok(NavigationStatus {
+            weather: world.weather(),
             speed: controls.speed,
             paused: controls.paused,
             clock,
@@ -253,6 +257,35 @@ impl NavigationSession {
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
         }
     }
+    /// Change the world's descriptive weather without advancing its clock or
+    /// modifying movement. Old receipts return the original weather without
+    /// applying it a second time.
+    pub fn set_weather(
+        &mut self,
+        key: &str,
+        weather: Weather,
+    ) -> Result<CommandOutcome<Weather>, AdvanceError> {
+        let value = weather_code(weather);
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(WEATHER_COMMAND);
+        digest[8] = value;
+        let result = self.session.submit(key, digest, |bytes| {
+            let (mut world, counters, controls) = decode(&self.setup, bytes)?;
+            world.set_weather(weather);
+            *bytes = encode(&self.setup, &world, counters, controls)?;
+            Ok(vec![value])
+        })?;
+        fn read(bytes: &[u8]) -> Result<Weather, AdvanceError> {
+            let [value] = bytes else {
+                return Err(CommandError::Apply(NavigationSessionError::InvalidState));
+            };
+            read_weather(*value).map_err(CommandError::Apply)
+        }
+        match result {
+            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(read(&bytes)?)),
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
+        }
+    }
 }
 
 fn parse_reply(mut bytes: &[u8]) -> Result<AdvanceReply, AdvanceError> {
@@ -289,6 +322,23 @@ fn restored_scheduler(counters: Counters) -> Result<Scheduler, NavigationSession
     Ok(scheduler)
 }
 
+fn weather_code(weather: Weather) -> u8 {
+    match weather {
+        Weather::Clear => 0,
+        Weather::Cloudy => 1,
+        Weather::Rain => 2,
+    }
+}
+
+fn read_weather(value: u8) -> Result<Weather, NavigationSessionError> {
+    match value {
+        0 => Ok(Weather::Clear),
+        1 => Ok(Weather::Cloudy),
+        2 => Ok(Weather::Rain),
+        _ => Err(NavigationSessionError::InvalidState),
+    }
+}
+
 fn encode(
     setup: &NavigationSetup,
     world: &MobilityWorld,
@@ -299,7 +349,15 @@ fn encode(
         .navigation_state_bytes()
         .map_err(NavigationSessionError::Navigation)?;
     let multiplier = [controls.speed.multiplier()];
-    let (magic, rate): (&[u8; 8], &[u8]) = if controls.paused {
+    let weather = world.weather();
+    let weather_controls = [
+        multiplier[0],
+        u8::from(controls.paused),
+        weather_code(weather),
+    ];
+    let (magic, rate): (&[u8; 8], &[u8]) = if weather != Weather::Clear {
+        (WEATHER_STATE_MAGIC, &weather_controls)
+    } else if controls.paused {
         (PAUSED_STATE_MAGIC, &multiplier)
     } else if controls.speed == NavigationSpeed::Normal {
         (MAGIC, &[])
@@ -326,19 +384,28 @@ fn decode(
     setup: &NavigationSetup,
     bytes: &[u8],
 ) -> Result<(MobilityWorld, Counters, NavigationControls), NavigationSessionError> {
-    let (mut bytes, speed, paused) = if let Some(payload) = bytes.strip_prefix(MAGIC) {
-        (payload, NavigationSpeed::Normal, false)
+    let (mut bytes, speed, paused, weather) = if let Some(payload) = bytes.strip_prefix(MAGIC) {
+        (payload, NavigationSpeed::Normal, false, Weather::Clear)
+    } else if let Some(mut payload) = bytes.strip_prefix(WEATHER_STATE_MAGIC) {
+        let [rate, paused, weather] = field(&mut payload)?;
+        let speed =
+            NavigationSpeed::from_multiplier(rate).ok_or(NavigationSessionError::InvalidState)?;
+        let weather = read_weather(weather)?;
+        if paused > 1 || weather == Weather::Clear {
+            return Err(NavigationSessionError::InvalidState);
+        }
+        (payload, speed, paused != 0, weather)
     } else if let Some(mut payload) = bytes.strip_prefix(PAUSED_STATE_MAGIC) {
         let [rate] = field(&mut payload)?;
         let speed =
             NavigationSpeed::from_multiplier(rate).ok_or(NavigationSessionError::InvalidState)?;
-        (payload, speed, true)
+        (payload, speed, true, Weather::Clear)
     } else if let Some(mut payload) = bytes.strip_prefix(SPEED_STATE_MAGIC) {
         let [rate] = field(&mut payload)?;
         let speed = NavigationSpeed::from_multiplier(rate)
             .filter(|value| *value != NavigationSpeed::Normal)
             .ok_or(NavigationSessionError::InvalidState)?;
-        (payload, speed, false)
+        (payload, speed, false, Weather::Clear)
     } else {
         return Err(NavigationSessionError::InvalidState);
     };
@@ -363,6 +430,7 @@ fn decode(
     if world.tick() != counters.ticks || world.navigation_checkpoint().paused {
         return Err(NavigationSessionError::InvalidState);
     }
+    world.set_weather(weather);
     Ok((world, counters, NavigationControls { speed, paused }))
 }
 

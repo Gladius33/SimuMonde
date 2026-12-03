@@ -12,6 +12,12 @@ pub use scheduled::{
     NavigationCheckpointError, NavigationFileError, NavigationRow, ScheduleError,
 };
 
+#[cfg(all(feature = "social", feature = "behavior"))]
+pub use scheduled::{
+    HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
+    HouseholdVisitRow,
+};
+
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};
 use crate::movement::{MovementError, MovementInput, MovementOutcome, MovementPlan};

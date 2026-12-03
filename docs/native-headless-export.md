@@ -94,3 +94,30 @@ It does not inventory operating-system runtime libraries or build-host
 software. It is unsigned, does not independently attest the reported
 compiler for someone else's prebuilt binary, and does not declare or
 evaluate licensing.
+
+### Vérifier une révision source et refaire le paquet
+
+Le mode optionnel `--expect-revision` exige l’identifiant Git complet du
+`HEAD` du dépôt local. Il refuse les fichiers modifiés, absents ou non suivis
+dans le périmètre de construction, puis construit une copie temporaire des
+octets comparés à Git : manifestes/lockfile, code des crates du workspace,
+configuration Cargo et Rust locale suivie, scripts du profil et leurs
+exemples/guides publics. Choisir un nouveau répertoire de sortie **hors** de
+ce périmètre. Il n’interroge ni service Git distant ni historique privé.
+
+```sh
+revision=$(git rev-parse HEAD)
+python3 scripts/export-native-headless.py core --expect-revision "$revision" --output-dir /tmp/headless-core-checked
+python3 scripts/export-native-headless.py rebuild-check /tmp/headless-core-checked/simumonde-native-core-scenario-*.tar --expect core --expect-revision "$revision"
+```
+
+Le rapport canonique ajoute un identifiant de révision et une empreinte
+SHA-256 d’une liste triée des chemins relatifs, modes Git et empreintes des
+fichiers du périmètre. Aucun contenu Git hors périmètre, chemin machine ou
+horodatage n’entre dans cette empreinte. `inspect --with-provenance` reste
+utilisable sans Git et ne confirme que la structure de cette déclaration.
+`rebuild-check` compare l’empreinte du paquet entier et la provenance
+canonique d’une nouvelle compilation locale, sans toucher à l’original.
+Cette concordance ne signe pas le paquet, ne vérifie pas la publication
+du commit et ne constitue pas un environnement de compilation hermétique :
+le système, la configuration Cargo externe et l’outillage restent locaux.

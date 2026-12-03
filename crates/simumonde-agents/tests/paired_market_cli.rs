@@ -1284,7 +1284,8 @@ fn guarded_admin_cli_closes_transferred_east_work_then_settles_after_separate_re
     let work = PayrollWorkCheckpoint::load_file(&standalone_source).unwrap();
     std::fs::rename(&standalone_source, &retired_source).unwrap();
     let original_work = std::fs::read(&retired_source).unwrap();
-    let mut perms = std::fs::metadata(&retired_source).unwrap().permissions();
+    let original_permissions = std::fs::metadata(&retired_source).unwrap().permissions();
+    let mut perms = original_permissions.clone();
     perms.set_readonly(true);
     std::fs::set_permissions(&retired_source, perms).unwrap();
     drop(PairedMarketFile::create(&ordinary_pair, snapshot.clone()).unwrap());
@@ -1390,11 +1391,6 @@ fn guarded_admin_cli_closes_transferred_east_work_then_settles_after_separate_re
             .permissions()
             .readonly()
     );
-    // Windows will not delete the fixture while marked read only.
-    #[cfg(windows)]
-    {
-        let mut permissions = std::fs::metadata(&retired_source).unwrap().permissions();
-        permissions.set_readonly(false);
-        std::fs::set_permissions(&retired_source, permissions).unwrap();
-    }
+    // Restore the exact fixture permissions before removal (required on Windows).
+    std::fs::set_permissions(&retired_source, original_permissions).unwrap();
 }

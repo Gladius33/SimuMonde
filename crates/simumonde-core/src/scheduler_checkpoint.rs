@@ -1,5 +1,5 @@
 //! Native persistent simulation clock, without world state or host timestamps.
-use crate::command_checkpoint::{CheckpointError, CommandSession, save};
+use crate::command_checkpoint::{CheckpointError, CommandSession, backup_validated, save};
 use crate::command_receipts::CommandReceipts;
 use crate::command_transaction::{CommandError, CommandOutcome};
 use crate::scheduler::{Config, Counters, Error, Scheduler, SchedulerSnapshot};
@@ -13,6 +13,12 @@ pub enum ClockError {
     Storage(CheckpointError),
     InvalidState,
     Scheduler(Error),
+}
+
+impl From<CheckpointError> for ClockError {
+    fn from(error: CheckpointError) -> Self {
+        Self::Storage(error)
+    }
 }
 
 pub struct PersistentClock(CommandSession);
@@ -38,6 +44,37 @@ impl PersistentClock {
         let session = CommandSession::open(path).map_err(ClockError::Storage)?;
         decode(session.state())?;
         Ok(Self(session))
+    }
+
+    /// Back up the published, CRC-checked V2 clock to an unused path.
+    /// Preserves the exact source bytes and receipts. Caller must identify
+    /// the committed target in a private, quiescent directory; this does not
+    /// recover an orphan or promise survival across power loss.
+    pub fn backup(source: &Path, destination: &Path) -> Result<(), ClockError> {
+        backup_validated(source, destination, |checkpoint| {
+            let max_catch_up = decode(&checkpoint.state)?.snapshot().config.max_catch_up;
+            for receipt in checkpoint.receipts.snapshot() {
+                let elapsed = f64::from_le_bytes(
+                    receipt.digest[8..16]
+                        .try_into()
+                        .expect("fixed digest width"),
+                );
+                let ticks = <[u8; 4]>::try_from(receipt.response.as_slice())
+                    .map(u32::from_le_bytes)
+                    .map_err(|_| ClockError::InvalidState)?;
+                if &receipt.digest[..8] != MAGIC
+                    || !elapsed.is_finite()
+                    || elapsed.to_bits() >> 63 != 0
+                    || receipt.digest[16] > 1
+                    || receipt.digest[17..] != [0; 15]
+                    || ticks > max_catch_up
+                    || (receipt.digest[16] == 1 && ticks != 0)
+                {
+                    return Err(ClockError::InvalidState);
+                }
+            }
+            Ok(())
+        })
     }
 
     /// Read validated configuration and counters from the session's last

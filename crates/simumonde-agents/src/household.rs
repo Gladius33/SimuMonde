@@ -25,6 +25,44 @@ impl LegacyPopulation {
         true
     }
 
+    /// Buy one unit using this resident's actual wallet and paired household.
+    /// The partner is derived from the stable slot, never provided by the caller.
+    /// A rejected purchase changes neither population nor the two accounts.
+    /// This does not change hunger, write a journal, or schedule a service;
+    /// the caller supplies the targeted market, its open status and the aid account.
+    #[cfg(all(feature = "economy", feature = "physiology"))]
+    pub fn buy_food(
+        &mut self,
+        slot: usize,
+        market: &mut crate::food_queue::FoodMarket,
+        aid: &mut crate::food_queue::FoodAid,
+        open: bool,
+    ) -> bool {
+        use crate::food_queue::{FoodBuyer, FoodHousehold};
+
+        let Some(&wallet) = self.wallet.get(slot) else {
+            return false;
+        };
+        let mut buyer = FoodBuyer {
+            wallet,
+            hunger: self.hunger[slot],
+        };
+        let partner = self.household_partner(slot);
+        let mut household = partner.map(|partner| FoodHousehold {
+            partner_wallet: self.wallet[partner],
+            trust: self.household_trust[slot / 2],
+        });
+        if !market.purchase(&mut buyer, household.as_mut(), aid, open) {
+            return false;
+        }
+        self.wallet[slot] = buyer.wallet;
+        if let (Some(partner), Some(household)) = (partner, household) {
+            self.wallet[partner] = household.partner_wallet;
+            self.household_trust[slot / 2] = household.trust;
+        }
+        true
+    }
+
     /// Actual social progress has already been calculated after movement.
     /// The paired agent must be within the historical meeting radius.
     #[cfg(feature = "navigation")]
@@ -208,5 +246,115 @@ impl LegacyPopulation {
             *bond = value as u8;
         }
         Ok(())
+    }
+}
+
+#[cfg(all(test, feature = "legacy-full"))]
+mod purchase_tests {
+    use crate::LegacyPopulation;
+    use crate::food_queue::{FoodAid, FoodMarket};
+    use crate::mobility::MobilityWorld;
+    use crate::road::RoadNetwork;
+
+    #[test]
+    fn v04126_household_food_purchase_commits_population_owned_columns() {
+        // Observed with World.buyFood on the checked v0.4.126 archive. See fixture.
+        let fixture = include_str!("../../../fixtures/household-food-v0.4.126.tsv");
+        for row in fixture.lines().skip(1) {
+            let (label, raw) = row.split_once('\t').unwrap();
+            let v: Vec<u64> = raw.split('\t').map(|s| s.parse().unwrap()).collect();
+            let [
+                slot,
+                w0,
+                w1,
+                w2,
+                trust,
+                stock,
+                ledger,
+                ok,
+                ew0,
+                ew1,
+                ew2,
+                etrust,
+                estock,
+                ecash,
+                esales,
+                etransfers,
+                eseq,
+                ehunger,
+                total_delta,
+            ] = v.try_into().unwrap();
+            let slot = slot as usize;
+            let mut p = LegacyPopulation::new(3, 1).unwrap();
+            p.wallet.copy_from_slice(&[w0 as u16, w1 as u16, w2 as u16]);
+            p.hunger.fill(50);
+            p.adjust_household_bond(0, trust as i32 - 60);
+            let initial_total = w0 + w1 + w2 + 1_000;
+            let mut market = FoodMarket {
+                stock,
+                price: 3,
+                cash: 0,
+                sales: 0,
+                ledger_seq: ledger,
+            };
+            let mut aid = FoodAid {
+                treasury: 1_000,
+                spent: 0,
+                household_transfers: 0,
+            };
+            assert_eq!(
+                p.buy_food(slot, &mut market, &mut aid, true),
+                ok != 0,
+                "{label}"
+            );
+            assert_eq!(p.wallet(), [ew0 as u16, ew1 as u16, ew2 as u16], "{label}");
+            assert_eq!(p.household_bond(0), Some(etrust as u8), "{label}");
+            assert_eq!(p.household_bond(1), Some(etrust as u8), "{label}");
+            assert_eq!(p.household_bond(2), None, "{label}");
+            assert_eq!(
+                (market.stock, market.cash, market.sales, market.ledger_seq),
+                (estock, ecash, esales, eseq),
+                "{label}"
+            );
+            assert_eq!(aid.household_transfers, etransfers, "{label}");
+            assert_eq!(u64::from(p.hunger[slot]), ehunger, "{label}");
+            assert_eq!(
+                p.wallet().iter().map(|&v| u64::from(v)).sum::<u64>() + market.cash + aid.treasury,
+                initial_total + total_delta,
+                "{label}"
+            );
+        }
+        assert_eq!(fixture.lines().count(), 9);
+    }
+
+    #[test]
+    fn scheduled_owner_exposes_purchase_without_clock_or_motion() {
+        let road = RoadNetwork::default();
+        let mut world = MobilityWorld::new(3, 1, road, &[]).unwrap();
+        let before = world.mobility().population().wallet().to_vec();
+        let clock = (world.time(), world.tick());
+        let positions = world.mobility().population().x().to_vec();
+        let price = before[0] + 1;
+        let mut market = FoodMarket {
+            stock: 1,
+            price,
+            cash: 0,
+            ledger_seq: 0,
+            sales: 0,
+        };
+        let mut aid = FoodAid {
+            treasury: 0,
+            spent: 0,
+            household_transfers: 0,
+        };
+        assert!(!world.buy_food(usize::MAX, &mut market, &mut aid, true));
+        assert!(!world.buy_food(0, &mut market, &mut aid, false));
+        assert!(world.buy_food(0, &mut market, &mut aid, true));
+        let p = world.mobility().population();
+        assert_eq!(p.wallet(), [0, before[1] - 1, before[2]]);
+        assert_eq!(p.household_bond(1), Some(62));
+        assert_eq!(p.x(), positions);
+        assert_eq!((world.time(), world.tick()), clock);
+        assert_eq!(aid.household_transfers, 1);
     }
 }

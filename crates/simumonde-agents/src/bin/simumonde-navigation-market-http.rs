@@ -35,6 +35,8 @@ mod server {
     const HEADER_LIMIT: usize = 4096;
     const BODY_LIMIT: usize = 256;
     const TIMEOUT: Duration = Duration::from_secs(2);
+    const ACCEPTANCE_PAGE: &[u8] =
+        include_bytes!("../../../../scripts/fixtures/native-joined-http-browser.html");
     const COMMAND_MEDIA: &str = "application/vnd.simumonde.navigation-market-command";
     const POLICY: MarketPeriodPolicy = MarketPeriodPolicy {
         cash: MarketCashCycle {
@@ -50,11 +52,13 @@ mod server {
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        let [checkpoint, port] = args.as_slice() else {
-            return Err(
-                "Usage: simumonde-navigation-market-http <demo-session-file> <loopback-port>"
+        let (checkpoint, port, acceptance_page) = match args.as_slice() {
+            [checkpoint, port] => (checkpoint, port, false),
+            [checkpoint, port, flag] if flag == "--acceptance-page" => (checkpoint, port, true),
+            _ => return Err(
+                "Usage: simumonde-navigation-market-http <demo-session-file> <loopback-port> [--acceptance-page]"
                     .into(),
-            );
+            ),
         };
         let port = port
             .to_str()
@@ -80,7 +84,12 @@ mod server {
                     stream: &mut stream,
                     until: Instant::now() + TIMEOUT,
                 };
-                let response = serve(BufReader::new(read), &address, &mut session);
+                let response = serve(
+                    BufReader::new(read),
+                    &address,
+                    &mut session,
+                    acceptance_page,
+                );
                 let _ = write_response(&mut stream, response);
             }
         }
@@ -115,6 +124,7 @@ mod server {
         mut io: impl Read,
         host: &str,
         session: &mut NavigationMarketSession,
+        acceptance_page: bool,
     ) -> Result<(&'static str, Vec<u8>), Problem> {
         let mut header = Vec::new();
         while !header.ends_with(b"\r\n\r\n") {
@@ -179,6 +189,11 @@ mod server {
         }
 
         match (method, route) {
+            ("GET", "/acceptance" | "/acceptance?replay")
+                if acceptance_page && length.unwrap_or_default() == 0 =>
+            {
+                Ok(("text/html; charset=utf-8", ACCEPTANCE_PAGE.to_vec()))
+            }
             ("GET", "/status") if length.unwrap_or_default() == 0 => {
                 let snapshot = session.checkpoint().map_err(|_| Problem::Failure)?;
                 let nav = snapshot.navigation;

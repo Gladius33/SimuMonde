@@ -42,9 +42,16 @@ struct Server {
 
 impl Server {
     fn start(path: &Path) -> Self {
-        let process = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-market-http"))
-            .arg(path)
-            .arg("0")
+        Self::launch(path, false)
+    }
+
+    fn launch(path: &Path, acceptance_page: bool) -> Self {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-market-http"));
+        command.arg(path).arg("0");
+        if acceptance_page {
+            command.arg("--acceptance-page");
+        }
+        let process = command
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .spawn()
@@ -86,6 +93,32 @@ impl Server {
         } else {
             write!(stream, "GET /status HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
         }
+        let (header, body) = Self::response(stream);
+        assert!(
+            header
+                .lines()
+                .any(|line| line == "Content-Type: application/json")
+        );
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, body)
+    }
+
+    fn get_path(&self, path: &str) -> (String, String) {
+        let address = self.address;
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        write!(stream, "GET {path} HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
+        Self::response(stream)
+    }
+
+    fn response(mut stream: TcpStream) -> (String, String) {
         let mut wire = Vec::new();
         stream.read_to_end(&mut wire).unwrap();
         let split = wire
@@ -99,18 +132,7 @@ impl Server {
                 .lines()
                 .any(|line| line == format!("Content-Length: {}", body.len()))
         );
-        assert!(
-            header
-                .lines()
-                .any(|line| line == "Content-Type: application/json")
-        );
-        let code = header
-            .split_ascii_whitespace()
-            .nth(1)
-            .unwrap()
-            .parse()
-            .unwrap();
-        (code, String::from_utf8(body.to_vec()).unwrap())
+        (header.to_owned(), String::from_utf8(body.to_vec()).unwrap())
     }
 
     fn state(&self) -> String {
@@ -195,4 +217,45 @@ fn orderly_restart_replays_the_old_paid_boundary_without_repeating_motion_or_pay
             .contains(r#""simulation_second":29102,"navigation_tick":3,"payroll_wages":null"#)
     );
     assert!(x(&restarted.state()) > x(&advanced));
+}
+
+#[test]
+fn same_origin_acceptance_fixture_is_off_by_default_and_read_only_when_enabled() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("joined");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-market"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success());
+    let saved = fs::read(&path).unwrap();
+    {
+        let default = Server::start(&path);
+        assert!(
+            default
+                .get_path("/acceptance")
+                .0
+                .starts_with("HTTP/1.1 404")
+        );
+    }
+    let opt_in = Server::launch(&path, true);
+    for route in ["/acceptance", "/acceptance?replay"] {
+        let (headers, page) = opt_in.get_path(route);
+        assert!(headers.starts_with("HTTP/1.1 200"));
+        assert!(
+            headers
+                .lines()
+                .any(|line| line == "Content-Type: text/html; charset=utf-8")
+        );
+        assert!(page.contains(r#"fetch("/advance""#));
+        assert!(page.contains(r#"fetch("/status""#));
+    }
+    assert!(
+        opt_in
+            .get_path("/acceptance?other")
+            .0
+            .starts_with("HTTP/1.1 404")
+    );
+    assert_eq!(fs::read(path).unwrap(), saved);
 }

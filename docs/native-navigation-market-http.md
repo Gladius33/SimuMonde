@@ -34,3 +34,23 @@ a power-loss recovery guarantee. Do not expose it through a proxy or port
 forwarding.
 
 Acceptance: `cargo test --locked -p simumonde-agents --features navigation,economy --test navigation_market_http`.
+
+## Direct Chromium acceptance
+
+To run the real browser against the Rust transport with no Python proxy,
+build the release binaries and invoke the development harness:
+
+```text
+cargo build --locked --release -p simumonde-agents --features navigation,economy --bins
+python3 scripts/verify-native-joined-http-browser.py --browser /path/to/chrome-headless-shell --bin-dir target/release
+```
+
+The harness opens the native binary with `--acceptance-page`, a temporary
+checkpoint, and an ephemeral loopback port. The opt-in serves exactly
+`/acceptance` and `/acceptance?replay`; these routes are absent by default.
+The embedded page can only fetch its own origin. Chromium keeps its normal
+sandbox. The document fetches the real Rust API, displays movement and
+payroll, then a fresh browser profile opens the restarted native service
+to replay the old receipt. The test checks unchanged DOM values and file
+bytes, plus HTTP 409 for conflicting input. The Python harness only starts
+local processes and compares results; it serves or forwards no requests.

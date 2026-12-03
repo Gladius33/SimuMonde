@@ -118,6 +118,19 @@ impl MobilityWorld {
         &self.mobility
     }
 
+    /// Execute an externally authorized purchase against the owned population.
+    /// This does not advance the clock or run autonomous services.
+    #[cfg(all(feature = "social", feature = "economy", feature = "physiology"))]
+    pub fn buy_food(
+        &mut self,
+        slot: usize,
+        market: &mut crate::food_queue::FoodMarket,
+        aid: &mut crate::food_queue::FoodAid,
+        open: bool,
+    ) -> bool {
+        self.mobility.population.buy_food(slot, market, aid, open)
+    }
+
     pub fn moving(&self) -> &[bool] {
         &self.moving
     }

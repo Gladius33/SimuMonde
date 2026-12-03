@@ -23,7 +23,7 @@ mod server {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
     use simumonde_agents::navigation_session::{
-        MAX_PREVIEW_BYTES, NavigationCheckpointPreviewError, NavigationSession,
+        MAX_PREVIEW_BYTES, MaintenanceStatus, NavigationCheckpointPreviewError, NavigationSession,
         NavigationSessionError, NavigationSpeed, ObserverDirection, ObserverPosition,
     };
     use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
@@ -57,6 +57,7 @@ mod server {
     const RESTORED_NAME: &str = "simumonde-restored-session.bin";
     const NEW_SESSION_MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
     const PAIRED_OBSERVE_MEDIA: &str = "application/vnd.simumonde.paired-market-observe";
+    const MAINTENANCE_MEDIA: &str = "application/vnd.simumonde.maintenance-command";
     const PAIRED_SUPPORT: bool = cfg!(all(
         feature = "economy",
         feature = "behavior",
@@ -594,6 +595,59 @@ mod server {
                 .ok_or(Problem::PairedUnavailable);
         }
 
+        if route == "/maintenance" {
+            if acceptance_page != Some(AcceptancePage::Console) {
+                return Err(Problem::Missing);
+            }
+            let expected_origin = format!("http://{host}");
+            if headers.get("origin").is_some_and(|v| *v != expected_origin)
+                || headers
+                    .get("sec-fetch-site")
+                    .is_some_and(|site| *site != "same-origin")
+            {
+                return Err(Problem::Invalid);
+            }
+            if method == "GET" && length.unwrap_or_default() == 0 {
+                let info = session.maintenance_status().map_err(|_| Problem::Failure)?;
+                return Ok(maintenance_response(info));
+            }
+            if method != "POST"
+                || headers.get("origin") != Some(&expected_origin.as_str())
+                || headers.get("content-type") != Some(&MAINTENANCE_MEDIA)
+            {
+                return Err(Problem::Invalid);
+            }
+            let length = length
+                .filter(|n| (1..=BODY_LIMIT).contains(n))
+                .ok_or(Problem::Invalid)?;
+            let mut request = vec![0; length];
+            io.read_exact(&mut request).map_err(|_| Problem::Invalid)?;
+            let request = std::str::from_utf8(&request).map_err(|_| Problem::Invalid)?;
+            let mut fields = request.split_ascii_whitespace();
+            let (Some(key), Some(action), None) = (fields.next(), fields.next(), fields.next())
+            else {
+                return Err(Problem::Invalid);
+            };
+            let close = match action {
+                "close" => true,
+                "reopen" => false,
+                _ => return Err(Problem::Invalid),
+            };
+            return match session.set_maintenance(key, close) {
+                Ok(CommandOutcome::Applied(info) | CommandOutcome::Replayed(info)) => {
+                    Ok(maintenance_response(info))
+                }
+                Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
+                    Err(Problem::Conflict)
+                }
+                Err(CommandError::Receipt(ReceiptError::InvalidKey))
+                | Err(CommandError::Apply(NavigationSessionError::InvalidState)) => {
+                    Err(Problem::Invalid)
+                }
+                Err(_) => Err(Problem::Failure),
+            };
+        }
+
         let road_route = route.strip_prefix("/route/");
         let agent_page = route.strip_prefix("/agents/");
         let same_origin_endpoint = (method == "GET"
@@ -870,6 +924,17 @@ mod server {
             .flatten()
             .filter(|value| (1..=max).contains(value))
             .ok_or(Problem::Invalid)
+    }
+
+    fn maintenance_response(info: MaintenanceStatus) -> (&'static str, Vec<u8>) {
+        (
+            "application/json",
+            format!(
+                r#"{{"active":{},"changed":{},"capacity":{},"world_tick":{}}}"#,
+                info.active, info.changed, info.capacity, info.world_tick
+            )
+            .into_bytes(),
+        )
     }
 
     fn observe_agents(

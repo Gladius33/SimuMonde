@@ -2,6 +2,7 @@
 //! actual MobilityWorld state share one checkpoint. Omits services, economy,
 //! social/behaviour, rendering/UI and legacy World compatibility.
 mod checkpoint_preview;
+mod maintenance_command;
 mod observer_command;
 mod road_command;
 mod timing;
@@ -13,6 +14,7 @@ pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,
 };
+pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
 use simumonde_core::command_checkpoint::{CheckpointError, CommandSession};
@@ -32,11 +34,13 @@ const PAUSE_COMMAND: &[u8; 8] = b"SMNPAU01";
 const WEATHER_STATE_MAGIC: &[u8; 8] = b"SMNSES04";
 const WEATHER_COMMAND: &[u8; 8] = b"SMNWTH01";
 const SAVE_COMMAND: &[u8; 8] = b"SMNSAV01";
+const MAINTENANCE_STATE_MAGIC: &[u8; 8] = b"SMNSES05";
 
 #[derive(Clone, Copy, Default)]
 struct NavigationControls {
     speed: NavigationSpeed,
     paused: bool,
+    maintenance_restore: Option<u32>,
 }
 
 /// The four choices exposed by the historical speed selector.
@@ -419,7 +423,12 @@ fn encode(
         u8::from(controls.paused),
         weather_code(weather),
     ];
-    let (magic, rate): (&[u8; 8], &[u8]) = if weather != Weather::Clear {
+    let mut maintenance_controls = [0; 7];
+    let (magic, rate): (&[u8; 8], &[u8]) = if let Some(restore) = controls.maintenance_restore {
+        maintenance_controls[..3].copy_from_slice(&weather_controls);
+        maintenance_controls[3..].copy_from_slice(&restore.to_le_bytes());
+        (MAINTENANCE_STATE_MAGIC, &maintenance_controls)
+    } else if weather != Weather::Clear {
         (WEATHER_STATE_MAGIC, &weather_controls)
     } else if controls.paused {
         (PAUSED_STATE_MAGIC, &multiplier)
@@ -448,31 +457,48 @@ fn decode(
     setup: &NavigationSetup,
     bytes: &[u8],
 ) -> Result<(MobilityWorld, Counters, NavigationControls), NavigationSessionError> {
-    let (mut bytes, speed, paused, weather) = if let Some(payload) = bytes.strip_prefix(MAGIC) {
-        (payload, NavigationSpeed::Normal, false, Weather::Clear)
-    } else if let Some(mut payload) = bytes.strip_prefix(WEATHER_STATE_MAGIC) {
-        let [rate, paused, weather] = field(&mut payload)?;
-        let speed =
-            NavigationSpeed::from_multiplier(rate).ok_or(NavigationSessionError::InvalidState)?;
-        let weather = read_weather(weather)?;
-        if paused > 1 || weather == Weather::Clear {
+    let (mut bytes, speed, paused, weather, maintenance_restore) =
+        if let Some(mut payload) = bytes.strip_prefix(MAINTENANCE_STATE_MAGIC) {
+            let [rate, paused, weather] = field(&mut payload)?;
+            let restore = u32::from_le_bytes(field(&mut payload)?);
+            let speed = NavigationSpeed::from_multiplier(rate)
+                .ok_or(NavigationSessionError::InvalidState)?;
+            let weather = read_weather(weather)?;
+            if paused > 1 || restore == 0 {
+                return Err(NavigationSessionError::InvalidState);
+            }
+            (payload, speed, paused != 0, weather, Some(restore))
+        } else if let Some(payload) = bytes.strip_prefix(MAGIC) {
+            (
+                payload,
+                NavigationSpeed::Normal,
+                false,
+                Weather::Clear,
+                None,
+            )
+        } else if let Some(mut payload) = bytes.strip_prefix(WEATHER_STATE_MAGIC) {
+            let [rate, paused, weather] = field(&mut payload)?;
+            let speed = NavigationSpeed::from_multiplier(rate)
+                .ok_or(NavigationSessionError::InvalidState)?;
+            let weather = read_weather(weather)?;
+            if paused > 1 || weather == Weather::Clear {
+                return Err(NavigationSessionError::InvalidState);
+            }
+            (payload, speed, paused != 0, weather, None)
+        } else if let Some(mut payload) = bytes.strip_prefix(PAUSED_STATE_MAGIC) {
+            let [rate] = field(&mut payload)?;
+            let speed = NavigationSpeed::from_multiplier(rate)
+                .ok_or(NavigationSessionError::InvalidState)?;
+            (payload, speed, true, Weather::Clear, None)
+        } else if let Some(mut payload) = bytes.strip_prefix(SPEED_STATE_MAGIC) {
+            let [rate] = field(&mut payload)?;
+            let speed = NavigationSpeed::from_multiplier(rate)
+                .filter(|value| *value != NavigationSpeed::Normal)
+                .ok_or(NavigationSessionError::InvalidState)?;
+            (payload, speed, false, Weather::Clear, None)
+        } else {
             return Err(NavigationSessionError::InvalidState);
-        }
-        (payload, speed, paused != 0, weather)
-    } else if let Some(mut payload) = bytes.strip_prefix(PAUSED_STATE_MAGIC) {
-        let [rate] = field(&mut payload)?;
-        let speed =
-            NavigationSpeed::from_multiplier(rate).ok_or(NavigationSessionError::InvalidState)?;
-        (payload, speed, true, Weather::Clear)
-    } else if let Some(mut payload) = bytes.strip_prefix(SPEED_STATE_MAGIC) {
-        let [rate] = field(&mut payload)?;
-        let speed = NavigationSpeed::from_multiplier(rate)
-            .filter(|value| *value != NavigationSpeed::Normal)
-            .ok_or(NavigationSessionError::InvalidState)?;
-        (payload, speed, false, Weather::Clear)
-    } else {
-        return Err(NavigationSessionError::InvalidState);
-    };
+        };
     if u16::from_le_bytes(field(&mut bytes)?) != setup.population
         || u32::from_le_bytes(field(&mut bytes)?) != setup.seed
     {
@@ -494,8 +520,19 @@ fn decode(
     if world.tick() != counters.ticks || world.navigation_checkpoint().paused {
         return Err(NavigationSessionError::InvalidState);
     }
+    if maintenance_restore.is_some() && maintenance_command::capacity(&world)? != 0 {
+        return Err(NavigationSessionError::InvalidState);
+    }
     world.set_weather(weather);
-    Ok((world, counters, NavigationControls { speed, paused }))
+    Ok((
+        world,
+        counters,
+        NavigationControls {
+            speed,
+            paused,
+            maintenance_restore,
+        },
+    ))
 }
 
 fn field<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], NavigationSessionError> {

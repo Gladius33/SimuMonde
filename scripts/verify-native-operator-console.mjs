@@ -279,6 +279,15 @@ try {
     await delay(500);
     assert.deepEqual(await observerStatus(server), movedObserver, 'release stops repeat');
     assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
+    const beforeMaintenance = await readFile(path);
+    await expect(text('maintenance-status') + " === 'Ouvert · capacité 3' && !"
+        + element('maintenance-close') + '.disabled', 'real initial admission capacity');
+    await click('maintenance-close');
+    await expect(text('maintenance-status') + " === 'Maintenance active · capacité 0' && !"
+        + element('maintenance-reopen') + '.disabled', 'maintenance update reached actual capacity');
+    assert((await evalPage(text('message'))).includes('Maintenance enregistrée au pas 1'));
+    assert.notDeepEqual(await readFile(path), beforeMaintenance, 'closure published a native checkpoint');
+    assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
     const beforeSave = await readFile(path);
     await click('save');
     await expect(text('message') + " === 'Point de reprise enregistré au pas 1.' && !" +
@@ -437,6 +446,13 @@ try {
         sample_count: 0, sample_limit: 128, p95_ms: null, p99_ms: null,
     });
     assert.deepEqual(await readFile(path), savedBytes);
+    await expect(text('maintenance-status') + " === 'Maintenance active · capacité 0' && !"
+        + element('maintenance-reopen') + '.disabled', 'maintenance survives native owner restart');
+    await click('maintenance-reopen');
+    await expect(text('maintenance-status') + " === 'Ouvert · capacité 3' && !"
+        + element('maintenance-close') + '.disabled', 'restore prior real capacity');
+    assert((await evalPage(text('message'))).includes('Capacité rétablie au pas 1'));
+    assert.deepEqual(await (await fetch(restarted.base + '/pause')).json(), initialClock);
     await evalPage(element('weather') + ".value = 'clair'");
     await click('apply-weather');
     await expect(text('weather-label') + " === 'clair'", 'return to clear');
@@ -463,7 +479,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, maintenanceReopenedCapacity: 3, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
 } finally {
     await stop();
 }

@@ -46,6 +46,13 @@ pub struct SchedulePreview {
     pub counters: Counters,
 }
 
+/// Separates scheduler validation from a failure in a staged simulation step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AdvanceTransactionError<E> {
+    Scheduler(Error),
+    Step(E),
+}
+
 pub struct Scheduler {
     config: Config,
     last_now: Option<f64>,
@@ -143,6 +150,38 @@ impl Scheduler {
                     .record(started.elapsed().as_secs_f64() * 1000.0);
             },
         )?;
+        self.last_now = Some(now);
+        self.counters = result.counters;
+        Ok(result.batch)
+    }
+
+    /// Apply a complete batch to independently cloned simulation state.
+    /// A step error preserves live state, counters, and the host clock
+    /// anchor, so the same timestamp can be retried. A zero-tick batch
+    /// updates the clock normally without cloning or calling the step.
+    ///
+    /// The caller must supply a clone whose mutations do not affect the
+    /// original state; step code must not publish external side effects.
+    /// This path intentionally does not collect profiling samples, even
+    /// when a batch commits.
+    pub fn advance_transactional<S: Clone, E>(
+        &mut self,
+        now: f64,
+        paused: bool,
+        state: &mut S,
+        mut step: impl FnMut(&mut S, f64) -> Result<(), E>,
+    ) -> Result<u32, AdvanceTransactionError<E>> {
+        let result = self
+            .preview(now, paused)
+            .map_err(AdvanceTransactionError::Scheduler)?;
+        if result.batch != 0 {
+            let mut candidate = state.clone();
+            let seconds = self.config.tick_ms / 1000.0;
+            for _ in 0..result.batch {
+                step(&mut candidate, seconds).map_err(AdvanceTransactionError::Step)?;
+            }
+            *state = candidate;
+        }
         self.last_now = Some(now);
         self.counters = result.counters;
         Ok(result.batch)

@@ -42,8 +42,8 @@ pub use workplace_file::WorkplaceFileError;
 mod town_household;
 #[cfg(feature = "legacy-full")]
 pub use town_household::{
-    HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdTownCheckpoint, HouseholdTownError,
-    HouseholdTownFileError,
+    HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdTownCapacityReport, HouseholdTownCheckpoint,
+    HouseholdTownError, HouseholdTownFileError,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};

@@ -1,0 +1,354 @@
+//! Runnable fixture for the actual household/workplace/two-market town file.
+#[cfg(feature = "legacy-full")]
+fn main() -> std::process::ExitCode {
+    if let Err(error) = town::run() {
+        eprintln!("{error}");
+        return std::process::ExitCode::FAILURE;
+    }
+    std::process::ExitCode::SUCCESS
+}
+
+#[cfg(not(feature = "legacy-full"))]
+fn main() -> std::process::ExitCode {
+    eprintln!("simumonde-town requires the legacy-full feature");
+    std::process::ExitCode::FAILURE
+}
+
+#[cfg(feature = "legacy-full")]
+mod town {
+    use simumonde_agents::decision::Activity;
+    use simumonde_agents::decision_transaction::{DecisionPlaces, Place};
+    use simumonde_agents::food_queue::{FoodAid, FoodMarket, FoodQueue};
+    use simumonde_agents::mobility::{DecisionFrame, HouseholdMarketOutlet, MobilityWorld};
+    use simumonde_agents::occupancy::Rectangle;
+    use simumonde_agents::road::RoadNetwork;
+    use std::fs;
+    use std::io::{self, Write};
+    use std::path::{Path, PathBuf};
+
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town advance <checkpoint> <steps:1..64>";
+    const PARK: Place = Place {
+        x: 950.0,
+        y: 265.0,
+        width: 205.0,
+        height: 160.0,
+    };
+    const FRAME: DecisionFrame = DecisionFrame {
+        places: DecisionPlaces {
+            workplace: None,
+            clinic: None,
+            food: None,
+            park: PARK,
+            has_admission_request: false,
+            alternative_market_exists: false,
+            selected_market_changed: false,
+        },
+        current_market: PARK,
+        market_open: false,
+        market_has_stock: false,
+        market_accessible: false,
+        food_waiting: false,
+    };
+    const BUILDINGS: [(Rectangle, u32); 3] = [
+        (
+            Rectangle {
+                x: 420.0,
+                y: 340.0,
+                width: 200.0,
+                height: 130.0,
+            },
+            20,
+        ),
+        (
+            Rectangle {
+                x: 830.0,
+                y: 850.0,
+                width: 190.0,
+                height: 120.0,
+            },
+            20,
+        ),
+        (
+            Rectangle {
+                x: 1800.0,
+                y: 780.0,
+                width: 190.0,
+                height: 120.0,
+            },
+            20,
+        ),
+    ];
+
+    struct Town {
+        world: MobilityWorld,
+        workplaces: Vec<Option<usize>>,
+        markets: [FoodMarket; 2],
+        queues: [FoodQueue; 2],
+        aid: FoodAid,
+    }
+
+    fn fail(error: impl std::fmt::Debug) -> String {
+        format!("{error:?}")
+    }
+
+    fn outlets<'a>(
+        markets: &'a mut [FoodMarket; 2],
+        queues: &'a mut [FoodQueue; 2],
+    ) -> [HouseholdMarketOutlet<'a>; 2] {
+        let [primary, alternate] = markets;
+        let [first, second] = queues;
+        [
+            HouseholdMarketOutlet {
+                building: 1,
+                market: primary,
+                queue: first,
+            },
+            HouseholdMarketOutlet {
+                building: 2,
+                market: alternate,
+                queue: second,
+            },
+        ]
+    }
+
+    impl Town {
+        fn empty() -> Result<Self, String> {
+            Ok(Self {
+                world: MobilityWorld::new(2, 1, RoadNetwork::default(), &BUILDINGS)
+                    .map_err(fail)?,
+                workplaces: vec![Some(0), Some(1)],
+                markets: [FoodMarket {
+                    stock: 1,
+                    price: 3,
+                    cash: 0,
+                    sales: 0,
+                    ledger_seq: 0,
+                }; 2],
+                queues: [FoodQueue::default(), FoodQueue::default()],
+                aid: FoodAid {
+                    treasury: 0,
+                    spent: 0,
+                    household_transfers: 0,
+                },
+            })
+        }
+
+        fn initial() -> Result<Self, String> {
+            let mut town = Self::empty()?;
+            town.world.set_observer([1790.0, 840.0]).map_err(fail)?;
+            // The fixed scenario uses the public typed owner to validate and
+            // stage setup, never raw checkpoint bytes or private component columns.
+            let mut snapshot = town
+                .world
+                .household_town_checkpoint(
+                    &town.workplaces,
+                    &outlets(&mut town.markets, &mut town.queues),
+                    &town.aid,
+                )
+                .map_err(fail)?;
+            let primary = &mut snapshot.markets.primary;
+            for (slot, (resident, visit)) in primary
+                .residents
+                .iter_mut()
+                .zip(&mut primary.visits.visits)
+                .enumerate()
+            {
+                let row = &mut primary.visits.navigation.agents[slot];
+                row.position = [[1790.0, 840.0], [900.0, 910.0]][slot];
+                row.goal = [[500.0, 400.0], [900.0, 910.0]][slot];
+                row.route_count = 0;
+                row.route_cursor = 0;
+                row.moving = false;
+                resident.job = [1, 3][slot];
+                resident.hunger = [80, 52][slot];
+                resident.health = 100;
+                resident.energy = 60;
+                resident.wallet = [0, 8][slot];
+                visit.activity = [Activity::Work as u8, Activity::Food as u8][slot];
+                visit.social = 20;
+                visit.next_decision = 29_800.0;
+            }
+            town.workplaces = town
+                .world
+                .restore_household_town_checkpoint(
+                    outlets(&mut town.markets, &mut town.queues),
+                    &mut town.aid,
+                    &snapshot,
+                )
+                .map_err(fail)?;
+            town.step(0.0)?;
+            Ok(town)
+        }
+
+        fn load(path: &Path) -> Result<Self, String> {
+            let mut town = Self::empty()?;
+            town.workplaces = town
+                .world
+                .recover_household_town_file(
+                    path,
+                    outlets(&mut town.markets, &mut town.queues),
+                    &mut town.aid,
+                )
+                .map_err(fail)?;
+            Ok(town)
+        }
+
+        fn save(&mut self, path: &Path) -> Result<(), String> {
+            self.world
+                .save_household_town_file(
+                    path,
+                    &self.workplaces,
+                    &outlets(&mut self.markets, &mut self.queues),
+                    &self.aid,
+                )
+                .map_err(fail)
+        }
+
+        fn step(&mut self, elapsed: f64) -> Result<(), String> {
+            self.world
+                .step_household_town(
+                    elapsed,
+                    1.0,
+                    &[FRAME; 2],
+                    &self.workplaces,
+                    outlets(&mut self.markets, &mut self.queues),
+                    &mut self.aid,
+                )
+                .map(|_| ())
+                .map_err(fail)
+        }
+
+        fn output(&self) -> Result<(), String> {
+            let world = &self.world;
+            let source = world.mobility().population();
+            let [central, east] = &self.markets;
+            let mut line = format!(
+                r#"{{"tick":{},"sim_time_s":{},"workplace_capacity":{},"central":{{"stock":{},"sales":{},"cash":{},"waiting":{}}},"east":{{"stock":{},"sales":{},"cash":{},"waiting":{}}},"household_transfers":{},"residents":["#,
+                world.tick(),
+                world.time(),
+                world
+                    .mobility()
+                    .occupancy()
+                    .building_load(0)
+                    .ok_or("missing workplace")?
+                    .capacity,
+                central.stock,
+                central.sales,
+                central.cash,
+                self.queues[0].waiting().len(),
+                east.stock,
+                east.sales,
+                east.cash,
+                self.queues[1].waiting().len(),
+                self.aid.household_transfers,
+            );
+            use std::fmt::Write as _;
+            for (slot, id) in source.agent_ids().iter().enumerate() {
+                if slot != 0 {
+                    line.push(',');
+                }
+                let workplace =
+                    self.workplaces[slot].map_or_else(|| "null".to_owned(), |id| id.to_string());
+                write!(line, r#"{{"id":{id},"workplace":{workplace},"activity":{},"x":{},"y":{},"hunger":{},"wallet":{}}}"#,
+                    source.activity()[slot], source.x()[slot], source.y()[slot], source.hunger()[slot], source.wallet()[slot],
+                ).map_err(fail)?;
+            }
+            line.push_str("]}\n");
+            let mut output = io::stdout().lock();
+            output
+                .write_all(line.as_bytes())
+                .and_then(|()| output.flush())
+                .map_err(fail)
+        }
+    }
+
+    // Stage under a private same-filesystem name, then publish the owner file
+    // without replacing anything. Existing opaque/invalid paths are protected.
+    struct Stage(PathBuf);
+
+    impl Drop for Stage {
+        fn drop(&mut self) {
+            let _ = fs::remove_file(self.0.join("town"));
+            let _ = fs::remove_dir(&self.0);
+        }
+    }
+
+    fn create(town: &mut Town, path: &Path) -> Result<(), String> {
+        let parent = path.parent().unwrap_or_else(|| Path::new(""));
+        let mut builder = fs::DirBuilder::new();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        // Keep the builder usable without platform-specific APIs on Windows.
+        builder.recursive(false);
+        for slot in 0..64 {
+            let dir = parent.join(format!(
+                ".simumonde-town-stage-{}-{slot}",
+                std::process::id()
+            ));
+            match builder.create(&dir) {
+                Ok(()) => {
+                    let stage = Stage(dir);
+                    let file = stage.0.join("town");
+                    town.save(&file)?;
+                    return fs::hard_link(file, path).map_err(fail);
+                }
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+                Err(error) => return Err(fail(error)),
+            }
+        }
+        Err("cannot allocate a town staging directory".into())
+    }
+
+    pub fn run() -> Result<(), String> {
+        let args: Vec<_> = std::env::args_os().skip(1).collect();
+        match args.as_slice() {
+            [flag] if flag == "--help" || flag == "-h" => {
+                println!("{USAGE}");
+                Ok(())
+            }
+            [command, file] if command == "init" => {
+                let mut town = Town::initial()?;
+                create(&mut town, Path::new(file))?;
+                town.output()
+            }
+            [command, file] if command == "status" => Town::load(Path::new(file))?.output(),
+            [command, file, action] if command == "workplace" => {
+                let capacity = match action.to_str() {
+                    Some("open") => 20,
+                    Some("close") => 0,
+                    _ => return Err("workplace action must be open or close".into()),
+                };
+                let path = Path::new(file);
+                let mut town = Town::load(path)?;
+                town.world
+                    .set_workplace_capacity(0, capacity, &town.workplaces)
+                    .map_err(fail)?;
+                town.save(path)?;
+                town.output()
+            }
+            [command, file, steps] if command == "advance" => {
+                let steps = steps
+                    .to_str()
+                    .filter(|value| {
+                        !value.is_empty()
+                            && value.len() <= 2
+                            && value.bytes().all(|b| b.is_ascii_digit())
+                    })
+                    .and_then(|value| value.parse::<u8>().ok())
+                    .filter(|n| (1..=64).contains(n))
+                    .ok_or("steps must be an integer in 1..=64")?;
+                let path = Path::new(file);
+                let mut town = Town::load(path)?;
+                for _ in 0..steps {
+                    town.step(0.2)?;
+                }
+                town.save(path)?;
+                town.output()
+            }
+            _ => Err(USAGE.to_owned()),
+        }
+    }
+}

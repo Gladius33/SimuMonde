@@ -9,7 +9,7 @@ use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;
 use crate::occupancy::{AdmissionCheckpoint, CapacityChange, Rectangle};
-use crate::road::RoadNetwork;
+use crate::road::{RoadClosureCheckpoint, RoadClosureEdit, RoadNetwork};
 use simumonde_core::lod::Lod;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -197,6 +197,56 @@ impl MobilityWorld {
         self.mobility
             .set_road_closed(a, b, closed)
             .map_err(ScheduleError::Mobility)
+    }
+
+    /// Replan affected journeys together before the next simulated movement.
+    /// This does not advance the clock or change admission requests.
+    pub fn edit_road_closures(
+        &mut self,
+        edits: &[RoadClosureEdit],
+    ) -> Result<RoadChange, ScheduleError> {
+        self.mobility
+            .edit_road_closures(edits)
+            .map_err(ScheduleError::Mobility)
+    }
+
+    /// Save road closures only, not the clock, population or wait queues.
+    pub fn road_closure_checkpoint(&self) -> RoadClosureCheckpoint {
+        self.mobility.road.closure_checkpoint()
+    }
+
+    /// Restore road closures onto this running world, replanning against the
+    /// restored topology. Errors leave the world and derived paths unchanged.
+    pub fn restore_road_closures(
+        &mut self,
+        checkpoint: &RoadClosureCheckpoint,
+    ) -> Result<RoadChange, ScheduleError> {
+        let mut candidate = RoadNetwork::default();
+        candidate
+            .restore_closures(checkpoint)
+            .map_err(|error| ScheduleError::Mobility(MobilityError::Road(error)))?;
+        let current = self.road_closure_checkpoint();
+        let restored = candidate.closure_checkpoint();
+        let reopening = current
+            .closed_edges
+            .iter()
+            .copied()
+            .filter(|edge| restored.closed_edges.binary_search(edge).is_err())
+            .map(|endpoints| RoadClosureEdit {
+                endpoints,
+                closed: false,
+            });
+        let closing = restored
+            .closed_edges
+            .iter()
+            .copied()
+            .filter(|edge| current.closed_edges.binary_search(edge).is_err())
+            .map(|endpoints| RoadClosureEdit {
+                endpoints,
+                closed: true,
+            });
+        let edits: Vec<_> = reopening.chain(closing).collect();
+        self.edit_road_closures(&edits)
     }
 
     /// Rebuild the reference indexes in ascending slot order at every tick,
@@ -600,3 +650,7 @@ mod tests {
         assert_eq!(world.tick(), 55);
     }
 }
+
+#[cfg(test)]
+#[path = "world_road_batch_tests.rs"]
+mod road_batch_tests;

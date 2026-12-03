@@ -1,6 +1,7 @@
 //! Compose the existing movement, collision and admission primitives.
 //! This navigation-only owner keeps derived indexes and coordinates in sync.
 
+pub mod infrastructure_codec;
 mod replan;
 pub use replan::RoadChange;
 mod scheduled;

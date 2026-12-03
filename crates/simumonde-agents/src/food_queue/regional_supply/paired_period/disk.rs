@@ -1,4 +1,5 @@
 //! Single authorized writer for a native paired posting, not World persistence.
+mod production;
 mod service;
 use super::{
     PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
@@ -16,6 +17,7 @@ use crate::{
         payroll_checkpoint::PayrollCheckpoint,
     },
 };
+pub use production::PairedFarmProduction;
 pub use service::{
     PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedPublicAid,
 };
@@ -48,8 +50,9 @@ pub struct PairedMarketSnapshot {
 /// checkpoint binds both balances and original debtors, the reserve inputs,
 /// common wallets, live freight closures, supplier and phase. Optional
 /// customer service, optional household support and its optional public
-/// food-aid treasury share this publication. Production, movement, other
-/// public expenses and the full World are separate from this scope.
+/// food-aid treasury and optional periodic farm production share this
+/// publication. Movement, other public expenses and the full World are
+/// separate from this scope.
 ///
 /// Use one serialized writer in a private directory on a local filesystem.
 /// Prior bytes are checked to reject ordinary stale owners; this is not a
@@ -58,6 +61,7 @@ pub struct PairedMarketFile {
     path: PathBuf,
     state: PairedMarketSnapshot,
     customers: Option<PairedCustomerState>,
+    production: Option<PairedFarmProduction>,
     published: Vec<u8>,
 }
 
@@ -74,6 +78,7 @@ impl PairedMarketFile {
             path,
             state,
             customers: None,
+            production: None,
             published,
         })
     }
@@ -81,16 +86,23 @@ impl PairedMarketFile {
     pub fn open(path: &Path) -> Result<Self, RegionalSupplyFileError> {
         let path = verified_path(path)?;
         let published = load(&path)?;
-        let (state, customers) = decode_owner(&published)?;
+        let (body, production) = production::unwrap_owner(&published)?;
+        let (state, customers) = decode_owner(body)?;
         // Refuse ambiguous, noncanonical data rather than silently rewriting
         // the authority. Files created by this owner round-trip exactly.
-        if encode_owner(&state, customers.as_ref())? != published {
+        if production::wrap_owner(
+            encode_owner(&state, customers.as_ref())?,
+            &state,
+            production,
+        )? != published
+        {
             return Err(InvalidFrame);
         }
         Ok(Self {
             path,
             state,
             customers,
+            production,
             published,
         })
     }
@@ -137,6 +149,10 @@ impl PairedMarketFile {
         let mut phase = PairedMarketPeriod::from_phase(next.phase)?;
         let roads = roads(&next.closures)?;
         let (mut claims, mut accounts, mut wallets) = next.payroll_owners()?;
+        let mut production = self.production;
+        if let Some(input) = &mut production {
+            input.stage_period(&mut next, now_seconds)?;
+        }
         let result = phase.advance(
             now_seconds,
             &roads,
@@ -159,7 +175,7 @@ impl PairedMarketFile {
         {
             customers.post_economic_period(&self.state, &next)?;
         }
-        self.commit_all(next, customers)?;
+        self.commit_production(next, customers, production)?;
         Ok(result)
     }
 
@@ -172,14 +188,28 @@ impl PairedMarketFile {
         next: PairedMarketSnapshot,
         customers: Option<PairedCustomerState>,
     ) -> Result<(), RegionalSupplyFileError> {
+        self.commit_production(next, customers, self.production)
+    }
+
+    fn commit_production(
+        &mut self,
+        next: PairedMarketSnapshot,
+        customers: Option<PairedCustomerState>,
+        production: Option<PairedFarmProduction>,
+    ) -> Result<(), RegionalSupplyFileError> {
         if load(&self.path)? != self.published {
             return Err(StalePeriod);
         }
-        if next != self.state || customers != self.customers {
-            let bytes = encode_owner(&next, customers.as_ref())?;
+        if next != self.state || customers != self.customers || production != self.production {
+            let bytes = production::wrap_owner(
+                encode_owner(&next, customers.as_ref())?,
+                &next,
+                production,
+            )?;
             command_checkpoint::save(&self.path, &bytes, &CommandReceipts::default())?;
             self.state = next;
             self.customers = customers;
+            self.production = production;
             self.published = bytes;
         }
         Ok(())

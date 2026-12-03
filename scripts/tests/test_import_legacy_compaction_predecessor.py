@@ -39,7 +39,7 @@ class ArchivedCompactionPredecessor(unittest.TestCase):
             ["node", "--input-type=module", "-e", """
                 import assert from 'node:assert/strict';
                 import {randomBytes} from 'node:crypto';
-                import {readFile, writeFile} from 'node:fs/promises';
+                import {copyFile, readFile, writeFile} from 'node:fs/promises';
                 import {World} from './src/core.mjs';
                 import {createSimulationBackend} from './outils/backend.mjs';
                 import {openPersistence} from './outils/persistence.mjs';
@@ -78,6 +78,7 @@ class ArchivedCompactionPredecessor(unittest.TestCase):
                     await withLock(base, async()=>{
                         const disk=await openPersistence(base,{compactAfter:1,onPhase:interrupted(phase)});
                         assert.equal((await disk.save(before)).mode,'checkpoint');
+                        await copyFile(base, phase + '.predecessor.json');
                         await assert.rejects(disk.save(world.serialize()),/test compaction interruption/);
                     });
                 }
@@ -108,13 +109,17 @@ class ArchivedCompactionPredecessor(unittest.TestCase):
                 const source=await openPersistence('receipt-source.json');
                 const unpaid=JSON.parse(await readFile('receipt-source.json','utf8'));
                 assert.equal(source.state.commandReceipts.length,1);
-                await withLock('receipt-pending.json', async()=>{
-                    const pending=await openPersistence('receipt-pending.json',{
-                        compactAfter:1,onPhase:interrupted('intent-synced')
+                for(const phase of ['intent-synced','checkpoint-synced']) {
+                    const base = phase==='intent-synced' ? 'receipt-pending' : 'receipt-published';
+                    await withLock(base+'.json', async()=>{
+                        const pending=await openPersistence(base+'.json',{
+                            compactAfter:1,onPhase:interrupted(phase)
+                        });
+                        assert.equal((await pending.save(unpaid)).mode,'checkpoint');
+                        await copyFile(base+'.json',base+'.predecessor.json');
+                        await assert.rejects(pending.save(source.state),/test compaction interruption/);
                     });
-                    assert.equal((await pending.save(unpaid)).mode,'checkpoint');
-                    await assert.rejects(pending.save(source.state),/test compaction interruption/);
-                });
+                }
             """],
             cwd=self.reference, capture_output=True, timeout=25, check=True,
             env={key: value for key, value in os.environ.items()
@@ -131,24 +136,28 @@ class ArchivedCompactionPredecessor(unittest.TestCase):
                 "--known-layout", "v0.4.126-central", "--fresh-local-counters")
 
     @staticmethod
-    def select(journal, marker):
-        return ("--legacy-journal", journal, "--legacy-compaction-intent", marker)
+    def select(journal, marker, predecessor=None):
+        options = ("--legacy-journal", journal, "--legacy-compaction-intent", marker)
+        if predecessor is not None:
+            options += ("--legacy-compaction-predecessor", predecessor)
+        return options
 
     def json_ok(self, *args):
         reply = call(*args)
         self.assertEqual(reply.returncode, 0, reply.stderr)
         return json.loads(reply.stdout)
 
-    def refused(self, triplet, reason, *, stage="journal_validation"):
+    def refused(self, triplet, reason, *, stage="journal_validation", predecessor=None):
         base, journal, marker = triplet[:3]
-        diagnostic = call(*self.options(base, "--check-regional-town"), *self.select(journal, marker))
+        selected = self.select(journal, marker, predecessor)
+        diagnostic = call(*self.options(base, "--check-regional-town"), *selected)
         self.assertEqual(diagnostic.returncode, 2, diagnostic.stderr)
         report = json.loads(diagnostic.stdout)
         self.assertEqual(report["status"], "incompatible")
         self.assertEqual(report["stage"], stage)
         self.assertIn(reason, report["reason"])
         target = self.temp / "never-created"
-        seed = call(*self.options(base, "--seed-regional-town", target), *self.select(journal, marker))
+        seed = call(*self.options(base, "--seed-regional-town", target), *selected)
         self.assertEqual(seed.returncode, 2)
         self.assertEqual(seed.stdout, b"")
         self.assertIn(reason.encode(), seed.stderr)
@@ -205,6 +214,47 @@ class ArchivedCompactionPredecessor(unittest.TestCase):
         self.refused(bundle, "requires the original save lock marker")
         for phase in ("checkpoint-synced", "journal-cleared"):
             self.refused(self.bundle(phase + ".json"), "predecessor chain cannot be verified")
+
+    def test_real_published_successor_proves_exact_retained_predecessor_chain(self):
+        bundle = self.bundle("checkpoint-synced.json")
+        base, journal, marker, _ = bundle
+        predecessor = self.reference / "checkpoint-synced.predecessor.json"
+        files = bundle + (predecessor,)
+        frozen = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in files}
+        selected = self.select(journal, marker, predecessor)
+        diagnostic = self.json_ok(*self.options(base, "--check-regional-town"), *selected)
+        self.assertEqual(diagnostic["compaction_proof"], "verified_published_successor")
+        self.assertEqual(diagnostic["journal_records"], 1)
+        seed, direct = (self.temp / name for name in ("successor-native", "direct"))
+        self.json_ok(*self.options(base, "--seed-regional-town", seed), *selected)
+        self.json_ok(*self.options(self.reference / "expected.json", "--seed-regional-town", direct))
+        self.assertEqual(seed.read_bytes(), direct.read_bytes())
+        cli = (self.town, "--legacy-central", "6")
+        self.assertEqual(self.json_ok(*cli, "status", seed)["treasury"], 6075)
+        self.assertEqual(self.json_ok(*cli, "advance", seed, 2),
+                         self.json_ok(*cli, "advance", direct, 2))
+        self.assertEqual(seed.read_bytes(), direct.read_bytes())
+        for path, state in frozen.items():
+            self.assertEqual((path.read_bytes(), path.stat().st_mtime_ns), state)
+
+    def test_successor_route_does_not_fallback_or_accept_other_evidence(self):
+        bundle = self.bundle("checkpoint-synced.json")
+        predecessor = self.reference / "checkpoint-synced.predecessor.json"
+        impostor = self.temp / "different.json"
+        impostor.write_bytes(predecessor.read_bytes() + b"\n")
+        self.refused(bundle, "evidence does not match the recorded predecessor", predecessor=impostor)
+        self.refused(self.bundle("previous.json"), "requires the recorded published successor",
+                     predecessor=predecessor)
+        self.refused(self.bundle("journal-cleared.json"), "does not match the complete recorded chain",
+                     predecessor=self.reference / "journal-cleared.predecessor.json")
+
+    def test_successor_still_refuses_retained_historical_receipts(self):
+        result = self.refused(
+            self.bundle("receipt-published.json"), "cannot preserve their idempotency",
+            stage="receipt_handoff", predecessor=self.reference / "receipt-published.predecessor.json",
+        )
+        self.assertEqual(result["compaction_proof"], "verified_published_successor")
+        self.assertEqual(result["retained_receipt_count"], 1)
 
     def test_receipt_handoff_still_refuses_after_proven_compaction(self):
         bundle = self.bundle("receipt-pending.json")

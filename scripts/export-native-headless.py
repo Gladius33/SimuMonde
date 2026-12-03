@@ -57,6 +57,14 @@ SELECTIONS = {
         "docs/native-social-bundle.md", "fixtures/ordered-social-contact-v0.4.126.tsv",
         b"simumonde-social: reduced off-duty household demo",
     ),
+    "paired": Selection(
+        "simumonde-agents", "simumonde-paired-market", "paired-market",
+        ("economy", "navigation", "behavior", "social"),
+        ("simumonde-agents", "simumonde-core"), "package-native-paired-market.py",
+        "verify-native-paired-market-bundle.py", "samples/paired-market-lifecycle-v0.4.126.tsv",
+        "docs/native-paired-market-bundle.md", "fixtures/paired-market-lifecycle-v0.4.126.tsv",
+        b"simumonde-paired-market demo <file>",
+    ),
 }
 
 
@@ -594,7 +602,7 @@ def main():
             parser.exit(1, f"headless inspection failed: {error}\n")
         print(json.dumps(report, sort_keys=True))
         return
-    parser = argparse.ArgumentParser(description=__doc__, epilog="Read-only: %(prog)s inspect <archive> [--expect core|gameplay|social]")
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Read-only: %(prog)s inspect <archive> [--expect core|gameplay|social|paired]")
     parser.add_argument("selection", choices=SELECTIONS)
     parser.add_argument("--output-dir", required=True, type=Path, help="new directory under an existing parent")
     parser.add_argument("--expect-revision", help="check full local Git HEAD and build from its verified bytes")

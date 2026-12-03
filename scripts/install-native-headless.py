@@ -18,7 +18,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 TARGET = "x86_64-unknown-linux-gnu"
-PROFILES = ("core", "gameplay", "social")
+PROFILES = ("core", "gameplay", "social", "paired")
 RENAME_NOREPLACE = 1
 
 

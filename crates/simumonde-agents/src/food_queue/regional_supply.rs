@@ -25,9 +25,9 @@ pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
 #[cfg(feature = "behavior")]
 pub use paired_period::PairedHistoricalServiceError;
 pub use paired_period::{
-    PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedMarketAccounts,
-    PairedMarketFile, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
-    PairedMarketSnapshot, PairedMarketStep, PairedPublicAid,
+    PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedFarmProduction,
+    PairedMarketAccounts, PairedMarketFile, PairedMarketPeriod, PairedMarketPhase,
+    PairedMarketPolicy, PairedMarketSnapshot, PairedMarketStep, PairedPublicAid,
 };
 pub use payroll::{RegionalPayrollPolicy, RegionalPayrollStep};
 pub use payroll_disk::RegionalPayrollFile;

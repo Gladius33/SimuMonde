@@ -1,0 +1,6 @@
+observation	produced	farm_stock	farm_cash	central_stock	central_cash	east_stock	east_cash	blocked_periods	freight_connected
+start	0	0	0	0	10	0	10	0	1
+central	2	0	2	2	8	0	10	0	1
+blocked	4	2	2	2	8	0	10	2	0
+east	6	0	6	2	8	4	6	2	1
+closed-farm	6	0	6	2	8	4	6	2	1

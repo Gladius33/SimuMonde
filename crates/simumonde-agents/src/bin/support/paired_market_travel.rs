@@ -24,7 +24,7 @@ const MAX_MOVEMENT_STEPS: u32 = 24_000;
 const SERVICE_INTERVAL: u32 = 64;
 const ORIGINS: [[f32; 2]; 2] = [[690.0, 0.0], [700.0, 0.0]];
 
-pub(super) fn run(path: &Path, restart: bool) -> Result<(), String> {
+pub(super) fn run(path: &Path, restart: bool, joined: bool) -> Result<(), String> {
     let mut world = MAP
         .create_world(2, 1)
         .map_err(|error| format!("travel layout: {error:?}"))?;
@@ -71,13 +71,25 @@ pub(super) fn run(path: &Path, restart: bool) -> Result<(), String> {
         return Err("isolated posting delivered stock".into());
     }
     row("isolated-harvest", &owner)?;
+    if joined {
+        owner
+            .attach_historical_travel(&world, MAP)
+            .map_err(|error| format!("bind aligned native travel: {error:?}"))?;
+    }
     if restart {
         // Only the economic owner is reopened. Navigation remains live and
         // is not reconstructed, repositioned or reset from the saved money.
         drop(owner);
         owner = PairedMarketFile::open(path)
             .map_err(|error| format!("reopen travel checkpoint: {error:?}"))?;
-        row("resumed-economy", &owner)?;
+        if joined {
+            world = owner
+                .resume_historical_travel(MAP)
+                .map_err(|error| format!("restore fresh paired travel: {error:?}"))?;
+            row("resumed-joint", &owner)?;
+        } else {
+            row("resumed-economy", &owner)?;
+        }
     }
 
     edit(&mut world, 1, 10, false)?;
@@ -98,6 +110,7 @@ pub(super) fn run(path: &Path, restart: bool) -> Result<(), String> {
     // No hypothetical arrival booleans. Service observes the actual movement
     // frontier at deterministic sample boundaries. This walkthrough commits
     // the two supplier periods above, not every intervening World event.
+    let mut restarted_in_motion = false;
     for step in 1..=MAX_MOVEMENT_STEPS {
         world
             .step(0.5, SPEED)
@@ -117,8 +130,41 @@ pub(super) fn run(path: &Path, restart: bool) -> Result<(), String> {
             show_arrival("east", &world, &posting.east_served);
             row("east-arrival", &owner)?;
         }
+        if joined
+            && restart
+            && !restarted_in_motion
+            && positions(&world) != ORIGINS
+            && world
+                .mobility()
+                .population()
+                .route_cursor()
+                .iter()
+                .zip(world.mobility().population().route_count())
+                .any(|(&cursor, &count)| cursor > 0 && cursor < count && count != u8::MAX)
+        {
+            let navigation = world.navigation_checkpoint();
+            drop(owner);
+            owner = PairedMarketFile::open(path)
+                .map_err(|error| format!("reopen in-transit owner: {error:?}"))?;
+            world = owner
+                .resume_historical_travel(MAP)
+                .map_err(|error| format!("restore fresh in-transit world: {error:?}"))?;
+            let resumed = world.navigation_checkpoint();
+            if resumed.tick != navigation.tick
+                || resumed.time.to_bits() != navigation.time.to_bits()
+                || resumed.agents != navigation.agents
+                || resumed.infrastructure.0 != navigation.infrastructure.0
+            {
+                return Err("combined restart changed the actual in-flight route".into());
+            }
+            row("resumed-in-transit", &owner)?;
+            restarted_in_motion = true;
+        }
         let state = owner.snapshot();
         if state.markets.map(|market| market.sales) == [1, 1] {
+            if joined && restart && !restarted_in_motion {
+                return Err("no genuinely in-flight restart point was observed".into());
+            }
             let money = state.farm.cash
                 + state.markets.iter().map(|m| m.cash).sum::<u64>()
                 + state

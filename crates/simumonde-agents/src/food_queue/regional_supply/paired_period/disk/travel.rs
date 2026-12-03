@@ -1,0 +1,227 @@
+//! Narrow composed travel authority over typed navigation bytes and paired books.
+use super::{
+    InvalidFrame, PairedCustomerState, PairedMarketSnapshot, RegionalSupplyFileError, field,
+};
+use crate::mobility::{MobilityWorld, geography::HistoricalLayout};
+
+const MAGIC: &[u8; 8] = b"SMPAIR06";
+const MAX_TRAVELERS: usize = 256;
+const MAX_NAVIGATION_BYTES: usize = 131_072;
+
+#[derive(Clone, PartialEq, Eq)]
+pub(in crate::food_queue::regional_supply::paired_period) struct TravelRecord {
+    layout: HistoricalLayout,
+    navigation: Vec<u8>,
+}
+
+impl TravelRecord {
+    fn verify(
+        &self,
+        economy: &PairedMarketSnapshot,
+        customers: Option<&PairedCustomerState>,
+    ) -> Result<MobilityWorld, RegionalSupplyFileError> {
+        let customer = customers.ok_or(InvalidFrame)?;
+        let population = economy.payroll.wallets.len();
+        if population > MAX_TRAVELERS || self.navigation.len() > MAX_NAVIGATION_BYTES {
+            return Err(InvalidFrame);
+        }
+        let mut world = self
+            .layout
+            .create_world(population, 1)
+            .map_err(|_| InvalidFrame)?;
+        world
+            .restore_navigation_state_bytes(&self.navigation)
+            .map_err(|_| InvalidFrame)?;
+        if world.tick() != customer.tick()
+            || world.time().to_bits() != customer.observed_through().to_bits()
+            || economy.phase.observed_through as f64 > world.time()
+            || economy.closures != world.road_closure_checkpoint()
+        {
+            return Err(InvalidFrame);
+        }
+        if self.layout == HistoricalLayout::Base {
+            use crate::wage::Firm;
+            let east = economy.markets[1];
+            let debtor = economy.payroll.accounts[1];
+            if economy.policy.east_open
+                || debtor.liquidating
+                || debtor.account.wages_paid != 0
+                || [east.cash, east.stock, east.ledger_seq, east.sales] != [0; 4]
+                || economy.assignments.contains(&Some(Firm::EastMarket))
+                || economy
+                    .payroll
+                    .claims
+                    .iter()
+                    .any(|claim| claim.firm == Firm::EastMarket)
+            {
+                return Err(InvalidFrame);
+            }
+        }
+        for (slot, (id, open)) in [
+            ("market", economy.policy.central_open),
+            ("market-east", economy.policy.east_open),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let physical_open = self
+                .layout
+                .admission_index(id)
+                .and_then(|index| world.mobility().occupancy().building_load(index))
+                .is_some_and(|load| load.capacity > 0);
+            if open != physical_open || (open && economy.payroll.accounts[slot].liquidating) {
+                return Err(InvalidFrame);
+            }
+        }
+        // There is no economic column in the native navigation frame. Verify
+        // its canonical bytes before reconstructing the scoped Food intent.
+        if world.navigation_state_bytes().map_err(|_| InvalidFrame)? != self.navigation {
+            return Err(InvalidFrame);
+        }
+        Ok(world)
+    }
+
+    #[cfg(all(feature = "behavior", feature = "social"))]
+    fn capture(
+        world: &MobilityWorld,
+        layout: HistoricalLayout,
+    ) -> Result<Self, RegionalSupplyFileError> {
+        let population = world.mobility().population();
+        if population.count() > MAX_TRAVELERS
+            || population
+                .activity()
+                .iter()
+                .any(|&activity| activity != crate::decision::Activity::Food as u8)
+        {
+            return Err(InvalidFrame);
+        }
+        let navigation = world.navigation_state_bytes().map_err(|_| InvalidFrame)?;
+        Ok(Self { layout, navigation })
+    }
+}
+
+#[cfg(feature = "behavior")]
+impl super::PairedMarketFile {
+    pub(in crate::food_queue::regional_supply::paired_period) fn prepare_travel_frame(
+        &self,
+        world: &MobilityWorld,
+        layout: HistoricalLayout,
+    ) -> Result<Option<TravelRecord>, RegionalSupplyFileError> {
+        let Some(record) = &self.travel else {
+            return Ok(None);
+        };
+        if layout != record.layout {
+            return Err(InvalidFrame);
+        }
+        #[cfg(feature = "social")]
+        {
+            Ok(Some(TravelRecord::capture(world, layout)?))
+        }
+        #[cfg(not(feature = "social"))]
+        {
+            let _ = world;
+            Err(InvalidFrame)
+        }
+    }
+}
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+impl super::PairedMarketFile {
+    /// Bind an aligned food-travel navigation frame to this same economic
+    /// checkpoint. The frame carries routes, physical occupancy and movement
+    /// clock, never a second set of wallets, hunger, household trust or tax.
+    /// Supports at most 256 stable residents, all in Food activity; other
+    /// behavior, decisions and pending work are deliberately outside scope.
+    pub fn attach_historical_travel(
+        &mut self,
+        world: &MobilityWorld,
+        layout: HistoricalLayout,
+    ) -> Result<(), RegionalSupplyFileError> {
+        if self.travel.is_some() {
+            return Err(InvalidFrame);
+        }
+        let record = TravelRecord::capture(world, layout)?;
+        self.commit_travel(
+            self.state.clone(),
+            self.customers.clone(),
+            self.production,
+            Some(record),
+        )
+    }
+
+    /// Build a fresh scoped navigation owner from the same authoritative file.
+    /// Restores the validated native navigation bytes plus the all-Food
+    /// intent of this profile. Use navigation-only step, not needs or legacy
+    /// economy calculations: the paired file alone owns those values.
+    pub fn resume_historical_travel(
+        &self,
+        expected_layout: HistoricalLayout,
+    ) -> Result<MobilityWorld, RegionalSupplyFileError> {
+        let saved = self.travel.as_ref().ok_or(InvalidFrame)?;
+        if saved.layout != expected_layout {
+            return Err(InvalidFrame);
+        }
+        let mut world = saved.verify(&self.state, self.customers.as_ref())?;
+        // Seed the behavior projection only. Other columns remain fresh
+        // placeholders and are not an authority for the paired simulation.
+        let mut seeded = world.household_visit_checkpoint();
+        for row in &mut seeded.visits {
+            row.activity = crate::decision::Activity::Food as u8;
+        }
+        world
+            .restore_household_visit_checkpoint(&seeded)
+            .map_err(|_| InvalidFrame)?;
+        Ok(world)
+    }
+}
+
+pub(super) fn wrap_owner(
+    economy: Vec<u8>,
+    snapshot: &PairedMarketSnapshot,
+    customers: Option<&PairedCustomerState>,
+    travel: Option<&TravelRecord>,
+) -> Result<Vec<u8>, RegionalSupplyFileError> {
+    let Some(travel) = travel else {
+        return Ok(economy);
+    };
+    travel.verify(snapshot, customers)?;
+    let len = u32::try_from(travel.navigation.len()).map_err(|_| InvalidFrame)?;
+    let mut bytes = Vec::with_capacity(MAGIC.len() + 5 + travel.navigation.len() + economy.len());
+    bytes.extend_from_slice(MAGIC);
+    bytes.push(match travel.layout {
+        HistoricalLayout::Base => 1,
+        HistoricalLayout::EastMarket => 2,
+    });
+    bytes.extend_from_slice(&len.to_le_bytes());
+    bytes.extend_from_slice(&travel.navigation);
+    bytes.extend_from_slice(&economy);
+    Ok(bytes)
+}
+
+pub(super) fn unwrap_owner(
+    body: &[u8],
+) -> Result<(&[u8], Option<TravelRecord>), RegionalSupplyFileError> {
+    let Some(mut data) = body.strip_prefix(MAGIC) else {
+        return Ok((body, None));
+    };
+    if !cfg!(all(feature = "behavior", feature = "social")) {
+        return Err(InvalidFrame);
+    }
+    let layout = match field::<1>(&mut data)?[0] {
+        1 => HistoricalLayout::Base,
+        2 => HistoricalLayout::EastMarket,
+        _ => return Err(InvalidFrame),
+    };
+    let len = usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
+    if len > MAX_NAVIGATION_BYTES {
+        return Err(InvalidFrame);
+    }
+    let (navigation, economy) = data.split_at_checked(len).ok_or(InvalidFrame)?;
+    Ok((
+        economy,
+        Some(TravelRecord {
+            layout,
+            navigation: navigation.to_vec(),
+        }),
+    ))
+}

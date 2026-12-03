@@ -138,10 +138,22 @@ class CoreCandidate(unittest.TestCase):
         self.assertEqual(provenance.read_bytes(), forged)
 
     def test_rejects_a_valid_sdk_for_another_trusted_commit(self):
-        previous = subprocess.check_output(
-            ["git", "-C", REPO, "rev-parse", f"{self.revision}^"], text=True, timeout=15,
-        ).strip()
-        sdk = call(SDK, "export", "--expect-revision", previous,
+        # CI deliberately checks out a shallow tip. Make a second trusted
+        # revision in scratch without relying on or changing its history.
+        fixture = self.root / "alternate-sdk-source"
+        git = ["git", "-C", fixture]
+        subprocess.run(["git", "init", "--quiet", fixture], check=True, timeout=15)
+        subprocess.run([*git, "fetch", "--quiet", "--depth=1", "--no-tags",
+                        str(REPO), self.revision], check=True, timeout=60)
+        subprocess.run([*git, "checkout", "--quiet", "--detach", "FETCH_HEAD"],
+                       check=True, timeout=20)
+        subprocess.run([*git, "-c", "user.name=SDK test", "-c",
+                        "user.email=sdk-test@invalid.example", "commit", "--quiet",
+                        "--allow-empty", "-m", "Alternate SDK test revision"],
+                       check=True, timeout=15)
+        other = subprocess.check_output([*git, "rev-parse", "HEAD"], text=True, timeout=15).strip()
+        self.assertNotEqual(other, self.revision)
+        sdk = call(fixture / "scripts" / SDK.name, "export", "--expect-revision", other,
                    "--output-dir", self.root / "other-revision-sdk")
         self.assertEqual(sdk.returncode, 0, sdk.stderr)
         elsewhere = Path(json.loads(sdk.stdout)["archive"])

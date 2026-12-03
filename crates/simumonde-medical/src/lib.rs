@@ -46,3 +46,6 @@ pub mod exchange_contract;
 
 /// Reproducible fictional fixtures for the two independent passive models.
 pub mod physical_demo;
+
+/// Transactional coordinator for explicitly supplied passive components.
+pub mod coupled_passive;

@@ -1,7 +1,7 @@
 # SimuMonde native operator bundle (pre-V1, Linux)
 
 This bundle runs the native navigation operator console locally and includes
-the separate offline household-town and regional fiscal CLIs. It is not
+the separate offline household-town, regional fiscal and joined Central CLIs. It is not
 the complete historical SimuMonde world, a hosted site, or a V1 release.
 It needs compatible Linux executables, Bash, IPv4 loopback, and a local
 filesystem that supports hard links for no-clobber checkpoint creation.
@@ -97,6 +97,45 @@ keep the regional checkpoints separate from all town, console and separate
 market files. The offline programs do not feed one another or run the
 whole historical world. See `TOWN.md` and `REGIONAL-FISCAL.md` for scope
 and limits.
+
+## Joined Central town and version-3 importer
+
+The separate joined Central town combines real household arrival and FIFO
+checkout with regional wages and restock. Use its own new checkpoint:
+
+```sh
+bin/simumonde-regional-town init joined-before.bin
+bin/simumonde-regional-town advance joined-before.bin 1
+bin/simumonde-regional-town split joined-before.bin joined-midnight.bin 1
+bin/simumonde-regional-town status joined-midnight.bin
+```
+
+The packaged importer needs Python 3 (standard library only). Try its
+read-only economic projection on the included public observation sample:
+
+```sh
+python3 import-legacy-economy.py samples/legacy-economy-v3-observation.json   --engine bin/simumonde-legacy-economy-import
+```
+
+That sample is an economic projection, not a complete save. With your own
+supported unmodified v0.4.126 version-3 Central save, you can import and
+continue the joined slice. Use the actual population reported by the
+importer, 4 in this example:
+
+```sh
+python3 import-legacy-economy.py legacy-save.json   --engine bin/simumonde-legacy-economy-import --seed-regional-town imported-central.bin   --known-layout v0.4.126-central --fresh-local-counters
+bin/simumonde-regional-town --legacy-central 4 status imported-central.bin
+bin/simumonde-regional-town --legacy-central 4 split imported-central.bin continued-central.bin 2
+```
+
+No repository checkout, Git, Rust or other dependencies are needed for
+these extracted commands beyond the bundle's Linux runtime, Bash for the
+console launcher, and Python for importing. Private historical saves,
+source and mods are not bundled. The importer does not support arbitrary
+layouts or whole-world conversion. Use distinct checkpoint paths for the
+joined native demo, imported continuation, fiscal-only owner, ordinary
+town, paid town/receipt session, and navigation console. See
+`REGIONAL-TOWN.md` for current boundaries.
 
 ## Build locally
 

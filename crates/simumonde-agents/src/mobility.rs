@@ -22,7 +22,7 @@ pub use scheduled::{
     HouseholdWorkPeriod, MAX_REGIONAL_SCENARIO_RESIDENTS, RegionalHouseholdError,
     RegionalHouseholdFileError, RegionalHouseholdLink, RegionalHouseholdScenario,
     RegionalHouseholdScenarioError, RegionalHouseholdTick, RegionalHouseholdWorkTick,
-    WorkplaceFileError,
+    RegionalTwoMarketRetail, RegionalTwoMarketRetailTick, WorkplaceFileError,
 };
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,

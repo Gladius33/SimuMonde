@@ -4,6 +4,8 @@
 mod east_tests;
 #[path = "regional_economy/road_edits.rs"]
 mod road_edits;
+#[path = "regional_economy/two_market_retail.rs"]
+mod two_market_retail;
 use super::{
     DecisionFrame, HouseholdFoodService, MobilityTick, MobilityWorld, ScheduleError,
     household_food_access,
@@ -17,6 +19,7 @@ use crate::{
     },
     wage::Firm,
 };
+pub use two_market_retail::{RegionalTwoMarketRetail, RegionalTwoMarketRetailTick};
 
 #[path = "regional_household_file.rs"]
 mod file;

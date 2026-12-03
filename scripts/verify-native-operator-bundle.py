@@ -10,6 +10,7 @@ import queue
 import re
 import runpy
 import subprocess
+import sys
 import tarfile
 import tempfile
 import threading
@@ -184,6 +185,86 @@ def verify_regional(extracted, root, wrong_file):
             "wages_paid": committed["wages_paid"], "funded": committed["latest_public"]["funded"]}
 
 
+def verify_joint_central(extracted, root):
+    town = extracted / "bin/simumonde-regional-town"
+    checkpoint = root / "joined Central before.bin"
+    split = root / "joined Central boundary.bin"
+    baseline = root / "joined Central baseline.bin"
+
+    def run(*values):
+        return json.loads(subprocess.check_output([town, *values], timeout=8))
+
+    initial = run("init", checkpoint)
+    run("init", baseline)
+    require(initial["sim_time_s"] == 86399 and initial["central"]["stock"] == 0,
+            "wrong initial joined Central fixture")
+    queued = run("advance", checkpoint, "1")
+    before = checkpoint.read_bytes()
+    require(queued["sim_time_s"] == 86399.5 and queued["positions"][0][0] > 830
+            and not queued["effects"]["served_ids"] and queued["central"]["sales"] == 0,
+            "joined resident did not arrive without stock")
+    crossed = run("split", checkpoint, split, "1")
+    saved = split.read_bytes()
+    require(crossed == run("advance", baseline, "2")
+            and saved == baseline.read_bytes() and checkpoint.read_bytes() == before,
+            "joined Central split differs from direct native continuation")
+    require(crossed["sim_time_s"] == 86400 and crossed["treasury"] == 123
+            and crossed["central"] == {"stock": 9, "cash": 191, "sales": 1}
+            and crossed["wages_paid"] == [4, 0] and crossed["effects"]["served_ids"] == [1]
+            and crossed["effects"]["wait_seconds"] == 0.5,
+            "joined midnight wage and restock did not fund one real FIFO sale")
+    later = run("advance", split, "1")
+    require(later["central"] == crossed["central"] and later["wages_paid"] == crossed["wages_paid"]
+            and not later["effects"]["served_ids"], "joined continuation repeated a sale or wage")
+    return {"tick": crossed["tick"], "sale": crossed["central"]["sales"],
+            "wages_paid": crossed["wages_paid"], "wait_seconds": crossed["effects"]["wait_seconds"]}
+
+
+def verify_importer(extracted, root, legacy_town_json=None):
+    wrapper = extracted / "import-legacy-economy.py"
+    engine = extracted / "bin/simumonde-legacy-economy-import"
+    sample = extracted / "samples/legacy-economy-v3-observation.json"
+
+    def run(file, *options):
+        return json.loads(subprocess.check_output(
+            [sys.executable, wrapper, file, "--engine", engine, *options], cwd=extracted, timeout=10,
+        ))
+
+    source_hash = digest(sample)
+    economy = run(sample)
+    require(economy["scope"] == "economy-v3" and economy["treasury"] == 5988
+            and economy["central"]["stock"] == 22 and economy["wallets"] == [102, 88, 35, 47]
+            and digest(sample) == source_hash, "extracted v3 wrapper did not reproduce public observation")
+
+    result = {"public_economy_sample": True, "historical_central": None}
+    if legacy_town_json is not None:
+        source = legacy_town_json.resolve()
+        checksum = digest(source)
+        imported = root / "imported legacy town.bin"
+        seeded = run(source, "--seed-regional-town", imported, "--known-layout", "v0.4.126-central",
+                     "--fresh-local-counters")
+        require(seeded["population"] == 4 and seeded["treasury"] == 124 and seeded["time"] == 86399,
+                "optional historical benchmark is not the measured four-resident serializer sample")
+        seed_bytes = imported.read_bytes()
+        town = extracted / "bin/simumonde-regional-town"
+        crossed = root / "imported boundary.bin"
+        prefix = [town, "--legacy-central", str(seeded["population"])]
+        advanced = json.loads(subprocess.check_output(
+            [*prefix, "split", imported, crossed, "2"], cwd=extracted, timeout=10,
+        ))
+        require(advanced["central"] == {"stock": 9, "cash": 191, "sales": 1}
+                and advanced["treasury"] == 123 and advanced["effects"]["served_ids"] == [2]
+                and imported.read_bytes() == seed_bytes and digest(source) == checksum,
+                "packaged v3 seed and native continuation did not preserve the source and one sale")
+        restarted = json.loads(subprocess.check_output(
+            [*prefix, "advance", crossed, "1"], cwd=extracted, timeout=10,
+        ))
+        require(restarted["central"] == advanced["central"]
+                and not restarted["effects"]["served_ids"], "imported restart served twice")
+        result["historical_central"] = {"tick": advanced["tick"], "treasury": advanced["treasury"]}
+    return result
+
+
 def verify(args, root):
     package = runpy.run_path(str(HERE / "package-native-operator.py"))["package"]
     archive = package(args.bin_dir, root / "one", args.target)
@@ -241,6 +322,8 @@ def verify(args, root):
     town_status = verify_town(extracted, root, checkpoint, saved)
     paid_status = verify_paid_town(extracted, root)
     regional_status = verify_regional(extracted, root, checkpoint)
+    joined_status = verify_joint_central(extracted, root)
+    importer_status = verify_importer(extracted, root, args.legacy_town_json)
     market = extracted / "bin/simumonde-navigation-market"
     market_file = root / "market checkpoint.bin"
     subprocess.run([market, "session-init", market_file], check=True,
@@ -248,13 +331,15 @@ def verify(args, root):
     market_read = json.loads(subprocess.check_output([market, "session-status", market_file], timeout=8))
     return {"archive": archive.name, "sha256": digest(archive), "population": 250,
             "navigation": status, "town": town_status, "paid_town": paid_status,
-            "regional_fiscal": regional_status, "separate_market_read": bool(market_read)}
+            "regional_fiscal": regional_status, "regional_town": joined_status,
+            "v3_importer": importer_status, "separate_market_read": bool(market_read)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", required=True, type=Path)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--legacy-town-json", type=Path, help="optional private four-resident serializer benchmark")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="simumonde-operator-package-") as directory:

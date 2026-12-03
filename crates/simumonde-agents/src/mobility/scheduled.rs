@@ -57,7 +57,8 @@ mod regional_economy;
 pub use regional_economy::{
     MAX_REGIONAL_SCENARIO_RESIDENTS, RegionalHouseholdError, RegionalHouseholdFileError,
     RegionalHouseholdLink, RegionalHouseholdScenario, RegionalHouseholdScenarioError,
-    RegionalHouseholdTick, RegionalHouseholdWorkTick,
+    RegionalHouseholdTick, RegionalHouseholdWorkTick, RegionalTwoMarketRetail,
+    RegionalTwoMarketRetailTick,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};

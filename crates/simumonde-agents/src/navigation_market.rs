@@ -1,6 +1,7 @@
 //! Native in-memory navigation and a single market, aligned to one time.
 //! No other World state, services, or cross-domain feedback.
 mod disk;
+mod session;
 use crate::food_queue::{
     FoodError, MarketAvailability, MarketBranch, MarketCashCycle, MarketOperatingState,
     MarketPeriodCheckpoint, MarketPeriodPolicy, MarketPeriodReport, MarketPeriodRuntime,
@@ -11,6 +12,9 @@ use crate::mobility::{
 use crate::navigation_session::NavigationSetup;
 use crate::road::RoadNetwork;
 pub use disk::NavigationMarketFileError;
+pub use session::{
+    MarketAdvance, NavigationMarketReceipt, NavigationMarketSession, NavigationMarketSessionError,
+};
 
 const MAX_AGENTS: u16 = 1024;
 const MAX_PLACES: usize = 1024;

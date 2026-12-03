@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 //! Minimal renderer-independent simulation primitives.
+pub mod causal_trace;
 pub mod command_checkpoint;
 pub mod command_receipts;
 pub mod command_transaction;

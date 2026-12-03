@@ -26,3 +26,17 @@ fn refuses_unsupported_model_commands_without_output() {
         assert!(!result.stderr.is_empty());
     }
 }
+
+#[test]
+fn emits_the_stable_built_in_fixture_without_physiological_data() {
+    let result = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("fixture")
+        .output()
+        .unwrap();
+    assert!(result.status.success());
+    assert!(result.stderr.is_empty());
+    assert_eq!(
+        result.stdout,
+        b"schema=1\nsubject=sim-adult-demo-01\nkind=fictional-adult\n"
+    );
+}

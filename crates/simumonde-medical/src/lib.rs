@@ -22,3 +22,6 @@ pub fn capability_record() -> String {
 
 /// Exact simulation clock primitives.
 pub mod units;
+
+/// Fictional adult fixture and validated identifiers.
+pub mod subject;

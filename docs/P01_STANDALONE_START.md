@@ -12,7 +12,8 @@ sur l’ordre de développement, pas sur la qualification ou le compteur V1.
   aucun nouvel arc ne part du socle vers P01.
 - Entrées actuelles : commande de lecture des capacités, identifiant
   d’un sujet adulte fictif et durées en millisecondes entières.
-  Sortie terminal actuelle : registre de capacités versionné.
+  Sorties terminal actuelles : registre de capacités versionné et fiche
+  d’identification du sujet fictif, sans valeurs cliniques.
   Aucune grandeur physiologique observée ni intervention n’est annoncée.
 - Nouveau code et identifiant fictif créés pour le dépôt ; aucun jeu de
   données, dossier patient, code tiers, atlas ou modèle tiers incorporé.
@@ -40,4 +41,5 @@ validité d’un modèle.
 cargo +1.100.1 test --locked --offline -p simumonde-medical --no-default-features
 cargo +1.100.1 tree --locked --offline -p simumonde-medical --no-default-features --edges normal,build,dev
 cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- capabilities
+cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- fixture
 ```

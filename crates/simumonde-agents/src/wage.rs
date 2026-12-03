@@ -686,3 +686,84 @@ mod arrears_limit_tests {
         assert_eq!((account, claims), before);
     }
 }
+
+/// Wage liability accrued when clearing one worker's administrative work credit.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ClosedWorkAccrual {
+    pub slot: usize,
+    pub accrued: u64,
+    pub remainder_seconds: f64,
+}
+
+impl PayrollPool {
+    /// Transfer selected workers' accumulated work into this firm's arrears
+    /// without paying cash. Three wage units per 1200-second period yield one
+    /// integer unit per 400 seconds, with sub-unit seconds retained per worker.
+    ///
+    /// Credits may contain up to one simulated day plus a previous period.
+    /// The caller selects the closed workplace and supplies its claims and
+    /// remainders. Repeated closure cannot re-accrue cleared work. All selected
+    /// rows are checked before any claims, remainders or credits are committed.
+    pub fn close_work(
+        &self,
+        credits: &mut [f32],
+        remainders: &mut [f64],
+        claims: &mut [PayrollClaim],
+        slots: &[usize],
+    ) -> Result<Vec<ClosedWorkAccrual>, WorkError> {
+        const SECONDS_PER_UNIT: f64 = 400.0;
+        const MAX_CREDIT_SECONDS: f32 = 87_600.0;
+        if credits.len() != claims.len()
+            || credits.len() != remainders.len()
+            || credits.len() > crate::MAX_AGENTS
+            || slots.len() > credits.len()
+            || [self.cash, self.treasury, self.wages_paid, self.ledger_seq]
+                .iter()
+                .any(|&v| v > MAX_SAFE)
+            || self.essential_aid_spent > 120
+        {
+            return Err(WorkError);
+        }
+
+        let mut seen = std::collections::BTreeSet::new();
+        let mut staged = Vec::with_capacity(slots.len());
+        for &slot in slots {
+            let credit = *credits.get(slot).ok_or(WorkError)?;
+            let carry = remainders[slot];
+            if !seen.insert(slot)
+                || !(0.0..=MAX_CREDIT_SECONDS).contains(&credit)
+                || !(0.0..SECONDS_PER_UNIT).contains(&carry)
+            {
+                return Err(WorkError);
+            }
+            let total = f64::from(credit) + carry;
+            let accrued = (total / SECONDS_PER_UNIT).floor() as u64;
+            let remainder_seconds = total % SECONDS_PER_UNIT;
+            let due = claims[slot]
+                .arrears
+                .checked_add(accrued)
+                .filter(|&value| value <= MAX_SAFE)
+                .ok_or(WorkError)?;
+            if credit > 0.0 && due == MAX_SAFE && remainder_seconds > 0.0 {
+                return Err(WorkError);
+            }
+            staged.push((
+                due,
+                ClosedWorkAccrual {
+                    slot,
+                    accrued,
+                    remainder_seconds,
+                },
+            ));
+        }
+
+        let mut report = Vec::with_capacity(staged.len());
+        for (due, accrual) in staged {
+            credits[accrual.slot] = 0.0;
+            remainders[accrual.slot] = accrual.remainder_seconds;
+            claims[accrual.slot].arrears = due;
+            report.push(accrual);
+        }
+        Ok(report)
+    }
+}

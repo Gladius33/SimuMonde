@@ -503,3 +503,98 @@ fn explicit_v1_migration_upgrades_ordinary_and_paid_towns_with_trusted_stable_id
     }
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 6);
 }
+
+#[test]
+fn ordinary_job_commands_reassign_schedule_release_and_hire_by_stable_id_after_restart() {
+    let dir = Temp::new();
+    let path = dir.0.join("ordinary employment");
+    run("init", &path, &[]);
+    let before = run("job-status", &path, &["2"]);
+    assert!(before.contains(r#""id":2,"job":3,"employer":3,"building":"central-market""#));
+    let assigned = run("assign-job", &path, &["2", "east-market", "east-market"]);
+    assert_eq!(
+        assigned,
+        concat!(
+            r#"{"outcome":"assigned","tick":1,"id":2,"job":3,"employer":5,"building":"east-market","activity":0,"position":[900,910],"goal":[900,910]}"#,
+            "\n"
+        )
+    );
+    let saved = fs::read(&path).unwrap();
+    assert_eq!(
+        run("assign-job", &path, &["2", "east-market", "east-market"]),
+        assigned.replacen("\"assigned\"", "\"unchanged\"", 1)
+    );
+    assert_eq!(
+        run("job-status", &path, &["2"]),
+        assigned.replacen("\"assigned\"", "\"read-only\"", 1)
+    );
+    assert_eq!(fs::read(&path).unwrap(), saved);
+
+    // Resident 2 is far from the fixture observer. Run enough ordinary
+    // town steps for its real LOD schedule to act on the changed job.
+    run("advance", &path, &["51"]);
+    let moved = run("job-status", &path, &["2"]);
+    assert!(moved.starts_with(r#"{"outcome":"read-only","tick":52,"id":2,"job":3,"employer":5,"building":"east-market","activity":1"#));
+    assert!(!moved.contains(r#""position":[900,910]"#));
+    assert!(moved.contains(r#""goal":[1819.3038,893.7217]"#));
+    let active = fs::read(&path).unwrap();
+    let refused = invoke("release-job", &path, &["2"]);
+    assert!(!refused.status.success() && refused.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("ActiveWork"));
+    assert_eq!(fs::read(&path).unwrap(), active);
+
+    assert!(run("capacity", &path, &["east-market=close"]).contains(r#""released_workers":[2]"#));
+    let released = run("release-job", &path, &["2"]);
+    assert!(released.contains(r#""id":2,"job":0,"employer":0,"building":null"#));
+    let no_job = fs::read(&path).unwrap();
+    assert!(run("release-job", &path, &["2"]).contains(r#""outcome":"already-unemployed""#));
+    assert_eq!(fs::read(&path).unwrap(), no_job);
+    assert!(
+        run("assign-job", &path, &["2", "farm", "workplace"])
+            .contains(r#""id":2,"job":1,"employer":1,"building":"workplace""#)
+    );
+}
+
+#[test]
+fn ordinary_job_commands_reject_bad_inputs_and_other_owner_files_without_writes() {
+    let dir = Temp::new();
+    let ordinary = dir.0.join("ordinary");
+    let paid = dir.0.join("paid");
+    let receipt = dir.0.join("receipt");
+    run("init", &ordinary, &[]);
+    run("paid-init", &paid, &[]);
+    run("paid-receipt-init", &receipt, &[paid.to_str().unwrap()]);
+    for (command, path, args) in [
+        (
+            "assign-job",
+            &ordinary,
+            vec!["0", "east-market", "east-market"],
+        ),
+        (
+            "assign-job",
+            &ordinary,
+            vec!["3", "east-market", "east-market"],
+        ),
+        ("assign-job", &ordinary, vec!["2", "clinic", "workplace"]),
+        ("assign-job", &ordinary, vec!["2", "east-market", "unknown"]),
+        (
+            "assign-job",
+            &ordinary,
+            vec!["2", "east-market", "central-market"],
+        ),
+        (
+            "assign-job",
+            &ordinary,
+            vec!["1", "east-market", "east-market"],
+        ),
+        ("assign-job", &paid, vec!["2", "east-market", "east-market"]),
+        ("release-job", &receipt, vec!["2"]),
+        ("job-status", &paid, vec!["2"]),
+    ] {
+        let saved = fs::read(path).unwrap();
+        let rejected = invoke(command, path, &args);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        assert_eq!(fs::read(path).unwrap(), saved);
+    }
+}

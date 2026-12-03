@@ -25,6 +25,18 @@ pub struct HouseholdTownWorkTick {
     pub completed_work: Vec<HouseholdWorkPeriod>,
 }
 
+#[derive(Clone, Copy)]
+pub(in crate::mobility) enum HouseholdWorkMode {
+    All,
+    ExternalPayroll,
+}
+
+impl HouseholdWorkMode {
+    pub(in crate::mobility) fn includes(self, employer: u8) -> bool {
+        matches!(self, Self::All) || matches!(employer, 1 | 2 | 4)
+    }
+}
+
 impl MobilityWorld {
     /// Resolve one actual town tick including conservative work accrual.
     /// No wages, work-claim creation or goods are credited here.
@@ -36,6 +48,25 @@ impl MobilityWorld {
         workplaces: &[Option<usize>],
         outlets: [HouseholdMarketOutlet<'_>; 2],
         aid: &mut FoodAid,
+    ) -> Result<HouseholdTownWorkTick, ScheduleError> {
+        self.step_household_town_work_mode(
+            real_seconds,
+            speed,
+            frames,
+            workplaces,
+            (outlets, aid),
+            HouseholdWorkMode::All,
+        )
+    }
+
+    pub(super) fn step_household_town_work_mode(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        workplaces: &[Option<usize>],
+        (outlets, aid): ([HouseholdMarketOutlet<'_>; 2], &mut FoodAid),
+        mode: HouseholdWorkMode,
     ) -> Result<HouseholdTownWorkTick, ScheduleError> {
         let derived = self.workplace_frames(frames, workplaces)?;
         let p = self.mobility.population();
@@ -58,7 +89,7 @@ impl MobilityWorld {
             &derived,
             outlets,
             aid,
-            Some(&mut completed_work),
+            Some((mode, &mut completed_work)),
         )?;
         Ok(HouseholdTownWorkTick {
             schedule,

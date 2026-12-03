@@ -95,6 +95,14 @@ impl MarketPeriodRuntime {
         }
     }
 
+    #[cfg(feature = "legacy-full")]
+    pub(crate) fn sync_household_sale(&mut self, market: FoodMarket, wallets: &[u16]) {
+        self.state.market = market;
+        self.state.debtor.account.cash = market.cash;
+        self.state.debtor.account.ledger_seq = market.ledger_seq;
+        self.state.wallets.copy_from_slice(wallets);
+    }
+
     /// Restore the same market branch and population without replacing any
     /// live state until the whole candidate is validated.
     pub fn restore(&mut self, checkpoint: MarketPeriodCheckpoint) -> Result<(), FoodError> {

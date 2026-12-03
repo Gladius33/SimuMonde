@@ -15,8 +15,8 @@ pub use file::HouseholdTownFileError;
 #[path = "town_payroll.rs"]
 mod payroll;
 pub use payroll::{
-    HouseholdTownFunding, HouseholdTownPayrollError, HouseholdTownPayrollFileError,
-    HouseholdTownPayrollTick,
+    HouseholdTownFunding, HouseholdTownPaidWorkError, HouseholdTownPaidWorkTick,
+    HouseholdTownPayrollError, HouseholdTownPayrollFileError, HouseholdTownPayrollTick,
 };
 
 #[path = "town_home.rs"]
@@ -28,7 +28,7 @@ pub use home::{
 
 #[path = "town_work.rs"]
 mod work;
-pub(super) use work::BeforeHouseholdWork;
+pub(super) use work::{BeforeHouseholdWork, HouseholdWorkMode};
 pub use work::{HouseholdTownWorkTick, HouseholdWorkPeriod};
 
 pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 3;

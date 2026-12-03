@@ -66,6 +66,14 @@ fn publish(
     receipts: &CommandReceipts<Vec<u8>>,
     publication: Publication,
 ) -> Result<(), CheckpointError> {
+    #[cfg(test)]
+    return publish_with(path, state, receipts, publication, |path, phase| {
+        if phase == StagePhase::Synced {
+            return test_sync_observer::observe(path);
+        }
+        Ok(())
+    });
+    #[cfg(not(test))]
     publish_with(path, state, receipts, publication, |_, _| Ok(()))
 }
 
@@ -506,6 +514,36 @@ impl CommandSession {
             apply,
             |state, receipts| save(&self.path, state, receipts),
         )
+    }
+}
+
+/// Unit-test seam at the actual native sync/pre-publication boundary.
+/// This module and its call site are absent from non-test builds.
+#[cfg(test)]
+pub(crate) mod test_sync_observer {
+    use std::{cell::Cell, io, path::Path};
+
+    type Observer = fn(&Path) -> io::Result<()>;
+
+    thread_local! {
+        static OBSERVER: Cell<Option<Observer>> = const { Cell::new(None) };
+    }
+
+    pub(super) fn observe(path: &Path) -> io::Result<()> {
+        OBSERVER
+            .with(Cell::get)
+            .map_or(Ok(()), |observer| observer(path))
+    }
+
+    pub(crate) fn scoped<T>(observer: Observer, test: impl FnOnce() -> T) -> T {
+        struct Reset(Option<Observer>);
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                OBSERVER.set(self.0);
+            }
+        }
+        let _reset = Reset(OBSERVER.replace(Some(observer)));
+        test()
     }
 }
 

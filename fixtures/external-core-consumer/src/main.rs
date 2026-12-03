@@ -2,6 +2,7 @@
 
 //! Isolated, neutral public-API consumer. The core does not know these components.
 mod accumulator;
+mod clocked;
 mod signal;
 
 use simumonde_core::{
@@ -85,7 +86,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let [action, file] = args.as_slice() else {
         return Err(
-            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale} FILE".into(),
+            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,advance,pause,resume,all} FILE".into(),
         );
     };
     let path = Path::new(file);
@@ -94,6 +95,12 @@ fn run() -> Result<(), String> {
         .filter(|action| action.starts_with("receipt-"))
     {
         return receipted(action, path);
+    }
+    if let Some(action) = action
+        .to_str()
+        .filter(|action| action.starts_with("clock-"))
+    {
+        return clocked::run(action, path);
     }
     let mut specs = SPECS;
     if action == "wrong-schema" {

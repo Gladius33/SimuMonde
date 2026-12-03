@@ -109,3 +109,21 @@ without running a component. An error on any tick discards the entire
 interval, including previously staged ticks, clock counters and receipt.
 The caller supplies elapsed time, not a host clock anchor; this is not a
 general World runtime or a guarantee about crash/power-loss durability.
+
+### Process interruption before publication
+
+The core test runs a real clocked owner in a separate process, observes
+the existing native writer after the staged file is synced and before
+rename, then terminates that process. The previous checkpoint remains
+authoritative, including its clock debt, both component states and
+receipt history. The staged candidate can have a valid envelope and even
+match the intended result byte-for-byte; it is not opened as an owner
+or promoted. A fresh process can reopen the old committed path and retry
+the original command to obtain the same bytes as an uninterrupted
+execution. Subsequent replay leaves those bytes unchanged.
+
+The synchronization observer is compiled only into unit tests. The
+process test uses portable Rust process and filesystem APIs and was
+exercised on GNU/Linux. It is not a power-loss qualification, automatic
+orphan recovery, directory-sync guarantee, or proof about concurrent
+writers.

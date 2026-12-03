@@ -98,6 +98,7 @@ jobs:
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py
+          "$py" -m unittest discover -s scripts/tests -p test_package_native_core_sdk.py -v
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'
         run: |

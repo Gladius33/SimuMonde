@@ -9,7 +9,7 @@ pub(super) const SCHEMA: ExtensionSchema = ExtensionSchema {
 };
 pub(super) const INITIAL: [u8; 16] = encode(10, 0);
 
-const fn encode(sum: i64, count: u64) -> [u8; 16] {
+pub(super) const fn encode(sum: i64, count: u64) -> [u8; 16] {
     let sum = sum.to_le_bytes();
     let count = count.to_le_bytes();
     [

@@ -43,3 +43,16 @@ cargo +1.100.1 tree --locked --offline -p simumonde-medical --no-default-feature
 cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- capabilities
 cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- fixture
 ```
+
+## Démonstrateurs indépendants
+
+Le même exécutable propose deux entrées séparées à données fixes et fictives.
+La première montre une quantité conservée répartie entre deux compartiments ;
+la seconde montre la variation et le bilan signé d’un scalaire. Le format
+indique explicitement des unités arbitraires. Ni l’un ni l’autre n’est un
+résultat patient, un signal clinique ou une recommandation.
+
+```sh
+cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- demo-circulation
+cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- demo-ventilation
+```

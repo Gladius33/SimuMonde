@@ -233,3 +233,23 @@ without modifying either input. Reopen that result normally or continue
 with `joint-status` and `resume-joint`. This is a bounded Food-intent
 composition, not arbitrary decisions, historical travel reconstruction,
 or a concurrent compare-and-swap.
+
+### Closed-East idle reassignment (Rust API)
+
+When East is closed and Centre is open, `advance_idle_east_staff` can
+reassign one wholly idle East worker at the same due 300-second
+transaction used for paired wage and supply posting. Supply the complete
+current East roster in stable resident order, borrowed from the real work
+owner at that exact observation. The paired file stores the new
+assignment and original debtors together; it does not store or settle a
+second copy of work credits. For this bounded path an accrued second, a
+remaining fraction under the East debtor, or a worker still at work
+refuses the transaction. Active workplace closure, delayed catch-up,
+liquidation and staffing inside the joined Food-travel projection need
+other owners and are not represented here.
+
+The matched archive case starts with two idle East workers and prior
+unpaid claims. It moves only the first at 300 seconds, moves nobody on
+the repeated boundary, and moves the remaining worker at 600 seconds.
+New assignments change the employee provision; unpaid amounts remain
+under the employers that originally incurred them.

@@ -22,13 +22,14 @@ use super::{
 use crate::road::{RoadClosureCheckpoint, RoadError, RoadNetwork};
 use crate::wage::claim_index::PayrollReserves;
 pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
+pub use paired_period::{
+    EastIdleWorkObservation, PairedCustomerFrame, PairedCustomerReport, PairedCustomerState,
+    PairedFarmProduction, PairedIdleEastStep, PairedMarketAccounts, PairedMarketFile,
+    PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
+    PairedMarketStep, PairedPublicAid,
+};
 #[cfg(feature = "behavior")]
 pub use paired_period::{HistoricalFoodWait, HistoricalFoodWaits, PairedHistoricalServiceError};
-pub use paired_period::{
-    PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedFarmProduction,
-    PairedMarketAccounts, PairedMarketFile, PairedMarketPeriod, PairedMarketPhase,
-    PairedMarketPolicy, PairedMarketSnapshot, PairedMarketStep, PairedPublicAid,
-};
 pub use payroll::{RegionalPayrollPolicy, RegionalPayrollStep};
 pub use payroll_disk::RegionalPayrollFile;
 

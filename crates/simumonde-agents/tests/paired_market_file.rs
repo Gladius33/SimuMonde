@@ -4,8 +4,8 @@ use simumonde_agents::{
     food_queue::{
         FoodMarket, WholesaleSupplier,
         regional_supply::{
-            PairedMarketFile, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
-            RegionalSupplyFileError,
+            EastIdleWorkObservation, PairedMarketFile, PairedMarketPhase, PairedMarketPolicy,
+            PairedMarketSnapshot, RegionalSupplyFileError,
         },
     },
     road::RoadNetwork,
@@ -218,4 +218,173 @@ fn missing_or_replaced_authority_during_live_use_cannot_publish_half_a_period() 
     let step = state.advance(300).unwrap().unwrap();
     assert_eq!(step.wages, [4, 5]);
     assert_eq!(step.procurement.map(|r| r.quantity), [6, 2]);
+}
+
+fn closed_east_seed(central_cash: u64) -> PairedMarketSnapshot {
+    let mut snapshot = starter();
+    snapshot.phase.last_period = 28_800;
+    snapshot.phase.observed_through = 28_800;
+    snapshot.policy.farm_open = false;
+    snapshot.policy.east_open = false;
+    snapshot.markets[0].cash = central_cash;
+    snapshot.markets[1].cash = 0;
+    snapshot.farm.stock = 0;
+    let mut claims = ClaimIndex::new(2).unwrap();
+    claims.set(Firm::Market, 0, 4).unwrap();
+    claims.set(Firm::EastMarket, 0, 5).unwrap();
+    claims.set(Firm::EastMarket, 1, 3).unwrap();
+    let mut debtors = snapshot.payroll.accounts.clone();
+    debtors[0].account.cash = central_cash;
+    debtors[1].account.cash = 0;
+    snapshot.payroll = PayrollCheckpoint::capture(&claims, &debtors, &[20; 2]).unwrap();
+    snapshot.assignments = vec![Some(Firm::EastMarket); 2];
+    snapshot
+}
+
+const fn idle(resident_id: u32) -> EastIdleWorkObservation {
+    EastIdleWorkObservation {
+        resident_id,
+        credited_seconds: 0.0,
+        debtor_remainder_seconds: 0.0,
+        working: false,
+    }
+}
+
+#[test]
+fn actual_paired_closed_east_period_reproduces_archive_case_198_and_keeps_old_debtor() {
+    let temp = Temp::new("idle-east");
+    let direct_file = temp.0.join("direct");
+    let split_file = temp.0.join("split");
+    let mut direct = PairedMarketFile::create(&direct_file, closed_east_seed(0)).unwrap();
+    let mut split = PairedMarketFile::create(&split_file, closed_east_seed(0)).unwrap();
+    let both = &[idle(1), idle(2)];
+    let last = &[idle(2)];
+    use Firm::{EastMarket, Market};
+    // Fresh archival World._economy observations (same opening flags,
+    // assignments, debtors and wallets) at the exact case-198 frontiers.
+    let rows = [
+        (299, &both[..], None, [EastMarket, EastMarket], 0, 20),
+        (300, &both[..], Some(1), [Market, EastMarket], 300, 14),
+        (300, &last[..], None, [Market, EastMarket], 300, 14),
+        (599, &last[..], None, [Market, EastMarket], 300, 14),
+        (600, &last[..], Some(2), [Market, Market], 600, 8),
+    ];
+    for (offset, input, shifted, employers, last, reserve) in rows {
+        let now = 28_800 + offset;
+        let old = std::fs::read(&split_file).unwrap();
+        for owner in [&mut direct, &mut split] {
+            let period = owner.advance_idle_east_staff(now, now, input).unwrap();
+            assert_eq!(period.reassigned, shifted);
+            assert_eq!(period.market.is_some(), shifted.is_some());
+            let snap = owner.snapshot();
+            assert_eq!(snap.phase.last_period, 28_800 + last);
+            assert_eq!(snap.assignments, employers.map(Some));
+            assert_eq!(snap.payroll.wallets, [20, 20]);
+            assert_eq!(
+                snap.payroll
+                    .claims
+                    .iter()
+                    .map(|c| (c.firm, c.due))
+                    .collect::<Vec<_>>(),
+                [(Market, 4), (EastMarket, 5), (EastMarket, 3)]
+            );
+            let east_staff = snap
+                .assignments
+                .iter()
+                .filter(|&&firm| firm == Some(EastMarket))
+                .count();
+            let east_due: u64 = snap
+                .payroll
+                .claims
+                .iter()
+                .filter(|c| c.firm == EastMarket)
+                .map(|c| c.due)
+                .sum();
+            assert_eq!(east_due + 6 * east_staff as u64, reserve);
+        }
+        let bytes = std::fs::read(&split_file).unwrap();
+        assert_eq!(std::fs::read(&direct_file).unwrap(), bytes);
+        if offset == 300 && shifted.is_none() {
+            assert_eq!(old, bytes);
+        }
+        drop(split);
+        split = PairedMarketFile::open(&split_file).unwrap();
+    }
+}
+
+#[test]
+fn invalid_work_or_late_fiscal_failure_does_not_reassign_or_consume_the_east_boundary() {
+    use simumonde_agents::food_queue::fiscal::FiscalLedger;
+    let temp = Temp::new("idle-east-rollback");
+    let file = temp.0.join("owner");
+    let mut owner = PairedMarketFile::create(&file, closed_east_seed(4)).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    for invalid in [
+        vec![idle(1)],
+        vec![idle(2), idle(1)],
+        vec![idle(1), idle(1)],
+        vec![
+            idle(1),
+            EastIdleWorkObservation {
+                working: true,
+                ..idle(2)
+            },
+        ],
+        vec![
+            EastIdleWorkObservation {
+                credited_seconds: 1.0,
+                ..idle(1)
+            },
+            idle(2),
+        ],
+        vec![
+            EastIdleWorkObservation {
+                debtor_remainder_seconds: 0.5,
+                ..idle(1)
+            },
+            idle(2),
+        ],
+        vec![
+            EastIdleWorkObservation {
+                credited_seconds: f32::NAN,
+                ..idle(1)
+            },
+            idle(2),
+        ],
+    ] {
+        assert!(
+            owner
+                .advance_idle_east_staff(29_100, 29_100, &invalid)
+                .is_err()
+        );
+    }
+    assert!(
+        owner
+            .advance_idle_east_staff(29_101, 29_101, &[idle(1), idle(2)])
+            .is_err()
+    );
+    assert!(
+        owner
+            .advance_idle_east_staff(29_100, 29_099, &[idle(1), idle(2)])
+            .is_err()
+    );
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+    owner.attach_customers(0, 28_800.0, &[90; 2]).unwrap();
+    owner
+        .attach_public_food_aid(
+            FiscalLedger::from_legacy_without_tax(120, 9_007_199_254_740_991, 28_800).unwrap(),
+            None,
+            0,
+        )
+        .unwrap();
+    let guarded = std::fs::read(&file).unwrap();
+    let snap = owner.snapshot().clone();
+    assert!(
+        owner
+            .advance_idle_east_staff(29_100, 29_100, &[idle(1), idle(2)])
+            .is_err()
+    );
+    assert_eq!(owner.snapshot(), &snap);
+    assert_eq!(PairedMarketFile::open(&file).unwrap().snapshot(), &snap);
+    assert_eq!(std::fs::read(&file).unwrap(), guarded);
 }

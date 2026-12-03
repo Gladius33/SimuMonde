@@ -25,7 +25,7 @@ pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
 pub use paired_period::{
     PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedMarketAccounts,
     PairedMarketFile, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
-    PairedMarketSnapshot, PairedMarketStep,
+    PairedMarketSnapshot, PairedMarketStep, PairedPublicAid,
 };
 pub use payroll::{RegionalPayrollPolicy, RegionalPayrollStep};
 pub use payroll_disk::RegionalPayrollFile;

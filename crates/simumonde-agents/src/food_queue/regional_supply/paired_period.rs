@@ -14,7 +14,7 @@ use crate::{
 };
 pub use disk::{
     PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedMarketFile,
-    PairedMarketSnapshot,
+    PairedMarketSnapshot, PairedPublicAid,
 };
 
 const PERIOD_SECONDS: u64 = 300;

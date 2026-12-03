@@ -16,7 +16,9 @@ use crate::{
         payroll_checkpoint::PayrollCheckpoint,
     },
 };
-pub use service::{PairedCustomerFrame, PairedCustomerReport, PairedCustomerState};
+pub use service::{
+    PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedPublicAid,
+};
 use simumonde_core::{
     command_checkpoint::{self, CommandSession},
     command_receipts::CommandReceipts,
@@ -27,6 +29,7 @@ use RegionalSupplyFileError::{InvalidFrame, StalePeriod, UnexpectedReceipts};
 const MAGIC: &[u8; 8] = b"SMPAIR01";
 const WITH_CUSTOMERS: &[u8; 8] = b"SMPAIR02";
 const WITH_HOUSEHOLDS: &[u8; 8] = b"SMPAIR03";
+const WITH_PUBLIC_AID: &[u8; 8] = b"SMPAIR04";
 const STAGE_PREFIX: &[u8] = b".simumonde-stage-";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,9 +47,9 @@ pub struct PairedMarketSnapshot {
 /// Owns the sole native publication for the two-market cash stage. The
 /// checkpoint binds both balances and original debtors, the reserve inputs,
 /// common wallets, live freight closures, supplier and phase. Optional
-/// customer service and resident-funded household food assistance share the
-/// same publication. Farm production, public aid, movement and the full
-/// World are separate owners.
+/// customer service, optional household support and its optional public
+/// food-aid treasury share this publication. Production, movement, other
+/// public expenses and the full World are separate from this scope.
 ///
 /// Use one serialized writer in a private directory on a local filesystem.
 /// Prior bytes are checked to reject ordinary stale owners; this is not a
@@ -150,7 +153,13 @@ impl PairedMarketFile {
         next.phase = phase.checkpoint();
         next.payroll =
             PayrollCheckpoint::capture(&claims, &accounts, &wallets).map_err(|_| InvalidFrame)?;
-        self.commit(next)?;
+        let mut customers = self.customers.clone();
+        if result.is_some()
+            && let Some(customers) = &mut customers
+        {
+            customers.post_economic_period(&self.state, &next)?;
+        }
+        self.commit_all(next, customers)?;
         Ok(result)
     }
 
@@ -384,7 +393,11 @@ fn encode_owner(
         return Ok(base);
     };
     let mut bytes = Vec::new();
-    bytes.extend_from_slice(if customers.household_trust().is_some() {
+    let households = customers.household_trust().is_some();
+    let public = customers.public_food_aid().is_some();
+    bytes.extend_from_slice(if public {
+        WITH_PUBLIC_AID
+    } else if households {
         WITH_HOUSEHOLDS
     } else {
         WITH_CUSTOMERS
@@ -395,24 +408,38 @@ fn encode_owner(
             .to_le_bytes(),
     );
     bytes.extend_from_slice(&base);
-    customers.encode_into(&mut bytes, economy.payroll.wallets.len())?;
+    if public {
+        bytes.push(u8::from(households));
+    }
+    customers.encode_into(&mut bytes, economy)?;
     Ok(bytes)
 }
 
 fn decode_owner(
     data: &[u8],
 ) -> Result<(PairedMarketSnapshot, Option<PairedCustomerState>), RegionalSupplyFileError> {
-    let (mut data, with_households) = if let Some(record) = data.strip_prefix(WITH_HOUSEHOLDS) {
-        (record, true)
-    } else if let Some(record) = data.strip_prefix(WITH_CUSTOMERS) {
-        (record, false)
-    } else {
-        return Ok((decode(data)?, None));
-    };
+    let (mut data, legacy_households, with_public) =
+        if let Some(record) = data.strip_prefix(WITH_PUBLIC_AID) {
+            (record, false, true)
+        } else if let Some(record) = data.strip_prefix(WITH_HOUSEHOLDS) {
+            (record, true, false)
+        } else if let Some(record) = data.strip_prefix(WITH_CUSTOMERS) {
+            (record, false, false)
+        } else {
+            return Ok((decode(data)?, None));
+        };
     let len = usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
-    let (base, service) = data.split_at_checked(len).ok_or(InvalidFrame)?;
+    let (base, mut service) = data.split_at_checked(len).ok_or(InvalidFrame)?;
     let base = decode(base)?;
-    let customers =
-        PairedCustomerState::decode(service, base.payroll.wallets.len(), with_households)?;
+    let with_households = if with_public {
+        match field::<1>(&mut service)?[0] {
+            0 => false,
+            1 => true,
+            _ => return Err(InvalidFrame),
+        }
+    } else {
+        legacy_households
+    };
+    let customers = PairedCustomerState::decode(service, &base, with_households, with_public)?;
     Ok((base, Some(customers)))
 }

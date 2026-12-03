@@ -1,0 +1,6 @@
+observation	treasury	spent	day	ledger	central_cash	central_stock	east_cash	east_stock	wallet0	wallet1	wallet2	wallet3	hunger0	hunger1	hunger2	hunger3	household_transfers	bond0	bond1
+paired-aid	120	120	0	4	2	3	3	3	0	0	0	0	53	95	53	95	1	32	29
+reserve	120	120	0	4	2	3	3	3	0	0	0	0	53	95	53	95	1	32	29
+cap	125	119	0	0	0	4	0	4	1	1	1	0	95	95	95	95	0	30	29
+rollover	125	0	1	0	0	4	0	4	1	1	1	0	95	95	95	95	0	30	29
+after-rollover	123	2	1	2	0	4	3	3	1	1	0	0	95	95	53	95	0	30	29

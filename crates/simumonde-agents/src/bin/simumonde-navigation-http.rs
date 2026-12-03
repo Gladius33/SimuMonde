@@ -26,6 +26,7 @@ mod server {
     use simumonde_core::command_receipts::ReceiptError;
     use simumonde_core::command_transaction::{CommandError, CommandOutcome};
     use std::collections::BTreeMap;
+    use std::fmt::Write as _;
     use std::io::{self, BufReader, Read, Write};
     use std::net::{Ipv4Addr, TcpListener, TcpStream};
     use std::path::Path;
@@ -33,6 +34,7 @@ mod server {
 
     const HEADER_LIMIT: usize = 4096;
     const BODY_LIMIT: usize = 256;
+    const AGENT_PAGE_LIMIT: usize = 64;
     const TIMEOUT: Duration = Duration::from_secs(2);
     const COMMAND_MEDIA: &str = "application/vnd.simumonde.navigation-command";
     const ROAD_MEDIA: &str = "application/vnd.simumonde.road-command";
@@ -178,13 +180,24 @@ mod server {
             .transpose()?;
 
         let road_route = route.strip_prefix("/route/");
-        let new_road_endpoint =
-            (method == "GET" && road_route.is_some()) || (method, route) == ("POST", "/road");
+        let agent_page = route.strip_prefix("/agents/");
+        let same_origin_endpoint = (method == "GET"
+            && (road_route.is_some() || agent_page.is_some()))
+            || (method, route) == ("POST", "/road");
         let origin_ok = headers
             .get("origin")
-            .is_none_or(|origin| new_road_endpoint && *origin == format!("http://{host}"));
+            .is_none_or(|origin| same_origin_endpoint && *origin == format!("http://{host}"));
         if !origin_ok && !matches!((method, route), ("POST", "/advance" | "/road")) {
             return Err(Problem::Invalid);
+        }
+
+        if method == "GET"
+            && let Some(page) = agent_page
+        {
+            if length.unwrap_or_default() != 0 {
+                return Err(Problem::Invalid);
+            }
+            return observe_agents(session, page);
         }
 
         if method == "GET"
@@ -298,6 +311,57 @@ mod server {
             }
             _ => Err(Problem::Missing),
         }
+    }
+
+    fn positive_index(input: &str, max: usize) -> Result<usize, Problem> {
+        input
+            .bytes()
+            .all(|b| b.is_ascii_digit())
+            .then(|| input.parse().ok())
+            .flatten()
+            .filter(|value| (1..=max).contains(value))
+            .ok_or(Problem::Invalid)
+    }
+
+    fn observe_agents(
+        session: &NavigationSession,
+        page: &str,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let (first, limit) = page.split_once('/').ok_or(Problem::Invalid)?;
+        let first = positive_index(
+            first,
+            usize::from(simumonde_agents::navigation_session::MAX_POPULATION),
+        )?;
+        let limit = positive_index(limit, AGENT_PAGE_LIMIT)?;
+        let status = session.status().map_err(|_| Problem::Failure)?;
+        let frame = status.frame;
+        let population = frame.agents.len();
+        if first > population {
+            return Err(Problem::Invalid);
+        }
+        let end = (first - 1 + limit).min(population);
+        let cursor = if end < population {
+            (end + 1).to_string()
+        } else {
+            "null".to_owned()
+        };
+        let mut json = format!(
+            r#"{{"world_tick":{},"population":{population},"first_id":{first},"next_id":{cursor},"agents":["#,
+            frame.tick,
+        );
+        for (i, agent) in frame.agents[first - 1..end].iter().enumerate() {
+            if i != 0 {
+                json.push(',');
+            }
+            write!(
+                json,
+                r#"{{"id":{},"x":{},"y":{},"moving":{},"at_goal":{}}}"#,
+                agent.id, agent.x, agent.y, agent.moving, agent.at_goal,
+            )
+            .map_err(|_| Problem::Failure)?;
+        }
+        json.push_str("]}");
+        Ok(("application/json", json.into_bytes()))
     }
 
     fn node(input: &str) -> Result<u8, Problem> {

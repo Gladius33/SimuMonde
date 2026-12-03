@@ -100,3 +100,15 @@ the actual native `/frame` response, verifies every ID, and displays the
 population, ID range and tick. Each temporary world is advanced once offline
 and displayed again after restarting the server and browser. This is a
 regression fixture, not a population setup form or a live resize feature.
+
+### Inspecting agents by page
+
+Use `GET /agents/<first-id>/<limit>` in a browser pointed at the exact
+announced loopback address, or in a local HTTP client. For example,
+`/agents/1/32` returns the first 32 stable agent IDs, coordinates and
+movement flags as JSON, plus the total population and authoritative tick.
+Follow `next_id` for the next page, or stop when it is `null`.
+The first ID must exist, and the maximum page size is 64. No test-page flag
+is needed. Inspecting pages does not advance or write the checkpoint. Each
+page is a separate read; compare `world_tick` values before treating
+different pages as a single snapshot.

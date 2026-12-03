@@ -344,3 +344,59 @@ fn separate_native_sessions_have_250_and_1000_stable_ids_and_reject_wrong_popula
         assert_eq!(fs::read(&path).unwrap(), persisted);
     }
 }
+
+#[test]
+fn agent_pages_are_bounded_read_only_and_follow_stable_ids_with_live_tick() {
+    let dir = Scratch::new();
+    let path = dir.0.join("agents-pages");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .args(["--population", "250"])
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let server = Server::start_with(&path, &["--population", "250"]);
+    let origin = format!("http://{}", server.address);
+    let initial = fs::read(&path).unwrap();
+    for invalid in [
+        "/agents/0/1",
+        "/agents/251/1",
+        "/agents/1/65",
+        "/agents/1/1/1",
+    ] {
+        assert_eq!(server.road(invalid, None, &origin).0, 400);
+    }
+    assert_eq!(server.road("/agents/1/1", None, "http://127.0.0.1").0, 400);
+    let (code, first) = server.road("/agents/1/2", None, &origin);
+    assert_eq!(code, 200);
+    assert!(
+        first
+            .starts_with(r#"{"world_tick":0,"population":250,"first_id":1,"next_id":3,"agents":["#)
+    );
+    assert!(!first.contains(r#""id":3,"x""#));
+    let (code, last) = server.road("/agents/249/64", None, &origin);
+    assert_eq!(code, 200);
+    assert!(last.starts_with(
+        r#"{"world_tick":0,"population":250,"first_id":249,"next_id":null,"agents":["#
+    ));
+    assert!(last.contains(r#""id":249,"x""#));
+    assert!(last.contains(r#""id":250,"x""#));
+    assert_eq!(fs::read(&path).unwrap(), initial);
+    assert_eq!(
+        server.call(Some("navigation-agent-page-advance 100")).0,
+        200
+    );
+    let saved = fs::read(&path).unwrap();
+    let (code, moved) = server.road("/agents/1/2", None, &origin);
+    assert_eq!(code, 200);
+    assert!(
+        moved
+            .starts_with(r#"{"world_tick":1,"population":250,"first_id":1,"next_id":3,"agents":["#)
+    );
+    assert_ne!(
+        moved.split_once("\"agents\":").unwrap().1,
+        first.split_once("\"agents\":").unwrap().1
+    );
+    assert_eq!(fs::read(&path).unwrap(), saved);
+}

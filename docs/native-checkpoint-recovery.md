@@ -71,3 +71,21 @@ and clock, and the linked regional economy, wallets, work credits, and service
 queues. Any unsupported branch/layout or malformed state stops publication.
 The CLI checks Central only; the Rust API requires the expected branch and
 receiver explicitly. This does not validate or export a historical World save.
+
+## Compare two verified joined regional snapshots
+
+```sh
+simumonde-regional-town compare regional-town.chk regional-town-backup.chk
+# For two snapshots of the same supported imported layout:
+simumonde-regional-town --legacy-central 4 compare imported.chk backup.chk
+```
+
+Both operands need to pass the same typed layout, roster and branch checks.
+The report gives exact byte equality, clock and period frontiers, aggregate
+wallet and queue counts, public ledger sequence, and flags for changed routes
+or positions, road closures, admission capacities/orders/times, food waiting,
+wallet distribution, work credits, regional accounts and wage claims.
+No resident IDs, routes or individual account values are printed. Category
+flags are not a complete state diff: exact byte inequality can also reflect
+fields outside the summarized categories. A more advanced clock or ledger is
+not proof of ancestry or authority. The command never writes or promotes files.

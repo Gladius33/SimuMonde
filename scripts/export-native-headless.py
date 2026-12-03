@@ -339,8 +339,92 @@ def provenance_path(archive):
     return archive.with_suffix(".tar.provenance.json")
 
 
-def make_provenance(selection, inspected, toolchain, inventory):
-    return {
+SOURCE_SCHEMA = "simumonde-headless-source-v1"
+SOURCE_FILE_LIMIT = 4 * 1024 * 1024
+SOURCE_TOTAL_LIMIT = 32 * 1024 * 1024
+REVISION = r"(?:[a-f0-9]{40}|[a-f0-9]{64})"
+
+
+def check_source_record(record):
+    if (not isinstance(record, dict)
+        or set(record) != {"schema", "revision", "input_sha256", "files"}
+        or record["schema"] != SOURCE_SCHEMA
+        or not isinstance(record["revision"], str)
+        or not re.fullmatch(REVISION, record["revision"])
+        or not isinstance(record["input_sha256"], str)
+        or not re.fullmatch(r"[a-f0-9]{64}", record["input_sha256"])
+        or type(record["files"]) is not int or not 1 <= record["files"] <= 4096):
+        raise ValueError("invalid source fingerprint record")
+
+
+def stage_revision(selection, revision, stage):
+    # Build exactly the bytes checked against Git, not the live checkout after
+    # a status check. Do not copy ignored/untracked assets, Git configuration,
+    # credentials, or any repository outside the declared build-input scope.
+    if not re.fullmatch(REVISION, revision):
+        raise ValueError("expected a full lowercase Git commit ID")
+    git_env = os.environ | {"GIT_NO_REPLACE_OBJECTS": "1"}
+    def git(*args):
+        return run(["git", *args], env=git_env)
+
+    if Path(git("rev-parse", "--show-toplevel").strip()) != REPO:
+        raise ValueError("revision checking needs the selector's Git checkout")
+    if git("rev-parse", "--verify", "HEAD^{commit}").strip() != revision:
+        raise ValueError("expected revision does not match local HEAD")
+    required = [
+        "Cargo.toml", "Cargo.lock", "scripts/export-native-headless.py",
+        "scripts/package-native-clock.py", f"scripts/{selection.packager}",
+        f"scripts/{selection.verifier}", selection.guide_source, selection.sample_source,
+    ]
+    if selection.crate == "simumonde-legacy-needs":
+        required.append("fixtures/needs-v0.4.126.tsv")
+    scopes = [*required, "crates", ".cargo", "rust-toolchain", "rust-toolchain.toml"]
+    if git("ls-files", "--others", "-z", "--", *scopes):
+        raise ValueError("untracked build inputs in the checked source scope")
+    rows = git("ls-tree", "-r", "-z", revision, "--", *scopes).split("\0")[:-1]
+    if not 1 <= len(rows) <= 4096:
+        raise ValueError("unsupported source input count")
+    entries = []
+    total = 0
+    stage.mkdir()
+    for row in rows:
+        meta, name = row.split("\t", 1)
+        mode, kind, expected = meta.split()
+        rel = Path(name)
+        if (kind != "blob" or mode not in {"100644", "100755"}
+            or rel.is_absolute() or ".." in rel.parts or not rel.parts):
+            raise ValueError("unsupported source path or Git input type")
+        path = REPO / rel
+        if path.resolve(strict=True) != path:
+            raise ValueError("symbolic link in source scope")
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("source input is not a regular file")
+            data = source.read(SOURCE_FILE_LIMIT + 1)
+        total += len(data)
+        if len(data) > SOURCE_FILE_LIMIT or total > SOURCE_TOTAL_LIMIT:
+            raise ValueError("checked source exceeds its size bound")
+        object_header = f"blob {len(data)}\0".encode("ascii")
+        algorithm = "sha1" if len(expected) == 40 else "sha256"
+        git_digest = hashlib.new(algorithm, object_header + data).hexdigest()
+        if git_digest != expected or bool(info.st_mode & stat.S_IXUSR) != (mode == "100755"):
+            raise ValueError(f"dirty checked build input: {name}")
+        out = stage / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        out.chmod(0o755 if mode == "100755" else 0o644)
+        entries.append([name, mode, hashlib.sha256(data).hexdigest()])
+    if not set(required).issubset({name for name, _, _ in entries}):
+        raise ValueError("revision lacks required build inputs")
+    fingerprint = hashlib.sha256(encode_provenance(sorted(entries))).hexdigest()
+    return {"schema": SOURCE_SCHEMA, "revision": revision, "input_sha256": fingerprint,
+            "files": len(entries)}
+
+
+def make_provenance(selection, inspected, toolchain, inventory, source=None):
+    report = {
         "schema": PROVENANCE_SCHEMA,
         "profile": inspected["profile"],
         "scope": "resolved Rust workspace crates and packaged files; not OS runtime libraries",
@@ -355,6 +439,10 @@ def make_provenance(selection, inspected, toolchain, inventory):
             "sha256": inspected["sha256"], "members": inspected["members"],
         },
     }
+    if source is not None:
+        check_source_record(source)
+        report["source"] = source
+    return report
 
 
 def encode_provenance(report):
@@ -375,7 +463,7 @@ def verify_provenance(archive, inspected):
     toolchain = actual.get("toolchain")
     check_toolchain(toolchain)
     selection = SELECTIONS[inspected["profile"]]
-    expected = make_provenance(selection, inspected, toolchain, audit_inventory(selection))
+    expected = make_provenance(selection, inspected, toolchain, audit_inventory(selection), actual.get("source"))
     if raw != encode_provenance(expected):
         raise ValueError("provenance does not match the archive or selected profile")
     return expected
@@ -439,7 +527,59 @@ def export(choice, output):
         }
 
 
+def checked_export(choice, output, revision):
+    destination = output.parent.resolve(strict=True) / output.name
+    if os.path.lexists(destination):
+        raise FileExistsError("choose a new output directory")
+    with tempfile.TemporaryDirectory(prefix=".simumonde-revision-", dir=destination.parent) as temp:
+        stage = Path(temp)
+        source = stage_revision(SELECTIONS[choice], revision, stage / "source")
+        report = json.loads(run([sys.executable, stage / "source/scripts/export-native-headless.py",
+                                 choice, "--output-dir", stage / "result"]))
+        archive = Path(report["archive"])
+        checksum = archive.with_suffix(".tar.sha256")
+        record_path = provenance_path(archive)
+        inspected = inspect(archive, choice)
+        record = verify_provenance(archive, inspected)
+        record["source"] = source
+        record_path.write_bytes(encode_provenance(record))
+        verify_provenance(archive, inspected)
+        publish_new(destination, [archive, checksum, record_path])
+        report.update(archive=str(destination / archive.name),
+                      provenance=str(destination / record_path.name), source=source)
+        return report
+
+
+def rebuild(archive, expected_profile, revision):
+    inspected = inspect(archive, expected_profile)
+    provenance = verify_provenance(archive, inspected)
+    if provenance.get("source", {}).get("revision") != revision:
+        raise ValueError("archive has no checked source for the expected revision")
+    with tempfile.TemporaryDirectory(prefix="simumonde-rebuild-") as temp:
+        rebuilt = checked_export(inspected["profile"], Path(temp) / "product", revision)
+        new_archive = Path(rebuilt["archive"])
+        new_record = verify_provenance(new_archive, inspect(new_archive, expected_profile))
+        # Verified canonical sidecars and collision-resistant whole-archive
+        # digests suffice; no output is written beside the supplied archive.
+        if new_record != provenance:
+            raise ValueError("rebuild artifact or provenance differs from the original")
+    return {"profile": inspected["profile"], "sha256": inspected["sha256"],
+            "source": provenance["source"], "matched": True}
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "rebuild-check":
+        parser = argparse.ArgumentParser(description="Rebuild one checked headless archive locally")
+        parser.add_argument("archive", type=Path)
+        parser.add_argument("--expect", choices=SELECTIONS, required=True)
+        parser.add_argument("--expect-revision", required=True, help="full locally checked Git commit ID")
+        args = parser.parse_args(sys.argv[2:])
+        try:
+            report = rebuild(args.archive, args.expect, args.expect_revision)
+        except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
+            parser.exit(1, f"headless rebuild failed: {error}\n")
+        print(json.dumps(report, sort_keys=True))
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "inspect":
         parser = argparse.ArgumentParser(description="Inspect one headless archive without extracting or running it")
         parser.add_argument("archive", type=Path)
@@ -457,9 +597,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog="Read-only: %(prog)s inspect <archive> [--expect core|gameplay|social]")
     parser.add_argument("selection", choices=SELECTIONS)
     parser.add_argument("--output-dir", required=True, type=Path, help="new directory under an existing parent")
+    parser.add_argument("--expect-revision", help="check full local Git HEAD and build from its verified bytes")
     args = parser.parse_args()
     try:
-        report = export(args.selection, args.output_dir)
+        report = (checked_export(args.selection, args.output_dir, args.expect_revision)
+                  if args.expect_revision else export(args.selection, args.output_dir))
     except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"headless export failed: {error}\n")
     print(json.dumps(report, sort_keys=True))

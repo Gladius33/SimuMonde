@@ -7,10 +7,14 @@
 
 use std::{
     fs,
+    io::{self, ErrorKind},
     path::{Path, PathBuf},
     process::{Command, Output},
+    sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
+
+static NEXT_SCRATCH: AtomicU64 = AtomicU64::new(0);
 
 struct Scratch(PathBuf);
 
@@ -20,10 +24,27 @@ impl Scratch {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let path =
-            std::env::temp_dir().join(format!("simumonde-social-{}-{now}", std::process::id()));
-        fs::create_dir(&path).unwrap();
-        Self(path)
+        Self::reserve(now).expect("reserve a dedicated social CLI test directory")
+    }
+
+    fn reserve(timestamp: u128) -> io::Result<Self> {
+        let temp = std::env::temp_dir();
+        for _ in 0..128 {
+            let sequence = NEXT_SCRATCH.fetch_add(1, Ordering::Relaxed);
+            let path = temp.join(format!(
+                "simumonde-social-{}-{timestamp}-{sequence}",
+                std::process::id()
+            ));
+            match fs::create_dir(&path) {
+                Ok(()) => return Ok(Self(path)),
+                Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
+                Err(error) => return Err(error),
+            }
+        }
+        Err(io::Error::new(
+            ErrorKind::AlreadyExists,
+            "could not reserve an unused social CLI test directory",
+        ))
     }
 }
 
@@ -120,4 +141,31 @@ fn invalid_command_or_damage_does_not_replace_the_checkpoint() {
     fs::write(&path, &damage).unwrap();
     assert!(!command("advance", &path, Some("1")).status.success());
     assert_eq!(fs::read(&path).unwrap(), damage);
+}
+
+#[test]
+fn parallel_test_scratch_reservations_cannot_share_a_path_at_the_same_clock_tick() {
+    use std::{collections::BTreeSet, sync::Barrier, thread};
+
+    let barrier = Barrier::new(8);
+    let hold = thread::scope(|scope| {
+        let handles: Vec<_> = (0..8)
+            .map(|_| {
+                scope.spawn(|| {
+                    barrier.wait();
+                    Scratch::reserve(0).expect("exclusive directory with a repeated clock value")
+                })
+            })
+            .collect();
+        handles
+            .into_iter()
+            .map(|handle| handle.join().unwrap())
+            .collect::<Vec<_>>()
+    });
+    let paths = hold
+        .iter()
+        .map(|scratch| &scratch.0)
+        .collect::<BTreeSet<_>>();
+    assert_eq!(paths.len(), hold.len());
+    assert!(paths.iter().all(|path| path.is_dir()));
 }

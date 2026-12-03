@@ -304,9 +304,10 @@ fn ordinary_name(path: &Path) -> Result<(), CheckpointError> {
     Ok(())
 }
 
-pub(crate) fn read_published_v2(
-    source: &Path,
-) -> Result<(Vec<u8>, CommandCheckpoint), CheckpointError> {
+/// Read a bounded CRC-checked V2 envelope once, retaining the exact bytes
+/// for comparison. Rejects reserved staging paths and source symlinks.
+/// Callers still validate application state and identify the published path.
+pub fn read_published_v2(source: &Path) -> Result<(Vec<u8>, CommandCheckpoint), CheckpointError> {
     ordinary_name(source)?;
     // The operator identifies the authoritative destination in a private,
     // quiescent directory. Never follow a final-component symlink or read

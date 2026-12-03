@@ -30,7 +30,7 @@ historical case to each similarly named Rust feature.
 | A02 Remote pause | Both iframe snapshot and server paused | [Pause browser](../scripts/verify-native-pause-browser.py) checks native authority via browser; historical iframe mirror protocol not claimed. |
 | A03 Remote weather | Both iframe snapshot and server rain | [Console](../scripts/verify-native-operator-console.mjs) reads native authority into DOM and observes rain after restart; historical iframe protocol not claimed. |
 | A04 Remote delivery | Client ledger sequence grows, server treasury +75 | No matching native delivery assertion. |
-| A05 Server save | Acknowledgement of explicit save control | Native commands persist automatically; [console](../scripts/verify-native-operator-console.mjs) restarts from that file, without matching the historical Save control. |
+| A05 Server save | Acknowledgement of explicit save control | [Console](../scripts/verify-native-operator-console.mjs) now clicks a real Save control and shows acknowledgement only after native atomic publication. It reopens that same file without changing clock or state; the saved representation is the bounded native navigation slice, not the historical complete server save. |
 | A06 Remote population | Client and server both reach 120 after reset | Native separately initialized population evidence is not a live reset. |
 | A07 Remote road edit | Close edge 1–2 and reopen; both browser and server show canonical closed edge then an empty set | [Road fixture](../scripts/verify-native-road-browser.py) and [operator console](../scripts/verify-native-operator-console.mjs) now verify this observable with native edge pairs instead of packed JS edge keys. Also verifies deterministic detour, restart and invalid non-edge rollback. |
 
@@ -91,3 +91,14 @@ or changes agents directly. The position survives server restart; repeating a
 receipt key cannot move it again. The operator-console flag and exact browser
 origin are required for writes. This is not a continuous camera or a player
 entity and does not reproduce the historical velocity formula.
+
+## Explicit save
+
+**Enregistrer le point de reprise** asks the local operator service to write its
+current native checkpoint and the new save receipt as one atomic publication.
+The server uses only the checkpoint selected at startup; the browser sends no
+path, receives no server path, and does not download the file. The acknowledged
+tick is the one written, with the simulation state unmodified. Retrying the
+same receipt after an uncertain response cannot produce a second write. This
+sits alongside the existing automatic persistence of commands. It is not
+historical browser localStorage, a whole-world save or a power-loss guarantee.

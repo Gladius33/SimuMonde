@@ -237,3 +237,93 @@ fn typed_backup_keeps_queued_owner_and_restarts_the_same_period_once() {
             .contains(r#""regional_commits":0,"served_ids":[],"wait_seconds":0"#)
     );
 }
+
+#[test]
+fn compare_published_joined_revisions_reports_only_verified_aggregate_changes() {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+
+    let dir = Temp::new();
+    let left = dir.0.join("left");
+    let right = dir.0.join("right");
+    let road_version = dir.0.join("road-version");
+    let invalid = dir.0.join("invalid");
+    let orphan = dir.0.join(".SimuMonde-stage-17-1");
+    run("init", &left, &[]);
+    run("advance", &left, &["1"]); // real arrival waiting for the next period
+    let old = fs::read(&left).unwrap();
+    let right_arg = right.to_str().unwrap();
+    run("backup", &left, &[right_arg]);
+
+    let identical = run("compare", &left, &[right_arg]);
+    assert!(identical.contains(r#""exact_bytes":true"#));
+    assert_eq!(identical.matches(r#""tick":1,"time":86399.5"#).count(), 2);
+    assert_eq!(
+        identical
+            .matches(r#""food_requests":1,"wallet_total":100"#)
+            .count(),
+        2
+    );
+    assert!(identical.contains(r#""regional_accounts_changed":false,"wage_claims_changed":false"#));
+
+    let road_arg = road_version.to_str().unwrap();
+    run("backup", &left, &[road_arg]);
+    run("road", &road_version, &["1", "10", "close"]);
+    let road_bytes = fs::read(&road_version).unwrap();
+    let same_clock_other_roads = run("compare", &left, &[road_arg]);
+    assert_eq!(
+        same_clock_other_roads
+            .matches(r#""tick":1,"time":86399.5"#)
+            .count(),
+        2
+    );
+    assert!(same_clock_other_roads.contains(r#""exact_bytes":false"#));
+    assert!(same_clock_other_roads.contains(r#""roads_changed":true"#));
+
+    run("advance", &right, &["1"]); // midnight payroll, restock, then the queued sale
+    let now = fs::read(&right).unwrap();
+    let progressed = run("compare", &left, &[right_arg]);
+    assert_eq!(run("compare", &left, &[right_arg]), progressed);
+    assert!(progressed.contains(r#""tick":1,"time":86399.5"#));
+    assert!(progressed.contains(r#""tick":2,"time":86400"#));
+    assert!(progressed.contains(r#""food_requests":0,"wallet_total":100"#));
+    assert!(progressed.contains(r#""food_queue_changed":true,"wallets_changed":false"#));
+    assert!(progressed.contains(r#""regional_accounts_changed":true,"wage_claims_changed":true"#));
+    for private_column in [
+        "positions",
+        "hunger",
+        "wallets",
+        "served_ids",
+        "resident_ids",
+    ] {
+        assert!(!progressed.contains(&format!("\"{private_column}\"")));
+    }
+
+    fs::write(&orphan, &now).unwrap();
+    reject("compare", &left, &[orphan.to_str().unwrap()]);
+    reject("compare", &orphan, &[right_arg]);
+    let invalid_arg = invalid.to_str().unwrap();
+    let mut broken = now.clone();
+    *broken.last_mut().unwrap() ^= 1;
+    fs::write(&invalid, &broken).unwrap();
+    reject("compare", &left, &[invalid_arg]);
+    command_checkpoint::save(&invalid, b"foreign payload", &CommandReceipts::default()).unwrap();
+    reject("compare", &left, &[invalid_arg]);
+    let mut malformed = command_checkpoint::load(&left).unwrap().state;
+    let queue_timestamp = malformed.len() - 8;
+    malformed[queue_timestamp..].copy_from_slice(&86_500.0_f64.to_le_bytes());
+    command_checkpoint::save(&invalid, &malformed, &CommandReceipts::default()).unwrap();
+    assert!(command_checkpoint::load(&invalid).is_ok());
+    reject("compare", &left, &[invalid_arg]);
+    let wrong_layout = Command::new(env!("CARGO_BIN_EXE_simumonde-regional-town"))
+        .args(["--legacy-central", "2", "compare"])
+        .args([&left, &right])
+        .output()
+        .unwrap();
+    assert!(!wrong_layout.status.success() && wrong_layout.stdout.is_empty());
+
+    assert_eq!(fs::read(&left).unwrap(), old);
+    assert_eq!(fs::read(&right).unwrap(), now);
+    assert_eq!(fs::read(&road_version).unwrap(), road_bytes);
+    assert_eq!(fs::read(&orphan).unwrap(), now);
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 5);
+}

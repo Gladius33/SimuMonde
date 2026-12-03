@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nPozGmmqnoYhzykc3Df5yOGelPeAQcoRf9+w9DN65b0='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-94uvS4zlhLTGqw9mhUsvCWOqV7lO3mkMIXQ2bOmRVA8='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -50,6 +50,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <button id="advance" disabled>Avancer (100 ms)</button>
 <button id="retry" hidden>Réessayer la commande</button>
 <button id="refresh" disabled>Actualiser</button>
+<button id="save" disabled>Enregistrer le point de reprise</button>
 </div>
 <p id="message" role="status" aria-live="polite"></p>
 </fieldset>
@@ -223,6 +224,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('resume').disabled = unavailable || !status.paused;
         node('advance').disabled = unavailable || status.paused;
         node('refresh').disabled = busy;
+        node('save').disabled = unavailable;
         node('prev').disabled = busy || !page || page.first_id === 1;
         node('next').disabled = busy || !page || page.next_id === null;
         node('retry').hidden = !pending;
@@ -308,9 +310,16 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             if (response.status < 500) pending = undefined;
             throw Error('Commande refusée (HTTP ' + response.status + ').');
         }
-        await response.json();
+        const receipt = await response.json();
         pending = undefined;
-        message('Commande enregistrée.');
+        if (request.type === 'save') {
+            if (receipt.checkpoint_saved !== true || !Number.isSafeInteger(receipt.world_tick)) {
+                throw Error('Confirmation de sauvegarde invalide.');
+            }
+            message('Point de reprise enregistré au pas ' + receipt.world_tick + '.');
+        } else {
+            message('Commande enregistrée.');
+        }
         await refresh();
     }
 
@@ -349,6 +358,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     });
     node('apply-weather').addEventListener('click', () => command('/weather', 'weather', node('weather').value));
     node('apply-speed').addEventListener('click', () => command('/speed', 'speed', node('speed').value));
+    node('save').addEventListener('click', () => command('/save', 'save'));
     node('pause').addEventListener('click', () => command('/pause', 'pause'));
     node('resume').addEventListener('click', () => command('/resume', 'pause'));
     node('advance').addEventListener('click', () => command('/advance', 'navigation', 100));

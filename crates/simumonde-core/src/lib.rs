@@ -2,6 +2,7 @@
 
 //! Minimal renderer-independent simulation primitives.
 pub mod command_receipts;
+pub mod command_transaction;
 pub mod lod;
 pub mod rng;
 pub mod scheduler;

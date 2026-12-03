@@ -693,3 +693,7 @@ mod road_batch_tests;
 #[cfg(test)]
 #[path = "infrastructure_checkpoint_tests.rs"]
 mod infrastructure_checkpoint_tests;
+
+#[cfg(all(test, feature = "legacy-full"))]
+#[path = "household_visit_tests.rs"]
+mod household_visit_tests;

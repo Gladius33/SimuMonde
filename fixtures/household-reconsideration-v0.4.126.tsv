@@ -1,0 +1,7 @@
+case	social_start	partner_x	destination_x	activity	seconds	social_end	deadline_offset	bond
+exact_threshold	84	100	100	6	180	85	1000	61
+above_threshold_with_partner	85	100	100	6	180	86	180	61
+above_threshold_partner_elsewhere	85	500	100	6	180	86	180	60
+already_above_without_new_whole_points	87	100	100	6	60	87	60	60
+still_travelling	86	100	700	6	180	86	1000	60
+different_activity	87	100	100	3	180	87	1000	60

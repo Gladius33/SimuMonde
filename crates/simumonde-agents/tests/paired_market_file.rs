@@ -748,3 +748,213 @@ fn actual_open_east_recruitment_reserves_new_salary_before_same_period_freight()
         owner = PairedMarketFile::open(&file).unwrap();
     }
 }
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+#[test]
+fn single_staffed_physical_east_handoff_closes_queues_and_reopens_retail_with_old_debtor() {
+    use simumonde_agents::{
+        decision::Activity,
+        food_queue::regional_supply::{HistoricalFoodWait, HistoricalFoodWaits},
+        mobility::geography::HistoricalLayout,
+    };
+    let temp = Temp::new("joined-staffed-close");
+    let source = temp.0.join("source");
+    let closed_file = temp.0.join("closed-step");
+    let reopened_file = temp.0.join("open-step");
+    let settled_file = temp.0.join("settled-step");
+    let direct_file = temp.0.join("direct-step");
+    let midway_file = temp.0.join("midway-step");
+    let mut snapshot = paired_work_seed(3);
+    snapshot.markets[0].stock = 1;
+    snapshot.markets[0].price = 2;
+    snapshot.markets[1].stock = 1;
+    snapshot.policy.farm_open = false;
+    snapshot.farm.stock = 0;
+    let mut claims = ClaimIndex::new(6).unwrap();
+    claims.set(Firm::EastMarket, 5, 3).unwrap();
+    snapshot.payroll =
+        PayrollCheckpoint::capture(&claims, &snapshot.payroll.accounts, &[20; 6]).unwrap();
+    let transfer = transfer_test_work(&temp.0.join("old-work"), &snapshot, 400.0);
+    let mut owner = PairedMarketFile::create_with_east_work(&source, snapshot, transfer).unwrap();
+    let layout = HistoricalLayout::EastMarket;
+    let east = layout.admission_index("market-east").unwrap();
+    let mut world = layout.create_world(6, 1).unwrap();
+    let mut frame = world.household_visit_checkpoint();
+    frame.captured_tick = 3;
+    frame.navigation.tick = 3;
+    frame.captured_time = 28_802.0;
+    frame.navigation.time = 28_802.0;
+    for (slot, at) in [
+        [840.0, 860.0],
+        [842.0, 860.0],
+        [1810.0, 790.0],
+        [1812.0, 790.0],
+        [700.0, 680.0],
+        [1895.0, 840.0],
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let row = &mut frame.navigation.agents[slot];
+        row.position = at;
+        row.goal = at;
+        row.last_update = frame.captured_time;
+        row.moving = false;
+        row.route_count = 0;
+        row.route_cursor = 0;
+        row.route_nodes.fill(0);
+        frame.visits[slot].activity = if slot == 5 {
+            Activity::Work
+        } else {
+            Activity::Food
+        } as u8;
+    }
+    world.restore_household_visit_checkpoint(&frame).unwrap();
+    let row = |resident_id, since| HistoricalFoodWait { resident_id, since };
+    owner
+        .attach_historical_waiting(
+            &world,
+            &[90; 6],
+            HistoricalFoodWaits {
+                tick: 3,
+                time: 28_802.0,
+                central: &[row(1, 28_802.0), row(2, 28_801.0)],
+                east: &[row(3, 28_802.0), row(4, 28_801.0)],
+            },
+        )
+        .unwrap();
+    let preclose = std::fs::read(&source).unwrap();
+    let phase = owner.snapshot().phase;
+    let mut bad = frame.clone();
+    bad.visits[5].activity = Activity::Food as u8;
+    world.restore_household_visit_checkpoint(&bad).unwrap();
+    assert!(
+        owner
+            .close_east_work_with_joined_navigation(&world, phase)
+            .is_err()
+    );
+    assert_eq!(std::fs::read(&source).unwrap(), preclose);
+    world.restore_household_visit_checkpoint(&frame).unwrap();
+    assert_eq!(
+        owner
+            .close_east_work_with_joined_navigation(&world, phase)
+            .unwrap()[0]
+            .accrued,
+        1
+    );
+    // The source is not quietly mutated: it must now be retired. Only the
+    // joined native owner contains the physical closure and idle projection.
+    assert_eq!(
+        world.mobility().population().activity()[5],
+        Activity::Work as u8
+    );
+    drop(world);
+    drop(owner);
+
+    let owner = PairedMarketFile::open(&source).unwrap();
+    let closed = owner.resume_historical_travel(layout).unwrap();
+    assert_eq!(
+        closed
+            .mobility()
+            .occupancy()
+            .building_load(east)
+            .unwrap()
+            .capacity,
+        0
+    );
+    assert_eq!(closed.mobility().population().activity()[5], 0);
+    assert_eq!(owner.east_work_columns().unwrap().0[5], 0.0);
+    assert_eq!(owner.snapshot().payroll.claims[0].due, 4);
+    assert_eq!(owner.customers().unwrap().waiting().len(), 4);
+    let frontier = owner.historical_travel_frontier().unwrap();
+    owner
+        .fork_historical_travel(frontier.tick, frontier.revision, 1, false, &closed_file)
+        .unwrap();
+    let mut closed_owner = PairedMarketFile::open(&closed_file).unwrap();
+    assert_eq!(
+        closed_owner.snapshot().payroll.wallets,
+        [20, 18, 20, 20, 20, 20]
+    );
+    assert_eq!(closed_owner.snapshot().markets.map(|m| m.sales), [1, 0]);
+    assert_eq!(
+        closed_owner
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, 28_802.0)]
+    );
+    let closed_frontier = closed_owner.historical_travel_frontier().unwrap();
+    assert!(closed_owner.reopen_staffed_east_retail(frontier).is_err());
+    closed_owner
+        .reopen_staffed_east_retail(closed_frontier)
+        .unwrap();
+    let open = closed_owner.resume_historical_travel(layout).unwrap();
+    assert!(
+        open.mobility()
+            .occupancy()
+            .building_load(east)
+            .unwrap()
+            .capacity
+            > 0
+    );
+    assert_eq!(open.mobility().population().activity()[5], 0);
+
+    let reopened = closed_owner.historical_travel_frontier().unwrap();
+    drop(closed_owner);
+    let owner = PairedMarketFile::open(&closed_file).unwrap();
+    assert!(owner.snapshot().policy.east_open);
+    owner
+        .fork_historical_travel(reopened.tick, reopened.revision, 1, false, &reopened_file)
+        .unwrap();
+    let owner = PairedMarketFile::open(&reopened_file).unwrap();
+    assert_eq!(owner.snapshot().payroll.wallets, [20, 18, 16, 20, 20, 20]);
+    assert_eq!(owner.snapshot().markets.map(|m| m.sales), [1, 1]);
+    assert_eq!(owner.snapshot().payroll.claims[0].firm, Firm::EastMarket);
+    assert_eq!(
+        owner
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, 28_802.0), (3, 28_898.0)]
+    );
+    let step = owner.historical_travel_frontier().unwrap();
+    owner
+        .fork_historical_travel(step.tick, step.revision, 5, false, &settled_file)
+        .unwrap();
+    owner
+        .fork_historical_travel(step.tick, step.revision, 2, false, &midway_file)
+        .unwrap();
+    let midway = PairedMarketFile::open(&midway_file).unwrap();
+    let next = midway.historical_travel_frontier().unwrap();
+    midway
+        .fork_historical_travel(next.tick, next.revision, 3, false, &direct_file)
+        .unwrap();
+    assert_eq!(
+        std::fs::read(&settled_file).unwrap(),
+        std::fs::read(&direct_file).unwrap()
+    );
+    assert!(
+        owner
+            .fork_historical_travel(step.tick, step.revision, 5, false, &direct_file)
+            .is_err()
+    );
+    let paid = PairedMarketFile::open(&settled_file).unwrap();
+    assert_eq!(paid.snapshot().payroll.wallets, [20, 18, 16, 20, 20, 24]);
+    assert_eq!(paid.snapshot().markets[1].cash, 7);
+    assert_eq!(paid.snapshot().markets.map(|m| m.sales), [1, 1]);
+    assert!(paid.snapshot().payroll.claims.is_empty());
+    assert_eq!(
+        paid.resume_historical_travel(layout)
+            .unwrap()
+            .mobility()
+            .population()
+            .activity()[5],
+        0
+    );
+}

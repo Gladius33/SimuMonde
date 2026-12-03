@@ -5,6 +5,7 @@ use super::{
 use crate::mobility::{MobilityWorld, geography::HistoricalLayout};
 
 const MAGIC: &[u8; 8] = b"SMPAIR06";
+const STAFFED_MAGIC: &[u8; 8] = b"SMPAIR09";
 const MAX_TRAVELERS: usize = 256;
 const MAX_NAVIGATION_BYTES: usize = 131_072;
 
@@ -12,9 +13,23 @@ const MAX_NAVIGATION_BYTES: usize = 131_072;
 pub(in crate::food_queue::regional_supply::paired_period) struct TravelRecord {
     layout: HistoricalLayout,
     navigation: Vec<u8>,
+    idle: Vec<u16>,
 }
 
 impl TravelRecord {
+    pub(super) fn staffed(&self) -> bool {
+        !self.idle.is_empty()
+    }
+
+    #[cfg(all(feature = "behavior", feature = "social"))]
+    fn intent(&self, slot: usize) -> u8 {
+        if self.idle.binary_search(&(slot as u16)).is_ok() {
+            0
+        } else {
+            crate::decision::Activity::Food as u8
+        }
+    }
+
     fn verify(
         &self,
         economy: &PairedMarketSnapshot,
@@ -32,6 +47,32 @@ impl TravelRecord {
         world
             .restore_navigation_state_bytes(&self.navigation)
             .map_err(|_| InvalidFrame)?;
+        if self.staffed() {
+            use crate::wage::Firm;
+            if self.layout != HistoricalLayout::EastMarket
+                || !economy
+                    .assignments
+                    .iter()
+                    .enumerate()
+                    .filter(|&(_, assignment)| *assignment == Some(Firm::EastMarket))
+                    .map(|(slot, _)| slot as u16)
+                    .eq(self.idle.iter().copied())
+                || world
+                    .navigation_checkpoint()
+                    .agents
+                    .iter()
+                    .enumerate()
+                    .any(|(slot, row)| {
+                        self.idle.binary_search(&(slot as u16)).is_ok()
+                            && (row.moving
+                                || row.position != row.goal
+                                || row.route_count == u8::MAX
+                                || row.route_cursor != row.route_count)
+                    })
+            {
+                return Err(InvalidFrame);
+            }
+        }
         if world.tick() != customer.tick()
             || world.time().to_bits() != customer.observed_through().to_bits()
             || economy.phase.observed_through as f64 > world.time()
@@ -86,17 +127,32 @@ impl TravelRecord {
         world: &MobilityWorld,
         layout: HistoricalLayout,
     ) -> Result<Self, RegionalSupplyFileError> {
+        Self::capture_profile(world, layout, Vec::new())
+    }
+
+    #[cfg(all(feature = "behavior", feature = "social"))]
+    fn capture_profile(
+        world: &MobilityWorld,
+        layout: HistoricalLayout,
+        idle: Vec<u16>,
+    ) -> Result<Self, RegionalSupplyFileError> {
         let population = world.mobility().population();
+        let navigation = world.navigation_state_bytes().map_err(|_| InvalidFrame)?;
+        let record = Self {
+            layout,
+            navigation,
+            idle,
+        };
         if population.count() > MAX_TRAVELERS
             || population
                 .activity()
                 .iter()
-                .any(|&activity| activity != crate::decision::Activity::Food as u8)
+                .enumerate()
+                .any(|(slot, &activity)| activity != record.intent(slot))
         {
             return Err(InvalidFrame);
         }
-        let navigation = world.navigation_state_bytes().map_err(|_| InvalidFrame)?;
-        Ok(Self { layout, navigation })
+        Ok(record)
     }
 }
 
@@ -115,7 +171,11 @@ impl super::PairedMarketFile {
         }
         #[cfg(feature = "social")]
         {
-            Ok(Some(TravelRecord::capture(world, layout)?))
+            Ok(Some(TravelRecord::capture_profile(
+                world,
+                layout,
+                record.idle.clone(),
+            )?))
         }
         #[cfg(not(feature = "social"))]
         {
@@ -197,8 +257,8 @@ impl super::PairedMarketFile {
         // Seed the behavior projection only. Other columns remain fresh
         // placeholders and are not an authority for the paired simulation.
         let mut seeded = world.household_visit_checkpoint();
-        for row in &mut seeded.visits {
-            row.activity = crate::decision::Activity::Food as u8;
+        for (slot, row) in seeded.visits.iter_mut().enumerate() {
+            row.activity = saved.intent(slot);
         }
         world
             .restore_household_visit_checkpoint(&seeded)
@@ -219,11 +279,22 @@ pub(super) fn wrap_owner(
     travel.verify(snapshot, customers)?;
     let len = u32::try_from(travel.navigation.len()).map_err(|_| InvalidFrame)?;
     let mut bytes = Vec::with_capacity(MAGIC.len() + 5 + travel.navigation.len() + economy.len());
-    bytes.extend_from_slice(MAGIC);
+    bytes.extend_from_slice(if travel.staffed() {
+        STAFFED_MAGIC
+    } else {
+        MAGIC
+    });
     bytes.push(match travel.layout {
         HistoricalLayout::Base => 1,
         HistoricalLayout::EastMarket => 2,
     });
+    if travel.staffed() {
+        let count = u16::try_from(travel.idle.len()).map_err(|_| InvalidFrame)?;
+        bytes.extend_from_slice(&count.to_le_bytes());
+        for slot in &travel.idle {
+            bytes.extend_from_slice(&slot.to_le_bytes());
+        }
+    }
     bytes.extend_from_slice(&len.to_le_bytes());
     bytes.extend_from_slice(&travel.navigation);
     bytes.extend_from_slice(&economy);
@@ -233,7 +304,11 @@ pub(super) fn wrap_owner(
 pub(super) fn unwrap_owner(
     body: &[u8],
 ) -> Result<(&[u8], Option<TravelRecord>), RegionalSupplyFileError> {
-    let Some(mut data) = body.strip_prefix(MAGIC) else {
+    let (mut data, staffed) = if let Some(data) = body.strip_prefix(MAGIC) {
+        (data, false)
+    } else if let Some(data) = body.strip_prefix(STAFFED_MAGIC) {
+        (data, true)
+    } else {
         return Ok((body, None));
     };
     if !cfg!(all(feature = "behavior", feature = "social")) {
@@ -244,6 +319,16 @@ pub(super) fn unwrap_owner(
         2 => HistoricalLayout::EastMarket,
         _ => return Err(InvalidFrame),
     };
+    let mut idle = Vec::new();
+    if staffed {
+        let count = usize::from(u16::from_le_bytes(field(&mut data)?));
+        if !(1..=MAX_TRAVELERS).contains(&count) {
+            return Err(InvalidFrame);
+        }
+        for _ in 0..count {
+            idle.push(u16::from_le_bytes(field(&mut data)?));
+        }
+    }
     let len = usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
     if len > MAX_NAVIGATION_BYTES {
         return Err(InvalidFrame);
@@ -254,6 +339,7 @@ pub(super) fn unwrap_owner(
         Some(TravelRecord {
             layout,
             navigation: navigation.to_vec(),
+            idle,
         }),
     ))
 }
@@ -281,12 +367,17 @@ impl super::PairedMarketFile {
         &self,
         navigation: Vec<u8>,
         layout: HistoricalLayout,
+        staffing_transfer: bool,
     ) -> Result<TravelRecord, RegionalSupplyFileError> {
         let customers = self.customers.as_ref().ok_or(InvalidFrame)?;
         let seal = customers.waiting_seal().ok_or(InvalidFrame)?;
-        let record = TravelRecord { layout, navigation };
+        let record = TravelRecord {
+            layout,
+            navigation,
+            idle: Vec::new(),
+        };
         if self.travel.is_some()
-            || self.east_work.is_some()
+            || self.east_work.is_some() != staffing_transfer
             || seal.layout
                 != if layout == HistoricalLayout::Base {
                     1
@@ -300,7 +391,7 @@ impl super::PairedMarketFile {
         }
         let world = record.verify(&self.state, self.customers.as_ref())?;
         if world.paused()
-            || !has_active_route(&world)
+            || (!staffing_transfer && !has_active_route(&world))
             || (world.time().floor() as u64).saturating_sub(self.state.phase.last_period)
                 >= super::super::PERIOD_SECONDS
         {
@@ -362,6 +453,119 @@ impl super::PairedMarketFile {
         Ok(record)
     }
 
+    /// One-way handoff of the live navigation projection into the existing
+    /// paired work owner. The caller must retire the old movement controller
+    /// after a successful publication. Only already-arrived East Work, at
+    /// the identical witnessed dual-FIFO frontier, can be closed here.
+    pub fn close_east_work_with_joined_navigation(
+        &mut self,
+        world: &MobilityWorld,
+        expected: super::super::PairedMarketPhase,
+    ) -> Result<Vec<crate::wage::ClosedWorkAccrual>, RegionalSupplyFileError> {
+        use crate::{decision::Activity, wage::Firm};
+        let layout = HistoricalLayout::EastMarket;
+        if !self.state.policy.east_open || self.travel.is_some() {
+            return Err(InvalidFrame);
+        }
+        let source = world.navigation_state_bytes().map_err(|_| InvalidFrame)?;
+        let record = self.verify_waiting_navigation(source, layout, true)?;
+        let (credits, _) = self.east_work_columns().ok_or(InvalidFrame)?;
+        let east = layout
+            .places()
+            .iter()
+            .find(|p| p.id == "market-east")
+            .ok_or(InvalidFrame)?;
+        let mut idle = Vec::new();
+        let waits = self.customers.as_ref().ok_or(InvalidFrame)?.waiting();
+        let activity = world.mobility().population().activity();
+        for (slot, row) in world.navigation_checkpoint().agents.iter().enumerate() {
+            if self.state.assignments[slot] == Some(Firm::EastMarket) {
+                if activity[slot] != Activity::Work as u8
+                    || credits[slot] <= 0.0
+                    || waits.contains_key(&slot)
+                    || row.moving
+                    || row.position != row.goal
+                    || row.route_count == u8::MAX
+                    || row.route_cursor != row.route_count
+                    || !east.rectangle.contains(row.position.map(f64::from))
+                {
+                    return Err(InvalidFrame);
+                }
+                idle.push(slot as u16);
+            } else if activity[slot] != Activity::Food as u8 {
+                return Err(InvalidFrame);
+            }
+        }
+        if idle.is_empty() {
+            return Err(InvalidFrame);
+        }
+        let mut staged = Self {
+            path: None,
+            state: self.state.clone(),
+            customers: self.customers.clone(),
+            production: self.production,
+            travel: None,
+            east_work: self.east_work.clone(),
+            published: self.published.clone(),
+        };
+        let report = staged.close_east_work(expected)?;
+        let mut nav = record.verify(&self.state, self.customers.as_ref())?;
+        let index = layout.admission_index("market-east").ok_or(InvalidFrame)?;
+        nav.set_building_limit(index, 0).map_err(|_| InvalidFrame)?;
+        let mut intents = nav.household_visit_checkpoint();
+        for (slot, row) in intents.visits.iter_mut().enumerate() {
+            row.activity = if idle.binary_search(&(slot as u16)).is_ok() {
+                0
+            } else {
+                Activity::Food as u8
+            };
+        }
+        nav.restore_household_visit_checkpoint(&intents)
+            .map_err(|_| InvalidFrame)?;
+        let joined = TravelRecord::capture_profile(&nav, layout, idle)?;
+        let mut customers = staged.customers;
+        if let Some(customers) = &mut customers {
+            customers.clear_waiting_seal();
+        }
+        self.commit_east_work(
+            staged.state,
+            customers,
+            staged.production,
+            Some(joined),
+            staged.east_work,
+        )?;
+        Ok(report)
+    }
+
+    /// Reopen the physical East shop in the same joined checkpoint.
+    /// Previously closed workers remain idle; does not resume their work.
+    pub fn reopen_staffed_east_retail(
+        &mut self,
+        expected: JointTravelFrontier,
+    ) -> Result<(), RegionalSupplyFileError> {
+        if self.historical_travel_frontier()? != expected {
+            return Err(super::StalePeriod);
+        }
+        let record = self.travel.as_ref().ok_or(InvalidFrame)?;
+        if !record.staffed()
+            || self.state.policy.east_open
+            || expected.paused
+            || self.state.payroll.accounts[1].liquidating
+        {
+            return Err(InvalidFrame);
+        }
+        let layout = record.layout;
+        let mut world = self.resume_historical_travel(layout)?;
+        let index = layout.admission_index("market-east").ok_or(InvalidFrame)?;
+        world
+            .reset_building_limit(index)
+            .map_err(|_| InvalidFrame)?;
+        let updated = TravelRecord::capture_profile(&world, layout, record.idle.clone())?;
+        let mut next = self.state.clone();
+        next.policy.east_open = true;
+        self.commit_travel(next, self.customers.clone(), self.production, Some(updated))
+    }
+
     /// Audit a sealed, economy-only paired drop and explicit native
     /// navigation source for the bounded all-Food profile.
     pub fn waiting_travel_frontier(
@@ -376,7 +580,7 @@ impl super::PairedMarketFile {
         }
         let nav = super::load(&nav_path)?;
         let navigation_revision = revision(&nav);
-        self.verify_waiting_navigation(nav, layout)?;
+        self.verify_waiting_navigation(nav, layout, false)?;
         Ok(WaitingTravelFrontier {
             tick: self.customers.as_ref().ok_or(InvalidFrame)?.tick(),
             economy_revision: revision(&self.published),
@@ -405,7 +609,7 @@ impl super::PairedMarketFile {
         {
             return Err(super::StalePeriod);
         }
-        let record = self.verify_waiting_navigation(nav, layout)?;
+        let record = self.verify_waiting_navigation(nav, layout, false)?;
         let mut staged = Self {
             path: None,
             state: self.state.clone(),
@@ -477,7 +681,8 @@ impl super::PairedMarketFile {
             return Err(InvalidFrame);
         }
         world.set_paused(true);
-        let travel = TravelRecord::capture(&world, layout)?;
+        let idle = self.travel.as_ref().ok_or(InvalidFrame)?.idle.clone();
+        let travel = TravelRecord::capture_profile(&world, layout, idle)?;
         self.commit_travel(
             self.state.clone(),
             self.customers.clone(),
@@ -524,7 +729,7 @@ impl super::PairedMarketFile {
         // This profile resumes actual Food journeys, not an arbitrary clock
         // jump, previously diverged economic history or terminal scene.
         let now = world.time().floor() as u64;
-        if !has_active_route(&world)
+        if (!has_active_route(&world) && !self.travel.as_ref().ok_or(InvalidFrame)?.staffed())
             || now
                 .checked_sub(self.state.phase.last_period)
                 .is_none_or(|lag| lag >= super::super::PERIOD_SECONDS)
@@ -541,7 +746,7 @@ impl super::PairedMarketFile {
             customers: self.customers.clone(),
             production: self.production,
             travel: self.travel.clone(),
-            east_work: None,
+            east_work: self.east_work.clone(),
             published: self.published.clone(),
         };
         for _ in 0..steps {

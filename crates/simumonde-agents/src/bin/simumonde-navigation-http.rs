@@ -64,6 +64,7 @@ mod server {
     const NEW_SESSION_MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
     const PAIRED_OBSERVE_MEDIA: &str = "application/vnd.simumonde.paired-market-observe";
     const MAINTENANCE_MEDIA: &str = "application/vnd.simumonde.maintenance-command";
+    const EXACT_STEP_RECEIPT_MEDIA: &str = "application/vnd.simumonde.exact-step-receipt";
     const EXACT_STEP_MEDIA: &str = "application/vnd.simumonde.exact-step-command";
     const PAIRED_SUPPORT: bool = cfg!(all(
         feature = "economy",
@@ -661,18 +662,34 @@ mod server {
             };
         }
 
-        if route == "/exact-step" {
-            if acceptance_page != Some(AcceptancePage::Console) {
-                return Err(Problem::Missing);
-            }
-            if method != "POST"
+        if matches!(route, "/exact-step" | "/exact-step-receipt") {
+            let receipt_only = route == "/exact-step-receipt";
+            let media = if receipt_only {
+                EXACT_STEP_RECEIPT_MEDIA
+            } else {
+                EXACT_STEP_MEDIA
+            };
+            let refusal = if acceptance_page != Some(AcceptancePage::Console) {
+                Some(Problem::Missing)
+            } else if method != "POST"
                 || headers.get("origin") != Some(&format!("http://{host}").as_str())
-                || headers.get("content-type") != Some(&EXACT_STEP_MEDIA)
+                || headers.get("content-type") != Some(&media)
                 || headers
                     .get("sec-fetch-site")
                     .is_some_and(|site| *site != "same-origin")
             {
-                return Err(Problem::Invalid);
+                Some(Problem::Invalid)
+            } else {
+                None
+            };
+            if let Some(problem) = refusal {
+                // A small request body may already be in flight. Drain it without parsing
+                // so a closed socket does not discard the rejection on some platforms.
+                if let Some(length) = length.filter(|n| (1..=BODY_LIMIT).contains(n)) {
+                    let mut discarded = [0; BODY_LIMIT];
+                    let _ = io.read_exact(&mut discarded[..length]);
+                }
+                return Err(problem);
             }
             let length = length
                 .filter(|n| (1..=BODY_LIMIT).contains(n))
@@ -700,6 +717,24 @@ mod server {
                 _ => return Err(Problem::Invalid),
             };
             let speed = NavigationSpeed::from_multiplier(multiplier).ok_or(Problem::Invalid)?;
+            if receipt_only {
+                return match session.published_exact_step_receipt(key, tick, speed) {
+                    Ok(Some(info)) => Ok((
+                        "application/json",
+                        format!(
+                            r#"{{"ticks":{},"world_tick":{}}}"#,
+                            info.ticks, info.world_tick
+                        )
+                        .into_bytes(),
+                    )),
+                    Ok(None) => Err(Problem::Missing),
+                    Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
+                        Err(Problem::Conflict)
+                    }
+                    Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
+                    Err(_) => Err(Problem::Failure),
+                };
+            }
             return match session.advance_exact_step(key, tick, speed) {
                 Ok(CommandOutcome::Applied(info) | CommandOutcome::Replayed(info)) => Ok((
                     "application/json",

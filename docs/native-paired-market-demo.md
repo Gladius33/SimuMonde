@@ -313,3 +313,24 @@ The independently measured archive case hires the only eligible fourth
 worker at the due boundary and sets aside six units before buying six
 food units. In continuous and reopened snapshots the old Centre claim
 remains due, and replay at that boundary changes nothing.
+
+### Close and reopen staffed East in the joined owner (Rust API)
+
+`close_east_work_with_joined_navigation` can accept an aligned live
+historical East layout from which the paired file has already witnessed
+both Food queues. The paired file must hold the transferred East work
+credits. All current East workers must be stationary, physically arrived
+in East with Work intent and positive owned credits; everyone else in
+this profile must be in Food intent. It closes actual native East
+capacity, converts owed wages under East, and makes those workers idle
+in one publication. The caller must retire the original movement owner
+after success. Both wait ages are intact at the closure boundary; the
+first normal closed service frame then abandons the East waits.
+
+After reopen, `reopen_staffed_east_retail` restores the verified physical
+retail capacity, not Work intent or fresh credit. Use the current joined
+frontier to guard the action. The joined continuation can serve the East
+queue again and then pay its original creditor at the due period. The
+bounded profile does not reconstruct jobs or needs of an arbitrary World,
+restart work accrual after reopening, or transfer an active work controller
+outside this handoff. Old travel and work-only formats remain distinct.

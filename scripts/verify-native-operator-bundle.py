@@ -9,11 +9,14 @@ from pathlib import Path
 import queue
 import re
 import runpy
+import signal
+import socket
 import subprocess
 import sys
 import tarfile
 import tempfile
 import threading
+from urllib.error import HTTPError
 from urllib.request import build_opener, ProxyHandler, Request
 
 HERE = Path(__file__).resolve().parent
@@ -24,7 +27,7 @@ HTTP = build_opener(ProxyHandler({}))
 def launcher(executable, checkpoint):
     with subprocess.Popen([executable, checkpoint, "--population", "250"],
                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          stderr=subprocess.DEVNULL) as child:
+                          stderr=subprocess.DEVNULL, cwd=executable.parent) as child:
         readiness = queue.Queue(maxsize=1)
         threading.Thread(target=lambda: readiness.put(child.stdout.readline(128)),
                          daemon=True).start()
@@ -32,7 +35,7 @@ def launcher(executable, checkpoint):
             address = readiness.get(timeout=8).strip()
             if not re.fullmatch(rb"127[.]0[.]0[.]1:[1-9][0-9]{0,4}", address):
                 raise ValueError(f"launcher did not announce loopback: {address!r}")
-            yield "http://" + address.decode("ascii")
+            yield "http://" + address.decode("ascii"), child
         finally:
             if child.poll() is None:
                 child.kill()
@@ -58,6 +61,95 @@ def digest(path):
 def require(condition, cause):
     if not condition:
         raise ValueError(cause)
+
+
+
+def verify_signaled_reopen(executable, root):
+    interrupted = root / "operator signaled checkpoint.bin"
+    baseline = root / "operator direct checkpoint.bin"
+    first_body = b"bundle-signal-applied-01 100"
+    partial_body = b"bundle-signal-incomplete-01 100"
+
+    def initialize(base):
+        call(base, "/speed", "speed", b"bundle-signal-speed-01 8")
+        first = call(base, "/advance", "navigation", first_body)
+        require(call(base, "/pause", "pause", b"bundle-signal-pause-01") == {"paused": True},
+                "could not establish committed paused frontier")
+        saved = call(base, "/pause")
+        require(saved["paused"] and saved["world_tick"] == 1, "wrong initial acknowledged tick")
+        return first, saved
+
+    def resume(base):
+        require(call(base, "/resume", "pause", b"bundle-signal-resume-01") == {"paused": False},
+                "packaged server would not resume")
+        applied = call(base, "/advance", "navigation", partial_body)
+        status = call(base, "/pause")
+        require(status["world_tick"] == 2 and not status["paused"],
+                "the interrupted request was not applied exactly once on retry")
+        return applied, status
+
+    with launcher(executable, interrupted) as (base, child):
+        committed_reply, saved = initialize(base)
+        frontier = interrupted.read_bytes()
+        port = int(base.rsplit(":", 1)[1])
+        header = (
+            "POST /advance HTTP/1.1\r\n"
+            f"Host: 127.0.0.1:{port}\r\n"
+            "Content-Type: application/vnd.simumonde.navigation-command\r\n"
+            f"Content-Length: {len(partial_body)}\r\n"
+            "Connection: close\r\n\r\n"
+        ).encode("ascii")
+        with socket.create_connection(("127.0.0.1", port), timeout=2) as incoming:
+            incoming.sendall(header + partial_body[:-3])
+            # An incomplete framed command must not acknowledge or commit.
+            incoming.settimeout(0.1)
+            try:
+                incoming.recv(1)
+            except TimeoutError:
+                pass
+            else:
+                raise ValueError("the packaged server answered an incomplete command")
+            require(interrupted.read_bytes() == frontier,
+                    "incomplete command changed the acknowledged checkpoint")
+            child.send_signal(signal.SIGTERM)
+            require(child.wait(timeout=8) == -signal.SIGTERM,
+                    "the extracted launcher did not stop by SIGTERM")
+        try:
+            available = socket.create_connection(("127.0.0.1", port), timeout=1)
+        except ConnectionRefusedError:
+            pass
+        else:
+            available.close()
+            raise ValueError("the signaled packaged process left a listening socket")
+    require(interrupted.read_bytes() == frontier,
+            "SIGTERM changed the last acknowledged checkpoint")
+
+    with launcher(executable, interrupted) as (base, _child):
+        require(call(base, "/pause") == saved and interrupted.read_bytes() == frontier,
+                "same packaged executable did not reopen the committed paused frontier")
+        require(call(base, "/advance", "navigation", first_body) == committed_reply,
+                "the already acknowledged command did not replay after SIGTERM")
+        try:
+            call(base, "/advance", "navigation", b"bundle-signal-applied-01 101")
+        except HTTPError as conflict:
+            require(conflict.code == 409, "changed replay did not return HTTP 409")
+        else:
+            raise ValueError("changed replay was incorrectly accepted")
+        require(interrupted.read_bytes() == frontier,
+                "replay or conflict changed the acknowledged checkpoint")
+        applied, resumed = resume(base)
+        durable = interrupted.read_bytes()
+        require(call(base, "/advance", "navigation", partial_body) == applied
+                and interrupted.read_bytes() == durable, "new receipt did not replay read-only")
+
+    with launcher(executable, baseline) as (base, _child):
+        require(initialize(base) == (committed_reply, saved), "baseline frontier differed")
+        require(resume(base) == (applied, resumed), "baseline continuation differed")
+    require(baseline.read_bytes() == interrupted.read_bytes() == durable,
+            "signaled/reopened and uninterrupted checkpoints differ")
+    return {"signal": "SIGTERM", "acknowledged_tick": saved["world_tick"],
+            "resumed_tick": resumed["world_tick"], "listener_closed": True,
+            "conflict_status": 409, "checkpoint_sha256": digest(interrupted)}
 
 
 def verify_town(extracted, root, navigation, navigation_bytes):
@@ -299,7 +391,7 @@ def verify(args, root):
     rejected = subprocess.run([launch, checkpoint, "--population", "1025"],
                               capture_output=True, timeout=8)
     require(rejected.returncode != 0 and not checkpoint.exists(), "invalid population created a file")
-    with launcher(launch, checkpoint) as base:
+    with launcher(launch, checkpoint) as (base, _child):
         require(b"Navigation locale" in call(base, "/console"), "operator page not served")
         require(call(base, "/agents/246/25")["population"] == 250, "wrong launched population")
         call(base, "/speed", "speed", b"packaged-operator-speed-01 8")
@@ -313,12 +405,13 @@ def verify(args, root):
                              capture_output=True, timeout=8)
     require(refused.returncode != 0 and not refused.stdout
             and checkpoint.read_bytes() == saved, "wrong population clobbered the file")
-    with launcher(launch, checkpoint) as base:
+    with launcher(launch, checkpoint) as (base, _child):
         status = call(base, "/pause")
         require(call(base, "/weather") == {"weather": "pluie"}
                 and call(base, "/route/1/2")["closed_edges"] == [[1, 2]]
                 and status["paused"] and status["speed"] == 8 and status["world_tick"] == 1
                 and checkpoint.read_bytes() == saved, "restart did not preserve operator state")
+    interruption = verify_signaled_reopen(launch, root)
     town_status = verify_town(extracted, root, checkpoint, saved)
     paid_status = verify_paid_town(extracted, root)
     regional_status = verify_regional(extracted, root, checkpoint)
@@ -330,7 +423,8 @@ def verify(args, root):
                    stdout=subprocess.DEVNULL, timeout=8)
     market_read = json.loads(subprocess.check_output([market, "session-status", market_file], timeout=8))
     return {"archive": archive.name, "sha256": digest(archive), "population": 250,
-            "navigation": status, "town": town_status, "paid_town": paid_status,
+            "navigation": status, "signaled_reopen": interruption,
+            "town": town_status, "paid_town": paid_status,
             "regional_fiscal": regional_status, "regional_town": joined_status,
             "v3_importer": importer_status, "separate_market_read": bool(market_read)}
 

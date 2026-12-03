@@ -1,5 +1,5 @@
 //! Read a physically arrived population without replacing its money owner.
-use super::{PairedCustomerFrame, PairedCustomerReport, PairedMarketFile};
+use super::{PairedCustomerFrame, PairedCustomerReport, PairedMarketFile, PairedMarketPolicy};
 use crate::{
     decision::Activity,
     food_queue::{MarketBranch, regional_supply::RegionalSupplyFileError},
@@ -16,6 +16,8 @@ pub enum PairedHistoricalServiceError {
     Population,
     Roads,
     Availability,
+    /// Closing a live employer requires an owner of accrued work and jobs.
+    StaffedClosure,
     Service(RegionalSupplyFileError),
 }
 
@@ -33,7 +35,33 @@ impl PairedMarketFile {
         &mut self,
         world: &MobilityWorld,
     ) -> Result<Option<PairedCustomerReport>, PairedHistoricalServiceError> {
-        use PairedHistoricalServiceError::{Availability, Layout, Population, Roads, Service};
+        self.historical_market_frame(world, false)
+    }
+
+    /// Adopt the live navigation owner's verified road closures and
+    /// unstaffed outlet closure/reopening with the same due retail posting.
+    /// No intermediate publication can clear a transferred customer's age
+    /// or allow sales to a reopened outlet while its FIFO is still stale.
+    ///
+    /// A staffed closure requires settlement of accrued work elsewhere;
+    /// this scope refuses it. Existing booked creditor amounts are retained.
+    /// A liquidating outlet cannot reopen. Paused and stale world frames
+    /// do not publish edits independently. This is not a joined world save.
+    pub fn synchronize_historical_market_frame(
+        &mut self,
+        world: &MobilityWorld,
+    ) -> Result<Option<PairedCustomerReport>, PairedHistoricalServiceError> {
+        self.historical_market_frame(world, true)
+    }
+
+    fn historical_market_frame(
+        &mut self,
+        world: &MobilityWorld,
+        synchronize: bool,
+    ) -> Result<Option<PairedCustomerReport>, PairedHistoricalServiceError> {
+        use PairedHistoricalServiceError::{
+            Availability, Layout, Population, Roads, Service, StaffedClosure,
+        };
         let movement = world.mobility();
         let occupancy = movement.occupancy();
         let population = movement.population();
@@ -59,12 +87,13 @@ impl PairedMarketFile {
                     }))
             })
             .ok_or(Layout)?;
-        if paired.closures != world.road_closure_checkpoint() {
+        let observed_roads = world.road_closure_checkpoint();
+        if !synchronize && paired.closures != observed_roads {
             return Err(Roads);
         }
 
-        // Closures from two different physical/economic states cannot be
-        // silently combined. Base has no East outlet, payroll or estate.
+        // Base has no East outlet, payroll or estate. Positive assets or
+        // creditor amounts may never disappear by switching the catalogue.
         if layout == HistoricalLayout::Base {
             let east = paired.markets[1];
             let debtor = paired.payroll.accounts[1];
@@ -83,6 +112,7 @@ impl PairedMarketFile {
             }
         }
         let mut outlets = [None; 2];
+        let mut openings = [false; 2];
         for (i, (branch, id, published_open)) in [
             (MarketBranch::Central, "market", paired.policy.central_open),
             (MarketBranch::East, "market-east", paired.policy.east_open),
@@ -97,9 +127,18 @@ impl PairedMarketFile {
                 continue;
             };
             let physical_open = occupancy.building_load(index).ok_or(Layout)?.capacity > 0;
-            if physical_open != published_open {
+            if synchronize && physical_open && paired.payroll.accounts[i].liquidating {
                 return Err(Availability);
             }
+            if physical_open != published_open {
+                if !synchronize {
+                    return Err(Availability);
+                }
+                if !physical_open && paired.assignments.contains(&Some(branch.firm())) {
+                    return Err(StaffedClosure);
+                }
+            }
+            openings[i] = physical_open;
             if physical_open {
                 outlets[i] = Some((branch, place.rectangle));
             }
@@ -141,14 +180,25 @@ impl PairedMarketFile {
                 }
             }
         }
-        self.serve_customers(PairedCustomerFrame {
+        let frame = PairedCustomerFrame {
             tick: world.tick(),
             now: world.time(),
             central_arrivals: &arrivals[0],
             east_arrivals: &arrivals[1],
-        })
-        .map(Some)
-        .map_err(Service)
+        };
+        let report = if synchronize {
+            let mut next = paired.clone();
+            next.policy = PairedMarketPolicy {
+                central_open: openings[0],
+                east_open: openings[1],
+                ..paired.policy
+            };
+            next.closures = observed_roads;
+            self.serve_customers_from(next, frame)
+        } else {
+            self.serve_customers(frame)
+        };
+        report.map(Some).map_err(Service)
     }
 }
 

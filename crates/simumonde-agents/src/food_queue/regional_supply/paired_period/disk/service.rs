@@ -364,6 +364,14 @@ impl PairedMarketFile {
         &mut self,
         input: PairedCustomerFrame<'_>,
     ) -> Result<PairedCustomerReport, RegionalSupplyFileError> {
+        self.serve_customers_from(self.state.clone(), input)
+    }
+
+    pub(in crate::food_queue::regional_supply::paired_period) fn serve_customers_from(
+        &mut self,
+        mut next: PairedMarketSnapshot,
+        input: PairedCustomerFrame<'_>,
+    ) -> Result<PairedCustomerReport, RegionalSupplyFileError> {
         let mut customers = self.customers.clone().ok_or(InvalidFrame)?;
         if input.tick <= customers.tick || input.now < customers.observed_through {
             return Err(StalePeriod);
@@ -371,7 +379,6 @@ impl PairedMarketFile {
         if !(0.0..=MAX_SERVICE_TIME).contains(&input.now) {
             return Err(InvalidFrame);
         }
-        let mut next = self.state.clone();
         let population = next.payroll.wallets.len();
         let mut seen = vec![0u8; population];
         let mut eligible = [Vec::new(), Vec::new()];

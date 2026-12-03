@@ -38,8 +38,8 @@ id	status	evidence	title
 37	partial	crates/simumonde-core/tests/command_receipt_codec.rs#rejects_truncation_duplicate_keys_trailing_data_and_unknown_version_atomically	receipt retention bounded and malformed persisted receipts rejected
 38	unassessed	-	partial kernel mutation is rolled back before persistence; key remains reusable
 39	unassessed	-	compaction: normal
-40	unassessed	-	compaction: intent
-41	unassessed	-	compaction: checkpoint
+40	partial	scripts/tests/test_classify_legacy_source.py#ArchivedSourceClassification.test_real_archived_legacy_readers_and_pending_compaction	compaction: intent
+41	partial	scripts/tests/test_classify_legacy_source.py#ArchivedSourceClassification.test_real_archived_legacy_readers_and_pending_compaction	compaction: checkpoint
 42	unassessed	-	compaction: rotation
 43	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	initialisation déterministe, tableaux compacts par agent
 44	unassessed	-	déterminisme de la simulation à population élevée
@@ -145,7 +145,7 @@ id	status	evidence	title
 144	unassessed	-	HTTP mod contract
 145	unassessed	-	physical east market selected autonomously and independently serves arrivals
 146	partial	crates/simumonde-agents/tests/town_cli.rs#single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_after_restart;crates/simumonde-agents/src/mobility/geography.rs#east_closure_blocks_crossing_after_restart_and_reopening_restores_its_default	closure redirects hungry agent and survives save restoration
-147	partial	crates/simumonde-agents/src/mobility/geography.rs#archived_base_and_east_catalogues_bind_real_admission_slots	legacy world retains original geometry; second market has independent service throughput
+147	partial	crates/simumonde-agents/src/mobility/geography.rs#archived_base_and_east_catalogues_bind_real_admission_slots;crates/simumonde-agents/tests/reference_paired_market_customers.rs#historical_oldest_handoff_preserves_one_wait_age_and_independent_serving_budgets	legacy world retains original geometry; second market has independent service throughput
 148	unassessed	-	graphe routier : chemins continus, reproductibles, copie indépendante
 149	unassessed	-	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent
 150	unassessed	-	registre comptable borné et transfert sans création d’argent interne
@@ -204,8 +204,8 @@ id	status	evidence	title
 203	unassessed	-	SIGKILL persistance : checkpoint-synced
 204	unassessed	-	SIGKILL persistance : journal-cleared
 205	unassessed	-	journal inaccessible : instance bloquée même après correction externe
-206	unassessed	-	journal incrémental : reprise et queue incomplète
-207	unassessed	-	journal incrémental : corruption refusée
+206	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_real_archived_chain_restores_sparse_and_full_deltas_not_stale_base	journal incrémental : reprise et queue incomplète
+207	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_broken_chain_ambiguous_intent_and_valid_hash_bad_delta_never_write	journal incrémental : corruption refusée
 208	unassessed	-	fully repaid wage claims stay cleared after journal replay
 209	unassessed	-	legacy wage cursor and cleared claims survive delta replay
 210	unassessed	-	registry supports multiple providers without mutable geometry

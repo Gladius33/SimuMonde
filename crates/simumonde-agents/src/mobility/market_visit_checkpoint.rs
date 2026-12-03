@@ -112,6 +112,43 @@ impl MobilityWorld {
         self.apply_market(service, saved, queue)
     }
 
+    /// Restore the historical Central projection into its original receiving
+    /// roster. A saved unemployed resident can explicitly relinquish a
+    /// default job. Acquiring or changing an active role requires separately
+    /// verified workplace bindings and is not accepted here.
+    pub fn restore_legacy_central_released_roster(
+        &mut self,
+        service: HouseholdFoodService<'_>,
+        saved: &HouseholdMarketCheckpoint,
+    ) -> Result<(), HouseholdMarketCheckpointError> {
+        let queue = saved.stage(self, service.building)?;
+        let p = self.mobility.population();
+        for (slot, (row, (&job, &employer))) in saved
+            .residents
+            .iter()
+            .zip(p.jobs().iter().zip(p.employer()))
+            .enumerate()
+        {
+            if job != employer || (row.job != 0 && row.job != job) {
+                return Err(HouseholdMarketCheckpointError::Resident(slot));
+            }
+        }
+        // Check the entire roster before applying the visits or any wallets.
+        // Old claims are owned by the independent fiscal snapshot, not by
+        // these current job codes; this projection never rewrites a debtor.
+        self.apply_market(service, saved, queue)?;
+        for (employer, row) in self
+            .mobility
+            .population
+            .employer
+            .iter_mut()
+            .zip(&saved.residents)
+        {
+            *employer = row.job;
+        }
+        Ok(())
+    }
+
     fn apply_market(
         &mut self,
         service: HouseholdFoodService<'_>,

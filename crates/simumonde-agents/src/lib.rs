@@ -33,6 +33,8 @@ pub mod mobility_observation;
 #[cfg(feature = "navigation")]
 pub mod movement;
 #[cfg(feature = "navigation")]
+pub mod navigation_session;
+#[cfg(feature = "navigation")]
 pub mod occupancy;
 #[cfg(feature = "navigation")]
 pub mod road;

@@ -124,3 +124,26 @@ not accept other paid commands or mutate capacity after initialization.
 Town status uses a disposable sibling staging directory and does not
 rewrite the live session. Neither the source nor a staging file is a
 second journal. The usual local filesystem and power-loss limits apply.
+
+## Explicit upgrade of a V1 town file
+
+The old ordinary and paid town payloads saved the job and workplace but
+not the employer identity. The CLI will not infer that identity. For
+the fixed two-resident scenario, supply one trusted assignment per stable
+ID and a **new output path**. These are examples only; confirm the
+employers recorded by the original operator before running them:
+
+```sh
+target/debug/simumonde-town migrate-v1 old-town.bin town-v2.bin 1=farm 2=central-market
+target/debug/simumonde-town paid-migrate-v1 old-paid.bin paid-v2.bin 1=farm 2=none
+```
+
+Allowed labels are `none`, `farm`, `clinic`, `central-market`,
+`admin` and `east-market`. Order is irrelevant, but the two IDs must be
+distinct and every assignment must agree with the saved job and, for
+market jobs, the saved workplace. The source remains unchanged; existing
+destinations, invalid assignments and non-V1 inputs are rejected.
+Continue with the corresponding ordinary or paid commands using the V2
+destination. Already-wrapped receipt sessions are not migrated by this
+command. To start receipt tracking after upgrade, use the upgraded paid
+file as a source to create a fresh receipt session.

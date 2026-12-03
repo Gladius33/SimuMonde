@@ -396,3 +396,109 @@ fn paid_town_receipt_mode_rejects_mismatches_and_late_invalid_nested_state_witho
     }
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 3);
 }
+
+fn recreate_town_v1(current: &Path, legacy: &Path, paid: bool) {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let mut state = command_checkpoint::load(current).unwrap().state;
+    let (begin, end) = if paid {
+        assert!(state.starts_with(b"SMTPAY01"));
+        let town_size = u32::from_le_bytes(state[8..12].try_into().unwrap());
+        state[8..12].copy_from_slice(&(town_size - 10).to_le_bytes());
+        (17, 17 + town_size as usize)
+    } else {
+        (0, state.len())
+    };
+    assert_eq!(&state[begin..begin + 10], b"SMTOWN02\x02\x00");
+    // V1 stored the same bounded market state and workplace bindings, but
+    // not the two final 5-byte (resident ID, employer) records.
+    assert_eq!(&state[end - 10..end - 6], &1_u32.to_le_bytes());
+    assert_eq!(&state[end - 5..end - 1], &2_u32.to_le_bytes());
+    state[begin..begin + 10].copy_from_slice(b"SMTOWN01\x01\x00");
+    state.drain(end - 10..end);
+    command_checkpoint::save(legacy, &state, &CommandReceipts::default()).unwrap();
+}
+
+#[test]
+fn explicit_v1_migration_upgrades_ordinary_and_paid_towns_with_trusted_stable_ids() {
+    let dir = Temp::new();
+    for paid in [false, true] {
+        let kind = if paid { "paid" } else { "ordinary" };
+        let current = dir.0.join(format!("{kind}-current"));
+        let legacy = dir.0.join(format!("{kind}-v1"));
+        let upgraded = dir.0.join(format!("{kind}-upgraded"));
+        let init = if paid { "paid-init" } else { "init" };
+        let status = if paid { "paid-status" } else { "status" };
+        let capacity = if paid { "paid-capacity" } else { "capacity" };
+        let advance = if paid { "paid-advance" } else { "advance" };
+        let migrate = if paid {
+            "paid-migrate-v1"
+        } else {
+            "migrate-v1"
+        };
+        let other_migrate = if paid {
+            "migrate-v1"
+        } else {
+            "paid-migrate-v1"
+        };
+        let row_2 = if paid { "2=none" } else { "2=central-market" };
+
+        run(init, &current, &[]);
+        run(
+            capacity,
+            &current,
+            &["workplace=close", "central-market=close"],
+        );
+        recreate_town_v1(&current, &legacy, paid);
+        let source = fs::read(&legacy).unwrap();
+        let upgraded_arg = upgraded.to_str().unwrap();
+        assert!(!invoke(status, &legacy, &[]).status.success());
+        for (command, rows) in [
+            (migrate, vec![upgraded_arg, "1=farm", "1=farm"]),
+            (migrate, vec![upgraded_arg, "1=farm", "2=east-market"]),
+            (migrate, vec![upgraded_arg, "1=farm", "2=unknown"]),
+            (migrate, vec![upgraded_arg, "1=farm", "3=none"]),
+            (other_migrate, vec![upgraded_arg, "1=farm", row_2]),
+        ] {
+            let rejected = invoke(command, &legacy, &rows);
+            assert!(!rejected.status.success());
+            assert!(rejected.stdout.is_empty());
+            assert!(!upgraded.exists());
+            assert_eq!(fs::read(&legacy).unwrap(), source);
+        }
+        let rejected = invoke(migrate, &current, &[upgraded_arg, "1=farm", row_2]);
+        assert!(!rejected.status.success() && !upgraded.exists());
+
+        // Real source has no identity rows, but caller-provided stable IDs
+        // can arrive in either order. The upgraded bytes match canonical V2.
+        assert_eq!(
+            run(migrate, &legacy, &[upgraded_arg, row_2, "1=farm"]),
+            run(status, &current, &[])
+        );
+        let v2 = fs::read(&upgraded).unwrap();
+        assert_eq!(v2, fs::read(&current).unwrap());
+        assert!(
+            !invoke(migrate, &legacy, &[upgraded_arg, "1=farm", row_2])
+                .status
+                .success()
+        );
+        assert!(
+            !invoke(
+                migrate,
+                &legacy,
+                &[legacy.to_str().unwrap(), "1=farm", row_2]
+            )
+            .status
+            .success()
+        );
+        assert_eq!(fs::read(&upgraded).unwrap(), v2);
+        assert_eq!(fs::read(&legacy).unwrap(), source);
+
+        run(advance, &upgraded, &["1"]);
+        let split = run(advance, &upgraded, &["9"]);
+        let uninterrupted = run(advance, &current, &["10"]);
+        assert_eq!(split, uninterrupted);
+        assert!(split.contains(r#""east":{"stock":0,"sales":1,"cash":3,"waiting":0}"#));
+        assert_eq!(fs::read(&upgraded).unwrap(), fs::read(&current).unwrap());
+    }
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 6);
+}

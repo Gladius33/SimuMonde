@@ -154,3 +154,107 @@ fn inconsistent_clock_social_or_navigation_data_never_leaks_partial_restore() {
     ));
     assert_same_visit(&receiver, &original);
 }
+
+#[test]
+fn disk_save_replaces_and_reopens_a_real_mid_visit_with_same_continuation() {
+    let dir = scratch();
+    let path = dir.0.join("visit.sm");
+    let mut source = world(1);
+    source.save_household_visit_file(&path).unwrap();
+    let initial = std::fs::read(&path).unwrap();
+    decide(&mut source);
+    source.save_household_visit_file(&path).unwrap();
+    assert_ne!(std::fs::read(&path).unwrap(), initial);
+    assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+    let framed = simumonde_core::command_checkpoint::load(&path).unwrap();
+    assert_eq!(&framed.state[..10], b"SMVISD01\x01\x00");
+
+    let mut resumed = world(2);
+    resumed.recover_household_visit_file(&path).unwrap();
+    assert_same_visit(&source, &resumed);
+    let mut visited = false;
+    for _ in 0..16 {
+        let uninterrupted = source.step_with_needs(0.5, 8.0).unwrap();
+        assert_eq!(resumed.step_with_needs(0.5, 8.0).unwrap(), uninterrupted);
+        assert_same_visit(&source, &resumed);
+        let p = resumed.mobility().population();
+        if p.next_decision()[0] == resumed.time() {
+            assert_eq!(p.household_bond(1), Some(91));
+            let original_rng = p.rng_state();
+            decide(&mut source);
+            decide(&mut resumed);
+            assert_same_visit(&source, &resumed);
+            assert_ne!(resumed.mobility().population().rng_state(), original_rng);
+            visited = true;
+            break;
+        }
+    }
+    assert!(visited);
+}
+
+#[test]
+fn valid_container_cannot_hide_malformed_late_row_lengths_or_section_clock() {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let dir = scratch();
+    let path = dir.0.join("visit.sm");
+    let mut source = world(1);
+    decide(&mut source);
+    source.save_household_visit_file(&path).unwrap();
+    let framed = command_checkpoint::load(&path).unwrap();
+    let mut receiver = world(2);
+    let before = world(2);
+
+    let mut bad_late_row = framed.state.clone();
+    let remainder = bad_late_row.len() - 26 + 13;
+    bad_late_row[remainder..remainder + 4].copy_from_slice(&f32::NAN.to_le_bytes());
+    command_checkpoint::save(&path, &bad_late_row, &CommandReceipts::default()).unwrap();
+    let malformed = std::fs::read(&path).unwrap();
+    assert!(matches!(
+        receiver.recover_household_visit_file(&path),
+        Err(HouseholdVisitFileError::Visit(HouseholdVisitError::Visit {
+            slot: 1
+        }))
+    ));
+    assert_eq!(std::fs::read(&path).unwrap(), malformed);
+    assert_same_visit(&receiver, &before);
+
+    let mut bad_lengths = framed.state.clone();
+    bad_lengths[30..34].copy_from_slice(&u32::MAX.to_le_bytes());
+    command_checkpoint::save(&path, &bad_lengths, &CommandReceipts::default()).unwrap();
+    assert!(matches!(
+        receiver.recover_household_visit_file(&path),
+        Err(HouseholdVisitFileError::TooLarge)
+    ));
+    assert_same_visit(&receiver, &before);
+
+    let mut bad_clock = framed.state;
+    bad_clock[10..18].copy_from_slice(&0_u64.to_le_bytes());
+    command_checkpoint::save(&path, &bad_clock, &CommandReceipts::default()).unwrap();
+    assert!(matches!(
+        receiver.recover_household_visit_file(&path),
+        Err(HouseholdVisitFileError::Visit(HouseholdVisitError::Clock))
+    ));
+    assert_same_visit(&receiver, &before);
+}
+
+struct Scratch(std::path::PathBuf);
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn scratch() -> Scratch {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    loop {
+        let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let path =
+            std::env::temp_dir().join(format!("simumonde-visit-{}-{id}", std::process::id()));
+        match std::fs::create_dir(&path) {
+            Ok(()) => return Scratch(path),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => panic!("cannot create household visit test directory: {error}"),
+        }
+    }
+}

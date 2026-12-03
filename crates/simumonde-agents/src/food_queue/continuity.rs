@@ -1,3 +1,6 @@
+mod disk;
+pub use disk::{FoodRescueCheckpoint, FoodRescueFileError};
+
 use super::{
     FoodAid, FoodBuyer, FoodError, FoodHousehold, FoodMarket, MAX_ACCOUNT_VALUE, MarketBranch,
     RestockReport, WholesaleSupplier,

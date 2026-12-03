@@ -34,6 +34,8 @@ pub mod mobility;
 pub mod mobility_observation;
 #[cfg(feature = "navigation")]
 pub mod movement;
+#[cfg(all(feature = "navigation", feature = "economy"))]
+pub mod navigation_market;
 #[cfg(feature = "navigation")]
 pub mod navigation_session;
 #[cfg(feature = "navigation")]

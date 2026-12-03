@@ -1091,6 +1091,6 @@ pub mod legacy_economy;
 
 mod continuity;
 pub use continuity::{
-    FoodContinuity, FoodContinuityPolicy, FoodContinuityState, FoodRescue, FoodRescueCustomer,
-    FoodRescuePurchase,
+    FoodContinuity, FoodContinuityPolicy, FoodContinuityState, FoodRescue, FoodRescueCheckpoint,
+    FoodRescueCustomer, FoodRescueFileError, FoodRescuePurchase,
 };

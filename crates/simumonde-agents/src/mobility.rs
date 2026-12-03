@@ -15,7 +15,7 @@ pub use scheduled::{
 #[cfg(all(feature = "social", feature = "behavior"))]
 pub use scheduled::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitRow,
+    HouseholdVisitFileError, HouseholdVisitRow,
 };
 
 use crate::LegacyPopulation;

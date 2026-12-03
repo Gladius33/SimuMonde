@@ -59,6 +59,13 @@ try {
             && ('http://' + address.trim()), 'native readiness');
         return {child, base};
     }
+    async function engineTiming(server) {
+        const response = await fetch(server.base + '/timing', {signal: AbortSignal.timeout(3000)});
+        assert.equal(response.status, 200);
+        const timing = await response.json();
+        assert.equal(timing.sample_limit, 128);
+        return timing;
+    }
     async function roadStatus(server) {
         const response = await fetch(server.base + '/route/1/2', {signal: AbortSignal.timeout(3000)});
         assert.equal(response.status, 200);
@@ -116,6 +123,7 @@ try {
     await cdp('Page.navigate', {url: server.base + '/console'});
     await expect(text('population') + " === 'Agents 1 à 25 sur 250'", 'first page');
     assert.deepEqual(await readFile(path), before, 'loading the page must not write');
+    assert.equal(await evalPage(text('engine-timing')), 'Aucun échantillon');
     await click('next');
     await expect(text('population') + " === 'Agents 26 à 50 sur 250'", 'next page');
     await click('prev');
@@ -128,10 +136,16 @@ try {
     await expect(text('state') + " === 'En pause' && !" + element('resume') + '.disabled', 'pause');
     assert(await evalPage(element('advance') + '.disabled'));
     assert.equal(await evalPage(text('tick')), '0');
+    assert.equal((await engineTiming(server)).sample_count, 0);
     await click('resume');
     await expect(text('state') + " === 'En marche' && !" + element('advance') + '.disabled', 'resume');
     await click('advance');
     await expect(text('tick') + " === '1' && !" + element('advance') + '.disabled', 'advance');
+    await expect(text('engine-timing') + ".includes('1/128 pas')", 'engine timing readback');
+    const firstTiming = await engineTiming(server);
+    assert.equal(firstTiming.sample_count, 1);
+    assert(Number.isFinite(firstTiming.p95_ms) && firstTiming.p95_ms >= 0);
+    assert.equal(firstTiming.p99_ms, firstTiming.p95_ms);
     const finalAgent = await evalPage("document.querySelector('#agents td:nth-child(2)').textContent");
     assert.notEqual(finalAgent, initialAgent);
     const after = await readFile(path);
@@ -158,6 +172,10 @@ try {
     const restarted = await launchServer();
     await cdp('Page.navigate', {url: restarted.base + '/console'});
     await expect(text('weather-label') + " === 'pluie' && " + text('tick') + " === '1'", 'persisted rain');
+    await expect(text('engine-timing') + " === 'Aucun échantillon'", 'timing window resets, checkpoint survives');
+    assert.deepEqual(await engineTiming(restarted), {
+        sample_count: 0, sample_limit: 128, p95_ms: null, p99_ms: null,
+    });
     assert.deepEqual(await readFile(path), rainBytes);
     await evalPage(element('weather') + ".value = 'clair'");
     await click('apply-weather');
@@ -176,7 +194,16 @@ try {
     await expect(text('road-route') + " === '1→2' && " + text('road-closures') + " === 'Aucun'", 'reopened road');
     assert.equal(await evalPage(text('tick')), '1');
     assert.deepEqual(await roadStatus(restarted), {world_tick: 1, closed_edges: [], route: [1, 2]});
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2"}));
+    for (let count = 1; count <= 4; count++) {
+        await click('advance');
+        await expect(text('engine-timing') + ".includes('" + count + "/128 pas') && !" +
+            element('advance') + '.disabled', 'timed engine tick ' + count);
+    }
+    const lastTiming = await engineTiming(restarted);
+    assert.equal(lastTiming.sample_count, 4);
+    assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
+    assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", engineTiming: lastTiming}));
 } finally {
     await stop();
 }

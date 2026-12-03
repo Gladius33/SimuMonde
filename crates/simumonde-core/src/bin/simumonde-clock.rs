@@ -9,7 +9,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -49,6 +49,11 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 .status()
                 .map(status_json)
                 .map_err(|error| format!("invalid clock state: {error:?}"))
+        }
+        [command, source, destination] if command == "backup" => {
+            PersistentClock::backup(Path::new(source), Path::new(destination))
+                .map_err(|error| format!("cannot back up clock: {error:?}"))?;
+            Ok(r#"{"outcome":"backed-up","scope":"published-clock-v2"}"#.to_owned())
         }
         [command, path, staging] if command == "recovery-check" => {
             let inspection = inspect_recovery(Path::new(path), Path::new(staging))

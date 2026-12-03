@@ -649,3 +649,61 @@ fn authoritative_descriptive_weather_restarts_and_old_rain_receipt_never_reappli
     assert_eq!(server.call(None), frame);
     assert_eq!(fs::read(&path).unwrap(), cleared);
 }
+
+#[test]
+fn engine_timing_measures_committed_steps_not_replays_or_paused_commands() {
+    const EMPTY: &str = r#"{"sample_count":0,"sample_limit":128,"p95_ms":null,"p99_ms":null}"#;
+    let tmp = Scratch::new();
+    let path = tmp.0.join("timing");
+    assert!(
+        Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+            .arg("session-init")
+            .arg(&path)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let server = Server::start(&path);
+    let same_origin = format!("http://{}", server.address);
+    let timing = || server.road("/timing", None, &same_origin);
+    assert_eq!(timing(), (200, EMPTY.into()));
+    assert_eq!(
+        server.road("/timing", None, "http://example.invalid").0,
+        400
+    );
+    let applied = server.call(Some("navigation-timing-01 450"));
+    assert_eq!(applied, (200, br#"{"ticks":4,"world_tick":4}"#.to_vec()));
+    let (code, reported) = timing();
+    assert_eq!(code, 200);
+    assert!(reported.starts_with(r#"{"sample_count":4,"sample_limit":128"#));
+    let state = fs::read(&path).unwrap();
+    assert_eq!(server.call(Some("navigation-timing-01 450")), applied);
+    assert_eq!(server.call(Some("navigation-timing-01 460")).0, 409);
+    assert_eq!(timing(), (200, reported.clone()));
+    assert_eq!(fs::read(&path).unwrap(), state);
+    assert_eq!(
+        server
+            .road("/pause", Some("navigation-timing-pause-01"), &same_origin)
+            .0,
+        200
+    );
+    assert_eq!(
+        server.call(Some("navigation-timing-02 100")),
+        (200, br#"{"ticks":0,"world_tick":4}"#.to_vec())
+    );
+    assert_eq!(timing(), (200, reported));
+    let state = fs::read(&path).unwrap();
+    drop(server);
+    let restarted = Server::start(&path);
+    let origin = format!("http://{}", restarted.address);
+    assert_eq!(
+        restarted.road("/timing", None, &origin),
+        (200, EMPTY.into())
+    );
+    assert_eq!(restarted.call(Some("navigation-timing-01 450")), applied);
+    assert_eq!(
+        restarted.road("/timing", None, &origin),
+        (200, EMPTY.into())
+    );
+    assert_eq!(fs::read(path).unwrap(), state);
+}

@@ -78,20 +78,27 @@ fn publish_with(
         return Err(CheckpointError::TooLarge);
     }
     let encoded = receipts.encode_v1().map_err(CheckpointError::Receipts)?;
-    let destination = path.file_name().ok_or(CheckpointError::InvalidPath)?;
-    let parent = path.parent().ok_or(CheckpointError::InvalidPath)?;
     let state_len = (state.len() as u32).to_le_bytes();
     let checksum = crc32(&[MAGIC_V2, &state_len, state, &encoded]).to_le_bytes();
-    let (temporary, mut file) = temporary_file(parent, destination)?;
-    let staged = (|| {
+    stage_and_publish(path, publication, |file, temporary| {
         file.write_all(MAGIC_V2)?;
         file.write_all(&state_len)?;
-        after_header(&temporary)?;
+        after_header(temporary)?;
         file.write_all(state)?;
         file.write_all(&encoded)?;
-        file.write_all(&checksum)?;
-        file.sync_all()
-    })();
+        file.write_all(&checksum)
+    })
+}
+
+fn stage_and_publish(
+    path: &Path,
+    publication: Publication,
+    write: impl FnOnce(&mut File, &Path) -> io::Result<()>,
+) -> Result<(), CheckpointError> {
+    let destination = path.file_name().ok_or(CheckpointError::InvalidPath)?;
+    let parent = path.parent().ok_or(CheckpointError::InvalidPath)?;
+    let (temporary, mut file) = temporary_file(parent, destination)?;
+    let staged = write(&mut file, &temporary).and_then(|()| file.sync_all());
     drop(file);
     let result = staged.and_then(|()| match publication {
         Publication::Replace => rename(&temporary, path),
@@ -215,13 +222,20 @@ pub fn inspect_recovery(
 /// Open either a legacy V1 file without a checksum or a protected V2
 /// file. Reject malformed framing and receipts before returning state.
 pub fn load(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
+    decode(&read_bytes(File::open(path)?)?)
+}
+
+fn read_bytes(file: File) -> Result<Vec<u8>, CheckpointError> {
     let mut buffer = Vec::new();
-    File::open(path)?
-        .take((FILE_LIMIT + 1) as u64)
+    file.take((FILE_LIMIT + 1) as u64)
         .read_to_end(&mut buffer)?;
     if buffer.len() > FILE_LIMIT {
         return Err(CheckpointError::TooLarge);
     }
+    Ok(buffer)
+}
+
+fn decode(buffer: &[u8]) -> Result<CommandCheckpoint, CheckpointError> {
     let (body, checksum) = if let Some(body) = buffer.strip_prefix(MAGIC_V2) {
         let payload_len = body
             .len()
@@ -261,6 +275,52 @@ pub fn load(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
         state: state.to_vec(),
         receipts,
     })
+}
+
+// Use the original immutable bytes for both validation and publication.
+pub(crate) fn backup_validated<E>(
+    source: &Path,
+    destination: &Path,
+    validate: impl FnOnce(&CommandCheckpoint) -> Result<(), E>,
+) -> Result<(), E>
+where
+    E: From<CheckpointError>,
+{
+    fn ordinary_name(path: &Path) -> Result<(), CheckpointError> {
+        let name = path.file_name().ok_or(CheckpointError::InvalidPath)?;
+        let bytes = name.as_encoded_bytes();
+        let prefix = b".simumonde-stage-";
+        if bytes
+            .get(..prefix.len())
+            .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+        {
+            return Err(CheckpointError::InvalidPath);
+        }
+        Ok(())
+    }
+    ordinary_name(source)?;
+    ordinary_name(destination)?;
+    // The operator identifies the authoritative destination in a private,
+    // quiescent directory. Never follow a final-component symlink or copy
+    // a known staging name. This is not provenance checking of arbitrary copies.
+    let metadata = std::fs::symlink_metadata(source).map_err(CheckpointError::Io)?;
+    if !metadata.is_file() {
+        return Err(CheckpointError::InvalidPath.into());
+    }
+    let file = File::open(source).map_err(CheckpointError::Io)?;
+    if !file.metadata().map_err(CheckpointError::Io)?.is_file() {
+        return Err(CheckpointError::InvalidPath.into());
+    }
+    let bytes = read_bytes(file)?;
+    if !bytes.starts_with(MAGIC_V2) {
+        return Err(CheckpointError::Malformed.into());
+    }
+    validate(&decode(&bytes)?)?;
+    let destination = std::path::absolute(destination).map_err(CheckpointError::Io)?;
+    stage_and_publish(&destination, Publication::Create, |file, _| {
+        file.write_all(&bytes)
+    })?;
+    Ok(())
 }
 
 // Reflected polynomial; CRC-32/ISO-HDLC initializes and finalizes with
@@ -406,12 +466,11 @@ mod recovery_tests {
         )));
         std::fs::create_dir(&dir.0).unwrap();
         let committed = dir.0.join("committed");
-        save(
-            &committed,
-            b"old simulation state",
-            &CommandReceipts::default(),
-        )
-        .unwrap();
+        use crate::scheduler::Config;
+        use crate::scheduler_checkpoint::PersistentClock;
+        let mut clock = PersistentClock::create(&committed, Config::default()).unwrap();
+        clock.advance("interrupted-backup-0001", 250.0).unwrap();
+        let old_state = load(&committed).unwrap().state;
         let previous = std::fs::read(&committed).unwrap();
 
         let mut writer = ChildGuard(
@@ -447,7 +506,15 @@ mod recovery_tests {
                 staging: RecoveryFile::InvalidEnvelope,
             }
         );
-        assert_eq!(load(&committed).unwrap().state, b"old simulation state");
+        assert_eq!(load(&committed).unwrap().state, old_state);
+        let backup = dir.0.join("clock.backup");
+        PersistentClock::backup(&committed, &backup).unwrap();
+        assert_eq!(std::fs::read(&backup).unwrap(), previous);
+        let mut reopened = PersistentClock::open(&backup).unwrap();
+        assert!(matches!(
+            reopened.advance("interrupted-backup-0001", 250.0).unwrap(),
+            crate::command_transaction::CommandOutcome::Replayed(_)
+        ));
         assert_eq!(std::fs::read(&committed).unwrap(), previous);
         assert_eq!(std::fs::read(&stage).unwrap(), unfinished);
 

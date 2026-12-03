@@ -22,3 +22,19 @@ V2 envelopes; older V1 envelopes have no checksum. It cannot confirm
 application-specific contents, detect tampering by a cooperating writer, or
 qualify failures during power loss. The exercised interruption case is a
 writer process killed after writing the new header and before publication.
+
+## Export the committed V2 clock
+
+```sh
+simumonde-clock backup clock.chk clock-backup.chk
+```
+
+With the writer stopped, supply the known committed path in a private local
+directory and a new unused output path. The command reads the source once,
+checks its V2 CRC, clock and receipt structure, then publishes those exact
+bytes using a synced temporary file and an atomic no-clobber hard link. The
+backup can be reopened independently, preserving receipt replay and subsequent
+clock continuation. The source and existing outputs are never overwritten.
+Source symlinks, invalid data, unchecked V1 files and reserved staging names
+are refused. This does not authenticate provenance of bytes renamed outside
+the application and is not qualified for loss of power.

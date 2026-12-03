@@ -2,6 +2,7 @@
 //! actual MobilityWorld state share one checkpoint. Omits services, economy,
 //! social/behaviour, rendering/UI and legacy World compatibility.
 mod road_command;
+mod timing;
 use crate::mobility::{MobilityWorld, NavigationFileError, ScheduleError, Weather};
 use crate::mobility_observation::observe_mobility;
 use crate::occupancy::Rectangle;
@@ -12,6 +13,9 @@ use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::render_frame::ObservationFrame;
 use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
 use std::path::Path;
+use std::time::Instant;
+pub use timing::NavigationTiming;
+use timing::TimingWindow;
 
 const MAGIC: &[u8; 8] = b"SMNSES01";
 const SPEED_STATE_MAGIC: &[u8; 8] = b"SMNSES02";
@@ -96,6 +100,7 @@ pub type AdvanceError = CommandError<NavigationSessionError, CheckpointError>;
 pub struct NavigationSession {
     setup: NavigationSetup,
     session: CommandSession,
+    timing: TimingWindow,
 }
 
 impl NavigationSession {
@@ -128,14 +133,22 @@ impl NavigationSession {
         )?;
         let session =
             CommandSession::create(path, state).map_err(NavigationSessionError::Checkpoint)?;
-        Ok(Self { setup, session })
+        Ok(Self {
+            setup,
+            session,
+            timing: TimingWindow::default(),
+        })
     }
 
     /// Reopen a matching checkpoint. Unknown or invalid state is never reset.
     pub fn open(path: &Path, setup: NavigationSetup) -> Result<Self, NavigationSessionError> {
         let session = CommandSession::open(path).map_err(NavigationSessionError::Checkpoint)?;
         decode(&setup, session.state())?;
-        Ok(Self { setup, session })
+        Ok(Self {
+            setup,
+            session,
+            timing: TimingWindow::default(),
+        })
     }
 
     pub fn status(&self) -> Result<NavigationStatus, NavigationSessionError> {
@@ -147,6 +160,12 @@ impl NavigationSession {
             clock,
             frame: observe_mobility(&world),
         })
+    }
+
+    /// Process-local durations of the last committed mobility steps.
+    /// No receipt replay, paused command, checkpoint I/O or HTTP work is measured.
+    pub fn engine_timing(&self) -> NavigationTiming {
+        self.timing.summary()
     }
 
     /// Supply at most 1,000 ms of measured input per command. The scheduler
@@ -163,6 +182,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(MAGIC);
         digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
+        let mut measured = Vec::new();
         let reply = self.session.submit(key, digest, |bytes| {
             let (mut world, saved, controls) = decode(&self.setup, bytes)?;
             if controls.paused {
@@ -176,12 +196,14 @@ impl NavigationSession {
                 .preview(f64::from(elapsed_ms), false)
                 .map_err(NavigationSessionError::Clock)?;
             for _ in 0..forecast.batch {
+                let begin = Instant::now();
                 world
                     .step(
                         config.tick_ms / 1000.0,
                         f64::from(controls.speed.multiplier()),
                     )
                     .map_err(NavigationSessionError::World)?;
+                measured.push(begin.elapsed());
             }
             if world.tick() != forecast.counters.ticks {
                 return Err(NavigationSessionError::InvalidState);
@@ -193,7 +215,11 @@ impl NavigationSession {
             Ok(answer)
         })?;
         match reply {
-            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(parse_reply(&bytes)?)),
+            CommandOutcome::Applied(bytes) => {
+                let reply = parse_reply(&bytes)?;
+                self.timing.extend(measured);
+                Ok(CommandOutcome::Applied(reply))
+            }
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(parse_reply(&bytes)?)),
         }
     }

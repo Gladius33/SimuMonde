@@ -59,13 +59,47 @@ class ArchivedPairedCash(unittest.TestCase):
                 assert.deepEqual(snapshot.eastWageArrears,[[5,3]]);
                 assert.equal(snapshot.ledgerSeq,0);
                 assert.equal(snapshot.wagesPaid,0);
-                process.stdout.write(JSON.stringify(snapshot));
+
+                const paid = World.deserialize(snapshot);
+                assert(paid.buyFood(0,'market'));
+                assert(paid.buyFood(1,'market-east'));
+                assert(paid.buyFood(2,'market-east'));
+                assert(paid.assignEmployment(3,3));
+                assert.equal(paid.payWage(3),3);
+                assert(paid.assignMarketWorker(3,'market-east'));
+                assert.equal(paid.payWage(3),3);
+                assert.equal(paid.payWage(3),3);
+                paid.farmStock=2;
+                assert.equal(paid.restockMarket('market'),2);
+                paid.farmStock=2;
+                assert.equal(paid.restockMarket('market-east'),2);
+                paid.farmStock=10;
+                const posted=paid.serialize();
+                assert.equal(posted.ledgerSeq,8);
+                assert.equal(posted.sales,3);
+                assert.equal(posted.wagesPaid,9);
+                assert.deepEqual(posted.legacyWageArrears,[[23,3]]);
+                assert.deepEqual(posted.eastWageArrears,[[5,3]]);
+
+                const capped=World.deserialize(posted);
+                capped.food=200;
+                capped.wallet[0]=1000;
+                for(let sale=0;sale<97;sale++) assert(capped.buyFood(0,'market'));
+                const truncated=capped.serialize();
+                assert.equal(truncated.ledger.length,96);
+                assert(truncated.ledger[0].seq>1);
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        self.source.write_bytes(archived.stdout)
+        clean, posted, truncated = json.loads(archived.stdout)
+        self.source.write_text(json.dumps(clean), encoding="utf-8")
+        self.posted = self.temp / "paired-complete-ledger.json"
+        self.posted.write_text(json.dumps(posted), encoding="utf-8")
+        self.truncated = self.temp / "paired-truncated-ledger.json"
+        self.truncated.write_text(json.dumps(truncated), encoding="utf-8")
 
     def invoke(self, source, destination, layout="v0.4.126-paired-cash"):
         return call(sys.executable, SCRIPT, source, "--engine", self.engine,
@@ -94,6 +128,63 @@ class ArchivedPairedCash(unittest.TestCase):
             self.assertEqual(destination.read_bytes(), bytes_before)
         self.assertEqual(self.source.read_bytes(), original)
 
+    def test_posted_cash_ledger_initializes_each_native_owner_and_restarts(self):
+        target = self.temp / "native-posted"
+        created = self.invoke(self.posted, target)
+        self.assertEqual(created.returncode, 0, created.stderr)
+        self.assertEqual(json.loads(created.stdout)["market_claims"], 2)
+        original = target.read_bytes()
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_cash_seed_survives_separate_owner_processes",
+                          env=os.environ | {
+                              "SIMUMONDE_LEGACY_PAIRED_CASH_SEED": str(target),
+                              "SIMUMONDE_LEGACY_PAIRED_CASH_LEDGER": "present",
+                          })
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+            self.assertEqual(target.read_bytes(), original)
+
+    def test_truncated_ambiguous_or_unreconciled_ledger_never_publishes(self):
+        target = self.temp / "never-created"
+        truncated = self.invoke(self.truncated, target)
+        self.assertNotEqual(truncated.returncode, 0)
+        self.assertIn(b"full retained historical ledger", truncated.stderr)
+        self.assertFalse(target.exists())
+
+        posting = json.loads(self.posted.read_bytes())
+        for fields, reason in (
+            ({"sales": 2}, b"global sales do not reconcile"),
+            ({"wagesPaid": 8}, b"global wages do not reconcile"),
+            ({"ledger": [posting["ledger"][1], posting["ledger"][0], *posting["ledger"][2:]]},
+             b"sequence is missing, duplicated or reordered"),
+            ({"ledger": [posting["ledger"][0] | {"to": "commune"}, *posting["ledger"][1:]]},
+             b"ambiguous or unsupported"),
+            ({"ledger": [posting["ledger"][0] | {"agent": 0}, *posting["ledger"][1:]]},
+             b"amount or agent"),
+        ):
+            with self.subTest(reason=reason):
+                mutated = self.temp / "bad-ledger.json"
+                mutated.write_text(json.dumps(posting | fields), encoding="utf-8")
+                failed = self.invoke(mutated, target)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertIn(reason, failed.stderr)
+                self.assertFalse(target.exists())
+
+        # Independent native proof framing also refuses a forged posting code,
+        # even when this test does not send the matching Python-side row.
+        spec = importlib.util.spec_from_file_location("legacy_import", SCRIPT)
+        frontend = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(frontend)
+        proof = frontend.paired_cash_frame(posting, frontend.projection(posting))
+        self.assertEqual(proof[:8], b"SMEV3D02")
+        proof[-1] = 7
+        rejected = call(self.engine, "seed-paired-cash", target, input=proof)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn(b"unreconciled paired legacy ledger", rejected.stderr)
+        self.assertFalse(target.exists())
+
     def test_unsupported_fiscal_lifecycle_work_receipts_and_unowned_debt_refuse(self):
         base = json.loads(self.source.read_bytes())
         target = self.temp / "not-created"
@@ -102,7 +193,7 @@ class ArchivedPairedCash(unittest.TestCase):
         self.assertFalse(target.exists())
         for fields, reason in (
             ({"treasury": 1}, b"nonzero historical treasury"),
-            ({"sales": 1}, b"nonzero historical sales"),
+            ({"sales": 1}, b"global sales do not reconcile"),
             ({"legacyWageArrears": [[11, 3]]}, b"nonmarket debtor"),
             ({"serviceWaiting": [[1, 29098]]}, b"historical serviceWaiting"),
             ({"commandReceipts": [["synth-retained-0001", "f" * 64, {"ok": True}]]},

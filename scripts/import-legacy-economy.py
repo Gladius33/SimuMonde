@@ -353,7 +353,7 @@ def diagnose_joined(source, engine):
         "status": "incompatible",
         "fresh_local_counters": True,
         "preserves": ["regional_economy", "resident_routes", "central_admission",
-                      "central_food_fifo", "subsecond_motion_clock"],
+                      "central_food_fifo", "subsecond_motion_clock", "released_legacy_roster"],
         "omits": ["historical_ledger_rows", "global_counter_split", "unmapped_world_state"],
     }
     code = 2

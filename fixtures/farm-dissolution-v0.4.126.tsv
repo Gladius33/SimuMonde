@@ -1,0 +1,6 @@
+observation	lifecycle	blockers	applied	money_delta
+clear	liquidating	-	-	0
+retired	dissolved	-	true	0
+reloaded-repeat	dissolved	-	false	0
+assets	liquidating	stock,cash,arrears	rejected	0
+work	liquidating	employees,accruedSeconds,remainderSeconds	rejected	0

@@ -26,7 +26,7 @@ CLI error reporting. The untrusted input is bounded to 16 MiB.
 
 | Category | Joined Central scope |
 |---|---|
-| Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and speed 1, same stable receiving IDs and employment roster |
+| Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and speed 1, same stable receiving IDs; original active roles or explicitly released residents |
 | Regional economy | Central account, original wage debtors, Farm/Clinic balances and essential funding, treasury, ledger sequence and tax/period frontier; alternate market or unsupported lifecycle refused |
 | Navigation | Exact binary64 world clock (including seconds with a fractional part), exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs refused |
 | Admission | Central positive capacity override and bounded FIFO; other places and closed Central refused |
@@ -69,3 +69,20 @@ SIMUMONDE_REGIONAL_TOWN_BIN=target/debug/simumonde-regional-town \
 The check compares timestamp bits and final bytes after a split/restart with
 a continuous native run, and verifies that damaged clock data publishes no
 destination. The reference ZIP and generated save remain outside Git.
+
+## Released residents and outstanding wages
+
+The Central importer accepts a real historical release that sets both the
+current job and employer to zero. A resident may retain the original layout's
+active role or be explicitly unemployed; a new or changed active role is
+still refused. The ordered resident projections and fiscal assignments must
+agree before publication; an active workplace is never inferred.
+
+In the archived test, the Farm owes three units, the resident is released
+through `World.assignEmployment`, and the Farm receives enough cash to settle
+its original claim. At the next due period after native restart, the resident's
+wallet rises by exactly those three units, debited to the Farm rather than a
+new employer. A later tick does not pay it twice. This is projection of saved
+employment and arrears, not implementation of historical hiring in the native
+town. Run the same archive/binary test command as above with
+`-p test_import_legacy_released_roster.py`.

@@ -163,8 +163,7 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     visits.navigation.observer = observer;
     visits.navigation.infrastructure.0 = state.supply.closures;
     let mut residents = Vec::with_capacity(count);
-    let supported_roster = town.mobility().population().employer();
-    for (slot, &employer) in supported_roster.iter().enumerate() {
+    for slot in 0..count {
         let id = u32::from_le_bytes(read(&mut rows)?);
         let mut f32s = || -> Result<f32, &'static str> { Ok(f32::from_le_bytes(read(&mut rows)?)) };
         let position = [f32s()?, f32s()?];
@@ -185,14 +184,8 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
             route_cursor,
         ] = read::<9>(&mut rows)?;
         let route_nodes = read::<ROUTE_CAP>(&mut rows)?;
-        // This narrow receiver does not invent an employment binding for a
-        // changed roster: reject unless historic job equals the supported
-        // native receiver's employer slot. The regional join checks owners.
-        if job != employer || moving > 1 {
-            return Err(
-                "changed employment or unknown movement flag requires an explicit future adapter"
-                    .into(),
-            );
+        if moving > 1 {
+            return Err("unsupported legacy movement flag".into());
         }
         let count = usize::from(route_count);
         let cursor = usize::from(route_cursor);
@@ -319,7 +312,7 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     let mut market_view = market;
     let mut aid_view = aid;
     let mut queue_view = FoodQueue::default();
-    town.restore_household_market_checkpoint(
+    town.restore_legacy_central_released_roster(
         HouseholdFoodService {
             building: 0,
             queue: &mut queue_view,

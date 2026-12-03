@@ -20,6 +20,29 @@ pub enum ScheduledSocialVisitError {
 }
 
 impl MobilityWorld {
+    /// Apply a signed change to the live household bond by stable resident ID.
+    /// Both residents observe the same clamped bond; returns (before, after).
+    /// Unknown IDs and unpaired residents return `None` without changes.
+    /// This does not consume randomness, edit an existing route, or schedule a
+    /// new decision. The next ordinary decision reads the updated bond, and
+    /// the normal household visit checkpoint retains it.
+    pub fn adjust_scheduled_household_bond(
+        &mut self,
+        resident_id: u32,
+        delta: i32,
+    ) -> Option<(u8, u8)> {
+        let p = &mut self.mobility.population;
+        // The owner assigns stable IDs in slot order and rejects checkpoints
+        // with mismatching ID ordering.
+        let slot = p.agent_ids().binary_search(&resident_id).ok()?;
+        let before = p.household_bond(slot)?;
+        let _ = p.adjust_household_bond(slot, delta);
+        let after = p
+            .household_bond(slot)
+            .expect("matched household still exists");
+        Some((before, after))
+    }
+
     /// Commit the historical destination rule for an already selected Social
     /// activity. The caller decides when social time is appropriate: this
     /// method does not choose priorities among work, rest or services.
@@ -221,12 +244,21 @@ mod tests {
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos();
-            let path = std::env::temp_dir().join(format!(
-                "simumonde-social-only-{}-{time}",
-                std::process::id()
-            ));
-            std::fs::create_dir(&path).unwrap();
-            Self(path)
+            use std::sync::atomic::{AtomicU64, Ordering};
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            for _ in 0..128 {
+                let serial = NEXT.fetch_add(1, Ordering::Relaxed);
+                let path = std::env::temp_dir().join(format!(
+                    "simumonde-social-only-{}-{time}-{serial}",
+                    std::process::id()
+                ));
+                match std::fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                    Err(error) => panic!("cannot reserve social test directory: {error}"),
+                }
+            }
+            panic!("exhausted social test directory attempts")
         }
     }
 
@@ -508,6 +540,118 @@ mod tests {
             }
         }
         assert_eq!(fixture.lines().count(), 15);
+    }
+
+    #[test]
+    fn live_household_bond_edits_persist_and_change_the_next_ordinary_destination() {
+        let mut p = LegacyPopulation::new(3, 1).unwrap();
+        p.x.copy_from_slice(&[100.0, 130.0, 2200.0]);
+        p.y.copy_from_slice(&[100.0, 100.0, 1500.0]);
+        p.goal_x.copy_from_slice(&p.x);
+        p.goal_y.copy_from_slice(&p.y);
+        p.home_x.copy_from_slice(&p.x);
+        p.home_y.copy_from_slice(&p.y);
+        p.route_count.fill(0);
+        p.route_cursor.fill(0);
+        p.activity.fill(0);
+        p.social.copy_from_slice(&[35, 70, 70]);
+        p.last_update.fill(68_400.0);
+        p.next_decision
+            .copy_from_slice(&[68_400.0, 78_000.0, 78_000.0]);
+        p.rng = simumonde_core::rng::LegacyRng::new(1);
+        #[cfg(feature = "physiology")]
+        p.energy.fill(80);
+
+        let mut live = MobilityWorld::from_initial_mobility(
+            Mobility::new(p, RoadNetwork::default(), &[]).unwrap(),
+        );
+        live.time = 68_400.0;
+        live.set_observer([100.0; 2]).unwrap();
+        let mut actual = Vec::new();
+        let mut capture = |label: &str, changed: &str, world: &MobilityWorld| {
+            let p = world.mobility.population();
+            let trace = observe(world);
+            let row = [
+                trace[0].to_string(),
+                trace[1].to_string(),
+                trace[11].to_string(),
+                p.household_bond(1).unwrap().to_string(),
+                p.household_bond(2)
+                    .map_or_else(|| "-".into(), |v| v.to_string()),
+                trace[2].to_string(),
+                trace[3].to_string(),
+                trace[4].to_string(),
+                trace[5].to_string(),
+                trace[6].to_string(),
+                trace[8].to_string(),
+                trace[9].to_string(),
+                trace[10].to_string(),
+                trace[12].to_string(),
+            ];
+            actual.push(format!("{label}\t{changed}\t{}", row.join("\t")));
+        };
+
+        for (label, id, amount, expected) in [
+            ("lower", 1, -40, Some((60, 20))),
+            ("lower-clamped", 1, i32::MIN, Some((20, 0))),
+            ("upper", 2, i32::MAX, Some((0, 100))),
+            ("below-threshold", 1, -26, Some((100, 74))),
+            ("unpaired", 3, 100, None),
+            ("bad-slot", 4, 100, None),
+        ] {
+            assert_eq!(live.adjust_scheduled_household_bond(id, amount), expected);
+            capture(
+                label,
+                if expected.is_some() { "true" } else { "false" },
+                &live,
+            );
+        }
+
+        let temp = TempDir::new();
+        let checkpoint = temp.0.join("bond.bin");
+        let replay_checkpoint = temp.0.join("replay.bin");
+        live.save_household_visit_file(&checkpoint).unwrap();
+        let original = std::fs::read(&checkpoint).unwrap();
+        assert_eq!(live.adjust_scheduled_household_bond(0, 7), None);
+        live.save_household_visit_file(&replay_checkpoint).unwrap();
+        assert_eq!(std::fs::read(&replay_checkpoint).unwrap(), original);
+        let reopen = |path: &std::path::Path| {
+            let mut receiver = MobilityWorld::new(3, 99, RoadNetwork::default(), &[]).unwrap();
+            #[cfg(feature = "physiology")]
+            receiver.mobility.population.energy.fill(80);
+            receiver.recover_household_visit_file(path).unwrap();
+            receiver
+        };
+        let mut weak = reopen(&checkpoint);
+        assert_eq!(weak.mobility.population().agent_ids(), &[1, 2, 3]);
+        assert_eq!(live.adjust_scheduled_household_bond(2, 1), Some((74, 75)));
+        capture("stronger", "true", &live);
+        live.save_household_visit_file(&checkpoint).unwrap();
+        let mut strong = reopen(&checkpoint);
+
+        for index in 1..=2 {
+            weak.step_with_ordinary_social_routine(0, PARK, 0.5, 8.0)
+                .unwrap();
+            assert_eq!(
+                live.step_with_ordinary_social_routine(0, PARK, 0.5, 8.0)
+                    .unwrap(),
+                strong
+                    .step_with_ordinary_social_routine(0, PARK, 0.5, 8.0)
+                    .unwrap()
+            );
+            capture(&format!("weak-{index}"), "-", &weak);
+            capture(&format!("strong-{index}"), "-", &strong);
+            live.save_household_visit_file(&checkpoint).unwrap();
+            strong
+                .save_household_visit_file(&replay_checkpoint)
+                .unwrap();
+            assert_eq!(
+                std::fs::read(&checkpoint).unwrap(),
+                std::fs::read(&replay_checkpoint).unwrap()
+            );
+        }
+        let expected = include_str!("../../../../fixtures/household-live-bond-v0.4.126.tsv");
+        assert_eq!(actual, expected.lines().skip(1).collect::<Vec<_>>());
     }
 
     #[test]

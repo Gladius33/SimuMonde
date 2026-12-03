@@ -29,6 +29,11 @@ pub struct PayrollWorkCheckpoint {
 }
 
 impl PayrollWorkCheckpoint {
+    #[cfg(feature = "navigation")]
+    pub(crate) fn work_seconds(&self) -> (&[f32], &[f64]) {
+        (&self.credits, &self.remainders)
+    }
+
     pub(crate) fn capture(
         payroll: PayrollCheckpoint,
         firm: Firm,

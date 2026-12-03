@@ -14,7 +14,8 @@ use crate::{
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 use std::path::Path;
 
-const MAGIC: &[u8; 8] = b"SMRLIQ01";
+const LIQUIDATING: &[u8; 8] = b"SMRLIQ01";
+const DISSOLVED: &[u8; 8] = b"SMRLIQ02";
 use RegionalSupplyFileError::{InvalidFrame, StalePeriod};
 
 pub struct FarmLiquidationSnapshot<'a> {
@@ -42,10 +43,31 @@ pub enum FarmLiquidationWrite {
     Applied(FarmLiquidation),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FarmDissolutionBlocker {
+    Employees,
+    Stock,
+    Cash,
+    Arrears,
+    AccruedSeconds,
+    RemainderSeconds,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FarmDissolution {
+    Blocked(Vec<FarmDissolutionBlocker>),
+    AlreadyDissolved,
+    Dissolved,
+}
+
+/// One scoped, single-writer farm estate. A dissolved frame retains the
+/// original accounts and payload as its terminal record. Other resource
+/// owners must still enforce their own administrative employment lock.
 pub struct FarmLiquidationFile {
     supply: RegionalSupply,
     liquidation: PublicLiquidationCheckpoint,
     last_attempt: Option<u64>,
+    dissolved: bool,
 }
 
 impl FarmLiquidationFile {
@@ -55,7 +77,12 @@ impl FarmLiquidationFile {
         world_seconds: u64,
         payroll: FarmLiquidationSnapshot<'_>,
     ) -> Result<Self, RegionalSupplyFileError> {
-        Self::from_records(supply, Self::capture(fiscal, world_seconds, payroll)?, None)
+        Self::from_records(
+            supply,
+            Self::capture(fiscal, world_seconds, payroll)?,
+            None,
+            false,
+        )
     }
 
     fn capture(
@@ -91,6 +118,7 @@ impl FarmLiquidationFile {
         supply: RegionalSupplyCheckpoint,
         liquidation: PublicLiquidationCheckpoint,
         last_attempt: Option<u64>,
+        dissolved: bool,
     ) -> Result<Self, RegionalSupplyFileError> {
         let accounts = &liquidation.payroll.payroll.accounts;
         if liquidation.payroll.firm != Firm::Farm
@@ -103,10 +131,17 @@ impl FarmLiquidationFile {
         {
             return Err(InvalidFrame);
         }
+        // The frame holds the captured estate, not a population roster.
+        // For a terminal record verify all persisted debtor-owned blockers.
+        // Current job assignments are validated at the transition.
+        if dissolved && !dissolution_blockers(&supply, &liquidation, None).is_empty() {
+            return Err(InvalidFrame);
+        }
         Ok(Self {
             supply: RegionalSupply::from_checkpoint(supply)?,
             liquidation,
             last_attempt,
+            dissolved,
         })
     }
 
@@ -122,10 +157,47 @@ impl FarmLiquidationFile {
         self.last_attempt
     }
 
+    pub fn is_dissolved(&self) -> bool {
+        self.dissolved
+    }
+
+    /// Retire an administratively closed and already liquidating farm only
+    /// after every estate asset/obligation is clear. The caller supplies the
+    /// same authoritative live assignments used for final payroll. No
+    /// money, work, payroll record or stock is adjusted by this transition.
+    /// Terminal state is published only after the replacement succeeds.
+    pub fn dissolve_and_save(
+        &mut self,
+        path: &Path,
+        seller_closed: bool,
+        assignments: &[Option<Firm>],
+    ) -> Result<FarmDissolution, RegionalSupplyFileError> {
+        if !seller_closed || assignments.len() != self.liquidation.payroll.payroll.wallets.len() {
+            return Err(InvalidFrame);
+        }
+        let supply = self.supply();
+        let blockers = dissolution_blockers(&supply, &self.liquidation, Some(assignments));
+        if !blockers.is_empty() {
+            return Ok(FarmDissolution::Blocked(blockers));
+        }
+        if self.dissolved {
+            return Ok(FarmDissolution::AlreadyDissolved);
+        }
+        Self::save_records(path, &supply, &self.liquidation, self.last_attempt, true)?;
+        self.dissolved = true;
+        Ok(FarmDissolution::Dissolved)
+    }
+
     /// The existing staged container gives single-writer ordinary atomic
     /// replacement, not a power-loss journal or authenticated snapshot.
     pub fn save_file(&self, path: &Path) -> Result<(), RegionalSupplyFileError> {
-        Self::save_records(path, &self.supply(), &self.liquidation, self.last_attempt)
+        Self::save_records(
+            path,
+            &self.supply(),
+            &self.liquidation,
+            self.last_attempt,
+            self.dissolved,
+        )
     }
 
     /// Edit a real freight closure without consuming any liquidation attempt.
@@ -144,6 +216,7 @@ impl FarmLiquidationFile {
                 &next.checkpoint(),
                 &self.liquidation,
                 self.last_attempt,
+                self.dissolved,
             )?;
             self.supply = next;
         }
@@ -155,12 +228,14 @@ impl FarmLiquidationFile {
         supply: &RegionalSupplyCheckpoint,
         liquidation: &PublicLiquidationCheckpoint,
         marker: Option<u64>,
+        dissolved: bool,
     ) -> Result<(), RegionalSupplyFileError> {
         let region = disk::encode(supply, marker);
         let liquidation = liquidation.encode().map_err(|_| InvalidFrame)?;
         let region_len = u16::try_from(region.len()).map_err(|_| InvalidFrame)?;
-        let mut state = Vec::with_capacity(MAGIC.len() + 2 + region.len() + liquidation.len());
-        state.extend_from_slice(MAGIC);
+        let magic = if dissolved { DISSOLVED } else { LIQUIDATING };
+        let mut state = Vec::with_capacity(magic.len() + 2 + region.len() + liquidation.len());
+        state.extend_from_slice(magic);
         state.extend_from_slice(&region_len.to_le_bytes());
         state.extend_from_slice(&region);
         state.extend_from_slice(&liquidation);
@@ -173,7 +248,14 @@ impl FarmLiquidationFile {
         if !file.receipts.is_empty() {
             return Err(RegionalSupplyFileError::UnexpectedReceipts);
         }
-        let records = file.state.strip_prefix(MAGIC).ok_or(InvalidFrame)?;
+        let (records, dissolved) = if let Some(records) = file.state.strip_prefix(LIQUIDATING) {
+            (records, false)
+        } else {
+            (
+                file.state.strip_prefix(DISSOLVED).ok_or(InvalidFrame)?,
+                true,
+            )
+        };
         let (size, records) = records.split_first_chunk().ok_or(InvalidFrame)?;
         let (regional, liquidation) = records
             .split_at_checked(usize::from(u16::from_le_bytes(*size)))
@@ -181,12 +263,12 @@ impl FarmLiquidationFile {
         let (supply, marker) = disk::decode(regional)?;
         let liquidation =
             PublicLiquidationCheckpoint::decode(liquidation).map_err(|_| InvalidFrame)?;
-        Self::from_records(supply, liquidation, marker)
+        Self::from_records(supply, liquidation, marker, dissolved)
     }
 
     /// Advance sale, final payroll and any surplus on one staged owner.
     /// Assignments and physical operating status are required freshly
-    /// from the caller; this file does not decide closure or dissolution.
+    /// from the caller. A terminal estate cannot run another liquidation pass.
     pub fn advance_and_save(
         &mut self,
         path: &Path,
@@ -199,6 +281,9 @@ impl FarmLiquidationFile {
             if attempt.id < last {
                 return Err(StalePeriod);
             }
+        }
+        if self.dissolved {
+            return Err(InvalidFrame);
         }
         if attempt.world_seconds < self.liquidation.world_seconds {
             return Err(StalePeriod);
@@ -264,6 +349,49 @@ impl FarmLiquidationFile {
         *self = next;
         Ok(FarmLiquidationWrite::Applied(report))
     }
+}
+
+fn dissolution_blockers(
+    supply: &RegionalSupplyCheckpoint,
+    estate: &PublicLiquidationCheckpoint,
+    assignments: Option<&[Option<Firm>]>,
+) -> Vec<FarmDissolutionBlocker> {
+    use FarmDissolutionBlocker::*;
+    let (credits, remainders) = estate.payroll.work_seconds();
+    let assigned = |firm| firm == Some(Firm::Farm);
+    [
+        (
+            Employees,
+            assignments.is_some_and(|jobs| jobs.iter().copied().any(assigned)),
+        ),
+        (Stock, supply.farm.stock != 0),
+        (Cash, supply.farm.cash != 0),
+        (
+            Arrears,
+            estate
+                .payroll
+                .payroll
+                .claims
+                .iter()
+                .any(|row| row.firm == Firm::Farm),
+        ),
+        (
+            AccruedSeconds,
+            assignments.is_some_and(|jobs| {
+                jobs.iter()
+                    .copied()
+                    .zip(credits)
+                    .any(|(firm, &seconds)| assigned(firm) && seconds != 0.0)
+            }),
+        ),
+        (
+            RemainderSeconds,
+            remainders.iter().any(|&seconds| seconds != 0.0),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(blocker, present)| present.then_some(blocker))
+    .collect()
 }
 
 fn find_parties(

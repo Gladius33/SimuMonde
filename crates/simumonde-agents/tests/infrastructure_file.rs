@@ -120,6 +120,12 @@ fn corrupted_unrelated_and_invalid_world_files_leave_live_infrastructure_intact(
     let clock = (world.time(), world.tick());
     let routes = world.mobility().population().route_nodes().to_vec();
     world.save_infrastructure_file(&path).unwrap();
+    let bound_file = command_checkpoint::load(&path).unwrap();
+    let payload_offset = bound_file
+        .state
+        .windows(8)
+        .position(|bytes| bytes == b"SMINFRA1")
+        .unwrap();
     let mut raw = fs::read(&path).unwrap();
     raw[12] ^= 1;
     fs::write(&path, raw).unwrap();
@@ -154,7 +160,9 @@ fn corrupted_unrelated_and_invalid_world_files_leave_live_infrastructure_intact(
             last: bounds.now,
         }],
     ));
-    command_checkpoint::save(&path, &encode(&future, bounds).unwrap(), &empty).unwrap();
+    let mut bound_future = bound_file.state[..payload_offset].to_vec();
+    bound_future.extend_from_slice(&encode(&future, bounds).unwrap());
+    command_checkpoint::save(&path, &bound_future, &empty).unwrap();
     assert!(matches!(
         world.recover_infrastructure_file(&path),
         Err(InfrastructureFileError::Codec(
@@ -174,4 +182,117 @@ fn corrupted_unrelated_and_invalid_world_files_leave_live_infrastructure_intact(
     assert_eq!(world.infrastructure_checkpoint(), checkpoint);
     assert_eq!(world.mobility().population().route_nodes(), routes);
     assert_eq!((world.time(), world.tick()), clock);
+}
+
+#[test]
+fn binds_exact_layout_order_defaults_and_receiving_timeline() {
+    let directory = Scratch::create();
+    let path = directory.0.join("bound.sm");
+    let a = Rectangle {
+        x: -0.0,
+        y: 1.0,
+        width: 10.0,
+        height: 10.0,
+    };
+    let b = Rectangle { x: 30.0, ..a };
+    let places = [(a, 3), (b, 4)];
+    let new = |seed, places: &[(Rectangle, u32)]| {
+        MobilityWorld::new(2, seed, RoadNetwork::default(), places).unwrap()
+    };
+    let mut writer = new(7, &places);
+    writer.set_building_limit(0, 0).unwrap();
+    writer.set_road_closed(1, 2, true).unwrap();
+    writer.save_infrastructure_file(&path).unwrap();
+
+    for mismatch in [
+        [(Rectangle { width: 11.0, ..a }, 3), (b, 4)],
+        [(b, 4), (a, 3)],
+        [(a, 9), (b, 4)],
+    ] {
+        let mut reader = new(7, &mismatch);
+        let before = reader.infrastructure_checkpoint();
+        assert!(matches!(
+            reader.recover_infrastructure_file(&path),
+            Err(InfrastructureFileError::LayoutMismatch)
+        ));
+        assert_eq!(reader.infrastructure_checkpoint(), before);
+    }
+
+    let mut different_seed = new(8, &places);
+    assert!(matches!(
+        different_seed.recover_infrastructure_file(&path),
+        Err(InfrastructureFileError::TimelineMismatch)
+    ));
+    let mut later_tick = new(7, &places);
+    later_tick.step(0.0, 1.0).unwrap();
+    assert_eq!(later_tick.time(), writer.time());
+    assert_ne!(later_tick.tick(), writer.tick());
+    assert!(matches!(
+        later_tick.recover_infrastructure_file(&path),
+        Err(InfrastructureFileError::TimelineMismatch)
+    ));
+    // Equal tick with different time also fails. Neither clock is restored.
+    writer.step(0.5, 1.0).unwrap();
+    writer.save_infrastructure_file(&path).unwrap();
+    assert_eq!(writer.tick(), later_tick.tick());
+    assert_ne!(writer.time(), later_tick.time());
+    assert!(matches!(
+        later_tick.recover_infrastructure_file(&path),
+        Err(InfrastructureFileError::TimelineMismatch)
+    ));
+
+    let mut compatible = new(7, &[(Rectangle { x: 0.0, ..a }, 3), (b, 4)]);
+    compatible.step(0.5, 1.0).unwrap();
+    let positions = compatible.mobility().population().x().to_vec();
+    assert!(
+        compatible
+            .recover_infrastructure_file(&path)
+            .unwrap()
+            .changed
+    );
+    assert_eq!(
+        compatible.infrastructure_checkpoint(),
+        writer.infrastructure_checkpoint()
+    );
+    assert_eq!(compatible.mobility().population().x(), positions);
+}
+
+#[test]
+fn unbound_v1_is_explicitly_rejected_but_remains_available_to_trusted_migration() {
+    use simumonde_agents::mobility::infrastructure_codec::decode;
+    let directory = Scratch::create();
+    let path = directory.0.join("legacy.sm");
+    let mut writer = world();
+    writer.set_road_closed(1, 2, true).unwrap();
+    let trusted = writer.infrastructure_checkpoint();
+    let bounds = InfrastructureBounds {
+        places: 1,
+        population: 2,
+        now: writer.time(),
+    };
+    command_checkpoint::save(
+        &path,
+        &encode(&trusted, bounds).unwrap(),
+        &CommandReceipts::default(),
+    )
+    .unwrap();
+
+    let mut reader = world();
+    let before = reader.infrastructure_checkpoint();
+    assert!(matches!(
+        reader.recover_infrastructure_file(&path),
+        Err(InfrastructureFileError::UnboundLegacy)
+    ));
+    assert_eq!(reader.infrastructure_checkpoint(), before);
+
+    // Where provenance is independently known (here the writer is the test),
+    // callers may upgrade using unchanged public V1 codec and typed restore.
+    let old = command_checkpoint::load(&path).unwrap();
+    reader
+        .restore_infrastructure_checkpoint(&decode(&old.state, bounds).unwrap())
+        .unwrap();
+    reader.save_infrastructure_file(&path).unwrap();
+    let mut reopened = world();
+    assert!(reopened.recover_infrastructure_file(&path).unwrap().changed);
+    assert_eq!(reopened.infrastructure_checkpoint(), trusted);
 }

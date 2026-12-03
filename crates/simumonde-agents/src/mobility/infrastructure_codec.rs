@@ -3,7 +3,7 @@
 
 use crate::MAX_AGENTS;
 use crate::admission::Request;
-use crate::occupancy::AdmissionCheckpoint;
+use crate::occupancy::{AdmissionCheckpoint, Rectangle};
 use crate::road::{ROAD_EDGES, RoadClosureCheckpoint, RoadError, RoadNetwork};
 use std::collections::BTreeSet;
 
@@ -239,13 +239,39 @@ pub enum InfrastructureFileError {
     Storage(simumonde_core::command_checkpoint::CheckpointError),
     Codec(InfrastructureCodecError),
     UnexpectedReceipts,
+    /// Receipt-free legacy disk payload lacks layout/timeline identity.
+    UnboundLegacy,
+    LayoutMismatch,
+    TimelineMismatch,
     World(super::ScheduleError),
+}
+
+const DISK_MAGIC: &[u8; 8] = b"SMINFRD2";
+const DISK_HEADER_BYTES: usize = DISK_MAGIC.len() + 8 + 8 + 4 + 4 + 4;
+const PLACE_BYTES: usize = 4 * 8 + 4;
+
+fn canonical_bits(value: f64) -> u64 {
+    // Negative zero is a different representation of the same coordinate
+    // and clock value; use one stable representation in the file.
+    if value == 0.0 { 0 } else { value.to_bits() }
+}
+
+fn place_bytes(rectangle: Rectangle, default_limit: u32) -> [u8; PLACE_BYTES] {
+    let mut output = [0; PLACE_BYTES];
+    for (offset, value) in [rectangle.x, rectangle.y, rectangle.width, rectangle.height]
+        .into_iter()
+        .enumerate()
+    {
+        output[offset * 8..offset * 8 + 8].copy_from_slice(&canonical_bits(value).to_le_bytes());
+    }
+    output[32..].copy_from_slice(&default_limit.to_le_bytes());
+    output
 }
 
 impl super::MobilityWorld {
     fn infrastructure_bounds(&self) -> InfrastructureBounds {
         InfrastructureBounds {
-            places: self.mobility().occupancy().counts().count(),
+            places: self.mobility().occupancy().configured_places().len(),
             population: self.mobility().population().count(),
             now: self.time(),
         }
@@ -253,8 +279,10 @@ impl super::MobilityWorld {
 
     /// Write or replace an infrastructure-only file in the core's bounded,
     /// checksummed, atomically replaced container. Use a private local
-    /// directory and serialize writers. This does not save positions/time or
-    /// promise power-loss recovery.
+    /// directory and serialize writers. The V2 binding checks exact ordered
+    /// building geometry/defaults and the receiving time, tick, RNG state and
+    /// agent IDs. It does not contain restorable clock or position state and
+    /// does not promise power-loss recovery.
     pub fn save_infrastructure_file(
         &self,
         path: &std::path::Path,
@@ -265,14 +293,42 @@ impl super::MobilityWorld {
             self.infrastructure_bounds(),
         )
         .map_err(InfrastructureFileError::Codec)?;
-        command_checkpoint::save(path, &state, &CommandReceipts::default())
+        let population = self.mobility().population();
+        let places = self.mobility().occupancy().configured_places();
+        let total = places
+            .len()
+            .checked_mul(PLACE_BYTES)
+            .and_then(|len| len.checked_add(DISK_HEADER_BYTES))
+            .and_then(|len| len.checked_add(population.count() * 4))
+            .and_then(|len| len.checked_add(state.len()))
+            .filter(|&len| len <= command_checkpoint::STATE_LIMIT)
+            .ok_or(InfrastructureFileError::Codec(
+                InfrastructureCodecError::TooLarge,
+            ))?;
+        let mut bound = Vec::with_capacity(total);
+        bound.extend_from_slice(DISK_MAGIC);
+        bound.extend_from_slice(&canonical_bits(self.time()).to_le_bytes());
+        bound.extend_from_slice(&self.tick().to_le_bytes());
+        write_u32(&mut bound, population.rng_state());
+        write_u32(&mut bound, places.len() as u32);
+        write_u32(&mut bound, population.count() as u32);
+        for (rectangle, default_limit) in places {
+            bound.extend_from_slice(&place_bytes(rectangle, default_limit));
+        }
+        for &id in population.agent_ids() {
+            write_u32(&mut bound, id);
+        }
+        bound.extend_from_slice(&state);
+        command_checkpoint::save(path, &bound, &CommandReceipts::default())
             .map_err(InfrastructureFileError::Storage)
     }
 
     /// Recover roads and admission into the currently running world. Use the
-    /// same configured building layout/IDs and timeline as the writer. The
-    /// file holds no clock or coordinates; validation and all replans complete
-    /// before both sections are committed.
+    /// same ordered building geometry/defaults and timeline as the writer.
+    /// Uses the receiving world's clock and positions without replacing them.
+    /// V1 unbound disk files are deliberately refused: independently verify
+    /// their provenance, extract and explicitly decode the V1 payload, then
+    /// use typed restore and save a new V2 file. No automatic migration.
     pub fn recover_infrastructure_file(
         &mut self,
         path: &std::path::Path,
@@ -282,9 +338,58 @@ impl super::MobilityWorld {
         if !checkpoint.receipts.is_empty() {
             return Err(InfrastructureFileError::UnexpectedReceipts);
         }
-        let state = decode(&checkpoint.state, self.infrastructure_bounds())
+        let payload = self.bound_infrastructure_payload(&checkpoint.state)?;
+        let state = decode(payload, self.infrastructure_bounds())
             .map_err(InfrastructureFileError::Codec)?;
         self.restore_infrastructure_checkpoint(&state)
             .map_err(InfrastructureFileError::World)
+    }
+
+    fn bound_infrastructure_payload<'a>(
+        &self,
+        state: &'a [u8],
+    ) -> Result<&'a [u8], InfrastructureFileError> {
+        use InfrastructureFileError::{Codec, LayoutMismatch, TimelineMismatch, UnboundLegacy};
+        if state.starts_with(MAGIC) {
+            return Err(UnboundLegacy);
+        }
+        let mut reader = Reader(
+            state
+                .strip_prefix(DISK_MAGIC)
+                .ok_or(Codec(InfrastructureCodecError::Format))?,
+        );
+        let time = u64::from_le_bytes(reader.read().map_err(Codec)?);
+        let tick = u64::from_le_bytes(reader.read().map_err(Codec)?);
+        let rng = reader.u32().map_err(Codec)?;
+        let place_count = reader.u32().map_err(Codec)? as usize;
+        let agent_count = reader.u32().map_err(Codec)? as usize;
+        let population = self.mobility().population();
+        let places = self.mobility().occupancy().configured_places();
+        if place_count != places.len() {
+            return Err(LayoutMismatch);
+        }
+        reader
+            .require_records(place_count, PLACE_BYTES)
+            .map_err(Codec)?;
+        for (rectangle, default_limit) in places {
+            let saved = reader.read::<PLACE_BYTES>().map_err(Codec)?;
+            if saved != place_bytes(rectangle, default_limit) {
+                return Err(LayoutMismatch);
+            }
+        }
+        if time != canonical_bits(self.time())
+            || tick != self.tick()
+            || rng != population.rng_state()
+            || agent_count != population.count()
+        {
+            return Err(TimelineMismatch);
+        }
+        reader.require_records(agent_count, 4).map_err(Codec)?;
+        for &id in population.agent_ids() {
+            if reader.u32().map_err(Codec)? != id {
+                return Err(TimelineMismatch);
+            }
+        }
+        Ok(reader.0)
     }
 }

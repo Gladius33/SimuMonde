@@ -1001,6 +1001,17 @@ impl FoodMarket {
         cycle: MarketCashCycle,
         payroll: MarketPayroll<'_>,
     ) -> Result<MarketCashReport, FoodError> {
+        self.payroll_cash_cycle_with(supplier, cycle, payroll, |_| Ok(()))
+            .map(|(_, report)| report)
+    }
+
+    fn payroll_cash_cycle_with<T>(
+        &mut self,
+        supplier: &mut WholesaleSupplier,
+        cycle: MarketCashCycle,
+        payroll: MarketPayroll<'_>,
+        stage: impl FnOnce(&mut crate::wage::claim_index::ClaimIndex) -> Result<T, FoodError>,
+    ) -> Result<(T, MarketCashReport), FoodError> {
         use crate::wage::claim_index::ClaimIndex;
         let MarketPayroll {
             debtor,
@@ -1023,6 +1034,7 @@ impl FoodMarket {
         next_claims
             .restore(&claims.snapshot().collect::<Vec<_>>())
             .map_err(|_| FoodError)?;
+        let staged = stage(&mut next_claims)?;
         let mut next_debtor = *debtor;
         let mut next_wallets = wallets.to_vec();
         let wages = next_claims
@@ -1054,6 +1066,9 @@ impl FoodMarket {
         *debtor = next_debtor;
         *claims = next_claims;
         wallets.copy_from_slice(&next_wallets);
-        Ok(MarketCashReport { wages, procurement })
+        Ok((staged, MarketCashReport { wages, procurement }))
     }
 }
+
+mod work_cycle;
+pub use work_cycle::{ClosedMarketWork, MarketWorkReport};

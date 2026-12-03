@@ -68,3 +68,30 @@ native test matches both two-tick traces and compares exact checkpoint bytes
 after a resumed versus uninterrupted stronger-bond run. That evidence is
 specific to the independently scheduled social behavior, not all World
 decisions or P01.
+
+## Edit a saved household from the standalone command
+
+```sh
+target/debug/simumonde-social init edit.bin absent
+target/debug/simumonde-social adjust-bond edit.bin 2 74 +1
+target/debug/simumonde-social status edit.bin
+target/debug/simumonde-social advance edit.bin 1
+```
+
+The arguments are the stable resident ID shown by `status`, the bond you
+expect to find (0–100), and a signed change (-100 through 100). Both members
+share the result, clamped to 0–100. The edit never ticks the simulation or
+replans a current route; it persists once under the same single-writer rules
+as `advance`. A stale expected value, unknown resident, malformed request or
+unreadable checkpoint fails without replacing the file. An unchanged bond
+does not rewrite the file. The expectation check is not a multi-writer lock.
+
+`fixtures/household-cli-bond-edit-v0.4.126.tsv` records a fresh Node run of
+the known-hash historical archive: at 20:00 the partner starts outside contact
+range, the resident applies one of five changes, the world is serialized and
+reopened, then one real step chooses an ordinary destination. The native
+subprocess test compares clocks, shared bond, seed, second resident's actual
+motion and destination, activity and decision deadline. A bond of 75 or 100
+sends the second resident towards the partner's home; 0, 73 or 74 sends them
+towards the park. This isolates only the historical ordinary social decision;
+higher-priority World policies are not part of this demo.

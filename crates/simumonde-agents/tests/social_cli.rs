@@ -169,3 +169,118 @@ fn parallel_test_scratch_reservations_cannot_share_a_path_at_the_same_clock_tick
     assert_eq!(paths.len(), hold.len());
     assert!(paths.iter().all(|path| path.is_dir()));
 }
+
+fn edit(file: &Path, id: &str, expected: &str, delta: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("adjust-bond")
+        .arg(file)
+        .args([id, expected, delta])
+        .output()
+        .unwrap()
+}
+
+fn observed(output: &str) -> Vec<Vec<f64>> {
+    output
+        .lines()
+        .skip(1)
+        .map(|line| line.split('\t').map(|col| col.parse().unwrap()).collect())
+        .collect()
+}
+
+#[test]
+fn explicit_bond_edit_survives_new_process_and_selects_archived_destination() {
+    let source = include_str!("../../../fixtures/household-cli-bond-edit-v0.4.126.tsv");
+    let tmp = Scratch::new();
+    for (delta, branch) in [
+        ("0", "control"),
+        ("+1", "visit"),
+        ("-1", "weaker"),
+        ("100", "max"),
+        ("-100", "min"),
+    ] {
+        let path = tmp.0.join(format!("{branch}.bin"));
+        let start = ok(command("init", &path, Some("absent")));
+        let original = fs::read(&path).unwrap();
+        let edited = ok(edit(&path, "2", "74", delta));
+        let edited_bytes = fs::read(&path).unwrap();
+        if delta == "0" {
+            assert_eq!(edited_bytes, original);
+        } else {
+            assert_ne!(edited_bytes, original);
+        }
+        let start_rows = observed(&start);
+        for (now, before) in observed(&edited).iter().zip(&start_rows) {
+            assert_eq!(&now[..2], &before[..2]);
+            assert_eq!(&now[3..], &before[3..]);
+        }
+        assert_eq!(ok(command("status", &path, None)), edited);
+        assert_eq!(fs::read(&path).unwrap(), edited_bytes);
+        let advanced = ok(command("advance", &path, Some("1")));
+        for (phase, output) in [("edited", edited), ("advanced", advanced)] {
+            let raw = source
+                .lines()
+                .find_map(|line| {
+                    let (key, rest) = line.split_once('\t')?;
+                    let (stage, numeric) = rest.split_once('\t')?;
+                    (key == branch && stage == phase).then_some(numeric)
+                })
+                .unwrap();
+            let expected: Vec<f64> = raw.split('\t').map(|col| col.parse().unwrap()).collect();
+            let rows = observed(&output);
+            assert_eq!(rows.len(), 2);
+            let actual = &rows[1];
+            assert_eq!(&actual[..2], &expected[..2]);
+            assert_eq!(rows[0][2], expected[2]);
+            assert_eq!(actual[2], expected[3]);
+            assert_eq!(actual[3], expected[4]);
+            for i in 0..4 {
+                assert_eq!(
+                    actual[5 + i] as f32,
+                    expected[5 + i] as f32,
+                    "{branch} {phase} column {i}"
+                );
+            }
+            assert_eq!(actual[9], expected[9]);
+            assert_eq!(actual[12], expected[10]);
+        }
+    }
+}
+
+#[test]
+fn bond_edit_rejects_stale_unknown_or_malformed_requests_without_a_write() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("state.bin");
+    ok(command("init", &path, Some("absent")));
+    ok(edit(&path, "1", "74", "1"));
+    let edited = fs::read(&path).unwrap();
+    for (id, expected, delta) in [
+        ("1", "74", "1"),
+        ("3", "75", "1"),
+        ("0", "75", "1"),
+        ("1", "101", "1"),
+        ("1", "75", "101"),
+        ("2", "75", "1.5"),
+    ] {
+        let failed = edit(&path, id, expected, delta);
+        assert!(!failed.status.success());
+        assert!(failed.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), edited);
+    }
+    let extra = Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("adjust-bond")
+        .arg(&path)
+        .args(["2", "75", "20", "extra"])
+        .output()
+        .unwrap();
+    assert!(!extra.status.success());
+    assert_eq!(fs::read(&path).unwrap(), edited);
+    let clamped = ok(edit(&path, "1", "75", "100"));
+    let before = fs::read(&path).unwrap();
+    assert_eq!(ok(edit(&path, "2", "100", "1")), clamped);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let mut bad = before;
+    *bad.last_mut().unwrap() ^= 1;
+    fs::write(&path, &bad).unwrap();
+    assert!(!edit(&path, "1", "100", "-1").status.success());
+    assert_eq!(fs::read(&path).unwrap(), bad);
+}

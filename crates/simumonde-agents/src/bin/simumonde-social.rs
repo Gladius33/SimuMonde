@@ -29,7 +29,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)";
+        Usage:\n  simumonde-social init FILE meeting|absent\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -39,7 +39,7 @@ mod reduced {
     const START: f64 = 72_000.0;
 
     pub fn run() -> Result<(), String> {
-        let args: Vec<_> = std::env::args_os().skip(1).take(4).collect();
+        let args: Vec<_> = std::env::args_os().skip(1).take(6).collect();
         if args == [OsStr::new("--help")] {
             println!("{HELP}");
             return Ok(());
@@ -64,6 +64,44 @@ mod reduced {
                 world
                     .recover_household_visit_file(Path::new(file))
                     .map_err(fail)?;
+            }
+            (Some("adjust-bond"), [file, id, expected, delta]) => {
+                let id = id
+                    .to_str()
+                    .and_then(|value| value.parse::<u32>().ok())
+                    .filter(|&value| value != 0)
+                    .ok_or("RESIDENT_ID must be a positive stable resident ID")?;
+                let expected = expected
+                    .to_str()
+                    .and_then(|value| value.parse::<u8>().ok())
+                    .filter(|&value| value <= 100)
+                    .ok_or("EXPECTED must be an integer from 0 to 100")?;
+                let delta = delta
+                    .to_str()
+                    .and_then(|value| value.parse::<i32>().ok())
+                    .filter(|value| (-100..=100).contains(value))
+                    .ok_or("DELTA must be a signed integer from -100 to 100")?;
+                let path = Path::new(file);
+                world.recover_household_visit_file(path).map_err(fail)?;
+                let population = world.mobility().population();
+                let slot = population
+                    .agent_ids()
+                    .binary_search(&id)
+                    .map_err(|_| "Unknown resident ID")?;
+                let current = population
+                    .household_bond(slot)
+                    .ok_or("Resident has no household partner")?;
+                if current != expected {
+                    return Err(format!(
+                        "Stale household bond: expected {expected}, found {current}"
+                    ));
+                }
+                let (_, after) = world
+                    .adjust_scheduled_household_bond(id, delta)
+                    .ok_or("Resident has no household partner")?;
+                if after != current {
+                    world.save_household_visit_file(path).map_err(fail)?;
+                }
             }
             (Some("advance"), [file, ticks]) => {
                 let ticks = ticks

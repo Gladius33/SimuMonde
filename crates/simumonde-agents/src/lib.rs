@@ -13,6 +13,8 @@ pub mod decision_transaction;
 pub mod driver;
 #[cfg(feature = "economy")]
 pub mod food_queue;
+#[cfg(feature = "social")]
+pub mod household;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod needs;
 #[cfg(feature = "economy")]

@@ -8,7 +8,7 @@ pub use clinic::ClinicWorld;
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;
-use crate::occupancy::{AdmissionCheckpoint, Rectangle};
+use crate::occupancy::{AdmissionCheckpoint, CapacityChange, Rectangle};
 use crate::road::RoadNetwork;
 use simumonde_core::lod::Lod;
 
@@ -173,6 +173,18 @@ impl MobilityWorld {
     pub fn reset_building_limit(&mut self, place: usize) -> Result<(), ScheduleError> {
         self.mobility
             .reset_building_limit(place)
+            .map_err(ScheduleError::Mobility)
+    }
+
+    /// Apply a group of live capacity edits before the next simulated movement.
+    /// Closing a building removes its own waiting queue, not its occupants or
+    /// the memberships of the same entrants in other buildings' queues.
+    pub fn change_building_limits(
+        &mut self,
+        changes: &[CapacityChange],
+    ) -> Result<(), ScheduleError> {
+        self.mobility
+            .change_building_limits(changes)
             .map_err(ScheduleError::Mobility)
     }
 

@@ -119,6 +119,38 @@ impl<E> From<Error> for ExtensionPhaseError<E> {
     }
 }
 
+/// An explicitly approved native converter for one stable namespace.
+/// It reads the immutable old snapshot and writes only its own new section.
+pub struct ExtensionConverter<E> {
+    pub from: ExtensionSchema,
+    pub to: ExtensionSchema,
+    pub convert: fn(ExtensionSnapshot<'_>, &mut ExtensionDraft) -> Result<(), E>,
+}
+
+#[derive(Debug)]
+pub enum ExtensionUpgradeError<E> {
+    Checkpoint(Error),
+    DifferentNamespaces,
+    NoSchemaChange,
+    InvalidVersionOrder,
+    MissingConverter(ExtensionSchema),
+    UnapprovedPair {
+        from: ExtensionSchema,
+        to: ExtensionSchema,
+    },
+    Converter {
+        from: ExtensionSchema,
+        to: ExtensionSchema,
+        error: E,
+    },
+}
+
+impl<E> From<Error> for ExtensionUpgradeError<E> {
+    fn from(error: Error) -> Self {
+        Self::Checkpoint(error)
+    }
+}
+
 /// Single writer, with an explicit manifest, over a native V2 checkpoint.
 /// Use a private, quiescent local directory. Stale state is checked before
 /// replacement; this is not a concurrent compare-and-swap or authentication.
@@ -228,6 +260,127 @@ impl ExtensionCheckpoint {
             staged[slot] = draft.bytes;
         }
         Ok(self.commit_staged(staged)?)
+    }
+
+    /// Explicitly upgrade selected schemas into one fresh destination,
+    /// without writing to the original owner. The old and target manifests
+    /// must cover exactly the same namespaces. Each changed schema needs
+    /// one exact, increasing from/to converter; unchanged sections are
+    /// validated with the target spec and copied byte-for-byte.
+    pub fn upgrade_to<E>(
+        &self,
+        destination: &Path,
+        target: &[ExtensionSpec],
+        converters: &[ExtensionConverter<E>],
+    ) -> Result<Self, ExtensionUpgradeError<E>> {
+        use ExtensionUpgradeError as UpgradeError;
+
+        let path = published_path(destination)?;
+        let target = manifest(target)?;
+        if !self
+            .specs
+            .iter()
+            .map(|spec| spec.schema.namespace)
+            .eq(target.iter().map(|spec| spec.schema.namespace))
+        {
+            return Err(UpgradeError::DifferentNamespaces);
+        }
+        if self
+            .specs
+            .iter()
+            .zip(&target)
+            .any(|(old, new)| old.schema.version > new.schema.version)
+        {
+            return Err(UpgradeError::InvalidVersionOrder);
+        }
+        if self
+            .specs
+            .iter()
+            .zip(&target)
+            .all(|(old, new)| old.schema == new.schema)
+        {
+            return Err(UpgradeError::NoSchemaChange);
+        }
+        if converters.len() > MAX_EXTENSIONS {
+            return Err(Error::TooLarge.into());
+        }
+        let mut planned = vec![None; target.len()];
+        for converter in converters {
+            let slot = locate(&self.specs, converter.from.namespace)?;
+            if self.specs[slot].schema != converter.from
+                || target[slot].schema != converter.to
+                || converter.from == converter.to
+            {
+                return Err(UpgradeError::UnapprovedPair {
+                    from: converter.from,
+                    to: converter.to,
+                });
+            }
+            if planned[slot].replace(converter).is_some() {
+                return Err(Error::DuplicateNamespace.into());
+            }
+        }
+        for (slot, (old, new)) in self.specs.iter().zip(&target).enumerate() {
+            if old.schema != new.schema && planned[slot].is_none() {
+                return Err(UpgradeError::MissingConverter(new.schema));
+            }
+        }
+        self.ensure_current()?;
+        match std::fs::symlink_metadata(&path) {
+            Ok(_) => {
+                return Err(Error::Storage(CheckpointError::Io(
+                    std::io::ErrorKind::AlreadyExists.into(),
+                ))
+                .into());
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(Error::Storage(error.into()).into()),
+        }
+
+        let snapshot = ExtensionSnapshot {
+            specs: &self.specs,
+            sections: &self.sections,
+        };
+        let mut sections = Vec::with_capacity(target.len());
+        let mut retained_payload = 0;
+        for (slot, converter) in planned.into_iter().enumerate() {
+            let spec = target[slot];
+            let bytes = if let Some(converter) = converter {
+                let mut draft = ExtensionDraft {
+                    limit: spec.max_payload,
+                    bytes: Vec::new(),
+                    overflow: false,
+                };
+                (converter.convert)(snapshot, &mut draft).map_err(|error| {
+                    UpgradeError::Converter {
+                        from: converter.from,
+                        to: converter.to,
+                        error,
+                    }
+                })?;
+                if draft.overflow {
+                    return Err(Error::TooLarge.into());
+                }
+                draft.bytes
+            } else {
+                self.sections[slot].clone()
+            };
+            retained_payload += bytes.len();
+            if retained_payload > MAX_EXTENSION_STATE_BYTES {
+                return Err(Error::TooLarge.into());
+            }
+            validate_payload(spec, spec.schema.version, &bytes)?;
+            sections.push(bytes);
+        }
+        let published = encode(&target, &sections)?;
+        self.ensure_current()?;
+        CommandSession::create(&path, published.clone()).map_err(Error::from)?;
+        Ok(Self {
+            path,
+            specs: target,
+            sections,
+            published,
+        })
     }
 
     /// Publish an entire validated set. Neither the restored in-memory view

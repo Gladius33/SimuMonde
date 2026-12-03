@@ -48,3 +48,23 @@ reversing the supplied registration order does not change the result.
 Callbacks must be trusted, deterministic code with no external side
 effects. The checkpoint never discovers or executes user plug-ins or
 serialized code; it is not a sandbox, and a phase is not a replay receipt.
+
+## Explicit schema upgrade to a fresh destination
+
+Open the known source using its old manifest and call
+`ExtensionCheckpoint::upgrade_to` with the exact next manifest and one
+trusted native `ExtensionConverter` per changed section. An approved
+converter names its complete old and new identity, increases the schema
+version, reads the immutable old snapshot, and writes only the section
+it upgrades. Callbacks run in namespace order. Unchanged sections are
+checked under the destination validator and copied byte-for-byte. Changing
+the namespace set, downgrading, omitting a converter, or converting on
+ordinary open is not supported.
+
+The source is checked before conversion and again before publication and
+is never written by the operation. Only after every bounded draft and
+the complete target validate does the native writer create a fresh
+destination without replacing an existing path. The source remains an
+independent checkpoint; callers must explicitly select which owner they
+will use afterward. This is not a two-file takeover or a user plug-in
+execution mechanism.

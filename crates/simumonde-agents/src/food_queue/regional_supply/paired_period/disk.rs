@@ -27,6 +27,8 @@ use simumonde_core::{
     command_receipts::CommandReceipts,
 };
 use std::path::{Path, PathBuf};
+#[cfg(all(feature = "behavior", feature = "social"))]
+pub use travel::JointTravelFrontier;
 
 use RegionalSupplyFileError::{InvalidFrame, StalePeriod, UnexpectedReceipts};
 const MAGIC: &[u8; 8] = b"SMPAIR01";
@@ -59,7 +61,9 @@ pub struct PairedMarketSnapshot {
 /// Prior bytes are checked to reject ordinary stale owners; this is not a
 /// concurrent compare-and-swap, signed record or power-loss-safe journal.
 pub struct PairedMarketFile {
-    path: PathBuf,
+    // None is a private staged fork: commits update in-memory typed bytes
+    // but no filename until the checked final no-clobber publication.
+    path: Option<PathBuf>,
     state: PairedMarketSnapshot,
     customers: Option<PairedCustomerState>,
     production: Option<PairedFarmProduction>,
@@ -77,7 +81,7 @@ impl PairedMarketFile {
         let published = encode(&state)?;
         CommandSession::create(&path, published.clone())?;
         Ok(Self {
-            path,
+            path: Some(path),
             state,
             customers: None,
             production: None,
@@ -108,7 +112,7 @@ impl PairedMarketFile {
             return Err(InvalidFrame);
         }
         Ok(Self {
-            path,
+            path: Some(path),
             state,
             customers,
             production,
@@ -217,7 +221,9 @@ impl PairedMarketFile {
         production: Option<PairedFarmProduction>,
         travel: Option<travel::TravelRecord>,
     ) -> Result<(), RegionalSupplyFileError> {
-        if load(&self.path)? != self.published {
+        if let Some(path) = &self.path
+            && load(path)? != self.published
+        {
             return Err(StalePeriod);
         }
         if next != self.state
@@ -235,7 +241,9 @@ impl PairedMarketFile {
                 customers.as_ref(),
                 travel.as_ref(),
             )?;
-            command_checkpoint::save(&self.path, &bytes, &CommandReceipts::default())?;
+            if let Some(path) = &self.path {
+                command_checkpoint::save(path, &bytes, &CommandReceipts::default())?;
+            }
             self.state = next;
             self.customers = customers;
             self.production = production;

@@ -184,3 +184,6 @@ impl RegionalSupply {
         })
     }
 }
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+pub use paired_period::JointTravelFrontier;

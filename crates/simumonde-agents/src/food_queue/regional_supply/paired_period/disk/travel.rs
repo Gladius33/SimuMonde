@@ -225,3 +225,153 @@ pub(super) fn unwrap_owner(
         }),
     ))
 }
+
+/// Bounded operator guard for the scoped in-flight file. The revision is a
+/// deterministic edit detector, not authentication or a replacement for
+/// the exact in-process comparison of the source's earlier bytes.
+#[cfg(all(feature = "behavior", feature = "social"))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct JointTravelFrontier {
+    pub tick: u64,
+    pub revision: u64,
+    pub paused: bool,
+}
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+impl super::PairedMarketFile {
+    pub fn historical_travel_frontier(
+        &self,
+    ) -> Result<JointTravelFrontier, RegionalSupplyFileError> {
+        let travel = self.travel.as_ref().ok_or(InvalidFrame)?;
+        let world = travel.verify(&self.state, self.customers.as_ref())?;
+        let revision = self
+            .published
+            .iter()
+            .fold(0xcbf2_9ce4_8422_2325_u64, |hash, &byte| {
+                (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
+            });
+        Ok(JointTravelFrontier {
+            tick: world.tick(),
+            revision,
+            paused: world.paused(),
+        })
+    }
+
+    /// Pause a currently aligned, externally authorized in-flight owner at
+    /// its existing tick. A typed navigation frame is written only if the
+    /// paired file still has the guarded bytes.
+    pub fn pause_historical_travel(
+        &mut self,
+        expected: JointTravelFrontier,
+    ) -> Result<(), RegionalSupplyFileError> {
+        let current = self.historical_travel_frontier()?;
+        if expected != current || current.paused {
+            return Err(super::StalePeriod);
+        }
+        let layout = self.travel.as_ref().ok_or(InvalidFrame)?.layout;
+        let mut world = self.resume_historical_travel(layout)?;
+        if !has_active_route(&world) {
+            return Err(InvalidFrame);
+        }
+        world.set_paused(true);
+        let travel = TravelRecord::capture(&world, layout)?;
+        self.commit_travel(
+            self.state.clone(),
+            self.customers.clone(),
+            self.production,
+            Some(travel),
+        )
+    }
+
+    /// Make a continuation at a fresh explicit destination. Both the source
+    /// bytes and tick/revision are checked, and the source is never advanced.
+    /// No intermediate retail, tax-aid or freight phase is published. The
+    /// destination must not exist, even if it is corrupt. An explicit new
+    /// destination is a simulation fork, never a new financial authority.
+    pub fn fork_historical_travel(
+        &self,
+        expected_tick: u64,
+        expected_revision: u64,
+        steps: u32,
+        unpause: bool,
+        destination: &std::path::Path,
+    ) -> Result<Self, RegionalSupplyFileError> {
+        use simumonde_core::command_checkpoint::{CheckpointError, CommandSession};
+        let source = self.path.as_deref().ok_or(InvalidFrame)?;
+        let observed = self.historical_travel_frontier()?;
+        if observed.tick != expected_tick
+            || observed.revision != expected_revision
+            || super::load(source)? != self.published
+        {
+            return Err(super::StalePeriod);
+        }
+        if !(1..=256).contains(&steps) || observed.paused != unpause {
+            return Err(InvalidFrame);
+        }
+        let destination = super::verified_path(destination)?;
+        match std::fs::symlink_metadata(&destination) {
+            Ok(_) => {
+                return Err(CheckpointError::Io(std::io::ErrorKind::AlreadyExists.into()).into());
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => return Err(CheckpointError::Io(error).into()),
+        }
+        let layout = self.travel.as_ref().ok_or(InvalidFrame)?.layout;
+        let mut world = self.resume_historical_travel(layout)?;
+        // This profile resumes actual Food journeys, not an arbitrary clock
+        // jump, previously diverged economic history or terminal scene.
+        let now = world.time().floor() as u64;
+        if !has_active_route(&world)
+            || now
+                .checked_sub(self.state.phase.last_period)
+                .is_none_or(|lag| lag >= super::super::PERIOD_SECONDS)
+        {
+            return Err(InvalidFrame);
+        }
+        if unpause {
+            world.set_paused(false);
+        }
+
+        let mut staged = Self {
+            path: None,
+            state: self.state.clone(),
+            customers: self.customers.clone(),
+            production: self.production,
+            travel: self.travel.clone(),
+            published: self.published.clone(),
+        };
+        for _ in 0..steps {
+            // Fixed whitelisted native tick: 0.5 real seconds at speed 8.
+            world.step(0.5, 8.0).map_err(|_| InvalidFrame)?;
+            staged
+                .synchronize_historical_market_frame(&world)
+                .map_err(|error| {
+                    use crate::food_queue::regional_supply::PairedHistoricalServiceError;
+                    if let PairedHistoricalServiceError::Service(error) = error {
+                        error
+                    } else {
+                        InvalidFrame
+                    }
+                })?
+                .ok_or(InvalidFrame)?;
+            staged.advance(world.time().floor() as u64)?;
+        }
+
+        if super::load(source)? != self.published {
+            return Err(super::StalePeriod);
+        }
+        CommandSession::create(&destination, staged.published.clone())?;
+        staged.path = Some(destination);
+        Ok(staged)
+    }
+}
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+fn has_active_route(world: &MobilityWorld) -> bool {
+    let people = world.mobility().population();
+    people
+        .route_cursor()
+        .iter()
+        .zip(people.route_count())
+        .any(|(&cursor, &count)| count != u8::MAX && cursor < count)
+}

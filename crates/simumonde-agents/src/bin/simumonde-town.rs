@@ -27,11 +27,14 @@ mod town {
     use simumonde_agents::road::RoadNetwork;
     use simumonde_agents::wage::claim_index::{ClaimIndex, PayrollSettlement};
     use simumonde_agents::wage::{ArrearsAccount, Firm};
+    use simumonde_core::command_checkpoint::{self, CommandSession};
+    use simumonde_core::command_receipts::CommandReceipts;
+    use simumonde_core::command_transaction::CommandOutcome;
     use std::fs;
     use std::io::{self, Write};
     use std::path::{Path, PathBuf};
 
-    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>";
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -421,7 +424,7 @@ mod town {
                 .map_err(fail)
         }
 
-        fn output(&self) -> Result<(), String> {
+        fn summary(&self) -> Result<String, String> {
             let account = |firm| {
                 let debtor = self
                     .debtors
@@ -436,10 +439,14 @@ mod town {
             };
             let farm = account(Firm::Farm)?;
             let clinic = account(Firm::Clinic)?;
-            output_line(format!(
+            Ok(format!(
                 r#"{},"payroll":{{"farm":{farm},"clinic":{clinic}}}}}"#,
                 self.town.summary()?
             ))
+        }
+
+        fn output(&self) -> Result<(), String> {
+            output_line(self.summary()?)
         }
     }
 
@@ -454,7 +461,7 @@ mod town {
         }
     }
 
-    fn create(path: &Path, save: impl FnOnce(&Path) -> Result<(), String>) -> Result<(), String> {
+    fn allocate_stage(path: &Path) -> Result<Stage, String> {
         let parent = path.parent().unwrap_or_else(|| Path::new(""));
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
@@ -470,17 +477,92 @@ mod town {
                 std::process::id()
             ));
             match builder.create(&dir) {
-                Ok(()) => {
-                    let stage = Stage(dir);
-                    let file = stage.0.join("town");
-                    save(&file)?;
-                    return fs::hard_link(file, path).map_err(fail);
-                }
+                Ok(()) => return Ok(Stage(dir)),
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
                 Err(error) => return Err(fail(error)),
             }
         }
         Err("cannot allocate a town staging directory".into())
+    }
+
+    fn create(path: &Path, save: impl FnOnce(&Path) -> Result<(), String>) -> Result<(), String> {
+        let stage = allocate_stage(path)?;
+        let file = stage.0.join("town");
+        save(&file)?;
+        fs::hard_link(file, path).map_err(fail)
+    }
+
+    /// The v1 receipt session owns a nested ordinary paid-town payload plus
+    /// the core checkpoint receipts. Only the outer path is authoritative.
+    const PAID_SESSION: &[u8; 8] = b"SMTPRC01";
+    const PAID_ADVANCE: &[u8; 8] = b"SMTPAD01";
+
+    fn unwrap_paid(state: &[u8]) -> Result<&[u8], String> {
+        state
+            .strip_prefix(PAID_SESSION)
+            .filter(|payload| !payload.is_empty())
+            .ok_or_else(|| "not a paid-town receipt session".into())
+    }
+
+    fn wrap_paid(paid_file: &Path) -> Result<Vec<u8>, String> {
+        let nested = command_checkpoint::load(paid_file).map_err(fail)?;
+        if !nested.receipts.is_empty()
+            || nested.state.len() > command_checkpoint::STATE_LIMIT - PAID_SESSION.len()
+        {
+            return Err("unsupported paid-town payload".into());
+        }
+        let mut state = Vec::with_capacity(PAID_SESSION.len() + nested.state.len());
+        state.extend_from_slice(PAID_SESSION);
+        state.extend_from_slice(&nested.state);
+        Ok(state)
+    }
+
+    // The payroll owner exposes a path codec. Give it a bounded disposable
+    // checkpoint in a private staging directory, never a second live file.
+    fn stage_paid(destination: &Path, state: &[u8]) -> Result<(Stage, PaidTown), String> {
+        let payload = unwrap_paid(state)?;
+        let stage = allocate_stage(destination)?;
+        let staged_file = stage.0.join("town");
+        command_checkpoint::save(&staged_file, payload, &CommandReceipts::default())
+            .map_err(fail)?;
+        let town = PaidTown::load(&staged_file)?;
+        Ok((stage, town))
+    }
+
+    fn receipt_init(destination: &Path, source: &Path) -> Result<(), String> {
+        let mut town = PaidTown::load(source)?;
+        let stage = allocate_stage(destination)?;
+        let file = stage.0.join("town");
+        town.save(&file)?;
+        CommandSession::create(destination, wrap_paid(&file)?).map_err(fail)?;
+        town.output()
+    }
+
+    fn receipt_advance(destination: &Path, key: &str, steps: u8) -> Result<(), String> {
+        let mut session = CommandSession::open(destination).map_err(fail)?;
+        unwrap_paid(session.state())?;
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(PAID_ADVANCE);
+        digest[8] = steps;
+        let result = session
+            .submit(key, digest, |candidate| {
+                let (stage, mut town) = stage_paid(destination, candidate)?;
+                for _ in 0..steps {
+                    town.step()?;
+                }
+                let file = stage.0.join("town");
+                town.save(&file)?;
+                let response = town.summary()?;
+                *candidate = wrap_paid(&file)?;
+                Ok::<_, String>(response.into_bytes())
+            })
+            .map_err(fail)?;
+        let (outcome, payload) = match result {
+            CommandOutcome::Applied(payload) => ("applied", payload),
+            CommandOutcome::Replayed(payload) => ("replayed", payload),
+        };
+        let state = std::str::from_utf8(&payload).map_err(fail)?;
+        output_line(format!(r#"{{"outcome":"{outcome}","state":{state}}}"#))
     }
 
     fn capacity_change(value: &std::ffi::OsStr) -> Result<CapacityChange, String> {
@@ -603,6 +685,19 @@ mod town {
                 }
                 town.save(path)?;
                 town.output()
+            }
+            [command, session, source] if command == "paid-receipt-init" => {
+                receipt_init(Path::new(session), Path::new(source))
+            }
+            [command, session] if command == "paid-receipt-status" => {
+                let path = Path::new(session);
+                let session = CommandSession::open(path).map_err(fail)?;
+                let (_stage, town) = stage_paid(path, session.state())?;
+                town.output()
+            }
+            [command, session, key, steps] if command == "paid-receipt-advance" => {
+                let key = key.to_str().ok_or("receipt key must be ASCII")?;
+                receipt_advance(Path::new(session), key, parse_steps(steps)?)
             }
             _ => Err(USAGE.to_owned()),
         }

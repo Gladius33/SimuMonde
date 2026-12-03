@@ -1,5 +1,5 @@
 //! Sparse debt ownership, independent of a worker's current employer.
-use super::{Firm, MAX_SAFE};
+use super::{ArrearsAccount, ArrearsClaim, Firm, MAX_SAFE};
 use crate::{MAX_AGENTS, work::WorkError};
 use std::collections::{BTreeMap, btree_map::Entry};
 
@@ -59,6 +59,11 @@ impl ClaimIndex {
         if slot >= self.population || due > MAX_SAFE {
             return Err(WorkError);
         }
+        self.set_validated(firm, slot, due);
+        Ok(())
+    }
+
+    fn set_validated(&mut self, firm: Firm, slot: usize, due: u64) {
         let i = index(firm);
         let previous = if due == 0 {
             self.claims[i].remove(&slot)
@@ -66,7 +71,39 @@ impl ClaimIndex {
             self.claims[i].insert(slot, due)
         };
         self.totals[i] = self.totals[i] - u128::from(previous.unwrap_or(0)) + u128::from(due);
-        Ok(())
+    }
+
+    /// Settle only this debtor's stored claims against population wallets.
+    /// The caller supplies the corresponding debtor account, independently
+    /// of worker assignment. Other firms' debts are untouched.
+    pub fn settle(
+        &mut self,
+        firm: Firm,
+        account: &mut ArrearsAccount,
+        wallets: &mut [u16],
+        liquidating: bool,
+    ) -> Result<u64, WorkError> {
+        if wallets.len() != self.population {
+            return Err(WorkError);
+        }
+        let mut candidate = *account;
+        let mut claims: Vec<_> = self.claims[index(firm)]
+            .iter()
+            .map(|(&slot, &due)| ArrearsClaim {
+                slot,
+                wallet: wallets[slot],
+                due,
+            })
+            .collect();
+        let paid = candidate.settle_fair(&mut claims, self.population, liquidating)?;
+        if paid > 0 {
+            for claim in claims {
+                wallets[claim.slot] = claim.wallet;
+                self.set_validated(firm, claim.slot, claim.due);
+            }
+            *account = candidate;
+        }
+        Ok(paid)
     }
 
     pub fn clear(&mut self) {

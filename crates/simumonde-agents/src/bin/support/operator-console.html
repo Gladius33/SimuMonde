@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vYc4sCQTciBlVe8FLushuz6vIXFghygi1WT4pqF71gA='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1eoG+KnI0mK717/bBWqcyjZofaeKnNpf1ImAPFI+9bM='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -29,6 +29,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <dt>Temps en attente</dt><dd id="debt">—</dd>
 <dt>Météo</dt><dd id="weather-label">—</dd>
 <dt>Vitesse</dt><dd id="rate">—</dd>
+<dt>Durée d’un pas moteur</dt><dd id="engine-timing">—</dd>
 </dl>
 <fieldset>
 <legend>Commandes de la session</legend>
@@ -142,6 +143,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             if (attempt === 2) throw Error('Le monde change. Actualisez pour réessayer.');
         }
         const weather = await read('/weather');
+        const timing = await read('/timing');
         await readRoad();
         status = clock;
         page = agents;
@@ -152,6 +154,9 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('weather-label').textContent = weather.weather;
         node('weather').value = weather.weather;
         node('rate').textContent = '×' + clock.speed;
+        node('engine-timing').textContent = timing.sample_count === 0 ? 'Aucun échantillon' :
+            'P95 ' + number.format(timing.p95_ms) + ' ms · P99 ' + number.format(timing.p99_ms) +
+            ' ms · ' + timing.sample_count + '/' + timing.sample_limit + ' pas (processus courant)';
         node('speed').value = String(clock.speed);
         node('population').textContent = 'Agents ' + agents.first_id + ' à ' +
             (agents.first_id + agents.agents.length - 1) + ' sur ' + agents.population;

@@ -195,7 +195,7 @@ mod server {
         let same_origin_endpoint = (method == "GET"
             && (road_route.is_some()
                 || agent_page.is_some()
-                || matches!(route, "/speed" | "/pause" | "/weather")))
+                || matches!(route, "/speed" | "/pause" | "/weather" | "/timing")))
             || matches!(
                 (method, route),
                 (
@@ -325,6 +325,24 @@ mod server {
                 ))
             }
             ("GET", "/speed") => Err(Problem::Invalid),
+            ("GET", "/timing") if length.unwrap_or_default() == 0 => {
+                let stats = session.engine_timing();
+                let ms = |value: Option<Duration>| {
+                    value.map_or_else(
+                        || "null".to_owned(),
+                        |value| format!("{:.6}", value.as_secs_f64() * 1000.0),
+                    )
+                };
+                let json = format!(
+                    r#"{{"sample_count":{},"sample_limit":{},"p95_ms":{},"p99_ms":{}}}"#,
+                    stats.sample_count,
+                    stats.sample_limit,
+                    ms(stats.p95),
+                    ms(stats.p99)
+                );
+                Ok(("application/json", json.into_bytes()))
+            }
+            ("GET", "/timing") => Err(Problem::Invalid),
             ("GET", "/frame") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;
                 let mut frame = Vec::new();

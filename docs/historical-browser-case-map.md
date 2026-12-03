@@ -25,7 +25,7 @@ historical case to each similarly named Rust feature.
 | B14 Map | Zoom in/back within tolerance, canvas click shows inspection | Navigation console has no canvas or zoom; route inspection is not equivalent. |
 | B15 Variable population | Live browser resets to 250 then 1000 | [Population browser](../scripts/verify-native-population-browser.py) checks both sizes with separately initialized native sessions, not live reset. |
 | B16 Keyboard | Resume, hold D, player X increases >5 | Agent movement via command is not player keyboard/observer movement. |
-| B17 Timing statistics | Samples >0, finite P95 and P99 | No corresponding native browser check mapped. |
+| B17 Timing statistics | Samples >0, finite P95 and P99 | [Console](../scripts/verify-native-operator-console.mjs) verifies finite P95/P99 from actual committed engine ticks. Native timing is the mobility step only, not the historical sampling pipeline or entire browser runtime. |
 | A01 Initialisation | Population 100 and visible canvas | Native HTML console differs; no equivalent canvas assertion. |
 | A02 Remote pause | Both iframe snapshot and server paused | [Pause browser](../scripts/verify-native-pause-browser.py) checks native authority via browser; historical iframe mirror protocol not claimed. |
 | A03 Remote weather | Both iframe snapshot and server rain | [Console](../scripts/verify-native-operator-console.mjs) reads native authority into DOM and observes rain after restart; historical iframe protocol not claimed. |
@@ -55,3 +55,14 @@ same authoritative closed-edge change independently. It restarts the server
 and tests read-only inspection 1→6→7 and non-edge rejection before reopening
 1–2. The resulting route is again 1→2 with no closed edges. This checks only
 the stated browser behavior, not the legacy renderer or every browser case.
+
+## Native engine timing
+
+The console reports nearest-rank P95/P99 over at most the last 128 committed
+navigation steps in the current native process. The monotonic wall-time sample
+covers only the actual mobility step, including its movement and indexes.
+It excludes command transport, scheduling preparation, checkpoint decoding and
+writing, browser work, and network latency. This is not a CPU-percent or a
+whole-world benchmark. Small sample counts are shown explicitly. Paused and
+replayed commands do not produce samples. On native process restart the timing
+window is empty and the simulation state is unchanged.

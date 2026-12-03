@@ -2,6 +2,7 @@
 mod production;
 mod service;
 pub(super) mod travel;
+pub(super) mod waiting_seal;
 use super::{
     PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
     PairedMarketStep, RegionalSupplyError,
@@ -28,7 +29,7 @@ use simumonde_core::{
 };
 use std::path::{Path, PathBuf};
 #[cfg(all(feature = "behavior", feature = "social"))]
-pub use travel::JointTravelFrontier;
+pub use travel::{JointTravelFrontier, WaitingTravelFrontier};
 
 use RegionalSupplyFileError::{InvalidFrame, StalePeriod, UnexpectedReceipts};
 const MAGIC: &[u8; 8] = b"SMPAIR01";
@@ -480,12 +481,13 @@ fn encode_owner(
         bytes.push(u8::from(households));
     }
     customers.encode_into(&mut bytes, economy)?;
-    Ok(bytes)
+    waiting_seal::wrap(bytes, customers.waiting_seal())
 }
 
 fn decode_owner(
     data: &[u8],
 ) -> Result<(PairedMarketSnapshot, Option<PairedCustomerState>), RegionalSupplyFileError> {
+    let (data, seal) = waiting_seal::unwrap(data)?;
     let (mut data, legacy_households, with_public) =
         if let Some(record) = data.strip_prefix(WITH_PUBLIC_AID) {
             (record, false, true)
@@ -494,6 +496,9 @@ fn decode_owner(
         } else if let Some(record) = data.strip_prefix(WITH_CUSTOMERS) {
             (record, false, false)
         } else {
+            if seal.is_some() {
+                return Err(InvalidFrame);
+            }
             return Ok((decode(data)?, None));
         };
     let len = usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
@@ -508,6 +513,7 @@ fn decode_owner(
     } else {
         legacy_households
     };
-    let customers = PairedCustomerState::decode(service, &base, with_households, with_public)?;
+    let customers =
+        PairedCustomerState::decode(service, &base, with_households, with_public, seal)?;
     Ok((base, Some(customers)))
 }

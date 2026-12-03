@@ -1036,3 +1036,175 @@ fn killed_real_paired_fork_writer_leaves_only_the_old_checkpoint_authoritative()
         assert_eq!(std::fs::read(&source).unwrap(), before);
     }
 }
+
+#[test]
+fn sealed_paired_waits_bind_to_a_separately_published_native_navigation_file() {
+    use simumonde_agents::{
+        food_queue::regional_supply::{
+            HistoricalFoodWait, HistoricalFoodWaits, WaitingTravelFrontier,
+        },
+        mobility::geography::HistoricalLayout,
+    };
+    let dir = Temp::new("waiting-bind");
+    let fixture = dir.0.join("fixture");
+    let economic = dir.0.join("economic");
+    let unsealed = dir.0.join("old-economic");
+    let nav = dir.0.join("native-nav");
+    let wrong = dir.0.join("wrong-nav");
+    let joined = dir.0.join("joined");
+    let served = dir.0.join("served");
+    successful(invoke(&[OsStr::new("travel-fifo"), fixture.as_os_str()]));
+    let layout = HistoricalLayout::EastMarket;
+    let original = PairedMarketFile::open(&fixture).unwrap();
+    let mut world = original.resume_historical_travel(layout).unwrap();
+    world.save_navigation_file(&nav).unwrap();
+    let mut economy = PairedMarketFile::create(&economic, original.snapshot().clone()).unwrap();
+    let row = |resident_id, since| HistoricalFoodWait { resident_id, since };
+    economy
+        .attach_historical_waiting(
+            &world,
+            &[90; 5],
+            HistoricalFoodWaits {
+                tick: world.tick(),
+                time: world.time(),
+                central: &[row(1, 28802.0), row(2, 28801.0)],
+                east: &[row(3, 28802.0), row(4, 28801.0)],
+            },
+        )
+        .unwrap();
+    // Auxiliary financial state can still be attached without rewriting the
+    // observation/ages, as the archive-based household seed does.
+    economy.attach_household_funding(&[0, 0]).unwrap();
+    drop(economy);
+    let economy = PairedMarketFile::open(&economic).unwrap();
+    let economic_bytes = std::fs::read(&economic).unwrap();
+    let navigation_bytes = std::fs::read(&nav).unwrap();
+    let frontier = economy.waiting_travel_frontier(&nav, layout).unwrap();
+    assert_eq!(frontier.tick, 3);
+
+    let wrapped = command_checkpoint::load(&economic).unwrap().state;
+    assert_eq!(&wrapped[..8], b"SMPAIR07");
+    // Previously emitted checkpoints had no witnessed source branch. They
+    // still load and retain ages, but can't silently assert old geometry.
+    let old = &wrapped[11 + 4 * 19..];
+    command_checkpoint::save(&unsealed, old, &CommandReceipts::default()).unwrap();
+    let old = PairedMarketFile::open(&unsealed).unwrap();
+    assert_eq!(
+        old.customers().unwrap().waiting(),
+        economy.customers().unwrap().waiting()
+    );
+    assert!(old.waiting_travel_frontier(&nav, layout).is_err());
+
+    let original_nav = world.household_visit_checkpoint();
+    let mut disconnected = original_nav.clone();
+    disconnected.navigation.agents[4].route_nodes[1] = 4;
+    world
+        .restore_household_visit_checkpoint(&disconnected)
+        .unwrap();
+    world.save_navigation_file(&wrong).unwrap();
+    assert!(economy.waiting_travel_frontier(&wrong, layout).is_err());
+    world
+        .restore_household_visit_checkpoint(&original_nav)
+        .unwrap();
+    let mut moved = original_nav.clone();
+    moved.navigation.agents[0].position[0] += 1.0; // same outlet, wrong witnessed position
+    world.restore_household_visit_checkpoint(&moved).unwrap();
+    world.save_navigation_file(&wrong).unwrap();
+    assert!(economy.waiting_travel_frontier(&wrong, layout).is_err());
+    world
+        .restore_household_visit_checkpoint(&original_nav)
+        .unwrap();
+    layout.dispatch_to_place(&mut world, 5, "depot").unwrap();
+    world.save_navigation_file(&wrong).unwrap();
+    assert!(economy.waiting_travel_frontier(&wrong, layout).is_err());
+    world
+        .restore_household_visit_checkpoint(&original_nav)
+        .unwrap();
+    world.step(0.5, 8.0).unwrap();
+    world.save_navigation_file(&wrong).unwrap();
+    assert!(economy.waiting_travel_frontier(&wrong, layout).is_err());
+    assert!(
+        economy
+            .waiting_travel_frontier(&nav, HistoricalLayout::Base)
+            .is_err()
+    );
+    for stale in [
+        WaitingTravelFrontier {
+            tick: 2,
+            ..frontier
+        },
+        WaitingTravelFrontier {
+            economy_revision: frontier.economy_revision ^ 1,
+            ..frontier
+        },
+        WaitingTravelFrontier {
+            navigation_revision: frontier.navigation_revision ^ 1,
+            ..frontier
+        },
+    ] {
+        assert!(
+            economy
+                .fork_waiting_historical_travel(&nav, layout, stale, &joined)
+                .is_err()
+        );
+    }
+    assert!(
+        economy
+            .fork_waiting_historical_travel(&wrong, layout, frontier, &joined)
+            .is_err()
+    );
+    assert!(!joined.exists());
+
+    economy
+        .fork_waiting_historical_travel(&nav, layout, frontier, &joined)
+        .unwrap();
+    let published = std::fs::read(&joined).unwrap();
+    assert!(
+        economy
+            .fork_waiting_historical_travel(&nav, layout, frontier, &joined)
+            .is_err()
+    );
+    assert!(
+        economy
+            .fork_waiting_historical_travel(&nav, layout, frontier, &economic)
+            .is_err()
+    );
+    assert!(
+        economy
+            .fork_waiting_historical_travel(&nav, layout, frontier, &nav)
+            .is_err()
+    );
+    assert_eq!(std::fs::read(&joined).unwrap(), published);
+    let rebound = PairedMarketFile::open(&joined).unwrap();
+    assert_eq!(rebound.snapshot(), economy.snapshot());
+    assert_eq!(
+        rebound.customers().unwrap().waiting(),
+        economy.customers().unwrap().waiting()
+    );
+    assert_eq!(
+        rebound.customers().unwrap().household_trust(),
+        Some(&[0, 0][..])
+    );
+    let (tick, rev, phase) = joint_status(&joined);
+    assert_eq!(phase, "running");
+    successful(resume(&joined, &served, &tick, &rev, "1", false));
+    let paid = PairedMarketFile::open(&served).unwrap();
+    assert_eq!(
+        paid.snapshot().markets.map(|m| (m.cash, m.sales)),
+        [(2, 1), (3, 1)]
+    );
+    assert_eq!(paid.snapshot().payroll.wallets, [20, 18, 20, 17, 20]);
+    assert_eq!(
+        paid.customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, 28802.0), (2, 28802.0)]
+    );
+    let continued = paid.resume_historical_travel(layout).unwrap();
+    assert_ne!(continued.mobility().population().y()[4], 680.0);
+    assert_eq!(std::fs::read(&economic).unwrap(), economic_bytes);
+    assert_eq!(std::fs::read(&nav).unwrap(), navigation_bytes);
+}

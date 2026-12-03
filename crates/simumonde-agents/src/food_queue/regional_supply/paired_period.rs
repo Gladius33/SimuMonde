@@ -207,4 +207,4 @@ fn bad_account() -> RegionalSupplyError {
 }
 
 #[cfg(all(feature = "behavior", feature = "social"))]
-pub use disk::JointTravelFrontier;
+pub use disk::{JointTravelFrontier, WaitingTravelFrontier};

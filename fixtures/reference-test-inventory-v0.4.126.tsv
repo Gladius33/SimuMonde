@@ -46,7 +46,7 @@ id	status	evidence	title
 45	partial	crates/simumonde-core/tests/reference_lod.rs#legacy_world_schedule;crates/simumonde-agents/src/mobility/scheduled.rs#historical_world_mobility_clock	LOD proche, moyen, distant et respect des limites
 46	unassessed	-	soins et échanges
 47	partial	crates/simumonde-agents/tests/reference_agents.rs#legacy_initialization_bits	métier, domicile, activité, besoins et économie initialisés
-48	partial	crates/simumonde-agents/tests/scheduled_world.rs#pause_discards_debt_and_invalid_input_does_not_consume_time;crates/simumonde-agents/src/mobility/scheduled.rs#paused_and_invalid_frames_preserve_clock_and_state	la pause bloque le monde mais les actions restent possibles
+48	partial	crates/simumonde-agents/tests/scheduled_world.rs#pause_discards_debt_and_invalid_input_does_not_consume_time;crates/simumonde-agents/src/mobility/scheduled.rs#paused_and_invalid_frames_preserve_clock_and_state;scripts/tests/test_import_legacy_paused_town.py#PausedTownImport.test_imported_pause_freezes_due_payroll_until_explicit_resume	la pause bloque le monde mais les actions restent possibles
 49	unassessed	-	plugin déclaratif validé, aucune exécution arbitraire
 50	unassessed	-	sauvegarde version 0.4 et restauration complète
 51	unassessed	-	migration de sauvegarde v0.1, valeurs sociales initialisées
@@ -144,8 +144,8 @@ id	status	evidence	title
 143	partial	crates/simumonde-agents/tests/farm_mod.rs#disk_recovery_preserves_active_identity_and_continues_actual_farm_output	save roundtrip and legacy migration
 144	unassessed	-	HTTP mod contract
 145	unassessed	-	physical east market selected autonomously and independently serves arrivals
-146	partial	crates/simumonde-agents/tests/town_cli.rs#single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_after_restart	closure redirects hungry agent and survives save restoration
-147	unassessed	-	legacy world retains original geometry; second market has independent service throughput
+146	partial	crates/simumonde-agents/tests/town_cli.rs#single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_after_restart;crates/simumonde-agents/src/mobility/geography.rs#east_closure_blocks_crossing_after_restart_and_reopening_restores_its_default	closure redirects hungry agent and survives save restoration
+147	partial	crates/simumonde-agents/src/mobility/geography.rs#archived_base_and_east_catalogues_bind_real_admission_slots	legacy world retains original geometry; second market has independent service throughput
 148	unassessed	-	graphe routier : chemins continus, reproductibles, copie indépendante
 149	unassessed	-	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent
 150	unassessed	-	registre comptable borné et transfert sans création d’argent interne
@@ -165,9 +165,9 @@ id	status	evidence	title
 164	unassessed	-	empty occupancy and exterior movements preserve counts
 165	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate	saturated building rejects swept crossing even with both endpoints outside
 166	unassessed	-	swept admission opens immediately after departure and handles overlapping full places
-167	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate	capacity depends on building use and explicit limits override defaults
+167	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate;crates/simumonde-agents/src/mobility/geography.rs#archived_base_and_east_catalogues_bind_real_admission_slots	capacity depends on building use and explicit limits override defaults
 168	unassessed	-	zero capacity closes admission while existing occupants may leave; invalid limits fail closed
-169	unassessed	-	dynamic capacity persists, restores defaults and leaves occupants free to exit
+169	partial	crates/simumonde-agents/src/mobility/geography.rs#east_closure_blocks_crossing_after_restart_and_reopening_restores_its_default	dynamic capacity persists, restores defaults and leaves occupants free to exit
 170	unassessed	-	invalid dynamic capacities and duplicate saved overrides rejected
 171	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_head_retains_priority_when_a_slot_opens	observed blocked entrants retain FIFO priority when capacity opens
 172	unassessed	-	abandoned entrance requests expire or can be cancelled; closed buildings do not queue
@@ -218,7 +218,7 @@ id	status	evidence	title
 217	partial	crates/simumonde-agents/tests/reference_public_levy.rs#exhausted_counters_or_invalid_second_firm_cannot_move_cash_or_consume_the_day	tax refuses overflow without mutation and legacy migration avoids retroactive levy
 218	partial	crates/simumonde-agents/tests/reference_fiscal_economy_cycle.rs#the_legacy_economy_collects_on_its_boundary_then_restores_operating_cash_same_day	economic cycle collects tax once and preserves operating buffer
 219	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#legacy_farm_isolation_checkpoint_and_reopened_shipment_match_reference	isolement agricole : pénurie, conservation, restauration et reprise
-220	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#alternate_route_delivers_only_surplus_and_failed_counter_changes_nothing	détour logistique et migration du compteur
+220	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#alternate_route_delivers_only_surplus_and_failed_counter_changes_nothing;crates/simumonde-agents/tests/reference_paired_market_period.rs#shared_stock_liquidity_and_real_route_match_archived_paired_postings	détour logistique et migration du compteur
 221	partial	crates/simumonde-agents/src/household.rs#v04126_household_food_purchase_commits_population_owned_columns;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	lien symétrique borné et entraide conditionnée
 222	partial	crates/simumonde-agents/tests/household_checkpoint.rs#historical_relation_column_roundtrip_defaults_and_rejection_match_observations;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	migration et validation des relations persistantes
 223	partial	crates/simumonde-agents/src/mobility/household_visit_tests.rs#read_only_preview_matches_scheduled_fallback_goal_and_archived_first_motion;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	choix social orienté vers le partenaire sans supplanter les urgences
@@ -231,7 +231,7 @@ id	status	evidence	title
 230	unassessed	-	bounded history, reset and limit changes force full frames
 231	unassessed	-	dense changes fall back to full frame
 232	unassessed	-	HTTP stream round trip and invalid revision
-233	unassessed	-	fermeture, détour, isolement, reprise et sauvegarde
+233	partial	crates/simumonde-agents/src/mobility/geography.rs#historical_dispatch_installs_detour_survives_isolation_and_resumes_real_motion	fermeture, détour, isolement, reprise et sauvegarde
 234	unassessed	-	fermetures HTTP authentifiées et validation
 235	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	fermeture ciblée : les routes indépendantes ne sont pas recalculées
 236	unassessed	-	un agent atteint exactement un carrefour avant de tourner

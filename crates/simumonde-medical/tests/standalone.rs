@@ -40,3 +40,25 @@ fn emits_the_stable_built_in_fixture_without_physiological_data() {
         b"schema=1\nsubject=sim-adult-demo-01\nkind=fictional-adult\n"
     );
 }
+
+#[test]
+fn arithmetic_demos_run_independently_on_the_real_binary() {
+    for (command, output) in [
+        (
+            "demo-circulation",
+            "schema=1\nmodel=fictional-circulation-arithmetic\nunits=arbitrary\nelapsed_ms=1000\na=6.000000000\nb=2.000000000\n",
+        ),
+        (
+            "demo-ventilation",
+            "schema=1\nmodel=fictional-ventilation-arithmetic\nunits=arbitrary\nelapsed_ms=1000\nscalar=6.000000000\nnet_exchange=4.000000000\n",
+        ),
+    ] {
+        let result = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg(command)
+            .output()
+            .unwrap();
+        assert!(result.status.success());
+        assert!(result.stderr.is_empty());
+        assert_eq!(result.stdout, output.as_bytes());
+    }
+}

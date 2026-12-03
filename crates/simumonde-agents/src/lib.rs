@@ -13,6 +13,8 @@ pub mod decision_transaction;
 pub mod driver;
 #[cfg(feature = "economy")]
 pub mod food_queue;
+#[cfg(feature = "social")]
+pub mod household;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod needs;
 #[cfg(feature = "economy")]
@@ -32,6 +34,8 @@ pub mod mobility;
 pub mod mobility_observation;
 #[cfg(feature = "navigation")]
 pub mod movement;
+#[cfg(feature = "navigation")]
+pub mod navigation_session;
 #[cfg(feature = "navigation")]
 pub mod occupancy;
 #[cfg(feature = "navigation")]

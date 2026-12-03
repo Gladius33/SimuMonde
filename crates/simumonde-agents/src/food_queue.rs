@@ -1086,3 +1086,5 @@ mod period_checkpoint;
 pub use period_checkpoint::{
     MarketCheckpointFileError, MarketPeriodCheckpoint, MarketPeriodRuntime, MarketPeriodState,
 };
+
+pub mod legacy_economy;

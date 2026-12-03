@@ -82,6 +82,10 @@ impl LegacyPopulation {
                     -1.0 / 1500.0
                 },
         );
+        #[cfg(all(feature = "social", feature = "navigation"))]
+        if context.socialising_at_destination {
+            self.record_household_meeting(slot, social);
+        }
         self.last_update[slot] = now;
         Ok(NeedsDelta {
             elapsed,

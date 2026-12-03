@@ -1,0 +1,10 @@
+case	population	first_slot	partner_x	elapsed	social_destination	initial_bond	acting_bond	partner_bond
+historical_meeting	2	0	100	180	1	60	61	61
+historical_departed	2	0	500	180	1	61	61	61
+radius_edge	2	0	118	180	1	60	61	61
+outside_radius	2	0	118.125	180	1	60	60	60
+whole_point_required	2	0	100	90	1	60	60	60
+other_activity	2	0	100	180	0	60	60	60
+symmetric_actor	2	1	100	360	1	60	62	62
+bounded_gain	2	1	100	360	1	99	100	100
+unpaired	3	2	100	180	1	-	-	-

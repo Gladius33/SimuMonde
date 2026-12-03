@@ -30,8 +30,7 @@ impl MobilityWorld {
     /// replacing the old file only after the new data has been staged.
     /// Same filesystem/writer assumptions as the core container apply.
     pub fn save_navigation_file(&self, path: &Path) -> Result<(), NavigationFileError> {
-        let checkpoint = self.navigation_checkpoint();
-        let data = encode(&checkpoint)?;
+        let data = self.navigation_state_bytes()?;
         command_checkpoint::save(path, &data, &CommandReceipts::default())
             .map_err(NavigationFileError::Storage)
     }
@@ -45,8 +44,19 @@ impl MobilityWorld {
         if !data.receipts.is_empty() {
             return Err(NavigationFileError::UnexpectedReceipts);
         }
+        self.restore_navigation_state_bytes(&data.state)
+    }
+
+    pub(crate) fn navigation_state_bytes(&self) -> Result<Vec<u8>, NavigationFileError> {
+        encode(&self.navigation_checkpoint())
+    }
+
+    pub(crate) fn restore_navigation_state_bytes(
+        &mut self,
+        data: &[u8],
+    ) -> Result<(), NavigationFileError> {
         let checkpoint = decode(
-            &data.state,
+            data,
             self.mobility().occupancy().configured_places().len(),
             self.mobility().population().count(),
         )?;

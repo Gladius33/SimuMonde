@@ -1,12 +1,13 @@
-//! Joined Central-region and resident continuation; one wallet/cash owner.
+//! Joined one-branch regional and resident continuation; one wallet/cash owner.
 //! V2 adds a Farm building binding and residual seconds to the existing resident rows.
 
 use super::super::{
     HouseholdVisitCheckpoint, HouseholdVisitError, HouseholdVisitFileError, visit_checkpoint,
 };
 use super::{
-    Firm, FoodQueue, MAX_SAFE, MarketBranch, MobilityWorld, RegionalEssentialCheckpoint,
+    FoodQueue, MAX_SAFE, MarketBranch, MobilityWorld, RegionalEssentialCheckpoint,
     RegionalEssentialFile, RegionalHouseholdError, RegionalHouseholdLink, integer_time,
+    linked_employer, linked_firm,
 };
 use crate::food_queue::fiscal::FiscalFileError;
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
@@ -34,7 +35,7 @@ pub enum RegionalHouseholdFileError {
 }
 
 impl RegionalHouseholdLink {
-    /// Save a single joined Central owner. Only the regional state carries
+    /// Save a single joined Central or East owner. Only the regional state carries
     /// wallets, balances and roster; the associated resident payload carries
     /// the movement/social state, ordered job codes, gameplay needs and FIFO.
     /// No alternate market, independent work accrual or external frame inputs.
@@ -132,6 +133,18 @@ impl RegionalHouseholdLink {
         path: &Path,
         central_building: usize,
     ) -> Result<Self, RegionalHouseholdFileError> {
+        Self::open_file_for_branch(world, path, central_building, MarketBranch::Central)
+    }
+
+    /// Reopen only the explicitly selected branch and matching outlet/
+    /// resident layout. A Central checkpoint cannot substitute for East
+    /// or vice versa, even when the resident and building counts match.
+    pub fn open_file_for_branch(
+        world: &mut MobilityWorld,
+        path: &Path,
+        outlet_building: usize,
+        expected_branch: MarketBranch,
+    ) -> Result<Self, RegionalHouseholdFileError> {
         use RegionalHouseholdFileError::{
             Format, Link, Regional, Restore, Storage, UnexpectedReceipts, Visit,
         };
@@ -161,7 +174,7 @@ impl RegionalHouseholdLink {
         let food_spent = u64::from_le_bytes(read(&mut body)?);
         let household_transfers = u64::from_le_bytes(read(&mut body)?);
         let places = world.mobility.occupancy.configured_places().len();
-        if building != central_building
+        if building != outlet_building
             || building >= places
             || farm_building.is_some_and(|id| id >= places || id == building)
             || count != world.mobility.population().count()
@@ -212,6 +225,11 @@ impl RegionalHouseholdLink {
         let queue = stage_queue(count, saved.captured_time, &waiting)?;
         let economy = RegionalEssentialFile::from_state_bytes(regional_bytes).map_err(Regional)?;
         let region = economy.checkpoint();
+        if region.supply.branch != expected_branch
+            || (row_size == LEGACY_RESIDENT_SIZE && expected_branch != MarketBranch::Central)
+        {
+            return Err(Link(RegionalHouseholdError::Alignment));
+        }
         validate_join(
             &saved,
             &region,
@@ -226,9 +244,10 @@ impl RegionalHouseholdLink {
         let p = &mut world.mobility.population;
         for (slot, row) in residents.into_iter().enumerate() {
             p.jobs[slot] = row.job;
-            // Supported Central scope has exact job-employer identity (no
-            // east assignments). This was cross-checked against the saved roster.
-            p.employer[slot] = row.job;
+            // The chosen branch and validated assignment determine the
+            // original shop employer; a job 3 in East stays employer 5.
+            p.employer[slot] =
+                linked_employer(expected_branch, row.job).expect("validated resident job code");
             [p.health[slot], p.energy[slot], p.hunger[slot]] = row.meters;
             [p.energy_acc[slot], p.hunger_acc[slot]] = row.remainders;
             p.work_seconds[slot] = row.work;
@@ -251,7 +270,8 @@ impl RegionalHouseholdLink {
         world: &mut MobilityWorld,
         path: &Path,
     ) -> Result<(), RegionalHouseholdFileError> {
-        *self = Self::open_file(world, path, self.building)?;
+        let branch = self.economy.checkpoint().supply.branch;
+        *self = Self::open_file_for_branch(world, path, self.building, branch)?;
         Ok(())
     }
 }
@@ -271,15 +291,6 @@ impl ResidentRow {
                 .remainders
                 .iter()
                 .all(|value| (0.0..1.0).contains(&value.abs()))
-    }
-
-    fn firm(&self) -> Option<Firm> {
-        match self.job {
-            1 | 4 => Some(Firm::Farm),
-            2 => Some(Firm::Clinic),
-            3 => Some(Firm::Market),
-            _ => None,
-        }
     }
 }
 
@@ -303,8 +314,7 @@ fn validate_join(
         .iter()
         .find_map(|&(id, capacity)| (id == building).then_some(capacity))
         .unwrap_or(*default);
-    if region.supply.branch != MarketBranch::Central
-        || region.other_market.is_some()
+    if region.other_market.is_some()
         || market.debtor.liquidating
         || market.wallets.len() != rows.len()
         || market.assignments.len() != rows.len()
@@ -314,7 +324,7 @@ fn validate_join(
         || !rows
             .iter()
             .zip(&market.assignments)
-            .all(|(row, assignment)| row.firm() == *assignment)
+            .all(|(row, assignment)| linked_firm(region.supply.branch, row.job) == *assignment)
     {
         return Err(RegionalHouseholdError::Alignment);
     }

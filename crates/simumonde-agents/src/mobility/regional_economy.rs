@@ -1,4 +1,7 @@
-//! A single Central market across actual regional and household ticks.
+//! One bound market branch across actual regional and household ticks.
+#[cfg(test)]
+#[path = "regional_economy/east_tests.rs"]
+mod east_tests;
 #[path = "regional_economy/road_edits.rs"]
 mod road_edits;
 use super::{
@@ -47,7 +50,7 @@ pub struct RegionalHouseholdTick {
     pub service: FoodReport,
 }
 
-/// A Central market and its FIFO service queue. There is no independently
+/// One operating market and its FIFO service queue. There is no independently
 /// supplied household FoodMarket or treasury. Resident wallets are the live
 /// scheduled wallet column while serving, mirrored into the regional owner
 /// on publication. Construct with the explicitly ordered resident IDs that
@@ -75,6 +78,32 @@ impl RegionalHouseholdLink {
         food_spent: u64,
         household_transfers: u64,
     ) -> Result<Self, RegionalHouseholdError> {
+        Self::bind_for_branch(
+            world,
+            economy,
+            MarketBranch::Central,
+            residents,
+            building,
+            food_spent,
+            household_transfers,
+        )
+    }
+
+    /// Explicitly bind one Central or one East outlet. No other active market
+    /// cash/stock is accepted; outstanding claims against a different
+    /// market retain their original debtor and remain unpaid by this link.
+    pub fn bind_for_branch(
+        world: &MobilityWorld,
+        economy: RegionalEssentialFile,
+        branch: MarketBranch,
+        residents: &[u32],
+        building: usize,
+        food_spent: u64,
+        household_transfers: u64,
+    ) -> Result<Self, RegionalHouseholdError> {
+        if economy.checkpoint().supply.branch != branch {
+            return Err(RegionalHouseholdError::Alignment);
+        }
         if food_spent > 120
             || household_transfers > MAX_SAFE
             || residents != world.mobility.population().agent_ids()
@@ -105,8 +134,8 @@ impl RegionalHouseholdLink {
     fn validate(&self, world: &MobilityWorld) -> Result<(), RegionalHouseholdError> {
         let p = world.mobility.population();
         let regional = self.economy.checkpoint();
-        if regional.supply.branch != MarketBranch::Central
-            || regional.other_market.is_some()
+        let branch = regional.supply.branch;
+        if regional.other_market.is_some()
             || regional.market.state.debtor.liquidating
             || self.residents != p.agent_ids()
             || regional.market.state.wallets != p.wallet()
@@ -126,14 +155,9 @@ impl RegionalHouseholdLink {
             .zip(p.employer())
             .zip(&regional.market.state.assignments)
         {
-            let firm = match (job, employer) {
-                (0, 0) => None,
-                (1, 1) | (4, 4) => Some(Firm::Farm),
-                (2, 2) => Some(Firm::Clinic),
-                (3, 3) => Some(Firm::Market),
-                _ => return Err(RegionalHouseholdError::Alignment),
-            };
-            if assignment != firm {
+            if linked_employer(branch, job) != Some(employer)
+                || assignment != linked_firm(branch, job)
+            {
                 return Err(RegionalHouseholdError::Alignment);
             }
         }
@@ -181,21 +205,23 @@ impl RegionalHouseholdLink {
         } else {
             world.time + real_seconds.clamp(0.0, 0.5) * speed * 12.0
         };
-        let mut next = RegionalEssentialFile::from_checkpoint(self.economy.checkpoint())
-            .map_err(|_| Regional)?;
-        let regional = next
-            .advance_live(
-                integer_time(next_time)?,
-                RegionalPayrollPolicy {
-                    market_open: true,
-                    staffing: MarketOperatingState {
-                        central: MarketAvailability::Open,
-                        east: MarketAvailability::Absent,
-                    },
+        let saved = self.economy.checkpoint();
+        let regional_policy = RegionalPayrollPolicy {
+            market_open: true,
+            staffing: match saved.supply.branch {
+                MarketBranch::Central => MarketOperatingState {
+                    central: MarketAvailability::Open,
+                    east: MarketAvailability::Absent,
                 },
-                clinic_open,
-                &[],
-            )
+                MarketBranch::East => MarketOperatingState {
+                    central: MarketAvailability::Absent,
+                    east: MarketAvailability::Open,
+                },
+            },
+        };
+        let mut next = RegionalEssentialFile::from_checkpoint(saved).map_err(|_| Regional)?;
+        let regional = next
+            .advance_live(integer_time(next_time)?, regional_policy, clinic_open, &[])
             .map_err(|_| Regional)?;
         if let RegionalEssentialAdvance::Deferred { period_end } = regional {
             return Err(Deferred { period_end });
@@ -304,6 +330,24 @@ impl RegionalHouseholdLink {
             },
             posted_farm_work: completed,
         })
+    }
+}
+
+fn linked_employer(branch: MarketBranch, job: u8) -> Option<u8> {
+    match job {
+        3 if branch == MarketBranch::East => Some(5),
+        0..=4 => Some(job),
+        _ => None,
+    }
+}
+
+fn linked_firm(branch: MarketBranch, job: u8) -> Option<Firm> {
+    match job {
+        1 | 4 => Some(Firm::Farm),
+        2 => Some(Firm::Clinic),
+        3 if branch == MarketBranch::East => Some(Firm::EastMarket),
+        3 => Some(Firm::Market),
+        _ => None,
     }
 }
 

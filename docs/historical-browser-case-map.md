@@ -14,9 +14,9 @@ historical case to each similarly named Rust feature.
 | B03 Pause | Paused, unchanged world time after 450 ms | [Pause browser](../scripts/verify-native-pause-browser.py) checks native paused commands/time and durable resume, not the historical autonomous loop. |
 | B04 Civil incident | First displayed event changes to civil incident | No corresponding native browser check mapped. |
 | B05 Treatment | Treatment counter increases, stock decreases by one | Not evaluated by this nonclinical browser work. |
-| B06 Delivery | Sales increase, treasury +75, food −10 | [Market browser](../scripts/verify-native-navigation-market-browser.py) exercises other native sales; not the historical delivery assertion. |
+| B06 Delivery | Sales increase, treasury +75, food −10 | [Market browser](../scripts/verify-native-navigation-market-browser.py) exercises other native sales. The opt-in [operator console](../scripts/verify-native-operator-console.mjs) now reads actual posted Central/East stock and sales; neither proves the historical delivery assertion. |
 | B07 Beekeeping mod | Fetch manifest, selected mod name changes to expected | No corresponding native browser check mapped. |
-| B08 Transaction journal | Positive ledger sequence and delivery journal entry | No matching native browser evidence for the delivery journal. |
+| B08 Transaction journal | Positive ledger sequence and delivery journal entry | The opt-in [operator console](../scripts/verify-native-operator-console.mjs) displays real published per-market ledger sequence counters. It does not expose a transaction journal or demonstrate the historical delivery entry. |
 | B09 Compact routes | Routes built, same 84500-byte budget | [Navigation browser](../scripts/verify-native-navigation-browser.py) exercises real routes and movement; native representation/metrics differ. |
 | B10 Weather | Rain then clear in the browser snapshot | [Console](../scripts/verify-native-operator-console.mjs) observes real rain then clear and checks persisted rain; native DOM and session replace the historical snapshot hook. |
 | B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | [Console](../scripts/verify-native-operator-console.mjs) downloads the byte-exact current native checkpoint and reopens the downloaded copy. Partial native evidence only: neither legacy JSON v3 nor localStorage is emulated. |
@@ -215,3 +215,36 @@ staying byte-identical. Native tests also verify old receipt replay in the
 copied owner and rejection of missing opt-in, foreign origin, damaged bytes
 and a preexisting destination. This proves native navigation restoration in
 a separate owner, not the historical browser load of the complete World.
+
+## Observe a published paired-market file without changing either owner
+
+This optional observation uses the existing paired-market file reader from a
+build explicitly enabling `economy,navigation,behavior,social` without
+default features. A navigation-only build rejects the option and retains
+its original dependency profile. Start the server against a private local
+directory and give it the exact paired checkpoint path at startup:
+
+```sh
+simumonde-navigation-http authority.bin 0 --population 250 --operator-console   --observe-paired-market paired.state
+```
+
+The optional `--allow-new-sessions` flag may precede the observation option.
+A separate child console never inherits observation access. The browser
+must click **Lire le dernier état publié**; it cannot select a path or
+initiate an economic action. The one same-origin loopback request reads
+the published paired file through its existing bounded typed reader. The
+reply contains only the recorded period and observation time plus each
+market's open flag, stock, completed sales and ledger sequence as exact
+decimal text. It contains no wallets, individual records, paths or
+receipts and executes no external processes.
+
+The result is the latest **successfully read publication** of a separate
+economic owner, not a time-synchronized or continually refreshed
+navigation state. Recheck explicitly to see another publication. A missing,
+invalid or wrong-type source is reported unavailable, and the previous
+figures are hidden rather than reused. No file is repaired or written.
+The browser's paired acceptance uses the real synthetic market demo,
+confirms both stock/sale rows and ledger counters, rejects a corrupt
+publication, and leaves both the navigation and market files unchanged.
+This is partial B06/B08 observability, not delivery, journal publication
+or historical full-world parity.

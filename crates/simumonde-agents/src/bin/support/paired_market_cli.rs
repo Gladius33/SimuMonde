@@ -16,11 +16,14 @@ use simumonde_agents::{
 };
 use std::path::Path;
 
+#[path = "paired_market_travel.rs"]
+mod travel;
+
 const START: u64 = 28_800;
 const MAP: HistoricalLayout = HistoricalLayout::EastMarket;
 const CENTRAL: &str = "market";
 const EAST: &str = "market-east";
-const USAGE: &str = "Usage: simumonde-paired-market demo <file> [--uninterrupted]\n       simumonde-paired-market inspect <file>";
+const USAGE: &str = "Usage: simumonde-paired-market demo <file> [--uninterrupted]\n       simumonde-paired-market travel <file> [--uninterrupted]\n       simumonde-paired-market inspect <file>";
 const HEADER: &str = "stage\tservice_tick\tperiod\tcentral_open\tfreight_connected\tcentral_cash\tcentral_stock\teast_cash\teast_stock\tfarm_cash\tfarm_stock\twallet_total\twaiting\tcentral_sales\teast_sales\tbooked_debt";
 
 pub fn run() -> Result<(), String> {
@@ -33,6 +36,10 @@ pub fn run() -> Result<(), String> {
         [command, file] if command == "demo" => demo(Path::new(file), true),
         [command, file, flag] if command == "demo" && flag == "--uninterrupted" => {
             demo(Path::new(file), false)
+        }
+        [command, file] if command == "travel" => travel::run(Path::new(file), true),
+        [command, file, flag] if command == "travel" && flag == "--uninterrupted" => {
+            travel::run(Path::new(file), false)
         }
         [command, file] if command == "inspect" => {
             let model = PairedMarketFile::open(Path::new(file))

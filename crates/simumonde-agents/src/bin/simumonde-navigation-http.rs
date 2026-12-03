@@ -56,17 +56,45 @@ mod server {
     const FORK_MEDIA: &str = "application/vnd.simumonde.checkpoint-fork";
     const RESTORED_NAME: &str = "simumonde-restored-session.bin";
     const NEW_SESSION_MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
+    const PAIRED_OBSERVE_MEDIA: &str = "application/vnd.simumonde.paired-market-observe";
+    const PAIRED_SUPPORT: bool = cfg!(all(
+        feature = "economy",
+        feature = "behavior",
+        feature = "social"
+    ));
     const NEW_NAMES: [&str; 2] = ["simumonde-new-250.bin", "simumonde-new-1000.bin"];
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --operator-console [--allow-new-sessions]]";
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --operator-console [--allow-new-sessions] [--observe-paired-market FILE]]";
         let [checkpoint, port, options @ ..] = args.as_slice() else {
             return Err(USAGE.into());
         };
         let (options, count) = match options {
             [flag, value, rest @ ..] if flag == "--population" => (rest, population_arg(value)?),
             _ => (options, DEFAULT_POPULATION),
+        };
+        let (options, paired_path) = match options {
+            [prefix @ .., flag, value]
+                if flag == "--observe-paired-market"
+                    && prefix
+                        .first()
+                        .is_some_and(|mode| mode == "--operator-console") =>
+            {
+                if !PAIRED_SUPPORT {
+                    return Err(
+                        "paired observation requires economy,navigation,behavior,social".into(),
+                    );
+                }
+                (
+                    prefix,
+                    Some(
+                        std::path::absolute(Path::new(value))
+                            .map_err(|_| "invalid paired-market observation path")?,
+                    ),
+                )
+            }
+            _ => (options, None),
         };
         let allow_new_sessions = matches!(options, [console, new]
             if console == "--operator-console" && new == "--allow-new-sessions");
@@ -99,7 +127,15 @@ mod server {
             .map_err(|e| e.to_string())?
             .to_string();
         writeln!(io::stdout().lock(), "{address}").map_err(|e| e.to_string())?;
-        listen(listener, &address, session, acceptance_page, fresh).map_err(|e| e.to_string())
+        listen(
+            listener,
+            &address,
+            session,
+            acceptance_page,
+            fresh,
+            paired_path,
+        )
+        .map_err(|e| e.to_string())
     }
 
     fn listen(
@@ -108,6 +144,7 @@ mod server {
         mut session: NavigationSession,
         acceptance_page: Option<AcceptancePage>,
         mut fresh: Option<FreshSessions>,
+        paired_path: Option<PathBuf>,
     ) -> io::Result<()> {
         for stream in listener.incoming() {
             let mut stream = match stream {
@@ -126,6 +163,7 @@ mod server {
                     &mut session,
                     acceptance_page,
                     fresh.as_mut(),
+                    paired_path.as_deref(),
                 );
                 let _ = write_response(&mut stream, response);
             }
@@ -260,6 +298,7 @@ mod server {
                                     session,
                                     Some(AcceptancePage::Console),
                                     None,
+                                    None,
                                 );
                             }
                         }
@@ -319,6 +358,7 @@ mod server {
         Failure,
         Preview(NavigationCheckpointPreviewError),
         ExistingSession,
+        PairedUnavailable,
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -336,6 +376,7 @@ mod server {
         session: &mut NavigationSession,
         acceptance_page: Option<AcceptancePage>,
         fresh: Option<&mut FreshSessions>,
+        paired_path: Option<&Path>,
     ) -> Result<(&'static str, Vec<u8>), Problem> {
         let mut header = Vec::new();
         while !header.ends_with(b"\r\n\r\n") {
@@ -508,6 +549,49 @@ mod server {
                 )
                 .into_bytes(),
             ));
+        }
+
+        if matches!(
+            route,
+            "/paired-market-capability" | "/paired-market-observe"
+        ) {
+            if acceptance_page != Some(AcceptancePage::Console) {
+                return Err(Problem::Missing);
+            }
+            let expected_origin = format!("http://{host}");
+            if headers.get("origin").is_some_and(|v| *v != expected_origin)
+                || headers
+                    .get("sec-fetch-site")
+                    .is_some_and(|site| *site != "same-origin")
+            {
+                return Err(Problem::Invalid);
+            }
+            if route == "/paired-market-capability" {
+                if method != "GET" || length.unwrap_or_default() != 0 {
+                    return Err(Problem::Invalid);
+                }
+                let enabled = paired_path.is_some();
+                return Ok((
+                    "application/json",
+                    format!(r#"{{"enabled":{enabled}}}"#).into_bytes(),
+                ));
+            }
+            let path = paired_path.ok_or(Problem::Missing)?;
+            if method != "POST"
+                || headers.get("origin") != Some(&expected_origin.as_str())
+                || headers.get("content-type") != Some(&PAIRED_OBSERVE_MEDIA)
+                || length != Some(EXPORT_REQUEST.len())
+            {
+                return Err(Problem::Invalid);
+            }
+            let mut request = [0; EXPORT_REQUEST.len()];
+            io.read_exact(&mut request).map_err(|_| Problem::Invalid)?;
+            if request != EXPORT_REQUEST {
+                return Err(Problem::Invalid);
+            }
+            return observe_paired_market(path)
+                .map(|report| ("application/json", report.into_bytes()))
+                .ok_or(Problem::PairedUnavailable);
         }
 
         let road_route = route.strip_prefix("/route/");
@@ -1003,6 +1087,33 @@ mod server {
         }
     }
 
+    #[cfg(all(feature = "economy", feature = "behavior", feature = "social"))]
+    fn observe_paired_market(path: &Path) -> Option<String> {
+        use simumonde_agents::food_queue::{FoodMarket, regional_supply::PairedMarketFile};
+        // Observe the application's bounded, validated published owner once.
+        // Never invoke a separate process or serialize its full typed state.
+        let owner = PairedMarketFile::open(path).ok()?;
+        let state = owner.snapshot();
+        let market = |value: FoodMarket, open| {
+            format!(
+                r#"{{"open":{open},"stock":"{}","sales":"{}","ledger_seq":"{}"}}"#,
+                value.stock, value.sales, value.ledger_seq
+            )
+        };
+        let [central, east] = state.markets;
+        let central = market(central, state.policy.central_open);
+        let east = market(east, state.policy.east_open);
+        Some(format!(
+            r#"{{"source":"published_snapshot","last_period":"{}","observed_through":"{}","central":{central},"east":{east}}}"#,
+            state.phase.last_period, state.phase.observed_through
+        ))
+    }
+
+    #[cfg(not(all(feature = "economy", feature = "behavior", feature = "social")))]
+    fn observe_paired_market(_: &Path) -> Option<String> {
+        None
+    }
+
     fn write_response(
         stream: &mut TcpStream,
         result: Result<(&str, Vec<u8>), Problem>,
@@ -1023,6 +1134,11 @@ mod server {
                 "409 Conflict",
                 "application/json",
                 br#"{"error":"receipt conflict"}"#,
+            ),
+            Err(Problem::PairedUnavailable) => (
+                "503 Service Unavailable",
+                "application/json",
+                br#"{"error":"paired snapshot unavailable"}"#,
             ),
             Err(Problem::ExistingSession) => (
                 "409 Conflict",

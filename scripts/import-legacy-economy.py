@@ -484,6 +484,103 @@ def projection(doc):
     return out
 
 
+PAIRED_WORLD_FIELDS = set((
+    "activeMod admissionWaiting arrays businessCash capacity capacityOverrides causalEvents causalSeq "
+    "centralDistressCycles centralSuspended closedRoads commandReceipts dissolvedFirms "
+    "eastDistressCycles eastSuspended eastWageArrears eastWageCursor essentialAidSpent events "
+    "externalRevenue extraMarketAccounts farmStock farmYield food foodAidSpent foodPrice foodRescueSpent "
+    "householdTransfers householdTrust lastEconomyAt ledger ledgerSeq legacyWageArrears legacyWageCursor "
+    "liquidatingFirms liquidationLosses medicine modName paused playerX playerY production publicBudgetDay "
+    "routesBuilt runningCosts sales seed serviceWaiting speed supplyBlockedPeriods supplyCause "
+    "taxDay taxRevenue temperature tickCount time treasury treated v wageRemainders wagesPaid weather"
+).split())
+
+
+def paired_cash_frame(doc, base):
+    require_native_seed_receipt_handoff(doc)
+    known_world_shape(doc, 3)
+    if not doc.keys() <= PAIRED_WORLD_FIELDS:
+        raise ValueError("paired cash seed refuses unknown World fields")
+    extra = sequence(doc.get("extraMarketAccounts", []), "extraMarketAccounts", 1)
+    if len(extra) != 1 or set(obj(extra[0], "East market")) != {"id", "cash", "stock", "price"}:
+        raise ValueError("paired cash seed needs the exact Central and East market account shapes")
+    if extra[0]["id"] != "market-east":
+        raise ValueError("paired cash seed needs an explicit East market account")
+
+    for field in ("sales", "wagesPaid", "ledgerSeq", "treasury", "externalRevenue", "runningCosts",
+                  "taxRevenue", "taxDay", "publicBudgetDay", "householdTransfers", "foodAidSpent",
+                  "foodRescueSpent", "centralDistressCycles", "eastDistressCycles", "production", "treated"):
+        if uint(doc[field], field):
+            raise ValueError(f"paired cash seed cannot reconstruct nonzero historical {field}")
+    aid = sequence(doc["essentialAidSpent"], "essentialAidSpent", 2)
+    if (len(aid) != 2 or any(uint(amount, "essential aid amount") for amount in aid)
+            or doc["businessCash"][2] != 0):
+        raise ValueError("paired cash seed cannot carry public aid or Clinic cash")
+    for field in ("ledger", "liquidatingFirms", "dissolvedFirms", "liquidationLosses",
+                  "wageRemainders", "admissionWaiting", "serviceWaiting"):
+        if doc[field] != []:
+            raise ValueError(f"paired cash seed cannot carry historical {field}")
+    if (doc["centralSuspended"] is not False or doc["eastSuspended"] is not False
+            or doc["modName"] != "" or doc["activeMod"] is not None
+            or doc["paused"] is not False or type(doc["speed"]) is not int or doc["speed"] != 1):
+        raise ValueError("paired cash seed refuses suspension, mods, pause or nondefault playback")
+    if type(doc["farmYield"]) not in (int, float) or doc["farmYield"] != 1:
+        raise ValueError("paired cash seed cannot carry a modified farm yield")
+
+    count = uint(doc["capacity"], "capacity")
+    time = uint(doc["time"], "time")
+    last = uint(doc["lastEconomyAt"], "lastEconomyAt")
+    if not 0 <= time - last < 300 or time >= 86_400:
+        raise ValueError("paired cash seed needs an integral first-day market phase with no missed period")
+    blocked = uint(doc["supplyBlockedPeriods"], "supplyBlockedPeriods")
+    raw_cursors = sequence(doc["legacyWageCursor"], "legacyWageCursor", 4)
+    if len(raw_cursors) != 4:
+        raise ValueError("paired cash seed requires the complete historical wage cursor row")
+    cursors = [uint(x, "legacy wage cursor") for x in raw_cursors]
+    east_cursor = uint(doc["eastWageCursor"], "eastWageCursor")
+    if cursors[:3] != [0, 0, 0] or cursors[3] >= count or east_cursor >= count:
+        raise ValueError("paired cash seed cannot carry unowned or out-of-range wage cursors")
+    for key, _ in doc["legacyWageArrears"]:
+        if uint(key, "legacy wage claim key") // count != 3:
+            raise ValueError("paired cash seed refuses claims owned by a nonmarket debtor")
+
+    place_bits = {"farm": 1, "market": 2, "market-east": 4}
+    open_bits = 7
+    for row in sequence(doc["capacityOverrides"], "capacityOverrides", 3):
+        if not isinstance(row, list) or len(row) != 2 or type(row[0]) is not str:
+            raise ValueError("invalid paired cash capacity override row")
+        bit = place_bits.get(row[0])
+        if bit is None or not open_bits & bit or uint(row[1], "closure capacity") != 0:
+            raise ValueError("paired cash seed only supports unique administrative zero-capacity closures")
+        open_bits &= ~bit
+
+    cols = doc["arrays"]
+    assignments = bytearray()
+    allowed = {(0, 0): 0, (1, 1): 1, (4, 4): 1, (2, 2): 2, (3, 3): 3, (3, 5): 5}
+    for slot, (person, job, employer, work, activity) in enumerate(zip(
+            cols["agentIds"], cols["jobs"], cols["employer"], cols["workSeconds"], cols["activity"])):
+        if uint(person, "paired resident ID") != slot + 1:
+            raise ValueError("paired cash seed requires stable ordered historical resident IDs")
+        if work != 0 or uint(activity, "resident activity") not in (0, 2, 3, 4, 5, 6):
+            raise ValueError("paired cash seed cannot carry active or unposted work")
+        payer = allowed.get((uint(job, "resident job"), uint(employer, "resident employer")))
+        if payer is None:
+            raise ValueError("paired cash seed refuses a mismatched job and debtor")
+        assignments.append(payer)
+
+    roads = [uint(key, "closed road key") for key in sequence(doc["closedRoads"], "closedRoads", 15)]
+    if len(set(roads)) != len(roads) or any(key >= 14 * 14 for key in roads):
+        raise ValueError("paired cash seed refuses an invalid or duplicate closed road key")
+    frame = bytearray(b"SMEV3D01")
+    frame.extend(struct.pack("<I", len(base)))
+    frame.extend(base)
+    frame.extend(struct.pack("<5QBB", last, time, blocked, cursors[3], east_cursor, open_bits, len(roads)))
+    for road in roads:
+        frame.extend(struct.pack("<H", road))
+    frame.extend(assignments)
+    return frame
+
+
 def joined_saved_time(doc):
     value = doc["time"]
     if type(value) not in (int, float) or not 0 <= value <= MAX_JOINED_TIME:
@@ -831,6 +928,8 @@ def main():
                        help="classify a historical file and its local recovery disposition without replay")
     parser.add_argument("--browser-slot-value", action="store_true",
                         help="declare that the selected file is the raw historical browser slot value")
+    modes.add_argument("--seed-paired-cash", type=Path, metavar="NEW",
+                       help="seed the native Central and East cash stage, not World")
     modes.add_argument("--seed-east", type=Path, metavar="NEW", help="create a fresh East native checkpoint")
     modes.add_argument("--advance-east", type=Path, metavar="NEW", help="advance an East checkpoint into a new file")
     modes.add_argument("--seed-regional-town", type=Path, metavar="NEW",
@@ -843,7 +942,7 @@ def main():
                         help="explicitly verify a known pending-compaction phase")
     parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE",
                         help="verify the already published successor using an exact retained predecessor copy")
-    parser.add_argument("--known-layout", choices=("v0.4.126-central",),
+    parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash"),
                         help="confirm the original unmodified Central layout for a joined seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
     modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
@@ -872,8 +971,14 @@ def main():
         parser.error("--engine is required for native importer modes")
     if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
-    if bool(options.seed_regional_town or options.check_regional_town) != bool(options.known_layout):
-        parser.error("joined seed or diagnostic requires --known-layout v0.4.126-central")
+    if options.seed_paired_cash:
+        if options.known_layout != "v0.4.126-paired-cash":
+            parser.error("--seed-paired-cash requires --known-layout v0.4.126-paired-cash")
+    elif options.seed_regional_town or options.check_regional_town:
+        if options.known_layout != "v0.4.126-central":
+            parser.error("joined seed or diagnostic requires --known-layout v0.4.126-central")
+    elif options.known_layout is not None:
+        parser.error("--known-layout requires a supported seed or diagnostic mode")
     if options.legacy_compaction_predecessor is not None and options.legacy_compaction_intent is None:
         parser.error("--legacy-compaction-predecessor requires --legacy-compaction-intent")
     if options.legacy_compaction_intent is not None and options.legacy_journal is None:
@@ -913,9 +1018,12 @@ def main():
         data, _ = historical_source(options.save, options.legacy_journal,
                                     options.legacy_compaction_intent, options.legacy_compaction_predecessor)
         document = parse_save(data)
-        if options.seed_east or options.seed_regional_town or options.seed_regional:
+        if options.seed_east or options.seed_regional_town or options.seed_regional or options.seed_paired_cash:
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
+        if options.seed_paired_cash:
+            return subprocess.run([engine, "seed-paired-cash", str(options.seed_paired_cash)],
+                                  input=paired_cash_frame(document, frame), check=False).returncode
         if options.seed_east:
             return subprocess.run([engine, "seed-east", str(options.seed_east)],
                                   input=continuation(document, frame), check=False).returncode

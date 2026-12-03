@@ -155,3 +155,130 @@ fn inspector_refuses_foreign_and_unpublished_records_and_does_not_change_them() 
     );
     assert_eq!(std::fs::read(&orphan).unwrap(), bytes);
 }
+
+#[test]
+fn actual_walkthrough_detours_moves_to_both_outlets_and_replays_economy_without_nav_restart() {
+    use simumonde_agents::mobility::geography::HistoricalLayout;
+    let dir = Temp::new("travel");
+    let path = dir.0.join("travel.state");
+    let output = invoke(&[OsStr::new("travel"), path.as_os_str()]);
+    let trace = String::from_utf8(output.stderr.clone()).unwrap();
+    let rows = successful(output);
+
+    // Check route observations from the archived layout, not merely the
+    // displayed financial outcome. The accepted arrivals also have finished
+    // native route cursors and actual coordinates within the correct lots.
+    let route_rows = include_str!("../../../fixtures/historical-place-dispatch-v0.4.126.tsv");
+    for (archived, emitted) in [
+        ("central", "central-open"),
+        ("east", "east-open"),
+        ("east-detour", "east-detour"),
+        ("reopened-east", "east-reopened-detour"),
+    ] {
+        let line = route_rows
+            .lines()
+            .find(|line| line.starts_with(&format!("{archived}\t")))
+            .unwrap();
+        let nodes = line.split('\t').nth(3).unwrap();
+        assert!(
+            trace
+                .lines()
+                .any(|line| line == format!("route\t{emitted}\t{nodes}"))
+        );
+    }
+    assert!(
+        trace
+            .lines()
+            .any(|line| line == "dispatch-refused\teast-isolated")
+    );
+    for (label, lot) in [("central", "market"), ("east", "market-east")] {
+        let line = trace
+            .lines()
+            .find(|line| line.starts_with(&format!("arrival\t{label}\t")))
+            .unwrap();
+        let values: Vec<&str> = line.split('\t').collect();
+        let at = [
+            values[2].parse::<f64>().unwrap(),
+            values[3].parse::<f64>().unwrap(),
+        ];
+        let place = HistoricalLayout::EastMarket
+            .places()
+            .iter()
+            .find(|place| place.id == lot)
+            .unwrap();
+        assert!(place.rectangle.contains(at), "{label} arrived at {at:?}");
+        assert_eq!(values[4], values[5]);
+        assert!(values[5].parse::<u8>().unwrap() > 0);
+    }
+
+    let isolated = rows
+        .lines()
+        .find(|line| line.starts_with("isolated-harvest\t"))
+        .unwrap();
+    let resumed = rows
+        .lines()
+        .find(|line| line.starts_with("resumed-economy\t"))
+        .unwrap();
+    assert_eq!(
+        isolated.split_once('\t').unwrap().1,
+        resumed.split_once('\t').unwrap().1
+    );
+    let reopened: Vec<&str> = rows
+        .lines()
+        .find(|line| line.starts_with("reopened-freight\t"))
+        .unwrap()
+        .split('\t')
+        .collect();
+    assert_eq!(
+        &reopened[3..],
+        [
+            "1", "1", "0", "2", "8", "2", "4", "0", "40", "0", "0", "0", "0"
+        ]
+    );
+
+    let result = PairedMarketFile::open(&path).unwrap();
+    let saved = result.snapshot();
+    assert_eq!(saved.phase.last_period, 29_400);
+    assert_eq!(saved.payroll.wallets, [16, 16]);
+    assert_eq!(
+        saved.markets.map(|m| (m.cash, m.sales, m.stock)),
+        [(4, 1, 1), (12, 1, 1)]
+    );
+    assert_eq!(saved.farm.cash, 4);
+    assert_eq!(result.farm_production().unwrap().total_produced, 4);
+    assert_eq!(result.customers().unwrap().hunger(), &[48, 48]);
+    assert_eq!(saved.closures.closed_edges, [(1, 2)]);
+
+    let bytes = std::fs::read(&path).unwrap();
+    let direct = dir.0.join("direct");
+    let alternative = successful(invoke(&[
+        OsStr::new("travel"),
+        direct.as_os_str(),
+        OsStr::new("--uninterrupted"),
+    ]));
+    assert!(
+        !alternative
+            .lines()
+            .any(|line| line.starts_with("resumed-economy\t"))
+    );
+    assert_eq!(std::fs::read(&direct).unwrap(), bytes);
+    let inspected = successful(invoke(&[OsStr::new("inspect"), path.as_os_str()]));
+    let completion = rows
+        .lines()
+        .find(|line| line.starts_with("arrivals-complete\t"))
+        .unwrap();
+    assert_eq!(
+        inspected
+            .lines()
+            .nth(1)
+            .unwrap()
+            .split_once('\t')
+            .unwrap()
+            .1,
+        completion.split_once('\t').unwrap().1,
+    );
+    let refused = invoke(&[OsStr::new("travel"), path.as_os_str()]);
+    assert!(!refused.status.success());
+    assert!(refused.stdout.is_empty());
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+}

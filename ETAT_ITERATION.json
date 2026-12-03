@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 192,
+  "iteration": 194,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M06-native-command-checkpoint",
+  "rust_candidate": "M06-native-command-session",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 140,
+  "rust_tests_passed_per_platform": 144,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47035669358,
-  "rust_validated_head": "dfb8e1af061803c9be0ecd267f4ba0ea158a4252",
-  "rust_merge_commit": "dfb8e1af061803c9be0ecd267f4ba0ea158a4252",
+  "rust_ci_run": 47044160666,
+  "rust_validated_head": "d26308f5bf305a19ab6b029889e55ca73281e2a0",
+  "rust_merge_commit": "d26308f5bf305a19ab6b029889e55ca73281e2a0",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 9,
-      "partial": 90,
-      "unassessed": 221,
+      "partial": 92,
+      "unassessed": 219,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -105,5 +105,5 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 47035669358; isolated-profile reruns are excluded."
+  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 47044160666; isolated-profile reruns are excluded."
 }

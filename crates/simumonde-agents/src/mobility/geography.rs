@@ -1,10 +1,11 @@
 //! Observed v0.4.126 geography for navigation without service/economy features.
 
-use super::{MobilityWorld, ScheduleError};
+use super::{Mobility, MobilityWorld, ScheduleError};
 use crate::{
     occupancy::Rectangle,
     road::{RoadError, RoadNetwork, RoadRoute},
 };
+use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HistoricalLayout {
@@ -61,6 +62,34 @@ pub enum HistoricalDispatchError {
     Planning(RoadError),
 }
 
+/// Maximum requests staged by one scheduled-world dispatch transaction.
+pub const MAX_HISTORICAL_DISPATCH_REQUESTS: usize = 256;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HistoricalDispatchRequest<'a> {
+    pub resident_id: u32,
+    pub place_id: &'a str,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoricalBatchDispatchError {
+    Layout,
+    TooManyRequests,
+    DuplicateResident {
+        index: usize,
+    },
+    Trip {
+        index: usize,
+        reason: HistoricalDispatchError,
+    },
+}
+
+struct StagedTrip {
+    slot: usize,
+    goal: [f32; 2],
+    route: RoadRoute,
+}
+
 impl HistoricalLayout {
     fn admission_places(self) -> impl Iterator<Item = (Rectangle, u32)> {
         self.places()
@@ -104,15 +133,66 @@ impl HistoricalLayout {
         resident_id: u32,
         place_id: &str,
     ) -> Result<RoadRoute, HistoricalDispatchError> {
-        use HistoricalDispatchError::{Closed, Layout, Place, Planning, Resident, Unreachable};
         let m = &mut world.mobility;
-        let configured = m.occupancy.configured_places();
-        if !configured
+        self.check_layout(m)?;
+        let trip = self.stage_trip(m, resident_id, place_id)?;
+        m.install_planned_goal(trip.slot, trip.goal, trip.route);
+        Ok(trip.route)
+    }
+
+    /// Install a bounded set of distinct residents' trips at one clock
+    /// boundary. Routes are staged against the same live topology and
+    /// capacity policy, and returned in input order. Any failed request
+    /// leaves every resident's old trip and admissions unchanged.
+    pub fn dispatch_batch(
+        self,
+        world: &mut MobilityWorld,
+        requests: &[HistoricalDispatchRequest<'_>],
+    ) -> Result<Vec<RoadRoute>, HistoricalBatchDispatchError> {
+        use HistoricalBatchDispatchError::{DuplicateResident, Layout, TooManyRequests, Trip};
+        if requests.len() > MAX_HISTORICAL_DISPATCH_REQUESTS {
+            return Err(TooManyRequests);
+        }
+        let m = &mut world.mobility;
+        self.check_layout(m).map_err(|_| Layout)?;
+        let mut staged = Vec::with_capacity(requests.len());
+        let mut seen = BTreeSet::new();
+        for (index, request) in requests.iter().enumerate() {
+            if !seen.insert(request.resident_id) {
+                return Err(DuplicateResident { index });
+            }
+            staged.push(
+                self.stage_trip(m, request.resident_id, request.place_id)
+                    .map_err(|reason| Trip { index, reason })?,
+            );
+        }
+        let mut routes = Vec::with_capacity(staged.len());
+        for trip in staged {
+            m.install_planned_goal(trip.slot, trip.goal, trip.route);
+            routes.push(trip.route);
+        }
+        Ok(routes)
+    }
+
+    fn check_layout(self, m: &Mobility) -> Result<(), HistoricalDispatchError> {
+        if m.occupancy
+            .configured_places()
             .map(place_key)
             .eq(self.admission_places().map(place_key))
         {
-            return Err(Layout);
+            Ok(())
+        } else {
+            Err(HistoricalDispatchError::Layout)
         }
+    }
+
+    fn stage_trip(
+        self,
+        m: &Mobility,
+        resident_id: u32,
+        place_id: &str,
+    ) -> Result<StagedTrip, HistoricalDispatchError> {
+        use HistoricalDispatchError::{Closed, Layout, Place, Planning, Resident, Unreachable};
         let place = self
             .places()
             .iter()
@@ -135,8 +215,7 @@ impl HistoricalLayout {
         if route.count == 255 {
             return Err(Unreachable);
         }
-        m.install_planned_goal(slot, goal, route);
-        Ok(route)
+        Ok(StagedTrip { slot, goal, route })
     }
 }
 
@@ -325,6 +404,161 @@ mod tests {
         ));
         let expected = include_str!("../../../../fixtures/historical-place-dispatch-v0.4.126.tsv");
         assert_eq!(actual, expected.lines().skip(1).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn simultaneous_regional_dispatch_matches_live_detours_and_checkpoint_continuation() {
+        let map = HistoricalLayout::EastMarket;
+        let mut world = map.create_world(2, 1).unwrap();
+        let mut setup = world.navigation_checkpoint();
+        setup.observer = [700.0, 860.0];
+        for (row, y) in setup.agents.iter_mut().zip([1030.0, 690.0]) {
+            row.position = [700.0, y];
+            row.goal = row.position;
+            row.route_count = 0;
+            row.route_cursor = 0;
+        }
+        world.restore_navigation_checkpoint(&setup).unwrap();
+        let central = HistoricalDispatchRequest {
+            resident_id: 1,
+            place_id: "market",
+        };
+        let east = HistoricalDispatchRequest {
+            resident_id: 2,
+            place_id: "market-east",
+        };
+        let mut actual = Vec::new();
+        let mut capture = |phase: &str, w: &MobilityWorld| {
+            let state = w.navigation_checkpoint();
+            for row in state.agents {
+                let route = if row.route_count == 0 {
+                    "-".to_owned()
+                } else {
+                    row.route_nodes[..usize::from(row.route_count)]
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>()
+                        .join(",")
+                };
+                actual.push(format!(
+                    "{phase}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{route}",
+                    row.id,
+                    state.tick,
+                    state.time,
+                    row.goal[0],
+                    row.goal[1],
+                    row.position[0],
+                    row.position[1],
+                    row.route_cursor
+                ));
+            }
+        };
+        let mut isolated = map.create_world(2, 2).unwrap();
+        isolated.restore_navigation_checkpoint(&setup).unwrap();
+        // Keep the first origin connected while isolating the second origin
+        // at node 1. Its rejection must not publish the first valid trip.
+        for (a, b) in [(0, 1), (1, 2), (1, 6), (1, 10)] {
+            isolated.set_road_closed(a, b, true).unwrap();
+        }
+        let before = isolated.navigation_state_bytes().unwrap();
+        assert_eq!(
+            map.dispatch_batch(&mut isolated, &[central, east]),
+            Err(HistoricalBatchDispatchError::Trip {
+                index: 1,
+                reason: HistoricalDispatchError::Unreachable,
+            })
+        );
+        assert_eq!(isolated.navigation_state_bytes().unwrap(), before);
+        let first = map.dispatch_batch(&mut world, &[central, east]).unwrap();
+        assert_eq!([first[0].count, first[1].count], [0, 3]);
+        capture("open", &world);
+        world.set_road_closed(2, 3, true).unwrap();
+        // Reversed input order must still return Eastern then Central.
+        let detour = map.dispatch_batch(&mut world, &[east, central]).unwrap();
+        assert_eq!([detour[0].count, detour[1].count], [5, 2]);
+        capture("detour", &world);
+
+        world.step(0.5, 8.0).unwrap();
+        capture("first", &world);
+        let temp = Scratch::new();
+        let path = temp.0.join("simultaneous.bin");
+        world.save_navigation_file(&path).unwrap();
+        let mut resumed = map.create_world(2, 98).unwrap();
+        resumed.recover_navigation_file(&path).unwrap();
+        assert_eq!(
+            resumed.step(0.5, 8.0).unwrap(),
+            world.step(0.5, 8.0).unwrap()
+        );
+        assert_eq!(
+            resumed.navigation_state_bytes().unwrap(),
+            world.navigation_state_bytes().unwrap()
+        );
+        capture("second", &resumed);
+        let fixture =
+            include_str!("../../../../fixtures/historical-simultaneous-dispatch-v0.4.126.tsv");
+        assert_eq!(actual, fixture.lines().skip(1).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn late_failed_dispatch_preserves_existing_live_admission_and_both_trips() {
+        use HistoricalBatchDispatchError::{DuplicateResident, TooManyRequests, Trip};
+        let map = HistoricalLayout::EastMarket;
+        let mut world = map.create_world(2, 1).unwrap();
+        let mut setup = world.navigation_checkpoint();
+        setup.observer = [829.0, 870.0];
+        setup.agents[0].position = [829.0, 870.0];
+        setup.agents[0].goal = [845.0, 870.0];
+        setup.agents[1].position = [850.0, 890.0];
+        setup.agents[1].goal = [850.0, 890.0];
+        for row in &mut setup.agents {
+            row.route_count = 0;
+            row.route_cursor = 0;
+        }
+        world.restore_navigation_checkpoint(&setup).unwrap();
+        let central = map.admission_index("market").unwrap();
+        let east = map.admission_index("market-east").unwrap();
+        world.set_building_limit(central, 1).unwrap();
+        world.step(0.1, 1.0).unwrap();
+        assert!(world.mobility().occupancy().has_waiting(0));
+        world.set_building_limit(east, 0).unwrap();
+
+        let park = HistoricalDispatchRequest {
+            resident_id: 1,
+            place_id: "park",
+        };
+        let late_east = HistoricalDispatchRequest {
+            resident_id: 2,
+            place_id: "market-east",
+        };
+        let before = world.navigation_state_bytes().unwrap();
+        assert_eq!(
+            map.dispatch_batch(&mut world, &[park, late_east]),
+            Err(Trip {
+                index: 1,
+                reason: HistoricalDispatchError::Closed
+            })
+        );
+        assert_eq!(
+            map.dispatch_batch(&mut world, &[park, park]),
+            Err(DuplicateResident { index: 1 })
+        );
+        let oversized = [park; MAX_HISTORICAL_DISPATCH_REQUESTS + 1];
+        assert_eq!(
+            map.dispatch_batch(&mut world, &oversized),
+            Err(TooManyRequests)
+        );
+        assert_eq!(world.navigation_state_bytes().unwrap(), before);
+        assert!(world.mobility().occupancy().has_waiting(0));
+
+        world.reset_building_limit(east).unwrap();
+        assert_eq!(
+            map.dispatch_batch(&mut world, &[park, late_east])
+                .unwrap()
+                .len(),
+            2
+        );
+        assert!(!world.mobility().occupancy().has_waiting(0));
+        assert_eq!(world.mobility().population().goal_x()[1], 1895.0);
     }
 
     #[test]

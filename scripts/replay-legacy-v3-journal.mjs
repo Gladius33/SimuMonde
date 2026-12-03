@@ -56,6 +56,19 @@ function boundedTree(value, depth = 0) {
   }
 }
 
+function receiptEnvelope(value) {
+  assert(Array.isArray(value) && value.length <= 1024,
+    'legacy journal has an invalid receipt envelope');
+  const seen = new Set();
+  for (const row of value) {
+    assert(Array.isArray(row) && row.length === 3 &&
+      typeof row[0] === 'string' && /^[a-zA-Z0-9_-]{16,128}$/.test(row[0]) &&
+      !seen.has(row[0]) && typeof row[1] === 'string' && HEX.test(row[1]) &&
+      object(row[2]) && row[2].ok === true, 'legacy journal has an invalid receipt envelope');
+    seen.add(row[0]);
+  }
+}
+
 function columnLength(field, capacity) {
   return field === 'routeNodes' ? 12 * capacity : capacity;
 }
@@ -65,6 +78,7 @@ function validateBase(state) {
   assert(Object.keys(state).every(field => field === 'arrays' || FIELDS.has(field)),
     'legacy journal base has an unsupported field');
   assert(keys(state.arrays, [...ARRAYS]), 'legacy journal base has an unsupported array inventory');
+  if (Object.hasOwn(state, 'commandReceipts')) receiptEnvelope(state.commandReceipts);
   for (const field of ARRAYS) {
     const column = state.arrays[field];
     assert(Array.isArray(column) && column.length === columnLength(field, state.capacity) &&
@@ -82,6 +96,15 @@ function apply(state, delta) {
     assert(FIELDS.has(field) && field !== 'v' && field !== 'capacity',
       'legacy journal changes a fixed or unsupported field');
     boundedTree(value);
+    if (field === 'commandReceipts') {
+      const current = state.commandReceipts ?? [];
+      receiptEnvelope(value);
+      // The historical server keeps the same receipt owner for its entire
+      // save chain, including after a World reset; the bounded FIFO can
+      // replace old rows at capacity, never truncate retained history.
+      assert(value.length >= current.length,
+        'legacy journal replaces a shortened receipt envelope');
+    }
     state[field] = value;
   }
   for (const [field, patch] of Object.entries(delta.arrays)) {

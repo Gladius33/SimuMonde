@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 298,
+  "iteration": 358,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,15 +8,15 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 330,
+  "rust_tests_passed_per_platform": 412,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47103054882,
-  "rust_validated_head": "71b01dcbefe304e902d2eb5043b5c99a1de964d0",
-  "rust_merge_commit": "71b01dcbefe304e902d2eb5043b5c99a1de964d0",
+  "rust_ci_run": 47119516180,
+  "rust_validated_head": "ac907263253f061888927d449e8fe4dde4e3955f",
+  "rust_merge_commit": "ac907263253f061888927d449e8fe4dde4e3955f",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -57,8 +57,8 @@
     },
     "historical_tests": {
       "verified": 9,
-      "partial": 121,
-      "unassessed": 190,
+      "partial": 128,
+      "unassessed": 183,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -105,7 +105,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 47103054882; isolated-profile reruns are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 47119516180; isolated-profile reruns are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -114,12 +114,15 @@
     "failed": 0
   },
   "native_browser_smoke": {
-    "scope": "three targeted Linux Chromium scenarios for native Rust movement, joined payroll and remote road closure, not historical renderer parity",
-    "passed": 3,
+    "scope": "six targeted Linux Chromium scripts for native Rust movement, joined payroll, road closure, population, speed and pause; not historical renderer parity",
+    "passed": 6,
     "runners": [
       "scripts/verify-native-navigation-browser.py",
       "scripts/verify-native-joined-http-browser.py",
-      "scripts/verify-native-road-browser.py"
+      "scripts/verify-native-road-browser.py",
+      "scripts/verify-native-population-browser.py",
+      "scripts/verify-native-speed-browser.py",
+      "scripts/verify-native-pause-browser.py"
     ]
   }
 }

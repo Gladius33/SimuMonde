@@ -3,7 +3,7 @@ id	status	evidence	title
 2	partial	crates/simumonde-agents/tests/payroll_closure.rs#invalid_later_work_and_overflow_never_clear_earlier_credits	closure isolates employers and preserves work on overflow
 3	partial	crates/simumonde-agents/tests/payroll_closure.rs#closing_selected_workers_accrues_units_once_without_moving_cash	close and reopen between cycles settles once without moving cash
 4	unassessed	-	restoration does not settle old closed workplace until economic cycle
-5	unassessed	-	clock commits economic boundary without periodic autosave
+5	partial	crates/simumonde-agents/src/mobility/regional_economy.rs#regional_stock_and_paid_wallet_fund_same_scheduled_central_sale	clock commits economic boundary without periodic autosave
 6	unassessed	-	economic commit failure blocks HTTP and stops clock
 7	unassessed	-	four simulated days: autonomous wages, purchases, care and monetary balance
 8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace;crates/simumonde-agents/src/wage.rs#work_batch_is_atomic_on_overflow;crates/simumonde-agents/src/work.rs#sparse_batch_preserves_order_and_untouched_columns	distant worker accounts for multiple completed wage periods
@@ -16,7 +16,7 @@ id	status	evidence	title
 15	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	blocked final approach cannot earn fractional arrival credit
 16	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	fractional arrival credit survives JSON v3 round trip
 17	unassessed	-	closed workplace redirects even unreachable workers and converts earned fraction to debt
-18	unassessed	-	periodic production and wholesale deliveries respect closures after restore
+18	partial	crates/simumonde-agents/src/mobility/regional_household_file.rs#actual_central_arrival_observes_post_restart_procurement_and_payroll_once	periodic production and wholesale deliveries respect closures after restore
 19	unassessed	-	eligible commercial outlet enters irreversible liquidation without monetary mutation
 20	unassessed	-	last outlet, administrative closure, temporary distress and remaining assets are protected
 21	unassessed	-	economic cycle initiates liquidation after recovery opportunities
@@ -66,10 +66,10 @@ id	status	evidence	title
 65	unassessed	-	claim overflow preserves accrued work
 66	unassessed	-	economic batch scans once and maintains counts through employment changes
 67	unassessed	-	public array edits and restored saves never reuse stale counts; exception clears cache
-68	unassessed	-	employment transition protects accrued work and retains former employer claims
+68	partial	crates/simumonde-agents/src/mobility/town_home.rs#archived_ordinary_job_release_returns_home_after_town_reopen	employment transition protects accrued work and retains former employer claims
 69	unassessed	-	solvency agrees with independent reserves after mutations and restore
 70	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages;crates/simumonde-agents/src/wage.rs#workers_share_cash_and_subsidy_budget	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
-71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
+71	partial	crates/simumonde-agents/tests/reference_essential_funding.rs#archived_essential_funding_respects_closure_and_pays_from_the_real_debtor	essential arrears funding respects closures, treasury reserve and separate budgets
 72	partial	crates/simumonde-agents/src/food_queue.rs#household_and_targeted_aid_preserve_cash	aide alimentaire ciblée, ménage prioritaire et conservation
 73	partial	crates/simumonde-agents/src/food_queue.rs#invalid_purchase_is_atomic_and_service_has_hunger_floor	refus atomique, plafond, réserve et ancienne sauvegarde
 74	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#legacy_open_restock_resume_and_exact_restart_share_observed_cash_transfers	emergency alternative is funded once, preserves treasury floor and survives restore
@@ -89,7 +89,7 @@ id	status	evidence	title
 88	unassessed	-	independent firm rotation survives save and preserves money
 89	unassessed	-	legacy fair allocation caps saturated wallets and validates cursor
 90	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	legacy firms retain unpaid wages and settle from own cash
-91	unassessed	-	historical saves and malformed claims
+91	partial	scripts/tests/test_import_legacy_economy.py#test_missing_duplicate_capacity_shape_range_and_unsupported_rejected	historical saves and malformed claims
 92	unassessed	-	acknowledged positive write-off survives SIGKILL of actual backend
 93	unassessed	-	real filesystem write failure blocks acknowledgements and subsequent saves
 94	unassessed	-	explicit save failure returns 503 and prevents further commands
@@ -98,7 +98,7 @@ id	status	evidence	title
 97	unassessed	-	clinic medicine is counted as an asset
 98	unassessed	-	positive write-off HTTP is durable without explicit save and report survives restart
 99	unassessed	-	liquidation inventory includes former workers and unbooked time without mutation
-100	unassessed	-	eastern inventory remains separate from central market
+100	partial	crates/simumonde-agents/tests/town_cli.rs#actual_town_restarts_with_workplace_closure_and_both_market_sales	eastern inventory remains separate from central market
 101	unassessed	-	liquidation lock persists, prevents reopening and recruitment, retains estate
 102	unassessed	-	legacy saves remain reopenable; malformed liquidation states rejected
 103	unassessed	-	explicit losses preserve creditor history and money through radiation and reload
@@ -144,7 +144,7 @@ id	status	evidence	title
 143	partial	crates/simumonde-agents/tests/farm_mod.rs#disk_recovery_preserves_active_identity_and_continues_actual_farm_output	save roundtrip and legacy migration
 144	unassessed	-	HTTP mod contract
 145	unassessed	-	physical east market selected autonomously and independently serves arrivals
-146	unassessed	-	closure redirects hungry agent and survives save restoration
+146	partial	crates/simumonde-agents/tests/town_cli.rs#single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_after_restart	closure redirects hungry agent and survives save restoration
 147	unassessed	-	legacy world retains original geometry; second market has independent service throughput
 148	unassessed	-	graphe routier : chemins continus, reproductibles, copie indépendante
 149	unassessed	-	long trajet domicile-travail : route compacte, sans téléportation ni recalcul permanent

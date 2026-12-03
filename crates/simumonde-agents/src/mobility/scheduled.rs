@@ -108,6 +108,16 @@ pub struct HouseholdFoodService<'a> {
     pub aid: &'a mut crate::food_queue::FoodAid,
 }
 
+/// Read-only inputs for the historical central/east market decision slice.
+/// Supply the primary market first; exactly equal scores keep that market.
+#[cfg(feature = "legacy-full")]
+#[derive(Debug, Clone, Copy)]
+pub struct HouseholdMarketOffer {
+    pub building: usize,
+    pub stock: u64,
+    pub price: u16,
+}
+
 /// Owns the population, grid, admission queues and logical clock.
 /// No services, autonomous decisions or needs are executed by this stage.
 pub struct MobilityWorld {
@@ -487,6 +497,110 @@ impl MobilityWorld {
         )?;
         *cancelled_food = cancelled;
         Ok(stats)
+    }
+
+    /// Advance scheduled decisions and motion using two real market options.
+    /// The offers bind prices and stock to owned building geometry/capacity.
+    /// The live roads, household wallet/bond and aid balance determine which
+    /// food goals are possible before the urgency and activity-selection gates.
+    /// This step does not purchase and does not mutate aid or a food queue.
+    #[cfg(feature = "legacy-full")]
+    pub fn step_with_household_market_choices(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        offers: [HouseholdMarketOffer; 2],
+        aid: &crate::food_queue::FoodAid,
+        cancelled_food: &mut Vec<usize>,
+    ) -> Result<MobilityTick, ScheduleError> {
+        use crate::decision_transaction::Place;
+        if offers[0].building == offers[1].building
+            || offers.iter().any(|offer| offer.price == 0)
+            || aid.spent > 120
+        {
+            return Err(ScheduleError::FoodVisitInput);
+        }
+        let m = &self.mobility;
+        if frames.len() != m.population.count() {
+            return Err(ScheduleError::DecisionInput);
+        }
+        let market = |offer: HouseholdMarketOffer| {
+            let (r, _) = m.occupancy.configured_places().nth(offer.building)?;
+            let place = Place {
+                x: r.x,
+                y: r.y,
+                width: r.width,
+                height: r.height,
+            };
+            if !place.valid() {
+                return None;
+            }
+            Some((
+                r,
+                place,
+                m.occupancy.building_load(offer.building)?.capacity > 0,
+            ))
+        };
+        let markets = [
+            market(offers[0]).ok_or(ScheduleError::FoodVisitInput)?,
+            market(offers[1]).ok_or(ScheduleError::FoodVisitInput)?,
+        ];
+        let p = &m.population;
+        let mut derived = frames.to_vec();
+        for (slot, f) in derived.iter_mut().enumerate() {
+            let position = [f64::from(p.x[slot]), f64::from(p.y[slot])];
+            let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
+            let current = usize::from(markets[1].0.contains(goal));
+            let funding = |price: u16, stocked_and_open: bool| {
+                let partner_wallet = p
+                    .household_partner(slot)
+                    .filter(|_| p.household_bond(slot).is_some_and(|bond| bond >= 30))
+                    .map_or(0, |partner| u64::from(p.wallet[partner]));
+                let deficit =
+                    u64::from(price).saturating_sub(u64::from(p.wallet[slot]) + partner_wallet);
+                deficit == 0
+                    || (stocked_and_open
+                        && p.hunger[slot] >= 90
+                        && deficit <= 120 - aid.spent
+                        && deficit <= aid.treasury.saturating_sub(120))
+            };
+            let score = |index: usize| {
+                let (r, _, open) = markets[index];
+                let offer = offers[index];
+                if !open || offer.stock == 0 || !funding(offer.price, true) {
+                    return None;
+                }
+                let center = [r.x + r.width / 2.0, r.y + r.height / 2.0];
+                if m.road.any_closed()
+                    && !m
+                        .road
+                        .plan_path(position, center)
+                        .is_ok_and(|path| !path.is_empty())
+                {
+                    return None;
+                }
+                Some(
+                    (position[0] - center[0]).hypot(position[1] - center[1])
+                        + 50.0 * f64::from(offer.price),
+                )
+            };
+            let selected = match (score(0), score(1)) {
+                (Some(a), Some(b)) => Some(usize::from(b < a)),
+                (Some(_), None) => Some(0),
+                (None, Some(_)) => Some(1),
+                (None, None) => None,
+            };
+            f.current_market = markets[current].1;
+            f.market_open = markets[current].2;
+            f.market_has_stock = offers[current].stock > 0;
+            f.market_accessible =
+                funding(offers[current].price, f.market_has_stock && f.market_open);
+            f.places.alternative_market_exists = true;
+            f.places.selected_market_changed = selected.is_some_and(|index| index != current);
+            f.places.food = selected.map(|index| markets[index].1);
+        }
+        self.step_with_decisions(real_seconds, speed, &derived, cancelled_food)
     }
 
     /// Advance the normal decisions, travel and needs tick, then serve at most
@@ -1376,5 +1490,164 @@ mod household_food_queue_tests {
             assert!(result.served.is_empty() && queue.waiting().is_empty());
             assert_eq!((market, aid), (unchanged.0, unchanged.1));
         }
+    }
+}
+
+#[cfg(all(test, feature = "legacy-full"))]
+mod household_market_choice_tests {
+    use super::*;
+    use crate::decision::Activity;
+    use crate::decision_transaction::{DecisionPlaces, Place};
+    use crate::food_queue::FoodAid;
+
+    #[test]
+    fn v04126_household_market_choice_changes_the_real_scheduled_route() {
+        let central = Rectangle {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let east = Rectangle {
+            x: 1800.0,
+            y: 780.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let park = Place {
+            x: 950.0,
+            y: 265.0,
+            width: 205.0,
+            height: 160.0,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: None,
+                park,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: park,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        let fixture = include_str!("../../../../fixtures/household-market-choice-v0.4.126.tsv");
+        for row in fixture.lines().skip(1) {
+            let (case, expected) = row.split_once('\t').unwrap();
+            let expected: Vec<f64> = expected
+                .split('\t')
+                .map(|col| col.parse().unwrap())
+                .collect();
+            let isolated = case == "isolated";
+            let empty = case == "empty-central";
+            let mut road = RoadNetwork::default();
+            if isolated {
+                road.set_closed(1, 10, true).unwrap();
+            }
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            let [x, y] = if isolated {
+                [700.0, 0.0]
+            } else {
+                [1410.0, 875.0]
+            };
+            p.x.copy_from_slice(&[x, 100.0]);
+            p.y.copy_from_slice(&[y, 100.0]);
+            p.goal_x.copy_from_slice(&[x, 100.0]);
+            p.goal_y.copy_from_slice(&[y, 100.0]);
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.activity.fill(Activity::Rest as u8);
+            if empty {
+                p.activity[0] = Activity::Food as u8;
+            }
+            p.hunger[0] = match case {
+                "not-urgent" => 85,
+                "due-food" => 75,
+                _ => 86,
+            };
+            p.hunger[1] = 0;
+            p.jobs.fill(0);
+            p.health.fill(100);
+            p.energy.fill(60);
+            p.social.fill(20);
+            p.wallet.copy_from_slice(&[0, 5]);
+            p.next_decision.fill(29_800.0);
+            if matches!(case, "weak" | "isolated" | "due-food") {
+                p.next_decision[0] = 28_800.0;
+            }
+            if case == "weak" {
+                p.adjust_household_bond(0, -31);
+            }
+            let mobility = Mobility::new(p, road, &[(central, 20), (east, 20)]).unwrap();
+            let mut world = MobilityWorld::from_initial_mobility(mobility);
+            world.set_observer([f64::from(x), f64::from(y)]).unwrap();
+            if case == "closed-east" {
+                world.set_building_limit(1, 0).unwrap();
+            }
+            let offers = [
+                HouseholdMarketOffer {
+                    building: 0,
+                    stock: if empty { 0 } else { 10 },
+                    price: if matches!(case, "cheap-east" | "closed-east") {
+                        4
+                    } else {
+                        3
+                    },
+                },
+                HouseholdMarketOffer {
+                    building: 1,
+                    stock: 10,
+                    price: 3,
+                },
+            ];
+            let aid = FoodAid {
+                treasury: 0,
+                spent: 0,
+                household_transfers: 0,
+            };
+            let mut cancelled = vec![99];
+            assert_eq!(
+                world.step_with_household_market_choices(
+                    0.1,
+                    1.0,
+                    &[frame; 2],
+                    [offers[0]; 2],
+                    &aid,
+                    &mut cancelled
+                ),
+                Err(ScheduleError::FoodVisitInput)
+            );
+            assert_eq!(world.tick(), 0);
+            assert_eq!(cancelled, [99]);
+            world
+                .step_with_household_market_choices(
+                    0.1,
+                    1.0,
+                    &[frame; 2],
+                    offers,
+                    &aid,
+                    &mut cancelled,
+                )
+                .unwrap();
+            let p = world.mobility.population();
+            let observed = [
+                f64::from(p.activity[0]),
+                f64::from(p.goal_x[0]),
+                f64::from(p.goal_y[0]),
+                f64::from(p.x[0]),
+                f64::from(p.y[0]),
+                f64::from(p.route_count[0]),
+                p.next_decision[0],
+            ];
+            assert_eq!(observed.as_slice(), expected, "{case}");
+            assert_eq!(p.wallet(), [0, 5]);
+            assert_eq!(cancelled, if empty { vec![0] } else { vec![] }, "{case}");
+        }
+        assert_eq!(fixture.lines().count(), 9);
     }
 }

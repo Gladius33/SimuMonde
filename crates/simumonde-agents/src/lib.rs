@@ -12,6 +12,8 @@ pub mod decision_transaction;
 #[cfg(any(feature = "physiology", feature = "social"))]
 pub mod driver;
 #[cfg(feature = "economy")]
+pub mod farm_mod;
+#[cfg(feature = "economy")]
 pub mod food_queue;
 #[cfg(feature = "social")]
 pub mod household;

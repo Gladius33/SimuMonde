@@ -138,3 +138,26 @@ fn incompatible_old_files_and_invalid_commands_never_publish() {
     }
     assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
 }
+
+#[test]
+fn explicit_legacy_selector_rejects_demo_layout_even_with_correct_population() {
+    let dir = Temp::new();
+    let demo = dir.0.join("synthetic");
+    let new = dir.0.join("must-not-exist");
+    run("init", &demo, &[]);
+    let native = fs::read(&demo).unwrap();
+    // Matching the resident count is insufficient: this file has a
+    // different configured building capacity and is not an imported layout.
+    for count in ["2", "0", "100001", "+2"] {
+        let rejected = Command::new(env!("CARGO_BIN_EXE_simumonde-regional-town"))
+            .args(["--legacy-central", count, "split"])
+            .arg(&demo)
+            .arg(&new)
+            .arg("1")
+            .output()
+            .unwrap();
+        assert!(!rejected.status.success() && rejected.stdout.is_empty());
+        assert!(!new.exists());
+        assert_eq!(fs::read(&demo).unwrap(), native);
+    }
+}

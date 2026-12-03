@@ -37,6 +37,62 @@ class JoinedTownImport(unittest.TestCase):
             self.assertNotEqual(self.run_seed(source, path, "--known-layout", "v0.4.126-central").returncode, 0)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_cli_continues_imported_seed_across_process_split(self):
+        source = os.environ.get("SIMUMONDE_LEGACY_TOWN_JSON")
+        cli = os.environ.get("SIMUMONDE_REGIONAL_TOWN_BIN")
+        if not source or not cli:
+            self.skipTest("private historical serializer output and regional-town executable required")
+        with tempfile.TemporaryDirectory() as temp:
+            initial, split, direct, unused = (
+                Path(temp) / name for name in ("imported town", "split", "direct", "unused")
+            )
+            for destination in initial, direct:
+                seeded = self.run_seed(source, destination, "--known-layout", "v0.4.126-central")
+                self.assertEqual(seeded.returncode, 0, seeded.stderr)
+                self.assertEqual(json.loads(seeded.stdout)["population"], 4)
+            before = initial.read_bytes()
+
+            def run(*args, prefix=("--legacy-central", "4")):
+                return subprocess.run([cli, *prefix, *args], capture_output=True, timeout=10)
+
+            def ok(*args):
+                result = run(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                return json.loads(result.stdout)
+
+            status = ok("status", initial)
+            self.assertEqual((status["population"], status["tick"], status["treasury"]), (4, 24, 124))
+            self.assertEqual(status["sample_ids"], [1, 2, 3, 4])
+            self.assertEqual(status["wallets"], [102, 0, 35, 47])
+            for prefix in [(), ("--legacy-central", "3"), ("--legacy-central", "100001")]:
+                rejected = run("split", initial, unused, "2", prefix=prefix)
+                self.assertNotEqual(rejected.returncode, 0)
+                self.assertFalse(rejected.stdout)
+                self.assertFalse(unused.exists())
+                self.assertEqual(initial.read_bytes(), before)
+
+            crossed = ok("split", initial, split, "2")
+            self.assertEqual(crossed, ok("advance", direct, "2"))
+            saved = split.read_bytes()
+            self.assertEqual(saved, direct.read_bytes())
+            self.assertEqual(initial.read_bytes(), before)
+            self.assertEqual(crossed["treasury"], 123)
+            self.assertEqual(crossed["central"], {"stock": 9, "cash": 191, "sales": 1})
+            self.assertEqual(crossed["effects"]["served_ids"], [2])
+            self.assertEqual(crossed["served_total"], 1)
+            self.assertEqual(crossed["wages_paid"], [4, 0])
+            self.assertEqual(crossed["sim_time_s"], 86400)
+            self.assertEqual(ok("status", split)["central"], crossed["central"])
+            self.assertEqual(split.read_bytes(), saved)
+            existing = run("split", initial, split, "2")
+            self.assertNotEqual(existing.returncode, 0)
+            self.assertEqual(split.read_bytes(), saved)
+            later = ok("advance", split, "1")
+            self.assertEqual(later["central"], crossed["central"])
+            self.assertEqual(later["treasury"], crossed["treasury"])
+            self.assertEqual(later["wages_paid"], crossed["wages_paid"])
+            self.assertEqual(later["served_total"], 0)
+
     def test_rejects_data_outside_the_supported_intersection(self):
         source = os.environ.get("SIMUMONDE_LEGACY_TOWN_JSON")
         if not source:

@@ -210,3 +210,27 @@ checkpoint. Status does not rewrite it. This fixed scenario does not
 supply an operator treasury or automatically refill employer cash.
 It does not accept ordinary, paid or receipt-session files, and it has
 no command receipt journal of its own.
+
+## Single-market food queue: live affordability
+
+The native scheduled single-market service recalculates eligibility from the
+resident's wallet, a trusted paired household wallet, or usable municipal
+food aid, rather than treating a caller's positive access hint as money.
+Direct or household funds can preserve waiting through a stock outage. Aid
+requires an open, stocked market, in line with the archived eligibility
+check. The decision reads funding before motion; FIFO admission checks it
+again against the live population after motion. The purchase still validates
+its accounts at commit.
+
+For historical case 273, the known-hash v0.4.126 archive's
+`tests/service-capacity.test.mjs` passes the insolvency/eligibility case.
+The numeric observations in
+`fixtures/household-market-solvency-v0.4.126.tsv` were collected by putting
+one food-seeking resident inside the central market with the route completed:
+first wallet/stock 0/0 at simulated time 28800, then 100/0 at 28810, then
+one unit of stock at 28810.25. Only the funded stock-out frame adds a queue
+entry, with the current timestamp. Replenishment makes one sale, preserves
+money, reduces the gameplay hunger meter from 90 to 48, and clears the entry.
+The Rust test uses the real scheduled service and checks these observations,
+including 0.25 simulated seconds of native waiting. This is scoped to the
+single-market queue, not full World or medical behavior.

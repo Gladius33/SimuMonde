@@ -1,0 +1,9 @@
+case	slot	w0	w1	w2	bond	stock	ledger	ok	w0_after	w1_after	w2_after	bond_after	stock_after	cash	sales	transfers	ledger_after	hunger	money_delta
+weak	0	0	5	0	29	10	0	0	0	5	0	29	10	0	0	0	0	50	0
+threshold	0	0	5	0	30	10	0	1	0	2	0	32	9	3	1	3	2	50	0
+reciprocal	1	5	1	0	58	10	0	1	3	0	0	60	9	3	1	2	2	50	0
+self-pay	0	5	5	0	60	10	0	1	2	5	0	60	9	3	1	0	1	50	0
+singleton	2	0	5	0	60	10	0	0	0	5	0	60	10	0	0	0	0	50	0
+empty	0	0	5	0	30	0	0	0	0	5	0	30	0	0	0	0	0	50	0
+ledger-bound	0	0	5	0	30	10	9007199254740990	0	0	5	0	30	10	0	0	0	9007199254740990	50	0
+cap	0	0	5	0	99	10	0	1	0	2	0	100	9	3	1	3	2	50	0

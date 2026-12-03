@@ -1,0 +1,116 @@
+"""Portable native process acceptance for the pinned scenario installer."""
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+
+
+class InstallNativeCoreScenario(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory(prefix="simumonde-native-install-test-")
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        verify = runpy.run_path(str(SCRIPTS / "verify-native-core-scenario-bundle.py"))
+        from types import SimpleNamespace
+        cls.inputs, _ = verify["build_core"](SimpleNamespace(target=None), cls.root)
+        cls.system, _ = verify["native_target"](cls.inputs.target)
+        tools = runpy.run_path(str(SCRIPTS / "package-native-core-scenario.py"))
+        cls.archive = tools["package"](cls.inputs.bin_dir, cls.root / "original", cls.inputs.target)
+        cls.raw = cls.archive.read_bytes()
+        cls.sha = hashlib.sha256(cls.raw).hexdigest()
+
+    def install(self, prefix, *, archive=None, pin=None, smoke=False, target=None):
+        command = [sys.executable, SCRIPTS / "install-native-core-scenario.py",
+                   "--archive", archive or self.archive, "--prefix", prefix,
+                   "--sha256", pin or self.sha, "--target", target or self.inputs.target]
+        return subprocess.run(command + (["--smoke"] if smoke else []),
+                              capture_output=True, timeout=30)
+
+    def declined(self, result, detail):
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, b"")
+        self.assertIn(detail, result.stderr)
+
+    def test_explicit_smoke_then_use_installed_binary_and_preserve_existing(self):
+        prefix = self.root / "Installed Scenario"
+        install = self.install(prefix, smoke=True)
+        self.assertEqual(install.returncode, 0, install.stderr)
+        report = json.loads(install.stdout)
+        self.assertEqual(report["sha256"], self.sha)
+        self.assertEqual(report["smoke"], {"debt_ms": 25, "reopened": True,
+                                           "replayed_without_write": True, "tick": 2})
+        cli = prefix / report["binary"]
+        checkpoint = self.root / "operator state"
+
+        def run(*values):
+            return json.loads(subprocess.check_output([cli, *values], cwd=self.root, timeout=12))
+
+        run("init", checkpoint, "50", "1", prefix / "plans/smoke.plan")
+        first = run("advance", checkpoint, "installed-test-01", "200")
+        self.assertEqual(first["result"]["state"]["registers"], ["8", "69", "0", "0"])
+        before = checkpoint.read_bytes()
+        self.assertEqual(run("verify", checkpoint)["state"]["tick"], 4)
+        self.declined(self.install(prefix), b"already exists")
+        self.assertEqual(checkpoint.read_bytes(), before)
+        self.assertEqual(self.archive.read_bytes(), self.raw)
+        self.assertEqual(cli.read_bytes(), (self.inputs.bin_dir / cli.name).read_bytes())
+        self.assertEqual(set(report["members"]), {"QUICKSTART.md", "SHA256SUMS",
+                                                   "plans/smoke.plan", report["binary"]})
+        no_exec = self.install(self.root / "Without smoke")
+        self.assertEqual(no_exec.returncode, 0, no_exec.stderr)
+        self.assertIsNone(json.loads(no_exec.stdout)["smoke"])
+
+    def test_wrong_target_pin_corruption_and_rehashed_trailing_member_never_install(self):
+        rejected = self.root / "Rejected prefix"
+        self.declined(self.install(rejected, target="z99-impossible"), b"operating system or architecture")
+        self.declined(self.install(rejected, pin="0" * 64), b"sidecar")
+        corrupt_dir = self.root / "corrupt"
+        corrupt_dir.mkdir()
+        archive = corrupt_dir / self.archive.name
+        sidecar = archive.with_suffix(".tar.sha256")
+        raw = bytearray(self.raw)
+        raw[-1] ^= 1
+        archive.write_bytes(raw)
+        sidecar.write_bytes(f"{self.sha}  {archive.name}\n".encode("ascii"))
+        self.declined(self.install(rejected, archive=archive), b"archive bytes")
+        extra = self.raw + b"\0" * 512
+        pin = hashlib.sha256(extra).hexdigest()
+        archive.write_bytes(extra)
+        sidecar.write_bytes(f"{pin}  {archive.name}\n".encode("ascii"))
+        self.declined(self.install(rejected, archive=archive, pin=pin), b"trailing bytes")
+        self.assertFalse(rejected.exists())
+        self.assertFalse(list(self.root.glob(".simumonde-stage-*")))
+
+    def test_pinned_structural_bundle_with_non_native_binary_refused_before_smoke(self):
+        packager = runpy.run_path(str(SCRIPTS / "package-native-core-scenario.py"))
+        bins = self.root / "wrong binary"
+        bins.mkdir()
+        (bins / packager["executable_name"](self.inputs.target)).write_bytes(b"X" * 64)
+        archive = packager["package"](bins, self.root / "wrong executable", self.inputs.target)
+        pin = hashlib.sha256(archive.read_bytes()).hexdigest()
+        prefix = self.root / "Not a native executable"
+        rejected = self.install(prefix, archive=archive, pin=pin, smoke=True)
+        self.declined(rejected, b"executable")
+        self.assertNotIn(b"Command", rejected.stderr)
+        self.assertFalse(prefix.exists())
+        self.assertFalse(list(self.root.glob(".simumonde-stage-*")))
+
+    def test_native_publication_cannot_replace_racing_empty_directory(self):
+        installer = runpy.run_path(str(SCRIPTS / "install-native-core-scenario.py"))
+        stage = self.root / "Race staging"
+        prefix = self.root / "Existing empty prefix"
+        stage.mkdir()
+        marker = stage / "marker"
+        marker.write_bytes(b"prepared")
+        prefix.mkdir()
+        with self.assertRaises(OSError):
+            installer["publish_noreplace"](stage, prefix, self.system)
+        self.assertEqual(list(prefix.iterdir()), [])
+        self.assertEqual(marker.read_bytes(), b"prepared")

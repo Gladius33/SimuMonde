@@ -1,6 +1,7 @@
 """Portable native process acceptance for the pinned scenario installer."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -114,3 +115,84 @@ class InstallNativeCoreScenario(unittest.TestCase):
             installer["publish_noreplace"](stage, prefix, self.system)
         self.assertEqual(list(prefix.iterdir()), [])
         self.assertEqual(marker.read_bytes(), b"prepared")
+
+    def audit(self, command, prefix, pin=None):
+        return subprocess.run([sys.executable, SCRIPTS / "audit-native-core-scenario.py",
+                               command, "--archive", self.archive, "--prefix", prefix,
+                               "--target", self.inputs.target, "--sha256", pin or self.sha],
+                              capture_output=True, timeout=30)
+
+    @unittest.skipUnless(os.name == "posix", "no-follow audit needs POSIX file descriptors")
+    def test_installed_prefix_audit_and_divergent_dry_run_never_write(self):
+        prefix = self.root.resolve() / "Read-only audit"
+        install = self.install(prefix)
+        self.assertEqual(install.returncode, 0, install.stderr)
+        binary = json.loads(install.stdout)["binary"]
+        valid = self.audit("verify-prefix", prefix)
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+        intact = json.loads(valid.stdout)
+        self.assertEqual(intact["status"], "intact")
+        self.assertFalse(intact["writes"])
+        self.assertEqual({row["path"] for row in intact["exact_files"]},
+                         {"QUICKSTART.md", "SHA256SUMS", binary, "plans/smoke.plan"})
+
+        quickstart = prefix / "QUICKSTART.md"
+        text = quickstart.read_bytes()
+        modified = bytes([text[0] ^ 1]) + text[1:]
+        quickstart.write_bytes(modified)  # Keep the same size; require a content check.
+        (prefix / "SHA256SUMS").unlink()
+        external = self.root.resolve() / "Unrelated directory"
+        external.mkdir()
+        secret = external / "secret"
+        secret.write_bytes(b"untouched external content")
+        (prefix / "foreign").symlink_to(external, target_is_directory=True)
+        foreign = prefix / "foreign directory"
+        foreign.mkdir()
+        (foreign / "never scan").write_bytes(b"untouched nested content")
+        original_plan = prefix / "plans/smoke.plan"
+        os.link(original_plan, self.root.resolve() / "shared plan")
+        binary_bytes = (prefix / binary).read_bytes()
+
+        failed_verify = self.audit("verify-prefix", prefix)
+        preview = self.audit("plan-removal", prefix)
+        self.assertEqual((failed_verify.returncode, preview.returncode), (2, 2), preview.stderr)
+        report = json.loads(preview.stdout)
+        self.assertEqual(report["status"], "diverged")
+        self.assertFalse(report["writes"])
+        self.assertEqual(report["removal_candidates"],
+                         [{"path": binary, "sha256": hashlib.sha256(binary_bytes).hexdigest()}])
+        self.assertEqual(report["missing"], ["SHA256SUMS"])
+        self.assertEqual(report["blocked"], [])
+        self.assertEqual({row["path"]: row["reason"] for row in report["preserve"]}, {
+            "QUICKSTART.md": "content-differs", "foreign": "symlink-not-followed",
+            "foreign directory": "foreign-path-not-traversed", "plans/smoke.plan": "shared-hardlink",
+        })
+        self.assertEqual(secret.read_bytes(), b"untouched external content")
+        self.assertEqual((foreign / "never scan").read_bytes(), b"untouched nested content")
+        self.assertEqual(quickstart.read_bytes(), modified)
+        self.assertEqual((prefix / binary).read_bytes(), binary_bytes)
+        self.assertFalse((prefix / "SHA256SUMS").exists())
+
+    @unittest.skipUnless(os.name == "posix", "no-follow audit needs POSIX file descriptors")
+    def test_prefix_and_expected_subdirectory_symlinks_are_not_followed(self):
+        prefix = self.root.resolve() / "Audit root"
+        install = self.install(prefix)
+        self.assertEqual(install.returncode, 0, install.stderr)
+        alias = self.root.resolve() / "Prefix alias"
+        alias.symlink_to(prefix, target_is_directory=True)
+        external = self.root.resolve() / "External bin"
+        (prefix / "bin").rename(external)
+        (prefix / "bin").symlink_to(external, target_is_directory=True)
+        vacuum = self.audit("plan-removal", prefix)
+        self.assertEqual(vacuum.returncode, 2, vacuum.stderr)
+        report = json.loads(vacuum.stdout)
+        self.assertEqual(report["preserve"], [{"path": "bin", "reason": "symlink-not-followed"}])
+        self.assertEqual(report["blocked"], [json.loads(install.stdout)["binary"]])
+        self.assertNotIn("bin", {row["path"] for row in report["removal_candidates"]})
+        self.assertTrue((prefix / "bin").is_symlink())
+        denied = self.audit("plan-removal", alias)
+        self.assertEqual(denied.returncode, 1)
+        self.declined(denied, b"audit refused")
+        denied_pin = self.audit("verify-prefix", prefix, pin="0" * 64)
+        self.assertEqual(denied_pin.returncode, 1)
+        self.declined(denied_pin, b"sidecar")

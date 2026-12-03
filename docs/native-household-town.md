@@ -147,3 +147,34 @@ Continue with the corresponding ordinary or paid commands using the new
 destination. Already-wrapped receipt sessions are not migrated by this
 command. To start receipt tracking after upgrade, use the upgraded paid
 file as a source to create a fresh receipt session.
+
+## Ordinary employment controls
+
+Use the stable resident ID shown by `status`, not a zero-based slot.
+These commands apply only to the ordinary household-town file:
+
+```sh
+target/debug/simumonde-town init work-town.bin
+target/debug/simumonde-town assign-job work-town.bin 2 east-market east-market
+target/debug/simumonde-town job-status work-town.bin 2
+target/debug/simumonde-town advance work-town.bin 51
+target/debug/simumonde-town job-status work-town.bin 2
+target/debug/simumonde-town capacity work-town.bin east-market=close
+target/debug/simumonde-town release-job work-town.bin 2
+target/debug/simumonde-town assign-job work-town.bin 2 farm workplace
+```
+
+Supported role/building pairs are `farm workplace`,
+`central-market central-market`, and `east-market east-market`. The current
+job, employer, building, position and destination are reported without
+changing the existing status output. Assigning the identical role and
+building again or releasing a resident who is already unemployed does
+not rewrite the checkpoint. A changed assignment schedules the resident's
+normal decision; it does not teleport them or open a closed business.
+The demo advances several steps because resident 2 starts far from the
+observer and follows the ordinary distant-agent schedule.
+
+The owner rejects invalid roles and attempts to change an active worker or
+discard accrued work. This is a fixed-scenario administrative operation,
+not an automatic hiring market. It does not pay, update payroll receipts or
+open the distinct paid/receipt-mode files.

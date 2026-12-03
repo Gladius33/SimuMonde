@@ -20,8 +20,9 @@ mod town {
     use simumonde_agents::decision_transaction::{DecisionPlaces, Place};
     use simumonde_agents::food_queue::{FoodAid, FoodMarket, FoodQueue};
     use simumonde_agents::mobility::{
-        DecisionFrame, HouseholdEmploymentRow, HouseholdMarketOutlet, HouseholdTownCapacityReport,
-        HouseholdTownFunding, MobilityWorld,
+        DecisionFrame, HouseholdEmploymentRow, HouseholdJobAssignment,
+        HouseholdJobAssignmentEffect, HouseholdJobRelease, HouseholdMarketOutlet,
+        HouseholdTownCapacityReport, HouseholdTownFunding, MobilityWorld,
     };
     use simumonde_agents::occupancy::{CapacityChange, Rectangle};
     use simumonde_agents::road::RoadNetwork;
@@ -34,7 +35,7 @@ mod town {
     use std::io::{self, Write};
     use std::path::{Path, PathBuf};
 
-    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>\n       simumonde-town migrate-v1|paid-migrate-v1 <source> <new-destination> <resident-id>=<employer> <resident-id>=<employer>";
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>\n       simumonde-town migrate-v1|paid-migrate-v1 <source> <new-destination> <resident-id>=<employer> <resident-id>=<employer>\n       simumonde-town assign-job <checkpoint> <resident-id> <role> <building>\n       simumonde-town release-job|job-status <checkpoint> <resident-id>";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -270,6 +271,39 @@ mod town {
                 self.world.tick(), self.world.time(), limits[0], limits[1], limits[2],
                 released, report.cancelled_waiters[0], report.cancelled_waiters[1],
             ).and_then(|()| output.flush()).map_err(fail)
+        }
+
+        fn resident_slot(&self, id: u32) -> Result<usize, String> {
+            self.world
+                .mobility()
+                .population()
+                .agent_ids()
+                .iter()
+                .position(|&candidate| candidate == id)
+                .ok_or_else(|| format!("unknown resident ID: {id}"))
+        }
+
+        fn output_job(&self, slot: usize, outcome: &str) -> Result<(), String> {
+            let p = self.world.mobility().population();
+            let building = match self.workplaces[slot] {
+                Some(0) => "\"workplace\"",
+                Some(1) => "\"central-market\"",
+                Some(2) => "\"east-market\"",
+                None => "null",
+                _ => return Err("unsupported workplace binding".into()),
+            };
+            output_line(format!(
+                r#"{{"outcome":"{outcome}","tick":{},"id":{},"job":{},"employer":{},"building":{building},"activity":{},"position":[{},{}],"goal":[{},{}]}}"#,
+                self.world.tick(),
+                p.agent_ids()[slot],
+                p.jobs()[slot],
+                p.employer()[slot],
+                p.activity()[slot],
+                p.x()[slot],
+                p.y()[slot],
+                p.goal_x()[slot],
+                p.goal_y()[slot],
+            ))
         }
 
         fn step(&mut self, elapsed: f64) -> Result<(), String> {
@@ -651,6 +685,40 @@ mod town {
         }
     }
 
+    fn resident_id(value: &std::ffi::OsStr) -> Result<u32, &'static str> {
+        value
+            .to_str()
+            .filter(|text| {
+                !text.is_empty() && text.len() <= 10 && text.bytes().all(|b| b.is_ascii_digit())
+            })
+            .and_then(|text| text.parse::<u32>().ok())
+            .filter(|&id| id > 0)
+            .ok_or("resident ID must be a positive numeric stable ID")
+    }
+
+    fn job_role(
+        role: &std::ffi::OsStr,
+        building: &std::ffi::OsStr,
+    ) -> Result<HouseholdJobAssignment, &'static str> {
+        let (job, employer) = match role.to_str() {
+            Some("farm") => (1, 1),
+            Some("central-market") => (3, 3),
+            Some("east-market") => (3, 5),
+            _ => return Err("role must be farm, central-market or east-market"),
+        };
+        let building = match building.to_str() {
+            Some("workplace") => 0,
+            Some("central-market") => 1,
+            Some("east-market") => 2,
+            _ => return Err("building must be workplace, central-market or east-market"),
+        };
+        Ok(HouseholdJobAssignment {
+            job,
+            employer,
+            building,
+        })
+    }
+
     fn capacity_change(value: &std::ffi::OsStr) -> Result<CapacityChange, String> {
         let (building, action) = value
             .to_str()
@@ -799,6 +867,47 @@ mod town {
                     command == "paid-migrate-v1",
                     &rows,
                 )
+            }
+            [command, file, id, role, building] if command == "assign-job" => {
+                let id = resident_id(id)?;
+                let role = job_role(role, building)?;
+                let path = Path::new(file);
+                let mut town = Town::load(path)?;
+                let slot = town.resident_slot(id)?;
+                let outcome = match town
+                    .world
+                    .assign_household_job(slot, role, &mut town.workplaces, [1, 2])
+                    .map_err(fail)?
+                {
+                    HouseholdJobAssignmentEffect::Assigned => {
+                        town.save(path)?;
+                        "assigned"
+                    }
+                    HouseholdJobAssignmentEffect::Unchanged => "unchanged",
+                };
+                town.output_job(slot, outcome)
+            }
+            [command, file, id] if command == "release-job" || command == "job-status" => {
+                let id = resident_id(id)?;
+                let path = Path::new(file);
+                let mut town = Town::load(path)?;
+                let slot = town.resident_slot(id)?;
+                let outcome = if command == "release-job" {
+                    match town
+                        .world
+                        .release_household_job(slot, &mut town.workplaces)
+                        .map_err(fail)?
+                    {
+                        HouseholdJobRelease::Released => {
+                            town.save(path)?;
+                            "released"
+                        }
+                        HouseholdJobRelease::AlreadyUnemployed => "already-unemployed",
+                    }
+                } else {
+                    "read-only"
+                };
+                town.output_job(slot, outcome)
             }
             _ => Err(USAGE.to_owned()),
         }

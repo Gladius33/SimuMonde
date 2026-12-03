@@ -1,8 +1,12 @@
 //! Daily tax on simulated firm surpluses. It protects indexed payroll and
 //! operating cash, and never creates money.
+mod cycle;
 mod disk;
 use super::{FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{Firm, claim_index::PayrollReserves};
+pub use cycle::{
+    FiscalCycle, FiscalCycleResult, FiscalEconomyAccounts, FiscalMarketAccount, FiscalOperating,
+};
 pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
 
 const DAY_SECONDS: u64 = 86_400;

@@ -1,0 +1,8 @@
+observation	day	food	rescue	farm	clinic
+exhausted	0	120	120	120	120
+before	0	120	120	120	120
+at	1	0	0	0	0
+same-day-restored	1	9	0	0	0
+same-day-legacy	1	9	0	0	0
+day-five	5	0	0	0	0
+cycle-at-reserve	1	0	0	0	0

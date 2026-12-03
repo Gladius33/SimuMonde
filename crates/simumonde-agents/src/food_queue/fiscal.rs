@@ -5,6 +5,7 @@ mod disk;
 mod essential;
 mod liquidation;
 mod liquidation_disk;
+mod public_budget;
 #[cfg(feature = "navigation")]
 mod regional_essential;
 mod scheduled_checkpoint;
@@ -20,6 +21,7 @@ pub use essential::{
 };
 pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicResidual};
 pub use liquidation_disk::{PublicLiquidationCheckpoint, PublicLiquidationPayroll};
+pub use public_budget::{PublicBudgetAccounts, PublicBudgetEpoch, PublicBudgetSnapshot};
 #[cfg(feature = "navigation")]
 pub use regional_essential::{
     RegionalEssentialAccounts, RegionalEssentialAdvance, RegionalEssentialCheckpoint,

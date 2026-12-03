@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify and install one scoped SimuMonde headless archive, without running it."""
+"""Install or verify one scoped SimuMonde headless bundle, without running it."""
 
 import argparse
 import ctypes
@@ -154,17 +154,179 @@ def install(archive, destination, profile, expected_sha=None):
     }
 
 
+
+def installed_signature(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid, info.st_nlink,
+            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def open_prefix(path):
+    if path.name in ("", ".", "..") or ".." in path.parts:
+        raise ValueError("use a named installed prefix without parent traversal")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    absolute = path.absolute()
+    parent = os.open(absolute.anchor, flags)
+    try:
+        for index, name in enumerate(absolute.parts[1:]):
+            mode = flags if index + 2 < len(absolute.parts) else flags | os.O_NOATIME
+            child = os.open(name, mode, dir_fd=parent)
+            os.close(parent)
+            parent = child
+        result, parent = parent, None
+        return result
+    finally:
+        if parent is not None:
+            os.close(parent)
+
+
+def list_installed(directory, names):
+    seen = set()
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            if entry.name not in names or entry.name in seen:
+                raise ValueError(f"unexpected entry in installed prefix: {entry.name!r}")
+            seen.add(entry.name)
+    if seen != set(names):
+        raise ValueError(f"missing installed entries: {', '.join(sorted(set(names) - seen))}")
+
+
+def verify_installed_file(directory, name, member, mode, before):
+    # Pin a path descriptor first, which cannot trigger side effects from
+    # a device or FIFO substituted for the expected regular file.
+    pin = os.open(name, os.O_PATH | os.O_NOFOLLOW, dir_fd=directory)
+    try:
+        info = os.fstat(pin)
+        if (installed_signature(info) != installed_signature(before)
+                or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or stat.S_IMODE(info.st_mode) != mode or info.st_size != member["bytes"]):
+            raise ValueError(f"wrong installed type, mode, link count or size: {member['name']}")
+        descriptor = os.open(f"/proc/self/fd/{pin}", os.O_RDONLY | os.O_NONBLOCK | os.O_NOATIME)
+        with os.fdopen(descriptor, "rb") as source:
+            digest = hashlib.sha256()
+            remaining = member["bytes"]
+            while remaining:
+                chunk = source.read(min(128 * 1024, remaining))
+                if not chunk:
+                    raise ValueError(f"installed member truncated: {member['name']}")
+                remaining -= len(chunk)
+                digest.update(chunk)
+            if (source.read(1) or digest.hexdigest() != member["sha256"]
+                    or installed_signature(os.fstat(source.fileno())) != installed_signature(info)):
+                raise ValueError(f"installed member differs from the verified archive: {member['name']}")
+    finally:
+        os.close(pin)
+
+
+def verify_installed_tree(directory, expected, binary, device):
+    initial = os.fstat(directory)
+    if (initial.st_dev != device or initial.st_uid != os.geteuid()
+            or stat.S_IMODE(initial.st_mode) != 0o700):
+        raise ValueError("installed directories must have their original private mode and owner")
+    list_installed(directory, expected)
+    observed = {}
+    for name, child in expected.items():
+        before = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if before.st_dev != device or before.st_uid != os.geteuid():
+            raise ValueError(f"unexpected installed owner or device: {name}")
+        observed[name] = installed_signature(before)
+        if isinstance(child, dict) and "name" not in child:
+            flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NOATIME
+            child_fd = os.open(name, flags, dir_fd=directory)
+            try:
+                if installed_signature(os.fstat(child_fd)) != observed[name]:
+                    raise ValueError(f"installed directory changed during verification: {name}")
+                verify_installed_tree(child_fd, child, binary, device)
+            finally:
+                os.close(child_fd)
+        else:
+            verify_installed_file(directory, name, child,
+                                  0o755 if child["name"] == binary else 0o644, before)
+    list_installed(directory, expected)
+    for name, signature in observed.items():
+        if installed_signature(os.stat(name, dir_fd=directory, follow_symlinks=False)) != signature:
+            raise ValueError(f"installed entry changed during verification: {name}")
+    if installed_signature(os.fstat(directory)) != installed_signature(initial):
+        raise ValueError("installed directory changed during verification")
+
+
+def verify_installed(archive, prefix, profile, expected_sha, expected_provenance=None):
+    if sys.platform != "linux" or platform.machine() != "x86_64":
+        raise ValueError("installed verification is supported only on Linux x86_64")
+    if os.geteuid() == 0 or os.getuid() != os.geteuid() or os.getgid() != os.getegid():
+        raise ValueError("verify with the ordinary unprivileged user who installed the bundle")
+    if not expected_sha or not re.fullmatch(r"[a-f0-9]{64}", expected_sha):
+        raise ValueError("installed verification requires an independently expected archive SHA-256")
+    if expected_provenance is not None and not re.fullmatch(r"[a-f0-9]{64}", expected_provenance):
+        raise ValueError("expected provenance SHA-256 must be exactly 64 lowercase hex characters")
+    inspector = runpy.run_path(str(HERE / "export-native-headless.py"))
+    found, selection, target = inspector["identification"](archive.name)
+    if found != profile or target != TARGET:
+        raise ValueError(f"expected profile {profile} and target {TARGET}, found {found} and {target}")
+    report = inspector["inspect"](archive, profile)
+    if report["sha256"] != expected_sha:
+        raise ValueError("inspected archive differs from the independently expected SHA-256")
+    provenance = inspector["verify_provenance"](archive, report)
+    provenance_sha = hashlib.sha256(inspector["encode_provenance"](provenance)).hexdigest()
+    if expected_provenance is not None and provenance_sha != expected_provenance:
+        raise ValueError("archive provenance differs from the independently expected SHA-256")
+
+    # The canonical inspector has already enforced a fixed, trusted member
+    # list. This second allowlist is shared with the installer's supported shape.
+    binary = f"bin/{selection.executable}"
+    approved = {"QUICKSTART.md", "SHA256SUMS", binary, selection.sample}
+    members = report["members"]
+    if {member["name"] for member in members} != approved or len(members) != len(approved):
+        raise ValueError("unapproved member set in inspected archive")
+    tree = {}
+    for member in members:
+        branch = tree
+        *parents, name = member["name"].split("/")
+        for parent in parents:
+            branch = branch.setdefault(parent, {})
+        branch[name] = member
+
+    fd = open_prefix(prefix)
+    try:
+        initial = os.fstat(fd)
+        verify_installed_tree(fd, tree, binary, initial.st_dev)
+        again = open_prefix(prefix)
+        try:
+            if installed_signature(os.fstat(again)) != installed_signature(initial):
+                raise ValueError("installed prefix pathname changed during verification")
+        finally:
+            os.close(again)
+    finally:
+        os.close(fd)
+    return {
+        "verified": True, "profile": profile, "target": target, "sha256": report["sha256"],
+        "provenance_sha256": provenance_sha, "source": provenance.get("source"),
+        "directory": str(prefix.absolute()), "executable": binary, "members": members,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--expect", choices=PROFILES, required=True)
-    parser.add_argument("--destination", type=Path, required=True)
-    parser.add_argument("--expect-sha256", help="optional SHA-256 obtained independently")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--destination", type=Path, help="install to a fresh directory")
+    action.add_argument("--verify-installed", type=Path, metavar="PREFIX",
+                        help="read-only check of an installed prefix against a pinned archive")
+    parser.add_argument("--expect-sha256", help="archive SHA-256 obtained independently")
+    parser.add_argument("--expect-provenance-sha256",
+                        help="optional independent pin for the provenance report, verification only")
     args = parser.parse_args()
+    if args.destination is not None and args.expect_provenance_sha256 is not None:
+        parser.error("--expect-provenance-sha256 requires --verify-installed")
     try:
-        report = install(args.archive, args.destination, args.expect, args.expect_sha256)
+        if args.verify_installed is not None:
+            report = verify_installed(args.archive, args.verify_installed, args.expect,
+                                      args.expect_sha256, args.expect_provenance_sha256)
+        else:
+            report = install(args.archive, args.destination, args.expect, args.expect_sha256)
     except (OSError, ValueError, tarfile.TarError) as error:
-        parser.exit(1, f"headless install failed: {error}\n")
+        failure = "installed verification" if args.verify_installed is not None else "install"
+        parser.exit(1, f"headless {failure} failed: {error}\n")
     print(json.dumps(report, sort_keys=True))
 
 

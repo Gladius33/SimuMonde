@@ -176,3 +176,40 @@ cmp split.state continuous.state
 
 This tests a bounded fictional ledger/food market, not real financial
 transactions, complete regional legacy parity, or macOS/Windows installation.
+
+## Re-verify an installed prefix without running it
+
+Use the same trusted checkout and the original archive plus its checksum and
+provenance sidecars. Keep the independently recorded archive SHA-256; a hash
+read back from the files being checked is not an independent pin.
+
+```sh
+python3 scripts/install-native-headless.py "$archive" --expect paired \
+  --verify-installed "$prefix" --expect-sha256 "$known_archive_sha"
+```
+
+This Linux x86_64 mode opens the prefix and expected subdirectories without
+following symbolic links. It checks the complete entry set, expected owner,
+file type, hardlink count, installed modes, sizes, and SHA-256 against the
+canonical bundle; it reads and checks the corresponding provenance report.
+Optionally pass `--expect-provenance-sha256 "$known_provenance_sha"` to pin
+that exact report independently, including any checked-source declaration.
+The JSON result contains both hashes, the file roster and the report's
+source declaration when present. This checks an observed installed tree, not
+a signature, release authorization, or an independent source rebuild. Use
+`rebuild-check` for the separate source-to-archive check. Do not modify the
+tree during verification; it is not a lasting lock or execution authorization.
+
+The verifier never repairs, stages, installs, or runs anything. Keep sim
+checkpoints and logs **outside** the prefix, so unrelated files cannot be
+mistaken for installed content. To explicitly run the isolated paired
+Base/East demo from a verified installation, choose a separate existing
+state directory you own:
+
+```sh
+"$prefix/bin/simumonde-paired-market" demo "$state_dir/paired.bin"
+"$prefix/bin/simumonde-paired-market" inspect "$state_dir/paired.bin"
+```
+
+`demo` requires a fresh checkpoint path. Neither command needs the installer
+or changes the installed package files.

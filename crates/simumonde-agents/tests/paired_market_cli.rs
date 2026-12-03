@@ -1208,3 +1208,189 @@ fn sealed_paired_waits_bind_to_a_separately_published_native_navigation_file() {
     assert_eq!(std::fs::read(&economic).unwrap(), economic_bytes);
     assert_eq!(std::fs::read(&nav).unwrap(), navigation_bytes);
 }
+
+#[test]
+fn guarded_admin_cli_closes_transferred_east_work_then_settles_after_separate_restart() {
+    use simumonde_agents::{
+        food_queue::{
+            FoodMarket, WholesaleSupplier,
+            regional_supply::{
+                PairedCustomerFrame, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
+            },
+        },
+        road::RoadNetwork,
+        wage::{
+            ArrearsAccount, Firm,
+            claim_index::{ClaimIndex, PayrollSettlement},
+            payroll_checkpoint::{PayrollCheckpoint, PayrollWorkCheckpoint, PayrollWorkColumns},
+        },
+    };
+    let dir = Temp::new("operator-east-work");
+    let file = dir.0.join("owner");
+    let retired_source = dir.0.join("audit-only");
+    let standalone_source = dir.0.join("standalone-work");
+    let ordinary_pair = dir.0.join("ordinary-pair");
+    let markets = [0, 7].map(|cash| FoodMarket {
+        cash,
+        stock: 2,
+        price: 4,
+        ledger_seq: 0,
+        sales: 0,
+    });
+    let mut claims = ClaimIndex::new(6).unwrap();
+    claims.set(Firm::EastMarket, 5, 3).unwrap();
+    let debtors = [Firm::Market, Firm::EastMarket].map(|firm| PayrollSettlement {
+        firm,
+        liquidating: false,
+        account: ArrearsAccount {
+            cash: if firm == Firm::EastMarket { 7 } else { 0 },
+            cursor: 0,
+            wages_paid: 0,
+            ledger_seq: 0,
+        },
+    });
+    let wallets = [20, 20, 8, 20, 20, 20];
+    let snapshot = PairedMarketSnapshot {
+        phase: PairedMarketPhase {
+            last_period: 28_800,
+            observed_through: 28_800,
+            blocked_periods: 0,
+        },
+        policy: PairedMarketPolicy {
+            farm_open: true,
+            central_open: true,
+            east_open: true,
+        },
+        closures: RoadNetwork::default().closure_checkpoint(),
+        farm: WholesaleSupplier { cash: 0, stock: 8 },
+        markets,
+        payroll: PayrollCheckpoint::capture(&claims, &debtors, &wallets).unwrap(),
+        assignments: vec![None, None, None, None, None, Some(Firm::EastMarket)],
+    };
+
+    PayrollWorkCheckpoint::close_and_save(
+        &standalone_source,
+        &mut claims,
+        &debtors,
+        &wallets,
+        PayrollWorkColumns {
+            firm: Firm::EastMarket,
+            credits: &mut [0.0, 0.0, 0.0, 0.0, 0.0, 400.0],
+            remainders: &mut [0.0; 6],
+        },
+        &[],
+    )
+    .unwrap();
+    let work = PayrollWorkCheckpoint::load_file(&standalone_source).unwrap();
+    std::fs::rename(&standalone_source, &retired_source).unwrap();
+    let original_work = std::fs::read(&retired_source).unwrap();
+    let original_permissions = std::fs::metadata(&retired_source).unwrap().permissions();
+    let mut perms = original_permissions.clone();
+    perms.set_readonly(true);
+    std::fs::set_permissions(&retired_source, perms).unwrap();
+    drop(PairedMarketFile::create(&ordinary_pair, snapshot.clone()).unwrap());
+    drop(PairedMarketFile::create_with_east_work(&file, snapshot, work).unwrap());
+
+    let status =
+        |path: &std::path::Path| invoke(&[OsStr::new("east-work-status"), path.as_os_str()]);
+    let operate = |command: &str, frontier: &[&str]| {
+        invoke(&[
+            OsStr::new(command),
+            file.as_os_str(),
+            OsStr::new(frontier[0]),
+            OsStr::new(frontier[1]),
+            OsStr::new(frontier[2]),
+        ])
+    };
+    let original = std::fs::read(&file).unwrap();
+    assert!(!status(&ordinary_pair).status.success());
+    assert!(!status(&retired_source).status.success());
+    let mut open = successful(status(&file));
+    let current: Vec<_> = open.trim_end().split('\t').collect();
+    assert_eq!(&current[..4], ["east-work", "open", "28800", "28800"]);
+    assert!(
+        !operate("settle-closed-east", &current[2..])
+            .status
+            .success()
+    );
+    assert!(
+        !operate("close-east-work", &["28801", current[3], current[4]])
+            .status
+            .success()
+    );
+    assert!(
+        !operate("close-east-work", &[current[2], "28801", current[4]])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&file).unwrap(), original);
+
+    // Independent native attachment changes bytes without moving the clock.
+    let mut owner = PairedMarketFile::open(&file).unwrap();
+    owner.attach_customers(0, 28_800.0, &[90; 6]).unwrap();
+    drop(owner);
+    let same_tick_new = std::fs::read(&file).unwrap();
+    assert!(!operate("close-east-work", &current[2..]).status.success());
+    assert_eq!(std::fs::read(&file).unwrap(), same_tick_new);
+    open = successful(status(&file));
+    let frontier: Vec<_> = open.trim_end().split('\t').collect();
+    assert_eq!(
+        successful(operate("close-east-work", &frontier[2..])),
+        "closed-east-work\t1\t1\n"
+    );
+
+    let committed = std::fs::read(&file).unwrap();
+    let closed = successful(status(&file));
+    let frontier: Vec<_> = closed.trim_end().split('\t').collect();
+    assert_eq!(&frontier[..4], ["east-work", "closed", "28800", "28800"]);
+    assert!(!operate("close-east-work", &frontier[2..]).status.success());
+    assert_eq!(std::fs::read(&file).unwrap(), committed);
+
+    let mut owner = PairedMarketFile::open(&file).unwrap();
+    assert_eq!(owner.snapshot().payroll.claims[0].due, 4);
+    assert_eq!(owner.snapshot().payroll.claims[0].firm, Firm::EastMarket);
+    assert_eq!(owner.east_work_columns().unwrap().0[5], 0.0);
+    assert!(
+        owner
+            .serve_customers(PairedCustomerFrame {
+                tick: 1,
+                now: 28_801.0,
+                central_arrivals: &[],
+                east_arrivals: &[2],
+            })
+            .unwrap()
+            .east_served
+            .is_empty()
+    );
+    drop(owner);
+    let already_closed = successful(status(&file));
+    let frontier: Vec<_> = already_closed.trim_end().split('\t').collect();
+    assert_eq!(
+        successful(operate("settle-closed-east", &frontier[2..])),
+        "closed-east-period\t29100\t4\t0\n"
+    );
+    let final_bytes = std::fs::read(&file).unwrap();
+    assert!(
+        !operate("settle-closed-east", &frontier[2..])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&file).unwrap(), final_bytes);
+    let restarted = PairedMarketFile::open(&file).unwrap();
+    let result = restarted.snapshot();
+    assert_eq!(result.markets[1].cash, 3);
+    assert_eq!(result.markets[1].stock, 2);
+    assert_eq!(result.markets[1].sales, 0);
+    assert_eq!(result.payroll.wallets, [20, 20, 8, 20, 20, 24]);
+    assert!(result.payroll.claims.is_empty());
+    assert!(!standalone_source.exists());
+    assert_eq!(std::fs::read(&retired_source).unwrap(), original_work);
+    assert!(
+        std::fs::metadata(&retired_source)
+            .unwrap()
+            .permissions()
+            .readonly()
+    );
+    // Restore the exact fixture permissions before removal (required on Windows).
+    std::fs::set_permissions(&retired_source, original_permissions).unwrap();
+}

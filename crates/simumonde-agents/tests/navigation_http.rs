@@ -2008,3 +2008,55 @@ fn visible_frame_endpoint_is_bounded_read_only_and_survives_restart() {
     assert_eq!((response.0, response.2), (200, published));
     assert_eq!(fs::read(&path).unwrap(), saved);
 }
+
+#[test]
+fn visible_stream_rejects_bad_requests_and_resynchronizes_without_checkpoint_writes() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("stream");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success());
+    let saved = fs::read(&path).unwrap();
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    let (status, full) = server.road("/visible-stream/500", None, &origin);
+    assert_eq!(status, 200);
+    assert!(full.contains(r#""revision":1"#));
+    assert!(full.contains(r#""agents":["#));
+    let epoch = full
+        .split(r#""epoch":""#)
+        .nth(1)
+        .unwrap()
+        .split('"')
+        .next()
+        .unwrap();
+    assert_eq!(epoch.len(), 32);
+    let (status, packet) = server.road(&format!("/visible-stream/500/{epoch}/1"), None, &origin);
+    assert_eq!(status, 200);
+    // Tiny frames are allowed to use a full packet when it encodes smaller.
+    assert!(packet.contains(r#""revision":2"#));
+    for route in [
+        "/visible-stream/0",
+        "/visible-stream/501",
+        "/visible-stream/050",
+        "/visible-stream/100/xyz/1",
+        "/visible-stream/100/00000000000000000000000000000000/9007199254740992",
+        "/visible-stream/100/00000000000000000000000000000000/1/extra",
+    ] {
+        assert_eq!(server.road(route, None, &origin).0, 400);
+    }
+    assert_eq!(
+        server
+            .road("/visible-stream/500", None, "http://example.invalid")
+            .0,
+        400
+    );
+    let (status, unknown) = server.road(&format!("/visible-stream/499/{epoch}/1"), None, &origin);
+    assert_eq!(status, 200);
+    assert!(unknown.contains(r#""revision":3"#));
+    assert!(unknown.contains(r#""agents":["#));
+    assert_eq!(fs::read(path).unwrap(), saved);
+}

@@ -19,8 +19,13 @@ fn main() -> std::process::ExitCode {
 mod navigation_demo_setup;
 
 #[cfg(feature = "navigation")]
+#[path = "support/navigation_render_stream.rs"]
+mod navigation_render_stream;
+
+#[cfg(feature = "navigation")]
 mod server {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
+    use super::navigation_render_stream::{self, RenderHistory};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
     use simumonde_agents::mobility_observation::VISIBLE_FRAME_LIMIT;
     use simumonde_agents::navigation_session::{
@@ -149,6 +154,7 @@ mod server {
         mut fresh: Option<FreshSessions>,
         paired_path: Option<PathBuf>,
     ) -> io::Result<()> {
+        let mut render_history = RenderHistory::new();
         for stream in listener.incoming() {
             let mut stream = match stream {
                 Ok(stream) => stream,
@@ -164,6 +170,7 @@ mod server {
                     BufReader::new(read),
                     address,
                     &mut session,
+                    &mut render_history,
                     acceptance_page,
                     fresh.as_mut(),
                     paired_path.as_deref(),
@@ -378,6 +385,7 @@ mod server {
         mut io: impl Read,
         host: &str,
         session: &mut NavigationSession,
+        render_history: &mut RenderHistory,
         acceptance_page: Option<AcceptancePage>,
         fresh: Option<&mut FreshSessions>,
         paired_path: Option<&Path>,
@@ -713,10 +721,12 @@ mod server {
         let road_route = route.strip_prefix("/route/");
         let agent_page = route.strip_prefix("/agents/");
         let visible_frame = route.strip_prefix("/visible-frame/");
+        let visible_stream = route.strip_prefix("/visible-stream/");
         let same_origin_endpoint = (method == "GET"
             && (road_route.is_some()
                 || agent_page.is_some()
                 || visible_frame.is_some()
+                || visible_stream.is_some()
                 || matches!(
                     route,
                     "/speed" | "/pause" | "/weather" | "/timing" | "/road-graph" | "/observer"
@@ -889,6 +899,26 @@ mod server {
                 Ok(("application/json", json.into_bytes()))
             }
             ("GET", "/timing") => Err(Problem::Invalid),
+            ("GET", _) if visible_stream.is_some() => {
+                if let Some(count) = length.filter(|&count| count != 0) {
+                    if count <= BODY_LIMIT {
+                        let mut discarded = [0; BODY_LIMIT];
+                        io.read_exact(&mut discarded[..count])
+                            .map_err(|_| Problem::Invalid)?;
+                    }
+                    return Err(Problem::Invalid);
+                }
+                let request = visible_stream
+                    .and_then(navigation_render_stream::parse)
+                    .ok_or(Problem::Invalid)?;
+                let frame = session
+                    .visible_frame(request.limit)
+                    .map_err(|_| Problem::Failure)?;
+                let packet = render_history
+                    .observe(request, frame)
+                    .map_err(|_| Problem::Failure)?;
+                Ok(("application/json", packet))
+            }
             ("GET", _) if visible_frame.is_some() => {
                 if let Some(count) = length.filter(|&count| count != 0) {
                     if count <= BODY_LIMIT {

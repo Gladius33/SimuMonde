@@ -47,6 +47,110 @@ class NativeHeadlessInstall(unittest.TestCase):
         return call(INSTALL, archive, "--expect", profile, "--destination", destination, *extra,
                     cwd=self.root, timeout=15)
 
+    def verify_installed(self, profile, archive, prefix, *extra):
+        return call(INSTALL, archive, "--expect", profile, "--verify-installed", prefix, *extra,
+                    cwd=self.root, timeout=15)
+
+    def test_read_only_paired_prefix_verifies_and_runs_outside_audited_tree(self):
+        archive, metadata = self.artifacts["paired"]
+        prefix = self.root / "verify-clean-paired"
+        self.assertEqual(self.install("paired", archive, prefix).returncode, 0)
+        provenance = archive.with_suffix(".tar.provenance.json")
+        provenance_pin = hashlib.sha256(provenance.read_bytes()).hexdigest()
+        pins = ("--expect-sha256", metadata["sha256"], "--expect-provenance-sha256", provenance_pin)
+        paths = [prefix, *sorted(prefix.rglob("*"))]
+
+        def stat_snapshot():
+            return [(entry.name, (s.st_ino, s.st_atime_ns, s.st_mtime_ns, s.st_ctime_ns, s.st_size))
+                    for entry in paths for s in [entry.stat()]]
+
+        before = stat_snapshot()
+        verified = self.verify_installed("paired", archive, prefix, *pins)
+        self.assertEqual(verified.returncode, 0, verified.stderr)
+        report = json.loads(verified.stdout)
+        self.assertTrue(report["verified"])
+        self.assertEqual(report["sha256"], metadata["sha256"])
+        self.assertEqual(report["provenance_sha256"], provenance_pin)
+        self.assertEqual(report["members"], json.loads(provenance.read_bytes())["archive"]["members"])
+        self.assertEqual(stat_snapshot(), before)
+        self.assertFalse(any(self.root.glob(".simumonde-install-*")))
+
+        run_dir = self.root / "paired-verification-state"
+        run_dir.mkdir()
+        executable = prefix / report["executable"]
+        executed = subprocess.run(
+            [executable, "demo", "paired.bin"], cwd=run_dir, capture_output=True, timeout=10,
+        )
+        self.assertEqual(executed.returncode, 0, executed.stderr)
+        self.assertIn(b"resumed\t", executed.stdout)
+        baseline = (run_dir / "paired.bin").read_bytes()
+        inspected = subprocess.run(
+            [executable, "inspect", "paired.bin"], cwd=run_dir, capture_output=True, timeout=10,
+        )
+        self.assertEqual(inspected.returncode, 0, inspected.stderr)
+        self.assertEqual((run_dir / "paired.bin").read_bytes(), baseline)
+        self.assertEqual(inspected.stdout.splitlines()[1], b"inspect\t" + executed.stdout.splitlines()[-1].split(b"\t", 1)[1])
+        self.assertEqual(self.verify_installed("paired", archive, prefix, *pins).stdout, verified.stdout)
+
+    def test_installed_verification_rejects_bad_pin_tree_and_metadata(self):
+        archive, metadata = self.artifacts["core"]
+        prefix = self.root / "verify-negatives"
+        self.assertEqual(self.install("core", archive, prefix).returncode, 0)
+        pins = ("--expect-sha256", metadata["sha256"])
+
+        def reject(path=prefix, extra=pins, profile="core"):
+            failed = self.verify_installed(profile, archive, path, *extra)
+            self.assertNotEqual(failed.returncode, 0, failed.stdout)
+            self.assertFalse(failed.stdout)
+            return failed.stderr
+
+        self.assertIn(b"requires an independently expected archive", reject(extra=()))
+        self.assertIn(b"independently expected SHA-256", reject(extra=("--expect-sha256", "0" * 64)))
+        self.assertIn(b"provenance differs", reject(extra=(*pins, "--expect-provenance-sha256", "0" * 64)))
+        self.assertIn(b"expected profile", reject(profile="paired"))
+
+        extra = prefix / "foreign"
+        extra.write_bytes(b"untouchable")
+        self.assertIn(b"unexpected entry", reject())
+        self.assertEqual(extra.read_bytes(), b"untouchable")
+        extra.unlink()
+        alias = self.root / "prefix-alias"
+        alias.symlink_to(prefix)
+        reject(path=alias)
+        outside = self.root / "companion-copy"
+        file = prefix / "QUICKSTART.md"
+        data = file.read_bytes()
+        outside.write_bytes(data)
+        file.unlink()
+        self.assertIn(b"missing installed entries", reject())
+        file.symlink_to(outside)
+        reject()
+        self.assertTrue(file.is_symlink())
+        file.unlink()
+        os.link(outside, file)
+        self.assertIn(b"link count", reject())
+        file.unlink()
+        os.mkfifo(file, 0o644)
+        self.assertIn(b"wrong installed type", reject())
+        file.unlink()
+        file.write_bytes(data)
+        file.chmod(0o600)
+        self.assertIn(b"mode", reject())
+        file.chmod(0o644)
+        file.write_bytes(bytes((data[0] ^ 1,)) + data[1:])
+        self.assertIn(b"differs from the verified archive", reject())
+        file.write_bytes(data)
+
+        actual_bin = self.root / "alias-target-bin"
+        (prefix / "bin").rename(actual_bin)
+        (prefix / "bin").symlink_to(actual_bin, target_is_directory=True)
+        reject()
+        self.assertTrue((prefix / "bin").is_symlink())
+        (prefix / "bin").unlink()
+        actual_bin.rename(prefix / "bin")
+        good = self.verify_installed("core", archive, prefix, *pins)
+        self.assertEqual(good.returncode, 0, good.stderr)
+
     def test_build_package_install_and_explicit_native_run_for_each_profile(self):
         for profile, (archive, metadata) in self.artifacts.items():
             with self.subTest(profile=profile):

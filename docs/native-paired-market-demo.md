@@ -274,3 +274,24 @@ closure (existing debt 3, then 4, with no sale or freight) and also
 preserves fractional credit in an independently tested native path.
 Resident movement, active Work intent, other worksites, reopening with
 new work, and automatic liquidation remain outside this profile.
+
+For an **already transferred** paired file, the operator sequence is:
+
+1. `simumonde-paired-market east-work-status FILE` checks the typed owner
+   and prints open/closed, last period, observed through and revision. It
+   writes nothing. A standalone work file or ordinary paired file is not
+   accepted.
+2. `simumonde-paired-market close-east-work FILE PERIOD OBSERVED REV`
+   explicitly closes East on that exact published frontier. The output
+   gives converted work rows and booked wage units, not wallet contents.
+3. Re-run status and pass the new frontier to
+   `simumonde-paired-market settle-closed-east FILE PERIOD OBSERVED REV`
+   for exactly one due **paired** economic period. Centre's usual
+   paired posting can also run. The report gives the due time, East
+   wages paid and East freight quantity (zero while closed).
+
+An older revision is rejected, even when both displayed times match.
+Repeated commands need a new frontier, and a second closure is refused.
+Use one serialized writer. Neither command can transfer or revive a
+second work owner; that remains an explicit quiescent handoff before the
+paired file is created.

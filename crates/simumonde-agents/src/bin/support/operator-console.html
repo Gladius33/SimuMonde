@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8b6opVCkzXRceB7HcwRFURan0x1Y3sfo93wsQM8q2Ts='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LE/Y0GqiMmGQCgBOuRUjloM+FKCUdDUPkwHnAshJqeY='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -59,6 +59,17 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <button id="preview-checkpoint" disabled>Vérifier sans restaurer</button>
 </div>
 <p id="preview-result" role="status" aria-live="polite">Aucun fichier vérifié.</p>
+</fieldset>
+<fieldset id="new-session-controls" hidden>
+<legend>Nouvelle simulation isolée</legend>
+<p>La session actuelle ne sera pas réinitialisée. Chaque choix ouvre une console séparée.</p>
+<div class="controls">
+<button id="new-session-250" disabled>Créer une session de 250 agents</button>
+<a id="new-link-250" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la session de 250 agents</a>
+<button id="new-session-1000" disabled>Créer une session de 1 000 agents</button>
+<a id="new-link-1000" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la session de 1 000 agents</a>
+</div>
+<p id="new-session-result" role="status" aria-live="polite"></p>
 </fieldset>
 <fieldset>
 <legend>Réseau routier</legend>
@@ -233,6 +244,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('save').disabled = unavailable;
         node('export-checkpoint').disabled = unavailable;
         node('preview-checkpoint').disabled = unavailable || !node('checkpoint-candidate').files?.length;
+        node('new-session-250').disabled = unavailable || !newSessionEnabled;
+        node('new-session-1000').disabled = unavailable || !newSessionEnabled;
         node('prev').disabled = busy || !page || page.first_id === 1;
         node('next').disabled = busy || !page || page.next_id === null;
         node('retry').hidden = !pending;
@@ -260,6 +273,9 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             if (clock.world_tick === agents.world_tick) break;
             if (attempt === 2) throw Error('Le monde change. Actualisez pour réessayer.');
         }
+        const capability = await read('/new-session');
+        newSessionEnabled = capability.enabled === true;
+        node('new-session-controls').hidden = !newSessionEnabled;
         const weather = await read('/weather');
         const timing = await read('/timing');
         observerPosition = await read('/observer');
@@ -374,6 +390,43 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    let newSessionEnabled = false;
+    function openNewSession(population) {
+        return run(async () => {
+            if (!newSessionEnabled || pending) return;
+            const output = node('new-session-result');
+            output.textContent = 'Création de la nouvelle session…';
+            try {
+                const response = await fetch('/new-session', {
+                    method: 'POST',
+                    mode: 'same-origin',
+                    redirect: 'error',
+                    cache: 'no-store',
+                    headers: {'Content-Type': 'application/vnd.simumonde.new-navigation-session'},
+                    body: String(population),
+                    signal: AbortSignal.timeout(6000),
+                });
+                if (response.status === 409) {
+                    output.textContent = 'Un fichier de cette taille existe déjà. Aucun point de reprise modifié.';
+                    return;
+                }
+                if (!response.ok) throw Error('Création non confirmée (HTTP ' + response.status + ').');
+                const result = await response.json();
+                if (result.population !== population
+                    || !/^http:\/\/127[.]0[.]0[.]1:[1-9][0-9]{0,4}\/console$/.test(result.console_url)) {
+                    throw Error('Adresse de la nouvelle console invalide.');
+                }
+                const link = node('new-link-' + population);
+                link.href = result.console_url;
+                link.hidden = false;
+                output.textContent = 'Session isolée de ' + number.format(population)
+                    + ' agents prête. La session active est inchangée.';
+            } catch (error) {
+                output.textContent = String(error.message);
+            }
+        });
+    }
+
     const previewLimit = 512 * 1024;
     function previewCheckpoint() {
         return run(async () => {
@@ -458,6 +511,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         controls();
     });
     node('preview-checkpoint').addEventListener('click', previewCheckpoint);
+    node('new-session-250').addEventListener('click', () => openNewSession(250));
+    node('new-session-1000').addEventListener('click', () => openNewSession(1000));
     node('pause').addEventListener('click', () => command('/pause', 'pause'));
     node('resume').addEventListener('click', () => command('/resume', 'pause'));
     node('advance').addEventListener('click', () => command('/advance', 'navigation', 100));

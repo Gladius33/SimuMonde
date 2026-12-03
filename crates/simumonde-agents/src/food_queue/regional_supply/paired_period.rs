@@ -1,6 +1,11 @@
 //! One timed Central/East posting over shared farm stock and actual debtor claims.
 use super::{FARM_JUNCTION, MARKET_JUNCTION, MAX_ACCOUNT_VALUE, RegionalSupplyError};
 mod disk;
+#[cfg(feature = "behavior")]
+mod historical_service;
+#[cfg(feature = "behavior")]
+pub use historical_service::PairedHistoricalServiceError;
+
 use crate::{
     food_queue::{
         FoodError, FoodMarket, MarketBranch, PayrollRestockRequest, RestockReport,

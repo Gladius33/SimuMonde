@@ -1,0 +1,3 @@
+layout	central_cash	central_stock	east_cash	east_stock	wallet0	wallet1	wallet2	wallet3	wallet4	hunger0	hunger1	hunger2	hunger3	hunger4	cash_delta
+base	2	3	0	0	18	20	20	20	20	48	90	90	90	90	0
+east	2	3	3	3	18	17	20	20	20	48	48	90	90	90	0

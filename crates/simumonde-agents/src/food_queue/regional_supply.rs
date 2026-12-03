@@ -22,6 +22,8 @@ use super::{
 use crate::road::{RoadClosureCheckpoint, RoadError, RoadNetwork};
 use crate::wage::claim_index::PayrollReserves;
 pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
+#[cfg(feature = "behavior")]
+pub use paired_period::PairedHistoricalServiceError;
 pub use paired_period::{
     PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedMarketAccounts,
     PairedMarketFile, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,

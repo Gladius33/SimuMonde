@@ -52,9 +52,10 @@ try {
     execFileSync(executable('simumonde-mobility'),
         ['session-init', path, '--population', '250'], {timeout: 8000, stdio: 'ignore'});
     const before = await readFile(path);
-    async function launchServer(source = path) {
-        const child = start(executable('simumonde-navigation-http'),
-            [source, '0', '--population', '250', '--operator-console']);
+    async function launchServer(source = path, allowFresh = false) {
+        const options = [source, '0', '--population', '250', '--operator-console'];
+        if (allowFresh) options.push('--allow-new-sessions');
+        const child = start(executable('simumonde-navigation-http'), options);
         let address = '';
         child.stdout.setEncoding('ascii').on('data', chunk => { address += chunk; });
         const base = await until(() => /^127[.]0[.]0[.]1:[1-9][0-9]{0,4}\r?\n$/.test(address)
@@ -78,7 +79,7 @@ try {
         assert.equal(response.status, 200);
         return response.json();
     }
-    const server = await launchServer();
+    const server = await launchServer(path, true);
     start(resolve(browser), ['--headless', '--disable-background-networking',
         '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1',
         '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank']);
@@ -304,9 +305,42 @@ try {
     } finally {
         await writeFile(path, savedBytes);
     }
+    const newUrls = [];
+    for (const count of [250, 1000]) {
+        await expect('!' + element('new-session-' + count) + '.disabled', 'opt-in new console');
+        await click('new-session-' + count);
+        await expect('!' + element('new-link-' + count) + '.hidden && !'
+            + element('new-session-' + count) + '.disabled', 'safe new session creation');
+        const address = await evalPage(element('new-link-' + count) + '.href');
+        const url = new URL(address);
+        assert.equal(url.hostname, '127.0.0.1');
+        assert.equal(url.pathname, '/console');
+        assert.notEqual(url.origin, server.base);
+        newUrls.push(url);
+        assert.deepEqual(await readFile(path), savedBytes, 'launching new session does not reset original');
+    }
+    assert.notEqual(newUrls[0].origin, newUrls[1].origin);
+    for (const [index, count] of [250, 1000].entries()) {
+        const url = newUrls[index];
+        await cdp('Page.navigate', {url: url.href});
+        await expect(text('population') + "?.replace(/[^0-9]/g, '') === " + JSON.stringify('125' + count) +
+            " && " + text('tick') + " === '0'", 'actual isolated console population ' + count);
+        assert(await evalPage(element('new-session-controls') + '.hidden'), 'no nested session launching');
+        const agents = await (await fetch(url.origin + '/agents/1/1')).json();
+        assert.equal(agents.population, count);
+        await click('advance');
+        await expect(text('tick') + " === '1'", 'isolated console advances its own simulation');
+        assert.equal((await (await fetch(server.base + '/pause')).json()).world_tick, 1);
+        assert.deepEqual(await readFile(path), savedBytes);
+    }
+    await cdp('Page.navigate', {url: server.base + '/console'});
+    await expect(text('tick') + " === '1' && " + text('road-closures') + " === '1–2'", 'original remains active');
     const exited = once(server.child, 'close');
     server.child.kill();
     await exited;
+    for (const url of newUrls) {
+        await assert.rejects(() => fetch(url.origin + '/pause', {signal: AbortSignal.timeout(3000)}));
+    }
     const restarted = await launchServer();
     await cdp('Page.navigate', {url: restarted.base + '/console'});
     await expect(text('weather-label') + " === 'pluie' && " + text('tick') + " === '1'", 'persisted rain');
@@ -343,7 +377,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
 } finally {
     await stop();
 }

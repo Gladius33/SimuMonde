@@ -33,7 +33,7 @@ mod server {
     use std::fmt::Write as _;
     use std::io::{self, BufReader, Read, Write};
     use std::net::{Ipv4Addr, TcpListener, TcpStream};
-    use std::path::Path;
+    use std::path::{Path, PathBuf};
     use std::time::{Duration, Instant};
 
     const HEADER_LIMIT: usize = 4096;
@@ -52,10 +52,12 @@ mod server {
     const CHECKPOINT_MEDIA: &str = "application/vnd.simumonde.navigation-checkpoint";
     const EXPORT_REQUEST: &[u8] = b"published";
     const PREVIEW_MEDIA: &str = "application/vnd.simumonde.checkpoint-preview";
+    const NEW_SESSION_MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
+    const NEW_NAMES: [&str; 2] = ["simumonde-new-250.bin", "simumonde-new-1000.bin"];
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --operator-console]";
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --operator-console [--allow-new-sessions]]";
         let [checkpoint, port, options @ ..] = args.as_slice() else {
             return Err(USAGE.into());
         };
@@ -63,6 +65,8 @@ mod server {
             [flag, value, rest @ ..] if flag == "--population" => (rest, population_arg(value)?),
             _ => (options, DEFAULT_POPULATION),
         };
+        let allow_new_sessions = matches!(options, [console, new]
+            if console == "--operator-console" && new == "--allow-new-sessions");
         let acceptance_page = match options {
             [] => None,
             [flag] if flag == "--road-acceptance-page" => Some(AcceptancePage::Road),
@@ -70,14 +74,21 @@ mod server {
             [flag] if flag == "--speed-acceptance-page" => Some(AcceptancePage::Speed),
             [flag] if flag == "--pause-acceptance-page" => Some(AcceptancePage::Pause),
             [flag] if flag == "--operator-console" => Some(AcceptancePage::Console),
+            [_, _] if allow_new_sessions => Some(AcceptancePage::Console),
             _ => return Err(USAGE.into()),
         };
         let port = port
             .to_str()
             .and_then(|s| s.parse::<u16>().ok())
             .ok_or("invalid port")?;
+        let checkpoint = Path::new(checkpoint);
+        let fresh = if allow_new_sessions {
+            Some(FreshSessions::configure(checkpoint)?)
+        } else {
+            None
+        };
         let (setup, _) = setup(count)?;
-        let mut session = NavigationSession::open(Path::new(checkpoint), setup)
+        let session = NavigationSession::open(checkpoint, setup)
             .map_err(|e| format!("cannot open navigation session: {e:?}"))?;
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map_err(|e| e.to_string())?;
         let address = listener
@@ -85,8 +96,22 @@ mod server {
             .map_err(|e| e.to_string())?
             .to_string();
         writeln!(io::stdout().lock(), "{address}").map_err(|e| e.to_string())?;
+        listen(listener, &address, session, acceptance_page, fresh).map_err(|e| e.to_string())
+    }
+
+    fn listen(
+        listener: TcpListener,
+        address: &str,
+        mut session: NavigationSession,
+        acceptance_page: Option<AcceptancePage>,
+        mut fresh: Option<FreshSessions>,
+    ) -> io::Result<()> {
         for stream in listener.incoming() {
-            let mut stream = stream.map_err(|e| e.to_string())?;
+            let mut stream = match stream {
+                Ok(stream) => stream,
+                Err(error) if error.kind() == io::ErrorKind::Interrupted => continue,
+                Err(error) => return Err(error),
+            };
             if stream.set_write_timeout(Some(TIMEOUT)).is_ok() {
                 let read = Deadline {
                     stream: &mut stream,
@@ -94,14 +119,124 @@ mod server {
                 };
                 let response = serve(
                     BufReader::new(read),
-                    &address,
+                    address,
                     &mut session,
                     acceptance_page,
+                    fresh.as_mut(),
                 );
                 let _ = write_response(&mut stream, response);
             }
         }
         Ok(())
+    }
+
+    struct FreshSessions {
+        directory: PathBuf,
+        // One independent writer/listener per fixed preset, for this process.
+        children: [Option<FreshSession>; 2],
+    }
+
+    struct FreshSession {
+        address: String,
+        thread: std::thread::JoinHandle<()>,
+    }
+
+    impl FreshSessions {
+        fn configure(active: &Path) -> Result<Self, String> {
+            let active_path = std::fs::canonicalize(active)
+                .map_err(|_| "cannot resolve the original navigation checkpoint")?;
+            let active_name = active.file_name().and_then(std::ffi::OsStr::to_str);
+            let parent = active.parent().ok_or("no checkpoint directory")?;
+            let directory = std::fs::canonicalize(if parent.as_os_str().is_empty() {
+                Path::new(".")
+            } else {
+                parent
+            })
+            .map_err(|_| "cannot resolve the checkpoint directory")?;
+            for name in NEW_NAMES {
+                if active_name.is_some_and(|active| active.eq_ignore_ascii_case(name))
+                    || active_path
+                        .to_string_lossy()
+                        .eq_ignore_ascii_case(&directory.join(name).to_string_lossy())
+                {
+                    return Err("new-session slot would alias the active checkpoint".into());
+                }
+            }
+            Ok(Self {
+                directory,
+                children: [None, None],
+            })
+        }
+
+        fn launch(&mut self, choice: &[u8]) -> Result<(u16, &str), Problem> {
+            let (index, population) = match choice {
+                b"250" => (0, 250),
+                b"1000" => (1, 1000),
+                _ => return Err(Problem::Invalid),
+            };
+            if self.children[index].is_none() {
+                let path = self.directory.join(NEW_NAMES[index]);
+                let listener =
+                    TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| Problem::Failure)?;
+                let address = listener
+                    .local_addr()
+                    .map_err(|_| Problem::Failure)?
+                    .to_string();
+                let (ready, result) = std::sync::mpsc::sync_channel(0);
+                let thread = std::thread::Builder::new()
+                    .name(format!("navigation-{population}"))
+                    .spawn(move || {
+                        let created = Self::create_session(&path, population);
+                        match created {
+                            Ok(session) => {
+                                if ready.send(Ok(address.clone())).is_ok() {
+                                    // No child can start grandchildren or reuse its
+                                    // parent's path. It owns this one new checkpoint.
+                                    let _ = listen(
+                                        listener,
+                                        &address,
+                                        session,
+                                        Some(AcceptancePage::Console),
+                                        None,
+                                    );
+                                }
+                            }
+                            Err(problem) => {
+                                let _ = ready.send(Err(problem));
+                            }
+                        }
+                    })
+                    .map_err(|_| Problem::Failure)?;
+                let address = result.recv().map_err(|_| Problem::Failure)??;
+                self.children[index] = Some(FreshSession { address, thread });
+            }
+            let child = self.children[index].as_ref().expect("launched preset");
+            if child.thread.is_finished() {
+                // Leave the independent file untouched. The operator can reopen
+                // it explicitly; never re-initialize behind a stale link.
+                return Err(Problem::Failure);
+            }
+            Ok((population, child.address.as_str()))
+        }
+
+        fn create_session(path: &Path, population: u16) -> Result<NavigationSession, Problem> {
+            use simumonde_core::command_checkpoint::CheckpointError;
+            let (setup, start) = setup(population).map_err(|_| Problem::Failure)?;
+            NavigationSession::create(
+                path,
+                setup,
+                start.map(f64::from),
+                &[(0, [start[0] + 30.0, start[1]])],
+            )
+            .map_err(|error| match error {
+                NavigationSessionError::Checkpoint(CheckpointError::Io(e))
+                    if e.kind() == io::ErrorKind::AlreadyExists =>
+                {
+                    Problem::ExistingSession
+                }
+                _ => Problem::Failure,
+            })
+        }
     }
 
     struct Deadline<'a> {
@@ -127,6 +262,7 @@ mod server {
         Conflict,
         Failure,
         Preview(NavigationCheckpointPreviewError),
+        ExistingSession,
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -143,6 +279,7 @@ mod server {
         host: &str,
         session: &mut NavigationSession,
         acceptance_page: Option<AcceptancePage>,
+        fresh: Option<&mut FreshSessions>,
     ) -> Result<(&'static str, Vec<u8>), Problem> {
         let mut header = Vec::new();
         while !header.ends_with(b"\r\n\r\n") {
@@ -252,6 +389,50 @@ mod server {
                 info.matches_current, info.world_tick, info.sim_time_s, info.population,
                 info.paused, info.speed.multiplier()
             ).into_bytes()));
+        }
+
+        if route == "/new-session" {
+            if acceptance_page != Some(AcceptancePage::Console) {
+                return Err(Problem::Missing);
+            }
+            let expected_origin = format!("http://{host}");
+            let external_origin = headers.get("origin").is_some_and(|v| *v != expected_origin);
+            let cross_site = headers
+                .get("sec-fetch-site")
+                .is_some_and(|site| *site != "same-origin");
+            if external_origin || cross_site {
+                return Err(Problem::Invalid);
+            }
+            if method == "GET" && length.unwrap_or_default() == 0 {
+                let enabled = fresh.is_some();
+                return Ok((
+                    "application/json",
+                    format!(r#"{{"enabled":{enabled}}}"#).into_bytes(),
+                ));
+            }
+            let Some(fresh) = fresh else {
+                return Err(Problem::Missing);
+            };
+            if method != "POST"
+                || headers.get("origin") != Some(&expected_origin.as_str())
+                || headers.get("content-type") != Some(&NEW_SESSION_MEDIA)
+            {
+                return Err(Problem::Invalid);
+            }
+            let count = length
+                .filter(|n| matches!(*n, 3 | 4))
+                .ok_or(Problem::Invalid)?;
+            let mut request = [0; 4];
+            io.read_exact(&mut request[..count])
+                .map_err(|_| Problem::Invalid)?;
+            let (population, address) = fresh.launch(&request[..count])?;
+            return Ok((
+                "application/json",
+                format!(
+                    r#"{{"population":{population},"console_url":"http://{address}/console"}}"#
+                )
+                .into_bytes(),
+            ));
         }
 
         let road_route = route.strip_prefix("/route/");
@@ -767,6 +948,11 @@ mod server {
                 "409 Conflict",
                 "application/json",
                 br#"{"error":"receipt conflict"}"#,
+            ),
+            Err(Problem::ExistingSession) => (
+                "409 Conflict",
+                "application/json",
+                br#"{"error":"new session checkpoint already exists"}"#,
             ),
             Err(Problem::Failure) => (
                 "500 Internal Server Error",

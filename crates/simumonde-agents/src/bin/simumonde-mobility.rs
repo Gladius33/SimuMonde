@@ -23,19 +23,21 @@ fn main() -> std::process::ExitCode {
 mod demo {
     use simumonde_agents::LegacyPopulation;
     use simumonde_agents::mobility::MobilityWorld;
+    use simumonde_agents::mobility_observation::observe_mobility;
     use simumonde_agents::occupancy::Rectangle;
     use simumonde_agents::road::RoadNetwork;
     use std::ffi::OsString;
     use std::io::Write;
     use std::path::Path;
 
-    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header.";
+    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV.";
     const SEED: u32 = 1;
     const AGENTS: usize = 4;
     const STEP: f64 = 0.125;
 
     enum Mode<'a> {
         Run,
+        Frames,
         Split(u32),
         Save(&'a Path),
         Recover(&'a Path),
@@ -58,6 +60,7 @@ mod demo {
                     .map_err(fail);
             }
             [command, ticks] if command == "run" => (Mode::Run, ticks_from(ticks)?),
+            [command, ticks] if command == "frames" => (Mode::Frames, ticks_from(ticks)?),
             [command, ticks, split] if command == "resume" => {
                 let ticks = ticks_from(ticks)?;
                 let split = bounded_ticks(split)
@@ -102,12 +105,14 @@ mod demo {
             world
                 .set_goal(0, [start[0] + 30.0, start[1]])
                 .map_err(fail)?;
-            writeln!(
-                trajectory,
-                "tick\tsim_time_s\tagent_0_x\tagent_0_y\tmoving\tat_goal\thome_occupants"
-            )
-            .map_err(fail)?;
-            emit(&mut trajectory, &world)?;
+            if !matches!(mode, Mode::Frames) {
+                writeln!(
+                    trajectory,
+                    "tick\tsim_time_s\tagent_0_x\tagent_0_y\tmoving\tat_goal\thome_occupants"
+                )
+                .map_err(fail)?;
+            }
+            emit_mode(&mut trajectory, &world, &mode)?;
         }
         for tick in 1..=ticks {
             world.step(STEP, 1.0).map_err(fail)?;
@@ -119,7 +124,7 @@ mod demo {
                     .map_err(fail)?;
                 world = restored;
             }
-            emit(&mut trajectory, &world)?;
+            emit_mode(&mut trajectory, &world, &mode)?;
         }
         if let Mode::Save(path) = mode {
             world
@@ -130,6 +135,18 @@ mod demo {
             .write_all(&trajectory)
             .and_then(|()| output.flush())
             .map_err(fail)
+    }
+
+    fn emit_mode(
+        output: &mut impl Write,
+        world: &MobilityWorld,
+        mode: &Mode<'_>,
+    ) -> Result<(), String> {
+        if matches!(mode, Mode::Frames) {
+            observe_mobility(world).write_to(output).map_err(fail)
+        } else {
+            emit(output, world)
+        }
     }
 
     fn emit(output: &mut impl Write, world: &MobilityWorld) -> Result<(), String> {

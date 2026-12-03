@@ -37,3 +37,18 @@ and the resumed output begins at tick 9. The original checkpoint is not
 changed by `resume-file`. Missing, invalid or incompatible files return
 a nonzero exit and no trajectory. The file restores this demo's native
 navigation only; it is not a general World save or crash-recovery journal.
+
+## Frames for a separate renderer
+
+```text
+cargo run --quiet --locked -p simumonde-agents --features navigation --bin simumonde-mobility -- frames 24 > mobility.frames
+```
+
+This emits tick 0 and one binary frame per subsequent tick on stdout. Read
+all fields as little-endian. Each V1 frame starts with the eight ASCII bytes
+`SMRFRM01`, then tick (u64), simulation seconds (f64), and agent count
+(u32, maximum 100,000). Immediately following are count 13-byte rows:
+positive stable ID (u32, increasing), x and y (f32 each), then flags (u8,
+bit 0 moving, bit 1 at goal). A reader can compute the next frame offset
+without a separate stream index; EOF mid-frame is invalid. No graphics,
+world mutation, save state, or legacy render compatibility is implied.

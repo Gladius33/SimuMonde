@@ -124,3 +124,99 @@ impl<R> CommandReceipts<R> {
         Ok(())
     }
 }
+
+/// Maximum encoded response length and maximum total size of a V1 snapshot.
+pub const RECEIPT_RESPONSE_LIMIT: usize = 64 * 1024;
+pub const RECEIPT_SNAPSHOT_LIMIT: usize = 4 * 1024 * 1024;
+const SNAPSHOT_V1: &[u8; 8] = b"SMRCPT01";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReceiptSnapshotError {
+    UnsupportedFormat,
+    TooLarge,
+    Malformed,
+}
+
+impl CommandReceipts<Vec<u8>> {
+    /// Encode FIFO order in a bounded native format, with opaque response bytes.
+    /// This format is neither legacy JSON nor an atomic disk commit.
+    ///
+    /// V1 is an eight-byte magic, a little-endian u16 entry count, then
+    /// entries: u8 key length, ASCII key, 32-byte digest, little-endian u32
+    /// response length, and response bytes. No trailing data is permitted.
+    pub fn encode_v1(&self) -> Result<Vec<u8>, ReceiptSnapshotError> {
+        let mut size = SNAPSHOT_V1.len() + 2;
+        for key in &self.ordered_keys {
+            let response = &self.entries[key].1;
+            if response.len() > RECEIPT_RESPONSE_LIMIT {
+                return Err(ReceiptSnapshotError::TooLarge);
+            }
+            size += 1 + key.len() + 32 + 4 + response.len();
+            if size > RECEIPT_SNAPSHOT_LIMIT {
+                return Err(ReceiptSnapshotError::TooLarge);
+            }
+        }
+        let mut bytes = Vec::with_capacity(size);
+        bytes.extend_from_slice(SNAPSHOT_V1);
+        bytes.extend_from_slice(&(self.len() as u16).to_le_bytes());
+        for key in &self.ordered_keys {
+            let (digest, response) = &self.entries[key];
+            bytes.push(key.len() as u8);
+            bytes.extend_from_slice(key.as_bytes());
+            bytes.extend_from_slice(digest);
+            bytes.extend_from_slice(&(response.len() as u32).to_le_bytes());
+            bytes.extend_from_slice(response);
+        }
+        Ok(bytes)
+    }
+
+    /// Reject malformed or oversized snapshots before changing live receipts.
+    /// Response bytes are opaque: the application validates their own format.
+    pub fn restore_v1(&mut self, input: &[u8]) -> Result<(), ReceiptSnapshotError> {
+        use ReceiptSnapshotError::{Malformed, TooLarge, UnsupportedFormat};
+        if input.len() > RECEIPT_SNAPSHOT_LIMIT {
+            return Err(TooLarge);
+        }
+        let mut input = input.strip_prefix(SNAPSHOT_V1).ok_or(UnsupportedFormat)?;
+        let count = usize::from(u16::from_le_bytes(read_array(&mut input)?));
+        if count > RECEIPT_LIMIT {
+            return Err(TooLarge);
+        }
+        let mut rows = Vec::new();
+        for _ in 0..count {
+            let [key_len] = read_array(&mut input)?;
+            let (key_bytes, rest) = input.split_at_checked(key_len.into()).ok_or(Malformed)?;
+            input = rest;
+            let key = std::str::from_utf8(key_bytes).map_err(|_| Malformed)?;
+            if !valid_key(key) {
+                return Err(Malformed);
+            }
+            let digest = read_array(&mut input)?;
+            let response_len = u32::from_le_bytes(read_array(&mut input)?);
+            if response_len > RECEIPT_RESPONSE_LIMIT as u32 {
+                return Err(TooLarge);
+            }
+            let (response, rest) = input
+                .split_at_checked(response_len as usize)
+                .ok_or(Malformed)?;
+            input = rest;
+            rows.push(Receipt {
+                key: key.to_owned(),
+                digest,
+                response: response.to_vec(),
+            });
+        }
+        if !input.is_empty() {
+            return Err(Malformed);
+        }
+        self.restore(rows).map_err(|_| Malformed)
+    }
+}
+
+fn read_array<const N: usize>(input: &mut &[u8]) -> Result<[u8; N], ReceiptSnapshotError> {
+    let (first, rest) = input
+        .split_first_chunk::<N>()
+        .ok_or(ReceiptSnapshotError::Malformed)?;
+    *input = rest;
+    Ok(*first)
+}

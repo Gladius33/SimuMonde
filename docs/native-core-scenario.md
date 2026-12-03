@@ -111,3 +111,30 @@ checkpoint bytes match the same sequence of successful individual
 commands, and causal event export works unchanged. This is a bounded
 offline backend operation, not a workflow across processes or a
 power-loss guarantee.
+
+## Fork a published scenario
+
+```sh
+"$cli" fork scenario.bin alternative.bin
+"$cli" advance alternative.bin alternative-first-01 100
+"$cli" status scenario.bin
+```
+
+`fork` reads one published checksummed V2 scenario and copies the exact
+bytes to a new path. It returns the starting status only after the new
+checkpoint is published. Each file keeps its own future state and
+receipts; later changes to either do not advance the other. The retained
+history is copied, so an old key still replays on either branch. Use fresh
+keys for new work. Choose both paths in a trusted, quiescent local
+directory and follow the single-writer rules from `advance`.
+
+The fork checks the scenario configuration, register/clock state, and
+the typed retained receipts. The oldest retained response must have a
+canonical state and consistent event records; its pre-window state
+cannot be reconstructed from an evicted receipt. Subsequent retained
+intervals are replayed in memory and must reproduce the saved responses
+exactly, and the final record must match the published scenario. The source is
+not advanced or rewritten. Corrupt or foreign data,
+unchecksummed V1, symbolic-link sources, reserved staging paths, and
+any existing destination (including a link or the source itself) are
+refused. This does not authenticate the file or the unretained history.

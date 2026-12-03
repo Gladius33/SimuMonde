@@ -231,3 +231,33 @@ SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
 cargo test --locked -p simumonde-agents --features legacy-full \
   --test navigation_visible_frame --test navigation_http
 ```
+
+### Sparse visible stream
+
+`GET /visible-stream/<limit>` starts with a JSON full packet. Reuse its
+view limit and request `GET /visible-stream/<limit>/<epoch>/<revision>`
+for a compact delta if that observation is still retained. The response
+always carries `api`, `epoch`, `revision`, `tick`, `time_seconds` and
+`limit`. Full packets carry `agents`; deltas carry `base_revision`,
+stable IDs in `remove`, and entire new or changed rows in `upsert`.
+For a delta, verify that epoch, limit and base revision match the
+client's current baseline. Remove IDs, insert/replace upsert rows by ID,
+and emit remaining rows in increasing ID order. A full packet replaces
+the client baseline, including when a delta would be larger than full.
+
+The ring retains only eight successful visible observations per listener
+across all clients/limits, each at most 500 entries. Revisions identify
+observations, not ticks: moving the published observer changes visibility
+without simulation time passing. Unknown, expired, wrong-limit or
+previous-lifetime revisions trigger a full resync. Nothing in the ring is
+a checkpoint, durable receipt, subscriber session or rewind. Reading never
+changes the published simulation or its file. The native JSON and endpoint
+are distinct from the old API; the observed archived sparse reconstruction
+and bounded history policy, not wire compatibility, are the comparison.
+
+```sh
+SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
+SIMUMONDE_NAVIGATION_HTTP_BIN=target/debug/simumonde-navigation-http \
+SIMUMONDE_MOBILITY_BIN=target/debug/simumonde-mobility \
+  python3 -m unittest discover -s scripts/tests -p test_native_render_stream.py
+```

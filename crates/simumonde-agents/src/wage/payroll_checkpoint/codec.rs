@@ -109,7 +109,7 @@ fn field<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], WorkError> {
     Ok(*a)
 }
 
-fn read_firm(bytes: &mut &[u8]) -> Result<Firm, WorkError> {
+pub(super) fn read_firm(bytes: &mut &[u8]) -> Result<Firm, WorkError> {
     match field::<1>(bytes)?[0] {
         1 => Ok(Firm::Farm),
         2 => Ok(Firm::Clinic),

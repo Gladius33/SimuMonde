@@ -413,3 +413,215 @@ fn late_converter_failure_stale_source_or_existing_destination_cannot_publish() 
     assert_eq!(fs::read(&source).unwrap(), original);
     assert!(!missing.exists());
 }
+
+const OBS_CHILD: &str = "SIMUMONDE_MIGRATION_OBSERVATION_CHILD";
+const OBS_DIR: &str = "SIMUMONDE_MIGRATION_OBSERVATION_DIR";
+
+fn observation(
+    owner: &ClockedExtensionCheckpoint<'_, &'static str>,
+    counter: ExtensionSchema,
+) -> Vec<u8> {
+    use simumonde_core::render_frame::ObservedAgent;
+    let mut bytes = Vec::new();
+    owner
+        .observe(|committed| {
+            let count = committed.get(counter).unwrap();
+            let x = if counter == OLD {
+                f32::from(u16::from_le_bytes(count.try_into().unwrap()))
+            } else {
+                u32::from_le_bytes(count.try_into().unwrap()) as f32
+            };
+            let signal = committed.get(SIGNAL).unwrap();
+            let y = f32::from(u16::from_le_bytes(signal[..2].try_into().unwrap()));
+            vec![ObservedAgent {
+                id: 21,
+                x,
+                y,
+                moving: false,
+                at_goal: false,
+            }]
+        })
+        .unwrap()
+        .write_to(&mut bytes)
+        .unwrap();
+    bytes
+}
+
+/// Independently specified version, field order, widths and values; no
+/// renderer-frame producer or migrated checkpoint handle is used here.
+fn expected_frame(phase: u32, rev: u64, tick: u64, time: f64, x: f32, y: f32) -> Vec<u8> {
+    [
+        b"SMCFRM01".as_slice(),
+        &phase.to_le_bytes(),
+        &rev.to_le_bytes(),
+        b"SMRFRM01",
+        &tick.to_le_bytes(),
+        &time.to_le_bytes(),
+        &1u32.to_le_bytes(),
+        &21u32.to_le_bytes(),
+        &x.to_le_bytes(),
+        &y.to_le_bytes(),
+        &[0],
+    ]
+    .concat()
+}
+
+#[test]
+fn migration_observation_child() {
+    use simumonde_core::render_frame::ClockedObservation;
+    let Some(mode) = std::env::var_os(OBS_CHILD) else {
+        return;
+    };
+    let dir = PathBuf::from(std::env::var_os(OBS_DIR).unwrap());
+    match mode.to_str().unwrap() {
+        "export" => {
+            let plan = plan(NEW);
+            let mut owner = ClockedExtensionCheckpoint::open(
+                &dir.join("migrated"),
+                &specs(NEW),
+                NEW_PHASE,
+                &plan,
+            )
+            .unwrap();
+            let clock = owner.clock_status().unwrap().counters;
+            assert_eq!(clock.ticks, 2);
+            assert_eq!(clock.debt_ms.to_bits(), 450_f64.to_bits());
+            fs::write(dir.join("reopened.frame"), observation(&owner, NEW)).unwrap();
+            assert!(matches!(
+                owner.submit(PRIME),
+                Err(ClockedExtensionError::WrongPhase)
+            ));
+            assert_eq!(
+                owner.submit(RESUME).unwrap(),
+                CommandOutcome::Applied(RESULT)
+            );
+            let clock = owner.clock_status().unwrap().counters;
+            assert_eq!(clock.ticks, 4);
+            assert_eq!(clock.debt_ms.to_bits(), 250_f64.to_bits());
+            fs::write(dir.join("resumed.frame"), observation(&owner, NEW)).unwrap();
+        }
+        "consume" => {
+            // The child has no checkpoint in its input directory.
+            assert!(!dir.join("old").exists());
+            assert!(!dir.join("migrated").exists());
+            let cases = [
+                ("old.frame", OLD_PHASE, 1, 2, 0.2, 12.0, 5.0),
+                ("reopened.frame", NEW_PHASE, 0, 2, 0.2, 12.0, 5.0),
+                ("resumed.frame", NEW_PHASE, 1, 4, 0.4, 31.0, 12.0),
+            ];
+            for (file, phase, rev, tick, time, x, y) in cases {
+                let wire = fs::read(dir.join(file)).unwrap();
+                assert_eq!(wire, expected_frame(phase, rev, tick, time, x, y));
+                let decoded = ClockedObservation::read_exact_from(&wire[..], phase).unwrap();
+                assert_eq!(
+                    (decoded.phase_id, decoded.revision, decoded.frame.tick),
+                    (phase, rev, tick)
+                );
+                let wrong_phase = if phase == OLD_PHASE {
+                    NEW_PHASE
+                } else {
+                    OLD_PHASE
+                };
+                assert!(ClockedObservation::read_exact_from(&wire[..], wrong_phase).is_err());
+                assert!(
+                    ClockedObservation::read_exact_from(&wire[..wire.len() - 1], phase).is_err()
+                );
+            }
+        }
+        _ => panic!("unexpected migration observation child mode"),
+    }
+}
+
+#[test]
+fn migration_keeps_observed_frontier_exact_across_fresh_export_and_consumer() {
+    let dir = Temp::new();
+    let source = dir.0.join("old");
+    let migrated = dir.0.join("migrated");
+    let abandoned = dir.0.join("abandoned");
+    let old_plan = plan(OLD);
+    let new_plan = plan(NEW);
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &source,
+        &specs(OLD),
+        &seed(),
+        OLD_PHASE,
+        &old_plan,
+        Config {
+            max_catch_up: 2,
+            ..Config::default()
+        },
+    )
+    .unwrap();
+    owner.submit(PRIME).unwrap();
+    let original = fs::read(&source).unwrap();
+    let old_observed = observation(&owner, OLD);
+    fs::write(dir.0.join("old.frame"), &old_observed).unwrap();
+    assert!(matches!(
+        owner.upgrade_to(
+            &abandoned,
+            &specs(NEW),
+            NEW_PHASE,
+            &new_plan,
+            &[ExtensionConverter {
+                from: OLD,
+                to: NEW,
+                convert: fail
+            }]
+        ),
+        Err(UpgradeError::Sections(
+            ExtensionUpgradeError::Converter { .. }
+        ))
+    ));
+    assert!(!abandoned.exists());
+    assert_eq!(fs::read(&source).unwrap(), original);
+    let upgraded = owner
+        .upgrade_to(
+            &migrated,
+            &specs(NEW),
+            NEW_PHASE,
+            &new_plan,
+            &[ExtensionConverter {
+                from: OLD,
+                to: NEW,
+                convert,
+            }],
+        )
+        .unwrap();
+    let old_clock = owner.clock_status().unwrap().counters;
+    let new_clock = upgraded.clock_status().unwrap().counters;
+    assert_eq!(new_clock, old_clock);
+    assert_eq!(new_clock.debt_ms.to_bits(), old_clock.debt_ms.to_bits());
+    let first_observed = observation(&upgraded, NEW);
+    drop(upgraded);
+
+    let child = |mode: &str, path: &std::path::Path| {
+        let run = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "migration_observation_child"])
+            .env(OBS_CHILD, mode)
+            .env(OBS_DIR, path)
+            .output()
+            .unwrap();
+        assert!(
+            run.status.success(),
+            "stdout: {:?}; stderr: {:?}",
+            run.stdout,
+            run.stderr
+        );
+    };
+    child("export", &dir.0);
+    assert_eq!(
+        fs::read(dir.0.join("reopened.frame")).unwrap(),
+        first_observed
+    );
+    assert_eq!(observation(&owner, OLD), old_observed);
+    let continued = fs::read(&migrated).unwrap();
+    assert_eq!(fs::read(&source).unwrap(), original);
+
+    let observations_only = Temp::new();
+    for file in ["old.frame", "reopened.frame", "resumed.frame"] {
+        fs::copy(dir.0.join(file), observations_only.0.join(file)).unwrap();
+    }
+    child("consume", &observations_only.0);
+    assert_eq!(fs::read(&source).unwrap(), original);
+    assert_eq!(fs::read(&migrated).unwrap(), continued);
+}

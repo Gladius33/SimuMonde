@@ -253,7 +253,7 @@ fn positions(world: &MobilityWorld) -> [[f32; 2]; 2] {
     std::array::from_fn(|i| [population.x()[i], population.y()[i]])
 }
 
-fn edit(world: &mut MobilityWorld, a: u8, b: u8, closed: bool) -> Result<(), String> {
+pub(super) fn edit(world: &mut MobilityWorld, a: u8, b: u8, closed: bool) -> Result<(), String> {
     world
         .set_road_closed(a, b, closed)
         .map_err(|error| format!("physical road edit: {error:?}"))?;
@@ -265,7 +265,7 @@ fn dispatch(world: &mut MobilityWorld, resident: u32, market: &str) -> Result<Ro
         .map_err(|error| format!("physical dispatch: {error:?}"))
 }
 
-fn show_route(label: &str, route: RoadRoute) -> Result<(), String> {
+pub(super) fn show_route(label: &str, route: RoadRoute) -> Result<(), String> {
     let nodes = route
         .nodes
         .get(..usize::from(route.count))
@@ -281,7 +281,7 @@ fn show_route(label: &str, route: RoadRoute) -> Result<(), String> {
     Ok(())
 }
 
-fn advance_to(world: &mut MobilityWorld, time: u64) -> Result<(), String> {
+pub(super) fn advance_to(world: &mut MobilityWorld, time: u64) -> Result<(), String> {
     for _ in 0..8 {
         let remaining = time as f64 - world.time();
         if remaining <= 1e-8 {

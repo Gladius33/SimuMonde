@@ -98,6 +98,18 @@ class ArchivedPairedCash(unittest.TestCase):
                 assert(!aided.buyFood(2,'market-east'));
                 const aidSpent=aided.serialize();
 
+                const household=World.deserialize(aidSeed);
+                household.treasury=0;
+                household.wallet[1]=3;
+                const householdSeed=household.serialize();
+                assert(household.buyFood(0,'market'));
+                assert.equal(household.householdTransfers,3);
+                assert.equal(household.householdTrust[0],37);
+                assert.equal(household.treasury,0);
+                assert.equal(household.ledgerSeq,10);
+                assert(!household.buyFood(2,'market-east'));
+                const householdSpent=household.serialize();
+
                 const capped=World.deserialize(posted);
                 capped.food=200;
                 capped.wallet[0]=1000;
@@ -105,13 +117,13 @@ class ArchivedPairedCash(unittest.TestCase):
                 const truncated=capped.serialize();
                 assert.equal(truncated.ledger.length,96);
                 assert(truncated.ledger[0].seq>1);
-                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent]));
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        clean, posted, truncated, aid_seed, aid_spent = json.loads(archived.stdout)
+        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent = json.loads(archived.stdout)
         self.source.write_text(json.dumps(clean), encoding="utf-8")
         self.posted = self.temp / "paired-complete-ledger.json"
         self.posted.write_text(json.dumps(posted), encoding="utf-8")
@@ -122,6 +134,49 @@ class ArchivedPairedCash(unittest.TestCase):
         self.aid.write_text(json.dumps(aid_seed), encoding="utf-8")
         self.spent = self.temp / "paired-spent.json"
         self.spent.write_text(json.dumps(aid_spent), encoding="utf-8")
+
+        self.households = self.temp / "paired-households.json"
+        self.households.write_text(json.dumps(household_seed), encoding="utf-8")
+        self.households_spent = self.temp / "paired-households-spent.json"
+        self.households_spent.write_text(json.dumps(household_spent), encoding="utf-8")
+
+    def test_household_funding_restarts_without_a_public_ledger(self):
+        def seed(source, destination):
+            return call(sys.executable, SCRIPT, source, "--engine", self.engine,
+                        "--seed-paired-households", destination,
+                        "--known-layout", "v0.4.126-paired-households")
+
+        destination = self.temp / "native-households"
+        original = self.households.read_bytes()
+        result = seed(self.households, destination)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["scope"], "native-paired-market-households")
+        saved = destination.read_bytes()
+        self.assertEqual(saved[12:20], b"SMPAIR03")
+        self.assertNotEqual(seed(self.households, destination).returncode, 0)
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_funding_restarts_and_preserves_boundaries",
+                          env=os.environ | {
+                              "SIMUMONDE_LEGACY_PAIRED_AID_SEED": str(destination),
+                              "SIMUMONDE_LEGACY_PAIRED_HOUSEHOLD_PROFILE": "1",
+                          })
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(self.households.read_bytes(), original)
+        absent = self.temp / "refused-households"
+        for unsupported in (self.aid, self.households_spent):
+            self.assertNotEqual(seed(unsupported, absent).returncode, 0)
+            self.assertFalse(absent.exists())
+        malformed = self.temp / "malformed-households"
+        data = json.loads(original)
+        data["householdTrust"] = [35, 101, 100]
+        malformed.write_text(json.dumps(data), encoding="utf-8")
+        self.assertNotEqual(seed(malformed, absent).returncode, 0)
+        self.assertFalse(absent.exists())
+        self.assertFalse(any(path.name.startswith(".simumonde") for path in self.temp.iterdir()))
 
     def test_public_aid_funds_first_eligible_sale_and_preserves_reserve(self):
         def seed(source, target):
@@ -141,7 +196,7 @@ class ArchivedPairedCash(unittest.TestCase):
         runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
         if runner:
             result = call(Path(runner).resolve(), "--exact",
-                          "archived_paired_aid_restarts_and_preserves_reserve",
+                          "archived_paired_funding_restarts_and_preserves_boundaries",
                           env=os.environ | {"SIMUMONDE_LEGACY_PAIRED_AID_SEED": str(destination)})
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertIn(b"1 passed", result.stdout)

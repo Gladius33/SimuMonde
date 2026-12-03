@@ -114,3 +114,31 @@ sans authentifier le fichier. Les octets de la source doivent rester
 inchangés pendant le calcul. L'usage reste celui d'un rédacteur à la fois sur
 un répertoire local. Une autre destination indique volontairement une branche
 de simulation distincte, pas une deuxième autorité sur le même fichier.
+
+## Variante Base, sans marché Est
+
+```sh
+simumonde-paired-market travel-base ./base-pause.state
+simumonde-paired-market joint-status ./base-pause.state
+simumonde-paired-market resume-joint ./base-pause.state ./base-suite.state TICK REVISION 75 --unpause
+simumonde-paired-market inspect ./base-suite.state
+```
+
+Le parcours Base utilise le catalogue sans marché Est, avec un seul résident
+synthétique et le Centre comme destination. Le trajet vers le Centre passe
+de `10,1,6,7` à `10,1,2,7` quand le lien `1–6` est fermé ; le fret emprunte
+alors le détour `10,1,2,7,6` sur le **même graphe**. Une deuxième coupure retient
+deux unités de récolte à la ferme ; la reprise du fichier joint et la
+réouverture du lien isolant permettent à quatre unités d'atteindre le Centre.
+Ces quatre états du trajet et du fret ont été mesurés dans l'archive
+v0.4.126, puis vérifiés via le binaire Rust réel.
+
+Le résident poursuit le détour après la reprise gardée de la pause et paie
+un seul achat à son arrivée ; 26 unités monétaires restent entre son
+portefeuille, le Centre et la ferme. Les sorties **Base** n'affichent aucun
+compte Est. Le slot fixe interne de l'Est reste fermé, vide, sans créance ni
+salaire. Seuls les préfixes annoncés correspondent aux observations
+historiques : la continuation joue les périodes du profil Rust, sans les
+autres postes du cycle historique (par exemple ses frais externes), et
+ne constitue ni la qualification de l'économie complète ni une sauvegarde
+du monde entier. La source et tout fichier existant restent inchangés.

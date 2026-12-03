@@ -1,0 +1,5 @@
+observation	east_present	resident_route	freight_route	produced	farm_stock	farm_cash	central_stock	central_cash	wallet	central_sales	blocked_periods
+base-open	0	10,1,6,7	10,1,6	0	0	0	0	6	20	0	0
+base-detour	0	10,1,2,7	10,1,2,7,6	0	0	0	0	6	20	0	0
+base-isolated	0	-	-	2	2	0	0	6	20	0	1
+base-reopened	0	10,1,2,7	10,1,2,7,6	4	0	4	4	2	20	0	1

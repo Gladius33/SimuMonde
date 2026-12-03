@@ -125,7 +125,7 @@ mod importer {
         if !args.is_empty() {
             if matches!(
                 args[0].to_str(),
-                Some("seed-paired-cash" | "seed-paired-aid")
+                Some("seed-paired-cash" | "seed-paired-aid" | "seed-paired-households")
             ) {
                 #[cfg(feature = "navigation")]
                 return super::paired::run(&args);

@@ -72,11 +72,11 @@ id	status	evidence	title
 71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
 72	partial	crates/simumonde-agents/src/food_queue.rs#household_and_targeted_aid_preserve_cash	aide alimentaire ciblée, ménage prioritaire et conservation
 73	partial	crates/simumonde-agents/src/food_queue.rs#invalid_purchase_is_atomic_and_service_has_hunger_floor	refus atomique, plafond, réserve et ancienne sauvegarde
-74	unassessed	-	emergency alternative is funded once, preserves treasury floor and survives restore
-75	unassessed	-	emergency alternative respects administrative closures, supply and public reserve
-76	unassessed	-	existing suspended alternative receives exact restart capital, not repeated after restore
-77	unassessed	-	recovery refuses partial bailout and administrative closure without mutations
-78	unassessed	-	cumulative rescue budget survives restore and blocks repeated bailouts
+74	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#legacy_open_restock_resume_and_exact_restart_share_observed_cash_transfers	emergency alternative is funded once, preserves treasury floor and survives restore
+75	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#gates_and_insufficient_budget_never_move_money_or_partly_restart	emergency alternative respects administrative closures, supply and public reserve
+76	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#legacy_open_restock_resume_and_exact_restart_share_observed_cash_transfers	existing suspended alternative receives exact restart capital, not repeated after restore
+77	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#gates_and_insufficient_budget_never_move_money_or_partly_restart	recovery refuses partial bailout and administrative closure without mutations
+78	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#cumulative_cap_survives_restore_and_debt_determines_full_restart_need	cumulative rescue budget survives restore and blocks repeated bailouts
 79	unassessed	-	rescue budget is optional in old saves and rejects malformed values
 80	unassessed	-	generic layoff isolates firms, preserves accrued work and claims
 81	unassessed	-	generic recruitment respects reserve, closure, health and limit
@@ -139,8 +139,8 @@ id	status	evidence	title
 138	partial	crates/simumonde-agents/src/work.rs#historical_production_limits_and_rejection	economic operations preserve safe integer limits for destination balances and production
 139	unassessed	-	exhausted economic counters reject transactions atomically
 140	unassessed	-	economic counters reject malformed restored values
-141	unassessed	-	strict manifest and legacy compatibility
-142	unassessed	-	activation idempotent, conflicts atomic, defensive copies
+141	partial	crates/simumonde-agents/tests/farm_mod.rs#actual_manifest_normalization_rejects_unknown_executable_and_malformed_fields	strict manifest and legacy compatibility
+142	partial	crates/simumonde-agents/tests/farm_mod.rs#exact_reactivation_is_idempotent_conflict_is_atomic_and_snapshot_is_defensive	activation idempotent, conflicts atomic, defensive copies
 143	unassessed	-	save roundtrip and legacy migration
 144	unassessed	-	HTTP mod contract
 145	unassessed	-	physical east market selected autonomously and independently serves arrivals
@@ -214,8 +214,8 @@ id	status	evidence	title
 213	unassessed	-	daily appropriations reset once without monetary creation or accumulation
 214	unassessed	-	budget epoch survives save and legacy saves retain spent allowances
 215	unassessed	-	economic cycle renews budgets but treasury reserve still limits spending
-216	unassessed	-	daily surplus levy preserves payroll and money, and is not repeated after reload
-217	unassessed	-	tax refuses overflow without mutation and legacy migration avoids retroactive levy
+216	partial	crates/simumonde-agents/tests/reference_public_levy.rs#historical_surplus_levy_matches_four_firms_without_spending_protected_payroll	daily surplus levy preserves payroll and money, and is not repeated after reload
+217	partial	crates/simumonde-agents/tests/reference_public_levy.rs#exhausted_counters_or_invalid_second_firm_cannot_move_cash_or_consume_the_day	tax refuses overflow without mutation and legacy migration avoids retroactive levy
 218	unassessed	-	economic cycle collects tax once and preserves operating buffer
 219	unassessed	-	isolement agricole : pénurie, conservation, restauration et reprise
 220	unassessed	-	détour logistique et migration du compteur

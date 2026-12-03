@@ -2,6 +2,8 @@ use crate::MAX_AGENTS;
 use crate::food_queue::FoodError;
 use crate::wage::Firm;
 
+const SECONDS_PER_PERIOD: u64 = 300;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MarketAvailability {
     Absent,
@@ -95,6 +97,20 @@ impl EastMarketStaffCycle {
         self.last_period
     }
 
+    pub(super) fn phase(&self) -> (u64, u64) {
+        (self.last_period, self.observed_through)
+    }
+
+    pub(super) fn from_phase(last_period: u64, observed_through: u64) -> Result<Self, FoodError> {
+        if observed_through.checked_sub(last_period).ok_or(FoodError)? >= SECONDS_PER_PERIOD {
+            return Err(FoodError);
+        }
+        Ok(Self {
+            last_period,
+            observed_through,
+        })
+    }
+
     /// Consume elapsed complete periods and release at most one eligible
     /// worker per period. Policy and activity inputs describe the whole
     /// interval up to this observation. After 64 processed periods, excess
@@ -107,7 +123,6 @@ impl EastMarketStaffCycle {
         work_seconds: &[f32],
         working: &[bool],
     ) -> Result<MarketStaffAdvance, FoodError> {
-        const SECONDS_PER_PERIOD: u64 = 300;
         const MAX_CATCH_UP: u64 = 64;
         if now_seconds < self.observed_through {
             return Err(FoodError);

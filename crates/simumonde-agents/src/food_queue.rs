@@ -1083,4 +1083,6 @@ mod period;
 pub use period::{MarketPeriodPolicy, MarketPeriodReport, TimedMarketPayroll};
 
 mod period_checkpoint;
-pub use period_checkpoint::{MarketPeriodCheckpoint, MarketPeriodRuntime, MarketPeriodState};
+pub use period_checkpoint::{
+    MarketCheckpointFileError, MarketPeriodCheckpoint, MarketPeriodRuntime, MarketPeriodState,
+};

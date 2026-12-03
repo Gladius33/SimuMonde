@@ -195,3 +195,60 @@ fn separate_session_commands_move_the_world_once_and_preserve_replay_receipts() 
     assert!(final_state.contains(r#""debt_ms":0,"#));
     assert!(session_first_x(&final_state) > session_first_x(&moved));
 }
+
+#[test]
+fn actual_road_closure_detours_and_reopening_survives_replay_across_processes() {
+    const CLOSE: &str = "navigation-road-01";
+    let dir = Scratch::new();
+    let path = dir.0.join("road session");
+    let path = path.to_str().unwrap();
+    successful(demo(&["session-init", path]));
+    let opened = successful(demo(&["session-route", path, "1", "2"]));
+    assert_eq!(
+        opened.trim_end(),
+        r#"{"world_tick":0,"closed_edges":[],"route":[1, 2]}"#
+    );
+    let initial = std::fs::read(path).unwrap();
+
+    let absent_edge = demo(&["session-road", path, CLOSE, "0", "9", "close"]);
+    assert!(!absent_edge.status.success() && absent_edge.stdout.is_empty());
+    assert_eq!(std::fs::read(path).unwrap(), initial);
+    let close = successful(demo(&["session-road", path, CLOSE, "1", "2", "close"]));
+    assert!(close.contains(r#""outcome":"applied","edge":[1,2],"closed":true,"changed":true,"replanned":1,"world_tick":0"#));
+    let closed = successful(demo(&["session-route", path, "1", "2"]));
+    assert_eq!(
+        closed.trim_end(),
+        r#"{"world_tick":0,"closed_edges":[[1,2]],"route":[1, 6, 7, 2]}"#
+    );
+    let committed = std::fs::read(path).unwrap();
+    let replay = successful(demo(&["session-road", path, CLOSE, "2", "1", "close"]));
+    assert_eq!(replay.replacen("replayed", "applied", 1), close);
+    for args in [
+        vec!["session-road", path, CLOSE, "1", "2", "open"],
+        vec!["session-advance", path, CLOSE, "100"],
+    ] {
+        let conflicting = demo(&args);
+        assert!(!conflicting.status.success() && conflicting.stdout.is_empty());
+        assert!(
+            String::from_utf8(conflicting.stderr)
+                .unwrap()
+                .contains("ConflictingPayload")
+        );
+    }
+    assert_eq!(std::fs::read(path).unwrap(), committed);
+
+    let reopen = successful(demo(&[
+        "session-road",
+        path,
+        "navigation-road-02",
+        "1",
+        "2",
+        "open",
+    ]));
+    assert!(reopen.contains(r#""closed":false,"changed":true"#));
+    let reopened = std::fs::read(path).unwrap();
+    let old = successful(demo(&["session-road", path, CLOSE, "1", "2", "close"]));
+    assert_eq!(old.replacen("replayed", "applied", 1), close);
+    assert_eq!(successful(demo(&["session-route", path, "1", "2"])), opened);
+    assert_eq!(std::fs::read(path).unwrap(), reopened);
+}

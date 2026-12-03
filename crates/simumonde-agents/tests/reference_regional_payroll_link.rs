@@ -332,3 +332,196 @@ fn failed_write_joint_period_or_inventory_mismatch_cannot_publish() {
         assert_eq!(disk.checkpoints(), initial);
     }
 }
+
+fn fiscal_initial() -> (RegionalSupply, MarketPeriodRuntime) {
+    let (supply, market) = initial(0);
+    let mut regional = supply.checkpoint();
+    let mut runtime = market.checkpoint();
+    regional.market.cash = 240;
+    regional.farm.cash = 330;
+    runtime.state.market = regional.market;
+    runtime.state.supplier = regional.farm;
+    runtime.state.debtor.account.cash = 240;
+    runtime.state.clock = EastMarketStaffCycle::new(86_100);
+    (
+        RegionalSupply::from_checkpoint(regional).unwrap(),
+        MarketPeriodRuntime::from_checkpoint(runtime).unwrap(),
+    )
+}
+
+#[test]
+fn historical_explicit_wage_shipment_and_fiscal_boundary_share_one_cash_state() {
+    use simumonde_agents::food_queue::{
+        fiscal::{DailyLevy, FiscalCheckpoint, FiscalLedger, LevyEntry, TaxableFirm},
+        regional_supply::RegionalFiscalAdvance,
+    };
+    // Measured via v0.4.126 World(4): settleLegacyArrears, restockMarket,
+    // collectPublicTaxes in order. Other World stages are not compared.
+    let (mut supply, mut market) = fiscal_initial();
+    let mut public = FiscalLedger::from_checkpoint(
+        FiscalCheckpoint {
+            assessed_day: 0,
+            treasury: 6000,
+            revenue: 0,
+            ledger_seq: 0,
+        },
+        86_400,
+    )
+    .unwrap();
+    let mut others = [TaxableFirm {
+        firm: Firm::Clinic,
+        cash: 0,
+        operating: true,
+    }];
+    assert_eq!(
+        supply
+            .advance_linked_fiscal(&mut market, &mut public, &mut others, 86_399, POLICY, &[])
+            .unwrap(),
+        RegionalFiscalAdvance::ObservedOnly,
+    );
+    let RegionalFiscalAdvance::Committed(report) = supply
+        .advance_linked_fiscal(&mut market, &mut public, &mut others, 86_400, POLICY, &[])
+        .unwrap()
+    else {
+        panic!("fiscal boundary expected");
+    };
+    assert_eq!(report.period_end, 86_400);
+    assert_eq!(report.regional.period.market.cash.wages, 4);
+    assert_eq!(report.regional.transfer.unwrap().amount, 50);
+    assert_eq!(
+        report.tax,
+        DailyLevy::Collected {
+            total: 15,
+            entries: vec![
+                LevyEntry {
+                    firm: Firm::Farm,
+                    amount: 12,
+                    sequence: 3
+                },
+                LevyEntry {
+                    firm: Firm::Market,
+                    amount: 3,
+                    sequence: 4
+                },
+            ]
+        }
+    );
+    let balances = supply.checkpoint();
+    let market_state = market.checkpoint();
+    assert_eq!(
+        (
+            balances.farm.cash,
+            balances.market.cash,
+            balances.market.stock,
+            balances.farm.stock
+        ),
+        (368, 183, 60, 0)
+    );
+    assert_eq!(
+        (balances.market, balances.farm),
+        (market_state.state.market, market_state.state.supplier)
+    );
+    assert_eq!(market_state.state.debtor.account.cash, 183);
+    assert_eq!(market_state.state.wallets[0], 106);
+    assert!(market_state.claims.is_empty());
+    assert_eq!(balances.market.ledger_seq, 2); // local, excluding public levy
+    assert_eq!(
+        public.checkpoint(),
+        FiscalCheckpoint {
+            assessed_day: 1,
+            treasury: 6015,
+            revenue: 15,
+            ledger_seq: 4
+        }
+    );
+    assert_eq!(
+        public.checkpoint().treasury
+            + balances.farm.cash
+            + balances.market.cash
+            + market_state
+                .state
+                .wallets
+                .iter()
+                .map(|&x| u64::from(x))
+                .sum::<u64>(),
+        6842
+    );
+    assert_eq!(
+        supply
+            .advance_linked_fiscal(&mut market, &mut public, &mut others, 86_400, POLICY, &[])
+            .unwrap(),
+        RegionalFiscalAdvance::ObservedOnly,
+    );
+    let RegionalFiscalAdvance::Committed(next) = supply
+        .advance_linked_fiscal(&mut market, &mut public, &mut others, 86_700, POLICY, &[])
+        .unwrap()
+    else {
+        panic!("next market period expected");
+    };
+    assert_eq!(next.tax, DailyLevy::NotDue);
+    assert_eq!(public.checkpoint().revenue, 15);
+}
+
+#[test]
+fn late_global_levy_overflow_preserves_the_market_transfer_and_original_debt_for_retry() {
+    use simumonde_agents::food_queue::{
+        fiscal::{FiscalCheckpoint, FiscalLedger, TaxableFirm},
+        regional_supply::RegionalFiscalAdvance,
+    };
+    let (mut supply, mut market) = fiscal_initial();
+    let deferring = FiscalCheckpoint {
+        assessed_day: 0,
+        treasury: 6000,
+        revenue: 0,
+        ledger_seq: 9_007_199_254_740_989,
+    };
+    let mut public = FiscalLedger::from_checkpoint(deferring, 86_400).unwrap();
+    let mut others = [TaxableFirm {
+        firm: Firm::Clinic,
+        cash: 0,
+        operating: true,
+    }];
+    let before = (supply.checkpoint(), market.checkpoint(), others, deferring);
+    assert_eq!(
+        supply
+            .advance_linked_fiscal(&mut market, &mut public, &mut others, 86_400, POLICY, &[])
+            .unwrap(),
+        RegionalFiscalAdvance::Deferred { period_end: 86_400 }
+    );
+    assert_eq!(
+        (
+            supply.checkpoint(),
+            market.checkpoint(),
+            others,
+            public.checkpoint()
+        ),
+        before
+    );
+    assert!(
+        supply
+            .advance_linked_fiscal(&mut market, &mut public, &mut [], 86_400, POLICY, &[])
+            .is_err()
+    );
+    public = FiscalLedger::from_checkpoint(
+        FiscalCheckpoint {
+            ledger_seq: 0,
+            ..deferring
+        },
+        86_400,
+    )
+    .unwrap();
+    let RegionalFiscalAdvance::Committed(result) = supply
+        .advance_linked_fiscal(&mut market, &mut public, &mut others, 86_400, POLICY, &[])
+        .unwrap()
+    else {
+        panic!("retry should commit");
+    };
+    assert_eq!(
+        (
+            result.regional.period.market.cash.wages,
+            result.regional.transfer.unwrap().amount
+        ),
+        (4, 50)
+    );
+    assert_eq!(market.checkpoint().state.wallets[0], 106);
+}

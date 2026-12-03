@@ -89,6 +89,16 @@ pub struct HouseholdFoodVisit<'a> {
     pub aid: &'a mut crate::food_queue::FoodAid,
 }
 
+/// Service state for one configured market. The caller must keep these accounts
+/// and queue bound to the same building between ticks.
+#[cfg(feature = "legacy-full")]
+pub struct HouseholdFoodService<'a> {
+    pub building: usize,
+    pub queue: &'a mut crate::food_queue::FoodQueue,
+    pub market: &'a mut crate::food_queue::FoodMarket,
+    pub aid: &'a mut crate::food_queue::FoodAid,
+}
+
 /// Owns the population, grid, admission queues and logical clock.
 /// No services, autonomous decisions or needs are executed by this stage.
 pub struct MobilityWorld {
@@ -482,7 +492,6 @@ impl MobilityWorld {
         cancelled_food: &mut Vec<usize>,
         visit: HouseholdFoodVisit<'_>,
     ) -> Result<(MobilityTick, bool), ScheduleError> {
-        use crate::decision::{Activity, JourneyStatus};
         let slot = visit.slot;
         let occupancy = &self.mobility.occupancy;
         let (rectangle, _) = occupancy
@@ -504,24 +513,111 @@ impl MobilityWorld {
             return Ok((tick, false));
         }
         let p = &mut self.mobility.population;
-        let [x, y] = [f64::from(p.x[slot]), f64::from(p.y[slot])];
-        let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
-        let dx = x - goal[0];
-        let dy = y - goal[1];
-        let journey = JourneyStatus {
-            route_count: p.route_count[slot],
-            route_cursor: p.route_cursor[slot],
-            distance_squared: dx * dx + dy * dy,
-        };
-        let served = p.activity[slot] == Activity::Food as u8
-            && journey.arrived()
-            && rectangle.contains([x, y])
-            && rectangle.contains(goal)
+        let served = household_arrived_at_market(p, slot, rectangle)
             && p.serve_household_food(slot, visit.market, visit.aid);
         if served {
             p.next_decision[slot] = tick.time;
         }
         Ok((tick, served))
+    }
+
+    /// Advance the scheduled population, then select eligible arrivals at one
+    /// configured market. The food queue preserves oldest waiting time first,
+    /// breaking equal times by the reference's rotating slot rank. Failed
+    /// transactions do not consume service capacity.
+    ///
+    /// The caller still supplies cross-market decision frames and affordability
+    /// observations; this method owns no journal or multi-market ordering.
+    #[cfg(feature = "legacy-full")]
+    pub fn step_with_household_food_queue(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        service: HouseholdFoodService<'_>,
+    ) -> Result<(MobilityTick, crate::food_queue::FoodReport), ScheduleError> {
+        use crate::food_queue::FoodFrame;
+        let occupancy = &self.mobility.occupancy;
+        let (rectangle, _) = occupancy
+            .configured_places()
+            .nth(service.building)
+            .ok_or(ScheduleError::FoodVisitInput)?;
+        let open = occupancy
+            .building_load(service.building)
+            .is_some_and(|load| load.capacity > 0);
+        let count = self.mobility.population.count();
+        let previous = self.time;
+        if !real_seconds.is_finite() {
+            return Err(ScheduleError::Time);
+        }
+        if !(0.25..=8.0).contains(&speed) {
+            return Err(ScheduleError::Speed);
+        }
+        let now = if self.paused {
+            previous
+        } else {
+            previous + real_seconds.clamp(0.0, 0.5) * speed * 12.0
+        };
+        // Same absolute arithmetic bound used by FoodQueue::serve. Validate
+        // before any motion so a queue from an incompatible timeline is atomic.
+        if !(0.0..=9_007_199_254_740_991.0 / 8.0).contains(&now)
+            || service.queue.waiting().iter().any(|(&slot, &at)| {
+                slot >= count || !at.is_finite() || !(0.0..=previous).contains(&at)
+            })
+        {
+            return Err(ScheduleError::FoodVisitInput);
+        }
+        let belongs = |p: crate::decision_transaction::Place| {
+            (p.x, p.y, p.width, p.height)
+                == (rectangle.x, rectangle.y, rectangle.width, rectangle.height)
+        };
+        let mut frames = frames.to_vec();
+        for (slot, f) in frames.iter_mut().enumerate() {
+            if belongs(f.current_market) {
+                f.market_open &= open;
+                f.food_waiting = service.queue.waiting().contains_key(&slot);
+            }
+            if !open && f.places.food.is_some_and(belongs) {
+                f.places.food = None;
+            }
+        }
+        let mut cancelled = Vec::new();
+        let tick = self.step_with_decisions(real_seconds, speed, &frames, &mut cancelled)?;
+        if self.paused {
+            return Ok((tick, crate::food_queue::FoodReport::default()));
+        }
+        for slot in cancelled {
+            service.queue.cancel(slot);
+        }
+        let p = &mut self.mobility.population;
+        let candidates: Vec<_> = (0..count)
+            .filter(|&slot| {
+                open && belongs(frames[slot].current_market)
+                    && frames[slot].market_accessible
+                    && p.hunger[slot] >= 50
+                    && household_arrived_at_market(p, slot, rectangle)
+            })
+            .collect();
+        let report = service
+            .queue
+            .serve(
+                FoodFrame {
+                    now: tick.time,
+                    previous,
+                    tick: tick.tick,
+                    population: count,
+                },
+                &candidates,
+                |slot| {
+                    let served = p.serve_household_food(slot, service.market, service.aid);
+                    if served {
+                        p.next_decision[slot] = tick.time;
+                    }
+                    served
+                },
+            )
+            .expect("validated queue chronology, bounded clock, and unique owned slots");
+        Ok((tick, report))
     }
 
     fn step_inner(
@@ -806,6 +902,24 @@ mod infrastructure_checkpoint_tests;
 #[path = "household_visit_tests.rs"]
 mod household_visit_tests;
 
+#[cfg(feature = "legacy-full")]
+fn household_arrived_at_market(p: &LegacyPopulation, slot: usize, rectangle: Rectangle) -> bool {
+    use crate::decision::{Activity, JourneyStatus};
+    let position = [f64::from(p.x[slot]), f64::from(p.y[slot])];
+    let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
+    let dx = position[0] - goal[0];
+    let dy = position[1] - goal[1];
+    let journey = JourneyStatus {
+        route_count: p.route_count[slot],
+        route_cursor: p.route_cursor[slot],
+        distance_squared: dx * dx + dy * dy,
+    };
+    p.activity[slot] == Activity::Food as u8
+        && journey.arrived()
+        && rectangle.contains(position)
+        && rectangle.contains(goal)
+}
+
 #[cfg(all(test, feature = "legacy-full"))]
 mod household_food_visit_tests {
     use super::*;
@@ -954,6 +1068,165 @@ mod household_food_visit_tests {
                     assert_eq!(p.next_decision[0], number(9));
                 }
             }
+        }
+    }
+}
+
+#[cfg(all(test, feature = "legacy-full"))]
+mod household_food_queue_tests {
+    use super::*;
+    use crate::decision::Activity;
+    use crate::decision_transaction::{DecisionPlaces, Place};
+    use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
+
+    #[test]
+    fn v04126_real_approaches_respect_fifo_and_rotating_tie() {
+        let place = Place {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let rectangle = Rectangle {
+            x: place.x,
+            y: place.y,
+            width: place.width,
+            height: place.height,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: Some(place),
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: true,
+            market_has_stock: true,
+            market_accessible: true,
+            food_waiting: false,
+        };
+        let fixture = include_str!("../../../../fixtures/household-market-head-v0.4.126.tsv");
+        for (mode, deltas) in [("tie", &[0.02, 0.02][..]), ("fifo", &[0.01, 0.0, 0.01][..])] {
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[829.9, if mode == "tie" { 829.9 } else { 829.65 }]);
+            p.y.copy_from_slice(&[890.0, 910.0]);
+            p.goal_x.fill(846.0);
+            p.goal_y.copy_from_slice(&[890.0, 910.0]);
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.hunger.fill(52);
+            p.wallet
+                .copy_from_slice(if mode == "tie" { &[5, 1] } else { &[1, 5] });
+            p.activity.fill(Activity::Food as u8);
+            p.next_decision.fill(29_800.0);
+            let mobility = Mobility::new(p, RoadNetwork::default(), &[(rectangle, 5)]).unwrap();
+            let mut world = MobilityWorld::from_initial_mobility(mobility);
+            world.set_observer([822.0, 900.0]).unwrap();
+            let mut queue = FoodQueue::default();
+            let mut market = FoodMarket {
+                stock: 1,
+                price: 3,
+                cash: 0,
+                sales: 0,
+                ledger_seq: 0,
+            };
+            let mut aid = FoodAid {
+                treasury: 0,
+                spent: 0,
+                household_transfers: 0,
+            };
+
+            for (index, (&dt, row)) in deltas
+                .iter()
+                .zip(fixture.lines().filter(|row| row.starts_with(mode)))
+                .enumerate()
+            {
+                let (tick, report) = world
+                    .step_with_household_food_queue(
+                        dt,
+                        1.0,
+                        &[frame; 2],
+                        HouseholdFoodService {
+                            building: 0,
+                            queue: &mut queue,
+                            market: &mut market,
+                            aid: &mut aid,
+                        },
+                    )
+                    .unwrap();
+                let fields: Vec<_> = row.split('\t').collect();
+                let number = |i: usize| fields[i].parse::<f64>().unwrap();
+                let p = world.mobility.population();
+                assert_eq!(tick.tick as f64, number(1));
+                assert_eq!(tick.time, number(2));
+                if fields[3] != "-" {
+                    assert_eq!(
+                        [f64::from(p.x[0]), f64::from(p.x[1])],
+                        [number(3), number(4)]
+                    );
+                }
+                assert_eq!(
+                    [f64::from(p.hunger[0]), f64::from(p.hunger[1])],
+                    [number(5), number(6)]
+                );
+                assert_eq!(
+                    [f64::from(p.wallet[0]), f64::from(p.wallet[1])],
+                    [number(7), number(8)]
+                );
+                assert_eq!(
+                    [market.stock, market.cash, market.sales].map(|v| v as f64),
+                    [number(9), number(10), number(11)]
+                );
+                assert_eq!(f64::from(p.household_bond(1).unwrap()), number(12));
+                assert_eq!(aid.household_transfers as f64, number(13));
+                assert_eq!(
+                    queue.waiting().keys().copied().collect::<Vec<_>>(),
+                    [number(14) as usize]
+                );
+                let served = match (mode, index) {
+                    ("tie", 0) => vec![1],
+                    ("fifo", 2) => vec![0],
+                    _ => vec![],
+                };
+                assert_eq!(report.served, served);
+            }
+            market.stock = 1;
+            let unchanged = (market, aid, world.tick());
+            assert_eq!(
+                world.step_with_household_food_queue(
+                    0.5,
+                    1.0,
+                    &[frame; 2],
+                    HouseholdFoodService {
+                        building: 1,
+                        queue: &mut queue,
+                        market: &mut market,
+                        aid: &mut aid
+                    }
+                ),
+                Err(ScheduleError::FoodVisitInput)
+            );
+            assert_eq!((market, aid, world.tick()), unchanged);
+            world.set_building_limit(0, 0).unwrap();
+            let (_, result) = world
+                .step_with_household_food_queue(
+                    0.5,
+                    1.0,
+                    &[frame; 2],
+                    HouseholdFoodService {
+                        building: 0,
+                        queue: &mut queue,
+                        market: &mut market,
+                        aid: &mut aid,
+                    },
+                )
+                .unwrap();
+            assert!(result.served.is_empty() && queue.waiting().is_empty());
+            assert_eq!((market, aid), (unchanged.0, unchanged.1));
         }
     }
 }

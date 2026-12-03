@@ -1,7 +1,9 @@
 //! Daily tax on simulated firm surpluses. It protects indexed payroll and
 //! operating cash, and never creates money.
+mod disk;
 use super::{FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{Firm, claim_index::PayrollReserves};
+pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
 
 const DAY_SECONDS: u64 = 86_400;
 const OPERATING_BUFFER: u64 = 120;
@@ -89,16 +91,10 @@ impl FiscalLedger {
         payroll: &PayrollReserves,
     ) -> Result<DailyLevy, FoodError> {
         let day = assessed_seconds / DAY_SECONDS;
-        if assessed_seconds > world_seconds || firms.len() > FIRM_ORDER.len() {
+        if assessed_seconds > world_seconds {
             return Err(FoodError);
         }
-        let mut positions = [None; FIRM_ORDER.len()];
-        for (slot, firm) in firms.iter().enumerate() {
-            let code = firm_code(firm.firm);
-            if firm.cash > MAX_ACCOUNT_VALUE || positions[code].replace(slot).is_some() {
-                return Err(FoodError);
-            }
-        }
+        let positions = validated_positions(firms)?;
         if day <= self.0.assessed_day {
             return Ok(DailyLevy::NotDue);
         }
@@ -151,4 +147,20 @@ fn firm_code(firm: Firm) -> usize {
         Firm::Market => 2,
         Firm::EastMarket => 3,
     }
+}
+
+fn validated_positions(
+    firms: &[TaxableFirm],
+) -> Result<[Option<usize>; FIRM_ORDER.len()], FoodError> {
+    if firms.len() > FIRM_ORDER.len() {
+        return Err(FoodError);
+    }
+    let mut positions = [None; FIRM_ORDER.len()];
+    for (slot, firm) in firms.iter().enumerate() {
+        let code = firm_code(firm.firm);
+        if firm.cash > MAX_ACCOUNT_VALUE || positions[code].replace(slot).is_some() {
+            return Err(FoodError);
+        }
+    }
+    Ok(positions)
 }

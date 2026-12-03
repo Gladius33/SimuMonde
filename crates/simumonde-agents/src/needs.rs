@@ -86,6 +86,13 @@ impl LegacyPopulation {
         if context.socialising_at_destination {
             self.record_household_meeting(slot, social);
         }
+        // A settled rest with a recovered abstract energy meter defers the
+        // next choice by 400 simulated seconds. Do not extend an in-flight
+        // return-home trip, or treat a meter exactly at 90 as recovered.
+        #[cfg(all(feature = "physiology", feature = "behavior"))]
+        if context.resting_at_destination && self.energy[slot] > 90 {
+            self.next_decision[slot] = now + 400.0;
+        }
         // A fulfilled social visit becomes eligible for reconsideration at
         // the next scheduled decision pass. Travelling alone cannot do this.
         #[cfg(all(feature = "social", feature = "behavior"))]

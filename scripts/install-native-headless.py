@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install or verify one scoped SimuMonde headless bundle, without running it."""
+"""Install, verify, or plan removal of one scoped headless bundle without running it."""
 
 import argparse
 import ctypes
@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 TARGET = "x86_64-unknown-linux-gnu"
 PROFILES = ("core", "gameplay", "social", "paired")
 RENAME_NOREPLACE = 1
+PLAN_ENTRIES_LIMIT = 64
 
 
 def rename_noreplace(source_dir, source, destination_dir, destination):
@@ -249,7 +250,9 @@ def verify_installed_tree(directory, expected, binary, device):
         raise ValueError("installed directory changed during verification")
 
 
-def verify_installed(archive, prefix, profile, expected_sha, expected_provenance=None):
+def pinned_installation_reference(archive, profile, expected_sha, expected_provenance):
+    if profile not in PROFILES:
+        raise ValueError("unsupported installed profile")
     if sys.platform != "linux" or platform.machine() != "x86_64":
         raise ValueError("installed verification is supported only on Linux x86_64")
     if os.geteuid() == 0 or os.getuid() != os.geteuid() or os.getgid() != os.getegid():
@@ -285,6 +288,13 @@ def verify_installed(archive, prefix, profile, expected_sha, expected_provenance
             branch = branch.setdefault(parent, {})
         branch[name] = member
 
+    return report, provenance, provenance_sha, binary, tree
+
+
+def verify_installed(archive, prefix, profile, expected_sha, expected_provenance=None):
+    report, provenance, provenance_sha, binary, tree = pinned_installation_reference(
+        archive, profile, expected_sha, expected_provenance,
+    )
     fd = open_prefix(prefix)
     try:
         initial = os.fstat(fd)
@@ -298,9 +308,94 @@ def verify_installed(archive, prefix, profile, expected_sha, expected_provenance
     finally:
         os.close(fd)
     return {
-        "verified": True, "profile": profile, "target": target, "sha256": report["sha256"],
+        "verified": True, "profile": profile, "target": report["target"], "sha256": report["sha256"],
         "provenance_sha256": provenance_sha, "source": provenance.get("source"),
-        "directory": str(prefix.absolute()), "executable": binary, "members": members,
+        "directory": str(prefix.absolute()), "executable": binary, "members": report["members"],
+    }
+
+
+def planning_snapshot(directory):
+    signatures = {}
+    with os.scandir(directory) as entries:
+        for entry in entries:
+            if len(signatures) >= PLAN_ENTRIES_LIMIT:
+                raise ValueError("installed directory exceeds the uninstall inventory bound")
+            signatures[entry.name] = os.stat(
+                entry.name, dir_fd=directory, follow_symlinks=False,
+            )
+    return signatures
+
+
+def plan_installed_entries(directory, expected, binary, device, parts, findings):
+    initial = os.fstat(directory)
+    observed = planning_snapshot(directory)
+    for name in sorted(set(observed) | set(expected)):
+        relative = "/".join((*parts, name))
+        child = expected.get(name)
+        info = observed.get(name)
+        if child is None:
+            findings["preserve"].append({"path": relative, "reason": "not-in-bundle"})
+        elif info is None:
+            findings["missing"].append({"path": relative})
+        elif info.st_dev != device or info.st_uid != os.geteuid():
+            findings["preserve"].append({"path": relative, "reason": "different-owner-or-device"})
+        elif "name" not in child:
+            if not stat.S_ISDIR(info.st_mode) or stat.S_IMODE(info.st_mode) != 0o700:
+                findings["preserve"].append({"path": relative, "reason": "untrusted-directory"})
+                continue
+            flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_NOATIME
+            fd = os.open(name, flags, dir_fd=directory)
+            try:
+                if installed_signature(os.fstat(fd)) != installed_signature(info):
+                    raise ValueError("installed directory changed during planning")
+                plan_installed_entries(fd, child, binary, device, (*parts, name), findings)
+            finally:
+                os.close(fd)
+        else:
+            mode = 0o755 if child["name"] == binary else 0o644
+            try:
+                verify_installed_file(directory, name, child, mode, info)
+            except (OSError, ValueError):
+                findings["preserve"].append({"path": relative, "reason": "unverified-installed-file"})
+            else:
+                findings["file_candidates"].append({
+                    "path": relative, "bytes": child["bytes"], "sha256": child["sha256"],
+                })
+
+    after = planning_snapshot(directory)
+    if (after.keys() != observed.keys() or any(
+        installed_signature(after[name]) != installed_signature(info)
+        for name, info in observed.items()
+    ) or installed_signature(os.fstat(directory)) != installed_signature(initial)):
+        raise ValueError("installed directory changed during planning")
+
+
+def plan_uninstall(archive, prefix, profile, expected_sha, expected_provenance=None):
+    report, _, provenance_sha, binary, tree = pinned_installation_reference(
+        archive, profile, expected_sha, expected_provenance,
+    )
+    findings = {"file_candidates": [], "preserve": [], "missing": []}
+    fd = open_prefix(prefix)
+    try:
+        initial = os.fstat(fd)
+        if initial.st_uid != os.geteuid() or stat.S_IMODE(initial.st_mode) != 0o700:
+            raise ValueError("installed prefix must have its original private mode and owner")
+        plan_installed_entries(fd, tree, binary, initial.st_dev, (), findings)
+        again = open_prefix(prefix)
+        try:
+            if installed_signature(os.fstat(again)) != installed_signature(initial):
+                raise ValueError("installed prefix pathname changed during planning")
+        finally:
+            os.close(again)
+    finally:
+        os.close(fd)
+    for rows in findings.values():
+        rows.sort(key=lambda row: row["path"])
+    return {
+        "format": "simumonde-headless-uninstall-plan-v1", "profile": profile,
+        "target": report["target"], "directory": str(prefix.absolute()),
+        "sha256": report["sha256"], "provenance_sha256": provenance_sha,
+        "removed": 0, **findings,
     }
 
 
@@ -312,20 +407,27 @@ def main():
     action.add_argument("--destination", type=Path, help="install to a fresh directory")
     action.add_argument("--verify-installed", type=Path, metavar="PREFIX",
                         help="read-only check of an installed prefix against a pinned archive")
+    action.add_argument("--plan-uninstall", type=Path, metavar="PREFIX",
+                        help="read-only inventory of bundle files and local changes, never removes files")
     parser.add_argument("--expect-sha256", help="archive SHA-256 obtained independently")
     parser.add_argument("--expect-provenance-sha256",
-                        help="optional independent pin for the provenance report, verification only")
+                        help="optional independent pin for the provenance report, verification or planning")
     args = parser.parse_args()
     if args.destination is not None and args.expect_provenance_sha256 is not None:
-        parser.error("--expect-provenance-sha256 requires --verify-installed")
+        parser.error("--expect-provenance-sha256 requires --verify-installed or --plan-uninstall")
     try:
-        if args.verify_installed is not None:
+        if args.plan_uninstall is not None:
+            report = plan_uninstall(args.archive, args.plan_uninstall, args.expect,
+                                    args.expect_sha256, args.expect_provenance_sha256)
+        elif args.verify_installed is not None:
             report = verify_installed(args.archive, args.verify_installed, args.expect,
                                       args.expect_sha256, args.expect_provenance_sha256)
         else:
             report = install(args.archive, args.destination, args.expect, args.expect_sha256)
     except (OSError, ValueError, tarfile.TarError) as error:
-        failure = "installed verification" if args.verify_installed is not None else "install"
+        failure = ("uninstall planning" if args.plan_uninstall is not None
+                   else "installed verification" if args.verify_installed is not None
+                   else "install")
         parser.exit(1, f"headless {failure} failed: {error}\n")
     print(json.dumps(report, sort_keys=True))
 

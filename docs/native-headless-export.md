@@ -213,3 +213,24 @@ state directory you own:
 
 `demo` requires a fresh checkpoint path. Neither command needs the installer
 or changes the installed package files.
+
+## Inventory an install you may want to remove
+
+After a demo, the optional uninstall plan separates unchanged packaged files
+from local files you should keep. **It does not delete anything.**
+
+```sh
+python3 scripts/install-native-headless.py "$archive" --expect paired \
+  --plan-uninstall "$prefix" --expect-sha256 "$known_archive_sha"
+```
+
+The same pinned bundle and mandatory provenance sidecar define ownership
+evidence. Only original regular, single-link files with the exact installed
+mode, byte count and hash appear as `file_candidates` in the JSON report.
+Locally modified files, unexpected entries, links, or untrusted subdirectories
+appear in `preserve`; a missing expected entry appears in `missing`. A
+foreign or untrusted subtree is never opened, and no directory is ever
+suggested for deletion. The plan reports `removed: 0` and generates no shell
+commands. It refuses to generate a partial inventory if an examined directory
+contains more than 64 entries or changes during the scan. Use it as a
+snapshot for manual review, not as permission for later automatic deletion.

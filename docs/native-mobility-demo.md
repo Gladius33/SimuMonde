@@ -52,3 +52,24 @@ positive stable ID (u32, increasing), x and y (f32 each), then flags (u8,
 bit 0 moving, bit 1 at goal). A reader can compute the next frame offset
 without a separate stream index; EOF mid-frame is invalid. No graphics,
 world mutation, save state, or legacy render compatibility is implied.
+
+## Transactional navigation commands
+
+A separate native checkpoint format keeps world state, scheduler debt, and
+command receipts together. Run the same fixture with durable commands:
+
+```text
+cargo run --quiet --locked -p simumonde-agents --features navigation --bin simumonde-mobility -- session-init demo.session
+cargo run --quiet --locked -p simumonde-agents --features navigation --bin simumonde-mobility -- session-advance demo.session navigation-tick-01 650
+cargo run --quiet --locked -p simumonde-agents --features navigation --bin simumonde-mobility -- session-status demo.session
+```
+
+These three commands return JSON. Creation refuses to replace a file.
+Advancement accepts whole milliseconds from 0 to 1,000 per command and
+runs up to four scheduler ticks. Reusing the same key and elapsed time
+returns the original result without moving agents again; changing the
+elapsed time for a retained key returns an error. The fixture runs at
+100 ms per scheduler tick, which differs from the direct TSV demo. Do
+not run overlapping writers on the same session; receipt history is
+bounded. The session file is not interchangeable with `save` or
+`resume-file`, and does not include other simulation domains.

@@ -24,21 +24,42 @@ def require(condition, message):
 def verify_binary(path, pin):
     require(path.name == BINARY and re.fullmatch(r"[a-f0-9]{64}", pin),
             f"provide the installed {BINARY} and its trusted lowercase SHA-256")
+    def identity(info):
+        # Access time may change simply by opening the same file.
+        return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns,
+                getattr(info, "st_file_attributes", 0))
+
     info = path.lstat()
-    require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= MAX_EXECUTABLE,
+    require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= MAX_EXECUTABLE
+            and not getattr(info, "st_file_attributes", 0) & 0x400,
             "installed executable must be a bounded regular file, not a link")
-    with path.open("rb") as stream:
-        require(os.fstat(stream.fileno()) == info, "installed executable identity changed")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        opened = os.fstat(stream.fileno())
+        require(stat.S_ISREG(opened.st_mode) and opened.st_size == info.st_size,
+                "installed executable identity changed")
+        if os.name != "nt":
+            require(os.path.samestat(info, opened), "installed executable identity changed")
         contents = stream.read(info.st_size + 1)
+        require(identity(os.fstat(stream.fileno())) == identity(opened),
+                "installed executable identity changed")
+    require(identity(path.lstat()) == identity(info), "installed executable identity changed")
     require(len(contents) == info.st_size and hashlib.sha256(contents).hexdigest() == pin,
             "installed executable SHA-256 mismatch")
-    return path.resolve(strict=True)
+    return contents
 
 
 def smoke(path, pin):
-    binary = verify_binary(path, pin)
+    contents = verify_binary(path, pin)
     with tempfile.TemporaryDirectory(prefix="simumonde-installed-smoke-") as temp:
         sandbox = Path(temp)
+        # Execute exactly the pinned bytes, never resolve the original path again
+        # for execution. Windows path and handle stat metadata can differ.
+        binary = sandbox / BINARY
+        binary.write_bytes(contents)
+        if os.name != "nt":
+            binary.chmod(0o700)
+
         def run(*args):
             result = subprocess.run([binary, *args], cwd=sandbox, stdin=subprocess.DEVNULL,
                                     capture_output=True, timeout=10, check=False)

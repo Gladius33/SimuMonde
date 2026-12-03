@@ -30,3 +30,23 @@ renderer, other domain state, legacy API compatibility or power-loss
 recovery guarantee. Do not expose it through a proxy or port forward.
 
 Acceptance: `cargo test --locked -p simumonde-agents --features navigation --test navigation_http`.
+
+## Road closure and reopening through the local service
+
+```text
+curl http://127.0.0.1:8250/route/1/2
+curl -H "Content-Type: application/vnd.simumonde.road-command" --data "navigation-http-road-01 1 2 close" http://127.0.0.1:8250/road
+curl http://127.0.0.1:8250/route/1/2
+curl -H "Content-Type: application/vnd.simumonde.road-command" --data "navigation-http-road-02 1 2 open" http://127.0.0.1:8250/road
+```
+
+The read endpoint returns the current closed edges and deterministic
+route. The edge 1–2 fixture changes from direct to 1→6→7→2 and back,
+without advancing the simulation clock. The command receipt and closure
+persist together. After a restart a matching retained key returns the
+original result, including after a later reopening, without applying the
+old closure again. The new endpoints require exact loopback Host and,
+if present, their exact same HTTP Origin; there is no CORS.
+
+This exercises the native remote state transition from the historical
+road closure scenario, not the legacy browser or renderer contract.

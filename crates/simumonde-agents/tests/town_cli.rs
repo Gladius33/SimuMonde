@@ -403,18 +403,19 @@ fn recreate_town_v1(current: &Path, legacy: &Path, paid: bool) {
     let (begin, end) = if paid {
         assert!(state.starts_with(b"SMTPAY01"));
         let town_size = u32::from_le_bytes(state[8..12].try_into().unwrap());
-        state[8..12].copy_from_slice(&(town_size - 10).to_le_bytes());
+        state[8..12].copy_from_slice(&(town_size - 18).to_le_bytes());
         (17, 17 + town_size as usize)
     } else {
         (0, state.len())
     };
-    assert_eq!(&state[begin..begin + 10], b"SMTOWN02\x02\x00");
+    assert_eq!(&state[begin..begin + 10], b"SMTOWN03\x03\x00");
     // V1 stored the same bounded market state and workplace bindings, but
-    // not the two final 5-byte (resident ID, employer) records.
-    assert_eq!(&state[end - 10..end - 6], &1_u32.to_le_bytes());
-    assert_eq!(&state[end - 5..end - 1], &2_u32.to_le_bytes());
+    // not the two 5-byte employer records or 4-byte work residuals.
+    assert_eq!(&state[end - 18..end - 14], &1_u32.to_le_bytes());
+    assert_eq!(&state[end - 13..end - 9], &2_u32.to_le_bytes());
     state[begin..begin + 10].copy_from_slice(b"SMTOWN01\x01\x00");
-    state.drain(end - 10..end);
+    assert_eq!(&state[end - 8..end], &[0; 8]);
+    state.drain(end - 18..end);
     command_checkpoint::save(legacy, &state, &CommandReceipts::default()).unwrap();
 }
 
@@ -469,13 +470,13 @@ fn explicit_v1_migration_upgrades_ordinary_and_paid_towns_with_trusted_stable_id
         assert!(!rejected.status.success() && !upgraded.exists());
 
         // Real source has no identity rows, but caller-provided stable IDs
-        // can arrive in either order. The upgraded bytes match canonical V2.
+        // can arrive in either order. The upgraded bytes match canonical current format.
         assert_eq!(
             run(migrate, &legacy, &[upgraded_arg, row_2, "1=farm"]),
             run(status, &current, &[])
         );
-        let v2 = fs::read(&upgraded).unwrap();
-        assert_eq!(v2, fs::read(&current).unwrap());
+        let migrated = fs::read(&upgraded).unwrap();
+        assert_eq!(migrated, fs::read(&current).unwrap());
         assert!(
             !invoke(migrate, &legacy, &[upgraded_arg, "1=farm", row_2])
                 .status
@@ -490,7 +491,7 @@ fn explicit_v1_migration_upgrades_ordinary_and_paid_towns_with_trusted_stable_id
             .status
             .success()
         );
-        assert_eq!(fs::read(&upgraded).unwrap(), v2);
+        assert_eq!(fs::read(&upgraded).unwrap(), migrated);
         assert_eq!(fs::read(&legacy).unwrap(), source);
 
         run(advance, &upgraded, &["1"]);

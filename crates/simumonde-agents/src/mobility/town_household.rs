@@ -26,7 +26,12 @@ pub use home::{
     HouseholdJobRelease, HouseholdJobReleaseError,
 };
 
-pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 2;
+#[path = "town_work.rs"]
+mod work;
+pub(super) use work::BeforeHouseholdWork;
+pub use work::{HouseholdTownWorkTick, HouseholdWorkPeriod};
+
+pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HouseholdEmploymentRow {
@@ -43,6 +48,9 @@ pub struct HouseholdTownCheckpoint {
     pub workplaces: Vec<Option<usize>>,
     /// V1 did not store employer identity. V2 requires one ordered row per resident.
     pub employment: Option<Vec<HouseholdEmploymentRow>>,
+    /// V3 stores ordinary residual work seconds. Older versions never owned
+    /// this column; their scheduled work starts at zero residual.
+    pub work_residuals: Option<Vec<f32>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,6 +59,7 @@ pub enum HouseholdTownError {
     Workplaces,
     MissingEmployment,
     Employment(usize),
+    WorkResidual(usize),
     Markets(HouseholdMarketCheckpointError),
 }
 
@@ -177,8 +186,10 @@ impl MobilityWorld {
             markets,
             workplaces: workplaces.to_vec(),
             employment: Some(employment),
+            work_residuals: Some(p.work_seconds().to_vec()),
         };
         saved.employers(None)?;
+        saved.work_residuals()?;
         Ok(saved)
     }
 
@@ -218,17 +229,38 @@ impl MobilityWorld {
         self.workplace_places(&saved.workplaces)
             .map_err(|_| HouseholdTownError::Workplaces)?;
         let employers = saved.employers(legacy)?;
+        let work = saved.work_residuals()?;
         self.restore_household_two_market_checkpoint(outlets, aid, &saved.markets)
             .map_err(HouseholdTownError::Markets)?;
         self.mobility
             .population
             .employer
             .copy_from_slice(&employers);
+        self.mobility.population.work_seconds.copy_from_slice(&work);
         Ok(saved.workplaces.clone())
     }
 }
 
 impl HouseholdTownCheckpoint {
+    fn work_residuals(&self) -> Result<Vec<f32>, HouseholdTownError> {
+        use HouseholdTownError::{Version, WorkResidual};
+        let count = self.markets.primary.residents.len();
+        match (self.version, self.work_residuals.as_deref()) {
+            (1 | 2, None) => Ok(vec![0.0; count]),
+            (HOUSEHOLD_TOWN_CHECKPOINT_VERSION, Some(rows)) if rows.len() == count => {
+                if let Some(slot) = rows
+                    .iter()
+                    .position(|seconds| !(0.0..1200.0).contains(seconds))
+                {
+                    return Err(WorkResidual(slot));
+                }
+                Ok(rows.to_vec())
+            }
+            (HOUSEHOLD_TOWN_CHECKPOINT_VERSION, _) => Err(WorkResidual(count)),
+            _ => Err(Version),
+        }
+    }
+
     fn employers(
         &self,
         legacy: Option<&[HouseholdEmploymentRow]>,
@@ -237,8 +269,8 @@ impl HouseholdTownCheckpoint {
         let residents = &self.markets.primary.residents;
         let rows = match (self.version, self.employment.as_deref()) {
             (1, None) => legacy,
-            (HOUSEHOLD_TOWN_CHECKPOINT_VERSION, Some(rows)) => Some(rows),
-            (HOUSEHOLD_TOWN_CHECKPOINT_VERSION, None) => return Err(MissingEmployment),
+            (2 | HOUSEHOLD_TOWN_CHECKPOINT_VERSION, Some(rows)) => Some(rows),
+            (2 | HOUSEHOLD_TOWN_CHECKPOINT_VERSION, None) => return Err(MissingEmployment),
             _ => return Err(Version),
         };
         let Some(rows) = rows else {
@@ -560,10 +592,10 @@ mod tests {
             let len = changed.len();
             if expected == HouseholdTownError::Workplaces {
                 // Last resident's assignment comes after both market sections.
-                changed[len - 14..len - 10].copy_from_slice(&3_u32.to_le_bytes());
+                changed[len - 22..len - 18].copy_from_slice(&3_u32.to_le_bytes());
             } else {
                 // Alternate sales close the nested file, before both bindings.
-                changed[len - 26..len - 18].copy_from_slice(&u64::MAX.to_le_bytes());
+                changed[len - 34..len - 26].copy_from_slice(&u64::MAX.to_le_bytes());
             }
             command_checkpoint::save(&bad, &changed, &CommandReceipts::default()).unwrap();
             let (outlets, aid) = fresh.bind();

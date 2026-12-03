@@ -357,10 +357,10 @@ mod tests {
         for corruption in 0..3 {
             let mut changed = raw_v2.clone();
             match corruption {
-                0 => changed[nested_end - 5..nested_end - 1].copy_from_slice(&1_u32.to_le_bytes()),
-                1 => changed[nested_end - 1] = 4,
+                0 => changed[nested_end - 13..nested_end - 9].copy_from_slice(&1_u32.to_le_bytes()),
+                1 => changed[nested_end - 9] = 4,
                 _ => {
-                    changed[nested_end - 14..nested_end - 10].copy_from_slice(&0_u32.to_le_bytes())
+                    changed[nested_end - 22..nested_end - 18].copy_from_slice(&0_u32.to_le_bytes())
                 }
             }
             command_checkpoint::save(&bad, &changed, &CommandReceipts::default()).unwrap();
@@ -379,8 +379,8 @@ mod tests {
         // Recreate V1: identical market and workplace payload, old version,
         // and no trailing identity records.
         let mut v1 = raw_v2.clone();
-        v1.drain(nested_end - 10..nested_end);
-        v1[8..12].copy_from_slice(&((nested_len - 10) as u32).to_le_bytes());
+        v1.drain(nested_end - 18..nested_end);
+        v1[8..12].copy_from_slice(&((nested_len - 18) as u32).to_le_bytes());
         v1[17..25].copy_from_slice(b"SMTOWN01");
         v1[25..27].copy_from_slice(&1_u16.to_le_bytes());
         let legacy = temp.0.join("legacy.bin");

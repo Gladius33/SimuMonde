@@ -46,7 +46,8 @@ pub use town_household::{
     HouseholdJobAssignmentEffect, HouseholdJobAssignmentError, HouseholdJobRelease,
     HouseholdJobReleaseError, HouseholdTownCapacityReport, HouseholdTownCheckpoint,
     HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
-    HouseholdTownPayrollFileError, HouseholdTownPayrollTick,
+    HouseholdTownPayrollFileError, HouseholdTownPayrollTick, HouseholdTownWorkTick,
+    HouseholdWorkPeriod,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
@@ -405,7 +406,7 @@ impl MobilityWorld {
             speed,
             |_, _, _| {},
             |p, slot, time, _| {
-                p.last_update[slot] = time;
+                p.population.last_update[slot] = time;
             },
         )
     }
@@ -422,7 +423,8 @@ impl MobilityWorld {
             real_seconds,
             speed,
             |_, _, _| {},
-            |p, slot, time, outcome| {
+            |m, slot, time, outcome| {
+                let p = &mut m.population;
                 let context = crate::needs::ActivityContext {
                     resting_at_destination: outcome.at_destination
                         && p.activity[slot] == crate::decision::Activity::Rest as u8,
@@ -558,6 +560,32 @@ impl MobilityWorld {
         frames: &[DecisionFrame],
         cancelled_food: &mut Vec<usize>,
     ) -> Result<MobilityTick, ScheduleError> {
+        self.step_with_decisions_collect_work(real_seconds, speed, frames, cancelled_food, None)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    fn step_with_decisions_collect_work(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        cancelled_food: &mut Vec<usize>,
+        mut work: Option<&mut Vec<HouseholdWorkPeriod>>,
+    ) -> Result<MobilityTick, ScheduleError> {
+        use std::cell::Cell;
+        use town_household::BeforeHouseholdWork;
+        if work.is_some()
+            && self
+                .mobility
+                .population
+                .work_seconds
+                .iter()
+                .any(|seconds| !(0.0..1200.0).contains(seconds))
+        {
+            return Err(ScheduleError::WorkplaceInput);
+        }
+        let collect = work.is_some();
+        let before_work = Cell::new(None);
         if frames.len() != self.mobility.population.count()
             || !frames.iter().copied().all(DecisionFrame::valid)
         {
@@ -570,6 +598,9 @@ impl MobilityWorld {
             |m, slot, now| {
                 use crate::decision::{DecisionGateContext, JourneyStatus};
                 use crate::decision_transaction::RouteProposal;
+                if collect {
+                    before_work.set(Some(BeforeHouseholdWork::capture(&m.population, slot, now)));
+                }
                 let input = frames[slot];
                 let p = &mut m.population;
                 let from = [f64::from(p.x[slot]), f64::from(p.y[slot])];
@@ -626,7 +657,11 @@ impl MobilityWorld {
                     cancelled.push(slot);
                 }
             },
-            |p, slot, now, outcome| {
+            |m, slot, now, outcome| {
+                if let (Some(periods), Some(before)) = (work.as_deref_mut(), before_work.take()) {
+                    before.accrue(m, slot, frames[slot].places.workplace, outcome, periods);
+                }
+                let p = &mut m.population;
                 let context = crate::needs::ActivityContext {
                     resting_at_destination: outcome.at_destination
                         && p.activity[slot] == crate::decision::Activity::Rest as u8,
@@ -760,8 +795,28 @@ impl MobilityWorld {
         real_seconds: f64,
         speed: f64,
         frames: &[DecisionFrame],
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut crate::food_queue::FoodAid,
+    ) -> Result<(MobilityTick, [crate::food_queue::FoodReport; 2]), ScheduleError> {
+        self.step_with_household_markets_collect_work(
+            real_seconds,
+            speed,
+            frames,
+            outlets,
+            aid,
+            None,
+        )
+    }
+
+    #[cfg(feature = "legacy-full")]
+    fn step_with_household_markets_collect_work(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
         mut outlets: [HouseholdMarketOutlet<'_>; 2],
         aid: &mut crate::food_queue::FoodAid,
+        work: Option<&mut Vec<HouseholdWorkPeriod>>,
     ) -> Result<(MobilityTick, [crate::food_queue::FoodReport; 2]), ScheduleError> {
         use crate::food_queue::{FoodFrame, FoodReport};
         if !real_seconds.is_finite() {
@@ -813,7 +868,13 @@ impl MobilityWorld {
             (rectangle, open)
         });
         let mut cancelled = Vec::new();
-        let tick = self.step_with_decisions(real_seconds, speed, &derived, &mut cancelled)?;
+        let tick = self.step_with_decisions_collect_work(
+            real_seconds,
+            speed,
+            &derived,
+            &mut cancelled,
+            work,
+        )?;
         let mut reports = [FoodReport::default(), FoodReport::default()];
         if self.paused {
             return Ok((tick, reports));
@@ -1010,7 +1071,7 @@ impl MobilityWorld {
         real_seconds: f64,
         speed: f64,
         mut before: impl FnMut(&mut Mobility, usize, f64),
-        mut after: impl FnMut(&mut LegacyPopulation, usize, f64, crate::movement::MovementOutcome),
+        mut after: impl FnMut(&mut Mobility, usize, f64, crate::movement::MovementOutcome),
     ) -> Result<MobilityTick, ScheduleError> {
         if !real_seconds.is_finite() {
             return Err(ScheduleError::Time);
@@ -1082,7 +1143,7 @@ impl MobilityWorld {
             let step = m
                 .advance(slot, frame)
                 .expect("validated owned movement frame");
-            after(&mut m.population, slot, time, step.outcome);
+            after(m, slot, time, step.outcome);
             self.moving[slot] = step.outcome.moving;
             #[cfg(feature = "behavior")]
             {

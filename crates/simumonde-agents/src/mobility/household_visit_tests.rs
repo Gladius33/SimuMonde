@@ -333,3 +333,128 @@ fn scheduled_weather_is_observable_but_clear_and_rain_match_archived_night_motio
         }
     }
 }
+
+#[test]
+fn read_only_preview_matches_scheduled_fallback_goal_and_archived_first_motion() {
+    use crate::decision_transaction::DecisionDestination;
+
+    let fixture = include_str!("../../../../fixtures/household-destination-preview-v0.4.126.tsv");
+    let park = Place {
+        x: 950.0,
+        y: 265.0,
+        width: 205.0,
+        height: 160.0,
+    };
+    let places = DecisionPlaces {
+        workplace: None,
+        clinic: None,
+        food: None,
+        park,
+        alternative_market_exists: false,
+        selected_market_changed: false,
+        has_admission_request: false,
+    };
+    let frame = DecisionFrame {
+        places,
+        current_market: park,
+        market_open: false,
+        market_has_stock: false,
+        market_accessible: false,
+        food_waiting: false,
+    };
+    let evening = 19.0 * 3600.0;
+    let mut cases = 0;
+    for line in fixture.lines().skip(1) {
+        let row: Vec<_> = line.split('\t').collect();
+        let count = row[1].parse().unwrap();
+        let slot: usize = row[2].parse().unwrap();
+        let mut p = LegacyPopulation::new(count, 1).unwrap();
+        p.rng = LegacyRng::new(1);
+        p.x.fill(800.0);
+        p.y.fill(900.0);
+        p.goal_x.fill(800.0);
+        p.goal_y.fill(900.0);
+        p.x[slot] = 100.0;
+        p.y[slot] = 100.0;
+        p.goal_x[slot] = 100.0;
+        p.goal_y[slot] = 100.0;
+        p.home_x[slot] = 130.0;
+        p.home_y[slot] = 115.0;
+        if let Some(partner) = p.household_partner(slot) {
+            p.home_x[partner] = 141.0;
+            p.home_y[partner] = 120.0;
+            p.adjust_household_bond(slot, row[3].parse::<i32>().unwrap() - 60);
+        }
+        p.health.fill(100);
+        p.hunger.fill(0);
+        p.energy.fill(50);
+        p.energy[slot] = row[4].parse().unwrap();
+        p.social.fill(80);
+        p.social[slot] = row[5].parse().unwrap();
+        p.jobs.fill(0);
+        p.last_update.fill(evening);
+        p.next_decision.fill(evening + 1000.0);
+        p.next_decision[slot] = evening;
+        let mut world = schedule(p);
+        world.time = evening;
+        let before = world.household_visit_checkpoint();
+        let before_rng = world.mobility().population().rng_state();
+        let p = world.mobility().population();
+        let preview = p
+            .preview_agent_decision(slot, evening + 6.0, places)
+            .unwrap();
+        assert_eq!(
+            p.preview_agent_decision(slot, evening + 6.0, places)
+                .unwrap(),
+            preview
+        );
+        assert_eq!(p.rng_state(), before_rng);
+        assert_eq!(
+            world.navigation_checkpoint().agents,
+            before.navigation.agents
+        );
+        assert_eq!(world.household_visit_checkpoint().visits, before.visits);
+        assert!(!preview.retained);
+        let destination = match row[6] {
+            "home" => DecisionDestination::Home,
+            "partner" => DecisionDestination::PartnerHome { slot: slot ^ 1 },
+            "park" => DecisionDestination::Park,
+            _ => panic!("unexpected fixture destination"),
+        };
+        let goal = [
+            row[8].parse::<f32>().unwrap(),
+            row[9].parse::<f32>().unwrap(),
+        ];
+        assert_eq!(preview.destination, destination, "{}", row[0]);
+        assert_eq!(
+            preview.activity as u8,
+            row[7].parse::<u8>().unwrap(),
+            "{}",
+            row[0]
+        );
+        assert_eq!(preview.goal, goal, "{}", row[0]);
+
+        world
+            .step_with_decisions(0.5, 1.0, &vec![frame; count], &mut Vec::new())
+            .unwrap();
+        let p = world.mobility().population();
+        assert_eq!(p.activity()[slot], preview.activity as u8, "{}", row[0]);
+        assert_eq!(
+            [p.goal_x()[slot], p.goal_y()[slot]],
+            preview.goal,
+            "{}",
+            row[0]
+        );
+        assert_eq!(
+            [p.x()[slot], p.y()[slot]],
+            [
+                row[10].parse::<f32>().unwrap(),
+                row[11].parse::<f32>().unwrap()
+            ],
+            "{}",
+            row[0]
+        );
+        cases += 1;
+    }
+    assert_eq!(cases, 6);
+}

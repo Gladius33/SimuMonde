@@ -1,0 +1,164 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+struct Temp(PathBuf);
+impl Temp {
+    fn new() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        loop {
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-scenario-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            match fs::create_dir(&path) {
+                Ok(()) => return Self(path),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(error) => panic!("test directory: {error}"),
+            }
+        }
+    }
+}
+impl Drop for Temp {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn invoke(command: &str, path: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-scenario"))
+        .arg(command)
+        .arg(path)
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn run(command: &str, path: &Path, args: &[&str]) -> String {
+    let output = invoke(command, path, args);
+    assert!(
+        output.status.success() && output.stderr.is_empty(),
+        "{output:?}"
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn reject(command: &str, path: &Path, args: &[&str]) -> String {
+    let output = invoke(command, path, args);
+    assert!(
+        !output.status.success() && output.stdout.is_empty(),
+        "{output:?}"
+    );
+    String::from_utf8(output.stderr).unwrap()
+}
+
+#[test]
+fn separate_processes_resume_plan_rng_and_scheduler_debt_with_identical_trace() {
+    let dir = Temp::new();
+    let plan = dir.0.join("workload plan");
+    fs::write(&plan, "add 0 2\ndraw 1 100 # seeded work\nmul 0 3\n").unwrap();
+    let a = dir.0.join("trial-a");
+    let b = dir.0.join("trial-b");
+    for checkpoint in [&a, &b] {
+        assert!(
+            run("init", checkpoint, &["50", "1", plan.to_str().unwrap()])
+                .contains(r#""tick_ms":50,"tick":0,"debt_ms":0,"#)
+        );
+    }
+    fs::remove_file(plan).unwrap();
+    let early = run("advance", &a, &["scenario-input-first-01", "125"]);
+    assert!(early.contains(r#""tick":2,"debt_ms":25,"#));
+    assert!(early.contains(r#""registers":["2","69","0","0"],"rng_state":270369"#));
+    assert!(early.contains(
+        r#"{"tick":1,"instruction":0,"op":"add","register":0,"value":"2","rng_state":1}"#
+    ));
+    let second = run("advance", &a, &["scenario-input-second-01", "75"]);
+    assert!(second.contains(r#""tick":4,"debt_ms":0,"#));
+    assert!(second.contains(r#""registers":["8","69","0","0"]"#));
+    let third = run("advance", &a, &["scenario-input-third-01", "50"]);
+    assert!(third.contains(r#""registers":["8","89","0","0"],"rng_state":67634689"#));
+    assert_eq!(
+        early,
+        run("advance", &b, &["scenario-input-first-01", "125"])
+    );
+    assert_eq!(
+        second,
+        run("advance", &b, &["scenario-input-second-01", "75"])
+    );
+    assert_eq!(
+        third,
+        run("advance", &b, &["scenario-input-third-01", "50"])
+    );
+    let bytes = fs::read(&a).unwrap();
+    assert_eq!(bytes, fs::read(&b).unwrap());
+    assert_eq!(
+        run("advance", &a, &["scenario-input-first-01", "125"]),
+        early.replacen("\"applied\"", "\"replayed\"", 1)
+    );
+    assert!(
+        reject("advance", &a, &["scenario-input-first-01", "150"]).contains("ConflictingPayload")
+    );
+    assert!(run("status", &a, &[]).contains(r#""tick":5,"debt_ms":0,"#));
+    let trace = run("trace", &a, &[]);
+    assert_eq!(trace, run("trace", &b, &[]));
+    assert_eq!(trace.matches("\"key\":").count(), 3);
+    assert!(
+        trace.find("scenario-input-first-01").unwrap()
+            < trace.find("scenario-input-third-01").unwrap()
+    );
+    assert_eq!(fs::read(&a).unwrap(), bytes);
+}
+
+#[test]
+fn later_failed_instruction_rolls_back_rng_registers_clock_and_receipt() {
+    let dir = Temp::new();
+    let plan = dir.0.join("reject later");
+    fs::write(&plan, "draw 1 100\nrequire 1 70\n").unwrap();
+    let path = dir.0.join("scenario");
+    run("init", &path, &["100", "1", plan.to_str().unwrap()]);
+    let before = fs::read(&path).unwrap();
+    assert!(
+        reject("advance", &path, &["scenario-rollback-key-01", "200"])
+            .contains("require failed at tick 2")
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert_eq!(run("trace", &path, &[]), "[]\n");
+    assert!(run("status", &path, &[]).contains(r#""registers":["0","0","0","0"],"rng_state":1"#));
+    assert!(
+        run("advance", &path, &["scenario-rollback-key-01", "100"])
+            .contains(r#""registers":["0","69","0","0"],"rng_state":270369"#)
+    );
+    assert_eq!(run("trace", &path, &[]).matches("\"key\":").count(), 1);
+}
+
+#[test]
+fn invalid_plans_and_no_clobber_never_publish() {
+    let dir = Temp::new();
+    let raw = dir.0.join("plan");
+    let path = dir.0.join("scenario");
+    for invalid in [
+        "# no operations\n",
+        "add 0 1\ndraw 1 0\n",
+        "set 4 9\n",
+        "set 1 1 extra\n",
+    ] {
+        fs::write(&raw, invalid).unwrap();
+        reject("init", &path, &["100", "1", raw.to_str().unwrap()]);
+        assert!(!path.exists());
+    }
+    fs::write(&raw, "add 0 1\n".repeat(129)).unwrap();
+    reject("init", &path, &["100", "1", raw.to_str().unwrap()]);
+    fs::write(&raw, "#".repeat(16 * 1024 + 1)).unwrap();
+    reject("init", &path, &["100", "1", raw.to_str().unwrap()]);
+    assert!(!path.exists());
+    fs::write(&raw, "set 0 9223372036854775807\nadd 0 1\n").unwrap();
+    run("init", &path, &["100", "1", raw.to_str().unwrap()]);
+    let before = fs::read(&path).unwrap();
+    assert!(
+        reject("advance", &path, &["scenario-overflow-01", "200"]).contains("arithmetic overflow")
+    );
+    reject("init", &path, &["100", "1", raw.to_str().unwrap()]);
+    assert_eq!(fs::read(&path).unwrap(), before);
+}

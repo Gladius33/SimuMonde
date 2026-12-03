@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Read only the economic projection of a legacy World.serialize() v3 JSON."""
 import argparse
+from contextlib import contextmanager
 import json
+import os
 from pathlib import Path
+import re
+import stat
 import struct
 import subprocess
 import sys
 
 MAX_JSON = 16 * 1024 * 1024
+MAX_JOURNAL_RECORDS = 63
 MAX_AGENTS = 100_000
 MAX_SAFE = 9_007_199_254_740_991
 MAX_JOINED_TIME = MAX_SAFE / 8  # exact native MobilityWorld/fiscal alignment bound
@@ -52,6 +57,134 @@ def parse_save(data):
                    parse_constant=nonstandard_constant),
         "save",
     )
+
+
+class LegacyJournalError(ValueError):
+    """The selected historical files cannot establish a supported state."""
+
+
+def file_identity(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+def regular_input(path, label):
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise LegacyJournalError(f"{label} must be a regular, non-symlink file")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags |= getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        current = os.fstat(stream.fileno())
+        if not stat.S_ISREG(current.st_mode) or file_identity(current) != file_identity(before):
+            raise LegacyJournalError(f"{label} changed before reading")
+        data = stream.read(MAX_JSON + 1)
+        if len(data) > MAX_JSON:
+            raise LegacyJournalError(f"{label} exceeds 16 MiB")
+        if file_identity(os.fstat(stream.fileno())) != file_identity(before):
+            raise LegacyJournalError(f"{label} changed during reading")
+    return data, file_identity(before)
+
+
+def sidecar_exists(path):
+    try:
+        path.lstat()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+@contextmanager
+def frozen_legacy_marker(lock):
+    # The archived backend uses an exclusive advisory flock and leaves its
+    # marker after clean shutdown. Never create it or acquire a writer lock.
+    try:
+        before = lock.lstat()
+    except FileNotFoundError:
+        def verify_absent():
+            if sidecar_exists(lock):
+                raise LegacyJournalError("legacy save lock appeared during capture")
+        yield verify_absent
+        return
+    if not stat.S_ISREG(before.st_mode):
+        raise LegacyJournalError("legacy save lock is not a regular file")
+    try:
+        import fcntl
+    except ImportError:
+        raise LegacyJournalError("legacy save lock present; use frozen copies without the lock marker") from None
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(lock, flags), "rb") as stream:
+        if file_identity(os.fstat(stream.fileno())) != file_identity(before):
+            raise LegacyJournalError("legacy save lock changed before capture")
+        try:
+            fcntl.flock(stream.fileno(), fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise LegacyJournalError("legacy save is locked by an active writer") from None
+
+        def verify_lock():
+            if file_identity(lock.lstat()) != file_identity(before):
+                raise LegacyJournalError("legacy save lock changed during capture")
+
+        yield verify_lock
+
+
+def historical_source(source, journal=None):
+    if re.search(r"(?:\.journal|\.compact|\.lock|\.new-[0-9]+)$", source.name):
+        raise LegacyJournalError("legacy base must not be a journal, lock, intent or staged file")
+    lock = source.with_name(source.name + ".lock")
+    with frozen_legacy_marker(lock) as verify_lock:
+        return capture_legacy_pair(source, journal, verify_lock)
+
+
+def capture_legacy_pair(source, journal, verify_lock):
+    sidecar = source.with_name(source.name + ".journal")
+    compact = source.with_name(source.name + ".compact")
+
+    def guard_pair():
+        verify_lock()
+        if sidecar_exists(compact):
+            raise LegacyJournalError("legacy compaction intent pending; import refused")
+        if journal is None and sidecar_exists(sidecar):
+            raise LegacyJournalError("legacy journal present; supply its sibling path with --legacy-journal")
+
+    guard_pair()
+    if journal is not None and os.path.abspath(journal) != os.path.abspath(sidecar):
+        raise LegacyJournalError("--legacy-journal must name the exact sibling BASE.journal")
+    data, identity = regular_input(source, "legacy JSON")
+    if journal is None:
+        guard_pair()
+        if file_identity(source.lstat()) != identity:
+            raise LegacyJournalError("legacy JSON changed during input capture")
+        return data, None
+
+    raw, journal_identity = regular_input(sidecar, "legacy journal")
+    if raw and not raw.endswith(b"\n"):
+        raise LegacyJournalError("legacy journal has an incomplete line; original left intact")
+    if raw.count(b"\n") > MAX_JOURNAL_RECORDS:
+        raise LegacyJournalError("legacy journal has too many uncompacted records")
+    try:
+        parse_save(data)
+        for line in raw.split(b"\n")[:-1]:
+            parse_save(line)  # strict UTF-8, no duplicate JSON object keys
+    except (ValueError, RecursionError):
+        raise LegacyJournalError("legacy base or journal contains invalid or duplicate JSON") from None
+
+    decoder = Path(__file__).resolve().with_name("replay-legacy-v3-journal.mjs")
+    decoded = subprocess.run(
+        ["node", "--max-old-space-size=256", str(decoder)],
+        input=struct.pack("<I", len(data)) + data + raw,
+        capture_output=True, check=False, timeout=20,
+        env={key: value for key, value in os.environ.items()
+             if not key.upper().startswith("NODE_")},
+    )
+    if decoded.returncode or not 0 < len(decoded.stdout) <= MAX_JSON:
+        reason = decoded.stderr.decode("utf-8", errors="replace").strip()
+        if re.fullmatch(r"legacy journal [a-zA-Z0-9 ,;-]{1,125}", reason):
+            raise LegacyJournalError(reason)
+        raise LegacyJournalError("legacy journal decoder did not complete successfully")
+    guard_pair()
+    if file_identity(source.lstat()) != identity or file_identity(sidecar.lstat()) != journal_identity:
+        raise LegacyJournalError("legacy base or journal changed during replay")
+    return decoded.stdout, raw.count(b"\n")
 
 
 def projection(doc):
@@ -357,7 +490,7 @@ def joined_frame(document, base):
     return joined_town(document, continuation(document, base, regional=True, joined=True))
 
 
-def diagnose_joined(source, engine):
+def diagnose_joined(source, engine, journal=None):
     stage = "source"
     result = {
         "schema": "simumonde-legacy-compat-v1",
@@ -371,10 +504,11 @@ def diagnose_joined(source, engine):
     }
     code = 2
     try:
-        with source.open("rb") as stream:
-            data = stream.read(MAX_JSON + 1)
-        if len(data) > MAX_JSON:
-            raise ValueError("legacy JSON exceeds 16 MiB")
+        if journal is not None:
+            stage = "journal_validation"
+        data, records = historical_source(source, journal)
+        if records is not None:
+            result["journal_records"] = records
         stage = "json"
         document = parse_save(data)
         stage = "economic_projection"
@@ -397,9 +531,15 @@ def diagnose_joined(source, engine):
             if result["reason"] in ("joined town import requires legacy-full",
                                     "simumonde-legacy-economy-import requires the economy feature"):
                 result["status"] = "unavailable"
+    except LegacyJournalError as error:
+        stage = "journal_validation"
+        result["reason"] = str(error)
     except (OSError, subprocess.TimeoutExpired):
         result["status"] = "unavailable"
-        result["reason"] = "could not read source" if stage == "source" else "could not run native validator"
+        result["reason"] = {
+            "source": "could not read source",
+            "journal_validation": "could not read the journal pair or run the bounded Node.js decoder",
+        }.get(stage, "could not run native validator")
     except (ValueError, KeyError, TypeError, RecursionError, struct.error) as error:
         # Accidental invalid field shape must remain a bounded diagnostic,
         # not a traceback. Do not copy entire source rows to stdout.
@@ -425,6 +565,8 @@ def main():
                        help="seed a joined historical Central town checkpoint")
     modes.add_argument("--check-regional-town", action="store_true",
                        help="emit read-only scoped migration compatibility JSON")
+    parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal",
+                        help="verify and replay a frozen v0.4.126 sibling journal in memory before joined import")
     parser.add_argument("--known-layout", choices=("v0.4.126-central",),
                         help="confirm the original unmodified Central layout for a joined seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
@@ -443,6 +585,8 @@ def main():
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
     if bool(options.seed_regional_town or options.check_regional_town) != bool(options.known_layout):
         parser.error("joined seed or diagnostic requires --known-layout v0.4.126-central")
+    if options.legacy_journal is not None and not (options.seed_regional_town or options.check_regional_town):
+        parser.error("--legacy-journal requires a joined Central seed or diagnostic")
     if options.advance_regional:
         if (options.at is None or not 0 <= options.at <= MAX_SAFE or options.clinic is None
                 or options.central != "open" or options.route or options.east or options.close_slot):
@@ -460,7 +604,7 @@ def main():
     try:
         engine = str(options.engine.resolve())
         if options.check_regional_town:
-            return diagnose_joined(options.save, engine)
+            return diagnose_joined(options.save, engine, options.legacy_journal)
         if options.advance_regional:
             return subprocess.run(
                 [engine, "advance-regional", str(options.save), str(options.advance_regional),
@@ -472,10 +616,7 @@ def main():
                  str(options.at), options.route, options.east, options.central,
                  *map(str, options.close_slot)], check=False,
             ).returncode
-        with options.save.open("rb") as source:
-            data = source.read(MAX_JSON + 1)
-        if len(data) > MAX_JSON:
-            raise ValueError("legacy JSON exceeds 16 MiB")
+        data, _ = historical_source(options.save, options.legacy_journal)
         document = parse_save(data)
         frame = projection(document)
         if options.seed_east:
@@ -489,7 +630,7 @@ def main():
             return subprocess.run([engine, "seed-regional", str(options.seed_regional)],
                                   input=continuation(document, frame, regional=True), check=False).returncode
         return subprocess.run([engine], input=frame, check=False).returncode
-    except (OSError, ValueError, KeyError, RecursionError) as error:
+    except (OSError, ValueError, KeyError, RecursionError, subprocess.TimeoutExpired) as error:
         print(f"legacy economy import: {error}", file=sys.stderr)
         return 2
 

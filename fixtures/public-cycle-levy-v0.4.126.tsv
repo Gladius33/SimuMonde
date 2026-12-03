@@ -1,0 +1,3 @@
+case	time	farm_cash_before	treasury_before	ledger_before	farm_reserve	paid	farm_cash_after	treasury_after	ledger_after	revenue	day
+boundary	86400	10000	6000	0	108	488	9512	6488	1	488	1
+same-day	86700	9512	6487	2	108	0	9512	6487	2	488	1

@@ -2,6 +2,10 @@
 //! External adapters supply an ordered field list and must not silently drop
 //! unknown, duplicate, or unsupported values. JSON and HTTP are not provided.
 
+#[path = "farm_mod_file.rs"]
+mod file;
+pub use file::FarmModFileError;
+
 use crate::MAX_AGENTS;
 use crate::work::{FarmProduction, WorkError};
 

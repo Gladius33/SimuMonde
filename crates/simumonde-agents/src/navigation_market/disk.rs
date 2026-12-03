@@ -29,6 +29,12 @@ impl NavigationMarket {
     /// checkpoint together. This does not save other domains or guarantee
     /// power-loss recovery; use one writer and a private local directory.
     pub fn save_file(&self, path: &Path) -> Result<(), NavigationMarketFileError> {
+        let data = self.encode_file_state()?;
+        command_checkpoint::save(path, &data, &CommandReceipts::default())
+            .map_err(NavigationMarketFileError::Storage)
+    }
+
+    pub(super) fn encode_file_state(&self) -> Result<Vec<u8>, NavigationMarketFileError> {
         let navigation = self
             .world
             .navigation_state_bytes()
@@ -42,7 +48,7 @@ impl NavigationMarket {
         let time = self.time().to_le_bytes();
         let nav_len = (navigation.len() as u32).to_le_bytes();
         let market_len = (market.len() as u32).to_le_bytes();
-        let data = [
+        Ok([
             MAGIC.as_slice(),
             &seed,
             &time,
@@ -51,9 +57,7 @@ impl NavigationMarket {
             &navigation,
             &market,
         ]
-        .concat();
-        command_checkpoint::save(path, &data, &CommandReceipts::default())
-            .map_err(NavigationMarketFileError::Storage)
+        .concat())
     }
 
     /// Read and validate both sections and their shared simulation timestamp
@@ -67,11 +71,17 @@ impl NavigationMarket {
         if !container.receipts.is_empty() {
             return Err(NavigationMarketFileError::UnexpectedReceipts);
         }
-        if container.state.len() > MAX_FILE_STATE {
+        Self::decode_file_state(&container.state, setup)
+    }
+
+    pub(super) fn decode_file_state(
+        state: &[u8],
+        setup: NavigationSetup,
+    ) -> Result<Self, NavigationMarketFileError> {
+        if state.len() > MAX_FILE_STATE {
             return Err(NavigationMarketFileError::TooLarge);
         }
-        let mut bytes = container
-            .state
+        let mut bytes = state
             .strip_prefix(MAGIC)
             .ok_or(NavigationMarketFileError::Malformed)?;
         let seed = u32::from_le_bytes(field(&mut bytes)?);

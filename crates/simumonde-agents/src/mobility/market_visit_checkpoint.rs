@@ -7,6 +7,10 @@ use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
 mod file;
 pub use file::HouseholdMarketFileError;
 
+#[path = "two_market_checkpoint.rs"]
+mod two_market;
+pub use two_market::{HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION, HouseholdTwoMarketCheckpoint};
+
 pub const HOUSEHOLD_MARKET_CHECKPOINT_VERSION: u16 = 1;
 const MAX_ACCOUNT_VALUE: u64 = 9_007_199_254_740_991;
 
@@ -52,18 +56,23 @@ impl MobilityWorld {
         &self,
         service: &HouseholdFoodService<'_>,
     ) -> Result<HouseholdMarketCheckpoint, HouseholdMarketCheckpointError> {
-        if self
-            .mobility
-            .occupancy
-            .building_load(service.building)
-            .is_none()
-        {
+        self.capture_market(service.building, service.queue, service.market, service.aid)
+    }
+
+    fn capture_market(
+        &self,
+        building: usize,
+        queue: &FoodQueue,
+        market: &FoodMarket,
+        aid: &FoodAid,
+    ) -> Result<HouseholdMarketCheckpoint, HouseholdMarketCheckpointError> {
+        if self.mobility.occupancy.building_load(building).is_none() {
             return Err(HouseholdMarketCheckpointError::Building);
         }
         let p = self.mobility.population();
         let checkpoint = HouseholdMarketCheckpoint {
             version: HOUSEHOLD_MARKET_CHECKPOINT_VERSION,
-            building: service.building,
+            building,
             visits: self.household_visit_checkpoint(),
             residents: (0..p.count())
                 .map(|slot| HouseholdMarketRow {
@@ -77,16 +86,15 @@ impl MobilityWorld {
                     energy_remainder: p.energy_acc[slot],
                 })
                 .collect(),
-            waiting: service
-                .queue
+            waiting: queue
                 .waiting()
                 .iter()
                 .map(|(&slot, &at)| (slot, at))
                 .collect(),
-            market: *service.market,
-            aid: *service.aid,
+            market: *market,
+            aid: *aid,
         };
-        checkpoint.stage(self, service.building)?;
+        checkpoint.stage(self, building)?;
         Ok(checkpoint)
     }
 
@@ -100,6 +108,15 @@ impl MobilityWorld {
         saved: &HouseholdMarketCheckpoint,
     ) -> Result<(), HouseholdMarketCheckpointError> {
         let queue = saved.stage(self, service.building)?;
+        self.apply_market(service, saved, queue)
+    }
+
+    fn apply_market(
+        &mut self,
+        service: HouseholdFoodService<'_>,
+        saved: &HouseholdMarketCheckpoint,
+        queue: FoodQueue,
+    ) -> Result<(), HouseholdMarketCheckpointError> {
         self.restore_household_visit_checkpoint(&saved.visits)
             .map_err(HouseholdMarketCheckpointError::Visit)?;
         let p = &mut self.mobility.population;
@@ -150,30 +167,45 @@ impl HouseholdMarketCheckpoint {
                 return Err(Resident(slot));
             }
         }
-        if self.market.price == 0
-            || self.aid.spent > 120
-            || [
-                self.market.stock,
-                self.market.cash,
-                self.market.sales,
-                self.market.ledger_seq,
-                self.aid.treasury,
-                self.aid.household_transfers,
-            ]
-            .into_iter()
-            .any(|value| value > MAX_ACCOUNT_VALUE)
-        {
-            return Err(Accounts);
-        }
-        if self.waiting.len() > ids.len()
-            || self.waiting.windows(2).any(|pair| pair[0].0 >= pair[1].0)
-        {
-            return Err(Waiting);
-        }
-        let mut queue = FoodQueue::default();
-        queue
-            .restore_waiting(ids.len(), self.visits.captured_time, &self.waiting)
-            .map_err(|_| Waiting)?;
-        Ok(queue)
+        stage_market_queue(
+            self.market,
+            self.aid,
+            ids.len(),
+            self.visits.captured_time,
+            &self.waiting,
+        )
     }
+}
+
+fn stage_market_queue(
+    market: FoodMarket,
+    aid: FoodAid,
+    population: usize,
+    time: f64,
+    waiting: &[(usize, f64)],
+) -> Result<FoodQueue, HouseholdMarketCheckpointError> {
+    use HouseholdMarketCheckpointError::{Accounts, Waiting};
+    if market.price == 0
+        || aid.spent > 120
+        || [
+            market.stock,
+            market.cash,
+            market.sales,
+            market.ledger_seq,
+            aid.treasury,
+            aid.household_transfers,
+        ]
+        .into_iter()
+        .any(|value| value > MAX_ACCOUNT_VALUE)
+    {
+        return Err(Accounts);
+    }
+    if waiting.len() > population || waiting.windows(2).any(|pair| pair[0].0 >= pair[1].0) {
+        return Err(Waiting);
+    }
+    let mut queue = FoodQueue::default();
+    queue
+        .restore_waiting(population, time, waiting)
+        .map_err(|_| Waiting)?;
+    Ok(queue)
 }

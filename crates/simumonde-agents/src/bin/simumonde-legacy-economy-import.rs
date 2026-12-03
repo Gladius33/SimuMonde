@@ -131,6 +131,7 @@ mod importer {
                         | "seed-paired-households"
                         | "seed-paired-waiting"
                         | "seed-paired-spent-aid"
+                        | "seed-paired-production"
                 )
             ) {
                 #[cfg(feature = "navigation")]

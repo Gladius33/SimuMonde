@@ -10,7 +10,8 @@ use simumonde_agents::{
         fiscal::{FiscalCheckpoint, FiscalLedger},
         legacy_economy::{ImportedLegacyEconomy, ImportedLegacyMarket},
         regional_supply::{
-            PairedMarketFile, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
+            PairedFarmProduction, PairedMarketFile, PairedMarketPhase, PairedMarketPolicy,
+            PairedMarketSnapshot,
         },
     },
     road::{ROAD_EDGES, ROAD_NODES, RoadNetwork},
@@ -53,6 +54,7 @@ struct PostingCounts {
     sales: u64,
     wages: u64,
     sequence: u64,
+    freight: u64,
 }
 
 fn market(saved: ImportedLegacyMarket, counts: PostingCounts) -> FoodMarket {
@@ -123,7 +125,9 @@ fn posting_counts(
                 owner.sequence += 1;
             }
             5 | 6 if agent == 0 && (1..=20_000).contains(&amount) => {
-                totals[usize::from(kind - 5)].sequence += 1;
+                let owner = &mut totals[usize::from(kind - 5)];
+                owner.sequence += 1;
+                owner.freight += amount;
             }
             7 if spent.is_some() && resident && (1..=4).contains(&amount) => {
                 aid_total += amount;
@@ -288,7 +292,11 @@ fn read_service(
     })
 }
 
-fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
+fn seed(
+    mut data: &[u8],
+    mode: Mode,
+    production: Option<PairedFarmProduction>,
+) -> Result<Seed, &'static str> {
     let (tail, has_ledger, wire_mode) = if let Some(tail) = data.strip_prefix(AID_MAGIC) {
         (tail, true, Mode::Aid)
     } else if let Some(tail) = data.strip_prefix(SPENT_AID_MAGIC) {
@@ -375,6 +383,17 @@ fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
         .filter(|_| mode == Mode::SpentAid)
         .map(|service| service.spent);
     let totals = posting_counts(ledger, &economy, observed_through, spent)?;
+    if let Some(production) = production {
+        let freight = totals[0].freight + totals[1].freight;
+        if !(0.5..=2.0).contains(&production.yield_multiplier)
+            || production.total_produced != economy.farm_stock + freight
+            || economy.farm_cash < freight
+            || last_period < 28_800
+            || (last_period - 28_800) % 300 != 0
+        {
+            return Err("unreconciled historical farm production or due phase");
+        }
+    }
     if totals[0].sales + totals[1].sales != economy.global_sales
         || totals[0].wages + totals[1].wages != economy.global_wages_paid
         || totals[0].sequence + totals[1].sequence != economy.global_ledger_seq
@@ -432,6 +451,17 @@ fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
     Ok(Seed { state, service })
 }
 
+fn private_stage(_temp: &Path) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let directory = _temp.parent().ok_or("missing paired staging directory")?;
+        std::fs::set_permissions(directory, std::fs::Permissions::from_mode(0o700))
+            .map_err(|error| error.to_string())?;
+    }
+    Ok(())
+}
+
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     let required_closed = match args {
         [_, _] => None,
@@ -465,7 +495,21 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     } else {
         (frame, None)
     };
-    let Seed { state, service } = seed(frame, mode)?;
+    let (frame, production) = if args[0] == "seed-paired-production" {
+        let mut frame = frame.strip_prefix(b"SMEV3D07").ok_or(INVALID)?;
+        let total_produced = number(&mut frame)?;
+        let yield_multiplier = f64::from_le_bytes(read(&mut frame)?);
+        (
+            frame,
+            Some(PairedFarmProduction {
+                total_produced,
+                yield_multiplier,
+            }),
+        )
+    } else {
+        (frame, None)
+    };
+    let Seed { state, service } = seed(frame, mode, production)?;
     if required_closed.is_some_and(|east| {
         if east {
             state.policy.east_open
@@ -487,13 +531,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     let scope = if let Some(service) = service {
         let time = state.phase.observed_through as f64;
         publish_new(path, |temp| {
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                let directory = temp.parent().ok_or("missing paired staging directory")?;
-                std::fs::set_permissions(directory, std::fs::Permissions::from_mode(0o700))
-                    .map_err(|error| error.to_string())?;
-            }
+            private_stage(temp)?;
             let mut owner = PairedMarketFile::create(temp, state).map_err(|e| format!("{e:?}"))?;
             #[cfg(feature = "legacy-full")]
             if let Some(observation) = observation {
@@ -526,6 +564,15 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         } else {
             "native-paired-market-households"
         }
+    } else if let Some(production) = production {
+        publish_new(path, |temp| {
+            private_stage(temp)?;
+            let mut owner = PairedMarketFile::create(temp, state).map_err(|e| format!("{e:?}"))?;
+            owner
+                .attach_farm_production(production)
+                .map_err(|e| format!("{e:?}"))
+        })?;
+        "native-paired-market-production"
     } else {
         PairedMarketFile::create(path, state)
             .map_err(|error| format!("paired cash owner refused seed: {error:?}"))?;

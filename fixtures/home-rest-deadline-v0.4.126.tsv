@@ -1,0 +1,7 @@
+scenario	energy_start	destination_x	activity	seconds	energy_end	deadline_offset
+threshold_exact	89	100	3	180	90	1000
+threshold_crossed	90	100	3	180	91	580
+already_rested	95	100	3	60	95	460
+resting_below_threshold	80	100	3	180	81	1000
+still_returning_home	95	700	3	180	95	1000
+different_activity	95	100	0	180	95	1000

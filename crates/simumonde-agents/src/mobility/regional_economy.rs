@@ -164,7 +164,10 @@ impl RegionalHouseholdLink {
         use RegionalHouseholdError::Alignment;
         self.validate(world)?;
         let state = self.economy();
-        if state.supply.branch != MarketBranch::Central || entries.len() > self.residents.len() {
+        if state.supply.branch != MarketBranch::Central
+            || entries.len() > self.residents.len()
+            || (!entries.is_empty() && !self.market_open(world)?)
+        {
             return Err(Alignment);
         }
         let p = world.mobility.population();
@@ -196,6 +199,15 @@ impl RegionalHouseholdLink {
             .map_err(|_| Alignment)
     }
 
+    fn market_open(&self, world: &MobilityWorld) -> Result<bool, RegionalHouseholdError> {
+        world
+            .mobility
+            .occupancy
+            .building_load(self.building)
+            .map(|load| load.capacity > 0)
+            .ok_or(RegionalHouseholdError::Alignment)
+    }
+
     fn validate(&self, world: &MobilityWorld) -> Result<(), RegionalHouseholdError> {
         let p = world.mobility.population();
         let regional = self.economy.checkpoint();
@@ -206,11 +218,21 @@ impl RegionalHouseholdLink {
             || regional.market.state.wallets != p.wallet()
             || regional.supply.closures != world.road_closure_checkpoint()
             || self.economy.observed_seconds() != integer_time(world.time)?
-            || !world
-                .mobility
-                .occupancy
-                .building_load(self.building)
-                .is_some_and(|load| load.capacity > 0)
+            || (!self.market_open(world)?
+                && (branch != MarketBranch::Central
+                    || !self.queue.waiting().is_empty()
+                    || regional
+                        .market
+                        .state
+                        .credits
+                        .iter()
+                        .any(|&credit| credit != 0.0)
+                    || regional
+                        .market
+                        .state
+                        .east_work_seconds
+                        .iter()
+                        .any(|&work| work != 0.0)))
         {
             return Err(RegionalHouseholdError::Alignment);
         }
@@ -271,11 +293,16 @@ impl RegionalHouseholdLink {
             world.time + real_seconds.clamp(0.0, 0.5) * speed * 12.0
         };
         let saved = self.economy.checkpoint();
+        let market_open = self.market_open(world)?;
         let regional_policy = RegionalPayrollPolicy {
-            market_open: true,
+            market_open,
             staffing: match saved.supply.branch {
                 MarketBranch::Central => MarketOperatingState {
-                    central: MarketAvailability::Open,
+                    central: if market_open {
+                        MarketAvailability::Open
+                    } else {
+                        MarketAvailability::Closed
+                    },
                     east: MarketAvailability::Absent,
                 },
                 MarketBranch::East => MarketOperatingState {
@@ -296,7 +323,11 @@ impl RegionalHouseholdLink {
         let local_sequence = market.ledger_seq;
         // A scheduled slot can buy at most once and produce at most three
         // ledger postings. Reserve those numbers before changing mobility.
-        let max_postings = 3 * market.stock.min(self.residents.len() as u64);
+        let max_postings = if market_open {
+            3 * market.stock.min(self.residents.len() as u64)
+        } else {
+            0
+        };
         if s.public.ledger_seq > MAX_SAFE - max_postings {
             return Err(PublicSequence);
         }
@@ -332,7 +363,7 @@ impl RegionalHouseholdLink {
             s.market.state.wallets,
         );
         for (slot, f) in frames.iter_mut().enumerate() {
-            let has_stock = market.stock > 0;
+            let has_stock = market_open && market.stock > 0;
             let accessible = household_food_access(
                 world.mobility.population(),
                 slot,
@@ -341,7 +372,7 @@ impl RegionalHouseholdLink {
                 &aid,
             );
             f.current_market = place;
-            f.market_open = true;
+            f.market_open = market_open;
             f.market_has_stock = has_stock;
             f.market_accessible = accessible;
             f.places.food = (has_stock && accessible).then_some(place);

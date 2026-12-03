@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 use RegionalSupplyFileError::{InvalidFrame, StalePeriod, UnexpectedReceipts};
 const MAGIC: &[u8; 8] = b"SMPAIR01";
 const WITH_CUSTOMERS: &[u8; 8] = b"SMPAIR02";
+const WITH_HOUSEHOLDS: &[u8; 8] = b"SMPAIR03";
 const STAGE_PREFIX: &[u8] = b".simumonde-stage-";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,8 +44,9 @@ pub struct PairedMarketSnapshot {
 /// Owns the sole native publication for the two-market cash stage. The
 /// checkpoint binds both balances and original debtors, the reserve inputs,
 /// common wallets, live freight closures, supplier and phase. Optional
-/// direct-wallet customer service shares that publication; farm production,
-/// household aid/credit, movement and the full World are separate owners.
+/// customer service and resident-funded household food assistance share the
+/// same publication. Farm production, public aid, movement and the full
+/// World are separate owners.
 ///
 /// Use one serialized writer in a private directory on a local filesystem.
 /// Prior bytes are checked to reject ordinary stale owners; this is not a
@@ -382,7 +384,11 @@ fn encode_owner(
         return Ok(base);
     };
     let mut bytes = Vec::new();
-    bytes.extend_from_slice(WITH_CUSTOMERS);
+    bytes.extend_from_slice(if customers.household_trust().is_some() {
+        WITH_HOUSEHOLDS
+    } else {
+        WITH_CUSTOMERS
+    });
     bytes.extend_from_slice(
         &u32::try_from(base.len())
             .map_err(|_| InvalidFrame)?
@@ -396,12 +402,17 @@ fn encode_owner(
 fn decode_owner(
     data: &[u8],
 ) -> Result<(PairedMarketSnapshot, Option<PairedCustomerState>), RegionalSupplyFileError> {
-    let Some(mut data) = data.strip_prefix(WITH_CUSTOMERS) else {
+    let (mut data, with_households) = if let Some(record) = data.strip_prefix(WITH_HOUSEHOLDS) {
+        (record, true)
+    } else if let Some(record) = data.strip_prefix(WITH_CUSTOMERS) {
+        (record, false)
+    } else {
         return Ok((decode(data)?, None));
     };
     let len = usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
     let (base, service) = data.split_at_checked(len).ok_or(InvalidFrame)?;
     let base = decode(base)?;
-    let customers = PairedCustomerState::decode(service, base.payroll.wallets.len())?;
+    let customers =
+        PairedCustomerState::decode(service, base.payroll.wallets.len(), with_households)?;
     Ok((base, Some(customers)))
 }

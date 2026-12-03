@@ -31,7 +31,7 @@ class Compatibility(unittest.TestCase):
                 (b'{"v":3,"v":3}', 2, "json", "duplicate JSON key"),
             ]
             unsupported = json.loads(contents)
-            unsupported["capacityOverrides"] = [["market", 0]]
+            unsupported["capacityOverrides"] = [["farm", 0]]
             variants.append((json.dumps(unsupported).encode(), 2, "joined_projection", "capacity"))
             bad_leg = json.loads(contents)
             bad_leg["arrays"]["routeNodes"][13] = 8

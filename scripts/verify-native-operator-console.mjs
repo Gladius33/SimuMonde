@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -16,6 +16,8 @@ if (!browser || !binDir || excess.length) {
 const root = await mkdtemp(join(tmpdir(), 'simumonde-console-'));
 const profile = join(root, 'profile');
 const path = join(root, 'navigation');
+const downloads = join(root, 'downloads');
+const exportedPath = join(downloads, 'simumonde-navigation.bin');
 const suffix = process.platform === 'win32' ? '.exe' : '';
 const executable = name => resolve(binDir, name + suffix);
 const children = [];
@@ -50,9 +52,9 @@ try {
     execFileSync(executable('simumonde-mobility'),
         ['session-init', path, '--population', '250'], {timeout: 8000, stdio: 'ignore'});
     const before = await readFile(path);
-    async function launchServer() {
+    async function launchServer(source = path) {
         const child = start(executable('simumonde-navigation-http'),
-            [path, '0', '--population', '250', '--operator-console']);
+            [source, '0', '--population', '250', '--operator-console']);
         let address = '';
         child.stdout.setEncoding('ascii').on('data', chunk => { address += chunk; });
         const base = await until(() => /^127[.]0[.]0[.]1:[1-9][0-9]{0,4}\r?\n$/.test(address)
@@ -241,6 +243,37 @@ try {
     assert.deepEqual(savedBytes.subarray(0, stateEnd), beforeSave.subarray(0, stateEnd));
     assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
     assert.deepEqual(await observerStatus(server), movedObserver);
+    await mkdir(downloads);
+    await cdp('Page.setDownloadBehavior', {behavior: 'allow', downloadPath: downloads});
+    await evalPage(element('export-checkpoint') + ".scrollIntoView({block:'center', inline:'nearest'})");
+    const exportButton = await evalPage(`(() => {
+        const r = document.getElementById('export-checkpoint').getBoundingClientRect();
+        return {x: r.left + r.width / 2, y: r.top + r.height / 2};
+    })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+        await cdp('Input.dispatchMouseEvent', {type, ...exportButton, button: 'left', clickCount: 1});
+    }
+    await expect(text('message') + ".includes('Téléchargement du point de reprise demandé')", 'request native download');
+    const downloaded = await until(async () => readFile(exportedPath).catch(error => {
+        if (error.code !== 'ENOENT') throw error;
+    }), 'Chromium saves actual native checkpoint download');
+    assert.deepEqual(downloaded, savedBytes, 'download includes the exact committed receipt-bearing bytes');
+    assert.deepEqual(await readFile(path), savedBytes, 'downloading does not write');
+    assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
+    const fork = await launchServer(exportedPath);
+    assert.deepEqual(await (await fetch(fork.base + '/pause')).json(), initialClock);
+    assert.deepEqual(await observerStatus(fork), movedObserver);
+    assert.deepEqual(await roadStatus(fork), await roadStatus(server));
+    // Replacing the committed publication with its older *same model* file
+    // must not allow the browser to retrieve a stale receipt window.
+    await writeFile(path, beforeSave);
+    try {
+        await click('export-checkpoint');
+        await expect(text('message') + ".includes('HTTP 500')", 'reject stale published checkpoint');
+        assert.deepEqual(await readFile(path), beforeSave, 'a failed read does not repair or promote');
+    } finally {
+        await writeFile(path, savedBytes);
+    }
     const exited = once(server.child, 'close');
     server.child.kill();
     await exited;
@@ -280,7 +313,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, engineTiming: lastTiming}));
 } finally {
     await stop();
 }

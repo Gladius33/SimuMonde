@@ -1,0 +1,4 @@
+phase	waiting	sales	stock	hunger
+queued	3	0	120	90,90,90
+closed-restored	0	0	120	90,90,90
+reopened	0	3	117	48,48,48

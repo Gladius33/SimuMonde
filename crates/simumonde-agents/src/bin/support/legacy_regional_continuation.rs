@@ -19,7 +19,7 @@ use std::io::{self, Write};
 use std::path::Path;
 
 const MAGIC: &[u8; 8] = b"SMEV3R01";
-const MAX: usize = MAGIC.len() + 4 + FRAME_LIMIT + 8 * 8 + 1 + ROAD_EDGES.len() * 2;
+pub(super) const MAX: usize = MAGIC.len() + 4 + FRAME_LIMIT + 8 * 8 + 1 + ROAD_EDGES.len() * 2;
 
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     match (args[0].to_str(), args.len()) {
@@ -93,7 +93,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-fn import(frame: &[u8]) -> Result<RegionalEssentialFile, &'static str> {
+pub(super) fn import(frame: &[u8]) -> Result<RegionalEssentialFile, &'static str> {
     let bad = "invalid or unsupported legacy regional fiscal data";
     let mut bytes = frame.strip_prefix(MAGIC).ok_or(bad)?;
     let len = usize::try_from(u32::from_le_bytes(read(&mut bytes)?)).map_err(|_| bad)?;

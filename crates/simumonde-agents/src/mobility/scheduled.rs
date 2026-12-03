@@ -56,7 +56,7 @@ mod regional_economy;
 #[cfg(feature = "legacy-full")]
 pub use regional_economy::{
     RegionalHouseholdError, RegionalHouseholdFileError, RegionalHouseholdLink,
-    RegionalHouseholdTick,
+    RegionalHouseholdTick, RegionalHouseholdWorkTick,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
@@ -997,6 +997,21 @@ impl MobilityWorld {
         frames: &[DecisionFrame],
         service: HouseholdFoodService<'_>,
     ) -> Result<(MobilityTick, crate::food_queue::FoodReport), ScheduleError> {
+        self.step_with_household_food_queue_work(real_seconds, speed, frames, service, None)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    fn step_with_household_food_queue_work(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        service: HouseholdFoodService<'_>,
+        work: Option<(
+            town_household::HouseholdWorkMode,
+            &mut Vec<HouseholdWorkPeriod>,
+        )>,
+    ) -> Result<(MobilityTick, crate::food_queue::FoodReport), ScheduleError> {
         use crate::food_queue::FoodFrame;
         let occupancy = &self.mobility.occupancy;
         let (rectangle, _) = occupancy
@@ -1043,7 +1058,13 @@ impl MobilityWorld {
             }
         }
         let mut cancelled = Vec::new();
-        let tick = self.step_with_decisions(real_seconds, speed, &frames, &mut cancelled)?;
+        let tick = self.step_with_decisions_collect_work(
+            real_seconds,
+            speed,
+            &frames,
+            &mut cancelled,
+            work,
+        )?;
         if self.paused {
             return Ok((tick, crate::food_queue::FoodReport::default()));
         }

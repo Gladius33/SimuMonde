@@ -20,7 +20,7 @@ pub use scheduled::{
     HouseholdTownPaidWorkTick, HouseholdTownPayrollError, HouseholdTownPayrollFileError,
     HouseholdTownPayrollTick, HouseholdTownWorkTick, HouseholdTwoMarketCheckpoint,
     HouseholdWorkPeriod, RegionalHouseholdError, RegionalHouseholdFileError, RegionalHouseholdLink,
-    RegionalHouseholdTick, WorkplaceFileError,
+    RegionalHouseholdTick, RegionalHouseholdWorkTick, WorkplaceFileError,
 };
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,

@@ -1,4 +1,5 @@
 //! Joined Central-region and resident continuation; one wallet/cash owner.
+//! V2 adds a Farm building binding and residual seconds to the existing resident rows.
 
 use super::super::{
     HouseholdVisitCheckpoint, HouseholdVisitError, HouseholdVisitFileError, visit_checkpoint,
@@ -11,10 +12,13 @@ use crate::food_queue::fiscal::FiscalFileError;
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 use std::path::Path;
 
-const MAGIC: &[u8; 8] = b"SMRHHF01";
+const LEGACY_MAGIC: &[u8; 8] = b"SMRHHF01";
+const MAGIC: &[u8; 8] = b"SMRHHF02";
 const HEADER_SIZE: usize = MAGIC.len() + 5 * 4 + 2 * 8;
-const RESIDENT_SIZE: usize = 4 + 2 * 4;
+const LEGACY_RESIDENT_SIZE: usize = 4 + 2 * 4;
+const RESIDENT_SIZE: usize = LEGACY_RESIDENT_SIZE + 4;
 const WAIT_SIZE: usize = 4 + 8;
+const NO_FARM: u32 = u32::MAX;
 
 #[derive(Debug)]
 pub enum RegionalHouseholdFileError {
@@ -42,7 +46,14 @@ impl RegionalHouseholdLink {
         use RegionalHouseholdFileError::{Format, Link, Regional, Storage, UnsupportedWork, Visit};
         self.validate(world).map_err(Link)?;
         let p = world.mobility.population();
-        if p.work_seconds().iter().any(|&credit| credit != 0.0) {
+        if p.work_seconds()
+            .iter()
+            .zip(p.jobs())
+            .any(|(&credit, &job)| {
+                !(0.0..1200.0).contains(&credit)
+                    || (credit != 0.0 && (self.farm_building.is_none() || !matches!(job, 1 | 4)))
+            })
+        {
             return Err(UnsupportedWork);
         }
         let count = p.count();
@@ -52,6 +63,7 @@ impl RegionalHouseholdLink {
                 job: p.jobs[slot],
                 meters: [p.health[slot], p.energy[slot], p.hunger[slot]],
                 remainders: [p.energy_acc[slot], p.hunger_acc[slot]],
+                work: p.work_seconds[slot],
             })
             .collect();
         if rows.iter().any(|row| !row.valid()) || waiting > count {
@@ -64,13 +76,26 @@ impl RegionalHouseholdLink {
             .map(|(&slot, &at)| (slot, at))
             .collect();
         stage_queue(count, world.time(), &waiting)?;
-        size(0, 0, count, waiting.len())?;
+        size(0, 0, count, waiting.len(), RESIDENT_SIZE)?;
         let regional = self.economy.state_bytes().map_err(Regional)?;
         let visit =
             visit_checkpoint::file::encode(&world.household_visit_checkpoint()).map_err(Visit)?;
-        let mut bytes =
-            Vec::with_capacity(size(regional.len(), visit.len(), count, waiting.len())?);
+        let mut bytes = Vec::with_capacity(size(
+            regional.len(),
+            visit.len(),
+            count,
+            waiting.len(),
+            RESIDENT_SIZE,
+        )?);
         bytes.extend_from_slice(MAGIC);
+        let farm = match self.farm_building {
+            None => NO_FARM,
+            Some(building) => u32::try_from(building)
+                .ok()
+                .filter(|&value| value != NO_FARM)
+                .ok_or(RegionalHouseholdFileError::TooLarge)?,
+        };
+        bytes.extend_from_slice(&farm.to_le_bytes());
         for value in [
             self.building,
             regional.len(),
@@ -90,6 +115,7 @@ impl RegionalHouseholdLink {
             for remainder in row.remainders {
                 bytes.extend_from_slice(&remainder.to_le_bytes());
             }
+            bytes.extend_from_slice(&row.work.to_le_bytes());
         }
         for (slot, at) in waiting {
             put_count(&mut bytes, slot)?;
@@ -113,7 +139,20 @@ impl RegionalHouseholdLink {
         if !data.receipts.is_empty() {
             return Err(UnexpectedReceipts);
         }
-        let mut body = data.state.strip_prefix(MAGIC).ok_or(Format)?;
+        let (mut body, row_size) = if let Some(body) = data.state.strip_prefix(MAGIC) {
+            (body, RESIDENT_SIZE)
+        } else {
+            (
+                data.state.strip_prefix(LEGACY_MAGIC).ok_or(Format)?,
+                LEGACY_RESIDENT_SIZE,
+            )
+        };
+        let farm_building = if row_size == RESIDENT_SIZE {
+            let code = u32::from_le_bytes(read(&mut body)?);
+            (code != NO_FARM).then_some(code as usize)
+        } else {
+            None
+        };
         let building = count_field(&mut body)?;
         let regional_len = count_field(&mut body)?;
         let visit_len = count_field(&mut body)?;
@@ -124,11 +163,12 @@ impl RegionalHouseholdLink {
         let places = world.mobility.occupancy.configured_places().len();
         if building != central_building
             || building >= places
+            || farm_building.is_some_and(|id| id >= places || id == building)
             || count != world.mobility.population().count()
             || waits > count
             || food_spent > 120
             || household_transfers > MAX_SAFE
-            || data.state.len() != size(regional_len, visit_len, count, waits)?
+            || data.state.len() != size(regional_len, visit_len, count, waits, row_size)?
         {
             return Err(Format);
         }
@@ -144,9 +184,20 @@ impl RegionalHouseholdLink {
                     f32::from_le_bytes(read(&mut tail)?),
                     f32::from_le_bytes(read(&mut tail)?),
                 ],
+                // V1 rejected any nonzero work credit before saving.
+                work: if row_size == RESIDENT_SIZE {
+                    f32::from_le_bytes(read(&mut tail)?)
+                } else {
+                    0.0
+                },
             };
             if !row.valid() {
                 return Err(Format);
+            }
+            if !(0.0..1200.0).contains(&row.work)
+                || (row.work != 0.0 && (farm_building.is_none() || !matches!(row.job, 1 | 4)))
+            {
+                return Err(RegionalHouseholdFileError::UnsupportedWork);
             }
             residents.push(row);
         }
@@ -180,13 +231,14 @@ impl RegionalHouseholdLink {
             p.employer[slot] = row.job;
             [p.health[slot], p.energy[slot], p.hunger[slot]] = row.meters;
             [p.energy_acc[slot], p.hunger_acc[slot]] = row.remainders;
+            p.work_seconds[slot] = row.work;
         }
-        p.work_seconds.fill(0.0);
         p.wallet.copy_from_slice(&region.market.state.wallets);
         Ok(Self {
             economy,
             residents: p.agent_ids().to_vec(),
             building,
+            farm_building,
             queue,
             food_spent,
             household_transfers,
@@ -208,6 +260,7 @@ struct ResidentRow {
     job: u8,
     meters: [u8; 3],
     remainders: [f32; 2],
+    work: f32,
 }
 
 impl ResidentRow {
@@ -288,11 +341,12 @@ fn size(
     visit: usize,
     count: usize,
     waits: usize,
+    row_size: usize,
 ) -> Result<usize, RegionalHouseholdFileError> {
     count
-        .checked_mul(RESIDENT_SIZE)
+        .checked_mul(row_size)
         .and_then(|n| n.checked_add(waits.checked_mul(WAIT_SIZE)?))
-        .and_then(|n| n.checked_add(HEADER_SIZE))
+        .and_then(|n| n.checked_add(HEADER_SIZE + if row_size == RESIDENT_SIZE { 4 } else { 0 }))
         .and_then(|n| n.checked_add(region))
         .and_then(|n| n.checked_add(visit))
         .filter(|&n| n <= command_checkpoint::STATE_LIMIT)

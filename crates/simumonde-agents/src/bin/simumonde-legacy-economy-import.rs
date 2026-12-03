@@ -2,6 +2,9 @@
 #[cfg(feature = "economy")]
 #[path = "support/legacy_east_continuation.rs"]
 mod east;
+#[cfg(feature = "legacy-full")]
+#[path = "support/legacy_joined_town.rs"]
+mod joined_town;
 #[cfg(all(feature = "economy", feature = "navigation"))]
 #[path = "support/legacy_regional_continuation.rs"]
 mod regional;
@@ -117,6 +120,12 @@ mod importer {
     pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         if !args.is_empty() {
+            if args[0] == "seed-regional-town" {
+                #[cfg(feature = "legacy-full")]
+                return super::joined_town::run(&args);
+                #[cfg(not(feature = "legacy-full"))]
+                return Err("joined town import requires legacy-full".into());
+            }
             if matches!(args[0].to_str(), Some("seed-regional" | "advance-regional")) {
                 #[cfg(feature = "navigation")]
                 return super::regional::run(&args);

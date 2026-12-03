@@ -105,3 +105,27 @@ direct leg, fails diagnosis and leaves any published destination unchanged.
 Run the same archive/binary test command as above with
 `-p test_import_legacy_road_exit.py`. This checks the receiving geometry and
 restart, not full historical movement equivalence.
+
+## Resuming a historically paused town
+
+An archived v3 snapshot paused through the historical administrative command
+opens paused. The native town shows this in `status` and refuses `advance`
+and `split` while paused without writing the source or creating a destination.
+With the same layout prefix used at import, explicitly select the wanted state:
+
+```sh
+target/debug/simumonde-regional-town --legacy-central 4 status imported-central.sim
+target/debug/simumonde-regional-town --legacy-central 4 set-paused imported-central.sim resume
+target/debug/simumonde-regional-town --legacy-central 4 advance imported-central.sim 1
+```
+
+`set-paused ... pause` freezes it again. Repeating the current selection
+does not rewrite the checkpoint. Pausing or resuming only changes that flag:
+no wall-clock catch-up, payroll, movement or queued service occurs until an
+explicit simulated step. The native continuation format is unchanged.
+
+Run the archive/binary test command as above with
+`-p test_import_legacy_paused_town.py`. It creates a real v3 checkpoint via
+the archived backend's local pause command, imports it near a fiscal
+boundary and checks that an unpaid archived Farm claim posts once after
+explicit resume and sufficient native advancement, not during the pause.

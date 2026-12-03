@@ -168,7 +168,7 @@ pub struct HouseholdMarketOutlet<'a> {
 /// Owns the population, grid, admission queues and logical clock.
 /// No services, autonomous decisions or needs are executed by this stage.
 pub struct MobilityWorld {
-    mobility: Mobility,
+    pub(super) mobility: Mobility,
     moving: Vec<bool>,
     time: f64,
     tick: u64,
@@ -230,6 +230,10 @@ impl MobilityWorld {
 
     pub fn tick(&self) -> u64 {
         self.tick
+    }
+
+    pub fn paused(&self) -> bool {
+        self.paused
     }
 
     pub fn set_paused(&mut self, paused: bool) {

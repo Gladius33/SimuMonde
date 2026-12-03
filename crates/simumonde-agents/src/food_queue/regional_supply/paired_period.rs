@@ -1,5 +1,6 @@
 //! One timed Central/East posting over shared farm stock and actual debtor claims.
 use super::{FARM_JUNCTION, MARKET_JUNCTION, MAX_ACCOUNT_VALUE, RegionalSupplyError};
+mod disk;
 use crate::{
     food_queue::{
         FoodError, FoodMarket, MarketBranch, PayrollRestockRequest, RestockReport,
@@ -11,6 +12,7 @@ use crate::{
         claim_index::{ClaimIndex, PayrollSettlement},
     },
 };
+pub use disk::{PairedMarketFile, PairedMarketSnapshot};
 
 const PERIOD_SECONDS: u64 = 300;
 

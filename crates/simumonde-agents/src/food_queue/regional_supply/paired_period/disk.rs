@@ -1,0 +1,358 @@
+//! Single authorized writer for a native paired posting, not World persistence.
+use super::{
+    PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
+    PairedMarketStep, RegionalSupplyError,
+};
+use crate::{
+    food_queue::{
+        FoodMarket, MarketBranch, WholesaleSupplier,
+        regional_supply::{RegionalSupplyCheckpoint, RegionalSupplyFileError, disk},
+    },
+    road::{RoadClosureCheckpoint, RoadNetwork},
+    wage::{
+        Firm,
+        claim_index::{ClaimIndex, PayrollSettlement},
+        payroll_checkpoint::PayrollCheckpoint,
+    },
+};
+use simumonde_core::{
+    command_checkpoint::{self, CommandSession},
+    command_receipts::CommandReceipts,
+};
+use std::path::{Path, PathBuf};
+
+use RegionalSupplyFileError::{InvalidFrame, StalePeriod, UnexpectedReceipts};
+const MAGIC: &[u8; 8] = b"SMPAIR01";
+const STAGE_PREFIX: &[u8] = b".simumonde-stage-";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PairedMarketSnapshot {
+    pub phase: PairedMarketPhase,
+    pub policy: PairedMarketPolicy,
+    pub closures: RoadClosureCheckpoint,
+    pub farm: WholesaleSupplier,
+    pub markets: [FoodMarket; 2],
+    /// Central and East only. Other debtor estates are outside this owner.
+    pub payroll: PayrollCheckpoint,
+    pub assignments: Vec<Option<Firm>>,
+}
+
+/// Owns the sole native publication for the two-market cash stage. The
+/// checkpoint binds both balances and original debtors, the reserve inputs,
+/// common wallets, live freight closures, supplier and phase. Customer
+/// queues, farm production and the full World are separate owners.
+///
+/// Use one serialized writer in a private directory on a local filesystem.
+/// Prior bytes are checked to reject ordinary stale owners; this is not a
+/// concurrent compare-and-swap, signed record or power-loss-safe journal.
+pub struct PairedMarketFile {
+    path: PathBuf,
+    state: PairedMarketSnapshot,
+    published: Vec<u8>,
+}
+
+impl PairedMarketFile {
+    pub fn create(
+        path: &Path,
+        snapshot: PairedMarketSnapshot,
+    ) -> Result<Self, RegionalSupplyFileError> {
+        let path = verified_path(path)?;
+        let state = snapshot.validated()?;
+        let published = encode(&state)?;
+        CommandSession::create(&path, published.clone())?;
+        Ok(Self {
+            path,
+            state,
+            published,
+        })
+    }
+
+    pub fn open(path: &Path) -> Result<Self, RegionalSupplyFileError> {
+        let path = verified_path(path)?;
+        let published = load(&path)?;
+        let state = decode(&published)?;
+        // Refuse ambiguous, noncanonical data rather than silently rewriting
+        // the authority. Files created by this owner round-trip exactly.
+        if encode(&state)? != published {
+            return Err(InvalidFrame);
+        }
+        Ok(Self {
+            path,
+            state,
+            published,
+        })
+    }
+
+    pub fn snapshot(&self) -> &PairedMarketSnapshot {
+        &self.state
+    }
+
+    pub fn set_route_closed(
+        &mut self,
+        a: u8,
+        b: u8,
+        closed: bool,
+    ) -> Result<bool, RegionalSupplyFileError> {
+        let mut roads = roads(&self.state.closures)?;
+        let changed = roads
+            .set_closed(a, b, closed)
+            .map_err(RegionalSupplyError::Road)?;
+        let mut next = self.state.clone();
+        next.closures = roads.closure_checkpoint();
+        self.commit(next)?;
+        Ok(changed)
+    }
+
+    pub fn set_policy(
+        &mut self,
+        policy: PairedMarketPolicy,
+    ) -> Result<bool, RegionalSupplyFileError> {
+        let changed = policy != self.state.policy;
+        let mut next = self.state.clone();
+        next.policy = policy;
+        self.commit(next)?;
+        Ok(changed)
+    }
+
+    /// The exact due/observed time is persisted together with both firms'
+    /// movements, or none of them publish. Equal observations do not post
+    /// either wage or delivery a second time.
+    pub fn advance(
+        &mut self,
+        now_seconds: u64,
+    ) -> Result<Option<PairedMarketStep>, RegionalSupplyFileError> {
+        let mut next = self.state.clone();
+        let mut phase = PairedMarketPeriod::from_phase(next.phase)?;
+        let roads = roads(&next.closures)?;
+        let (mut claims, mut accounts, mut wallets) = next.payroll_owners()?;
+        let result = phase.advance(
+            now_seconds,
+            &roads,
+            next.policy,
+            PairedMarketAccounts {
+                balances: &mut next.markets,
+                debtors: &mut accounts,
+                supplier: &mut next.farm,
+                claims: &mut claims,
+                wallets: &mut wallets,
+                assignments: &next.assignments,
+            },
+        )?;
+        next.phase = phase.checkpoint();
+        next.payroll =
+            PayrollCheckpoint::capture(&claims, &accounts, &wallets).map_err(|_| InvalidFrame)?;
+        self.commit(next)?;
+        Ok(result)
+    }
+
+    fn commit(&mut self, next: PairedMarketSnapshot) -> Result<(), RegionalSupplyFileError> {
+        if load(&self.path)? != self.published {
+            return Err(StalePeriod);
+        }
+        if next != self.state {
+            let bytes = encode(&next)?;
+            command_checkpoint::save(&self.path, &bytes, &CommandReceipts::default())?;
+            self.state = next;
+            self.published = bytes;
+        }
+        Ok(())
+    }
+}
+
+impl PairedMarketSnapshot {
+    fn payroll_owners(
+        &self,
+    ) -> Result<(ClaimIndex, [PayrollSettlement; 2], Vec<u16>), RegionalSupplyFileError> {
+        let mut accounts: [PayrollSettlement; 2] = self
+            .payroll
+            .accounts
+            .as_slice()
+            .try_into()
+            .map_err(|_| InvalidFrame)?;
+        let count = self.payroll.wallets.len();
+        let mut claims = ClaimIndex::new(count).map_err(|_| InvalidFrame)?;
+        let mut wallets = vec![0; count];
+        self.payroll
+            .restore(&mut claims, &mut accounts, &mut wallets)
+            .map_err(|_| InvalidFrame)?;
+        Ok((claims, accounts, wallets))
+    }
+
+    fn validated(mut self) -> Result<Self, RegionalSupplyFileError> {
+        let mut phase = PairedMarketPeriod::from_phase(self.phase)?;
+        let roads = roads(&self.closures)?;
+        let (mut claims, mut accounts, mut wallets) = self.payroll_owners()?;
+        // Use the ordinary phase validator with a no-op time observation
+        // to validate the ordered debtor and reserve/market relationships.
+        phase.advance(
+            self.phase.observed_through,
+            &roads,
+            self.policy,
+            PairedMarketAccounts {
+                balances: &mut self.markets,
+                debtors: &mut accounts,
+                supplier: &mut self.farm,
+                claims: &mut claims,
+                wallets: &mut wallets,
+                assignments: &self.assignments,
+            },
+        )?;
+        self.closures = roads.closure_checkpoint();
+        self.payroll =
+            PayrollCheckpoint::capture(&claims, &accounts, &wallets).map_err(|_| InvalidFrame)?;
+        Ok(self)
+    }
+}
+
+fn roads(closures: &RoadClosureCheckpoint) -> Result<RoadNetwork, RegionalSupplyFileError> {
+    let mut network = RoadNetwork::default();
+    network
+        .restore_closures(closures)
+        .map_err(RegionalSupplyError::Road)?;
+    Ok(network)
+}
+
+fn verified_path(path: &Path) -> Result<PathBuf, RegionalSupplyFileError> {
+    let name = path.file_name().ok_or(InvalidFrame)?.as_encoded_bytes();
+    if name
+        .get(..STAGE_PREFIX.len())
+        .is_some_and(|p| p.eq_ignore_ascii_case(STAGE_PREFIX))
+    {
+        return Err(InvalidFrame);
+    }
+    std::path::absolute(path).map_err(|e| command_checkpoint::CheckpointError::Io(e).into())
+}
+
+fn load(path: &Path) -> Result<Vec<u8>, RegionalSupplyFileError> {
+    let metadata =
+        std::fs::symlink_metadata(path).map_err(command_checkpoint::CheckpointError::Io)?;
+    if !metadata.file_type().is_file() {
+        return Err(InvalidFrame);
+    }
+    let stored = command_checkpoint::load(path)?;
+    if !stored.receipts.is_empty() {
+        return Err(UnexpectedReceipts);
+    }
+    Ok(stored.state)
+}
+
+fn encode(state: &PairedMarketSnapshot) -> Result<Vec<u8>, RegionalSupplyFileError> {
+    let central = disk::encode(
+        &RegionalSupplyCheckpoint {
+            branch: MarketBranch::Central,
+            closures: state.closures.clone(),
+            farm: state.farm,
+            market: state.markets[0],
+            blocked_periods: state.phase.blocked_periods,
+        },
+        Some(state.phase.last_period),
+    );
+    let payroll = state.payroll.encode_v1().map_err(|_| InvalidFrame)?;
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(MAGIC);
+    bytes.extend_from_slice(&state.phase.observed_through.to_le_bytes());
+    bytes.push(
+        u8::from(state.policy.farm_open)
+            | u8::from(state.policy.central_open) << 1
+            | u8::from(state.policy.east_open) << 2,
+    );
+    bytes.extend_from_slice(
+        &u16::try_from(central.len())
+            .map_err(|_| InvalidFrame)?
+            .to_le_bytes(),
+    );
+    bytes.extend_from_slice(
+        &u32::try_from(payroll.len())
+            .map_err(|_| InvalidFrame)?
+            .to_le_bytes(),
+    );
+    let east = state.markets[1];
+    // Single authority for East cash and posting sequence: the payroll row.
+    bytes.extend_from_slice(&east.stock.to_le_bytes());
+    bytes.extend_from_slice(&east.price.to_le_bytes());
+    bytes.extend_from_slice(&east.sales.to_le_bytes());
+    bytes.extend_from_slice(&central);
+    bytes.extend_from_slice(&payroll);
+    bytes.extend(state.assignments.iter().map(|firm| match firm {
+        None => 0,
+        Some(Firm::Farm) => 1,
+        Some(Firm::Clinic) => 2,
+        Some(Firm::Market) => 3,
+        Some(Firm::EastMarket) => 4,
+    }));
+    Ok(bytes)
+}
+
+fn field<const N: usize>(data: &mut &[u8]) -> Result<[u8; N], RegionalSupplyFileError> {
+    let (a, rest) = data.split_first_chunk().ok_or(InvalidFrame)?;
+    *data = rest;
+    Ok(*a)
+}
+
+fn decode(data: &[u8]) -> Result<PairedMarketSnapshot, RegionalSupplyFileError> {
+    let mut data = data.strip_prefix(MAGIC).ok_or(InvalidFrame)?;
+    let observed_through = u64::from_le_bytes(field(&mut data)?);
+    let [flags] = field(&mut data)?;
+    if flags & !7 != 0 {
+        return Err(InvalidFrame);
+    }
+    let central_len = usize::from(u16::from_le_bytes(field(&mut data)?));
+    let payroll_len =
+        usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
+    let east_stock = u64::from_le_bytes(field(&mut data)?);
+    let east_price = u16::from_le_bytes(field(&mut data)?);
+    let east_sales = u64::from_le_bytes(field(&mut data)?);
+    let (central_data, rest) = data.split_at_checked(central_len).ok_or(InvalidFrame)?;
+    let (payroll_data, assignments) = rest.split_at_checked(payroll_len).ok_or(InvalidFrame)?;
+    let (central, last_period) = disk::decode(central_data)?;
+    if central.branch != MarketBranch::Central {
+        return Err(InvalidFrame);
+    }
+    let payroll = PayrollCheckpoint::decode_v1(payroll_data).map_err(|_| InvalidFrame)?;
+    let [_, east] = payroll.accounts.as_slice() else {
+        return Err(InvalidFrame);
+    };
+    if assignments.len() != payroll.wallets.len() {
+        return Err(InvalidFrame);
+    }
+    let assignments = assignments
+        .iter()
+        .map(|code| {
+            Ok(match code {
+                0 => None,
+                1 => Some(Firm::Farm),
+                2 => Some(Firm::Clinic),
+                3 => Some(Firm::Market),
+                4 => Some(Firm::EastMarket),
+                _ => return Err(InvalidFrame),
+            })
+        })
+        .collect::<Result<_, _>>()?;
+    PairedMarketSnapshot {
+        phase: PairedMarketPhase {
+            last_period: last_period.ok_or(InvalidFrame)?,
+            observed_through,
+            blocked_periods: central.blocked_periods,
+        },
+        policy: PairedMarketPolicy {
+            farm_open: flags & 1 != 0,
+            central_open: flags & 2 != 0,
+            east_open: flags & 4 != 0,
+        },
+        closures: central.closures,
+        farm: central.farm,
+        markets: [
+            central.market,
+            FoodMarket {
+                cash: east.account.cash,
+                stock: east_stock,
+                price: east_price,
+                ledger_seq: east.account.ledger_seq,
+                sales: east_sales,
+            },
+        ],
+        payroll,
+        assignments,
+    }
+    .validated()
+}

@@ -1,7 +1,10 @@
 //! Observed v0.4.126 geography for navigation without service/economy features.
 
 use super::{MobilityWorld, ScheduleError};
-use crate::{occupancy::Rectangle, road::RoadNetwork};
+use crate::{
+    occupancy::Rectangle,
+    road::{RoadError, RoadNetwork, RoadRoute},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HistoricalLayout {
@@ -47,7 +50,24 @@ const PLACES: [HistoricalPlace; 7] = [
     place("market-east", 1800.0, 780.0, 190.0, 120.0, Some(5700)),
 ];
 
+/// Rejected dispatches never replace the resident's existing route or queue.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoricalDispatchError {
+    Layout,
+    Resident,
+    Place,
+    Closed,
+    Unreachable,
+    Planning(RoadError),
+}
+
 impl HistoricalLayout {
+    fn admission_places(self) -> impl Iterator<Item = (Rectangle, u32)> {
+        self.places()
+            .iter()
+            .filter_map(|place| place.default_capacity.map(|cap| (place.rectangle, cap)))
+    }
+
     /// Canonical historical catalogue order, including the park.
     pub fn places(self) -> &'static [HistoricalPlace] {
         match self {
@@ -68,13 +88,60 @@ impl HistoricalLayout {
     /// Create a real historical-map navigation owner. This does not create
     /// markets/accounts, services or historical decision policy.
     pub fn create_world(self, count: usize, seed: u32) -> Result<MobilityWorld, ScheduleError> {
-        let buildings: Vec<_> = self
-            .places()
-            .iter()
-            .filter_map(|place| place.default_capacity.map(|cap| (place.rectangle, cap)))
-            .collect();
+        let buildings: Vec<_> = self.admission_places().collect();
         MobilityWorld::new(count, seed, RoadNetwork::default(), &buildings)
     }
+
+    /// Send a stable resident ID toward the center of the selected named place,
+    /// against the current graph and destination's effective capacity. A
+    /// closed building or disconnected route leaves the previous trip and
+    /// admission requests unchanged. A full but open place remains a valid
+    /// target and uses the real admission queue on arrival. No clock tick,
+    /// goods transfer, accounting or new road topology is performed.
+    pub fn dispatch_to_place(
+        self,
+        world: &mut MobilityWorld,
+        resident_id: u32,
+        place_id: &str,
+    ) -> Result<RoadRoute, HistoricalDispatchError> {
+        use HistoricalDispatchError::{Closed, Layout, Place, Planning, Resident, Unreachable};
+        let m = &mut world.mobility;
+        let configured = m.occupancy.configured_places();
+        if !configured
+            .map(place_key)
+            .eq(self.admission_places().map(place_key))
+        {
+            return Err(Layout);
+        }
+        let place = self
+            .places()
+            .iter()
+            .find(|place| place.id == place_id)
+            .ok_or(Place)?;
+        let p = m.population();
+        let slot = p
+            .agent_ids()
+            .binary_search(&resident_id)
+            .map_err(|_| Resident)?;
+        if let Some(index) = self.admission_index(place_id)
+            && m.occupancy.building_load(index).ok_or(Layout)?.capacity == 0
+        {
+            return Err(Closed);
+        }
+        let r = place.rectangle;
+        let goal = [(r.x + r.width / 2.0) as f32, (r.y + r.height / 2.0) as f32];
+        let from = [f64::from(p.x()[slot]), f64::from(p.y()[slot])];
+        let route = m.road.plan(from, goal.map(f64::from)).map_err(Planning)?;
+        if route.count == 255 {
+            return Err(Unreachable);
+        }
+        m.install_planned_goal(slot, goal, route);
+        Ok(route)
+    }
+}
+
+fn place_key((rect, capacity): (Rectangle, u32)) -> ([f64; 4], u32) {
+    ([rect.x, rect.y, rect.width, rect.height], capacity)
 }
 
 #[cfg(test)]
@@ -157,6 +224,107 @@ mod tests {
             None
         );
         assert_eq!(actual, fixture.lines().skip(1).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn historical_dispatch_installs_detour_survives_isolation_and_resumes_real_motion() {
+        let map = HistoricalLayout::EastMarket;
+        let mut world = map.create_world(1, 1).unwrap();
+        let mut setup = world.navigation_checkpoint();
+        setup.observer = [700.0, 0.0];
+        setup.agents[0].position = [700.0, 0.0];
+        setup.agents[0].goal = [700.0, 0.0];
+        setup.agents[0].route_count = 0;
+        setup.agents[0].route_cursor = 0;
+        world.restore_navigation_checkpoint(&setup).unwrap();
+        let mut actual = Vec::new();
+        let mut dispatch = |phase: &str, id: &str, world: &mut MobilityWorld| {
+            let previous = world.navigation_state_bytes().unwrap();
+            let (kind, nodes) = match map.dispatch_to_place(world, 1, id) {
+                Ok(route) => (
+                    "installed",
+                    route.nodes[..usize::from(route.count)]
+                        .iter()
+                        .map(ToString::to_string)
+                        .collect::<Vec<_>>()
+                        .join(","),
+                ),
+                Err(failure) => {
+                    assert_eq!(world.navigation_state_bytes().unwrap(), previous);
+                    let kind = match failure {
+                        HistoricalDispatchError::Closed => "closed",
+                        HistoricalDispatchError::Unreachable => "unreachable",
+                        other => panic!("unexpected failure: {other:?}"),
+                    };
+                    (kind, "-".to_owned())
+                }
+            };
+            let p = world.mobility().population();
+            actual.push(format!(
+                "{phase}\t{id}\t{kind}\t{nodes}\t{}\t{}\t{}",
+                p.goal_x()[0],
+                p.goal_y()[0],
+                p.route_count()[0]
+            ));
+        };
+
+        // Misbound map, unknown residents and unknown places fail closed.
+        let before = world.navigation_state_bytes().unwrap();
+        assert_eq!(
+            HistoricalLayout::Base.dispatch_to_place(&mut world, 1, "market"),
+            Err(HistoricalDispatchError::Layout)
+        );
+        assert_eq!(
+            map.dispatch_to_place(&mut world, 2, "market"),
+            Err(HistoricalDispatchError::Resident)
+        );
+        assert_eq!(
+            map.dispatch_to_place(&mut world, 1, "missing"),
+            Err(HistoricalDispatchError::Place)
+        );
+        assert_eq!(world.navigation_state_bytes().unwrap(), before);
+
+        dispatch("central", "market", &mut world);
+        dispatch("east", "market-east", &mut world);
+        world.set_road_closed(1, 2, true).unwrap();
+        dispatch("east-detour", "market-east", &mut world);
+        world.set_road_closed(1, 10, true).unwrap();
+        dispatch("isolation", "market", &mut world);
+        let east = map.admission_index("market-east").unwrap();
+        world.set_building_limit(east, 0).unwrap();
+        dispatch("closed-east", "market-east", &mut world);
+
+        let temp = Scratch::new();
+        let path = temp.0.join("dispatch.bin");
+        world.save_navigation_file(&path).unwrap();
+        let mut resumed = map.create_world(1, 99).unwrap();
+        resumed.recover_navigation_file(&path).unwrap();
+        dispatch("restored-isolation", "market", &mut resumed);
+        for w in [&mut world, &mut resumed] {
+            w.set_road_closed(1, 10, false).unwrap();
+            w.reset_building_limit(east).unwrap();
+        }
+        dispatch("reopened-east", "market-east", &mut resumed);
+        map.dispatch_to_place(&mut world, 1, "market-east").unwrap();
+        assert_eq!(
+            resumed.step(0.5, 8.0).unwrap(),
+            world.step(0.5, 8.0).unwrap()
+        );
+        assert_eq!(
+            resumed.navigation_state_bytes().unwrap(),
+            world.navigation_state_bytes().unwrap()
+        );
+        let p = resumed.mobility().population();
+        actual.push(format!(
+            "motion\t{}\t{}\t{}\t{}\t{}",
+            resumed.tick(),
+            resumed.time(),
+            p.x()[0],
+            p.y()[0],
+            p.route_cursor()[0]
+        ));
+        let expected = include_str!("../../../../fixtures/historical-place-dispatch-v0.4.126.tsv");
+        assert_eq!(actual, expected.lines().skip(1).collect::<Vec<_>>());
     }
 
     #[test]

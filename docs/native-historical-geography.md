@@ -35,3 +35,23 @@ into a base-layout world without changing it. This covers the geography and
 admission portion of historical cases 147, 167 and 169. It does not create
 market accounts, choose economic destinations, serve purchases, or claim
 independent throughput or complete territorial logistics.
+
+## Dispatch an actual trip on the currently open roads
+
+`layout.dispatch_to_place(&mut world, resident_id, place_id)` validates the
+world's configured geometry, resolves a stable resident ID, and installs the
+normal planned trip to the named place's center on the current road graph.
+Only places present in the selected historical layout are allowed. A closed
+building or unreachable destination is rejected without changing the prior
+route or its admission queue. A full but open building may still be targeted;
+normal movement and admission determine when a resident can enter.
+
+The archived fixture `fixtures/historical-place-dispatch-v0.4.126.tsv`
+records the real Central and East routes from northern node 10, the East
+detour when edge 1–2 closes, isolation until edge 1–10 reopens, and the first
+movement step after reopening. The native test checks the same waypoints
+and position through save and recovery, failed dispatches with unchanged
+native checkpoint bytes, and exact continuation versus an uninterrupted
+world. The operation provides the route for a caller coordinating movement
+or logistics. It does not transfer goods or reproduce inventory, wholesale
+settlement, autonomous market choice, or the whole historical World.

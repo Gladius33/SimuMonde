@@ -1,0 +1,57 @@
+# Historical browser case map (v0.4.126)
+
+Case IDs below are the one-based ordinals in the historical report arrays:
+B = navigateur, A = autoritaire. The known-SHA private reference archive was
+rerun in Linux Chromium Headless Shell 158.0.8127.107: B 17/17 and A 7/7.
+These are **historical JavaScript pass counts**, not native Rust parity.
+This map tracks assertion-level correspondences rather than assigning a
+historical case to each similarly named Rust feature.
+
+| Case | Historical observables | Native evidence and limits |
+|---|---|---|
+| B01 Compact population | 1000 residents, exactly 84500 allocated bytes | [Population browser](../scripts/verify-native-population-browser.py) checks real native populations; JS allocation count not claimed. |
+| B02 Speed | ×8 selected, clock advances >3 during an 850 ms interval | [Speed browser](../scripts/verify-native-speed-browser.py) and [console](../scripts/verify-native-operator-console.mjs) check real ×8 and movement, not legacy automatic wall-time stepping. |
+| B03 Pause | Paused, unchanged world time after 450 ms | [Pause browser](../scripts/verify-native-pause-browser.py) checks native paused commands/time and durable resume, not the historical autonomous loop. |
+| B04 Civil incident | First displayed event changes to civil incident | No corresponding native browser check mapped. |
+| B05 Treatment | Treatment counter increases, stock decreases by one | Not evaluated by this nonclinical browser work. |
+| B06 Delivery | Sales increase, treasury +75, food −10 | [Market browser](../scripts/verify-native-navigation-market-browser.py) exercises other native sales; not the historical delivery assertion. |
+| B07 Beekeeping mod | Fetch manifest, selected mod name changes to expected | No corresponding native browser check mapped. |
+| B08 Transaction journal | Positive ledger sequence and delivery journal entry | No matching native browser evidence for the delivery journal. |
+| B09 Compact routes | Routes built, same 84500-byte budget | [Navigation browser](../scripts/verify-native-navigation-browser.py) exercises real routes and movement; native representation/metrics differ. |
+| B10 Weather | Rain then clear in the browser snapshot | [Console](../scripts/verify-native-operator-console.mjs) observes real rain then clear and checks persisted rain; native DOM and session replace the historical snapshot hook. |
+| B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | Native checkpoint is not that localStorage contract. |
+| B12 Exact restore | Restore time, treasury, stock and mod after a change | Native slice checkpoints do not demonstrate this full historical reload. |
+| B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
+| B14 Map | Zoom in/back within tolerance, canvas click shows inspection | Navigation console has no canvas or zoom; route inspection is not equivalent. |
+| B15 Variable population | Live browser resets to 250 then 1000 | [Population browser](../scripts/verify-native-population-browser.py) checks both sizes with separately initialized native sessions, not live reset. |
+| B16 Keyboard | Resume, hold D, player X increases >5 | Agent movement via command is not player keyboard/observer movement. |
+| B17 Timing statistics | Samples >0, finite P95 and P99 | No corresponding native browser check mapped. |
+| A01 Initialisation | Population 100 and visible canvas | Native HTML console differs; no equivalent canvas assertion. |
+| A02 Remote pause | Both iframe snapshot and server paused | [Pause browser](../scripts/verify-native-pause-browser.py) checks native authority via browser; historical iframe mirror protocol not claimed. |
+| A03 Remote weather | Both iframe snapshot and server rain | [Console](../scripts/verify-native-operator-console.mjs) reads native authority into DOM and observes rain after restart; historical iframe protocol not claimed. |
+| A04 Remote delivery | Client ledger sequence grows, server treasury +75 | No matching native delivery assertion. |
+| A05 Server save | Acknowledgement of explicit save control | Native commands persist automatically; [console](../scripts/verify-native-operator-console.mjs) restarts from that file, without matching the historical Save control. |
+| A06 Remote population | Client and server both reach 120 after reset | Native separately initialized population evidence is not a live reset. |
+| A07 Remote road edit | Close edge 1–2 and reopen; both browser and server show canonical closed edge then an empty set | [Road fixture](../scripts/verify-native-road-browser.py) and [operator console](../scripts/verify-native-operator-console.mjs) now verify this observable with native edge pairs instead of packed JS edge keys. Also verifies deterministic detour, restart and invalid non-edge rollback. |
+
+## Native operator road controls
+
+Open the native navigation operator console and select two node IDs under
+**Réseau routier**. **Calculer le trajet** is read-only. **Fermer le segment**
+and **Rouvrir le segment** are durable commands for adjacent nodes. A
+non-adjacent pair can still be inspected as a route; edits are rejected by
+the server. The closed-edge list comes from the live service, not a local
+browser toggle. Edits do not advance the clock.
+
+With the navigation binaries built, run the actual-page check using local
+Chromium and Node:
+
+```sh
+node scripts/verify-native-operator-console.mjs /path/to/chromium target/debug
+```
+
+The check clicks the controls, observes 1→2 becoming 1→6→7→2 and reads the
+same authoritative closed-edge change independently. It restarts the server
+and tests read-only inspection 1→6→7 and non-edge rejection before reopening
+1–2. The resulting route is again 1→2 with no closed edges. This checks only
+the stated browser behavior, not the legacy renderer or every browser case.

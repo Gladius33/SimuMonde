@@ -59,6 +59,11 @@ try {
             && ('http://' + address.trim()), 'native readiness');
         return {child, base};
     }
+    async function roadStatus(server) {
+        const response = await fetch(server.base + '/route/1/2', {signal: AbortSignal.timeout(3000)});
+        assert.equal(response.status, 200);
+        return response.json();
+    }
     const server = await launchServer();
     start(resolve(browser), ['--headless', '--disable-background-networking',
         '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1',
@@ -139,6 +144,13 @@ try {
     await expect(text('weather-label') + " === 'pluie' && !" + element('refresh') + '.disabled', 'rain');
     assert.equal(await evalPage(text('tick')), '1');
     assert.equal(await evalPage("document.querySelector('#agents td:nth-child(2)').textContent"), finalAgent);
+    await expect(text('road-route') + " === '1→2' && " + text('road-closures') + " === 'Aucun'", 'initial road');
+    await click('close-road');
+    await expect(text('road-route') + " === '1→6→7→2' && " + text('road-closures') +
+        " === '1–2' && !" + element('open-road') + '.disabled', 'road detour');
+    assert.equal(await evalPage(text('tick')), '1');
+    assert.equal(await evalPage("document.querySelector('#agents td:nth-child(2)').textContent"), finalAgent);
+    assert.deepEqual(await roadStatus(server), {world_tick: 1, closed_edges: [[1, 2]], route: [1, 6, 7, 2]});
     const rainBytes = await readFile(path);
     const exited = once(server.child, 'close');
     server.child.kill();
@@ -150,7 +162,21 @@ try {
     await evalPage(element('weather') + ".value = 'clair'");
     await click('apply-weather');
     await expect(text('weather-label') + " === 'clair'", 'return to clear');
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair"}));
+    await expect(text('road-route') + " === '1→6→7→2' && " + text('road-closures') + " === '1–2'", 'persisted detour');
+    const beforeInspect = await readFile(path);
+    await evalPage(element('road-to') + ".value = '7'; " + element('road-to') + ".dispatchEvent(new Event('change'))");
+    await click('inspect-road');
+    await expect(text('road-route') + " === '1→6→7' && !" + element('inspect-road') + '.disabled', 'read-only route inspection');
+    assert.deepEqual(await readFile(path), beforeInspect);
+    await click('close-road');
+    await expect(text('message') + ".includes('HTTP 400') && !" + element('open-road') + '.disabled', 'reject non-edge');
+    assert.deepEqual(await readFile(path), beforeInspect);
+    await evalPage(element('road-to') + ".value = '2'; " + element('road-to') + ".dispatchEvent(new Event('change'))");
+    await click('open-road');
+    await expect(text('road-route') + " === '1→2' && " + text('road-closures') + " === 'Aucun'", 'reopened road');
+    assert.equal(await evalPage(text('tick')), '1');
+    assert.deepEqual(await roadStatus(restarted), {world_tick: 1, closed_edges: [], route: [1, 2]});
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2"}));
 } finally {
     await stop();
 }

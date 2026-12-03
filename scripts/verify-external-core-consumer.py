@@ -100,9 +100,12 @@ def prove_runtime(cli, directory):
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith(("CARGO", "RUST"))}
 
-    def call(command, file):
-        return subprocess.run([cli, command, file], cwd=directory, env=env,
-                              capture_output=True, timeout=8, check=False)
+    def call(command, file, *, discard_reply=False):
+        return subprocess.run(
+            [cli, command, file], cwd=directory, env=env,
+            stdout=subprocess.DEVNULL if discard_reply else subprocess.PIPE,
+            stderr=subprocess.PIPE, timeout=8, check=False,
+        )
 
     def state(command, file):
         result = call(command, file)
@@ -133,7 +136,46 @@ def prove_runtime(cli, directory):
     checkpoint = split.read_bytes()
     require(state("status", split) == final and split.read_bytes() == checkpoint,
             "final reopen is not exact or read-only")
-    return final, hashlib.sha256(checkpoint).hexdigest()
+    plain_sha256 = hashlib.sha256(checkpoint).hexdigest()
+
+    direct = directory / "continuous receipted fixture"
+    split = directory / "split receipted fixture"
+    require(state("receipt-init", direct) == state("receipt-init", split) == initial | {"revision": 0}
+            and split.read_bytes() == direct.read_bytes(), "receipted seeds differ")
+    reject("receipt-init", split, b"AlreadyExists")
+    lost = call("receipt-first", split, discard_reply=True)
+    require(lost.returncode == 0 and not lost.stderr, "first receipted commit failed")
+    checkpoint = split.read_bytes()
+    first_state = {"sample": 2, "sum": 15, "observations": 1, "revision": 1}
+    require(state("receipt-status", split) == first_state and split.read_bytes() == checkpoint,
+            "unacknowledged phase did not atomically publish both sections once")
+
+    continuous = call("receipt-two", direct)
+    applied = [{"revision": revision, "changed": True, "replayed": False}
+               for revision in (1, 2)]
+    require(continuous.returncode == 0
+            and [json.loads(row) for row in continuous.stdout.splitlines()] == applied,
+            "uninterrupted phase did not emit the original typed receipts")
+    first_reply = applied[0] | {"replayed": True}
+    require(state("receipt-first", split) == first_reply and split.read_bytes() == checkpoint,
+            "lost reply replay changed the checkpoint or returned a different receipt")
+    reject("receipt-conflict", split, b"ConflictingPayload")
+    reject("receipt-stale", split, b"StaleRevision")
+    require(state("receipt-second", split) == applied[1] and split.read_bytes() == direct.read_bytes(),
+            "a fresh second phase does not match the uninterrupted receipted checkpoint")
+    checkpoint = split.read_bytes()
+    require(state("receipt-first", split) == first_reply
+            and state("receipt-status", split) == final | {"revision": 2}
+            and split.read_bytes() == checkpoint,
+            "old receipt replay returned the latest revision or changed one of the sections")
+    require(state("receipt-second", split) == applied[1] | {"replayed": True}
+            and split.read_bytes() == checkpoint,
+            "second receipt replay changed durable continuation")
+
+    return final, plain_sha256, {"original_receipt": applied[0], "replayed_receipt": first_reply,
+                                "final_revision": 2,
+                                "checkpoint_sha256": hashlib.sha256(checkpoint).hexdigest()}
+
 
 
 def verify():
@@ -174,10 +216,10 @@ def verify():
         require(not work.exists() and not demo.exists() and not core.exists(),
                 "external continuation still has its source workspace")
         verifier["executable_header"](cli, target)
-        final, checkpoint = prove_runtime(cli, runner)
+        final, checkpoint, receipted = prove_runtime(cli, runner)
     return {"target": target, "toolchain": toolchain, "graph": {DEMO: [CORE], CORE: []},
             "core_features": [], "runtime_workspace_removed": True, "final": final,
-            "checkpoint_sha256": checkpoint}
+            "checkpoint_sha256": checkpoint, "receipted": receipted}
 
 
 def main():

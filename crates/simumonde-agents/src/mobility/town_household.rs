@@ -23,7 +23,13 @@ pub use payroll::{
 mod home;
 pub use home::{HouseholdJobRelease, HouseholdJobReleaseError};
 
-pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 1;
+pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 2;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HouseholdEmploymentRow {
+    pub id: u32,
+    pub employer: u8,
+}
 
 #[derive(Debug, Clone)]
 pub struct HouseholdTownCheckpoint {
@@ -32,12 +38,16 @@ pub struct HouseholdTownCheckpoint {
     pub markets: HouseholdTwoMarketCheckpoint,
     /// Ordered by the same validated resident IDs as the shared population.
     pub workplaces: Vec<Option<usize>>,
+    /// V1 did not store employer identity. V2 requires one ordered row per resident.
+    pub employment: Option<Vec<HouseholdEmploymentRow>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HouseholdTownError {
     Version,
     Workplaces,
+    MissingEmployment,
+    Employment(usize),
     Markets(HouseholdMarketCheckpointError),
 }
 
@@ -152,11 +162,21 @@ impl MobilityWorld {
         let markets = self
             .household_two_market_checkpoint(outlets, aid)
             .map_err(HouseholdTownError::Markets)?;
-        Ok(HouseholdTownCheckpoint {
+        let p = self.mobility.population();
+        let employment: Vec<_> = p
+            .agent_ids()
+            .iter()
+            .zip(p.employer())
+            .map(|(&id, &employer)| HouseholdEmploymentRow { id, employer })
+            .collect();
+        let saved = HouseholdTownCheckpoint {
             version: HOUSEHOLD_TOWN_CHECKPOINT_VERSION,
             markets,
             workplaces: workplaces.to_vec(),
-        })
+            employment: Some(employment),
+        };
+        saved.employers(None)?;
+        Ok(saved)
     }
 
     /// Restore the receiving town slice with exactly matching layout and market
@@ -168,23 +188,80 @@ impl MobilityWorld {
         aid: &mut FoodAid,
         saved: &HouseholdTownCheckpoint,
     ) -> Result<Vec<Option<usize>>, HouseholdTownError> {
-        if saved.version != HOUSEHOLD_TOWN_CHECKPOINT_VERSION {
-            return Err(HouseholdTownError::Version);
-        }
+        self.restore_household_town_with_employment(outlets, aid, saved, None)
+    }
+
+    /// Migrate a V1 town with verified employer IDs supplied in saved resident
+    /// order. V1 with any employed residents never inherits receiver defaults.
+    /// The external rows are used only for V1; patched V2 files validate their
+    /// own rows without falling back to caller input.
+    pub fn restore_legacy_household_town_employment(
+        &mut self,
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut FoodAid,
+        saved: &HouseholdTownCheckpoint,
+        employment: &[HouseholdEmploymentRow],
+    ) -> Result<Vec<Option<usize>>, HouseholdTownError> {
+        self.restore_household_town_with_employment(outlets, aid, saved, Some(employment))
+    }
+
+    fn restore_household_town_with_employment(
+        &mut self,
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut FoodAid,
+        saved: &HouseholdTownCheckpoint,
+        legacy: Option<&[HouseholdEmploymentRow]>,
+    ) -> Result<Vec<Option<usize>>, HouseholdTownError> {
         self.workplace_places(&saved.workplaces)
             .map_err(|_| HouseholdTownError::Workplaces)?;
+        let employers = saved.employers(legacy)?;
         self.restore_household_two_market_checkpoint(outlets, aid, &saved.markets)
             .map_err(HouseholdTownError::Markets)?;
-        // A released resident has no employer. The existing town format
-        // already stores that canonical job state, so do not retain an
-        // unemployed resident's stale employer from the receiving seed.
-        let p = &mut self.mobility.population;
-        for (job, employer) in p.jobs.iter().zip(&mut p.employer) {
-            if *job == 0 {
-                *employer = 0;
-            }
-        }
+        self.mobility
+            .population
+            .employer
+            .copy_from_slice(&employers);
         Ok(saved.workplaces.clone())
+    }
+}
+
+impl HouseholdTownCheckpoint {
+    fn employers(
+        &self,
+        legacy: Option<&[HouseholdEmploymentRow]>,
+    ) -> Result<Vec<u8>, HouseholdTownError> {
+        use HouseholdTownError::{Employment, MissingEmployment, Version};
+        let residents = &self.markets.primary.residents;
+        let rows = match (self.version, self.employment.as_deref()) {
+            (1, None) => legacy,
+            (HOUSEHOLD_TOWN_CHECKPOINT_VERSION, Some(rows)) => Some(rows),
+            (HOUSEHOLD_TOWN_CHECKPOINT_VERSION, None) => return Err(MissingEmployment),
+            _ => return Err(Version),
+        };
+        let Some(rows) = rows else {
+            if residents.iter().any(|row| row.job != 0) {
+                return Err(MissingEmployment);
+            }
+            return Ok(vec![0; residents.len()]);
+        };
+        if rows.len() != residents.len() || rows.len() != self.workplaces.len() {
+            return Err(MissingEmployment);
+        }
+        let mut employers = Vec::with_capacity(rows.len());
+        for (slot, (row, resident)) in rows.iter().zip(residents).enumerate() {
+            let workplace = self.workplaces[slot];
+            let valid = match (resident.job, row.employer) {
+                (0, 0) | (1, 1) | (2, 2) | (4, 4) => true,
+                (3, 3) => workplace == Some(self.markets.primary.building),
+                (3, 5) => workplace == Some(self.markets.alternate_building),
+                _ => false,
+            };
+            if row.id != resident.id || !valid {
+                return Err(Employment(slot));
+            }
+            employers.push(row.employer);
+        }
+        Ok(employers)
     }
 }
 
@@ -382,6 +459,7 @@ mod tests {
         p.activity
             .copy_from_slice(&[Activity::Work as u8, Activity::Food as u8]);
         p.jobs.copy_from_slice(&[1, 3]);
+        p.employer.copy_from_slice(&[1, 3]);
         p.hunger.copy_from_slice(&[80, 52]);
         p.health.fill(100);
         p.energy.fill(60);
@@ -462,10 +540,10 @@ mod tests {
             let len = changed.len();
             if expected == HouseholdTownError::Workplaces {
                 // Last resident's assignment comes after both market sections.
-                changed[len - 4..].copy_from_slice(&3_u32.to_le_bytes());
+                changed[len - 14..len - 10].copy_from_slice(&3_u32.to_le_bytes());
             } else {
                 // Alternate sales close the nested file, before both bindings.
-                changed[len - 16..len - 8].copy_from_slice(&u64::MAX.to_le_bytes());
+                changed[len - 26..len - 18].copy_from_slice(&u64::MAX.to_le_bytes());
             }
             command_checkpoint::save(&bad, &changed, &CommandReceipts::default()).unwrap();
             let (outlets, aid) = fresh.bind();

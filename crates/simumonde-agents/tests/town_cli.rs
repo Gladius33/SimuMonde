@@ -276,3 +276,123 @@ fn paid_town_rejects_mismatched_formats_bad_batches_and_a_late_invalid_payroll_r
     assert!(String::from_utf8_lossy(&rejected.stderr).contains("Payroll"));
     assert_eq!(fs::read(&corrupt).unwrap(), saved);
 }
+
+#[test]
+fn paid_town_receipts_replay_original_wallet_and_tick_without_reapplying_after_restart() {
+    use simumonde_core::command_checkpoint;
+    let dir = Temp::new();
+    let source = dir.0.join("existing paid town");
+    let session = dir.0.join("receipt session");
+    run("paid-init", &source, &[]);
+    run(
+        "paid-capacity",
+        &source,
+        &["workplace=close", "central-market=close"],
+    );
+    let source_bytes = fs::read(&source).unwrap();
+    let source_arg = source.to_str().unwrap();
+    assert_eq!(
+        run("paid-receipt-init", &session, &[source_arg]),
+        run("paid-status", &source, &[])
+    );
+    let initialized = fs::read(&session).unwrap();
+    let duplicate = invoke("paid-receipt-init", &session, &[source_arg]);
+    assert!(!duplicate.status.success());
+    assert!(duplicate.stdout.is_empty());
+    assert_eq!(fs::read(&session).unwrap(), initialized);
+
+    let first = run(
+        "paid-receipt-advance",
+        &session,
+        &["town-paid-replay-a-01", "1"],
+    );
+    assert!(first.starts_with(r#"{"outcome":"applied","state":{"tick":2,"#));
+    assert!(
+        first.contains(r#""wallet":3}],"payroll":{"farm":{"cash":0,"paid":2,"resident_2_due":1}"#)
+    );
+    let later = run(
+        "paid-receipt-advance",
+        &session,
+        &["town-paid-replay-b-01", "9"],
+    );
+    assert!(later.starts_with(r#"{"outcome":"applied","state":{"tick":11,"#));
+    assert!(
+        later.contains(
+            r#""east":{"stock":0,"sales":1,"cash":3,"waiting":0},"household_transfers":3"#
+        )
+    );
+    let saved = fs::read(&session).unwrap();
+    let replay = run(
+        "paid-receipt-advance",
+        &session,
+        &["town-paid-replay-a-01", "01"],
+    );
+    assert_eq!(replay, first.replacen("\"applied\"", "\"replayed\"", 1));
+    let conflict = invoke(
+        "paid-receipt-advance",
+        &session,
+        &["town-paid-replay-a-01", "2"],
+    );
+    assert!(!conflict.status.success() && conflict.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&conflict.stderr).contains("ConflictingPayload"));
+    assert!(run("paid-receipt-status", &session, &[]).starts_with(r#"{"tick":11,"#));
+    assert_eq!(fs::read(&session).unwrap(), saved);
+    assert_eq!(fs::read(&source).unwrap(), source_bytes);
+    assert_eq!(
+        command_checkpoint::load(&session).unwrap().receipts.len(),
+        2
+    );
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
+}
+
+#[test]
+fn paid_town_receipt_mode_rejects_mismatches_and_late_invalid_nested_state_without_writes() {
+    use simumonde_core::command_checkpoint;
+    let dir = Temp::new();
+    let source = dir.0.join("paid");
+    let session = dir.0.join("receipted");
+    let bad = dir.0.join("bad receipt session");
+    run("paid-init", &source, &[]);
+    run("paid-receipt-init", &session, &[source.to_str().unwrap()]);
+    let mut snapshot = command_checkpoint::load(&session).unwrap();
+    let end = snapshot.state.len();
+    snapshot.state[end - 8..].copy_from_slice(&0_u64.to_le_bytes());
+    // Re-wrap with a valid CRC and valid receipt-session format; the
+    // authoritative payroll decoder must reject the late bad indexed claim.
+    command_checkpoint::save(&bad, &snapshot.state, &snapshot.receipts).unwrap();
+    for (command, path, args, expected) in [
+        ("paid-status", &session, vec![], "Format"),
+        (
+            "paid-receipt-status",
+            &source,
+            vec![],
+            "not a paid-town receipt session",
+        ),
+        (
+            "paid-receipt-advance",
+            &source,
+            vec!["town-paid-invalid-a", "1"],
+            "not a paid-town receipt session",
+        ),
+        (
+            "paid-receipt-advance",
+            &session,
+            vec!["invalid", "1"],
+            "InvalidKey",
+        ),
+        (
+            "paid-receipt-advance",
+            &bad,
+            vec!["town-paid-invalid-a", "1"],
+            "Payroll",
+        ),
+    ] {
+        let saved = fs::read(path).unwrap();
+        let rejected = invoke(command, path, &args);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&rejected.stderr).contains(expected));
+        assert_eq!(fs::read(path).unwrap(), saved);
+    }
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 3);
+}

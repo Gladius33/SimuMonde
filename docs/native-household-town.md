@@ -93,3 +93,34 @@ This fixture settles pre-existing claims only; it does not accrue new
 wages, unify employer and outlet cash, run public appropriations or mark
 simulation commands as exactly-once. As with the regular town, use a
 single local writer. A repeated advance is another advance.
+
+## Replay-safe paid advances
+
+For a paid town that must tolerate retrying a lost response, start an
+explicit receipt session from an existing paid checkpoint. Prepare any
+capacity changes in the source first:
+
+```sh
+target/debug/simumonde-town paid-init paid-source.bin
+target/debug/simumonde-town paid-capacity paid-source.bin workplace=close central-market=close
+target/debug/simumonde-town paid-receipt-init paid-session.bin paid-source.bin
+target/debug/simumonde-town paid-receipt-advance paid-session.bin town-step-key-0001 1
+target/debug/simumonde-town paid-receipt-advance paid-session.bin town-step-key-0002 9
+target/debug/simumonde-town paid-receipt-advance paid-session.bin town-step-key-0001 1
+target/debug/simumonde-town paid-receipt-status paid-session.bin
+```
+
+The new session snapshots the source without modifying it. An advance
+atomically publishes both its town state and receipt in the same file.
+A retained key and the same step count returns `"outcome":"replayed"` and
+the original state, not the current snapshot; use the status command to read
+the current state. Reusing the key with a different step count is an error.
+Use a fresh 16–128 character key made of letters, digits, hyphens or
+underscores for every new advance. The bounded core journal retains at
+most 1,024 results; don't retry a key after it has aged out.
+
+Only this explicit single-writer mode stores advance receipts. It does
+not accept other paid commands or mutate capacity after initialization.
+Town status uses a disposable sibling staging directory and does not
+rewrite the live session. Neither the source nor a staging file is a
+second journal. The usual local filesystem and power-loss limits apply.

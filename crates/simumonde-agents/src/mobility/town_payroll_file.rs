@@ -1,7 +1,7 @@
 //! One CRC-framed authority for a household town and external wage claims.
 //! The sole wallet column remains in the existing town section.
 
-use super::super::{HouseholdTownFileError, file as town};
+use super::super::{HouseholdEmploymentRow, HouseholdTownFileError, file as town};
 use super::HouseholdTownFunding;
 use crate::mobility::{HouseholdTownError, MobilityWorld};
 use crate::wage::{
@@ -81,6 +81,26 @@ impl MobilityWorld {
         path: &Path,
         funding: HouseholdTownFunding<'_>,
     ) -> Result<Vec<Option<usize>>, HouseholdTownPayrollFileError> {
+        self.recover_household_town_payroll_file_inner(path, funding, None)
+    }
+
+    /// Migrate a paid-town record containing an employed V1 town payload.
+    /// Employer IDs must come from the trusted owner of that older state.
+    pub fn recover_legacy_household_town_payroll_file(
+        &mut self,
+        path: &Path,
+        funding: HouseholdTownFunding<'_>,
+        employment: &[HouseholdEmploymentRow],
+    ) -> Result<Vec<Option<usize>>, HouseholdTownPayrollFileError> {
+        self.recover_household_town_payroll_file_inner(path, funding, Some(employment))
+    }
+
+    fn recover_household_town_payroll_file_inner(
+        &mut self,
+        path: &Path,
+        funding: HouseholdTownFunding<'_>,
+        legacy: Option<&[HouseholdEmploymentRow]>,
+    ) -> Result<Vec<Option<usize>>, HouseholdTownPayrollFileError> {
         use HouseholdTownPayrollFileError::{
             Format, NestedTown, Payroll, Storage, Town, UnexpectedReceipts,
         };
@@ -147,7 +167,7 @@ impl MobilityWorld {
         let outlets = [funding.outlets[0].building, funding.outlets[1].building];
         let saved = town::decode(nested, places, population, outlets).map_err(NestedTown)?;
         let assignments = self
-            .restore_household_town_checkpoint(funding.outlets, funding.aid, &saved)
+            .restore_household_town_with_employment(funding.outlets, funding.aid, &saved, legacy)
             .map_err(Town)?;
         *funding.claims = index;
         funding.debtors.copy_from_slice(&debtors);

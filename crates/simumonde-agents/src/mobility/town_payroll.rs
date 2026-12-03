@@ -261,7 +261,8 @@ mod tests {
         p.route_count.fill(0);
         p.route_cursor.fill(0);
         p.activity.fill(Activity::Rest as u8);
-        p.jobs.fill(0);
+        p.jobs.copy_from_slice(&[1, 3]);
+        p.employer.copy_from_slice(&[1, 5]);
         p.health.fill(100);
         p.energy.fill(60);
         p.social.fill(20);
@@ -275,7 +276,7 @@ mod tests {
         let mut a = Accounts::new();
         let before = (a.debtors, a.central, a.east, a.aid);
         let frames = [FRAME; 2];
-        let workplaces = [None; 2];
+        let mut workplaces = [None, Some(1)];
 
         a.q1.restore_waiting(2, 28_801.0, &[(0, 28_801.0)]).unwrap();
         assert_eq!(
@@ -349,10 +350,69 @@ mod tests {
             (before.1, before.2, before.3)
         );
 
-        let bindings = resumed
+        use crate::mobility::{HouseholdEmploymentRow, HouseholdJobRelease, HouseholdTownError};
+        let raw_v2 = command_checkpoint::load(&path).unwrap().state;
+        let nested_end = 17 + nested_len;
+        let original_employers = resumed.mobility.population().employer().to_vec();
+        for corruption in 0..3 {
+            let mut changed = raw_v2.clone();
+            match corruption {
+                0 => changed[nested_end - 5..nested_end - 1].copy_from_slice(&1_u32.to_le_bytes()),
+                1 => changed[nested_end - 1] = 4,
+                _ => {
+                    changed[nested_end - 14..nested_end - 10].copy_from_slice(&0_u32.to_le_bytes())
+                }
+            }
+            command_checkpoint::save(&bad, &changed, &CommandReceipts::default()).unwrap();
+            assert!(matches!(
+                resumed.recover_household_town_payroll_file(&bad, resumed_accounts.funding()),
+                Err(HouseholdTownPayrollFileError::Town(
+                    HouseholdTownError::Employment(1)
+                ))
+            ));
+            assert_eq!(resumed.tick(), 0);
+            assert_eq!(resumed.mobility.population().employer(), original_employers);
+            assert_eq!(resumed_accounts.debtors, initial_debtors);
+            assert!(resumed_accounts.claims.snapshot().next().is_none());
+        }
+
+        // Recreate V1: identical market and workplace payload, old version,
+        // and no trailing identity records.
+        let mut v1 = raw_v2.clone();
+        v1.drain(nested_end - 10..nested_end);
+        v1[8..12].copy_from_slice(&((nested_len - 10) as u32).to_le_bytes());
+        v1[17..25].copy_from_slice(b"SMTOWN01");
+        v1[25..27].copy_from_slice(&1_u16.to_le_bytes());
+        let legacy = temp.0.join("legacy.bin");
+        command_checkpoint::save(&legacy, &v1, &CommandReceipts::default()).unwrap();
+        assert!(matches!(
+            resumed.recover_household_town_payroll_file(&legacy, resumed_accounts.funding()),
+            Err(HouseholdTownPayrollFileError::Town(
+                HouseholdTownError::MissingEmployment
+            ))
+        ));
+        assert_eq!(resumed.tick(), 0);
+        assert!(resumed_accounts.claims.snapshot().next().is_none());
+        let mut migrated = MobilityWorld::new(2, 332, RoadNetwork::default(), &buildings).unwrap();
+        let mut migrated_accounts = Accounts::new();
+        let migrated_workplaces = migrated
+            .recover_legacy_household_town_payroll_file(
+                &legacy,
+                migrated_accounts.funding(),
+                &[
+                    HouseholdEmploymentRow { id: 1, employer: 1 },
+                    HouseholdEmploymentRow { id: 2, employer: 5 },
+                ],
+            )
+            .unwrap();
+        assert_eq!(migrated_workplaces, workplaces);
+        assert_eq!(migrated.mobility.population().employer(), [1, 5]);
+
+        let mut bindings = resumed
             .recover_household_town_payroll_file(&path, resumed_accounts.funding())
             .unwrap();
         assert_eq!(bindings, workplaces);
+        assert_eq!(resumed.mobility.population().employer(), [1, 5]);
         assert_eq!(resumed_accounts.debtors, a.debtors);
         assert_eq!(resumed_accounts.claims.claim(Firm::Farm, 1), Some(2));
         assert_eq!(resumed_accounts.claims.claim(Firm::Clinic, 1), Some(1));
@@ -372,6 +432,17 @@ mod tests {
                 )
                 .unwrap();
             assert_eq!(resumed_result, result);
+            let migrated_result = migrated
+                .step_household_town_with_payroll(
+                    0.2,
+                    1.0,
+                    &frames,
+                    &migrated_workplaces,
+                    migrated_accounts.funding(),
+                )
+                .unwrap();
+            assert_eq!(migrated_result, result);
+
             assert_eq!(resumed_accounts.debtors, a.debtors);
             assert_eq!(
                 (
@@ -421,5 +492,19 @@ mod tests {
             ),
             (0, 3, 1, 3)
         );
+        assert_eq!(
+            world.release_household_job(1, &mut workplaces),
+            Ok(HouseholdJobRelease::Released)
+        );
+        assert_eq!(
+            resumed.release_household_job(1, &mut bindings),
+            Ok(HouseholdJobRelease::Released)
+        );
+        assert_eq!(
+            world.mobility.population().employer(),
+            resumed.mobility.population().employer()
+        );
+        assert_eq!(world.mobility.population().employer(), [1, 0]);
+        assert_eq!(workplaces.as_slice(), bindings);
     }
 }

@@ -1,4 +1,5 @@
 //! Shared essential wages, regional procurement and public fiscal posting.
+mod checkpoint;
 use super::{
     EssentialArrearsAccount, EssentialPayrollPeriod, EssentialPayrollReport, FiscalCheckpoint,
     FiscalLedger, FoodError, MAX_ACCOUNT_VALUE, TaxableFirm,
@@ -16,6 +17,7 @@ use crate::{
         claim_index::{ClaimIndex, PayrollSettlement},
     },
 };
+pub use checkpoint::{RegionalEssentialCheckpoint, RegionalEssentialFile, RegionalPublicPosting};
 
 const PERIOD_SECONDS: u64 = 300;
 

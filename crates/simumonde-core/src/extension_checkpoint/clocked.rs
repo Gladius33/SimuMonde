@@ -386,3 +386,7 @@ fn validate_history<E>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "clocked_interruption_tests.rs"]
+mod interruption_tests;

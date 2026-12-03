@@ -24,3 +24,25 @@ class InstalledSmoke(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "provide the installed"):
                 api["smoke"](other, sha)
             run.assert_not_called()
+
+    def test_runs_a_private_copy_of_the_exact_pinned_bytes(self):
+        class ReachedSpawn(Exception):
+            pass
+
+        with tempfile.TemporaryDirectory() as temp:
+            installed = Path(temp) / api["BINARY"]
+            contents = b"fixture, read and hash only until mocked spawn"
+            installed.write_bytes(contents)
+            pin = hashlib.sha256(contents).hexdigest()
+
+            def check_spawn(args, *, cwd, **_):
+                staged = Path(args[0])
+                self.assertNotEqual(staged, installed)
+                self.assertEqual(staged.parent, cwd)
+                self.assertEqual(staged.read_bytes(), contents)
+                raise ReachedSpawn
+
+            with patch("subprocess.run", side_effect=check_spawn):
+                with self.assertRaises(ReachedSpawn):
+                    api["smoke"](installed, pin)
+            self.assertEqual(installed.read_bytes(), contents)

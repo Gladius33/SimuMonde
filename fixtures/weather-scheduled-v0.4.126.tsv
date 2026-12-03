@@ -1,0 +1,13 @@
+weather	tick	x	y	activity	energy	next_decision_offset
+clair	1	108	100	3	95	468
+clair	2	116	100	3	95	496
+clair	3	124	100	3	95	544
+clair	4	130	100	3	95	592
+clair	5	130	100	3	96	640
+clair	6	130	100	3	96	688
+pluie	1	108	100	3	95	468
+pluie	2	116	100	3	95	496
+pluie	3	124	100	3	95	544
+pluie	4	130	100	3	95	592
+pluie	5	130	100	3	96	640
+pluie	6	130	100	3	96	688

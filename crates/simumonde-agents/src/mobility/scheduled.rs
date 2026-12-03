@@ -21,7 +21,7 @@ pub use visit_checkpoint::{
     HouseholdVisitFileError, HouseholdVisitRow,
 };
 
-use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
+use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;
 use crate::occupancy::{AdmissionCheckpoint, CapacityChange, Rectangle};
@@ -85,6 +85,7 @@ pub struct MobilityWorld {
     tick: u64,
     paused: bool,
     observer: [f64; 2],
+    weather: Weather,
 }
 
 impl MobilityWorld {
@@ -109,6 +110,7 @@ impl MobilityWorld {
             tick: 0,
             paused: false,
             observer: [1100.0, 740.0],
+            weather: Weather::default(),
         }
     }
 
@@ -130,6 +132,23 @@ impl MobilityWorld {
 
     pub fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
+    }
+
+    /// Read-only scheduled metadata; the reference does not use this value
+    /// in movement, rest or decision logic.
+    pub fn weather(&self) -> Weather {
+        self.weather
+    }
+
+    pub fn set_weather(&mut self, weather: Weather) {
+        self.weather = weather;
+    }
+
+    /// Apply a historical command label, rejecting unknown labels without
+    /// changing the current observation.
+    pub fn set_weather_label(&mut self, label: &str) -> Result<(), UnknownWeather> {
+        self.set_weather(label.parse()?);
+        Ok(())
     }
 
     pub fn set_observer(&mut self, observer: [f64; 2]) -> Result<(), ScheduleError> {

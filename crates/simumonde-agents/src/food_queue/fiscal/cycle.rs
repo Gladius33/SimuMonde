@@ -65,6 +65,20 @@ impl FiscalCycle {
         self.last_period
     }
 
+    pub(super) fn phase(&self) -> (u64, u64) {
+        (self.last_period, self.observed_through)
+    }
+
+    pub(super) fn from_phase(last_period: u64, observed_through: u64) -> Result<Self, FoodError> {
+        if observed_through.checked_sub(last_period).ok_or(FoodError)? >= PERIOD_SECONDS {
+            return Err(FoodError);
+        }
+        Ok(Self {
+            last_period,
+            observed_through,
+        })
+    }
+
     /// Advance over complete periods, with a bounded catch-up. The supplied
     /// operating flags and payroll reserves apply throughout this call.
     /// Amounts are moved to the real treasury and both cash mirrors only if
@@ -97,8 +111,30 @@ impl FiscalCycle {
         if let Some(east) = &accounts.east {
             firms.push(linked_firm(east, Firm::EastMarket, operating.east)?);
         }
-        validated_positions(&firms)?;
+        let result = self.advance_firms(now_seconds, ledger, &mut firms, reserves)?;
+        if matches!(result, FiscalCycleResult::Advanced { .. }) {
+            accounts.farm.cash = firms[0].cash;
+            *accounts.clinic_cash = firms[1].cash;
+            write_cash(accounts.central, firms[2].cash);
+            if let Some(east) = accounts.east {
+                write_cash(east, firms[3].cash);
+            }
+        }
+        Ok(result)
+    }
 
+    pub(super) fn advance_firms(
+        &mut self,
+        now_seconds: u64,
+        ledger: &mut FiscalLedger,
+        firms: &mut [TaxableFirm],
+        reserves: &PayrollReserves,
+    ) -> Result<FiscalCycleResult, FoodError> {
+        if now_seconds < self.observed_through {
+            return Err(FoodError);
+        }
+        validated_positions(firms)?;
+        let mut staged = firms.to_vec();
         let due = (now_seconds - self.last_period) / PERIOD_SECONDS;
         let periods = due.min(MAX_CATCH_UP);
         let skipped_periods = due - periods;
@@ -106,7 +142,7 @@ impl FiscalCycle {
         let mut entries = Vec::new();
         for boundary in 1..=periods {
             let time = self.last_period + boundary * PERIOD_SECONDS;
-            match next.assess(time, now_seconds, &mut firms, reserves)? {
+            match next.assess(time, now_seconds, &mut staged, reserves)? {
                 DailyLevy::NotDue => {}
                 DailyLevy::Deferred => return Ok(FiscalCycleResult::Deferred { period_end: time }),
                 DailyLevy::Collected {
@@ -115,12 +151,7 @@ impl FiscalCycle {
             }
         }
 
-        accounts.farm.cash = firms[0].cash;
-        *accounts.clinic_cash = firms[1].cash;
-        write_cash(accounts.central, firms[2].cash);
-        if let Some(east) = accounts.east {
-            write_cash(east, firms[3].cash);
-        }
+        firms.copy_from_slice(&staged);
         *ledger = next;
         self.last_period = if skipped_periods > 0 {
             now_seconds

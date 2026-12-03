@@ -102,3 +102,65 @@ fn separate_processes_move_and_pay_only_once_at_a_shared_boundary() {
     assert!(next.contains(r#""wallets":[0, 7, 0],"wages_paid":7"#));
     assert!(x(&next) > x(&observed));
 }
+
+#[test]
+fn keyed_cli_returns_the_old_payroll_receipt_after_later_motion_in_separate_processes() {
+    const KEY: &str = "joined-command-01";
+    let dir = Scratch::new();
+    let path = dir.0.join("receipt checkpoint");
+    let opening = successful(demo(&path, "session-init", &[]));
+    assert!(opening.contains(r#""retained_receipts":0"#));
+    let before = fs::read(&path).unwrap();
+    assert!(
+        rejected(demo(
+            &path,
+            "session-advance",
+            &[KEY, "29100", "--close-slot", "99"]
+        ))
+        .contains("Market(FoodError)")
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let first = successful(demo(&path, "session-advance", &[KEY, "29100"]));
+    assert!(first.contains(r#""outcome":"applied","retained_receipts":1"#));
+    assert!(first.contains(r#""receipt":{"advanced":true,"simulation_second":29100,"navigation_tick":1,"payroll_wages":7,"procurement_quantity":17}"#));
+    let second = successful(demo(
+        &path,
+        "session-advance",
+        &["joined-command-02", "29101"],
+    ));
+    assert!(second.contains(r#""retained_receipts":2"#));
+    assert!(
+        second.contains(r#""simulation_second":29101,"navigation_tick":2,"payroll_wages":null"#)
+    );
+    let later = successful(demo(&path, "session-status", &[]));
+    assert!(later.contains(r#""retained_receipts":2,"world":{"simulation_second":29101,"tick":2"#));
+    assert!(later.contains(r#""wallets":[0, 7, 0],"wages_paid":7"#));
+    assert!(x(&later) > x(&opening));
+    let committed = fs::read(&path).unwrap();
+    let replayed = successful(demo(&path, "session-advance", &[KEY, "029100"]));
+    assert!(replayed.contains(r#""outcome":"replayed","retained_receipts":2"#));
+    assert_eq!(
+        replayed.split_once(r#""receipt":"#).unwrap().1,
+        first.split_once(r#""receipt":"#).unwrap().1
+    );
+    assert!(
+        rejected(demo(
+            &path,
+            "session-advance",
+            &[KEY, "29100", "--close-slot", "0"]
+        ))
+        .contains("ConflictingPayload")
+    );
+    assert!(
+        rejected(demo(&path, "session-advance", &[KEY, "29101"])).contains("ConflictingPayload")
+    );
+    assert_eq!(successful(demo(&path, "session-status", &[])), later);
+    assert_eq!(fs::read(&path).unwrap(), committed);
+    rejected(demo(&path, "status", &[]));
+    assert_eq!(fs::read(&path).unwrap(), committed);
+
+    let plain = dir.0.join("original mode");
+    successful(demo(&plain, "init", &[]));
+    rejected(demo(&plain, "session-status", &[]));
+    assert!(successful(demo(&plain, "advance", &["29100"])).contains(r#""wages_this_step":7"#));
+}

@@ -84,9 +84,15 @@ fn receipted(action: &str, path: &Path) -> Result<(), String> {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|action| action == "clock-upgrade") {
+        let [_, source, destination] = args.as_slice() else {
+            return Err("Usage: external-signal-demo clock-upgrade SOURCE DESTINATION".into());
+        };
+        return clocked::upgrade(Path::new(source), Path::new(destination));
+    }
     let [action, file] = args.as_slice() else {
         return Err(
-            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,advance,pause,resume,all} FILE".into(),
+            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,advance,pause,resume,all,wide-status,wide-resume,wide-old-command} FILE | clock-upgrade SOURCE DESTINATION".into(),
         );
     };
     let path = Path::new(file);

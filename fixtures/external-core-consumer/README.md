@@ -64,3 +64,13 @@ keeps its library-only lockfile. Both builds must have the same direct
 consumer → core dependency, and their plain, receipted and clocked checkpoint
 digests must agree. Neither build's source, archive nor target directory is
 present when its copied executable runs.
+
+Both builds also migrate an actual paused clocked checkpoint through the
+public approved-schema API. The approved converter widens only the signal
+from a 32-bit to a 64-bit section; both components and the prior tick-2,
+450-ms clock frontier must survive without touching the old file. The
+destination starts at revision zero, refuses the old phase's request and
+can reuse its key in the new phase. A fresh process resumes to tick 4 with
+250 ms remaining, then an exact retry returns the new receipt without a
+write. Source, migrated and resumed checkpoint digests are compared between
+the source-tree build and the extracted-SDK build.

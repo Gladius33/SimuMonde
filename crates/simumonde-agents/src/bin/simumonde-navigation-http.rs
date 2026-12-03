@@ -39,6 +39,7 @@ mod server {
     const AGENT_PAGE_LIMIT: usize = 64;
     const TIMEOUT: Duration = Duration::from_secs(2);
     const COMMAND_MEDIA: &str = "application/vnd.simumonde.navigation-command";
+    const WEATHER_MEDIA: &str = "application/vnd.simumonde.weather-command";
     const PAUSE_MEDIA: &str = "application/vnd.simumonde.pause-command";
     const SPEED_MEDIA: &str = "application/vnd.simumonde.speed-command";
     const ROAD_MEDIA: &str = "application/vnd.simumonde.road-command";
@@ -194,10 +195,13 @@ mod server {
         let same_origin_endpoint = (method == "GET"
             && (road_route.is_some()
                 || agent_page.is_some()
-                || matches!(route, "/speed" | "/pause")))
+                || matches!(route, "/speed" | "/pause" | "/weather")))
             || matches!(
                 (method, route),
-                ("POST", "/road" | "/speed" | "/pause" | "/resume")
+                (
+                    "POST",
+                    "/road" | "/speed" | "/pause" | "/resume" | "/weather"
+                )
             )
             || (matches!(
                 acceptance_page,
@@ -211,7 +215,7 @@ mod server {
                 (method, route),
                 (
                     "POST",
-                    "/advance" | "/road" | "/speed" | "/pause" | "/resume"
+                    "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather"
                 )
             )
         {
@@ -302,6 +306,11 @@ mod server {
                 ).into_bytes()))
             }
             ("GET", "/pause") => Err(Problem::Invalid),
+            ("GET", "/weather") if length.unwrap_or_default() == 0 => {
+                let status = session.status().map_err(|_| Problem::Failure)?;
+                Ok(weather_response(status.weather))
+            }
+            ("GET", "/weather") => Err(Problem::Invalid),
             ("GET", "/speed") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;
                 Ok((
@@ -326,10 +335,11 @@ mod server {
                 Ok((FRAME_MEDIA, frame))
             }
             ("GET", "/frame") => Err(Problem::Invalid),
-            ("POST", "/advance" | "/road" | "/speed" | "/pause" | "/resume") => {
+            ("POST", "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather") => {
                 let media = match route {
                     "/road" => ROAD_MEDIA,
                     "/speed" => SPEED_MEDIA,
+                    "/weather" => WEATHER_MEDIA,
                     "/pause" | "/resume" => PAUSE_MEDIA,
                     _ => COMMAND_MEDIA,
                 };
@@ -351,6 +361,7 @@ mod server {
                 match route {
                     "/road" => return edit_road(session, body),
                     "/speed" => return set_speed(session, body),
+                    "/weather" => return set_weather(session, body),
                     "/pause" | "/resume" => return set_paused(session, body, route == "/pause"),
                     _ => {}
                 }
@@ -461,6 +472,32 @@ mod server {
                 "application/json",
                 format!(r#"{{"paused":{paused}}}"#).into_bytes(),
             )),
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
+            Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
+            Err(_) => Err(Problem::Failure),
+        }
+    }
+
+    fn weather_response(weather: simumonde_agents::mobility::Weather) -> (&'static str, Vec<u8>) {
+        (
+            "application/json",
+            format!(r#"{{"weather":"{}"}}"#, weather.historical_label()).into_bytes(),
+        )
+    }
+
+    fn set_weather(
+        session: &mut NavigationSession,
+        body: &str,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let mut fields = body.split_ascii_whitespace();
+        let (Some(key), Some(weather), None) = (fields.next(), fields.next(), fields.next()) else {
+            return Err(Problem::Invalid);
+        };
+        let weather = weather.parse().map_err(|_| Problem::Invalid)?;
+        match session.set_weather(key, weather) {
+            Ok(CommandOutcome::Applied(weather) | CommandOutcome::Replayed(weather)) => {
+                Ok(weather_response(weather))
+            }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
             Err(_) => Err(Problem::Failure),

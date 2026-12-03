@@ -110,6 +110,7 @@ impl Server {
         if let Some(body) = body {
             let media = match route {
                 "/speed" => "speed",
+                "/weather" => "weather",
                 "/pause" | "/resume" => "pause",
                 _ => "road",
             };
@@ -543,4 +544,108 @@ fn authoritative_pause_keeps_speed_debt_and_roads_across_restart_and_old_replay(
         route,
         r#"{"world_tick":6,"closed_edges":[[1,2]],"route":[1, 6, 7, 2]}"#
     );
+}
+
+#[test]
+fn authoritative_descriptive_weather_restarts_and_old_rain_receipt_never_reapplies() {
+    let dir = Scratch::new();
+    let path = dir.0.join("navigation-weather");
+    let dry_path = dir.0.join("navigation-dry");
+    for checkpoint in [&path, &dry_path] {
+        assert!(
+            Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+                .arg("session-init")
+                .arg(checkpoint)
+                .output()
+                .unwrap()
+                .status
+                .success()
+        );
+    }
+    let dry = Server::start(&dry_path);
+    let rain = "navigation-weather-rain-01 pluie";
+    let initial_frame = dry.call(None);
+    let dry_origin = format!("http://{}", dry.address);
+    let initial_clock = dry.road("/pause", None, &dry_origin);
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        let initial = fs::read(&path).unwrap();
+        assert_eq!(
+            server.road("/weather", None, &origin),
+            (200, r#"{"weather":"clair"}"#.into())
+        );
+        assert_eq!(
+            server.road("/weather", Some(rain), "http://127.0.0.1").0,
+            400
+        );
+        assert_eq!(
+            server
+                .road(
+                    "/weather",
+                    Some("navigation-weather-rain-01 neige"),
+                    &origin
+                )
+                .0,
+            400
+        );
+        assert_eq!(fs::read(&path).unwrap(), initial);
+        assert_eq!(
+            server.road("/weather", Some(rain), &origin),
+            (200, r#"{"weather":"pluie"}"#.into())
+        );
+        assert_eq!(server.call(None), initial_frame);
+        assert_eq!(server.road("/pause", None, &origin), initial_clock);
+    }
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    assert_eq!(
+        server.road("/weather", None, &origin),
+        (200, r#"{"weather":"pluie"}"#.into())
+    );
+    assert_eq!(
+        server.call(Some("navigation-weather-tick-01 100")),
+        dry.call(Some("navigation-weather-tick-01 100"))
+    );
+    assert_eq!(server.call(None), dry.call(None));
+    let frame = server.call(None);
+    let before = fs::read(&path).unwrap();
+    assert_eq!(
+        server
+            .road(
+                "/weather",
+                Some("navigation-weather-rain-01 clair"),
+                &origin
+            )
+            .0,
+        409
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert_eq!(
+        server.road(
+            "/weather",
+            Some("navigation-weather-next-01 nuageux"),
+            &origin
+        ),
+        (200, r#"{"weather":"nuageux"}"#.into())
+    );
+    assert_eq!(
+        server.road(
+            "/weather",
+            Some("navigation-weather-clear-01 clair"),
+            &origin
+        ),
+        (200, r#"{"weather":"clair"}"#.into())
+    );
+    let cleared = fs::read(&path).unwrap();
+    assert_eq!(
+        server.road("/weather", Some(rain), &origin),
+        (200, r#"{"weather":"pluie"}"#.into())
+    );
+    assert_eq!(
+        server.road("/weather", None, &origin),
+        (200, r#"{"weather":"clair"}"#.into())
+    );
+    assert_eq!(server.call(None), frame);
+    assert_eq!(fs::read(&path).unwrap(), cleared);
 }

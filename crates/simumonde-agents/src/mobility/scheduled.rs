@@ -5,6 +5,12 @@ mod clinic;
 #[cfg(feature = "legacy-full")]
 pub use clinic::ClinicWorld;
 
+#[path = "navigation_checkpoint.rs"]
+mod navigation_checkpoint;
+pub use navigation_checkpoint::{
+    NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint, NavigationCheckpointError, NavigationRow,
+};
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;

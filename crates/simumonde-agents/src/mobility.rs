@@ -7,7 +7,10 @@ pub use replan::RoadChange;
 mod scheduled;
 #[cfg(feature = "legacy-full")]
 pub use scheduled::{ClinicWorld, DecisionFrame};
-pub use scheduled::{MobilityTick, MobilityWorld, ScheduleError};
+pub use scheduled::{
+    MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,
+    NavigationCheckpointError, NavigationRow, ScheduleError,
+};
 
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};

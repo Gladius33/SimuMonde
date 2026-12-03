@@ -138,3 +138,33 @@ not advanced or rewritten. Corrupt or foreign data,
 unchecksummed V1, symbolic-link sources, reserved staging paths, and
 any existing destination (including a link or the source itself) are
 refused. This does not authenticate the file or the unretained history.
+
+## Verify before resuming
+
+```sh
+"$cli" verify scenario.bin
+"$cli" verify scenario.bin independently-kept-reference.bin
+```
+
+This checks the exact published V2 bytes in place using the same typed
+receipt and causal event checks as `fork`. It does not create, repair,
+promote, or advance anything. Success exits 0 and prints one JSON verdict;
+a rejected checkpoint or a different valid reference exits nonzero,
+without a success verdict. When supplied, the reference must independently
+pass validation and match every checkpoint byte, including the receipt
+window. Without a reference `exact_reference_match` is null, not an
+assertion about an expected external state.
+
+The verdict includes the number of retained receipts and checked successor
+transitions. Below retention capacity the full clock history can be
+recomputed; a full window conservatively reports bounded retained-chain
+assurance, as prior entries may have been evicted. The check is not
+authentication or proof of pre-window history. It reads no staging file
+as the published owner.
+
+The process tests close the response pipe to a real advancing scenario,
+then verify that the committed result matches a known-good reference and
+that the uncertain command can only replay. They also show a late failed
+workload preserves the last verified frontier, even with a newer real
+checkpoint placed under a reserved staging filename. This is not a
+power-loss or physical-media recovery claim.

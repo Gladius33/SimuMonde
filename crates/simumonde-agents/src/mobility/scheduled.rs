@@ -1131,15 +1131,24 @@ impl MobilityWorld {
             service.queue.cancel(slot);
         }
         let p = &mut self.mobility.population;
-        let candidates: Vec<_> = (0..count)
-            .filter(|&slot| {
-                open && belongs(frames[slot].current_market)
+        let mut candidates = Vec::new();
+        if open {
+            // The mobility tick keeps this index synchronized on each accepted
+            // move. Query after movement so arrivals (including those crossing
+            // into this exact rectangle) enter service immediately. FoodQueue
+            // owns the wait/rotation ranking, never spatial iteration order.
+            self.mobility
+                .grid
+                .rectangle_candidates_into(rectangle, p.x(), p.y(), &mut candidates)
+                .expect("validated owned service rectangle and post-movement index");
+            candidates.retain(|&slot| {
+                belongs(frames[slot].current_market)
                     && frames[slot].market_accessible
                     && p.hunger[slot] >= 50
                     && household_arrived_at_market(p, slot, rectangle)
                     && household_food_access(p, slot, price, stock_available, service.aid)
-            })
-            .collect();
+            });
+        }
         let report = service
             .queue
             .serve(
@@ -2782,3 +2791,7 @@ mod workplace_closure_tests {
         assert_eq!(fixture.lines().count(), 10);
     }
 }
+
+#[cfg(all(test, feature = "legacy-full"))]
+#[path = "food_service_index_tests.rs"]
+mod food_service_index_tests;

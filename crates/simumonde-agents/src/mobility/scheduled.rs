@@ -249,6 +249,34 @@ impl MobilityWorld {
         self.edit_road_closures(&edits)
     }
 
+    /// Capture the current road closures and building admission state together.
+    /// Geometry, simulated time and population positions are not serialized.
+    pub fn infrastructure_checkpoint(&self) -> (RoadClosureCheckpoint, AdmissionCheckpoint) {
+        (self.road_closure_checkpoint(), self.admission_checkpoint())
+    }
+
+    /// Restore road and building admission state in one operation. Admission
+    /// is staged against the current positions and clock; route planning uses
+    /// the restored topology. Nothing is published if either section is bad.
+    pub fn restore_infrastructure_checkpoint(
+        &mut self,
+        checkpoint: &(RoadClosureCheckpoint, AdmissionCheckpoint),
+    ) -> Result<RoadChange, ScheduleError> {
+        let (roads, admission) = checkpoint;
+        let population = &self.mobility.population;
+        let staged_admission = self
+            .mobility
+            .occupancy
+            .stage_admission_checkpoint(admission, population.x(), population.y(), self.time)
+            .map_err(|error| ScheduleError::Mobility(MobilityError::Occupancy(error)))?;
+        // Road restore validates and stages all affected routes before
+        // mutation. Assigning the already validated admission state cannot
+        // fail, so success commits both sections without rollback.
+        let road_change = self.restore_road_closures(roads)?;
+        self.mobility.occupancy = staged_admission;
+        Ok(road_change)
+    }
+
     /// Rebuild the reference indexes in ascending slot order at every tick,
     /// prune admission requests, then advance only agents due at their LOD.
     /// Elapsed time is measured since each agent's own last update.
@@ -654,3 +682,7 @@ mod tests {
 #[cfg(test)]
 #[path = "world_road_batch_tests.rs"]
 mod road_batch_tests;
+
+#[cfg(test)]
+#[path = "infrastructure_checkpoint_tests.rs"]
+mod infrastructure_checkpoint_tests;

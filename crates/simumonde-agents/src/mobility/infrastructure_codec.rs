@@ -232,3 +232,59 @@ impl Reader<'_> {
         Ok(())
     }
 }
+
+/// Failures while saving or recovering a native infrastructure file.
+#[derive(Debug)]
+pub enum InfrastructureFileError {
+    Storage(simumonde_core::command_checkpoint::CheckpointError),
+    Codec(InfrastructureCodecError),
+    UnexpectedReceipts,
+    World(super::ScheduleError),
+}
+
+impl super::MobilityWorld {
+    fn infrastructure_bounds(&self) -> InfrastructureBounds {
+        InfrastructureBounds {
+            places: self.mobility().occupancy().counts().count(),
+            population: self.mobility().population().count(),
+            now: self.time(),
+        }
+    }
+
+    /// Write or replace an infrastructure-only file in the core's bounded,
+    /// checksummed, atomically replaced container. Use a private local
+    /// directory and serialize writers. This does not save positions/time or
+    /// promise power-loss recovery.
+    pub fn save_infrastructure_file(
+        &self,
+        path: &std::path::Path,
+    ) -> Result<(), InfrastructureFileError> {
+        use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+        let state = encode(
+            &self.infrastructure_checkpoint(),
+            self.infrastructure_bounds(),
+        )
+        .map_err(InfrastructureFileError::Codec)?;
+        command_checkpoint::save(path, &state, &CommandReceipts::default())
+            .map_err(InfrastructureFileError::Storage)
+    }
+
+    /// Recover roads and admission into the currently running world. Use the
+    /// same configured building layout/IDs and timeline as the writer. The
+    /// file holds no clock or coordinates; validation and all replans complete
+    /// before both sections are committed.
+    pub fn recover_infrastructure_file(
+        &mut self,
+        path: &std::path::Path,
+    ) -> Result<super::RoadChange, InfrastructureFileError> {
+        let checkpoint = simumonde_core::command_checkpoint::load(path)
+            .map_err(InfrastructureFileError::Storage)?;
+        if !checkpoint.receipts.is_empty() {
+            return Err(InfrastructureFileError::UnexpectedReceipts);
+        }
+        let state = decode(&checkpoint.state, self.infrastructure_bounds())
+            .map_err(InfrastructureFileError::Codec)?;
+        self.restore_infrastructure_checkpoint(&state)
+            .map_err(InfrastructureFileError::World)
+    }
+}

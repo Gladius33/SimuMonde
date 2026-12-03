@@ -21,6 +21,7 @@ pub struct Receipt<R> {
     pub response: R,
 }
 
+#[derive(Clone)]
 pub struct CommandReceipts<R> {
     ordered_keys: VecDeque<String>,
     entries: BTreeMap<String, (CommandDigest, R)>,

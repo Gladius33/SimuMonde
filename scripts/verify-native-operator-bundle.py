@@ -103,6 +103,87 @@ def verify_town(extracted, root, navigation, navigation_bytes):
             "east_sales": late["east"]["sales"], "household_transfers": late["household_transfers"]}
 
 
+def verify_paid_town(extracted, root):
+    town = extracted / "bin/simumonde-town"
+    paid = root / "paid town source.bin"
+    receipts = root / "paid town receipt session.bin"
+
+    def run(command, path, *values):
+        return json.loads(subprocess.check_output([town, command, path, *values], timeout=8))
+
+    initial = run("paid-init", paid)
+    require(initial["payroll"]["farm"]["resident_2_due"] == 3,
+            "paid fixture lacks its initial indexed claim")
+    run("paid-capacity", paid, "workplace=close", "central-market=close")
+    source = paid.read_bytes()
+    run("paid-receipt-init", receipts, paid)
+    key = "extracted-paid-first-01"
+    early = run("paid-receipt-advance", receipts, key, "1")
+    require(early["outcome"] == "applied" and early["state"]["residents"][1]["wallet"] == 3
+            and early["state"]["payroll"]["farm"]["resident_2_due"] == 1,
+            "native payroll did not credit the live household wallet")
+    late = run("paid-receipt-advance", receipts, "extracted-paid-second-01", "9")
+    after = late["state"]
+    require(late["outcome"] == "applied" and after["tick"] == 11
+            and after["east"]["sales"] == 1 and after["central"]["sales"] == 0
+            and after["household_transfers"] == 3 and after["residents"][1]["wallet"] == 0,
+            "paid town did not spend the original wages at the east market")
+    saved = receipts.read_bytes()
+    replay = run("paid-receipt-advance", receipts, key, "1")
+    conflict = subprocess.run([town, "paid-receipt-advance", receipts, key, "2"],
+                              capture_output=True, timeout=8)
+    require(replay == {"outcome": "replayed", "state": early["state"]}
+            and conflict.returncode != 0 and not conflict.stdout
+            and run("paid-receipt-status", receipts) == after
+            and receipts.read_bytes() == saved and paid.read_bytes() == source,
+            "replay modified the current state or its independent paid source")
+    return {"tick": after["tick"], "household_transfers": after["household_transfers"],
+            "remaining_farm_claim": after["payroll"]["farm"]["resident_2_due"],
+            "replayed_tick": replay["state"]["tick"]}
+
+
+def verify_regional(extracted, root, wrong_file):
+    regional = extracted / "bin/simumonde-regional-fiscal"
+    before = root / "regional before midnight.bin"
+    boundary = root / "regional midnight.bin"
+    direct = root / "regional direct.bin"
+
+    def run(command, *args):
+        return json.loads(subprocess.check_output([regional, command, *args], timeout=8))
+
+    init = run("init", before)
+    run("init", direct)
+    require(init["last_period"] == 86100 and init["spent"] == [120, 120],
+            "wrong initial regional fixture")
+    previous = before.read_bytes()
+    observed = run("advance", before, "86399")
+    observed_bytes = before.read_bytes()
+    require(observed["outcome"] == "observed" and observed["last_period"] == 86100
+            and observed_bytes != previous and run("status", before)["latest_public"] is None,
+            "regional pre-boundary observation posted funds")
+    committed = run("split", before, boundary, "86400")
+    snapshot = boundary.read_bytes()
+    require(committed["outcome"] == "committed" and committed["last_period"] == 86400
+            and committed["spent"] == [4, 5] and committed["wages_paid"] == [4, 0, 4]
+            and committed["claims"] == [0, 5, 9] and committed["treasury"] == 123
+            and committed["latest_public"] == {"period": 86400, "funded": 9, "levy": 2},
+            "regional midnight fiscal/wage transition differs")
+    run("advance", direct, "86400")
+    require(direct.read_bytes() == snapshot and before.read_bytes() == observed_bytes,
+            "regional split did not match a direct crossing, or modified its source")
+    require(run("status", boundary)["wages_paid"] == [4, 0, 4],
+            "regional wages did not survive an independent reopen")
+    run("advance", boundary, "86400")
+    require(boundary.read_bytes() == snapshot, "repeated midnight advance paid twice")
+    wrong = wrong_file.read_bytes()
+    rejected = subprocess.run([regional, "advance", wrong_file, "86400"],
+                              capture_output=True, timeout=8)
+    require(rejected.returncode != 0 and not rejected.stdout and wrong_file.read_bytes() == wrong,
+            "regional CLI accepted or changed a navigation-console checkpoint")
+    return {"last_period": committed["last_period"], "treasury": committed["treasury"],
+            "wages_paid": committed["wages_paid"], "funded": committed["latest_public"]["funded"]}
+
+
 def verify(args, root):
     package = runpy.run_path(str(HERE / "package-native-operator.py"))["package"]
     archive = package(args.bin_dir, root / "one", args.target)
@@ -158,13 +239,16 @@ def verify(args, root):
                 and status["paused"] and status["speed"] == 8 and status["world_tick"] == 1
                 and checkpoint.read_bytes() == saved, "restart did not preserve operator state")
     town_status = verify_town(extracted, root, checkpoint, saved)
+    paid_status = verify_paid_town(extracted, root)
+    regional_status = verify_regional(extracted, root, checkpoint)
     market = extracted / "bin/simumonde-navigation-market"
     market_file = root / "market checkpoint.bin"
     subprocess.run([market, "session-init", market_file], check=True,
                    stdout=subprocess.DEVNULL, timeout=8)
     market_read = json.loads(subprocess.check_output([market, "session-status", market_file], timeout=8))
     return {"archive": archive.name, "sha256": digest(archive), "population": 250,
-            "navigation": status, "town": town_status, "separate_market_read": bool(market_read)}
+            "navigation": status, "town": town_status, "paid_town": paid_status,
+            "regional_fiscal": regional_status, "separate_market_read": bool(market_read)}
 
 
 def main():

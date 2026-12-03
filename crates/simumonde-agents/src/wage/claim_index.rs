@@ -1,5 +1,5 @@
 //! Sparse debt ownership, independent of a worker's current employer.
-use super::{ArrearsAccount, ArrearsClaim, Firm, MAX_SAFE};
+use super::{ArrearsAccount, ArrearsClaim, ClosedWorkAccrual, Firm, MAX_SAFE, stage_closed_work};
 use crate::{MAX_AGENTS, work::WorkError};
 use std::collections::{BTreeMap, btree_map::Entry};
 
@@ -79,6 +79,35 @@ impl ClaimIndex {
             self.claims[i].insert(slot, due)
         };
         self.totals[i] = self.totals[i] - u128::from(previous.unwrap_or(0)) + u128::from(due);
+    }
+
+    /// Close selected work directly into the original employer's indexed
+    /// liabilities, without paying cash. Supply this debtor's remainder
+    /// column, independent of employees' current assignments. A later
+    /// settlement consumes these same indexed debts. Invalid data leaves
+    /// the work, remainders, and all firms' liabilities unchanged.
+    pub fn close_work(
+        &mut self,
+        firm: Firm,
+        credits: &mut [f32],
+        debtor_remainders: &mut [f64],
+        slots: &[usize],
+    ) -> Result<Vec<ClosedWorkAccrual>, WorkError> {
+        if credits.len() != self.population {
+            return Err(WorkError);
+        }
+        let staged = stage_closed_work(credits, debtor_remainders, slots, |slot| {
+            self.claim(firm, slot).unwrap_or(0)
+        })?;
+
+        let mut report = Vec::with_capacity(staged.len());
+        for (due, accrual) in staged {
+            self.set_validated(firm, accrual.slot, due);
+            credits[accrual.slot] = 0.0;
+            debtor_remainders[accrual.slot] = accrual.remainder_seconds;
+            report.push(accrual);
+        }
+        Ok(report)
     }
 
     /// Settle only this debtor's stored claims against population wallets.

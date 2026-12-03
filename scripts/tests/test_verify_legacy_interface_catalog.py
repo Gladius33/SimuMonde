@@ -1,0 +1,79 @@
+"""Entrypoint checks; genuine archive smoke is opt-in because it is private."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+SCRIPT = ROOT / "scripts" / "verify-legacy-interface-catalog.py"
+CATALOG = ROOT / "docs" / "legacy-interface-catalog.tsv"
+HEADER = "category\tname\tdisposition\tdecision\n"
+
+
+def audit(archive, *options):
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), str(archive), *map(str, options)],
+        capture_output=True, text=True, timeout=30, check=False,
+    )
+
+
+class HistoricalInterfaceCatalog(unittest.TestCase):
+    def test_bad_hash_is_refused_before_node_or_zip_decoding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory, "untrusted.zip")
+            archive.write_bytes(b"not the accepted archive")
+            result = audit(archive, "--node", Path(directory, "missing-node"))
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("does not match pinned", result.stderr)
+            self.assertEqual(result.stdout, "")
+
+    def test_duplicate_and_invalid_dispositions_fail_closed(self):
+        row = "command\tpause\tdifferent\tNative pause is explicit state.\n"
+        for text, expected in ((HEADER + row * 2, "duplicate catalog"),
+                               (HEADER + row.replace("different", "same"), "invalid decision")):
+            with self.subTest(expected=expected), tempfile.TemporaryDirectory() as directory:
+                bad_catalog = Path(directory, "broken.tsv")
+                bad_catalog.write_text(text, encoding="utf-8")
+                result = audit("not-opened.zip", "--catalog", bad_catalog)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(expected, result.stderr)
+                self.assertEqual(result.stdout, "")
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
+    def test_real_archived_backend_and_catalog_drift(self):
+        archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+        result = audit(archive)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["status"], "catalog_matches")
+        self.assertFalse(report["rust_behavior_verified"])
+        self.assertEqual(report["counts"], {
+            "backend_checkpoint_field": 1, "command": 22, "durable_command": 9,
+            "http": 17, "journal_delta_field": 2, "journal_entry_field": 4,
+            "world_v3_column": 25, "world_v3_field": 61,
+        })
+        self.assertEqual(result.stderr, "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            alternate = Path(directory, "alternate.tsv")
+            alternate.write_text(
+                CATALOG.read_text(encoding="utf-8").replace(
+                    "command\tpause\t", "command\tunknownPause\t", 1
+                ),
+                encoding="utf-8",
+            )
+            rejected = audit(archive, "--catalog", alternate)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertEqual(rejected.stdout, "")
+        self.assertEqual(json.loads(rejected.stderr), {
+            "missing_decisions": [["command", "pause"]],
+            "unobserved_decisions": [["command", "unknownPause"]],
+        })
+
+
+if __name__ == "__main__":
+    unittest.main()

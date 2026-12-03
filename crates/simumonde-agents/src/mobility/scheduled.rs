@@ -984,8 +984,10 @@ impl MobilityWorld {
     /// breaking equal times by the reference's rotating slot rank. Failed
     /// transactions do not consume service capacity.
     ///
-    /// The caller still supplies cross-market decision frames and affordability
-    /// observations; this method owns no journal or multi-market ordering.
+    /// The caller still supplies cross-market decision frames and can disallow
+    /// market access. A positive hint never substitutes for live funding from
+    /// the resident, eligible household partner or available food aid.
+    /// This method owns no journal or multi-market ordering.
     #[cfg(feature = "legacy-full")]
     pub fn step_with_household_food_queue(
         &mut self,
@@ -1044,13 +1046,27 @@ impl MobilityWorld {
             (p.x, p.y, p.width, p.height)
                 == (rectangle.x, rectangle.y, rectangle.width, rectangle.height)
         };
-        let mut frames = frames.to_vec();
-        for (slot, f) in frames.iter_mut().enumerate() {
+        if frames.len() != count {
+            return Err(ScheduleError::DecisionInput);
+        }
+        let stock_available = service.market.stock > 0;
+        let price = service.market.price;
+        let mut decisions = frames.to_vec();
+        for (slot, f) in decisions.iter_mut().enumerate() {
+            let access = household_food_access(
+                &self.mobility.population,
+                slot,
+                price,
+                stock_available && open,
+                service.aid,
+            );
             if belongs(f.current_market) {
                 f.market_open &= open;
+                f.market_has_stock = stock_available;
+                f.market_accessible &= access;
                 f.food_waiting = service.queue.waiting().contains_key(&slot);
             }
-            if !open && f.places.food.is_some_and(belongs) {
+            if f.places.food.is_some_and(belongs) && (!open || !stock_available || !access) {
                 f.places.food = None;
             }
         }
@@ -1058,7 +1074,7 @@ impl MobilityWorld {
         let tick = self.step_with_decisions_collect_work(
             real_seconds,
             speed,
-            &frames,
+            &decisions,
             &mut cancelled,
             work,
         )?;
@@ -1075,6 +1091,7 @@ impl MobilityWorld {
                     && frames[slot].market_accessible
                     && p.hunger[slot] >= 50
                     && household_arrived_at_market(p, slot, rectangle)
+                    && household_food_access(p, slot, price, stock_available, service.aid)
             })
             .collect();
         let report = service
@@ -1617,6 +1634,127 @@ mod household_food_queue_tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn v04126_single_market_admits_only_live_funding_and_keeps_real_stockout_age() {
+        let place = Place {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let rectangle = Rectangle {
+            x: place.x,
+            y: place.y,
+            width: place.width,
+            height: place.height,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: Some(place),
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: true,
+            // Deliberately stale: the real account has no initial stock and
+            // the resident does not yet have funds. Neither hint creates access.
+            market_has_stock: true,
+            market_accessible: true,
+            food_waiting: false,
+        };
+        let mut p = LegacyPopulation::new(1, 1).unwrap();
+        p.x[0] = 850.0;
+        p.y[0] = 870.0;
+        p.goal_x[0] = 850.0;
+        p.goal_y[0] = 870.0;
+        p.route_count[0] = 0;
+        p.route_cursor[0] = 0;
+        p.hunger[0] = 90;
+        p.wallet[0] = 0;
+        p.activity[0] = Activity::Food as u8;
+        p.next_decision[0] = 1e9;
+        let mobility = Mobility::new(p, RoadNetwork::default(), &[(rectangle, 5)]).unwrap();
+        let mut world = MobilityWorld::from_initial_mobility(mobility);
+        let mut queue = FoodQueue::default();
+        let mut market = FoodMarket {
+            stock: 0,
+            price: 2,
+            cash: 0,
+            sales: 0,
+            ledger_seq: 0,
+        };
+        let mut aid = FoodAid {
+            treasury: 0,
+            spent: 0,
+            household_transfers: 0,
+        };
+        let step = |world: &mut MobilityWorld,
+                    dt,
+                    queue: &mut FoodQueue,
+                    market: &mut FoodMarket,
+                    aid: &mut FoodAid| {
+            world
+                .step_with_household_food_queue(
+                    dt,
+                    1.0,
+                    &[frame],
+                    HouseholdFoodService {
+                        building: 0,
+                        queue,
+                        market,
+                        aid,
+                    },
+                )
+                .unwrap()
+                .1
+        };
+        let mut actual = Vec::new();
+        for mode in ["insolvent", "stockout-solvent", "replenished"] {
+            let report = match mode {
+                "insolvent" => step(&mut world, 0.0, &mut queue, &mut market, &mut aid),
+                "stockout-solvent" => {
+                    step(&mut world, 0.5, &mut queue, &mut market, &mut aid);
+                    assert!(queue.waiting().is_empty());
+                    world.mobility.population.wallet[0] = 100;
+                    step(&mut world, 4.0 / 12.0, &mut queue, &mut market, &mut aid)
+                }
+                _ => {
+                    market.stock = 1;
+                    step(&mut world, 0.25 / 12.0, &mut queue, &mut market, &mut aid)
+                }
+            };
+            let population = world.mobility.population();
+            let since = queue
+                .waiting()
+                .get(&0)
+                .map_or_else(|| "-".to_owned(), ToString::to_string);
+            actual.push(format!(
+                "{mode}\t{}\t{}\t{}\t{}\t{}\t{since}",
+                world.time(),
+                population.wallet()[0],
+                market.stock,
+                market.sales,
+                population.hunger()[0]
+            ));
+            assert_eq!(
+                market.cash + u64::from(population.wallet()[0]),
+                if mode == "insolvent" { 0 } else { 100 }
+            );
+            if mode == "replenished" {
+                assert_eq!(report.served, [0]);
+                assert_eq!(report.wait_seconds, 0.25);
+            } else {
+                assert!(report.served.is_empty());
+            }
+        }
+        let observed = include_str!("../../../../fixtures/household-market-solvency-v0.4.126.tsv");
+        assert_eq!(actual, observed.lines().skip(1).collect::<Vec<_>>());
     }
 
     #[test]

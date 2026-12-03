@@ -1,0 +1,4 @@
+phase	time	wallet	stock	sales	hunger	wait_since
+insolvent	28800	0	0	0	90	-
+stockout-solvent	28810	100	0	0	90	28810
+replenished	28810.25	98	0	1	48	-

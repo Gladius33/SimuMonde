@@ -1,0 +1,142 @@
+category	name	disposition	decision
+backend_checkpoint_field	commandReceipts	unsupported	Historical command receipt fingerprint and response history are not transferred.
+command	activateEastMarket	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	advanceLiquidation	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	assignMarketWorker	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	beginLiquidation	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	buildingCapacity	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	delivery	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	dissolveFirm	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	distributeLiquidationSurplus	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	incident	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	mod	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	pause	different	Native navigation pause is explicit state, not the historical toggle envelope.
+command	player	different	Native bounded observer commands are not unrestricted legacy player coordinates.
+command	releaseLiquidationWorkers	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	reset	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	road	different	Native close/reopen recalculates its bounded navigation routes.
+command	sellLiquidationMedicine	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	sellLiquidationStock	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	settleClosedPayroll	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	speed	different	Native navigation has an independent rate and receipt contract.
+command	treat	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+command	weather	different	Native navigation persists descriptive weather, not full World effects.
+command	writeOffLiquidationClaims	unsupported	Do not accept this historical HTTP command; a related native subsystem is not wire compatibility.
+durable_command	advanceLiquidation	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	beginLiquidation	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	dissolveFirm	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	distributeLiquidationSurplus	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	releaseLiquidationWorkers	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	sellLiquidationMedicine	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	sellLiquidationStock	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	settleClosedPayroll	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+durable_command	writeOffLiquidationClaims	unsupported	Historical durable command and receipts are not replayable by the native adapter.
+http	GET /api/v1/admissions	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/ledger	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/liquidation-inventory	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/liquidation-losses	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/liquidation-plan	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/market-accounts	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/mods	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/payroll-solvency	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/places	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/render	different	Native /frame is a different binary observation contract.
+http	GET /api/v1/render-stream	different	Native observation frames do not consume historical stream deltas.
+http	GET /api/v1/schema	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	GET /api/v1/snapshot	different	Native bounded agents page and frame do not implement World.snapshot.
+http	GET /api/v1/status	different	Native clock status and navigation frame are narrower contracts.
+http	GET /api/v1/wage-arrears	unsupported	Do not expose a wire-compatible historical endpoint in the current native product.
+http	POST /api/v1/command	different	Use typed native endpoints; the historical command envelope is not accepted.
+http	POST /api/v1/save	different	Native operator save writes native checkpoints only.
+journal_delta_field	arrays	unsupported	Historical JSON-lines journal cannot be fed to the native checkpoint importer as a standalone snapshot.
+journal_delta_field	fields	unsupported	Historical JSON-lines journal cannot be fed to the native checkpoint importer as a standalone snapshot.
+journal_entry_field	delta	unsupported	Historical JSON-lines journal cannot be fed to the native checkpoint importer as a standalone snapshot.
+journal_entry_field	hash	unsupported	Historical JSON-lines journal cannot be fed to the native checkpoint importer as a standalone snapshot.
+journal_entry_field	prev	unsupported	Historical JSON-lines journal cannot be fed to the native checkpoint importer as a standalone snapshot.
+journal_entry_field	seq	unsupported	Historical JSON-lines journal cannot be fed to the native checkpoint importer as a standalone snapshot.
+world_v3_column	activity	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	agentIds	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	employer	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	energy	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	energyAcc	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	goalX	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	goalY	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	health	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	homeX	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	homeY	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	hunger	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	hungerAcc	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	jobs	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	lastUpdate	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	nextDecision	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	routeCount	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	routeCursor	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	routeNodes	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	social	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	socialAcc	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	state	projected	Joined Central restores bounded resident state; not a claim of behavioral equivalence.
+world_v3_column	wallet	projected	Supported economy projection validates and preserves bounded wallet values.
+world_v3_column	workSeconds	projected	Fiscal seeds carry supported work credit; joined Central refuses nonzero work seconds.
+world_v3_column	x	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_column	y	projected	Supported geometry or roster projection only; bounded fixed receiving layout.
+world_v3_field	activeMod	different	Joined Central restricts this to the default value rather than preserving arbitrary state.
+world_v3_field	admissionWaiting	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	arrays	projected	See column-level decisions; this envelope is not preserved wholesale.
+world_v3_field	businessCash	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	capacity	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	capacityOverrides	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	causalEvents	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	causalSeq	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	centralDistressCycles	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	centralSuspended	different	Seed restricts market lifecycle and refuses unsupported suspension or liquidation.
+world_v3_field	closedRoads	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	dissolvedFirms	different	Seed restricts market lifecycle and refuses unsupported suspension or liquidation.
+world_v3_field	eastDistressCycles	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	eastSuspended	different	Seed restricts market lifecycle and refuses unsupported suspension or liquidation.
+world_v3_field	eastWageArrears	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	eastWageCursor	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	essentialAidSpent	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	events	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	externalRevenue	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	extraMarketAccounts	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	farmStock	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	farmYield	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	food	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	foodAidSpent	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	foodPrice	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	foodRescueSpent	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	householdTransfers	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	householdTrust	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	lastEconomyAt	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	ledger	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	ledgerSeq	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	legacyWageArrears	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	legacyWageCursor	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	liquidatingFirms	different	Seed restricts market lifecycle and refuses unsupported suspension or liquidation.
+world_v3_field	liquidationLosses	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	medicine	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	modName	different	Joined Central restricts this to the default value rather than preserving arbitrary state.
+world_v3_field	paused	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	playerX	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	playerY	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	production	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	publicBudgetDay	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	routesBuilt	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	runningCosts	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	sales	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	seed	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	serviceWaiting	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	speed	different	Joined Central restricts this to the default value rather than preserving arbitrary state.
+world_v3_field	supplyBlockedPeriods	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	supplyCause	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	taxDay	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	taxRevenue	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	temperature	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	tickCount	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	time	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
+world_v3_field	treasury	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	treated	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	v	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	wageRemainders	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	wagesPaid	projected	Read only along supported economy or joined Central paths; not a full World import.
+world_v3_field	weather	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.

@@ -4,12 +4,16 @@
 use std::path::Path;
 
 use super::super::market_visit_checkpoint::two_market_file;
-use super::{HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdTownCheckpoint, HouseholdTownError};
+use super::{
+    HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdEmploymentRow, HouseholdTownCheckpoint,
+    HouseholdTownError,
+};
 use crate::food_queue::FoodAid;
 use crate::mobility::{HouseholdMarketFileError, HouseholdMarketOutlet, MobilityWorld};
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 
-const MAGIC: &[u8; 8] = b"SMTOWN01";
+const LEGACY_MAGIC: &[u8; 8] = b"SMTOWN01";
+const MAGIC: &[u8; 8] = b"SMTOWN02";
 const HEADER_SIZE: usize = MAGIC.len() + 2 + 8;
 const UNASSIGNED: u32 = u32::MAX;
 
@@ -51,6 +55,28 @@ impl MobilityWorld {
         outlets: [HouseholdMarketOutlet<'_>; 2],
         aid: &mut FoodAid,
     ) -> Result<Vec<Option<usize>>, HouseholdTownFileError> {
+        self.recover_household_town_file_inner(path, outlets, aid, None)
+    }
+
+    /// Explicitly provide preserved employer data when migrating an employed
+    /// V1 town. Ordinary V1 recovery does not guess the missing identities.
+    pub fn recover_legacy_household_town_file(
+        &mut self,
+        path: &Path,
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut FoodAid,
+        employment: &[HouseholdEmploymentRow],
+    ) -> Result<Vec<Option<usize>>, HouseholdTownFileError> {
+        self.recover_household_town_file_inner(path, outlets, aid, Some(employment))
+    }
+
+    fn recover_household_town_file_inner(
+        &mut self,
+        path: &Path,
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut FoodAid,
+        legacy: Option<&[HouseholdEmploymentRow]>,
+    ) -> Result<Vec<Option<usize>>, HouseholdTownFileError> {
         let data = command_checkpoint::load(path).map_err(HouseholdTownFileError::Storage)?;
         if !data.receipts.is_empty() {
             return Err(HouseholdTownFileError::UnexpectedReceipts);
@@ -62,14 +88,18 @@ impl MobilityWorld {
             self.mobility().population().count(),
             bindings,
         )?;
-        self.restore_household_town_checkpoint(outlets, aid, &saved)
+        self.restore_household_town_with_employment(outlets, aid, &saved, legacy)
             .map_err(HouseholdTownFileError::Town)
     }
 }
 
-fn size(nested: usize, workplaces: usize) -> Result<usize, HouseholdTownFileError> {
+fn size(
+    nested: usize,
+    workplaces: usize,
+    employment: bool,
+) -> Result<usize, HouseholdTownFileError> {
     workplaces
-        .checked_mul(size_of::<u32>())
+        .checked_mul(size_of::<u32>() + if employment { 5 } else { 0 })
         .and_then(|n| n.checked_add(HEADER_SIZE))
         .and_then(|n| n.checked_add(nested))
         .filter(|&n| n <= command_checkpoint::STATE_LIMIT)
@@ -77,10 +107,17 @@ fn size(nested: usize, workplaces: usize) -> Result<usize, HouseholdTownFileErro
 }
 
 pub(super) fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, HouseholdTownFileError> {
-    size(0, saved.workplaces.len())?;
+    let employment = saved
+        .employment
+        .as_deref()
+        .filter(|rows| rows.len() == saved.workplaces.len())
+        .ok_or(HouseholdTownFileError::Town(
+            HouseholdTownError::MissingEmployment,
+        ))?;
+    size(0, saved.workplaces.len(), true)?;
     let nested =
         two_market_file::encode(&saved.markets).map_err(HouseholdTownFileError::Markets)?;
-    let len = size(nested.len(), saved.workplaces.len())?;
+    let len = size(nested.len(), saved.workplaces.len(), true)?;
     let mut out = Vec::with_capacity(len);
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&saved.version.to_le_bytes());
@@ -97,6 +134,10 @@ pub(super) fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, Househo
         };
         out.extend_from_slice(&code.to_le_bytes());
     }
+    for row in employment {
+        out.extend_from_slice(&row.id.to_le_bytes());
+        out.push(row.employer);
+    }
     Ok(out)
 }
 
@@ -107,14 +148,18 @@ pub(super) fn decode(
     outlets: [usize; 2],
 ) -> Result<HouseholdTownCheckpoint, HouseholdTownFileError> {
     use HouseholdTownFileError::{Format, Markets, Town};
-    let mut body = data.strip_prefix(MAGIC).ok_or(Format)?;
+    let (mut body, expected) = if let Some(body) = data.strip_prefix(MAGIC) {
+        (body, HOUSEHOLD_TOWN_CHECKPOINT_VERSION)
+    } else {
+        (data.strip_prefix(LEGACY_MAGIC).ok_or(Format)?, 1)
+    };
     let version = u16::from_le_bytes(read(&mut body)?);
-    if version != HOUSEHOLD_TOWN_CHECKPOINT_VERSION {
+    if version != expected {
         return Err(Town(HouseholdTownError::Version));
     }
     let nested_len = u32::from_le_bytes(read(&mut body)?) as usize;
     let count = u32::from_le_bytes(read(&mut body)?) as usize;
-    if count != population || data.len() != size(nested_len, count)? {
+    if count != population || data.len() != size(nested_len, count, version != 1)? {
         return Err(Format);
     }
     let (nested, mut tail) = body.split_at(nested_len);
@@ -129,11 +174,23 @@ pub(super) fn decode(
             return Err(Town(HouseholdTownError::Workplaces));
         }
     }
+    let employment = if version == 1 {
+        None
+    } else {
+        let mut rows = Vec::with_capacity(count);
+        for _ in 0..count {
+            let id = u32::from_le_bytes(read(&mut tail)?);
+            let [employer] = read(&mut tail)?;
+            rows.push(HouseholdEmploymentRow { id, employer });
+        }
+        Some(rows)
+    };
     let markets = two_market_file::decode(nested, places, population, outlets).map_err(Markets)?;
     Ok(HouseholdTownCheckpoint {
         version,
         markets,
         workplaces,
+        employment,
     })
 }
 

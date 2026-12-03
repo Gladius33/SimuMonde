@@ -11,12 +11,13 @@ mod scheduled;
 pub use scheduled::{
     ClinicWorld, DecisionFrame, HOUSEHOLD_MARKET_CHECKPOINT_VERSION,
     HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION,
-    HouseholdFoodService, HouseholdFoodVisit, HouseholdJobRelease, HouseholdJobReleaseError,
-    HouseholdMarketCheckpoint, HouseholdMarketCheckpointError, HouseholdMarketFileError,
-    HouseholdMarketOffer, HouseholdMarketOutlet, HouseholdMarketRow, HouseholdTownCapacityReport,
-    HouseholdTownCheckpoint, HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding,
-    HouseholdTownPayrollError, HouseholdTownPayrollFileError, HouseholdTownPayrollTick,
-    HouseholdTwoMarketCheckpoint, WorkplaceFileError,
+    HouseholdEmploymentRow, HouseholdFoodService, HouseholdFoodVisit, HouseholdJobRelease,
+    HouseholdJobReleaseError, HouseholdMarketCheckpoint, HouseholdMarketCheckpointError,
+    HouseholdMarketFileError, HouseholdMarketOffer, HouseholdMarketOutlet, HouseholdMarketRow,
+    HouseholdTownCapacityReport, HouseholdTownCheckpoint, HouseholdTownError,
+    HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
+    HouseholdTownPayrollFileError, HouseholdTownPayrollTick, HouseholdTwoMarketCheckpoint,
+    WorkplaceFileError,
 };
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,

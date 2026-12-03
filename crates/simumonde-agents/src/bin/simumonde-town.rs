@@ -158,6 +158,10 @@ mod town {
                     &town.aid,
                 )
                 .map_err(fail)?;
+            let employment = snapshot
+                .employment
+                .as_mut()
+                .ok_or("missing fixture employer rows")?;
             let primary = &mut snapshot.markets.primary;
             for (slot, (resident, visit)) in primary
                 .residents
@@ -172,6 +176,7 @@ mod town {
                 row.route_cursor = 0;
                 row.moving = false;
                 resident.job = if paid { [1, 0][slot] } else { [1, 3][slot] };
+                employment[slot].employer = resident.job;
                 resident.hunger = if paid { [86, 0][slot] } else { [80, 52][slot] };
                 resident.health = 100;
                 resident.energy = 60;

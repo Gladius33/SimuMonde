@@ -39,10 +39,12 @@ mod server {
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        let [checkpoint, port] = args.as_slice() else {
-            return Err(
-                "Usage: simumonde-navigation-http <demo-session-file> <loopback-port>".into(),
-            );
+        let (checkpoint, port, acceptance_page) = match args.as_slice() {
+            [checkpoint, port] => (checkpoint, port, false),
+            [checkpoint, port, flag] if flag == "--road-acceptance-page" => (checkpoint, port, true),
+            _ => return Err(
+                "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--road-acceptance-page]".into(),
+            ),
         };
         let port = port
             .to_str()
@@ -80,7 +82,12 @@ mod server {
                     stream: &mut stream,
                     until: Instant::now() + TIMEOUT,
                 };
-                let response = serve(BufReader::new(read), &address, &mut session);
+                let response = serve(
+                    BufReader::new(read),
+                    &address,
+                    &mut session,
+                    acceptance_page,
+                );
                 let _ = write_response(&mut stream, response);
             }
         }
@@ -115,6 +122,7 @@ mod server {
         mut io: impl Read,
         host: &str,
         session: &mut NavigationSession,
+        acceptance_page: bool,
     ) -> Result<(&'static str, Vec<u8>), Problem> {
         let mut header = Vec::new();
         while !header.ends_with(b"\r\n\r\n") {
@@ -209,6 +217,18 @@ mod server {
         }
 
         match (method, route) {
+            ("GET", "/road-acceptance" | "/road-acceptance?reopen")
+                if acceptance_page
+                    && length.unwrap_or_default() == 0
+                    && headers
+                        .get("sec-fetch-site")
+                        .is_none_or(|value| matches!(*value, "none" | "same-origin")) =>
+            {
+                Ok((
+                    "text/html; charset=utf-8",
+                    include_bytes!("support/road-acceptance.html").to_vec(),
+                ))
+            }
             ("GET", "/frame") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;
                 let mut frame = Vec::new();
@@ -353,9 +373,14 @@ mod server {
                 br#"{"error":"navigation operation failed"}"#,
             ),
         };
+        let extra = if media == "text/html; charset=utf-8" {
+            "Content-Security-Policy: frame-ancestors 'none'\r\nCache-Control: no-store\r\n"
+        } else {
+            ""
+        };
         write!(
             stream,
-            "HTTP/1.1 {status}\r\nContent-Type: {media}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            "HTTP/1.1 {status}\r\nContent-Type: {media}\r\nContent-Length: {}\r\nConnection: close\r\n{extra}\r\n",
             body.len()
         )?;
         stream.write_all(body)

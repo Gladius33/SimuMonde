@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ah2AfwBWKNVqJq4A9Za0hwcNZjieIEGI5jycni30W+Y='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Acceptation de la fermeture routière</title>
+<h1>Fermeture et réouverture routière</h1>
+<p>Routes fermées : <output id="closures"></output></p>
+<p>Trajet : <output id="route"></output></p>
+<output id="result" data-status="pending">En attente</output>
+<script>
+(async () => {
+    const element = id => document.getElementById(id);
+    const assert = (ok, message) => { if (!ok) throw Error(message); };
+    const equals = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+    async function read() {
+        const response = await fetch('/route/1/2', {cache: 'no-store'});
+        assert(response.ok, 'route read failed');
+        const info = await response.json();
+        element('closures').textContent = JSON.stringify(info.closed_edges);
+        element('route').textContent = info.route.join('→');
+        return info;
+    }
+    async function edit(body) {
+        const response = await fetch('/road', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/vnd.simumonde.road-command'},
+            body,
+        });
+        assert(response.ok, 'road command failed: ' + response.status);
+        return response.json();
+    }
+    function expect(closed) {
+        assert(element('closures').textContent === (closed ? '[[1,2]]' : '[]'), 'wrong closure DOM');
+        assert(element('route').textContent === (closed ? '1→6→7→2' : '1→2'), 'wrong route DOM');
+        return {closures: element('closures').textContent, route: element('route').textContent};
+    }
+    const reopen = location.search === '?reopen';
+    await read();
+    const before = expect(reopen);
+    const receipt = await edit(reopen ? 'browser-road-open-01 1 2 open' : 'browser-road-close-01 1 2 close');
+    assert(equals(receipt.edge, [1, 2]) && receipt.closed === !reopen && receipt.changed &&
+        receipt.world_tick === 0, 'wrong authoritative receipt');
+    await read();
+    const after = expect(!reopen);
+    let replay = null;
+    if (reopen) {
+        replay = await edit('browser-road-close-01 2 1 close');
+        await read();
+        assert(equals(expect(false), after), 'old close replay changed UI after reopen');
+    }
+    element('result').textContent = JSON.stringify({before, after, receipt, replay});
+    element('result').dataset.status = 'passed';
+})().catch(error => {
+    document.getElementById('result').textContent = String(error);
+    document.getElementById('result').dataset.status = 'failed';
+});
+</script>
+</html>

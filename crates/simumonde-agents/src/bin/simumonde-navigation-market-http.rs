@@ -1,0 +1,304 @@
+//! Loopback-only, single-writer transport for the native joined navigation and market demo.
+#[cfg(all(feature = "navigation", feature = "economy"))]
+fn main() -> std::process::ExitCode {
+    if let Err(error) = server::run() {
+        eprintln!("{error}");
+        return std::process::ExitCode::FAILURE;
+    }
+    std::process::ExitCode::SUCCESS
+}
+
+#[cfg(not(all(feature = "navigation", feature = "economy")))]
+fn main() -> std::process::ExitCode {
+    eprintln!("simumonde-navigation-market-http requires navigation and economy");
+    std::process::ExitCode::FAILURE
+}
+
+#[cfg(all(feature = "navigation", feature = "economy"))]
+mod server {
+    use simumonde_agents::food_queue::{
+        MarketAvailability, MarketBranch, MarketCashCycle, MarketOperatingState, MarketPeriodPolicy,
+    };
+    use simumonde_agents::navigation_market::NavigationMarketError;
+    use simumonde_agents::navigation_market::{
+        MarketAdvance, NavigationMarketSession, NavigationMarketSessionError,
+    };
+    use simumonde_agents::navigation_session::NavigationSetup;
+    use simumonde_core::command_receipts::ReceiptError;
+    use simumonde_core::command_transaction::{CommandError, CommandOutcome};
+    use std::collections::BTreeMap;
+    use std::io::{self, BufReader, Read, Write};
+    use std::net::{Ipv4Addr, TcpListener, TcpStream};
+    use std::path::Path;
+    use std::time::{Duration, Instant};
+
+    const HEADER_LIMIT: usize = 4096;
+    const BODY_LIMIT: usize = 256;
+    const TIMEOUT: Duration = Duration::from_secs(2);
+    const COMMAND_MEDIA: &str = "application/vnd.simumonde.navigation-market-command";
+    const POLICY: MarketPeriodPolicy = MarketPeriodPolicy {
+        cash: MarketCashCycle {
+            branch: MarketBranch::Central,
+            open: true,
+            connected: true,
+        },
+        staffing: MarketOperatingState {
+            east: MarketAvailability::Absent,
+            central: MarketAvailability::Open,
+        },
+    };
+
+    pub fn run() -> Result<(), String> {
+        let args: Vec<_> = std::env::args_os().skip(1).collect();
+        let [checkpoint, port] = args.as_slice() else {
+            return Err(
+                "Usage: simumonde-navigation-market-http <demo-session-file> <loopback-port>"
+                    .into(),
+            );
+        };
+        let port = port
+            .to_str()
+            .and_then(|s| s.parse::<u16>().ok())
+            .ok_or("invalid port")?;
+        let setup = NavigationSetup {
+            population: 3,
+            seed: 1,
+            places: vec![],
+        };
+        let mut session = NavigationMarketSession::open(Path::new(checkpoint), setup)
+            .map_err(|e| format!("cannot open joined navigation market session: {e:?}"))?;
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map_err(|e| e.to_string())?;
+        let address = listener
+            .local_addr()
+            .map_err(|e| e.to_string())?
+            .to_string();
+        writeln!(io::stdout().lock(), "{address}").map_err(|e| e.to_string())?;
+        for stream in listener.incoming() {
+            let mut stream = stream.map_err(|e| e.to_string())?;
+            if stream.set_write_timeout(Some(TIMEOUT)).is_ok() {
+                let read = Deadline {
+                    stream: &mut stream,
+                    until: Instant::now() + TIMEOUT,
+                };
+                let response = serve(BufReader::new(read), &address, &mut session);
+                let _ = write_response(&mut stream, response);
+            }
+        }
+        Ok(())
+    }
+
+    struct Deadline<'a> {
+        stream: &'a mut TcpStream,
+        until: Instant,
+    }
+
+    impl Read for Deadline<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            let remaining = self.until.saturating_duration_since(Instant::now());
+            if remaining.is_zero() {
+                return Err(io::Error::from(io::ErrorKind::TimedOut));
+            }
+            self.stream.set_read_timeout(Some(remaining))?;
+            self.stream.read(buf)
+        }
+    }
+
+    #[derive(Clone, Copy)]
+    enum Problem {
+        Invalid,
+        Missing,
+        Conflict,
+        Failure,
+    }
+
+    fn serve(
+        mut io: impl Read,
+        host: &str,
+        session: &mut NavigationMarketSession,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let mut header = Vec::new();
+        while !header.ends_with(b"\r\n\r\n") {
+            if header.len() == HEADER_LIMIT {
+                return Err(Problem::Invalid);
+            }
+            let mut byte = [0];
+            io.read_exact(&mut byte).map_err(|_| Problem::Invalid)?;
+            header.push(byte[0]);
+        }
+        let text =
+            std::str::from_utf8(&header[..header.len() - 4]).map_err(|_| Problem::Invalid)?;
+        let mut lines = text.split("\r\n");
+        let request = lines.next().ok_or(Problem::Invalid)?;
+        let mut parts = request.split(' ');
+        let (Some(method), Some(route), Some("HTTP/1.1"), None) =
+            (parts.next(), parts.next(), parts.next(), parts.next())
+        else {
+            return Err(Problem::Invalid);
+        };
+
+        let mut headers = BTreeMap::new();
+        for line in lines {
+            let (key, value) = line.split_once(':').ok_or(Problem::Invalid)?;
+            if key.is_empty()
+                || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                || !value
+                    .bytes()
+                    .all(|b| b == b'\t' || (0x20..=0x7e).contains(&b))
+            {
+                return Err(Problem::Invalid);
+            }
+            if headers
+                .insert(key.to_ascii_lowercase(), value.trim_ascii())
+                .is_some()
+            {
+                return Err(Problem::Invalid);
+            }
+        }
+        if headers.get("host") != Some(&host)
+            || headers
+                .get("origin")
+                .is_some_and(|origin| *origin != format!("http://{host}"))
+            || ["transfer-encoding", "expect", "upgrade"]
+                .iter()
+                .any(|key| headers.contains_key(*key))
+        {
+            return Err(Problem::Invalid);
+        }
+        let length = headers
+            .get("content-length")
+            .map(|value| {
+                if value.is_empty() || !value.bytes().all(|b| b.is_ascii_digit()) {
+                    return Err(Problem::Invalid);
+                }
+                value.parse::<usize>().map_err(|_| Problem::Invalid)
+            })
+            .transpose()?;
+
+        match (method, route) {
+            ("GET", "/status") if length.unwrap_or_default() == 0 => {
+                let snapshot = session.checkpoint().map_err(|_| Problem::Failure)?;
+                let nav = snapshot.navigation;
+                let first = nav.agents.first().ok_or(Problem::Failure)?;
+                let market = snapshot.market.state;
+                let data = format!(
+                    concat!(
+                        r#"{{"simulation_second":{},"tick":{},"agent":{{"id":{},"x":{},"y":{},"moving":{}}},"#,
+                        r#""market":{{"period":{},"cash":{},"supplier_cash":{},"wallets":{:?},"wages_paid":{}}}}}"#,
+                    ),
+                    nav.time as u64,
+                    nav.tick,
+                    first.id,
+                    first.position[0],
+                    first.position[1],
+                    first.moving,
+                    market.clock.last_period(),
+                    market.market.cash,
+                    market.supplier.cash,
+                    market.wallets,
+                    market.debtor.account.wages_paid,
+                );
+                Ok(("application/json", data.into_bytes()))
+            }
+            ("GET", "/status") => Err(Problem::Invalid),
+            ("POST", "/advance") => {
+                if headers.get("content-type") != Some(&COMMAND_MEDIA) {
+                    return Err(Problem::Invalid);
+                }
+                let length = length
+                    .filter(|n| (1..=BODY_LIMIT).contains(n))
+                    .ok_or(Problem::Invalid)?;
+                let mut body = [0; BODY_LIMIT];
+                io.read_exact(&mut body[..length])
+                    .map_err(|_| Problem::Invalid)?;
+                let body = std::str::from_utf8(&body[..length]).map_err(|_| Problem::Invalid)?;
+                let mut fields = body.split_ascii_whitespace();
+                let (Some(key), Some(time), slot, None) =
+                    (fields.next(), fields.next(), fields.next(), fields.next())
+                else {
+                    return Err(Problem::Invalid);
+                };
+                let now_seconds = parse::<u32>(time).ok_or(Problem::Invalid)?.into();
+                let slots = slot
+                    .map(|value| parse::<u16>(value).ok_or(Problem::Invalid))
+                    .transpose()?
+                    .map(|slot| [usize::from(slot)]);
+                let cmd = MarketAdvance {
+                    now_seconds,
+                    policy: POLICY,
+                    closing_slots: slots.as_ref().map_or(&[], |values| values.as_slice()),
+                };
+                match session.submit(key, cmd) {
+                    Ok(CommandOutcome::Applied(result) | CommandOutcome::Replayed(result)) => {
+                        let number = |value: Option<u64>| {
+                            value.map_or_else(|| "null".to_owned(), |v| v.to_string())
+                        };
+                        let data = format!(
+                            r#"{{"advanced":{},"simulation_second":{},"navigation_tick":{},"payroll_wages":{},"procurement_quantity":{}}}"#,
+                            result.advanced,
+                            result.simulation_second,
+                            result.navigation_tick,
+                            number(result.payroll_wages),
+                            number(result.procurement_quantity),
+                        );
+                        Ok(("application/json", data.into_bytes()))
+                    }
+                    Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
+                        Err(Problem::Conflict)
+                    }
+                    Err(CommandError::Receipt(ReceiptError::InvalidKey))
+                    | Err(CommandError::Apply(NavigationMarketSessionError::InvalidInput))
+                    | Err(CommandError::Apply(NavigationMarketSessionError::Advance(
+                        NavigationMarketError::Configuration
+                        | NavigationMarketError::Time
+                        | NavigationMarketError::Market(_),
+                    ))) => Err(Problem::Invalid),
+                    Err(_) => Err(Problem::Failure),
+                }
+            }
+            _ => Err(Problem::Missing),
+        }
+    }
+
+    fn parse<T: std::str::FromStr>(input: &str) -> Option<T> {
+        input
+            .bytes()
+            .all(|b| b.is_ascii_digit())
+            .then(|| input.parse().ok())
+            .flatten()
+    }
+
+    fn write_response(
+        stream: &mut TcpStream,
+        result: Result<(&str, Vec<u8>), Problem>,
+    ) -> io::Result<()> {
+        let (status, media, body): (&str, &str, &[u8]) = match &result {
+            Ok((media, body)) => ("200 OK", media, body),
+            Err(Problem::Invalid) => (
+                "400 Bad Request",
+                "application/json",
+                br#"{"error":"invalid navigation request"}"#,
+            ),
+            Err(Problem::Missing) => (
+                "404 Not Found",
+                "application/json",
+                br#"{"error":"not found"}"#,
+            ),
+            Err(Problem::Conflict) => (
+                "409 Conflict",
+                "application/json",
+                br#"{"error":"receipt conflict"}"#,
+            ),
+            Err(Problem::Failure) => (
+                "500 Internal Server Error",
+                "application/json",
+                br#"{"error":"navigation operation failed"}"#,
+            ),
+        };
+        write!(
+            stream,
+            "HTTP/1.1 {status}\r\nContent-Type: {media}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            body.len()
+        )?;
+        stream.write_all(body)
+    }
+}

@@ -1,0 +1,36 @@
+# Native joined navigation and market HTTP demo
+
+The service runs the receipt-backed **navigation and payroll** slice directly
+in Rust, using the same checkpoint as the native combined CLI. It is separate
+from the older clock and navigation HTTP binaries:
+
+```text
+cargo build --locked -p simumonde-agents --features navigation,economy --bins
+target/debug/simumonde-navigation-market session-init demo.receipts
+target/debug/simumonde-navigation-market-http demo.receipts 8251
+```
+
+On Windows use the `.exe` binaries. The process announces its IPv4 loopback
+address; port `0` selects an ephemeral port. In a separate terminal:
+
+```text
+curl http://127.0.0.1:8251/status
+curl -H "Content-Type: application/vnd.simumonde.navigation-market-command" --data "joined-http-test-01 29100" http://127.0.0.1:8251/advance
+```
+
+The status JSON shows position, tick, simulation time, market phase, cash,
+and payroll. The request body is a receipt key, target simulation second,
+and optionally one closure slot. The next second advances both domains:
+at 29,100 the fixture moves the agent and pays seven units. An exact replay
+returns the original JSON receipt even after later movement; a changed
+input for the same retained key returns HTTP 409.
+
+The service requires its exact literal loopback Host, and if Origin is
+present it must match that exact HTTP origin. It has no CORS, authentication,
+TLS, browser UI or multi-writer protection. Use one process writing to the
+checkpoint at a time; stop the server before standalone CLI writes. This
+is one fixed native slice, not a World save, legacy endpoint, V1 release or
+a power-loss recovery guarantee. Do not expose it through a proxy or port
+forwarding.
+
+Acceptance: `cargo test --locked -p simumonde-agents --features navigation,economy --test navigation_market_http`.

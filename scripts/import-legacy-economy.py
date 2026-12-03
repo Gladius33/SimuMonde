@@ -203,18 +203,99 @@ def continuation(doc, base, *, regional=False):
 
 
 
+def joined_town(doc, regional):
+    # This intersection is intentionally narrow: vanilla Central with no
+    # historical queues/overrides that the joined native file cannot own.
+    if (doc["modName"] != "" or doc["activeMod"] is not None
+            or type(doc["speed"]) is not int or doc["speed"] != 1):
+        raise ValueError("joined import requires the unmodified v0.4.126 layout and speed 1")
+    for key in ("admissionWaiting", "serviceWaiting", "capacityOverrides"):
+        if sequence(doc[key], key, 100_000):
+            raise ValueError(f"joined import does not translate {key}")
+    arrays = obj(doc["arrays"], "arrays")
+    if any(value != 0 for value in arrays["workSeconds"]):
+        raise ValueError("joined native file cannot carry live ordinary work residuals")
+    count = uint(doc["capacity"], "capacity")
+
+    def column(name, length=count):
+        values = sequence(arrays[name], f"arrays.{name}", length)
+        if len(values) != length:
+            raise ValueError(f"arrays.{name} length differs from the roster")
+        return values
+
+    def finite(value, lower, upper, field, exact32=False):
+        if type(value) not in (int, float) or not lower <= value <= upper:
+            raise ValueError(f"invalid {field}")
+        if exact32 and struct.unpack("<f", struct.pack("<f", value))[0] != value:
+            raise ValueError(f"{field} is not an exact legacy Float32")
+        return value
+
+    weather = {"clair": 0, "nuageux": 1, "pluie": 2}
+    if doc["weather"] not in weather or type(doc["paused"]) is not bool:
+        raise ValueError("invalid legacy weather or pause flag")
+    seed = uint(doc["seed"], "seed")
+    if not 0 < seed <= 0xffffffff:
+        raise ValueError("invalid legacy RNG state")
+    bonds = sequence(doc["householdTrust"], "householdTrust", (count + 1) // 2)
+    if len(bonds) != (count + 1) // 2 or any(uint(x, "householdTrust") > 100 for x in bonds):
+        raise ValueError("invalid legacy household bonds")
+    spent = uint(doc["foodAidSpent"], "foodAidSpent")
+    if spent > 120:
+        raise ValueError("invalid legacy food aid envelope")
+    out = bytearray(b"SMEV3T01")
+    out.extend(struct.pack("<I", len(regional)))
+    out.extend(regional)
+    out.extend(struct.pack("<QQIddBBQQ",
+        uint(doc["time"], "time"), uint(doc["tickCount"], "tickCount"), seed,
+        finite(doc["playerX"], 0, 2400, "playerX"),
+        finite(doc["playerY"], 0, 1600, "playerY"),
+        weather[doc["weather"]], doc["paused"], spent,
+        uint(doc["householdTransfers"], "householdTransfers")))
+    out.extend(bonds)
+    geometry = [column(name) for name in ("x", "y", "goalX", "goalY", "homeX", "homeY")]
+    accrual = [column(name) for name in ("hungerAcc", "energyAcc", "socialAcc")]
+    clock = [column(name) for name in ("lastUpdate", "nextDecision")]
+    small = [column(name) for name in
+             ("jobs", "health", "energy", "hunger", "social", "activity", "state", "routeCount", "routeCursor")]
+    ids = column("agentIds")
+    nodes = column("routeNodes", 12 * count)
+    for slot in range(count):
+        person = uint(ids[slot], "arrays.agentIds")
+        if person != slot + 1:
+            raise ValueError("resident IDs must match the native receiving roster")
+        axes = [finite(col[slot], 0, 2400 if i % 2 == 0 else 1600, "geometry", True)
+                for i, col in enumerate(geometry)]
+        residuals = [finite(col[slot], -1, 1, "resident remainder", True) for col in accrual]
+        times = [finite(col[slot], 0, MAX_SAFE, "resident time") for col in clock]
+        flags = [uint(col[slot], "resident field") for col in small]
+        if (flags[0] > 4 or any(value > 100 for value in flags[1:5])
+                or flags[5] not in (0, 1, 3, 4, 5, 6) or flags[6] > 1
+                or any(value > 255 for value in flags[7:])):
+            raise ValueError("unsupported resident meter, activity or route code")
+        path = [uint(node, "routeNodes") for node in nodes[12 * slot:12 * (slot + 1)]]
+        if any(node > 255 for node in path):
+            raise ValueError("invalid route node")
+        out.extend(struct.pack("<I9f2d9B12B", person, *axes, *residuals, *times, *flags, *path))
+    return out
+
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Read a v3 JSON save and print its validated Rust economy projection; "
                     "not a World migration. The input is never modified.",
         epilog="Build the engine with: cargo build --locked -p simumonde-agents "
-               "--features economy,navigation --bin simumonde-legacy-economy-import",
+               "--features legacy-full --bin simumonde-legacy-economy-import",
     )
     parser.add_argument("save", type=Path, help="legacy JSON (≤16 MiB), or native input for --advance-east")
     parser.add_argument("--engine", type=Path, required=True, help="path to the compiled Rust importer")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--seed-east", type=Path, metavar="NEW", help="create a fresh East native checkpoint")
     modes.add_argument("--advance-east", type=Path, metavar="NEW", help="advance an East checkpoint into a new file")
+    modes.add_argument("--seed-regional-town", type=Path, metavar="NEW",
+                       help="seed a joined historical Central town checkpoint")
+    parser.add_argument("--known-layout", choices=("v0.4.126-central",),
+                        help="confirm the original unmodified Central layout for a joined seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
     modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
     parser.add_argument("--fresh-local-counters", action="store_true",
@@ -227,8 +308,10 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
-    if bool(options.seed_regional) != options.fresh_local_counters:
-        parser.error("--fresh-local-counters is required only with --seed-regional")
+    if bool(options.seed_regional or options.seed_regional_town) != options.fresh_local_counters:
+        parser.error("--fresh-local-counters is required only with a regional seed")
+    if bool(options.seed_regional_town) != bool(options.known_layout):
+        parser.error("--seed-regional-town requires --known-layout v0.4.126-central")
     if options.advance_regional:
         if (options.at is None or not 0 <= options.at <= MAX_SAFE or options.clinic is None
                 or options.central != "open" or options.route or options.east or options.close_slot):
@@ -265,6 +348,10 @@ def main():
         if options.seed_east:
             return subprocess.run([engine, "seed-east", str(options.seed_east)],
                                   input=continuation(document, frame), check=False).returncode
+        if options.seed_regional_town:
+            return subprocess.run([engine, "seed-regional-town", str(options.seed_regional_town)],
+                                  input=joined_town(document, continuation(document, frame, regional=True)),
+                                  check=False).returncode
         if options.seed_regional:
             return subprocess.run([engine, "seed-regional", str(options.seed_regional)],
                                   input=continuation(document, frame, regional=True), check=False).returncode

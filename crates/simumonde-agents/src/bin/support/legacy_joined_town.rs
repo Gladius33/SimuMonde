@@ -1,0 +1,196 @@
+use super::{
+    east::publish_new,
+    importer::{number, read, stdin_bytes},
+    regional,
+};
+use simumonde_agents::{
+    MAX_AGENTS, ROUTE_CAP,
+    food_queue::{FoodAid, FoodQueue},
+    mobility::{
+        HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HouseholdFoodService, HouseholdMarketCheckpoint,
+        HouseholdMarketRow, HouseholdVisitRow, MobilityWorld, RegionalHouseholdLink, Weather,
+    },
+    occupancy::Rectangle,
+    road::RoadNetwork,
+};
+use std::ffi::OsString;
+use std::path::Path;
+
+const MAGIC: &[u8; 8] = b"SMEV3T01";
+const FIXED: usize = MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8;
+const ROW: usize = 4 + 9 * 4 + 2 * 8 + 9 + ROUTE_CAP;
+const MAX: usize = FIXED + regional::MAX + MAX_AGENTS * (ROW + 1);
+const CENTRAL: Rectangle = Rectangle {
+    x: 830.0,
+    y: 850.0,
+    width: 190.0,
+    height: 120.0,
+};
+const CENTRAL_CAPACITY: u32 = 5700; // measured from unmodified v0.4.126 place catalogue
+
+pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
+    if args.len() != 2 {
+        return Err("use --seed-regional-town via the legacy JSON frontend".into());
+    }
+    let bytes = stdin_bytes(MAX)?;
+    let (town, link) = import(&bytes)?;
+    publish_new(Path::new(&args[1]), |path| {
+        link.save_file(&town, path).map_err(|e| format!("{e:?}"))
+    })?;
+    println!(
+        concat!(
+            "{{\"scope\":\"native-regional-town\",\"action\":\"seed-fresh-local\",",
+            "\"central_building\":0,\"central_capacity\":{},\"population\":{},",
+            "\"tick\":{},\"time\":{},\"treasury\":{}}}"
+        ),
+        CENTRAL_CAPACITY,
+        town.mobility().population().count(),
+        town.tick(),
+        town.time(),
+        link.economy().public.treasury
+    );
+    Ok(())
+}
+
+fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
+    let bad = "invalid or unsupported native joined legacy slice";
+    let mut bytes = frame.strip_prefix(MAGIC).ok_or(bad)?;
+    let length = usize::try_from(u32::from_le_bytes(read(&mut bytes)?)).map_err(|_| bad)?;
+    if length > regional::MAX {
+        return Err(bad.into());
+    }
+    let (regional_bytes, mut rows) = bytes.split_at_checked(length).ok_or(bad)?;
+    let economy = regional::import(regional_bytes)?;
+    let state = economy.checkpoint();
+    let count = state.market.state.wallets.len();
+    let time = number(&mut rows)?;
+    let tick = number(&mut rows)?;
+    let rng = u32::from_le_bytes(read(&mut rows)?);
+    let observer = [
+        f64::from_le_bytes(read(&mut rows)?),
+        f64::from_le_bytes(read(&mut rows)?),
+    ];
+    let [weather, paused] = read::<2>(&mut rows)?;
+    let weather = [Weather::Clear, Weather::Cloudy, Weather::Rain]
+        .get(usize::from(weather))
+        .copied()
+        .ok_or(bad)?;
+    let [food_spent, household_transfers] = [number(&mut rows)?, number(&mut rows)?];
+    let bonds = count.div_ceil(2);
+    if rows.len() != bonds + count * ROW || paused > 1 || rng == 0 || time > 9_007_199_254_740_991 {
+        return Err(bad.into());
+    }
+    let (household_bonds, mut rows) = rows.split_at(bonds);
+    let mut town = MobilityWorld::new(
+        count,
+        rng,
+        RoadNetwork::default(),
+        &[(CENTRAL, CENTRAL_CAPACITY)],
+    )
+    .map_err(|e| format!("cannot construct known Central layout: {e:?}"))?;
+    let mut visits = town.household_visit_checkpoint();
+    visits.captured_tick = tick;
+    visits.captured_time = time as f64;
+    visits.weather = weather;
+    visits.decision_rng = rng;
+    visits.household_bonds.copy_from_slice(household_bonds);
+    visits.navigation.time = time as f64;
+    visits.navigation.tick = tick;
+    visits.navigation.paused = paused != 0;
+    visits.navigation.observer = observer;
+    visits.navigation.infrastructure.0 = state.supply.closures;
+    let mut residents = Vec::with_capacity(count);
+    let supported_roster = town.mobility().population().employer();
+    for (slot, &employer) in supported_roster.iter().enumerate() {
+        let id = u32::from_le_bytes(read(&mut rows)?);
+        let mut f32s = || -> Result<f32, &'static str> { Ok(f32::from_le_bytes(read(&mut rows)?)) };
+        let position = [f32s()?, f32s()?];
+        let goal = [f32s()?, f32s()?];
+        let home = [f32s()?, f32s()?];
+        let (hunger_remainder, energy_remainder, social_remainder) = (f32s()?, f32s()?, f32s()?);
+        let last_update = f64::from_le_bytes(read(&mut rows)?);
+        let next_decision = f64::from_le_bytes(read(&mut rows)?);
+        let [
+            job,
+            health,
+            energy,
+            hunger,
+            social,
+            activity,
+            moving,
+            route_count,
+            route_cursor,
+        ] = read::<9>(&mut rows)?;
+        let route_nodes = read::<ROUTE_CAP>(&mut rows)?;
+        // This narrow receiver does not invent an employment binding for a
+        // changed roster: reject unless historic job equals the supported
+        // native receiver's employer slot. The regional join checks owners.
+        if job != employer || moving > 1 {
+            return Err(
+                "changed employment or unknown movement flag requires an explicit future adapter"
+                    .into(),
+            );
+        }
+        let nav = &mut visits.navigation.agents[slot];
+        nav.id = id;
+        nav.position = position;
+        nav.goal = goal;
+        nav.last_update = last_update;
+        nav.moving = moving != 0;
+        nav.route_count = route_count;
+        nav.route_cursor = route_cursor;
+        nav.route_nodes = route_nodes;
+        visits.visits[slot] = HouseholdVisitRow {
+            id,
+            home,
+            social,
+            social_remainder,
+            next_decision,
+            activity,
+        };
+        residents.push(HouseholdMarketRow {
+            id,
+            wallet: state.market.state.wallets[slot],
+            hunger,
+            energy,
+            health,
+            job,
+            hunger_remainder,
+            energy_remainder,
+        });
+    }
+    let market = state.market.state.market;
+    let aid = FoodAid {
+        treasury: state.public.treasury,
+        spent: food_spent,
+        household_transfers,
+    };
+    let saved = HouseholdMarketCheckpoint {
+        version: HOUSEHOLD_MARKET_CHECKPOINT_VERSION,
+        building: 0,
+        visits,
+        residents,
+        waiting: Vec::new(),
+        market,
+        aid,
+    };
+    // These are temporary GDP-free views for the existing verified resident
+    // restore. The finished link owns the only spendable market/treasury.
+    let mut market_view = market;
+    let mut aid_view = aid;
+    let mut queue_view = FoodQueue::default();
+    town.restore_household_market_checkpoint(
+        HouseholdFoodService {
+            building: 0,
+            queue: &mut queue_view,
+            market: &mut market_view,
+            aid: &mut aid_view,
+        },
+        &saved,
+    )
+    .map_err(|e| format!("legacy resident projection rejected: {e:?}"))?;
+    let ids = town.mobility().population().agent_ids();
+    let link = RegionalHouseholdLink::bind(&town, economy, ids, 0, food_spent, household_transfers)
+        .map_err(|e| format!("regional and resident projections disagree: {e:?}"))?;
+    Ok((town, link))
+}

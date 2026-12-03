@@ -54,7 +54,10 @@ pub use town_household::{
 #[path = "regional_economy.rs"]
 mod regional_economy;
 #[cfg(feature = "legacy-full")]
-pub use regional_economy::{RegionalHouseholdError, RegionalHouseholdLink, RegionalHouseholdTick};
+pub use regional_economy::{
+    RegionalHouseholdError, RegionalHouseholdFileError, RegionalHouseholdLink,
+    RegionalHouseholdTick,
+};
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;

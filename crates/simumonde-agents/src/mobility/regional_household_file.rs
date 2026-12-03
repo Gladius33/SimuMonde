@@ -1,0 +1,463 @@
+//! Joined Central-region and resident continuation; one wallet/cash owner.
+
+use super::super::{
+    HouseholdVisitCheckpoint, HouseholdVisitError, HouseholdVisitFileError, visit_checkpoint,
+};
+use super::{
+    Firm, FoodQueue, MAX_SAFE, MarketBranch, MobilityWorld, RegionalEssentialCheckpoint,
+    RegionalEssentialFile, RegionalHouseholdError, RegionalHouseholdLink, integer_time,
+};
+use crate::food_queue::fiscal::FiscalFileError;
+use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+use std::path::Path;
+
+const MAGIC: &[u8; 8] = b"SMRHHF01";
+const HEADER_SIZE: usize = MAGIC.len() + 5 * 4 + 2 * 8;
+const RESIDENT_SIZE: usize = 4 + 2 * 4;
+const WAIT_SIZE: usize = 4 + 8;
+
+#[derive(Debug)]
+pub enum RegionalHouseholdFileError {
+    Storage(command_checkpoint::CheckpointError),
+    Regional(FiscalFileError),
+    Visit(HouseholdVisitFileError),
+    Restore(HouseholdVisitError),
+    Link(RegionalHouseholdError),
+    UnsupportedWork,
+    Format,
+    TooLarge,
+    UnexpectedReceipts,
+}
+
+impl RegionalHouseholdLink {
+    /// Save a single joined Central owner. Only the regional state carries
+    /// wallets, balances and roster; the associated resident payload carries
+    /// the movement/social state, ordered job codes, gameplay needs and FIFO.
+    /// No alternate market, independent work accrual or external frame inputs.
+    pub fn save_file(
+        &self,
+        world: &MobilityWorld,
+        path: &Path,
+    ) -> Result<(), RegionalHouseholdFileError> {
+        use RegionalHouseholdFileError::{Format, Link, Regional, Storage, UnsupportedWork, Visit};
+        self.validate(world).map_err(Link)?;
+        let p = world.mobility.population();
+        if p.work_seconds().iter().any(|&credit| credit != 0.0) {
+            return Err(UnsupportedWork);
+        }
+        let count = p.count();
+        let waiting = self.queue.waiting().len();
+        let rows: Vec<_> = (0..count)
+            .map(|slot| ResidentRow {
+                job: p.jobs[slot],
+                meters: [p.health[slot], p.energy[slot], p.hunger[slot]],
+                remainders: [p.energy_acc[slot], p.hunger_acc[slot]],
+            })
+            .collect();
+        if rows.iter().any(|row| !row.valid()) || waiting > count {
+            return Err(Format);
+        }
+        let waiting: Vec<_> = self
+            .queue
+            .waiting()
+            .iter()
+            .map(|(&slot, &at)| (slot, at))
+            .collect();
+        stage_queue(count, world.time(), &waiting)?;
+        size(0, 0, count, waiting.len())?;
+        let regional = self.economy.state_bytes().map_err(Regional)?;
+        let visit =
+            visit_checkpoint::file::encode(&world.household_visit_checkpoint()).map_err(Visit)?;
+        let mut bytes =
+            Vec::with_capacity(size(regional.len(), visit.len(), count, waiting.len())?);
+        bytes.extend_from_slice(MAGIC);
+        for value in [
+            self.building,
+            regional.len(),
+            visit.len(),
+            count,
+            waiting.len(),
+        ] {
+            put_count(&mut bytes, value)?;
+        }
+        bytes.extend_from_slice(&self.food_spent.to_le_bytes());
+        bytes.extend_from_slice(&self.household_transfers.to_le_bytes());
+        bytes.extend_from_slice(&regional);
+        bytes.extend_from_slice(&visit);
+        for row in rows {
+            bytes.push(row.job);
+            bytes.extend_from_slice(&row.meters);
+            for remainder in row.remainders {
+                bytes.extend_from_slice(&remainder.to_le_bytes());
+            }
+        }
+        for (slot, at) in waiting {
+            put_count(&mut bytes, slot)?;
+            bytes.extend_from_slice(&at.to_le_bytes());
+        }
+        command_checkpoint::save(path, &bytes, &CommandReceipts::default()).map_err(Storage)
+    }
+
+    /// Reopen into the receiving resident owner with matching IDs/layout and
+    /// explicit Central building index. All late queue/regional/roster data is
+    /// checked before replacing either owner. This is not a historical World save.
+    pub fn open_file(
+        world: &mut MobilityWorld,
+        path: &Path,
+        central_building: usize,
+    ) -> Result<Self, RegionalHouseholdFileError> {
+        use RegionalHouseholdFileError::{
+            Format, Link, Regional, Restore, Storage, UnexpectedReceipts, Visit,
+        };
+        let data = command_checkpoint::load(path).map_err(Storage)?;
+        if !data.receipts.is_empty() {
+            return Err(UnexpectedReceipts);
+        }
+        let mut body = data.state.strip_prefix(MAGIC).ok_or(Format)?;
+        let building = count_field(&mut body)?;
+        let regional_len = count_field(&mut body)?;
+        let visit_len = count_field(&mut body)?;
+        let count = count_field(&mut body)?;
+        let waits = count_field(&mut body)?;
+        let food_spent = u64::from_le_bytes(read(&mut body)?);
+        let household_transfers = u64::from_le_bytes(read(&mut body)?);
+        let places = world.mobility.occupancy.configured_places().len();
+        if building != central_building
+            || building >= places
+            || count != world.mobility.population().count()
+            || waits > count
+            || food_spent > 120
+            || household_transfers > MAX_SAFE
+            || data.state.len() != size(regional_len, visit_len, count, waits)?
+        {
+            return Err(Format);
+        }
+        let (regional_bytes, rest) = body.split_at(regional_len);
+        let (visit_bytes, mut tail) = rest.split_at(visit_len);
+        let mut residents = Vec::with_capacity(count);
+        for _ in 0..count {
+            let [job, health, energy, hunger] = read(&mut tail)?;
+            let row = ResidentRow {
+                job,
+                meters: [health, energy, hunger],
+                remainders: [
+                    f32::from_le_bytes(read(&mut tail)?),
+                    f32::from_le_bytes(read(&mut tail)?),
+                ],
+            };
+            if !row.valid() {
+                return Err(Format);
+            }
+            residents.push(row);
+        }
+        let mut waiting = Vec::with_capacity(waits);
+        for _ in 0..waits {
+            waiting.push((
+                count_field(&mut tail)?,
+                f64::from_le_bytes(read(&mut tail)?),
+            ));
+        }
+        let saved = visit_checkpoint::file::decode(visit_bytes, places, count).map_err(Visit)?;
+        let queue = stage_queue(count, saved.captured_time, &waiting)?;
+        let economy = RegionalEssentialFile::from_state_bytes(regional_bytes).map_err(Regional)?;
+        let region = economy.checkpoint();
+        validate_join(
+            &saved,
+            &region,
+            &residents,
+            building,
+            economy.observed_seconds(),
+        )
+        .map_err(Link)?;
+        world
+            .restore_household_visit_checkpoint(&saved)
+            .map_err(Restore)?;
+        let p = &mut world.mobility.population;
+        for (slot, row) in residents.into_iter().enumerate() {
+            p.jobs[slot] = row.job;
+            // Supported Central scope has exact job-employer identity (no
+            // east assignments). This was cross-checked against the saved roster.
+            p.employer[slot] = row.job;
+            [p.health[slot], p.energy[slot], p.hunger[slot]] = row.meters;
+            [p.energy_acc[slot], p.hunger_acc[slot]] = row.remainders;
+        }
+        p.work_seconds.fill(0.0);
+        p.wallet.copy_from_slice(&region.market.state.wallets);
+        Ok(Self {
+            economy,
+            residents: p.agent_ids().to_vec(),
+            building,
+            queue,
+            food_spent,
+            household_transfers,
+        })
+    }
+
+    /// Replace an existing link and mobility owner together.
+    pub fn restore_file(
+        &mut self,
+        world: &mut MobilityWorld,
+        path: &Path,
+    ) -> Result<(), RegionalHouseholdFileError> {
+        *self = Self::open_file(world, path, self.building)?;
+        Ok(())
+    }
+}
+
+struct ResidentRow {
+    job: u8,
+    meters: [u8; 3],
+    remainders: [f32; 2],
+}
+
+impl ResidentRow {
+    fn valid(&self) -> bool {
+        self.job <= 4
+            && self.meters.iter().all(|&value| value <= 100)
+            && self
+                .remainders
+                .iter()
+                .all(|value| (0.0..1.0).contains(&value.abs()))
+    }
+
+    fn firm(&self) -> Option<Firm> {
+        match self.job {
+            1 | 4 => Some(Firm::Farm),
+            2 => Some(Firm::Clinic),
+            3 => Some(Firm::Market),
+            _ => None,
+        }
+    }
+}
+
+fn validate_join(
+    visit: &HouseholdVisitCheckpoint,
+    region: &RegionalEssentialCheckpoint,
+    rows: &[ResidentRow],
+    building: usize,
+    observed: u64,
+) -> Result<(), RegionalHouseholdError> {
+    let market = &region.market.state;
+    let nav = &visit.navigation;
+    let (_, default) = nav
+        .configured_places
+        .get(building)
+        .ok_or(RegionalHouseholdError::Alignment)?;
+    let capacity = nav
+        .infrastructure
+        .1
+        .capacity_overrides
+        .iter()
+        .find_map(|&(id, capacity)| (id == building).then_some(capacity))
+        .unwrap_or(*default);
+    if region.supply.branch != MarketBranch::Central
+        || region.other_market.is_some()
+        || market.debtor.liquidating
+        || market.wallets.len() != rows.len()
+        || market.assignments.len() != rows.len()
+        || observed != integer_time(visit.captured_time)?
+        || region.supply.closures != nav.infrastructure.0
+        || capacity == 0
+        || !rows
+            .iter()
+            .zip(&market.assignments)
+            .all(|(row, assignment)| row.firm() == *assignment)
+    {
+        return Err(RegionalHouseholdError::Alignment);
+    }
+    Ok(())
+}
+
+fn stage_queue(
+    count: usize,
+    time: f64,
+    waiting: &[(usize, f64)],
+) -> Result<FoodQueue, RegionalHouseholdFileError> {
+    if waiting.windows(2).any(|p| p[0].0 >= p[1].0) {
+        return Err(RegionalHouseholdFileError::Format);
+    }
+    let mut queue = FoodQueue::default();
+    queue
+        .restore_waiting(count, time, waiting)
+        .map_err(|_| RegionalHouseholdFileError::Format)?;
+    Ok(queue)
+}
+
+fn size(
+    region: usize,
+    visit: usize,
+    count: usize,
+    waits: usize,
+) -> Result<usize, RegionalHouseholdFileError> {
+    count
+        .checked_mul(RESIDENT_SIZE)
+        .and_then(|n| n.checked_add(waits.checked_mul(WAIT_SIZE)?))
+        .and_then(|n| n.checked_add(HEADER_SIZE))
+        .and_then(|n| n.checked_add(region))
+        .and_then(|n| n.checked_add(visit))
+        .filter(|&n| n <= command_checkpoint::STATE_LIMIT)
+        .ok_or(RegionalHouseholdFileError::TooLarge)
+}
+
+fn put_count(bytes: &mut Vec<u8>, value: usize) -> Result<(), RegionalHouseholdFileError> {
+    bytes.extend_from_slice(
+        &u32::try_from(value)
+            .map_err(|_| RegionalHouseholdFileError::TooLarge)?
+            .to_le_bytes(),
+    );
+    Ok(())
+}
+fn count_field(bytes: &mut &[u8]) -> Result<usize, RegionalHouseholdFileError> {
+    Ok(u32::from_le_bytes(read(bytes)?) as usize)
+}
+fn read<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], RegionalHouseholdFileError> {
+    let (value, rest) = bytes
+        .split_first_chunk()
+        .ok_or(RegionalHouseholdFileError::Format)?;
+    *bytes = rest;
+    Ok(*value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::tests::{FRAME, fixture};
+    use super::*;
+    use crate::food_queue::fiscal::RegionalEssentialAdvance;
+    use crate::mobility::Rectangle;
+    use crate::road::RoadNetwork;
+
+    struct TempDir(std::path::PathBuf);
+
+    impl TempDir {
+        fn new() -> Self {
+            let time = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let dir = std::env::temp_dir().join(format!(
+                "simumonde-region-household-{}-{time}",
+                std::process::id()
+            ));
+            std::fs::create_dir(&dir).unwrap();
+            Self(dir)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn actual_central_arrival_observes_post_restart_procurement_and_payroll_once() {
+        let (mut original, mut link) = fixture();
+        original.mobility.population.x[0] = 829.5;
+        let first = link
+            .step(&mut original, 0.5 / 12.0, 1.0, &[FRAME; 2], true)
+            .unwrap();
+        assert_eq!(first.schedule.time, 86_399.5);
+        assert!(original.mobility.population().x()[0] > 830.0);
+        assert_eq!(link.queue.waiting().get(&0), Some(&86_399.5));
+        assert!(first.service.served.is_empty());
+        assert_eq!(link.economy().market.state.market.stock, 0);
+
+        let temp = TempDir::new();
+        let path = temp.0.join("joined.bin");
+        let bad = temp.0.join("bad.bin");
+        link.save_file(&original, &path).unwrap();
+        let raw = command_checkpoint::load(&path).unwrap().state;
+        let len = raw.len();
+
+        let (mut target, mut target_link) = fixture();
+        let economic = target_link.economy();
+        let initial_positions = target.mobility.population().x().to_vec();
+        let initial_wallet = target.mobility.population().wallet().to_vec();
+        for malformed_queue in [true, false] {
+            let mut corrupted = raw.clone();
+            if malformed_queue {
+                corrupted[len - 8..].copy_from_slice(&86_401.0_f64.to_le_bytes());
+            } else {
+                // Both resident rows precede the sole queue row. A valid farm
+                // job is inconsistent with this saved regional roster.
+                corrupted[len - WAIT_SIZE - 2 * RESIDENT_SIZE] = 1;
+            }
+            command_checkpoint::save(&bad, &corrupted, &CommandReceipts::default()).unwrap();
+            let error = target_link.restore_file(&mut target, &bad);
+            if malformed_queue {
+                assert!(matches!(error, Err(RegionalHouseholdFileError::Format)));
+            } else {
+                assert!(matches!(
+                    error,
+                    Err(RegionalHouseholdFileError::Link(
+                        RegionalHouseholdError::Alignment
+                    ))
+                ));
+            }
+            assert_eq!(target_link.economy(), economic);
+            assert!(target_link.queue.waiting().is_empty());
+            assert_eq!((target.time(), target.tick()), (86_399.0, 0));
+            assert_eq!(target.mobility.population().x(), initial_positions);
+            assert_eq!(target.mobility.population().wallet(), initial_wallet);
+        }
+
+        let central = Rectangle {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let mut fresh =
+            MobilityWorld::new(2, 345, RoadNetwork::default(), &[(central, 5)]).unwrap();
+        let mut resumed = RegionalHouseholdLink::open_file(&mut fresh, &path, 0).unwrap();
+        assert_eq!(resumed.queue.waiting(), link.queue.waiting());
+        assert_eq!(resumed.economy(), link.economy());
+        assert_eq!(
+            fresh.mobility.population().x(),
+            original.mobility.population().x()
+        );
+        assert_eq!(
+            fresh.mobility.population().wallet(),
+            original.mobility.population().wallet()
+        );
+        let tick = resumed
+            .step(&mut fresh, 0.5 / 12.0, 1.0, &[FRAME; 2], true)
+            .unwrap();
+        assert_eq!(
+            tick,
+            link.step(&mut original, 0.5 / 12.0, 1.0, &[FRAME; 2], true)
+                .unwrap()
+        );
+        let RegionalEssentialAdvance::Committed(report) = tick.regional else {
+            panic!("expected due period");
+        };
+        assert_eq!(report.essential.wages, [4, 0]);
+        assert_eq!(
+            report
+                .regional
+                .regional
+                .period
+                .market
+                .cash
+                .procurement
+                .quantity,
+            10
+        );
+        assert_eq!(tick.service.served, [0]);
+        assert_eq!(tick.service.wait_seconds, 0.5);
+        assert_eq!(resumed.economy().supply.market.stock, 9);
+        assert_eq!(resumed.economy().supply.market.cash, 191);
+        assert_eq!(fresh.mobility.population().wallet(), [0, 100]);
+        assert_eq!(resumed.economy(), link.economy());
+        let after = resumed
+            .step(&mut fresh, 1.0 / 12.0, 1.0, &[FRAME; 2], true)
+            .unwrap();
+        assert_eq!(
+            after,
+            link.step(&mut original, 1.0 / 12.0, 1.0, &[FRAME; 2], true)
+                .unwrap()
+        );
+        assert!(after.service.served.is_empty());
+        assert_eq!(resumed.economy().supply.market.sales, 1);
+    }
+}

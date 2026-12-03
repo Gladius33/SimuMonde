@@ -13,6 +13,10 @@ use crate::{
     wage::Firm,
 };
 
+#[path = "regional_household_file.rs"]
+mod file;
+pub use file::RegionalHouseholdFileError;
+
 const MAX_SAFE: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -292,7 +296,7 @@ mod tests {
         width: 190.0,
         height: 120.0,
     };
-    const FRAME: DecisionFrame = DecisionFrame {
+    pub(super) const FRAME: DecisionFrame = DecisionFrame {
         places: DecisionPlaces {
             workplace: None,
             clinic: None,
@@ -329,7 +333,7 @@ mod tests {
         }
     }
 
-    fn fixture() -> (MobilityWorld, RegionalHouseholdLink) {
+    pub(super) fn fixture() -> (MobilityWorld, RegionalHouseholdLink) {
         let map = RoadNetwork::default();
         let geometry = Rectangle {
             x: CENTRAL.x,

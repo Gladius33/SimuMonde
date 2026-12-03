@@ -64,6 +64,16 @@ fn publish(
     receipts: &CommandReceipts<Vec<u8>>,
     publication: Publication,
 ) -> Result<(), CheckpointError> {
+    publish_with(path, state, receipts, publication, |_| Ok(()))
+}
+
+fn publish_with(
+    path: &Path,
+    state: &[u8],
+    receipts: &CommandReceipts<Vec<u8>>,
+    publication: Publication,
+    after_header: impl FnOnce(&Path) -> io::Result<()>,
+) -> Result<(), CheckpointError> {
     if state.len() > STATE_LIMIT {
         return Err(CheckpointError::TooLarge);
     }
@@ -76,6 +86,7 @@ fn publish(
     let staged = (|| {
         file.write_all(MAGIC_V2)?;
         file.write_all(&state_len)?;
+        after_header(&temporary)?;
         file.write_all(state)?;
         file.write_all(&encoded)?;
         file.write_all(&checksum)?;
@@ -117,6 +128,88 @@ fn temporary_file(parent: &Path, destination: &std::ffi::OsStr) -> io::Result<(P
         io::ErrorKind::AlreadyExists,
         "no free checkpoint staging name",
     ))
+}
+
+/// Result of a bounded inspection of one file's checkpoint envelope.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RecoveryFile {
+    ValidEnvelope,
+    Missing,
+    InvalidEnvelope,
+    NotRegularFile,
+    Unreadable,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct RecoveryInspection {
+    /// The caller's exact committed destination, never replaced by staging.
+    pub committed: RecoveryFile,
+    /// The explicitly supplied candidate; this is never authoritative.
+    pub staging: RecoveryFile,
+}
+
+/// Diagnose an interruption in a private, quiescent checkpoint directory.
+/// Both paths must belong to the same directory and staging must use the
+/// native staging name shape. The caller supplies the candidate: staging
+/// files do not record which destination they were written for.
+/// No files are modified, promoted, removed or searched for. This checks
+/// envelope framing/receipts/checksum (where present), not application state;
+/// use the application's normal open/status to resume a committed file.
+pub fn inspect_recovery(
+    committed: &Path,
+    staging: &Path,
+) -> Result<RecoveryInspection, CheckpointError> {
+    let candidate = staging
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .ok_or(CheckpointError::InvalidPath)?;
+    let (writer, attempt) = candidate
+        .strip_prefix(".simumonde-stage-")
+        .and_then(|suffix| suffix.split_once('-'))
+        .ok_or(CheckpointError::InvalidPath)?;
+    let decimal = |name: &str| !name.is_empty() && name.bytes().all(|b| b.is_ascii_digit());
+    let committed_name = committed.file_name().ok_or(CheckpointError::InvalidPath)?;
+    if !decimal(writer)
+        || writer.parse::<u32>().ok().is_none_or(|pid| pid == 0)
+        || !decimal(attempt)
+        || attempt.parse::<u64>().is_err()
+        || committed_name
+            .to_str()
+            .is_some_and(|name| name.eq_ignore_ascii_case(candidate))
+    {
+        return Err(CheckpointError::InvalidPath);
+    }
+    fn parent(path: &Path) -> Result<PathBuf, CheckpointError> {
+        let dir = path.parent().ok_or(CheckpointError::InvalidPath)?;
+        Ok(if dir.as_os_str().is_empty() {
+            Path::new(".").canonicalize()?
+        } else {
+            dir.canonicalize()?
+        })
+    }
+    if parent(committed)? != parent(staging)? {
+        return Err(CheckpointError::InvalidPath);
+    }
+    fn inspect(path: &Path) -> RecoveryFile {
+        match std::fs::symlink_metadata(path) {
+            Ok(meta) if !meta.is_file() => return RecoveryFile::NotRegularFile,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return RecoveryFile::Missing,
+            Err(_) => return RecoveryFile::Unreadable,
+            Ok(_) => {}
+        }
+        match load(path) {
+            Ok(_) => RecoveryFile::ValidEnvelope,
+            Err(CheckpointError::Io(error)) if error.kind() == io::ErrorKind::NotFound => {
+                RecoveryFile::Missing
+            }
+            Err(CheckpointError::Io(_)) => RecoveryFile::Unreadable,
+            Err(_) => RecoveryFile::InvalidEnvelope,
+        }
+    }
+    Ok(RecoveryInspection {
+        committed: inspect(committed),
+        staging: inspect(staging),
+    })
 }
 
 /// Open either a legacy V1 file without a checksum or a protected V2
@@ -254,5 +347,124 @@ impl CommandSession {
             apply,
             |state, receipts| save(&self.path, state, receipts),
         )
+    }
+}
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+    use std::process::{Child, Command};
+    use std::time::{Duration, Instant};
+
+    const CHILD_DIR: &str = "SIMUMONDE_INTERRUPT_CHECKPOINT_TEST_DIR";
+
+    #[test]
+    fn child_write() {
+        let Some(dir) = std::env::var_os(CHILD_DIR).map(PathBuf::from) else {
+            return;
+        };
+        publish_with(
+            &dir.join("committed"),
+            b"the next intended simulation state",
+            &CommandReceipts::default(),
+            Publication::Replace,
+            |stage| {
+                std::fs::write(
+                    dir.join("ready-tmp"),
+                    stage.file_name().unwrap().as_encoded_bytes(),
+                )?;
+                std::fs::rename(dir.join("ready-tmp"), dir.join("ready"))?;
+                loop {
+                    std::thread::park_timeout(Duration::from_secs(60));
+                }
+            },
+        )
+        .unwrap();
+    }
+
+    struct ChildGuard(Child);
+    impl Drop for ChildGuard {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    struct TempDir(PathBuf);
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn killed_writer_leaves_only_the_previous_target_authoritative() {
+        let dir = TempDir(std::env::temp_dir().join(format!(
+            "simumonde-interrupted-checkpoint-{}-{}",
+            std::process::id(),
+            TEMP_ID.fetch_add(1, Ordering::Relaxed)
+        )));
+        std::fs::create_dir(&dir.0).unwrap();
+        let committed = dir.0.join("committed");
+        save(
+            &committed,
+            b"old simulation state",
+            &CommandReceipts::default(),
+        )
+        .unwrap();
+        let previous = std::fs::read(&committed).unwrap();
+
+        let mut writer = ChildGuard(
+            Command::new(std::env::current_exe().unwrap())
+                .args(["--exact", "command_checkpoint::recovery_tests::child_write"])
+                .env(CHILD_DIR, &dir.0)
+                .spawn()
+                .unwrap(),
+        );
+        let until = Instant::now() + Duration::from_secs(10);
+        let stage = loop {
+            if let Ok(name) = std::fs::read_to_string(dir.0.join("ready"))
+                && !name.is_empty()
+            {
+                break dir.0.join(name);
+            }
+            assert!(
+                writer.0.try_wait().unwrap().is_none(),
+                "writer exited before staging"
+            );
+            assert!(Instant::now() < until, "writer never staged");
+            std::thread::sleep(Duration::from_millis(10));
+        };
+        writer.0.kill().unwrap();
+        assert!(!writer.0.wait().unwrap().success());
+        let unfinished = std::fs::read(&stage).unwrap();
+        assert_eq!(unfinished.len(), 12);
+        assert!(unfinished.starts_with(MAGIC_V2));
+        assert_eq!(
+            inspect_recovery(&committed, &stage).unwrap(),
+            RecoveryInspection {
+                committed: RecoveryFile::ValidEnvelope,
+                staging: RecoveryFile::InvalidEnvelope,
+            }
+        );
+        assert_eq!(load(&committed).unwrap().state, b"old simulation state");
+        assert_eq!(std::fs::read(&committed).unwrap(), previous);
+        assert_eq!(std::fs::read(&stage).unwrap(), unfinished);
+
+        // A complete envelope can also be unpublished (e.g. killed after
+        // staging and before rename). The inspector must not promote it.
+        save(&stage, b"unpublished", &CommandReceipts::default()).unwrap();
+        let complete = std::fs::read(&stage).unwrap();
+        let missing = dir.0.join("unpublished-target");
+        assert_eq!(
+            inspect_recovery(&missing, &stage).unwrap(),
+            RecoveryInspection {
+                committed: RecoveryFile::Missing,
+                staging: RecoveryFile::ValidEnvelope,
+            }
+        );
+        assert!(load(&missing).is_err());
+        assert!(!missing.exists());
+        assert_eq!(std::fs::read(stage).unwrap(), complete);
     }
 }

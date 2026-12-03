@@ -1,4 +1,5 @@
 //! Native persistent simulation clock CLI, not a network server or world driver.
+use simumonde_core::command_checkpoint::{RecoveryFile, inspect_recovery};
 use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
@@ -8,7 +9,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -49,6 +50,15 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 .map(status_json)
                 .map_err(|error| format!("invalid clock state: {error:?}"))
         }
+        [command, path, staging] if command == "recovery-check" => {
+            let inspection = inspect_recovery(Path::new(path), Path::new(staging))
+                .map_err(|error| format!("cannot inspect recovery inputs: {error:?}"))?;
+            Ok(format!(
+                r#"{{"scope":"checkpoint-envelope","committed":"{}","staging":"{}","authority":"committed-path-only"}}"#,
+                recovery_status(inspection.committed),
+                recovery_status(inspection.staging),
+            ))
+        }
         [command, path, key, elapsed] if command == "advance" => {
             let key = key.to_str().ok_or("receipt key must be ASCII")?;
             let elapsed = parse_elapsed(elapsed.to_str().unwrap_or_default())?;
@@ -68,6 +78,16 @@ fn run(args: &[OsString]) -> Result<String, String> {
         }
         [command, path] if command == "script" => run_script(Path::new(path), io::stdin().lock()),
         _ => Err(USAGE.to_owned()),
+    }
+}
+
+fn recovery_status(status: RecoveryFile) -> &'static str {
+    match status {
+        RecoveryFile::ValidEnvelope => "valid-envelope",
+        RecoveryFile::Missing => "missing",
+        RecoveryFile::InvalidEnvelope => "invalid-envelope",
+        RecoveryFile::NotRegularFile => "not-regular-file",
+        RecoveryFile::Unreadable => "unreadable",
     }
 }
 

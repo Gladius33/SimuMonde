@@ -894,3 +894,31 @@ mod shared_food_service_tests {
         );
     }
 }
+
+/// Only the two historical markets can use payroll-backed food procurement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MarketBranch {
+    Central,
+    East,
+}
+
+impl FoodMarket {
+    /// Spend only the cash above this market's derived payroll reserve.
+    /// The caller owns market identities; the provision is calculated from
+    /// unchanged payroll data, which this purchase cannot modify.
+    pub fn restock_from_payroll(
+        &mut self,
+        supplier: &mut WholesaleSupplier,
+        payroll: &crate::wage::claim_index::PayrollReserves,
+        branch: MarketBranch,
+        open: bool,
+        connected: bool,
+    ) -> Result<RestockReport, FoodError> {
+        use crate::wage::Firm;
+        let firm = match branch {
+            MarketBranch::Central => Firm::Market,
+            MarketBranch::East => Firm::EastMarket,
+        };
+        self.restock(supplier, payroll.for_firm(firm).reserve, open, connected)
+    }
+}

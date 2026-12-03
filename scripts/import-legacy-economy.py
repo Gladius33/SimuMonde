@@ -560,7 +560,7 @@ def paired_ledger_rows(doc, time, count, *, spent_aid=False):
     return proof
 
 
-def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None, waiting=False, spent_aid=False):
+def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None, waiting=False, spent_aid=False, production=False):
     require_native_seed_receipt_handoff(doc)
     known_world_shape(doc, 3)
     if not doc.keys() <= PAIRED_WORLD_FIELDS:
@@ -575,7 +575,8 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
                   "taxRevenue", "taxDay", "publicBudgetDay", "householdTransfers", "foodAidSpent",
                   "foodRescueSpent", "centralDistressCycles", "eastDistressCycles", "production", "treated"):
         recorded = uint(doc[field], field)
-        if recorded and not (public_aid and field == "treasury" or spent_aid and field == "foodAidSpent"):
+        if recorded and not (public_aid and field == "treasury" or spent_aid and field == "foodAidSpent"
+                             or production and field == "production"):
             raise ValueError(f"paired seed cannot reconstruct nonzero historical {field}")
     aid = sequence(doc["essentialAidSpent"], "essentialAidSpent", 2)
     if (len(aid) != 2 or any(uint(amount, "essential aid amount") for amount in aid)
@@ -586,10 +587,10 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
         if doc[field] != []:
             raise ValueError(f"paired cash seed cannot carry historical {field}")
     if (doc["centralSuspended"] is not False or doc["eastSuspended"] is not False
-            or doc["modName"] != "" or doc["activeMod"] is not None
+            or (not production and (doc["modName"] != "" or doc["activeMod"] is not None))
             or doc["paused"] is not False or type(doc["speed"]) is not int or doc["speed"] != 1):
         raise ValueError("paired cash seed refuses suspension, mods, pause or nondefault playback")
-    if type(doc["farmYield"]) not in (int, float) or doc["farmYield"] != 1:
+    if not production and (type(doc["farmYield"]) not in (int, float) or doc["farmYield"] != 1):
         raise ValueError("paired cash seed cannot carry a modified farm yield")
 
     count = uint(doc["capacity"], "capacity")
@@ -639,6 +640,13 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
     if len(set(roads)) != len(roads) or any(key >= 14 * 14 for key in roads):
         raise ValueError("paired cash seed refuses an invalid or duplicate closed road key")
     history = paired_ledger_rows(doc, time, count, spent_aid=spent_aid)
+    if production:
+        total = uint(doc["production"], "historical farm production")
+        freight = sum(row[2] for row in history if row[4] in (5, 6))
+        if (total != uint(doc["farmStock"], "historical farm stock") + freight
+                or uint(doc["businessCash"][1], "historical farm cash") < freight
+                or last < 28_800 or (last - 28_800) % 300):
+            raise ValueError("historical farm production, freight or due phase does not reconcile")
     aid_extension = bytearray()
     if public_aid or households:
         if count % 2:
@@ -671,6 +679,38 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
         frame.extend(struct.pack("<QQQIB", *row))
     frame.extend(aid_extension)
     return frame
+
+
+def paired_production_frame(doc, base, *, required_closed):
+    cash = paired_cash_frame(doc, base, required_closed=required_closed, production=True)
+    factor = doc["farmYield"]
+    if not finite_number(factor) or not 0.5 <= factor <= 2:
+        raise ValueError("unsupported historical farm yield")
+    mod = doc["activeMod"]
+    if mod is None:
+        if doc["modName"] != "" or factor != 1:
+            raise ValueError("historical farm yield lacks matching declarative metadata")
+    else:
+        def bounded_text(value, lo, hi):
+            return type(value) is str and lo <= len(value.encode("utf-16-le")) // 2 <= hi
+
+        mod = obj(mod, "historical farm mod")
+        if (set(mod) != {"api", "id", "name", "version", "description", "economy"}
+                or type(mod["api"]) is not int or mod["api"] != 1
+                or not bounded_text(mod["id"], 1, 96)
+                or re.fullmatch(r"[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*", mod["id"]) is None
+                or not bounded_text(mod["version"], 5, 32)
+                or re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)", mod["version"]) is None
+                or not bounded_text(mod["name"], 1, 64) or not mod["name"].strip()
+                or mod["name"] != doc["modName"]
+                or not bounded_text(mod["description"], 0, 512)):
+            raise ValueError("unsupported historical farm mod identity or shape")
+        economy = obj(mod["economy"], "historical farm mod economy")
+        if (set(economy) != {"farm_yield_multiplier"}
+                or not finite_number(economy["farm_yield_multiplier"])
+                or economy["farm_yield_multiplier"] != factor):
+            raise ValueError("historical farm mod does not prove only the saved yield")
+    return b"SMEV3D07" + struct.pack("<Qd", doc["production"], factor) + cash
 
 
 def paired_waiting_frame(doc, base, *, required_closed):
@@ -1065,6 +1105,8 @@ def main():
                        help="classify a historical file and its local recovery disposition without replay")
     parser.add_argument("--browser-slot-value", action="store_true",
                         help="declare that the selected file is the raw historical browser slot value")
+    modes.add_argument("--seed-paired-production", type=Path, metavar="NEW",
+                       help="seed exact archived paired farm production and post future due crops once")
     modes.add_argument("--seed-paired-cash", type=Path, metavar="NEW",
                        help="seed the native Central and East cash stage, not World")
     modes.add_argument("--seed-paired-waiting", type=Path, metavar="NEW",
@@ -1091,7 +1133,8 @@ def main():
                         help="require the selected paired source outlet to have an administrative capacity of zero")
     parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash",
                                                    "v0.4.126-paired-aid", "v0.4.126-paired-households",
-                                                   "v0.4.126-paired-waiting", "v0.4.126-paired-spent-aid"),
+                                                   "v0.4.126-paired-waiting", "v0.4.126-paired-spent-aid",
+                                                   "v0.4.126-paired-production"),
                         help="confirm the original layout for the selected native seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
     modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
@@ -1122,9 +1165,12 @@ def main():
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
     if options.require_closed_outlet and not (options.seed_paired_cash or options.seed_paired_aid
                                               or options.seed_paired_households or options.seed_paired_waiting
-                                              or options.seed_paired_spent_aid):
+                                              or options.seed_paired_spent_aid or options.seed_paired_production):
         parser.error("--require-closed-outlet requires a paired seed mode")
-    if options.seed_paired_waiting:
+    if options.seed_paired_production:
+        if options.known_layout != "v0.4.126-paired-production":
+            parser.error("--seed-paired-production requires --known-layout v0.4.126-paired-production")
+    elif options.seed_paired_waiting:
         if options.known_layout != "v0.4.126-paired-waiting":
             parser.error("--seed-paired-waiting requires --known-layout v0.4.126-paired-waiting")
     elif options.seed_paired_households:
@@ -1185,9 +1231,15 @@ def main():
         document = parse_save(data)
         if (options.seed_east or options.seed_regional_town or options.seed_regional
                 or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households
-                or options.seed_paired_waiting or options.seed_paired_spent_aid):
+                or options.seed_paired_waiting or options.seed_paired_spent_aid or options.seed_paired_production):
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
+        if options.seed_paired_production:
+            args = [engine, "seed-paired-production", str(options.seed_paired_production)]
+            if options.require_closed_outlet:
+                args.extend(("--require-closed-outlet", options.require_closed_outlet))
+            observed = paired_production_frame(document, frame, required_closed=options.require_closed_outlet)
+            return subprocess.run(args, input=observed, check=False).returncode
         if options.seed_paired_waiting:
             args = [engine, "seed-paired-waiting", str(options.seed_paired_waiting)]
             if options.require_closed_outlet:

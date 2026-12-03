@@ -173,12 +173,11 @@ impl super::PairedMarketFile {
             return Err(InvalidFrame);
         }
         let record = TravelRecord::capture(world, layout)?;
-        self.commit_travel(
-            self.state.clone(),
-            self.customers.clone(),
-            self.production,
-            Some(record),
-        )
+        let mut customers = self.customers.clone();
+        if let Some(customers) = &mut customers {
+            customers.clear_waiting_seal();
+        }
+        self.commit_travel(self.state.clone(), customers, self.production, Some(record))
     }
 
     /// Build a fresh scoped navigation owner from the same authoritative file.
@@ -258,6 +257,178 @@ pub(super) fn unwrap_owner(
     ))
 }
 
+#[cfg(all(feature = "behavior", feature = "social"))]
+fn revision(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325_u64, |hash, &byte| {
+        (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
+    })
+}
+
+/// Expected frontiers for two explicitly supplied, independently saved sources.
+/// Revisions detect stale edits, not tampering or authentication.
+#[cfg(all(feature = "behavior", feature = "social"))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WaitingTravelFrontier {
+    pub tick: u64,
+    pub economy_revision: u64,
+    pub navigation_revision: u64,
+}
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+impl super::PairedMarketFile {
+    fn verify_waiting_navigation(
+        &self,
+        navigation: Vec<u8>,
+        layout: HistoricalLayout,
+    ) -> Result<TravelRecord, RegionalSupplyFileError> {
+        let customers = self.customers.as_ref().ok_or(InvalidFrame)?;
+        let seal = customers.waiting_seal().ok_or(InvalidFrame)?;
+        let record = TravelRecord { layout, navigation };
+        if self.travel.is_some()
+            || seal.layout
+                != if layout == HistoricalLayout::Base {
+                    1
+                } else {
+                    2
+                }
+            || !seal.rows.values().any(|&(branch, _)| branch == 0)
+            || !seal.rows.values().any(|&(branch, _)| branch == 1)
+        {
+            return Err(InvalidFrame);
+        }
+        let world = record.verify(&self.state, self.customers.as_ref())?;
+        if world.paused()
+            || !has_active_route(&world)
+            || (world.time().floor() as u64).saturating_sub(self.state.phase.last_period)
+                >= super::super::PERIOD_SECONDS
+        {
+            return Err(InvalidFrame);
+        }
+
+        let open = [self.state.policy.central_open, self.state.policy.east_open];
+        let outlets = ["market", "market-east"].map(|id| {
+            layout
+                .places()
+                .iter()
+                .find(|place| place.id == id)
+                .map(|p| p.rectangle)
+        });
+        for (slot, row) in world.navigation_checkpoint().agents.into_iter().enumerate() {
+            if let Some(&(branch, expected)) = seal.rows.get(&slot) {
+                let branch = usize::from(branch);
+                let actual =
+                    [row.position[0], row.position[1], row.goal[0], row.goal[1]].map(f32::to_bits);
+                let position = row.position.map(f64::from);
+                let goal = row.goal.map(f64::from);
+                let distance = (position[0] - goal[0]).powi(2) + (position[1] - goal[1]).powi(2);
+                if actual != expected
+                    || row.moving
+                    || row.route_count == u8::MAX
+                    || row.route_cursor != row.route_count
+                    || distance > 324.0
+                    || !open[branch]
+                    || !outlets[branch]
+                        .is_some_and(|r| r.contains(position) && (branch == 0 || r.contains(goal)))
+                    || customers.hunger()[slot] < 50
+                    || self.state.payroll.wallets[slot] < self.state.markets[branch].price
+                {
+                    return Err(InvalidFrame);
+                }
+            } else if row.moving || row.route_cursor < row.route_count {
+                // Receiving navigation may add an already-dispatched Food
+                // trip, but not a trip to a different kind of building.
+                if row.route_count == u8::MAX
+                    || !outlets.iter().zip(open).any(|(r, enabled)| {
+                        enabled && r.is_some_and(|p| p.contains(row.goal.map(f64::from)))
+                    })
+                {
+                    return Err(InvalidFrame);
+                }
+                let cursor = usize::from(row.route_cursor).saturating_sub(1);
+                let remaining = &row.route_nodes[cursor..usize::from(row.route_count)];
+                if remaining.windows(2).any(|pair| {
+                    let edge = (pair[0].min(pair[1]), pair[0].max(pair[1]));
+                    !crate::road::ROAD_EDGES
+                        .iter()
+                        .any(|&(a, b)| (a.min(b), a.max(b)) == edge)
+                        || self.state.closures.closed_edges.contains(&edge)
+                }) {
+                    return Err(InvalidFrame);
+                }
+            }
+        }
+        Ok(record)
+    }
+
+    /// Audit a sealed, economy-only paired drop and explicit native
+    /// navigation source for the bounded all-Food profile.
+    pub fn waiting_travel_frontier(
+        &self,
+        navigation: &std::path::Path,
+        layout: HistoricalLayout,
+    ) -> Result<WaitingTravelFrontier, RegionalSupplyFileError> {
+        let source = self.path.as_deref().ok_or(InvalidFrame)?;
+        let nav_path = super::verified_path(navigation)?;
+        if super::load(source)? != self.published {
+            return Err(super::StalePeriod);
+        }
+        let nav = super::load(&nav_path)?;
+        let navigation_revision = revision(&nav);
+        self.verify_waiting_navigation(nav, layout)?;
+        Ok(WaitingTravelFrontier {
+            tick: self.customers.as_ref().ok_or(InvalidFrame)?.tick(),
+            economy_revision: revision(&self.published),
+            navigation_revision,
+        })
+    }
+
+    /// Publish once to a fresh destination. Original wait ages and authoritative
+    /// money are not recreated, consigned to navigation, or written back.
+    pub fn fork_waiting_historical_travel(
+        &self,
+        navigation: &std::path::Path,
+        layout: HistoricalLayout,
+        expected: WaitingTravelFrontier,
+        destination: &std::path::Path,
+    ) -> Result<Self, RegionalSupplyFileError> {
+        use simumonde_core::command_checkpoint::CommandSession;
+        let source = self.path.as_deref().ok_or(InvalidFrame)?;
+        let nav_path = super::verified_path(navigation)?;
+        let destination = super::verified_path(destination)?;
+        let nav = super::load(&nav_path)?;
+        if expected.tick != self.customers.as_ref().ok_or(InvalidFrame)?.tick()
+            || expected.economy_revision != revision(&self.published)
+            || expected.navigation_revision != revision(&nav)
+            || super::load(source)? != self.published
+        {
+            return Err(super::StalePeriod);
+        }
+        let record = self.verify_waiting_navigation(nav, layout)?;
+        let mut staged = Self {
+            path: None,
+            state: self.state.clone(),
+            customers: self.customers.clone(),
+            production: self.production,
+            travel: None,
+            published: self.published.clone(),
+        };
+        let mut customers = staged.customers.clone().ok_or(InvalidFrame)?;
+        customers.clear_waiting_seal();
+        staged.commit_travel(
+            staged.state.clone(),
+            Some(customers),
+            staged.production,
+            Some(record.clone()),
+        )?;
+        if super::load(source)? != self.published || super::load(&nav_path)? != record.navigation {
+            return Err(super::StalePeriod);
+        }
+        CommandSession::create(&destination, staged.published.clone())?;
+        staged.path = Some(destination);
+        Ok(staged)
+    }
+}
+
 /// Bounded operator guard for the scoped in-flight file. The revision is a
 /// deterministic edit detector, not authentication or a replacement for
 /// the exact in-process comparison of the source's earlier bytes.
@@ -277,12 +448,7 @@ impl super::PairedMarketFile {
     ) -> Result<JointTravelFrontier, RegionalSupplyFileError> {
         let travel = self.travel.as_ref().ok_or(InvalidFrame)?;
         let world = travel.verify(&self.state, self.customers.as_ref())?;
-        let revision = self
-            .published
-            .iter()
-            .fold(0xcbf2_9ce4_8422_2325_u64, |hash, &byte| {
-                (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
-            });
+        let revision = revision(&self.published);
         Ok(JointTravelFrontier {
             layout: travel.layout,
             tick: world.tick(),

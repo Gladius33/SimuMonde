@@ -668,3 +668,103 @@ fn archived_paired_spent_aid_is_not_reapplied() {
     assert_eq!(fs::read(&direct).unwrap(), fs::read(&restarted).unwrap());
     assert_eq!(fs::read(&seed).unwrap(), original);
 }
+
+#[test]
+fn archived_paired_farm_production_is_not_reapplied() {
+    use simumonde_agents::food_queue::regional_supply::PairedFarmProduction;
+
+    const SEED: &str = "SIMUMONDE_LEGACY_PAIRED_CROP_SEED";
+    const CHILD: &str = "SIMUMONDE_LEGACY_PAIRED_CROP_CHILD";
+    const STEP: &str = "SIMUMONDE_LEGACY_PAIRED_CROP_STEP";
+    const TEST: &str = "archived_paired_farm_production_is_not_reapplied";
+    let spell = |owner: &mut PairedMarketFile, now| {
+        let result = owner.advance(now).unwrap();
+        if now == 29_400 {
+            assert_eq!(result.unwrap().procurement.map(|r| r.quantity), [3, 0]);
+        } else {
+            assert!(result.is_none());
+        }
+    };
+    if let Some(path) = std::env::var_os(CHILD) {
+        let path = PathBuf::from(path);
+        let mut owner = PairedMarketFile::open(&path).unwrap();
+        let now = std::env::var(STEP).unwrap().parse().unwrap();
+        spell(&mut owner, now);
+        return;
+    }
+    let Some(seed) = std::env::var_os(SEED).map(PathBuf::from) else {
+        return;
+    };
+    let original = fs::read(&seed).unwrap();
+    let owner = PairedMarketFile::open(&seed).unwrap();
+    let snap = owner.snapshot();
+    let production = owner.farm_production().unwrap();
+    assert_eq!(
+        production,
+        PairedFarmProduction {
+            total_produced: 3,
+            yield_multiplier: 2.0
+        }
+    );
+    assert_eq!(
+        (snap.phase.last_period, snap.phase.observed_through),
+        (29_100, 29_101)
+    );
+    assert_eq!((snap.farm.cash, snap.farm.stock), (2, 1));
+    assert_eq!(
+        snap.markets.map(|m| (m.cash, m.stock, m.ledger_seq)),
+        [(8, 2, 1), (10, 0, 0)]
+    );
+
+    let scratch = Scratch(std::env::temp_dir().join(format!(
+        "simumonde-legacy-paired-crop-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+    )));
+    fs::create_dir(&scratch.0).unwrap();
+    let restarted = scratch.0.join("restarted");
+    let direct = scratch.0.join("direct");
+    fs::write(&restarted, &original).unwrap();
+    fs::write(&direct, &original).unwrap();
+    let run = |time: &str| {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", TEST])
+            .env(CHILD, &restarted)
+            .env(STEP, time)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "native archived crop step failed: {output:?}"
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    };
+    run("29399");
+    let early = PairedMarketFile::open(&restarted).unwrap();
+    assert_eq!(early.farm_production(), Some(production));
+    assert_eq!(
+        (early.snapshot().farm.cash, early.snapshot().farm.stock),
+        (2, 1)
+    );
+    run("29400");
+    let mut resumed = PairedMarketFile::open(&restarted).unwrap();
+    assert_eq!(resumed.farm_production().unwrap().total_produced, 5);
+    assert_eq!(
+        (resumed.snapshot().farm.cash, resumed.snapshot().farm.stock),
+        (5, 0)
+    );
+    assert_eq!(
+        resumed
+            .snapshot()
+            .markets
+            .map(|m| (m.cash, m.stock, m.ledger_seq)),
+        [(5, 5, 2), (10, 0, 0)]
+    );
+    let published = fs::read(&restarted).unwrap();
+    assert!(resumed.advance(29_400).unwrap().is_none());
+    assert_eq!(fs::read(&restarted).unwrap(), published);
+    let mut continuous = PairedMarketFile::open(&direct).unwrap();
+    spell(&mut continuous, 29_400);
+    assert_eq!(fs::read(&direct).unwrap(), published);
+    assert_eq!(fs::read(&seed).unwrap(), original);
+}

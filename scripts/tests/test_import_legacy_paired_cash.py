@@ -155,6 +155,35 @@ class ArchivedPairedCash(unittest.TestCase):
                 waiting._serveDestinations(29098.15,29098);
                 assert.deepEqual([...waiting.wallet.slice(0,3)],[20,16,16]);
 
+                const grown=new World(6,7341);
+                grown.treasury=0;
+                grown.food=0;
+                grown.businessCash[3]=10;
+                grown.openMarketAccount('market-east');
+                grown.marketAccounts.get('market-east').cash=10;
+                grown.plugin({api:1,id:'test.crop',version:'1.0.0',name:'Crop oracle',
+                             economy:{farm_yield_multiplier:2}});
+                grown.time=29100;
+                grown._economy(grown.time);
+                assert.equal(grown.production,2);
+                assert.equal(grown.food,2);
+                assert.equal(grown.produceFood(1),1);
+                grown.time=29101;
+                const cropSeed=grown.serialize();
+                assert.equal(cropSeed.lastEconomyAt,29100);
+                assert.equal(cropSeed.production,3);
+                assert.equal(cropSeed.farmStock,1);
+                assert.equal(cropSeed.ledgerSeq,1);
+                const nextCrop=World.deserialize(cropSeed);
+                nextCrop.time=29400;
+                nextCrop._economy(nextCrop.time);
+                assert.equal(nextCrop.production,5);
+                assert.equal(nextCrop.farmStock,0);
+                assert.equal(nextCrop.food,5);
+                assert.equal(nextCrop.businessCash[1],5);
+                assert.equal(nextCrop.businessCash[3],5);
+                assert.equal(nextCrop.marketAccounts.get('market-east').cash,10);
+
                 const capped=World.deserialize(posted);
                 capped.food=200;
                 capped.wallet[0]=1000;
@@ -162,13 +191,13 @@ class ArchivedPairedCash(unittest.TestCase):
                 const truncated=capped.serialize();
                 assert.equal(truncated.ledger.length,96);
                 assert(truncated.ledger[0].seq>1);
-                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed,waitingSeed,backedSeed]));
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed,waitingSeed,backedSeed,cropSeed]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed, waiting_seed, backed_seed = json.loads(archived.stdout)
+        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed, waiting_seed, backed_seed, crop_seed = json.loads(archived.stdout)
         self.source.write_text(json.dumps(clean), encoding="utf-8")
         self.posted = self.temp / "paired-complete-ledger.json"
         self.posted.write_text(json.dumps(posted), encoding="utf-8")
@@ -193,6 +222,56 @@ class ArchivedPairedCash(unittest.TestCase):
 
         self.backed = self.temp / "paired-backed-spending.json"
         self.backed.write_text(json.dumps(backed_seed), encoding="utf-8")
+
+        self.crop = self.temp / "paired-crop.json"
+        self.crop.write_text(json.dumps(crop_seed), encoding="utf-8")
+
+    def test_archived_farm_production_restarts_at_the_exact_due_frontier(self):
+        def seed(source, destination):
+            return call(sys.executable, SCRIPT, source, "--engine", self.engine,
+                        "--seed-paired-production", destination,
+                        "--known-layout", "v0.4.126-paired-production")
+
+        original = self.crop.read_bytes()
+        destination = self.temp / "native-crop"
+        result = seed(self.crop, destination)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["scope"], "native-paired-market-production")
+        saved = destination.read_bytes()
+        self.assertEqual(saved[12:20], b"SMPAIR05")
+        self.assertNotEqual(seed(self.crop, destination).returncode, 0)
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_farm_production_is_not_reapplied",
+                          env=os.environ | {
+                              "SIMUMONDE_LEGACY_PAIRED_CROP_SEED": str(destination),
+                          })
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(self.crop.read_bytes(), original)
+        absent = self.temp / "refused-crop"
+        bad = self.temp / "invalid-crop"
+        edits = (
+            lambda d: d.__setitem__("production", 2),
+            lambda d: d.__setitem__("farmStock", 2),
+            lambda d: d["businessCash"].__setitem__(1, 1),
+            lambda d: d["ledger"].pop(),
+            lambda d: d.__setitem__("time", 29400),
+            lambda d: d.__setitem__("lastEconomyAt", 29101),
+            lambda d: d.__setitem__("farmYield", 1.5),
+            lambda d: d["activeMod"]["economy"].__setitem__("unknown", 1),
+            lambda d: d.__setitem__("commandReceipts", [["retained", {}]]),
+        )
+        for index, edit in enumerate(edits):
+            with self.subTest(case=index):
+                data = json.loads(original)
+                edit(data)
+                bad.write_text(json.dumps(data), encoding="utf-8")
+                self.assertNotEqual(seed(bad, absent).returncode, 0)
+                self.assertFalse(absent.exists())
+        self.assertFalse(any(path.name.startswith(".simumonde") for path in self.temp.iterdir()))
 
     def test_previously_spent_aid_reconciles_without_reposting(self):
         def seed(source, destination):
@@ -254,7 +333,7 @@ class ArchivedPairedCash(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["scope"], "native-paired-market-waiting")
         saved = destination.read_bytes()
-        self.assertEqual(saved[12:20], b"SMPAIR03")
+        self.assertEqual(saved[12:20], b"SMPAIR07")
         self.assertNotEqual(seed(self.waiting, destination).returncode, 0)
         runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
         if runner:

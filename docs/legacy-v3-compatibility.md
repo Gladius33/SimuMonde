@@ -537,3 +537,26 @@ The next East arrival remains ineligible for a four-unit shortfall,
 matching the archived reserve result. Truncated, mismatched, reordered
 or unsupported posting families, fiscal rollover, taxes, household
 spending and retained command receipts are refused before publication.
+
+### Paired Farm stock and already-produced crops
+
+Use `--seed-paired-production paired-production.sim --known-layout v0.4.126-paired-production`
+for the first-day V5 paired production owner. The source must retain its
+complete posting ledger. At the archived fixed freight price of one unit,
+cumulative production must equal remaining Farm stock plus the sum of
+known historical freight to Centre and East. The Farm account must still
+cover its historical freight credits. No unrecorded dispositions or
+unsupported transfers are inferred. The source must retain the exact
+300-second production frontier anchored at the historical opening time.
+The supported yield is the archived default or exactly one normalized,
+declarative, yield-only API-1 mod. The receiving stock, owner and multiplier
+are authoritative; display metadata and worker production schedules are not.
+
+The pinned archive uses a multiplier of 2. At save, total produced is
+3, Farm has 1 still in stock, and an earlier 2-unit freight is paid.
+Across independent native runs, an early observation cannot grow or
+redeliver those crops. The next due period produces 2 more units and
+ships 3 units to Centre in one paid freight, matching the archive's
+Farm total, remaining stock and balances. Repeating that period leaves the
+file unchanged. Incorrect stock, a mismatched mod, a missing ledger prefix,
+a due or misaligned frontier, and retained commands fail before output.

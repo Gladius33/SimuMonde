@@ -227,6 +227,12 @@ impl PairedMarketFile {
         if let Some((hunger, observation)) = seed {
             use crate::food_queue::regional_supply::RegionalSupplyFileError::InvalidFrame;
             let mut waiting = std::collections::BTreeMap::new();
+            let mut proven = std::collections::BTreeMap::new();
+            let bounded = observation
+                .central
+                .len()
+                .saturating_add(observation.east.len())
+                <= 256;
             for (branch, rows) in [observation.central, observation.east]
                 .into_iter()
                 .enumerate()
@@ -247,12 +253,34 @@ impl PairedMarketFile {
                     {
                         return Err(Service(InvalidFrame));
                     }
+                    if bounded {
+                        proven.insert(
+                            slot,
+                            (
+                                branch as u8,
+                                [
+                                    population.x()[slot].to_bits(),
+                                    population.y()[slot].to_bits(),
+                                    population.goal_x()[slot].to_bits(),
+                                    population.goal_y()[slot].to_bits(),
+                                ],
+                            ),
+                        );
+                    }
                 }
             }
             if world.time() < paired.phase.observed_through as f64 {
                 return Err(Service(InvalidFrame));
             }
-            self.attach_customer_state(world.tick(), world.time(), hunger, waiting)
+            let seal = (!proven.is_empty()).then_some(super::disk::waiting_seal::WaitingSeal {
+                layout: if layout == HistoricalLayout::Base {
+                    1
+                } else {
+                    2
+                },
+                rows: proven,
+            });
+            self.attach_customer_state(world.tick(), world.time(), hunger, waiting, seal)
                 .map_err(Service)?;
             return Ok(None);
         }

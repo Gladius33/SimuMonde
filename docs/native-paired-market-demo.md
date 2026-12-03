@@ -207,3 +207,29 @@ The interruption evidence applies to local process termination at those
 two boundaries. It does not qualify power loss, directory metadata
 durability, concurrent writers, existing-target replacement, or other
 filesystems.
+
+### Bind two separately published checkpoints (Rust API)
+
+A newly verified historical wait attachment can carry a bounded consistency
+record of observed outlet membership, queued resident positions and goals.
+No monetary or household columns are copied to the navigation projection.
+Older unsealed files remain readable and usable with their normal economic
+API, but cannot take this bind path: their old wait timestamps alone do not
+prove the original branch. The record is not authentication. It is
+captured when the live receiving geometry is checked, not inferred later
+from a raw archive. The first subsequent retail frame consumes it.
+
+Use `waiting_travel_frontier(nav_path, HistoricalLayout::EastMarket)`
+on the opened paired economic source to check a **separately saved**
+canonical native navigation file. Both outlet waits must match stable IDs,
+exact observed tick/time and geometry, open outlets, valid arrival and
+current own-wallet eligibility. The scope requires an active native Food
+road route and rejects a different service destination or disconnected
+remaining edges. Neither file may carry unrelated command receipts.
+Pass the returned guard to
+`fork_waiting_historical_travel(nav_path, layout, guard, fresh_target)`.
+The call rechecks both sources and publishes one fresh joined checkpoint,
+without modifying either input. Reopen that result normally or continue
+with `joint-status` and `resume-joint`. This is a bounded Food-intent
+composition, not arbitrary decisions, historical travel reconstruction,
+or a concurrent compare-and-swap.

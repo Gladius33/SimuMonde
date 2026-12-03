@@ -531,3 +531,66 @@ fn independent_social_commands_never_rewrite_a_valid_unsupported_population() {
         assert_eq!(fs::read(&path).unwrap(), saved);
     }
 }
+
+fn scoped_advance(file: &Path, ticks: &str, ids: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("advance")
+        .arg(file)
+        .args([ticks, ids])
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn nightfall_prioritizes_home_only_when_enrolled_and_due_then_restarts() {
+    let source = include_str!("../../../fixtures/household-nightfall-v0.4.126.tsv");
+    let temp = Scratch::new();
+    for mode in ["all", "selective"] {
+        let path = temp.0.join(format!("{mode}.bin"));
+        ok(command("init", &path, Some("nightfall")));
+        let mut rows = source.lines().skip(1).filter_map(|line| {
+            let (branch, rest) = line.split_once('\t')?;
+            (branch == mode).then_some(rest)
+        });
+        for k in 0..3 {
+            let output = if k == 0 && mode == "selective" {
+                ok(scoped_advance(&path, "1", "4,3,1"))
+            } else {
+                ok(command("advance", &path, Some("1")))
+            };
+            let saved = fs::read(&path).unwrap();
+            assert_eq!(ok(command("status", &path, None)), output);
+            assert_eq!(fs::read(&path).unwrap(), saved);
+            let actual = observed(&output);
+            assert_eq!(actual.len(), 4);
+            for row in actual {
+                let expected: Vec<f64> = rows
+                    .next()
+                    .unwrap()
+                    .split('\t')
+                    .map(|col| col.parse().unwrap())
+                    .collect();
+                assert_eq!(row, expected, "{mode} {k}");
+            }
+        }
+        assert!(rows.next().is_none());
+    }
+}
+
+#[test]
+fn malformed_or_wrong_population_schedule_is_rejected_before_publication() {
+    let temp = Scratch::new();
+    for preset in ["nightfall", "meeting"] {
+        let path = temp.0.join(format!("{preset}.bin"));
+        ok(command("init", &path, Some(preset)));
+        let saved = fs::read(&path).unwrap();
+        let out_of_range = if preset == "meeting" { "4" } else { "5" };
+        for names in ["", "1,", ",1", "1, 2", "1,1", "0", "1,a", out_of_range] {
+            let bad = scoped_advance(&path, "1", names);
+            assert!(!bad.status.success(), "{preset} {names}");
+            assert!(bad.stdout.is_empty());
+            assert_eq!(fs::read(&path).unwrap(), saved);
+        }
+        ok(scoped_advance(&path, "1", "1"));
+    }
+}

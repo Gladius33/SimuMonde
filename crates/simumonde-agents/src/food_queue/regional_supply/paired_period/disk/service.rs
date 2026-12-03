@@ -1,7 +1,7 @@
 //! Shared food waiting age, independent market slots and resident-funded sales.
 use super::{
     InvalidFrame, PairedMarketFile, PairedMarketSnapshot, RegionalSupplyFileError, StalePeriod,
-    field,
+    field, waiting_seal::WaitingSeal,
 };
 use crate::food_queue::{
     FoodAid, FoodBuyer, FoodFrame, FoodHousehold, FoodQueue, MAX_ACCOUNT_VALUE,
@@ -22,6 +22,7 @@ pub struct PairedCustomerState {
     tick: u64,
     hunger: Vec<u8>,
     waiting: BTreeMap<usize, f64>,
+    seal: Option<WaitingSeal>,
     households: Option<Households>,
     public: Option<PairedPublicAid>,
 }
@@ -91,6 +92,14 @@ impl PairedCustomerState {
         &self.waiting
     }
 
+    pub(super) fn waiting_seal(&self) -> Option<&WaitingSeal> {
+        self.seal.as_ref()
+    }
+
+    pub(super) fn clear_waiting_seal(&mut self) {
+        self.seal = None;
+    }
+
     pub fn household_trust(&self) -> Option<&[u8]> {
         self.households
             .as_ref()
@@ -142,6 +151,10 @@ impl PairedCustomerState {
             && self.waiting.iter().all(|(&slot, &since)| {
                 slot < population && (0.0..=self.observed_through).contains(&since)
             })
+            && self
+                .seal
+                .as_ref()
+                .is_none_or(|seal| seal.valid(&self.waiting))
             && self.households.as_ref().is_none_or(|households| {
                 households.trust.len() == population / 2
                     && households.trust.iter().all(|&value| value <= 100)
@@ -194,6 +207,7 @@ impl PairedCustomerState {
         economy: &PairedMarketSnapshot,
         with_households: bool,
         with_public: bool,
+        seal: Option<WaitingSeal>,
     ) -> Result<Self, RegionalSupplyFileError> {
         let population = economy.payroll.wallets.len();
         let observed_through = f64::from_le_bytes(field(&mut data)?);
@@ -252,6 +266,7 @@ impl PairedCustomerState {
             tick,
             hunger: hunger.to_vec(),
             waiting,
+            seal,
             households,
             public,
         };
@@ -294,7 +309,7 @@ impl PairedMarketFile {
         through_time: f64,
         hunger: &[u8],
     ) -> Result<(), RegionalSupplyFileError> {
-        self.attach_customer_state(through_tick, through_time, hunger, BTreeMap::new())
+        self.attach_customer_state(through_tick, through_time, hunger, BTreeMap::new(), None)
     }
 
     pub(in crate::food_queue::regional_supply::paired_period) fn attach_customer_state(
@@ -303,6 +318,7 @@ impl PairedMarketFile {
         through_time: f64,
         hunger: &[u8],
         waiting: BTreeMap<usize, f64>,
+        seal: Option<WaitingSeal>,
     ) -> Result<(), RegionalSupplyFileError> {
         if self.customers.is_some() || hunger.len() != self.state.payroll.wallets.len() {
             return Err(InvalidFrame);
@@ -314,6 +330,7 @@ impl PairedMarketFile {
                 tick: through_tick,
                 hunger: hunger.to_vec(),
                 waiting,
+                seal,
                 households: None,
                 public: None,
             }),
@@ -499,6 +516,7 @@ impl PairedMarketFile {
             public.spent = posting.spent;
         }
         customers.waiting = next_waits;
+        customers.clear_waiting_seal();
         customers.tick = input.tick;
         customers.observed_through = input.now;
         self.commit_travel(next, Some(customers), self.production, travel)?;

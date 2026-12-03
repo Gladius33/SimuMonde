@@ -1,0 +1,30 @@
+# External neutral signal example
+
+From a repository checkout, run:
+
+```sh
+python3 scripts/verify-external-core-consumer.py
+```
+
+The verifier stages this workspace and a separate minimal SDK workspace in
+a temporary directory. The sole dependency is the exact staged Rust core
+with default features disabled. Cargo builds locked and offline, and only
+the example executable is retained for the runtime checks.
+Neither staging workspace is needed to run the executable or restart from
+its checkpoint. The checked-in Cargo lock belongs to this example, not
+to the production workspace.
+
+The signal observes the preceding accumulator sum. The accumulator
+observes the preceding signal value. At a phase both only see the last
+committed snapshot and can write only their own section.
+
+| Phase | Signal | Sum | Observations |
+| --- | ---: | ---: | ---: |
+| Initial | 5 | 10 | 0 |
+| First | 2 | 15 | 1 |
+| Second | 7 | 17 | 2 |
+
+The verifier compares two separate process invocations with an uninterrupted
+two-phase run, and checks that rejected payloads, wrong schemas, attempted
+overwrites and status reads preserve the published checkpoint's bytes.
+This example is not a loader, plug-in sandbox or domain asset.

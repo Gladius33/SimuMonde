@@ -96,6 +96,8 @@ jobs:
           if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
           "$py" -m unittest discover -s scripts/tests -p test_verify_native_core_scenario_bundle.py -v
           "$py" scripts/verify-native-core-scenario-bundle.py --build
+          "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
+          "$py" scripts/verify-external-core-consumer.py
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'
         run: |

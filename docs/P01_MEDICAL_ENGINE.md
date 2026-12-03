@@ -1,6 +1,6 @@
 # P01 — Universal human-body simulation engine / Moteur universel du corps humain
 
-Owner requirements, 2026-12-01. Architectural target and backlog, not implementation or medical validation. M01–M07 remain the migration gate. P01 is part of SimuMonde, not a separate project. Preserve the reference prototype and its tests; reuse generic Rust components where justified. The technical first release is intentionally bounded; the long-term ambition is progressively a scientific anatomical, physiological, pathophysiological, biomechanical and pharmacological engine for medical, surgical, nursing and emergency-care education, virtual patients, in-silico research and independent SDK distribution. Intended uses are goals, not established suitability.
+Owner requirements, 2026-12-01. Architectural target and backlog, not implementation or medical validation. M01–M07 retain their historical migration criteria. The owner clarification of 2026-12-03 permits P01 development on the independently verified neutral Rust baseline at iteration 493 without waiting for historical parity. P01 is part of SimuMonde, not a separate project. Preserve the reference prototype and its tests; reuse generic Rust components where justified. The technical first release is intentionally bounded; the long-term ambition is progressively a scientific anatomical, physiological, pathophysiological, biomechanical and pharmacological engine for medical, surgical, nursing and emergency-care education, virtual patients, in-silico research and independent SDK distribution. Intended uses are goals, not established suitability.
 
 ## Architecture and scientific contracts
 
@@ -39,7 +39,7 @@ All work packages are planned, with evidence gates. Split into independent funct
 
 | WP | Deliverable | Prerequisite and acceptance |
 |---|---|---|
-| P01-A | Candidate audits, intended-use specification, model dossier schema, units/numerics ADR | M gate before implementation; exact versions, licenses/models/data, reproducible comparative workloads |
+| P01-A | Candidate audits, intended-use specification, model dossier schema, units/numerics ADR | Verified neutral baseline before implementation; exact versions, licenses/models/data, reproducible comparative workloads |
 | P01-B | Patient state, stable anatomy IDs, typed quantities, checkpoint/seed, initialization | A; separate legacy bridge; invalid state rejected, independent build |
 | P01-C | Cardiovascular and respiratory models, anatomy compartments, compensation | B; independent equation verification, coupling conservation and convergence |
 | P01-D | Coupled adult scenario, interventions, observation/vitals and causal trace | C; evolving fictional scenario, no hidden-state leak, deterministic replay |

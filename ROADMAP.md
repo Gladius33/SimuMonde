@@ -24,6 +24,8 @@ M07: differential parity, reproduce 320 historical tests (or map each to equival
 
 Owner directive 2026-12-01: medical P01 first after the existing migration gate; refine the remaining sequence with benchmark/customer evidence. Finish one bounded, technically qualified product before expanding into the next. Cross-cutting improvements are allowed when they unblock the active product; optional modules are never required solely to satisfy the global roadmap.
 
+Owner clarification 2026-12-03: start standalone P01 on the independently verified neutral Rust baseline at iteration 493. Historical migration and compatibility criteria remain open and tracked; their completion is not required to start P01. This does not change validation counts, module order after P01, or the release criteria.
+
 | Release | Domain | Minimal scope and optional composition |
 |---|---|---|
 | P01 | Medical simulation | physiology, anatomy, clinical scenarios, pathophysiology and interventions; optional trauma/biomechanics, thermodynamics, pharmacology, surgery, physics, medical event replay. No military/security/economy dependency. Start with a defined simulation use case and explicit limitations, not a claim to model every human condition. Initial release is technical, without a requirement for prior clinical validation. |

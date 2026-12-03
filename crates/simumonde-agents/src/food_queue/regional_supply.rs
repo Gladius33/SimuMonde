@@ -4,6 +4,7 @@ mod fiscal_disk;
 mod fiscal_link;
 mod liquidation_file;
 mod liquidation_stock;
+mod paired_period;
 pub use fiscal_disk::{RegionalFiscalFile, RegionalFiscalFileError};
 pub use fiscal_link::{RegionalFiscalAdvance, RegionalFiscalStep};
 pub use liquidation_file::{
@@ -21,6 +22,10 @@ use super::{
 use crate::road::{RoadClosureCheckpoint, RoadError, RoadNetwork};
 use crate::wage::claim_index::PayrollReserves;
 pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
+pub use paired_period::{
+    PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
+    PairedMarketStep,
+};
 pub use payroll::{RegionalPayrollPolicy, RegionalPayrollStep};
 pub use payroll_disk::RegionalPayrollFile;
 

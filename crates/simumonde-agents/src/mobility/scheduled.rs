@@ -45,9 +45,9 @@ pub use town_household::{
     HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdEmploymentRow, HouseholdJobAssignment,
     HouseholdJobAssignmentEffect, HouseholdJobAssignmentError, HouseholdJobRelease,
     HouseholdJobReleaseError, HouseholdTownCapacityReport, HouseholdTownCheckpoint,
-    HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
-    HouseholdTownPayrollFileError, HouseholdTownPayrollTick, HouseholdTownWorkTick,
-    HouseholdWorkPeriod,
+    HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPaidWorkError,
+    HouseholdTownPaidWorkTick, HouseholdTownPayrollError, HouseholdTownPayrollFileError,
+    HouseholdTownPayrollTick, HouseholdTownWorkTick, HouseholdWorkPeriod,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
@@ -570,7 +570,10 @@ impl MobilityWorld {
         speed: f64,
         frames: &[DecisionFrame],
         cancelled_food: &mut Vec<usize>,
-        mut work: Option<&mut Vec<HouseholdWorkPeriod>>,
+        mut work: Option<(
+            town_household::HouseholdWorkMode,
+            &mut Vec<HouseholdWorkPeriod>,
+        )>,
     ) -> Result<MobilityTick, ScheduleError> {
         use std::cell::Cell;
         use town_household::BeforeHouseholdWork;
@@ -584,7 +587,7 @@ impl MobilityWorld {
         {
             return Err(ScheduleError::WorkplaceInput);
         }
-        let collect = work.is_some();
+        let mode = work.as_ref().map(|(mode, _)| *mode);
         let before_work = Cell::new(None);
         if frames.len() != self.mobility.population.count()
             || !frames.iter().copied().all(DecisionFrame::valid)
@@ -598,7 +601,7 @@ impl MobilityWorld {
             |m, slot, now| {
                 use crate::decision::{DecisionGateContext, JourneyStatus};
                 use crate::decision_transaction::RouteProposal;
-                if collect {
+                if mode.is_some_and(|mode| mode.includes(m.population.employer[slot])) {
                     before_work.set(Some(BeforeHouseholdWork::capture(&m.population, slot, now)));
                 }
                 let input = frames[slot];
@@ -658,7 +661,7 @@ impl MobilityWorld {
                 }
             },
             |m, slot, now, outcome| {
-                if let (Some(periods), Some(before)) = (work.as_deref_mut(), before_work.take()) {
+                if let (Some((_, periods)), Some(before)) = (work.as_mut(), before_work.take()) {
                     before.accrue(m, slot, frames[slot].places.workplace, outcome, periods);
                 }
                 let p = &mut m.population;
@@ -816,7 +819,10 @@ impl MobilityWorld {
         frames: &[DecisionFrame],
         mut outlets: [HouseholdMarketOutlet<'_>; 2],
         aid: &mut crate::food_queue::FoodAid,
-        work: Option<&mut Vec<HouseholdWorkPeriod>>,
+        work: Option<(
+            town_household::HouseholdWorkMode,
+            &mut Vec<HouseholdWorkPeriod>,
+        )>,
     ) -> Result<(MobilityTick, [crate::food_queue::FoodReport; 2]), ScheduleError> {
         use crate::food_queue::{FoodFrame, FoodReport};
         if !real_seconds.is_finite() {

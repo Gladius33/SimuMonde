@@ -12,6 +12,10 @@ use crate::work::WorkError;
 mod file;
 pub use file::HouseholdTownPayrollFileError;
 
+#[path = "town_paid_work.rs"]
+mod paid_work;
+pub use paid_work::{HouseholdTownPaidWorkError, HouseholdTownPaidWorkTick};
+
 /// The debt owner and two outlet owners for a household town tick. Outlet
 /// employer accounts are not accepted as external debtors: their cash already
 /// belongs to the corresponding FoodMarket, and this slice does not unify it.

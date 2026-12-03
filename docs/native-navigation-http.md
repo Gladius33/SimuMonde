@@ -88,3 +88,27 @@ N, retained across restart. Use a separate new file to initialize 1000
 agents. Initialization never replaces an existing checkpoint, and a
 mismatched population cannot reopen a checkpoint or start serving it.
 This is start-time selection, not live resizing or a browser setup form.
+
+Verify the 250- and 1000-agent startup options in sandboxed Chromium:
+
+```sh
+python3 scripts/verify-native-population-browser.py --bin-dir target/debug --browser /path/to/chrome-headless-shell
+```
+
+The test opts in to a read-only `/population-acceptance` fixture that decodes
+the actual native `/frame` response, verifies every ID, and displays the
+population, ID range and tick. Each temporary world is advanced once offline
+and displayed again after restarting the server and browser. This is a
+regression fixture, not a population setup form or a live resize feature.
+
+### Inspecting agents by page
+
+Use `GET /agents/<first-id>/<limit>` in a browser pointed at the exact
+announced loopback address, or in a local HTTP client. For example,
+`/agents/1/32` returns the first 32 stable agent IDs, coordinates and
+movement flags as JSON, plus the total population and authoritative tick.
+Follow `next_id` for the next page, or stop when it is `null`.
+The first ID must exist, and the maximum page size is 64. No test-page flag
+is needed. Inspecting pages does not advance or write the checkpoint. Each
+page is a separate read; compare `world_tick` values before treating
+different pages as a single snapshot.

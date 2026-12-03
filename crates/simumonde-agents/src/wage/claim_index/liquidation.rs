@@ -161,6 +161,17 @@ impl ClaimIndex {
         debtor: &mut PayrollSettlement,
         work: ClosedPayrollWork<'_>,
     ) -> Result<LiquidationCashPlan, WorkError> {
+        let (plan, entries) = self.stage_closed_payroll(closed, debtor, &work)?;
+        self.commit_closed_payroll(debtor, work, &plan, entries);
+        Ok(plan)
+    }
+
+    pub(crate) fn stage_closed_payroll(
+        &self,
+        closed: bool,
+        debtor: &PayrollSettlement,
+        work: &ClosedPayrollWork<'_>,
+    ) -> Result<(LiquidationCashPlan, u64), WorkError> {
         if !closed
             || debtor.account.cursor >= self.population
             || debtor.account.wages_paid > MAX_SAFE
@@ -183,6 +194,17 @@ impl ClaimIndex {
             return Err(WorkError);
         }
 
+        Ok((plan, entries))
+    }
+
+    /// The plan must have been staged against this exact unmodified state.
+    pub(crate) fn commit_closed_payroll(
+        &mut self,
+        debtor: &mut PayrollSettlement,
+        work: ClosedPayrollWork<'_>,
+        plan: &LiquidationCashPlan,
+        entries: u64,
+    ) {
         for payment in &plan.payments {
             let slot = payment.claim.slot;
             self.set_validated(debtor.firm, slot, payment.unpaid);
@@ -195,6 +217,5 @@ impl ClaimIndex {
         debtor.account.cash = plan.remaining_cash;
         debtor.account.wages_paid += plan.allocated;
         debtor.account.ledger_seq += entries;
-        Ok(plan)
     }
 }

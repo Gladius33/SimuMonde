@@ -1,8 +1,8 @@
 //! Tax-free public-owner residual transfer after final simulated payroll.
-use super::{FiscalLedger, FoodError, MAX_ACCOUNT_VALUE};
+use super::{FiscalCheckpoint, FiscalLedger, FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{
     Firm,
-    claim_index::{ClaimIndex, PayrollSettlement},
+    claim_index::{ClaimIndex, ClosedPayrollWork, LiquidationCashPlan, PayrollSettlement},
 };
 
 /// Live estate columns after the caller's payroll and staffing operations.
@@ -20,6 +20,14 @@ pub struct PublicResidual {
     pub amount: u64,
     /// No public ledger entry is emitted for a zero transfer.
     pub sequence: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PublicLiquidationSettlement {
+    /// Cash remaining after payroll, before any public transfer.
+    pub payroll: LiquidationCashPlan,
+    /// Absent while wages, staff or physical assets remain.
+    pub residual: Option<PublicResidual>,
 }
 
 impl FiscalLedger {
@@ -55,31 +63,79 @@ impl FiscalLedger {
             return Err(FoodError);
         }
 
+        let (next, residual) = self.stage_residual(firm, amount)?;
+        self.0 = next;
+        debtor.account.cash = 0;
+        Ok(residual)
+    }
+
+    /// Settle final wages first. Only an employee-free and stock-free estate
+    /// with no unpaid claims can pass any remaining cash to the treasury.
+    /// Payroll still commits if the estate is not ready to sweep. If both
+    /// phases are due but either account ceiling rejects them, neither phase
+    /// publishes. Staff and stock themselves are not advanced here.
+    pub fn settle_public_liquidation(
+        &mut self,
+        closed: bool,
+        stock: u64,
+        debtor: &mut PayrollSettlement,
+        claims: &mut ClaimIndex,
+        work: ClosedPayrollWork<'_>,
+    ) -> Result<PublicLiquidationSettlement, FoodError> {
+        if !debtor.liquidating {
+            return Err(FoodError);
+        }
+        let (payroll, entries) = claims
+            .stage_closed_payroll(closed, debtor, &work)
+            .map_err(|_| FoodError)?;
+        let transfer = if stock == 0
+            && !work.assignments.contains(&Some(debtor.firm))
+            && payroll.payments.iter().all(|payment| payment.unpaid == 0)
+        {
+            Some(self.stage_residual(debtor.firm, payroll.remaining_cash)?)
+        } else {
+            None
+        };
+
+        // Both account limits were checked against this exact state; no
+        // fallible operations remain between the following publications.
+        claims.commit_closed_payroll(debtor, work, &payroll, entries);
+        let residual = transfer.map(|(next, residual)| {
+            self.0 = next;
+            debtor.account.cash = 0;
+            residual
+        });
+        Ok(PublicLiquidationSettlement { payroll, residual })
+    }
+
+    fn stage_residual(
+        &self,
+        firm: Firm,
+        amount: u64,
+    ) -> Result<(FiscalCheckpoint, PublicResidual), FoodError> {
+        let mut next = self.0;
         let sequence = if amount == 0 {
             None
         } else {
-            let treasury = self
-                .0
+            next.treasury = next
                 .treasury
                 .checked_add(amount)
                 .filter(|&value| value <= MAX_ACCOUNT_VALUE)
                 .ok_or(FoodError)?;
-            let sequence = self
-                .0
+            next.ledger_seq = next
                 .ledger_seq
                 .checked_add(1)
                 .filter(|&value| value <= MAX_ACCOUNT_VALUE)
                 .ok_or(FoodError)?;
-
-            self.0.treasury = treasury;
-            self.0.ledger_seq = sequence;
-            debtor.account.cash = 0;
-            Some(sequence)
+            Some(next.ledger_seq)
         };
-        Ok(PublicResidual {
-            firm,
-            amount,
-            sequence,
-        })
+        Ok((
+            next,
+            PublicResidual {
+                firm,
+                amount,
+                sequence,
+            },
+        ))
     }
 }

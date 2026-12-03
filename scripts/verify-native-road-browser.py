@@ -18,8 +18,8 @@ SUFFIX = ".exe" if os.name == "nt" else ""
 
 
 @contextmanager
-def native_server(binary, checkpoint):
-    with subprocess.Popen([binary, checkpoint, "0", "--road-acceptance-page"],
+def native_server(binary, checkpoint, *options):
+    with subprocess.Popen([binary, checkpoint, "0", *options],
                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE) as child:
         readiness = queue.Queue(maxsize=1)
         threading.Thread(target=lambda: readiness.put(child.stdout.readline(128)),
@@ -28,7 +28,7 @@ def native_server(binary, checkpoint):
             address = readiness.get(timeout=8).strip()
             if not re.fullmatch(rb"127[.]0[.]0[.]1:[1-9][0-9]{0,4}", address):
                 raise ValueError("native server did not announce an IPv4 loopback address")
-            yield "http://" + address.decode("ascii") + "/road-acceptance"
+            yield "http://" + address.decode("ascii")
         finally:
             if child.poll() is None:
                 child.kill()
@@ -51,10 +51,10 @@ def main():
             subprocess.run([bin_dir / ("simumonde-mobility" + SUFFIX),
                             "session-init", checkpoint], check=True,
                            stdout=subprocess.DEVNULL, timeout=8)
-            with native_server(server, checkpoint) as url:
-                first = browser_run(browser, root / "close", url)
-            with native_server(server, checkpoint) as url:
-                reopened = browser_run(browser, root / "reopen", url + "?reopen")
+            with native_server(server, checkpoint, "--road-acceptance-page") as url:
+                first = browser_run(browser, root / "close", url + "/road-acceptance")
+            with native_server(server, checkpoint, "--road-acceptance-page") as url:
+                reopened = browser_run(browser, root / "reopen", url + "/road-acceptance?reopen")
         if first["after"] != reopened["before"] or reopened["after"] != first["before"]:
             raise ValueError("the road state did not survive restart and reopen")
         if first["receipt"] != reopened["replay"]:

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TnRtvrmdAsWMIXOuI6B+RfcJFKIqUxl19KGAZdzXU4I='; style-src 'sha256-kRwoQW0kRPMBNDEKeWIy+MwlUW+UEPmz0XrzQfkCLy4='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SimuMonde · Profils agricoles</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #15211d; color: #e9f4e9; }
+  body { max-width: 46rem; margin: auto; padding: 1.5rem; }
+  header { padding-bottom: .9rem; border-bottom: 1px solid #536c5a; }
+  h1 { margin: .25rem 0; font-size: clamp(1.8rem, 5vw, 2.8rem); }
+  p { color: #bfd0c2; line-height: 1.45; }
+  .eyebrow { color: #c2e88e; font-weight: 650; }
+  .choices, dl { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+  button, input { font: inherit; max-width: 100%; }
+  button { border: 0; padding: .6rem .9rem; border-radius: .4rem; background: #c2e88e; color: #132215; font-weight: 700; }
+  label { display: grid; gap: .35rem; }
+  dt { color: #bfd0c2; }
+  dd { margin: .3rem 0; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  output { display: block; min-height: 2rem; }
+  output[data-state="invalid"] { color: #ffd1a2; }
+</style>
+<main>
+<header>
+  <div class="eyebrow">SIMUMONDE · APERÇU SANS MODIFICATION</div>
+  <h1>Profils agricoles</h1>
+  <p>Choisissez un exemple ou un manifeste JSON local. Le moteur calcule la récolte d’une période pour une ferme ouverte, avant l’effet du stock. Aucun mod n’est activé dans la simulation.</p>
+</header>
+<section aria-label="Choisir un profil">
+  <p class="choices">
+    <button id="builtin" type="button">Essayer l’apiculture</button>
+    <button id="reset" type="button">Revenir au rendement normal</button>
+  </p>
+  <label for="manifest">Manifeste déclaratif local (4 Kio maximum)
+    <input id="manifest" type="file" accept=".json,application/json">
+  </label>
+</section>
+<section aria-label="Aperçu calculé">
+  <h2 id="selected">Rendement normal</h2>
+  <output id="status" role="status" data-state="idle">Calcul de référence…</output>
+  <dl>
+    <div><dt>Population de référence</dt><dd id="population">—</dd></div>
+    <div><dt>Facteur sélectionné</dt><dd id="factor">—</dd></div>
+    <div><dt>Récolte normale</dt><dd id="baseline">—</dd></div>
+    <div><dt>Récolte estimée</dt><dd id="preview">—</dd></div>
+  </dl>
+</section>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const builtin=byId('builtin'), reset=byId('reset'), file=byId('manifest'), status=byId('status');
+const example={
+    api:1,id:'simumonde.apiculture',name:'Apiculture et pollinisation',version:'0.1.0',
+    economy:{farm_yield_multiplier:1.5}
+};
+let busy=false;
+function exact(value,required,allowed=required) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+        Object.keys(value).every(key=>allowed.includes(key)) && required.every(key=>Object.hasOwn(value,key));
+}
+function require(condition) {
+    if(!condition) throw Error('Profil invalide');
+}
+function text(value,min,max) {
+    return typeof value === 'string' && value.length>=min && value.length<=max;
+}
+function validate(value) {
+    const required=['api','id','name','version','economy'];
+    require(exact(value,required,required.concat('description')) && value.api===1 &&
+        text(value.id,1,96) && /^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(value.id) &&
+        text(value.name,1,64) && value.name.trim().length>0 &&
+        text(value.version,5,32) && /^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/.test(value.version) &&
+        (!Object.hasOwn(value,'description') || text(value.description,0,512)) &&
+        exact(value.economy,['farm_yield_multiplier']));
+    const factor=value.economy.farm_yield_multiplier;
+    require(Number.isFinite(factor) && factor>=.5 && factor<=2);
+    return {name:value.name,factor};
+}
+async function calculate(factor) {
+    const response=await fetch('/farm-yield-preview/'+String(factor),{
+        method:'GET',mode:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(2500)
+    });
+    require(response.ok && /^application\/json(?:;|$)/.test(response.headers.get('content-type')||''));
+    const bytes=Number(response.headers.get('content-length'));
+    require(Number.isInteger(bytes) && bytes>0 && bytes<=1024);
+    const result=await response.json();
+    const crop=n=>Number.isSafeInteger(n) && n>=1 && n<=300;
+    require(exact(result,['mode','population','world_tick','farmers','factor','baseline','preview']) &&
+        result.mode==='detached-periodic-preview' && result.factor===factor &&
+        Number.isSafeInteger(result.population) && result.population>=1 && result.population<=1024 &&
+        Number.isSafeInteger(result.world_tick) && result.world_tick>=0 &&
+        result.farmers===Math.floor(result.population*2/7) && crop(result.baseline) && crop(result.preview));
+    return result;
+}
+async function choose(load) {
+    if(busy) return;
+    busy=true;
+    for(const element of [builtin,reset,file]) element.disabled=true;
+    status.dataset.state='pending';
+    status.textContent='Calcul de l’aperçu…';
+    try {
+        const profile=await load();
+        const result=await calculate(profile.factor);
+        // Commit the display only after local validation and native calculation.
+        byId('selected').textContent=profile.name;
+        for(const key of ['population','factor','baseline','preview']) byId(key).textContent=result[key];
+        status.dataset.state='ready';
+        status.textContent='Aperçu uniquement. La simulation reste inchangée.';
+    } catch {
+        status.dataset.state='invalid';
+        status.textContent='Manifeste invalide ou calcul indisponible. Sélection inchangée.';
+    } finally {
+        for(const element of [builtin,reset,file]) element.disabled=false;
+        file.value='';
+        busy=false;
+    }
+}
+async function local(chosen) {
+    require(chosen && chosen.size>0 && chosen.size<=4096);
+    return validate(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await chosen.arrayBuffer())));
+}
+const stock=()=>({name:'Rendement normal',factor:1});
+builtin.addEventListener('click',()=>choose(()=>validate(example)));
+reset.addEventListener('click',()=>choose(stock));
+file.addEventListener('change',()=> {if(file.files.length===1) void choose(()=>local(file.files[0]));});
+void choose(stock);
+</script>
+</html>

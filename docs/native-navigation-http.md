@@ -320,3 +320,30 @@ successful response after an actual commit, restarts the server,
 reloads the same tab, and obtains the original positive result without
 changing the checkpoint. Historical fiscal effects and wire compatibility
 are not claimed.
+
+### Optional local agricultural profile preview
+
+Start with `--farm-mod-preview` on a build that has `economy,navigation`
+and open `/farm-mod-preview` at the announced loopback address. This
+panel is also available on these builds in `--operator-console` mode.
+Choose the built-in beekeeping example or one local JSON file up to 4 KiB.
+The identified API-1 manifest permits only the known metadata and an
+`economy.farm_yield_multiplier` from 0.5 to 2. Invalid input leaves the
+current preview selection untouched. No manifest file, text, URL or code
+is sent to the server.
+
+Only the validated multiplier is passed to the read-only
+`/farm-yield-preview/<factor>` endpoint. The native rule projects
+one period for an open, empty Farm at the published session population
+and reports the default and selected crop yields before stock pressure.
+For 250 residents, the archived beekeeping declaration predicts 3 units
+instead of 2; Chromium checks the same native result with the actual
+archived manifest. This preview does not apply or persist a mod, alter
+jobs, allocate stock, run a live economy or download anything. The
+selection is local to the page and resets on reload.
+
+```sh
+python3 scripts/verify-native-farm-mod-browser.py \
+  --archive /path/to/SimuMonde-v0.4.126.zip \
+  --browser /path/to/chromium --bin-dir target/debug
+```

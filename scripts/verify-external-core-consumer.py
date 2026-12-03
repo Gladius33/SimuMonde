@@ -3,12 +3,14 @@
 
 import argparse
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import runpy
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import tomllib
 
@@ -75,7 +77,7 @@ def compiled_graph(output, demo_id, core_id, executable):
             "external build did not compile precisely the staged core library and its external consumer")
 
 
-def stage(work):
+def stage_source_tree(work):
     embedded = work / "sdk" / "core"
     embedded.mkdir(parents=True)
     source = REPO / "crates" / CORE
@@ -92,6 +94,45 @@ def stage(work):
     demo = work / "external"
     shutil.copytree(FIXTURE, demo)
     return demo, embedded
+
+
+def verified_sdk_files(raw, verified, portable_source):
+    """Reuse the SDK's verified byte identity, never extract tar paths."""
+    require(hashlib.sha256(raw).hexdigest() == verified["sha256"]
+            and len(raw) == verified["bytes"], "verified SDK bytes changed before consumer staging")
+    required = {"Cargo.toml", "Cargo.lock", "SDK-SOURCE.json", "SHA256SUMS"}
+    expected = set(verified["members"])
+    require(required | {"src/lib.rs"} <= expected, "SDK report lacks library sources or metadata")
+    files = {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as archive:
+        for member in archive:
+            name = member.name
+            require(name in expected and name not in files and member.isfile()
+                    and (name in required or portable_source.fullmatch(name)),
+                    "noncanonical SDK member in consumer staging")
+            source = archive.extractfile(member)
+            require(source is not None, "verified SDK member is not readable")
+            with source:
+                files[name] = source.read(member.size + 1)
+            require(len(files[name]) == member.size, "SDK extraction was truncated")
+    require(files.keys() == expected, "consumer extraction differs from the verified SDK inventory")
+    return files
+
+
+def stage_packaged(work, packager, revision):
+    published = packager["export"](revision, work / "published-sdk")
+    archive = Path(published["archive"])
+    verified = packager["verify"](revision, archive)
+    require(verified["verified"] is True and published["revision"] == verified["revision"] == revision
+            and published["sha256"] == verified["sha256"], "SDK publication and verification differ")
+    raw = packager["regular"](archive, packager["LIMIT"])
+    files = verified_sdk_files(raw, verified, packager["PORTABLE_SOURCE"])
+    core = work / "sdk" / "core"
+    core.parent.mkdir()
+    packager["write_staged"](core, files)
+    demo = work / "external"
+    shutil.copytree(FIXTURE, demo)
+    return demo, core, {"revision": revision, "archive_sha256": verified["sha256"]}
 
 
 def prove_runtime(cli, directory):
@@ -207,19 +248,16 @@ def prove_runtime(cli, directory):
     return final, plain_sha256, receipted, clocked
 
 
-def verify():
-    exporter = runpy.run_path(str(SCRIPTS / "export-native-headless.py"))
-    verifier = runpy.run_path(str(SCRIPTS / "verify-native-core-scenario-bundle.py"))
-    target, toolchain = exporter["rust_toolchain"]()
-    verifier["native_target"](target)
+def build_and_run(stage, target, verifier):
     native_name = DEMO + (".exe" if target.endswith("-pc-windows-msvc") else "")
     with tempfile.TemporaryDirectory(prefix="simumonde-external-run-") as run:
         runner = Path(run).resolve()
         cli = runner / native_name
         with tempfile.TemporaryDirectory(prefix="simumonde-external-build-") as temp:
             work = Path(temp).resolve()
-            demo, core = stage(work)
+            demo, core, provenance = stage(work)
             lock = (demo / "Cargo.lock").read_bytes()
+            sdk_lock = (core / "Cargo.lock").read_bytes() if provenance is not None else None
             target_dir = work / "fresh-target"
             target_dir.mkdir()
             env = os.environ | {"CARGO_TARGET_DIR": str(target_dir), "CARGO_NET_OFFLINE": "true"}
@@ -238,6 +276,8 @@ def verify():
                                  "--message-format=json"), demo_id, core_id, program)
             require((demo / "Cargo.lock").read_bytes() == lock,
                     "offline locked external build changed its lockfile")
+            require(sdk_lock is None or (core / "Cargo.lock").read_bytes() == sdk_lock,
+                    "external compile changed the packaged SDK lockfile")
             verifier["executable_header"](program, target)
             shutil.copy2(program, cli)
         # Neither the source SDK, Cargo workspace nor build target exists during
@@ -246,9 +286,25 @@ def verify():
                 "external continuation still has its source workspace")
         verifier["executable_header"](cli, target)
         final, checkpoint, receipted, clocked = prove_runtime(cli, runner)
+    return {"final": final, "checkpoint_sha256": checkpoint,
+            "receipted": receipted, "clocked": clocked}, provenance
+
+
+def verify():
+    exporter = runpy.run_path(str(SCRIPTS / "export-native-headless.py"))
+    verifier = runpy.run_path(str(SCRIPTS / "verify-native-core-scenario-bundle.py"))
+    packager = runpy.run_path(str(SCRIPTS / "package-native-core-sdk.py"))
+    target, toolchain = exporter["rust_toolchain"]()
+    verifier["native_target"](target)
+    revision = packager["git"]("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    direct, _ = build_and_run(lambda work: (*stage_source_tree(work), None), target, verifier)
+    packaged, provenance = build_and_run(
+        lambda work: stage_packaged(work, packager, revision), target, verifier
+    )
+    require(direct == packaged, "packaged SDK changed external module behavior or checkpoint bytes")
     return {"target": target, "toolchain": toolchain, "graph": {DEMO: [CORE], CORE: []},
-            "core_features": [], "runtime_workspace_removed": True, "final": final,
-            "checkpoint_sha256": checkpoint, "receipted": receipted, "clocked": clocked}
+            "core_features": [], "runtime_workspace_removed": True, **direct,
+            "packaged_sdk": provenance | {"matches_source_tree": True}}
 
 
 def main():
@@ -256,7 +312,7 @@ def main():
     parser.parse_args()
     try:
         print(json.dumps(verify(), sort_keys=True))
-    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError, tarfile.TarError) as error:
         parser.exit(1, f"external core consumer verification failed: {error}\n")
 
 

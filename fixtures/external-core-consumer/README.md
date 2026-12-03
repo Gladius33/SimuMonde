@@ -55,3 +55,12 @@ Independent process restarts at every revision must produce the exact same
 checkpoint as one uninterrupted process. An old pause retry yields only its
 original receipt; it cannot rewind the components or clock. The unclocked,
 receipted and clocked formats are not silently converted.
+
+The verifier now repeats the entire consumer test against the independently
+exported SDK tar of the checked-out Git commit. It verifies the SDK and its
+checksum first, then builds from those exact archive bytes without borrowing
+sources from the checkout. The fixture keeps its own lockfile and the archive
+keeps its library-only lockfile. Both builds must have the same direct
+consumer → core dependency, and their plain, receipted and clocked checkpoint
+digests must agree. Neither build's source, archive nor target directory is
+present when its copied executable runs.

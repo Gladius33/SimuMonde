@@ -1,6 +1,8 @@
-//! Shared food waiting age, independent market slots and direct wallet sales.
+//! Shared food waiting age, independent market slots and resident-funded sales.
 use super::{InvalidFrame, PairedMarketFile, RegionalSupplyFileError, StalePeriod, field};
-use crate::food_queue::{FoodAid, FoodBuyer, FoodFrame, FoodQueue};
+use crate::food_queue::{
+    FoodAid, FoodBuyer, FoodFrame, FoodHousehold, FoodQueue, MAX_ACCOUNT_VALUE,
+};
 use std::collections::BTreeMap;
 
 const MAX_SERVICE_TIME: f64 = 9_007_199_254_740_991.0 / 8.0;
@@ -12,6 +14,14 @@ pub struct PairedCustomerState {
     tick: u64,
     hunger: Vec<u8>,
     waiting: BTreeMap<usize, f64>,
+    households: Option<Households>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Households {
+    /// One bond per complete XOR pair. The odd final resident has no partner.
+    trust: Vec<u8>,
+    transferred: u64,
 }
 
 impl PairedCustomerState {
@@ -28,12 +38,40 @@ impl PairedCustomerState {
         &self.waiting
     }
 
+    pub fn household_trust(&self) -> Option<&[u8]> {
+        self.households
+            .as_ref()
+            .map(|households| households.trust.as_slice())
+    }
+
+    /// Total resident-to-resident food assistance since household funding
+    /// was attached. No public aid or other transfer kinds are counted.
+    pub fn household_transferred(&self) -> Option<u64> {
+        self.households
+            .as_ref()
+            .map(|households| households.transferred)
+    }
+
+    fn partner(&self, slot: usize, wallets: &[u16]) -> Option<FoodHousehold> {
+        let bond = *self.household_trust()?.get(slot / 2)?;
+        let partner_wallet = *wallets.get(slot ^ 1)?;
+        Some(FoodHousehold {
+            partner_wallet,
+            trust: bond,
+        })
+    }
+
     fn valid(&self, population: usize) -> bool {
         (0.0..=MAX_SERVICE_TIME).contains(&self.observed_through)
             && self.hunger.len() == population
             && self.hunger.iter().all(|&value| value <= 100)
             && self.waiting.iter().all(|(&slot, &since)| {
                 slot < population && (0.0..=self.observed_through).contains(&since)
+            })
+            && self.households.as_ref().is_none_or(|households| {
+                households.trust.len() == population / 2
+                    && households.trust.iter().all(|&value| value <= 100)
+                    && households.transferred <= MAX_ACCOUNT_VALUE
             })
     }
 
@@ -57,18 +95,28 @@ impl PairedCustomerState {
             output.extend_from_slice(&u32::try_from(slot).map_err(|_| InvalidFrame)?.to_le_bytes());
             output.extend_from_slice(&since.to_le_bytes());
         }
+        if let Some(households) = &self.households {
+            output.extend_from_slice(&households.transferred.to_le_bytes());
+            output.extend_from_slice(&households.trust);
+        }
         Ok(())
     }
 
     pub(super) fn decode(
         mut data: &[u8],
         population: usize,
+        with_households: bool,
     ) -> Result<Self, RegionalSupplyFileError> {
         let observed_through = f64::from_le_bytes(field(&mut data)?);
         let tick = u64::from_le_bytes(field(&mut data)?);
         let count =
             usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
-        if count > population || data.len() != population + count * WAIT_ROW_BYTES {
+        let household_len = if with_households {
+            8 + population / 2
+        } else {
+            0
+        };
+        if count > population || data.len() != population + count * WAIT_ROW_BYTES + household_len {
             return Err(InvalidFrame);
         }
         let (hunger, mut entries) = data.split_at(population);
@@ -81,11 +129,20 @@ impl PairedCustomerState {
                 return Err(InvalidFrame);
             }
         }
+        let households = if with_households {
+            Some(Households {
+                transferred: u64::from_le_bytes(field(&mut entries)?),
+                trust: entries.to_vec(),
+            })
+        } else {
+            None
+        };
         let state = Self {
             observed_through,
             tick,
             hunger: hunger.to_vec(),
             waiting,
+            households,
         };
         if !state.valid(population) {
             return Err(InvalidFrame);
@@ -118,7 +175,8 @@ impl PairedMarketFile {
     }
 
     /// Attach local-wallet service once; an existing FIFO is never reset.
-    /// No public subsidies nor household credit are available in this scope.
+    /// Resident-funded household assistance is an independent opt-in;
+    /// neither mode offers public subsidy.
     pub fn attach_customers(
         &mut self,
         through_tick: u64,
@@ -135,12 +193,33 @@ impl PairedMarketFile {
                 tick: through_tick,
                 hunger: hunger.to_vec(),
                 waiting: BTreeMap::new(),
+                households: None,
             }),
         )
     }
 
+    /// Turn on same-wallet-column household assistance for existing customers.
+    /// Trust is supplied once for each complete stable XOR pair. Upgrading
+    /// publishes the prior frontier, wallets and wait ages unchanged.
+    pub fn attach_household_funding(
+        &mut self,
+        trust: &[u8],
+    ) -> Result<(), RegionalSupplyFileError> {
+        let mut customers = self.customers.clone().ok_or(InvalidFrame)?;
+        if customers.households.is_some() || trust.len() != self.state.payroll.wallets.len() / 2 {
+            return Err(InvalidFrame);
+        }
+        customers.households = Some(Households {
+            trust: trust.to_vec(),
+            transferred: 0,
+        });
+        self.commit_all(self.state.clone(), Some(customers))
+    }
+
     /// Post real purchases from the authoritative payroll wallets; update
     /// each receiving market's cash and its matching wage-ledger mirror.
+    /// A trusted household may cover the exact deficit, using the partner's
+    /// *current* staged wallet after any earlier sale in either outlet.
     /// Sharing one wait age is essential when a resident reaches another
     /// outlet. Source closure removes service capacity, not that resident's
     /// wait age if they are independently eligible at the other market.
@@ -171,9 +250,14 @@ impl PairedMarketFile {
                 }
                 let open = [next.policy.central_open, next.policy.east_open][branch]
                     && !next.payroll.accounts[branch].liquidating;
+                let available = u32::from(next.payroll.wallets[slot])
+                    + customers
+                        .partner(slot, &next.payroll.wallets)
+                        .filter(|pair| pair.trust >= 30)
+                        .map_or(0, |pair| u32::from(pair.partner_wallet));
                 if open
                     && customers.hunger[slot] >= 50
-                    && next.payroll.wallets[slot] >= next.markets[branch].price
+                    && available >= u32::from(next.markets[branch].price)
                 {
                     eligible[branch].push(slot);
                     *found = 2;
@@ -191,6 +275,13 @@ impl PairedMarketFile {
         };
         // Same order as the archived service path. Each market gets its own
         // throughput, but both see the sole published set of wallets.
+        // A zero treasury and exhausted allowance expressly disable public
+        // aid. This report counter still records actual resident assistance.
+        let mut posting = FoodAid {
+            treasury: 0,
+            spent: 120,
+            household_transfers: customers.household_transferred().unwrap_or_default(),
+        };
         for branch in [1, 0] {
             let arrivals = &eligible[branch];
             let older: Vec<_> = arrivals
@@ -202,24 +293,25 @@ impl PairedMarketFile {
                 .restore_waiting(population, input.now, &older)
                 .map_err(|_| InvalidFrame)?;
             let market = &mut next.markets[branch];
-            // Explicitly unsupported in this owner; neither taxpayer cash
-            // nor another resident wallet is available to these purchases.
-            let mut unavailable_aid = FoodAid {
-                treasury: 0,
-                spent: 120,
-                household_transfers: 0,
-            };
             let report = queue
                 .serve(frame, arrivals, |slot| {
                     let mut buyer = FoodBuyer {
                         wallet: next.payroll.wallets[slot],
                         hunger: customers.hunger[slot],
                     };
-                    if !market.serve_buyer(&mut buyer, None, &mut unavailable_aid, true) {
+                    let mut household = customers.partner(slot, &next.payroll.wallets);
+                    if !market.serve_buyer(&mut buyer, household.as_mut(), &mut posting, true) {
                         return false;
                     }
                     next.payroll.wallets[slot] = buyer.wallet;
                     customers.hunger[slot] = buyer.hunger;
+                    if let Some(pair) = household {
+                        next.payroll.wallets[slot ^ 1] = pair.partner_wallet;
+                        // partner() only yields a complete, validated pair.
+                        if let Some(funding) = customers.households.as_mut() {
+                            funding.trust[slot / 2] = pair.trust;
+                        }
+                    }
                     true
                 })
                 .map_err(|_| InvalidFrame)?;
@@ -235,6 +327,9 @@ impl PairedMarketFile {
             .keys()
             .filter(|&&slot| seen[slot] != 2)
             .count();
+        if let Some(funding) = customers.households.as_mut() {
+            funding.transferred = posting.household_transfers;
+        }
         customers.waiting = next_waits;
         customers.tick = input.tick;
         customers.observed_through = input.now;

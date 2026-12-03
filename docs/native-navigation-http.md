@@ -261,3 +261,31 @@ SIMUMONDE_NAVIGATION_HTTP_BIN=target/debug/simumonde-navigation-http \
 SIMUMONDE_MOBILITY_BIN=target/debug/simumonde-mobility \
   python3 -m unittest discover -s scripts/tests -p test_native_render_stream.py
 ```
+
+### Optional read-only browser observer
+
+Start the existing HTTP binary with `--renderer-observer` and open
+`/renderer-observer` at its announced loopback address. The same page
+is available alongside the ordinary, unchanged `/console` in
+`--operator-console` mode. The standalone observer has no state-editing
+controls, no file access and no automatic polling. Choose 25, 100, 250 or
+500 visible residents, then use **Actualiser** to request a published
+observation. Green points indicate native movement. Empty views are valid.
+
+The page checks stable IDs, bounds, monotonic revisions and exact
+baseline; it applies an entire valid packet or none. It requests a fresh
+full view once after a bad packet and clears the display if recovery fails.
+An epoch change after server restart replaces the old view in the same tab.
+Reading does not advance the simulation or write the checkpoint. Only
+selected visibility and sparse-reconstruction behavior from historical
+renderer cases 225, 226 and 229 are represented, not the historical JSON,
+other world fields, interpolation or full browser parity.
+
+The Chromium acceptance starts real 250- and 1000-resident native sessions,
+compares browser-rendered positions to their binary observations across
+same-tick visibility changes, simulated movement and restart, checks
+invalid-packet recovery, and verifies that the panel only issues reads:
+
+```sh
+node scripts/verify-native-renderer-browser.mjs /path/to/chromium target/debug
+```

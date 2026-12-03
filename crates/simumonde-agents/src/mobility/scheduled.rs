@@ -44,7 +44,7 @@ mod town_household;
 pub use town_household::{
     HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdTownCapacityReport, HouseholdTownCheckpoint,
     HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
-    HouseholdTownPayrollTick,
+    HouseholdTownPayrollFileError, HouseholdTownPayrollTick,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};

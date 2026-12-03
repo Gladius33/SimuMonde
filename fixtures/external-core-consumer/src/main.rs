@@ -4,38 +4,103 @@
 mod accumulator;
 mod signal;
 
-use simumonde_core::extension_checkpoint::{
-    ExtensionCheckpoint, ExtensionProcessor, ExtensionSection,
+use simumonde_core::{
+    command_transaction::CommandOutcome,
+    extension_checkpoint::{
+        ExtensionCheckpoint, ExtensionPhaseCommand, ExtensionProcessor, ExtensionSection,
+        ReceiptedExtensionCheckpoint,
+    },
 };
 use std::path::Path;
+
+const PHASE_ID: u32 = 1;
+const SPECS: [simumonde_core::extension_checkpoint::ExtensionSpec; 2] =
+    [signal::SPEC, accumulator::SPEC];
+const SEED: [ExtensionSection<'static>; 2] = [
+    ExtensionSection {
+        schema: accumulator::SCHEMA,
+        payload: &accumulator::INITIAL,
+    },
+    ExtensionSection {
+        schema: signal::SCHEMA,
+        payload: &signal::INITIAL,
+    },
+];
+const PROCESSORS: [ExtensionProcessor<&'static str>; 2] =
+    [signal::PROCESSOR, accumulator::PROCESSOR];
+
+fn receipted(action: &str, path: &Path) -> Result<(), String> {
+    let mut owner = if action == "receipt-init" {
+        ReceiptedExtensionCheckpoint::create(path, &SPECS, &SEED, PHASE_ID, &PROCESSORS)
+    } else {
+        ReceiptedExtensionCheckpoint::open(path, &SPECS, PHASE_ID, &PROCESSORS)
+    }
+    .map_err(|error| format!("{error:?}"))?;
+    let mut submit = |key, expected_revision| {
+        let (receipt, replayed) = match owner
+            .submit(ExtensionPhaseCommand {
+                key,
+                phase_id: PHASE_ID,
+                expected_revision,
+            })
+            .map_err(|error| format!("{error:?}"))?
+        {
+            CommandOutcome::Applied(receipt) => (receipt, false),
+            CommandOutcome::Replayed(receipt) => (receipt, true),
+        };
+        println!(
+            r#"{{"revision":{},"changed":{},"replayed":{replayed}}}"#,
+            receipt.revision, receipt.changed
+        );
+        Ok(())
+    };
+    match action {
+        "receipt-first" => return submit("external-phase-first", 0),
+        "receipt-second" => return submit("external-phase-second", 1),
+        "receipt-two" => {
+            submit("external-phase-first", 0)?;
+            return submit("external-phase-second", 1);
+        }
+        "receipt-conflict" => return submit("external-phase-first", 1),
+        "receipt-stale" => return submit("external-phase-other", 0),
+        "receipt-init" | "receipt-status" => {}
+        _ => return Err("unknown receipted fixture command".into()),
+    }
+    let sample = owner
+        .get(signal::SCHEMA)
+        .and_then(signal::decode)
+        .ok_or("missing signal")?;
+    let (sum, count) = owner
+        .get(accumulator::SCHEMA)
+        .and_then(accumulator::decode)
+        .ok_or("missing accumulator")?;
+    println!(
+        r#"{{"revision":{},"sample":{sample},"sum":{sum},"observations":{count}}}"#,
+        owner.revision()
+    );
+    Ok(())
+}
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let [action, file] = args.as_slice() else {
         return Err(
-            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema FILE".into(),
+            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale} FILE".into(),
         );
     };
     let path = Path::new(file);
-    let mut specs = [signal::SPEC, accumulator::SPEC];
+    if let Some(action) = action
+        .to_str()
+        .filter(|action| action.starts_with("receipt-"))
+    {
+        return receipted(action, path);
+    }
+    let mut specs = SPECS;
     if action == "wrong-schema" {
         specs[0].schema.version += 1;
     }
     let mut owner = if action == "init" {
-        ExtensionCheckpoint::create(
-            path,
-            &specs,
-            &[
-                ExtensionSection {
-                    schema: accumulator::SCHEMA,
-                    payload: &accumulator::INITIAL,
-                },
-                ExtensionSection {
-                    schema: signal::SCHEMA,
-                    payload: &signal::INITIAL,
-                },
-            ],
-        )
+        ExtensionCheckpoint::create(path, &specs, &SEED)
     } else {
         ExtensionCheckpoint::open(path, &specs)
     }

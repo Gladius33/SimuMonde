@@ -168,3 +168,25 @@ that the uncertain command can only replay. They also show a late failed
 workload preserves the last verified frontier, even with a newer real
 checkpoint placed under a reserved staging filename. This is not a
 power-loss or physical-media recovery claim.
+
+## Preview a timing workload without reserving it
+
+```sh
+"$cli" preview-workload scenario.bin timing.plan
+"$cli" advance-workload scenario.bin timing.plan
+```
+
+The preview reads and verifies the published native V2 checkpoint, then
+stages the same intervals and receipt decisions in memory as the actual
+workload command. Its JSON includes the current `source_state`, the
+`predicted_state`, retained receipt counts before and after the prediction (including how
+many would be evicted), and the exact would-be `advance-workload` response under `workload`.
+`would_publish` is false for a workload consisting solely of retained
+replays. Invalid or mixed-retention input fails with the same transaction
+checks, including a failure in a late interval.
+
+Preview never writes a checkpoint, consumes a receipt key, or creates
+another file. It predicts this observed frontier with this input; a later
+preview or advance uses whatever file then exists. It is not
+a reservation, receipt acknowledgement, or lock against subsequent
+changes.

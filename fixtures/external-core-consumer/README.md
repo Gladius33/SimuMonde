@@ -28,3 +28,13 @@ The verifier compares two separate process invocations with an uninterrupted
 two-phase run, and checks that rejected payloads, wrong schemas, attempted
 overwrites and status reads preserve the published checkpoint's bytes.
 This example is not a loader, plug-in sandbox or domain asset.
+
+The same independent executable also opts into the core's typed receipted
+phase. The verifier discards the first successful subprocess reply, reopens
+the saved state, and submits the identical key and expected revision. It
+compares that reply with the original from a separate uninterrupted run.
+After the second phase commits, the first receipt still reports revision 1
+while both components remain at revision 2. Repeat requests, conflicting
+keys and stale revisions must leave the complete checkpoint byte-identical.
+This simulates a lost acknowledgement (not a crash during publication)
+and tests local single-writer use only.

@@ -4,6 +4,11 @@
 //! a checkpoint cannot activate an extension, substitute its schema, or
 //! request a migration. All sections are published in one native envelope.
 
+mod clocked;
+pub use clocked::{
+    ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
+    ClockedExtensionReceipt,
+};
 mod receipted;
 pub use receipted::{
     ExtensionPhaseCommand, ExtensionPhaseReceipt, ReceiptedExtensionCheckpoint, ReceiptedPhaseError,
@@ -68,15 +73,28 @@ impl From<CheckpointError> for Error {
     }
 }
 
+/// The deterministic input of one scheduler-emitted fixed step.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ExtensionStep {
+    pub tick: u64,
+    pub delta_seconds: f64,
+}
+
 /// Read-only view shared by all callbacks in one phase. Reads always
 /// refer to the committed pre-phase state, never another callback's draft.
 #[derive(Clone, Copy)]
 pub struct ExtensionSnapshot<'a> {
     specs: &'a [ExtensionSpec],
     sections: &'a [Vec<u8>],
+    step: Option<ExtensionStep>,
 }
 
 impl ExtensionSnapshot<'_> {
+    /// Present only when this phase is running under the coupled scheduler.
+    pub fn step(&self) -> Option<ExtensionStep> {
+        self.step
+    }
+
     pub fn get(&self, schema: ExtensionSchema) -> Option<&[u8]> {
         let index = locate(self.specs, schema.namespace).ok()?;
         (self.specs[index].schema.version == schema.version)
@@ -305,6 +323,7 @@ impl ExtensionCheckpoint {
         let snapshot = ExtensionSnapshot {
             specs: &self.specs,
             sections: &self.sections,
+            step: None,
         };
         let mut sections = Vec::with_capacity(target.len());
         let mut retained_payload = 0;
@@ -402,7 +421,20 @@ fn stage_processors<E>(
     sections: &[Vec<u8>],
     planned: &[Option<&ExtensionProcessor<E>>],
 ) -> Result<Vec<Vec<u8>>, ExtensionPhaseError<E>> {
-    let snapshot = ExtensionSnapshot { specs, sections };
+    stage_processors_at(specs, sections, planned, None)
+}
+
+fn stage_processors_at<E>(
+    specs: &[ExtensionSpec],
+    sections: &[Vec<u8>],
+    planned: &[Option<&ExtensionProcessor<E>>],
+    step: Option<ExtensionStep>,
+) -> Result<Vec<Vec<u8>>, ExtensionPhaseError<E>> {
+    let snapshot = ExtensionSnapshot {
+        specs,
+        sections,
+        step,
+    };
     let mut staged = sections.to_vec();
     let mut draft_total = 0;
     for (slot, processor) in planned.iter().enumerate() {

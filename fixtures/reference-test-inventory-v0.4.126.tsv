@@ -220,9 +220,9 @@ id	status	evidence	title
 219	unassessed	-	isolement agricole : pénurie, conservation, restauration et reprise
 220	unassessed	-	détour logistique et migration du compteur
 221	unassessed	-	lien symétrique borné et entraide conditionnée
-222	unassessed	-	migration et validation des relations persistantes
+222	partial	crates/simumonde-agents/tests/household_checkpoint.rs#historical_relation_column_roundtrip_defaults_and_rejection_match_observations	migration et validation des relations persistantes
 223	unassessed	-	choix social orienté vers le partenaire sans supplanter les urgences
-224	unassessed	-	rencontre effective renforce le lien, absence de partenaire ne le renforce pas
+224	partial	crates/simumonde-agents/src/household.rs#case_224_actual_meeting_then_departure_changes_the_link_once	rencontre effective renforce le lien, absence de partenaire ne le renforce pas
 225	unassessed	-	render frame bounded, stable IDs and no world mutation
 226	unassessed	-	delta tracks additions removals changes and reset
 227	unassessed	-	interpolation clamps and does not mutate

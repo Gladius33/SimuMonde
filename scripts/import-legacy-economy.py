@@ -546,7 +546,7 @@ def paired_ledger_rows(doc, time, count):
     return proof
 
 
-def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None):
+def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None, waiting=False):
     require_native_seed_receipt_handoff(doc)
     known_world_shape(doc, 3)
     if not doc.keys() <= PAIRED_WORLD_FIELDS:
@@ -568,7 +568,7 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
             or doc["businessCash"][2] != 0):
         raise ValueError("paired cash seed cannot carry public aid or Clinic cash")
     for field in ("liquidatingFirms", "dissolvedFirms", "liquidationLosses",
-                  "wageRemainders", "admissionWaiting", "serviceWaiting"):
+                  "wageRemainders", "admissionWaiting") + (() if waiting else ("serviceWaiting",)):
         if doc[field] != []:
             raise ValueError(f"paired cash seed cannot carry historical {field}")
     if (doc["centralSuspended"] is not False or doc["eastSuspended"] is not False
@@ -656,6 +656,51 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
     for row in history:
         frame.extend(struct.pack("<QQQIB", *row))
     frame.extend(aid_extension)
+    return frame
+
+
+def paired_waiting_frame(doc, base, *, required_closed):
+    cash = paired_cash_frame(doc, base, households=True,
+                             required_closed=required_closed, waiting=True)
+    count = uint(doc["capacity"], "capacity")
+    if not 0 < count <= 256:
+        raise ValueError("paired waiting seed requires 1 to 256 residents")
+    now = doc["time"]
+    cols = doc["arrays"]
+
+    def measured(value, lower, upper, exact32=False):
+        if not finite_number(value) or not lower <= value <= upper:
+            raise ValueError("invalid paired waiting geometry or time")
+        if exact32 and struct.unpack("<f", struct.pack("<f", value))[0] != value:
+            raise ValueError("paired waiting seed cannot round historical coordinates")
+        return value
+
+    waiting = sequence(doc["serviceWaiting"], "serviceWaiting", count)
+    if not waiting:
+        raise ValueError("paired waiting seed requires an actual historical food wait")
+    frame = bytearray(b"SMEV3D05")
+    frame.extend(struct.pack("<I", len(cash)))
+    frame.extend(cash)
+    frame.extend(struct.pack("<2dH", measured(doc["playerX"], 0, 2400),
+                             measured(doc["playerY"], 0, 1600), len(waiting)))
+    for slot in range(count):
+        geometry = [measured(cols[field][slot], 0, upper, exact32=True)
+                    for field, upper in (("x", 2400), ("y", 1600), ("goalX", 2400), ("goalY", 1600))]
+        updated = measured(cols["lastUpdate"][slot], 0, now)
+        route = [uint(x, "route node") for x in cols["routeNodes"][slot * 12:(slot + 1) * 12]]
+        flags = [uint(cols[field][slot], field) for field in ("state", "activity", "routeCount", "routeCursor")]
+        if len(route) != 12 or any(x > 255 for x in flags + route) or flags[0] > 1:
+            raise ValueError("unsupported paired waiting route or movement state")
+        frame.extend(struct.pack("<4fd16B", *geometry, updated, *flags, *route))
+    seen = set()
+    for entry in waiting:
+        if len(sequence(entry, "food waiting row", 2)) != 2:
+            raise ValueError("paired waiting seed requires a historical key and timestamp")
+        slot, channel = divmod(uint(entry[0], "waiting key"), 2)
+        if channel != 1 or slot >= count or slot in seen:
+            raise ValueError("paired waiting seed refuses duplicate or non-food waiting keys")
+        seen.add(slot)
+        frame.extend(struct.pack("<Hd", slot, measured(entry[1], 0, now)))
     return frame
 
 
@@ -1008,6 +1053,8 @@ def main():
                         help="declare that the selected file is the raw historical browser slot value")
     modes.add_argument("--seed-paired-cash", type=Path, metavar="NEW",
                        help="seed the native Central and East cash stage, not World")
+    modes.add_argument("--seed-paired-waiting", type=Path, metavar="NEW",
+                       help="seed exactly observed historical paired food waits and no other service queue")
     modes.add_argument("--seed-paired-households", type=Path, metavar="NEW",
                        help="seed paired household food service without a public treasury")
     modes.add_argument("--seed-paired-aid", type=Path, metavar="NEW",
@@ -1027,7 +1074,8 @@ def main():
     parser.add_argument("--require-closed-outlet", choices=("market", "market-east"),
                         help="require the selected paired source outlet to have an administrative capacity of zero")
     parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash",
-                                                   "v0.4.126-paired-aid", "v0.4.126-paired-households"),
+                                                   "v0.4.126-paired-aid", "v0.4.126-paired-households",
+                                                   "v0.4.126-paired-waiting"),
                         help="confirm the original layout for the selected native seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
     modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
@@ -1057,9 +1105,12 @@ def main():
     if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
     if options.require_closed_outlet and not (options.seed_paired_cash or options.seed_paired_aid
-                                              or options.seed_paired_households):
+                                              or options.seed_paired_households or options.seed_paired_waiting):
         parser.error("--require-closed-outlet requires a paired seed mode")
-    if options.seed_paired_households:
+    if options.seed_paired_waiting:
+        if options.known_layout != "v0.4.126-paired-waiting":
+            parser.error("--seed-paired-waiting requires --known-layout v0.4.126-paired-waiting")
+    elif options.seed_paired_households:
         if options.known_layout != "v0.4.126-paired-households":
             parser.error("--seed-paired-households requires --known-layout v0.4.126-paired-households")
     elif options.seed_paired_aid:
@@ -1113,9 +1164,16 @@ def main():
                                     options.legacy_compaction_intent, options.legacy_compaction_predecessor)
         document = parse_save(data)
         if (options.seed_east or options.seed_regional_town or options.seed_regional
-                or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households):
+                or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households
+                or options.seed_paired_waiting):
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
+        if options.seed_paired_waiting:
+            args = [engine, "seed-paired-waiting", str(options.seed_paired_waiting)]
+            if options.require_closed_outlet:
+                args.extend(("--require-closed-outlet", options.require_closed_outlet))
+            observed = paired_waiting_frame(document, frame, required_closed=options.require_closed_outlet)
+            return subprocess.run(args, input=observed, check=False).returncode
         for mode, destination in (("seed-paired-households", options.seed_paired_households),
                                   ("seed-paired-aid", options.seed_paired_aid),
                                   ("seed-paired-cash", options.seed_paired_cash)):

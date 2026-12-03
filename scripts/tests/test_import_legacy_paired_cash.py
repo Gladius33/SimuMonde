@@ -126,6 +126,24 @@ class ArchivedPairedCash(unittest.TestCase):
                 assert(closed.buyFood(2,'market-east'));
                 assert.equal(closed.wallet[2],4);
 
+                const waiting=World.deserialize(householdSeed);
+                waiting.wallet.set([20,20,20],0);
+                for(const [slot,x,y] of [[0,925,910],[1,926,910],[2,1895,840]]) {
+                    waiting.x[slot]=waiting.goalX[slot]=x;
+                    waiting.y[slot]=waiting.goalY[slot]=y;
+                    waiting.hunger[slot]=75;
+                    waiting.routeCount[slot]=waiting.routeCursor[slot]=0;
+                    waiting.state[slot]=0;
+                    waiting.activity[slot]=slot===0?0:4;
+                }
+                waiting._serveDestinations(29097.5,29097.5);
+                waiting.activity[0]=4;
+                waiting._serveDestinations(29097.75,29097.75);
+                const waitingSeed=waiting.serialize();
+                assert.deepEqual(waitingSeed.serviceWaiting,[[1,29097.75],[3,29097.5],[5,29097.5]]);
+                waiting._serveDestinations(29098.15,29098);
+                assert.deepEqual([...waiting.wallet.slice(0,3)],[20,16,16]);
+
                 const capped=World.deserialize(posted);
                 capped.food=200;
                 capped.wallet[0]=1000;
@@ -133,13 +151,13 @@ class ArchivedPairedCash(unittest.TestCase):
                 const truncated=capped.serialize();
                 assert.equal(truncated.ledger.length,96);
                 assert(truncated.ledger[0].seq>1);
-                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed]));
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed,waitingSeed]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed = json.loads(archived.stdout)
+        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed, waiting_seed = json.loads(archived.stdout)
         self.source.write_text(json.dumps(clean), encoding="utf-8")
         self.posted = self.temp / "paired-complete-ledger.json"
         self.posted.write_text(json.dumps(posted), encoding="utf-8")
@@ -158,6 +176,54 @@ class ArchivedPairedCash(unittest.TestCase):
 
         self.closed = self.temp / "paired-closed.json"
         self.closed.write_text(json.dumps(closed_seed), encoding="utf-8")
+
+        self.waiting = self.temp / "paired-waiting.json"
+        self.waiting.write_text(json.dumps(waiting_seed), encoding="utf-8")
+
+    def test_archived_waits_are_geometry_qualified_and_keep_actual_age(self):
+        def seed(source, destination):
+            return call(sys.executable, SCRIPT, source, "--engine", self.engine,
+                        "--seed-paired-waiting", destination,
+                        "--known-layout", "v0.4.126-paired-waiting")
+
+        original = self.waiting.read_bytes()
+        destination = self.temp / "native-waiting"
+        result = seed(self.waiting, destination)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["scope"], "native-paired-market-waiting")
+        saved = destination.read_bytes()
+        self.assertEqual(saved[12:20], b"SMPAIR03")
+        self.assertNotEqual(seed(self.waiting, destination).returncode, 0)
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_waits_survive_separate_owner_processes",
+                          env=os.environ | {
+                              "SIMUMONDE_LEGACY_PAIRED_WAITING_SEED": str(destination),
+                          })
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(self.waiting.read_bytes(), original)
+        absent = self.temp / "refused-wait"
+        edits = (
+            lambda d: d["arrays"]["goalX"].__setitem__(2, 925),
+            lambda d: d["arrays"]["routeCount"].__setitem__(0, 1),
+            lambda d: d["arrays"]["wallet"].__setitem__(0, 0),
+            lambda d: d["serviceWaiting"].append([0, 29097.5]),
+            lambda d: d["serviceWaiting"].append([1, 29097.5]),
+            lambda d: d["serviceWaiting"][0].__setitem__(1, 29099),
+            lambda d: d["capacityOverrides"].append(["market-east", 0]),
+        )
+        for index, edit in enumerate(edits):
+            with self.subTest(case=index):
+                data = json.loads(original)
+                edit(data)
+                bad = self.temp / "invalid-wait"
+                bad.write_text(json.dumps(data), encoding="utf-8")
+                self.assertNotEqual(seed(bad, absent).returncode, 0)
+                self.assertFalse(absent.exists())
+        self.assertFalse(any(path.name.startswith(".simumonde") for path in self.temp.iterdir()))
 
     def test_archived_east_closure_is_required_and_restartable(self):
         def seed(source, destination, required="market-east"):

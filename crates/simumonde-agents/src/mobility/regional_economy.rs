@@ -66,6 +66,7 @@ pub struct RegionalHouseholdLink {
     queue: FoodQueue,
     food_spent: u64,
     household_transfers: u64,
+    playback_rate: f64,
 }
 
 impl RegionalHouseholdLink {
@@ -121,9 +122,25 @@ impl RegionalHouseholdLink {
             queue: FoodQueue::default(),
             food_spent,
             household_transfers,
+            playback_rate: 1.0,
         };
         link.validate(world)?;
         Ok(link)
+    }
+
+    /// Persisted operator playback setting. Library callers can still pass a
+    /// rate explicitly when composing their own time driver.
+    pub fn playback_rate(&self) -> f64 {
+        self.playback_rate
+    }
+
+    /// Set only the operator playback rate, without advancing simulation time.
+    pub fn set_playback_rate(&mut self, rate: f64) -> Result<(), RegionalHouseholdError> {
+        if !(0.25..=8.0).contains(&rate) {
+            return Err(RegionalHouseholdError::Schedule(ScheduleError::Speed));
+        }
+        self.playback_rate = rate;
+        Ok(())
     }
 
     pub fn economy(&self) -> RegionalEssentialCheckpoint {

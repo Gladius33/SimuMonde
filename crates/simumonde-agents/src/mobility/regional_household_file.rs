@@ -15,6 +15,7 @@ use std::path::Path;
 
 const LEGACY_MAGIC: &[u8; 8] = b"SMRHHF01";
 const MAGIC: &[u8; 8] = b"SMRHHF02";
+const RATE_MAGIC: &[u8; 8] = b"SMRHHF03";
 const HEADER_SIZE: usize = MAGIC.len() + 5 * 4 + 2 * 8;
 const LEGACY_RESIDENT_SIZE: usize = 4 + 2 * 4;
 const RESIDENT_SIZE: usize = LEGACY_RESIDENT_SIZE + 4;
@@ -46,6 +47,7 @@ pub struct RegionalTownRevision {
     pub tick: u64,
     pub time: f64,
     pub paused: bool,
+    pub playback_rate: f64,
     pub regional_period: u64,
     pub admission_requests: usize,
     pub food_requests: usize,
@@ -127,7 +129,8 @@ impl RegionalHouseholdLink {
             .map(|(&slot, &at)| (slot, at))
             .collect();
         stage_queue(count, world.time(), &waiting)?;
-        size(0, 0, count, waiting.len(), RESIDENT_SIZE)?;
+        let with_rate = self.playback_rate != 1.0;
+        size(0, 0, count, waiting.len(), RESIDENT_SIZE, with_rate)?;
         let regional = self.economy.state_bytes().map_err(Regional)?;
         let visit =
             visit_checkpoint::file::encode(&world.household_visit_checkpoint()).map_err(Visit)?;
@@ -137,8 +140,9 @@ impl RegionalHouseholdLink {
             count,
             waiting.len(),
             RESIDENT_SIZE,
+            with_rate,
         )?);
-        bytes.extend_from_slice(MAGIC);
+        bytes.extend_from_slice(if with_rate { RATE_MAGIC } else { MAGIC });
         let farm = match self.farm_building {
             None => NO_FARM,
             Some(building) => u32::try_from(building)
@@ -158,6 +162,9 @@ impl RegionalHouseholdLink {
         }
         bytes.extend_from_slice(&self.food_spent.to_le_bytes());
         bytes.extend_from_slice(&self.household_transfers.to_le_bytes());
+        if with_rate {
+            bytes.extend_from_slice(&self.playback_rate.to_le_bytes());
+        }
         bytes.extend_from_slice(&regional);
         bytes.extend_from_slice(&visit);
         for row in rows {
@@ -216,7 +223,7 @@ impl RegionalHouseholdLink {
         })
     }
 
-    /// Validate two published V2 checkpoints using the same ordered receiving
+    /// Validate two published joined checkpoints using the same ordered receiving
     /// roster, layout, branch and outlet, then compare without writing either.
     /// The caller identifies the published files; equality and deltas do not
     /// prove lineage, and this never promotes a staging name.
@@ -248,6 +255,7 @@ impl RegionalHouseholdLink {
                 tick: nav.tick,
                 time: nav.time,
                 paused: nav.paused,
+                playback_rate: link.playback_rate,
                 regional_period: economy.market.state.clock.last_period(),
                 admission_requests: nav
                     .infrastructure
@@ -322,12 +330,16 @@ impl RegionalHouseholdLink {
         if !data.receipts.is_empty() {
             return Err(UnexpectedReceipts);
         }
-        let (mut body, row_size) = if let Some(body) = data.state.strip_prefix(MAGIC) {
-            (body, RESIDENT_SIZE)
+        let (mut body, row_size, has_rate) = if let Some(body) = data.state.strip_prefix(RATE_MAGIC)
+        {
+            (body, RESIDENT_SIZE, true)
+        } else if let Some(body) = data.state.strip_prefix(MAGIC) {
+            (body, RESIDENT_SIZE, false)
         } else {
             (
                 data.state.strip_prefix(LEGACY_MAGIC).ok_or(Format)?,
                 LEGACY_RESIDENT_SIZE,
+                false,
             )
         };
         let farm_building = if row_size == RESIDENT_SIZE {
@@ -343,6 +355,15 @@ impl RegionalHouseholdLink {
         let waits = count_field(&mut body)?;
         let food_spent = u64::from_le_bytes(read(&mut body)?);
         let household_transfers = u64::from_le_bytes(read(&mut body)?);
+        let playback_rate = if has_rate {
+            let rate = f64::from_le_bytes(read(&mut body)?);
+            if !(0.25..=8.0).contains(&rate) || rate == 1.0 {
+                return Err(Format);
+            }
+            rate
+        } else {
+            1.0
+        };
         let places = world.mobility.occupancy.configured_places().len();
         if building != outlet_building
             || building >= places
@@ -351,7 +372,7 @@ impl RegionalHouseholdLink {
             || waits > count
             || food_spent > 120
             || household_transfers > MAX_SAFE
-            || data.state.len() != size(regional_len, visit_len, count, waits, row_size)?
+            || data.state.len() != size(regional_len, visit_len, count, waits, row_size, has_rate)?
         {
             return Err(Format);
         }
@@ -431,6 +452,7 @@ impl RegionalHouseholdLink {
             queue,
             food_spent,
             household_transfers,
+            playback_rate,
         })
     }
 
@@ -522,11 +544,16 @@ fn size(
     count: usize,
     waits: usize,
     row_size: usize,
+    has_rate: bool,
 ) -> Result<usize, RegionalHouseholdFileError> {
     count
         .checked_mul(row_size)
         .and_then(|n| n.checked_add(waits.checked_mul(WAIT_SIZE)?))
-        .and_then(|n| n.checked_add(HEADER_SIZE + if row_size == RESIDENT_SIZE { 4 } else { 0 }))
+        .and_then(|n| {
+            let version_fields =
+                4 * usize::from(row_size == RESIDENT_SIZE) + 8 * usize::from(has_rate);
+            n.checked_add(HEADER_SIZE + version_fields)
+        })
         .and_then(|n| n.checked_add(region))
         .and_then(|n| n.checked_add(visit))
         .filter(|&n| n <= command_checkpoint::STATE_LIMIT)
@@ -581,6 +608,66 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn nondefault_rate_has_a_bounded_extension_and_malformed_data_never_restores() {
+        let (world, mut link) = fixture();
+        let original = link.file_payload(&world).unwrap();
+        assert_eq!(&original[..8], MAGIC);
+        let mut target = fixture().0;
+        let old = command_checkpoint::CommandCheckpoint {
+            state: original.clone(),
+            receipts: CommandReceipts::default(),
+        };
+        let restored =
+            RegionalHouseholdLink::open_checkpoint(&mut target, &old, 0, MarketBranch::Central)
+                .unwrap();
+        assert_eq!(restored.playback_rate(), 1.0);
+
+        link.set_playback_rate(2.75).unwrap();
+        let raw = link.file_payload(&world).unwrap();
+        assert_eq!(&raw[..8], RATE_MAGIC);
+        let rate_at = HEADER_SIZE + 4;
+        assert_eq!(raw.len(), original.len() + 8);
+        assert_eq!(&raw[8..rate_at], &original[8..rate_at]);
+        assert_eq!(&raw[rate_at + 8..], &original[rate_at..]);
+        let extension = command_checkpoint::CommandCheckpoint {
+            state: raw.clone(),
+            receipts: CommandReceipts::default(),
+        };
+        let restored = RegionalHouseholdLink::open_checkpoint(
+            &mut target,
+            &extension,
+            0,
+            MarketBranch::Central,
+        )
+        .unwrap();
+        assert_eq!(restored.playback_rate(), 2.75);
+        let before = restored.file_payload(&target).unwrap();
+        for bad in [f64::NAN, f64::INFINITY, 0.0, 0.24, 8.01, 1.0] {
+            let mut corrupted = command_checkpoint::CommandCheckpoint {
+                state: raw.clone(),
+                receipts: CommandReceipts::default(),
+            };
+            corrupted.state[rate_at..rate_at + 8].copy_from_slice(&bad.to_le_bytes());
+            assert!(matches!(
+                RegionalHouseholdLink::open_checkpoint(
+                    &mut target,
+                    &corrupted,
+                    0,
+                    MarketBranch::Central,
+                ),
+                Err(RegionalHouseholdFileError::Format)
+            ));
+            assert_eq!(restored.file_payload(&target).unwrap(), before);
+            if bad != 1.0 {
+                assert!(link.set_playback_rate(bad).is_err());
+                assert_eq!(link.playback_rate(), 2.75);
+            }
+        }
+        link.set_playback_rate(1.0).unwrap();
+        assert_eq!(link.file_payload(&world).unwrap(), original);
     }
 
     #[test]

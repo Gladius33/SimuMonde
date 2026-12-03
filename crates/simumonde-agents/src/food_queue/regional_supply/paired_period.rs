@@ -12,7 +12,10 @@ use crate::{
         claim_index::{ClaimIndex, PayrollSettlement},
     },
 };
-pub use disk::{PairedMarketFile, PairedMarketSnapshot};
+pub use disk::{
+    PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedMarketFile,
+    PairedMarketSnapshot,
+};
 
 const PERIOD_SECONDS: u64 = 300;
 

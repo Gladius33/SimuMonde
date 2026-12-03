@@ -55,3 +55,21 @@ native checkpoint bytes, and exact continuation versus an uninterrupted
 world. The operation provides the route for a caller coordinating movement
 or logistics. It does not transfer goods or reproduce inventory, wholesale
 settlement, autonomous market choice, or the whole historical World.
+
+### Dispatch separate Central and East trips together
+
+`layout.dispatch_batch(&mut world, &requests)` installs up to 256 distinct
+residents' routes at the same clock boundary. It reads a single road and
+building state, stages all requests, and returns the routes in input order.
+A duplicate resident, bad place, closed destination, or unreachable trip
+rejects the whole batch. In particular, a late failure does not consume an
+earlier resident's existing admission wait. A successful dispatch cancels the
+old request through the regular goal installation and movement paths.
+
+The numeric fixture `fixtures/historical-simultaneous-dispatch-v0.4.126.tsv`
+records two actual trips to Central and East in the archived World before
+and after closing edge 2–3, then their motion before and after restoring the
+archive's saved state. Native batch dispatch reproduces both waypoints and
+movements, and the resumed native checkpoint bytes equal an uninterrupted
+run. The original archive makes ordinary per-resident decisions; atomic
+batch publication is a native capability and not a historical wire claim.

@@ -218,9 +218,11 @@ def continuation(doc, base, *, regional=False, joined=False):
 def joined_town(doc, regional):
     # Only the historical Central building overlaps the joined layout.
     # Preserve its admission ordering; no other place or service queues.
-    if (doc["modName"] != "" or doc["activeMod"] is not None
-            or type(doc["speed"]) is not int or doc["speed"] != 1):
-        raise ValueError("joined import requires the unmodified v0.4.126 layout and speed 1")
+    if doc["modName"] != "" or doc["activeMod"] is not None:
+        raise ValueError("joined import requires the unmodified v0.4.126 layout")
+    rate = doc["speed"]
+    if type(rate) not in (int, float) or not 0.25 <= rate <= 8.0:
+        raise ValueError("joined legacy playback speed must be within 0.25–8")
     arrays = obj(doc["arrays"], "arrays")
     if any(value != 0 for value in arrays["workSeconds"]):
         raise ValueError("joined native file cannot carry live ordinary work residuals")
@@ -296,8 +298,9 @@ def joined_town(doc, regional):
     spent = uint(doc["foodAidSpent"], "foodAidSpent")
     if spent > 120:
         raise ValueError("invalid legacy food aid envelope")
-    integral = saved_time.is_integer()
-    out = bytearray(b"SMEV3T03" if integral else b"SMEV3T04")
+    with_rate = rate != 1.0
+    integral = saved_time.is_integer() and not with_rate
+    out = bytearray(b"SMEV3T05" if with_rate else (b"SMEV3T03" if integral else b"SMEV3T04"))
     out.extend(struct.pack("<I", len(regional)))
     out.extend(regional)
     out.extend(struct.pack("<Q" if integral else "<d", int(saved_time) if integral else saved_time))
@@ -307,6 +310,8 @@ def joined_town(doc, regional):
         finite(doc["playerY"], 0, 1600, "playerY"),
         weather[doc["weather"]], doc["paused"], spent,
         uint(doc["householdTransfers"], "householdTransfers")))
+    if with_rate:
+        out.extend(struct.pack("<d", rate))
     out.extend(struct.pack("<3I", limit, len(waiting), len(food_waiting)))
     out.extend(bonds)
     geometry = [column(name) for name in ("x", "y", "goalX", "goalY", "homeX", "homeY")]
@@ -353,7 +358,8 @@ def diagnose_joined(source, engine):
         "status": "incompatible",
         "fresh_local_counters": True,
         "preserves": ["regional_economy", "resident_routes", "central_admission",
-                      "central_food_fifo", "subsecond_motion_clock", "released_legacy_roster"],
+                      "central_food_fifo", "subsecond_motion_clock", "released_legacy_roster",
+                      "bounded_playback_rate"],
         "omits": ["historical_ledger_rows", "global_counter_split", "unmapped_world_state"],
     }
     code = 2

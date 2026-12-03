@@ -21,8 +21,9 @@ const LEGACY_MAGIC: &[u8; 8] = b"SMEV3T01";
 const ADMISSION_MAGIC: &[u8; 8] = b"SMEV3T02";
 const FOOD_WAIT_MAGIC: &[u8; 8] = b"SMEV3T03";
 const FRACTIONAL_TIME_MAGIC: &[u8; 8] = b"SMEV3T04";
+const RATE_MAGIC: &[u8; 8] = b"SMEV3T05";
 const MAX_JOINED_TIME: f64 = 9_007_199_254_740_991.0 / 8.0;
-const FIXED: usize = FRACTIONAL_TIME_MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 3 * 4;
+const FIXED: usize = RATE_MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 8 + 3 * 4;
 const WAIT_ROW: usize = 4 + 2 * 8;
 const FOOD_WAIT_ROW: usize = 4 + 8;
 const ROW: usize = 4 + 9 * 4 + 2 * 8 + 9 + ROUTE_CAP;
@@ -77,8 +78,10 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
 
 fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
     let bad = "invalid or unsupported native joined legacy slice";
-    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(FRACTIONAL_TIME_MAGIC) {
-        (new, 4)
+    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(RATE_MAGIC) {
+        (new, 5)
+    } else if let Some(old) = frame.strip_prefix(FRACTIONAL_TIME_MAGIC) {
+        (old, 4)
     } else if let Some(old) = frame.strip_prefix(FOOD_WAIT_MAGIC) {
         (old, 3)
     } else if let Some(old) = frame.strip_prefix(ADMISSION_MAGIC) {
@@ -96,7 +99,7 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     let count = state.market.state.wallets.len();
     let time = if version >= 4 {
         let time = f64::from_le_bytes(read(&mut rows)?);
-        if time.fract() == 0.0 {
+        if version == 4 && time.fract() == 0.0 {
             return Err(bad.into());
         }
         time
@@ -118,6 +121,15 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
         .copied()
         .ok_or(bad)?;
     let [food_spent, household_transfers] = [number(&mut rows)?, number(&mut rows)?];
+    let playback_rate = if version >= 5 {
+        let rate = f64::from_le_bytes(read(&mut rows)?);
+        if !(0.25..=8.0).contains(&rate) || rate == 1.0 {
+            return Err("invalid legacy playback rate".into());
+        }
+        rate
+    } else {
+        1.0
+    };
     let (capacity, waiting) = if version >= 2 {
         let capacity = u32::from_le_bytes(read(&mut rows)?);
         let waiting = usize::try_from(u32::from_le_bytes(read(&mut rows)?)).map_err(|_| bad)?;
@@ -341,6 +353,8 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     let mut link =
         RegionalHouseholdLink::bind(&town, economy, ids, 0, food_spent, household_transfers)
             .map_err(|e| format!("regional and resident projections disagree: {e:?}"))?;
+    link.set_playback_rate(playback_rate)
+        .map_err(|e| format!("legacy playback rate rejected: {e:?}"))?;
     link.restore_historical_central_food_wait(&town, &food_requests)
         .map_err(|e| format!("legacy Central food wait rejected: {e:?}"))?;
     Ok((town, link))

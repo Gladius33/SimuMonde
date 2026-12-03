@@ -1,4 +1,5 @@
 //! Single authorized writer for a native paired posting, not World persistence.
+mod service;
 use super::{
     PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
     PairedMarketStep, RegionalSupplyError,
@@ -15,6 +16,7 @@ use crate::{
         payroll_checkpoint::PayrollCheckpoint,
     },
 };
+pub use service::{PairedCustomerFrame, PairedCustomerReport, PairedCustomerState};
 use simumonde_core::{
     command_checkpoint::{self, CommandSession},
     command_receipts::CommandReceipts,
@@ -23,6 +25,7 @@ use std::path::{Path, PathBuf};
 
 use RegionalSupplyFileError::{InvalidFrame, StalePeriod, UnexpectedReceipts};
 const MAGIC: &[u8; 8] = b"SMPAIR01";
+const WITH_CUSTOMERS: &[u8; 8] = b"SMPAIR02";
 const STAGE_PREFIX: &[u8] = b".simumonde-stage-";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,8 +42,9 @@ pub struct PairedMarketSnapshot {
 
 /// Owns the sole native publication for the two-market cash stage. The
 /// checkpoint binds both balances and original debtors, the reserve inputs,
-/// common wallets, live freight closures, supplier and phase. Customer
-/// queues, farm production and the full World are separate owners.
+/// common wallets, live freight closures, supplier and phase. Optional
+/// direct-wallet customer service shares that publication; farm production,
+/// household aid/credit, movement and the full World are separate owners.
 ///
 /// Use one serialized writer in a private directory on a local filesystem.
 /// Prior bytes are checked to reject ordinary stale owners; this is not a
@@ -48,6 +52,7 @@ pub struct PairedMarketSnapshot {
 pub struct PairedMarketFile {
     path: PathBuf,
     state: PairedMarketSnapshot,
+    customers: Option<PairedCustomerState>,
     published: Vec<u8>,
 }
 
@@ -63,6 +68,7 @@ impl PairedMarketFile {
         Ok(Self {
             path,
             state,
+            customers: None,
             published,
         })
     }
@@ -70,15 +76,16 @@ impl PairedMarketFile {
     pub fn open(path: &Path) -> Result<Self, RegionalSupplyFileError> {
         let path = verified_path(path)?;
         let published = load(&path)?;
-        let state = decode(&published)?;
+        let (state, customers) = decode_owner(&published)?;
         // Refuse ambiguous, noncanonical data rather than silently rewriting
         // the authority. Files created by this owner round-trip exactly.
-        if encode(&state)? != published {
+        if encode_owner(&state, customers.as_ref())? != published {
             return Err(InvalidFrame);
         }
         Ok(Self {
             path,
             state,
+            customers,
             published,
         })
     }
@@ -146,13 +153,22 @@ impl PairedMarketFile {
     }
 
     fn commit(&mut self, next: PairedMarketSnapshot) -> Result<(), RegionalSupplyFileError> {
+        self.commit_all(next, self.customers.clone())
+    }
+
+    fn commit_all(
+        &mut self,
+        next: PairedMarketSnapshot,
+        customers: Option<PairedCustomerState>,
+    ) -> Result<(), RegionalSupplyFileError> {
         if load(&self.path)? != self.published {
             return Err(StalePeriod);
         }
-        if next != self.state {
-            let bytes = encode(&next)?;
+        if next != self.state || customers != self.customers {
+            let bytes = encode_owner(&next, customers.as_ref())?;
             command_checkpoint::save(&self.path, &bytes, &CommandReceipts::default())?;
             self.state = next;
+            self.customers = customers;
             self.published = bytes;
         }
         Ok(())
@@ -355,4 +371,37 @@ fn decode(data: &[u8]) -> Result<PairedMarketSnapshot, RegionalSupplyFileError> 
         assignments,
     }
     .validated()
+}
+
+fn encode_owner(
+    economy: &PairedMarketSnapshot,
+    customers: Option<&PairedCustomerState>,
+) -> Result<Vec<u8>, RegionalSupplyFileError> {
+    let base = encode(economy)?;
+    let Some(customers) = customers else {
+        return Ok(base);
+    };
+    let mut bytes = Vec::new();
+    bytes.extend_from_slice(WITH_CUSTOMERS);
+    bytes.extend_from_slice(
+        &u32::try_from(base.len())
+            .map_err(|_| InvalidFrame)?
+            .to_le_bytes(),
+    );
+    bytes.extend_from_slice(&base);
+    customers.encode_into(&mut bytes, economy.payroll.wallets.len())?;
+    Ok(bytes)
+}
+
+fn decode_owner(
+    data: &[u8],
+) -> Result<(PairedMarketSnapshot, Option<PairedCustomerState>), RegionalSupplyFileError> {
+    let Some(mut data) = data.strip_prefix(WITH_CUSTOMERS) else {
+        return Ok((decode(data)?, None));
+    };
+    let len = usize::try_from(u32::from_le_bytes(field(&mut data)?)).map_err(|_| InvalidFrame)?;
+    let (base, service) = data.split_at_checked(len).ok_or(InvalidFrame)?;
+    let base = decode(base)?;
+    let customers = PairedCustomerState::decode(service, base.payroll.wallets.len())?;
+    Ok((base, Some(customers)))
 }

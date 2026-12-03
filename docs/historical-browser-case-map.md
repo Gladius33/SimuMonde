@@ -23,7 +23,7 @@ historical case to each similarly named Rust feature.
 | B12 Exact restore | Restore time, treasury, stock and mod after a change | [Console](../scripts/verify-native-operator-console.mjs) validates a browser-selected native file against the live navigation setup, reports its clock and whether its state and receipts match, and never restores it. Partial native evidence, not the historical full reload. |
 | B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
 | B14 Map | Zoom in/back within tolerance, canvas click shows inspection | [Console](../scripts/verify-native-operator-console.mjs) tests reversible SVG zoom and clicking a real road node to read coordinates and neighbors. It covers the road map, not the historical canvas or whole-town inspection. |
-| B15 Variable population | Live browser resets to 250 then 1000 | [Population browser](../scripts/verify-native-population-browser.py) checks both sizes with separately initialized native sessions, not live reset. |
+| B15 Variable population | Live browser resets to 250 then 1000 | [Operator console](../scripts/verify-native-operator-console.mjs) explicitly starts separate native 250- and 1000-agent sessions, verifies both live browser totals and advances both without resetting the original. Partial evidence, not the historical same-session reset. |
 | B16 Keyboard | Resume, hold D, player X increases >5 | [Console](../scripts/verify-native-operator-console.mjs) holds D and observes durable authoritative X motion independent of the simulated clock. Native observer controls LOD but is not the historical continuously moved player/camera. |
 | B17 Timing statistics | Samples >0, finite P95 and P99 | [Console](../scripts/verify-native-operator-console.mjs) verifies finite P95/P99 from actual committed engine ticks. Native timing is the mobility step only, not the historical sampling pipeline or entire browser runtime. |
 | A01 Initialisation | Population 100 and visible canvas | Native HTML console differs; no equivalent canvas assertion. |
@@ -31,7 +31,7 @@ historical case to each similarly named Rust feature.
 | A03 Remote weather | Both iframe snapshot and server rain | [Console](../scripts/verify-native-operator-console.mjs) reads native authority into DOM and observes rain after restart; historical iframe protocol not claimed. |
 | A04 Remote delivery | Client ledger sequence grows, server treasury +75 | No matching native delivery assertion. |
 | A05 Server save | Acknowledgement of explicit save control | [Console](../scripts/verify-native-operator-console.mjs) now clicks a real Save control and shows acknowledgement only after native atomic publication. It reopens that same file without changing clock or state; the saved representation is the bounded native navigation slice, not the historical complete server save. |
-| A06 Remote population | Client and server both reach 120 after reset | Native separately initialized population evidence is not a live reset. |
+| A06 Remote population | Client and server both reach 120 after reset | Browser and loopback server agree on live populations of newly created isolated sessions. Different count presets and no remote destructive reset: still partial. |
 | A07 Remote road edit | Close edge 1–2 and reopen; both browser and server show canonical closed edge then an empty set | [Road fixture](../scripts/verify-native-road-browser.py) and [operator console](../scripts/verify-native-operator-console.mjs) now verify this observable with native edge pairs instead of packed JS edge keys. Also verifies deterministic detour, restart and invalid non-edge rollback. |
 
 ## Native operator road controls
@@ -155,3 +155,36 @@ corrupt and alien files. The native HTTP tests additionally use a
 same-population/seed different physical layout and a CRC-valid future receipt,
 reject foreign origin and excessive lengths, and verify unchanged live
 checkpoint bytes and frame.
+
+## Launch an isolated native simulation from the console
+
+Start the existing session with the explicit opt-in flag:
+
+```sh
+simumonde-navigation-http authority.bin 0 --population 250 --operator-console --allow-new-sessions
+```
+
+The console offers **Créer une session de 250 agents** and
+**Créer une session de 1 000 agents**. Each successful request displays a
+link to a separate live loopback console, independently owning a fresh native
+navigation state and receipt window. The active clock and checkpoint are not
+reset or copied. The selected count must be exactly one of the two presets,
+and the same native count should be used to reopen its checkpoint later.
+
+The server creates at most two fixed sibling files in the original
+checkpoint's directory, `simumonde-new-250.bin` and
+`simumonde-new-1000.bin`, with no-clobber publication. The browser never
+chooses a path. An existing file is neither overwritten nor automatically
+opened, even after restarting the parent. During the current process a
+repeat action returns the already-running console for that preset instead
+of creating another file or listener. Children cannot create descendants.
+The two consoles stop when the parent server process exits; their files
+remain available to open explicitly as independent sessions. Treat the
+directory as private and do not run concurrent writers for a checkpoint.
+
+Chromium verifies both new live population counters, independently advances
+both native sessions, and goes back to the original unchanged epoch and
+configuration. Native HTTP tests cover invalid/foreign requests, preexisting
+slots, idempotent retries, isolation and process exit. This is native
+population selection with a safe new-session workflow, not localStorage,
+the historical 120-agent remote reset or whole-world reload.

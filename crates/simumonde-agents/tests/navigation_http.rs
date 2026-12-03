@@ -1209,3 +1209,161 @@ fn console_candidate_preview_checks_live_setup_and_receipts_without_restoring() 
     assert_eq!(server.frame(), frame);
     assert_eq!(preview(&published).1, current);
 }
+
+#[test]
+fn operator_new_native_sessions_are_bounded_isolated_and_never_clobber() {
+    fn client(address: SocketAddr, route: &str, body: Option<(&str, &str, &str)>) -> (u16, String) {
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let request = if let Some((origin, media, payload)) = body {
+            format!(
+                "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: {media}\r\nContent-Length: {}\r\n\r\n{payload}",
+                payload.len()
+            )
+        } else {
+            format!("GET {route} HTTP/1.1\r\nHost: {address}\r\n\r\n")
+        };
+        stream.write_all(request.as_bytes()).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    fn child_address(reply: &str, population: u16) -> SocketAddr {
+        let prefix = format!(r#"{{"population":{population},"console_url":"http://"#);
+        let address: SocketAddr = reply
+            .strip_prefix(&prefix)
+            .unwrap()
+            .strip_suffix(r#"/console"}"#)
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert_eq!(address.ip(), Ipv4Addr::LOCALHOST);
+        address
+    }
+
+    const OPTIONS: &[&str] = &["--operator-console", "--allow-new-sessions"];
+    const ROUTE: &str = "/new-session";
+    const MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
+    let tmp = Scratch::new();
+    let path = tmp.0.join("authority.bin");
+    let small_path = tmp.0.join("simumonde-new-250.bin");
+    let large_path = tmp.0.join("simumonde-new-1000.bin");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .args(["session-init"])
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    {
+        let no_permission = Server::start_with(&path, &["--operator-console"]);
+        let origin = format!("http://{}", no_permission.address);
+        assert_eq!(
+            client(no_permission.address, ROUTE, None),
+            (200, r#"{"enabled":false}"#.into())
+        );
+        assert_eq!(
+            client(no_permission.address, ROUTE, Some((&origin, MEDIA, "250"))).0,
+            404
+        );
+    }
+    let operator = Server::start_with(&path, OPTIONS);
+    let origin = format!("http://{}", operator.address);
+    let spawn = |payload| client(operator.address, ROUTE, Some((&origin, MEDIA, payload)));
+    assert_eq!(operator.call(Some("navigation-new-original-01 100")).0, 200);
+    let original_frame = operator.frame();
+    let original = fs::read(&path).unwrap();
+    assert_eq!(
+        client(operator.address, ROUTE, None),
+        (200, r#"{"enabled":true}"#.into())
+    );
+    assert_eq!(spawn("999").0, 400);
+    assert_eq!(spawn("../x").0, 400);
+    assert_eq!(
+        client(
+            operator.address,
+            ROUTE,
+            Some(("http://example.invalid", MEDIA, "250"))
+        )
+        .0,
+        400
+    );
+    assert!(!small_path.exists() && !large_path.exists());
+
+    // A real preexisting slot is neither overwritten nor opened implicitly.
+    let sentinel = b"a private preexisting file";
+    fs::write(&small_path, sentinel).unwrap();
+    assert_eq!(spawn("250").0, 409);
+    assert_eq!(fs::read(&small_path).unwrap(), sentinel);
+    assert_eq!(operator.frame(), original_frame);
+    fs::remove_file(&small_path).unwrap();
+
+    let (code, small_reply) = spawn("250");
+    assert_eq!(code, 200);
+    let small = child_address(&small_reply, 250);
+    let (code, large_reply) = spawn("1000");
+    assert_eq!(code, 200);
+    let large = child_address(&large_reply, 1000);
+    assert_ne!(small, large);
+    assert_ne!(small, operator.address);
+    assert_ne!(large, operator.address);
+    assert_eq!(spawn("250"), (200, small_reply));
+    assert_eq!(spawn("1000"), (200, large_reply));
+    for (address, count) in [(small, 250), (large, 1000)] {
+        assert_eq!(
+            client(address, ROUTE, None),
+            (200, r#"{"enabled":false}"#.into())
+        );
+        let local = format!("http://{address}");
+        assert_eq!(client(address, ROUTE, Some((&local, MEDIA, "250"))).0, 404);
+        let (_, live) = client(address, "/agents/1/1", None);
+        assert!(live.contains(&format!(r#""population":{count}"#)));
+        assert!(live.contains(r#""world_tick":0"#));
+    }
+    let small_bytes = fs::read(&small_path).unwrap();
+    let large_bytes = fs::read(&large_path).unwrap();
+    assert_ne!(small_bytes, large_bytes);
+    let child_origin = format!("http://{large}");
+    assert_eq!(
+        client(
+            large,
+            "/advance",
+            Some((
+                &child_origin,
+                "application/vnd.simumonde.navigation-command",
+                "navigation-new-child-01 100"
+            ))
+        )
+        .0,
+        200
+    );
+    assert_eq!(fs::read(&small_path).unwrap(), small_bytes);
+    assert_ne!(fs::read(&large_path).unwrap(), large_bytes);
+    assert_eq!(fs::read(&path).unwrap(), original);
+    assert_eq!(operator.frame(), original_frame);
+
+    drop(operator);
+    for address in [small, large] {
+        assert!(TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_err());
+    }
+    let reopened_original = Server::start_with(&path, OPTIONS);
+    let origin = format!("http://{}", reopened_original.address);
+    assert_eq!(
+        client(
+            reopened_original.address,
+            ROUTE,
+            Some((&origin, MEDIA, "250"))
+        )
+        .0,
+        409
+    );
+    assert_eq!(fs::read(&small_path).unwrap(), small_bytes);
+    assert_eq!(fs::read(path).unwrap(), original);
+}

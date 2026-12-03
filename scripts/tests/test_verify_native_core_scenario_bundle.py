@@ -4,6 +4,8 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import runpy
+import struct
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -86,3 +88,58 @@ class CoreOnlyResolvedGraph(unittest.TestCase):
                     altered["resolve"]["root"] = unrelated
                 with self.assertRaises(ValueError):
                     inventory(altered)
+
+
+class NativeProgramHeaders(unittest.TestCase):
+    def setUp(self):
+        self.verify = runpy.run_path(str(SCRIPTS / "verify-native-core-scenario-bundle.py"))
+
+    def test_native_target_must_match_local_os_and_architecture(self):
+        check = self.verify["native_target"]
+        self.assertEqual(check("x86_64-pc-windows-msvc", "Windows", "AMD64"), ("Windows", "x86_64"))
+        self.assertEqual(check("aarch64-apple-darwin", "Darwin", "arm64"), ("Darwin", "aarch64"))
+        self.assertEqual(check("x86_64-unknown-linux-gnu", "Linux", "x86_64"), ("Linux", "x86_64"))
+        for target, system, cpu in [
+            ("aarch64-pc-windows-msvc", "Windows", "AMD64"),
+            ("x86_64-apple-darwin", "Darwin", "arm64"),
+            ("x86_64-pc-windows-msvc", "Linux", "x86_64"),
+            ("x86_64-pc-windows-gnu", "Windows", "AMD64"),
+            ("x86_64-apple-darwin/other", "Darwin", "x86_64"),
+        ]:
+            with self.subTest(target=target, system=system), self.assertRaisesRegex(ValueError, "native"):
+                check(target, system, cpu)
+
+    def test_pe_elf_and_macho_headers_are_checked_but_never_executed(self):
+        # Only header-shaped test bytes; these are not valid runnable binaries.
+        elf = bytearray(64)
+        elf[:7] = b"\x7fELF\x02\x01\x01"
+        struct.pack_into("<HH", elf, 16, 3, 62)
+        macho = bytearray(64)
+        struct.pack_into("<4sIII", macho, 0, b"\xcf\xfa\xed\xfe", 0x100000C, 0, 2)
+        pe = bytearray(90)
+        pe[:2] = b"MZ"
+        struct.pack_into("<I", pe, 60, 64)
+        struct.pack_into("<4sHHIIIHHH", pe, 64, b"PE\0\0", 0x8664, 1, 0, 0, 0, 240, 2, 0x020B)
+        match = self.verify["executable_header"]
+        with tempfile.TemporaryDirectory() as directory:
+            for system, arch, valid, replacements in [
+                ("Linux", "x86_64", elf, [(18, b"\xb7"), (16, b"\x01")]),
+                ("Darwin", "aarch64", macho, [(4, b"\x07"), (12, b"\x01")]),
+                ("Windows", "x86_64", pe, [(68, b"\x64\xaa"), (60, b"\xff\xff\xff\xff"),
+                                            (88, b"\x0b\x01"), (86, b"\x02\x20")]),
+            ]:
+                with self.subTest(system=system), patch.dict(
+                    match.__globals__, {"native_target": lambda target: (system, arch)}
+                ):
+                    path = Path(directory) / "synthetic-program"
+                    path.write_bytes(valid)
+                    match(path, "synthetic")
+                    for offset, raw in replacements:
+                        sample = bytearray(valid)
+                        sample[offset:offset + len(raw)] = raw
+                        path.write_bytes(sample)
+                        with self.assertRaisesRegex(ValueError, "scenario executable"):
+                            match(path, "synthetic")
+                    path.write_bytes(valid[:32])
+                    with self.assertRaisesRegex(ValueError, "truncated"):
+                        match(path, "synthetic")

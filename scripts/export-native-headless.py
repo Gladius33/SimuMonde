@@ -72,11 +72,11 @@ def run(argv, *, env=None):
     return subprocess.check_output(argv, cwd=REPO, env=env, text=True, timeout=TIMEOUT)
 
 
-def build_toolchain():
+def rust_toolchain():
     output = run(["rustc", "-vV"])
-    match = re.search(r"^host: ([a-z0-9_]+-unknown-linux-(?:gnu|musl))$", output, re.MULTILINE)
+    match = re.search(r"^host: ([a-z0-9_]+(?:-[a-z0-9_]+){2,3})$", output, re.MULTILINE)
     if not match:
-        raise ValueError("the verified selector needs a native Linux Rust target")
+        raise ValueError("cannot identify the native Rust target")
     release = re.search(r"^release: (\S+)$", output, re.MULTILINE)
     commit = re.search(r"^commit-hash: ([a-f0-9]{40})$", output, re.MULTILINE)
     cargo = re.match(r"^cargo (\S+)", run(["cargo", "--version"]))
@@ -85,6 +85,13 @@ def build_toolchain():
     toolchain = {"rustc": release[1], "rustc_commit": commit[1], "cargo": cargo[1]}
     check_toolchain(toolchain)
     return match[1], toolchain
+
+
+def build_toolchain():
+    target, toolchain = rust_toolchain()
+    if not re.fullmatch(r"[a-z0-9_]+-unknown-linux-(?:gnu|musl)", target):
+        raise ValueError("the verified selector needs a native Linux Rust target")
+    return target, toolchain
 
 
 def verify_tree(selection, cargo_flags, env):
@@ -131,7 +138,8 @@ def selected_binary(selection, cargo_flags, env, target_dir, target):
             artifacts.append(message)
             if "bin" in message["target"]["kind"]:
                 bins.append(message)
-    expected = target_dir / target / "release" / selection.executable
+    suffix = ".exe" if target.endswith("-pc-windows-msvc") else ""
+    expected = target_dir / target / "release" / (selection.executable + suffix)
     if len(bins) != 1 or (
         bins[0]["target"]["name"] != selection.executable
         or Path(bins[0]["executable"] or "") != expected

@@ -31,6 +31,12 @@ pub use market_visit_checkpoint::{
     HouseholdMarketRow, HouseholdTwoMarketCheckpoint,
 };
 
+#[cfg(feature = "legacy-full")]
+#[path = "workplace_file.rs"]
+mod workplace_file;
+#[cfg(feature = "legacy-full")]
+pub use workplace_file::WorkplaceFileError;
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;

@@ -169,3 +169,29 @@ Chromium with `scripts/verify-native-pause-browser.py` (same arguments as the
 speed check). It uses the opt-in `--pause-acceptance-page` fixture and a
 temporary session. This tests the native navigation clock, not the combined
 market owner, whole-world pause, or historical UI parity.
+
+### Local operator console
+
+The native navigation binary can serve a small operator page without test
+automation, external assets, or a separate web server. For example:
+
+```sh
+simumonde-mobility session-init navigation-250.bin --population 250
+simumonde-navigation-http navigation-250.bin 8080 --population 250 --operator-console
+```
+
+Open `http://127.0.0.1:8080/console` in a browser on the same machine. Inspect
+simulated time and scheduler debt, browse agents in pages, set ×1/2/4/8,
+pause or resume, and submit one 100 ms input step at a time. Opening,
+refreshing or paging does not write or run the clock. Only explicit controls
+submit commands. If a timeout makes a command's result uncertain, use
+**Réessayer la commande** in the same page to reuse its receipt key.
+The tool is local only, with no background clock, historical map or
+whole-world controls.
+
+The test uses Node.js with built-in WebSocket support (Node.js 24 tested) and
+sandboxed Chromium to click the actual controls:
+
+```sh
+node scripts/verify-native-operator-console.mjs /path/to/chrome-headless-shell target/debug
+```

@@ -24,9 +24,9 @@ pub struct PublicLiquidationPayroll<'a> {
 /// Workplace closure, live job assignments and unsold stock remain external
 /// authoritative inputs. This is not a dissolution or asset sale journal.
 pub struct PublicLiquidationCheckpoint {
-    world_seconds: u64,
-    public: FiscalCheckpoint,
-    payroll: PayrollWorkCheckpoint,
+    pub(in crate::food_queue) world_seconds: u64,
+    pub(in crate::food_queue) public: FiscalCheckpoint,
+    pub(in crate::food_queue) payroll: PayrollWorkCheckpoint,
 }
 
 impl PublicLiquidationCheckpoint {
@@ -107,7 +107,11 @@ impl PublicLiquidationCheckpoint {
         if !file.receipts.is_empty() {
             return Err(FiscalFileError::UnexpectedReceipts);
         }
-        let mut rest = file.state.strip_prefix(MAGIC).ok_or(FoodError)?;
+        Self::decode(&file.state)
+    }
+
+    pub(in crate::food_queue) fn decode(bytes: &[u8]) -> Result<Self, FiscalFileError> {
+        let mut rest = bytes.strip_prefix(MAGIC).ok_or(FoodError)?;
         let mut read = || -> Result<u64, FoodError> {
             let (field, after) = rest.split_first_chunk().ok_or(FoodError)?;
             rest = after;
@@ -155,7 +159,7 @@ impl PublicLiquidationCheckpoint {
         Ok(self.world_seconds)
     }
 
-    fn encode(&self) -> Result<Vec<u8>, FoodError> {
+    pub(in crate::food_queue) fn encode(&self) -> Result<Vec<u8>, FoodError> {
         let work = self.payroll.encode().map_err(|_| FoodError)?;
         let mut bytes = Vec::with_capacity(MAGIC.len() + 40 + work.len());
         bytes.extend_from_slice(MAGIC);

@@ -13,6 +13,7 @@ pub use scheduled::{
     HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION, HouseholdFoodService, HouseholdFoodVisit,
     HouseholdMarketCheckpoint, HouseholdMarketCheckpointError, HouseholdMarketFileError,
     HouseholdMarketOffer, HouseholdMarketOutlet, HouseholdMarketRow, HouseholdTwoMarketCheckpoint,
+    WorkplaceFileError,
 };
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,

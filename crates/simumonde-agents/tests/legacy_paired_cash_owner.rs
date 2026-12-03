@@ -589,3 +589,82 @@ fn archived_paired_waits_survive_separate_owner_processes() {
     assert_eq!(fs::read(&direct).unwrap(), fs::read(&restarted).unwrap());
     assert_eq!(fs::read(&seed).unwrap(), original);
 }
+
+#[test]
+fn archived_paired_spent_aid_is_not_reapplied() {
+    use simumonde_agents::food_queue::regional_supply::PairedCustomerFrame;
+
+    const SEED: &str = "SIMUMONDE_LEGACY_PAIRED_SPENT_AID_SEED";
+    const CHILD: &str = "SIMUMONDE_LEGACY_PAIRED_SPENT_AID_CHILD";
+    const TEST: &str = "archived_paired_spent_aid_is_not_reapplied";
+    let frame = |tick, now| PairedCustomerFrame {
+        tick,
+        now,
+        central_arrivals: &[],
+        east_arrivals: &[2],
+    };
+    if let Some(path) = std::env::var_os(CHILD) {
+        let path = PathBuf::from(path);
+        let mut owner = PairedMarketFile::open(&path).unwrap();
+        let start = fs::read(&path).unwrap();
+        assert!(owner.serve_customers(frame(12, 29_098.0)).is_err());
+        assert_eq!(fs::read(&path).unwrap(), start);
+        assert!(
+            owner
+                .serve_customers(frame(13, 29_098.5))
+                .unwrap()
+                .east_served
+                .is_empty()
+        );
+        return;
+    }
+    let Some(seed) = std::env::var_os(SEED).map(PathBuf::from) else {
+        return;
+    };
+    let original = fs::read(&seed).unwrap();
+    let owner = PairedMarketFile::open(&seed).unwrap();
+    let start = owner.snapshot();
+    let customers = owner.customers().unwrap();
+    let aid = customers.public_food_aid().unwrap();
+    assert_eq!(
+        (customers.tick(), customers.observed_through()),
+        (12, 29_098.0)
+    );
+    assert_eq!(
+        (aid.fiscal.treasury, aid.spent, aid.budget_day),
+        (122, 3, 0)
+    );
+    assert_eq!(aid.fiscal.ledger_seq, 10);
+    assert_eq!(start.markets.map(|market| market.ledger_seq), [5, 5]);
+    assert_eq!(start.markets.map(|market| market.sales), [2, 2]);
+    assert_eq!(start.markets.map(|market| market.cash), [31, 60]);
+    assert_eq!(&start.payroll.wallets[..4], &[0, 0, 0, 20]);
+
+    let scratch = Scratch(std::env::temp_dir().join(format!(
+        "simumonde-legacy-paired-spent-aid-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+    )));
+    fs::create_dir(&scratch.0).unwrap();
+    let restarted = scratch.0.join("restarted");
+    let direct = scratch.0.join("direct");
+    fs::write(&restarted, &original).unwrap();
+    fs::write(&direct, &original).unwrap();
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", TEST])
+        .env(CHILD, &restarted)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "native archived spent-aid replay failed: {output:?}"
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    let resumed = PairedMarketFile::open(&restarted).unwrap();
+    assert_eq!(resumed.snapshot(), start);
+    assert_eq!(resumed.customers().unwrap().public_food_aid(), Some(aid));
+    let mut continuous = PairedMarketFile::open(&direct).unwrap();
+    continuous.serve_customers(frame(13, 29_098.5)).unwrap();
+    assert_eq!(fs::read(&direct).unwrap(), fs::read(&restarted).unwrap());
+    assert_eq!(fs::read(&seed).unwrap(), original);
+}

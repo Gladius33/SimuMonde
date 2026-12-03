@@ -5,7 +5,10 @@ use super::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
     HouseholdVisitRow, MobilityWorld,
 };
-use crate::mobility::{NavigationFileError, Weather};
+use crate::{
+    mobility::{NavigationFileError, ScheduleError, Weather},
+    road::RoadNetwork,
+};
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 use std::path::Path;
 
@@ -25,6 +28,7 @@ pub enum HouseholdVisitFileError {
     UnexpectedReceipts,
     Weather,
     Navigation(NavigationFileError),
+    World(ScheduleError),
     Visit(HouseholdVisitError),
 }
 
@@ -55,18 +59,39 @@ impl MobilityWorld {
         &mut self,
         path: &Path,
     ) -> Result<(), HouseholdVisitFileError> {
-        let data = command_checkpoint::load(path).map_err(HouseholdVisitFileError::Storage)?;
-        if !data.receipts.is_empty() {
-            return Err(HouseholdVisitFileError::UnexpectedReceipts);
-        }
+        let state = load_visit_state(path)?;
         let checkpoint = decode(
-            &data.state,
+            &state,
             self.mobility().occupancy().configured_places().len(),
             self.mobility().population().count(),
         )?;
         self.restore_household_visit_checkpoint(&checkpoint)
             .map_err(HouseholdVisitFileError::Visit)
     }
+    /// Open the independent ordinary social profile without a caller-supplied
+    /// population count. This profile admits only two or four stable residents
+    /// and has no configured admission buildings. The trusted decoder and
+    /// typed restore still validate both layouts and all identities.
+    pub fn open_independent_household_visit_file(
+        path: &Path,
+    ) -> Result<Self, HouseholdVisitFileError> {
+        let state = load_visit_state(path)?;
+        let checkpoint = decode_with_population(&state, 0, PopulationBound::Independent)?;
+        let mut world = Self::new(checkpoint.visits.len(), 1, RoadNetwork::default(), &[])
+            .map_err(HouseholdVisitFileError::World)?;
+        world
+            .restore_household_visit_checkpoint(&checkpoint)
+            .map_err(HouseholdVisitFileError::Visit)?;
+        Ok(world)
+    }
+}
+
+fn load_visit_state(path: &Path) -> Result<Vec<u8>, HouseholdVisitFileError> {
+    let data = command_checkpoint::load(path).map_err(HouseholdVisitFileError::Storage)?;
+    if !data.receipts.is_empty() {
+        return Err(HouseholdVisitFileError::UnexpectedReceipts);
+    }
+    Ok(data.state)
 }
 
 fn expected_size(
@@ -130,6 +155,19 @@ pub(in crate::mobility) fn decode(
     places: usize,
     population: usize,
 ) -> Result<HouseholdVisitCheckpoint, HouseholdVisitFileError> {
+    decode_with_population(data, places, PopulationBound::Exact(population))
+}
+
+enum PopulationBound {
+    Exact(usize),
+    Independent,
+}
+
+fn decode_with_population(
+    data: &[u8],
+    places: usize,
+    population: PopulationBound,
+) -> Result<HouseholdVisitCheckpoint, HouseholdVisitFileError> {
     use HouseholdVisitFileError::{Format, Navigation, Visit};
     let (body, expected_version, header) = if let Some(body) = data.strip_prefix(MAGIC) {
         (body, HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HEADER_BYTES)
@@ -161,9 +199,11 @@ pub(in crate::mobility) fn decode(
             _ => return Err(HouseholdVisitFileError::Weather),
         }
     };
-    if visit_count != population {
-        return Err(Visit(HouseholdVisitError::Population));
-    }
+    let population = match population {
+        PopulationBound::Exact(count) if visit_count == count => count,
+        PopulationBound::Independent if matches!(visit_count, 2 | 4) => visit_count,
+        _ => return Err(Visit(HouseholdVisitError::Population)),
+    };
     if bond_count != population.div_ceil(2) {
         return Err(Visit(HouseholdVisitError::Bond));
     }

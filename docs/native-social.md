@@ -147,3 +147,30 @@ branches compare the planned park or partner-home destination and actual
 movement after restart. The explicit command is native; the historical
 comparison is with the ordinary decision, not a legacy command or broader
 priority policies.
+
+## Run two households in the same scheduled world
+
+```sh
+target/debug/simumonde-social init two-pairs.bin four
+target/debug/simumonde-social adjust-bond two-pairs.bin 4 74 +1
+target/debug/simumonde-social advance two-pairs.bin 1
+target/debug/simumonde-social advance two-pairs.bin 5
+target/debug/simumonde-social status two-pairs.bin
+```
+
+`four` starts two fixed households, resident IDs 1/2 and 3/4. The per-row
+bond in `status` comes from that resident's own household. Other commands
+use the same IDs and keep the two households separate. The CLI reopens only
+verified two- and four-resident checkpoints without admission buildings; it
+does not infer arbitrary families or change the file format. `meeting` and
+`absent` still start two residents.
+
+The first pair actually meets and changes its bond at the first tick. Resident
+3 is close to resident 2, not their own partner, so that proximity does not
+reward the second pair. With no edit, resident 4 heads to the park. Applying
+the example edit instead sends resident 4 to resident 3's home, where their
+subsequent real contact raises the second bond. Numeric observations in
+`fixtures/independent-two-households-v0.4.126.tsv` come from running the
+archived World with the same four synthetic starting conditions, actual steps,
+and restarts. The native process test matches both traces, exact decision
+order and a byte-identical uninterrupted continuation.

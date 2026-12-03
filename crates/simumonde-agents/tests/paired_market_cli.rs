@@ -869,3 +869,170 @@ fn joined_operator_fifo_preserves_both_ages_and_moves_a_real_traveler_after_rest
     );
     assert!(result.customers().unwrap().waiting().contains_key(&4));
 }
+
+#[test]
+fn paired_recovery_check_is_typed_for_commit_and_never_promotes_a_named_stage() {
+    let dir = Temp::new("recovery-check");
+    let source = dir.0.join("source");
+    let stage = dir.0.join(".simumonde-stage-123-0");
+    let absent = dir.0.join("absent");
+    let wrong = dir.0.join("wrong-owner");
+    successful(invoke(&[OsStr::new("travel-fifo"), source.as_os_str()]));
+    let before = std::fs::read(&source).unwrap();
+    std::fs::write(&stage, &before).unwrap();
+    let check = |committed: &std::path::Path, staging: &std::path::Path| {
+        invoke(&[
+            OsStr::new("recovery-check"),
+            committed.as_os_str(),
+            staging.as_os_str(),
+        ])
+    };
+    assert_eq!(
+        successful(check(&source, &stage)),
+        "committed\tvalid-paired\nstaging\tvalid-envelope\tnot-authoritative\n"
+    );
+    assert_eq!(
+        successful(check(&absent, &stage)),
+        "committed\tmissing\nstaging\tvalid-envelope\tnot-authoritative\n"
+    );
+    assert!(!absent.exists());
+    assert!(!check(&source, &absent).status.success());
+    assert!(
+        !check(
+            &source,
+            &dir.0.join("nested").join(stage.file_name().unwrap())
+        )
+        .status
+        .success()
+    );
+
+    command_checkpoint::save(&wrong, b"not paired state", &CommandReceipts::default()).unwrap();
+    let before_wrong = std::fs::read(&wrong).unwrap();
+    assert_eq!(
+        successful(check(&wrong, &stage)),
+        "committed\tinvalid-paired-state\nstaging\tvalid-envelope\tnot-authoritative\n"
+    );
+    assert!(
+        !invoke(&[OsStr::new("joint-status"), stage.as_os_str()])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&wrong).unwrap(), before_wrong);
+    assert_eq!(std::fs::read(&source).unwrap(), before);
+    assert_eq!(std::fs::read(&stage).unwrap(), before);
+}
+
+#[cfg(all(target_os = "linux", target_env = "gnu"))]
+#[test]
+fn killed_real_paired_fork_writer_leaves_only_the_old_checkpoint_authoritative() {
+    use std::{
+        process::Child,
+        time::{Duration, Instant},
+    };
+    struct UncleanChild(Child);
+    impl Drop for UncleanChild {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    let dir = Temp::new("killed-paired");
+    let directory = dir.0.canonicalize().unwrap();
+    let seam_source = directory.join("paired-stage-stop.c");
+    let seam = directory.join("paired-stage-stop.so");
+    std::fs::write(&seam_source, include_bytes!("support/paired_stage_stop.c")).unwrap();
+    let compiled = Command::new("cc")
+        .args([
+            "-std=c11", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared", "-o",
+        ])
+        .arg(&seam)
+        .arg(seam_source)
+        .output()
+        .unwrap();
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let source = directory.join("source");
+    successful(invoke(&[OsStr::new("travel-fifo"), source.as_os_str()]));
+    let before = std::fs::read(&source).unwrap();
+    let (tick, rev, phase) = joint_status(&source);
+    assert_eq!(phase, "running");
+
+    let baseline = directory.join("uninterrupted-fork");
+    successful(resume(&source, &baseline, &tick, &rev, "1", false));
+    let expected = std::fs::read(&baseline).unwrap();
+
+    for phase in ["header", "synced"] {
+        let target = directory.join(format!("interrupted-{phase}"));
+        let marker = directory.join(format!("ready-{phase}"));
+        let mut writer = UncleanChild(
+            Command::new(env!("CARGO_BIN_EXE_simumonde-paired-market"))
+                .arg("resume-joint")
+                .arg(&source)
+                .arg(&target)
+                .args([&tick, &rev, "1"])
+                .env("LD_PRELOAD", &seam)
+                .env("SIMUMONDE_TEST_STAGE_PHASE", phase)
+                .env("SIMUMONDE_TEST_STAGE_DIR", &directory)
+                .env("SIMUMONDE_TEST_STAGE_MARKER", &marker)
+                .spawn()
+                .unwrap(),
+        );
+        let stage = directory.join(format!(".simumonde-stage-{}-0", writer.0.id()));
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !marker.is_file() {
+            assert!(
+                writer.0.try_wait().unwrap().is_none(),
+                "{phase} writer exited before stopping"
+            );
+            assert!(
+                Instant::now() < deadline,
+                "{phase} writer did not reach boundary"
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        writer.0.kill().unwrap();
+        assert!(!writer.0.wait().unwrap().success());
+        let orphan = std::fs::read(&stage).unwrap();
+        let kind = if phase == "synced" {
+            assert_eq!(orphan, expected);
+            "valid-envelope"
+        } else {
+            assert_eq!(orphan, expected[..12]);
+            "invalid-envelope"
+        };
+        let report = successful(invoke(&[
+            OsStr::new("recovery-check"),
+            source.as_os_str(),
+            stage.as_os_str(),
+        ]));
+        assert_eq!(
+            report,
+            format!("committed\tvalid-paired\nstaging\t{kind}\tnot-authoritative\n")
+        );
+        assert!(!target.exists());
+        assert_eq!(std::fs::read(&source).unwrap(), before);
+        assert!(PairedMarketFile::open(&stage).is_err());
+        assert_eq!(
+            PairedMarketFile::open(&source)
+                .unwrap()
+                .snapshot()
+                .markets
+                .map(|m| m.sales),
+            [0, 0]
+        );
+
+        // Rerun the same guarded command from the old published authority;
+        // it must post one real oldest-first purchase per original branch.
+        successful(resume(&source, &target, &tick, &rev, "1", false));
+        assert_eq!(std::fs::read(&target).unwrap(), expected);
+        let reopened = PairedMarketFile::open(&target).unwrap();
+        assert_eq!(reopened.snapshot().markets.map(|m| m.sales), [1, 1]);
+        assert_eq!(reopened.snapshot().payroll.wallets, [20, 18, 20, 17, 20]);
+        assert_eq!(std::fs::read(&stage).unwrap(), orphan);
+        assert_eq!(std::fs::read(&source).unwrap(), before);
+    }
+}

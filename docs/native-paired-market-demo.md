@@ -185,3 +185,25 @@ subsequent timed payroll are native integration checks, not a claim of
 full archive equivalence. There is one cash/FIFO owner and no second
 wallet in the navigation projection. The paired debtors pay their own
 booked claims at the next due period without recharging any sale.
+
+### After an interrupted local write
+
+With the writer stopped, run
+`simumonde-paired-market recovery-check COMMITTED_FILE STAGING_FILE` only
+in a private, quiescent checkpoint directory. Supply both exact paths in
+that directory. A `committed valid-paired` result includes normal typed
+paired validation, unlike a `staging valid-envelope` result. A staging file
+is never authoritative, even if completely written and synced. The
+command does not list the directory, infer which destination the stage was
+for, modify, delete or promote it. If the intended target is missing, use
+the known committed source's `joint-status` and repeat the guarded
+`resume-joint` command with the still-fresh target.
+
+On GNU/Linux, a subprocess test terminates the real paired writer once
+after it writes the header and once after file sync, before fresh-target
+publication. The previous joined owner stays byte-identical; only an
+explicit restart posts the two purchases, exactly once in the new fork.
+The interruption evidence applies to local process termination at those
+two boundaries. It does not qualify power loss, directory metadata
+durability, concurrent writers, existing-target replacement, or other
+filesystems.

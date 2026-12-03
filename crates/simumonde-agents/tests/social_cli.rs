@@ -453,3 +453,81 @@ fn paused_sated_or_travelling_resident_cannot_publish_a_visit_request() {
     fs::write(&path, original).unwrap();
     ok(command("request-visit", &path, Some("2")));
 }
+
+#[test]
+fn four_resident_profile_preserves_two_real_contact_histories_and_pair_specific_edit() {
+    let source = include_str!("../../../fixtures/independent-two-households-v0.4.126.tsv");
+    let temp = Scratch::new();
+    for mode in ["unmodified", "second-edited"] {
+        let path = temp.0.join(format!("{mode}.bin"));
+        let direct = temp.0.join(format!("{mode}-direct.bin"));
+        let initial = ok(command("init", &path, Some("four")));
+        assert_eq!(ok(command("init", &direct, Some("four"))), initial);
+        let mut output = initial.clone();
+        if mode == "second-edited" {
+            output = ok(edit(&path, "4", "74", "1"));
+            assert_eq!(ok(edit(&direct, "4", "74", "1")), output);
+            let before = observed(&initial);
+            let after = observed(&output);
+            assert_eq!(before[..2], after[..2]);
+            assert_eq!([after[2][2], after[3][2]], [75.0; 2]);
+            let edited = fs::read(&path).unwrap();
+            assert!(!edit(&path, "3", "74", "1").status.success());
+            assert_eq!(fs::read(&path).unwrap(), edited);
+        }
+        let mut rows = source.lines().skip(1).filter_map(|line| {
+            let (branch, rest) = line.split_once('\t')?;
+            (branch == mode).then_some(rest)
+        });
+        for ticks in [None, Some("1"), Some("5"), Some("4")] {
+            if let Some(ticks) = ticks {
+                output = ok(command("advance", &path, Some(ticks)));
+            }
+            let saved = fs::read(&path).unwrap();
+            assert_eq!(ok(command("status", &path, None)), output);
+            assert_eq!(fs::read(&path).unwrap(), saved);
+            let actual = observed(&output);
+            assert_eq!(actual.len(), 4);
+            for row in actual {
+                let expected: Vec<f64> = rows
+                    .next()
+                    .unwrap()
+                    .split('\t')
+                    .map(|col| col.parse().unwrap())
+                    .collect();
+                assert_eq!(&row[..5], &expected[..5], "{mode} {ticks:?}");
+                for i in 5..9 {
+                    assert_eq!(
+                        row[i] as f32, expected[i] as f32,
+                        "{mode} {ticks:?}, col {i}"
+                    );
+                }
+                assert_eq!(&row[9..], &expected[9..], "{mode} {ticks:?}");
+            }
+        }
+        assert!(rows.next().is_none());
+        assert_eq!(ok(command("advance", &direct, Some("10"))), output);
+        assert_eq!(fs::read(path).unwrap(), fs::read(direct).unwrap());
+    }
+}
+
+#[test]
+fn independent_social_commands_never_rewrite_a_valid_unsupported_population() {
+    use simumonde_agents::{mobility::MobilityWorld, road::RoadNetwork};
+    let temp = Scratch::new();
+    let path = temp.0.join("three.bin");
+    MobilityWorld::new(3, 1, RoadNetwork::default(), &[])
+        .unwrap()
+        .create_household_visit_file(&path)
+        .unwrap();
+    let saved = fs::read(&path).unwrap();
+    for output in [
+        command("status", &path, None),
+        command("advance", &path, Some("1")),
+        edit(&path, "1", "60", "1"),
+    ] {
+        assert!(!output.status.success());
+        assert!(output.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), saved);
+    }
+}

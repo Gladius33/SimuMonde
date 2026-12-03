@@ -8,7 +8,7 @@ use simumonde_agents::{
     food_queue::{
         FoodMarket, WholesaleSupplier,
         fiscal::{FiscalCheckpoint, FiscalLedger},
-        legacy_economy::ImportedLegacyMarket,
+        legacy_economy::{ImportedLegacyEconomy, ImportedLegacyMarket},
         regional_supply::{
             PairedMarketFile, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
         },
@@ -28,6 +28,7 @@ mod waiting;
 const MAGIC: &[u8; 8] = b"SMEV3D01";
 const LEDGER_MAGIC: &[u8; 8] = b"SMEV3D02";
 const AID_MAGIC: &[u8; 8] = b"SMEV3D03";
+const SPENT_AID_MAGIC: &[u8; 8] = b"SMEV3D06";
 const HOUSEHOLD_MAGIC: &[u8; 8] = b"SMEV3D04";
 const AID_FIXED: usize = 5 * 8;
 const MAX_TICK: u64 = 9_007_199_254_740_991;
@@ -64,14 +65,27 @@ fn market(saved: ImportedLegacyMarket, counts: PostingCounts) -> FoodMarket {
     }
 }
 
+#[derive(Clone, Copy)]
+struct Posting {
+    time: u64,
+    amount: u64,
+    agent: usize,
+    kind: u8,
+}
+
 fn posting_counts(
     mut rows: &[u8],
-    residents: usize,
+    economy: &ImportedLegacyEconomy,
     observed: u64,
+    spent: Option<u64>,
 ) -> Result<[PostingCounts; 2], &'static str> {
     let count = rows.len() / LEDGER_ROW;
+    let residents = economy.wallets.len();
     let mut totals = [PostingCounts::default(); 2];
     let mut previous_time = 0;
+    let mut history = Vec::new();
+    let mut pending: Option<Posting> = None;
+    let mut aid_total = 0;
     for ordinal in 1..=count as u64 {
         let sequence = number(&mut rows)?;
         let time = number(&mut rows)?;
@@ -82,6 +96,21 @@ fn posting_counts(
             return Err(INVALID_LEDGER);
         }
         let resident = (1..=residents).contains(&agent);
+        if let Some(aid) = pending.take() {
+            if !matches!(kind, 1 | 2)
+                || (time, agent) != (aid.time, aid.agent)
+                || amount < aid.amount
+            {
+                return Err(INVALID_LEDGER);
+            }
+            totals[usize::from(kind - 1)].sequence += 1;
+        }
+        let row = Posting {
+            time,
+            amount,
+            agent,
+            kind,
+        };
         match kind {
             1 | 2 if resident && (2..=4).contains(&amount) => {
                 let owner = &mut totals[usize::from(kind - 1)];
@@ -96,23 +125,104 @@ fn posting_counts(
             5 | 6 if agent == 0 && (1..=20_000).contains(&amount) => {
                 totals[usize::from(kind - 5)].sequence += 1;
             }
+            7 if spent.is_some() && resident && (1..=4).contains(&amount) => {
+                aid_total += amount;
+                pending = Some(row);
+            }
             _ => return Err(INVALID_LEDGER),
+        }
+        if spent.is_some() {
+            history.push(row);
         }
         previous_time = time;
     }
+    if let Some(expected) = spent {
+        if pending.is_some() || !(1..=120).contains(&expected) || aid_total != expected {
+            return Err(INVALID_LEDGER);
+        }
+        verify_aided_flows(economy, &history)?;
+    }
     Ok(totals)
+}
+
+/// Verify the projected saved balances permit this complete posting history.
+/// Reconstruct only predecessor cash, not unrecorded opening stock or budgets.
+fn verify_aided_flows(
+    economy: &ImportedLegacyEconomy,
+    history: &[Posting],
+) -> Result<(), &'static str> {
+    let limit = MAX_TICK;
+    let bad = INVALID_LEDGER;
+    let mut wallets: Vec<u64> = economy
+        .wallets
+        .iter()
+        .map(|&money| u64::from(money))
+        .collect();
+    let mut market = [economy.central.cash, economy.east.ok_or(bad)?.cash];
+    let mut farm = economy.farm_cash;
+    let mut treasury = economy.treasury;
+    for (index, row) in history.iter().enumerate().rev() {
+        let amount = row.amount;
+        match row.kind {
+            1 | 2 => {
+                let wallet = &mut wallets[row.agent - 1];
+                if index > 0 && history[index - 1].kind == 7 && *wallet != 0 {
+                    // Public aid fills exactly the shortfall; the sale leaves zero.
+                    return Err(bad);
+                }
+                *wallet = wallet
+                    .checked_add(amount)
+                    .filter(|&value| value <= u64::from(u16::MAX))
+                    .ok_or(bad)?;
+                let cash = &mut market[usize::from(row.kind - 1)];
+                *cash = cash.checked_sub(amount).ok_or(bad)?;
+            }
+            3 | 4 => {
+                let wallet = &mut wallets[row.agent - 1];
+                *wallet = wallet.checked_sub(amount).ok_or(bad)?;
+                let cash = &mut market[usize::from(row.kind - 3)];
+                *cash = cash
+                    .checked_add(amount)
+                    .filter(|&value| value <= limit)
+                    .ok_or(bad)?;
+            }
+            5 | 6 => {
+                farm = farm.checked_sub(amount).ok_or(bad)?;
+                let cash = &mut market[usize::from(row.kind - 5)];
+                *cash = cash
+                    .checked_add(amount)
+                    .filter(|&value| value <= limit)
+                    .ok_or(bad)?;
+            }
+            7 => {
+                if treasury < 120 {
+                    return Err(bad);
+                }
+                treasury = treasury
+                    .checked_add(amount)
+                    .filter(|&value| value <= limit)
+                    .ok_or(bad)?;
+                let wallet = &mut wallets[row.agent - 1];
+                *wallet = wallet.checked_sub(amount).ok_or(bad)?;
+            }
+            _ => return Err(bad),
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
     Cash,
     Aid,
+    SpentAid,
     Households,
 }
 
 struct ServiceSeed {
     tick: u64,
     public: Option<FiscalLedger>,
+    spent: u64,
     hunger: Vec<u8>,
     trust: Vec<u8>,
 }
@@ -132,28 +242,34 @@ fn read_service(
 ) -> Result<ServiceSeed, &'static str> {
     let bad = "unsupported paired legacy food-service frontier";
     let tick = number(&mut rows)?;
-    let public = if mode == Mode::Aid {
+    let (public, spent) = if matches!(mode, Mode::Aid | Mode::SpentAid) {
         let assessed_day = number(&mut rows)?;
         let revenue = number(&mut rows)?;
         let budget_day = number(&mut rows)?;
         let spent = number(&mut rows)?;
-        if [assessed_day, revenue, budget_day, spent] != [0; 4] {
+        if [assessed_day, revenue, budget_day] != [0; 3]
+            || (mode == Mode::Aid && spent != 0)
+            || (mode == Mode::SpentAid && !(1..=120).contains(&spent))
+        {
             return Err(bad);
         }
-        Some(
-            FiscalLedger::from_checkpoint(
-                FiscalCheckpoint {
-                    assessed_day,
-                    treasury,
-                    revenue,
-                    ledger_seq: sequence,
-                },
-                last_period,
-            )
-            .map_err(|_| bad)?,
+        (
+            Some(
+                FiscalLedger::from_checkpoint(
+                    FiscalCheckpoint {
+                        assessed_day,
+                        treasury,
+                        revenue,
+                        ledger_seq: sequence,
+                    },
+                    last_period,
+                )
+                .map_err(|_| bad)?,
+            ),
+            spent,
         )
     } else {
-        None
+        (None, 0)
     };
     if tick > MAX_TICK
         || residents % 2 != 0
@@ -166,6 +282,7 @@ fn read_service(
     Ok(ServiceSeed {
         tick,
         public,
+        spent,
         hunger: hunger.to_vec(),
         trust: trust.to_vec(),
     })
@@ -174,6 +291,8 @@ fn read_service(
 fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
     let (tail, has_ledger, wire_mode) = if let Some(tail) = data.strip_prefix(AID_MAGIC) {
         (tail, true, Mode::Aid)
+    } else if let Some(tail) = data.strip_prefix(SPENT_AID_MAGIC) {
+        (tail, true, Mode::SpentAid)
     } else if let Some(tail) = data.strip_prefix(HOUSEHOLD_MAGIC) {
         (tail, true, Mode::Households)
     } else if let Some(tail) = data.strip_prefix(LEDGER_MAGIC) {
@@ -191,7 +310,9 @@ fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
     }
     let (base, mut rows) = data.split_at_checked(len).ok_or(INVALID)?;
     let economy = decode(base)?;
-    if (mode != Mode::Aid && economy.treasury != 0) || economy.clinic_cash != 0 {
+    if (!matches!(mode, Mode::Aid | Mode::SpentAid) && economy.treasury != 0)
+        || economy.clinic_cash != 0
+    {
         return Err("unowned cash in paired seed");
     }
     let last_period = number(&mut rows)?;
@@ -212,7 +333,7 @@ fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
     let residents = economy.wallets.len();
     let service_bytes = match mode {
         Mode::Cash => 0,
-        Mode::Aid => AID_FIXED + residents + residents / 2,
+        Mode::Aid | Mode::SpentAid => AID_FIXED + residents + residents / 2,
         Mode::Households => 8 + residents + residents / 2,
     };
     if observed_through >= 86_400
@@ -249,7 +370,11 @@ fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
     } else {
         None
     };
-    let totals = posting_counts(ledger, residents, observed_through)?;
+    let spent = service
+        .as_ref()
+        .filter(|_| mode == Mode::SpentAid)
+        .map(|service| service.spent);
+    let totals = posting_counts(ledger, &economy, observed_through, spent)?;
     if totals[0].sales + totals[1].sales != economy.global_sales
         || totals[0].wages + totals[1].wages != economy.global_wages_paid
         || totals[0].sequence + totals[1].sequence != economy.global_ledger_seq
@@ -319,6 +444,8 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     };
     let mode = if args[0] == "seed-paired-aid" {
         Mode::Aid
+    } else if args[0] == "seed-paired-spent-aid" {
+        Mode::SpentAid
     } else if args[0] == "seed-paired-households" || args[0] == "seed-paired-waiting" {
         Mode::Households
     } else {
@@ -385,7 +512,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                 .map_err(|e| format!("{e:?}"))?;
             if let Some(public) = service.public {
                 owner
-                    .attach_public_food_aid(public, Some(0), 0)
+                    .attach_public_food_aid(public, Some(0), service.spent)
                     .map_err(|e| format!("{e:?}"))?;
             }
             Ok(())
@@ -394,6 +521,8 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
             "native-paired-market-waiting"
         } else if mode == Mode::Aid {
             "native-paired-market-aid"
+        } else if mode == Mode::SpentAid {
+            "native-paired-market-spent-aid"
         } else {
             "native-paired-market-households"
         }

@@ -98,6 +98,17 @@ class ArchivedPairedCash(unittest.TestCase):
                 assert(!aided.buyFood(2,'market-east'));
                 const aidSpent=aided.serialize();
 
+                const backed=World.deserialize(aidSeed);
+                backed.wallet[3]=20;
+                backed.householdTrust[1]=20;
+                assert(backed.buyFood(0,'market'));
+                assert(!backed.buyFood(2,'market-east'));
+                const backedSeed=backed.serialize();
+                assert.equal(backedSeed.ledgerSeq,10);
+                assert.equal(backedSeed.treasury,122);
+                assert.equal(backedSeed.foodAidSpent,3);
+                assert.equal(backedSeed.arrays.wallet[0],0);
+
                 const household=World.deserialize(aidSeed);
                 household.treasury=0;
                 household.wallet[1]=3;
@@ -151,13 +162,13 @@ class ArchivedPairedCash(unittest.TestCase):
                 const truncated=capped.serialize();
                 assert.equal(truncated.ledger.length,96);
                 assert(truncated.ledger[0].seq>1);
-                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed,waitingSeed]));
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed,waitingSeed,backedSeed]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed, waiting_seed = json.loads(archived.stdout)
+        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed, waiting_seed, backed_seed = json.loads(archived.stdout)
         self.source.write_text(json.dumps(clean), encoding="utf-8")
         self.posted = self.temp / "paired-complete-ledger.json"
         self.posted.write_text(json.dumps(posted), encoding="utf-8")
@@ -179,6 +190,57 @@ class ArchivedPairedCash(unittest.TestCase):
 
         self.waiting = self.temp / "paired-waiting.json"
         self.waiting.write_text(json.dumps(waiting_seed), encoding="utf-8")
+
+        self.backed = self.temp / "paired-backed-spending.json"
+        self.backed.write_text(json.dumps(backed_seed), encoding="utf-8")
+
+    def test_previously_spent_aid_reconciles_without_reposting(self):
+        def seed(source, destination):
+            return call(sys.executable, SCRIPT, source, "--engine", self.engine,
+                        "--seed-paired-spent-aid", destination,
+                        "--known-layout", "v0.4.126-paired-spent-aid")
+
+        original = self.backed.read_bytes()
+        destination = self.temp / "native-spent-aid"
+        result = seed(self.backed, destination)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["scope"], "native-paired-market-spent-aid")
+        saved = destination.read_bytes()
+        self.assertEqual(saved[12:20], b"SMPAIR04")
+        self.assertNotEqual(seed(self.backed, destination).returncode, 0)
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_spent_aid_is_not_reapplied",
+                          env=os.environ | {
+                              "SIMUMONDE_LEGACY_PAIRED_SPENT_AID_SEED": str(destination),
+                          })
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(self.backed.read_bytes(), original)
+        absent = self.temp / "refused-spent-aid"
+        self.assertNotEqual(seed(self.aid, absent).returncode, 0)
+        bad = self.temp / "invalid-spent-aid"
+        edits = (
+            lambda d: d["ledger"].pop(0),
+            lambda d: d["ledger"][-2].__setitem__("to", "habitant:2"),
+            lambda d: d["ledger"][-2].__setitem__("amount", 4),
+            lambda d: d["ledger"][-2].__setitem__("t", 29097),
+            lambda d: d.__setitem__("foodAidSpent", 2),
+            lambda d: d.__setitem__("treasury", 119),
+            lambda d: d["arrays"]["wallet"].__setitem__(0, 1),
+            lambda d: d["businessCash"].__setitem__(3, 0),
+            lambda d: d.__setitem__("commandReceipts", [["retained", {}]]),
+        )
+        for index, edit in enumerate(edits):
+            with self.subTest(case=index):
+                data = json.loads(original)
+                edit(data)
+                bad.write_text(json.dumps(data), encoding="utf-8")
+                self.assertNotEqual(seed(bad, absent).returncode, 0)
+                self.assertFalse(absent.exists())
+        self.assertFalse(any(path.name.startswith(".simumonde") for path in self.temp.iterdir()))
 
     def test_archived_waits_are_geometry_qualified_and_keep_actual_age(self):
         def seed(source, destination):

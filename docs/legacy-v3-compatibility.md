@@ -513,3 +513,27 @@ Centre arrival rather than the lower-index resident, serve East
 independently, and preserve the unserved Centre timestamp. Equivalent
 continuous and restarted native files match byte-for-byte; the old
 snapshot is never overwritten.
+
+### Paired first-day food aid with verified prior spending
+
+Use `--seed-paired-spent-aid paired-spent-aid.sim --known-layout v0.4.126-paired-spent-aid`
+for a supported first-day paired snapshot after public food spending.
+Every posting from sequence 1 must still be retained. Each treasury aid
+row must identify the exact stable beneficiary and immediately precede
+that beneficiary's same-time sale at one known outlet. The two rows
+count at that outlet, and exactly once each in the global fiscal sequence.
+The verified aid sum must match the saved day-zero allowance expenditure
+and must not exceed 120. The typed receiver also checks that the saved
+cash balances admit this chain: it reverses the known wallet, branch,
+Farm and treasury movements, checks each assisted sale's exact shortfall
+and verifies the treasury's 120-unit reserve. This validates consistency,
+not authenticity or unrecorded opening stock.
+
+The archived Centre purchase spends three public units on a four-unit
+sale. The native V4 seed restores treasury 122, day spend 3, global
+ordinal 10, branch ordinals 5/5, and the original tick/time cutoff. Opening
+or replaying that cutoff does not reapply the transfer or rewrite the file.
+The next East arrival remains ineligible for a four-unit shortfall,
+matching the archived reserve result. Truncated, mismatched, reordered
+or unsupported posting families, fiscal rollover, taxes, household
+spending and retained command receipts are refused before publication.

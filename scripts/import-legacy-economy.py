@@ -508,14 +508,15 @@ PAIRED_LEDGER_CODES = {
 }
 
 
-def paired_ledger_rows(doc, time, count):
+def paired_ledger_rows(doc, time, count, *, spent_aid=False):
     """Project only a complete, unambiguous archived two-market ledger."""
     rows = sequence(doc["ledger"], "paired historical ledger", 96)
     if uint(doc["ledgerSeq"], "historical ledger sequence") != len(rows):
         raise ValueError("paired cash seed requires the full retained historical ledger from sequence 1")
     proof = []
     previous_time = -1
-    sales = wages = 0
+    sales = wages = aid_total = 0
+    pending_aid = None
     for sequence_number, value in enumerate(rows, 1):
         row = obj(value, "historical paired ledger row")
         if set(row) != {"seq", "t", "from", "to", "amount", "reason", "agent"}:
@@ -528,17 +529,30 @@ def paired_ledger_rows(doc, time, count):
         previous_time = instant
         owner = tuple(row[field] for field in ("reason", "from", "to"))
         code = PAIRED_LEDGER_CODES.get(owner) if all(type(field) is str for field in owner) else None
-        if code is None:
-            raise ValueError("paired cash seed refuses an ambiguous or unsupported historical ledger posting")
         amount = uint(row["amount"], "historical row amount")
         agent = uint(row["agent"], "historical row agent")
-        if code in (1, 2) and 2 <= amount <= 4 and 1 <= agent <= count:
+        if spent_aid and owner == ("aide alimentaire", "trésor", f"habitant:{agent}"):
+            code = 7
+        if pending_aid is not None:
+            if code not in (1, 2) or (instant, agent) != pending_aid[:2] or amount < pending_aid[2]:
+                raise ValueError("historical food aid must immediately fund a matching outlet sale")
+            pending_aid = None
+        if code is None:
+            raise ValueError("paired cash seed refuses an ambiguous or unsupported historical ledger posting")
+        if code == 7 and 1 <= amount <= 4 and 1 <= agent <= count:
+            pending_aid = (instant, agent, amount)
+            aid_total += amount
+        elif code in (1, 2) and 2 <= amount <= 4 and 1 <= agent <= count:
             sales += 1
         elif code in (3, 4) and 1 <= amount <= 65535 and 1 <= agent <= count:
             wages += amount
         elif not (code in (5, 6) and 1 <= amount <= 20_000 and agent == 0):
             raise ValueError("paired historical ledger amount or agent does not fit its posting type")
         proof.append((sequence_number, instant, amount, agent, code))
+    if pending_aid is not None:
+        raise ValueError("historical food aid lacks a matching outlet sale")
+    if spent_aid and (not 1 <= aid_total <= 120 or aid_total != doc["foodAidSpent"]):
+        raise ValueError("historical food-aid spending does not reconcile with the complete paired ledger")
     if sales != uint(doc["sales"], "historical global sales"):
         raise ValueError("historical global sales do not reconcile with the complete paired ledger")
     if wages != uint(doc["wagesPaid"], "historical global wages"):
@@ -546,7 +560,7 @@ def paired_ledger_rows(doc, time, count):
     return proof
 
 
-def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None, waiting=False):
+def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None, waiting=False, spent_aid=False):
     require_native_seed_receipt_handoff(doc)
     known_world_shape(doc, 3)
     if not doc.keys() <= PAIRED_WORLD_FIELDS:
@@ -561,7 +575,7 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
                   "taxRevenue", "taxDay", "publicBudgetDay", "householdTransfers", "foodAidSpent",
                   "foodRescueSpent", "centralDistressCycles", "eastDistressCycles", "production", "treated"):
         recorded = uint(doc[field], field)
-        if recorded and not (public_aid and field == "treasury"):
+        if recorded and not (public_aid and field == "treasury" or spent_aid and field == "foodAidSpent"):
             raise ValueError(f"paired seed cannot reconstruct nonzero historical {field}")
     aid = sequence(doc["essentialAidSpent"], "essentialAidSpent", 2)
     if (len(aid) != 2 or any(uint(amount, "essential aid amount") for amount in aid)
@@ -624,7 +638,7 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
     roads = [uint(key, "closed road key") for key in sequence(doc["closedRoads"], "closedRoads", 15)]
     if len(set(roads)) != len(roads) or any(key >= 14 * 14 for key in roads):
         raise ValueError("paired cash seed refuses an invalid or duplicate closed road key")
-    history = paired_ledger_rows(doc, time, count)
+    history = paired_ledger_rows(doc, time, count, spent_aid=spent_aid)
     aid_extension = bytearray()
     if public_aid or households:
         if count % 2:
@@ -642,7 +656,7 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False, required
                                              doc["publicBudgetDay"], doc["foodAidSpent"]))
         aid_extension.extend(hunger)
         aid_extension.extend(trust)
-    magic = (b"SMEV3D03" if public_aid else b"SMEV3D04" if households
+    magic = (b"SMEV3D06" if spent_aid else b"SMEV3D03" if public_aid else b"SMEV3D04" if households
              else b"SMEV3D02" if history else b"SMEV3D01")
     frame = bytearray(magic)
     frame.extend(struct.pack("<I", len(base)))
@@ -1057,6 +1071,8 @@ def main():
                        help="seed exactly observed historical paired food waits and no other service queue")
     modes.add_argument("--seed-paired-households", type=Path, metavar="NEW",
                        help="seed paired household food service without a public treasury")
+    modes.add_argument("--seed-paired-spent-aid", type=Path, metavar="NEW",
+                       help="seed proven first-day public food-aid spending without reposting it")
     modes.add_argument("--seed-paired-aid", type=Path, metavar="NEW",
                        help="seed the paired owner and a clean, explicitly verified public food-aid ledger")
     modes.add_argument("--seed-east", type=Path, metavar="NEW", help="create a fresh East native checkpoint")
@@ -1075,7 +1091,7 @@ def main():
                         help="require the selected paired source outlet to have an administrative capacity of zero")
     parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash",
                                                    "v0.4.126-paired-aid", "v0.4.126-paired-households",
-                                                   "v0.4.126-paired-waiting"),
+                                                   "v0.4.126-paired-waiting", "v0.4.126-paired-spent-aid"),
                         help="confirm the original layout for the selected native seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
     modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
@@ -1105,7 +1121,8 @@ def main():
     if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
     if options.require_closed_outlet and not (options.seed_paired_cash or options.seed_paired_aid
-                                              or options.seed_paired_households or options.seed_paired_waiting):
+                                              or options.seed_paired_households or options.seed_paired_waiting
+                                              or options.seed_paired_spent_aid):
         parser.error("--require-closed-outlet requires a paired seed mode")
     if options.seed_paired_waiting:
         if options.known_layout != "v0.4.126-paired-waiting":
@@ -1113,6 +1130,9 @@ def main():
     elif options.seed_paired_households:
         if options.known_layout != "v0.4.126-paired-households":
             parser.error("--seed-paired-households requires --known-layout v0.4.126-paired-households")
+    elif options.seed_paired_spent_aid:
+        if options.known_layout != "v0.4.126-paired-spent-aid":
+            parser.error("--seed-paired-spent-aid requires --known-layout v0.4.126-paired-spent-aid")
     elif options.seed_paired_aid:
         if options.known_layout != "v0.4.126-paired-aid":
             parser.error("--seed-paired-aid requires --known-layout v0.4.126-paired-aid")
@@ -1165,7 +1185,7 @@ def main():
         document = parse_save(data)
         if (options.seed_east or options.seed_regional_town or options.seed_regional
                 or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households
-                or options.seed_paired_waiting):
+                or options.seed_paired_waiting or options.seed_paired_spent_aid):
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
         if options.seed_paired_waiting:
@@ -1176,14 +1196,15 @@ def main():
             return subprocess.run(args, input=observed, check=False).returncode
         for mode, destination in (("seed-paired-households", options.seed_paired_households),
                                   ("seed-paired-aid", options.seed_paired_aid),
+                                  ("seed-paired-spent-aid", options.seed_paired_spent_aid),
                                   ("seed-paired-cash", options.seed_paired_cash)):
             if destination:
                 required = options.require_closed_outlet
                 args = [engine, mode, str(destination)]
                 if required is not None:
                     args.extend(("--require-closed-outlet", required))
-                paired = paired_cash_frame(document, frame, public_aid=mode == "seed-paired-aid",
-                                           households=mode == "seed-paired-households", required_closed=required)
+                paired = paired_cash_frame(document, frame, public_aid=mode in ("seed-paired-aid", "seed-paired-spent-aid"),
+                                           spent_aid=mode == "seed-paired-spent-aid", households=mode == "seed-paired-households", required_closed=required)
                 return subprocess.run(args, input=paired, check=False).returncode
         if options.seed_east:
             return subprocess.run([engine, "seed-east", str(options.seed_east)],

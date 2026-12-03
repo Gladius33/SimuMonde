@@ -515,8 +515,8 @@ fn four_resident_profile_preserves_two_real_contact_histories_and_pair_specific_
 fn independent_social_commands_never_rewrite_a_valid_unsupported_population() {
     use simumonde_agents::{mobility::MobilityWorld, road::RoadNetwork};
     let temp = Scratch::new();
-    let path = temp.0.join("three.bin");
-    MobilityWorld::new(3, 1, RoadNetwork::default(), &[])
+    let path = temp.0.join("five.bin");
+    MobilityWorld::new(5, 1, RoadNetwork::default(), &[])
         .unwrap()
         .create_household_visit_file(&path)
         .unwrap();
@@ -703,4 +703,82 @@ fn legacy_social_projection_rejects_whole_saves_incompatible_values_and_alias_ou
     assert!(!migrate(&source, &source).status.success());
     assert_eq!(fs::read_to_string(&source).unwrap(), valid);
     ok(migrate(&source, &output));
+}
+
+#[test]
+fn unmatched_last_resident_takes_real_park_trip_and_preserves_pair_across_processes() {
+    use simumonde_agents::mobility::MobilityWorld;
+    let fixture = include_str!("../../../fixtures/household-singleton-v0.4.126.tsv");
+    let temp = Scratch::new();
+    for mode in ["ordinary", "requested"] {
+        let path = temp.0.join(format!("{mode}.bin"));
+        let direct = temp.0.join(format!("{mode}-direct.bin"));
+        let mut output = ok(command("init", &path, Some("singleton")));
+        assert_eq!(ok(command("init", &direct, Some("singleton"))), output);
+        let fresh = fs::read(&path).unwrap();
+        let rejected = edit(&path, "3", "60", "40");
+        assert!(!rejected.status.success());
+        assert!(String::from_utf8_lossy(&rejected.stderr).contains("no household partner"));
+        assert_eq!(fs::read(&path).unwrap(), fresh);
+        assert!(!edit(&path, "4", "74", "1").status.success());
+        assert_eq!(fs::read(&path).unwrap(), fresh);
+        if mode == "requested" {
+            output = ok(command("request-visit", &path, Some("3")));
+            assert_eq!(ok(command("request-visit", &direct, Some("3"))), output);
+        }
+        let mut rows = fixture.lines().skip(1).filter_map(|line| {
+            let (branch, values) = line.split_once('\t')?;
+            (branch == mode).then_some(values)
+        });
+        for ticks in [None, Some("1"), Some("5")] {
+            if let Some(ticks) = ticks {
+                output = ok(command("advance", &path, Some(ticks)));
+            }
+            let saved = fs::read(&path).unwrap();
+            assert_eq!(ok(command("status", &path, None)), output);
+            assert_eq!(fs::read(&path).unwrap(), saved);
+            let world = MobilityWorld::open_independent_household_visit_file(&path).unwrap();
+            let population = world.mobility().population();
+            assert_eq!(population.agent_ids(), [1, 2, 3]);
+            assert_eq!(population.household_partner(0), Some(1));
+            assert_eq!(population.household_partner(1), Some(0));
+            assert_eq!(population.household_partner(2), None);
+            assert_eq!(population.household_bond(2), None);
+            let actual = observed(&output);
+            assert_eq!(actual.len(), 3);
+            for row in actual {
+                let expected: Vec<f64> = rows
+                    .next()
+                    .unwrap()
+                    .split('\t')
+                    .map(|col| col.parse().unwrap())
+                    .collect();
+                assert_eq!(&row[..5], &expected[..5], "{mode} {ticks:?}");
+                for i in 5..9 {
+                    assert_eq!(
+                        row[i] as f32, expected[i] as f32,
+                        "{mode} {ticks:?}, col {i}"
+                    );
+                }
+                assert_eq!(&row[9..], &expected[9..], "{mode} {ticks:?}");
+            }
+        }
+        assert!(rows.next().is_none());
+        assert_eq!(ok(command("advance", &direct, Some("6"))), output);
+        assert_eq!(fs::read(direct).unwrap(), fs::read(path).unwrap());
+    }
+}
+
+#[test]
+fn allowing_native_singletons_does_not_expand_the_v01_projection_schema() {
+    let temp = Scratch::new();
+    let source = temp.0.join("old.txt");
+    let output = temp.0.join("new.bin");
+    fs::write(
+        &source,
+        format!("{TWO_OLD_HEADER}{TWO_OLD_ROWS}3\t144\t100\t144\t100\t0\n"),
+    )
+    .unwrap();
+    assert!(!migrate(&source, &output).status.success());
+    assert!(!output.exists());
 }

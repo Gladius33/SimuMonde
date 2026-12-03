@@ -206,3 +206,28 @@ not move agents or run the clock, and subsequent navigation steps use the
 same movement rules. Older navigation checkpoints open as `clair`; the
 new weather state survives restart. Replaying a receipt returns its original
 weather without overwriting the current setting.
+
+### Visible observation frame
+
+`GET /visible-frame/<limit>` returns the existing binary observation format,
+bounded to `1..500` resident records. It observes the currently published
+observer and includes only residents within the inclusive 900-unit
+Euclidean disc. The cap is applied in stable resident order, not nearest-first
+order, and an empty view is a valid frame. Tick, simulated time and the
+native movement flags come from the same published state. The body is empty
+on the request; this endpoint does not move the observer, step the clock,
+write a checkpoint or create a receipt. Existing `/frame` is unchanged.
+
+A private v0.4.126 oracle and the native test share synthetic visibility
+cases for axis/diagonal boundaries, stable order, a smaller cap and an
+empty view. The HTTP process test additionally verifies unchanged checkpoint
+bytes and the same result after a restart. This is equivalent only for
+bounded visibility/stable IDs/positions, not the historical JSON,
+health/job/activity fields, reset epochs, deltas or interpolation.
+
+```sh
+SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
+  python3 -m unittest discover -s scripts/tests -p test_legacy_renderer_visibility.py
+cargo test --locked -p simumonde-agents --features legacy-full \
+  --test navigation_visible_frame --test navigation_http
+```

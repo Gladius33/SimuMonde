@@ -1931,3 +1931,80 @@ fn guarded_exact_steps_respect_rate_pause_debt_restart_and_receipt_replay() {
     assert_eq!(restarted.frame(), final_frame);
     assert_eq!(fs::read(path).unwrap(), final_bytes);
 }
+
+#[test]
+fn visible_frame_endpoint_is_bounded_read_only_and_survives_restart() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("visible");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .args(["session-init", path.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert!(initialized.status.success());
+    let saved = fs::read(&path).unwrap();
+
+    let get = |server: &Server, suffix: &str, body: &str, origin: Option<&str>| {
+        let address = server.address;
+        let mut connection = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        connection
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let origin = origin.map_or_else(String::new, |value| format!("Origin: {value}\r\n"));
+        write!(connection,
+            "GET /visible-frame/{suffix} HTTP/1.1\r\nHost: {address}\r\n{origin}Content-Length: {}\r\n\r\n{body}",
+            body.len()).unwrap();
+        let (header, bytes) = Server::response(connection);
+        let status: u16 = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (status, header, bytes)
+    };
+
+    let published;
+    {
+        let server = Server::start(&path);
+        let full = server.frame();
+        let (status, header, bytes) = get(
+            &server,
+            "2",
+            "",
+            Some(&format!("http://{}", server.address)),
+        );
+        assert_eq!(status, 200);
+        assert!(header.contains("Content-Type: application/vnd.simumonde.observation-frame"));
+        let mut binary = bytes.as_slice();
+        let frame = ObservationFrame::read_from(&mut binary).unwrap().unwrap();
+        assert!(binary.is_empty());
+        assert_eq!(
+            (frame.tick, frame.time_seconds),
+            (full.tick, full.time_seconds)
+        );
+        assert_eq!(frame.agents.len(), 2);
+        let positions = frame
+            .agents
+            .iter()
+            .map(|agent| agent.id)
+            .collect::<Vec<_>>();
+        assert!(positions.windows(2).all(|pair| pair[0] < pair[1]));
+        assert!(frame.agents.iter().all(|agent| full.agents.contains(agent)));
+        assert_eq!(get(&server, "2", "", None).2, bytes);
+        published = bytes;
+        for invalid in ["", "0", "501", "1/2", "2?limit=1", "+2"] {
+            assert_eq!(get(&server, invalid, "", None).0, 400, "{invalid:?}");
+        }
+        assert_eq!(get(&server, "2", "x", None).0, 400);
+        assert_eq!(
+            get(&server, "2", "", Some("https://example.invalid")).0,
+            400
+        );
+        assert_eq!(server.frame(), full);
+        assert_eq!(fs::read(&path).unwrap(), saved);
+    }
+    let restarted = Server::start(&path);
+    let response = get(&restarted, "2", "", None);
+    assert_eq!((response.0, response.2), (200, published));
+    assert_eq!(fs::read(&path).unwrap(), saved);
+}

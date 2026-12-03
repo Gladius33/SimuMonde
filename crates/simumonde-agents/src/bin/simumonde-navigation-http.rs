@@ -22,6 +22,7 @@ mod navigation_demo_setup;
 mod server {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
+    use simumonde_agents::mobility_observation::VISIBLE_FRAME_LIMIT;
     use simumonde_agents::navigation_session::{
         MAX_PREVIEW_BYTES, MaintenanceStatus, NavigationCheckpointPreviewError, NavigationSession,
         NavigationSessionError, NavigationSpeed, ObserverDirection, ObserverPosition,
@@ -711,9 +712,11 @@ mod server {
 
         let road_route = route.strip_prefix("/route/");
         let agent_page = route.strip_prefix("/agents/");
+        let visible_frame = route.strip_prefix("/visible-frame/");
         let same_origin_endpoint = (method == "GET"
             && (road_route.is_some()
                 || agent_page.is_some()
+                || visible_frame.is_some()
                 || matches!(
                     route,
                     "/speed" | "/pause" | "/weather" | "/timing" | "/road-graph" | "/observer"
@@ -886,6 +889,26 @@ mod server {
                 Ok(("application/json", json.into_bytes()))
             }
             ("GET", "/timing") => Err(Problem::Invalid),
+            ("GET", _) if visible_frame.is_some() => {
+                if let Some(count) = length.filter(|&count| count != 0) {
+                    if count <= BODY_LIMIT {
+                        // Consume a bounded malformed body before the response, so
+                        // closing with unread bytes does not discard the rejection.
+                        let mut discarded = [0; BODY_LIMIT];
+                        io.read_exact(&mut discarded[..count])
+                            .map_err(|_| Problem::Invalid)?;
+                    }
+                    return Err(Problem::Invalid);
+                }
+                let limit =
+                    positive_index(visible_frame.ok_or(Problem::Invalid)?, VISIBLE_FRAME_LIMIT)?;
+                let projected = session.visible_frame(limit).map_err(|_| Problem::Failure)?;
+                let mut frame = Vec::new();
+                projected
+                    .write_to(&mut frame)
+                    .map_err(|_| Problem::Failure)?;
+                Ok((FRAME_MEDIA, frame))
+            }
             ("GET", "/frame") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;
                 let mut frame = Vec::new();

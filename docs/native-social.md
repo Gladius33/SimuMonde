@@ -161,7 +161,7 @@ target/debug/simumonde-social status two-pairs.bin
 `four` starts two fixed households, resident IDs 1/2 and 3/4. The per-row
 bond in `status` comes from that resident's own household. Other commands
 use the same IDs and keep the two households separate. The CLI reopens only
-verified two- and four-resident checkpoints without admission buildings; it
+verified two-, three- and four-resident checkpoints without admission buildings; it
 does not infer arbitrary families or change the file format. `meeting` and
 `absent` still start two residents.
 
@@ -241,3 +241,26 @@ explicitly selects 8× in the archive to match the demo.
 v0.1 deserializer and later real home choices at 22:00, for two and four
 residents with different seeds. This is scoped evidence for historical case
 51, not general v0.1 World migration.
+
+## Keep the unpaired resident in an odd population
+
+```sh
+target/debug/simumonde-social init odd.bin singleton
+target/debug/simumonde-social advance odd.bin 1
+target/debug/simumonde-social status odd.bin
+```
+
+This three-resident native scenario has a real pair (IDs 1 and 2) and an
+unmatched resident (ID 3). The numeric `bond` field reports `-1` for no
+partner, distinct from a legitimate bond of zero. An edit directed to
+resident 3 is refused without replacing the file. They can still take an
+ordinary or requested trip to the park. The paired residents can meet and
+change their own bond without assigning the third resident a partner.
+
+`fixtures/household-singleton-v0.4.126.tsv` records the archived World's
+actual odd-population relationships and movement in two branches, including
+an immediate ordinary decision used to compare with the native request.
+The comparison covers only the unmatched identity aspect of historical
+case 136, not wages or other economy behavior. The native checkpoint
+keeps the existing format and allows 2–4 valid stable residents in the
+independent profile. The older v0.1 projection still accepts only 2 or 4.

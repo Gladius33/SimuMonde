@@ -147,6 +147,7 @@ impl super::PairedMarketFile {
             customers: None,
             production: None,
             travel: None,
+            east_work: None,
             published: Vec::new(),
         };
         staged.attach_historical_waiting(world, hunger, observation)?;
@@ -285,6 +286,7 @@ impl super::PairedMarketFile {
         let seal = customers.waiting_seal().ok_or(InvalidFrame)?;
         let record = TravelRecord { layout, navigation };
         if self.travel.is_some()
+            || self.east_work.is_some()
             || seal.layout
                 != if layout == HistoricalLayout::Base {
                     1
@@ -410,6 +412,7 @@ impl super::PairedMarketFile {
             customers: self.customers.clone(),
             production: self.production,
             travel: None,
+            east_work: None,
             published: self.published.clone(),
         };
         let mut customers = staged.customers.clone().ok_or(InvalidFrame)?;
@@ -538,6 +541,7 @@ impl super::PairedMarketFile {
             customers: self.customers.clone(),
             production: self.production,
             travel: self.travel.clone(),
+            east_work: None,
             published: self.published.clone(),
         };
         for _ in 0..steps {

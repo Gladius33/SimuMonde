@@ -43,7 +43,8 @@ mod town_household;
 #[cfg(feature = "legacy-full")]
 pub use town_household::{
     HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdTownCapacityReport, HouseholdTownCheckpoint,
-    HouseholdTownError, HouseholdTownFileError,
+    HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
+    HouseholdTownPayrollTick,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};

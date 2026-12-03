@@ -74,7 +74,7 @@ mod server {
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --operator-console [--allow-new-sessions] [--observe-paired-market FILE]]";
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --renderer-observer | --operator-console [--allow-new-sessions] [--observe-paired-market FILE]]";
         let [checkpoint, port, options @ ..] = args.as_slice() else {
             return Err(USAGE.into());
         };
@@ -112,6 +112,7 @@ mod server {
             [flag] if flag == "--population-acceptance-page" => Some(AcceptancePage::Population),
             [flag] if flag == "--speed-acceptance-page" => Some(AcceptancePage::Speed),
             [flag] if flag == "--pause-acceptance-page" => Some(AcceptancePage::Pause),
+            [flag] if flag == "--renderer-observer" => Some(AcceptancePage::Renderer),
             [flag] if flag == "--operator-console" => Some(AcceptancePage::Console),
             [_, _] if allow_new_sessions => Some(AcceptancePage::Console),
             _ => return Err(USAGE.into()),
@@ -378,6 +379,7 @@ mod server {
         Population,
         Speed,
         Pause,
+        Renderer,
         Console,
     }
 
@@ -812,7 +814,8 @@ mod server {
                 | "/speed-acceptance?replay"
                 | "/pause-acceptance"
                 | "/pause-acceptance?resume"
-                | "/console",
+                | "/console"
+                | "/renderer-observer",
             ) if length.unwrap_or_default() == 0
                 && headers
                     .get("sec-fetch-site")
@@ -834,6 +837,12 @@ mod server {
                         Some(AcceptancePage::Pause),
                         "/pause-acceptance" | "/pause-acceptance?resume",
                     ) => include_bytes!("support/pause-acceptance.html"),
+                    (
+                        Some(AcceptancePage::Renderer | AcceptancePage::Console),
+                        "/renderer-observer",
+                    ) => {
+                        include_bytes!("support/renderer-observer.html")
+                    }
                     (Some(AcceptancePage::Console), "/console") => {
                         include_bytes!("support/operator-console.html")
                     }

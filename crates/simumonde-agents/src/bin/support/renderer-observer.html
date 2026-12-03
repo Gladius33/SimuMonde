@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimuMonde · Observateur</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #10191e; color: #e7f2f0; }
+  body { max-width: 62rem; margin: auto; padding: 1.5rem; }
+  h1 { margin: .25rem 0; font-size: clamp(1.7rem, 4vw, 2.8rem); }
+  p { color: #bed0d0; line-height: 1.45; }
+  header { border-bottom: 1px solid #48636b; margin-bottom: 1.2rem; }
+  .label { font-size: .88rem; font-weight: 650; color: #6ae4bc; }
+  .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  button, select { font: inherit; padding: .5rem .75rem; border: 1px solid #80a09e; border-radius: .45rem; }
+  button { background: #83e9bf; color: #15252a; font-weight: 700; }
+  button:disabled { opacity: .6; }
+  .metrics { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; }
+  .metrics dt { color: #bed0d0; }
+  .metrics dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #scene { display: block; width: 100%; max-height: 65vh; border: 1px solid #48636b; border-radius: .7rem; background: #192b31; }
+  .field { fill: none; stroke: #425e61; stroke-width: 3; }
+  .agent { fill: #a7cdd2; }
+  .moving { fill: #83e9bf; stroke: #132123; stroke-width: 2; }
+  #status { display: block; min-height: 2em; color: #cbd9d6; }
+</style>
+<main>
+<header>
+  <div class="label">SIMUMONDE · LECTURE SEULE</div>
+  <h1>Observateur de navigation</h1>
+  <p>Résidents visibles dans la zone de l’observateur. Actualisation manuelle, sans pas de simulation.</p>
+</header>
+<div class="controls">
+  <label for="limit">Résidents visibles au maximum</label>
+  <select id="limit"><option>25</option><option>100</option><option selected>250</option><option>500</option></select>
+  <button id="refresh" type="button">Actualiser</button>
+</div>
+<dl class="metrics">
+  <div><dt>Résidents visibles</dt><dd id="total">—</dd></div>
+  <div><dt>Pas simulé</dt><dd id="tick">—</dd></div>
+  <div><dt>Temps simulé (s)</dt><dd id="time">—</dd></div>
+  <div><dt>Révision de vue</dt><dd id="revision">—</dd></div>
+</dl>
+<output id="status" role="status" data-state="idle">En attente d’actualisation.</output>
+<svg id="scene" viewBox="0 0 2400 1600" role="img" aria-labelledby="map-title">
+  <title id="map-title">Positions des résidents visibles, du nord au sud</title>
+  <path class="field" d="M800 0v1600M1600 0v1600M0 400h2400M0 800h2400M0 1200h2400"/>
+  <g id="agents"></g>
+</svg>
+<p>Les points verts représentent les résidents en mouvement.</p>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const refresh = byId('refresh'), limitSelect = byId('limit'), status = byId('status');
+const viewport = byId('agents');
+const rootFields = ['api','epoch','revision','tick','time_seconds','limit'];
+const rowFields = ['id','x','y','moving','at_goal'];
+let current = null, busy = false;
+
+function fields(value, expected) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value,key));
+}
+function require(condition) {
+  if (!condition) throw Error('Paquet de vue invalide');
+}
+function id(value) {
+  return Number.isInteger(value) && value >= 1 && value <= 4294967295;
+}
+function bounded(value, max) {
+  return Number.isFinite(value) && 0 <= value && value <= max;
+}
+function sorted(values, max, check, key) {
+  require(Array.isArray(values) && values.length <= max);
+  let prior = 0;
+  for (const value of values) {
+    require(check(value) && key(value) > prior);
+    prior = key(value);
+  }
+  return values;
+}
+function row(item) {
+  return fields(item,rowFields) && id(item.id) && bounded(item.x,2400) && bounded(item.y,1600) &&
+    typeof item.moving === 'boolean' && typeof item.at_goal === 'boolean';
+}
+function parse(packet, previous, limit) {
+  require(packet && typeof packet === 'object');
+  const full = Object.hasOwn(packet,'agents');
+  require(fields(packet,rootFields.concat(full ? ['agents'] : ['base_revision','remove','upsert'])) &&
+    packet.api === 1 && typeof packet.epoch === 'string' && /^[a-f0-9]{32}$/.test(packet.epoch) &&
+    Number.isSafeInteger(packet.revision) && packet.revision > 0 &&
+    Number.isSafeInteger(packet.tick) && packet.tick >= 0 &&
+    Number.isFinite(packet.time_seconds) && packet.time_seconds >= 0 && packet.limit === limit);
+  const same = previous && packet.epoch === previous.epoch;
+  if (same) {
+    require(packet.revision > previous.revision && packet.tick >= previous.tick &&
+      packet.time_seconds >= previous.time);
+  }
+  let agents;
+  if (full) {
+    agents = new Map(sorted(packet.agents,limit,row,value => value.id).map(value => [value.id,value]));
+  } else {
+    require(same && previous.limit === limit && packet.base_revision === previous.revision);
+    const remove = new Set(sorted(packet.remove,limit,id,value => value));
+    agents = new Map(previous.agents);
+    for (const removed of remove) require(agents.delete(removed));
+    for (const value of sorted(packet.upsert,limit,row,value => value.id)) {
+      require(!remove.has(value.id));
+      agents.set(value.id,value);
+    }
+    require(agents.size <= limit);
+  }
+  return {epoch:packet.epoch,revision:packet.revision,tick:packet.tick,
+    time:packet.time_seconds,limit,agents,kind:full ? 'full' : 'delta'};
+}
+async function packet(limit, baseline) {
+  const relative = '/visible-stream/' + limit +
+    (baseline ? '/' + baseline.epoch + '/' + baseline.revision : '');
+  const response = await fetch(relative,{method:'GET',cache:'no-store',redirect:'error',
+    credentials:'same-origin',signal:AbortSignal.timeout(2500)});
+  require(response.ok && /^application\/json(?:;|$)/i.test(response.headers.get('Content-Type') || '') &&
+    response.body !== null);
+  const reader = response.body.getReader(), decoder = new TextDecoder('utf-8',{fatal:true});
+  let bytes = 0, text = '';
+  try {
+    for (;;) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      require(bytes <= 96_000);
+      text += decoder.decode(value,{stream:true});
+    }
+    return JSON.parse(text + decoder.decode());
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+function draw(view) {
+  const nodes = document.createDocumentFragment();
+  for (const value of [...view.agents.values()].sort((a,b) => a.id-b.id)) {
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.dataset.resident = value.id;
+    dot.setAttribute('cx',value.x);
+    dot.setAttribute('cy',value.y);
+    dot.setAttribute('r',value.moving ? 11 : 8);
+    dot.setAttribute('class',value.moving ? 'agent moving' : 'agent');
+    nodes.append(dot);
+  }
+  viewport.replaceChildren(nodes);
+  viewport.dataset.epoch = view.epoch;
+  byId('total').textContent = view.agents.size;
+  byId('tick').textContent = view.tick;
+  byId('time').textContent = view.time;
+  byId('revision').textContent = view.revision;
+}
+async function update() {
+  if (busy) return;
+  busy = true;
+  refresh.disabled = limitSelect.disabled = true;
+  status.dataset.state = 'loading';
+  status.textContent = 'Lecture de la vue publiée…';
+  let recovered = false;
+  try {
+    const limit = Number(limitSelect.value);
+    require(Number.isInteger(limit) && 1 <= limit && limit <= 500);
+    const previous = current;
+    try {
+      current = parse(await packet(limit,previous?.limit === limit ? previous : null),previous,limit);
+    } catch (error) {
+      // Retry from a full frame, once. Never apply the invalid packet.
+      current = null;
+      const full = parse(await packet(limit,null),previous,limit);
+      require(full.kind === 'full');
+      current = full;
+      recovered = true;
+    }
+    draw(current);
+    status.dataset.state = recovered ? 'resynced' : current.kind;
+    status.textContent = recovered ? 'Vue rétablie depuis une image complète.' :
+      current.agents.size === 0 ? 'Aucun résident dans la zone.' :
+        current.kind === 'full' ? 'Vue complète publiée.' : 'Changements appliqués.';
+  } catch (error) {
+    current = null;
+    viewport.replaceChildren();
+    delete viewport.dataset.epoch;
+    for (const key of ['total','tick','time','revision']) byId(key).textContent = '—';
+    status.dataset.state = 'unavailable';
+    status.textContent = 'Vue indisponible. Actualisez pour réessayer.';
+  } finally {
+    refresh.disabled = limitSelect.disabled = false;
+    busy = false;
+  }
+}
+refresh.addEventListener('click',update);
+limitSelect.addEventListener('change',update);
+void update();
+</script>
+</html>

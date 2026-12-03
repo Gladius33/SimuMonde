@@ -151,6 +151,79 @@ class NativeHeadlessInstall(unittest.TestCase):
         good = self.verify_installed("core", archive, prefix, *pins)
         self.assertEqual(good.returncode, 0, good.stderr)
 
+    def test_uninstall_plan_distinguishes_installed_matches_from_local_changes(self):
+        archive, metadata = self.artifacts["paired"]
+        prefix = self.root / "plan-paired"
+        self.assertEqual(self.install("paired", archive, prefix).returncode, 0)
+        pin = metadata["sha256"]
+
+        def plan(*args):
+            return call(INSTALL, archive, "--expect", "paired", "--plan-uninstall", prefix,
+                        *args, cwd=self.root, timeout=15)
+
+        self.assertNotEqual(plan().returncode, 0)
+        first = plan("--expect-sha256", pin)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        clean = json.loads(first.stdout)
+        self.assertEqual(clean["removed"], 0)
+        self.assertEqual(clean["preserve"], [])
+        self.assertEqual(clean["missing"], [])
+        self.assertEqual({r["path"] for r in clean["file_candidates"]},
+                         {"bin/simumonde-paired-market", "QUICKSTART.md", "SHA256SUMS",
+                          "samples/paired-market-lifecycle-v0.4.126.tsv"})
+        readme = prefix / "QUICKSTART.md"
+        readme.write_bytes(b"edited outside the installer")
+        manifest = prefix / "SHA256SUMS"
+        manifest.unlink()
+        (prefix / "notes").mkdir()
+        (prefix / "notes" / "important").write_bytes(b"undisturbed")
+        sample = next((prefix / "samples").iterdir())
+        moved = self.root / "plan-paired-external-sample"
+        sample.rename(moved)
+        sample.symlink_to(moved)
+        tracked = (prefix, prefix / "bin", prefix / "samples", readme, sample,
+                   prefix / "notes", prefix / "notes" / "important", moved)
+
+        def metadata_snapshot():
+            return [p.lstat() for p in tracked]
+
+        before = metadata_snapshot()
+        dirty = plan("--expect-sha256", pin)
+        self.assertEqual(dirty.returncode, 0, dirty.stderr)
+        result = json.loads(dirty.stdout)
+        self.assertEqual(result["removed"], 0)
+        self.assertEqual([r["path"] for r in result["file_candidates"]],
+                         ["bin/simumonde-paired-market"])
+        self.assertEqual([r["path"] for r in result["missing"]], ["SHA256SUMS"])
+        self.assertEqual([r["path"] for r in result["preserve"]],
+                         ["QUICKSTART.md", "notes", "samples/paired-market-lifecycle-v0.4.126.tsv"])
+        self.assertEqual(metadata_snapshot(), before)
+        self.assertEqual(plan("--expect-sha256", pin).stdout, dirty.stdout)
+        self.assertTrue(sample.is_symlink())
+        self.assertEqual((prefix / "notes" / "important").read_bytes(), b"undisturbed")
+        self.assertEqual(readme.read_bytes(), b"edited outside the installer")
+
+        crowd = prefix / "bin"
+        external_bin = self.root / "plan-paired-external-bin"
+        crowd.rename(external_bin)
+        crowd.symlink_to(external_bin, target_is_directory=True)
+        untrusted = plan("--expect-sha256", pin)
+        self.assertEqual(untrusted.returncode, 0, untrusted.stderr)
+        untrusted_report = json.loads(untrusted.stdout)
+        self.assertEqual(untrusted_report["file_candidates"], [])
+        self.assertIn({"path": "bin", "reason": "untrusted-directory"},
+                      untrusted_report["preserve"])
+        self.assertTrue(crowd.is_symlink())
+        crowd.unlink()
+        external_bin.rename(crowd)
+        for index in range(65):
+            (crowd / f"extra-{index}").touch()
+        oversized = plan("--expect-sha256", pin)
+        self.assertNotEqual(oversized.returncode, 0)
+        self.assertFalse(oversized.stdout)
+        self.assertIn(b"inventory bound", oversized.stderr)
+        self.assertEqual(len(list(crowd.iterdir())), 66)
+
     def test_build_package_install_and_explicit_native_run_for_each_profile(self):
         for profile, (archive, metadata) in self.artifacts.items():
             with self.subTest(profile=profile):

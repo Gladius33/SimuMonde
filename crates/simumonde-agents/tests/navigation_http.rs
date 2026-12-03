@@ -2060,3 +2060,59 @@ fn visible_stream_rejects_bad_requests_and_resynchronizes_without_checkpoint_wri
     assert!(unknown.contains(r#""agents":["#));
     assert_eq!(fs::read(path).unwrap(), saved);
 }
+
+#[test]
+fn renderer_observer_page_is_explicit_and_does_not_replace_operator_console() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("renderer");
+    assert!(
+        Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+            .arg("session-init")
+            .arg(&path)
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    let saved = fs::read(&path).unwrap();
+    let html = |server: &Server, route: &str| {
+        let address = server.address;
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        write!(stream, "GET {route} HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
+        let (headers, body) = Server::response(stream);
+        let status: u16 = headers
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (status, headers, String::from_utf8(body).unwrap())
+    };
+    {
+        let server = Server::start(&path);
+        assert_eq!(html(&server, "/renderer-observer").0, 404);
+    }
+    {
+        let server = Server::start_with(&path, &["--renderer-observer"]);
+        let (status, headers, panel) = html(&server, "/renderer-observer");
+        assert_eq!(status, 200);
+        assert!(headers.contains("Content-Type: text/html; charset=utf-8"));
+        assert!(headers.contains("Cache-Control: no-store"));
+        assert!(panel.contains("SIMUMONDE · LECTURE SEULE"));
+        assert!(panel.contains("'/visible-stream/'"));
+        assert!(!panel.contains("setInterval"));
+        assert!(!panel.contains("<form"));
+        assert_eq!(html(&server, "/console").0, 404);
+    }
+    {
+        let server = Server::start_with(&path, &["--operator-console"]);
+        let (code, _, console) = html(&server, "/console");
+        assert_eq!(code, 200);
+        assert!(console.contains(r#"id="road-map""#));
+        assert_eq!(html(&server, "/renderer-observer").0, 200);
+    }
+    assert_eq!(fs::read(path).unwrap(), saved);
+}

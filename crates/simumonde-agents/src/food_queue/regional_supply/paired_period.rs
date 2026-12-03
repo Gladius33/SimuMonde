@@ -4,6 +4,8 @@ mod disk;
 #[cfg(feature = "behavior")]
 mod historical_service;
 #[cfg(feature = "behavior")]
+pub use disk::PairedOpenEastRecruitmentStep;
+#[cfg(feature = "behavior")]
 pub use historical_service::{
     HistoricalFoodWait, HistoricalFoodWaits, PairedHistoricalServiceError,
 };
@@ -96,6 +98,18 @@ impl PairedMarketPeriod {
         policy: PairedMarketPolicy,
         accounts: PairedMarketAccounts<'_>,
     ) -> Result<Option<PairedMarketStep>, RegionalSupplyError> {
+        self.advance_recruiting(now_seconds, roads, policy, accounts, None)
+            .map(|(market, _)| market)
+    }
+
+    fn advance_recruiting(
+        &mut self,
+        now_seconds: u64,
+        roads: &RoadNetwork,
+        policy: PairedMarketPolicy,
+        accounts: PairedMarketAccounts<'_>,
+        potential_recruit: Option<usize>,
+    ) -> Result<(Option<PairedMarketStep>, Option<usize>), RegionalSupplyError> {
         let PairedMarketAccounts {
             balances,
             debtors,
@@ -131,7 +145,7 @@ impl PairedMarketPeriod {
         claims.reserves(assignments).map_err(|_| bad_account())?;
         if elapsed < PERIOD_SECONDS {
             self.0.observed_through = now_seconds;
-            return Ok(None);
+            return Ok((None, None));
         }
 
         let route = roads
@@ -150,6 +164,17 @@ impl PairedMarketPeriod {
         let reserves = next_claims
             .reserves(assignments)
             .map_err(|_| bad_account())?;
+        // Reserve-qualified recruitment occurs after East pays its old
+        // arrears and before it buys freight. The added employee's six
+        // units cannot be spent as supplier cash in this same period.
+        let east = reserves.for_firm(Firm::EastMarket);
+        let hired = potential_recruit.filter(|&slot| {
+            policy.east_open
+                && !next_debtors[1].liquidating
+                && east.employees < 1000
+                && next_debtors[1].account.cash.saturating_sub(east.reserve) >= 6
+                && assignments.get(slot) == Some(&Some(Firm::Market))
+        });
         for (market, debtor) in next_balances.iter_mut().zip(&next_debtors) {
             market.cash = debtor.account.cash;
             market.ledger_seq = debtor.account.ledger_seq;
@@ -161,15 +186,37 @@ impl PairedMarketPeriod {
             open: policy.farm_open && [central, east][market] && !next_debtors[market].liquidating,
             connected: !route.is_empty(),
         });
-        let procurement: [RestockReport; 2] = restock_batch_from_payroll(
-            &mut next_balances,
-            &mut next_supplier,
-            &reserves,
-            &requests,
-        )
-        .map_err(RegionalSupplyError::Account)?
-        .try_into()
-        .map_err(|_| bad_account())?;
+        let procurement: [RestockReport; 2] = if let Some(slot) = hired {
+            let central = next_balances[0]
+                .restock_from_payroll(
+                    &mut next_supplier,
+                    &reserves,
+                    MarketBranch::Central,
+                    requests[0].open,
+                    requests[0].connected,
+                )
+                .map_err(RegionalSupplyError::Account)?;
+            let mut projected = assignments.to_vec();
+            projected[slot] = Some(Firm::EastMarket);
+            let projected = next_claims
+                .reserves(&projected)
+                .map_err(|_| bad_account())?;
+            let east = next_balances[1]
+                .restock_from_payroll(
+                    &mut next_supplier,
+                    &projected,
+                    MarketBranch::East,
+                    requests[1].open,
+                    requests[1].connected,
+                )
+                .map_err(RegionalSupplyError::Account)?;
+            [central, east]
+        } else {
+            restock_batch_from_payroll(&mut next_balances, &mut next_supplier, &reserves, &requests)
+                .map_err(RegionalSupplyError::Account)?
+                .try_into()
+                .map_err(|_| bad_account())?
+        };
         let blocked_periods = self.0.blocked_periods
             + procurement
                 .iter()
@@ -194,12 +241,15 @@ impl PairedMarketPeriod {
         *supplier = next_supplier;
         *claims = next_claims;
         wallets.copy_from_slice(&next_wallets);
-        Ok(Some(PairedMarketStep {
-            period_end,
-            freight_route: route,
-            wages,
-            procurement,
-        }))
+        Ok((
+            Some(PairedMarketStep {
+                period_end,
+                freight_route: route,
+                wages,
+                procurement,
+            }),
+            hired,
+        ))
     }
 }
 

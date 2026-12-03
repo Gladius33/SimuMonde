@@ -574,3 +574,177 @@ fn residual_east_work_stays_with_its_original_debtor_after_reopen() {
     assert_eq!(owner.east_work_columns().unwrap().1[5], 50.0);
     assert_eq!(owner.snapshot().payroll.claims[0].due, 4);
 }
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+#[test]
+fn actual_open_east_recruitment_reserves_new_salary_before_same_period_freight() {
+    use simumonde_agents::{
+        decision::Activity,
+        food_queue::{fiscal::FiscalLedger, regional_supply::PairedFarmProduction},
+        mobility::geography::HistoricalLayout,
+        wage::payroll_checkpoint::{PayrollWorkCheckpoint, PayrollWorkColumns},
+    };
+    let temp = Temp::new("east-recruitment");
+    let file = temp.0.join("owner");
+    let backup = temp.0.join("late-failure");
+    let direct = temp.0.join("direct");
+    let work_file = temp.0.join("centre-observation");
+    let mut snapshot = starter();
+    snapshot.phase.last_period = 28_800;
+    snapshot.phase.observed_through = 28_800;
+    snapshot.markets[0].cash = 0;
+    snapshot.markets[0].stock = 10;
+    snapshot.markets[1].cash = 13;
+    snapshot.markets[1].stock = 2;
+    let mut claims = ClaimIndex::new(4).unwrap();
+    claims.set(Firm::Market, 3, 4).unwrap();
+    claims.set(Firm::EastMarket, 0, 1).unwrap();
+    let mut accounts = snapshot.payroll.accounts.clone();
+    accounts[0].account.cash = 0;
+    accounts[1].account.cash = 13;
+    snapshot.payroll = PayrollCheckpoint::capture(&claims, &accounts, &[20; 4]).unwrap();
+    snapshot.assignments = vec![Some(Firm::Market); 4];
+    let mut owner = PairedMarketFile::create(&file, snapshot.clone()).unwrap();
+    let mut uninterrupted = PairedMarketFile::create(&direct, snapshot.clone()).unwrap();
+    let mut overflow = PairedMarketFile::create(&backup, snapshot).unwrap();
+    for state in [&mut owner, &mut uninterrupted, &mut overflow] {
+        state
+            .attach_farm_production(PairedFarmProduction {
+                total_produced: 0,
+                yield_multiplier: 1.0,
+            })
+            .unwrap();
+    }
+    overflow.attach_customers(0, 28_800.0, &[90; 4]).unwrap();
+    overflow
+        .attach_public_food_aid(
+            FiscalLedger::from_legacy_without_tax(120, 9_007_199_254_740_991, 28_800).unwrap(),
+            None,
+            0,
+        )
+        .unwrap();
+    let invalid_before = std::fs::read(&backup).unwrap();
+
+    let layout = HistoricalLayout::EastMarket;
+    let mut world = layout.create_world(4, 1).unwrap();
+    let mut observed = world.household_visit_checkpoint();
+    for (slot, row) in observed.visits.iter_mut().enumerate() {
+        row.home = if slot == 2 {
+            [900.0, 900.0]
+        } else {
+            [1900.0, 800.0]
+        };
+        row.activity = if slot == 0 { Activity::Work as u8 } else { 0 };
+    }
+    let capture = |current: &PairedMarketFile| {
+        let payroll = &current.snapshot().payroll;
+        let mut claims = ClaimIndex::new(4).unwrap();
+        let mut wallets = vec![0; 4];
+        let mut accounts = payroll.accounts.clone();
+        payroll
+            .restore(&mut claims, &mut accounts, &mut wallets)
+            .unwrap();
+        PayrollWorkCheckpoint::close_and_save(
+            &work_file,
+            &mut claims,
+            &accounts,
+            &wallets,
+            PayrollWorkColumns {
+                firm: Firm::Market,
+                credits: &mut [0.0, 1.0, 0.0, 0.0],
+                remainders: &mut [0.0; 4],
+            },
+            &[],
+        )
+        .unwrap();
+        PayrollWorkCheckpoint::load_file(&work_file).unwrap()
+    };
+    let initial_observation = capture(&owner);
+    // Exact fresh World._economy measurements. Slot 0 active; slot 1 has
+    // credit; slot 2 lives nearer Centre; only slot 3 may transfer.
+    for (index, (due, hired, east_cash, east_stock, farm_stock, wage)) in [
+        (299, None, 13, 2, 8, 0),
+        (300, Some(4), 6, 8, 3, 1),
+        (300, None, 6, 8, 3, 0),
+        (600, None, 6, 8, 4, 0),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        observed.captured_time = 28_800.0 + f64::from(due);
+        observed.navigation.time = observed.captured_time;
+        observed.captured_tick = (index + 1) as u64;
+        observed.navigation.tick = observed.captured_tick;
+        world.restore_household_visit_checkpoint(&observed).unwrap();
+        let work = capture(&owner);
+        let before = std::fs::read(&file).unwrap();
+        assert!(
+            owner
+                .advance_open_east_recruitment(&world, world.tick() + 1, &work)
+                .is_err()
+        );
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+        if index == 1 {
+            assert!(
+                overflow
+                    .advance_open_east_recruitment(&world, world.tick(), &initial_observation)
+                    .is_err()
+            );
+            assert_eq!(std::fs::read(&backup).unwrap(), invalid_before);
+            assert_eq!(overflow.snapshot().assignments, [Some(Firm::Market); 4]);
+        }
+        if index == 2 {
+            assert!(
+                owner
+                    .advance_open_east_recruitment(&world, world.tick(), &initial_observation)
+                    .is_err()
+            );
+            assert_eq!(std::fs::read(&file).unwrap(), before);
+        }
+        uninterrupted
+            .advance_open_east_recruitment(&world, world.tick(), &work)
+            .unwrap();
+        let posted = owner
+            .advance_open_east_recruitment(&world, world.tick(), &work)
+            .unwrap();
+        assert_eq!(posted.recruited, hired);
+        assert_eq!(posted.market.as_ref().map_or(0, |step| step.wages[1]), wage);
+        if index == 1 {
+            assert_eq!(posted.market.unwrap().procurement[1].quantity, 6);
+        }
+        let expected = if index == 0 {
+            Some(Firm::Market)
+        } else {
+            Some(Firm::EastMarket)
+        };
+        let persisted = owner.snapshot();
+        assert_eq!(persisted.assignments[3], expected);
+        assert_eq!(persisted.markets[1].cash, east_cash);
+        assert_eq!(persisted.markets[1].stock, east_stock);
+        assert_eq!(persisted.farm.stock, farm_stock);
+        assert_eq!(
+            persisted.payroll.wallets,
+            if index == 0 {
+                [20; 4]
+            } else {
+                [21, 20, 20, 20]
+            }
+        );
+        assert!(
+            persisted
+                .payroll
+                .claims
+                .iter()
+                .any(|c| c.firm == Firm::Market && c.due == 4)
+        );
+        if index == 2 {
+            assert_eq!(std::fs::read(&file).unwrap(), before);
+        }
+        assert_eq!(
+            std::fs::read(&file).unwrap(),
+            std::fs::read(&direct).unwrap()
+        );
+        drop(owner);
+        owner = PairedMarketFile::open(&file).unwrap();
+    }
+}

@@ -1,6 +1,8 @@
 //! Single authorized writer for a native paired posting, not World persistence.
 mod east_work;
 mod production;
+#[cfg(feature = "behavior")]
+mod recruitment;
 mod service;
 pub(super) mod travel;
 pub(super) mod waiting_seal;
@@ -21,6 +23,8 @@ use crate::{
     },
 };
 pub use production::PairedFarmProduction;
+#[cfg(feature = "behavior")]
+pub use recruitment::PairedOpenEastRecruitmentStep;
 pub use service::{
     PairedCustomerFrame, PairedCustomerReport, PairedCustomerState, PairedPublicAid,
 };
@@ -191,7 +195,7 @@ impl PairedMarketFile {
         &mut self,
         now_seconds: u64,
     ) -> Result<Option<PairedMarketStep>, RegionalSupplyFileError> {
-        Ok(self.advance_market(now_seconds, None)?.market)
+        Ok(self.advance_market(now_seconds, None, None)?.market)
     }
 
     /// Scoped historical closed-East staffing at the same due period as
@@ -241,13 +245,14 @@ impl PairedMarketFile {
             return Err(InvalidFrame);
         }
         let first = east_workers.first().map(|worker| worker.resident_id);
-        self.advance_market(now_seconds, first)
+        self.advance_market(now_seconds, first, None)
     }
 
     fn advance_market(
         &mut self,
         now_seconds: u64,
         idle_east_candidate: Option<u32>,
+        east_recruit: Option<usize>,
     ) -> Result<PairedIdleEastStep, RegionalSupplyFileError> {
         let mut next = self.state.clone();
         let mut phase = PairedMarketPeriod::from_phase(next.phase)?;
@@ -257,7 +262,7 @@ impl PairedMarketFile {
         if let Some(input) = &mut production {
             input.stage_period(&mut next, now_seconds)?;
         }
-        let result = phase.advance(
+        let (result, recruited) = phase.advance_recruiting(
             now_seconds,
             &roads,
             next.policy,
@@ -269,6 +274,7 @@ impl PairedMarketFile {
                 wallets: &mut wallets,
                 assignments: &next.assignments,
             },
+            east_recruit,
         )?;
         // The archived closed-East release occurs after the booked-wage
         // posting. It changes future assignment/reserve, never the debtor
@@ -276,6 +282,9 @@ impl PairedMarketFile {
         let reassigned = idle_east_candidate.filter(|_| result.is_some());
         if let Some(resident) = reassigned {
             next.assignments[resident as usize - 1] = Some(Firm::Market);
+        }
+        if let Some(slot) = recruited {
+            next.assignments[slot] = Some(Firm::EastMarket);
         }
         next.phase = phase.checkpoint();
         next.payroll =
@@ -289,7 +298,7 @@ impl PairedMarketFile {
         self.commit_production(next, customers, production)?;
         Ok(PairedIdleEastStep {
             market: result,
-            reassigned,
+            reassigned: reassigned.or_else(|| recruited.map(|slot| (slot + 1) as u32)),
         })
     }
 

@@ -14,6 +14,8 @@ pub use liquidation_file::{
 pub use liquidation_stock::{
     FarmEstateSale, FarmEstateSaleAccounts, FarmLiquidation, FarmLiquidationAccounts,
 };
+#[cfg(feature = "behavior")]
+pub use paired_period::PairedOpenEastRecruitmentStep;
 mod payroll;
 mod payroll_disk;
 use super::{

@@ -169,6 +169,9 @@ impl PairedMarketFile {
                 return Err(Availability);
             }
             if physical_open != published_open {
+                if i == 1 && self.east_work_columns().is_some() {
+                    return Err(StaffedClosure);
+                }
                 if !synchronize {
                     return Err(Availability);
                 }

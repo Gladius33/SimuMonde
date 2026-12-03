@@ -1,4 +1,5 @@
 //! Single authorized writer for a native paired posting, not World persistence.
+mod east_work;
 mod production;
 mod service;
 pub(super) mod travel;
@@ -85,6 +86,7 @@ pub struct PairedMarketFile {
     customers: Option<PairedCustomerState>,
     production: Option<PairedFarmProduction>,
     travel: Option<travel::TravelRecord>,
+    east_work: Option<east_work::EastWork>,
     published: Vec<u8>,
 }
 
@@ -103,6 +105,7 @@ impl PairedMarketFile {
             customers: None,
             production: None,
             travel: None,
+            east_work: None,
             published,
         })
     }
@@ -110,20 +113,28 @@ impl PairedMarketFile {
     pub fn open(path: &Path) -> Result<Self, RegionalSupplyFileError> {
         let path = verified_path(path)?;
         let published = load(&path)?;
-        let (body, travel) = travel::unwrap_owner(&published)?;
+        let (body, east_work) = east_work::unwrap(&published)?;
+        let (body, travel) = travel::unwrap_owner(body)?;
+        if east_work.is_some() && travel.is_some() {
+            return Err(InvalidFrame);
+        }
         let (body, production) = production::unwrap_owner(body)?;
         let (state, customers) = decode_owner(body)?;
         // Refuse ambiguous, noncanonical data rather than silently rewriting
         // the authority. Files created by this owner round-trip exactly.
-        if travel::wrap_owner(
-            production::wrap_owner(
-                encode_owner(&state, customers.as_ref())?,
+        if east_work::wrap(
+            travel::wrap_owner(
+                production::wrap_owner(
+                    encode_owner(&state, customers.as_ref())?,
+                    &state,
+                    production,
+                )?,
                 &state,
-                production,
+                customers.as_ref(),
+                travel.as_ref(),
             )?,
             &state,
-            customers.as_ref(),
-            travel.as_ref(),
+            east_work.as_ref(),
         )? != published
         {
             return Err(InvalidFrame);
@@ -134,6 +145,7 @@ impl PairedMarketFile {
             customers,
             production,
             travel,
+            east_work,
             published,
         })
     }
@@ -162,6 +174,9 @@ impl PairedMarketFile {
         &mut self,
         policy: PairedMarketPolicy,
     ) -> Result<bool, RegionalSupplyFileError> {
+        if self.east_work.is_some() && policy.east_open != self.state.policy.east_open {
+            return Err(InvalidFrame);
+        }
         let changed = policy != self.state.policy;
         let mut next = self.state.clone();
         next.policy = policy;
@@ -191,6 +206,7 @@ impl PairedMarketFile {
         east_workers: &[EastIdleWorkObservation],
     ) -> Result<PairedIdleEastStep, RegionalSupplyFileError> {
         if self.travel.is_some()
+            || self.east_work.is_some()
             || now_seconds != observed_through
             || self.state.policy.east_open
             || !self.state.policy.central_open
@@ -305,6 +321,20 @@ impl PairedMarketFile {
         production: Option<PairedFarmProduction>,
         travel: Option<travel::TravelRecord>,
     ) -> Result<(), RegionalSupplyFileError> {
+        self.commit_east_work(next, customers, production, travel, self.east_work.clone())
+    }
+
+    fn commit_east_work(
+        &mut self,
+        next: PairedMarketSnapshot,
+        customers: Option<PairedCustomerState>,
+        production: Option<PairedFarmProduction>,
+        travel: Option<travel::TravelRecord>,
+        east_work: Option<east_work::EastWork>,
+    ) -> Result<(), RegionalSupplyFileError> {
+        if east_work.is_some() && travel.is_some() {
+            return Err(InvalidFrame);
+        }
         if let Some(path) = &self.path
             && load(path)? != self.published
         {
@@ -314,16 +344,21 @@ impl PairedMarketFile {
             || customers != self.customers
             || production != self.production
             || travel != self.travel
+            || east_work != self.east_work
         {
-            let bytes = travel::wrap_owner(
-                production::wrap_owner(
-                    encode_owner(&next, customers.as_ref())?,
+            let bytes = east_work::wrap(
+                travel::wrap_owner(
+                    production::wrap_owner(
+                        encode_owner(&next, customers.as_ref())?,
+                        &next,
+                        production,
+                    )?,
                     &next,
-                    production,
+                    customers.as_ref(),
+                    travel.as_ref(),
                 )?,
                 &next,
-                customers.as_ref(),
-                travel.as_ref(),
+                east_work.as_ref(),
             )?;
             if let Some(path) = &self.path {
                 command_checkpoint::save(path, &bytes, &CommandReceipts::default())?;
@@ -332,6 +367,7 @@ impl PairedMarketFile {
             self.customers = customers;
             self.production = production;
             self.travel = travel;
+            self.east_work = east_work;
             self.published = bytes;
         }
         Ok(())

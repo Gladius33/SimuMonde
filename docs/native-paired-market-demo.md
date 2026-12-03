@@ -253,3 +253,24 @@ unpaid claims. It moves only the first at 300 seconds, moves nobody on
 the repeated boundary, and moves the remaining worker at 600 seconds.
 New assignments change the employee provision; unpaid amounts remain
 under the employers that originally incurred them.
+
+### Close East with transferred native work (Rust API)
+
+`PairedMarketFile::create_with_east_work` consumes a typed standalone East
+`PayrollWorkCheckpoint` only if its payroll exactly equals the paired
+payroll and its positive work credits belong to current East workers.
+The caller must first quiesce and retire the original work controller and
+exclude its backing file from future writes and runtime recovery. The
+paired file stores one payroll, with the East work columns in an optional
+record. This is not a two-file commit or the transfer of a live World.
+
+`close_east_work` takes the expected current paired phase, converts owned
+credits into claims under the original East debtor, preserves its
+sub-unit remainder, and blocks East sales and freight in a single
+publication. The normal policy shortcut cannot bypass it. A native
+restart can continue paying the original East claims while the outlet
+remains closed. This matches the bounded 400-second historical East
+closure (existing debt 3, then 4, with no sale or freight) and also
+preserves fractional credit in an independently tested native path.
+Resident movement, active Work intent, other worksites, reopening with
+new work, and automatic liquidation remain outside this profile.

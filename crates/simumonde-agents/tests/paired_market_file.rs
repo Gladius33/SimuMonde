@@ -388,3 +388,189 @@ fn invalid_work_or_late_fiscal_failure_does_not_reassign_or_consume_the_east_bou
     assert_eq!(PairedMarketFile::open(&file).unwrap().snapshot(), &snap);
     assert_eq!(std::fs::read(&file).unwrap(), guarded);
 }
+
+fn paired_work_seed(east_due: u64) -> PairedMarketSnapshot {
+    let mut snapshot = starter();
+    snapshot.phase.last_period = 28_800;
+    snapshot.phase.observed_through = 28_800;
+    snapshot.markets[0].cash = 0;
+    snapshot.markets[1].cash = 7;
+    snapshot.markets[1].stock = 2;
+    let mut claims = ClaimIndex::new(6).unwrap();
+    claims.set(Firm::EastMarket, 5, east_due).unwrap();
+    let mut debtors = snapshot.payroll.accounts.clone();
+    debtors[0].account.cash = 0;
+    debtors[1].account.cash = 7;
+    snapshot.payroll =
+        PayrollCheckpoint::capture(&claims, &debtors, &[20, 20, 8, 20, 20, 20]).unwrap();
+    snapshot.assignments = vec![None; 6];
+    snapshot.assignments[5] = Some(Firm::EastMarket);
+    snapshot
+}
+
+fn transfer_test_work(
+    path: &std::path::Path,
+    snapshot: &PairedMarketSnapshot,
+    credit: f32,
+) -> simumonde_agents::wage::payroll_checkpoint::PayrollWorkCheckpoint {
+    use simumonde_agents::wage::payroll_checkpoint::{PayrollWorkCheckpoint, PayrollWorkColumns};
+    let mut claims = ClaimIndex::new(6).unwrap();
+    let mut accounts = snapshot.payroll.accounts.clone();
+    let mut wallets = vec![0; 6];
+    snapshot
+        .payroll
+        .restore(&mut claims, &mut accounts, &mut wallets)
+        .unwrap();
+    let mut credited = [0.0; 6];
+    credited[5] = credit;
+    // The existing native payroll-work engine publishes its genuine typed
+    // checkpoint; the old work controller is then retired for this fixture.
+    PayrollWorkCheckpoint::close_and_save(
+        path,
+        &mut claims,
+        &accounts,
+        &wallets,
+        PayrollWorkColumns {
+            firm: Firm::EastMarket,
+            credits: &mut credited,
+            remainders: &mut [0.0; 6],
+        },
+        &[],
+    )
+    .unwrap();
+    let ownership = PayrollWorkCheckpoint::load_file(path).unwrap();
+    std::fs::rename(path, path.with_extension("retired")).unwrap();
+    ownership
+}
+
+#[test]
+fn actual_paired_admin_close_converts_400_seconds_once_and_resumes_original_east_payroll() {
+    use simumonde_agents::food_queue::regional_supply::PairedCustomerFrame;
+    use simumonde_agents::wage::ClosedWorkAccrual;
+    let temp = Temp::new("authoritative-east-work");
+    let file = temp.0.join("paired");
+    let continuous_file = temp.0.join("direct");
+    let seed = paired_work_seed(3);
+    for (number, path) in [&file, &continuous_file].into_iter().enumerate() {
+        let ownership = transfer_test_work(&temp.0.join(format!("old-{number}")), &seed, 400.0);
+        let mut owner =
+            PairedMarketFile::create_with_east_work(path, seed.clone(), ownership).unwrap();
+        owner.attach_customers(0, 28_800.0, &[90; 6]).unwrap();
+    }
+    let mut direct = PairedMarketFile::open(&continuous_file).unwrap();
+    for restart in [false, true] {
+        let mut split = PairedMarketFile::open(&file).unwrap();
+        let owner = if restart { &mut split } else { &mut direct };
+        let phase = owner.snapshot().phase;
+        assert_eq!(owner.east_work_columns().unwrap().0[5], 400.0);
+        assert!(
+            owner
+                .set_policy(PairedMarketPolicy {
+                    east_open: false,
+                    ..owner.snapshot().policy
+                })
+                .is_err()
+        );
+        let published = std::fs::read(if restart { &file } else { &continuous_file }).unwrap();
+        assert!(
+            owner
+                .close_east_work(PairedMarketPhase {
+                    observed_through: 28_799,
+                    ..phase
+                })
+                .is_err()
+        );
+        assert_eq!(
+            std::fs::read(if restart { &file } else { &continuous_file }).unwrap(),
+            published
+        );
+        assert_eq!(
+            owner.close_east_work(phase).unwrap(),
+            [ClosedWorkAccrual {
+                slot: 5,
+                accrued: 1,
+                remainder_seconds: 0.0
+            }]
+        );
+        assert_eq!(
+            owner.east_work_columns().unwrap(),
+            (&[0.0; 6][..], &[0.0; 6][..])
+        );
+        assert!(!owner.snapshot().policy.east_open);
+        assert_eq!(owner.snapshot().assignments[5], Some(Firm::EastMarket));
+        assert_eq!(owner.snapshot().payroll.claims[0].firm, Firm::EastMarket);
+        assert_eq!(owner.snapshot().payroll.claims[0].due, 4);
+        assert_eq!(owner.snapshot().markets[1].cash, 7);
+        assert_eq!(owner.snapshot().markets[1].stock, 2);
+    }
+    assert_eq!(
+        std::fs::read(&file).unwrap(),
+        std::fs::read(&continuous_file).unwrap()
+    );
+    let committed_close = std::fs::read(&file).unwrap();
+
+    let mut split = PairedMarketFile::open(&file).unwrap();
+    assert!(split.close_east_work(split.snapshot().phase).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), committed_close);
+    for owner in [&mut direct, &mut split] {
+        let sale = owner
+            .serve_customers(PairedCustomerFrame {
+                tick: 1,
+                now: 28_801.0,
+                central_arrivals: &[],
+                east_arrivals: &[2],
+            })
+            .unwrap();
+        assert!(sale.east_served.is_empty());
+        assert_eq!(owner.snapshot().payroll.wallets[2], 8);
+        let period = owner.advance(29_100).unwrap().unwrap();
+        assert_eq!(period.wages, [0, 4]);
+        assert_eq!(period.procurement[1].quantity, 0);
+        let after = owner.snapshot();
+        assert_eq!(after.payroll.wallets[5], 24);
+        assert_eq!(after.markets[1].cash, 3);
+        assert_eq!(after.markets[1].stock, 2);
+        assert!(after.payroll.claims.is_empty());
+    }
+    assert_eq!(
+        std::fs::read(&file).unwrap(),
+        std::fs::read(&continuous_file).unwrap()
+    );
+}
+
+#[test]
+fn foreign_east_work_or_late_claim_overflow_preserves_the_complete_open_authority() {
+    let temp = Temp::new("authoritative-east-work-rollback");
+    let file = temp.0.join("actual");
+    let invalid = temp.0.join("invalid");
+    let seed = paired_work_seed(9_007_199_254_740_991);
+    let incorrect = transfer_test_work(&temp.0.join("foreign"), &paired_work_seed(3), 400.0);
+    assert!(PairedMarketFile::create_with_east_work(&invalid, seed.clone(), incorrect).is_err());
+    assert!(!invalid.exists());
+    let ownership = transfer_test_work(&temp.0.join("source"), &seed, 400.0);
+    let mut owner =
+        PairedMarketFile::create_with_east_work(&file, seed.clone(), ownership).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    assert!(owner.close_east_work(owner.snapshot().phase).is_err());
+    assert!(owner.snapshot().policy.east_open);
+    assert_eq!(owner.east_work_columns().unwrap().0[5], 400.0);
+    assert_eq!(std::fs::read(&file).unwrap(), before);
+    let persisted = PairedMarketFile::open(&file).unwrap();
+    assert_eq!(persisted.snapshot(), &seed);
+    assert_eq!(persisted.east_work_columns().unwrap().0[5], 400.0);
+}
+
+#[test]
+fn residual_east_work_stays_with_its_original_debtor_after_reopen() {
+    let temp = Temp::new("authoritative-east-remainder");
+    let file = temp.0.join("owner");
+    let seed = paired_work_seed(3);
+    let transfer = transfer_test_work(&temp.0.join("old"), &seed, 450.0);
+    let mut owner = PairedMarketFile::create_with_east_work(&file, seed, transfer).unwrap();
+    let closed = owner.close_east_work(owner.snapshot().phase).unwrap();
+    assert_eq!((closed[0].accrued, closed[0].remainder_seconds), (1, 50.0));
+    drop(owner);
+    let owner = PairedMarketFile::open(&file).unwrap();
+    assert_eq!(owner.east_work_columns().unwrap().1[5], 50.0);
+    assert_eq!(owner.snapshot().payroll.claims[0].due, 4);
+}

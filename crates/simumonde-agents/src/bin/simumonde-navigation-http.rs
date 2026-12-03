@@ -669,17 +669,27 @@ mod server {
             } else {
                 EXACT_STEP_MEDIA
             };
-            if acceptance_page != Some(AcceptancePage::Console) {
-                return Err(Problem::Missing);
-            }
-            if method != "POST"
+            let refusal = if acceptance_page != Some(AcceptancePage::Console) {
+                Some(Problem::Missing)
+            } else if method != "POST"
                 || headers.get("origin") != Some(&format!("http://{host}").as_str())
                 || headers.get("content-type") != Some(&media)
                 || headers
                     .get("sec-fetch-site")
                     .is_some_and(|site| *site != "same-origin")
             {
-                return Err(Problem::Invalid);
+                Some(Problem::Invalid)
+            } else {
+                None
+            };
+            if let Some(problem) = refusal {
+                // A small request body may already be in flight. Drain it without parsing
+                // so a closed socket does not discard the rejection on some platforms.
+                if let Some(length) = length.filter(|n| (1..=BODY_LIMIT).contains(n)) {
+                    let mut discarded = [0; BODY_LIMIT];
+                    let _ = io.read_exact(&mut discarded[..length]);
+                }
+                return Err(problem);
             }
             let length = length
                 .filter(|n| (1..=BODY_LIMIT).contains(n))

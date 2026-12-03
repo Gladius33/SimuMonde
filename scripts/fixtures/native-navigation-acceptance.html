@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Native navigation browser acceptance</title>
+<h1>Native Rust navigation browser acceptance</h1>
+<output id="result">waiting for navigation</output>
+<script>
+"use strict";
+const result = document.getElementById("result");
+
+async function frame() {
+  const response = await fetch("/frame", {cache: "no-store"});
+  if (response.status !== 200) throw new Error("frame request failed");
+  const buffer = await response.arrayBuffer();
+  const view = new DataView(buffer);
+  const magic = new TextDecoder().decode(new Uint8Array(buffer, 0, 8));
+  const count = view.getUint32(24, true);
+  if (magic !== "SMRFRM01" || count !== 4 || buffer.byteLength !== 28 + count * 13) {
+    throw new Error("unexpected native frame");
+  }
+  const value = {
+    tick: Number(view.getBigUint64(8, true)),
+    id: view.getUint32(28, true),
+    x: view.getFloat32(32, true),
+    y: view.getFloat32(36, true)
+  };
+  if (value.id !== 1 || !Number.isFinite(value.x) || !Number.isFinite(value.y)) {
+    throw new Error("unexpected first agent");
+  }
+  return value;
+}
+
+async function advance(duration) {
+  const response = await fetch("/advance", {
+    method: "POST",
+    headers: {"Content-Type": "application/vnd.simumonde.navigation-command"},
+    body: "navigation-browser-01 " + duration
+  });
+  return {code: response.status, receipt: await response.json()};
+}
+
+(async () => {
+  const replay = location.search === "?replay";
+  const before = await frame();
+  const command = await advance(650);
+  const after = await frame();
+  const conflict = replay ? await advance(651) : null;
+  const finalFrame = await frame();
+  if (command.code !== 200 || command.receipt.ticks !== 4 || command.receipt.world_tick !== 4
+      || after.tick !== 4 || JSON.stringify(after) !== JSON.stringify(finalFrame)) {
+    throw new Error("unexpected movement or receipt");
+  }
+  if (replay
+      ? JSON.stringify(before) !== JSON.stringify(after) || conflict.code !== 409
+      : before.tick !== 0 || !(after.x > before.x)) {
+    throw new Error("world was not moved exactly once");
+  }
+  result.textContent = JSON.stringify({before, after, applied: command.receipt, conflict: conflict?.code ?? null});
+  result.setAttribute("data-status", "passed");
+})().catch(error => {
+  result.textContent = String(error);
+  result.setAttribute("data-status", "failed");
+});
+</script>

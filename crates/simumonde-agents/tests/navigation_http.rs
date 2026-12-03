@@ -1059,3 +1059,153 @@ fn explicit_console_export_returns_only_the_matching_published_checkpoint() {
         "only the copied session ran"
     );
 }
+
+#[test]
+fn console_candidate_preview_checks_live_setup_and_receipts_without_restoring() {
+    use simumonde_agents::{
+        LegacyPopulation,
+        navigation_session::{MAX_PREVIEW_BYTES, NavigationSession, NavigationSetup},
+        occupancy::Rectangle,
+    };
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+
+    fn request(server: &Server, local_origin: bool, bytes: &[u8], length: usize) -> (u16, String) {
+        let address = server.address;
+        let origin = if local_origin {
+            format!("http://{address}")
+        } else {
+            "http://example.invalid".to_owned()
+        };
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let header = format!(
+            "POST /checkpoint-preview HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.checkpoint-preview\r\nSec-Fetch-Site: same-origin\r\nContent-Length: {length}\r\n\r\n"
+        );
+        let mut wire = header.into_bytes();
+        wire.extend_from_slice(bytes);
+        stream.write_all(&wire).unwrap();
+        let (header, bytes) = Server::response(stream);
+        assert!(header.contains("Content-Type: application/json"));
+        assert!(header.contains("Cache-Control: no-store"));
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("published.bin");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let initialized_bytes = fs::read(&path).unwrap();
+    {
+        let disabled = Server::start(&path);
+        assert_eq!(
+            request(&disabled, true, &initialized_bytes, initialized_bytes.len()).0,
+            404
+        );
+    }
+    let server = Server::start_with(&path, &["--operator-console"]);
+    assert_eq!(
+        server.call(Some("navigation-preview-advance-01 100")).0,
+        200
+    );
+    let same_state_older_receipts = fs::read(&path).unwrap();
+    let origin = format!("http://{}", server.address);
+    assert_eq!(
+        server
+            .road("/save", Some("navigation-preview-save-01"), &origin)
+            .0,
+        200
+    );
+    let published = fs::read(&path).unwrap();
+    let frame = server.frame();
+    let preview = |bytes: &[u8]| request(&server, true, bytes, bytes.len());
+
+    let (code, current) = preview(&published);
+    assert_eq!(code, 200);
+    assert!(current.contains(r#""matches_current":true"#));
+    assert!(current.contains(r#""world_tick":1"#));
+    assert!(current.contains(r#""population":4"#));
+    assert!(!current.contains("navigation-preview-save-01"));
+    assert!(!current.contains("published.bin"));
+    let (code, older) = preview(&same_state_older_receipts);
+    assert_eq!(code, 200);
+    assert!(older.contains(r#""matches_current":false"#));
+    assert!(older.contains(r#""world_tick":1"#));
+    assert_eq!(preview(&initialized_bytes).0, 200);
+    assert_eq!(request(&server, false, &published, published.len()).0, 400);
+    assert_eq!(request(&server, true, &[], MAX_PREVIEW_BYTES + 1).0, 413);
+
+    let mut corrupt = published.clone();
+    let last = corrupt.len() - 1;
+    corrupt[last] ^= 0x80;
+    assert_eq!(
+        preview(&corrupt),
+        (422, r#"{"error":"invalid_envelope"}"#.into())
+    );
+    assert_eq!(
+        preview(b"../../backup.bin"),
+        (422, r#"{"error":"invalid_envelope"}"#.into())
+    );
+
+    // Same population and seed, but a different actual configured rectangle.
+    let p = LegacyPopulation::new(4, 1).unwrap();
+    let [x, y] = [f64::from(p.x()[0]), f64::from(p.y()[0])];
+    let alien = tmp.0.join("other-layout.bin");
+    NavigationSession::create(
+        &alien,
+        NavigationSetup {
+            population: 4,
+            seed: 1,
+            places: vec![(
+                Rectangle {
+                    x: x - 1.0,
+                    y: y - 1.0,
+                    width: 3.0,
+                    height: 2.0,
+                },
+                3,
+            )],
+        },
+        [x, y],
+        &[],
+    )
+    .unwrap();
+    assert_eq!(
+        preview(&fs::read(alien).unwrap()),
+        (422, r#"{"error":"incompatible_state"}"#.into())
+    );
+
+    // A perfectly CRC-valid container is not sufficient with a bad native
+    // receipt. This claims a saved tick later than the candidate model.
+    let mut bad_receipts = CommandReceipts::default();
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(b"SMNSAV01");
+    bad_receipts
+        .record_success(
+            "navigation-preview-bad-01",
+            digest,
+            2_u64.to_le_bytes().to_vec(),
+        )
+        .unwrap();
+    let bad_path = tmp.0.join("bad-receipt.bin");
+    let current_state = command_checkpoint::load(&path).unwrap().state;
+    command_checkpoint::save(&bad_path, &current_state, &bad_receipts).unwrap();
+    assert_eq!(
+        preview(&fs::read(bad_path).unwrap()),
+        (422, r#"{"error":"invalid_receipts"}"#.into())
+    );
+    assert_eq!(fs::read(path).unwrap(), published);
+    assert_eq!(server.frame(), frame);
+    assert_eq!(preview(&published).1, current);
+}

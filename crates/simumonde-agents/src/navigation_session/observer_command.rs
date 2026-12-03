@@ -3,7 +3,7 @@
 use super::{AdvanceError, NavigationSession, NavigationSessionError, decode, encode, field};
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 
-const OBSERVER_COMMAND: &[u8; 8] = b"SMNOBS01";
+pub(super) const OBSERVER_COMMAND: &[u8; 8] = b"SMNOBS01";
 const STEP: f64 = 32.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

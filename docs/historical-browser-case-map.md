@@ -20,7 +20,7 @@ historical case to each similarly named Rust feature.
 | B09 Compact routes | Routes built, same 84500-byte budget | [Navigation browser](../scripts/verify-native-navigation-browser.py) exercises real routes and movement; native representation/metrics differ. |
 | B10 Weather | Rain then clear in the browser snapshot | [Console](../scripts/verify-native-operator-console.mjs) observes real rain then clear and checks persisted rain; native DOM and session replace the historical snapshot hook. |
 | B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | [Console](../scripts/verify-native-operator-console.mjs) downloads the byte-exact current native checkpoint and reopens the downloaded copy. Partial native evidence only: neither legacy JSON v3 nor localStorage is emulated. |
-| B12 Exact restore | Restore time, treasury, stock and mod after a change | Native slice checkpoints do not demonstrate this full historical reload. |
+| B12 Exact restore | Restore time, treasury, stock and mod after a change | [Console](../scripts/verify-native-operator-console.mjs) validates a browser-selected native file against the live navigation setup, reports its clock and whether its state and receipts match, and never restores it. Partial native evidence, not the historical full reload. |
 | B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
 | B14 Map | Zoom in/back within tolerance, canvas click shows inspection | [Console](../scripts/verify-native-operator-console.mjs) tests reversible SVG zoom and clicking a real road node to read coordinates and neighbors. It covers the road map, not the historical canvas or whole-town inspection. |
 | B15 Variable population | Live browser resets to 250 then 1000 | [Population browser](../scripts/verify-native-population-browser.py) checks both sizes with separately initialized native sessions, not live reset. |
@@ -130,3 +130,28 @@ actual download, and checks its clock, roads and observer. The HTTP
 acceptance also replays an original receipt without changing the copy,
 advances the copy independently, and exercises foreign-origin,
 missing/damaged and stale-file rejections.
+
+## Verify a browser-selected native checkpoint without restoring
+
+Choose a native `.bin` file and click **Vérifier sans restaurer**. Merely
+selecting the file transmits nothing. The explicit check sends only its bytes
+(up to 512 Kio) to the same loopback console, not its name or path. The
+server reads the bounded body under its request deadline and writes no file.
+It verifies the V2 envelope, checksum, typed native state and recorded
+seed/population/layout against the running owner. It validates the receipt
+window's known request/reply shapes and tick bounds without re-executing
+commands or exposing receipt contents.
+
+The result displays the candidate's clock and native controls and says
+whether the model **and** receipts match the live session, or whether the
+candidate is structurally compatible but different. This is diagnostic only:
+it is not authentication, authorization to replace the live state, a
+whole-world import, or a claim that the historical browser load is ported.
+The browser reports an invalid envelope, incompatible configuration/state,
+or invalid typed receipts without restoring anything.
+
+Chromium exercises real file selection for exact, older same-model receipts,
+corrupt and alien files. The native HTTP tests additionally use a
+same-population/seed different physical layout and a CRC-valid future receipt,
+reject foreign origin and excessive lengths, and verify unchanged live
+checkpoint bytes and frame.

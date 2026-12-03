@@ -23,8 +23,8 @@ mod server {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
     use simumonde_agents::navigation_session::{
-        NavigationSession, NavigationSessionError, NavigationSpeed, ObserverDirection,
-        ObserverPosition,
+        MAX_PREVIEW_BYTES, NavigationCheckpointPreviewError, NavigationSession,
+        NavigationSessionError, NavigationSpeed, ObserverDirection, ObserverPosition,
     };
     use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
     use simumonde_core::command_receipts::ReceiptError;
@@ -51,6 +51,7 @@ mod server {
     const EXPORT_REQUEST_MEDIA: &str = "application/vnd.simumonde.checkpoint-export";
     const CHECKPOINT_MEDIA: &str = "application/vnd.simumonde.navigation-checkpoint";
     const EXPORT_REQUEST: &[u8] = b"published";
+    const PREVIEW_MEDIA: &str = "application/vnd.simumonde.checkpoint-preview";
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -125,6 +126,7 @@ mod server {
         Missing,
         Conflict,
         Failure,
+        Preview(NavigationCheckpointPreviewError),
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -220,6 +222,36 @@ mod server {
                 .published_checkpoint_bytes()
                 .map_err(|_| Problem::Failure)?;
             return Ok((CHECKPOINT_MEDIA, exact));
+        }
+
+        if route == "/checkpoint-preview" {
+            if acceptance_page != Some(AcceptancePage::Console) {
+                return Err(Problem::Missing);
+            }
+            if method != "POST"
+                || headers.get("origin") != Some(&format!("http://{host}").as_str())
+                || headers.get("content-type") != Some(&PREVIEW_MEDIA)
+                || headers
+                    .get("sec-fetch-site")
+                    .is_some_and(|site| *site != "same-origin")
+            {
+                return Err(Problem::Invalid);
+            }
+            let length = length.filter(|&n| n != 0).ok_or(Problem::Invalid)?;
+            if length > MAX_PREVIEW_BYTES {
+                return Err(Problem::Preview(NavigationCheckpointPreviewError::TooLarge));
+            }
+            let mut candidate = vec![0; length];
+            io.read_exact(&mut candidate)
+                .map_err(|_| Problem::Invalid)?;
+            let info = session
+                .preview_checkpoint(&candidate)
+                .map_err(Problem::Preview)?;
+            return Ok(("application/json", format!(
+                r#"{{"matches_current":{},"world_tick":{},"sim_time_s":{},"population":{},"paused":{},"speed":{}}}"#,
+                info.matches_current, info.world_tick, info.sim_time_s, info.population,
+                info.paused, info.speed.multiplier()
+            ).into_bytes()));
         }
 
         let road_route = route.strip_prefix("/route/");
@@ -741,6 +773,28 @@ mod server {
                 "application/json",
                 br#"{"error":"navigation operation failed"}"#,
             ),
+            Err(Problem::Preview(error)) => match error {
+                NavigationCheckpointPreviewError::TooLarge => (
+                    "413 Content Too Large",
+                    "application/json",
+                    br#"{"error":"too_large"}"#,
+                ),
+                NavigationCheckpointPreviewError::Envelope => (
+                    "422 Unprocessable Content",
+                    "application/json",
+                    br#"{"error":"invalid_envelope"}"#,
+                ),
+                NavigationCheckpointPreviewError::IncompatibleState => (
+                    "422 Unprocessable Content",
+                    "application/json",
+                    br#"{"error":"incompatible_state"}"#,
+                ),
+                NavigationCheckpointPreviewError::Receipts => (
+                    "422 Unprocessable Content",
+                    "application/json",
+                    br#"{"error":"invalid_receipts"}"#,
+                ),
+            },
         };
         let extra = match media {
             "text/html; charset=utf-8" => {
@@ -752,6 +806,7 @@ mod server {
                 "Cross-Origin-Resource-Policy: same-origin\r\n",
                 "X-Content-Type-Options: nosniff\r\n",
             ),
+            "application/json" => "Cache-Control: no-store\r\n",
             _ => "",
         };
         write!(

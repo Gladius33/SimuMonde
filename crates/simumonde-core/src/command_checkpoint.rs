@@ -321,11 +321,21 @@ pub fn read_published_v2(source: &Path) -> Result<(Vec<u8>, CommandCheckpoint), 
         return Err(CheckpointError::InvalidPath);
     }
     let bytes = read_bytes(file)?;
+    let checkpoint = decode_v2(&bytes)?;
+    Ok((bytes, checkpoint))
+}
+
+/// Decode bytes supplied by a caller that owns their acquisition. Verify
+/// bounded framing, checksum and generic receipt structure, not provenance
+/// or application state. Unchecksummed legacy V1 bytes are refused.
+pub fn decode_v2(bytes: &[u8]) -> Result<CommandCheckpoint, CheckpointError> {
+    if bytes.len() > FILE_LIMIT {
+        return Err(CheckpointError::TooLarge);
+    }
     if !bytes.starts_with(MAGIC_V2) {
         return Err(CheckpointError::Malformed);
     }
-    let checkpoint = decode(&bytes)?;
-    Ok((bytes, checkpoint))
+    decode(bytes)
 }
 
 /// Read one published V2 envelope, validate its typed contents, and copy
@@ -428,16 +438,24 @@ impl CommandSession {
     /// an instruction to export an older checkpoint or promote staging.
     pub fn published_v2_bytes(&self) -> Result<Vec<u8>, CheckpointError> {
         let (bytes, published) = read_published_v2(&self.path)?;
-        let canonical_receipts = |receipts: &CommandReceipts<Vec<u8>>| {
-            receipts.encode_v1().map_err(CheckpointError::Receipts)
-        };
-        if published.state != self.checkpoint.state
-            || canonical_receipts(&published.receipts)?
-                != canonical_receipts(&self.checkpoint.receipts)?
-        {
+        if !self.matches_checkpoint(&published)? {
             return Err(CheckpointError::Malformed);
         }
         Ok(bytes)
+    }
+
+    /// Compare complete state and the ordered bounded receipt window against
+    /// the in-memory owner without reopening or changing either checkpoint.
+    pub fn matches_checkpoint(
+        &self,
+        candidate: &CommandCheckpoint,
+    ) -> Result<bool, CheckpointError> {
+        let canonical_receipts = |receipts: &CommandReceipts<Vec<u8>>| {
+            receipts.encode_v1().map_err(CheckpointError::Receipts)
+        };
+        Ok(candidate.state == self.checkpoint.state
+            && canonical_receipts(&candidate.receipts)?
+                == canonical_receipts(&self.checkpoint.receipts)?)
     }
 
     pub fn submit<A>(

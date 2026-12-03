@@ -5,6 +5,7 @@ pub mod command_checkpoint;
 pub mod command_receipts;
 pub mod command_transaction;
 pub mod lod;
+pub mod render_frame;
 pub mod rng;
 pub mod scheduler;
 pub mod scheduler_checkpoint;

@@ -21,3 +21,8 @@ simumonde-core = { path = "../simumonde-core", default-features = false }
 name = "occupancy_gates"
 harness = false
 required-features = ["navigation"]
+
+[[bench]]
+name = "navigation_resume"
+harness = false
+required-features = ["navigation"]

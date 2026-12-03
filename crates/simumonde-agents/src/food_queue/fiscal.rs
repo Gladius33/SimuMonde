@@ -2,12 +2,14 @@
 //! operating cash, and never creates money.
 mod cycle;
 mod disk;
+mod scheduled_checkpoint;
 use super::{FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{Firm, claim_index::PayrollReserves};
 pub use cycle::{
     FiscalCycle, FiscalCycleResult, FiscalEconomyAccounts, FiscalMarketAccount, FiscalOperating,
 };
 pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
+pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;
 
 const DAY_SECONDS: u64 = 86_400;
 const OPERATING_BUFFER: u64 = 120;

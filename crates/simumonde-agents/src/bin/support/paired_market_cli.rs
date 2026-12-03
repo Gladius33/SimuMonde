@@ -18,6 +18,8 @@ use std::path::Path;
 
 #[path = "paired_market_base.rs"]
 mod base;
+#[path = "paired_market_fifo.rs"]
+mod fifo;
 #[path = "paired_market_travel.rs"]
 mod travel;
 
@@ -25,7 +27,7 @@ const START: u64 = 28_800;
 const MAP: HistoricalLayout = HistoricalLayout::EastMarket;
 const CENTRAL: &str = "market";
 const EAST: &str = "market-east";
-const USAGE: &str = "Usage: simumonde-paired-market demo <file> [--uninterrupted]\n       simumonde-paired-market travel <file> [--uninterrupted]\n       simumonde-paired-market travel-joint <file> [--uninterrupted|--pause-in-transit]\n       simumonde-paired-market travel-base <file>\n       simumonde-paired-market joint-status <file>\n       simumonde-paired-market resume-joint <source> <new-file> <tick> <revision> <steps> [--unpause]\n       simumonde-paired-market inspect <file>";
+const USAGE: &str = "Usage: simumonde-paired-market demo <file> [--uninterrupted]\n       simumonde-paired-market travel <file> [--uninterrupted]\n       simumonde-paired-market travel-joint <file> [--uninterrupted|--pause-in-transit]\n       simumonde-paired-market travel-base <file>\n       simumonde-paired-market travel-fifo <file>\n       simumonde-paired-market joint-status <file>\n       simumonde-paired-market resume-joint <source> <new-file> <tick> <revision> <steps> [--unpause]\n       simumonde-paired-market inspect <file>";
 const HEADER: &str = "stage\tservice_tick\tperiod\tcentral_open\tfreight_connected\tcentral_cash\tcentral_stock\teast_cash\teast_stock\tfarm_cash\tfarm_stock\twallet_total\twaiting\tcentral_sales\teast_sales\tbooked_debt";
 
 pub fn run() -> Result<(), String> {
@@ -52,6 +54,7 @@ pub fn run() -> Result<(), String> {
         [command, file, flag] if command == "travel-joint" && flag == "--pause-in-transit" => {
             travel::run(Path::new(file), false, true, true)
         }
+        [command, file] if command == "travel-fifo" => fifo::run(Path::new(file)),
         [command, file] if command == "travel-base" => base::run(Path::new(file)),
         [command, file] if command == "joint-status" => {
             let model = PairedMarketFile::open(Path::new(file))

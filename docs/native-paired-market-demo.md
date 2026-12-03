@@ -165,3 +165,23 @@ checkpoint encoding records the one age per resident; a fresh reopen will
 use it when serving the next actual frame. The matched archived scope is
 v3 save/reopen with two arrived, independently funded residents at each
 outlet, then one service slot per outlet, oldest served first.
+
+### Continue a joined food queue in the CLI
+
+`simumonde-paired-market travel-fifo queue.smp` creates a fresh joined
+checkpoint. Use the tick and revision from
+`simumonde-paired-market joint-status queue.smp` with
+`simumonde-paired-market resume-joint queue.smp first.smp TICK REV 1`.
+Repeat with the frontier of `first.smp`, a fresh target and 80 steps to
+complete the fifth resident's road trip. Neither command changes its source;
+both refuse to overwrite a target.
+
+Four parked residents mirror the archived Centre/Est queue observation.
+The limit of one item in each outlet isolates age priority on the first
+resumed frame; exactly one older resident buys per branch. A separate fifth
+resident is dispatched on the native road graph before publication and
+actually moves after the restart. This additional traveler and the
+subsequent timed payroll are native integration checks, not a claim of
+full archive equivalence. There is one cash/FIFO owner and no second
+wallet in the navigation projection. The paired debtors pay their own
+booked claims at the next due period without recharging any sale.

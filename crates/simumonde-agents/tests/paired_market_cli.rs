@@ -720,3 +720,152 @@ fn base_without_east_exact_archive_detour_and_public_joint_resume() {
     assert_eq!(std::fs::read(&direct).unwrap(), direct_bytes);
     assert_eq!(std::fs::read(&source).unwrap(), before);
 }
+
+#[test]
+fn joined_operator_fifo_preserves_both_ages_and_moves_a_real_traveler_after_restart() {
+    use simumonde_agents::{
+        food_queue::regional_supply::HistoricalFoodWaits, mobility::geography::HistoricalLayout,
+        wage::Firm,
+    };
+    let dir = Temp::new("joined-fifo");
+    let source = dir.0.join("source");
+    let first = dir.0.join("first");
+    let finish = dir.0.join("finish");
+    let direct = dir.0.join("direct");
+    let invalid = dir.0.join("invalid");
+    let start = invoke(&[OsStr::new("travel-fifo"), source.as_os_str()]);
+    assert_eq!(
+        String::from_utf8_lossy(&start.stderr),
+        "route\tfifo-traveler\t1,6,7\n"
+    );
+    assert!(
+        successful(start)
+            .contains("fifo-joined\t3\t28800\t1\t1\t0\t1\t0\t1\t0\t0\t100\t4\t0\t0\t5")
+    );
+
+    let before = std::fs::read(&source).unwrap();
+    let owner = PairedMarketFile::open(&source).unwrap();
+    let world = owner
+        .resume_historical_travel(HistoricalLayout::EastMarket)
+        .unwrap();
+    assert_eq!(
+        owner
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, 28802.0), (1, 28801.0), (2, 28802.0), (3, 28801.0)]
+    );
+    assert_eq!(world.mobility().population().x()[4], 700.0);
+    // Last-stage composition validation fails after valid economy/FIFO
+    // staging. There must not be a partially initialized file on disk.
+    assert!(
+        PairedMarketFile::create_historical_travel_waiting(
+            &invalid,
+            owner.snapshot().clone(),
+            &world,
+            HistoricalLayout::Base,
+            &[90; 5],
+            HistoricalFoodWaits {
+                tick: world.tick(),
+                time: world.time(),
+                central: &[],
+                east: &[]
+            },
+        )
+        .is_err()
+    );
+    assert!(!invalid.exists());
+
+    let (tick, rev, phase) = joint_status(&source);
+    assert_eq!(phase, "running");
+    successful(resume(&source, &first, &tick, &rev, "1", false));
+    let after_one = PairedMarketFile::open(&first).unwrap();
+    let snap = after_one.snapshot();
+    // Independently measured archived v3 save/reopen, then one stock per
+    // branch: both older waits buy, irrespective of branch's rotating scan.
+    assert_eq!(
+        snap.markets.map(|m| (m.cash, m.stock, m.sales)),
+        [(2, 0, 1), (3, 0, 1)]
+    );
+    assert_eq!(snap.payroll.wallets, [20, 18, 20, 17, 20]);
+    assert_eq!(
+        snap.payroll
+            .claims
+            .iter()
+            .map(|c| c.firm)
+            .collect::<Vec<_>>(),
+        [Firm::Market, Firm::EastMarket]
+    );
+    assert_eq!(
+        after_one.customers().unwrap().hunger(),
+        &[90, 48, 90, 48, 90]
+    );
+    assert_eq!(
+        after_one
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, 28802.0), (2, 28802.0)]
+    );
+    let midway = after_one
+        .resume_historical_travel(HistoricalLayout::EastMarket)
+        .unwrap();
+    assert_ne!(midway.mobility().population().y()[4], 680.0);
+    let first_bytes = std::fs::read(&first).unwrap();
+
+    let (next_tick, next_rev, _) = joint_status(&first);
+    successful(resume(&first, &finish, &next_tick, &next_rev, "80", false));
+    successful(resume(&source, &direct, &tick, &rev, "81", false));
+    assert_eq!(
+        std::fs::read(&finish).unwrap(),
+        std::fs::read(&direct).unwrap()
+    );
+    assert!(
+        !resume(&source, &first, &tick, &rev, "1", false)
+            .status
+            .success()
+    );
+    assert!(
+        !invoke(&[OsStr::new("travel-fifo"), source.as_os_str()])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&source).unwrap(), before);
+    assert_eq!(std::fs::read(&first).unwrap(), first_bytes);
+
+    let result = PairedMarketFile::open(&finish).unwrap();
+    let arrived = result
+        .resume_historical_travel(HistoricalLayout::EastMarket)
+        .unwrap();
+    assert_eq!(arrived.mobility().population().x()[4], 925.0);
+    assert_eq!(arrived.mobility().population().y()[4], 910.0);
+    let snapshot = result.snapshot();
+    assert_eq!(snapshot.markets.map(|m| m.sales), [1, 1]);
+    assert_eq!(
+        snapshot
+            .payroll
+            .accounts
+            .iter()
+            .map(|p| p.account.wages_paid)
+            .collect::<Vec<_>>(),
+        [2, 3]
+    );
+    assert_eq!(snapshot.payroll.wallets, [22, 18, 23, 17, 20]);
+    assert!(snapshot.payroll.claims.is_empty());
+    assert_eq!(
+        snapshot
+            .payroll
+            .wallets
+            .iter()
+            .map(|&v| u64::from(v))
+            .sum::<u64>(),
+        100
+    );
+    assert!(result.customers().unwrap().waiting().contains_key(&4));
+}

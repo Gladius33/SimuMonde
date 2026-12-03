@@ -1,4 +1,5 @@
 use simumonde_agents::{
+    MAX_AGENTS,
     decision::Activity,
     decision_transaction::{DecisionPlaces, Place},
     food_queue::{
@@ -23,7 +24,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>";
+const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
 const CENTRAL: Place = Place {
     x: 830.0,
     y: 850.0,
@@ -51,17 +52,33 @@ fn fail(error: impl std::fmt::Debug) -> String {
     format!("{error:?}")
 }
 
-fn world() -> Result<MobilityWorld, String> {
-    let places = [(
-        Rectangle {
-            x: CENTRAL.x,
-            y: CENTRAL.y,
-            width: CENTRAL.width,
-            height: CENTRAL.height,
-        },
-        5,
-    )];
-    MobilityWorld::new(2, 1, RoadNetwork::default(), &places).map_err(fail)
+#[derive(Clone, Copy)]
+enum Layout {
+    Demo,
+    LegacyCentral { population: usize },
+}
+
+impl Layout {
+    fn receiving_world(self) -> Result<MobilityWorld, String> {
+        // Matches the importer’s explicit v0.4.126-central contract.
+        let (population, capacity) = match self {
+            Self::Demo => (2, 5),
+            Self::LegacyCentral { population } => (population, 5700),
+        };
+        let places = [(
+            Rectangle {
+                x: CENTRAL.x,
+                y: CENTRAL.y,
+                width: CENTRAL.width,
+                height: CENTRAL.height,
+            },
+            capacity,
+        )];
+        // The receiving skeleton supplies dimensions and the known layout.
+        // The persisted owner validates ordered IDs/bindings and restores
+        // roster, wallet columns and RNG before the first command.
+        MobilityWorld::new(population, 1, RoadNetwork::default(), &places).map_err(fail)
+    }
 }
 
 fn account(firm: Firm, cash: u64) -> PayrollSettlement {
@@ -78,7 +95,7 @@ fn account(firm: Firm, cash: u64) -> PayrollSettlement {
 }
 
 fn initial() -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
-    let mut world = world()?;
+    let mut world = Layout::Demo.receiving_world()?;
     // The seeded population has legacy default jobs. This fixture has no
     // current employers, only one indexed arrear from an earlier period.
     let mut workplaces = [None; 2];
@@ -208,8 +225,8 @@ fn initial() -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
     Ok((world, link))
 }
 
-fn open(path: &Path) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
-    let mut world = world()?;
+fn open(path: &Path, layout: Layout) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
+    let mut world = layout.receiving_world()?;
     let link = RegionalHouseholdLink::open_file(&mut world, path, 0).map_err(fail)?;
     Ok((world, link))
 }
@@ -258,6 +275,7 @@ fn create(
 struct Effects {
     committed: u32,
     served: Vec<u32>,
+    served_total: usize,
     wait_seconds: f64,
     replanned: Option<usize>,
 }
@@ -268,9 +286,10 @@ fn advance(
     steps: u8,
 ) -> Result<Effects, String> {
     let mut effects = Effects::default();
+    let frames = vec![FRAME; world.mobility().population().count()];
     for _ in 0..steps {
         let event = link
-            .step(world, 0.5 / 12.0, 1.0, &[FRAME; 2], true)
+            .step(world, 0.5 / 12.0, 1.0, &frames, true)
             .map_err(fail)?;
         effects.committed += u32::from(matches!(
             event.regional,
@@ -278,7 +297,13 @@ fn advance(
         ));
         effects.wait_seconds += event.service.wait_seconds;
         let ids = world.mobility().population().agent_ids();
-        for slot in event.service.served {
+        effects.served_total += event.service.served.len();
+        for slot in event
+            .service
+            .served
+            .into_iter()
+            .take(64 - effects.served.len())
+        {
             effects
                 .served
                 .push(*ids.get(slot).ok_or("invalid served resident")?);
@@ -291,6 +316,7 @@ fn emit(
     world: &MobilityWorld,
     link: &RegionalHouseholdLink,
     effects: Effects,
+    layout: Layout,
 ) -> Result<(), String> {
     let economy = link.economy();
     let p = world.mobility().population();
@@ -310,19 +336,37 @@ fn emit(
     let replanned = effects
         .replanned
         .map_or_else(|| "null".to_owned(), |value| value.to_string());
+    let sample = p.count().min(16);
+    let positions = p
+        .x()
+        .iter()
+        .zip(p.y())
+        .take(sample)
+        .map(|(x, y)| format!("[{x},{y}]"))
+        .collect::<Vec<_>>()
+        .join(",");
+    let metadata = match layout {
+        Layout::Demo => String::new(),
+        Layout::LegacyCentral { population } => format!(
+            r#","layout":"v0.4.126-central","population":{population},"sample_ids":{:?},"served_total":{}"#,
+            &p.agent_ids()[..sample],
+            effects.served_total,
+        ),
+    };
     let mut output = io::stdout().lock();
     writeln!(output, concat!(
         r#"{{"scope":"native-central-regional-town","tick":{},"sim_time_s":{},"regional_period":{},"#,
-        r#""positions":[[{},{}],[{},{}]],"hunger":{:?},"wallets":{:?},"#,
+        r#""positions":[{positions}],"hunger":{:?},"wallets":{:?},"#,
         r#""central":{{"stock":{},"cash":{},"sales":{}}},"farm_stock":{},"treasury":{},"wages_paid":[{farm_wages},{clinic_wages}],"#,
         r#""food_spent":{food_spent},"household_transfers":{household_transfers},"closed_roads":[{roads}],"#,
-        r#""effects":{{"regional_commits":{},"served_ids":{:?},"wait_seconds":{},"replanned":{replanned}}}}}"#,
+        r#""effects":{{"regional_commits":{},"served_ids":{:?},"wait_seconds":{},"replanned":{replanned}}}{metadata}}}"#,
     ), world.tick(), world.time(), economy.market.state.clock.last_period(),
-       p.x()[0], p.y()[0], p.x()[1], p.y()[1], p.hunger(), p.wallet(),
+       &p.hunger()[..sample], &p.wallet()[..sample],
        central.stock, central.cash, central.sales, economy.supply.farm.stock, economy.public.treasury,
        effects.committed, effects.served, effects.wait_seconds,
        farm_wages=farm_wages, clinic_wages=clinic_wages, food_spent=food_spent,
        household_transfers=household_transfers, roads=roads, replanned=replanned,
+       positions=positions, metadata=metadata,
     ).and_then(|()| output.flush()).map_err(fail)
 }
 
@@ -342,34 +386,51 @@ fn step_count(value: &OsStr) -> Result<u8, &'static str> {
 
 pub fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    match args.as_slice() {
+    let (layout, args) = if let [flag, count, rest @ ..] = args.as_slice()
+        && flag == "--legacy-central"
+    {
+        let population = count
+            .to_str()
+            .filter(|text| {
+                !text.is_empty() && text.len() <= 6 && text.bytes().all(|b| b.is_ascii_digit())
+            })
+            .and_then(|text| text.parse::<usize>().ok())
+            .filter(|&value| (1..=MAX_AGENTS).contains(&value))
+            .ok_or(
+                "legacy Central population must be the importer-reported number in 1..=100000",
+            )?;
+        (Layout::LegacyCentral { population }, rest)
+    } else {
+        (Layout::Demo, args.as_slice())
+    };
+    match args {
         [flag] if flag == "-h" || flag == "--help" => {
             println!("{HELP}");
             Ok(())
         }
-        [command, file] if command == "init" => {
+        [command, file] if command == "init" && matches!(layout, Layout::Demo) => {
             let (world, link) = initial()?;
             create(&world, &link, Path::new(file))?;
-            emit(&world, &link, Effects::default())
+            emit(&world, &link, Effects::default(), layout)
         }
         [command, file] if command == "status" => {
-            let (world, link) = open(Path::new(file))?;
-            emit(&world, &link, Effects::default())
+            let (world, link) = open(Path::new(file), layout)?;
+            emit(&world, &link, Effects::default(), layout)
         }
         [command, file, steps] if command == "advance" => {
             let count = step_count(steps)?;
             let path = Path::new(file);
-            let (mut world, mut link) = open(path)?;
+            let (mut world, mut link) = open(path, layout)?;
             let effects = advance(&mut world, &mut link, count)?;
             link.save_file(&world, path).map_err(fail)?;
-            emit(&world, &link, effects)
+            emit(&world, &link, effects, layout)
         }
         [command, source, target, steps] if command == "split" => {
             let count = step_count(steps)?;
-            let (mut world, mut link) = open(Path::new(source))?;
+            let (mut world, mut link) = open(Path::new(source), layout)?;
             let effects = advance(&mut world, &mut link, count)?;
             create(&world, &link, Path::new(target))?;
-            emit(&world, &link, effects)
+            emit(&world, &link, effects, layout)
         }
         [command, file, a, b, mode] if command == "road" => {
             let a = unsigned(a).ok_or("invalid road endpoint")?;
@@ -380,7 +441,7 @@ pub fn run() -> Result<(), String> {
                 _ => return Err("road action must be close or open".into()),
             };
             let path = Path::new(file);
-            let (mut world, mut link) = open(path)?;
+            let (mut world, mut link) = open(path, layout)?;
             let result = link
                 .edit_bound_road_closures(
                     &mut world,
@@ -400,6 +461,7 @@ pub fn run() -> Result<(), String> {
                     replanned: Some(result.replanned),
                     ..Effects::default()
                 },
+                layout,
             )
         }
         _ => Err(HELP.into()),

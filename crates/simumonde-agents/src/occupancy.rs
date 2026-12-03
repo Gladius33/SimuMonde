@@ -554,6 +554,17 @@ impl Occupancy {
         y: &[f32],
         now: f64,
     ) -> Result<(), OccupancyError> {
+        *self = self.stage_admission_checkpoint(saved, x, y, now)?;
+        Ok(())
+    }
+
+    pub(crate) fn stage_admission_checkpoint(
+        &self,
+        saved: &AdmissionCheckpoint,
+        x: &[f32],
+        y: &[f32],
+        now: f64,
+    ) -> Result<Self, OccupancyError> {
         if saved.capacity_overrides.len() > self.buildings.len()
             || saved.queues.len() > self.buildings.len()
         {
@@ -583,7 +594,7 @@ impl Occupancy {
             }
             item.requests.clone_from(queue);
         }
-        self.restore_checkpoint(&dense, x, y, now)
+        self.stage_checkpoint(&dense, x, y, now)
     }
 
     /// Capture mutable capacity and queue order; counts are derived from positions.
@@ -606,6 +617,17 @@ impl Occupancy {
         y: &[f32],
         now: f64,
     ) -> Result<(), OccupancyError> {
+        *self = self.stage_checkpoint(snapshot, x, y, now)?;
+        Ok(())
+    }
+
+    fn stage_checkpoint(
+        &self,
+        snapshot: &[BuildingCheckpoint],
+        x: &[f32],
+        y: &[f32],
+        now: f64,
+    ) -> Result<Self, OccupancyError> {
         if snapshot.len() != self.buildings.len() || x.len() != y.len() {
             return Err(OccupancyError::Count);
         }
@@ -635,8 +657,7 @@ impl Occupancy {
                 .count() as u32;
         }
         candidate.rebuild_gates();
-        *self = candidate;
-        Ok(())
+        Ok(candidate)
     }
 }
 

@@ -1,10 +1,12 @@
 //! Typed snapshots and native framing for indexed payroll, not a World save.
 mod codec;
+mod disk;
 use super::{
     Firm, MAX_SAFE,
     claim_index::{ClaimIndex, IndexedClaim, PayrollSettlement},
 };
 use crate::{MAX_AGENTS, work::WorkError};
+pub use disk::PayrollDiskError;
 
 pub const PAYROLL_CHECKPOINT_VERSION: u32 = 1;
 

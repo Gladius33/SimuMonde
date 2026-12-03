@@ -34,3 +34,6 @@ pub mod circulation_demo;
 
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;
+
+/// Fictional passive respiratory pressure and flow mechanics.
+pub mod respiratory_mechanics;

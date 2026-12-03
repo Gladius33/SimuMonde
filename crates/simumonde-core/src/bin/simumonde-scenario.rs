@@ -3,9 +3,11 @@
 mod causal;
 
 use simumonde_core::command_checkpoint::{self, CommandSession};
-use simumonde_core::command_transaction::CommandOutcome;
+use simumonde_core::command_transaction::{self, CommandOutcome};
 use simumonde_core::rng::LegacyRng;
 use simumonde_core::scheduler::{Config, Counters, Scheduler};
+use std::collections::BTreeSet;
+use std::convert::Infallible;
 use std::ffi::OsStr;
 use std::fmt::Write as _;
 use std::fs::File;
@@ -18,7 +20,8 @@ const COMMAND: &[u8; 8] = b"SMSCMD01";
 const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const MAX_WORKLOAD_ROWS: usize = 32;
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload <checkpoint> <workload-file>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy)]
 enum Operation {
@@ -341,6 +344,121 @@ fn unsigned<T: std::str::FromStr>(input: &OsStr) -> Option<T> {
     value.parse().ok()
 }
 
+fn advance_digest(elapsed: u16) -> [u8; 32] {
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(COMMAND);
+    digest[8..10].copy_from_slice(&elapsed.to_le_bytes());
+    digest
+}
+
+fn apply_advance(bytes: &mut Vec<u8>, elapsed: u16) -> Result<Vec<u8>, String> {
+    let mut scenario = Scenario::decode(bytes)?;
+    let response = scenario.advance(elapsed)?;
+    *bytes = scenario.encode();
+    Ok(response)
+}
+
+fn read_workload(path: &Path) -> Result<Vec<(String, u16)>, String> {
+    let mut buffer = Vec::new();
+    if !std::fs::metadata(path).map_err(fail)?.is_file() {
+        return Err("workload must be a regular file".into());
+    }
+    File::open(path)
+        .map_err(fail)?
+        .take((MAX_PLAN_BYTES + 1) as u64)
+        .read_to_end(&mut buffer)
+        .map_err(fail)?;
+    if buffer.len() > MAX_PLAN_BYTES {
+        return Err("workload exceeds 16 KiB".into());
+    }
+    let text = std::str::from_utf8(&buffer).map_err(fail)?;
+    let mut seen = BTreeSet::new();
+    let mut rows = Vec::new();
+    for (number, raw) in text.lines().enumerate() {
+        let code = raw.split('#').next().unwrap_or("").trim();
+        if code.is_empty() {
+            continue;
+        }
+        let mut fields = code.split_ascii_whitespace();
+        let key = fields.next();
+        let elapsed = fields
+            .next()
+            .and_then(|value| unsigned::<u16>(OsStr::new(value)))
+            .filter(|&value| value <= 1000);
+        let (Some(key), Some(elapsed), None) = (key, elapsed, fields.next()) else {
+            return Err(format!("invalid workload input on line {}", number + 1));
+        };
+        if !seen.insert(key) {
+            return Err(format!(
+                "duplicate workload receipt key on line {}",
+                number + 1
+            ));
+        }
+        rows.push((key.to_owned(), elapsed));
+        if rows.len() > MAX_WORKLOAD_ROWS {
+            return Err("workload exceeds 32 intervals".into());
+        }
+    }
+    if rows.is_empty() {
+        return Err("workload is empty".into());
+    }
+    Ok(rows)
+}
+
+fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
+    let rows = read_workload(workload)?;
+    let mut checkpoint = command_checkpoint::load(path).map_err(fail)?;
+    Scenario::decode(&checkpoint.state)?;
+
+    // Check the whole retained window before advancing even one interval.
+    // Refuse ambiguous partially applied workloads rather than reapplying a
+    // potentially evicted step or skipping part of a fresh transaction.
+    let mut retained = 0;
+    for (index, (key, elapsed)) in rows.iter().enumerate() {
+        if checkpoint
+            .receipts
+            .lookup(key, advance_digest(*elapsed))
+            .map_err(|error| format!("workload interval {}: {error:?}", index + 1))?
+            .is_some()
+        {
+            retained += 1;
+        }
+    }
+    if retained != 0 && retained != rows.len() {
+        return Err("workload mixes fresh and retained receipt keys".into());
+    }
+    let mut output = format!(
+        r#"{{"applied":{},"replayed":{},"results":["#,
+        rows.len() - retained,
+        retained
+    );
+    for (index, (key, elapsed)) in rows.iter().enumerate() {
+        let receipt = command_transaction::execute(
+            &mut checkpoint.state,
+            &mut checkpoint.receipts,
+            key,
+            advance_digest(*elapsed),
+            |bytes| apply_advance(bytes, *elapsed),
+            // These are private staged mutations. Publish only once, below.
+            |_, _| Ok::<(), Infallible>(()),
+        )
+        .map_err(|error| format!("workload interval {}: {error:?}", index + 1))?;
+        let response = match &receipt {
+            CommandOutcome::Applied(response) | CommandOutcome::Replayed(response) => response,
+        };
+        let response = std::str::from_utf8(response).map_err(fail)?;
+        if index != 0 {
+            output.push(',');
+        }
+        write!(output, r#"{{"key":"{key}","result":{response}}}"#).map_err(fail)?;
+    }
+    output.push_str("]}");
+    if retained == 0 {
+        command_checkpoint::save(path, &checkpoint.state, &checkpoint.receipts).map_err(fail)?;
+    }
+    Ok(output)
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
         [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
@@ -381,15 +499,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 .ok_or("elapsed-ms must be an integer in 0..=1000")?;
             let mut session = CommandSession::open(Path::new(path)).map_err(fail)?;
             Scenario::decode(session.state())?;
-            let mut digest = [0; 32];
-            digest[..8].copy_from_slice(COMMAND);
-            digest[8..10].copy_from_slice(&elapsed.to_le_bytes());
             let receipt = session
-                .submit(key, digest, |bytes| {
-                    let mut scenario = Scenario::decode(bytes)?;
-                    let response = scenario.advance(elapsed)?;
-                    *bytes = scenario.encode();
-                    Ok::<_, String>(response)
+                .submit(key, advance_digest(elapsed), |bytes| {
+                    apply_advance(bytes, elapsed)
                 })
                 .map_err(fail)?;
             let (outcome, response) = match receipt {
@@ -398,6 +510,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
             };
             let response = std::str::from_utf8(&response).map_err(fail)?;
             Ok(format!(r#"{{"outcome":"{outcome}","result":{response}}}"#))
+        }
+        [op, path, workload] if op == "advance-workload" => {
+            advance_workload(Path::new(path), Path::new(workload))
         }
         [op, checkpoint, new_trace, stream] if op == "export-causal" => {
             let stream = stream

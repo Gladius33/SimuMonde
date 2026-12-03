@@ -1,6 +1,6 @@
-//! Ordinary employment exit for the scheduled town; no fiscal or journal effects.
+//! Ordinary employment transitions for the scheduled town; no fiscal or journal effects.
 
-use super::MobilityWorld;
+use super::{MobilityWorld, valid_household_employment};
 use crate::decision::Activity;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -17,7 +17,95 @@ pub enum HouseholdJobReleaseError {
     AccruedWork,
 }
 
+/// A staffed role with an explicit configured building.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HouseholdJobAssignment {
+    pub job: u8,
+    pub employer: u8,
+    pub building: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HouseholdJobAssignmentEffect {
+    Assigned,
+    Unchanged,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HouseholdJobAssignmentError {
+    Slot,
+    Workplace,
+    Identity,
+    ActiveWork,
+    AccruedWork,
+}
+
 impl MobilityWorld {
+    /// Hire or reassign an ordinary resident into a configured role. The
+    /// caller declares market buildings in primary/east order and is responsible
+    /// for the employer's hiring authority. This does not open a business or
+    /// move, pay or accrue work for the resident. Their normal decision becomes
+    /// due at the current clock; a closed workplace still cannot be chosen.
+    pub fn assign_household_job(
+        &mut self,
+        slot: usize,
+        role: HouseholdJobAssignment,
+        workplaces: &mut [Option<usize>],
+        markets: [usize; 2],
+    ) -> Result<HouseholdJobAssignmentEffect, HouseholdJobAssignmentError> {
+        use HouseholdJobAssignmentEffect::{Assigned, Unchanged};
+        use HouseholdJobAssignmentError::{AccruedWork, ActiveWork, Identity, Slot, Workplace};
+        let m = &self.mobility;
+        if slot >= m.population.count() {
+            return Err(Slot);
+        }
+        self.workplace_places(workplaces).map_err(|_| Workplace)?;
+        if markets[0] == markets[1]
+            || markets
+                .into_iter()
+                .any(|building| m.occupancy.building_load(building).is_none())
+            || m.occupancy
+                .configured_places()
+                .nth(role.building)
+                .is_none_or(|(r, _)| {
+                    !crate::decision_transaction::Place {
+                        x: r.x,
+                        y: r.y,
+                        width: r.width,
+                        height: r.height,
+                    }
+                    .valid()
+                })
+        {
+            return Err(Workplace);
+        }
+        if role.job == 0
+            || !valid_household_employment(role.job, role.employer, Some(role.building), markets)
+            || (role.job != 3 && markets.contains(&role.building))
+        {
+            return Err(Identity);
+        }
+        let p = &m.population;
+        if p.jobs[slot] == role.job && p.employer[slot] == role.employer {
+            // Moving an unchanged employer's workplace is a different
+            // operation: it must not masquerade as an idempotent hire.
+            return if workplaces[slot] == Some(role.building) {
+                Ok(Unchanged)
+            } else {
+                Err(Identity)
+            };
+        }
+        if p.activity[slot] == Activity::Work as u8 {
+            return Err(ActiveWork);
+        }
+        if p.work_seconds[slot] > 0.0 {
+            return Err(AccruedWork);
+        }
+        self.publish_household_job(slot, role.job, role.employer);
+        workplaces[slot] = Some(role.building);
+        Ok(Assigned)
+    }
+
     /// Relinquish a resident's ordinary job without discarding unsettled work.
     /// This clears the workplace binding and obsolete admission requests, and
     /// makes the next scheduled decision due now while preserving position and
@@ -45,13 +133,18 @@ impl MobilityWorld {
         if p.work_seconds[slot] > 0.0 {
             return Err(AccruedWork);
         }
-        self.mobility.occupancy.cancel(slot as u32);
-        p.jobs[slot] = 0;
-        p.employer[slot] = 0;
-        p.activity[slot] = 0;
-        p.next_decision[slot] = self.time;
+        self.publish_household_job(slot, 0, 0);
         workplaces[slot] = None;
         Ok(HouseholdJobRelease::Released)
+    }
+
+    fn publish_household_job(&mut self, slot: usize, job: u8, employer: u8) {
+        self.mobility.occupancy.cancel(slot as u32);
+        let p = &mut self.mobility.population;
+        p.jobs[slot] = job;
+        p.employer[slot] = employer;
+        p.activity[slot] = 0;
+        p.next_decision[slot] = self.time;
     }
 }
 
@@ -315,5 +408,172 @@ mod tests {
             assert_eq!((accounts.a.sales, accounts.b.sales), (0, 0));
         }
         assert_eq!(fixture.lines().count(), 9);
+    }
+    #[test]
+    fn archived_hire_and_reassignment_move_from_home_after_town_reopen() {
+        use HouseholdJobAssignmentEffect::{Assigned, Unchanged};
+        use HouseholdJobAssignmentError::{AccruedWork, ActiveWork, Identity, Workplace};
+        let buildings = [
+            (
+                Rectangle {
+                    x: 420.0,
+                    y: 340.0,
+                    width: 200.0,
+                    height: 130.0,
+                },
+                20,
+            ),
+            (
+                Rectangle {
+                    x: 830.0,
+                    y: 850.0,
+                    width: 190.0,
+                    height: 120.0,
+                },
+                20,
+            ),
+            (
+                Rectangle {
+                    x: 1800.0,
+                    y: 780.0,
+                    width: 190.0,
+                    height: 120.0,
+                },
+                20,
+            ),
+        ];
+        let fixture = include_str!("../../../../fixtures/household-job-assignment-v0.4.126.tsv");
+        for case in ["farm", "east", "working", "accrued", "wrong"] {
+            let [x, y] = if case == "east" {
+                [1790.0, 840.0]
+            } else {
+                [580.0, 480.0]
+            };
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[x, 100.0]);
+            p.y.copy_from_slice(&[y, 100.0]);
+            p.goal_x.copy_from_slice(&[x, 100.0]);
+            p.goal_y.copy_from_slice(&[y, 100.0]);
+            p.home_x[0] = x;
+            p.home_y[0] = y;
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.activity.fill(Activity::Rest as u8);
+            if case == "working" {
+                p.activity[0] = Activity::Work as u8;
+            }
+            let employed = matches!(case, "east" | "working" | "accrued");
+            p.jobs.copy_from_slice(&[u8::from(employed), 0]);
+            p.employer.copy_from_slice(&p.jobs);
+            p.health.fill(100);
+            p.energy.fill(60);
+            p.social.fill(35);
+            p.hunger.fill(0);
+            p.work_seconds[0] = if case == "accrued" { 0.25 } else { 0.0 };
+            p.next_decision.fill(29_800.0);
+            let mut world = MobilityWorld::from_initial_mobility(
+                Mobility::new(p, RoadNetwork::default(), &buildings).unwrap(),
+            );
+            world.set_observer([f64::from(x), f64::from(y)]).unwrap();
+            let mut workplaces = [employed.then_some(0), None];
+            let mut control = Accounts::new();
+            let mut restarted =
+                MobilityWorld::new(2, 336, RoadNetwork::default(), &buildings).unwrap();
+            let mut resumed_accounts = Accounts::new();
+            let mut restored = vec![];
+            let (job, employer, building) = match case {
+                "farm" => (1, 1, 0),
+                "east" => (3, 5, 2),
+                "wrong" => (3, 4, 1),
+                _ => (3, 3, 1),
+            };
+            let role = HouseholdJobAssignment {
+                job,
+                employer,
+                building,
+            };
+            let before = observe(&world, true);
+            assert_eq!(
+                world.assign_household_job(
+                    0,
+                    HouseholdJobAssignment {
+                        building: 9,
+                        ..role
+                    },
+                    &mut workplaces,
+                    [1, 2]
+                ),
+                Err(Workplace)
+            );
+            assert_eq!(
+                world.assign_household_job(
+                    0,
+                    HouseholdJobAssignment {
+                        job: 3,
+                        employer: 5,
+                        building: 1
+                    },
+                    &mut workplaces,
+                    [1, 2]
+                ),
+                Err(Identity)
+            );
+            assert_eq!(observe(&world, true), before);
+            assert_eq!(workplaces, [employed.then_some(0), None]);
+
+            for line in fixture.lines().filter(|row| row.starts_with(case)) {
+                let (_, row) = line.split_once('\t').unwrap();
+                let (phase, raw) = row.split_once('\t').unwrap();
+                let expected: Vec<f64> = raw.split('\t').map(|col| col.parse().unwrap()).collect();
+                let success = match phase {
+                    "command" => {
+                        let outcome = world.assign_household_job(0, role, &mut workplaces, [1, 2]);
+                        assert_eq!(
+                            outcome,
+                            match case {
+                                "working" => Err(ActiveWork),
+                                "accrued" => Err(AccruedWork),
+                                "wrong" => Err(Identity),
+                                _ => Ok(Assigned),
+                            }
+                        );
+                        outcome.is_ok()
+                    }
+                    "repeat" => {
+                        assert_eq!(
+                            world.assign_household_job(0, role, &mut workplaces, [1, 2]),
+                            Ok(Unchanged)
+                        );
+                        assert_eq!(workplaces, [Some(building), None]);
+                        let temp = TempDir::new();
+                        let path = temp.0.join("hire.bin");
+                        let (outlets, aid) = control.bind();
+                        world
+                            .save_household_town_file(&path, &workplaces, &outlets, aid)
+                            .unwrap();
+                        let (outlets, aid) = resumed_accounts.bind();
+                        restored = restarted
+                            .recover_household_town_file(&path, outlets, aid)
+                            .unwrap();
+                        assert_eq!(restored, workplaces);
+                        assert_eq!(observe(&restarted, true), observe(&world, true));
+                        true
+                    }
+                    _ => {
+                        control.step(&mut world, &workplaces);
+                        resumed_accounts.step(&mut restarted, &restored);
+                        assert_eq!(observe(&restarted, true), observe(&world, true));
+                        true
+                    }
+                };
+                assert_eq!(
+                    observe(&world, success).as_slice(),
+                    expected,
+                    "{case} {phase}"
+                );
+            }
+            assert_eq!((control.a.sales, control.b.sales), (0, 0));
+        }
+        assert_eq!(fixture.lines().count(), 14);
     }
 }

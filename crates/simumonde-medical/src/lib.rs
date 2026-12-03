@@ -31,3 +31,6 @@ pub mod fixture_state;
 
 /// Isolated synthetic circulation arithmetic.
 pub mod circulation_demo;
+
+/// Isolated synthetic ventilation arithmetic.
+pub mod ventilation_demo;

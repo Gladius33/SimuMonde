@@ -137,6 +137,12 @@ impl Occupancy {
         })
     }
 
+    pub(crate) fn configured_places(&self) -> impl ExactSizeIterator<Item = (Rectangle, u32)> + '_ {
+        self.buildings
+            .iter()
+            .map(|b| (b.rectangle, b.default_limit))
+    }
+
     pub fn counts(&self) -> impl Iterator<Item = u32> + '_ {
         self.buildings.iter().map(|b| b.count)
     }

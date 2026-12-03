@@ -10,6 +10,7 @@ import sys
 MAX_JSON = 16 * 1024 * 1024
 MAX_AGENTS = 100_000
 MAX_SAFE = 9_007_199_254_740_991
+MAX_JOINED_TIME = MAX_SAFE / 8  # exact native MobilityWorld/fiscal alignment bound
 MAGIC = b"SMEV3P01"
 
 
@@ -93,6 +94,14 @@ def projection(doc):
     return out
 
 
+def joined_saved_time(doc):
+    value = doc["time"]
+    if type(value) not in (int, float) or not 0 <= value <= MAX_JOINED_TIME:
+        raise ValueError("joined legacy time must be finite and within the receiving clock range")
+    # JSON.stringify spells negative zero as 0. Never publish a negative-zero wire time.
+    return float(value) if value != 0 else 0.0
+
+
 def continuation(doc, base, *, regional=False, joined=False):
     count = uint(doc["capacity"], "capacity")
     if len(doc.get("extraMarketAccounts", [])) != (0 if regional else 1):
@@ -105,7 +114,9 @@ def continuation(doc, base, *, regional=False, joined=False):
         regional_cursors = [uint(x, "legacyWageCursor") for x in regional_cursors]
         if any(c >= count for c in regional_cursors):
             raise ValueError("legacyWageCursor outside population")
-    saved_time = uint(doc["time"], "time")
+    # The fiscal owner observes completed whole seconds, while the
+    # joined movement clock owns the exact historical binary64 instant.
+    saved_time = int(joined_saved_time(doc)) if joined else uint(doc["time"], "time")
     last = uint(doc["lastEconomyAt"], "lastEconomyAt")
     if not 0 <= saved_time - last < 300:
         raise ValueError("seed requires a time within one economy period")
@@ -239,7 +250,7 @@ def joined_town(doc, regional):
             raise ValueError("Central capacity must remain open and fit u32")
     waiting = []
     queues = sequence(doc["admissionWaiting"], "admissionWaiting", 1)
-    saved_time = uint(doc["time"], "time")
+    saved_time = joined_saved_time(doc)
     if queues:
         queue = sequence(queues[0], "admissionWaiting row", 2)
         if len(queue) != 2 or queue[0] != "market":
@@ -285,11 +296,13 @@ def joined_town(doc, regional):
     spent = uint(doc["foodAidSpent"], "foodAidSpent")
     if spent > 120:
         raise ValueError("invalid legacy food aid envelope")
-    out = bytearray(b"SMEV3T03")
+    integral = saved_time.is_integer()
+    out = bytearray(b"SMEV3T03" if integral else b"SMEV3T04")
     out.extend(struct.pack("<I", len(regional)))
     out.extend(regional)
-    out.extend(struct.pack("<QQIddBBQQ",
-        uint(doc["time"], "time"), uint(doc["tickCount"], "tickCount"), seed,
+    out.extend(struct.pack("<Q" if integral else "<d", int(saved_time) if integral else saved_time))
+    out.extend(struct.pack("<QIddBBQQ",
+        uint(doc["tickCount"], "tickCount"), seed,
         finite(doc["playerX"], 0, 2400, "playerX"),
         finite(doc["playerY"], 0, 1600, "playerY"),
         weather[doc["weather"]], doc["paused"], spent,
@@ -339,7 +352,8 @@ def diagnose_joined(source, engine):
         "scope": "v0.4.126-central-joined",
         "status": "incompatible",
         "fresh_local_counters": True,
-        "preserves": ["regional_economy", "resident_routes", "central_admission", "central_food_fifo"],
+        "preserves": ["regional_economy", "resident_routes", "central_admission",
+                      "central_food_fifo", "subsecond_motion_clock"],
         "omits": ["historical_ledger_rows", "global_counter_split", "unmapped_world_state"],
     }
     code = 2

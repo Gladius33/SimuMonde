@@ -1,0 +1,9 @@
+observation	day	food	rescue	farm	clinic	wallet0	wallet1	farm_claim	clinic_claim	treasury	external_operating_costs
+130-not-due	0	120	120	120	120	100	100	4	5	130	0
+130-due	1	0	0	4	5	104	105	0	0	120	1
+130-duplicate	1	0	0	4	5	104	105	0	0	120	1
+130-next	1	0	0	4	5	104	105	0	0	119	2
+120-not-due	0	120	120	120	120	100	100	4	5	120	0
+120-due	1	0	0	0	0	100	100	4	5	119	1
+120-duplicate	1	0	0	0	0	100	100	4	5	119	1
+120-next	1	0	0	0	0	100	100	4	5	118	2

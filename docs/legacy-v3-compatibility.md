@@ -28,7 +28,7 @@ CLI error reporting. The untrusted input is bounded to 16 MiB.
 |---|---|
 | Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and speed 1, same stable receiving IDs and employment roster |
 | Regional economy | Central account, original wage debtors, Farm/Clinic balances and essential funding, treasury, ledger sequence and tax/period frontier; alternate market or unsupported lifecycle refused |
-| Navigation | Integral world clock, exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs refused |
+| Navigation | Exact binary64 world clock (including seconds with a fractional part), exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs refused |
 | Admission | Central positive capacity override and bounded FIFO; other places and closed Central refused |
 | Retail service | Active, eligible Central FIFO with exact wait times, not other service channels or unavailable/ambiguous outlets |
 | Omitted or reinitialized | Full historical ledger rows, unsupported World state outside the projection, market-local counters not derivable from global history; declared fresh counters required |
@@ -36,3 +36,36 @@ CLI error reporting. The untrusted input is bounded to 16 MiB.
 Economy projection output and standalone East/regional seed paths are separate
 capabilities. This command neither validates those targets nor promises full
 legacy World migration.
+
+## Subsecond clock coverage
+
+The archived v0.4.126 serializer emits tick 1 at **28801.2 s** after one
+ordinary `World.step()` from the default 28800 s start. The joined importer
+now preserves that exact motion clock rather than refusing all nonintegral
+world times. The independent fiscal engine continues to observe the floor of
+that time, and the typed join rejects an incompatible fiscal second. FIFO
+timestamps are checked against the exact motion instant. The historical
+`lastEconomyAt` must still be a supported integral period frontier; a
+fractional frontier (for example after the historical catch-up cap) is
+refused. Standalone fiscal import still requires integral observed time.
+
+The change uses a separate internal fractional-time import frame. Existing
+integer import frames v1–v3 are still readable, and the final native
+checkpoint format is unchanged. Advancing the native town continues its own
+half-second stepping contract; it does not turn it into the historical
+scheduler.
+
+To test a freshly serialized archived first tick, use Node.js 24 and run:
+
+```sh
+cargo build --locked -p simumonde-agents --features legacy-full \
+  --bin simumonde-legacy-economy-import --bin simumonde-regional-town
+SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
+SIMUMONDE_LEGACY_IMPORT_BIN=target/debug/simumonde-legacy-economy-import \
+SIMUMONDE_REGIONAL_TOWN_BIN=target/debug/simumonde-regional-town \
+  python3 -m unittest discover -s scripts/tests -p test_import_legacy_fractional_clock.py
+```
+
+The check compares timestamp bits and final bytes after a split/restart with
+a continuous native run, and verifies that damaged clock data publishes no
+destination. The reference ZIP and generated save remain outside Git.

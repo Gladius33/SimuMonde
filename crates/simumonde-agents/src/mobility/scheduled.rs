@@ -979,6 +979,48 @@ impl MobilityWorld {
         Ok((tick, served))
     }
 
+    /// Set a scheduled single market's building limit, or restore its configured
+    /// limit with `None`. A closed market loses its food requests immediately
+    /// (even while paused), before a save can preserve stale FIFO priority.
+    /// The caller binds the queue to this building; inventory, cash, residents
+    /// and clock are untouched. Returns the number of cancelled food requests.
+    #[cfg(feature = "legacy-full")]
+    pub fn edit_household_market_capacity(
+        &mut self,
+        building: usize,
+        limit: Option<u32>,
+        queue: &mut crate::food_queue::FoodQueue,
+    ) -> Result<usize, ScheduleError> {
+        let (_, configured) = self
+            .mobility
+            .occupancy
+            .configured_places()
+            .nth(building)
+            .ok_or(ScheduleError::FoodVisitInput)?;
+        let population = self.mobility.population.count();
+        if queue
+            .waiting()
+            .iter()
+            .any(|(&slot, &at)| slot >= population || !(0.0..=self.time).contains(&at))
+        {
+            return Err(ScheduleError::FoodVisitInput);
+        }
+        let edit = limit.map_or(CapacityChange::Reset { place: building }, |limit| {
+            CapacityChange::Set {
+                place: building,
+                limit,
+            }
+        });
+        self.change_building_limits(&[edit])?;
+        if limit.unwrap_or(configured) == 0 {
+            let removed = queue.waiting().len();
+            *queue = crate::food_queue::FoodQueue::default();
+            Ok(removed)
+        } else {
+            Ok(0)
+        }
+    }
+
     /// Advance the scheduled population, then select eligible arrivals at one
     /// configured market. The food queue preserves oldest waiting time first,
     /// breaking equal times by the reference's rotating slot rank. Failed
@@ -1754,6 +1796,218 @@ mod household_food_queue_tests {
             }
         }
         let observed = include_str!("../../../../fixtures/household-market-solvency-v0.4.126.tsv");
+        assert_eq!(actual, observed.lines().skip(1).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn v04126_market_closure_is_saved_before_next_service_and_reopening_resumes() {
+        let place = Place {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let rectangle = Rectangle {
+            x: place.x,
+            y: place.y,
+            width: place.width,
+            height: place.height,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: Some(place),
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: true,
+            market_has_stock: true,
+            market_accessible: true,
+            food_waiting: false,
+        };
+        let mut p = LegacyPopulation::new(3, 1).unwrap();
+        p.x.fill(850.0);
+        p.y.fill(870.0);
+        p.goal_x.fill(850.0);
+        p.goal_y.fill(870.0);
+        p.route_count.fill(0);
+        p.route_cursor.fill(0);
+        p.hunger.fill(90);
+        p.wallet.fill(100);
+        p.activity.fill(Activity::Food as u8);
+        p.next_decision.fill(1e9);
+        let places = &[(rectangle, 5)];
+        let mobility = Mobility::new(p, RoadNetwork::default(), places).unwrap();
+        let mut world = MobilityWorld::from_initial_mobility(mobility);
+        let mut queue = FoodQueue::default();
+        let mut market = FoodMarket {
+            stock: 120,
+            price: 2,
+            cash: 0,
+            sales: 0,
+            ledger_seq: 0,
+        };
+        let mut aid = FoodAid {
+            treasury: 0,
+            spent: 0,
+            household_transfers: 0,
+        };
+        let step = |world: &mut MobilityWorld,
+                    dt,
+                    queue: &mut FoodQueue,
+                    market: &mut FoodMarket,
+                    aid: &mut FoodAid| {
+            world
+                .step_with_household_food_queue(
+                    dt,
+                    1.0,
+                    &[frame; 3],
+                    HouseholdFoodService {
+                        building: 0,
+                        queue,
+                        market,
+                        aid,
+                    },
+                )
+                .unwrap()
+                .1
+        };
+        let mut actual = Vec::new();
+        let mut observe =
+            |phase: &str, world: &MobilityWorld, queue: &FoodQueue, market: FoodMarket| {
+                let population = world.mobility.population();
+                let hunger = population
+                    .hunger()
+                    .iter()
+                    .map(ToString::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",");
+                actual.push(format!(
+                    "{phase}\t{}\t{}\t{}\t{hunger}",
+                    queue.waiting().len(),
+                    market.sales,
+                    market.stock
+                ));
+                assert_eq!(
+                    market.cash
+                        + population
+                            .wallet()
+                            .iter()
+                            .map(|&v| u64::from(v))
+                            .sum::<u64>(),
+                    300
+                );
+            };
+        assert!(
+            step(&mut world, 0.0, &mut queue, &mut market, &mut aid)
+                .served
+                .is_empty()
+        );
+        observe("queued", &world, &queue, market);
+
+        // A bad building or foreign-time queue cannot change the valid market.
+        let queued = queue.waiting().clone();
+        let mut future = FoodQueue::default();
+        future
+            .restore_waiting(3, world.time() + 1.0, &[(0, world.time() + 1.0)])
+            .unwrap();
+        assert_eq!(
+            world.edit_household_market_capacity(0, Some(0), &mut future),
+            Err(ScheduleError::FoodVisitInput)
+        );
+        assert_eq!(
+            world.edit_household_market_capacity(1, Some(0), &mut queue),
+            Err(ScheduleError::FoodVisitInput)
+        );
+        assert_eq!(queue.waiting(), &queued);
+        assert_eq!(
+            world.mobility.occupancy.building_load(0).unwrap().capacity,
+            5
+        );
+
+        world.set_paused(true);
+        let before = (world.time(), world.tick(), market, aid);
+        assert_eq!(
+            world.edit_household_market_capacity(0, Some(0), &mut queue),
+            Ok(3)
+        );
+        assert_eq!(
+            world.edit_household_market_capacity(0, Some(0), &mut queue),
+            Ok(0)
+        );
+        assert_eq!((world.time(), world.tick(), market, aid), before);
+        assert!(queue.waiting().is_empty());
+
+        let temp = TempDir::new("market-capacity");
+        let path = temp.0.join("closed.bin");
+        world
+            .save_household_market_file(
+                &path,
+                &HouseholdFoodService {
+                    building: 0,
+                    queue: &mut queue,
+                    market: &mut market,
+                    aid: &mut aid,
+                },
+            )
+            .unwrap();
+        let mut reopened = MobilityWorld::new(3, 99, RoadNetwork::default(), places).unwrap();
+        let recover = |world: &mut MobilityWorld,
+                       queue: &mut FoodQueue,
+                       market: &mut FoodMarket,
+                       aid: &mut FoodAid| {
+            world
+                .recover_household_market_file(
+                    &path,
+                    HouseholdFoodService {
+                        building: 0,
+                        queue,
+                        market,
+                        aid,
+                    },
+                )
+                .unwrap();
+            assert_eq!(
+                world.mobility.occupancy.building_load(0).unwrap().capacity,
+                0
+            );
+            world.set_paused(false);
+        };
+        recover(&mut reopened, &mut queue, &mut market, &mut aid);
+        assert!(
+            step(&mut reopened, 0.1, &mut queue, &mut market, &mut aid)
+                .served
+                .is_empty()
+        );
+        observe("closed-restored", &reopened, &queue, market);
+
+        // Independently fork reopening from the exact published closure.
+        // The archived private service pass does not advance native decisions;
+        // testing from the same boundary avoids assuming those are equivalent.
+        recover(&mut reopened, &mut queue, &mut market, &mut aid);
+        assert_eq!(
+            reopened.edit_household_market_capacity(0, None, &mut queue),
+            Ok(0)
+        );
+        assert_eq!(
+            reopened
+                .mobility
+                .occupancy
+                .building_load(0)
+                .unwrap()
+                .capacity,
+            5
+        );
+        let report = step(&mut reopened, 0.1, &mut queue, &mut market, &mut aid);
+        assert_eq!(report.served.len(), 3);
+        assert_eq!(report.wait_seconds, 0.0);
+        observe("reopened", &reopened, &queue, market);
+        let observed =
+            include_str!("../../../../fixtures/household-market-close-restore-v0.4.126.tsv");
         assert_eq!(actual, observed.lines().skip(1).collect::<Vec<_>>());
     }
 

@@ -25,7 +25,7 @@ pub use public_budget::{PublicBudgetAccounts, PublicBudgetEpoch, PublicBudgetSna
 #[cfg(feature = "navigation")]
 pub use regional_essential::{
     RegionalEssentialAccounts, RegionalEssentialAdvance, RegionalEssentialCheckpoint,
-    RegionalEssentialFile, RegionalEssentialStep, RegionalPublicPosting,
+    RegionalEssentialFile, RegionalEssentialStep, RegionalPublicBudgets, RegionalPublicPosting,
 };
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;
 

@@ -234,3 +234,26 @@ money, reduces the gameplay hunger meter from 90 to 48, and clears the entry.
 The Rust test uses the real scheduled service and checks these observations,
 including 0.25 simulated seconds of native waiting. This is scoped to the
 single-market queue, not full World or medical behavior.
+
+### Close and reopen an independently scheduled market
+
+Use `MobilityWorld::edit_household_market_capacity` when the caller owns a
+single market's service queue and configured building. Setting its capacity to
+zero clears its food requests at the current clock, including while paused;
+the usual building-capacity operation also clears that building's admission
+queue. Resetting the capacity with `None` restores its configured default;
+inactive time does not create purchase credits. Use the existing two-market
+town operation when workers or more than one market must be reconciled.
+
+Case 275 of the known-hash v0.4.126 archive was replayed against the real
+JavaScript `World`: three solvent arrivals queue in the first service frame,
+the closed market performs no sale after restore, and a reopened frame
+serves all three. The native regression closes while paused, saves without
+another step, then tests closed and reopened service forks from the same
+durable state in a fresh matching world. The archived internal service call
+does not advance other resident decisions. The native regression compares
+the resulting observable purchases against `fixtures/household-market-close-restore-v0.4.126.tsv`.
+It also checks immediate cancellation, unchanged balances and clock, no
+carry-over wait on reopening, and rejection of an unknown building or
+out-of-timeline queue without mutating capacity. This is a market-specific
+operation: no employment closure or general legacy World parity is claimed.

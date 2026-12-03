@@ -2,11 +2,12 @@
 mod checkpoint;
 use super::{
     EssentialArrearsAccount, EssentialPayrollPeriod, EssentialPayrollReport, FiscalCheckpoint,
-    FiscalLedger, FoodError, MAX_ACCOUNT_VALUE, TaxableFirm,
+    FiscalLedger, FoodError, MAX_ACCOUNT_VALUE, PublicBudgetAccounts, PublicBudgetEpoch,
+    TaxableFirm,
 };
 use crate::{
     food_queue::{
-        MarketPeriodRuntime,
+        FoodAid, FoodContinuity, MarketAvailability, MarketBranch, MarketPeriodRuntime,
         regional_supply::{
             RegionalFiscalAdvance, RegionalFiscalStep, RegionalPayrollPolicy, RegionalSupply,
             RegionalSupplyError,
@@ -31,6 +32,14 @@ pub struct RegionalEssentialAccounts<'a> {
     pub farm: &'a mut PayrollSettlement,
     pub clinic: EssentialArrearsAccount<'a>,
     pub other_market: Option<&'a mut TaxableFirm>,
+}
+
+/// Real service owners of the daily household and rescue allowances. The
+/// treasury and public posting sequence are mirrors of the canonical fiscal ledger.
+pub struct RegionalPublicBudgets<'a> {
+    pub epoch: &'a mut PublicBudgetEpoch,
+    pub food: &'a mut FoodAid,
+    pub rescue: &'a mut FoodContinuity,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -62,6 +71,42 @@ impl RegionalSupply {
         policy: RegionalPayrollPolicy,
         closing_slots: &[usize],
         accounts: RegionalEssentialAccounts<'_>,
+    ) -> Result<RegionalEssentialAdvance, RegionalSupplyError> {
+        self.advance_essential_period(now_seconds, policy, closing_slots, accounts, None)
+    }
+
+    /// The Central-only owner resets the four public spending ceilings at the
+    /// due economic frontier, before actual essential funding. No day or aid
+    /// change is published if payroll, shipment or the subsequent tax fails.
+    /// This does not run separate household/rescue purchases or add an East
+    /// ledger: a separate East cash owner must not be silently duplicated.
+    pub fn advance_linked_budgeted_fiscal(
+        &mut self,
+        now_seconds: u64,
+        policy: RegionalPayrollPolicy,
+        closing_slots: &[usize],
+        accounts: RegionalEssentialAccounts<'_>,
+        budgets: RegionalPublicBudgets<'_>,
+    ) -> Result<RegionalEssentialAdvance, RegionalSupplyError> {
+        let rescue = budgets.rescue.checkpoint();
+        if self.checkpoint().branch != MarketBranch::Central
+            || policy.staffing.east != MarketAvailability::Absent
+            || accounts.other_market.is_some()
+            || rescue.east.is_some()
+            || rescue.public_ledger_seq != accounts.public.checkpoint().ledger_seq
+        {
+            return Err(bad_account());
+        }
+        self.advance_essential_period(now_seconds, policy, closing_slots, accounts, Some(budgets))
+    }
+
+    fn advance_essential_period(
+        &mut self,
+        now_seconds: u64,
+        policy: RegionalPayrollPolicy,
+        closing_slots: &[usize],
+        accounts: RegionalEssentialAccounts<'_>,
+        mut budgets: Option<RegionalPublicBudgets<'_>>,
     ) -> Result<RegionalEssentialAdvance, RegionalSupplyError> {
         let RegionalEssentialAccounts {
             market,
@@ -101,6 +146,28 @@ impl RegionalSupply {
         let mut next_essential = *essential;
         let mut next_public = FiscalLedger::from_checkpoint(public.checkpoint(), now_seconds)
             .map_err(|_| bad_account())?;
+        let mut next_budgets = if let Some(budget) = budgets.as_mut() {
+            budget
+                .epoch
+                .checkpoint(
+                    last,
+                    &PublicBudgetAccounts {
+                        fiscal: public,
+                        food: budget.food,
+                        rescue: budget.rescue,
+                        essential,
+                    },
+                )
+                .map_err(|_| bad_account())?;
+            Some((
+                budget.epoch.stage(),
+                *budget.food,
+                FoodContinuity::from_checkpoint(budget.rescue.checkpoint())
+                    .map_err(|_| bad_account())?,
+            ))
+        } else {
+            None
+        };
         let (mut next_farm, mut next_clinic) = (*farm, *clinic.payroll);
         let operating_clinic = clinic.open && !next_clinic.liquidating;
         let essential_report = if elapsed >= PERIOD_SECONDS {
@@ -110,7 +177,24 @@ impl RegionalSupply {
             claims
                 .restore(&snapshot.claims)
                 .map_err(|_| bad_account())?;
-            let report = next_essential
+            let renewed_all = if let Some((epoch, food, rescue)) = next_budgets.as_mut() {
+                Some(
+                    epoch
+                        .renew(
+                            period_end,
+                            PublicBudgetAccounts {
+                                fiscal: &next_public,
+                                food,
+                                rescue,
+                                essential: &mut next_essential,
+                            },
+                        )
+                        .map_err(|_| bad_account())?,
+                )
+            } else {
+                None
+            };
+            let mut report = next_essential
                 .advance(
                     period_end,
                     &mut next_public,
@@ -126,6 +210,10 @@ impl RegionalSupply {
                     &mut snapshot.state.wallets,
                 )
                 .map_err(|_| bad_account())?;
+
+            if let Some(renewed) = renewed_all {
+                report.renewed = renewed;
+            }
 
             let after_funding = next_public.checkpoint();
             let wage_postings = (next_farm.account.ledger_seq - farm.account.ledger_seq)
@@ -176,6 +264,18 @@ impl RegionalSupply {
             }
             RegionalFiscalAdvance::Committed(regional) => {
                 let report = essential_report.ok_or_else(bad_account)?;
+                if let (Some((epoch, mut food, rescue)), Some(budget)) = (next_budgets, budgets) {
+                    let public_state = next_public.checkpoint();
+                    food.treasury = public_state.treasury;
+                    let mut rescue_state = rescue.checkpoint();
+                    rescue_state.treasury = public_state.treasury;
+                    rescue_state.public_ledger_seq = public_state.ledger_seq;
+                    let rescue =
+                        FoodContinuity::from_checkpoint(rescue_state).map_err(|_| bad_account())?;
+                    *budget.epoch = epoch;
+                    *budget.food = food;
+                    *budget.rescue = rescue;
+                }
                 next_farm.account.cash = next_supply.checkpoint().farm.cash;
                 next_clinic.account.cash = firms[0].cash;
                 *self = next_supply;

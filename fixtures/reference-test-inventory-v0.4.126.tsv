@@ -192,8 +192,8 @@ id	status	evidence	title
 191	verified	crates/simumonde-agents/tests/reference_queue_membership.rs#historical_multi_queue_removal_leaves_no_reverse_membership	multi-queue traversal cancels every membership after demotion
 192	unassessed	-	historical reserves isolate firms and include former employees after restore
 193	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	historical market procurement preserves payroll and money
-194	unassessed	-	incremental claims preserve exact totals after saturation, replacement and deletion
-195	unassessed	-	claim index rebuilt on restore and updated by settlement
+194	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#historical_claim_totals_recover_after_saturation_and_deletion	incremental claims preserve exact totals after saturation, replacement and deletion
+195	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#claims_rebuild_totals_and_bad_restore_does_not_replace_them	claim index rebuilt on restore and updated by settlement
 196	unassessed	-	payroll snapshot counts current workers and former worker claims
 197	unassessed	-	closed market releases idle workers only and retains claims
 198	unassessed	-	economic cycle releases one worker from closed east market

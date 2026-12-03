@@ -1,0 +1,7 @@
+[package]
+name = "simumonde-legacy-needs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+description = "SimuMonde v0.4 abstract gameplay meters, not P01 or physiology"

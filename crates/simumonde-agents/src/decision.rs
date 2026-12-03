@@ -69,12 +69,16 @@ pub fn select_activity(input: DecisionContext, draw: impl FnOnce() -> f64) -> Op
         Activity::Rest
     } else if (8.0..18.0).contains(&hour) && input.employed && input.workplace_open {
         Activity::Work
-    } else if input.social < 43 || (hour >= 18.0 && draw() < 0.36) {
+    } else if ordinary_social_choice(hour, input.social, draw) {
         Activity::Social
     } else {
         Activity::Rest
     };
     Some(activity)
+}
+
+pub(crate) fn ordinary_social_choice(hour: f64, social: u8, draw: impl FnOnce() -> f64) -> bool {
+    social < 43 || (hour >= 18.0 && draw() < 0.36)
 }
 
 /// Delay after a newly planned route. The caller owns the RNG and destination.

@@ -1,6 +1,6 @@
 //! An ordinary Social decision and actual trip without other needs/markets.
 
-use super::{MobilityError, MobilityWorld};
+use super::{Mobility, MobilityError, MobilityTick, MobilityWorld, ScheduleError};
 use crate::decision::{Activity, DestinationContinuity, JourneyStatus, Place, replan_delay};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -16,6 +16,7 @@ pub enum ScheduledSocialVisitError {
     Park,
     Clock,
     Mobility(MobilityError),
+    Schedule(ScheduleError),
 }
 
 impl MobilityWorld {
@@ -30,71 +31,144 @@ impl MobilityWorld {
         slot: usize,
         park: Place,
     ) -> Result<ScheduledSocialVisit, ScheduledSocialVisitError> {
-        use ScheduledSocialVisitError::{Clock, Mobility, Park, Slot};
         if !park.valid() {
-            return Err(Park);
+            return Err(ScheduledSocialVisitError::Park);
         }
         let m = &mut self.mobility;
-        let p = &m.population;
+        if slot >= m.population.count() {
+            return Err(ScheduledSocialVisitError::Slot);
+        }
+        commit_ordinary(m, slot, self.time, park, false)
+    }
+
+    /// Run one scheduled movement/needs tick with the historical ordinary
+    /// home-or-social decision enabled for this off-duty resident only.
+    /// The caller reserves this resident from work and service policies.
+    /// Other residents move and update meters without choosing new activities.
+    pub fn step_with_ordinary_social_routine(
+        &mut self,
+        slot: usize,
+        park: Place,
+        real_seconds: f64,
+        speed: f64,
+    ) -> Result<MobilityTick, ScheduledSocialVisitError> {
+        if !park.valid() {
+            return Err(ScheduledSocialVisitError::Park);
+        }
+        let p = &self.mobility.population;
         if slot >= p.count() {
-            return Err(Slot);
+            return Err(ScheduledSocialVisitError::Slot);
         }
-        let partner = p.social_visit_partner(slot);
-        let partner_id = partner.map(|idx| p.agent_ids()[idx]);
-        let home = partner.map(|idx| [p.home_x[idx], p.home_y[idx]]);
-        let old_goal = [p.goal_x[slot], p.goal_y[slot]];
-        let from = [f64::from(p.x[slot]), f64::from(p.y[slot])];
-        let dx = from[0] - f64::from(old_goal[0]);
-        let dy = from[1] - f64::from(old_goal[1]);
-        let continuity = DestinationContinuity {
-            current_activity: p.activity[slot],
-            selected_activity: Activity::Social,
-            journey: JourneyStatus {
-                route_count: p.route_count[slot],
-                route_cursor: p.route_cursor[slot],
-                distance_squared: dx * dx + dy * dy,
-            },
-            goal_matches: home.map_or_else(
-                || park.contains(old_goal.map(f64::from)),
-                |home| home == old_goal,
-            ),
-            at_workplace: false,
-            has_admission_request: m.occupancy.has_waiting(slot as u32),
-        };
-        if let Some(delay) = continuity.retained_delay() {
-            let deadline = self.time + f64::from(delay);
-            if !deadline.is_finite() {
-                return Err(Clock);
+        // Check the home sources before advancing any clock, including the
+        // partner's home because the bond could change during this tick.
+        for resident in [Some(slot), p.household_partner(slot)]
+            .into_iter()
+            .flatten()
+        {
+            if !(0.0..=2400.0).contains(&p.home_x[resident])
+                || !(0.0..=1600.0).contains(&p.home_y[resident])
+            {
+                return Err(ScheduledSocialVisitError::Mobility(MobilityError::Road(
+                    crate::road::RoadError::Geometry,
+                )));
             }
-            m.population.next_decision[slot] = deadline;
-            return Ok(ScheduledSocialVisit {
-                partner_id,
-                goal: old_goal,
-                retained: true,
-            });
         }
-        let mut rng = p.rng;
-        let goal = home.unwrap_or_else(|| park.sample_goal(|| rng.next_f64()));
-        let route = m
-            .road
-            .plan(from, goal.map(f64::from))
-            .map_err(|error| Mobility(MobilityError::Road(error)))?;
-        let delay = replan_delay(route.distance, rng.next_f64()).ok_or(Clock)?;
-        let deadline = self.time + delay;
+        self.step_inner(
+            real_seconds,
+            speed,
+            |m, agent, now| {
+                let p = &m.population;
+                if agent == slot && p.route_count[agent] != 255 && now >= p.next_decision[agent] {
+                    commit_ordinary(m, agent, now, park, true)
+                        .expect("world positions, homes, park, and tick time were validated");
+                }
+            },
+            super::advance_scheduled_needs,
+        )
+        .map_err(ScheduledSocialVisitError::Schedule)
+    }
+}
+
+fn commit_ordinary(
+    m: &mut Mobility,
+    slot: usize,
+    now: f64,
+    park: Place,
+    choose_activity: bool,
+) -> Result<ScheduledSocialVisit, ScheduledSocialVisitError> {
+    use ScheduledSocialVisitError::{Clock, Mobility};
+    let p = &m.population;
+    let mut rng = p.rng;
+    let hour = (now / 3600.0) % 24.0;
+    let activity = if !choose_activity
+        || ((6.0..22.0).contains(&hour)
+            && crate::decision::ordinary_social_choice(hour, p.social[slot], || rng.next_f64()))
+    {
+        Activity::Social
+    } else {
+        Activity::Rest
+    };
+    let partner = (activity == Activity::Social)
+        .then(|| p.social_visit_partner(slot))
+        .flatten();
+    let partner_id = partner.map(|idx| p.agent_ids()[idx]);
+    let home = if activity == Activity::Rest {
+        Some([p.home_x[slot], p.home_y[slot]])
+    } else {
+        partner.map(|idx| [p.home_x[idx], p.home_y[idx]])
+    };
+    let old_goal = [p.goal_x[slot], p.goal_y[slot]];
+    let from = [f64::from(p.x[slot]), f64::from(p.y[slot])];
+    let dx = from[0] - f64::from(old_goal[0]);
+    let dy = from[1] - f64::from(old_goal[1]);
+    let continuity = DestinationContinuity {
+        current_activity: p.activity[slot],
+        selected_activity: activity,
+        journey: JourneyStatus {
+            route_count: p.route_count[slot],
+            route_cursor: p.route_cursor[slot],
+            distance_squared: dx * dx + dy * dy,
+        },
+        goal_matches: home.map_or_else(
+            || park.contains(old_goal.map(f64::from)),
+            |home| home == old_goal,
+        ),
+        at_workplace: false,
+        has_admission_request: m.occupancy.has_waiting(slot as u32),
+    };
+    if let Some(delay) = continuity.retained_delay() {
+        let deadline = now + f64::from(delay);
         if !deadline.is_finite() {
             return Err(Clock);
         }
-        m.install_planned_goal(slot, goal, route);
-        let p = &mut m.population;
-        p.activity[slot] = Activity::Social as u8;
-        p.next_decision[slot] = deadline;
-        p.rng = rng;
-        Ok(ScheduledSocialVisit {
+        m.population.next_decision[slot] = deadline;
+        m.population.rng = rng;
+        return Ok(ScheduledSocialVisit {
             partner_id,
-            goal,
-            retained: false,
-        })
+            goal: old_goal,
+            retained: true,
+        });
     }
+    let goal = home.unwrap_or_else(|| park.sample_goal(|| rng.next_f64()));
+    let route = m
+        .road
+        .plan(from, goal.map(f64::from))
+        .map_err(|error| Mobility(MobilityError::Road(error)))?;
+    let delay = replan_delay(route.distance, rng.next_f64()).ok_or(Clock)?;
+    let deadline = now + delay;
+    if !deadline.is_finite() {
+        return Err(Clock);
+    }
+    m.install_planned_goal(slot, goal, route);
+    let p = &mut m.population;
+    p.activity[slot] = activity as u8;
+    p.next_decision[slot] = deadline;
+    p.rng = rng;
+    Ok(ScheduledSocialVisit {
+        partner_id,
+        goal,
+        retained: false,
+    })
 }
 
 #[cfg(test)]
@@ -229,6 +303,86 @@ mod tests {
         }
         assert_eq!(fixture.lines().count(), 9);
     }
+    #[test]
+    fn archived_ordinary_routine_misses_absent_partner_and_goes_home_after_contact() {
+        // Node World.step(0.5), 2 residents, speed 8, neutral higher
+        // priorities, xorshift state 1, tick 0, observer [100, 100].
+        let fixture = include_str!("../../../../fixtures/ordinary-social-routine-v0.4.126.tsv");
+        let routine_observation = |w: &MobilityWorld| {
+            let mut observed = observe(w).to_vec();
+            observed.push(f64::from(w.mobility.population().x()[1]));
+            observed
+        };
+        for (scenario, now, activity, social, x, deadline) in [
+            ("day", 72_000.0, Activity::Rest, 35, 100.0, 72_000.0),
+            ("night", 79_128.0, Activity::Social, 86, 130.0, 80_000.0),
+        ] {
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[x, 140.0]);
+            p.y.fill(100.0);
+            p.home_x.copy_from_slice(&[100.0, 130.0]);
+            p.home_y.fill(100.0);
+            p.goal_x.copy_from_slice(&[x, 200.0]);
+            p.goal_y.fill(100.0);
+            p.activity.copy_from_slice(&[activity as u8, 0]);
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.social.copy_from_slice(&[social, 70]);
+            p.social_acc[0] = if scenario == "night" { 0.8 } else { 0.0 };
+            p.rng = simumonde_core::rng::LegacyRng::new(1);
+            p.adjust_household_bond(0, 15);
+            p.last_update.fill(now);
+            p.next_decision.copy_from_slice(&[deadline, now + 2500.0]);
+            #[cfg(feature = "physiology")]
+            p.energy.fill(80);
+
+            let mut world = MobilityWorld::from_initial_mobility(
+                Mobility::new(p, RoadNetwork::default(), &[]).unwrap(),
+            );
+            world.time = now;
+            world.set_observer([100.0; 2]).unwrap();
+            let temp = TempDir::new();
+            let path = temp.0.join("routine.bin");
+            let mut resumed = MobilityWorld::new(2, 363, RoadNetwork::default(), &[]).unwrap();
+            // The visit file deliberately excludes other gameplay meters.
+            // If compiled, neutralize the unrelated Rest-energy branch.
+            #[cfg(feature = "physiology")]
+            resumed.mobility.population.energy.fill(80);
+            for (step, (_, row)) in fixture
+                .lines()
+                .skip(1)
+                .filter_map(|line| line.split_once('\t'))
+                .filter(|(label, _)| *label == scenario)
+                .enumerate()
+            {
+                if step != 0 {
+                    let actual = world
+                        .step_with_ordinary_social_routine(0, PARK, 0.5, 8.0)
+                        .unwrap();
+                    if step == 1 {
+                        world.save_household_visit_file(&path).unwrap();
+                        resumed.recover_household_visit_file(&path).unwrap();
+                    } else {
+                        assert_eq!(
+                            resumed
+                                .step_with_ordinary_social_routine(0, PARK, 0.5, 8.0)
+                                .unwrap(),
+                            actual
+                        );
+                    }
+                    assert_eq!(routine_observation(&resumed), routine_observation(&world));
+                }
+                let expected: Vec<f64> = row.split('\t').map(|col| col.parse().unwrap()).collect();
+                assert_eq!(
+                    routine_observation(&world),
+                    expected,
+                    "{scenario} step {step}"
+                );
+            }
+        }
+        assert_eq!(fixture.lines().count(), 15);
+    }
+
     #[test]
     fn matching_visit_keeps_the_observed_admission_wait_and_route_randomness() {
         let building = crate::occupancy::Rectangle {

@@ -4,6 +4,11 @@
 //! a checkpoint cannot activate an extension, substitute its schema, or
 //! request a migration. All sections are published in one native envelope.
 
+mod receipted;
+pub use receipted::{
+    ExtensionPhaseCommand, ExtensionPhaseReceipt, ReceiptedExtensionCheckpoint, ReceiptedPhaseError,
+};
+
 use crate::{
     command_checkpoint::{self, CheckpointError, CommandSession},
     command_receipts::CommandReceipts,
@@ -216,49 +221,9 @@ impl ExtensionCheckpoint {
         &mut self,
         processors: &[ExtensionProcessor<E>],
     ) -> Result<bool, ExtensionPhaseError<E>> {
-        if processors.is_empty() || processors.len() > MAX_EXTENSIONS {
-            return Err(Error::InvalidManifest.into());
-        }
-        let mut planned = vec![None; self.specs.len()];
-        for processor in processors {
-            let slot = locate(&self.specs, processor.schema.namespace)?;
-            if self.specs[slot].schema.version != processor.schema.version {
-                return Err(Error::SchemaMismatch.into());
-            }
-            if planned[slot].replace(processor).is_some() {
-                return Err(Error::DuplicateNamespace.into());
-            }
-        }
+        let planned = plan_processors(&self.specs, processors)?;
         self.ensure_current()?;
-        let snapshot = ExtensionSnapshot {
-            specs: &self.specs,
-            sections: &self.sections,
-        };
-        let mut staged = self.sections.clone();
-        let mut draft_total = 0;
-        for (slot, processor) in planned.into_iter().enumerate() {
-            let Some(processor) = processor else {
-                continue;
-            };
-            let spec = self.specs[slot];
-            let mut draft = ExtensionDraft {
-                limit: spec.max_payload,
-                bytes: Vec::new(),
-                overflow: false,
-            };
-            (processor.process)(snapshot, &mut draft).map_err(|error| {
-                ExtensionPhaseError::Source {
-                    schema: processor.schema,
-                    error,
-                }
-            })?;
-            draft_total += draft.bytes.len();
-            if draft.overflow || draft_total > MAX_EXTENSION_STATE_BYTES {
-                return Err(Error::TooLarge.into());
-            }
-            validate_payload(spec, processor.schema.version, &draft.bytes)?;
-            staged[slot] = draft.bytes;
-        }
+        let staged = stage_processors(&self.specs, &self.sections, &planned)?;
         Ok(self.commit_staged(staged)?)
     }
 
@@ -410,6 +375,58 @@ impl ExtensionCheckpoint {
         self.published = published;
         Ok(true)
     }
+}
+
+fn plan_processors<'a, E>(
+    specs: &[ExtensionSpec],
+    processors: &'a [ExtensionProcessor<E>],
+) -> Result<Vec<Option<&'a ExtensionProcessor<E>>>, Error> {
+    if processors.is_empty() || processors.len() > MAX_EXTENSIONS {
+        return Err(Error::InvalidManifest);
+    }
+    let mut planned = vec![None; specs.len()];
+    for processor in processors {
+        let slot = locate(specs, processor.schema.namespace)?;
+        if specs[slot].schema.version != processor.schema.version {
+            return Err(Error::SchemaMismatch);
+        }
+        if planned[slot].replace(processor).is_some() {
+            return Err(Error::DuplicateNamespace);
+        }
+    }
+    Ok(planned)
+}
+
+fn stage_processors<E>(
+    specs: &[ExtensionSpec],
+    sections: &[Vec<u8>],
+    planned: &[Option<&ExtensionProcessor<E>>],
+) -> Result<Vec<Vec<u8>>, ExtensionPhaseError<E>> {
+    let snapshot = ExtensionSnapshot { specs, sections };
+    let mut staged = sections.to_vec();
+    let mut draft_total = 0;
+    for (slot, processor) in planned.iter().enumerate() {
+        let Some(processor) = processor else {
+            continue;
+        };
+        let spec = specs[slot];
+        let mut draft = ExtensionDraft {
+            limit: spec.max_payload,
+            bytes: Vec::new(),
+            overflow: false,
+        };
+        (processor.process)(snapshot, &mut draft).map_err(|error| ExtensionPhaseError::Source {
+            schema: processor.schema,
+            error,
+        })?;
+        draft_total += draft.bytes.len();
+        if draft.overflow || draft_total > MAX_EXTENSION_STATE_BYTES {
+            return Err(Error::TooLarge.into());
+        }
+        validate_payload(spec, processor.schema.version, &draft.bytes)?;
+        staged[slot] = draft.bytes;
+    }
+    Ok(staged)
 }
 
 fn published_path(path: &Path) -> Result<PathBuf, Error> {

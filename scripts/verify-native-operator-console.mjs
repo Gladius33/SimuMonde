@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// Run the actual operator page in Chromium. The debugger is test-only and loopback.
+import assert from 'node:assert/strict';
+import { spawn, execFileSync } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const [browser, binDir, ...excess] = process.argv.slice(2);
+if (!browser || !binDir || excess.length) {
+    console.error('Usage: node scripts/verify-native-operator-console.mjs <chromium> <bin-dir>');
+    process.exit(2);
+}
+const root = await mkdtemp(join(tmpdir(), 'simumonde-console-'));
+const profile = join(root, 'profile');
+const path = join(root, 'navigation');
+const suffix = process.platform === 'win32' ? '.exe' : '';
+const executable = name => resolve(binDir, name + suffix);
+const children = [];
+let ws;
+
+function start(exe, args) {
+    const child = spawn(exe, args, {stdio: ['ignore', 'pipe', 'inherit']});
+    const ended = once(child, 'close').catch(() => undefined);
+    children.push([child, ended]);
+    return child;
+}
+
+async function stop() {
+    ws?.close();
+    for (const [child, ended] of children.reverse()) {
+        child.kill();
+        await Promise.race([ended, delay(2500, undefined, {ref: false})]);
+    }
+    await rm(root, {recursive: true, force: true, maxRetries: 5});
+}
+
+async function until(fn, label) {
+    for (const deadline = Date.now() + 7000; Date.now() < deadline;) {
+        const value = await fn();
+        if (value) return value;
+        await delay(50);
+    }
+    throw Error('Timed out: ' + label);
+}
+
+try {
+    execFileSync(executable('simumonde-mobility'),
+        ['session-init', path, '--population', '250'], {timeout: 8000, stdio: 'ignore'});
+    const before = await readFile(path);
+    const server = start(executable('simumonde-navigation-http'),
+        [path, '0', '--population', '250', '--operator-console']);
+    let address = '';
+    server.stdout.setEncoding('ascii').on('data', chunk => { address += chunk; });
+    const base = await until(() => /^127[.]0[.]0[.]1:[1-9][0-9]{0,4}\r?\n$/.test(address)
+        && ('http://' + address.trim()), 'native readiness');
+    start(resolve(browser), ['--headless', '--disable-background-networking',
+        '--no-first-run', '--no-default-browser-check', '--remote-debugging-address=127.0.0.1',
+        '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank']);
+    const port = await until(async () => {
+        const contents = await readFile(join(profile, 'DevToolsActivePort'), 'ascii')
+            .catch(error => { if (error.code !== 'ENOENT') throw error; });
+        const candidate = contents?.split('\n')[0];
+        return /^[1-9][0-9]{0,4}$/.test(candidate) && candidate;
+    }, 'Chromium debugger readiness');
+    const tabs = await (await fetch('http://127.0.0.1:' + port + '/json/list',
+        {signal: AbortSignal.timeout(3000)})).json();
+    const debuggerUrl = new URL(tabs.find(tab => tab.type === 'page').webSocketDebuggerUrl);
+    assert.equal(debuggerUrl.origin, 'ws://127.0.0.1:' + port);
+    ws = new WebSocket(debuggerUrl);
+    await Promise.race([once(ws, 'open'), delay(5000, undefined, {ref: false}).then(() => {
+        throw Error('Timed out opening the Chromium debugger');
+    })]);
+    let counter = 0;
+    const pending = new Map();
+    ws.addEventListener('message', event => {
+        const message = JSON.parse(event.data);
+        pending.get(message.id)?.(message);
+    });
+    async function cdp(method, params) {
+        const id = ++counter;
+        try {
+            const response = await Promise.race([
+                new Promise(resolve => {
+                    pending.set(id, resolve);
+                    ws.send(JSON.stringify({id, method, params}));
+                }),
+                delay(4000, undefined, {ref: false}).then(() => { throw Error('Debugger timeout'); }),
+            ]);
+            if (response.error) throw Error(response.error.message);
+            return response.result;
+        } finally {
+            pending.delete(id);
+        }
+    }
+    async function evalPage(expression) {
+        const result = await cdp('Runtime.evaluate', {expression, returnByValue: true});
+        if (result.exceptionDetails) throw Error(result.exceptionDetails.text);
+        return result.result.value;
+    }
+    const element = id => 'document.getElementById(' + JSON.stringify(id) + ')';
+    const text = id => element(id) + '?.textContent';
+    const expect = (predicate, label) => until(() => evalPage(predicate), label);
+    const click = id => evalPage(element(id) + '.click()');
+    await cdp('Page.navigate', {url: base + '/console'});
+    await expect(text('population') + " === 'Agents 1 à 25 sur 250'", 'first page');
+    assert.deepEqual(await readFile(path), before, 'loading the page must not write');
+    await click('next');
+    await expect(text('population') + " === 'Agents 26 à 50 sur 250'", 'next page');
+    await click('prev');
+    await expect(text('population') + " === 'Agents 1 à 25 sur 250'", 'return to first page');
+    const initialAgent = await evalPage("document.querySelector('#agents td:nth-child(2)').textContent");
+    await evalPage(element('speed') + ".value = '8'");
+    await click('apply-speed');
+    await expect(text('rate') + " === '×8' && !" + element('pause') + '.disabled', 'apply speed');
+    await click('pause');
+    await expect(text('state') + " === 'En pause' && !" + element('resume') + '.disabled', 'pause');
+    assert(await evalPage(element('advance') + '.disabled'));
+    assert.equal(await evalPage(text('tick')), '0');
+    await click('resume');
+    await expect(text('state') + " === 'En marche' && !" + element('advance') + '.disabled', 'resume');
+    await click('advance');
+    await expect(text('tick') + " === '1' && !" + element('advance') + '.disabled', 'advance');
+    const finalAgent = await evalPage("document.querySelector('#agents td:nth-child(2)').textContent");
+    assert.notEqual(finalAgent, initialAgent);
+    const after = await readFile(path);
+    await cdp('Page.reload', {});
+    await expect(text('tick') + " === '1' && " + text('rate') + " === '×8'", 'read persisted controls');
+    assert.deepEqual(await readFile(path), after, 'reload must not write');
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent}));
+} finally {
+    await stop();
+}

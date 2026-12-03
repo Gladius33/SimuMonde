@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cDzzKNpC4Ewm/LqaSw0jSpq+8PtNxZ9gQAQA/DawC5g='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SimuMonde · Navigation locale</title>
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0 auto; padding: 1rem; max-width: 48rem; }
+h1 { font-size: 1.65rem; }
+fieldset { margin: 1rem 0; border-radius: .45rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+button, select { font: inherit; min-height: 2.5rem; padding: .3rem .6rem; }
+dl { display: grid; grid-template-columns: max-content auto; gap: .3rem 1rem; }
+dd { margin: 0; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; text-align: left; border-collapse: collapse; }
+th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: nowrap; }
+#message { min-height: 1.5em; }
+#message[data-error="true"] { font-weight: bold; }
+</style>
+<main>
+<h1>SimuMonde · Navigation locale</h1>
+<p>Les commandes modifient la session ouverte. L’horloge ne tourne pas automatiquement.</p>
+<dl>
+<dt>État</dt><dd id="state">Chargement…</dd>
+<dt>Pas simulé</dt><dd id="tick">—</dd>
+<dt>Temps simulé</dt><dd id="time">—</dd>
+<dt>Temps en attente</dt><dd id="debt">—</dd>
+<dt>Vitesse</dt><dd id="rate">—</dd>
+</dl>
+<fieldset>
+<legend>Commandes de la session</legend>
+<div class="controls">
+<label>Vitesse <select id="speed" disabled><option value="1">×1</option><option value="2">×2</option><option value="4">×4</option><option value="8">×8</option></select></label>
+<button id="apply-speed" disabled>Appliquer</button>
+<button id="pause" disabled>Mettre en pause</button>
+<button id="resume" disabled>Reprendre</button>
+<button id="advance" disabled>Avancer (100 ms)</button>
+<button id="retry" hidden>Réessayer la commande</button>
+<button id="refresh" disabled>Actualiser</button>
+</div>
+<p id="message" role="status" aria-live="polite"></p>
+</fieldset>
+<section aria-labelledby="agents-heading">
+<h2 id="agents-heading">Agents</h2>
+<p id="population">—</p>
+<div class="controls">
+<button id="prev" disabled>Précédents</button>
+<button id="next" disabled>Suivants</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">ID</th><th scope="col">X</th><th scope="col">Y</th><th scope="col">Déplacement</th></tr></thead>
+<tbody id="agents"></tbody>
+</table>
+</div>
+</section>
+</main>
+<script>
+(() => {
+    'use strict';
+    const node = id => document.getElementById(id);
+    const pageSize = 25;
+    const number = new Intl.NumberFormat('fr', {maximumFractionDigits: 3});
+    let status, page, pending, busy = false;
+
+    async function read(path) {
+        const response = await fetch(path, {cache: 'no-store', signal: AbortSignal.timeout(6000)});
+        if (!response.ok) throw Error('Lecture impossible (HTTP ' + response.status + ').');
+        return response.json();
+    }
+
+    function controls() {
+        const unavailable = busy || !status || Boolean(pending);
+        node('speed').disabled = unavailable;
+        node('apply-speed').disabled = unavailable;
+        node('pause').disabled = unavailable || status.paused;
+        node('resume').disabled = unavailable || !status.paused;
+        node('advance').disabled = unavailable || status.paused;
+        node('refresh').disabled = busy;
+        node('prev').disabled = busy || !page || page.first_id === 1;
+        node('next').disabled = busy || !page || page.next_id === null;
+        node('retry').hidden = !pending;
+        node('retry').disabled = busy;
+    }
+
+    function message(text, error = false) {
+        node('message').textContent = text;
+        node('message').dataset.error = String(error);
+    }
+
+    async function refresh(first = page?.first_id ?? 1) {
+        let clock, agents;
+        for (let attempt = 0; attempt < 3; attempt++) {
+            clock = await read('/pause');
+            agents = await read('/agents/' + first + '/' + pageSize);
+            if (clock.world_tick === agents.world_tick) break;
+            if (attempt === 2) throw Error('Le monde change. Actualisez pour réessayer.');
+        }
+        status = clock;
+        page = agents;
+        node('state').textContent = clock.paused ? 'En pause' : 'En marche';
+        node('tick').textContent = String(clock.world_tick);
+        node('time').textContent = number.format(clock.sim_time_s) + ' s';
+        node('debt').textContent = number.format(clock.debt_ms) + ' ms';
+        node('rate').textContent = '×' + clock.speed;
+        node('speed').value = String(clock.speed);
+        node('population').textContent = 'Agents ' + agents.first_id + ' à ' +
+            (agents.first_id + agents.agents.length - 1) + ' sur ' + agents.population;
+        node('agents').replaceChildren(...agents.agents.map(agent => {
+            const row = document.createElement('tr');
+            const movement = agent.moving ? 'En mouvement' : agent.at_goal ? 'Arrivé' : 'À l’arrêt';
+            for (const value of [agent.id, number.format(agent.x), number.format(agent.y), movement]) {
+                const cell = document.createElement('td');
+                cell.textContent = String(value);
+                row.append(cell);
+            }
+            return row;
+        }));
+    }
+
+    async function run(action) {
+        if (busy) return;
+        busy = true;
+        controls();
+        try {
+            await action();
+        } catch (error) {
+            message(String(error.message), true);
+        } finally {
+            busy = false;
+            controls();
+        }
+    }
+
+    async function submit() {
+        if (!pending) return;
+        const request = pending;
+        const response = await fetch(request.path, {method: 'POST',
+            headers: {'Content-Type': 'application/vnd.simumonde.' + request.type + '-command'},
+            body: request.body, signal: AbortSignal.timeout(6000)});
+        if (!response.ok) {
+            if (response.status < 500) pending = undefined;
+            throw Error('Commande refusée (HTTP ' + response.status + ').');
+        }
+        await response.json();
+        pending = undefined;
+        message('Commande enregistrée.');
+        await refresh();
+    }
+
+    function command(path, type, value) {
+        return run(async () => {
+            if (pending) return;
+            const key = crypto.randomUUID();
+            pending = {path, type, body: value === undefined ? key : key + ' ' + value};
+            message('');
+            await submit();
+        });
+    }
+
+    node('apply-speed').addEventListener('click', () => command('/speed', 'speed', node('speed').value));
+    node('pause').addEventListener('click', () => command('/pause', 'pause'));
+    node('resume').addEventListener('click', () => command('/resume', 'pause'));
+    node('advance').addEventListener('click', () => command('/advance', 'navigation', 100));
+    node('retry').addEventListener('click', () => run(submit));
+    node('refresh').addEventListener('click', () => run(() => refresh()));
+    node('prev').addEventListener('click', () => run(() => refresh(Math.max(1, page.first_id - pageSize))));
+    node('next').addEventListener('click', () => run(() => refresh(page.next_id)));
+    run(() => refresh());
+})();
+</script>
+</html>

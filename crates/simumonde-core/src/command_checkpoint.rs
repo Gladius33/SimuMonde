@@ -1,7 +1,7 @@
 //! Single-file checkpoints of command state and receipts. This is native
 //! persistence, not legacy world interchange or a power-loss-safe journal.
 use crate::command_receipts::{CommandReceipts, RECEIPT_SNAPSHOT_LIMIT, ReceiptSnapshotError};
-use std::fs::{File, OpenOptions, remove_file, rename};
+use std::fs::{File, OpenOptions, hard_link, remove_file, rename};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -49,17 +49,30 @@ pub fn save(
     state: &[u8],
     receipts: &CommandReceipts<Vec<u8>>,
 ) -> Result<(), CheckpointError> {
+    publish(path, state, receipts, Publication::Replace)
+}
+
+#[derive(Clone, Copy)]
+enum Publication {
+    Replace,
+    Create,
+}
+
+fn publish(
+    path: &Path,
+    state: &[u8],
+    receipts: &CommandReceipts<Vec<u8>>,
+    publication: Publication,
+) -> Result<(), CheckpointError> {
     if state.len() > STATE_LIMIT {
         return Err(CheckpointError::TooLarge);
     }
     let encoded = receipts.encode_v1().map_err(CheckpointError::Receipts)?;
-    if path.file_name().is_none() {
-        return Err(CheckpointError::InvalidPath);
-    }
+    let destination = path.file_name().ok_or(CheckpointError::InvalidPath)?;
     let parent = path.parent().ok_or(CheckpointError::InvalidPath)?;
     let state_len = (state.len() as u32).to_le_bytes();
     let checksum = crc32(&[MAGIC_V2, &state_len, state, &encoded]).to_le_bytes();
-    let (temporary, mut file) = temporary_file(parent)?;
+    let (temporary, mut file) = temporary_file(parent, destination)?;
     let staged = (|| {
         file.write_all(MAGIC_V2)?;
         file.write_all(&state_len)?;
@@ -69,17 +82,31 @@ pub fn save(
         file.sync_all()
     })();
     drop(file);
-    let result = staged.and_then(|()| rename(&temporary, path));
-    if result.is_err() {
+    let result = staged.and_then(|()| match publication {
+        Publication::Replace => rename(&temporary, path),
+        Publication::Create => hard_link(&temporary, path),
+    });
+    if result.is_err() || matches!(publication, Publication::Create) {
+        // After a successful link, failure to remove the staging alias is
+        // not an initialization error: the complete destination already exists.
         let _ = remove_file(&temporary);
     }
     result.map_err(CheckpointError::Io)
 }
 
-fn temporary_file(parent: &Path) -> io::Result<(PathBuf, File)> {
+fn temporary_file(parent: &Path, destination: &std::ffi::OsStr) -> io::Result<(PathBuf, File)> {
     for _ in 0..64 {
         let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);
-        let path = parent.join(format!(".simumonde-stage-{}-{id}", std::process::id()));
+        let filename = format!(".simumonde-stage-{}-{id}", std::process::id());
+        // The staging name must never be the publication target itself,
+        // including the ASCII case aliases of a case-insensitive filesystem.
+        if destination
+            .to_str()
+            .is_some_and(|s| s.eq_ignore_ascii_case(&filename))
+        {
+            continue;
+        }
+        let path = parent.join(filename);
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(file) => return Ok((path, file)),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
@@ -181,6 +208,23 @@ pub struct CommandSession {
 }
 
 impl CommandSession {
+    /// Atomically create a new V2 checkpoint with no previous receipts.
+    /// The fully written, synced stage is linked into place without replacing
+    /// any existing destination, even if its contents are invalid.
+    ///
+    /// Requires a private directory on a local filesystem supporting hard
+    /// links. It does not lock writers, sync directory metadata, or qualify
+    /// recovery after loss of power.
+    pub fn create(path: &Path, state: Vec<u8>) -> Result<Self, CheckpointError> {
+        let path = std::path::absolute(path)?;
+        let receipts = CommandReceipts::default();
+        publish(&path, &state, &receipts, Publication::Create)?;
+        Ok(Self {
+            path,
+            checkpoint: CommandCheckpoint { state, receipts },
+        })
+    }
+
     /// Open an existing checkpoint. A missing or corrupt file is an error,
     /// never an instruction to silently reset the simulation.
     pub fn open(path: &Path) -> Result<Self, CheckpointError> {

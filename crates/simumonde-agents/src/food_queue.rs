@@ -966,3 +966,94 @@ impl FoodMarket {
         )
     }
 }
+
+/// Inputs to the native payroll-first procurement cycle for one market.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MarketCashCycle {
+    pub branch: MarketBranch,
+    pub open: bool,
+    pub connected: bool,
+}
+
+/// The debtor owns payroll history, but its cash and ledger sequence must agree
+/// with the market before a cycle and are synchronized again upon success.
+pub struct MarketPayroll<'a> {
+    pub debtor: &'a mut crate::wage::claim_index::PayrollSettlement,
+    pub claims: &'a mut crate::wage::claim_index::ClaimIndex,
+    pub wallets: &'a mut [u16],
+    pub assignments: &'a [Option<crate::wage::Firm>],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MarketCashReport {
+    pub wages: u64,
+    pub procurement: RestockReport,
+}
+
+impl FoodMarket {
+    /// Settle indexed wage arrears first, then protect the remaining reserve
+    /// during procurement. A closed market can still pay arrears, unless
+    /// liquidating; its supplies are never restocked while closed.
+    /// No balances, claims or stock are published unless both phases succeed.
+    pub fn payroll_cash_cycle(
+        &mut self,
+        supplier: &mut WholesaleSupplier,
+        cycle: MarketCashCycle,
+        payroll: MarketPayroll<'_>,
+    ) -> Result<MarketCashReport, FoodError> {
+        use crate::wage::claim_index::ClaimIndex;
+        let MarketPayroll {
+            debtor,
+            claims,
+            wallets,
+            assignments,
+        } = payroll;
+        if debtor.firm != cycle.branch.firm()
+            || debtor.account.cash != self.cash
+            || debtor.account.ledger_seq != self.ledger_seq
+            || assignments.len() != wallets.len()
+        {
+            return Err(FoodError);
+        }
+
+        // Verify that the payroll owner and wallet column use the same
+        // population before staging from its sparse snapshot.
+        let mut next_claims = ClaimIndex::new(wallets.len()).map_err(|_| FoodError)?;
+        claims.reserves(assignments).map_err(|_| FoodError)?;
+        next_claims
+            .restore(&claims.snapshot().collect::<Vec<_>>())
+            .map_err(|_| FoodError)?;
+        let mut next_debtor = *debtor;
+        let mut next_wallets = wallets.to_vec();
+        let wages = next_claims
+            .settle(
+                debtor.firm,
+                &mut next_debtor.account,
+                &mut next_wallets,
+                debtor.liquidating,
+            )
+            .map_err(|_| FoodError)?;
+        let reserve = next_claims.reserves(assignments).map_err(|_| FoodError)?;
+
+        let mut next_market = *self;
+        let mut next_supplier = *supplier;
+        next_market.cash = next_debtor.account.cash;
+        next_market.ledger_seq = next_debtor.account.ledger_seq;
+        let procurement = next_market.restock_from_payroll(
+            &mut next_supplier,
+            &reserve,
+            cycle.branch,
+            cycle.open && !debtor.liquidating,
+            cycle.connected,
+        )?;
+        next_debtor.account.cash = next_market.cash;
+        next_debtor.account.ledger_seq = next_market.ledger_seq;
+
+        *self = next_market;
+        *supplier = next_supplier;
+        *debtor = next_debtor;
+        *claims = next_claims;
+        wallets.copy_from_slice(&next_wallets);
+        Ok(MarketCashReport { wages, procurement })
+    }
+}

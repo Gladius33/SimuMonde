@@ -18,6 +18,7 @@ REFERENCE = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 MAX_ARCHIVE_BYTES = 2 * 1024 * 1024
 PREFIX = "SimuMonde-v0.4.126/"
 CATALOG = Path(__file__).resolve().parents[1] / "docs" / "legacy-interface-catalog.tsv"
+CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 NODE = r"""
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -28,44 +29,137 @@ const service = await createSimulationBackend({
 });
 const base = new URL(service.url);
 assert.equal(base.hostname, '127.0.0.1');
-const request = (path, init = {}) =>
-  fetch(new URL(path, base), { ...init, redirect: 'error', signal: AbortSignal.timeout(3000) });
+const request = (path, init = {}) => {
+  const target = new URL(path, base);
+  assert.equal(target.origin, base.origin);
+  return fetch(target, { ...init, redirect: 'error', signal: AbortSignal.timeout(3000) });
+};
 const auth = { authorization: `Bearer ${service.token}` };
 const routes = [...new Set([...source.matchAll(/url\.pathname===['"](\/api\/v1\/[a-z-]+)['"]/g)]
   .map(match => match[1]))].sort();
 const posts = ['/api/v1/save', '/api/v1/command'];
 const rows = [];
+const contracts = [];
+const suffix = name => '/api/v1/' + name;
+const safeReads = {
+  admissions: ['?threshold=12', '?threshold=-1', 'buildings'],
+  ledger: ['', '', 'entries'],
+  'liquidation-inventory': ['', '', 'firms'],
+  'liquidation-losses': ['?firm=1', '', ''],
+  'liquidation-plan': ['?firm=1', '?firm=0', ''],
+  'market-accounts': ['', '', 'accounts'],
+  mods: ['', '', ''],
+  'payroll-solvency': ['', '', 'firms'],
+  places: ['', '', 'places'],
+  render: ['?limit=2', '?limit=0', 'entities'],
+  'render-stream': ['?limit=4', '?base=0', ''],
+  schema: ['', '', 'idempotency,renderAdapters,economicDurability'],
+  snapshot: ['?limit=2', '', 'agents,runtime'],
+  status: ['', '', 'runtime'],
+  'wage-arrears': ['', '', 'claims'],
+};
+const staticReads = new Map([...source.matchAll(/if\(url\.pathname==='(\/api\/v1\/[a-z-]+)'\)/g)]
+  .map((match, index, matches) => [
+    match[1], source.substring(match.index, matches[index + 1]?.index ?? source.length),
+  ]));
+const names = values => [...new Set(values)].sort().join(',') || '-';
+const type = value => value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+const shape = object => {
+  assert(object !== null && type(object) === 'object');
+  return Object.keys(object).sort().map(key => {
+    assert.match(key, /^[A-Za-z][A-Za-z0-9_]*$/);
+    return key + ':' + type(object[key]);
+  }).join(',');
+};
+const sample = (object, key) => {
+  const value = object[key];
+  if (Array.isArray(value)) {
+    if (!value.length) return 'empty';
+    const structures = new Set(value.map(x => type(x) === 'object' ? shape(x) : type(x)));
+    return [...structures].sort().join("/");
+  }
+  return shape(value);
+};
+const json = async (response, status) => {
+  assert.equal(response.status, status);
+  assert.match(response.headers.get('content-type'), /^application\/json(?:;|$)/);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  const data = await response.json();
+  assert.equal(type(data), 'object');
+  return data;
+};
 const collect = (category, keys) => keys.forEach(key => rows.push([category, key]));
 try {
-  assert(posts.every(route => routes.includes(route)));
-  for (const route of routes.filter(route => !posts.includes(route))) {
-    const query = route.startsWith('/api/v1/liquidation-') ? '?firm=1' : '';
-    const response = await request(route + query);
-    assert.equal(response.status, 200);
-    assert.match(response.headers.get('content-type'), /^application\/json(?:;|$)/);
-    const data = await response.json();
-    if (route === '/api/v1/schema') {
-      assert.equal(data.version, 1);
-      assert.equal(data.idempotency.requiresPersistence, true);
-      assert.equal(data.idempotency.header, 'Idempotency-Key');
-      assert(data.idempotency.commands.every(command => data.commands.includes(command)));
-      collect('command', data.commands);
-      collect('durable_command', data.idempotency.commands);
+  assert.deepEqual([...Object.keys(safeReads).map(suffix), ...posts].sort(), routes);
+  for (const [name, [query, badQuery, nested]] of Object.entries(safeReads)) {
+    const route = suffix(name);
+    const body = await json(await request(route + query), 200);
+    const queries = names([...staticReads.get(route).matchAll(/url\.searchParams\.get\('([a-z]+)'\)/g)]
+      .map(match => match[1]));
+    let success = shape(body);
+    for (const key of nested ? nested.split(',') : []) success += '|' + key + '=' + sample(body, key);
+    let evidence = 'live-200';
+    if (badQuery) {
+      const bad = await json(await request(route + badQuery), 400);
+      assert.equal(typeof bad.error, 'string');
+      evidence += '|400=' + shape(bad);
     }
+    if (name === 'schema') {
+      assert.equal(body.version, 1);
+      assert.equal(body.idempotency.requiresPersistence, true);
+      assert.equal(body.idempotency.header, 'Idempotency-Key');
+      assert(body.idempotency.commands.every(command => body.commands.includes(command)));
+      collect('command', body.commands);
+      collect('durable_command', body.idempotency.commands);
+      const commandSource = staticReads.get('/api/v1/command');
+      assert.match(commandSource, /const response=\{ok:true,result,tick:world\.tickCount,time:world\.time\}/);
+      const dispatch = [...commandSource
+        .matchAll(/case '([A-Za-z]+)':([\s\S]*?)(?=case '|\n    }\n    const response=)/g)];
+      assert.deepEqual(dispatch.map(row => row[1]).sort(), [...body.commands].sort());
+      for (const [, command, branch] of dispatch) {
+        const members = names(['type', ...[...branch.matchAll(/\bmsg\.([A-Za-z]+)\b/g)]
+          .map(match => match[1])]);
+        contracts.push(['command', command, members,
+          command === 'pause' ? 'ok:boolean,result:boolean,tick:number,time:number' :
+            'ok:boolean,result:command-result,tick:number,time:number',
+          command === 'pause' ? 'live-synthetic' :
+            body.idempotency.commands.includes(command) ? 'schema-durable-not-executed' : 'schema-not-executed']);
+      }
+    }
+    if (name === 'snapshot') assert.equal(body.agents.ids.length, 2);
+    if (name === 'render') assert.equal(body.entities.length, 2);
+    if (name === 'admissions') assert.equal(body.threshold, 12);
+    if (name === 'render-stream') {
+      assert.equal(body.full.entities.length, 3);
+      const next = await json(await request(route + '?limit=4&base=' + body.full.revision), 200);
+      assert.equal(next.baseRevision, body.full.revision);
+      assert(next.revision > next.baseRevision);
+      assert.deepEqual(next.upsert, []);
+      assert.deepEqual(next.remove, []);
+      assert.deepEqual(next.order, body.full.entities.map(item => item.id));
+      success += '|full=' + shape(body.full) + '|delta=' + shape(next);
+      evidence += '|live-delta';
+    }
+    contracts.push(['http', 'GET ' + route, queries, success, evidence]);
     collect('http', [`GET ${route}`]);
   }
+  const rejected = new Map();
   for (const route of posts) {
-    const response = await request(route, { method: 'POST' });
-    assert.equal(response.status, 401);
-    await response.body.cancel();
+    const body = await json(await request(route, { method: 'POST' }), 401);
+    assert.equal(typeof body.error, 'string');
+    rejected.set(route, 'live-200|401=' + shape(body));
     collect('http', [`POST ${route}`]);
   }
   const save = async mode => {
     const response = await request('/api/v1/save', { method: 'POST', headers: auth });
-    assert.equal(response.status, 200);
-    assert.equal((await response.json()).mode, mode);
+    const data = await json(response, 200);
+    assert.equal(data.mode, mode);
+    assert.equal(data.persisted, true);
+    assert(data.bytes > 0);
+    return shape(data);
   };
-  await save('checkpoint');
+  const saveShape = await save('checkpoint');
   const checkpoint = async () => JSON.parse(await readFile('synthetic.json', 'utf8'));
   const central = await checkpoint();
   assert.equal(central.v, 3);
@@ -86,9 +180,15 @@ try {
     method: 'POST', headers: { ...auth, 'content-type': 'application/json' },
     body: JSON.stringify({ type: 'pause' })
   });
-  assert.equal(response.status, 200);
-  assert.equal((await response.json()).ok, true);
-  await save('delta');
+  const paused = await json(response, 200);
+  assert.equal(paused.ok, true);
+  assert.equal(paused.result, true);
+  assert.equal(paused.tick, 0);
+  assert.equal((await save('delta')), saveShape);
+  contracts.push(['http', 'POST /api/v1/save', '-', saveShape,
+    rejected.get('/api/v1/save') + '|live-checkpoint-and-delta']);
+  contracts.push(['http', 'POST /api/v1/command', 'type,dispatch-members', shape(paused),
+    rejected.get('/api/v1/command') + '|live-synthetic-pause']);
   const journal = (await readFile('synthetic.json.journal', 'utf8')).trimEnd();
   assert(!journal.includes('\n'));
   const entry = JSON.parse(journal);
@@ -99,7 +199,7 @@ try {
 } finally {
   await service.close();
 }
-process.stdout.write(JSON.stringify(rows));
+process.stdout.write(JSON.stringify({ rows, contracts }));
 """
 
 
@@ -121,6 +221,30 @@ def catalog(path):
             if (category, name) in rows:
                 raise ValueError(f"duplicate catalog row {reader.line_num}")
             rows[category, name] = disposition
+        return rows
+
+
+def contract_matrix(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        text = stream.read(65_537)
+        if len(text) > 65_536:
+            raise ValueError("legacy HTTP contract matrix exceeds its read bound")
+        reader = csv.reader(io.StringIO(text, newline=""), delimiter="\t")
+        if next(reader, None) != ["category", "name", "disposition", "request", "response", "evidence"]:
+            raise ValueError("invalid legacy HTTP contract header")
+        rows = {}
+        for row in reader:
+            if len(row) != 6:
+                raise ValueError(f"invalid legacy HTTP contract row {reader.line_num}")
+            category, name, disposition, request, response, evidence = row
+            if (category not in {"http", "command"}
+                    or not re.fullmatch(r"[A-Za-z0-9_ /-]{1,60}", name)
+                    or disposition not in {"different", "unsupported"}
+                    or any(not re.fullmatch(r"[A-Za-z0-9_,:|=/-]{1,2500}", text)
+                           for text in (request, response, evidence))
+                    or (category, name) in rows):
+                raise ValueError(f"invalid legacy HTTP contract row {reader.line_num}")
+            rows[category, name] = (disposition, request, response, evidence)
         return rows
 
 
@@ -156,31 +280,49 @@ def observe(path, node):
         )
         if result.returncode or len(result.stdout) > 32768:
             raise ValueError("historical runtime probe failed (Node.js 24 and loopback required)")
-        rows = [tuple(row) for row in json.loads(result.stdout)]
+        report = json.loads(result.stdout)
+        rows = [tuple(row) for row in report["rows"]]
         if len(set(rows)) != len(rows):
             raise ValueError("historical runtime reported duplicate inventory keys")
-        return set(rows)
+        return set(rows), report["contracts"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--catalog", type=Path, default=CATALOG)
+    parser.add_argument("--contracts", type=Path, default=CONTRACTS)
     parser.add_argument("--node", default="node", help="Node.js 24 executable")
     args = parser.parse_args()
     try:
         expected = catalog(args.catalog)
-        observed = observe(args.archive, args.node)
+        matrix = contract_matrix(args.contracts)
+        observed, contracts = observe(args.archive, args.node)
         missing = sorted(observed - expected.keys())
         extra = sorted(expected.keys() - observed)
         if missing or extra:
             print(json.dumps({"missing_decisions": missing, "unobserved_decisions": extra}),
                   file=sys.stderr)
             return 2
+        live = {(category, name): tuple(details) for category, name, *details in contracts}
+        required = {key for key in expected if key[0] in {"http", "command"}}
+        if len(live) != len(contracts) or live.keys() != required:
+            raise ValueError("historical runtime probe has incomplete or duplicate HTTP evidence")
+        contract_drift = sorted(key for key in required | matrix.keys()
+                                if key not in live or key not in matrix
+                                or matrix[key] != (expected[key], *live[key]))
+        if contract_drift:
+            print(json.dumps({"contract_drift": contract_drift}), file=sys.stderr)
+            return 2
         counts = {category: sum(1 for c, _ in observed if c == category)
                   for category in sorted({c for c, _ in observed})}
+        live_commands = sum(1 for (category, _), details in live.items()
+                            if category == "command" and details[-1] == "live-synthetic")
         print(json.dumps({"status": "catalog_matches", "reference": "v0.4.126",
-                          "counts": counts, "rust_behavior_verified": False}, sort_keys=True))
+                          "counts": counts,
+                          "contracts": {"http": counts["http"], "commands": counts["command"],
+                                        "live_commands": live_commands},
+                          "rust_behavior_verified": False}, sort_keys=True))
         return 0
     except (OSError, ValueError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:
         print(f"legacy interface audit: {error}", file=sys.stderr)

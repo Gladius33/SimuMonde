@@ -14,6 +14,35 @@ use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
 use std::path::Path;
 
 const MAGIC: &[u8; 8] = b"SMNSES01";
+const SPEED_STATE_MAGIC: &[u8; 8] = b"SMNSES02";
+const SPEED_COMMAND: &[u8; 8] = b"SMNSPD01";
+
+/// The four choices exposed by the historical speed selector.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(u8)]
+pub enum NavigationSpeed {
+    #[default]
+    Normal = 1,
+    Double = 2,
+    Quadruple = 4,
+    Octuple = 8,
+}
+
+impl NavigationSpeed {
+    pub fn from_multiplier(value: u8) -> Option<Self> {
+        match value {
+            1 => Some(Self::Normal),
+            2 => Some(Self::Double),
+            4 => Some(Self::Quadruple),
+            8 => Some(Self::Octuple),
+            _ => None,
+        }
+    }
+
+    pub const fn multiplier(self) -> u8 {
+        self as u8
+    }
+}
 /// Largest population supported by an authoritative navigation session.
 pub const MAX_POPULATION: u16 = 1024;
 const MAX_PLACES: usize = 1024;
@@ -27,6 +56,7 @@ pub struct NavigationSetup {
 }
 
 pub struct NavigationStatus {
+    pub speed: NavigationSpeed,
     pub clock: Counters,
     pub frame: ObservationFrame,
 }
@@ -78,7 +108,7 @@ impl NavigationSession {
                 .set_goal(slot, goal)
                 .map_err(NavigationSessionError::World)?;
         }
-        let state = encode(&setup, &world, Counters::default())?;
+        let state = encode(&setup, &world, Counters::default(), NavigationSpeed::Normal)?;
         let session =
             CommandSession::create(path, state).map_err(NavigationSessionError::Checkpoint)?;
         Ok(Self { setup, session })
@@ -92,8 +122,9 @@ impl NavigationSession {
     }
 
     pub fn status(&self) -> Result<NavigationStatus, NavigationSessionError> {
-        let (world, clock) = decode(&self.setup, self.session.state())?;
+        let (world, clock, speed) = decode(&self.setup, self.session.state())?;
         Ok(NavigationStatus {
+            speed,
             clock,
             frame: observe_mobility(&world),
         })
@@ -114,14 +145,14 @@ impl NavigationSession {
         digest[..8].copy_from_slice(MAGIC);
         digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
         let reply = self.session.submit(key, digest, |bytes| {
-            let (mut world, saved) = decode(&self.setup, bytes)?;
+            let (mut world, saved, speed) = decode(&self.setup, bytes)?;
             let config = Config::default();
             let forecast = restored_scheduler(saved)?
                 .preview(f64::from(elapsed_ms), false)
                 .map_err(NavigationSessionError::Clock)?;
             for _ in 0..forecast.batch {
                 world
-                    .step(config.tick_ms / 1000.0, 1.0)
+                    .step(config.tick_ms / 1000.0, f64::from(speed.multiplier()))
                     .map_err(NavigationSessionError::World)?;
             }
             if world.tick() != forecast.counters.ticks {
@@ -130,12 +161,42 @@ impl NavigationSession {
             let mut answer = Vec::with_capacity(12);
             answer.extend_from_slice(&forecast.batch.to_le_bytes());
             answer.extend_from_slice(&world.tick().to_le_bytes());
-            *bytes = encode(&self.setup, &world, forecast.counters)?;
+            *bytes = encode(&self.setup, &world, forecast.counters, speed)?;
             Ok(answer)
         })?;
         match reply {
             CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(parse_reply(&bytes)?)),
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(parse_reply(&bytes)?)),
+        }
+    }
+    /// Change the simulation rate without consuming time or scheduler debt.
+    /// Replaying an old key returns its original rate without changing the
+    /// active rate. Advances retain their original elapsed-input identity:
+    /// replaying an advance after a speed change never reruns it.
+    pub fn set_speed(
+        &mut self,
+        key: &str,
+        new_speed: NavigationSpeed,
+    ) -> Result<CommandOutcome<NavigationSpeed>, AdvanceError> {
+        let multiplier = new_speed.multiplier();
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(SPEED_COMMAND);
+        digest[8] = multiplier;
+        let result = self.session.submit(key, digest, |bytes| {
+            let (world, counters, _) = decode(&self.setup, bytes)?;
+            *bytes = encode(&self.setup, &world, counters, new_speed)?;
+            Ok(vec![multiplier])
+        })?;
+        fn read(bytes: &[u8]) -> Result<NavigationSpeed, AdvanceError> {
+            let [value] = bytes else {
+                return Err(CommandError::Apply(NavigationSessionError::InvalidState));
+            };
+            NavigationSpeed::from_multiplier(*value)
+                .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))
+        }
+        match result {
+            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(read(&bytes)?)),
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
         }
     }
 }
@@ -178,12 +239,20 @@ fn encode(
     setup: &NavigationSetup,
     world: &MobilityWorld,
     c: Counters,
+    speed: NavigationSpeed,
 ) -> Result<Vec<u8>, NavigationSessionError> {
     let state = world
         .navigation_state_bytes()
         .map_err(NavigationSessionError::Navigation)?;
+    let multiplier = [speed.multiplier()];
+    let (magic, rate): (&[u8; 8], &[u8]) = if speed == NavigationSpeed::Normal {
+        (MAGIC, &[])
+    } else {
+        (SPEED_STATE_MAGIC, &multiplier)
+    };
     Ok([
-        MAGIC.as_slice(),
+        magic.as_slice(),
+        rate,
         &setup.population.to_le_bytes(),
         &setup.seed.to_le_bytes(),
         &c.ticks.to_le_bytes(),
@@ -200,10 +269,18 @@ fn encode(
 fn decode(
     setup: &NavigationSetup,
     bytes: &[u8],
-) -> Result<(MobilityWorld, Counters), NavigationSessionError> {
-    let mut bytes = bytes
-        .strip_prefix(MAGIC)
-        .ok_or(NavigationSessionError::InvalidState)?;
+) -> Result<(MobilityWorld, Counters, NavigationSpeed), NavigationSessionError> {
+    let (mut bytes, speed) = if let Some(payload) = bytes.strip_prefix(MAGIC) {
+        (payload, NavigationSpeed::Normal)
+    } else if let Some(mut payload) = bytes.strip_prefix(SPEED_STATE_MAGIC) {
+        let [rate] = field(&mut payload)?;
+        let speed = NavigationSpeed::from_multiplier(rate)
+            .filter(|value| *value != NavigationSpeed::Normal)
+            .ok_or(NavigationSessionError::InvalidState)?;
+        (payload, speed)
+    } else {
+        return Err(NavigationSessionError::InvalidState);
+    };
     if u16::from_le_bytes(field(&mut bytes)?) != setup.population
         || u32::from_le_bytes(field(&mut bytes)?) != setup.seed
     {
@@ -225,7 +302,7 @@ fn decode(
     if world.tick() != counters.ticks || world.navigation_checkpoint().paused {
         return Err(NavigationSessionError::InvalidState);
     }
-    Ok((world, counters))
+    Ok((world, counters, speed))
 }
 
 fn field<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], NavigationSessionError> {

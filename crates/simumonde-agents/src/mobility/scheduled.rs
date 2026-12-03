@@ -26,8 +26,9 @@ pub use visit_checkpoint::{
 mod market_visit_checkpoint;
 #[cfg(feature = "legacy-full")]
 pub use market_visit_checkpoint::{
-    HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HouseholdMarketCheckpoint, HouseholdMarketCheckpointError,
-    HouseholdMarketFileError, HouseholdMarketRow,
+    HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION,
+    HouseholdMarketCheckpoint, HouseholdMarketCheckpointError, HouseholdMarketFileError,
+    HouseholdMarketRow, HouseholdTwoMarketCheckpoint,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};

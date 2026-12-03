@@ -22,13 +22,28 @@ pub struct PayrollWorkColumns<'a> {
 /// work columns to the full shared payroll snapshot. Other debtors'
 /// separate work columns and World state are outside this format.
 pub struct PayrollWorkCheckpoint {
-    payroll: PayrollCheckpoint,
-    firm: Firm,
+    pub(crate) payroll: PayrollCheckpoint,
+    pub(crate) firm: Firm,
     credits: Vec<f32>,
     remainders: Vec<f64>,
 }
 
 impl PayrollWorkCheckpoint {
+    pub(crate) fn capture(
+        payroll: PayrollCheckpoint,
+        firm: Firm,
+        credits: Vec<f32>,
+        remainders: Vec<f64>,
+    ) -> Result<Self, WorkError> {
+        validate_work(&payroll, firm, &credits, &remainders)?;
+        Ok(Self {
+            payroll,
+            firm,
+            credits,
+            remainders,
+        })
+    }
+
     /// Stage closures and write work columns and payroll together. The
     /// caller owns the path and serializes writers. Until replacement
     /// succeeds, neither borrowed work columns nor the claim index changes.
@@ -91,7 +106,7 @@ impl PayrollWorkCheckpoint {
         Ok(())
     }
 
-    fn encode(&self) -> Result<Vec<u8>, WorkError> {
+    pub(crate) fn encode(&self) -> Result<Vec<u8>, WorkError> {
         let payroll = self.payroll.encode_v1()?;
         let mut out = Vec::with_capacity(
             MAGIC.len() + 5 + payroll.len() + self.credits.len() * WORK_ROW_BYTES,
@@ -111,7 +126,7 @@ impl PayrollWorkCheckpoint {
         Ok(out)
     }
 
-    fn decode(bytes: &[u8]) -> Result<Self, WorkError> {
+    pub(crate) fn decode(bytes: &[u8]) -> Result<Self, WorkError> {
         let mut bytes = bytes.strip_prefix(MAGIC).ok_or(WorkError)?;
         let firm = read_firm(&mut bytes)?;
         let (size, bytes) = bytes.split_first_chunk().ok_or(WorkError)?;

@@ -3,6 +3,7 @@
 mod cycle;
 mod disk;
 mod liquidation;
+mod liquidation_disk;
 mod scheduled_checkpoint;
 use super::{FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{Firm, claim_index::PayrollReserves};
@@ -11,6 +12,7 @@ pub use cycle::{
 };
 pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
 pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicResidual};
+pub use liquidation_disk::{PublicLiquidationCheckpoint, PublicLiquidationPayroll};
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;
 
 const DAY_SECONDS: u64 = 86_400;

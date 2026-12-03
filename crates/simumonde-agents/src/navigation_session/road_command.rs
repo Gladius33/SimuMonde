@@ -39,7 +39,7 @@ impl NavigationSession {
         digest[..8].copy_from_slice(ROAD_COMMAND);
         digest[8..11].copy_from_slice(&[a, b, u8::from(closed)]);
         let result = self.session.submit(key, digest, |state| {
-            let (mut world, saved) = decode(&self.setup, state)?;
+            let (mut world, saved, speed) = decode(&self.setup, state)?;
             let changed = world
                 .set_road_closed(a, b, closed)
                 .map_err(NavigationSessionError::World)?;
@@ -49,7 +49,7 @@ impl NavigationSession {
             answer.extend_from_slice(&[a, b, u8::from(closed) | (u8::from(changed.changed) << 1)]);
             answer.extend_from_slice(&count.to_le_bytes());
             answer.extend_from_slice(&world.tick().to_le_bytes());
-            *state = encode(&self.setup, &world, saved)?;
+            *state = encode(&self.setup, &world, saved, speed)?;
             Ok(answer)
         })?;
         match result {
@@ -69,7 +69,7 @@ impl NavigationSession {
         from: u8,
         to: u8,
     ) -> Result<RoadObservation, NavigationSessionError> {
-        let (world, _) = decode(&self.setup, self.session.state())?;
+        let (world, _, _) = decode(&self.setup, self.session.state())?;
         let checkpoint = world.road_closure_checkpoint();
         let mut graph = RoadNetwork::default();
         graph

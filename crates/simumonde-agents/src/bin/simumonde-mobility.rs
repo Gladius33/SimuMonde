@@ -28,14 +28,14 @@ mod demo {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, SEED, population_arg, setup};
     use simumonde_agents::mobility::MobilityWorld;
     use simumonde_agents::mobility_observation::observe_mobility;
-    use simumonde_agents::navigation_session::NavigationSession;
+    use simumonde_agents::navigation_session::{NavigationSession, NavigationSpeed};
     use simumonde_agents::road::RoadNetwork;
     use simumonde_core::command_transaction::CommandOutcome;
     use std::ffi::OsString;
     use std::io::Write;
     use std::path::Path;
 
-    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON. Append [--population N] to any session command (1..=1024, default 4); use the same N on every open.";
+    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-speed <checkpoint> <receipt-key> <1|2|4|8>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON. Append [--population N] to any session command (1..=1024, default 4); use the same N on every open.";
     const AGENTS: usize = DEFAULT_POPULATION as usize;
     const STEP: f64 = 0.125;
 
@@ -62,6 +62,7 @@ mod demo {
                 Some(
                     "session-init"
                         | "session-status"
+                        | "session-speed"
                         | "session-advance"
                         | "session-road"
                         | "session-route"
@@ -196,7 +197,28 @@ mod demo {
                     )
                     .map_err(fail)?;
                 }
-                reply.extend_from_slice(b"]}\n");
+                writeln!(reply, r#"],"speed":{}}}"#, status.speed.multiplier()).map_err(fail)?;
+            }
+            [command, path, key, rate] if command == "session-speed" => {
+                let key = key.to_str().ok_or("receipt key must be ASCII")?;
+                let rate = match rate.to_str() {
+                    Some("1") => NavigationSpeed::Normal,
+                    Some("2") => NavigationSpeed::Double,
+                    Some("4") => NavigationSpeed::Quadruple,
+                    Some("8") => NavigationSpeed::Octuple,
+                    _ => return Err("speed must be 1, 2, 4 or 8".to_owned()),
+                };
+                let mut session = NavigationSession::open(Path::new(path), setup).map_err(fail)?;
+                let (outcome, speed) = match session.set_speed(key, rate).map_err(fail)? {
+                    CommandOutcome::Applied(speed) => ("applied", speed),
+                    CommandOutcome::Replayed(speed) => ("replayed", speed),
+                };
+                writeln!(
+                    reply,
+                    r#"{{"outcome":"{outcome}","speed":{}}}"#,
+                    speed.multiplier()
+                )
+                .map_err(fail)?;
             }
             [command, path, key, elapsed] if command == "session-advance" => {
                 let key = key.to_str().ok_or("receipt key must be ASCII")?;

@@ -112,3 +112,24 @@ The first ID must exist, and the maximum page size is 64. No test-page flag
 is needed. Inspecting pages does not advance or write the checkpoint. Each
 page is a separate read; compare `world_tick` values before treating
 different pages as a single snapshot.
+
+### Changing the navigation rate
+
+Stop the single-writer server before editing the same checkpoint from the CLI.
+For a session using the default population:
+
+```sh
+simumonde-mobility session-speed navigation.bin example-speed-key-01 8
+simumonde-mobility session-status navigation.bin
+```
+
+The navigation CLI uses the historical selector's ×1, ×2, ×4 and ×8
+rates. A change commits no world ticks and keeps any real-input scheduler
+debt. On subsequent steps, including steps drawn from that debt, the active
+rate scales simulated seconds and feeds the same movement rules, including
+the near-observer travel cap. It does not change the fixed 100 ms input step
+or scheduler limits. The selected rate survives restart and road
+edits. Replaying a prior receipt returns its old result, not a second speed
+change or advance. Existing normal-rate state files and advance receipts
+remain readable. This is native navigation/clock behavior, not a claim of
+historical browser selector or whole-world parity.

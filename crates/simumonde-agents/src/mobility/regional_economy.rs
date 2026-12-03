@@ -23,6 +23,12 @@ pub use file::RegionalHouseholdFileError;
 mod farm_work;
 pub use farm_work::RegionalHouseholdWorkTick;
 
+#[path = "regional_household_scenario.rs"]
+mod scenario;
+pub use scenario::{
+    MAX_REGIONAL_SCENARIO_RESIDENTS, RegionalHouseholdScenario, RegionalHouseholdScenarioError,
+};
+
 const MAX_SAFE: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

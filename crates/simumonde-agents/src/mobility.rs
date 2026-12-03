@@ -19,8 +19,10 @@ pub use scheduled::{
     HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPaidWorkError,
     HouseholdTownPaidWorkTick, HouseholdTownPayrollError, HouseholdTownPayrollFileError,
     HouseholdTownPayrollTick, HouseholdTownWorkTick, HouseholdTwoMarketCheckpoint,
-    HouseholdWorkPeriod, RegionalHouseholdError, RegionalHouseholdFileError, RegionalHouseholdLink,
-    RegionalHouseholdTick, RegionalHouseholdWorkTick, WorkplaceFileError,
+    HouseholdWorkPeriod, MAX_REGIONAL_SCENARIO_RESIDENTS, RegionalHouseholdError,
+    RegionalHouseholdFileError, RegionalHouseholdLink, RegionalHouseholdScenario,
+    RegionalHouseholdScenarioError, RegionalHouseholdTick, RegionalHouseholdWorkTick,
+    WorkplaceFileError,
 };
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,

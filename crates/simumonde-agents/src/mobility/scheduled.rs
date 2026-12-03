@@ -55,7 +55,8 @@ pub use town_household::{
 mod regional_economy;
 #[cfg(feature = "legacy-full")]
 pub use regional_economy::{
-    RegionalHouseholdError, RegionalHouseholdFileError, RegionalHouseholdLink,
+    MAX_REGIONAL_SCENARIO_RESIDENTS, RegionalHouseholdError, RegionalHouseholdFileError,
+    RegionalHouseholdLink, RegionalHouseholdScenario, RegionalHouseholdScenarioError,
     RegionalHouseholdTick, RegionalHouseholdWorkTick,
 };
 

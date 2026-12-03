@@ -139,7 +139,7 @@ def continuation(doc, base, *, regional=False, joined=False):
         limit = uint(limit, "capacity override")
         if regional and place in ("farm", "clinic", "market", "market-east"):
             if not (joined and place == "market" and 0 < limit <= 0xffffffff):
-                raise ValueError("regional seed requires default participant capacities except positive Central joined override")
+                raise ValueError("capacityOverrides only supports a positive Central override for the joined seed")
         if not regional and limit == 0 and place in ("market", "market-east"):
             raise ValueError("East seed requires both markets open")
 
@@ -328,6 +328,60 @@ def joined_town(doc, regional):
 
 
 
+def joined_frame(document, base):
+    return joined_town(document, continuation(document, base, regional=True, joined=True))
+
+
+def diagnose_joined(source, engine):
+    stage = "source"
+    result = {
+        "schema": "simumonde-legacy-compat-v1",
+        "scope": "v0.4.126-central-joined",
+        "status": "incompatible",
+        "fresh_local_counters": True,
+        "preserves": ["regional_economy", "resident_routes", "central_admission", "central_food_fifo"],
+        "omits": ["historical_ledger_rows", "global_counter_split", "unmapped_world_state"],
+    }
+    code = 2
+    try:
+        with source.open("rb") as stream:
+            data = stream.read(MAX_JSON + 1)
+        if len(data) > MAX_JSON:
+            raise ValueError("legacy JSON exceeds 16 MiB")
+        stage = "json"
+        document = parse_save(data)
+        stage = "economic_projection"
+        base = projection(document)
+        stage = "joined_projection"
+        frame = joined_frame(document, base)
+        stage = "native_validation"
+        native = subprocess.run([engine, "check-regional-town"], input=frame,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                check=False, timeout=30)
+        if native.returncode == 0 and native.stdout == b"SMEV3-CHECK-JOINED-01\n":
+            result["status"] = "compatible"
+            code = 0
+        elif native.returncode != 1:
+            result["status"] = "unavailable"
+            result["reason"] = "native validator did not complete successfully"
+        else:
+            reason = native.stderr[:512].decode("utf-8", errors="replace").strip()
+            result["reason"] = reason.removeprefix("legacy economy import: ") or "native validation failed"
+            if result["reason"] in ("joined town import requires legacy-full",
+                                    "simumonde-legacy-economy-import requires the economy feature"):
+                result["status"] = "unavailable"
+    except (OSError, subprocess.TimeoutExpired):
+        result["status"] = "unavailable"
+        result["reason"] = "could not read source" if stage == "source" else "could not run native validator"
+    except (ValueError, KeyError, TypeError, RecursionError, struct.error) as error:
+        # Accidental invalid field shape must remain a bounded diagnostic,
+        # not a traceback. Do not copy entire source rows to stdout.
+        result["reason"] = str(error)[:256]
+    result["stage"] = stage
+    print(json.dumps(result, sort_keys=True, ensure_ascii=True, separators=(",", ":")))
+    return code
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Read a v3 JSON save and print its validated Rust economy projection; "
@@ -342,6 +396,8 @@ def main():
     modes.add_argument("--advance-east", type=Path, metavar="NEW", help="advance an East checkpoint into a new file")
     modes.add_argument("--seed-regional-town", type=Path, metavar="NEW",
                        help="seed a joined historical Central town checkpoint")
+    modes.add_argument("--check-regional-town", action="store_true",
+                       help="emit read-only scoped migration compatibility JSON")
     parser.add_argument("--known-layout", choices=("v0.4.126-central",),
                         help="confirm the original unmodified Central layout for a joined seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
@@ -356,10 +412,10 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
-    if bool(options.seed_regional or options.seed_regional_town) != options.fresh_local_counters:
-        parser.error("--fresh-local-counters is required only with a regional seed")
-    if bool(options.seed_regional_town) != bool(options.known_layout):
-        parser.error("--seed-regional-town requires --known-layout v0.4.126-central")
+    if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
+        parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
+    if bool(options.seed_regional_town or options.check_regional_town) != bool(options.known_layout):
+        parser.error("joined seed or diagnostic requires --known-layout v0.4.126-central")
     if options.advance_regional:
         if (options.at is None or not 0 <= options.at <= MAX_SAFE or options.clinic is None
                 or options.central != "open" or options.route or options.east or options.close_slot):
@@ -376,6 +432,8 @@ def main():
         parser.error("future policy options require --advance-east")
     try:
         engine = str(options.engine.resolve())
+        if options.check_regional_town:
+            return diagnose_joined(options.save, engine)
         if options.advance_regional:
             return subprocess.run(
                 [engine, "advance-regional", str(options.save), str(options.advance_regional),
@@ -398,7 +456,7 @@ def main():
                                   input=continuation(document, frame), check=False).returncode
         if options.seed_regional_town:
             return subprocess.run([engine, "seed-regional-town", str(options.seed_regional_town)],
-                                  input=joined_town(document, continuation(document, frame, regional=True, joined=True)),
+                                  input=joined_frame(document, frame),
                                   check=False).returncode
         if options.seed_regional:
             return subprocess.run([engine, "seed-regional", str(options.seed_regional)],

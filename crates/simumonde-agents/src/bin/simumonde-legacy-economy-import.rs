@@ -120,6 +120,12 @@ mod importer {
     pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         if !args.is_empty() {
+            if args[0] == "check-regional-town" {
+                #[cfg(feature = "legacy-full")]
+                return super::joined_town::check(&args);
+                #[cfg(not(feature = "legacy-full"))]
+                return Err("joined town import requires legacy-full".into());
+            }
             if args[0] == "seed-regional-town" {
                 #[cfg(feature = "legacy-full")]
                 return super::joined_town::run(&args);

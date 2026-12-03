@@ -44,7 +44,22 @@ impl RegionalHouseholdLink {
         world: &MobilityWorld,
         path: &Path,
     ) -> Result<(), RegionalHouseholdFileError> {
-        use RegionalHouseholdFileError::{Format, Link, Regional, Storage, UnsupportedWork, Visit};
+        let bytes = self.file_payload(world)?;
+        command_checkpoint::save(path, &bytes, &CommandReceipts::default())
+            .map_err(RegionalHouseholdFileError::Storage)
+    }
+
+    /// Check the exact native payload and all size/owner constraints without
+    /// opening or modifying a file. Does not check a destination filesystem.
+    pub fn validate_file_payload(
+        &self,
+        world: &MobilityWorld,
+    ) -> Result<(), RegionalHouseholdFileError> {
+        self.file_payload(world).map(drop)
+    }
+
+    fn file_payload(&self, world: &MobilityWorld) -> Result<Vec<u8>, RegionalHouseholdFileError> {
+        use RegionalHouseholdFileError::{Format, Link, Regional, UnsupportedWork, Visit};
         self.validate(world).map_err(Link)?;
         let p = world.mobility.population();
         if p.work_seconds()
@@ -122,7 +137,7 @@ impl RegionalHouseholdLink {
             put_count(&mut bytes, slot)?;
             bytes.extend_from_slice(&at.to_le_bytes());
         }
-        command_checkpoint::save(path, &bytes, &CommandReceipts::default()).map_err(Storage)
+        Ok(bytes)
     }
 
     /// Reopen into the receiving resident owner with matching IDs/layout and

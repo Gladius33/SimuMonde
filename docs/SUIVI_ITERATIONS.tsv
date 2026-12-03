@@ -5,7 +5,7 @@ M01-03	Socle	en_cours	Inventorier et vérifier les formats de sauvegarde et les 
 M01-04	Socle	en_cours	Reprendre les scénarios représentatifs depuis un vrai JSON v3 ; refuser les états non pris en charge et documenter les écarts.	https://github.com/Gladius33/SimuMonde/pull/152
 M02-01	Socle	validee	Reproduire les tirages, la cadence et les seuils de détail contrôlés avec des tests différentiels déterministes.	crates/simumonde-core/tests/reference_rng.rs;crates/simumonde-core/tests/reference_lod.rs
 M02-02	Socle	validee	Exécuter horloge, pause et reprise en mode natif sans perte de dette ni double application d’une commande retenue.	crates/simumonde-core/tests/persistent_clock_http_pause.rs;crates/simumonde-core/tests/command_checkpoint.rs
-M02-03	Socle	en_cours	Démontrer par des exécutions propres que le socle seul et chaque composant effectivement livré se compilent et tournent sans domaines non sélectionnés.	.github/workflows/rust.yml;https://github.com/Gladius33/SimuMonde/pull/156
+M02-03	Socle	validee	Démontrer par des exécutions propres que le socle seul et chaque composant effectivement livré se compilent et tournent sans domaines non sélectionnés.	docs/SOCLE_PROFILS_ISOLES.md;https://github.com/Gladius33/SimuMonde/pull/161
 M02-04	Socle	validee	Exécuter une trace causale versionnée de producteurs indépendants avec reprise, ordre stable et rejet des entrées invalides.	crates/simumonde-core/tests/causal_trace.rs;https://github.com/Gladius33/SimuMonde/pull/156
 M03-01	Socle	validee	Reproduire des trajectoires, l’évitement et les déviations de réseau documentés, sans ambiguïté dans les cas de référence.	crates/simumonde-agents/tests/reference_movement.rs;crates/simumonde-agents/tests/reference_road.rs
 M03-02	Socle	validee	Préserver les files d’admission et la capacité effective dans les contrôles d’ouverture, fermeture et restauration testés.	crates/simumonde-agents/tests/infrastructure_file.rs;crates/simumonde-agents/tests/sparse_admission_checkpoint.rs
@@ -22,10 +22,10 @@ M05-04	Socle	en_cours	Reproduire les services de population historiques et leur 
 M06-01	Socle	validee	Reprendre un scénario natif composé de façon atomique et refuser un fichier invalide sans modifier l’état courant.	https://github.com/Gladius33/SimuMonde/pull/150;https://github.com/Gladius33/SimuMonde/pull/151
 M06-02	Socle	en_cours	Disposer d’un contrat de reprise autoritaire pour tous les états historiques dans le périmètre, pas seulement la tranche Central.	https://github.com/Gladius33/SimuMonde/pull/151
 M06-03	Socle	validee	Construire un paquet Linux reproductible et jouer les scénarios natifs qu’il annonce à partir de l’archive extraite.	https://github.com/Gladius33/SimuMonde/pull/149
-M06-04	Socle	en_cours	Vérifier migration et récupération autoritaire en cas d’entrées invalides ou d’arrêt brutal ; documenter les limites et le contrat de rendu.	fixtures/reference-test-inventory-v0.4.126.tsv
+M06-04	Socle	en_cours	Vérifier migration et récupération autoritaire en cas d’entrées invalides ou d’arrêt brutal ; documenter les limites et le contrat de rendu.	fixtures/reference-test-inventory-v0.4.126.tsv;docs/native-checkpoint-recovery.md
 M07-01	Socle	en_cours	Clore chacun des 320 cas avec une preuve Rust comparable ou un écart explicitement approuvé, sans omission silencieuse.	fixtures/reference-test-inventory-v0.4.126.tsv
-M07-02	Socle	en_cours	Clore les 24 parcours navigateur historiques sur le produit Rust ou par un écart approuvé ; les succès JavaScript ne suffisent pas.	ROADMAP.md
-M07-03	Socle	en_cours	Mesurer temps CPU et RAM sur un scénario composé représentatif et documenter charge, plateforme, tolérances et budget.	https://github.com/Gladius33/SimuMonde/pull/152
+M07-02	Socle	en_cours	Clore les 24 parcours navigateur historiques sur le produit Rust ou par un écart approuvé ; les succès JavaScript ne suffisent pas.	ROADMAP.md;docs/historical-browser-case-map.md
+M07-03	Socle	validee	Mesurer temps CPU et RAM sur un scénario composé représentatif et documenter charge, plateforme, tolérances et budget.	docs/SOCLE_MESURE_CENTRAL.md;scripts/measure-foundation-central.py
 M07-04	Socle	a_faire	Clore la qualification du socle : isolation, sécurité défensive, provenance, trois OS, installation, reprise et preuve consolidée.	-
 P01-01	Médical	a_faire	Fixer le périmètre adulte fictif, les entrées/sorties, hypothèses et exclusions, avec choix et droits documentés.	-
 P01-02	Médical	a_faire	Définir un paquet Rust médical sans dépendance de domaine obligatoire et vérifier sa compilation et son exécution seules.	-

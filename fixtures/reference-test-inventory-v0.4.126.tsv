@@ -111,17 +111,17 @@ id	status	evidence	title
 110	unassessed	-	blocked stock retains claims until a buyer becomes available
 111	unassessed	-	periodic economy advances only declared liquidations
 112	unassessed	-	medical stock and wallet-blocked claims prevent premature radiation
-113	unassessed	-	final payroll rounds once per creditor and includes former workers
-114	unassessed	-	cash plan uses exact proportional allocation, wallet limits and stable ties
+113	partial	crates/simumonde-agents/tests/reference_liquidation_payroll.rs#historical_final_payroll_rounds_each_creditor_once_without_touching_other_work	final payroll rounds once per creditor and includes former workers
+114	partial	crates/simumonde-agents/tests/reference_liquidation_payroll.rs#historical_cash_plan_has_exact_ties_and_retains_wallet_blocked_cash	cash plan uses exact proportional allocation, wallet limits and stable ties
 115	unassessed	-	release requires liquidation and final payroll, preserves unpaid claims and survives reload
 116	unassessed	-	release cancels work activity and updates cached headcounts
-117	unassessed	-	closed payroll settlement conserves money, persists unpaid claims and does not duplicate fractions
-118	unassessed	-	settlement rejects open workplaces and counter overflow without mutation
+117	partial	crates/simumonde-agents/tests/reference_liquidation_payroll.rs#historical_closed_settlement_publishes_wallets_retained_debts_and_no_duplicate_fraction	closed payroll settlement conserves money, persists unpaid claims and does not duplicate fractions
+118	partial	crates/simumonde-agents/tests/reference_liquidation_payroll.rs#open_or_overflowed_settlement_is_atomic	settlement rejects open workplaces and counter overflow without mutation
 119	unassessed	-	liquidation sale conserves money and stock, protects buyer payroll and persists
 120	unassessed	-	liquidation sale rejects invalid counterparties and overflow before mutation
 121	unassessed	-	buyer payroll reserve and blocked supply route constrain sale
-122	unassessed	-	public residual distribution conserves money, persists and permits radiation
-123	unassessed	-	surplus refuses creditors, stock, active firms and overflow without mutation
+122	partial	crates/simumonde-agents/tests/reference_liquidation_surplus.rs#historical_surplus_moves_42_once_after_final_payroll	public residual distribution conserves money, persists and permits radiation
+123	partial	crates/simumonde-agents/tests/reference_liquidation_surplus.rs#refusing_an_unfinished_or_overflowing_estate_changes_nothing	surplus refuses creditors, stock, active firms and overflow without mutation
 124	unassessed	-	activation is funded once and east wages debit only the actual employer
 125	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	east wages cannot draw on other accounts or municipal treasury
 126	unassessed	-	authenticated backend activation and assignment
@@ -219,7 +219,7 @@ id	status	evidence	title
 218	partial	crates/simumonde-agents/tests/reference_fiscal_economy_cycle.rs#the_legacy_economy_collects_on_its_boundary_then_restores_operating_cash_same_day	economic cycle collects tax once and preserves operating buffer
 219	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#legacy_farm_isolation_checkpoint_and_reopened_shipment_match_reference	isolement agricole : pénurie, conservation, restauration et reprise
 220	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#alternate_route_delivers_only_surplus_and_failed_counter_changes_nothing	détour logistique et migration du compteur
-221	unassessed	-	lien symétrique borné et entraide conditionnée
+221	partial	crates/simumonde-agents/src/household.rs#v04126_household_food_purchase_commits_population_owned_columns	lien symétrique borné et entraide conditionnée
 222	partial	crates/simumonde-agents/tests/household_checkpoint.rs#historical_relation_column_roundtrip_defaults_and_rejection_match_observations	migration et validation des relations persistantes
 223	partial	crates/simumonde-agents/src/mobility/household_visit_tests.rs#read_only_preview_matches_scheduled_fallback_goal_and_archived_first_motion	choix social orienté vers le partenaire sans supplanter les urgences
 224	partial	crates/simumonde-agents/src/household.rs#case_224_actual_meeting_then_departure_changes_the_link_once	rencontre effective renforce le lien, absence de partenaire ne le renforce pas

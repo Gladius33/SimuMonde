@@ -52,3 +52,27 @@ retained checkpoint state, and exercises wrong-target, corruption, rehashed
 noncanonical input and no-replace rejection. Linux x86-64 GNU was exercised
 locally; run the same suite on native Windows and macOS to qualify those
 installer implementations. A portable implementation is not native test evidence.
+
+## Inspect an installed prefix without changing it
+
+Use `audit-native-core-scenario.py verify-prefix` or
+`audit-native-core-scenario.py plan-removal` with the same `--archive`,
+`--sha256`, `--target` and `--prefix` flags as the installer. Both recheck the
+canonical pinned reference. Only exact ordinary installed files with the
+original bytes and permissions and no other hard links are listed as possible
+removal candidates. The plan does not delete anything, does not list directory
+removals and does not print shell commands. Any absent file is listed as
+missing; a file behind a substituted/symlinked expected directory is blocked,
+never opened. Modified and foreign entries are preserved. Foreign directories
+are not recursed even if readable. Treat results as a point-in-time inspection,
+not permission to delete later after the prefix might have changed.
+
+Exit **0** means an intact exact inventory; **2** means divergence with JSON
+listing safe candidates (plan mode), preserved paths, missing entries and
+blocked entries; **1** means the audit was refused or could not complete, with
+no partial plan. A physical prefix path through ordinary directories is
+required; the path itself and ancestors cannot be symlinks. The walk is
+bounded to 64 actual entries and refuses changes detected during inspection.
+This audit is qualified on Linux and requires POSIX descriptor-relative,
+no-follow access; it refuses unsupported hosts, including Windows. It never
+starts an executable or changes PATH. The install command is separate.

@@ -100,6 +100,7 @@ jobs:
           "$py" scripts/verify-external-core-consumer.py
           "$py" -m unittest discover -s scripts/tests -p test_package_native_core_sdk.py -v
           "$py" -m unittest discover -s scripts/tests -p test_install_native_core_scenario.py -v
+          "$py" -m unittest discover -s scripts/tests -p test_smoke_installed_core.py -v
           if [ "$RUNNER_OS" = "Linux" ]; then
             "$py" -m unittest discover -s scripts/tests -p test_prepare_native_core_candidate.py -v
           fi

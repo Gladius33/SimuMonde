@@ -314,3 +314,140 @@ fn invalid_duration_stale_handle_and_invalid_receipt_leave_published_state_untou
         Err(ClockedExtensionError::InvalidReceipt)
     ));
 }
+
+const OBS_CHILD: &str = "SIMUMONDE_CLOCKED_OBSERVATION_CHILD";
+const OBS_DIR: &str = "SIMUMONDE_CLOCKED_OBSERVATION_DIR";
+
+fn observe(owner: &ClockedExtensionCheckpoint<'_, &'static str>) -> Vec<u8> {
+    use simumonde_core::render_frame::ObservedAgent;
+    let snapshot = owner
+        .observe(|committed| {
+            let count = u16::from_le_bytes(committed.get(COUNTER).unwrap().try_into().unwrap());
+            let signal = committed.get(SIGNAL).unwrap();
+            vec![ObservedAgent {
+                id: 1,
+                x: f32::from(count),
+                y: f32::from(u16::from_le_bytes(signal[..2].try_into().unwrap())),
+                moving: false,
+                at_goal: false,
+            }]
+        })
+        .unwrap();
+    let mut bytes = Vec::new();
+    snapshot.write_to(&mut bytes).unwrap();
+    bytes
+}
+
+#[test]
+fn observation_child() {
+    use simumonde_core::render_frame::ClockedObservation;
+    let Some(mode) = std::env::var_os(OBS_CHILD) else {
+        return;
+    };
+    let dir = PathBuf::from(std::env::var_os(OBS_DIR).unwrap());
+    match mode.to_str().unwrap() {
+        "export" => {
+            let plan = plan();
+            let owner =
+                ClockedExtensionCheckpoint::open(&dir.join("owner"), &specs(), PHASE, &plan)
+                    .unwrap();
+            fs::write(dir.join("reopened"), observe(&owner)).unwrap();
+        }
+        "consume" => {
+            // Consumer accepts only observation files and cannot reopen the owner.
+            let before = fs::read(dir.join("running")).unwrap();
+            let current = fs::read(dir.join("reopened")).unwrap();
+            let before = ClockedObservation::read_exact_from(&before[..], PHASE).unwrap();
+            let current = ClockedObservation::read_exact_from(&current[..], PHASE).unwrap();
+            assert_eq!(before.frame.tick, 2);
+            assert_eq!(before.frame.time_seconds.to_bits(), 0.2_f64.to_bits());
+            assert_eq!(before.revision, 1);
+            assert_eq!(current.revision, 2);
+            assert_eq!(before.frame, current.frame);
+            assert_eq!(current.frame.agents[0].x, 12.0);
+            assert_eq!(current.frame.agents[0].y, 5.0);
+        }
+        _ => panic!("unexpected observation child mode"),
+    }
+}
+
+#[test]
+fn committed_observation_matches_reopened_bytes_and_separate_consumer() {
+    use simumonde_core::{
+        extension_checkpoint::ClockedObservationError,
+        render_frame::{ClockedObservation, FrameError, ObservedAgent},
+    };
+    let dir = Temp::new();
+    let path = dir.0.join("owner");
+    let processors = plan();
+    let mut owner =
+        ClockedExtensionCheckpoint::create(&path, &specs(), &seed(), PHASE, &processors, config())
+            .unwrap();
+    let cmd = |key, expected_revision, elapsed_ms, paused| ClockedExtensionCommand {
+        key,
+        phase_id: PHASE,
+        expected_revision,
+        elapsed_ms,
+        paused,
+    };
+    owner
+        .submit(cmd("aaaaaaaaaaaaaaaa", 0, 250.0, false))
+        .unwrap();
+    let running = observe(&owner);
+    fs::write(dir.0.join("running"), &running).unwrap();
+    let stale = ClockedExtensionCheckpoint::open(&path, &specs(), PHASE, &processors).unwrap();
+    owner
+        .submit(cmd("bbbbbbbbbbbbbbbb", 1, 150.0, true))
+        .unwrap();
+    let paused = observe(&owner);
+    let unchanged = fs::read(&path).unwrap();
+    assert!(matches!(
+        stale.observe(|_| panic!("stale snapshot must not run projection")),
+        Err(ClockedObservationError::Owner(
+            ClockedExtensionError::StaleOwner
+        ))
+    ));
+    assert!(matches!(
+        owner.observe(|_| vec![ObservedAgent {
+            id: 0,
+            x: 0.0,
+            y: 0.0,
+            moving: false,
+            at_goal: false,
+        }]),
+        Err(ClockedObservationError::Frame(FrameError::InvalidFrame))
+    ));
+    for len in 0..paused.len() {
+        assert!(ClockedObservation::read_exact_from(&paused[..len], PHASE).is_err());
+    }
+    assert!(ClockedObservation::read_exact_from(&paused[..], PHASE + 1).is_err());
+    for corrupt in [
+        [b"SMCFRM02".as_slice(), &paused[8..]].concat(),
+        [paused.as_slice(), &[0]].concat(),
+        [&paused[..paused.len() - 1], &[0x80]].concat(),
+    ] {
+        assert!(ClockedObservation::read_exact_from(&corrupt[..], PHASE).is_err());
+    }
+    let run_child = |mode: &str| {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "observation_child"])
+            .env(OBS_CHILD, mode)
+            .env(OBS_DIR, &dir.0)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{} {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    };
+    drop(owner);
+    run_child("export");
+    assert_eq!(fs::read(dir.0.join("reopened")).unwrap(), paused);
+    assert_eq!(fs::read(&path).unwrap(), unchanged);
+    // The second process must not depend on the checkpoint (nor on a writer).
+    fs::rename(&path, dir.0.join("verified_owner")).unwrap();
+    run_child("consume");
+    assert_eq!(fs::read(dir.0.join("verified_owner")).unwrap(), unchanged);
+}

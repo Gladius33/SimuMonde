@@ -253,6 +253,10 @@ impl MobilityWorld {
         Ok(())
     }
 
+    pub fn observer(&self) -> [f64; 2] {
+        self.observer
+    }
+
     pub fn set_observer(&mut self, observer: [f64; 2]) -> Result<(), ScheduleError> {
         if !observer.into_iter().all(f64::is_finite) {
             return Err(ScheduleError::Observer);

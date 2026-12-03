@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bB5HDshq3xY94ZZZYwCLpmfrHFLDMwMvoTJ7ksG1/FQ='; style-src 'sha256-SkdvNtK8rGbg7/ZQgK/fM38jq3beEkcQ5k1uwftKMLc='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nPozGmmqnoYhzykc3Df5yOGelPeAQcoRf9+w9DN65b0='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -24,6 +24,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 .map-path { stroke: LinkText; stroke-width: 5px; }
 .map-node { cursor: pointer; fill: Canvas; stroke: CanvasText; stroke-width: 3px; vector-effect: non-scaling-stroke; }
 .map-node[aria-pressed="true"] { fill: Highlight; }
+.map-observer { pointer-events: none; fill: none; stroke: CanvasText; stroke-width: 3px; vector-effect: non-scaling-stroke; }
 </style>
 <main>
 <h1>SimuMonde · Navigation locale</h1>
@@ -66,6 +67,12 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <button id="map-zoom-out" disabled>Zoom arrière</button>
 <output id="map-zoom">×1</output>
 </div>
+<div id="observer-control" tabindex="0" aria-label="Déplacer l’observateur"
+    aria-describedby="observer-help">
+  <p id="observer-help">Cliquez ici ou utilisez Tab, puis maintenez une flèche ou ZQSD
+    pour déplacer l’observateur sans avancer l’horloge.</p>
+  <output id="observer-position" aria-live="polite">—</output>
+</div>
 <svg id="road-map" viewBox="-80 -80 2560 1760" aria-label="Carte du réseau routier"></svg>
 <p id="map-inspection" aria-live="polite">Sélectionnez un nœud sur la carte.</p>
 <p>Seuls les nœuds directement voisins forment un segment modifiable.</p>
@@ -99,7 +106,18 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     const selectedRoad = () => [node('road-from').value, node('road-to').value];
     const svgNS = 'http://www.w3.org/2000/svg';
     const zoomLevels = [1, 1.5, 2.25, 3];
-    let topology, routeObservation, inspected, zoom = 0;
+    let topology, routeObservation, observerPosition, inspected, zoom = 0;
+    let heldKey, moveTimer;
+    const directions = new Map([
+        ['arrowup', 'north'], ['w', 'north'], ['z', 'north'],
+        ['arrowright', 'east'], ['d', 'east'],
+        ['arrowdown', 'south'], ['s', 'south'],
+        ['arrowleft', 'west'], ['a', 'west'], ['q', 'west'],
+    ]);
+    function releaseObserverKey() {
+        clearInterval(moveTimer);
+        heldKey = undefined;
+    }
 
     function zoomMap() {
         const scale = zoomLevels[zoom];
@@ -165,6 +183,15 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         };
         const focused = document.activeElement?.dataset.node;
         map.replaceChildren(...topology.edges.map(line), ...topology.nodes.map(mark));
+        if (observerPosition) {
+            const marker = document.createElementNS(svgNS, 'circle');
+            for (const [k, v] of Object.entries({cx: observerPosition.x, cy: observerPosition.y, r: 45})) {
+                marker.setAttribute(k, v);
+            }
+            marker.classList.add('map-observer');
+            marker.setAttribute('aria-hidden', 'true');
+            map.append(marker);
+        }
         mapStatus();
         if (focused !== undefined) map.querySelector('[data-node="' + focused + '"]')?.focus({preventScroll: true});
     }
@@ -225,6 +252,9 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         }
         const weather = await read('/weather');
         const timing = await read('/timing');
+        observerPosition = await read('/observer');
+        node('observer-position').textContent =
+            'Observateur · X ' + number.format(observerPosition.x) + ' · Y ' + number.format(observerPosition.y);
         await loadTopology();
         await readRoad();
         status = clock;
@@ -294,6 +324,29 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    const observerControl = node('observer-control');
+    observerControl.addEventListener('keydown', event => {
+        const key = event.key.toLowerCase();
+        if (event.altKey || event.ctrlKey || event.metaKey || !directions.has(key)) return;
+        event.preventDefault();
+        if (event.repeat || heldKey || busy || pending || !status) return;
+        heldKey = key;
+        const move = () => {
+            if (heldKey === key && !busy && !pending) {
+                void command('/observer', 'observer', directions.get(key));
+            }
+        };
+        move();
+        moveTimer = setInterval(move, 220);
+    });
+    window.addEventListener('keyup', event => {
+        if (event.key.toLowerCase() === heldKey) releaseObserverKey();
+    });
+    observerControl.addEventListener('blur', releaseObserverKey);
+    window.addEventListener('blur', releaseObserverKey);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) releaseObserverKey();
+    });
     node('apply-weather').addEventListener('click', () => command('/weather', 'weather', node('weather').value));
     node('apply-speed').addEventListener('click', () => command('/speed', 'speed', node('speed').value));
     node('pause').addEventListener('click', () => command('/pause', 'pause'));

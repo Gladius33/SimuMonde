@@ -111,6 +111,7 @@ impl Server {
             let media = match route {
                 "/speed" => "speed",
                 "/weather" => "weather",
+                "/observer" => "observer",
                 "/pause" | "/resume" => "pause",
                 _ => "road",
             };
@@ -733,4 +734,82 @@ fn road_graph_readback_is_canonical_origin_bounded_and_read_only() {
         400
     );
     assert_eq!(fs::read(path).unwrap(), before);
+}
+
+#[test]
+fn operator_observer_moves_durably_and_affects_real_lod_without_stepping() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("observer");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let baseline = fs::read(&path).unwrap();
+    let command = "navigation-observer-01 east";
+    {
+        let non_console = Server::start(&path);
+        let origin = format!("http://{}", non_console.address);
+        assert_eq!(non_console.road("/observer", Some(command), &origin).0, 400);
+    }
+    assert_eq!(fs::read(&path).unwrap(), baseline);
+
+    let server = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", server.address);
+    let initial = server.frame();
+    let [x, y] = [initial.agents[0].x, initial.agents[0].y].map(f64::from);
+    let vanilla = format!(r#"{{"world_tick":0,"x":{x},"y":{y}}}"#);
+    assert_eq!(server.road("/observer", None, &origin), (200, vanilla));
+    for (body, reject_origin) in [
+        (command, "http://example.invalid"),
+        ("navigation-observer-01 10000", origin.as_str()),
+        ("navigation-observer-01 east extra", origin.as_str()),
+    ] {
+        assert_eq!(server.road("/observer", Some(body), reject_origin).0, 400);
+        assert_eq!(fs::read(&path).unwrap(), baseline);
+    }
+    let first = server.road("/observer", Some(command), &origin);
+    assert_eq!(
+        first,
+        (
+            200,
+            format!(r#"{{"world_tick":0,"x":{},"y":{y}}}"#, x + 32.0)
+        )
+    );
+    for index in 2..=9 {
+        let command = format!("navigation-observer-{index:02} east");
+        assert_eq!(server.road("/observer", Some(&command), &origin).0, 200);
+    }
+    assert_eq!(server.frame(), initial);
+    let saved = fs::read(&path).unwrap();
+    assert_eq!(server.road("/observer", Some(command), &origin), first);
+    assert_eq!(
+        server
+            .road("/observer", Some("navigation-observer-01 west"), &origin)
+            .0,
+        409
+    );
+    assert_eq!(fs::read(&path).unwrap(), saved);
+    drop(server);
+    let resumed = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", resumed.address);
+    assert_eq!(
+        resumed.road("/observer", None, &origin),
+        (
+            200,
+            format!(r#"{{"world_tick":0,"x":{},"y":{y}}}"#, x + 288.0)
+        )
+    );
+    assert_eq!(resumed.road("/observer", Some(command), &origin), first);
+    assert_eq!(fs::read(&path).unwrap(), saved);
+    // 288 units puts slot 0 beyond 260 (near) but inside 800 (medium),
+    // where it advances at tick 5 rather than tick 1.
+    assert_eq!(resumed.call(Some("navigation-lod-tick-01 100")).0, 200);
+    assert_eq!(resumed.frame().tick, 1);
+    assert_eq!(resumed.frame().agents[0], initial.agents[0]);
+    assert_eq!(resumed.call(Some("navigation-lod-tick-05 400")).0, 200);
+    let final_frame = resumed.frame();
+    assert_eq!(final_frame.tick, 5);
+    assert!(final_frame.agents[0].x > initial.agents[0].x);
 }

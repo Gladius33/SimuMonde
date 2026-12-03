@@ -1,0 +1,245 @@
+use simumonde_core::command_checkpoint::{self, CommandCheckpoint};
+use std::{
+    ffi::OsStr,
+    fs,
+    path::{Path, PathBuf},
+    process::{Command, Output},
+    sync::atomic::{AtomicU64, Ordering},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let salt = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        for _ in 0..64 {
+            let suffix = NEXT.fetch_add(1, Ordering::Relaxed);
+            let dir = std::env::temp_dir().join(format!(
+                "simumonde-scenario-preview-{}-{salt}-{suffix}",
+                std::process::id()
+            ));
+            match fs::create_dir(&dir) {
+                Ok(()) => return Self(dir),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => (),
+                Err(e) => panic!("create preview scratch: {e}"),
+            }
+        }
+        panic!("no available preview scratch");
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn word(s: &str) -> &OsStr {
+    OsStr::new(s)
+}
+fn run(arguments: &[&OsStr]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-scenario"))
+        .args(arguments)
+        .output()
+        .unwrap()
+}
+fn ok(result: Output) -> String {
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    String::from_utf8(result.stdout).unwrap()
+}
+fn denied(result: Output) -> String {
+    assert!(!result.status.success());
+    assert!(result.stdout.is_empty());
+    String::from_utf8(result.stderr).unwrap()
+}
+fn init(checkpoint: &Path, instructions: &str) {
+    let path = checkpoint.with_extension("plan");
+    fs::write(&path, instructions).unwrap();
+    ok(run(&[
+        word("init"),
+        checkpoint.as_os_str(),
+        word("50"),
+        word("1"),
+        path.as_os_str(),
+    ]));
+}
+fn status(checkpoint: &Path) -> String {
+    ok(run(&[word("status"), checkpoint.as_os_str()]))
+}
+fn workload(op: &str, checkpoint: &Path, input: &Path) -> Output {
+    run(&[word(op), checkpoint.as_os_str(), input.as_os_str()])
+}
+fn assignment(preview: &str) -> &str {
+    preview
+        .rsplit_once(r#","workload":"#)
+        .unwrap()
+        .1
+        .strip_suffix("}\n")
+        .unwrap()
+}
+fn predicted_state(preview: &str) -> &str {
+    preview
+        .split_once(r#","predicted_state":"#)
+        .unwrap()
+        .1
+        .split_once(r#","workload":"#)
+        .unwrap()
+        .0
+}
+
+#[test]
+fn preview_predicts_exact_real_durable_response_and_replays_without_writes() {
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let input = temp.0.join("prospective.plan");
+    init(&active, "set 0 2\ndraw 1 257\nadd 0 3\nmul 0 4\n");
+    let workload_text =
+        "preview-operation-01 125\npreview-operation-02 75\npreview-operation-03 0\n";
+    fs::write(&input, workload_text).unwrap();
+    let source_state = status(&active);
+    let initial = fs::read(&active).unwrap();
+
+    let preview = ok(workload("preview-workload", &active, &input));
+    assert!(preview.starts_with(
+        r#"{"preview":true,"would_publish":true,"retained_receipts_before":0,"retained_receipts_after":3"#
+    ));
+    assert!(preview.contains(&format!(r#""source_state":{},"#, source_state.trim_end())));
+    assert_eq!(assignment(&preview).matches(r#""elapsed_ms":"#).count(), 3);
+    assert_eq!(status(&active), source_state);
+    assert_eq!(fs::read(&active).unwrap(), initial);
+    assert_eq!(fs::read_to_string(&input).unwrap(), workload_text);
+
+    let actual = ok(workload("advance-workload", &active, &input));
+    assert_eq!(assignment(&preview), actual.trim_end());
+    assert_eq!(predicted_state(&preview), status(&active).trim_end());
+    let committed = fs::read(&active).unwrap();
+    assert_ne!(committed, initial);
+
+    let replay_preview = ok(workload("preview-workload", &active, &input));
+    assert!(replay_preview.starts_with(
+        r#"{"preview":true,"would_publish":false,"retained_receipts_before":3,"retained_receipts_after":3"#
+    ));
+    let replay = ok(workload("advance-workload", &active, &input));
+    assert_eq!(assignment(&replay_preview), replay.trim_end());
+    assert_eq!(fs::read(&active).unwrap(), committed);
+}
+
+#[test]
+fn preview_neither_reserves_fresh_keys_nor_partially_stages_failed_requests() {
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let input = temp.0.join("prospective.plan");
+    init(&active, "add 0 1\nadd 0 1\nrequire 0 999\n");
+    let original = fs::read(&active).unwrap();
+    fs::write(
+        &input,
+        "preview-operation-01 100\npreview-operation-02 50\n",
+    )
+    .unwrap();
+    for op in ["preview-workload", "advance-workload"] {
+        assert!(denied(workload(op, &active, &input)).contains("require failed at tick 3"));
+        assert_eq!(fs::read(&active).unwrap(), original);
+    }
+
+    fs::write(&input, "preview-only-key-01 100\n").unwrap();
+    assert!(ok(workload("preview-workload", &active, &input)).contains(r#""would_publish":true"#));
+    assert_eq!(fs::read(&active).unwrap(), original);
+    // A changed use of the same key is fresh because preview did not reserve it.
+    fs::write(&input, "preview-only-key-01 50\n").unwrap();
+    assert!(ok(workload("advance-workload", &active, &input)).contains(r#""applied":1"#));
+    let committed = fs::read(&active).unwrap();
+    for (script, reason) in [
+        (
+            "preview-only-key-01 50\npreview-fresh-key-1 0\n",
+            "mixes fresh and retained",
+        ),
+        ("preview-only-key-01 100\n", "ConflictingPayload"),
+        (
+            "preview-fresh-key-1 0\npreview-fresh-key-1 1\n",
+            "duplicate",
+        ),
+    ] {
+        fs::write(&input, script).unwrap();
+        for op in ["preview-workload", "advance-workload"] {
+            assert!(denied(workload(op, &active, &input)).contains(reason));
+            assert_eq!(fs::read(&active).unwrap(), committed);
+        }
+    }
+}
+
+#[test]
+fn preview_rejects_an_unpublished_path_and_invalid_typed_receipt_history() {
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let bad = temp.0.join("suspect.bin");
+    let input = temp.0.join("prospective.plan");
+    init(&active, "add 0 1\n");
+    fs::write(&input, "preview-existing-01 50\n").unwrap();
+    ok(workload("advance-workload", &active, &input));
+    let committed = fs::read(&active).unwrap();
+    let CommandCheckpoint {
+        state,
+        mut receipts,
+    } = command_checkpoint::load(&active).unwrap();
+    let mut rows = receipts.snapshot();
+    rows[0].digest[10] ^= 0x80;
+    receipts.restore(rows).unwrap();
+    command_checkpoint::save(&bad, &state, &receipts).unwrap();
+    let suspect = fs::read(&bad).unwrap();
+
+    fs::write(&input, "preview-fresh-key-1 0\n").unwrap();
+    let stage = temp.0.join(".simumonde-stage-17-1");
+    fs::write(&stage, &committed).unwrap();
+    denied(workload("preview-workload", &stage, &input));
+    assert!(
+        denied(workload("preview-workload", &bad, &input))
+            .contains("invalid retained scenario receipt digest")
+    );
+    assert_eq!(fs::read(&active).unwrap(), committed);
+    assert_eq!(fs::read(&stage).unwrap(), committed);
+    assert_eq!(fs::read(&bad).unwrap(), suspect);
+}
+
+#[test]
+fn preview_exposes_a_future_eviction_without_evicting_any_actual_receipt() {
+    use simumonde_core::command_receipts::RECEIPT_LIMIT;
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let input = temp.0.join("prospective.plan");
+    init(&active, "add 0 1\n");
+    for group in 0..(RECEIPT_LIMIT / 32) {
+        let script: String = (0..32)
+            .map(|column| format!("preview-window-{group:04}-{column:02} 0\n"))
+            .collect();
+        fs::write(&input, script).unwrap();
+        ok(workload("advance-workload", &active, &input));
+    }
+    let full = fs::read(&active).unwrap();
+    fs::write(&input, "preview-future-key-1 0\n").unwrap();
+    let result = ok(workload("preview-workload", &active, &input));
+    assert!(result.contains(r#""retained_receipts_evicted":1"#));
+    assert_eq!(fs::read(&active).unwrap(), full);
+    let read = command_checkpoint::load(&active).unwrap();
+    assert_eq!(
+        read.receipts.snapshot().first().unwrap().key,
+        "preview-window-0000-00"
+    );
+    assert_eq!(read.receipts.len(), RECEIPT_LIMIT);
+
+    let applied = ok(workload("advance-workload", &active, &input));
+    assert_eq!(assignment(&result), applied.trim_end());
+    let committed = command_checkpoint::load(&active).unwrap();
+    assert_eq!(
+        committed.receipts.snapshot().first().unwrap().key,
+        "preview-window-0000-01"
+    );
+    assert_eq!(committed.receipts.len(), RECEIPT_LIMIT);
+}

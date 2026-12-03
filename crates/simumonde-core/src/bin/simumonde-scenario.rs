@@ -21,7 +21,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy)]
 enum Operation {
@@ -405,11 +405,15 @@ fn read_workload(path: &Path) -> Result<Vec<(String, u16)>, String> {
     Ok(rows)
 }
 
-fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
-    let rows = read_workload(workload)?;
-    let mut checkpoint = command_checkpoint::load(path).map_err(fail)?;
-    Scenario::decode(&checkpoint.state)?;
+struct StagedWorkload {
+    would_publish: bool,
+    response: String,
+}
 
+fn stage_workload(
+    checkpoint: &mut command_checkpoint::CommandCheckpoint,
+    rows: &[(String, u16)],
+) -> Result<StagedWorkload, String> {
     // Check the whole retained window before advancing even one interval.
     // Refuse ambiguous partially applied workloads rather than reapplying a
     // potentially evicted step or skipping part of a fresh transaction.
@@ -453,10 +457,46 @@ fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
         write!(output, r#"{{"key":"{key}","result":{response}}}"#).map_err(fail)?;
     }
     output.push_str("]}");
-    if retained == 0 {
+    Ok(StagedWorkload {
+        would_publish: retained == 0,
+        response: output,
+    })
+}
+
+fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
+    let rows = read_workload(workload)?;
+    let mut checkpoint = command_checkpoint::load(path).map_err(fail)?;
+    Scenario::decode(&checkpoint.state)?;
+    let staged = stage_workload(&mut checkpoint, &rows)?;
+    if staged.would_publish {
         command_checkpoint::save(path, &checkpoint.state, &checkpoint.receipts).map_err(fail)?;
     }
-    Ok(output)
+    Ok(staged.response)
+}
+
+fn preview_workload(path: &Path, workload: &Path) -> Result<String, String> {
+    let rows = read_workload(workload)?;
+    // Validate the same published candidate we stage. No CommandSession or
+    // persistence callback ever receives these speculative mutations.
+    let (_, mut checkpoint) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+    let source = validate_fork_source(&checkpoint)?;
+    let before = checkpoint.receipts.len();
+    let staged = stage_workload(&mut checkpoint, &rows)?;
+    let predicted = Scenario::decode(&checkpoint.state)?.state_json();
+    let after = checkpoint.receipts.len();
+    let evicted = if staged.would_publish {
+        before + rows.len() - after
+    } else {
+        0
+    };
+    Ok(format!(
+        concat!(
+            r#"{{"preview":true,"would_publish":{},"#,
+            r#""retained_receipts_before":{},"retained_receipts_after":{},"#,
+            r#""retained_receipts_evicted":{},"source_state":{},"predicted_state":{},"workload":{}}}"#
+        ),
+        staged.would_publish, before, after, evicted, source, predicted, staged.response,
+    ))
 }
 
 fn observation_number<T: std::str::FromStr>(
@@ -778,6 +818,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         }
         [op, path, workload] if op == "advance-workload" => {
             advance_workload(Path::new(path), Path::new(workload))
+        }
+        [op, path, workload] if op == "preview-workload" => {
+            preview_workload(Path::new(path), Path::new(workload))
         }
         [op, source, destination] if op == "fork" => {
             fork_scenario(Path::new(source), Path::new(destination))

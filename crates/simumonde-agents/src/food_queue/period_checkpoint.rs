@@ -1,4 +1,5 @@
 //! Owned native snapshot of the market-period slice, not a World save.
+mod disk;
 use super::{
     ClosedMarketWork, EastMarketStaffCycle, FoodError, FoodMarket, MAX_ACCOUNT_VALUE, MarketBranch,
     MarketPeriodPolicy, MarketPeriodReport, TimedMarketPayroll, WholesaleSupplier,
@@ -8,6 +9,7 @@ use crate::wage::{
     Firm,
     claim_index::{ClaimIndex, IndexedClaim, PayrollSettlement},
 };
+pub use disk::MarketCheckpointFileError;
 
 /// State required by the market-period transition. Policy and selected
 /// closure slots are future inputs rather than persisted state.

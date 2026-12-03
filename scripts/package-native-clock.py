@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package already built native-clock executables in a deterministic USTAR."""
+"""Package already built native-clock or demo executables in a deterministic USTAR."""
 import argparse
 import hashlib
 import io
@@ -31,17 +31,29 @@ class HashedReader:
         return data
 
 
-def package(bin_dir, output_dir, target):
+def package(bin_dir, output_dir, target, mobility_bin_dir=None):
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,62}", target):
         raise ValueError("invalid target label")
     extension = ".exe" if "windows" in target.split("-") else ""
-    files = sorted((name + extension, bin_dir / (name + extension)) for name in BINARIES)
-    for _, path in files:
+    files = [(f"bin/{name}{extension}", bin_dir / (name + extension), 0o755)
+             for name in BINARIES]
+    profile = "clock"
+    if mobility_bin_dir is not None:
+        profile = "demo"
+        root = Path(__file__).resolve().parent.parent
+        name = "simumonde-mobility" + extension
+        files.extend([
+            (f"bin/{name}", mobility_bin_dir / name, 0o755),
+            ("QUICKSTART.md", root / "docs/native-demo-bundle.md", 0o644),
+            ("accept-native-demo.py", root / "scripts/accept-native-demo.py", 0o644),
+        ])
+    files.sort()
+    for _, path, _ in files:
         if not path.is_file() or path.stat().st_size == 0:
-            raise ValueError(f"missing or empty executable: {path}")
+            raise ValueError(f"missing or empty bundle input: {path}")
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    archive_path = output_dir / f"simumonde-native-clock-{target}.tar"
+    archive_path = output_dir / f"simumonde-native-{profile}-{target}.tar"
     sidecar_path = archive_path.with_suffix(".tar.sha256")
     created = []
     try:
@@ -50,11 +62,10 @@ def package(bin_dir, output_dir, target):
             created.append(archive_path)
             with tarfile.open(fileobj=archive_file, mode="w", format=tarfile.USTAR_FORMAT) as archive:
                 sums = []
-                for name, path in files:
+                for logical, path, mode in files:
                     with path.open("rb") as source:
-                        logical = f"bin/{name}"
                         reader = HashedReader(source)
-                        archive.addfile(member(logical, path.stat().st_size, 0o755), reader)
+                        archive.addfile(member(logical, path.stat().st_size, mode), reader)
                         if source.read(1):
                             raise ValueError(f"executable grew during packaging: {path}")
                         sums.append(f"{reader.digest.hexdigest()}  {logical}\n")
@@ -79,9 +90,10 @@ def main():
     parser.add_argument("--bin-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--target", required=True, help="compiler target label, e.g. x86_64-unknown-linux-gnu")
+    parser.add_argument("--mobility-bin-dir", type=Path, help="include the mobility executable and demo quickstart/acceptance")
     args = parser.parse_args()
     try:
-        result = package(args.bin_dir, args.output_dir, args.target)
+        result = package(args.bin_dir, args.output_dir, args.target, args.mobility_bin_dir)
     except (OSError, ValueError, tarfile.TarError) as error:
         parser.exit(1, f"cannot package native clock: {error}\n")
     print(result)

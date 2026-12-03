@@ -22,7 +22,8 @@ pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicR
 pub use liquidation_disk::{PublicLiquidationCheckpoint, PublicLiquidationPayroll};
 #[cfg(feature = "navigation")]
 pub use regional_essential::{
-    RegionalEssentialAccounts, RegionalEssentialAdvance, RegionalEssentialStep,
+    RegionalEssentialAccounts, RegionalEssentialAdvance, RegionalEssentialCheckpoint,
+    RegionalEssentialFile, RegionalEssentialStep, RegionalPublicPosting,
 };
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;
 

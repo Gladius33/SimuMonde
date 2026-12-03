@@ -10,6 +10,14 @@ pub struct IndexedClaim {
     pub due: u64,
 }
 
+/// One debtor's account and eligibility for indexed payroll settlement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PayrollSettlement {
+    pub firm: Firm,
+    pub account: ArrearsAccount,
+    pub liquidating: bool,
+}
+
 const FIRMS: [Firm; 4] = [Firm::Farm, Firm::Clinic, Firm::Market, Firm::EastMarket];
 
 const fn index(firm: Firm) -> usize {
@@ -87,14 +95,7 @@ impl ClaimIndex {
             return Err(WorkError);
         }
         let mut candidate = *account;
-        let mut claims: Vec<_> = self.claims[index(firm)]
-            .iter()
-            .map(|(&slot, &due)| ArrearsClaim {
-                slot,
-                wallet: wallets[slot],
-                due,
-            })
-            .collect();
+        let mut claims = self.claims_for(firm, |slot| wallets[slot]);
         let paid = candidate.settle_fair(&mut claims, self.population, liquidating)?;
         if paid > 0 {
             for claim in claims {
@@ -104,6 +105,68 @@ impl ClaimIndex {
             *account = candidate;
         }
         Ok(paid)
+    }
+
+    fn claims_for(&self, firm: Firm, wallet_at: impl Fn(usize) -> u16) -> Vec<ArrearsClaim> {
+        self.claims[index(firm)]
+            .iter()
+            .map(|(&slot, &due)| ArrearsClaim {
+                slot,
+                wallet: wallet_at(slot),
+                due,
+            })
+            .collect()
+    }
+
+    /// Settle the supplied debtors in input order. Each debtor may occur once.
+    /// Later debtors see staged wallet balances from earlier settlements, so
+    /// overlapping claims cannot spend the same remaining wallet headroom.
+    /// An error leaves accounts, wallets and indexed liabilities untouched.
+    pub fn settle_batch(
+        &mut self,
+        debtors: &mut [PayrollSettlement],
+        wallets: &mut [u16],
+    ) -> Result<Vec<u64>, WorkError> {
+        if wallets.len() != self.population || debtors.len() > FIRMS.len() {
+            return Err(WorkError);
+        }
+        let mut seen = [false; FIRMS.len()];
+        for debtor in debtors.iter() {
+            if std::mem::replace(&mut seen[index(debtor.firm)], true) {
+                return Err(WorkError);
+            }
+        }
+
+        let mut staged_wallets = BTreeMap::new();
+        let mut staged_debtors = Vec::with_capacity(debtors.len());
+        let mut totals = Vec::with_capacity(debtors.len());
+        for debtor in debtors.iter() {
+            let mut account = debtor.account;
+            let mut claims = self.claims_for(debtor.firm, |slot| {
+                staged_wallets.get(&slot).copied().unwrap_or(wallets[slot])
+            });
+            let paid = account.settle_fair(&mut claims, self.population, debtor.liquidating)?;
+            if paid > 0 {
+                for claim in &claims {
+                    staged_wallets.insert(claim.slot, claim.wallet);
+                }
+            } else {
+                claims.clear();
+            }
+            staged_debtors.push((account, claims));
+            totals.push(paid);
+        }
+
+        for (debtor, (account, claims)) in debtors.iter_mut().zip(staged_debtors) {
+            for claim in claims {
+                self.set_validated(debtor.firm, claim.slot, claim.due);
+            }
+            debtor.account = account;
+        }
+        for (slot, wallet) in staged_wallets {
+            wallets[slot] = wallet;
+        }
+        Ok(totals)
     }
 
     pub fn clear(&mut self) {

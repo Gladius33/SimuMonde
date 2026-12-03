@@ -6,9 +6,13 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
-const MAGIC: &[u8; 8] = b"SMCMIT01";
+const MAGIC_V1: &[u8; 8] = b"SMCMIT01";
+const MAGIC_V2: &[u8; 8] = b"SMCMIT02";
+const CRC_LEN: usize = 4;
+const CRC32: [u32; 256] = crc_table();
+
 pub const STATE_LIMIT: usize = 16 * 1024 * 1024;
-const FILE_LIMIT: usize = MAGIC.len() + 4 + STATE_LIMIT + RECEIPT_SNAPSHOT_LIMIT;
+const FILE_LIMIT: usize = MAGIC_V2.len() + 4 + STATE_LIMIT + RECEIPT_SNAPSHOT_LIMIT + CRC_LEN;
 static TEMP_ID: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Debug)]
@@ -16,6 +20,7 @@ pub enum CheckpointError {
     Io(io::Error),
     InvalidPath,
     Malformed,
+    ChecksumMismatch,
     TooLarge,
     Receipts(ReceiptSnapshotError),
 }
@@ -35,6 +40,10 @@ pub struct CommandCheckpoint {
 /// The previous file is unchanged if staging fails. Use a private directory on
 /// a local filesystem and serialize writers. This does not sync directory
 /// metadata or promise recovery from power loss, nor validate opaque state.
+///
+/// V2 stores `SMCMIT02`, the little-endian u32 state length, state bytes,
+/// native V1 receipt bytes, then the little-endian CRC-32/ISO-HDLC of all
+/// preceding bytes. The checksum detects accidental corruption, not tampering.
 pub fn save(
     path: &Path,
     state: &[u8],
@@ -48,12 +57,15 @@ pub fn save(
         return Err(CheckpointError::InvalidPath);
     }
     let parent = path.parent().ok_or(CheckpointError::InvalidPath)?;
+    let state_len = (state.len() as u32).to_le_bytes();
+    let checksum = crc32(&[MAGIC_V2, &state_len, state, &encoded]).to_le_bytes();
     let (temporary, mut file) = temporary_file(parent)?;
     let staged = (|| {
-        file.write_all(MAGIC)?;
-        file.write_all(&(state.len() as u32).to_le_bytes())?;
+        file.write_all(MAGIC_V2)?;
+        file.write_all(&state_len)?;
         file.write_all(state)?;
         file.write_all(&encoded)?;
+        file.write_all(&checksum)?;
         file.sync_all()
     })();
     drop(file);
@@ -80,8 +92,8 @@ fn temporary_file(parent: &Path) -> io::Result<(PathBuf, File)> {
     ))
 }
 
-/// Open the committed file only. Reject corrupt framing and malformed receipts
-/// before returning either state or receipts. Content bytes are caller-owned.
+/// Open either a legacy V1 file without a checksum or a protected V2
+/// file. Reject malformed framing and receipts before returning state.
 pub fn load(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
     let mut buffer = Vec::new();
     File::open(path)?
@@ -90,9 +102,22 @@ pub fn load(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
     if buffer.len() > FILE_LIMIT {
         return Err(CheckpointError::TooLarge);
     }
-    let body = buffer
-        .strip_prefix(MAGIC)
-        .ok_or(CheckpointError::Malformed)?;
+    let (body, checksum) = if let Some(body) = buffer.strip_prefix(MAGIC_V2) {
+        let payload_len = body
+            .len()
+            .checked_sub(CRC_LEN)
+            .ok_or(CheckpointError::Malformed)?;
+        let (body, tail) = body.split_at(payload_len);
+        let checksum = <[u8; CRC_LEN]>::try_from(tail).map_err(|_| CheckpointError::Malformed)?;
+        (body, Some(u32::from_le_bytes(checksum)))
+    } else {
+        (
+            buffer
+                .strip_prefix(MAGIC_V1)
+                .ok_or(CheckpointError::Malformed)?,
+            None,
+        )
+    };
     let (len, body) = body
         .split_first_chunk::<4>()
         .ok_or(CheckpointError::Malformed)?;
@@ -107,10 +132,44 @@ pub fn load(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
     receipts
         .restore_v1(encoded)
         .map_err(CheckpointError::Receipts)?;
+    if let Some(expected) = checksum
+        && crc32(&[&buffer[..buffer.len() - CRC_LEN]]) != expected
+    {
+        return Err(CheckpointError::ChecksumMismatch);
+    }
     Ok(CommandCheckpoint {
         state: state.to_vec(),
         receipts,
     })
+}
+
+// Reflected polynomial; CRC-32/ISO-HDLC initializes and finalizes with
+// all bits set. A table keeps checksum time linear with one lookup per byte.
+const fn crc_table() -> [u32; 256] {
+    let mut table = [0; 256];
+    let mut i = 0;
+    while i < 256 {
+        let mut x = i as u32;
+        let mut bit = 0;
+        while bit < 8 {
+            x = (x >> 1) ^ if x & 1 == 1 { 0xedb8_8320 } else { 0 };
+            bit += 1;
+        }
+        table[i] = x;
+        i += 1;
+    }
+    table
+}
+
+fn crc32(parts: &[&[u8]]) -> u32 {
+    let mut crc = u32::MAX;
+    for &part in parts {
+        for &byte in part {
+            let slot = (crc as u8 ^ byte) as usize;
+            crc = (crc >> 8) ^ CRC32[slot];
+        }
+    }
+    !crc
 }
 
 /// Single local writer for a previously initialized checkpoint. The session

@@ -19,8 +19,10 @@ use std::path::Path;
 
 const LEGACY_MAGIC: &[u8; 8] = b"SMEV3T01";
 const ADMISSION_MAGIC: &[u8; 8] = b"SMEV3T02";
-const MAGIC: &[u8; 8] = b"SMEV3T03";
-const FIXED: usize = MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 3 * 4;
+const FOOD_WAIT_MAGIC: &[u8; 8] = b"SMEV3T03";
+const FRACTIONAL_TIME_MAGIC: &[u8; 8] = b"SMEV3T04";
+const MAX_JOINED_TIME: f64 = 9_007_199_254_740_991.0 / 8.0;
+const FIXED: usize = FRACTIONAL_TIME_MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 3 * 4;
 const WAIT_ROW: usize = 4 + 2 * 8;
 const FOOD_WAIT_ROW: usize = 4 + 8;
 const ROW: usize = 4 + 9 * 4 + 2 * 8 + 9 + ROUTE_CAP;
@@ -75,8 +77,10 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
 
 fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
     let bad = "invalid or unsupported native joined legacy slice";
-    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(MAGIC) {
-        (new, 3)
+    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(FRACTIONAL_TIME_MAGIC) {
+        (new, 4)
+    } else if let Some(old) = frame.strip_prefix(FOOD_WAIT_MAGIC) {
+        (old, 3)
     } else if let Some(old) = frame.strip_prefix(ADMISSION_MAGIC) {
         (old, 2)
     } else {
@@ -90,7 +94,18 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     let economy = regional::import(regional_bytes)?;
     let state = economy.checkpoint();
     let count = state.market.state.wallets.len();
-    let time = number(&mut rows)?;
+    let time = if version >= 4 {
+        let time = f64::from_le_bytes(read(&mut rows)?);
+        if time.fract() == 0.0 {
+            return Err(bad.into());
+        }
+        time
+    } else {
+        number(&mut rows)? as f64
+    };
+    if !(0.0..=MAX_JOINED_TIME).contains(&time) {
+        return Err(bad.into());
+    }
     let tick = number(&mut rows)?;
     let rng = u32::from_le_bytes(read(&mut rows)?);
     let observer = [
@@ -121,7 +136,6 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
         || rows.len() != bonds + count * ROW + waiting * WAIT_ROW + food_waiting * FOOD_WAIT_ROW
         || paused > 1
         || rng == 0
-        || time > 9_007_199_254_740_991
     {
         return Err(bad.into());
     }
@@ -139,11 +153,11 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     .map_err(|e| format!("cannot construct known Central layout: {e:?}"))?;
     let mut visits = town.household_visit_checkpoint();
     visits.captured_tick = tick;
-    visits.captured_time = time as f64;
+    visits.captured_time = time;
     visits.weather = weather;
     visits.decision_rng = rng;
     visits.household_bonds.copy_from_slice(household_bonds);
-    visits.navigation.time = time as f64;
+    visits.navigation.time = time;
     visits.navigation.tick = tick;
     visits.navigation.paused = paused != 0;
     visits.navigation.observer = observer;

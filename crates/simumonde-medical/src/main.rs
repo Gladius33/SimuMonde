@@ -13,14 +13,18 @@ fn main() -> ExitCode {
                     "schema=1\nsubject={subject}\nkind=fictional-adult\n"
                 ));
             }
+            Some("demo-circulation") => return emit_demo(Demo::Circulation),
+            Some("demo-ventilation") => return emit_demo(Demo::Ventilation),
             Some("-h" | "--help") => {
-                println!("Usage: simumonde-medical <capabilities|fixture>");
+                println!(
+                    "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation>"
+                );
                 return ExitCode::SUCCESS;
             }
             _ => {}
         }
     }
-    eprintln!("Usage: simumonde-medical <capabilities|fixture>");
+    eprintln!("Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation>");
     ExitCode::from(2)
 }
 
@@ -29,6 +33,58 @@ fn emit(record: &str) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("unable to write record: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+enum Demo {
+    Circulation,
+    Ventilation,
+}
+
+fn emit_demo(demo: Demo) -> ExitCode {
+    use simumonde_medical::{
+        circulation_demo::{ExchangeRates, RedistributionDemo},
+        units::StepMs,
+        ventilation_demo::{MixingInput, MixingState},
+    };
+
+    let record = match demo {
+        Demo::Circulation => {
+            let time = StepMs::from_millis(1000).expect("fixed positive step");
+            let rate = core::f64::consts::LN_2 / 2000.0;
+            ExchangeRates::from_per_millisecond(rate, rate)
+                .and_then(|rates| RedistributionDemo::new(rates, 8.0, 0.0))
+                .and_then(|mut model| {
+                    model.advance(time)?;
+                    let (a, b) = model.quantities();
+                    Ok(format!(
+                        "schema=1\nmodel=fictional-circulation-arithmetic\nunits=arbitrary\nelapsed_ms={}\na={a:.9}\nb={b:.9}\n",
+                        model.elapsed().as_millis()
+                    ))
+                })
+                .map_err(|error| format!("{error:?}"))
+        }
+        Demo::Ventilation => {
+            let time = StepMs::from_millis(1000).expect("fixed positive step");
+            MixingState::new(2.0)
+                .and_then(|state| {
+                    let step = state.step(time, MixingInput::new(10.0, core::f64::consts::LN_2)?);
+                    Ok(format!(
+                        "schema=1\nmodel=fictional-ventilation-arithmetic\nunits=arbitrary\nelapsed_ms={}\nscalar={:.9}\nnet_exchange={:.9}\n",
+                        time.as_millis(),
+                        step.state.scalar(),
+                        step.state.net_exchange()
+                    ))
+                })
+                .map_err(|error| format!("{error:?}"))
+        }
+    };
+    match record {
+        Ok(value) => emit(&value),
+        Err(error) => {
+            eprintln!("unable to run fixed demonstration: {error}");
             ExitCode::FAILURE
         }
     }

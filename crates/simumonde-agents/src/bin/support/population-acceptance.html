@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VDACkUXRytq0xKvR0e5IVwYICTU50DLxOBGmIgh5C30='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Population de la navigation native</title>
+<h1>Population de la navigation native</h1>
+<p>Population : <output id="population"></output></p>
+<p>Identifiants : <output id="ids"></output></p>
+<p>Pas de simulation : <output id="tick"></output></p>
+<output id="result" data-status="pending">En attente</output>
+<script>
+(async () => {
+    const element = id => document.getElementById(id);
+    const assert = (ok, message) => { if (!ok) throw Error(message); };
+    const response = await fetch('/frame', {cache: 'no-store'});
+    assert(response.ok && response.headers.get('Content-Type') ===
+        'application/vnd.simumonde.observation-frame', 'wrong native frame response');
+    const size = Number(response.headers.get('Content-Length'));
+    assert(Number.isInteger(size) && size >= 28 && size <= 28 + 1024 * 13, 'frame exceeds fixture bounds');
+    const bytes = await response.arrayBuffer();
+    const view = new DataView(bytes);
+    assert(bytes.byteLength === size && new TextDecoder().decode(bytes.slice(0, 8)) ===
+        'SMRFRM01', 'invalid frame header');
+    const count = view.getUint32(24, true);
+    assert(count >= 1 && count <= 1024 && size === 28 + count * 13, 'wrong frame size');
+    for (let slot = 0; slot < count; ++slot) {
+        assert(view.getUint32(28 + slot * 13, true) === slot + 1, 'unstable agent ID');
+    }
+    const tick = view.getBigUint64(8, true).toString();
+    element('population').textContent = String(count);
+    element('ids').textContent = `1–${count}`;
+    element('tick').textContent = tick;
+    element('result').textContent = JSON.stringify({
+        population: element('population').textContent,
+        ids: element('ids').textContent,
+        tick: element('tick').textContent,
+    });
+    element('result').dataset.status = 'passed';
+})().catch(error => {
+    document.getElementById('result').textContent = String(error);
+    document.getElementById('result').dataset.status = 'failed';
+});
+</script>
+</html>

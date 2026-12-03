@@ -40,7 +40,7 @@ mod server {
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page]";
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page]";
         let [checkpoint, port, options @ ..] = args.as_slice() else {
             return Err(USAGE.into());
         };
@@ -49,8 +49,9 @@ mod server {
             _ => (options, DEFAULT_POPULATION),
         };
         let acceptance_page = match options {
-            [] => false,
-            [flag] if flag == "--road-acceptance-page" => true,
+            [] => None,
+            [flag] if flag == "--road-acceptance-page" => Some(AcceptancePage::Road),
+            [flag] if flag == "--population-acceptance-page" => Some(AcceptancePage::Population),
             _ => return Err(USAGE.into()),
         };
         let port = port
@@ -109,11 +110,17 @@ mod server {
         Failure,
     }
 
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum AcceptancePage {
+        Road,
+        Population,
+    }
+
     fn serve(
         mut io: impl Read,
         host: &str,
         session: &mut NavigationSession,
-        acceptance_page: bool,
+        acceptance_page: Option<AcceptancePage>,
     ) -> Result<(&'static str, Vec<u8>), Problem> {
         let mut header = Vec::new();
         while !header.ends_with(b"\r\n\r\n") {
@@ -208,17 +215,23 @@ mod server {
         }
 
         match (method, route) {
-            ("GET", "/road-acceptance" | "/road-acceptance?reopen")
-                if acceptance_page
-                    && length.unwrap_or_default() == 0
+            ("GET", "/road-acceptance" | "/road-acceptance?reopen" | "/population-acceptance")
+                if length.unwrap_or_default() == 0
                     && headers
                         .get("sec-fetch-site")
                         .is_none_or(|value| matches!(*value, "none" | "same-origin")) =>
             {
-                Ok((
-                    "text/html; charset=utf-8",
-                    include_bytes!("support/road-acceptance.html").to_vec(),
-                ))
+                let page: &[u8] = match (acceptance_page, route) {
+                    (
+                        Some(AcceptancePage::Road),
+                        "/road-acceptance" | "/road-acceptance?reopen",
+                    ) => include_bytes!("support/road-acceptance.html"),
+                    (Some(AcceptancePage::Population), "/population-acceptance") => {
+                        include_bytes!("support/population-acceptance.html")
+                    }
+                    _ => return Err(Problem::Missing),
+                };
+                Ok(("text/html; charset=utf-8", page.to_vec()))
             }
             ("GET", "/frame") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;

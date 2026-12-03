@@ -1,7 +1,7 @@
 id	status	evidence	title
-1	unassessed	-	administrative closure settles all historical workplaces, including farm job 4
-2	unassessed	-	closure isolates employers and preserves work on overflow
-3	unassessed	-	close and reopen between cycles settles once without moving cash
+1	partial	crates/simumonde-agents/tests/payroll_closure.rs#closing_selected_workers_accrues_units_once_without_moving_cash	administrative closure settles all historical workplaces, including farm job 4
+2	partial	crates/simumonde-agents/tests/payroll_closure.rs#invalid_later_work_and_overflow_never_clear_earlier_credits	closure isolates employers and preserves work on overflow
+3	partial	crates/simumonde-agents/tests/payroll_closure.rs#closing_selected_workers_accrues_units_once_without_moving_cash	close and reopen between cycles settles once without moving cash
 4	unassessed	-	restoration does not settle old closed workplace until economic cycle
 5	unassessed	-	clock commits economic boundary without periodic autosave
 6	unassessed	-	economic commit failure blocks HTTP and stops clock

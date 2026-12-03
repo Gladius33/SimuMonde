@@ -191,13 +191,13 @@ id	status	evidence	title
 190	partial	crates/simumonde-agents/tests/reference_queue_membership.rs#closing_other_queues_keeps_place_zero_and_allows_later_reentry	reverse index promotes and demotes singleton including index zero
 191	verified	crates/simumonde-agents/tests/reference_queue_membership.rs#historical_multi_queue_removal_leaves_no_reverse_membership	multi-queue traversal cancels every membership after demotion
 192	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#restored_payroll_reserves_keep_debts_with_original_firms	historical reserves isolate firms and include former employees after restore
-193	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	historical market procurement preserves payroll and money
+193	partial	crates/simumonde-agents/tests/reference_market_procurement.rs#central_market_only_spends_surplus_and_can_still_pay_arrears	historical market procurement preserves payroll and money
 194	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#historical_claim_totals_recover_after_saturation_and_deletion	incremental claims preserve exact totals after saturation, replacement and deletion
 195	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#restored_index_is_updated_by_settlement_without_mixing_debtors	claim index rebuilt on restore and updated by settlement
 196	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#moving_an_employee_moves_the_provision_not_the_debt	payroll snapshot counts current workers and former worker claims
 197	unassessed	-	closed market releases idle workers only and retains claims
 198	unassessed	-	economic cycle releases one worker from closed east market
-199	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	east procurement protects payroll and retains actual cash
+199	partial	crates/simumonde-agents/tests/reference_market_procurement.rs#east_market_uses_only_its_own_reserve_without_touching_a_disconnected_supplier	east procurement protects payroll and retains actual cash
 200	unassessed	-	reserve includes former workers claims and survives restoration
 201	unassessed	-	SIGKILL persistance : journal-synced
 202	unassessed	-	SIGKILL persistance : intent-synced

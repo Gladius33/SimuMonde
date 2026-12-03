@@ -1,9 +1,11 @@
 //! Native fixed-corridor supply from the northern farm to a southern market.
+mod disk;
 use super::{
     FoodError, FoodMarket, MAX_ACCOUNT_VALUE, MarketBranch, RestockReport, WholesaleSupplier,
 };
 use crate::road::{RoadClosureCheckpoint, RoadError, RoadNetwork};
 use crate::wage::claim_index::PayrollReserves;
+pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
 
 const FARM_JUNCTION: u8 = 10;
 const MARKET_JUNCTION: u8 = 6;

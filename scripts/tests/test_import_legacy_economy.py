@@ -24,9 +24,9 @@ class LegacyEconomy(unittest.TestCase):
         if not cls.binary:
             raise RuntimeError("set SIMUMONDE_LEGACY_IMPORT_BIN to the compiled economy importer")
 
-    def read(self, path):
+    def read(self, path, *options):
         return subprocess.run(
-            [sys.executable, str(SCRIPT), str(path), "--engine", self.binary],
+            [sys.executable, str(SCRIPT), str(path), "--engine", self.binary, *map(str, options)],
             capture_output=True, timeout=10,
         )
 
@@ -109,6 +109,121 @@ class LegacyEconomy(unittest.TestCase):
             self.assertNotEqual(oversized.returncode, 0)
             self.assertEqual(oversized.stdout, b"")
             self.assertIn(b"16 MiB", oversized.stderr)
+
+    @staticmethod
+    def continuation():
+        # The source fields are the v0.4.126 measured East continuation.
+        data = json.loads(FIXTURE.read_bytes())
+        data.update(time=28800, lastEconomyAt=28800, eastWageCursor=0,
+                    centralSuspended=False, eastSuspended=False,
+                    dissolvedFirms=[], liquidatingFirms=[], capacityOverrides=[],
+                    wageRemainders=[])
+        data["arrays"].update(jobs=[2, 0, 0, 1], employer=[2, 0, 0, 1],
+                              activity=[0, 0, 0, 0], workSeconds=[0, 0, 0, 0])
+        return data
+
+    def advance(self, src, dst, at, *extra, east="open"):
+        return self.read(src, "--advance-east", dst, "--at", at, "--route", "connected",
+                         "--east", east, "--central", "open", *extra)
+
+    def verify_east(self, source, directory):
+        root = Path(directory)
+        seed, step, direct, resumed, replay = (
+            root / name for name in ("seed", "step", "direct", "resumed", "replay")
+        )
+        initial = self.read(source, "--seed-east", seed)
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        state = json.loads(initial.stdout)
+        self.assertEqual(state["action"], "seed-fresh-local")
+        self.assertEqual(state["ledger_seq"], 0)
+        self.assertEqual(state["claim_totals"], [8, 0, 7, 9])
+
+        original = seed.read_bytes()
+        first = self.advance(seed, step, 29099)
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertFalse(json.loads(first.stdout)["applied"])
+        a = self.advance(seed, direct, 29100)
+        b = self.advance(step, resumed, 29100)
+        self.assertEqual(a.returncode, 0, a.stderr)
+        self.assertEqual(b.returncode, 0, b.stderr)
+        self.assertEqual(a.stdout, b.stdout)
+        self.assertEqual(direct.read_bytes(), resumed.read_bytes())
+        done = json.loads(b.stdout)
+        self.assertEqual((done["paid"], done["bought"]), (9, 3))
+        self.assertEqual(done["market"], [0, 3, 4])
+        self.assertEqual(done["farm"], [8, 120])
+        self.assertEqual(done["wallets"], [102, 97, 35, 47])
+        self.assertEqual(done["ledger_seq"], 2)
+        self.assertEqual(done["claim_totals"], [8, 0, 7, 0])
+        c = self.advance(resumed, replay, 29100)
+        self.assertEqual(c.returncode, 0, c.stderr)
+        self.assertFalse(json.loads(c.stdout)["applied"])
+        self.assertEqual(resumed.read_bytes(), replay.read_bytes())
+        self.assertEqual(seed.read_bytes(), original)
+        refusal = self.advance(seed, seed, 29100)
+        self.assertNotEqual(refusal.returncode, 0)
+        self.assertEqual(refusal.stdout, b"")
+        self.assertEqual(seed.read_bytes(), original)
+
+    def test_seed_and_reopen_real_archived_continuation_observation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "legacy.json"
+            path.write_text(json.dumps(self.continuation()), encoding="utf-8")
+            self.verify_east(path, temp)
+
+    def test_actual_serializer_can_seed_market(self):
+        path = os.environ.get("SIMUMONDE_LEGACY_V3_SAVE")
+        if not path:
+            self.skipTest("private actual World.serialize output was not supplied")
+        with tempfile.TemporaryDirectory() as temp:
+            self.verify_east(path, temp)
+
+    def test_exact_work_and_old_debtor_remainder_reach_actual_closure(self):
+        data = self.continuation()
+        data["arrays"]["jobs"][2] = 3
+        data["arrays"]["employer"][2] = 5
+        data["arrays"]["activity"][2] = 1
+        data["arrays"]["workSeconds"][2] = 399.5
+        data["wageRemainders"] = [[22, 0.5]]
+        with tempfile.TemporaryDirectory() as temp:
+            source, seed, output = (Path(temp) / n for n in ("legacy", "seed", "output"))
+            source.write_text(json.dumps(data), encoding="utf-8")
+            initial = self.read(source, "--seed-east", seed)
+            self.assertEqual(initial.returncode, 0, initial.stderr)
+            result = self.advance(seed, output, 29100, "--close-slot", 2, east="closed")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            state = json.loads(result.stdout)
+            self.assertEqual(state["wallets"], [102, 97, 36, 47])
+            self.assertEqual((state["paid"], state["bought"]), (10, 0))
+            self.assertEqual(state["market"][0], 2)
+
+    def test_bad_extra_inputs_leave_no_checkpoint_or_stdout(self):
+        mutations = [
+            lambda d: d.update(time=28800.5),
+            lambda d: d.update(lastEconomyAt=28500),
+            lambda d: d.update(eastWageCursor=4),
+            lambda d: d.update(eastSuspended=True),
+            lambda d: d.update(centralSuspended=0),
+            lambda d: d.update(capacityOverrides=[["market-east", 0]]),
+            lambda d: d.update(liquidatingFirms=[5]),
+            lambda d: d.update(wageRemainders=[[20, 2], [20, 3]]),
+            lambda d: d.update(wageRemainders=[[20, 400]]),
+            lambda d: d["arrays"].update(workSeconds=[0, 0, 0, 0.1]),
+            lambda d: d["arrays"].update(activity=[0, 0, 0, 7]),
+            lambda d: d["arrays"].update(employer=[2, 5, 0, 1]),
+            lambda d: d["arrays"].pop("jobs"),
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            source, dest = (Path(temp) / n for n in ("legacy", "new"))
+            for i, mutate in enumerate(mutations):
+                with self.subTest(case=i):
+                    data = self.continuation()
+                    mutate(data)
+                    source.write_text(json.dumps(data), encoding="utf-8")
+                    result = self.read(source, "--seed-east", dest)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, b"")
+                    self.assertFalse(dest.exists())
 
 
 if __name__ == "__main__":

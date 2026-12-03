@@ -1,0 +1,46 @@
+# P01 : décision technique pour les premiers modèles isolés
+
+Statut : proposition de conception, avant implémentation et vérification.
+Portée : modèle adulte fictif, recherche et démonstration logicielle. Cette
+note ne vaut ni validation clinique ni autorisation de réutiliser des modèles,
+des données ou du code tiers.
+
+## Références comparées et choix
+
+| Référence primaire | Utilité pour les lots suivants | Incorporation |
+| --- | --- | --- |
+| [Pulse, circuits](https://pulse.kitware.com/_circuit_methodology.html) et [méthode système](https://pulse.kitware.com/_system_methodology.html) | Comparer les frontières et la séparation état/transferts/observation ; la documentation décrit des circuits compartimentaux et un passage alvéolaire. | Pas de code, d'équations propres au produit, de constantes ni de données repris. |
+| [Physiome, modèle Windkessel](https://models.physiomeproject.org/exposure/403a32161a0d8759da4c74c6fc7e7abe) | Référence d'architecture pour un éventuel comparateur cardiovasculaire ; ne pas assimiler un cas simple à un cœur entier. | Pas de fichier CellML ni de paramètres importés ; portée et droits à vérifier pour toute comparaison exécutable. |
+| [LLNL, CVODE](https://computing.llnl.gov/projects/sundials/cvode) | Candidat de référence pour de futures équations couplées ; l'amener seulement si le cas nécessite un solveur de cette classe. | Pas de dépendance ; intérêt, version, chaîne de compilation et droits à instruire avant adoption. |
+
+La première marche doit être **deux modèles mathématiques propres au dépôt**,
+gardés séparés et alimentés par des unités synthétiques documentées.
+Commencer par des sous-problèmes linéaires ayant une solution analytique :
+cela permet une comparaison numérique indépendante avant tout couplage.
+Ne pas présenter les sorties comme des mesures humaines. Une comparaison
+scientifique distribuable, les plages physiologiques et la calibration sont
+des chantiers séparés ; cette note ne prétend pas les avoir accomplis.
+
+## Frontières et critères mesurables
+
+1. Le module cardiovasculaire isolé ouvre une analogie compartimentale
+   de redistribution avec quantité conservée ; le module respiratoire
+   isolé ouvre un compartiment de ventilation avec entrée et sortie
+   comptabilisées. Ne pas les livrer comme modèles complets.
+2. Chaque modèle expose des types d'unités propres et une observation
+   dérivée minimale. L'état propriétaire n'est pas muté si un pas,
+   paramètre ou résultat est non représentable. Refuser les grandeurs
+   non finies ou hors contrat : pas de correction silencieuse.
+3. Vérifier équilibre, variation monotone sur un cas analytique, quantité
+   ou bilan selon le contrat, et effet de la subdivision du pas avec
+   le même temps total. Fixer la tolérance avant comparaison et préciser
+   si elle couvre les arrondis ou l'erreur de méthode.
+4. Le couplage viendra ensuite, explicitement et avec échanges typés.
+   Une observation réservée au modèle absent est une erreur de capacité,
+   pas une valeur nulle. L'horloge et l'identité restent communes ; aucun
+   état économique, données réelles ou interface graphique.
+
+Chaque PR de modèle apportera les équations effectivement implémentées,
+hypothèses, unités, valeurs de test fictives, tolérances, budget numérique
+et résultats exécutés. Aucun résultat de performance ou de fidélité
+n'est encore revendiqué dans cette proposition.

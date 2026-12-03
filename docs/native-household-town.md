@@ -37,3 +37,29 @@ legacy save compatibility. Commands use a single local writer; do not run
 two processes that change the same file concurrently. There is no receipt
 journal: repeating `advance` runs additional steps, and recovery after
 power loss is not qualified.
+
+## Atomic capacity batches
+
+Inspect all three configured buildings or change several in one command:
+
+```sh
+target/debug/simumonde-town capacity town.bin
+target/debug/simumonde-town capacity town.bin workplace=close central-market=close
+target/debug/simumonde-town advance town.bin 10
+target/debug/simumonde-town capacity town.bin workplace=reset central-market=open
+```
+
+Names are `workplace`, `central-market` and `east-market`. `close` sets
+capacity to zero, `open` sets it to the scenario's configured positive
+limit, and `reset` removes the override. Each building can appear only
+once. An invalid target or duplicate rejects the whole batch without
+writing the checkpoint. With no edits, the capacity command only reads.
+The JSON result includes the capacity of each building, IDs of workers
+released by this batch and the number of cancelled waiters at each market.
+
+Closure takes effect at the current simulated time. In the initial
+scenario a joint workplace and central market closure releases the worker
+and cancels the existing central queue; advancing then allows the resident
+to buy at the open east market. Reopening does not restore cancelled
+requests or reverse completed sales. The original `workplace` command
+and its output remain unchanged.

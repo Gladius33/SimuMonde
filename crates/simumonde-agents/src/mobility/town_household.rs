@@ -12,6 +12,10 @@ use std::collections::BTreeSet;
 mod file;
 pub use file::HouseholdTownFileError;
 
+#[path = "town_payroll.rs"]
+mod payroll;
+pub use payroll::{HouseholdTownFunding, HouseholdTownPayrollError, HouseholdTownPayrollTick};
+
 pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 1;
 
 #[derive(Debug, Clone)]

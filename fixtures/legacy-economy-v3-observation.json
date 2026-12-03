@@ -1,0 +1,16 @@
+{
+  "v": 3,
+  "capacity": 4,
+  "treasury": 5988,
+  "businessCash": [0, 5, 6, 45],
+  "food": 22,
+  "foodPrice": 3,
+  "farmStock": 123,
+  "sales": 0,
+  "wagesPaid": 0,
+  "ledgerSeq": 1,
+  "extraMarketAccounts": [{"id": "market-east", "stock": 0, "cash": 12, "price": 2}],
+  "legacyWageArrears": [[4, 8], [14, 7]],
+  "eastWageArrears": [[1, 9]],
+  "arrays": {"wallet": [102, 88, 35, 47]}
+}

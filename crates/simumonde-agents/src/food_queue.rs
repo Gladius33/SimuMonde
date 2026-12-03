@@ -1088,3 +1088,6 @@ pub use period_checkpoint::{
 };
 
 pub mod legacy_economy;
+
+mod continuity;
+pub use continuity::{FoodContinuity, FoodContinuityPolicy, FoodContinuityState, FoodRescue};

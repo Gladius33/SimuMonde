@@ -41,3 +41,31 @@ pas le monde ni les itinéraires. La reprise démontrée est
 celle d'un fichier natif avec un seul rédacteur ; elle n'est pas une garantie
 après coupure de courant. Cette démo n'utilise ni aide publique simulée
 ni argent réel.
+
+## Parcours avec déplacements réels
+
+La variante `travel` utilise le même exécutable et exige aussi un fichier neuf :
+
+```sh
+cargo run --locked -p simumonde-agents --no-default-features \
+  --features economy,navigation,behavior,social --bin simumonde-paired-market -- \
+  travel ./paired-travel.state
+```
+
+Deux résidents partent de points synthétiques au nord et suivent les itinéraires
+calculés par le graphe réel vers le Centre et l'Est. Une coupure impose le détour
+à l'Est ; une seconde isole les départs et bloque le fret. La récolte reste à
+la ferme. Après reprise du fichier économique, seul le lien d'isolement
+est rouvert : le détour reste en place et le fret livre deux unités à chaque
+marché. Chacun facture ensuite une vente uniquement lorsqu'un trajet natif
+a atteint sa destination. Les marchés, la ferme et les portefeuilles conservent
+ensemble 52 unités monétaires simulées. Les nœuds du trajet et les coordonnées
+des deux arrivées synthétiques figurent dans les diagnostics sur stderr.
+
+Le point de reprise porte sur **l'économie seulement** : la navigation reste
+en mémoire pendant la réouverture du fichier, sans téléportation ni reprise
+de position depuis ce fichier. Deux périodes de fret sont jouées ; les
+observations de vente proviennent de déplacements réels, mais le parcours
+n'exécute pas toutes les autres activités du monde. Ici aussi,
+`--uninterrupted` permet de reproduire le même fichier final sans réouvrir
+l'économie, et `inspect` lit le résultat sans écrire.

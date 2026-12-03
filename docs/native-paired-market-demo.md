@@ -142,3 +142,26 @@ historiques : la continuation joue les périodes du profil Rust, sans les
 autres postes du cycle historique (par exemple ses frais externes), et
 ne constitue ni la qualification de l'économie complète ni une sauvegarde
 du monde entier. La source et tout fichier existant restent inchangés.
+
+### Attaching an observed historical food queue (Rust API)
+
+`PairedMarketFile::attach_historical_waiting` can initialize food service
+from two outlet slices at one observed tick/time. The old v0.4.126 food key
+`slot*2+1` identifies a resident, **not an outlet**. Resolve it to the
+canonical stable resident ID and supply the correct Centre/Est slice. The
+adapter checks the same live historical layout, roads, openings, Food
+intention, arrival coordinates and route completion as native service.
+Only residents who can pay from their already-authoritative paired wallet
+are accepted. This is not a JSON importer and does not infer a missing
+queue, recreate money, import assistance state, or simulate historical
+destination changes. In particular, some old destination decisions
+explicitly cleared a queue age; do not use an observation from before that
+change as if it were the current frame.
+
+Attachment is once-only, posts no purchase, and rejects past/future
+frontiers inconsistent with the live frame, duplicate identities,
+misidentified outlets or invalid ages without publishing. Existing paired
+checkpoint encoding records the one age per resident; a fresh reopen will
+use it when serving the next actual frame. The matched archived scope is
+v3 save/reopen with two arrived, independently funded residents at each
+outlet, then one service slot per outlet, oldest served first.

@@ -4,7 +4,9 @@ mod disk;
 #[cfg(feature = "behavior")]
 mod historical_service;
 #[cfg(feature = "behavior")]
-pub use historical_service::PairedHistoricalServiceError;
+pub use historical_service::{
+    HistoricalFoodWait, HistoricalFoodWaits, PairedHistoricalServiceError,
+};
 
 use crate::{
     food_queue::{

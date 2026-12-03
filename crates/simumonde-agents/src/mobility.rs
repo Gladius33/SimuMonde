@@ -1,6 +1,8 @@
 //! Compose the existing movement, collision and admission primitives.
 //! This navigation-only owner keeps derived indexes and coordinates in sync.
 
+mod environment;
+pub use environment::{UnknownWeather, Weather};
 pub mod infrastructure_codec;
 mod replan;
 pub use replan::RoadChange;

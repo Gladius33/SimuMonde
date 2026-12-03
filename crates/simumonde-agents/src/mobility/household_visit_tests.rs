@@ -242,3 +242,94 @@ fn night_decision_returns_home_before_extending_the_rest_deadline() {
     }
     assert!(settled);
 }
+
+#[test]
+fn scheduled_weather_is_observable_but_clear_and_rain_match_archived_night_motion() {
+    use crate::mobility::{UnknownWeather, Weather};
+
+    fn night_world(label: &str) -> MobilityWorld {
+        let start = 23.0 * 3600.0;
+        let mut p = two_agents();
+        p.x[1] = 750.0;
+        p.y[1] = 900.0;
+        p.goal_x[1] = 750.0;
+        p.goal_y[1] = 900.0;
+        p.home_x[0] = 130.0;
+        p.home_y[0] = 100.0;
+        p.energy.fill(95);
+        p.social.fill(100);
+        p.last_update.fill(start);
+        p.next_decision.copy_from_slice(&[start, start + 10_000.0]);
+        let mut world = schedule(p);
+        world.time = start;
+        world.set_weather_label(label).unwrap();
+        world
+    }
+
+    let park = Place {
+        x: 400.0,
+        y: 400.0,
+        width: 40.0,
+        height: 40.0,
+    };
+    let frame = DecisionFrame {
+        places: DecisionPlaces {
+            workplace: None,
+            clinic: None,
+            food: None,
+            park,
+            alternative_market_exists: false,
+            selected_market_changed: false,
+            has_admission_request: false,
+        },
+        current_market: park,
+        market_open: false,
+        market_has_stock: false,
+        market_accessible: false,
+        food_waiting: false,
+    };
+    let mut clear = night_world("clair");
+    let mut rain = night_world("pluie");
+    assert_eq!(clear.weather(), Weather::Clear);
+    assert_eq!(rain.weather(), Weather::Rain);
+    assert_eq!(rain.set_weather_label("neige"), Err(UnknownWeather));
+    assert_eq!(rain.weather(), Weather::Rain);
+    assert_eq!(Weather::from_saved_label(Some("neige")), Weather::Clear);
+    assert_eq!(Weather::from_saved_label(Some("nuageux")), Weather::Cloudy);
+
+    let fixture = include_str!("../../../../fixtures/weather-scheduled-v0.4.126.tsv");
+    let rows: Vec<_> = fixture
+        .lines()
+        .skip(1)
+        .map(|row| row.split('\t').collect::<Vec<_>>())
+        .collect();
+    let (observed_clear, observed_rain) = rows.split_at(6);
+    assert_eq!(observed_rain.len(), 6);
+    for (a, b) in observed_clear.iter().zip(observed_rain) {
+        assert_eq!(&a[1..], &b[1..]);
+        let left = clear
+            .step_with_decisions(0.5, 8.0, &[frame; 2], &mut Vec::new())
+            .unwrap();
+        let right = rain
+            .step_with_decisions(0.5, 8.0, &[frame; 2], &mut Vec::new())
+            .unwrap();
+        assert_eq!(left, right);
+        assert_eq!(
+            clear.navigation_checkpoint().agents,
+            rain.navigation_checkpoint().agents
+        );
+        for (world, expected) in [(&clear, a), (&rain, b)] {
+            let p = world.mobility().population();
+            assert_eq!(world.weather().historical_label(), expected[0]);
+            assert_eq!(world.tick(), expected[1].parse::<u64>().unwrap());
+            assert_eq!(p.x()[0], expected[2].parse::<f32>().unwrap());
+            assert_eq!(p.y()[0], expected[3].parse::<f32>().unwrap());
+            assert_eq!(p.activity()[0], expected[4].parse::<u8>().unwrap());
+            assert_eq!(p.energy()[0], expected[5].parse::<u8>().unwrap());
+            assert_eq!(
+                p.next_decision()[0] - 23.0 * 3600.0,
+                expected[6].parse::<f64>().unwrap()
+            );
+        }
+    }
+}

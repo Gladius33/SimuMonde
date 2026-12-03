@@ -121,3 +121,38 @@ canonique d’une nouvelle compilation locale, sans toucher à l’original.
 Cette concordance ne signe pas le paquet, ne vérifie pas la publication
 du commit et ne constitue pas un environnement de compilation hermétique :
 le système, la configuration Cargo externe et l’outillage restent locaux.
+
+## Install one verified archive locally
+
+For an **unprivileged Linux x86_64 GNU** user, the separate installer accepts
+only the `core`, `gameplay`, and `social` bundles from this exporter.
+Leave the archive, its `.tar.sha256`, and `.tar.provenance.json` together.
+Choose a fresh named directory under an existing directory you own that is
+not group- or world-writable:
+
+```sh
+python3 scripts/install-native-headless.py \
+  ./exports/simumonde-native-core-scenario-x86_64-unknown-linux-gnu.tar \
+  --expect core --destination "$HOME/simumonde-core"
+```
+
+If you obtained the expected SHA-256 through an independent trusted channel,
+also pass `--expect-sha256 <64-lowercase-hex-digits>`. The bundled hash and
+provenance checks detect inconsistencies; they are not signatures or proof
+that an unknown executable is trustworthy.
+
+The installer captures bounded regular files without following source
+symlinks, verifies the private snapshot with the existing strict inspector,
+and writes only the allowlisted program, quick-start, sample and checksum
+manifest. It never uses the tar path extractor, runs the installed program,
+downloads dependencies, or edits an existing destination. The complete tree
+becomes visible in one Linux `renameat2(RENAME_NOREPLACE)` publication. If the
+syscall/filesystem does not support no-clobber rename, it refuses rather than
+falling back; the setup also needs Python 3.12+ and normal Linux procfs.
+This qualifies local installation visibility, not crash/power-loss recovery,
+musl, Windows, macOS, OS package management, or authentication of an archive.
+
+When you have independently decided to run the installed binary, read its
+`QUICKSTART.md`. The test explicitly builds and packages all three real
+profiles, installs them, then runs their existing native entry points from
+the new destination. Nothing is run by the installation command itself.

@@ -19,7 +19,8 @@ operations. `--seed-regional-town NEW` is a separate, no-clobber action.
 The single JSON diagnostic uses schema `simumonde-legacy-compat-v1`. Its status
 is `compatible` (exit 0), `incompatible` (exit 2, first failing stage and
 bounded reason), or `unavailable` (exit 2 for source access or engine failure).
-Stages are `source`, `journal_validation`, `json`, `economic_projection`, `joined_projection`,
+Stages are `source`, `journal_validation`, `json`, `receipt_handoff`,
+`economic_projection`, `joined_projection`,
 and `native_validation`. The capability labels describe the target, not fields
 accepted from an incompatible input. Invalid command-line usage follows normal
 CLI error reporting. The untrusted input is bounded to 16 MiB.
@@ -228,3 +229,31 @@ direct live serializer snapshot, including after process restart.
 
 For envelope identification without replay or engine use, see the [read-only
 legacy source classifier](legacy-interface-catalog.md#read-only-classification-and-observed-recovery-surface).
+
+## Retained historical command receipts
+
+The archived backend may retain a command fingerprint and response for a
+durable idempotency key. A Legacy World JSON by itself can omit the receipt
+field entirely, and an archived backend checkpoint can have an empty history.
+But **no native seed is produced** if the selected authoritative state contains
+retained or malformed receipts, whether found in the base or obtained after
+verified journal replay. The Central diagnostic reports `receipt_handoff`
+with a fixed incompatibility reason and, for structurally valid retained rows,
+a bounded count. It never prints keys, digests or saved responses.
+
+An archived receipt is not a native regional command receipt. Importing
+balances without its duplicate-command contract would make a later retry
+ambiguous; neither `--fresh-local-counters` nor the known-layout flag grants
+permission to drop receipt history. There is no receipt-discard option.
+The separate read-only default economic projection summarizes balances only;
+it does not create continuation authority or replay a journal. Journal replay
+also refuses a record claiming to shorten the archived retained history,
+because the observed FIFO can replace entries once full, not clear them.
+
+Run the archive fixture with `-p test_import_legacy_receipt_handoff.py`.
+The actual v0.4.126 backend pays a synthetic closed Central wage once and
+returns the same response on identical-key retry; both the genuine historical
+record and a historical standalone checkpoint containing that receipt are
+refused. The native handoff still needs a compatible command/receipt owner
+and proof of exact historical replay without reposting before it can support
+these states.

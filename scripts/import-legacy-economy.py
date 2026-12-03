@@ -25,7 +25,7 @@ def unique_object(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError(f"duplicate JSON key {key[:80]!r}")
+            raise ValueError("duplicate JSON key")
         result[key] = value
     return result
 
@@ -209,6 +209,40 @@ def finite_number(value):
             or (type(value) is float and math.isfinite(value)))
 
 
+class LegacyReceiptError(ValueError):
+    """Receipt handoff is not supported by the native seed command owners."""
+
+    def __init__(self, message, retained=None):
+        super().__init__(message)
+        self.retained = retained
+
+
+def legacy_receipt_count(document):
+    if "commandReceipts" not in document:
+        return 0
+    receipts = document["commandReceipts"]
+    if not isinstance(receipts, list) or len(receipts) > 1024:
+        raise LegacyReceiptError("historical command receipt envelope is malformed or exceeds 1024 records")
+    seen = set()
+    for row in receipts:
+        if (not isinstance(row, list) or len(row) != 3 or type(row[0]) is not str
+                or re.fullmatch(r"[a-zA-Z0-9_-]{16,128}", row[0]) is None
+                or row[0] in seen or not digest(row[1])
+                or not isinstance(row[2], dict) or row[2].get("ok") is not True):
+            raise LegacyReceiptError("historical command receipt envelope is malformed")
+        seen.add(row[0])
+    return len(receipts)
+
+
+def require_native_seed_receipt_handoff(document):
+    retained = legacy_receipt_count(document)
+    if retained:
+        raise LegacyReceiptError(
+            "historical command receipts retained; native continuation cannot preserve their idempotency",
+            retained=retained,
+        )
+
+
 def known_world_shape(document, version):
     count = uint(document["capacity"], "capacity")
     if not 1 <= count <= MAX_AGENTS:
@@ -228,16 +262,7 @@ def known_world_shape(document, version):
         length = 12 * count if field == "routeNodes" else count
         if not isinstance(values, list) or len(values) != length or not all(map(finite_number, values)):
             raise LegacySourceClassificationError("resident column lengths or numeric values are invalid")
-    if "commandReceipts" in document:
-        receipts = sequence(document["commandReceipts"], "commandReceipts", 1024)
-        seen = set()
-        for row in receipts:
-            if (not isinstance(row, list) or len(row) != 3 or type(row[0]) is not str
-                    or re.fullmatch(r"[a-zA-Z0-9_-]{16,128}", row[0]) is None
-                    or row[0] in seen or not digest(row[1])
-                    or not isinstance(row[2], dict) or row[2].get("ok") is not True):
-                raise LegacySourceClassificationError("legacy receipt envelope is malformed")
-            seen.add(row[0])
+    return legacy_receipt_count(document)
 
 
 def observed_compaction_marker(info):
@@ -308,12 +333,13 @@ def classify_historical(source, browser_slot_value=False):
                 version = document.get("v")
                 if type(version) is not int or version not in (1, 2, 3):
                     raise LegacySourceClassificationError("unknown or absent World save version")
-                known_world_shape(document, version)
+                receipt_count = known_world_shape(document, version)
                 kind = f"legacy_world_v{version}"
                 if browser_slot_value and "commandReceipts" in document:
                     raise LegacySourceClassificationError("declared browser slot value carries backend-only receipts")
                 if "commandReceipts" in document:
                     report["backend_receipts_present"] = True
+                    report["retained_receipt_count"] = receipt_count
 
                 base = source.name
                 journal = source.with_name(base + ".journal")
@@ -343,6 +369,9 @@ def classify_historical(source, browser_slot_value=False):
                     elif sidecar_exists(journal):
                         result(kind, "requires_verified_replay",
                                "the selected base alone is not authoritative with a sibling journal")
+                    elif receipt_count:
+                        result(kind, "receipt_handoff_unsupported",
+                               "native continuation cannot preserve retained historical command idempotency")
                     else:
                         result(kind, "candidate_typed_compatibility_check",
                                "no companion observed; envelope shape does not prove provenance or typed compatibility")
@@ -352,7 +381,7 @@ def classify_historical(source, browser_slot_value=False):
                         raise LegacySourceClassificationError("legacy base changed during classification")
                     if code == 0 and (sidecar_exists(intent) or sidecar_exists(journal)):
                         raise LegacySourceClassificationError("legacy sidecar appeared during classification")
-    except (LegacyJournalError, LegacySourceClassificationError) as error:
+    except (LegacyJournalError, LegacyReceiptError, LegacySourceClassificationError) as error:
         # Only fixed diagnostic vocabulary, never paths, identifiers or saved values.
         result(report.get("format", "unclassified"), "refused", str(error))
         code = 2
@@ -413,6 +442,7 @@ def joined_saved_time(doc):
 
 
 def continuation(doc, base, *, regional=False, joined=False):
+    require_native_seed_receipt_handoff(doc)
     count = uint(doc["capacity"], "capacity")
     if len(doc.get("extraMarketAccounts", [])) != (0 if regional else 1):
         raise ValueError("regional seed requires Central only; East seed requires explicit East")
@@ -688,6 +718,8 @@ def diagnose_joined(source, engine, journal=None):
             result["journal_records"] = records
         stage = "json"
         document = parse_save(data)
+        stage = "receipt_handoff"
+        require_native_seed_receipt_handoff(document)
         stage = "economic_projection"
         base = projection(document)
         stage = "joined_projection"
@@ -708,6 +740,11 @@ def diagnose_joined(source, engine, journal=None):
             if result["reason"] in ("joined town import requires legacy-full",
                                     "simumonde-legacy-economy-import requires the economy feature"):
                 result["status"] = "unavailable"
+    except LegacyReceiptError as error:
+        stage = "receipt_handoff"
+        result["reason"] = str(error)
+        if error.retained is not None:
+            result["retained_receipt_count"] = error.retained
     except LegacyJournalError as error:
         stage = "journal_validation"
         result["reason"] = str(error)
@@ -810,6 +847,8 @@ def main():
             ).returncode
         data, _ = historical_source(options.save, options.legacy_journal)
         document = parse_save(data)
+        if options.seed_east or options.seed_regional_town or options.seed_regional:
+            require_native_seed_receipt_handoff(document)
         frame = projection(document)
         if options.seed_east:
             return subprocess.run([engine, "seed-east", str(options.seed_east)],

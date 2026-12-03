@@ -108,7 +108,8 @@ impl Server {
             .set_read_timeout(Some(Duration::from_secs(3)))
             .unwrap();
         if let Some(body) = body {
-            write!(stream, "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.road-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+            let media = if route == "/speed" { "speed" } else { "road" };
+            write!(stream, "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.{media}-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
         } else {
             write!(
                 stream,
@@ -397,6 +398,64 @@ fn agent_pages_are_bounded_read_only_and_follow_stable_ids_with_live_tick() {
     assert_ne!(
         moved.split_once("\"agents\":").unwrap().1,
         first.split_once("\"agents\":").unwrap().1
+    );
+    assert_eq!(fs::read(&path).unwrap(), saved);
+}
+
+#[test]
+fn live_speed_api_rejects_foreign_origin_and_replays_original_rate_after_restart() {
+    let dir = Scratch::new();
+    let path = dir.0.join("speed-control");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let command = "http-native-speed-01 8";
+    let receipt;
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        let initial = fs::read(&path).unwrap();
+        assert_eq!(
+            server.road("/speed", None, &origin),
+            (
+                200,
+                r#"{"speed":1,"world_tick":0,"sim_time_s":28800}"#.into()
+            )
+        );
+        assert_eq!(
+            server.road("/speed", Some(command), "http://127.0.0.1").0,
+            400
+        );
+        assert_eq!(
+            server
+                .road("/speed", Some("http-native-speed-01 3"), &origin)
+                .0,
+            400
+        );
+        assert_eq!(fs::read(&path).unwrap(), initial);
+        receipt = server.road("/speed", Some(command), &origin);
+        assert_eq!(receipt, (200, r#"{"speed":8}"#.into()));
+        assert_eq!(server.call(Some("http-native-speed-tick-01 100")).0, 200);
+    }
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    let saved = fs::read(&path).unwrap();
+    assert_eq!(
+        server.road("/speed", None, &origin),
+        (
+            200,
+            r#"{"speed":8,"world_tick":1,"sim_time_s":28809.6}"#.into()
+        )
+    );
+    assert_eq!(server.road("/speed", Some(command), &origin), receipt);
+    assert_eq!(
+        server
+            .road("/speed", Some("http-native-speed-01 2"), &origin)
+            .0,
+        409
     );
     assert_eq!(fs::read(&path).unwrap(), saved);
 }

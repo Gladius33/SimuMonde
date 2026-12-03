@@ -133,3 +133,23 @@ edits. Replaying a prior receipt returns its old result, not a second speed
 change or advance. Existing normal-rate state files and advance receipts
 remain readable. This is native navigation/clock behavior, not a claim of
 historical browser selector or whole-world parity.
+
+The running navigation server also supports `GET /speed` (current speed,
+world tick and simulated time) and `POST /speed` with media type
+`application/vnd.simumonde.speed-command` and body `<receipt-key> <1|2|4|8>`.
+An exact replay returns the original rate, and reusing a key for a different
+rate returns HTTP 409. This API does not require an acceptance mode.
+
+To check the ×8 remote control path with sandboxed Chromium:
+
+```sh
+python3 scripts/verify-native-speed-browser.py --bin-dir target/debug --browser /path/to/chrome-headless-shell
+```
+
+The check uses a temporary session and the opt-in `--speed-acceptance-page`
+mode to load a scripted fixture. It reads the native simulated time and
+agent position, sends a speed and advance command, and then restarts the
+server and browser and verifies both receipts without advancing again.
+Only that mode recognizes the exact same-origin header for browser calls
+to `POST /advance`; unrelated origins remain rejected. The fixture
+intentionally changes the temporary session, not a production UI.

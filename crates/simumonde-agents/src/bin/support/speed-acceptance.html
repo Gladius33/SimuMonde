@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qgY1ibVMKHedR63aSO0vVn3d3fFp401d7ztMw+GjHiw='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Vitesse de la navigation native</title>
+<h1>Vitesse de la navigation native</h1>
+<label>Vitesse <select id="speed"><option>1</option><option>2</option><option>4</option><option>8</option></select></label>
+<button id="apply" type="button">Appliquer</button>
+<button id="step" type="button">Avancer un pas</button>
+<p>Vitesse observée : <output id="display-rate"></output></p>
+<p>Heure simulée : <output id="display-time"></output></p>
+<p>Position X : <output id="display-position"></output></p>
+<output id="result" data-status="pending">En attente</output>
+<script>
+(async () => {
+    const element = id => document.getElementById(id);
+    const assert = (ok, message) => { if (!ok) throw Error(message); };
+    const equals = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const speedKey = 'browser-navigation-speed-01';
+    const tickKey = 'browser-navigation-speed-step-01';
+    async function read(path) {
+        const response = await fetch(path, {cache: 'no-store'});
+        assert(response.ok, 'read failed: ' + path);
+        return response.json();
+    }
+    async function inspect() {
+        const rate = await read('/speed');
+        const page = await read('/agents/1/1');
+        assert(rate.world_tick === page.world_tick, 'inconsistent ticks');
+        element('display-rate').textContent = String(rate.speed);
+        element('display-time').textContent = String(rate.sim_time_s);
+        element('display-position').textContent = String(page.agents[0].x);
+        return {speed: element('display-rate').textContent, tick: rate.world_tick,
+            time: element('display-time').textContent, x: element('display-position').textContent};
+    }
+    async function post(path, media, body, expected = 200) {
+        const response = await fetch(path, {method: 'POST', headers: {'Content-Type': media}, body});
+        assert(response.status === expected, 'wrong command status: ' + response.status);
+        return response.json();
+    }
+    const changeSpeed = (key, value, expected) => post('/speed',
+        'application/vnd.simumonde.speed-command', key + ' ' + value, expected);
+    const advance = key => post('/advance',
+        'application/vnd.simumonde.navigation-command', key + ' 100');
+    async function invoke(id, action) {
+        let pending;
+        const button = element(id);
+        const handler = () => { pending = action(); };
+        button.addEventListener('click', handler, {once: true});
+        button.click();
+        return pending;
+    }
+    const replay = location.search === '?replay';
+    const before = await inspect();
+    assert(before.speed === (replay ? '8' : '1'), 'wrong initial speed');
+    element('speed').value = '8';
+    const receipt = await invoke('apply', () => changeSpeed(speedKey, element('speed').value));
+    assert(receipt.speed === 8, 'wrong speed receipt');
+    const tick = await invoke('step', () => advance(tickKey));
+    assert(tick.world_tick === 1 && tick.ticks === 1, 'wrong advance receipt');
+    if (replay) await changeSpeed(speedKey, '1', 409);
+    const after = await inspect();
+    if (replay) {
+        assert(equals(before, after), 'replay changed native motion or time');
+    } else {
+        assert(after.speed === '8' && after.tick === 1 &&
+            Math.abs(Number(after.time) - Number(before.time) - 9.6) < 0.00001 &&
+            Math.abs(Number(after.x) - Number(before.x) - 8.0) < 0.0001, 'incorrect acceleration');
+    }
+    element('result').textContent = JSON.stringify({before, after, receipt, tick});
+    element('result').dataset.status = 'passed';
+})().catch(error => {
+    document.getElementById('result').textContent = String(error);
+    document.getElementById('result').dataset.status = 'failed';
+});
+</script>
+</html>

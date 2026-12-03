@@ -4,6 +4,9 @@ use super::{HouseholdMarketCheckpoint, HouseholdMarketCheckpointError, stage_mar
 use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
 use crate::mobility::{HouseholdFoodService, HouseholdMarketOutlet, MobilityWorld};
 
+#[path = "two_market_file.rs"]
+mod file;
+
 pub const HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION: u16 = 1;
 
 #[derive(Debug, Clone)]
@@ -232,8 +235,31 @@ mod tests {
         }
     }
 
+    struct TempDir(std::path::PathBuf);
+
+    impl TempDir {
+        fn new() -> Self {
+            let time = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-two-market-{}-{time}",
+                std::process::id()
+            ));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
     #[test]
-    fn fresh_owner_finishes_both_real_market_approaches_once() {
+    fn reopened_owner_finishes_both_real_market_approaches_once() {
         let buildings = [(CENTRAL, 20), (EAST, 20)];
         let mut p = LegacyPopulation::new(4, 1).unwrap();
         p.x.copy_from_slice(&[829.95, 100.0, 1799.95, 200.0]);
@@ -262,6 +288,10 @@ mod tests {
             assert!(reports.iter().all(|report| report.served.is_empty()));
         }
         let (outlets, aid) = control.outlets();
+        let temp = TempDir::new();
+        let path = temp.0.join("markets.bin");
+        live.save_household_two_market_file(&path, &outlets, aid)
+            .unwrap();
         let saved = live.household_two_market_checkpoint(&outlets, aid).unwrap();
         assert_eq!(saved.primary.waiting, [(0, 28_800.0 + 0.06 + 0.06)]);
         assert_eq!(saved.alternate_waiting, [(2, 28_800.0 + 0.06)]);
@@ -300,7 +330,54 @@ mod tests {
         assert_eq!(mismatched.tick(), 0);
         assert_eq!((accounts.a, accounts.b, accounts.aid), original);
 
-        accounts.restore(&mut recovered, &saved).unwrap();
+        use crate::mobility::HouseholdMarketFileError;
+        use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+        let raw = command_checkpoint::load(&path).unwrap().state;
+        let malformed = temp.0.join("malformed.bin");
+        for expected in [
+            HouseholdMarketCheckpointError::Version,
+            HouseholdMarketCheckpointError::Accounts,
+            HouseholdMarketCheckpointError::Waiting,
+        ] {
+            let mut changed = raw.clone();
+            let len = changed.len();
+            match expected {
+                HouseholdMarketCheckpointError::Version => {
+                    changed[8..10].copy_from_slice(&u16::MAX.to_le_bytes())
+                }
+                HouseholdMarketCheckpointError::Accounts => {
+                    changed[len - 8..].copy_from_slice(&u64::MAX.to_le_bytes())
+                }
+                HouseholdMarketCheckpointError::Waiting => {
+                    // Timestamp in the sole alternate wait row, before its market account.
+                    let end = len - super::super::file::MARKET;
+                    changed[end - 8..end].copy_from_slice(&(live.time() + 1.0).to_le_bytes());
+                }
+                _ => unreachable!(),
+            }
+            command_checkpoint::save(&malformed, &changed, &CommandReceipts::default()).unwrap();
+            let (outlets, aid) = accounts.outlets();
+            assert!(
+                matches!(recovered.recover_household_two_market_file(&malformed, outlets, aid),
+                Err(HouseholdMarketFileError::Checkpoint(found)) if found == expected)
+            );
+            assert_eq!(recovered.tick(), 0);
+            assert_eq!(recovered.mobility.population().wallet(), wallet_before);
+            assert_eq!((accounts.a, accounts.b, accounts.aid), original);
+            assert!(accounts.qa.waiting().is_empty() && accounts.qb.waiting().is_empty());
+        }
+        let mut changed = raw.clone();
+        changed[18..22].copy_from_slice(&u32::MAX.to_le_bytes()); // alternate wait count
+        command_checkpoint::save(&malformed, &changed, &CommandReceipts::default()).unwrap();
+        let (outlets, aid) = accounts.outlets();
+        assert!(matches!(
+            recovered.recover_household_two_market_file(&malformed, outlets, aid),
+            Err(HouseholdMarketFileError::Format)
+        ));
+        let (outlets, aid) = accounts.outlets();
+        recovered
+            .recover_household_two_market_file(&path, outlets, aid)
+            .unwrap();
         assert_eq!(accounts.qa.waiting(), control.qa.waiting());
         assert_eq!(accounts.qb.waiting(), control.qb.waiting());
         for (index, dt) in [0.005, 0.1].into_iter().enumerate() {

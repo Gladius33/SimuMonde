@@ -15,8 +15,9 @@ use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 const MAGIC: &[u8; 8] = b"SMMVIS01";
 const HEADER: usize = MAGIC.len() + 2 + 4 * 4;
 const ROW: usize = 4 + 2 + 4 + 4 * 2;
-const WAIT: usize = 4 + 8;
-const ACCOUNTS: usize = 2 + 8 * 7;
+pub(super) const WAIT: usize = 4 + 8;
+pub(super) const MARKET: usize = 2 + 8 * 4;
+const ACCOUNTS: usize = MARKET + 8 * 3;
 
 #[derive(Debug)]
 pub enum HouseholdMarketFileError {
@@ -80,7 +81,9 @@ fn size(
         .ok_or(HouseholdMarketFileError::TooLarge)
 }
 
-fn encode(saved: &HouseholdMarketCheckpoint) -> Result<Vec<u8>, HouseholdMarketFileError> {
+pub(super) fn encode(
+    saved: &HouseholdMarketCheckpoint,
+) -> Result<Vec<u8>, HouseholdMarketFileError> {
     size(0, saved.residents.len(), saved.waiting.len())?;
     let visits =
         visit_checkpoint::file::encode(&saved.visits).map_err(HouseholdMarketFileError::Visit)?;
@@ -108,20 +111,9 @@ fn encode(saved: &HouseholdMarketCheckpoint) -> Result<Vec<u8>, HouseholdMarketF
         out.extend_from_slice(&row.hunger_remainder.to_le_bytes());
         out.extend_from_slice(&row.energy_remainder.to_le_bytes());
     }
-    for &(slot, since) in &saved.waiting {
-        out.extend_from_slice(
-            &u32::try_from(slot)
-                .map_err(|_| HouseholdMarketFileError::TooLarge)?
-                .to_le_bytes(),
-        );
-        out.extend_from_slice(&since.to_le_bytes());
-    }
-    out.extend_from_slice(&saved.market.price.to_le_bytes());
+    encode_waiting(&mut out, &saved.waiting)?;
+    encode_market(&mut out, saved.market);
     for value in [
-        saved.market.cash,
-        saved.market.stock,
-        saved.market.ledger_seq,
-        saved.market.sales,
         saved.aid.treasury,
         saved.aid.spent,
         saved.aid.household_transfers,
@@ -131,7 +123,7 @@ fn encode(saved: &HouseholdMarketCheckpoint) -> Result<Vec<u8>, HouseholdMarketF
     Ok(out)
 }
 
-fn decode(
+pub(super) fn decode(
     data: &[u8],
     places: usize,
     population: usize,
@@ -175,17 +167,8 @@ fn decode(
             energy_remainder: f32::from_le_bytes(r.read()?),
         });
     }
-    let mut waiting_rows = Vec::with_capacity(waiting);
-    for _ in 0..waiting {
-        waiting_rows.push((r.count()?, f64::from_le_bytes(r.read()?)));
-    }
-    let market = FoodMarket {
-        price: u16::from_le_bytes(r.read()?),
-        cash: r.money()?,
-        stock: r.money()?,
-        ledger_seq: r.money()?,
-        sales: r.money()?,
-    };
+    let waiting_rows = r.waiting(waiting)?;
+    let market = r.market()?;
     let aid = FoodAid {
         treasury: r.money()?,
         spent: r.money()?,
@@ -202,10 +185,40 @@ fn decode(
     })
 }
 
-struct Reader<'a>(&'a [u8]);
+pub(super) fn encode_waiting(
+    out: &mut Vec<u8>,
+    waiting: &[(usize, f64)],
+) -> Result<(), HouseholdMarketFileError> {
+    for &(slot, since) in waiting {
+        encode_count(out, slot)?;
+        out.extend_from_slice(&since.to_le_bytes());
+    }
+    Ok(())
+}
+
+pub(super) fn encode_count(
+    out: &mut Vec<u8>,
+    value: usize,
+) -> Result<(), HouseholdMarketFileError> {
+    out.extend_from_slice(
+        &u32::try_from(value)
+            .map_err(|_| HouseholdMarketFileError::TooLarge)?
+            .to_le_bytes(),
+    );
+    Ok(())
+}
+
+pub(super) fn encode_market(out: &mut Vec<u8>, market: FoodMarket) {
+    out.extend_from_slice(&market.price.to_le_bytes());
+    for value in [market.cash, market.stock, market.ledger_seq, market.sales] {
+        out.extend_from_slice(&value.to_le_bytes());
+    }
+}
+
+pub(super) struct Reader<'a>(pub(super) &'a [u8]);
 
 impl Reader<'_> {
-    fn read<const N: usize>(&mut self) -> Result<[u8; N], HouseholdMarketFileError> {
+    pub(super) fn read<const N: usize>(&mut self) -> Result<[u8; N], HouseholdMarketFileError> {
         let (prefix, rest) = self
             .0
             .split_first_chunk()
@@ -214,11 +227,33 @@ impl Reader<'_> {
         Ok(*prefix)
     }
 
-    fn count(&mut self) -> Result<usize, HouseholdMarketFileError> {
+    pub(super) fn count(&mut self) -> Result<usize, HouseholdMarketFileError> {
         Ok(u32::from_le_bytes(self.read()?) as usize)
     }
 
     fn money(&mut self) -> Result<u64, HouseholdMarketFileError> {
         Ok(u64::from_le_bytes(self.read()?))
+    }
+
+    // The caller validates count and exact section size before allocation.
+    pub(super) fn waiting(
+        &mut self,
+        count: usize,
+    ) -> Result<Vec<(usize, f64)>, HouseholdMarketFileError> {
+        let mut rows = Vec::with_capacity(count);
+        for _ in 0..count {
+            rows.push((self.count()?, f64::from_le_bytes(self.read()?)));
+        }
+        Ok(rows)
+    }
+
+    pub(super) fn market(&mut self) -> Result<FoodMarket, HouseholdMarketFileError> {
+        Ok(FoodMarket {
+            price: u16::from_le_bytes(self.read()?),
+            cash: self.money()?,
+            stock: self.money()?,
+            ledger_seq: self.money()?,
+            sales: self.money()?,
+        })
     }
 }

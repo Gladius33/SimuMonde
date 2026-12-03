@@ -436,22 +436,7 @@ impl MobilityWorld {
         real_seconds: f64,
         speed: f64,
     ) -> Result<MobilityTick, ScheduleError> {
-        self.step_inner(
-            real_seconds,
-            speed,
-            |_, _, _| {},
-            |m, slot, time, outcome| {
-                let p = &mut m.population;
-                let context = crate::needs::ActivityContext {
-                    resting_at_destination: outcome.at_destination
-                        && p.activity[slot] == crate::decision::Activity::Rest as u8,
-                    socialising_at_destination: outcome.at_destination
-                        && p.activity[slot] == crate::decision::Activity::Social as u8,
-                };
-                p.advance_needs(slot, time, context)
-                    .expect("validated owned slot and monotonic clock");
-            },
-        )
+        self.step_inner(real_seconds, speed, |_, _, _| {}, advance_scheduled_needs)
     }
 
     /// Update one assigned workplace's owned capacity. On the first closure,
@@ -1200,6 +1185,24 @@ impl MobilityWorld {
         self.tick = tick;
         Ok(stats)
     }
+}
+
+#[cfg(all(feature = "behavior", any(feature = "physiology", feature = "social")))]
+fn advance_scheduled_needs(
+    m: &mut Mobility,
+    slot: usize,
+    time: f64,
+    outcome: crate::movement::MovementOutcome,
+) {
+    let p = &mut m.population;
+    let context = crate::needs::ActivityContext {
+        resting_at_destination: outcome.at_destination
+            && p.activity[slot] == crate::decision::Activity::Rest as u8,
+        socialising_at_destination: outcome.at_destination
+            && p.activity[slot] == crate::decision::Activity::Social as u8,
+    };
+    p.advance_needs(slot, time, context)
+        .expect("validated owned slot and monotonic clock");
 }
 
 #[cfg(test)]

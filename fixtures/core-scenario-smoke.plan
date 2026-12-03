@@ -1,0 +1,4 @@
+# Public deterministic smoke workload; one instruction per simulation tick.
+add 0 2
+draw 1 100
+mul 0 3

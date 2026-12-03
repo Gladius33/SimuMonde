@@ -210,8 +210,6 @@ def joined_town(doc, regional):
     if (doc["modName"] != "" or doc["activeMod"] is not None
             or type(doc["speed"]) is not int or doc["speed"] != 1):
         raise ValueError("joined import requires the unmodified v0.4.126 layout and speed 1")
-    if sequence(doc["serviceWaiting"], "serviceWaiting", 100_000):
-        raise ValueError("joined import does not translate serviceWaiting")
     arrays = obj(doc["arrays"], "arrays")
     if any(value != 0 for value in arrays["workSeconds"]):
         raise ValueError("joined native file cannot carry live ordinary work residuals")
@@ -259,6 +257,22 @@ def joined_town(doc, regional):
             last = finite(request[2], first, saved_time, "admission last time") if len(request) == 3 else first
             waiting.append((slot, first, last))
 
+    food_waiting = []
+    seen_food = set()
+    for row in sequence(doc["serviceWaiting"], "serviceWaiting", count):
+        pair = sequence(row, "serviceWaiting row", 2)
+        if len(pair) != 2:
+            raise ValueError("food service row must contain a key and timestamp")
+        key = uint(pair[0], "serviceWaiting key")
+        slot, channel = divmod(key, 2)
+        # Within this Central-only import, the odd shared food channel can
+        # only be Central; the even channel belongs to another service.
+        if channel != 1 or slot >= count or slot in seen_food:
+            raise ValueError("unsupported service channel or duplicate/out-of-range food slot")
+        since = finite(pair[1], 0, saved_time, "food service wait time")
+        seen_food.add(slot)
+        food_waiting.append((slot, since))
+
     weather = {"clair": 0, "nuageux": 1, "pluie": 2}
     if doc["weather"] not in weather or type(doc["paused"]) is not bool:
         raise ValueError("invalid legacy weather or pause flag")
@@ -271,7 +285,7 @@ def joined_town(doc, regional):
     spent = uint(doc["foodAidSpent"], "foodAidSpent")
     if spent > 120:
         raise ValueError("invalid legacy food aid envelope")
-    out = bytearray(b"SMEV3T02")
+    out = bytearray(b"SMEV3T03")
     out.extend(struct.pack("<I", len(regional)))
     out.extend(regional)
     out.extend(struct.pack("<QQIddBBQQ",
@@ -280,7 +294,7 @@ def joined_town(doc, regional):
         finite(doc["playerY"], 0, 1600, "playerY"),
         weather[doc["weather"]], doc["paused"], spent,
         uint(doc["householdTransfers"], "householdTransfers")))
-    out.extend(struct.pack("<2I", limit, len(waiting)))
+    out.extend(struct.pack("<3I", limit, len(waiting), len(food_waiting)))
     out.extend(bonds)
     geometry = [column(name) for name in ("x", "y", "goalX", "goalY", "homeX", "homeY")]
     accrual = [column(name) for name in ("hungerAcc", "energyAcc", "socialAcc")]
@@ -308,6 +322,8 @@ def joined_town(doc, regional):
         out.extend(struct.pack("<I9f2d9B12B", person, *axes, *residuals, *times, *flags, *path))
     for request in waiting:
         out.extend(struct.pack("<Idd", *request))
+    for request in food_waiting:
+        out.extend(struct.pack("<Id", *request))
     return out
 
 

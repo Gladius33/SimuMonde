@@ -18,11 +18,13 @@ use std::ffi::OsString;
 use std::path::Path;
 
 const LEGACY_MAGIC: &[u8; 8] = b"SMEV3T01";
-const MAGIC: &[u8; 8] = b"SMEV3T02";
-const FIXED: usize = MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 2 * 4;
+const ADMISSION_MAGIC: &[u8; 8] = b"SMEV3T02";
+const MAGIC: &[u8; 8] = b"SMEV3T03";
+const FIXED: usize = MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 3 * 4;
 const WAIT_ROW: usize = 4 + 2 * 8;
+const FOOD_WAIT_ROW: usize = 4 + 8;
 const ROW: usize = 4 + 9 * 4 + 2 * 8 + 9 + ROUTE_CAP;
-const MAX: usize = FIXED + regional::MAX + MAX_AGENTS * (ROW + 1 + WAIT_ROW);
+const MAX: usize = FIXED + regional::MAX + MAX_AGENTS * (ROW + 1 + WAIT_ROW + FOOD_WAIT_ROW);
 const CENTRAL: Rectangle = Rectangle {
     x: 830.0,
     y: 850.0,
@@ -61,10 +63,12 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
 
 fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
     let bad = "invalid or unsupported native joined legacy slice";
-    let (mut bytes, admission) = if let Some(new) = frame.strip_prefix(MAGIC) {
-        (new, true)
+    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(MAGIC) {
+        (new, 3)
+    } else if let Some(old) = frame.strip_prefix(ADMISSION_MAGIC) {
+        (old, 2)
     } else {
-        (frame.strip_prefix(LEGACY_MAGIC).ok_or(bad)?, false)
+        (frame.strip_prefix(LEGACY_MAGIC).ok_or(bad)?, 1)
     };
     let length = usize::try_from(u32::from_le_bytes(read(&mut bytes)?)).map_err(|_| bad)?;
     if length > regional::MAX {
@@ -87,16 +91,22 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
         .copied()
         .ok_or(bad)?;
     let [food_spent, household_transfers] = [number(&mut rows)?, number(&mut rows)?];
-    let (capacity, waiting) = if admission {
+    let (capacity, waiting) = if version >= 2 {
         let capacity = u32::from_le_bytes(read(&mut rows)?);
         let waiting = usize::try_from(u32::from_le_bytes(read(&mut rows)?)).map_err(|_| bad)?;
         (capacity, waiting)
     } else {
         (0, 0)
     };
+    let food_waiting = if version >= 3 {
+        usize::try_from(u32::from_le_bytes(read(&mut rows)?)).map_err(|_| bad)?
+    } else {
+        0
+    };
     let bonds = count.div_ceil(2);
     if waiting > count
-        || rows.len() != bonds + count * ROW + waiting * WAIT_ROW
+        || food_waiting > count
+        || rows.len() != bonds + count * ROW + waiting * WAIT_ROW + food_waiting * FOOD_WAIT_ROW
         || paused > 1
         || rng == 0
         || time > 9_007_199_254_740_991
@@ -209,6 +219,12 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
             .queues
             .push((0, requests));
     }
+    let mut food_requests = Vec::with_capacity(food_waiting);
+    for _ in 0..food_waiting {
+        let slot = usize::try_from(u32::from_le_bytes(read(&mut rows)?)).map_err(|_| bad)?;
+        let time = f64::from_le_bytes(read(&mut rows)?);
+        food_requests.push((slot, time));
+    }
     let market = state.market.state.market;
     let aid = FoodAid {
         treasury: state.public.treasury,
@@ -240,7 +256,10 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     )
     .map_err(|e| format!("legacy resident projection rejected: {e:?}"))?;
     let ids = town.mobility().population().agent_ids();
-    let link = RegionalHouseholdLink::bind(&town, economy, ids, 0, food_spent, household_transfers)
-        .map_err(|e| format!("regional and resident projections disagree: {e:?}"))?;
+    let mut link =
+        RegionalHouseholdLink::bind(&town, economy, ids, 0, food_spent, household_transfers)
+            .map_err(|e| format!("regional and resident projections disagree: {e:?}"))?;
+    link.restore_historical_central_food_wait(&town, &food_requests)
+        .map_err(|e| format!("legacy Central food wait rejected: {e:?}"))?;
     Ok((town, link))
 }

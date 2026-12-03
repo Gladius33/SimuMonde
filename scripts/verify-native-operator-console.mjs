@@ -479,7 +479,82 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, maintenanceReopenedCapacity: 3, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
+    const readClock = async () => (await (await fetch(restarted.base + '/pause')).json());
+    await click('pause');
+    await expect(text('state') + " === 'En pause' && " + element('play-start') + '.disabled',
+        'paused console cannot start a series');
+    const pausedClock = await readClock();
+    await click('play-start');
+    await delay(250);
+    assert.deepEqual(await readClock(), pausedClock);
+    await click('resume');
+    await expect('!' + element('play-start') + '.disabled', 'resumed console can start exact steps');
+    const seriesStart = await readClock();
+    await evalPage(element('play-count') + ".value = '5'");
+    await click('play-start');
+    await expect(text('play-progress') + ".includes('Série terminée : 5/5 pas confirmés')",
+        'exactly five steps committed');
+    const exact = await readClock();
+    assert.equal(exact.world_tick, seriesStart.world_tick + 5);
+    assert(Math.abs(exact.sim_time_s - seriesStart.sim_time_s - 5 * 9.6) < 1e-8);
+    assert.equal(exact.debt_ms, 0);
+
+    await evalPage(element('play-count') + ".value = '20'");
+    await click('play-start');
+    await expect(text('play-progress') + ".includes('/20 pas confirmés') && "
+        + "parseInt(" + text('play-progress') + ",10) > 0 && !" + element('play-stop') + '.disabled',
+        'a finite run has a committed step before Stop');
+    await click('play-stop');
+    await expect(text('play-progress') + ".startsWith('Arrêt confirmé') && !"
+        + element('play-start') + '.disabled', 'Stop waits for the one pending step');
+    const stopped = await readClock();
+    assert(stopped.world_tick > exact.world_tick && stopped.world_tick < exact.world_tick + 20);
+    const stoppedBytes = await readFile(path);
+    await delay(300);
+    assert.deepEqual(await readClock(), stopped, 'no commands after Stop confirmation');
+    assert.deepEqual(await readFile(path), stoppedBytes);
+
+    // Hold one already issued request at Chromium's real network boundary:
+    // Stop must not confirm or send another request until this one settles.
+    let intercepted;
+    const intercept = event => {
+        const message = JSON.parse(event.data);
+        if (message.method === 'Fetch.requestPaused') intercepted = message.params.requestId;
+    };
+    ws.addEventListener('message', intercept);
+    await cdp('Fetch.enable', {patterns: [{urlPattern: restarted.base + '/exact-step'}]});
+    try {
+        await click('play-start');
+        const requestId = await until(() => intercepted, 'one exact step in flight');
+        await click('play-stop');
+        await expect(text('play-progress') + ".startsWith('Arrêt demandé')",
+            'Stop does not claim confirmation while a request is unresolved');
+        assert.deepEqual(await readClock(), stopped, 'intercepted step has not reached the owner');
+        await cdp('Fetch.continueRequest', {requestId});
+        await expect(text('play-progress') + ".includes('Arrêt confirmé : 1/20 pas confirmés')",
+            'Stop acknowledges the only in-flight step');
+        const settled = await readClock();
+        assert.equal(settled.world_tick, stopped.world_tick + 1);
+        await delay(250);
+        assert.deepEqual(await readClock(), settled, 'no second request after in-flight stop');
+    } finally {
+        await cdp('Fetch.disable', {});
+        ws.removeEventListener('message', intercept);
+    }
+
+    await click('play-start');
+    await expect(text('play-progress') + ".includes('/20 pas confirmés') && "
+        + "parseInt(" + text('play-progress') + ",10) > 0", 'next run is active before reload');
+    const beforeReload = await readClock();
+    await cdp('Page.reload', {});
+    await expect(text('play-progress') + " === 'Aucune série en cours.' && !"
+        + element('play-start') + '.disabled', 'reload does not restart the action');
+    const afterReload = await readClock();
+    assert(afterReload.world_tick >= beforeReload.world_tick &&
+        afterReload.world_tick <= beforeReload.world_tick + 1);
+    await delay(400);
+    assert.deepEqual(await readClock(), afterReload, 'no post-reload backdating or auto-resume');
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, maintenanceReopenedCapacity: 3, finitePlaybackExactSteps: 5, finitePlaybackStopped: true, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
 } finally {
     await stop();
 }

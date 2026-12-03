@@ -24,7 +24,12 @@ const MAX_MOVEMENT_STEPS: u32 = 24_000;
 const SERVICE_INTERVAL: u32 = 64;
 const ORIGINS: [[f32; 2]; 2] = [[690.0, 0.0], [700.0, 0.0]];
 
-pub(super) fn run(path: &Path, restart: bool, joined: bool) -> Result<(), String> {
+pub(super) fn run(
+    path: &Path,
+    restart: bool,
+    joined: bool,
+    pause_in_transit: bool,
+) -> Result<(), String> {
     let mut world = MAP
         .create_world(2, 1)
         .map_err(|error| format!("travel layout: {error:?}"))?;
@@ -106,6 +111,9 @@ pub(super) fn run(path: &Path, restart: bool, joined: bool) -> Result<(), String
         return Err("reopened freight did not supply both real outlets".into());
     }
     row("reopened-freight", &owner)?;
+    if pause_in_transit {
+        return pause_in_flight(&mut owner, &mut world);
+    }
 
     // No hypothetical arrival booleans. Service observes the actual movement
     // frontier at deterministic sample boundaries. This walkthrough commits
@@ -300,4 +308,42 @@ fn show_arrival(label: &str, world: &MobilityWorld, served: &[usize]) {
             population.route_count()[slot],
         );
     }
+}
+
+fn pause_in_flight(owner: &mut PairedMarketFile, world: &mut MobilityWorld) -> Result<(), String> {
+    for _ in 0..128 {
+        world
+            .step(0.5, SPEED)
+            .map_err(|error| format!("pause fixture step: {error:?}"))?;
+        post_retail(owner, world)?;
+        owner
+            .advance(world.time().floor() as u64)
+            .map_err(|error| format!("pause fixture freight: {error:?}"))?;
+        if positions(world) != ORIGINS
+            && world
+                .mobility()
+                .population()
+                .route_cursor()
+                .iter()
+                .zip(world.mobility().population().route_count())
+                .any(|(&cursor, &count)| cursor > 0 && cursor < count && count != u8::MAX)
+        {
+            if owner
+                .snapshot()
+                .markets
+                .iter()
+                .any(|market| market.sales != 0)
+            {
+                return Err("pause fixture has already sold food".into());
+            }
+            let point = owner
+                .historical_travel_frontier()
+                .map_err(|error| format!("pause fixture frontier: {error:?}"))?;
+            owner
+                .pause_historical_travel(point)
+                .map_err(|error| format!("publish paused travel: {error:?}"))?;
+            return row("paused-in-transit", owner);
+        }
+    }
+    Err("no genuinely in-flight pause point was observed".into())
 }

@@ -427,3 +427,172 @@ fn malformed_joint_layout_clock_and_receipt_frames_are_refused_in_place() {
     );
     assert_eq!(std::fs::read(&invalid).unwrap(), before);
 }
+
+fn joint_status(path: &std::path::Path) -> (String, String, String) {
+    let output = successful(invoke(&[OsStr::new("joint-status"), path.as_os_str()]));
+    let fields: Vec<&str> = output.trim_end().split('\t').collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "joint");
+    (fields[1].into(), fields[2].into(), fields[3].into())
+}
+
+fn resume(
+    from: &std::path::Path,
+    into: &std::path::Path,
+    tick: &str,
+    revision: &str,
+    steps: &str,
+    unpause: bool,
+) -> Output {
+    let mut args = vec![
+        OsStr::new("resume-joint"),
+        from.as_os_str(),
+        into.as_os_str(),
+        OsStr::new(tick),
+        OsStr::new(revision),
+        OsStr::new(steps),
+    ];
+    if unpause {
+        args.push(OsStr::new("--unpause"));
+    }
+    invoke(&args)
+}
+
+#[test]
+fn guarded_paused_travel_can_continue_across_processes_without_replacing_either_authority() {
+    use simumonde_agents::mobility::geography::HistoricalLayout;
+    let dir = Temp::new("fork");
+    let source = dir.0.join("paused");
+    let midpoint = dir.0.join("midpoint");
+    let split = dir.0.join("split");
+    let continuous = dir.0.join("continuous");
+    let output = invoke(&[
+        OsStr::new("travel-joint"),
+        source.as_os_str(),
+        OsStr::new("--pause-in-transit"),
+    ]);
+    let trace = String::from_utf8_lossy(&output.stderr);
+    let route = include_str!("../../../fixtures/historical-place-dispatch-v0.4.126.tsv")
+        .lines()
+        .find(|line| line.starts_with("reopened-east\t"))
+        .unwrap()
+        .split('\t')
+        .nth(3)
+        .unwrap();
+    assert!(
+        trace
+            .lines()
+            .any(|line| line == format!("route\teast-reopened-detour\t{route}"))
+    );
+    assert!(
+        successful(output)
+            .lines()
+            .any(|line| line.starts_with("paused-in-transit\t"))
+    );
+    let bytes = std::fs::read(&source).unwrap();
+    let (tick, revision, phase) = joint_status(&source);
+    assert_eq!(phase, "paused");
+    assert!(
+        !resume(&source, &midpoint, &tick, &revision, "50", false)
+            .status
+            .success()
+    );
+    assert!(!midpoint.exists());
+    successful(resume(&source, &midpoint, &tick, &revision, "50", true));
+    let intermediate = std::fs::read(&midpoint).unwrap();
+    let (mid_tick, mid_rev, phase) = joint_status(&midpoint);
+    assert_eq!(phase, "running");
+    assert_eq!(
+        mid_tick.parse::<u64>().unwrap(),
+        tick.parse::<u64>().unwrap() + 50
+    );
+    successful(resume(&midpoint, &split, &mid_tick, &mid_rev, "50", false));
+    successful(resume(&source, &continuous, &tick, &revision, "100", true));
+
+    let expected = std::fs::read(&split).unwrap();
+    assert_eq!(std::fs::read(&continuous).unwrap(), expected);
+    assert_eq!(std::fs::read(&source).unwrap(), bytes);
+    assert_eq!(std::fs::read(&midpoint).unwrap(), intermediate);
+    let (end_tick, _, _) = joint_status(&split);
+    assert_eq!(
+        end_tick.parse::<u64>().unwrap(),
+        tick.parse::<u64>().unwrap() + 100
+    );
+    let end = PairedMarketFile::open(&split).unwrap();
+    let movement = end
+        .resume_historical_travel(HistoricalLayout::EastMarket)
+        .unwrap();
+    assert_eq!(movement.mobility().population().x(), &[925.0, 1895.0]);
+    assert_eq!(movement.mobility().population().route_cursor(), &[4, 6]);
+    assert_eq!(end.snapshot().markets.map(|m| m.sales), [1, 1]);
+    assert_eq!(end.snapshot().payroll.wallets, [16, 16]);
+    assert_eq!(end.snapshot().farm.cash, 20);
+    assert_eq!(end.farm_production().unwrap().total_produced, 46);
+    assert_eq!(end.snapshot().phase.last_period, 35_700);
+    let retry = resume(&source, &continuous, &tick, &revision, "100", true);
+    assert!(!retry.status.success() && retry.stdout.is_empty());
+    assert_eq!(std::fs::read(&continuous).unwrap(), expected);
+}
+
+#[test]
+fn wrong_tick_same_tick_foreign_edit_and_late_posting_failure_publish_no_fork() {
+    use simumonde_agents::food_queue::fiscal::FiscalLedger;
+    let dir = Temp::new("fork-rejected");
+    let source = dir.0.join("paused");
+    let target = dir.0.join("target");
+    successful(invoke(&[
+        OsStr::new("travel-joint"),
+        source.as_os_str(),
+        OsStr::new("--pause-in-transit"),
+    ]));
+    let baseline = std::fs::read(&source).unwrap();
+    let (tick, revision, _) = joint_status(&source);
+    assert!(
+        !resume(&source, &target, "0", &revision, "1", true)
+            .status
+            .success()
+    );
+    assert!(
+        !resume(&source, &target, &tick, &revision, "257", true)
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&source).unwrap(), baseline);
+    assert!(!target.exists());
+
+    // A real authorized edit can leave the movement tick unchanged. The
+    // old fingerprint still refuses to fork the edited shared record.
+    let mut changed = PairedMarketFile::open(&source).unwrap();
+    let mut policy = changed.snapshot().policy;
+    policy.farm_open = false;
+    changed.set_policy(policy).unwrap();
+    let (same_tick, new_revision, _) = joint_status(&source);
+    assert_eq!(same_tick, tick);
+    assert_ne!(new_revision, revision);
+    let after_edit = std::fs::read(&source).unwrap();
+    assert!(
+        !resume(&source, &target, &tick, &revision, "1", true)
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&source).unwrap(), after_edit);
+    assert!(!target.exists());
+
+    // The true native purchase later tries to increment the attached global
+    // sequence beyond MAX_SAFE. Earlier staged movement (many real ticks)
+    // is not published to either path when that late posting fails.
+    let term = changed.snapshot().phase.last_period;
+    changed
+        .attach_public_food_aid(
+            FiscalLedger::from_legacy_without_tax(120, 9_007_199_254_740_991, term).unwrap(),
+            None,
+            0,
+        )
+        .unwrap();
+    let before_fork = std::fs::read(&source).unwrap();
+    let (_, current_rev, _) = joint_status(&source);
+    let failed = resume(&source, &target, &tick, &current_rev, "100", true);
+    assert!(!failed.status.success() && failed.stdout.is_empty());
+    assert_eq!(std::fs::read(&source).unwrap(), before_fork);
+    assert!(!target.exists());
+}

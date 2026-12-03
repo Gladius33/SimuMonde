@@ -84,3 +84,33 @@ Ce format optionnel est borné à 256 résidents dont l'intention est d'aller se
 nourrir. Il ne contient pas une deuxième copie des portefeuilles, de la faim
 ou des liens de ménage, et ne restaure ni les autres comportements ni le
 monde complet. Les anciens formats de la démo continuent de fonctionner seuls.
+
+## Continuer une scène jointe en cours
+
+Créer d'abord un exemple arrêté en plein trajet :
+
+```sh
+simumonde-paired-market travel-joint ./pause.state --pause-in-transit
+simumonde-paired-market joint-status ./pause.state
+```
+
+La sortie indique le tick et une révision hexadécimale. Recopier ces deux
+valeurs pour ouvrir une continuation vers un **autre fichier neuf** :
+
+```sh
+simumonde-paired-market resume-joint ./pause.state ./suite.state TICK REVISION 100 --unpause
+```
+
+`--unpause` est exigé pour un fichier en pause et refusé si la scène tourne
+déjà. La commande accepte de 1 à 256 pas natifs à vitesse fixe. Elle restaure
+les trajets alimentaires existants, joue les ventes aux vraies arrivées et les
+périodes de fret arrivées à échéance, puis publie un seul fichier complet. Le
+fichier source n'est jamais modifié ; répéter la commande vers la même
+destination ne rejoue ni ne remplace la vente. Un retard économique qui dépasse
+la période prise en charge est refusé, pas rattrapé avec des entrées inventées.
+
+La révision détecte une édition ordinaire entre l'inspection et la demande,
+sans authentifier le fichier. Les octets de la source doivent rester
+inchangés pendant le calcul. L'usage reste celui d'un rédacteur à la fois sur
+un répertoire local. Une autre destination indique volontairement une branche
+de simulation distincte, pas une deuxième autorité sur le même fichier.

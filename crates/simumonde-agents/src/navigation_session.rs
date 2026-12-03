@@ -35,6 +35,7 @@ const WEATHER_STATE_MAGIC: &[u8; 8] = b"SMNSES04";
 const WEATHER_COMMAND: &[u8; 8] = b"SMNWTH01";
 const SAVE_COMMAND: &[u8; 8] = b"SMNSAV01";
 const MAINTENANCE_STATE_MAGIC: &[u8; 8] = b"SMNSES05";
+const EXACT_STEP_COMMAND: &[u8; 8] = b"SMNEXA01";
 
 #[derive(Clone, Copy, Default)]
 struct NavigationControls {
@@ -105,6 +106,7 @@ pub enum NavigationSessionError {
     InvalidState,
     InvalidSetup,
     InvalidElapsed,
+    ExactStepUnavailable,
 }
 
 pub type AdvanceError = CommandError<NavigationSessionError, CheckpointError>;
@@ -224,9 +226,48 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(MAGIC);
         digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
+        self.advance_transaction(key, digest, f64::from(elapsed_ms), None)
+    }
+
+    /// Commit exactly one native step against the caller's observed clock
+    /// and rate. A stale, paused or debt-bearing owner will not publish a
+    /// fresh command. An already committed key still replays its old reply.
+    pub fn advance_exact_step(
+        &mut self,
+        key: &str,
+        expected_tick: u64,
+        expected_speed: NavigationSpeed,
+    ) -> Result<CommandOutcome<AdvanceReply>, AdvanceError> {
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
+        digest[8..16].copy_from_slice(&expected_tick.to_le_bytes());
+        digest[16] = expected_speed.multiplier();
+        self.advance_transaction(
+            key,
+            digest,
+            Config::default().tick_ms,
+            Some((expected_tick, expected_speed)),
+        )
+    }
+
+    fn advance_transaction(
+        &mut self,
+        key: &str,
+        digest: simumonde_core::command_receipts::CommandDigest,
+        elapsed_ms: f64,
+        exact: Option<(u64, NavigationSpeed)>,
+    ) -> Result<CommandOutcome<AdvanceReply>, AdvanceError> {
         let mut measured = Vec::new();
         let reply = self.session.submit(key, digest, |bytes| {
             let (mut world, saved, controls) = decode(&self.setup, bytes)?;
+            if exact.is_some_and(|(tick, speed)| {
+                tick != world.tick()
+                    || speed != controls.speed
+                    || controls.paused
+                    || saved.debt_ms != 0.0
+            }) {
+                return Err(NavigationSessionError::ExactStepUnavailable);
+            }
             if controls.paused {
                 let mut answer = Vec::with_capacity(12);
                 answer.extend_from_slice(&0_u32.to_le_bytes());
@@ -235,8 +276,11 @@ impl NavigationSession {
             }
             let config = Config::default();
             let forecast = restored_scheduler(saved)?
-                .preview(f64::from(elapsed_ms), false)
+                .preview(elapsed_ms, false)
                 .map_err(NavigationSessionError::Clock)?;
+            if exact.is_some() && (forecast.batch != 1 || forecast.counters.debt_ms != 0.0) {
+                return Err(NavigationSessionError::ExactStepUnavailable);
+            }
             for _ in 0..forecast.batch {
                 let begin = Instant::now();
                 world

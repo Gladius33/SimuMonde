@@ -23,7 +23,7 @@ const START: u64 = 28_800;
 const MAP: HistoricalLayout = HistoricalLayout::EastMarket;
 const CENTRAL: &str = "market";
 const EAST: &str = "market-east";
-const USAGE: &str = "Usage: simumonde-paired-market demo <file> [--uninterrupted]\n       simumonde-paired-market travel <file> [--uninterrupted]\n       simumonde-paired-market travel-joint <file> [--uninterrupted]\n       simumonde-paired-market inspect <file>";
+const USAGE: &str = "Usage: simumonde-paired-market demo <file> [--uninterrupted]\n       simumonde-paired-market travel <file> [--uninterrupted]\n       simumonde-paired-market travel-joint <file> [--uninterrupted|--pause-in-transit]\n       simumonde-paired-market joint-status <file>\n       simumonde-paired-market resume-joint <source> <new-file> <tick> <revision> <steps> [--unpause]\n       simumonde-paired-market inspect <file>";
 const HEADER: &str = "stage\tservice_tick\tperiod\tcentral_open\tfreight_connected\tcentral_cash\tcentral_stock\teast_cash\teast_stock\tfarm_cash\tfarm_stock\twallet_total\twaiting\tcentral_sales\teast_sales\tbooked_debt";
 
 pub fn run() -> Result<(), String> {
@@ -37,13 +37,31 @@ pub fn run() -> Result<(), String> {
         [command, file, flag] if command == "demo" && flag == "--uninterrupted" => {
             demo(Path::new(file), false)
         }
-        [command, file] if command == "travel" => travel::run(Path::new(file), true, false),
+        [command, file] if command == "travel" => travel::run(Path::new(file), true, false, false),
         [command, file, flag] if command == "travel" && flag == "--uninterrupted" => {
-            travel::run(Path::new(file), false, false)
+            travel::run(Path::new(file), false, false, false)
         }
-        [command, file] if command == "travel-joint" => travel::run(Path::new(file), true, true),
+        [command, file] if command == "travel-joint" => {
+            travel::run(Path::new(file), true, true, false)
+        }
         [command, file, flag] if command == "travel-joint" && flag == "--uninterrupted" => {
-            travel::run(Path::new(file), false, true)
+            travel::run(Path::new(file), false, true, false)
+        }
+        [command, file, flag] if command == "travel-joint" && flag == "--pause-in-transit" => {
+            travel::run(Path::new(file), false, true, true)
+        }
+        [command, file] if command == "joint-status" => {
+            let model = PairedMarketFile::open(Path::new(file))
+                .map_err(|error| format!("cannot open joined source: {error:?}"))?;
+            joint_status(&model)
+        }
+        [command, source, target, tick, revision, steps] if command == "resume-joint" => {
+            resume(source, target, tick, revision, steps, false)
+        }
+        [command, source, target, tick, revision, steps, flag]
+            if command == "resume-joint" && flag == "--unpause" =>
+        {
+            resume(source, target, tick, revision, steps, true)
         }
         [command, file] if command == "inspect" => {
             let model = PairedMarketFile::open(Path::new(file))
@@ -53,6 +71,51 @@ pub fn run() -> Result<(), String> {
         }
         _ => Err(USAGE.to_owned()),
     }
+}
+
+fn joint_status(owner: &PairedMarketFile) -> Result<(), String> {
+    let point = owner
+        .historical_travel_frontier()
+        .map_err(|error| format!("no supported joined frontier: {error:?}"))?;
+    println!(
+        "joint\t{}\t{:016x}\t{}",
+        point.tick,
+        point.revision,
+        if point.paused { "paused" } else { "running" },
+    );
+    Ok(())
+}
+
+fn resume(
+    source: &std::ffi::OsStr,
+    target: &std::ffi::OsStr,
+    tick: &std::ffi::OsStr,
+    revision: &std::ffi::OsStr,
+    steps: &std::ffi::OsStr,
+    unpause: bool,
+) -> Result<(), String> {
+    let tick = tick
+        .to_str()
+        .and_then(|value| value.parse::<u64>().ok())
+        .ok_or("expected decimal tick")?;
+    let revision = revision
+        .to_str()
+        .filter(|value| value.len() == 16)
+        .and_then(|value| u64::from_str_radix(value, 16).ok())
+        .ok_or("expected 16-digit revision from joint-status")?;
+    let steps = steps
+        .to_str()
+        .and_then(|value| value.parse::<u32>().ok())
+        .filter(|value| (1..=256).contains(value))
+        .ok_or("steps must be in 1..=256")?;
+    let owner = PairedMarketFile::open(Path::new(source))
+        .map_err(|error| format!("cannot open joined source: {error:?}"))?;
+    let fork = owner
+        .fork_historical_travel(tick, revision, steps, unpause, Path::new(target))
+        .map_err(|error| format!("joined continuation not published: {error:?}"))?;
+    println!("{HEADER}");
+    row("continued", &fork)?;
+    joint_status(&fork)
 }
 
 fn starter() -> Result<PairedMarketSnapshot, String> {

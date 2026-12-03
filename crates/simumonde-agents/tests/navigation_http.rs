@@ -1804,3 +1804,130 @@ fn municipal_maintenance_is_real_durable_same_clock_and_not_reapplied() {
     assert_eq!(fs::read(path).unwrap(), final_bytes);
     assert_eq!(restarted.frame(), frame);
 }
+
+#[test]
+fn guarded_exact_steps_respect_rate_pause_debt_restart_and_receipt_replay() {
+    fn native_step(server: &Server, body: &str, local: bool) -> (u16, String) {
+        let address = server.address;
+        let origin = if local {
+            format!("http://{address}")
+        } else {
+            "http://example.invalid".to_owned()
+        };
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let request = format!(
+            "POST /exact-step HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.exact-step-command\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        );
+        stream.write_all(request.as_bytes()).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("exact-steps.bin");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    const FIRST: &str = "navigation-exact-first-01 0 8";
+    {
+        let disabled = Server::start_with(&path, &[]);
+        assert_eq!(native_step(&disabled, FIRST, true).0, 404);
+    }
+    let operator = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", operator.address);
+    assert_eq!(
+        operator
+            .road("/speed", Some("navigation-exact-speed-01 8"), &origin)
+            .0,
+        200
+    );
+    assert_eq!(native_step(&operator, FIRST, false).0, 400);
+    let first = (200, r#"{"ticks":1,"world_tick":1}"#.to_owned());
+    assert_eq!(native_step(&operator, FIRST, true), first);
+    assert_eq!(operator.frame().tick, 1);
+    assert!((operator.frame().time_seconds - 28_809.6).abs() < 1e-8);
+    let checkpoint = fs::read(&path).unwrap();
+    assert_eq!(native_step(&operator, FIRST, true), first);
+    assert_eq!(
+        native_step(&operator, "navigation-exact-first-01 0 1", true).0,
+        409
+    );
+    assert_eq!(
+        native_step(&operator, "navigation-exact-stale-01 0 8", true).0,
+        409
+    );
+    assert_eq!(
+        native_step(&operator, "navigation-exact-stale-02 1 4", true).0,
+        409
+    );
+    assert_eq!(fs::read(&path).unwrap(), checkpoint);
+
+    assert_eq!(
+        operator
+            .road("/pause", Some("navigation-exact-pause-01"), &origin)
+            .0,
+        200
+    );
+    let paused = fs::read(&path).unwrap();
+    assert_eq!(
+        native_step(&operator, "navigation-exact-paused-01 1 8", true).0,
+        409
+    );
+    assert_eq!(native_step(&operator, FIRST, true), first);
+    assert_eq!(fs::read(&path).unwrap(), paused);
+    assert_eq!(
+        operator
+            .road("/resume", Some("navigation-exact-resume-01"), &origin)
+            .0,
+        200
+    );
+
+    assert_eq!(
+        operator.call(Some("navigation-exact-create-debt 450")).0,
+        200
+    );
+    assert_eq!(operator.frame().tick, 5);
+    assert!(
+        operator
+            .road("/pause", None, &origin)
+            .1
+            .contains(r#""debt_ms":50"#)
+    );
+    let debt = fs::read(&path).unwrap();
+    assert_eq!(
+        native_step(&operator, "navigation-exact-debt-01 5 8", true).0,
+        409
+    );
+    assert_eq!(fs::read(&path).unwrap(), debt);
+    assert_eq!(
+        operator.call(Some("navigation-exact-settle-debt 50")).0,
+        200
+    );
+    assert_eq!(operator.frame().tick, 6);
+    assert_eq!(
+        native_step(&operator, "navigation-exact-after-debt-01 6 8", true),
+        (200, r#"{"ticks":1,"world_tick":7}"#.into())
+    );
+    let final_frame = operator.frame();
+    assert!((final_frame.time_seconds - (28_800.0 + 7.0 * 9.6)).abs() < 1e-8);
+    let final_bytes = fs::read(&path).unwrap();
+    drop(operator);
+
+    let restarted = Server::start_with(&path, &["--operator-console"]);
+    assert_eq!(native_step(&restarted, FIRST, true), first);
+    assert_eq!(restarted.frame(), final_frame);
+    assert_eq!(fs::read(path).unwrap(), final_bytes);
+}

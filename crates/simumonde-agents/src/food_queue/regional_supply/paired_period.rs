@@ -203,3 +203,6 @@ impl PairedMarketPeriod {
 fn bad_account() -> RegionalSupplyError {
     RegionalSupplyError::Account(FoodError)
 }
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+pub use disk::JointTravelFrontier;

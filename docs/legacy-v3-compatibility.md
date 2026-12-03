@@ -420,3 +420,26 @@ observe Centre sales/wages/sequence 1/3/3 and East 2/6/5 before continuing,
 and the next real due period produces identical restored bytes with no
 double-posting. Run the existing `test_import_legacy_paired_cash.py` command
 above.
+
+### Paired public food aid before the first public posting
+
+Use `--seed-paired-aid paired-aid.sim --known-layout v0.4.126-paired-aid`
+instead of the cash options to initialize the native V4 paired owner with
+the actual historical public treasury. This profile requires a first-day
+frontier with zero prior fiscal and household spending, zero tax revenue and
+assessment/budget day, and no retained receipts. Market posting history must
+be empty or proven complete as above. The seed retains its exact global
+ledger sequence, both local sequences, saved tick, hunger, wallets and trust
+for every complete resident pair. Odd populations are refused because the
+historical trust column includes an unmatched row. The original source stays
+untouched and the output is published without replacing any destination,
+only after the typed economic, household and public food-aid owners attach.
+
+Against the privately pinned archive, a synthetic opening treasury of 125
+funds the 3-unit shortfall on a 4-unit Centre sale. It reopens with treasury
+122, daily aid spent 3, and global sequence 10 (formerly 8). The next
+East arrival with a 4-unit shortfall is refused because the reserve is 120.
+Independent native processes reproduce both outcomes and match uninterrupted
+output byte-for-byte; the old snapshot after spending is refused. This seed
+does not reconstruct historic public postings, daily settlement, rescue,
+Clinic funding, geometry-derived arrivals, or the rest of World.

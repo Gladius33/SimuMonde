@@ -58,6 +58,7 @@ mod server {
     const NEW_SESSION_MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
     const PAIRED_OBSERVE_MEDIA: &str = "application/vnd.simumonde.paired-market-observe";
     const MAINTENANCE_MEDIA: &str = "application/vnd.simumonde.maintenance-command";
+    const EXACT_STEP_MEDIA: &str = "application/vnd.simumonde.exact-step-command";
     const PAIRED_SUPPORT: bool = cfg!(all(
         feature = "economy",
         feature = "behavior",
@@ -360,6 +361,7 @@ mod server {
         Preview(NavigationCheckpointPreviewError),
         ExistingSession,
         PairedUnavailable,
+        StepChanged,
     }
 
     #[derive(Clone, Copy, PartialEq, Eq)]
@@ -643,6 +645,65 @@ mod server {
                 Err(CommandError::Receipt(ReceiptError::InvalidKey))
                 | Err(CommandError::Apply(NavigationSessionError::InvalidState)) => {
                     Err(Problem::Invalid)
+                }
+                Err(_) => Err(Problem::Failure),
+            };
+        }
+
+        if route == "/exact-step" {
+            if acceptance_page != Some(AcceptancePage::Console) {
+                return Err(Problem::Missing);
+            }
+            if method != "POST"
+                || headers.get("origin") != Some(&format!("http://{host}").as_str())
+                || headers.get("content-type") != Some(&EXACT_STEP_MEDIA)
+                || headers
+                    .get("sec-fetch-site")
+                    .is_some_and(|site| *site != "same-origin")
+            {
+                return Err(Problem::Invalid);
+            }
+            let length = length
+                .filter(|n| (1..=BODY_LIMIT).contains(n))
+                .ok_or(Problem::Invalid)?;
+            let mut request = vec![0; length];
+            io.read_exact(&mut request).map_err(|_| Problem::Invalid)?;
+            let request = std::str::from_utf8(&request).map_err(|_| Problem::Invalid)?;
+            let mut fields = request.split_ascii_whitespace();
+            let (Some(key), Some(tick), Some(speed), None) =
+                (fields.next(), fields.next(), fields.next(), fields.next())
+            else {
+                return Err(Problem::Invalid);
+            };
+            let tick = tick
+                .bytes()
+                .all(|b| b.is_ascii_digit())
+                .then(|| tick.parse::<u64>().ok())
+                .flatten()
+                .ok_or(Problem::Invalid)?;
+            let multiplier = match speed {
+                "1" => 1,
+                "2" => 2,
+                "4" => 4,
+                "8" => 8,
+                _ => return Err(Problem::Invalid),
+            };
+            let speed = NavigationSpeed::from_multiplier(multiplier).ok_or(Problem::Invalid)?;
+            return match session.advance_exact_step(key, tick, speed) {
+                Ok(CommandOutcome::Applied(info) | CommandOutcome::Replayed(info)) => Ok((
+                    "application/json",
+                    format!(
+                        r#"{{"ticks":{},"world_tick":{}}}"#,
+                        info.ticks, info.world_tick
+                    )
+                    .into_bytes(),
+                )),
+                Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
+                    Err(Problem::Conflict)
+                }
+                Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
+                Err(CommandError::Apply(NavigationSessionError::ExactStepUnavailable)) => {
+                    Err(Problem::StepChanged)
                 }
                 Err(_) => Err(Problem::Failure),
             };
@@ -1199,6 +1260,11 @@ mod server {
                 "409 Conflict",
                 "application/json",
                 br#"{"error":"receipt conflict"}"#,
+            ),
+            Err(Problem::StepChanged) => (
+                "409 Conflict",
+                "application/json",
+                br#"{"error":"exact step requires the observed clock/rate, unpaused owner and zero debt"}"#,
             ),
             Err(Problem::PairedUnavailable) => (
                 "503 Service Unavailable",

@@ -123,7 +123,10 @@ mod importer {
     pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         if !args.is_empty() {
-            if args[0] == "seed-paired-cash" {
+            if matches!(
+                args[0].to_str(),
+                Some("seed-paired-cash" | "seed-paired-aid")
+            ) {
                 #[cfg(feature = "navigation")]
                 return super::paired::run(&args);
                 #[cfg(not(feature = "navigation"))]

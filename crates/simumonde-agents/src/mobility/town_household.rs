@@ -19,6 +19,10 @@ pub use payroll::{
     HouseholdTownPayrollTick,
 };
 
+#[path = "town_home.rs"]
+mod home;
+pub use home::{HouseholdJobRelease, HouseholdJobReleaseError};
+
 pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 1;
 
 #[derive(Debug, Clone)]
@@ -171,6 +175,15 @@ impl MobilityWorld {
             .map_err(|_| HouseholdTownError::Workplaces)?;
         self.restore_household_two_market_checkpoint(outlets, aid, &saved.markets)
             .map_err(HouseholdTownError::Markets)?;
+        // A released resident has no employer. The existing town format
+        // already stores that canonical job state, so do not retain an
+        // unemployed resident's stale employer from the receiving seed.
+        let p = &mut self.mobility.population;
+        for (job, employer) in p.jobs.iter().zip(&mut p.employer) {
+            if *job == 0 {
+                *employer = 0;
+            }
+        }
         Ok(saved.workplaces.clone())
     }
 }

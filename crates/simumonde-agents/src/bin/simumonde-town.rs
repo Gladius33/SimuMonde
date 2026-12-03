@@ -20,15 +20,18 @@ mod town {
     use simumonde_agents::decision_transaction::{DecisionPlaces, Place};
     use simumonde_agents::food_queue::{FoodAid, FoodMarket, FoodQueue};
     use simumonde_agents::mobility::{
-        DecisionFrame, HouseholdMarketOutlet, HouseholdTownCapacityReport, MobilityWorld,
+        DecisionFrame, HouseholdMarketOutlet, HouseholdTownCapacityReport, HouseholdTownFunding,
+        MobilityWorld,
     };
     use simumonde_agents::occupancy::{CapacityChange, Rectangle};
     use simumonde_agents::road::RoadNetwork;
+    use simumonde_agents::wage::claim_index::{ClaimIndex, PayrollSettlement};
+    use simumonde_agents::wage::{ArrearsAccount, Firm};
     use std::fs;
     use std::io::{self, Write};
     use std::path::{Path, PathBuf};
 
-    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>";
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -136,6 +139,10 @@ mod town {
         }
 
         fn initial() -> Result<Self, String> {
+            Self::initial_fixture(false)
+        }
+
+        fn initial_fixture(paid: bool) -> Result<Self, String> {
             let mut town = Self::empty()?;
             town.world.set_observer([1790.0, 840.0]).map_err(fail)?;
             // The fixed scenario uses the public typed owner to validate and
@@ -161,12 +168,16 @@ mod town {
                 row.route_count = 0;
                 row.route_cursor = 0;
                 row.moving = false;
-                resident.job = [1, 3][slot];
-                resident.hunger = [80, 52][slot];
+                resident.job = if paid { [1, 0][slot] } else { [1, 3][slot] };
+                resident.hunger = if paid { [86, 0][slot] } else { [80, 52][slot] };
                 resident.health = 100;
                 resident.energy = 60;
-                resident.wallet = [0, 8][slot];
-                visit.activity = [Activity::Work as u8, Activity::Food as u8][slot];
+                resident.wallet = if paid { 0 } else { [0, 8][slot] };
+                visit.activity = if paid {
+                    [Activity::Work as u8, Activity::Rest as u8][slot]
+                } else {
+                    [Activity::Work as u8, Activity::Food as u8][slot]
+                };
                 visit.social = 20;
                 visit.next_decision = 29_800.0;
             }
@@ -259,7 +270,7 @@ mod town {
                 .map_err(fail)
         }
 
-        fn output(&self) -> Result<(), String> {
+        fn summary(&self) -> Result<String, String> {
             let world = &self.world;
             let source = world.mobility().population();
             let [central, east] = &self.markets;
@@ -294,12 +305,141 @@ mod town {
                     source.activity()[slot], source.x()[slot], source.y()[slot], source.hunger()[slot], source.wallet()[slot],
                 ).map_err(fail)?;
             }
-            line.push_str("]}\n");
-            let mut output = io::stdout().lock();
-            output
-                .write_all(line.as_bytes())
-                .and_then(|()| output.flush())
+            line.push(']');
+            Ok(line)
+        }
+
+        fn output(&self) -> Result<(), String> {
+            output_line(format!("{}}}", self.summary()?))
+        }
+    }
+
+    fn output_line(line: String) -> Result<(), String> {
+        let mut output = io::stdout().lock();
+        writeln!(output, "{line}")
+            .and_then(|()| output.flush())
+            .map_err(fail)
+    }
+
+    struct PaidTown {
+        town: Town,
+        claims: ClaimIndex,
+        debtors: [PayrollSettlement; 2],
+    }
+
+    impl PaidTown {
+        fn new(town: Town) -> Result<Self, String> {
+            let debtor = |firm, cash| PayrollSettlement {
+                firm,
+                account: ArrearsAccount {
+                    cash,
+                    wages_paid: 0,
+                    ledger_seq: 0,
+                    cursor: 0,
+                },
+                liquidating: false,
+            };
+            let mut claims = ClaimIndex::new(2).map_err(fail)?;
+            // Resident 2 is the household partner. Farm starts one unit
+            // short, so a genuine unpaid balance persists after the purchase.
+            claims.set(Firm::Farm, 1, 3).map_err(fail)?;
+            claims.set(Firm::Clinic, 1, 1).map_err(fail)?;
+            Ok(Self {
+                town,
+                claims,
+                debtors: [debtor(Firm::Farm, 2), debtor(Firm::Clinic, 1)],
+            })
+        }
+
+        fn load(path: &Path) -> Result<Self, String> {
+            let mut this = Self::new(Town::empty()?)?;
+            let Town {
+                world,
+                workplaces,
+                markets,
+                queues,
+                aid,
+            } = &mut this.town;
+            *workplaces = world
+                .recover_household_town_payroll_file(
+                    path,
+                    HouseholdTownFunding {
+                        claims: &mut this.claims,
+                        debtors: &mut this.debtors,
+                        outlets: outlets(markets, queues),
+                        aid,
+                    },
+                )
+                .map_err(fail)?;
+            Ok(this)
+        }
+
+        fn save(&mut self, path: &Path) -> Result<(), String> {
+            let Town {
+                world,
+                workplaces,
+                markets,
+                queues,
+                aid,
+            } = &mut self.town;
+            world
+                .save_household_town_payroll_file(
+                    path,
+                    workplaces,
+                    &HouseholdTownFunding {
+                        claims: &mut self.claims,
+                        debtors: &mut self.debtors,
+                        outlets: outlets(markets, queues),
+                        aid,
+                    },
+                )
                 .map_err(fail)
+        }
+
+        fn step(&mut self) -> Result<(), String> {
+            let Town {
+                world,
+                workplaces,
+                markets,
+                queues,
+                aid,
+            } = &mut self.town;
+            world
+                .step_household_town_with_payroll(
+                    0.2,
+                    1.0,
+                    &[FRAME; 2],
+                    workplaces,
+                    HouseholdTownFunding {
+                        claims: &mut self.claims,
+                        debtors: &mut self.debtors,
+                        outlets: outlets(markets, queues),
+                        aid,
+                    },
+                )
+                .map(|_| ())
+                .map_err(fail)
+        }
+
+        fn output(&self) -> Result<(), String> {
+            let account = |firm| {
+                let debtor = self
+                    .debtors
+                    .iter()
+                    .find(|debtor| debtor.firm == firm)
+                    .ok_or("missing payroll debtor")?;
+                let due = self.claims.claim(firm, 1).unwrap_or_default();
+                Ok::<_, String>(format!(
+                    r#"{{"cash":{},"paid":{},"resident_2_due":{due}}}"#,
+                    debtor.account.cash, debtor.account.wages_paid
+                ))
+            };
+            let farm = account(Firm::Farm)?;
+            let clinic = account(Firm::Clinic)?;
+            output_line(format!(
+                r#"{},"payroll":{{"farm":{farm},"clinic":{clinic}}}}}"#,
+                self.town.summary()?
+            ))
         }
     }
 
@@ -314,7 +454,7 @@ mod town {
         }
     }
 
-    fn create(town: &mut Town, path: &Path) -> Result<(), String> {
+    fn create(path: &Path, save: impl FnOnce(&Path) -> Result<(), String>) -> Result<(), String> {
         let parent = path.parent().unwrap_or_else(|| Path::new(""));
         let mut builder = fs::DirBuilder::new();
         #[cfg(unix)]
@@ -333,7 +473,7 @@ mod town {
                 Ok(()) => {
                     let stage = Stage(dir);
                     let file = stage.0.join("town");
-                    town.save(&file)?;
+                    save(&file)?;
                     return fs::hard_link(file, path).map_err(fail);
                 }
                 Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
@@ -365,6 +505,24 @@ mod town {
         }
     }
 
+    fn parse_steps(steps: &std::ffi::OsStr) -> Result<u8, &'static str> {
+        steps
+            .to_str()
+            .filter(|value| {
+                !value.is_empty() && value.len() <= 2 && value.bytes().all(|b| b.is_ascii_digit())
+            })
+            .and_then(|value| value.parse::<u8>().ok())
+            .filter(|n| (1..=64).contains(n))
+            .ok_or("steps must be an integer in 1..=64")
+    }
+
+    fn parse_capacity(edits: &[std::ffi::OsString]) -> Result<Vec<CapacityChange>, String> {
+        if edits.len() > BUILDINGS.len() {
+            return Err("at most three distinct capacity targets are allowed".into());
+        }
+        edits.iter().map(|value| capacity_change(value)).collect()
+    }
+
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         match args.as_slice() {
@@ -374,18 +532,12 @@ mod town {
             }
             [command, file] if command == "init" => {
                 let mut town = Town::initial()?;
-                create(&mut town, Path::new(file))?;
+                create(Path::new(file), |path| town.save(path))?;
                 town.output()
             }
             [command, file] if command == "status" => Town::load(Path::new(file))?.output(),
             [command, file, edits @ ..] if command == "capacity" => {
-                if edits.len() > BUILDINGS.len() {
-                    return Err("at most three distinct capacity targets are allowed".into());
-                }
-                let changes = edits
-                    .iter()
-                    .map(|value| capacity_change(value))
-                    .collect::<Result<Vec<_>, _>>()?;
+                let changes = parse_capacity(edits)?;
                 let path = Path::new(file);
                 let mut town = Town::load(path)?;
                 let report = if changes.is_empty() {
@@ -412,20 +564,42 @@ mod town {
                 town.output()
             }
             [command, file, steps] if command == "advance" => {
-                let steps = steps
-                    .to_str()
-                    .filter(|value| {
-                        !value.is_empty()
-                            && value.len() <= 2
-                            && value.bytes().all(|b| b.is_ascii_digit())
-                    })
-                    .and_then(|value| value.parse::<u8>().ok())
-                    .filter(|n| (1..=64).contains(n))
-                    .ok_or("steps must be an integer in 1..=64")?;
+                let steps = parse_steps(steps)?;
                 let path = Path::new(file);
                 let mut town = Town::load(path)?;
                 for _ in 0..steps {
                     town.step(0.2)?;
+                }
+                town.save(path)?;
+                town.output()
+            }
+            [command, file] if command == "paid-init" => {
+                let mut town = PaidTown::new(Town::initial_fixture(true)?)?;
+                create(Path::new(file), |path| town.save(path))?;
+                town.output()
+            }
+            [command, file] if command == "paid-status" => {
+                PaidTown::load(Path::new(file))?.output()
+            }
+            [command, file, edits @ ..] if command == "paid-capacity" => {
+                let changes = parse_capacity(edits)?;
+                let path = Path::new(file);
+                let mut town = PaidTown::load(path)?;
+                let report = if changes.is_empty() {
+                    HouseholdTownCapacityReport::default()
+                } else {
+                    let report = town.town.capacity(&changes)?;
+                    town.save(path)?;
+                    report
+                };
+                town.town.output_capacity(&report)
+            }
+            [command, file, steps] if command == "paid-advance" => {
+                let steps = parse_steps(steps)?;
+                let path = Path::new(file);
+                let mut town = PaidTown::load(path)?;
+                for _ in 0..steps {
+                    town.step()?;
                 }
                 town.save(path)?;
                 town.output()

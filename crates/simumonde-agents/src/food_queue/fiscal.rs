@@ -5,6 +5,8 @@ mod disk;
 mod essential;
 mod liquidation;
 mod liquidation_disk;
+#[cfg(feature = "navigation")]
+mod regional_essential;
 mod scheduled_checkpoint;
 use super::{FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{Firm, claim_index::PayrollReserves};
@@ -18,6 +20,10 @@ pub use essential::{
 };
 pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicResidual};
 pub use liquidation_disk::{PublicLiquidationCheckpoint, PublicLiquidationPayroll};
+#[cfg(feature = "navigation")]
+pub use regional_essential::{
+    RegionalEssentialAccounts, RegionalEssentialAdvance, RegionalEssentialStep,
+};
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;
 
 const DAY_SECONDS: u64 = 86_400;

@@ -80,18 +80,29 @@ jobs:
           cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features navigation --target-dir target/profile-navigation --test navigation_http
           cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features economy --target-dir target/profile-economy --test reference_legacy_economy_import
           cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features navigation,behavior,social --target-dir target/profile-social-cli --test social_cli
-      - name: Verify the isolated offline core scenario and extracted Linux bundles
-        if: matrix.os == 'ubuntu-latest'
+      - name: Verify the isolated offline core scenario on the native runner
         env:
           RUSTUP_TOOLCHAIN: '1.100.1'
           PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          py=
+          for candidate in python3 python; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+              py=$candidate
+              break
+            fi
+          done
+          if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
+          "$py" -m unittest discover -s scripts/tests -p test_verify_native_core_scenario_bundle.py -v
+          "$py" scripts/verify-native-core-scenario-bundle.py --build
+      - name: Verify the separately maintained Linux bundles and dependency trees
+        if: matrix.os == 'ubuntu-latest'
         run: |
           set -eu
           test "$(cargo +1.100.1 tree --locked -p simumonde-legacy-needs --no-default-features --prefix none | wc -l)" -eq 1
           deps="$(cargo +1.100.1 tree --locked -p simumonde-agents --no-default-features --features navigation,behavior,social --prefix none)"
           if echo "$deps" | grep -q '^simumonde-legacy-needs '; then exit 1; fi
-          python3 -m unittest discover -s scripts/tests -p test_verify_native_core_scenario_bundle.py -v
-          python3 scripts/verify-native-core-scenario-bundle.py --build --target x86_64-unknown-linux-gnu
           cargo +1.100.1 build --locked --release -p simumonde-legacy-needs --no-default-features --bin simumonde-gameplay-needs --target-dir target/profile-gameplay-only
           python3 scripts/verify-native-gameplay-needs-bundle.py --bin-dir target/profile-gameplay-only/release --target x86_64-unknown-linux-gnu
       - name: Qualify native package installation, installed audit and uninstall plan

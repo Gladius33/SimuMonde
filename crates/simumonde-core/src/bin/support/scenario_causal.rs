@@ -31,7 +31,7 @@ impl StepEvent {
         )
     }
 
-    fn parse(json: &str) -> Result<Self, String> {
+    pub(super) fn parse(json: &str) -> Result<Self, String> {
         let invalid = "invalid scenario receipt event";
         let rest = json.strip_prefix(r#"{"tick":"#).ok_or(invalid)?;
         let (tick, rest) = rest.split_once(r#","instruction":"#).ok_or(invalid)?;

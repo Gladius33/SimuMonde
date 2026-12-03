@@ -63,6 +63,62 @@ impl From<CheckpointError> for Error {
     }
 }
 
+/// Read-only view shared by all callbacks in one phase. Reads always
+/// refer to the committed pre-phase state, never another callback's draft.
+#[derive(Clone, Copy)]
+pub struct ExtensionSnapshot<'a> {
+    specs: &'a [ExtensionSpec],
+    sections: &'a [Vec<u8>],
+}
+
+impl ExtensionSnapshot<'_> {
+    pub fn get(&self, schema: ExtensionSchema) -> Option<&[u8]> {
+        let index = locate(self.specs, schema.namespace).ok()?;
+        (self.specs[index].schema.version == schema.version)
+            .then(|| self.sections[index].as_slice())
+    }
+}
+
+/// A bounded replacement for only the processor's own registered section.
+/// It starts empty. A capacity violation poisons the draft even if the
+/// processor ignores the returned error.
+pub struct ExtensionDraft {
+    limit: usize,
+    bytes: Vec<u8>,
+    overflow: bool,
+}
+
+impl ExtensionDraft {
+    pub fn extend(&mut self, bytes: &[u8]) -> Result<(), Error> {
+        if self.overflow || bytes.len() > self.limit - self.bytes.len() {
+            self.overflow = true;
+            return Err(Error::TooLarge);
+        }
+        self.bytes.extend_from_slice(bytes);
+        Ok(())
+    }
+}
+
+/// Explicit trusted native callback, chosen by the host rather than the
+/// saved file. A callback must be pure apart from writing its own draft.
+/// This is not a user plug-in loader or a sandbox.
+pub struct ExtensionProcessor<E> {
+    pub schema: ExtensionSchema,
+    pub process: fn(ExtensionSnapshot<'_>, &mut ExtensionDraft) -> Result<(), E>,
+}
+
+#[derive(Debug)]
+pub enum ExtensionPhaseError<E> {
+    Checkpoint(Error),
+    Source { schema: ExtensionSchema, error: E },
+}
+
+impl<E> From<Error> for ExtensionPhaseError<E> {
+    fn from(error: Error) -> Self {
+        Self::Checkpoint(error)
+    }
+}
+
 /// Single writer, with an explicit manifest, over a native V2 checkpoint.
 /// Use a private, quiescent local directory. Stale state is checked before
 /// replacement; this is not a concurrent compare-and-swap or authentication.
@@ -118,16 +174,81 @@ impl ExtensionCheckpoint {
             .then(|| self.sections[index].as_slice())
     }
 
+    /// Run one deterministic phase in canonical namespace order, with
+    /// every processor reading the same immutable snapshot. The explicitly
+    /// selected processors can replace only their own sections; all others
+    /// stay unchanged. Unknown, duplicate or wrong-version callbacks and
+    /// a stale owner are refused before any callback runs. A later failure
+    /// discards all drafts and makes no native write.
+    pub fn process<E>(
+        &mut self,
+        processors: &[ExtensionProcessor<E>],
+    ) -> Result<bool, ExtensionPhaseError<E>> {
+        if processors.is_empty() || processors.len() > MAX_EXTENSIONS {
+            return Err(Error::InvalidManifest.into());
+        }
+        let mut planned = vec![None; self.specs.len()];
+        for processor in processors {
+            let slot = locate(&self.specs, processor.schema.namespace)?;
+            if self.specs[slot].schema.version != processor.schema.version {
+                return Err(Error::SchemaMismatch.into());
+            }
+            if planned[slot].replace(processor).is_some() {
+                return Err(Error::DuplicateNamespace.into());
+            }
+        }
+        self.ensure_current()?;
+        let snapshot = ExtensionSnapshot {
+            specs: &self.specs,
+            sections: &self.sections,
+        };
+        let mut staged = self.sections.clone();
+        let mut draft_total = 0;
+        for (slot, processor) in planned.into_iter().enumerate() {
+            let Some(processor) = processor else {
+                continue;
+            };
+            let spec = self.specs[slot];
+            let mut draft = ExtensionDraft {
+                limit: spec.max_payload,
+                bytes: Vec::new(),
+                overflow: false,
+            };
+            (processor.process)(snapshot, &mut draft).map_err(|error| {
+                ExtensionPhaseError::Source {
+                    schema: processor.schema,
+                    error,
+                }
+            })?;
+            draft_total += draft.bytes.len();
+            if draft.overflow || draft_total > MAX_EXTENSION_STATE_BYTES {
+                return Err(Error::TooLarge.into());
+            }
+            validate_payload(spec, processor.schema.version, &draft.bytes)?;
+            staged[slot] = draft.bytes;
+        }
+        Ok(self.commit_staged(staged)?)
+    }
+
     /// Publish an entire validated set. Neither the restored in-memory view
     /// nor the previous native file changes on a validation/staging error.
     /// Returns false for a byte-identical update, after checking ownership.
     pub fn replace(&mut self, sections: &[ExtensionSection<'_>]) -> Result<bool, Error> {
         let staged = stage_sections(&self.specs, sections)?;
-        let published = encode(&self.specs, &staged)?;
+        self.commit_staged(staged)
+    }
+
+    fn ensure_current(&self) -> Result<(), Error> {
         let (_, previous) = command_checkpoint::read_published_v2(&self.path)?;
         if previous.state != self.published || !previous.receipts.is_empty() {
             return Err(Error::StaleOwner);
         }
+        Ok(())
+    }
+
+    fn commit_staged(&mut self, staged: Vec<Vec<u8>>) -> Result<bool, Error> {
+        let published = encode(&self.specs, &staged)?;
+        self.ensure_current()?;
         if published == self.published {
             return Ok(false);
         }
@@ -238,7 +359,17 @@ fn stage_sections(
 }
 
 fn encode(specs: &[ExtensionSpec], sections: &[Vec<u8>]) -> Result<Vec<u8>, Error> {
-    let mut bytes = Vec::new();
+    let size = MAGIC.len()
+        + 2
+        + specs
+            .iter()
+            .zip(sections)
+            .map(|(spec, payload)| 9 + spec.schema.namespace.len() + payload.len())
+            .sum::<usize>();
+    if size > MAX_EXTENSION_STATE_BYTES {
+        return Err(Error::TooLarge);
+    }
+    let mut bytes = Vec::with_capacity(size);
     bytes.extend_from_slice(MAGIC);
     let count = u16::try_from(specs.len()).map_err(|_| Error::TooLarge)?;
     bytes.extend_from_slice(&count.to_le_bytes());

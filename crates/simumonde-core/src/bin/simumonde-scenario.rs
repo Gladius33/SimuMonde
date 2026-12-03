@@ -21,7 +21,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload <checkpoint> <workload-file>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy)]
 enum Operation {
@@ -459,6 +459,227 @@ fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
     Ok(output)
 }
 
+fn observation_number<T: std::str::FromStr>(
+    tail: &mut &str,
+    leader: &str,
+    delimiter: &str,
+) -> Result<T, String> {
+    let bad = "invalid saved scenario observation";
+    let (value, rest) = tail
+        .strip_prefix(leader)
+        .and_then(|part| part.split_once(delimiter))
+        .ok_or(bad)?;
+    *tail = rest;
+    value.parse().map_err(|_| bad.to_owned())
+}
+
+fn restore_observation(template: &Scenario, state: &str) -> Result<Scenario, String> {
+    let bad = "invalid saved scenario observation";
+    let mut tail = state;
+    let tick_ms = observation_number::<u16>(&mut tail, r#"{"tick_ms":"#, ",")?;
+    let tick = observation_number::<u64>(&mut tail, r#""tick":"#, ",")?;
+    let debt_ms = observation_number::<f64>(&mut tail, r#""debt_ms":"#, ",")?;
+    let dropped_ms = observation_number::<f64>(&mut tail, r#""dropped_ms":"#, ",")?;
+    let length = observation_number::<usize>(&mut tail, r#""plan_length":"#, ",")?;
+    let index = observation_number::<usize>(&mut tail, r#""next_instruction":"#, ",")?;
+    let (registers, rng) = tail
+        .strip_prefix(r#""registers":[""#)
+        .and_then(|part| part.split_once(r#""],"rng_state":"#))
+        .ok_or(bad)?;
+    let mut registers = registers.split(r#"",""#);
+    let mut values = [0; REGISTERS];
+    for slot in &mut values {
+        *slot = registers
+            .next()
+            .and_then(|raw| raw.parse().ok())
+            .ok_or(bad)?;
+    }
+    let seed = rng
+        .strip_suffix('}')
+        .and_then(|raw| raw.parse::<u32>().ok())
+        .filter(|&value| value != 0)
+        .ok_or(bad)?;
+    if registers.next().is_some()
+        || tick_ms != template.tick_ms
+        || length != template.plan.len()
+        || index != plan_index(tick, length)
+    {
+        return Err(bad.into());
+    }
+    let snapshot = Scenario {
+        tick_ms,
+        plan: template.plan.clone(),
+        counters: Counters {
+            ticks: tick,
+            debt_ms,
+            dropped_ms,
+            ..Counters::default()
+        },
+        registers: Registers {
+            tick,
+            values,
+            rng: LegacyRng::from_state(seed),
+        },
+    };
+    snapshot.scheduler()?;
+    if snapshot.state_json() != state {
+        return Err(bad.into());
+    }
+    Ok(snapshot)
+}
+
+fn check_receipt_events(snapshot: &Scenario, mut events: &str) -> Result<u32, String> {
+    let invalid = "invalid records in retained scenario receipt";
+    let mut previous: Option<u64> = None;
+    let mut last_rng = None;
+    let mut last_values: [Option<i64>; REGISTERS] = [None; REGISTERS];
+    let mut count = 0;
+    while !events.is_empty() {
+        let (raw, tail) = events
+            .split_once("},")
+            .map_or((events, None), |(raw, rest)| {
+                (&events[..raw.len() + 1], Some(rest))
+            });
+        if tail == Some("") || count == Config::default().max_catch_up {
+            return Err(invalid.into());
+        }
+        let event = causal::StepEvent::parse(raw)?;
+        if previous.is_some_and(|prior| prior.checked_add(1) != Some(event.tick))
+            || usize::from(event.index) != plan_index(event.tick - 1, snapshot.plan.len())
+        {
+            return Err(invalid.into());
+        }
+        let step = snapshot.plan[usize::from(event.index)];
+        let slot = usize::from(event.register);
+        if step.op.code() != event.op.code() || step.reg != event.register {
+            return Err(invalid.into());
+        }
+        let expected = match step.op {
+            Operation::Set | Operation::Require => Some(step.operand),
+            Operation::Add => match last_values[slot] {
+                Some(value) => Some(value.checked_add(step.operand).ok_or(invalid)?),
+                None => None,
+            },
+            Operation::Multiply => match last_values[slot] {
+                Some(value) => Some(value.checked_mul(step.operand).ok_or(invalid)?),
+                None => None,
+            },
+            Operation::Draw => Some(i64::from(event.rng_state) % step.operand),
+        };
+        if expected.is_some_and(|value| value != event.value) {
+            return Err(invalid.into());
+        }
+        if let Some(old_seed) = last_rng {
+            let expected_rng = if matches!(step.op, Operation::Draw) {
+                LegacyRng::from_state(old_seed).next_u32()
+            } else {
+                old_seed
+            };
+            if expected_rng != event.rng_state {
+                return Err(invalid.into());
+            }
+        }
+        previous = Some(event.tick);
+        last_rng = Some(event.rng_state);
+        last_values[slot] = Some(event.value);
+        count += 1;
+        events = tail.unwrap_or("");
+    }
+    if previous.is_some_and(|tick| tick != snapshot.counters.ticks)
+        || last_rng.is_some_and(|seed| seed != snapshot.registers.rng.state())
+        || last_values
+            .into_iter()
+            .zip(snapshot.registers.values)
+            .any(|(value, saved)| value.is_some_and(|value| value != saved))
+    {
+        return Err(invalid.into());
+    }
+    Ok(count)
+}
+
+fn validate_fork_source(
+    checkpoint: &command_checkpoint::CommandCheckpoint,
+) -> Result<String, String> {
+    let authority = Scenario::decode(&checkpoint.state)?;
+    let mut prior = None::<Scenario>;
+    let mut final_batch = 0;
+    // A strict subset of the bounded window cannot have evicted a receipt:
+    // recompute all clock counters from zero in that case, independently of
+    // the initial random seed (which is not part of the receipt observations).
+    let mut full_clock = (checkpoint.receipts.len()
+        < simumonde_core::command_receipts::RECEIPT_LIMIT)
+        .then(|| Scenario::new(authority.tick_ms, 1, authority.plan.clone()));
+    for receipt in checkpoint.receipts.snapshot() {
+        let elapsed = u16::from_le_bytes(receipt.digest[8..10].try_into().expect("fixed digest"));
+        if elapsed > 1000 || receipt.digest != advance_digest(elapsed) {
+            return Err("invalid retained scenario receipt digest".into());
+        }
+        let response = std::str::from_utf8(&receipt.response).map_err(fail)?;
+        let header = format!(r#"{{"elapsed_ms":{elapsed},"state":"#);
+        let (state, events) = response
+            .strip_prefix(&header)
+            .and_then(|tail| tail.rsplit_once(r#","events":["#))
+            .and_then(|(state, tail)| Some((state, tail.strip_suffix("]}")?)))
+            .ok_or("invalid retained scenario receipt response")?;
+        let observed = restore_observation(&authority, state)?;
+        final_batch = check_receipt_events(&observed, events)?;
+        if let Some(clock) = &mut full_clock {
+            let expected = clock
+                .scheduler()?
+                .preview(f64::from(elapsed), false)
+                .map_err(fail)?;
+            if expected.batch != final_batch
+                || expected.counters.ticks != observed.counters.ticks
+                || expected.counters.debt_ms != observed.counters.debt_ms
+                || expected.counters.dropped_ms != observed.counters.dropped_ms
+            {
+                return Err("retained receipt is not a valid interval of the saved clock".into());
+            }
+            clock.counters = expected.counters;
+        }
+        if let Some(previous) = &mut prior {
+            if previous.advance(elapsed)? != receipt.response {
+                return Err("retained receipt is not a continuation of its predecessor".into());
+            }
+        } else if observed.counters.ticks < u64::from(final_batch) {
+            return Err("first retained receipt has inconsistent tick count".into());
+        }
+        prior = Some(observed);
+    }
+    let status = authority.state_json();
+    if full_clock.is_some_and(|clock| clock.counters != authority.counters) {
+        return Err("retained receipts do not reproduce the saved clock counters".into());
+    }
+    if let Some(latest) = prior {
+        if latest.state_json() != status || authority.counters.last_batch != final_batch {
+            return Err("retained receipts do not reach the saved scenario state".into());
+        }
+    } else if authority.counters != Counters::default()
+        || authority.registers.values != [0; REGISTERS]
+    {
+        return Err("noninitial scenario is missing its receipt history".into());
+    }
+    Ok(status)
+}
+
+struct ForkError(String);
+
+impl From<command_checkpoint::CheckpointError> for ForkError {
+    fn from(error: command_checkpoint::CheckpointError) -> Self {
+        Self(fail(error))
+    }
+}
+
+fn fork_scenario(source: &Path, destination: &Path) -> Result<String, String> {
+    let mut output = None;
+    command_checkpoint::backup_validated(source, destination, |checkpoint| {
+        output = Some(validate_fork_source(checkpoint).map_err(ForkError)?);
+        Ok::<(), ForkError>(())
+    })
+    .map_err(|error| error.0)?;
+    output.ok_or_else(|| "scenario fork was not validated".into())
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
         [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
@@ -513,6 +734,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         }
         [op, path, workload] if op == "advance-workload" => {
             advance_workload(Path::new(path), Path::new(workload))
+        }
+        [op, source, destination] if op == "fork" => {
+            fork_scenario(Path::new(source), Path::new(destination))
         }
         [op, checkpoint, new_trace, stream] if op == "export-causal" => {
             let stream = stream

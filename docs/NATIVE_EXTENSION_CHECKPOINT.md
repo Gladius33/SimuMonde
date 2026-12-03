@@ -30,3 +30,21 @@ The live owner changes only after success. This requires one serialized
 writer in a private local directory. Checksums do not authenticate files,
 and the boundary is not a concurrent compare-and-swap or a power-loss
 recovery guarantee.
+
+## Stage a multi-component phase
+
+The host can register trusted native `ExtensionProcessor` functions for
+selected sections. `ExtensionCheckpoint::process` verifies every selected
+schema and the current owner before calling any processor, then runs the
+processors once in ascending namespace order. All processors read the same
+immutable pre-phase snapshot. Each can write only its own bounded draft.
+A non-selected section stays byte-identical; a later error or oversized
+draft rejects the entire phase. A successful changed phase publishes
+one complete checkpoint. An unchanged phase does not write.
+
+The moving-signal and counter regression uses two real child processes to
+reopen and advance a file. Each component reads the other's old state;
+reversing the supplied registration order does not change the result.
+Callbacks must be trusted, deterministic code with no external side
+effects. The checkpoint never discovers or executes user plug-ins or
+serialized code; it is not a sandbox, and a phase is not a replay receipt.

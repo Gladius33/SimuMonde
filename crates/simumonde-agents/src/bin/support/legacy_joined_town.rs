@@ -5,6 +5,7 @@ use super::{
 };
 use simumonde_agents::{
     MAX_AGENTS, ROUTE_CAP,
+    admission::Request,
     food_queue::{FoodAid, FoodQueue},
     mobility::{
         HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HouseholdFoodService, HouseholdMarketCheckpoint,
@@ -16,10 +17,12 @@ use simumonde_agents::{
 use std::ffi::OsString;
 use std::path::Path;
 
-const MAGIC: &[u8; 8] = b"SMEV3T01";
-const FIXED: usize = MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8;
+const LEGACY_MAGIC: &[u8; 8] = b"SMEV3T01";
+const MAGIC: &[u8; 8] = b"SMEV3T02";
+const FIXED: usize = MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 2 * 4;
+const WAIT_ROW: usize = 4 + 2 * 8;
 const ROW: usize = 4 + 9 * 4 + 2 * 8 + 9 + ROUTE_CAP;
-const MAX: usize = FIXED + regional::MAX + MAX_AGENTS * (ROW + 1);
+const MAX: usize = FIXED + regional::MAX + MAX_AGENTS * (ROW + 1 + WAIT_ROW);
 const CENTRAL: Rectangle = Rectangle {
     x: 830.0,
     y: 850.0,
@@ -43,7 +46,11 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
             "\"central_building\":0,\"central_capacity\":{},\"population\":{},",
             "\"tick\":{},\"time\":{},\"treasury\":{}}}"
         ),
-        CENTRAL_CAPACITY,
+        town.mobility()
+            .occupancy()
+            .building_load(0)
+            .expect("bound Central building")
+            .capacity,
         town.mobility().population().count(),
         town.tick(),
         town.time(),
@@ -54,7 +61,11 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
 
 fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
     let bad = "invalid or unsupported native joined legacy slice";
-    let mut bytes = frame.strip_prefix(MAGIC).ok_or(bad)?;
+    let (mut bytes, admission) = if let Some(new) = frame.strip_prefix(MAGIC) {
+        (new, true)
+    } else {
+        (frame.strip_prefix(LEGACY_MAGIC).ok_or(bad)?, false)
+    };
     let length = usize::try_from(u32::from_le_bytes(read(&mut bytes)?)).map_err(|_| bad)?;
     if length > regional::MAX {
         return Err(bad.into());
@@ -76,8 +87,20 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
         .copied()
         .ok_or(bad)?;
     let [food_spent, household_transfers] = [number(&mut rows)?, number(&mut rows)?];
+    let (capacity, waiting) = if admission {
+        let capacity = u32::from_le_bytes(read(&mut rows)?);
+        let waiting = usize::try_from(u32::from_le_bytes(read(&mut rows)?)).map_err(|_| bad)?;
+        (capacity, waiting)
+    } else {
+        (0, 0)
+    };
     let bonds = count.div_ceil(2);
-    if rows.len() != bonds + count * ROW || paused > 1 || rng == 0 || time > 9_007_199_254_740_991 {
+    if waiting > count
+        || rows.len() != bonds + count * ROW + waiting * WAIT_ROW
+        || paused > 1
+        || rng == 0
+        || time > 9_007_199_254_740_991
+    {
         return Err(bad.into());
     }
     let (household_bonds, mut rows) = rows.split_at(bonds);
@@ -158,6 +181,33 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
             hunger_remainder,
             energy_remainder,
         });
+    }
+    if capacity != 0 && capacity != CENTRAL_CAPACITY {
+        visits
+            .navigation
+            .infrastructure
+            .1
+            .capacity_overrides
+            .push((0, capacity));
+    }
+    let mut requests = Vec::with_capacity(waiting);
+    for _ in 0..waiting {
+        requests.push(Request {
+            id: u32::from_le_bytes(read(&mut rows)?),
+            first: f64::from_le_bytes(read(&mut rows)?),
+            last: f64::from_le_bytes(read(&mut rows)?),
+        });
+    }
+    // Source order is authoritative, even when IDs or first-arrival
+    // timestamps are not numerically sorted. Native restore checks bounds
+    // and uniqueness and rebuilds occupied capacity from real positions.
+    if !requests.is_empty() {
+        visits
+            .navigation
+            .infrastructure
+            .1
+            .queues
+            .push((0, requests));
     }
     let market = state.market.state.market;
     let aid = FoodAid {

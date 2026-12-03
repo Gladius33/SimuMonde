@@ -93,7 +93,7 @@ def projection(doc):
     return out
 
 
-def continuation(doc, base, *, regional=False):
+def continuation(doc, base, *, regional=False, joined=False):
     count = uint(doc["capacity"], "capacity")
     if len(doc.get("extraMarketAccounts", [])) != (0 if regional else 1):
         raise ValueError("regional seed requires Central only; East seed requires explicit East")
@@ -138,7 +138,8 @@ def continuation(doc, base, *, regional=False):
         overrides.add(place)
         limit = uint(limit, "capacity override")
         if regional and place in ("farm", "clinic", "market", "market-east"):
-            raise ValueError("regional seed requires default participant capacities")
+            if not (joined and place == "market" and 0 < limit <= 0xffffffff):
+                raise ValueError("regional seed requires default participant capacities except positive Central joined override")
         if not regional and limit == 0 and place in ("market", "market-east"):
             raise ValueError("East seed requires both markets open")
 
@@ -204,14 +205,13 @@ def continuation(doc, base, *, regional=False):
 
 
 def joined_town(doc, regional):
-    # This intersection is intentionally narrow: vanilla Central with no
-    # historical queues/overrides that the joined native file cannot own.
+    # Only the historical Central building overlaps the joined layout.
+    # Preserve its admission ordering; no other place or service queues.
     if (doc["modName"] != "" or doc["activeMod"] is not None
             or type(doc["speed"]) is not int or doc["speed"] != 1):
         raise ValueError("joined import requires the unmodified v0.4.126 layout and speed 1")
-    for key in ("admissionWaiting", "serviceWaiting", "capacityOverrides"):
-        if sequence(doc[key], key, 100_000):
-            raise ValueError(f"joined import does not translate {key}")
+    if sequence(doc["serviceWaiting"], "serviceWaiting", 100_000):
+        raise ValueError("joined import does not translate serviceWaiting")
     arrays = obj(doc["arrays"], "arrays")
     if any(value != 0 for value in arrays["workSeconds"]):
         raise ValueError("joined native file cannot carry live ordinary work residuals")
@@ -230,6 +230,35 @@ def joined_town(doc, regional):
             raise ValueError(f"{field} is not an exact legacy Float32")
         return value
 
+    limit = 0  # internal marker for the unmodified Central default
+    overrides = sequence(doc["capacityOverrides"], "capacityOverrides", 1)
+    if overrides:
+        row = sequence(overrides[0], "capacityOverrides row", 2)
+        if len(row) != 2 or row[0] != "market":
+            raise ValueError("only the Central market capacity override is supported")
+        limit = uint(row[1], "Central capacity")
+        if not 0 < limit <= 0xffffffff:
+            raise ValueError("Central capacity must remain open and fit u32")
+    waiting = []
+    queues = sequence(doc["admissionWaiting"], "admissionWaiting", 1)
+    saved_time = uint(doc["time"], "time")
+    if queues:
+        queue = sequence(queues[0], "admissionWaiting row", 2)
+        if len(queue) != 2 or queue[0] != "market":
+            raise ValueError("only the Central market admission queue is supported")
+        seen = set()
+        for row in sequence(queue[1], "Central admission requests", count):
+            request = sequence(row, "admission request", 3)
+            if len(request) not in (2, 3):
+                raise ValueError("admission request must contain a slot, first and optional last time")
+            slot = uint(request[0], "admission slot")
+            if slot >= count or slot in seen:
+                raise ValueError("invalid or duplicate admission slot")
+            seen.add(slot)
+            first = finite(request[1], 0, saved_time, "admission first time")
+            last = finite(request[2], first, saved_time, "admission last time") if len(request) == 3 else first
+            waiting.append((slot, first, last))
+
     weather = {"clair": 0, "nuageux": 1, "pluie": 2}
     if doc["weather"] not in weather or type(doc["paused"]) is not bool:
         raise ValueError("invalid legacy weather or pause flag")
@@ -242,7 +271,7 @@ def joined_town(doc, regional):
     spent = uint(doc["foodAidSpent"], "foodAidSpent")
     if spent > 120:
         raise ValueError("invalid legacy food aid envelope")
-    out = bytearray(b"SMEV3T01")
+    out = bytearray(b"SMEV3T02")
     out.extend(struct.pack("<I", len(regional)))
     out.extend(regional)
     out.extend(struct.pack("<QQIddBBQQ",
@@ -251,6 +280,7 @@ def joined_town(doc, regional):
         finite(doc["playerY"], 0, 1600, "playerY"),
         weather[doc["weather"]], doc["paused"], spent,
         uint(doc["householdTransfers"], "householdTransfers")))
+    out.extend(struct.pack("<2I", limit, len(waiting)))
     out.extend(bonds)
     geometry = [column(name) for name in ("x", "y", "goalX", "goalY", "homeX", "homeY")]
     accrual = [column(name) for name in ("hungerAcc", "energyAcc", "socialAcc")]
@@ -276,6 +306,8 @@ def joined_town(doc, regional):
         if any(node > 255 for node in path):
             raise ValueError("invalid route node")
         out.extend(struct.pack("<I9f2d9B12B", person, *axes, *residuals, *times, *flags, *path))
+    for request in waiting:
+        out.extend(struct.pack("<Idd", *request))
     return out
 
 
@@ -350,7 +382,7 @@ def main():
                                   input=continuation(document, frame), check=False).returncode
         if options.seed_regional_town:
             return subprocess.run([engine, "seed-regional-town", str(options.seed_regional_town)],
-                                  input=joined_town(document, continuation(document, frame, regional=True)),
+                                  input=joined_town(document, continuation(document, frame, regional=True, joined=True)),
                                   check=False).returncode
         if options.seed_regional:
             return subprocess.run([engine, "seed-regional", str(options.seed_regional)],

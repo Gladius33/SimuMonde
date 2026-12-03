@@ -108,6 +108,77 @@ def build_core(args, root):
     }
 
 
+def verify_transactions(root, run, refused, trial, first, second):
+    """Use only the extracted CLI, reopening the checkpoint for every command."""
+    batched = root / "atomic workload checkpoint"
+    fork = root / "separate scenario fork"
+    workload = root / "two intervals.workload"
+    inputs = b"core-bundle-first-01 125\ncore-bundle-second-01 75\n"
+    workload.write_bytes(inputs)
+    run("init", batched, "50", "1", "plans/smoke.plan")
+    expected = [
+        {"key": "core-bundle-first-01", "result": first["result"]},
+        {"key": "core-bundle-second-01", "result": second["result"]},
+    ]
+    completed = run("advance-workload", batched, workload)
+    require(completed == {"applied": 2, "replayed": 0, "results": expected}
+            and workload.read_bytes() == inputs,
+            "packaged atomic workload differs from the original sequential responses")
+    authoritative = trial.read_bytes()
+    require(batched.read_bytes() == authoritative, "atomic workload bytes differ from two process commits")
+    require(run("advance-workload", batched, workload)
+            == {"applied": 0, "replayed": 2, "results": expected}
+            and batched.read_bytes() == authoritative,
+            "packaged workload replay did not reproduce both results without writing")
+
+    state = second["result"]["state"]
+    verified = {
+        "verified": True, "format": "scenario-checkpoint-envelope-v2",
+        "assurance": "complete-clock-and-retained-chain", "complete_clock_history": True,
+        "retained_receipts": 2, "retained_successor_transitions": 1,
+        "checkpoint_bytes": len(authoritative), "exact_reference_match": None, "state": state,
+    }
+    require(run("verify", batched) == verified
+            and run("verify", batched, trial) == (verified | {"exact_reference_match": True}),
+            "packaged read-only verification did not confirm the exact reopened scenario")
+    require(run("fork", batched, fork) == state and fork.read_bytes() == authoritative,
+            "packaged fork did not publish the exact verified original")
+    refused("fork", batched, fork)
+    require(fork.read_bytes() == authoritative and trial.read_bytes() == authoritative
+            and batched.read_bytes() == authoritative, "reusing the fork path changed a checkpoint")
+    advanced_fork = run("advance", fork, "core-bundle-fork-01", "50")
+    require(advanced_fork["outcome"] == "applied"
+            and advanced_fork["result"]["state"]["tick"] == state["tick"] + 1,
+            "the packaged fork did not continue from the verified original")
+    diverged = fork.read_bytes()
+    require(diverged != authoritative, "fork-only advance failed to produce its own checkpoint")
+    refused("verify", batched, fork, diagnostic=b"differ")
+    require(fork.read_bytes() == diverged and trial.read_bytes() == authoritative
+            and batched.read_bytes() == authoritative,
+            "checking a valid divergent reference changed either checkpoint")
+
+    failure_plan = root / "late requirement.plan"
+    failure_input = root / "late requirement.workload"
+    failure_checkpoint = root / "late requirement checkpoint"
+    failure_plan.write_bytes(b"add 0 1\nadd 0 1\nrequire 0 999\n")
+    failure_input.write_bytes(b"core-late-first-01 100\ncore-late-second-01 50\n")
+    seeded = run("init", failure_checkpoint, "50", "1", failure_plan)
+    original = failure_checkpoint.read_bytes()
+    refused("advance-workload", failure_checkpoint, failure_input, diagnostic=b"require failed at tick 3")
+    require(failure_checkpoint.read_bytes() == original and run("status", failure_checkpoint) == seeded
+            and run("verify", failure_checkpoint)["retained_receipts"] == 0,
+            "failed packaged workload leaked an intermediate state or receipt")
+    failure_input.write_bytes(b"core-late-first-01 100\ncore-late-second-01 0\n")
+    retry = run("advance-workload", failure_checkpoint, failure_input)
+    require(retry["applied"] == 2 and retry["replayed"] == 0
+            and retry["results"][-1]["result"]["state"]["tick"] == 2
+            and run("verify", failure_checkpoint)["retained_receipts"] == 2,
+            "keys from a rejected workload were not reusable")
+    return {"workload_intervals": 2, "exact_sequential_bytes": True, "exact_reference": True,
+            "fork_no_clobber": True, "fork_continued_tick": state["tick"] + 1,
+            "late_failure_rolled_back": True}
+
+
 def verify(args, root):
     native_target(args.target)
     tools = runpy.run_path(str(HERE / "package-native-core-scenario.py"))
@@ -170,6 +241,12 @@ def verify(args, root):
     def run(*values):
         return json.loads(subprocess.check_output([cli, *values], cwd=extracted, timeout=8))
 
+    def refused(*values, diagnostic=None):
+        failure = subprocess.run([cli, *values], cwd=extracted, capture_output=True, timeout=8)
+        require(failure.returncode != 0 and not failure.stdout
+                and (diagnostic is None or diagnostic in failure.stderr),
+                f"packaged {values[0]} did not refuse the requested input")
+
     initial = run("init", trial, "50", "1", "plans/smoke.plan")
     require(initial["tick"] == 0 and initial["plan_length"] == 3, "packaged plan did not initialize")
     created = trial.read_bytes()
@@ -190,6 +267,7 @@ def verify(args, root):
     require(replayed == {"outcome": "replayed", "result": first["result"]}
             and conflict.returncode != 0 and not conflict.stdout and run("status", trial) == final
             and trial.read_bytes() == live, "receipt replay changed or failed to reproduce the original")
+    transactions = verify_transactions(root, run, refused, trial, first, second)
     exported = run("export-causal", trial, snapshot, "873")
     run("export-causal", trial, verification, "873")
     require(exported == {"stream": 873, "events": 4}
@@ -209,7 +287,8 @@ def verify(args, root):
             "exported trace needs its original checkpoint to replay")
     return {"archive": archive.name, "sha256": sha, "tick": final["tick"],
             "registers": final["registers"], "causal_events": exported["events"],
-            "target": args.target, "reproducibility": "same-executable deterministic archive"}
+            "target": args.target, "transactions": transactions,
+            "reproducibility": "same-executable deterministic archive"}
 
 
 def main():

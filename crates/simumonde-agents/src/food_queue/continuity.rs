@@ -1,5 +1,6 @@
 use super::{
-    FoodError, FoodMarket, MAX_ACCOUNT_VALUE, MarketBranch, RestockReport, WholesaleSupplier,
+    FoodAid, FoodBuyer, FoodError, FoodHousehold, FoodMarket, MAX_ACCOUNT_VALUE, MarketBranch,
+    RestockReport, WholesaleSupplier,
 };
 use crate::wage::{Firm, claim_index::PayrollReserves};
 
@@ -33,6 +34,21 @@ pub struct FoodContinuityState {
 pub enum FoodRescue {
     Opened { capital: u64 },
     Restarted { capital: u64 },
+}
+
+/// The buyer and food aid ledger are supplied by the owning service. The
+/// food aid treasury mirror must agree with the public continuity treasury.
+pub struct FoodRescueCustomer<'a> {
+    pub buyer: &'a mut FoodBuyer,
+    pub household: Option<&'a mut FoodHousehold>,
+    pub aid: &'a mut FoodAid,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FoodRescuePurchase {
+    pub rescue: FoodRescue,
+    pub procurement: RestockReport,
+    pub price: u16,
 }
 
 pub struct FoodContinuity(FoodContinuityState);
@@ -117,6 +133,55 @@ impl FoodContinuity {
         state.rescue_spent += capital;
         state.public_ledger_seq += 1;
         Ok(Some(rescue))
+    }
+
+    /// Native combined action for a newly rescued or restarted alternate
+    /// market: fund it, stock it, and actually sell one affordable unit.
+    /// No account, buyer, or budget updates survive a failed third step.
+    /// The caller selects the buyer and route; no legacy chooser or general
+    /// hunger-service policy is implied. Already active markets use ordinary
+    /// procurement and purchase APIs, not a second rescue.
+    pub fn rescue_and_sell_east(
+        &mut self,
+        policy: FoodContinuityPolicy,
+        supplier: &mut WholesaleSupplier,
+        reserves: &PayrollReserves,
+        customer: FoodRescueCustomer<'_>,
+    ) -> Result<Option<FoodRescuePurchase>, FoodError> {
+        if customer.aid.treasury != self.0.treasury {
+            return Err(FoodError);
+        }
+        let mut next = Self(self.0);
+        let mut staged_supply = *supplier;
+        let mut buyer = *customer.buyer;
+        let mut household = customer.household.as_deref().copied();
+        let mut aid = *customer.aid;
+        let Some(rescue) = next.fund(policy, &staged_supply, reserves)? else {
+            return Ok(None);
+        };
+        let procurement = next
+            .restock_east(policy, &mut staged_supply, reserves)?
+            .ok_or(FoodError)?;
+        aid.treasury = next.0.treasury;
+        let market = next.0.east.as_mut().ok_or(FoodError)?;
+        if !market.purchase(&mut buyer, household.as_mut(), &mut aid, true) {
+            return Ok(None);
+        }
+        let price = market.price;
+        next.0.treasury = aid.treasury;
+
+        *self = next;
+        *supplier = staged_supply;
+        *customer.buyer = buyer;
+        *customer.aid = aid;
+        if let (Some(destination), Some(staged)) = (customer.household, household) {
+            *destination = staged;
+        }
+        Ok(Some(FoodRescuePurchase {
+            rescue,
+            procurement,
+            price,
+        }))
     }
 
     /// Run real wholesale procurement for the funded alternative. The

@@ -12,6 +12,15 @@ pub use navigation_checkpoint::{
     NavigationFileError, NavigationRow,
 };
 
+#[cfg(all(feature = "social", feature = "behavior"))]
+#[path = "visit_checkpoint.rs"]
+mod visit_checkpoint;
+#[cfg(all(feature = "social", feature = "behavior"))]
+pub use visit_checkpoint::{
+    HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
+    HouseholdVisitRow,
+};
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;

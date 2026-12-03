@@ -295,3 +295,21 @@ Repeated commands need a new frontier, and a second closure is refused.
 Use one serialized writer. Neither command can transfer or revive a
 second work owner; that remains an explicit quiescent handoff before the
 paired file is created.
+
+### Open-East recruitment (Rust API)
+
+`advance_open_east_recruitment` can recruit one existing Centre employee
+at the paired due boundary. It uses the actual East layout's openings,
+roads, stable resident IDs, observed homes and activity, plus a matching
+quiescent Centre work capture borrowed at that frontier. It skips those
+still at work, with retained work credit, or whose home is not nearer
+East. Eligibility does not transfer any old Centre claim or import its
+work columns. East's post-wage cash must cover one more six-unit employee
+reserve before its same-period freight purchase. This does not compose
+live Work intent with the joined Food-travel projection, or model
+autonomous suspension, layoffs, or recruitment from unemployment.
+
+The independently measured archive case hires the only eligible fourth
+worker at the due boundary and sets aside six units before buying six
+food units. In continuous and reopened snapshots the old Centre claim
+remains due, and replay at that boundary changes nothing.

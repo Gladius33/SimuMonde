@@ -5,6 +5,8 @@ use super::{
     HouseholdTwoMarketCheckpoint, MobilityTick, MobilityWorld, ScheduleError,
 };
 use crate::food_queue::{FoodAid, FoodReport};
+use crate::occupancy::{CapacityChange, OccupancyError};
+use std::collections::BTreeSet;
 
 #[path = "town_household_file.rs"]
 mod file;
@@ -28,7 +30,87 @@ pub enum HouseholdTownError {
     Markets(HouseholdMarketCheckpointError),
 }
 
+/// Same-clock effects of an administrative limit batch.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct HouseholdTownCapacityReport {
+    pub released_workers: Vec<usize>,
+    /// Removed food requests, primary then alternate.
+    pub cancelled_waiters: [usize; 2],
+}
+
 impl MobilityWorld {
+    /// Atomically edit owned capacities and reconcile both the active worker
+    /// and market-waiting policies at the current clock. Only transitions to
+    /// closed release workers and clear that market's service queue. Existing
+    /// occupants, other waiting timestamps, accounts and current routes remain
+    /// unchanged; scheduled decisions and motion resume on the next step.
+    pub fn edit_household_town_capacities(
+        &mut self,
+        workplaces: &[Option<usize>],
+        outlets: [HouseholdMarketOutlet<'_>; 2],
+        edits: &[CapacityChange],
+    ) -> Result<HouseholdTownCapacityReport, ScheduleError> {
+        use crate::decision::Activity;
+        use crate::mobility::MobilityError;
+        self.workplace_places(workplaces)?;
+        let occupancy = &self.mobility.occupancy;
+        if outlets[0].building == outlets[1].building
+            || outlets
+                .iter()
+                .any(|outlet| occupancy.building_load(outlet.building).is_none())
+        {
+            return Err(ScheduleError::FoodVisitInput);
+        }
+        let mut closed = BTreeSet::new();
+        for edit in edits {
+            let (place, limit) = match *edit {
+                CapacityChange::Set { place, limit } => (place, limit),
+                CapacityChange::Reset { place } => {
+                    let default = occupancy
+                        .configured_places()
+                        .nth(place)
+                        .ok_or(ScheduleError::Mobility(MobilityError::Occupancy(
+                            OccupancyError::Place,
+                        )))?
+                        .1;
+                    (place, default)
+                }
+            };
+            let current = occupancy
+                .building_load(place)
+                .ok_or(ScheduleError::Mobility(MobilityError::Occupancy(
+                    OccupancyError::Place,
+                )))?;
+            if current.capacity > 0 && limit == 0 {
+                closed.insert(place);
+            }
+        }
+        // The sparse occupancy batch validates all duplicate/invalid edits
+        // before any publication. The remaining operations are infallible.
+        self.change_building_limits(edits)?;
+
+        let mut report = HouseholdTownCapacityReport::default();
+        for (index, outlet) in outlets.into_iter().enumerate() {
+            if closed.contains(&outlet.building) {
+                report.cancelled_waiters[index] = outlet.queue.waiting().len();
+                *outlet.queue = crate::food_queue::FoodQueue::default();
+            }
+        }
+        let m = &mut self.mobility;
+        for (slot, &workplace) in workplaces.iter().enumerate() {
+            if workplace.is_some_and(|place| closed.contains(&place))
+                && m.population.jobs[slot] != 0
+                && m.population.activity[slot] == Activity::Work as u8
+            {
+                m.population.activity[slot] = 0;
+                m.population.next_decision[slot] = self.time;
+                m.occupancy.cancel(slot as u32);
+                report.released_workers.push(slot);
+            }
+        }
+        Ok(report)
+    }
+
     /// Resolve actual workplace availability and reachable food destinations,
     /// move each scheduled resident once, then serve both real market queues.
     /// Operator assignments and external non-work/non-food frame inputs must
@@ -232,6 +314,15 @@ mod tests {
 
     #[test]
     fn v04126_closed_workplace_and_live_fifo_reopen_in_one_town_owner() {
+        check_town_continuation(false);
+    }
+
+    #[test]
+    fn v04126_atomic_farm_and_market_closure_reopens_into_alternate_service() {
+        check_town_continuation(true);
+    }
+
+    fn check_town_continuation(close_market: bool) {
         let buildings = [
             (
                 Rectangle {
@@ -285,7 +376,45 @@ mod tests {
         let (_, reports) = control.step(&mut live, 0.0, &ASSIGNMENTS);
         assert!(reports.iter().all(|report| report.served.is_empty()));
         assert_eq!(control.a.waiting().get(&1), Some(&28_800.0));
-        assert_eq!(live.set_workplace_capacity(0, 0, &ASSIGNMENTS), Ok(1));
+        if close_market {
+            let edits = [
+                CapacityChange::Set { place: 0, limit: 0 },
+                CapacityChange::Set { place: 1, limit: 0 },
+            ];
+            let state = observe(&live, &control);
+            let invalid_edit = [edits[0], edits[1], CapacityChange::Reset { place: 3 }];
+            let duplicate_edit = [edits[0], edits[1], CapacityChange::Reset { place: 0 }];
+            for invalid in [invalid_edit, duplicate_edit] {
+                let (outlets, _) = control.bind();
+                assert!(
+                    live.edit_household_town_capacities(&ASSIGNMENTS, outlets, &invalid)
+                        .is_err()
+                );
+                assert_eq!(observe(&live, &control), state);
+                assert_eq!(control.a.waiting().get(&1), Some(&28_800.0));
+                assert_eq!(
+                    live.mobility.occupancy().building_load(0).unwrap().capacity,
+                    20
+                );
+                assert_eq!(
+                    live.mobility.occupancy().building_load(1).unwrap().capacity,
+                    20
+                );
+            }
+            let (outlets, _) = control.bind();
+            let report = live
+                .edit_household_town_capacities(&ASSIGNMENTS, outlets, &edits)
+                .unwrap();
+            assert_eq!(report.released_workers, [0]);
+            assert_eq!(report.cancelled_waiters, [1, 0]);
+            let (outlets, _) = control.bind();
+            assert_eq!(
+                live.edit_household_town_capacities(&ASSIGNMENTS, outlets, &edits),
+                Ok(HouseholdTownCapacityReport::default())
+            );
+        } else {
+            assert_eq!(live.set_workplace_capacity(0, 0, &ASSIGNMENTS), Ok(1));
+        }
 
         let (outlets, aid) = control.bind();
         let temp = TempDir::new();
@@ -356,7 +485,11 @@ mod tests {
             0
         );
         assert_eq!(fresh.a.waiting(), control.a.waiting());
-        let fixture = include_str!("../../../../fixtures/household-town-v0.4.126.tsv");
+        let fixture = if close_market {
+            include_str!("../../../../fixtures/household-town-capacity-v0.4.126.tsv")
+        } else {
+            include_str!("../../../../fixtures/household-town-v0.4.126.tsv")
+        };
         let archive = |phase: &str| {
             fixture
                 .lines()
@@ -380,7 +513,7 @@ mod tests {
             if [1, 10, 11].contains(&i) {
                 assert_eq!(record.as_slice(), archive(&format!("step{i}")));
             }
-            if i == 1 {
+            if i == 1 && !close_market {
                 assert_eq!(actual.1[0].served, [1]);
             } else if i == 10 {
                 assert_eq!(actual.1[1].served, [0]);
@@ -388,7 +521,44 @@ mod tests {
                 assert!(actual.1.iter().all(|report| report.served.is_empty()));
             }
         }
-        assert_eq!((fresh.primary.sales, fresh.alternate.sales), (1, 1));
+        assert_eq!(
+            (fresh.primary.sales, fresh.alternate.sales),
+            (u64::from(!close_market), 1)
+        );
         assert_eq!(fresh.aid.household_transfers, 3);
+        if close_market {
+            let before = observe(&receiving, &fresh);
+            let (outlets, _) = fresh.bind();
+            assert_eq!(
+                receiving.edit_household_town_capacities(
+                    &assignments,
+                    outlets,
+                    &[
+                        CapacityChange::Reset { place: 0 },
+                        CapacityChange::Reset { place: 1 }
+                    ],
+                ),
+                Ok(HouseholdTownCapacityReport::default())
+            );
+            assert_eq!(
+                receiving
+                    .mobility
+                    .occupancy()
+                    .building_load(0)
+                    .unwrap()
+                    .capacity,
+                20
+            );
+            assert_eq!(
+                receiving
+                    .mobility
+                    .occupancy()
+                    .building_load(1)
+                    .unwrap()
+                    .capacity,
+                20
+            );
+            assert_eq!(observe(&receiving, &fresh), before);
+        }
     }
 }

@@ -26,7 +26,7 @@ CLI error reporting. The untrusted input is bounded to 16 MiB.
 
 | Category | Joined Central scope |
 |---|---|
-| Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and speed 1, same stable receiving IDs; original active roles or explicitly released residents |
+| Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and native playback speed 0.25–8, same stable receiving IDs; original active roles or explicitly released residents |
 | Regional economy | Central account, original wage debtors, Farm/Clinic balances and essential funding, treasury, ledger sequence and tax/period frontier; alternate market or unsupported lifecycle refused |
 | Navigation | Exact binary64 world clock (including seconds with a fractional part), exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs, including exit to the destination, refused |
 | Admission | Central positive capacity override and bounded FIFO; other places and closed Central refused |
@@ -52,7 +52,7 @@ refused. Standalone fiscal import still requires integral observed time.
 The change uses a separate internal fractional-time import frame. Existing
 integer import frames v1–v3 are still readable, and the final native
 checkpoint format is unchanged. Advancing the native town continues its own
-half-second stepping contract; it does not turn it into the historical
+fixed-base stepping contract; it does not turn it into the historical
 scheduler.
 
 To test a freshly serialized archived first tick, use Node.js 24 and run:
@@ -129,3 +129,24 @@ Run the archive/binary test command as above with
 the archived backend's local pause command, imports it near a fiscal
 boundary and checks that an unpaid archived Farm claim posts once after
 explicit resume and sufficient native advancement, not during the pause.
+
+## Non-default playback speed
+
+The joined importer retains the historical playback speed as a bounded
+binary64 setting (0.25–8, inclusive). Native `status` and `compare` report
+it. Each explicitly requested town step advances **0.5 simulated seconds
+at speed 1**, scaled by the stored rate (for example 1.375 simulated seconds
+at speed 2.75). No time is inferred from elapsed wall time between commands.
+Pause freezes the clock without losing the saved setting; resume does not
+itself advance the simulation. Native steps are not historical browser
+frames, and the standalone fiscal and East projections are unchanged.
+
+Writable default-rate files still use the same v2 bytes. A non-default rate
+uses a bounded v3 extension; this reader also keeps v1/v2 readability and
+interprets older files without a rate as speed 1. Older binaries do not
+understand the new non-default extension.
+
+Run the archive/binary test command as above with
+`-p test_import_legacy_playback_rate.py`. It sets speed over the authentic
+archived local backend and verifies the exact saved fractional time, native
+clock progression, split/restart artifact bytes and invalid-rate rejection.

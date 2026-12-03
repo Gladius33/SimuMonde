@@ -24,7 +24,9 @@ pay or sell again. JSON reports simulated time, positions, household wallets
 and needs, Central stock/cash/sales, farm stock, regional wages and treasury,
 plus the last command's served stable IDs and wait time.
 
-A command advances 1–64 half-second simulation steps. `status` only reads.
+A command advances 1–64 steps. Each simulates half a second at the
+default speed, scaled by a saved playback speed for a supported historical
+import. `status` only reads; it reports the rate and pause flag.
 `split` advances a copy without changing its source, and neither `split`
 nor `init` replaces an existing destination. Use a single writer per
 checkpoint and use trusted local storage with hard-link support.

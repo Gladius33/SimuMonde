@@ -27,7 +27,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town compare <published-left> <published-right>\n       simumonde-regional-town set-paused <checkpoint> <pause|resume>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
+const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town compare <published-left> <published-right>\n       simumonde-regional-town set-paused <checkpoint> <pause|resume>\n       simumonde-regional-town advance <checkpoint> <steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
 const CENTRAL: Place = Place {
     x: 830.0,
     y: 850.0,
@@ -295,9 +295,10 @@ fn advance(
     }
     let mut effects = Effects::default();
     let frames = vec![FRAME; world.mobility().population().count()];
+    let rate = link.playback_rate();
     for _ in 0..steps {
         let event = link
-            .step(world, 0.5 / 12.0, 1.0, &frames, true)
+            .step(world, 0.5 / 12.0, rate, &frames, true)
             .map_err(fail)?;
         effects.committed += u32::from(matches!(
             event.regional,
@@ -367,14 +368,14 @@ fn emit(
         r#""positions":[{positions}],"hunger":{:?},"wallets":{:?},"#,
         r#""central":{{"stock":{},"cash":{},"sales":{}}},"farm_stock":{},"treasury":{},"wages_paid":[{farm_wages},{clinic_wages}],"#,
         r#""food_spent":{food_spent},"household_transfers":{household_transfers},"closed_roads":[{roads}],"#,
-        r#""paused":{paused},"effects":{{"regional_commits":{},"served_ids":{:?},"wait_seconds":{},"replanned":{replanned}}}{metadata}}}"#,
+        r#""paused":{paused},"playback_rate":{playback_rate},"effects":{{"regional_commits":{},"served_ids":{:?},"wait_seconds":{},"replanned":{replanned}}}{metadata}}}"#,
     ), world.tick(), world.time(), economy.market.state.clock.last_period(),
        &p.hunger()[..sample], &p.wallet()[..sample],
        central.stock, central.cash, central.sales, economy.supply.farm.stock, economy.public.treasury,
        effects.committed, effects.served, effects.wait_seconds,
        farm_wages=farm_wages, clinic_wages=clinic_wages, food_spent=food_spent,
        household_transfers=household_transfers, roads=roads, replanned=replanned,
-       positions=positions, metadata=metadata, paused=world.paused(),
+       positions=positions, metadata=metadata, paused=world.paused(), playback_rate=link.playback_rate(),
     ).and_then(|()| output.flush()).map_err(fail)
 }
 
@@ -382,7 +383,7 @@ fn revision_json(r: RegionalTownRevision) -> String {
     format!(
         concat!(
             r#"{{"tick":{},"time":{},"paused":{},"regional_period":{},"admission_requests":{},"#,
-            r#""food_requests":{},"wallet_total":{},"public_ledger_sequence":{}}}"#,
+            r#""food_requests":{},"wallet_total":{},"public_ledger_sequence":{},"playback_rate":{}}}"#,
         ),
         r.tick,
         r.time,
@@ -392,6 +393,7 @@ fn revision_json(r: RegionalTownRevision) -> String {
         r.food_requests,
         r.wallet_total,
         r.public_ledger_sequence,
+        r.playback_rate,
     )
 }
 

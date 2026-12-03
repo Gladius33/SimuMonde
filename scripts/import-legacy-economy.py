@@ -546,7 +546,7 @@ def paired_ledger_rows(doc, time, count):
     return proof
 
 
-def paired_cash_frame(doc, base):
+def paired_cash_frame(doc, base, *, public_aid=False):
     require_native_seed_receipt_handoff(doc)
     known_world_shape(doc, 3)
     if not doc.keys() <= PAIRED_WORLD_FIELDS:
@@ -560,8 +560,9 @@ def paired_cash_frame(doc, base):
     for field in ("treasury", "externalRevenue", "runningCosts",
                   "taxRevenue", "taxDay", "publicBudgetDay", "householdTransfers", "foodAidSpent",
                   "foodRescueSpent", "centralDistressCycles", "eastDistressCycles", "production", "treated"):
-        if uint(doc[field], field):
-            raise ValueError(f"paired cash seed cannot reconstruct nonzero historical {field}")
+        recorded = uint(doc[field], field)
+        if recorded and not (public_aid and field == "treasury"):
+            raise ValueError(f"paired seed cannot reconstruct nonzero historical {field}")
     aid = sequence(doc["essentialAidSpent"], "essentialAidSpent", 2)
     if (len(aid) != 2 or any(uint(amount, "essential aid amount") for amount in aid)
             or doc["businessCash"][2] != 0):
@@ -622,17 +623,35 @@ def paired_cash_frame(doc, base):
     if len(set(roads)) != len(roads) or any(key >= 14 * 14 for key in roads):
         raise ValueError("paired cash seed refuses an invalid or duplicate closed road key")
     history = paired_ledger_rows(doc, time, count)
-    frame = bytearray(b"SMEV3D02" if history else b"SMEV3D01")
+    aid_extension = bytearray()
+    if public_aid:
+        if count % 2:
+            raise ValueError("paired public-aid seed needs complete historical household pairs")
+        trust = sequence(doc["householdTrust"], "historical household trust", count // 2)
+        if len(trust) != count // 2:
+            raise ValueError("paired public-aid seed needs the exact historical household trust column")
+        trust = [uint(x, "household trust") for x in trust]
+        hunger = [uint(x, "resident hunger") for x in cols["hunger"]]
+        if any(x > 100 for x in trust + hunger):
+            raise ValueError("paired public-aid seed refuses hunger or trust above 100")
+        aid_extension.extend(struct.pack("<5Q", uint(doc["tickCount"], "saved tick"),
+                                         doc["taxDay"], doc["taxRevenue"],
+                                         doc["publicBudgetDay"], doc["foodAidSpent"]))
+        aid_extension.extend(hunger)
+        aid_extension.extend(trust)
+    magic = b"SMEV3D03" if public_aid else (b"SMEV3D02" if history else b"SMEV3D01")
+    frame = bytearray(magic)
     frame.extend(struct.pack("<I", len(base)))
     frame.extend(base)
     frame.extend(struct.pack("<5QBB", last, time, blocked, cursors[3], east_cursor, open_bits, len(roads)))
-    if history:
+    if history or public_aid:
         frame.append(len(history))
     for road in roads:
         frame.extend(struct.pack("<H", road))
     frame.extend(assignments)
     for row in history:
         frame.extend(struct.pack("<QQQIB", *row))
+    frame.extend(aid_extension)
     return frame
 
 
@@ -985,6 +1004,8 @@ def main():
                         help="declare that the selected file is the raw historical browser slot value")
     modes.add_argument("--seed-paired-cash", type=Path, metavar="NEW",
                        help="seed the native Central and East cash stage, not World")
+    modes.add_argument("--seed-paired-aid", type=Path, metavar="NEW",
+                       help="seed the paired owner and a clean, explicitly verified public food-aid ledger")
     modes.add_argument("--seed-east", type=Path, metavar="NEW", help="create a fresh East native checkpoint")
     modes.add_argument("--advance-east", type=Path, metavar="NEW", help="advance an East checkpoint into a new file")
     modes.add_argument("--seed-regional-town", type=Path, metavar="NEW",
@@ -997,8 +1018,8 @@ def main():
                         help="explicitly verify a known pending-compaction phase")
     parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE",
                         help="verify the already published successor using an exact retained predecessor copy")
-    parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash"),
-                        help="confirm the original unmodified Central layout for a joined seed")
+    parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash", "v0.4.126-paired-aid"),
+                        help="confirm the original layout for the selected native seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
     modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
     parser.add_argument("--fresh-local-counters", action="store_true",
@@ -1026,7 +1047,10 @@ def main():
         parser.error("--engine is required for native importer modes")
     if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
-    if options.seed_paired_cash:
+    if options.seed_paired_aid:
+        if options.known_layout != "v0.4.126-paired-aid":
+            parser.error("--seed-paired-aid requires --known-layout v0.4.126-paired-aid")
+    elif options.seed_paired_cash:
         if options.known_layout != "v0.4.126-paired-cash":
             parser.error("--seed-paired-cash requires --known-layout v0.4.126-paired-cash")
     elif options.seed_regional_town or options.check_regional_town:
@@ -1073,9 +1097,13 @@ def main():
         data, _ = historical_source(options.save, options.legacy_journal,
                                     options.legacy_compaction_intent, options.legacy_compaction_predecessor)
         document = parse_save(data)
-        if options.seed_east or options.seed_regional_town or options.seed_regional or options.seed_paired_cash:
+        if (options.seed_east or options.seed_regional_town or options.seed_regional
+                or options.seed_paired_cash or options.seed_paired_aid):
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
+        if options.seed_paired_aid:
+            return subprocess.run([engine, "seed-paired-aid", str(options.seed_paired_aid)],
+                                  input=paired_cash_frame(document, frame, public_aid=True), check=False).returncode
         if options.seed_paired_cash:
             return subprocess.run([engine, "seed-paired-cash", str(options.seed_paired_cash)],
                                   input=paired_cash_frame(document, frame), check=False).returncode

@@ -193,3 +193,133 @@ fn archived_paired_cash_seed_survives_separate_owner_processes() {
     assert_eq!(fs::read(&observed).unwrap(), published);
     assert_eq!(fs::read(&seed).unwrap(), initial_bytes);
 }
+
+#[test]
+fn archived_paired_aid_restarts_and_preserves_reserve() {
+    use simumonde_agents::food_queue::regional_supply::PairedCustomerFrame;
+
+    const AID_SEED: &str = "SIMUMONDE_LEGACY_PAIRED_AID_SEED";
+    const AID_PATH: &str = "SIMUMONDE_LEGACY_PAIRED_AID_PATH";
+    const AID_STEP: &str = "SIMUMONDE_LEGACY_PAIRED_AID_STEP";
+
+    let serve = |owner: &mut PairedMarketFile, first| {
+        let report = owner
+            .serve_customers(PairedCustomerFrame {
+                tick: if first { 13 } else { 14 },
+                now: if first { 29_098.5 } else { 29_099.0 },
+                central_arrivals: if first { &[0] } else { &[] },
+                east_arrivals: if first { &[] } else { &[2] },
+            })
+            .unwrap();
+        assert_eq!(report.central_served, if first { &[0][..] } else { &[] });
+        assert!(report.east_served.is_empty());
+    };
+    if let Some(path) = std::env::var_os(AID_PATH) {
+        let mut owner = PairedMarketFile::open(&PathBuf::from(path)).unwrap();
+        serve(
+            &mut owner,
+            std::env::var(AID_STEP).as_deref() == Ok("first"),
+        );
+        return;
+    }
+    let Some(seed) = std::env::var_os(AID_SEED).map(PathBuf::from) else {
+        return; // Real private archived fixture is supplied by the Python acceptance.
+    };
+    let original = fs::read(&seed).unwrap();
+    let mut owner = PairedMarketFile::open(&seed).unwrap();
+    let initial = owner.snapshot().clone();
+    let customers = owner.customers().unwrap();
+    assert_eq!(
+        (customers.tick(), customers.observed_through()),
+        (12, 29_098.0)
+    );
+    assert_eq!([customers.hunger()[0], customers.hunger()[2]], [90, 95]);
+    assert_eq!(customers.household_trust(), Some(&[35, 70, 100][..]));
+    assert_eq!(customers.household_transferred(), Some(0));
+    let public = customers.public_food_aid().unwrap();
+    assert_eq!((public.fiscal.treasury, public.fiscal.ledger_seq), (125, 8));
+    assert_eq!(
+        (
+            public.fiscal.assessed_day,
+            public.fiscal.revenue,
+            public.budget_day,
+            public.spent
+        ),
+        (0, 0, 0, 0)
+    );
+    assert_eq!(initial.markets.map(|market| market.ledger_seq), [3, 5]);
+    assert_eq!(&initial.payroll.wallets[..4], &[1, 0, 0, 0]);
+
+    let scratch = Scratch(std::env::temp_dir().join(format!(
+        "simumonde-legacy-paired-aid-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+    )));
+    fs::create_dir(&scratch.0).unwrap();
+    let resumed = scratch.0.join("resumed");
+    let direct = scratch.0.join("direct");
+    fs::write(&resumed, &original).unwrap();
+    fs::write(&direct, &original).unwrap();
+
+    let run = |step: &str| {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "archived_paired_aid_restarts_and_preserves_reserve",
+            ])
+            .env(AID_PATH, &resumed)
+            .env(AID_STEP, step)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "native aid owner did not complete: {:?}",
+            output
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    };
+    run("first");
+    owner = PairedMarketFile::open(&resumed).unwrap();
+    let first = owner.snapshot().clone();
+    let customers = owner.customers().unwrap();
+    let public = customers.public_food_aid().unwrap();
+    assert_eq!(
+        (
+            public.fiscal.treasury,
+            public.spent,
+            public.fiscal.ledger_seq
+        ),
+        (122, 3, 10)
+    );
+    assert_eq!(first.markets.map(|market| market.ledger_seq), [5, 5]);
+    assert_eq!(first.markets[0].cash, initial.markets[0].cash + 4);
+    assert_eq!(first.markets[0].stock, initial.markets[0].stock - 1);
+    assert_eq!(first.markets[0].sales, initial.markets[0].sales + 1);
+    assert_eq!(first.markets[1], initial.markets[1]);
+    assert_eq!(&first.payroll.wallets[..4], &[0, 0, 0, 0]);
+    assert_eq!(customers.household_transferred(), Some(0));
+
+    run("second");
+    owner = PairedMarketFile::open(&resumed).unwrap();
+    assert_eq!(owner.snapshot(), &first);
+    assert_eq!(owner.customers().unwrap().public_food_aid(), Some(public));
+    assert!(owner.customers().unwrap().waiting().is_empty());
+
+    let published = fs::read(&resumed).unwrap();
+    assert!(
+        owner
+            .serve_customers(PairedCustomerFrame {
+                tick: 14,
+                now: 29_099.0,
+                central_arrivals: &[],
+                east_arrivals: &[2],
+            })
+            .is_err()
+    );
+    assert_eq!(fs::read(&resumed).unwrap(), published);
+    let mut continuous = PairedMarketFile::open(&direct).unwrap();
+    serve(&mut continuous, true);
+    serve(&mut continuous, false);
+    assert_eq!(fs::read(&direct).unwrap(), published);
+    assert_eq!(fs::read(&seed).unwrap(), original);
+}

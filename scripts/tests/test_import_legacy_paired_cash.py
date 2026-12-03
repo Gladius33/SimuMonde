@@ -81,6 +81,23 @@ class ArchivedPairedCash(unittest.TestCase):
                 assert.deepEqual(posted.legacyWageArrears,[[23,3]]);
                 assert.deepEqual(posted.eastWageArrears,[[5,3]]);
 
+                const aided=World.deserialize(posted);
+                aided.treasury=125;
+                aided.tickCount=12;
+                aided.wallet.set([1,0,0,0],0);
+                aided.hunger[0]=90;
+                aided.hunger[2]=95;
+                aided.householdTrust.set([35,70,100]);
+                const aidSeed=aided.serialize();
+                assert.equal(aided.foodAidNeed(0,'market'),3);
+                assert(aided.buyFood(0,'market'));
+                assert.equal(aided.treasury,122);
+                assert.equal(aided.foodAidSpent,3);
+                assert.equal(aided.ledgerSeq,10);
+                assert.equal(aided.foodAidNeed(2,'market-east'),0);
+                assert(!aided.buyFood(2,'market-east'));
+                const aidSpent=aided.serialize();
+
                 const capped=World.deserialize(posted);
                 capped.food=200;
                 capped.wallet[0]=1000;
@@ -88,18 +105,61 @@ class ArchivedPairedCash(unittest.TestCase):
                 const truncated=capped.serialize();
                 assert.equal(truncated.ledger.length,96);
                 assert(truncated.ledger[0].seq>1);
-                process.stdout.write(JSON.stringify([snapshot,posted,truncated]));
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        clean, posted, truncated = json.loads(archived.stdout)
+        clean, posted, truncated, aid_seed, aid_spent = json.loads(archived.stdout)
         self.source.write_text(json.dumps(clean), encoding="utf-8")
         self.posted = self.temp / "paired-complete-ledger.json"
         self.posted.write_text(json.dumps(posted), encoding="utf-8")
         self.truncated = self.temp / "paired-truncated-ledger.json"
         self.truncated.write_text(json.dumps(truncated), encoding="utf-8")
+
+        self.aid = self.temp / "paired-aid.json"
+        self.aid.write_text(json.dumps(aid_seed), encoding="utf-8")
+        self.spent = self.temp / "paired-spent.json"
+        self.spent.write_text(json.dumps(aid_spent), encoding="utf-8")
+
+    def test_public_aid_funds_first_eligible_sale_and_preserves_reserve(self):
+        def seed(source, target):
+            return call(sys.executable, SCRIPT, source, "--engine", self.engine,
+                        "--seed-paired-aid", target, "--known-layout", "v0.4.126-paired-aid")
+
+        original = self.aid.read_bytes()
+        destination = self.temp / "native-aid"
+        self.assertNotEqual(self.invoke(self.aid, destination).returncode, 0)
+        created = seed(self.aid, destination)
+        self.assertEqual(created.returncode, 0, created.stderr)
+        self.assertEqual(json.loads(created.stdout)["scope"], "native-paired-market-aid")
+        saved = destination.read_bytes()
+        self.assertEqual(saved[12:20], b"SMPAIR04")
+        self.assertNotEqual(seed(self.aid, destination).returncode, 0)
+        self.assertEqual(destination.read_bytes(), saved)
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_aid_restarts_and_preserves_reserve",
+                          env=os.environ | {"SIMUMONDE_LEGACY_PAIRED_AID_SEED": str(destination)})
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(self.aid.read_bytes(), original)
+        absent = self.temp / "refused"
+        self.assertNotEqual(seed(self.spent, absent).returncode, 0)
+        self.assertFalse(absent.exists())
+        for field, value in (("foodAidSpent", 1), ("publicBudgetDay", 1),
+                             ("taxRevenue", 1), ("householdTrust", [35, 101, 100])):
+            with self.subTest(field=field):
+                malformed = self.temp / "malformed"
+                data = json.loads(original)
+                data[field] = value
+                malformed.write_text(json.dumps(data), encoding="utf-8")
+                self.assertNotEqual(seed(malformed, absent).returncode, 0)
+                self.assertFalse(absent.exists())
+        self.assertFalse(any(path.name.startswith(".simumonde") for path in self.temp.iterdir()))
 
     def invoke(self, source, destination, layout="v0.4.126-paired-cash"):
         return call(sys.executable, SCRIPT, source, "--engine", self.engine,

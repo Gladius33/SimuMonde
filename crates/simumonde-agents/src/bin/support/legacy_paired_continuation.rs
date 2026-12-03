@@ -1,9 +1,13 @@
 //! Strict seed for the existing paired cash authority, not a World save.
-use super::importer::{MAX_FRAME, decode, number, read, stdin_bytes};
+use super::{
+    east::publish_new,
+    importer::{MAX_FRAME, decode, number, read, stdin_bytes},
+};
 use simumonde_agents::{
     MAX_AGENTS,
     food_queue::{
         FoodMarket, WholesaleSupplier,
+        fiscal::{FiscalCheckpoint, FiscalLedger},
         legacy_economy::ImportedLegacyMarket,
         regional_supply::{
             PairedMarketFile, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
@@ -19,11 +23,19 @@ use std::path::Path;
 
 const MAGIC: &[u8; 8] = b"SMEV3D01";
 const LEDGER_MAGIC: &[u8; 8] = b"SMEV3D02";
+const AID_MAGIC: &[u8; 8] = b"SMEV3D03";
+const AID_FIXED: usize = 5 * 8;
+const MAX_TICK: u64 = 9_007_199_254_740_991;
 const LEDGER_ROW: usize = 3 * 8 + 4 + 1;
 const LEDGER_LIMIT: usize = 96;
 const FIXED: usize = MAGIC.len() + 4 + 5 * 8 + 3;
-const MAX: usize =
-    FIXED + MAX_FRAME + MAX_AGENTS + 2 * ROAD_EDGES.len() + LEDGER_LIMIT * LEDGER_ROW;
+const MAX: usize = FIXED
+    + MAX_FRAME
+    + 2 * MAX_AGENTS
+    + MAX_AGENTS / 2
+    + AID_FIXED
+    + 2 * ROAD_EDGES.len()
+    + LEDGER_LIMIT * LEDGER_ROW;
 const INVALID: &str = "invalid or unsupported paired legacy cash frame";
 const INVALID_LEDGER: &str = "invalid or unreconciled paired legacy ledger proof";
 
@@ -83,21 +95,81 @@ fn posting_counts(
     Ok(totals)
 }
 
-fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
-    let has_ledger = if let Some(tail) = data.strip_prefix(LEDGER_MAGIC) {
-        data = tail;
-        true
+struct AidSeed {
+    tick: u64,
+    fiscal: FiscalLedger,
+    budget_day: u64,
+    spent: u64,
+    hunger: Vec<u8>,
+    trust: Vec<u8>,
+}
+
+struct Seed {
+    state: PairedMarketSnapshot,
+    aid: Option<AidSeed>,
+}
+
+fn read_aid(
+    mut rows: &[u8],
+    residents: usize,
+    treasury: u64,
+    sequence: u64,
+    last_period: u64,
+) -> Result<AidSeed, &'static str> {
+    let bad = "unsupported paired legacy public-aid frontier";
+    let tick = number(&mut rows)?;
+    let assessed_day = number(&mut rows)?;
+    let revenue = number(&mut rows)?;
+    let budget_day = number(&mut rows)?;
+    let spent = number(&mut rows)?;
+    if tick > MAX_TICK
+        || [assessed_day, revenue, budget_day, spent] != [0; 4]
+        || residents % 2 != 0
+        || rows.len() != residents + residents / 2
+        || rows.iter().any(|&value| value > 100)
+    {
+        return Err(bad);
+    }
+    let fiscal = FiscalLedger::from_checkpoint(
+        FiscalCheckpoint {
+            assessed_day,
+            treasury,
+            revenue,
+            ledger_seq: sequence,
+        },
+        last_period,
+    )
+    .map_err(|_| bad)?;
+    let (hunger, trust) = rows.split_at(residents);
+    Ok(AidSeed {
+        tick,
+        fiscal,
+        budget_day,
+        spent,
+        hunger: hunger.to_vec(),
+        trust: trust.to_vec(),
+    })
+}
+
+fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
+    let (tail, has_ledger, has_aid) = if let Some(tail) = data.strip_prefix(AID_MAGIC) {
+        (tail, true, true)
+    } else if let Some(tail) = data.strip_prefix(LEDGER_MAGIC) {
+        (tail, true, false)
     } else {
-        data = data.strip_prefix(MAGIC).ok_or(INVALID)?;
-        false
+        (data.strip_prefix(MAGIC).ok_or(INVALID)?, false, false)
     };
+    if has_aid != wants_aid {
+        return Err(INVALID);
+    }
+    data = tail;
     let len = usize::try_from(u32::from_le_bytes(read(&mut data)?)).map_err(|_| INVALID)?;
     if len > MAX_FRAME {
         return Err(INVALID);
     }
     let (base, mut rows) = data.split_at_checked(len).ok_or(INVALID)?;
     let economy = decode(base)?;
-    if economy.treasury != 0 || economy.clinic_cash != 0 {
+    if (!has_aid && economy.treasury != 0) || economy.clinic_cash != 0 {
         return Err("unowned cash in paired seed");
     }
     let last_period = number(&mut rows)?;
@@ -108,7 +180,7 @@ fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
     let count = usize::from(count);
     let ledger_rows = if has_ledger {
         let [number] = read::<1>(&mut rows)?;
-        if !(1..=LEDGER_LIMIT).contains(&usize::from(number)) {
+        if usize::from(number) > LEDGER_LIMIT || (!has_aid && number == 0) {
             return Err(INVALID_LEDGER);
         }
         usize::from(number)
@@ -116,6 +188,11 @@ fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
         0
     };
     let residents = economy.wallets.len();
+    let aid_bytes = if has_aid {
+        AID_FIXED + residents + residents / 2
+    } else {
+        0
+    };
     if observed_through >= 86_400
         || observed_through
             .checked_sub(last_period)
@@ -123,7 +200,7 @@ fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
         || cursors.into_iter().any(|slot| slot >= residents as u64)
         || open > 7
         || count > ROAD_EDGES.len()
-        || rows.len() != 2 * count + residents + ledger_rows * LEDGER_ROW
+        || rows.len() != 2 * count + residents + ledger_rows * LEDGER_ROW + aid_bytes
     {
         return Err(INVALID);
     }
@@ -136,7 +213,19 @@ fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
             return Err(INVALID);
         }
     }
-    let (assignment_rows, ledger) = rows.split_at(residents);
+    let (assignment_rows, rows) = rows.split_at(residents);
+    let (ledger, aid) = rows.split_at(ledger_rows * LEDGER_ROW);
+    let aid = if has_aid {
+        Some(read_aid(
+            aid,
+            residents,
+            economy.treasury,
+            economy.global_ledger_seq,
+            last_period,
+        )?)
+    } else {
+        None
+    };
     let totals = posting_counts(ledger, residents, observed_through)?;
     if totals[0].sales + totals[1].sales != economy.global_sales
         || totals[0].wages + totals[1].wages != economy.global_wages_paid
@@ -172,7 +261,7 @@ fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
     });
     let payroll = PayrollCheckpoint::capture(&economy.claims, &owners, &economy.wallets)
         .map_err(|_| "paired cash seed cannot carry claims owned by a nonmarket debtor")?;
-    Ok(PairedMarketSnapshot {
+    let state = PairedMarketSnapshot {
         phase: PairedMarketPhase {
             last_period,
             observed_through,
@@ -191,26 +280,58 @@ fn seed(mut data: &[u8]) -> Result<PairedMarketSnapshot, &'static str> {
         markets: balances,
         payroll,
         assignments,
-    })
+    };
+    Ok(Seed { state, aid })
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     if args.len() != 2 {
         return Err("use --seed-paired-cash via the legacy JSON frontend".into());
     }
+    let wants_aid = args[0] == "seed-paired-aid";
     let bytes = stdin_bytes(MAX)?;
-    let owner = PairedMarketFile::create(Path::new(&args[1]), seed(&bytes)?)
-        .map_err(|error| format!("paired cash owner refused seed: {error:?}"))?;
-    let saved = owner.snapshot();
+    let Seed { state, aid } = seed(&bytes, wants_aid)?;
+    let saved = (
+        state.phase.last_period,
+        state.phase.observed_through,
+        state.payroll.wallets.len(),
+        state.payroll.claims.len(),
+    );
+    let path = Path::new(&args[1]);
+    let scope = if let Some(aid) = aid {
+        let time = state.phase.observed_through as f64;
+        publish_new(path, |temp| {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let directory = temp.parent().ok_or("missing paired staging directory")?;
+                std::fs::set_permissions(directory, std::fs::Permissions::from_mode(0o700))
+                    .map_err(|error| error.to_string())?;
+            }
+            let mut owner = PairedMarketFile::create(temp, state).map_err(|e| format!("{e:?}"))?;
+            owner
+                .attach_customers(aid.tick, time, &aid.hunger)
+                .map_err(|e| format!("{e:?}"))?;
+            owner
+                .attach_household_funding(&aid.trust)
+                .map_err(|e| format!("{e:?}"))?;
+            owner
+                .attach_public_food_aid(aid.fiscal, Some(aid.budget_day), aid.spent)
+                .map_err(|e| format!("{e:?}"))?;
+            Ok(())
+        })?;
+        "native-paired-market-aid"
+    } else {
+        PairedMarketFile::create(path, state)
+            .map_err(|error| format!("paired cash owner refused seed: {error:?}"))?;
+        "native-paired-market-cash"
+    };
     println!(
         concat!(
-            "{{\"scope\":\"native-paired-market-cash\",\"action\":\"seed\",",
+            "{{\"scope\":\"{}\",\"action\":\"seed\",",
             "\"last_period\":{},\"observed_through\":{},\"population\":{},\"market_claims\":{}}}"
         ),
-        saved.phase.last_period,
-        saved.phase.observed_through,
-        saved.payroll.wallets.len(),
-        saved.payroll.claims.len(),
+        scope, saved.0, saved.1, saved.2, saved.3
     );
     Ok(())
 }

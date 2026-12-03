@@ -127,3 +127,21 @@ process test uses portable Rust process and filesystem APIs and was
 exercised on GNU/Linux. It is not a power-loss qualification, automatic
 orphan recovery, directory-sync guarantee, or proof about concurrent
 writers.
+
+### Explicit clocked schema migration
+
+A clocked owner can `upgrade_to` a fresh approved profile using the same
+static section converter checks as an unclocked owner. Namespaces must
+match, unchanged sections are kept byte-for-byte, and every changed
+schema needs its approved increasing conversion. The full native clock
+is copied exactly, including tick count, last batch, elapsed debt and
+configuration. The migrated format stores this clock as both the opening
+clock and the origin of its new receipt history.
+
+Migration requires a strictly higher phase ID and starts a new command
+revision at zero with no inherited receipts. This fences retries from all
+previous phase IDs in the migration chain. Serialized clock time does not
+reset and the next step sees the original absolute tick sequence. Neither
+the original owner nor an existing target is overwritten. A caller must
+explicitly choose which file to use afterward; this is not a two-file
+takeover or an implicit open-time migration.

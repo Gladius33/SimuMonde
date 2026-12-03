@@ -2,9 +2,13 @@
 mod disk;
 mod fiscal_disk;
 mod fiscal_link;
+mod liquidation_file;
 mod liquidation_stock;
 pub use fiscal_disk::{RegionalFiscalFile, RegionalFiscalFileError};
 pub use fiscal_link::{RegionalFiscalAdvance, RegionalFiscalStep};
+pub use liquidation_file::{
+    FarmLiquidationAttempt, FarmLiquidationFile, FarmLiquidationSnapshot, FarmLiquidationWrite,
+};
 pub use liquidation_stock::{
     FarmEstateSale, FarmEstateSaleAccounts, FarmLiquidation, FarmLiquidationAccounts,
 };

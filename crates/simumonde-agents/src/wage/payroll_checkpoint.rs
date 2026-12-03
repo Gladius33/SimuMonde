@@ -1,4 +1,5 @@
-//! Typed snapshots of indexed payroll, not a byte format or a World save.
+//! Typed snapshots and native framing for indexed payroll, not a World save.
+mod codec;
 use super::{
     Firm, MAX_SAFE,
     claim_index::{ClaimIndex, IndexedClaim, PayrollSettlement},
@@ -48,24 +49,35 @@ impl PayrollCheckpoint {
         wallets: &mut [u16],
     ) -> Result<(), WorkError> {
         let population = wallets.len();
-        if self.version != PAYROLL_CHECKPOINT_VERSION || self.wallets.len() != population {
+        if self.wallets.len() != population {
             return Err(WorkError);
         }
-        let mask = validate_accounts(&self.accounts, population)?;
-        if mask != owner_mask(accounts)?
-            || self.claims.len() > population * self.accounts.len()
-            || self.claims.iter().any(|row| firm_bit(row.firm) & mask == 0)
-        {
+        let (mask, candidate) = self.validated_index()?;
+        if mask != owner_mask(accounts)? {
             return Err(WorkError);
         }
         check_population(claims, population)?;
-        let mut candidate = ClaimIndex::new(population)?;
-        candidate.restore(&self.claims)?;
 
         *claims = candidate;
         accounts.copy_from_slice(&self.accounts);
         wallets.copy_from_slice(&self.wallets);
         Ok(())
+    }
+
+    fn validated_index(&self) -> Result<(u8, ClaimIndex), WorkError> {
+        if self.version != PAYROLL_CHECKPOINT_VERSION {
+            return Err(WorkError);
+        }
+        let population = self.wallets.len();
+        let mask = validate_accounts(&self.accounts, population)?;
+        if self.claims.len() > population * self.accounts.len()
+            || self.claims.iter().any(|row| firm_bit(row.firm) & mask == 0)
+        {
+            return Err(WorkError);
+        }
+        let mut candidate = ClaimIndex::new(population)?;
+        candidate.restore(&self.claims)?;
+        Ok((mask, candidate))
     }
 }
 

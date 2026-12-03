@@ -2,6 +2,7 @@
 //! This navigation-only owner keeps derived indexes and coordinates in sync.
 
 mod environment;
+pub mod geography;
 pub use environment::{UnknownWeather, Weather};
 pub mod infrastructure_codec;
 mod replan;

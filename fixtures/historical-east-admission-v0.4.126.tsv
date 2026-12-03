@@ -1,0 +1,5 @@
+phase	tick	time	x0	y0	central_capacity	central_occupants	east_capacity	east_occupants
+closed	0	28800	1799	821	5700	1	0	0
+blocked	1	28801.2	1799	821	5700	1	0	0
+restored	1	28801.2	1799	821	5700	1	0	0
+reopened	2	28807.2	1805	821	5700	1	5700	1

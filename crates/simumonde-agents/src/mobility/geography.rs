@@ -1,0 +1,232 @@
+//! Observed v0.4.126 geography for navigation without service/economy features.
+
+use super::{MobilityWorld, ScheduleError};
+use crate::{occupancy::Rectangle, road::RoadNetwork};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoricalLayout {
+    Base,
+    EastMarket,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct HistoricalPlace {
+    pub id: &'static str,
+    pub rectangle: Rectangle,
+    /// `None` means this is an open destination, not an admission building.
+    pub default_capacity: Option<u32>,
+}
+
+const fn place(
+    id: &'static str,
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    default_capacity: Option<u32>,
+) -> HistoricalPlace {
+    HistoricalPlace {
+        id,
+        rectangle: Rectangle {
+            x,
+            y,
+            width,
+            height,
+        },
+        default_capacity,
+    }
+}
+
+const PLACES: [HistoricalPlace; 7] = [
+    place("farm", 420.0, 340.0, 200.0, 130.0, Some(2166)),
+    place("clinic", 1290.0, 770.0, 190.0, 130.0, Some(2470)),
+    place("market", 830.0, 850.0, 190.0, 120.0, Some(5700)),
+    place("homes", 1650.0, 280.0, 215.0, 150.0, Some(1612)),
+    place("depot", 1790.0, 1180.0, 215.0, 125.0, Some(1791)),
+    place("park", 950.0, 265.0, 205.0, 160.0, None),
+    place("market-east", 1800.0, 780.0, 190.0, 120.0, Some(5700)),
+];
+
+impl HistoricalLayout {
+    /// Canonical historical catalogue order, including the park.
+    pub fn places(self) -> &'static [HistoricalPlace] {
+        match self {
+            Self::Base => &PLACES[..6],
+            Self::EastMarket => &PLACES,
+        }
+    }
+
+    /// The stable native occupancy index, not the catalogue index (the
+    /// park is filtered out). Returns None for an absent or open place.
+    pub fn admission_index(self, id: &str) -> Option<usize> {
+        self.places()
+            .iter()
+            .filter(|place| place.default_capacity.is_some())
+            .position(|place| place.id == id)
+    }
+
+    /// Create a real historical-map navigation owner. This does not create
+    /// markets/accounts, services or historical decision policy.
+    pub fn create_world(self, count: usize, seed: u32) -> Result<MobilityWorld, ScheduleError> {
+        let buildings: Vec<_> = self
+            .places()
+            .iter()
+            .filter_map(|place| place.default_capacity.map(|cap| (place.rectangle, cap)))
+            .collect();
+        MobilityWorld::new(count, seed, RoadNetwork::default(), &buildings)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::atomic::{AtomicU64, Ordering},
+    };
+
+    struct Scratch(PathBuf);
+    impl Scratch {
+        fn new() -> Self {
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            for _ in 0..128 {
+                let seq = NEXT.fetch_add(1, Ordering::Relaxed);
+                let path = std::env::temp_dir().join(format!(
+                    "simumonde-historical-layout-{}-{seq}",
+                    std::process::id()
+                ));
+                match fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+                    Err(error) => panic!("cannot reserve geography fixture directory: {error}"),
+                }
+            }
+            panic!("exhausted geography fixture directory attempts");
+        }
+    }
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn archived_base_and_east_catalogues_bind_real_admission_slots() {
+        let fixture = include_str!("../../../../fixtures/historical-place-geography-v0.4.126.tsv");
+        let mut actual = Vec::new();
+        for (label, layout) in [
+            ("base", HistoricalLayout::Base),
+            ("east", HistoricalLayout::EastMarket),
+        ] {
+            let world = layout.create_world(2, 1).unwrap();
+            let occupancy = world.mobility().occupancy();
+            let mut buildings = 0;
+            for place in layout.places() {
+                let r = place.rectangle;
+                let capacity = place
+                    .default_capacity
+                    .map_or_else(|| "-".into(), |cap| cap.to_string());
+                actual.push(format!(
+                    "{label}\t{}\t{}\t{}\t{}\t{}\t{capacity}",
+                    place.id, r.x, r.y, r.width, r.height
+                ));
+                if let Some(cap) = place.default_capacity {
+                    assert_eq!(layout.admission_index(place.id), Some(buildings));
+                    let (configured, limit) = occupancy.configured_places().nth(buildings).unwrap();
+                    assert_eq!(limit, cap);
+                    assert_eq!(
+                        [
+                            configured.x,
+                            configured.y,
+                            configured.width,
+                            configured.height
+                        ],
+                        [r.x, r.y, r.width, r.height]
+                    );
+                    buildings += 1;
+                } else {
+                    assert_eq!(layout.admission_index(place.id), None);
+                }
+            }
+            assert_eq!(occupancy.configured_places().len(), buildings);
+        }
+        assert_eq!(HistoricalLayout::Base.admission_index("market-east"), None);
+        assert_eq!(
+            HistoricalLayout::EastMarket.admission_index("unlisted"),
+            None
+        );
+        assert_eq!(actual, fixture.lines().skip(1).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn east_closure_blocks_crossing_after_restart_and_reopening_restores_its_default() {
+        let expanded = HistoricalLayout::EastMarket;
+        let central = expanded.admission_index("market").unwrap();
+        let east = expanded.admission_index("market-east").unwrap();
+        let mut world = expanded.create_world(2, 1).unwrap();
+        let mut setup = world.navigation_checkpoint();
+        setup.observer = [1799.0, 821.0];
+        for (slot, (position, goal)) in [
+            ([1799.0, 821.0], [1805.0, 821.0]),
+            ([850.0, 870.0], [850.0, 870.0]),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let row = &mut setup.agents[slot];
+            row.position = position;
+            row.goal = goal;
+            row.route_count = 0;
+            row.route_cursor = 0;
+        }
+        world.restore_navigation_checkpoint(&setup).unwrap();
+        world.set_building_limit(east, 0).unwrap();
+        let mut actual = Vec::new();
+        let mut capture = |phase: &str, w: &MobilityWorld| {
+            let m = w.mobility();
+            let p = m.population();
+            let a = m.occupancy().building_load(central).unwrap();
+            let b = m.occupancy().building_load(east).unwrap();
+            actual.push(format!(
+                "{phase}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                w.tick(),
+                w.time(),
+                p.x()[0],
+                p.y()[0],
+                a.capacity,
+                a.occupants,
+                b.capacity,
+                b.occupants
+            ));
+        };
+        capture("closed", &world);
+        world.step(0.1, 1.0).unwrap();
+        capture("blocked", &world);
+        let temp = Scratch::new();
+        let path = temp.0.join("east.bin");
+        world.save_navigation_file(&path).unwrap();
+
+        let mut base = HistoricalLayout::Base.create_world(2, 41).unwrap();
+        let before = base.navigation_state_bytes().unwrap();
+        assert!(base.recover_navigation_file(&path).is_err());
+        assert_eq!(base.navigation_state_bytes().unwrap(), before);
+        let mut reopened = expanded.create_world(2, 42).unwrap();
+        reopened.recover_navigation_file(&path).unwrap();
+        assert_eq!(
+            reopened.navigation_state_bytes().unwrap(),
+            world.navigation_state_bytes().unwrap()
+        );
+        capture("restored", &reopened);
+
+        // A separate restored branch remains physically blocked until reset.
+        reopened.step(0.1, 1.0).unwrap();
+        assert_eq!(reopened.mobility().population().x()[0], 1799.0);
+        reopened.recover_navigation_file(&path).unwrap();
+        reopened.reset_building_limit(east).unwrap();
+        reopened.step(0.5, 1.0).unwrap();
+        capture("reopened", &reopened);
+        let fixture = include_str!("../../../../fixtures/historical-east-admission-v0.4.126.tsv");
+        assert_eq!(actual, fixture.lines().skip(1).collect::<Vec<_>>());
+    }
+}

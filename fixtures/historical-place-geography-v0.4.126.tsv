@@ -1,0 +1,14 @@
+layout	id	x	y	width	height	default_capacity
+base	farm	420	340	200	130	2166
+base	clinic	1290	770	190	130	2470
+base	market	830	850	190	120	5700
+base	homes	1650	280	215	150	1612
+base	depot	1790	1180	215	125	1791
+base	park	950	265	205	160	-
+east	farm	420	340	200	130	2166
+east	clinic	1290	770	190	130	2470
+east	market	830	850	190	120	5700
+east	homes	1650	280	215	150	1612
+east	depot	1790	1180	215	125	1791
+east	park	950	265	205	160	-
+east	market-east	1800	780	190	120	5700

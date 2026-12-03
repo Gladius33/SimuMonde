@@ -29,11 +29,16 @@ pub struct HouseholdTownWorkTick {
 pub(in crate::mobility) enum HouseholdWorkMode {
     All,
     ExternalPayroll,
+    FarmOnly,
 }
 
 impl HouseholdWorkMode {
     pub(in crate::mobility) fn includes(self, employer: u8) -> bool {
-        matches!(self, Self::All) || matches!(employer, 1 | 2 | 4)
+        match self {
+            Self::All => true,
+            Self::ExternalPayroll => matches!(employer, 1 | 2 | 4),
+            Self::FarmOnly => matches!(employer, 1 | 4),
+        }
     }
 }
 

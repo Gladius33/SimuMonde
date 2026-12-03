@@ -19,6 +19,10 @@ use crate::{
 mod file;
 pub use file::RegionalHouseholdFileError;
 
+#[path = "regional_household_work.rs"]
+mod farm_work;
+pub use farm_work::RegionalHouseholdWorkTick;
+
 const MAX_SAFE: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +50,7 @@ pub struct RegionalHouseholdLink {
     economy: RegionalEssentialFile,
     residents: Vec<u32>,
     building: usize,
+    farm_building: Option<usize>,
     queue: FoodQueue,
     food_spent: u64,
     household_transfers: u64,
@@ -74,6 +79,7 @@ impl RegionalHouseholdLink {
             economy,
             residents: residents.to_vec(),
             building,
+            farm_building: None,
             queue: FoodQueue::default(),
             food_spent,
             household_transfers,
@@ -140,6 +146,19 @@ impl RegionalHouseholdLink {
         frames: &[DecisionFrame],
         clinic_open: bool,
     ) -> Result<RegionalHouseholdTick, RegionalHouseholdError> {
+        self.step_inner(world, real_seconds, speed, frames, clinic_open, None)
+            .map(|report| report.tick)
+    }
+
+    fn step_inner(
+        &mut self,
+        world: &mut MobilityWorld,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        clinic_open: bool,
+        farm: Option<usize>,
+    ) -> Result<RegionalHouseholdWorkTick, RegionalHouseholdError> {
         use RegionalHouseholdError::{Alignment, Deferred, PublicSequence, Regional, Schedule};
         self.validate(world)?;
         if !real_seconds.is_finite() {
@@ -206,11 +225,15 @@ impl RegionalHouseholdLink {
         // scheduled needs/service APIs. They reject invalid frames/queues
         // before movement or checkout, so only this staged exchange needs
         // rollback if the schedule errors.
+        let mut frames = frames.to_vec();
+        let mut completed = Vec::new();
+        if let Some(farm_building) = farm {
+            farm_work::prepare_farm_work(self, world, farm_building, next_time, &s, &mut frames)?;
+        }
         let prior = std::mem::replace(
             &mut world.mobility.population.wallet,
             s.market.state.wallets,
         );
-        let mut frames = frames.to_vec();
         for (slot, f) in frames.iter_mut().enumerate() {
             let has_stock = market.stock > 0;
             let accessible = household_food_access(
@@ -228,7 +251,7 @@ impl RegionalHouseholdLink {
             f.places.alternative_market_exists = false;
             f.places.selected_market_changed = false;
         }
-        let result = world.step_with_household_food_queue(
+        let result = world.step_with_household_food_queue_work(
             real_seconds,
             speed,
             &frames,
@@ -238,6 +261,12 @@ impl RegionalHouseholdLink {
                 market: &mut market,
                 aid: &mut aid,
             },
+            farm.map(|_| {
+                (
+                    super::town_household::HouseholdWorkMode::FarmOnly,
+                    &mut completed,
+                )
+            }),
         );
         let (schedule, service) = match result {
             Ok(outcome) => outcome,
@@ -252,13 +281,22 @@ impl RegionalHouseholdLink {
             aid.treasury,
             market.ledger_seq - local_sequence,
         );
+        if !completed.is_empty() {
+            next = farm_work::post_farm_work(next, &completed);
+        }
+        if let Some(building) = farm {
+            self.farm_building = Some(building);
+        }
         self.economy = next;
         self.food_spent = aid.spent;
         self.household_transfers = aid.household_transfers;
-        Ok(RegionalHouseholdTick {
-            schedule,
-            regional,
-            service,
+        Ok(RegionalHouseholdWorkTick {
+            tick: RegionalHouseholdTick {
+                schedule,
+                regional,
+                service,
+            },
+            posted_farm_work: completed,
         })
     }
 }

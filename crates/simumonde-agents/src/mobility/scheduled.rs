@@ -8,7 +8,7 @@ pub use clinic::ClinicWorld;
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;
-use crate::occupancy::Rectangle;
+use crate::occupancy::{AdmissionCheckpoint, Rectangle};
 use crate::road::RoadNetwork;
 use simumonde_core::lod::Lod;
 
@@ -131,6 +131,24 @@ impl MobilityWorld {
         self.mobility
             .set_goal(slot, goal)
             .map_err(ScheduleError::Mobility)
+    }
+
+    /// Snapshot admission only; the world clock and population are not serialized.
+    pub fn admission_checkpoint(&self) -> AdmissionCheckpoint {
+        self.mobility.occupancy().admission_checkpoint()
+    }
+
+    /// Restore against the current scheduled world's positions and clock.
+    pub fn restore_admission_checkpoint(
+        &mut self,
+        saved: &AdmissionCheckpoint,
+    ) -> Result<(), ScheduleError> {
+        let now = self.time();
+        let population = &self.mobility.population;
+        self.mobility
+            .occupancy
+            .restore_admission_checkpoint(saved, population.x(), population.y(), now)
+            .map_err(|error| ScheduleError::Mobility(MobilityError::Occupancy(error)))
     }
 
     /// Observe admission waits at the authoritative simulation time.

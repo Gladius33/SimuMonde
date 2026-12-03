@@ -481,7 +481,71 @@ pub struct BuildingCheckpoint {
     pub requests: Vec<Request>,
 }
 
+/// Only mutable departures from the configured building layout.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct AdmissionCheckpoint {
+    pub capacity_overrides: Vec<(usize, u32)>,
+    pub queues: Vec<(usize, Vec<Request>)>,
+}
+
 impl Occupancy {
+    /// Capture non-default limits and nonempty queues, in building order.
+    pub fn admission_checkpoint(&self) -> AdmissionCheckpoint {
+        let mut saved = AdmissionCheckpoint::default();
+        for (place, building) in self.buildings.iter().enumerate() {
+            if building.limit != building.default_limit {
+                saved.capacity_overrides.push((place, building.limit));
+            }
+            if !building.queue.is_empty() {
+                saved
+                    .queues
+                    .push((place, building.queue.requests().collect()));
+            }
+        }
+        saved
+    }
+
+    /// Restore admission state only. Missing overrides use the configured limits.
+    /// Invalid or duplicate entries leave the current state untouched.
+    pub fn restore_admission_checkpoint(
+        &mut self,
+        saved: &AdmissionCheckpoint,
+        x: &[f32],
+        y: &[f32],
+        now: f64,
+    ) -> Result<(), OccupancyError> {
+        if saved.capacity_overrides.len() > self.buildings.len()
+            || saved.queues.len() > self.buildings.len()
+        {
+            return Err(OccupancyError::Queue(QueueError::InvalidSnapshot));
+        }
+        let mut dense: Vec<_> = self
+            .buildings
+            .iter()
+            .map(|building| BuildingCheckpoint {
+                limit: building.default_limit,
+                requests: Vec::new(),
+            })
+            .collect();
+        let mut seen = BTreeSet::new();
+        for &(place, limit) in &saved.capacity_overrides {
+            let item = dense.get_mut(place).ok_or(OccupancyError::Place)?;
+            if !seen.insert(place) {
+                return Err(OccupancyError::Queue(QueueError::InvalidSnapshot));
+            }
+            item.limit = limit;
+        }
+        seen.clear();
+        for (place, queue) in &saved.queues {
+            let item = dense.get_mut(*place).ok_or(OccupancyError::Place)?;
+            if !seen.insert(*place) || item.limit == 0 || queue.len() > x.len() {
+                return Err(OccupancyError::Queue(QueueError::InvalidSnapshot));
+            }
+            item.requests.clone_from(queue);
+        }
+        self.restore_checkpoint(&dense, x, y, now)
+    }
+
     /// Capture mutable capacity and queue order; counts are derived from positions.
     pub fn checkpoint(&self) -> Vec<BuildingCheckpoint> {
         self.buildings

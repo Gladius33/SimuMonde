@@ -103,8 +103,8 @@ class NativeSdk(unittest.TestCase):
                 entry.size = 1
                 archive.addfile(entry, io.BytesIO(b"x"))
             raw = damaged.read_bytes()
-            damaged.with_suffix(".tar.sha256").write_text(
-                f"{hashlib.sha256(raw).hexdigest()}  {damaged.name}\n", encoding="ascii",
+            damaged.with_suffix(".tar.sha256").write_bytes(
+                f"{hashlib.sha256(raw).hexdigest()}  {damaged.name}\n".encode("ascii"),
             )
             rejected = self.verify(damaged)
             self.assertNotEqual(rejected.returncode, 0)

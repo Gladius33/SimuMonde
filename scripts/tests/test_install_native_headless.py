@@ -34,7 +34,7 @@ class NativeHeadlessInstall(unittest.TestCase):
         cls.addClassCleanup(cls.temp.cleanup)
         cls.root = Path(cls.temp.name)
         cls.artifacts = {}
-        for profile in ("core", "gameplay", "social"):
+        for profile in ("core", "gameplay", "social", "paired"):
             result = call(EXPORT, profile, "--output-dir", cls.root / f"exported-{profile}")
             if result.returncode:
                 raise RuntimeError(result.stderr.decode())
@@ -91,11 +91,43 @@ class NativeHeadlessInstall(unittest.TestCase):
                     run("init", "placed.bin", "28800", "4", "74")
                     run("run", "placed.bin", input=stage_files["samples/archived.steps"].read_bytes())
                     self.assertTrue(run("status", "placed.bin"))
-                else:
+                elif profile == "social":
                     run("init", "placed.bin", "meeting")
                     run("advance", "placed.bin", "1")
                     self.assertTrue(run("status", "placed.bin"))
+                else:
+                    output = run("demo", "placed.bin")
+                    baseline = (destination / "placed.bin").read_bytes()
+                    run("demo", "continuous.bin", "--uninterrupted")
+                    self.assertEqual((destination / "continuous.bin").read_bytes(), baseline)
+                    final = output.splitlines()[-1].split(b"\t", 1)[1]
+                    self.assertIn(b"resumed\t", output)
+                    self.assertEqual(run("inspect", "placed.bin").splitlines()[1], b"inspect\t" + final)
+                    self.assertEqual((destination / "placed.bin").read_bytes(), baseline)
                 self.assertTrue((destination / "placed.bin").is_file())
+
+    def test_paired_fresh_build_reproduces_archive_and_scoped_inventory(self):
+        archive, report = self.artifacts["paired"]
+        result = call(EXPORT, "paired", "--output-dir", self.root / "paired-rebuild")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rebuilt = json.loads(result.stdout)
+        other = Path(rebuilt["archive"])
+        self.assertEqual(archive.read_bytes(), other.read_bytes())
+        self.assertEqual(rebuilt["sha256"], report["sha256"])
+        provenance = archive.with_suffix(".tar.provenance.json").read_bytes()
+        self.assertEqual(provenance, other.with_suffix(".tar.provenance.json").read_bytes())
+        inventory = json.loads(provenance)
+        self.assertEqual(inventory["build"]["features"], ["behavior", "economy", "navigation", "social"])
+        self.assertFalse(inventory["build"]["default_features"])
+        self.assertEqual(
+            {row["name"]: row["dependencies"] for row in inventory["components"]},
+            {"simumonde-agents": ["simumonde-core"], "simumonde-core": []},
+        )
+        self.assertEqual(
+            {row["name"] for row in inventory["archive"]["members"]},
+            {"bin/simumonde-paired-market", "QUICKSTART.md", "SHA256SUMS",
+             "samples/paired-market-lifecycle-v0.4.126.tsv"},
+        )
 
     def test_bad_target_path_corruption_and_existing_targets_fail_closed(self):
         archive, metadata = self.artifacts["core"]

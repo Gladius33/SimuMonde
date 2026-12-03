@@ -155,3 +155,17 @@ With Python 3.12 or newer, repeat the extracted-bundle acceptance check:
 ```sh
 python3 scripts/verify-native-operator-bundle.py --bin-dir target/release   --target x86_64-unknown-linux-gnu
 ```
+
+The Linux acceptance also runs the extracted launcher against a separate
+temporary checkpoint: it commits and acknowledges one tick, pauses, leaves
+another HTTP request body incomplete, and sends SIGTERM to the foreground
+process. It checks that the listener closes and the acknowledged checkpoint
+is byte-identical. A new process from the same package replays the original
+receipt, refuses a changed replay (HTTP 409), and applies the unfinished
+request exactly once when explicitly retried after resume. The final bytes
+must match a separate uninterrupted run.
+
+This exercises process interruption before a complete request and reopen
+after an acknowledged command. It does not simulate power loss, prove
+durability if interrupted in the middle of a filesystem write, or qualify
+packaging on Windows/macOS.

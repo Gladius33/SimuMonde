@@ -234,3 +234,9 @@ suggested for deletion. The plan reports `removed: 0` and generates no shell
 commands. It refuses to generate a partial inventory if an examined directory
 contains more than 64 entries or changes during the scan. Use it as a
 snapshot for manual review, not as permission for later automatic deletion.
+
+The Ubuntu packaging job runs the four-profile installer acceptance, including
+the installed paired demo and reopen, strict prefix verification and the
+non-deleting uninstall plan. The Rust source test matrix runs separately on
+Windows and macOS; neither the Linux bundles nor this installer are qualified
+by those source jobs.

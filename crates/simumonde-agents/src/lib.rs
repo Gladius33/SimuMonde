@@ -36,6 +36,8 @@ pub mod occupancy;
 pub mod road;
 #[cfg(feature = "navigation")]
 pub mod spatial;
+#[cfg(feature = "navigation")]
+pub mod spatial_nearest;
 
 use simumonde_core::rng::LegacyRng;
 use std::mem::size_of;

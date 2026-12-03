@@ -39,6 +39,13 @@ pub struct Counters {
     pub catch_up_events: u64,
 }
 
+/// Result of a prospective scheduler call, excluding profiling samples.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SchedulePreview {
+    pub batch: u32,
+    pub counters: Counters,
+}
+
 pub struct Scheduler {
     config: Config,
     last_now: Option<f64>,
@@ -98,9 +105,22 @@ impl Scheduler {
             return Err(Error::InvalidTimestamp);
         }
         self.last_now = Some(now);
-        self.counters.debt_ms = 0.0;
-        self.counters.last_batch = 0;
+        self.counters = paused_counters(self.counters);
         Ok(())
+    }
+
+    /// Compute the same batch and post-call counters as a subsequent
+    /// `advance` would produce, without changing this scheduler, consulting
+    /// wall-clock timing, profiling, or running world callbacks.
+    pub fn preview(&self, now: f64, paused: bool) -> Result<SchedulePreview, Error> {
+        run_schedule(
+            self.config,
+            self.last_now,
+            self.counters,
+            now,
+            paused,
+            || {},
+        )
     }
 
     pub fn advance(
@@ -109,73 +129,107 @@ impl Scheduler {
         paused: bool,
         mut step: impl FnMut(f64),
     ) -> Result<u32, Error> {
-        if !now.is_finite() {
-            return Err(Error::InvalidTimestamp);
-        }
-        let Some(last) = self.last_now else {
-            self.last_now = Some(now);
-            return Ok(0);
-        };
-        if paused {
-            self.freeze(now)?;
-            return Ok(0);
-        }
-        let delta = now - last;
-        if !delta.is_finite() {
-            return Err(Error::InvalidTimestamp);
-        }
-        let observed = delta.max(0.0);
-        let mut next = self.counters;
-        let elapsed = observed.min(self.config.max_gap_ms);
-        if observed > elapsed {
-            next.dropped_ms += observed - elapsed;
-            next.gap_events = next
-                .gap_events
-                .checked_add(1)
-                .ok_or(Error::CounterOverflow)?;
-        }
-        let debt = next.debt_ms + elapsed;
-        if !debt.is_finite() {
-            return Err(Error::CounterOverflow);
-        }
-        next.debt_ms = debt.min(self.config.max_debt_ms);
-        if debt > next.debt_ms {
-            next.dropped_ms += debt - next.debt_ms;
-            next.gap_events = next
-                .gap_events
-                .checked_add(1)
-                .ok_or(Error::CounterOverflow)?;
-        }
-        if !next.dropped_ms.is_finite() {
-            return Err(Error::CounterOverflow);
-        }
-        let tolerance = 1e-8_f64.min(self.config.tick_ms * 1e-8);
-        let count = (((next.debt_ms + tolerance) / self.config.tick_ms)
-            .floor()
-            .min(f64::from(self.config.max_catch_up))) as u32;
-        if count > 1 {
-            next.catch_up_events = next
-                .catch_up_events
-                .checked_add(1)
-                .ok_or(Error::CounterOverflow)?;
-        }
-        next.ticks = next
-            .ticks
-            .checked_add(u64::from(count))
-            .ok_or(Error::CounterOverflow)?;
-        for _ in 0..count {
-            let started = Instant::now();
-            step(self.config.tick_ms / 1000.0);
-            self.samples
-                .record(started.elapsed().as_secs_f64() * 1000.0);
-            next.debt_ms -= self.config.tick_ms;
-        }
-        next.debt_ms = next.debt_ms.max(0.0);
-        next.last_batch = count;
+        let tick_seconds = self.config.tick_ms / 1000.0;
+        let result = run_schedule(
+            self.config,
+            self.last_now,
+            self.counters,
+            now,
+            paused,
+            || {
+                let started = Instant::now();
+                step(tick_seconds);
+                self.samples
+                    .record(started.elapsed().as_secs_f64() * 1000.0);
+            },
+        )?;
         self.last_now = Some(now);
-        self.counters = next;
-        Ok(count)
+        self.counters = result.counters;
+        Ok(result.batch)
     }
+}
+
+fn paused_counters(counters: Counters) -> Counters {
+    Counters {
+        debt_ms: 0.0,
+        last_batch: 0,
+        ..counters
+    }
+}
+
+fn run_schedule(
+    config: Config,
+    last_now: Option<f64>,
+    counters: Counters,
+    now: f64,
+    paused: bool,
+    mut step: impl FnMut(),
+) -> Result<SchedulePreview, Error> {
+    if !now.is_finite() {
+        return Err(Error::InvalidTimestamp);
+    }
+    let Some(last) = last_now else {
+        return Ok(SchedulePreview { batch: 0, counters });
+    };
+    if paused {
+        return Ok(SchedulePreview {
+            batch: 0,
+            counters: paused_counters(counters),
+        });
+    }
+    let delta = now - last;
+    if !delta.is_finite() {
+        return Err(Error::InvalidTimestamp);
+    }
+    let observed = delta.max(0.0);
+    let mut next = counters;
+    let elapsed = observed.min(config.max_gap_ms);
+    if observed > elapsed {
+        next.dropped_ms += observed - elapsed;
+        next.gap_events = next
+            .gap_events
+            .checked_add(1)
+            .ok_or(Error::CounterOverflow)?;
+    }
+    let debt = next.debt_ms + elapsed;
+    if !debt.is_finite() {
+        return Err(Error::CounterOverflow);
+    }
+    next.debt_ms = debt.min(config.max_debt_ms);
+    if debt > next.debt_ms {
+        next.dropped_ms += debt - next.debt_ms;
+        next.gap_events = next
+            .gap_events
+            .checked_add(1)
+            .ok_or(Error::CounterOverflow)?;
+    }
+    if !next.dropped_ms.is_finite() {
+        return Err(Error::CounterOverflow);
+    }
+    let tolerance = 1e-8_f64.min(config.tick_ms * 1e-8);
+    let count = (((next.debt_ms + tolerance) / config.tick_ms)
+        .floor()
+        .min(f64::from(config.max_catch_up))) as u32;
+    if count > 1 {
+        next.catch_up_events = next
+            .catch_up_events
+            .checked_add(1)
+            .ok_or(Error::CounterOverflow)?;
+    }
+    next.ticks = next
+        .ticks
+        .checked_add(u64::from(count))
+        .ok_or(Error::CounterOverflow)?;
+    for _ in 0..count {
+        step();
+        next.debt_ms -= config.tick_ms;
+    }
+    next.debt_ms = next.debt_ms.max(0.0);
+    next.last_batch = count;
+    Ok(SchedulePreview {
+        batch: count,
+        counters: next,
+    })
 }
 
 /// Portable scheduler checkpoint. Host-clock timestamps and profiling samples

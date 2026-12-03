@@ -1,0 +1,90 @@
+id	chantier	etat	critere	demonstration
+M01-01	Socle	validee	Conserver les empreintes des archives et les résultats des exécutions historiques de référence.	ETAT_ITERATION.json
+M01-02	Socle	validee	Inventorier exactement les 320 cas historiques, avec un statut et une preuve lorsqu’elle existe.	fixtures/reference-test-inventory-v0.4.126.tsv
+M01-03	Socle	en_cours	Inventorier et vérifier les formats de sauvegarde et les interfaces historiques, avec une décision explicite pour chaque format non porté.	https://github.com/Gladius33/SimuMonde/pull/151
+M01-04	Socle	en_cours	Reprendre les scénarios représentatifs depuis un vrai JSON v3 ; refuser les états non pris en charge et documenter les écarts.	https://github.com/Gladius33/SimuMonde/pull/152
+M02-01	Socle	validee	Reproduire les tirages, la cadence et les seuils de détail contrôlés avec des tests différentiels déterministes.	crates/simumonde-core/tests/reference_rng.rs;crates/simumonde-core/tests/reference_lod.rs
+M02-02	Socle	validee	Exécuter horloge, pause et reprise en mode natif sans perte de dette ni double application d’une commande retenue.	crates/simumonde-core/tests/persistent_clock_http_pause.rs;crates/simumonde-core/tests/command_checkpoint.rs
+M02-03	Socle	validee	Démontrer par des exécutions propres que le socle seul et chaque composant effectivement livré se compilent et tournent sans domaines non sélectionnés.	docs/SOCLE_PROFILS_ISOLES.md;https://github.com/Gladius33/SimuMonde/pull/161
+M02-04	Socle	validee	Exécuter une trace causale versionnée de producteurs indépendants avec reprise, ordre stable et rejet des entrées invalides.	crates/simumonde-core/tests/causal_trace.rs;https://github.com/Gladius33/SimuMonde/pull/156
+M03-01	Socle	validee	Reproduire des trajectoires, l’évitement et les déviations de réseau documentés, sans ambiguïté dans les cas de référence.	crates/simumonde-agents/tests/reference_movement.rs;crates/simumonde-agents/tests/reference_road.rs
+M03-02	Socle	validee	Préserver les files d’admission et la capacité effective dans les contrôles d’ouverture, fermeture et restauration testés.	crates/simumonde-agents/tests/infrastructure_file.rs;crates/simumonde-agents/tests/sparse_admission_checkpoint.rs
+M03-03	Socle	validee	Exporter des positions et un temps de simulation déterministes depuis un exécutable indépendant du rendu.	crates/simumonde-agents/tests/mobility_frame_cli.rs
+M03-04	Socle	en_cours	Exercer le même réseau pour trajets et flux logistiques sur les variantes territoriales historiques retenues, avec reprise et écarts recensés.	https://github.com/Gladius33/SimuMonde/pull/150
+M04-01	Socle	validee	Régler les créances à leur employeur d’origine avec conservation de la monnaie, résultat stable et cas d’échec atomique vérifiés.	crates/simumonde-agents/tests/indexed_payroll_batch.rs;crates/simumonde-agents/tests/indexed_payroll_checkpoint.rs
+M04-02	Socle	validee	Démontrer un cycle natif de paie, fourniture et prélèvement à la frontière du jour, sans double application après reprise.	https://github.com/Gladius33/SimuMonde/pull/145
+M04-03	Socle	en_cours	Rétablir les scénarios historiques où Centre et Est opèrent ensemble, sans comptes dupliqués et avec continuité des deux files.	https://github.com/Gladius33/SimuMonde/pull/150
+M04-04	Socle	en_cours	Cartographier et vérifier les cas historiques économiques restants : production, fermeture, liquidation et règles de budget.	fixtures/reference-test-inventory-v0.4.126.tsv
+M05-01	Socle	validee	Rejouer les décisions documentées d’affectation, de trajet et de retour au foyer après changement de rôle et restauration.	https://github.com/Gladius33/SimuMonde/pull/145;https://github.com/Gladius33/SimuMonde/pull/148
+M05-02	Socle	validee	Exécuter et reprendre les besoins abstraits historiques sans dépendre de l’économie ni de la navigation ; ne pas les confondre avec P01.	crates/simumonde-legacy-needs/tests/standalone_trace.rs;https://github.com/Gladius33/SimuMonde/pull/156
+M05-03	Socle	en_cours	Reproduire ou faire approuver les écarts des relations, ménages et comportements historiques restants.	fixtures/reference-test-inventory-v0.4.126.tsv
+M05-04	Socle	en_cours	Reproduire les services de population historiques et leur interaction avec le temps, les files et les décisions ; aucune prétention clinique.	fixtures/reference-test-inventory-v0.4.126.tsv
+M06-01	Socle	validee	Reprendre un scénario natif composé de façon atomique et refuser un fichier invalide sans modifier l’état courant.	https://github.com/Gladius33/SimuMonde/pull/150;https://github.com/Gladius33/SimuMonde/pull/151
+M06-02	Socle	en_cours	Disposer d’un contrat de reprise autoritaire pour tous les états historiques dans le périmètre, pas seulement la tranche Central.	https://github.com/Gladius33/SimuMonde/pull/151
+M06-03	Socle	validee	Construire un paquet Linux reproductible et jouer les scénarios natifs qu’il annonce à partir de l’archive extraite.	https://github.com/Gladius33/SimuMonde/pull/149
+M06-04	Socle	en_cours	Vérifier migration et récupération autoritaire en cas d’entrées invalides ou d’arrêt brutal ; documenter les limites et le contrat de rendu.	fixtures/reference-test-inventory-v0.4.126.tsv;docs/native-checkpoint-recovery.md
+M07-01	Socle	en_cours	Clore chacun des 320 cas avec une preuve Rust comparable ou un écart explicitement approuvé, sans omission silencieuse.	fixtures/reference-test-inventory-v0.4.126.tsv
+M07-02	Socle	en_cours	Clore les 24 parcours navigateur historiques sur le produit Rust ou par un écart approuvé ; les succès JavaScript ne suffisent pas.	ROADMAP.md;docs/historical-browser-case-map.md
+M07-03	Socle	validee	Mesurer temps CPU et RAM sur un scénario composé représentatif et documenter charge, plateforme, tolérances et budget.	docs/SOCLE_MESURE_CENTRAL.md;scripts/measure-foundation-central.py
+M07-04	Socle	a_faire	Clore la qualification du socle : isolation, sécurité défensive, provenance, trois OS, installation, reprise et preuve consolidée.	-
+P01-01	Médical	a_faire	Fixer le périmètre adulte fictif, les entrées/sorties, hypothèses et exclusions, avec choix et droits documentés.	-
+P01-02	Médical	a_faire	Définir un paquet Rust médical sans dépendance de domaine obligatoire et vérifier sa compilation et son exécution seules.	-
+P01-03	Médical	a_faire	Exécuter et vérifier numériquement le module cardiovasculaire de démonstration isolé.	-
+P01-04	Médical	a_faire	Exécuter et vérifier numériquement le module respiratoire de démonstration isolé.	-
+P01-05	Médical	a_faire	Coupler volontairement les deux modules via un contrat typé ; rejeter une capacité absente sans la simuler.	-
+P01-06	Médical	a_faire	Initialiser le patient fictif et rejouer un état de référence avec les mêmes observations.	-
+P01-07	Médical	a_faire	Exécuter un scénario fictif borné ; produire des observations calculées, des événements explicables et un état reprenable.	-
+P01-08	Médical	a_faire	Qualifier les tests numériques, invariants, tolérances et erreurs du scénario de référence ; ne pas en déduire une validation clinique.	-
+P01-09	Médical	a_faire	Publier la documentation du SDK et un exemple embarqué sans serveur ni données externes obligatoires.	-
+P01-10	Médical	a_faire	Mesurer la charge CPU/RAM du module indépendant puis du scénario assemblé, avec cible et limites.	-
+P01-11	Médical	a_faire	Vérifier les profils isolés et l’artefact technique sur les plateformes déclarées, avec reproduction et installation hors dépôt.	-
+P01-12	Médical	a_faire	Relire sécurité et limites d’usage, consigner les vérifications, demander la décision de publication et livrer la version technique autorisée.	-
+P02-01	Économie	a_faire	Fixer un scénario économique autonome, les acteurs, les unités et ses critères de conservation.	-
+P02-02	Économie	a_faire	Faire tourner ménages, entreprises et comptes sans monde territorial ni rendu obligatoire.	-
+P02-03	Économie	a_faire	Exercer paie, marchés et politiques publiques de bout en bout avec réconciliation des avoirs.	-
+P02-04	Économie	a_faire	Reprendre un scénario économique indépendant sans répéter une créance ou un paiement.	-
+P02-05	Économie	a_faire	Qualifier les limites numériques, les erreurs, le coût de charge et les dépendances effectives du module seul.	-
+P02-06	Économie	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P03-01	Territoire et mobilité	a_faire	Définir un territoire et un ensemble borné de parcours vérifiables sans les autres domaines.	-
+P03-02	Territoire et mobilité	a_faire	Exécuter trajets, capacité et déviation lors de changements d’infrastructure dans le module seul.	-
+P03-03	Territoire et mobilité	a_faire	Exercer circulation et flux logistiques sur le réseau choisi avec invariants observables.	-
+P03-04	Territoire et mobilité	a_faire	Reprendre un scénario territorial avec géométrie, routes et files cohérentes.	-
+P03-05	Territoire et mobilité	a_faire	Qualifier incidents de données, performance de charge, interfaces d’événements et isolation du module.	-
+P03-06	Territoire et mobilité	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P04-01	Social et démographie	a_faire	Fixer une population fictive bornée et un scénario social testable, sans inférence normative.	-
+P04-02	Social et démographie	a_faire	Exécuter la population et les ménages dans un module indépendant.	-
+P04-03	Social et démographie	a_faire	Exercer un scénario de relations, d’institutions et de mobilité démographique avec causalité observable.	-
+P04-04	Social et démographie	a_faire	Vérifier l’état, le rejeu, la stabilité des identifiants et les erreurs après reprise.	-
+P04-05	Social et démographie	a_faire	Qualifier la charge et les limites de représentativité, avec indépendance des domaines non demandés.	-
+P04-06	Social et démographie	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P05-01	Agriculture et environnement	a_faire	Fixer scénario environnemental fictif, unités, hypothèses et échelle spatiale de démonstration.	-
+P05-02	Agriculture et environnement	a_faire	Exécuter ressources et production dans un module indépendant avec bilan de flux.	-
+P05-03	Agriculture et environnement	a_faire	Exercer une variation saisonnière et ses effets documentés sur la production sans autre domaine obligatoire.	-
+P05-04	Agriculture et environnement	a_faire	Reprendre le système environnemental sans perte ni double comptage de ressources.	-
+P05-05	Agriculture et environnement	a_faire	Qualifier limites, cas d’erreur, coût et indépendance du module.	-
+P05-06	Agriculture et environnement	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P06-01	Sécurité	a_faire	Fixer un scénario institutionnel défensif et les limites légales, de données et de simulation.	-
+P06-02	Sécurité	a_faire	Exécuter le cycle d’un dossier d’incident défensif fictif sans modules externes obligatoires.	-
+P06-03	Sécurité	a_faire	Exercer rôles, accès autorisés, audit et traitement administratif non offensif.	-
+P06-04	Sécurité	a_faire	Reprendre événements et décisions d’un dossier sans mutation silencieuse ni duplication.	-
+P06-05	Sécurité	a_faire	Qualifier confidentialité, refus, charge et isolation du module défensif.	-
+P06-06	Sécurité	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P07-01	Militaire	a_faire	Fixer un modèle purement administratif de ressources, règles et responsabilités, sans tactiques ni armes.	-
+P07-02	Militaire	a_faire	Exécuter personnel, agrégats et budget fictifs dans un module distinct des autres institutions.	-
+P07-03	Militaire	a_faire	Exercer la gestion administrative d’inventaire et de crédits sans modéliser d’attaque ni d’emploi d’armes.	-
+P07-04	Militaire	a_faire	Reprendre et contrôler les comptes, historiques et responsabilités du scénario borné.	-
+P07-05	Militaire	a_faire	Qualifier limites, charge et isolation en restant hors entraînement opérationnel ou optimisation de violence.	-
+P07-06	Militaire	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P08-01	Justice et gouvernance	a_faire	Fixer un parcours administratif fictif, ses acteurs, garanties et règles de décision.	-
+P08-02	Justice et gouvernance	a_faire	Exécuter dossiers, actes et autorités en isolation, avec une chronologie vérifiable.	-
+P08-03	Justice et gouvernance	a_faire	Exercer un chemin normal et un refus motivé, traçables sans domaine externe obligatoire.	-
+P08-04	Justice et gouvernance	a_faire	Reprendre un dossier sans duplication d’acte ni perte des garanties observables.	-
+P08-05	Justice et gouvernance	a_faire	Qualifier confidentialité, limites, coût et indépendance du module.	-
+P08-06	Justice et gouvernance	a_faire	Fournir SDK, exemple, documentation et artefact reproductible qualifiés.	-
+P09-01	Intégration World	a_faire	Fixer un scénario interdomaines et ses frontières de responsabilité sans imposer tous les modules.	-
+P09-02	Intégration World	a_faire	Composer les contrats et flux sélectionnés sans dépendance circulaire ni état dupliqué.	-
+P09-03	Intégration World	a_faire	Exercer les ponts autorisés et leur comportement explicite quand un module est absent.	-
+P09-04	Intégration World	a_faire	Reprendre un scénario composé à partir d’une sauvegarde versionnée avec identité et temps cohérents.	-
+P09-05	Intégration World	a_faire	Vérifier les parcours représentatifs dans l’interface de rendu et par exécution headless.	-
+P09-06	Intégration World	a_faire	Qualifier reproductibilité, sécurité, charge et isolation des compositions déclarées.	-
+P09-07	Intégration World	a_faire	Fournir une archive reproductible, installation, diagnostic et procédure de mise à jour qualifiés.	-

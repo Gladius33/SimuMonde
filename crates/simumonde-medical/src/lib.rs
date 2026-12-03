@@ -43,3 +43,6 @@ pub mod arterial_reservoir;
 
 /// Conserved transfer contract for fictional coupled compartments.
 pub mod exchange_contract;
+
+/// Reproducible fictional fixtures for the two independent passive models.
+pub mod physical_demo;

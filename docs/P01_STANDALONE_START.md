@@ -56,3 +56,10 @@ résultat patient, un signal clinique ou une recommandation.
 cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- demo-circulation
 cargo +1.100.1 run --locked --offline -p simumonde-medical --no-default-features -- demo-ventilation
 ```
+
+Deux autres commandes permettent de tester séparément les modèles passifs
+dimensionnés : `passive-respiration` (volume, pression et débit) et
+`arterial-reservoir` (pression, stockage et débit). Remplacer le dernier
+argument dans l’une des commandes ci-dessus. Chaque trace contient deux
+observations d’un exemple construit par une solution analytique et les unités.
+Ces fixtures ne décrivent ni un patient, ni un appareil, ni un traitement.

@@ -62,3 +62,20 @@ fn arithmetic_demos_run_independently_on_the_real_binary() {
         assert_eq!(result.stdout, output.as_bytes());
     }
 }
+
+#[test]
+fn passive_models_emit_independent_identifiable_traces() {
+    for command in ["passive-respiration", "arterial-reservoir"] {
+        let result = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg(command)
+            .output()
+            .unwrap();
+        assert!(result.status.success());
+        assert!(result.stderr.is_empty());
+        let output = String::from_utf8(result.stdout).unwrap();
+        assert!(output.starts_with(&format!(
+            "schema=1\nfixture={command}\nintended_use=fictional-simulation\n"
+        )));
+        assert_eq!(output.lines().count(), 6);
+    }
+}

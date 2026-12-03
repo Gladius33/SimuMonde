@@ -15,16 +15,24 @@ fn main() -> ExitCode {
             }
             Some("demo-circulation") => return emit_demo(Demo::Circulation),
             Some("demo-ventilation") => return emit_demo(Demo::Ventilation),
+            Some("passive-respiration") => {
+                return emit_physical(simumonde_medical::physical_demo::passive_respiration());
+            }
+            Some("arterial-reservoir") => {
+                return emit_physical(simumonde_medical::physical_demo::arterial_reservoir());
+            }
             Some("-h" | "--help") => {
                 println!(
-                    "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation>"
+                    "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir>"
                 );
                 return ExitCode::SUCCESS;
             }
             _ => {}
         }
     }
-    eprintln!("Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation>");
+    eprintln!(
+        "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir>"
+    );
     ExitCode::from(2)
 }
 
@@ -85,6 +93,18 @@ fn emit_demo(demo: Demo) -> ExitCode {
         Ok(value) => emit(&value),
         Err(error) => {
             eprintln!("unable to run fixed demonstration: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn emit_physical<T: std::fmt::Display>(
+    record: Result<T, simumonde_medical::physical_demo::PhysicalDemoError>,
+) -> ExitCode {
+    match record {
+        Ok(value) => emit(&value.to_string()),
+        Err(error) => {
+            eprintln!("unable to run fixed physical fixture: {error:?}");
             ExitCode::FAILURE
         }
     }

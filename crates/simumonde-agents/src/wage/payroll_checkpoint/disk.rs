@@ -44,6 +44,48 @@ impl PayrollCheckpoint {
         Ok(Self::decode_v1(&saved.state)?)
     }
 
+    /// Settle a subset of debtors from the committed file, in the order
+    /// requested, and return the amounts in that same order. Accounts outside
+    /// the request and the snapshot's original debtor order are preserved.
+    /// No replacement is made if validation fails or nothing is paid; no
+    /// amounts are returned until a replacement succeeds. The caller must
+    /// serialize access to the file.
+    pub fn settle_file_batch(
+        path: &Path,
+        ordered_firms: &[crate::wage::Firm],
+    ) -> Result<Vec<u64>, PayrollDiskError> {
+        let checkpoint = Self::load_file(path)?;
+        if ordered_firms.len() > checkpoint.accounts.len() {
+            return Err(WorkError.into());
+        }
+        let mut positions = Vec::with_capacity(ordered_firms.len());
+        let mut selected = Vec::with_capacity(ordered_firms.len());
+        for &firm in ordered_firms {
+            let position = checkpoint
+                .accounts
+                .iter()
+                .position(|row| row.firm == firm)
+                .ok_or(WorkError)?;
+            if positions.contains(&position) {
+                return Err(WorkError.into());
+            }
+            positions.push(position);
+            selected.push(checkpoint.accounts[position]);
+        }
+
+        let (_, mut claims) = checkpoint.validated_index()?;
+        let mut wallets = checkpoint.wallets;
+        let payments = claims.settle_batch(&mut selected, &mut wallets)?;
+        if payments.iter().any(|&paid| paid != 0) {
+            let mut accounts = checkpoint.accounts;
+            for (position, updated) in positions.into_iter().zip(selected) {
+                accounts[position] = updated;
+            }
+            Self::capture(&claims, &accounts, &wallets)?.save_file(path)?;
+        }
+        Ok(payments)
+    }
+
     /// Settle the selected debtors in their supplied order, then commit a
     /// replacement checkpoint and publish accounts, debts and wallets only
     /// after writing succeeds. This saves the complete supplied payroll even

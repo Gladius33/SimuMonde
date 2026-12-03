@@ -104,6 +104,11 @@ impl PublicBudgetAccounts<'_> {
 }
 
 impl PublicBudgetEpoch {
+    #[cfg(feature = "navigation")]
+    pub(super) fn stage(&self) -> Self {
+        Self(self.0)
+    }
+
     pub fn restore(
         now: u64,
         saved: PublicBudgetSnapshot,

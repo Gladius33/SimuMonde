@@ -10,7 +10,7 @@ pub use cycle::{
     FiscalCycle, FiscalCycleResult, FiscalEconomyAccounts, FiscalMarketAccount, FiscalOperating,
 };
 pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
-pub use liquidation::{LiquidationInventory, PublicResidual};
+pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicResidual};
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;
 
 const DAY_SECONDS: u64 = 86_400;

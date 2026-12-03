@@ -141,3 +141,114 @@ fn refusing_an_unfinished_or_overflowing_estate_changes_nothing() {
         assert_eq!(claims.exact_total(Firm::Farm), u128::from(debt));
     }
 }
+
+#[test]
+fn composite_pays_former_workers_and_sweeps_only_the_cleared_estate() {
+    // Composes the established archive assertions: final wage payout,
+    // preservation of unrelated debtors, and case 122's residual of 42.
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(6000, 0, 0).unwrap();
+    let mut claims = ClaimIndex::new(1).unwrap();
+    claims.set(Firm::Farm, 0, 1).unwrap();
+    claims.set(Firm::EastMarket, 0, 5).unwrap();
+    let mut debtor = farm(44);
+    let mut wallets = [0];
+    let mut credits = [200.0];
+    let mut remainders = [0.1];
+    let mut run = || {
+        fiscal
+            .settle_public_liquidation(
+                true,
+                0,
+                &mut debtor,
+                &mut claims,
+                ClosedPayrollWork {
+                    assignments: &[Some(Firm::EastMarket)],
+                    credits: &mut credits,
+                    debtor_remainders: &mut remainders,
+                    wallets: &mut wallets,
+                },
+            )
+            .unwrap()
+    };
+    let first = run();
+    assert_eq!((first.payroll.total, first.payroll.allocated), (2, 2));
+    assert_eq!(first.residual.unwrap().amount, 42);
+    let next = run();
+    assert_eq!(next.payroll.allocated, 0);
+    assert_eq!(next.residual.unwrap().sequence, None);
+    assert_eq!(fiscal.checkpoint().treasury, 6042);
+    assert_eq!(fiscal.checkpoint().ledger_seq, 1);
+    assert_eq!(debtor.account.cash, 0);
+    assert_eq!(wallets, [2]);
+    assert_eq!(credits, [200.0]);
+    assert_eq!(remainders, [0.0]);
+    assert_eq!(claims.claim(Firm::EastMarket, 0), Some(5));
+}
+
+#[test]
+fn composite_preserves_payout_but_holds_residual_when_a_creditor_cannot_be_paid() {
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(MAX_SAFE, MAX_SAFE, 0).unwrap();
+    let mut claims = ClaimIndex::new(2).unwrap();
+    claims.set(Firm::Farm, 0, 2).unwrap();
+    claims.set(Firm::Farm, 1, 2).unwrap();
+    let mut debtor = farm(44);
+    let mut wallets = [u16::MAX, 0];
+    let report = fiscal
+        .settle_public_liquidation(
+            true,
+            0,
+            &mut debtor,
+            &mut claims,
+            ClosedPayrollWork {
+                assignments: &[None, None],
+                credits: &mut [0.0, 0.0],
+                debtor_remainders: &mut [0.0, 0.0],
+                wallets: &mut wallets,
+            },
+        )
+        .unwrap();
+    assert_eq!(report.payroll.allocated, 2);
+    assert!(report.residual.is_none());
+    assert_eq!(debtor.account.cash, 42);
+    assert_eq!(wallets, [u16::MAX, 2]);
+    assert_eq!(claims.claim(Firm::Farm, 0), Some(2));
+    assert_eq!(claims.claim(Firm::Farm, 1), None);
+    assert_eq!(fiscal.checkpoint().treasury, MAX_SAFE);
+    assert_eq!(fiscal.checkpoint().ledger_seq, MAX_SAFE);
+}
+
+#[test]
+fn late_treasury_or_public_ledger_overflow_rolls_back_both_phases() {
+    for (treasury, ledger) in [(MAX_SAFE, 0), (6000, MAX_SAFE)] {
+        let mut fiscal = FiscalLedger::from_legacy_without_tax(treasury, ledger, 0).unwrap();
+        let initial = fiscal.checkpoint();
+        let mut claims = ClaimIndex::new(1).unwrap();
+        claims.set(Firm::Farm, 0, 1).unwrap();
+        let mut debtor = farm(44);
+        let mut work = [13.0];
+        let mut remainders = [30.0];
+        let mut wallets = [0];
+        assert!(
+            fiscal
+                .settle_public_liquidation(
+                    true,
+                    0,
+                    &mut debtor,
+                    &mut claims,
+                    ClosedPayrollWork {
+                        assignments: &[None],
+                        credits: &mut work,
+                        debtor_remainders: &mut remainders,
+                        wallets: &mut wallets,
+                    }
+                )
+                .is_err()
+        );
+        assert_eq!(fiscal.checkpoint(), initial);
+        assert_eq!(debtor, farm(44));
+        assert_eq!(claims.claim(Firm::Farm, 0), Some(1));
+        assert_eq!(work, [13.0]);
+        assert_eq!(remainders, [30.0]);
+        assert_eq!(wallets, [0]);
+    }
+}

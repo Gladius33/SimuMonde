@@ -1,6 +1,10 @@
 //! Sparse debt ownership, independent of a worker's current employer.
+mod liquidation;
 use super::{ArrearsAccount, ArrearsClaim, ClosedWorkAccrual, Firm, MAX_SAFE, stage_closed_work};
 use crate::{MAX_AGENTS, work::WorkError};
+pub use liquidation::{
+    ClosedPayrollWork, FinalPayrollPlan, FinalPayrollRow, LiquidationCashPlan, LiquidationPayment,
+};
 use std::collections::{BTreeMap, btree_map::Entry};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

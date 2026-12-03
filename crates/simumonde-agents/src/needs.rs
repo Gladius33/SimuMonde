@@ -86,6 +86,12 @@ impl LegacyPopulation {
         if context.socialising_at_destination {
             self.record_household_meeting(slot, social);
         }
+        // A fulfilled social visit becomes eligible for reconsideration at
+        // the next scheduled decision pass. Travelling alone cannot do this.
+        #[cfg(all(feature = "social", feature = "behavior"))]
+        if context.socialising_at_destination && self.social[slot] > 85 {
+            self.next_decision[slot] = now;
+        }
         self.last_update[slot] = now;
         Ok(NeedsDelta {
             elapsed,

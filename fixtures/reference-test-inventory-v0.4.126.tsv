@@ -34,8 +34,8 @@ id	status	evidence	title
 33	unassessed	-	central recruitment and closure reset; old saves and invalid counters
 34	unassessed	-	central suspension closes work, persists and respects administrative closure
 35	unassessed	-	central suspension defaults false and rejects malformed state
-36	unassessed	-	receipt survives restart and returns original positive result; conflicting payload rejected
-37	unassessed	-	receipt retention bounded and malformed persisted receipts rejected
+36	partial	crates/simumonde-core/tests/command_receipts.rs#restored_receipts_return_the_original_result_and_reject_conflicts	receipt survives restart and returns original positive result; conflicting payload rejected
+37	partial	crates/simumonde-core/tests/command_receipts.rs#retention_is_fifo_and_invalid_snapshots_do_not_replace_live_entries	receipt retention bounded and malformed persisted receipts rejected
 38	unassessed	-	partial kernel mutation is rolled back before persistence; key remains reusable
 39	unassessed	-	compaction: normal
 40	unassessed	-	compaction: intent
@@ -184,10 +184,10 @@ id	status	evidence	title
 183	verified	crates/simumonde-agents/tests/reference_fifo_lifecycle.rs#historical_fifo_survives_middle_and_head_deletion_and_reentry	linked admission FIFO survives middle and head deletion, renewal and re-entry
 184	verified	crates/simumonde-agents/tests/reference_fifo_lifecycle.rs#historical_fifo_prunes_consecutive_expirations_and_discards_closed_queues	linked admission FIFO prunes consecutive expired nodes and restores head
 185	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_detects_a_later_saturated_building	sparse admission fast path still blocks a later saturated building
-186	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	direct queue traversal handles alternating expired nodes and empty diagnostics
+186	verified	crates/simumonde-agents/tests/reference_queue_diagnostics.rs#historical_alternating_expirations_and_empty_diagnostics	direct queue traversal handles alternating expired nodes and empty diagnostics
 187	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incidental requests are cancelled after moving away but destination requests survive
 188	partial	crates/simumonde-agents/tests/reference_occupancy.rs#historical_multi_building_trace	reverse admission index tracks multiple queues, renewal, expiry and closure
-189	unassessed	-	reverse index survives rejected restore and cancels all memberships
+189	verified	crates/simumonde-agents/tests/reference_queue_diagnostics.rs#historical_failed_restore_preserves_reverse_memberships_until_cancelled	reverse index survives rejected restore and cancels all memberships
 190	unassessed	-	reverse index promotes and demotes singleton including index zero
 191	unassessed	-	multi-queue traversal cancels every membership after demotion
 192	unassessed	-	historical reserves isolate firms and include former employees after restore

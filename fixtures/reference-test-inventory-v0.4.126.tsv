@@ -34,8 +34,8 @@ id	status	evidence	title
 33	unassessed	-	central recruitment and closure reset; old saves and invalid counters
 34	unassessed	-	central suspension closes work, persists and respects administrative closure
 35	unassessed	-	central suspension defaults false and rejects malformed state
-36	partial	crates/simumonde-core/tests/command_receipts.rs#restored_receipts_return_the_original_result_and_reject_conflicts	receipt survives restart and returns original positive result; conflicting payload rejected
-37	partial	crates/simumonde-core/tests/command_receipts.rs#retention_is_fifo_and_invalid_snapshots_do_not_replace_live_entries	receipt retention bounded and malformed persisted receipts rejected
+36	partial	crates/simumonde-core/tests/command_checkpoint.rs#replacing_a_checkpoint_and_reopening_replays_without_writes	receipt survives restart and returns original positive result; conflicting payload rejected
+37	partial	crates/simumonde-core/tests/command_receipt_codec.rs#rejects_truncation_duplicate_keys_trailing_data_and_unknown_version_atomically	receipt retention bounded and malformed persisted receipts rejected
 38	unassessed	-	partial kernel mutation is rolled back before persistence; key remains reusable
 39	unassessed	-	compaction: normal
 40	unassessed	-	compaction: intent
@@ -193,7 +193,7 @@ id	status	evidence	title
 192	unassessed	-	historical reserves isolate firms and include former employees after restore
 193	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	historical market procurement preserves payroll and money
 194	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#historical_claim_totals_recover_after_saturation_and_deletion	incremental claims preserve exact totals after saturation, replacement and deletion
-195	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#claims_rebuild_totals_and_bad_restore_does_not_replace_them	claim index rebuilt on restore and updated by settlement
+195	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#restored_index_is_updated_by_settlement_without_mixing_debtors	claim index rebuilt on restore and updated by settlement
 196	unassessed	-	payroll snapshot counts current workers and former worker claims
 197	unassessed	-	closed market releases idle workers only and retains claims
 198	unassessed	-	economic cycle releases one worker from closed east market

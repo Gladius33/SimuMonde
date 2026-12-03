@@ -1,5 +1,6 @@
 //! Historical wage settlement, separated from the global ledger owner.
 pub mod claim_index;
+pub mod payroll_checkpoint;
 
 use crate::work::{WorkCredit, WorkError, WorkFrame, accrue_work};
 

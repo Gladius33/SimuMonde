@@ -48,6 +48,9 @@ mod server {
     const SAVE_MEDIA: &str = "application/vnd.simumonde.save-command";
     const OBSERVER_MEDIA: &str = "application/vnd.simumonde.observer-command";
     const FRAME_MEDIA: &str = "application/vnd.simumonde.observation-frame";
+    const EXPORT_REQUEST_MEDIA: &str = "application/vnd.simumonde.checkpoint-export";
+    const CHECKPOINT_MEDIA: &str = "application/vnd.simumonde.navigation-checkpoint";
+    const EXPORT_REQUEST: &[u8] = b"published";
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -193,6 +196,31 @@ mod server {
                 value.parse::<usize>().map_err(|_| Problem::Invalid)
             })
             .transpose()?;
+
+        if route == "/checkpoint-export" {
+            if acceptance_page != Some(AcceptancePage::Console) {
+                return Err(Problem::Missing);
+            }
+            if method != "POST"
+                || headers.get("origin") != Some(&format!("http://{host}").as_str())
+                || headers.get("content-type") != Some(&EXPORT_REQUEST_MEDIA)
+                || length != Some(EXPORT_REQUEST.len())
+                || headers
+                    .get("sec-fetch-site")
+                    .is_some_and(|site| *site != "same-origin")
+            {
+                return Err(Problem::Invalid);
+            }
+            let mut request = [0; EXPORT_REQUEST.len()];
+            io.read_exact(&mut request).map_err(|_| Problem::Invalid)?;
+            if request != EXPORT_REQUEST {
+                return Err(Problem::Invalid);
+            }
+            let exact = session
+                .published_checkpoint_bytes()
+                .map_err(|_| Problem::Failure)?;
+            return Ok((CHECKPOINT_MEDIA, exact));
+        }
 
         let road_route = route.strip_prefix("/route/");
         let agent_page = route.strip_prefix("/agents/");
@@ -714,10 +742,17 @@ mod server {
                 br#"{"error":"navigation operation failed"}"#,
             ),
         };
-        let extra = if media == "text/html; charset=utf-8" {
-            "Content-Security-Policy: frame-ancestors 'none'\r\nCache-Control: no-store\r\n"
-        } else {
-            ""
+        let extra = match media {
+            "text/html; charset=utf-8" => {
+                "Content-Security-Policy: frame-ancestors 'none'\r\nCache-Control: no-store\r\n"
+            }
+            CHECKPOINT_MEDIA => concat!(
+                "Content-Disposition: attachment; filename=\"simumonde-navigation.bin\"\r\n",
+                "Cache-Control: no-store\r\n",
+                "Cross-Origin-Resource-Policy: same-origin\r\n",
+                "X-Content-Type-Options: nosniff\r\n",
+            ),
+            _ => "",
         };
         write!(
             stream,

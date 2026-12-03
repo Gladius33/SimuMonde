@@ -877,3 +877,185 @@ fn explicit_console_save_publishes_only_a_receipt_and_reports_write_failure() {
     assert_eq!(fs::read(path).unwrap(), saved);
     assert_eq!(restarted.frame(), frame);
 }
+
+#[test]
+fn explicit_console_export_returns_only_the_matching_published_checkpoint() {
+    fn request(
+        server: &Server,
+        route: &str,
+        origin: Option<&str>,
+        media: &str,
+        fetch_site: &str,
+        payload: &str,
+    ) -> (u16, String, Vec<u8>) {
+        let address = server.address;
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let origin_header = origin.map_or_else(String::new, |value| format!("Origin: {value}\r\n"));
+        let wire = format!(
+            "POST {route} HTTP/1.1\r\nHost: {address}\r\n{origin_header}Content-Type: {media}\r\nSec-Fetch-Site: {fetch_site}\r\nContent-Length: {}\r\n\r\n{payload}",
+            payload.len()
+        );
+        stream.write_all(wire.as_bytes()).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, header, bytes)
+    }
+    const ROUTE: &str = "/checkpoint-export";
+    const MEDIA: &str = "application/vnd.simumonde.checkpoint-export";
+    let tmp = Scratch::new();
+    let path = tmp.0.join("private-checkpoint-filename");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let initialized_bytes = fs::read(&path).unwrap();
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(
+            request(
+                &server,
+                ROUTE,
+                Some(&origin),
+                MEDIA,
+                "same-origin",
+                "published"
+            )
+            .0,
+            404
+        );
+    }
+    let server = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", server.address);
+    let export = || {
+        request(
+            &server,
+            ROUTE,
+            Some(&origin),
+            MEDIA,
+            "same-origin",
+            "published",
+        )
+    };
+    const ADVANCE: &str = "navigation-export-advance-01 100";
+    assert_eq!(server.call(Some(ADVANCE)).0, 200);
+    let older_receipts = fs::read(&path).unwrap();
+    assert_eq!(
+        server
+            .road("/save", Some("navigation-export-save-01"), &origin)
+            .0,
+        200
+    );
+    let published = fs::read(&path).unwrap();
+    let frame = server.frame();
+    assert_ne!(older_receipts, published);
+
+    for (route, supplied_origin, media, site, payload) in [
+        (ROUTE, None, MEDIA, "same-origin", "published"),
+        (
+            ROUTE,
+            Some("http://example.invalid"),
+            MEDIA,
+            "same-origin",
+            "published",
+        ),
+        (
+            ROUTE,
+            Some(origin.as_str()),
+            MEDIA,
+            "cross-site",
+            "published",
+        ),
+        (
+            ROUTE,
+            Some(origin.as_str()),
+            "text/plain",
+            "same-origin",
+            "published",
+        ),
+        (
+            ROUTE,
+            Some(origin.as_str()),
+            MEDIA,
+            "same-origin",
+            "../secret",
+        ),
+        (
+            "/checkpoint-export?path=secret",
+            Some(origin.as_str()),
+            MEDIA,
+            "same-origin",
+            "published",
+        ),
+    ] {
+        let (code, header, bytes) = request(&server, route, supplied_origin, media, site, payload);
+        assert!(matches!(code, 400 | 404));
+        assert!(header.contains("Content-Type: application/json"));
+        assert!(!header.contains("Content-Disposition"));
+        assert!(!bytes.starts_with(b"SMCMIT02"));
+    }
+    assert_eq!(fs::read(&path).unwrap(), published);
+    let (code, header, data) = export();
+    assert_eq!(code, 200);
+    assert!(header.contains("Content-Type: application/vnd.simumonde.navigation-checkpoint"));
+    assert!(
+        header.contains("Content-Disposition: attachment; filename=\"simumonde-navigation.bin\"")
+    );
+    assert!(header.contains("Cache-Control: no-store"));
+    assert!(header.contains("Cross-Origin-Resource-Policy: same-origin"));
+    assert!(!header.contains("private-checkpoint-filename"));
+    assert_eq!(data, published);
+    assert_eq!(fs::read(&path).unwrap(), published);
+    assert_eq!(server.frame(), frame);
+
+    // Bytes with the same model but a stale receipt window are not current.
+    let mut corrupt = published.clone();
+    let last = corrupt.len() - 1;
+    corrupt[last] ^= 0x80;
+    for replacement in [older_receipts, initialized_bytes, corrupt] {
+        fs::write(&path, &replacement).unwrap();
+        let (code, header, data) = export();
+        assert_eq!(code, 500);
+        assert!(!header.contains("Content-Disposition"));
+        assert!(!data.starts_with(b"SMCMIT02"));
+        assert_eq!(fs::read(&path).unwrap(), replacement);
+        assert_eq!(server.frame(), frame);
+    }
+    fs::remove_file(&path).unwrap();
+    assert_eq!(export().0, 500);
+    fs::create_dir(&path).unwrap();
+    assert_eq!(export().0, 500);
+    fs::remove_dir(&path).unwrap();
+    fs::write(&path, &published).unwrap();
+
+    let copy = tmp.0.join("exported.bin");
+    fs::write(&copy, export().2).unwrap();
+    let resumed = Server::start_with(&copy, &["--operator-console"]);
+    assert_eq!(resumed.frame(), frame);
+    assert_eq!(resumed.call(Some(ADVANCE)).0, 200);
+    assert_eq!(
+        fs::read(&copy).unwrap(),
+        published,
+        "copied receipt must replay, not advance"
+    );
+    assert_eq!(
+        resumed.call(Some("navigation-export-advance-02 100")).0,
+        200
+    );
+    assert_eq!(resumed.frame().tick, frame.tick + 1);
+    assert_eq!(
+        fs::read(&path).unwrap(),
+        published,
+        "only the copied session ran"
+    );
+}

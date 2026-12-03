@@ -422,6 +422,24 @@ impl CommandSession {
         &self.checkpoint.state
     }
 
+    /// Read the exact published V2 bytes of this session without writing or
+    /// reopening it. The bounded file read must match both the live state and
+    /// the live ordered receipt window; a replaced or malformed source is not
+    /// an instruction to export an older checkpoint or promote staging.
+    pub fn published_v2_bytes(&self) -> Result<Vec<u8>, CheckpointError> {
+        let (bytes, published) = read_published_v2(&self.path)?;
+        let canonical_receipts = |receipts: &CommandReceipts<Vec<u8>>| {
+            receipts.encode_v1().map_err(CheckpointError::Receipts)
+        };
+        if published.state != self.checkpoint.state
+            || canonical_receipts(&published.receipts)?
+                != canonical_receipts(&self.checkpoint.receipts)?
+        {
+            return Err(CheckpointError::Malformed);
+        }
+        Ok(bytes)
+    }
+
     pub fn submit<A>(
         &mut self,
         key: &str,

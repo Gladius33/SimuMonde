@@ -19,7 +19,7 @@ historical case to each similarly named Rust feature.
 | B08 Transaction journal | Positive ledger sequence and delivery journal entry | No matching native browser evidence for the delivery journal. |
 | B09 Compact routes | Routes built, same 84500-byte budget | [Navigation browser](../scripts/verify-native-navigation-browser.py) exercises real routes and movement; native representation/metrics differ. |
 | B10 Weather | Rain then clear in the browser snapshot | [Console](../scripts/verify-native-operator-console.mjs) observes real rain then clear and checks persisted rain; native DOM and session replace the historical snapshot hook. |
-| B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | Native checkpoint is not that localStorage contract. |
+| B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | [Console](../scripts/verify-native-operator-console.mjs) downloads the byte-exact current native checkpoint and reopens the downloaded copy. Partial native evidence only: neither legacy JSON v3 nor localStorage is emulated. |
 | B12 Exact restore | Restore time, treasury, stock and mod after a change | Native slice checkpoints do not demonstrate this full historical reload. |
 | B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
 | B14 Map | Zoom in/back within tolerance, canvas click shows inspection | [Console](../scripts/verify-native-operator-console.mjs) tests reversible SVG zoom and clicking a real road node to read coordinates and neighbors. It covers the road map, not the historical canvas or whole-town inspection. |
@@ -102,3 +102,31 @@ tick is the one written, with the simulation state unmodified. Retrying the
 same receipt after an uncertain response cannot produce a second write. This
 sits alongside the existing automatic persistence of commands. It is not
 historical browser localStorage, a whole-world save or a power-loss guarantee.
+
+## Download the published native point of recovery
+
+The operator console's **Télécharger le point de reprise** button uses a
+read-only export of the current committed navigation session. It receives
+only the exact native V2 checkpoint bytes already published by the server.
+The server reads the one startup-bound file with bounded V2 framing,
+checksum, and receipt validation, and compares both model and receipt
+window to the live owner before returning it. Missing, damaged, stale or
+otherwise non-matching sources are not downloaded or repaired. The export
+creates no receipt, does not step the simulation, and does not restore a
+file. Only the browser writes the download with the fixed name
+`simumonde-navigation.bin`.
+
+The endpoint is available only in the explicitly enabled loopback console,
+requires the exact local origin and a fixed media/body request, and accepts
+no file path. The file is not encrypted or authenticated, and contains
+the native bounded receipt window along with the simulation state. Keep it
+private and reopen it with the same native population/layout, one writer
+per checkpoint. This is not a legacy browser import, a localStorage
+replacement, or a full-world save.
+
+The Chromium acceptance clicks the real control, compares the downloaded
+bytes with the published commit, starts a separate native process from the
+actual download, and checks its clock, roads and observer. The HTTP
+acceptance also replays an original receipt without changing the copy,
+advances the copy independently, and exercises foreign-origin,
+missing/damaged and stale-file rejections.

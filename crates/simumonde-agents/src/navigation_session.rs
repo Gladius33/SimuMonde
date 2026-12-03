@@ -187,6 +187,14 @@ impl NavigationSession {
         }
     }
 
+    /// Export only the exact committed, checked native navigation session.
+    /// No path argument, model step, receipt or write is performed.
+    pub fn published_checkpoint_bytes(&self) -> Result<Vec<u8>, NavigationSessionError> {
+        self.session
+            .published_v2_bytes()
+            .map_err(NavigationSessionError::Checkpoint)
+    }
+
     /// Process-local durations of the last committed mobility steps.
     /// No receipt replay, paused command, checkpoint I/O or HTTP work is measured.
     pub fn engine_timing(&self) -> NavigationTiming {

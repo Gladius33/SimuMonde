@@ -7,4 +7,5 @@ pub mod command_transaction;
 pub mod lod;
 pub mod rng;
 pub mod scheduler;
+pub mod scheduler_checkpoint;
 pub mod telemetry;

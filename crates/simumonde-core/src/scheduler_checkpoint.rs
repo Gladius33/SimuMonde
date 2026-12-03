@@ -1,0 +1,132 @@
+//! Native persistent simulation clock, without world state or host timestamps.
+use crate::command_checkpoint::{CheckpointError, CommandSession, save};
+use crate::command_receipts::CommandReceipts;
+use crate::command_transaction::{CommandError, CommandOutcome};
+use crate::scheduler::{Config, Counters, Error, Scheduler};
+use std::path::Path;
+
+const MAX_CATCH_UP: u32 = 4096;
+const MAGIC: &[u8; 8] = b"SMCLCK01";
+
+#[derive(Debug)]
+pub enum ClockError {
+    Storage(CheckpointError),
+    InvalidState,
+    Scheduler(Error),
+}
+
+pub struct PersistentClock(CommandSession);
+
+impl PersistentClock {
+    /// Write a new clock, replacing the supplied checkpoint if it exists.
+    pub fn reset(path: &Path, config: Config) -> Result<Self, ClockError> {
+        let clock = clock_from_config(config)?;
+        save(path, &encode(&clock), &CommandReceipts::default()).map_err(ClockError::Storage)?;
+        Self::open(path)
+    }
+
+    pub fn open(path: &Path) -> Result<Self, ClockError> {
+        let session = CommandSession::open(path).map_err(ClockError::Storage)?;
+        decode(session.state())?;
+        Ok(Self(session))
+    }
+
+    pub fn counters(&self) -> Result<Counters, ClockError> {
+        Ok(decode(self.0.state())?.counters())
+    }
+
+    /// Advance the scheduling model by a caller-supplied duration only, not
+    /// OS time. No simulation-world ticks are performed by this clock alone.
+    /// The fixed command namespace plus binary duration form an injective
+    /// receipt fingerprint, with both IEEE zero encodings normalized.
+    pub fn advance(
+        &mut self,
+        key: &str,
+        elapsed_ms: f64,
+    ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
+        if !elapsed_ms.is_finite() || elapsed_ms < 0.0 {
+            return Err(CommandError::Apply(ClockError::Scheduler(
+                Error::InvalidTimestamp,
+            )));
+        }
+        let elapsed_ms = if elapsed_ms == 0.0 { 0.0 } else { elapsed_ms };
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(MAGIC);
+        digest[8..16].copy_from_slice(&elapsed_ms.to_le_bytes());
+        let reply = self.0.submit(key, digest, |state| {
+            let mut clock = decode(state)?;
+            let ticks = clock
+                .advance(elapsed_ms, false, |_| {})
+                .map_err(ClockError::Scheduler)?;
+            *state = encode(&clock);
+            Ok(ticks.to_le_bytes().to_vec())
+        })?;
+        let decode_result = |bytes: Vec<u8>| {
+            <[u8; 4]>::try_from(bytes)
+                .map(u32::from_le_bytes)
+                .map_err(|_| CommandError::Apply(ClockError::InvalidState))
+        };
+        match reply {
+            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(decode_result(bytes)?)),
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(decode_result(bytes)?)),
+        }
+    }
+}
+
+fn encode(clock: &Scheduler) -> Vec<u8> {
+    let v = clock.snapshot();
+    let c = v.config;
+    let s = v.counters;
+    [
+        MAGIC.as_slice(),
+        &c.tick_ms.to_le_bytes(),
+        &c.max_catch_up.to_le_bytes(),
+        &c.max_gap_ms.to_le_bytes(),
+        &c.max_debt_ms.to_le_bytes(),
+        &s.ticks.to_le_bytes(),
+        &s.last_batch.to_le_bytes(),
+        &s.debt_ms.to_le_bytes(),
+        &s.dropped_ms.to_le_bytes(),
+        &s.gap_events.to_le_bytes(),
+        &s.catch_up_events.to_le_bytes(),
+    ]
+    .concat()
+}
+
+fn decode(bytes: &[u8]) -> Result<Scheduler, ClockError> {
+    let mut bytes = bytes.strip_prefix(MAGIC).ok_or(ClockError::InvalidState)?;
+    fn field<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], ClockError> {
+        let (value, rest) = bytes.split_first_chunk().ok_or(ClockError::InvalidState)?;
+        *bytes = rest;
+        Ok(*value)
+    }
+    let config = Config {
+        tick_ms: f64::from_le_bytes(field(&mut bytes)?),
+        max_catch_up: u32::from_le_bytes(field(&mut bytes)?),
+        max_gap_ms: f64::from_le_bytes(field(&mut bytes)?),
+        max_debt_ms: f64::from_le_bytes(field(&mut bytes)?),
+    };
+    let counters = Counters {
+        ticks: u64::from_le_bytes(field(&mut bytes)?),
+        last_batch: u32::from_le_bytes(field(&mut bytes)?),
+        debt_ms: f64::from_le_bytes(field(&mut bytes)?),
+        dropped_ms: f64::from_le_bytes(field(&mut bytes)?),
+        gap_events: u64::from_le_bytes(field(&mut bytes)?),
+        catch_up_events: u64::from_le_bytes(field(&mut bytes)?),
+    };
+    if !bytes.is_empty() {
+        return Err(ClockError::InvalidState);
+    }
+    let mut scheduler = clock_from_config(config)?;
+    scheduler
+        .restore_checkpoint(counters, 0.0)
+        .map_err(ClockError::Scheduler)?;
+    Ok(scheduler)
+}
+
+fn clock_from_config(config: Config) -> Result<Scheduler, ClockError> {
+    if config.max_catch_up > MAX_CATCH_UP {
+        return Err(ClockError::Scheduler(Error::InvalidConfig));
+    }
+    Scheduler::with_sample_window(config, 1).map_err(ClockError::Scheduler)
+}

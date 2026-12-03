@@ -193,3 +193,63 @@ fn session_write_failure_does_not_change_live_state_or_consume_the_key() {
     assert_eq!(valid, CommandOutcome::Applied(vec![0]));
     assert_eq!(load(&path).unwrap().state, [1, 3]);
 }
+
+#[test]
+fn persisted_simulation_clock_keeps_debt_without_advancing_twice() {
+    use simumonde_core::command_receipts::ReceiptError;
+    use simumonde_core::command_transaction::CommandError;
+    use simumonde_core::scheduler::Config;
+    use simumonde_core::scheduler_checkpoint::PersistentClock;
+    let tmp = TestDirectory::new();
+    let path = tmp.0.join("clock.sm");
+    {
+        let mut clock = PersistentClock::reset(&path, Config::default()).unwrap();
+        assert_eq!(
+            clock.advance(KEY, 650.0).unwrap(),
+            CommandOutcome::Applied(4)
+        );
+        assert_eq!(clock.counters().unwrap().debt_ms, 250.0);
+    }
+    let mut reopened = PersistentClock::open(&path).unwrap();
+    assert_eq!(
+        reopened.advance(KEY, 650.0).unwrap(),
+        CommandOutcome::Replayed(4)
+    );
+    assert!(matches!(
+        reopened.advance(KEY, 651.0),
+        Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+    ));
+    assert_eq!(reopened.counters().unwrap().ticks, 4);
+    assert_eq!(
+        reopened.advance("increment-000002", 50.0).unwrap(),
+        CommandOutcome::Applied(3)
+    );
+    assert_eq!(reopened.counters().unwrap().ticks, 7);
+    assert_eq!(reopened.counters().unwrap().debt_ms, 0.0);
+}
+
+#[test]
+fn persistent_clock_refuses_invalid_state_and_durations() {
+    use simumonde_core::scheduler::Config;
+    use simumonde_core::scheduler_checkpoint::{ClockError, PersistentClock};
+    let tmp = TestDirectory::new();
+    let path = tmp.0.join("clock.sm");
+    save(&path, b"wrong type", &CommandReceipts::default()).unwrap();
+    assert!(matches!(
+        PersistentClock::open(&path),
+        Err(ClockError::InvalidState)
+    ));
+    let mut clock = PersistentClock::reset(&path, Config::default()).unwrap();
+    let before = fs::read(&path).unwrap();
+    assert!(clock.advance(KEY, f64::NAN).is_err());
+    assert!(clock.advance(KEY, -1.0).is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert_eq!(
+        clock.advance(KEY, -0.0).unwrap(),
+        CommandOutcome::Applied(0)
+    );
+    assert_eq!(
+        clock.advance(KEY, 0.0).unwrap(),
+        CommandOutcome::Replayed(0)
+    );
+}

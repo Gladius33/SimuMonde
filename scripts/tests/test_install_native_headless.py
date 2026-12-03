@@ -1,0 +1,196 @@
+"""Exercise the local installer using actual Rust products, not mock binaries."""
+import errno
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import runpy
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+EXPORT = SCRIPTS / "export-native-headless.py"
+INSTALL = SCRIPTS / "install-native-headless.py"
+
+
+def call(script, *args, cwd=None, timeout=180, **kwargs):
+    return subprocess.run(
+        [sys.executable, script, *args], cwd=cwd,
+        capture_output=True, timeout=timeout, **kwargs,
+    )
+
+
+@unittest.skipUnless(sys.platform == "linux" and platform.machine() == "x86_64"
+                     and os.geteuid() != 0, "needs an unprivileged Linux x86_64 user")
+class NativeHeadlessInstall(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temp = tempfile.TemporaryDirectory(prefix="simumonde-install-test-")
+        cls.addClassCleanup(cls.temp.cleanup)
+        cls.root = Path(cls.temp.name)
+        cls.artifacts = {}
+        for profile in ("core", "gameplay", "social"):
+            result = call(EXPORT, profile, "--output-dir", cls.root / f"exported-{profile}")
+            if result.returncode:
+                raise RuntimeError(result.stderr.decode())
+            report = json.loads(result.stdout)
+            if report["target"] != "x86_64-unknown-linux-gnu":
+                raise unittest.SkipTest("requires Linux x86_64 GNU Rust compiler target")
+            cls.artifacts[profile] = Path(report["archive"]), report
+
+    def install(self, profile, archive, destination, *extra):
+        return call(INSTALL, archive, "--expect", profile, "--destination", destination, *extra,
+                    cwd=self.root, timeout=15)
+
+    def test_build_package_install_and_explicit_native_run_for_each_profile(self):
+        for profile, (archive, metadata) in self.artifacts.items():
+            with self.subTest(profile=profile):
+                destination = self.root / f"installed-{profile}"
+                before = {p.name: p.read_bytes() for p in archive.parent.iterdir()}
+                result = self.install(profile, archive, destination, "--expect-sha256", metadata["sha256"])
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertEqual(report["profile"], profile)
+                self.assertEqual(report["target"], metadata["target"])
+                self.assertEqual(report["sha256"], metadata["sha256"])
+                stage_files = {
+                    path.relative_to(destination).as_posix(): path
+                    for path in destination.rglob("*") if path.is_file()
+                }
+                with tarfile.open(archive, "r:") as packed:
+                    self.assertEqual(set(stage_files), set(packed.getnames()))
+                    for name, installed in stage_files.items():
+                        original = packed.extractfile(name).read()
+                        self.assertEqual(installed.read_bytes(), original)
+                        self.assertFalse(installed.is_symlink())
+                        mode = stat.S_IMODE(installed.stat().st_mode)
+                        self.assertEqual(mode, 0o755 if name == report["executable"] else 0o644)
+                self.assertEqual({p.name: p.read_bytes() for p in archive.parent.iterdir()}, before)
+                self.assertFalse(any(self.root.glob(".simumonde-install-*")))
+
+                # Explicit test invocation, not part of installer execution.
+                binary = destination / report["executable"]
+
+                def run(*cmd, **kwargs):
+                    invoked = subprocess.run(
+                        [binary, *cmd], cwd=destination, capture_output=True, timeout=10, **kwargs,
+                    )
+                    self.assertEqual(invoked.returncode, 0, invoked.stderr)
+                    return invoked.stdout
+
+                if profile == "core":
+                    run("init", "placed.bin", "50", "1", "plans/smoke.plan")
+                    run("advance", "placed.bin", "installed-core-advance-01", "125")
+                    self.assertTrue(run("status", "placed.bin"))
+                elif profile == "gameplay":
+                    run("init", "placed.bin", "28800", "4", "74")
+                    run("run", "placed.bin", input=stage_files["samples/archived.steps"].read_bytes())
+                    self.assertTrue(run("status", "placed.bin"))
+                else:
+                    run("init", "placed.bin", "meeting")
+                    run("advance", "placed.bin", "1")
+                    self.assertTrue(run("status", "placed.bin"))
+                self.assertTrue((destination / "placed.bin").is_file())
+
+    def test_bad_target_path_corruption_and_existing_targets_fail_closed(self):
+        archive, metadata = self.artifacts["core"]
+        negative = self.root / "negative"
+        negative.mkdir(mode=0o700)
+        wrong_target = negative / archive.name.replace("x86_64-", "aarch64-")
+        wrong_target.write_bytes(archive.read_bytes())
+        never = negative / "never-created"
+        bad_target = self.install("core", wrong_target, never)
+        self.assertIn(b"cannot be installed; expected x86_64", bad_target.stderr)
+        self.assertNotEqual(bad_target.returncode, 0)
+        self.assertFalse(never.exists())
+        wrong_profile = self.install("social", archive, never)
+        self.assertIn(b"expected profile social, found core", wrong_profile.stderr)
+        self.assertFalse(never.exists())
+        bad_digest = self.install("core", archive, never, "--expect-sha256", "0" * 64)
+        self.assertIn(b"independently expected SHA-256", bad_digest.stderr)
+        self.assertFalse(never.exists())
+
+        # Advertise a freshly hashed archive whose inner member manifest has
+        # been corrupted. Verifying the outer digest alone is insufficient.
+        damaged = negative / archive.name
+        bytes_ = bytearray(archive.read_bytes())
+        with tarfile.open(archive, "r:") as package:
+            manifest_offset = package.getmember("SHA256SUMS").offset_data
+        bytes_[manifest_offset] = ord("a") if bytes_[manifest_offset] != ord("a") else ord("b")
+        damaged.write_bytes(bytes_)
+        damaged.with_suffix(".tar.sha256").write_text(
+            f"{hashlib.sha256(bytes_).hexdigest()}  {damaged.name}\n", encoding="ascii",
+        )
+        damaged.with_suffix(".tar.provenance.json").write_bytes(
+            archive.with_suffix(".tar.provenance.json").read_bytes()
+        )
+        rejected = self.install("core", damaged, never)
+        self.assertIn(b"member checksum manifest differs", rejected.stderr)
+        self.assertFalse(never.exists())
+
+        # Canonical outer header/hash with a forbidden member path.
+        exporter = runpy.run_path(str(EXPORT))
+        packer = runpy.run_path(str(SCRIPTS / "package-native-clock.py"))
+        selection = exporter["SELECTIONS"]["core"]
+        with tarfile.open(archive, "r:") as package:
+            binary = negative / "trusted-test-binary"
+            binary.write_bytes(package.extractfile("bin/" + selection.executable).read())
+        source = SCRIPTS.parent
+        traversal = packer["write_archive"](
+            [("../outside-installation", source / selection.guide_source, 0o644),
+             (selection.sample, source / selection.sample_source, 0o644),
+             ("bin/" + selection.executable, binary, 0o755)],
+            negative / "traversal", selection.archive_profile, metadata["target"],
+        )
+        traversal.with_suffix(".tar.provenance.json").write_bytes(
+            archive.with_suffix(".tar.provenance.json").read_bytes()
+        )
+        refused = self.install("core", traversal, never)
+        self.assertIn(b"unexpected archive member", refused.stderr)
+        self.assertFalse((negative / "outside-installation").exists())
+        self.assertFalse(never.exists())
+
+        source_link_dir = negative / "linked"
+        source_link_dir.mkdir()
+        source_link = source_link_dir / archive.name
+        source_link.symlink_to(archive)
+        self.assertNotEqual(self.install("core", source_link, never).returncode, 0)
+        self.assertFalse(never.exists())
+        existing = negative / "existing"
+        existing.mkdir()
+        sentinel = existing / "user-file"
+        sentinel.write_bytes(b"untouched")
+        self.assertNotEqual(self.install("core", archive, existing).returncode, 0)
+        self.assertEqual({p.name: p.read_bytes() for p in existing.iterdir()}, {"user-file": b"untouched"})
+        dangling = negative / "dangling"
+        dangling.symlink_to(never)
+        self.assertNotEqual(self.install("core", archive, dangling).returncode, 0)
+        self.assertTrue(dangling.is_symlink())
+        self.assertFalse(never.exists())
+        self.assertFalse(any(negative.glob(".simumonde-install-*")))
+
+    def test_atomic_publication_cannot_replace_even_an_empty_directory(self):
+        rename = runpy.run_path(str(INSTALL))["rename_noreplace"]
+        race = self.root / "race"
+        race.mkdir()
+        incoming = race / "staged"
+        incoming.mkdir()
+        (incoming / "owned").write_text("staged", encoding="ascii")
+        competing = race / "winner"
+        competing.mkdir()
+        identity = competing.stat().st_ino
+        descriptor = os.open(race, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            with self.assertRaises(OSError) as error:
+                rename(descriptor, incoming.name, descriptor, competing.name)
+            self.assertEqual(error.exception.errno, errno.EEXIST)
+            self.assertEqual(competing.stat().st_ino, identity)
+            self.assertFalse(any(competing.iterdir()))
+            self.assertEqual((incoming / "owned").read_text(encoding="ascii"), "staged")
+        finally:
+            os.close(descriptor)

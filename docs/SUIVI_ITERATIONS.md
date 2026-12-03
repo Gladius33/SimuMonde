@@ -3,7 +3,7 @@
 **Référence de comptage v1, 3 décembre 2026.** Ce registre complète la
 [feuille de route](../ROADMAP.md) sans modifier son ordre ou son périmètre :
 **socle commun et portage M01–M07 d’abord, moteur médical P01 ensuite**.
-P01 a un paquet et des essais autonomes ; ni l’économie, ni l’affichage,
+P01 devra disposer d’un paquet et d’essais autonomes ; ni l’économie, ni l’affichage,
 ni un jeu externe ne sont des dépendances obligatoires.
 
 La [liste d’acceptation numérotée](SUIVI_ITERATIONS.tsv) contient 89

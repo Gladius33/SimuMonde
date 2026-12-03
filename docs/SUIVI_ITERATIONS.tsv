@@ -1,8 +1,8 @@
 id	chantier	etat	critere	demonstration
 M01-01	Socle	validee	Conserver les empreintes des archives et les résultats des exécutions historiques de référence.	ETAT_ITERATION.json
 M01-02	Socle	validee	Inventorier exactement les 320 cas historiques, avec un statut et une preuve lorsqu’elle existe.	fixtures/reference-test-inventory-v0.4.126.tsv
-M01-03	Socle	en_cours	Inventorier et vérifier les formats de sauvegarde et les interfaces historiques, avec une décision explicite pour chaque format non porté.	https://github.com/Gladius33/SimuMonde/pull/151
-M01-04	Socle	en_cours	Reprendre les scénarios représentatifs depuis un vrai JSON v3 ; refuser les états non pris en charge et documenter les écarts.	https://github.com/Gladius33/SimuMonde/pull/152
+M01-03	Socle	en_cours	Inventorier et vérifier les formats de sauvegarde et les interfaces historiques, avec une décision explicite pour chaque format non porté.	docs/legacy-interface-catalog.md;https://github.com/Gladius33/SimuMonde/pull/170
+M01-04	Socle	en_cours	Reprendre les scénarios représentatifs depuis un vrai JSON v3 ; refuser les états non pris en charge et documenter les écarts.	docs/legacy-v3-compatibility.md;https://github.com/Gladius33/SimuMonde/pull/172;https://github.com/Gladius33/SimuMonde/pull/173
 M02-01	Socle	validee	Reproduire les tirages, la cadence et les seuils de détail contrôlés avec des tests différentiels déterministes.	crates/simumonde-core/tests/reference_rng.rs;crates/simumonde-core/tests/reference_lod.rs
 M02-02	Socle	validee	Exécuter horloge, pause et reprise en mode natif sans perte de dette ni double application d’une commande retenue.	crates/simumonde-core/tests/persistent_clock_http_pause.rs;crates/simumonde-core/tests/command_checkpoint.rs
 M02-03	Socle	validee	Démontrer par des exécutions propres que le socle seul et chaque composant effectivement livré se compilent et tournent sans domaines non sélectionnés.	docs/SOCLE_PROFILS_ISOLES.md;https://github.com/Gladius33/SimuMonde/pull/161
@@ -14,11 +14,11 @@ M03-04	Socle	en_cours	Exercer le même réseau pour trajets et flux logistiques 
 M04-01	Socle	validee	Régler les créances à leur employeur d’origine avec conservation de la monnaie, résultat stable et cas d’échec atomique vérifiés.	crates/simumonde-agents/tests/indexed_payroll_batch.rs;crates/simumonde-agents/tests/indexed_payroll_checkpoint.rs
 M04-02	Socle	validee	Démontrer un cycle natif de paie, fourniture et prélèvement à la frontière du jour, sans double application après reprise.	https://github.com/Gladius33/SimuMonde/pull/145
 M04-03	Socle	en_cours	Rétablir les scénarios historiques où Centre et Est opèrent ensemble, sans comptes dupliqués et avec continuité des deux files.	https://github.com/Gladius33/SimuMonde/pull/150
-M04-04	Socle	en_cours	Cartographier et vérifier les cas historiques économiques restants : production, fermeture, liquidation et règles de budget.	fixtures/reference-test-inventory-v0.4.126.tsv
+M04-04	Socle	en_cours	Cartographier et vérifier les cas historiques économiques restants : production, fermeture, liquidation et règles de budget.	fixtures/reference-test-inventory-v0.4.126.tsv;crates/simumonde-agents/tests/reference_public_budget.rs
 M05-01	Socle	validee	Rejouer les décisions documentées d’affectation, de trajet et de retour au foyer après changement de rôle et restauration.	https://github.com/Gladius33/SimuMonde/pull/145;https://github.com/Gladius33/SimuMonde/pull/148
 M05-02	Socle	validee	Exécuter et reprendre les besoins abstraits historiques sans dépendre de l’économie ni de la navigation ; ne pas les confondre avec P01.	crates/simumonde-legacy-needs/tests/standalone_trace.rs;https://github.com/Gladius33/SimuMonde/pull/156
-M05-03	Socle	en_cours	Reproduire ou faire approuver les écarts des relations, ménages et comportements historiques restants.	fixtures/reference-test-inventory-v0.4.126.tsv
-M05-04	Socle	en_cours	Reproduire les services de population historiques et leur interaction avec le temps, les files et les décisions ; aucune prétention clinique.	fixtures/reference-test-inventory-v0.4.126.tsv
+M05-03	Socle	en_cours	Reproduire ou faire approuver les écarts des relations, ménages et comportements historiques restants.	fixtures/reference-test-inventory-v0.4.126.tsv;docs/native-social.md
+M05-04	Socle	en_cours	Reproduire les services de population historiques et leur interaction avec le temps, les files et les décisions ; aucune prétention clinique.	fixtures/reference-test-inventory-v0.4.126.tsv;docs/native-household-town.md
 M06-01	Socle	validee	Reprendre un scénario natif composé de façon atomique et refuser un fichier invalide sans modifier l’état courant.	https://github.com/Gladius33/SimuMonde/pull/150;https://github.com/Gladius33/SimuMonde/pull/151
 M06-02	Socle	en_cours	Disposer d’un contrat de reprise autoritaire pour tous les états historiques dans le périmètre, pas seulement la tranche Central.	https://github.com/Gladius33/SimuMonde/pull/151
 M06-03	Socle	validee	Construire un paquet Linux reproductible et jouer les scénarios natifs qu’il annonce à partir de l’archive extraite.	https://github.com/Gladius33/SimuMonde/pull/149
@@ -26,7 +26,7 @@ M06-04	Socle	en_cours	Vérifier migration et récupération autoritaire en cas d
 M07-01	Socle	en_cours	Clore chacun des 320 cas avec une preuve Rust comparable ou un écart explicitement approuvé, sans omission silencieuse.	fixtures/reference-test-inventory-v0.4.126.tsv
 M07-02	Socle	en_cours	Clore les 24 parcours navigateur historiques sur le produit Rust ou par un écart approuvé ; les succès JavaScript ne suffisent pas.	ROADMAP.md;docs/historical-browser-case-map.md
 M07-03	Socle	validee	Mesurer temps CPU et RAM sur un scénario composé représentatif et documenter charge, plateforme, tolérances et budget.	docs/SOCLE_MESURE_CENTRAL.md;scripts/measure-foundation-central.py
-M07-04	Socle	a_faire	Clore la qualification du socle : isolation, sécurité défensive, provenance, trois OS, installation, reprise et preuve consolidée.	-
+M07-04	Socle	en_cours	Clore la qualification du socle : isolation, sécurité défensive, provenance, trois OS, installation, reprise et preuve consolidée.	docs/SOCLE_PROFILS_ISOLES.md;https://github.com/Gladius33/SimuMonde/pull/168;https://github.com/Gladius33/SimuMonde/pull/169
 P01-01	Médical	a_faire	Fixer le périmètre adulte fictif, les entrées/sorties, hypothèses et exclusions, avec choix et droits documentés.	-
 P01-02	Médical	a_faire	Définir un paquet Rust médical sans dépendance de domaine obligatoire et vérifier sa compilation et son exécution seules.	-
 P01-03	Médical	a_faire	Exécuter et vérifier numériquement le module cardiovasculaire de démonstration isolé.	-

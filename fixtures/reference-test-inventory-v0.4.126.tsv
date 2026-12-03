@@ -93,8 +93,8 @@ id	status	evidence	title
 92	unassessed	-	acknowledged positive write-off survives SIGKILL of actual backend
 93	unassessed	-	real filesystem write failure blocks acknowledgements and subsequent saves
 94	unassessed	-	explicit save failure returns 503 and prevents further commands
-95	unassessed	-	empty estate radiation is irreversible, idempotent and persists
-96	unassessed	-	residual assets and claims block radiation without mutation; malformed saves rejected
+95	partial	crates/simumonde-agents/tests/reference_farm_dissolution.rs#cleared_estate_is_an_irreversible_durable_tombstone_without_money_movement	empty estate radiation is irreversible, idempotent and persists
+96	partial	crates/simumonde-agents/tests/reference_farm_dissolution.rs#residual_assets_work_or_forged_terminal_frame_cannot_publish	residual assets and claims block radiation without mutation; malformed saves rejected
 97	unassessed	-	clinic medicine is counted as an asset
 98	unassessed	-	positive write-off HTTP is durable without explicit save and report survives restart
 99	unassessed	-	liquidation inventory includes former workers and unbooked time without mutation
@@ -211,17 +211,17 @@ id	status	evidence	title
 210	unassessed	-	registry supports multiple providers without mutable geometry
 211	unassessed	-	catalogue reports capacities and survives restoration without changing geometry
 212	unassessed	-	HTTP catalogue is authoritative and read-only
-213	unassessed	-	daily appropriations reset once without monetary creation or accumulation
-214	unassessed	-	budget epoch survives save and legacy saves retain spent allowances
-215	unassessed	-	economic cycle renews budgets but treasury reserve still limits spending
+213	partial	crates/simumonde-agents/tests/reference_public_budget.rs#observed_four_envelopes_renew_without_money_and_preserve_legacy_spent	daily appropriations reset once without monetary creation or accumulation
+214	partial	crates/simumonde-agents/tests/reference_public_budget.rs#observed_four_envelopes_renew_without_money_and_preserve_legacy_spent	budget epoch survives save and legacy saves retain spent allowances
+215	partial	crates/simumonde-agents/tests/reference_public_budget.rs#daily_renewal_never_unlocks_protected_cash_in_existing_services;crates/simumonde-agents/tests/regional_essential_fiscal.rs#historical_due_boundary_combines_four_allowances_with_real_essential_funding	economic cycle renews budgets but treasury reserve still limits spending
 216	partial	crates/simumonde-agents/tests/reference_public_levy.rs#historical_surplus_levy_matches_four_firms_without_spending_protected_payroll	daily surplus levy preserves payroll and money, and is not repeated after reload
 217	partial	crates/simumonde-agents/tests/reference_public_levy.rs#exhausted_counters_or_invalid_second_firm_cannot_move_cash_or_consume_the_day	tax refuses overflow without mutation and legacy migration avoids retroactive levy
 218	partial	crates/simumonde-agents/tests/reference_fiscal_economy_cycle.rs#the_legacy_economy_collects_on_its_boundary_then_restores_operating_cash_same_day	economic cycle collects tax once and preserves operating buffer
 219	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#legacy_farm_isolation_checkpoint_and_reopened_shipment_match_reference	isolement agricole : pénurie, conservation, restauration et reprise
 220	partial	crates/simumonde-agents/tests/reference_regional_supply.rs#alternate_route_delivers_only_surplus_and_failed_counter_changes_nothing	détour logistique et migration du compteur
-221	partial	crates/simumonde-agents/src/household.rs#v04126_household_food_purchase_commits_population_owned_columns	lien symétrique borné et entraide conditionnée
-222	partial	crates/simumonde-agents/tests/household_checkpoint.rs#historical_relation_column_roundtrip_defaults_and_rejection_match_observations	migration et validation des relations persistantes
-223	partial	crates/simumonde-agents/src/mobility/household_visit_tests.rs#read_only_preview_matches_scheduled_fallback_goal_and_archived_first_motion	choix social orienté vers le partenaire sans supplanter les urgences
+221	partial	crates/simumonde-agents/src/household.rs#v04126_household_food_purchase_commits_population_owned_columns;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	lien symétrique borné et entraide conditionnée
+222	partial	crates/simumonde-agents/tests/household_checkpoint.rs#historical_relation_column_roundtrip_defaults_and_rejection_match_observations;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	migration et validation des relations persistantes
+223	partial	crates/simumonde-agents/src/mobility/household_visit_tests.rs#read_only_preview_matches_scheduled_fallback_goal_and_archived_first_motion;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	choix social orienté vers le partenaire sans supplanter les urgences
 224	partial	crates/simumonde-agents/src/household.rs#case_224_actual_meeting_then_departure_changes_the_link_once	rencontre effective renforce le lien, absence de partenaire ne le renforce pas
 225	unassessed	-	render frame bounded, stable IDs and no world mutation
 226	unassessed	-	delta tracks additions removals changes and reset
@@ -271,9 +271,9 @@ id	status	evidence	title
 270	unassessed	-	clinic backlog clears under sustained service and replenishment
 271	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	partial medical treatment retains destination through decision expiry and restoration
 272	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	insolvent waiting customer can resume work rather than remain trapped
-273	unassessed	-	insolvent customers do not accumulate waiting priority before becoming solvent
+273	partial	crates/simumonde-agents/src/mobility/scheduled.rs#v04126_single_market_admits_only_live_funding_and_keeps_real_stockout_age	insolvent customers do not accumulate waiting priority before becoming solvent
 274	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	stale commercial queue cannot suppress a decision outside the market
-275	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	closed market cancels waiting and suspends sales across restoration, reopening resumes
+275	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled.rs#v04126_market_closure_is_saved_before_next_service_and_reopening_resumes	closed market cancels waiting and suspends sales across restoration, reopening resumes
 276	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate;crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	closed clinic suspends care and releases destination even before decision expiry
 277	verified	crates/simumonde-agents/src/food_queue.rs#historical_purchase_planner	independent provider accounts and household purchase conserve money
 278	partial	crates/simumonde-agents/src/food_queue.rs#historical_wholesale_planner	wholesale plans preserve inventory and cash and reject malformed accounts

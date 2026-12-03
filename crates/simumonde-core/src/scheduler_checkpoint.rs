@@ -44,6 +44,27 @@ impl PersistentClock {
         key: &str,
         elapsed_ms: f64,
     ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
+        self.submit_interval(key, elapsed_ms, false)
+    }
+
+    /// Discard this paused interval without consuming existing tick debt.
+    /// A pause records a zero-tick batch and does not add gap events or
+    /// abandoned time. This differs from the in-memory scheduler's
+    /// `freeze` operation, which also clears its accumulated debt.
+    pub fn advance_paused(
+        &mut self,
+        key: &str,
+        elapsed_ms: f64,
+    ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
+        self.submit_interval(key, elapsed_ms, true)
+    }
+
+    fn submit_interval(
+        &mut self,
+        key: &str,
+        elapsed_ms: f64,
+        paused: bool,
+    ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
         if !elapsed_ms.is_finite() || elapsed_ms < 0.0 {
             return Err(CommandError::Apply(ClockError::Scheduler(
                 Error::InvalidTimestamp,
@@ -53,11 +74,24 @@ impl PersistentClock {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(MAGIC);
         digest[8..16].copy_from_slice(&elapsed_ms.to_le_bytes());
+        // Original advance receipts used zero for all remaining bytes.
+        digest[16] = u8::from(paused);
         let reply = self.0.submit(key, digest, |state| {
             let mut clock = decode(state)?;
-            let ticks = clock
-                .advance(elapsed_ms, false, |_| {})
-                .map_err(ClockError::Scheduler)?;
+            let ticks = if paused {
+                let counters = Counters {
+                    last_batch: 0,
+                    ..clock.checkpoint()
+                };
+                clock
+                    .restore_checkpoint(counters, 0.0)
+                    .map_err(ClockError::Scheduler)?;
+                0
+            } else {
+                clock
+                    .advance(elapsed_ms, false, |_| {})
+                    .map_err(ClockError::Scheduler)?
+            };
             *state = encode(&clock);
             Ok(ticks.to_le_bytes().to_vec())
         })?;

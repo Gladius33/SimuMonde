@@ -1,0 +1,64 @@
+# Suivi des itérations livrables SimuMonde
+
+**Référence de comptage v1, 3 décembre 2026.** Ce registre complète la
+[feuille de route](../ROADMAP.md) sans modifier son ordre ou son périmètre :
+**socle commun et portage M01–M07 d’abord, moteur médical P01 ensuite**.
+P01 a un paquet et des essais autonomes ; ni l’économie, ni l’affichage,
+ni un jeu externe ne sont des dépendances obligatoires.
+
+La [liste d’acceptation numérotée](SUIVI_ITERATIONS.tsv) contient 89
+itérations de suivi, chacune avec un résultat observable et, quand
+elle existe, sa preuve. Les subdivisions P01 distinguent notamment les
+essais cardiovasculaire et respiratoire indépendants de leur composition.
+Les domaines ultérieurs sont des premières tranches techniques bornées,
+pas une promesse de couverture universelle.
+
+| Chantier | Validées au point de départ | Total prévu |
+| --- | ---: | ---: |
+| Socle commun M01–M07 | 12 | 28 |
+| P01 Médical | 0 | 12 |
+| P02 Économie | 0 | 6 |
+| P03 Territoire et mobilité | 0 | 6 |
+| P04 Social et démographie | 0 | 6 |
+| P05 Agriculture et environnement | 0 | 6 |
+| P06 Sécurité | 0 | 6 |
+| P07 Militaire | 0 | 6 |
+| P08 Justice et gouvernance | 0 | 6 |
+| P09 Intégration World | 0 | 7 |
+| **Tout le programme** | **12** | **89** |
+
+Pour le premier produit médical, le chemin prévu représente **12/40**
+au point de départ : 28 étapes du socle et 12 médicales. Un état à
+0/6 pour un domaine ne signifie pas qu’aucun code associé n’existe :
+par exemple, le portage des anciennes règles économiques relève du socle ;
+il ne termine pas simultanément la qualification d’un produit économique autonome.
+
+## Règles des bilans
+
+- Compter une étape une seule fois, quand son critère complet a une preuve
+  vérifiée sur le code fusionné. Une branche, des travaux partiels ou une
+  promesse ne la terminent pas. Les épreuves par OS ou par profil sont
+  mentionnées séparément quand elles constituent le reste du critère.
+- Mettre à jour la ligne après la vérification, avec un test, une PR ou un
+  artefact précis. Les trois états sont `a_faire`, `en_cours` et
+  `validee`. Signaler une preuve devenue invalide au lieu de l’ignorer.
+- À chaque bilan, donner les fractions du socle et de chacun des P01–P09,
+  puis le total et l’écart depuis le dernier bilan. Indiquer aussi le
+  chemin socle + P01, et le verrou concret suivant. Un bilan ne change
+  pas les données du dépôt.
+- La numérotation historique de développement (ex. itération 352) et
+  les nombres de tests Rust et de cas de parité restent **des indicateurs
+  distincts**. Ils ne s’additionnent pas avec les 89 étapes et n’en donnent
+  pas un pourcentage d’effort ou de délai.
+- Ce dénominateur est une référence de comptage, pas une date de livraison.
+  Si l’ampleur réelle exige une nouvelle ligne ou un découpage, conserver
+  les preuves et présenter le changement de périmètre et les anciens/nouveaux
+  totaux. Ne jamais modifier les chiffres silencieusement.
+
+Le tableau ci-dessus fixe le point de départ et ne doit pas être édité
+à chaque progrès. Pour compter les états courants de la liste :
+
+```sh
+python3 scripts/count-deliverable-iterations.py
+python3 scripts/count-deliverable-iterations.py --json
+```

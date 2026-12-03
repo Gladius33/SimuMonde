@@ -16,15 +16,16 @@ use std::path::Path;
 const MAGIC: &[u8; 8] = b"SMEV3C01";
 const FIXED: usize = MAGIC.len() + 4 + 3 * 8;
 const ROW: usize = 3 + 4 + 8;
-const FRAME_LIMIT: usize = FIXED + MAX_FRAME + MAX_AGENTS * ROW;
+pub(super) const FRAME_LIMIT: usize = FIXED + MAX_FRAME + MAX_AGENTS * ROW;
 const MAX_SAFE: u64 = 9_007_199_254_740_991;
 
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     match args.first().and_then(|a| a.to_str()) {
         Some("seed-east") if args.len() == 2 => {
             let frame = stdin_bytes(FRAME_LIMIT)?;
-            let runtime = seed(&frame)?;
-            publish_new(&runtime, Path::new(&args[1]))?;
+            let seed = seed(&frame, MarketBranch::East)?;
+            let runtime = seed.market;
+            publish_new(Path::new(&args[1]), |temp| runtime.save_file(temp).map_err(|error| format!("{error:?}")))?;
             report(&runtime, "seed-fresh-local", None)?;
         }
         Some("advance-east") if args.len() >= 7 && args.len() <= 7 + MAX_AGENTS => {
@@ -78,7 +79,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                     &slots,
                 )
                 .map_err(|_| "invalid native market period or policy")?;
-            publish_new(&runtime, Path::new(&args[2]))?;
+            publish_new(Path::new(&args[2]), |temp| runtime.save_file(temp).map_err(|error| format!("{error:?}")))?;
             report(&runtime, "advance", applied.as_ref())?;
         }
         _ => return Err("expected JSON frontend or native East continuation; see scripts/import-legacy-economy.py --help".into()),
@@ -94,8 +95,16 @@ fn availability(arg: &OsString) -> Result<MarketAvailability, &'static str> {
     }
 }
 
-fn seed(frame: &[u8]) -> Result<MarketPeriodRuntime, &'static str> {
-    let bad = "invalid East continuation framing";
+pub(super) struct ContinuationSeed {
+    pub market: MarketPeriodRuntime,
+    #[cfg(feature = "navigation")]
+    pub economy: simumonde_agents::food_queue::legacy_economy::ImportedLegacyEconomy,
+    #[cfg(feature = "navigation")]
+    pub saved_time: u64,
+}
+
+pub(super) fn seed(frame: &[u8], branch: MarketBranch) -> Result<ContinuationSeed, &'static str> {
+    let bad = "invalid legacy market continuation framing";
     let mut bytes = frame.strip_prefix(MAGIC).ok_or(bad)?;
     let len = usize::try_from(u32::from_le_bytes(read(&mut bytes)?)).map_err(|_| bad)?;
     if len > MAX_FRAME {
@@ -122,15 +131,18 @@ fn seed(frame: &[u8]) -> Result<MarketPeriodRuntime, &'static str> {
         if activity > 6 || !(0.0..=87_600.0).contains(&seconds) {
             return Err(bad);
         }
+        if branch == MarketBranch::Central && employer != 3 && seconds != 0.0 {
+            return Err(bad);
+        }
         jobs.push(job);
         employers.push(employer);
         working.push(activity == 1);
         work_seconds.push(seconds);
         debtor_remainders.push(f64::from_le_bytes(read(&mut rows)?));
     }
-    economy
+    let market = economy
         .start_market(
-            MarketBranch::East,
+            branch,
             LegacyMarketContinuation {
                 last_economy_at: last,
                 saved_time: time,
@@ -148,14 +160,21 @@ fn seed(frame: &[u8]) -> Result<MarketPeriodRuntime, &'static str> {
                 },
             },
         )
-        .map_err(|_| "invalid or unsupported East market continuation state")
+        .map_err(|_| "invalid or unsupported legacy market continuation state")?;
+    Ok(ContinuationSeed {
+        market,
+        #[cfg(feature = "navigation")]
+        economy,
+        #[cfg(feature = "navigation")]
+        saved_time: time,
+    })
 }
 
 /// Keep staging private to this operation and publish a complete file
 /// without replacing a preexisting path (including an input alias).
-fn publish_new(
-    runtime: &MarketPeriodRuntime,
+pub(super) fn publish_new(
     destination: &Path,
+    stage: impl FnOnce(&Path) -> Result<(), String>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let name = destination.file_name().ok_or("missing output file name")?;
     let parent = destination
@@ -163,7 +182,7 @@ fn publish_new(
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
     for attempt in 0..64 {
-        let folder = format!(".simumonde-east-import-{}-{attempt}", std::process::id());
+        let folder = format!(".simumonde-legacy-import-{}-{attempt}", std::process::id());
         if name.to_string_lossy().eq_ignore_ascii_case(&folder) {
             continue;
         }
@@ -171,13 +190,10 @@ fn publish_new(
         match fs::create_dir(&staging) {
             Ok(()) => {
                 let staged = staging.join("market");
-                let result = runtime
-                    .save_file(&staged)
-                    .map_err(|error| format!("cannot stage East checkpoint: {error:?}"))
-                    .and_then(|()| {
-                        fs::hard_link(&staged, destination)
-                            .map_err(|error| format!("cannot create output checkpoint: {error}"))
-                    });
+                let result = stage(&staged).and_then(|()| {
+                    fs::hard_link(&staged, destination)
+                        .map_err(|error| format!("cannot create output checkpoint: {error}"))
+                });
                 let _ = fs::remove_file(staged);
                 let _ = fs::remove_dir(staging);
                 return result.map_err(Into::into);
@@ -186,7 +202,7 @@ fn publish_new(
             Err(error) => return Err(error.into()),
         }
     }
-    Err("could not create East checkpoint staging directory".into())
+    Err("could not create legacy checkpoint staging directory".into())
 }
 
 fn report(

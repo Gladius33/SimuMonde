@@ -1,13 +1,15 @@
 //! Native persistent simulation clock CLI, not a network server or world driver.
+use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
 use simumonde_core::scheduler_checkpoint::PersistentClock;
 use std::ffi::OsString;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
+const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -49,11 +51,7 @@ fn run(args: &[OsString]) -> Result<String, String> {
         }
         [command, path, key, elapsed] if command == "advance" => {
             let key = key.to_str().ok_or("receipt key must be ASCII")?;
-            let elapsed = elapsed
-                .to_str()
-                .and_then(|value| value.parse::<f64>().ok())
-                .filter(|value| value.is_finite() && *value >= 0.0)
-                .ok_or("elapsed-ms must be a finite nonnegative number")?;
+            let elapsed = parse_elapsed(elapsed.to_str().unwrap_or_default())?;
             let mut clock = PersistentClock::open(Path::new(path))
                 .map_err(|error| format!("cannot open clock: {error:?}"))?;
             match clock
@@ -68,8 +66,111 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 }
             }
         }
+        [command, path] if command == "script" => run_script(Path::new(path), io::stdin().lock()),
         _ => Err(USAGE.to_owned()),
     }
+}
+
+fn parse_elapsed(input: &str) -> Result<f64, &'static str> {
+    input
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite() && *value >= 0.0)
+        .ok_or("elapsed-ms must be a finite nonnegative number")
+}
+
+#[derive(Clone, Copy)]
+enum Mode {
+    Advance,
+    Pause,
+}
+
+struct ScriptRow<'a> {
+    line: usize,
+    mode: Mode,
+    key: &'a str,
+    elapsed_ms: f64,
+}
+
+fn parse_row(line: usize, input: &str) -> Result<Option<ScriptRow<'_>>, String> {
+    let mut fields = input.split_ascii_whitespace();
+    let Some(action) = fields.next() else {
+        return Ok(None);
+    };
+    let (Some(key), Some(elapsed), None) = (fields.next(), fields.next(), fields.next()) else {
+        return Err(format!(
+            "line {line}: expected advance|pause <receipt-key> <elapsed-ms>"
+        ));
+    };
+    let mode = match action {
+        "advance" => Mode::Advance,
+        "pause" => Mode::Pause,
+        _ => return Err(format!("line {line}: expected advance or pause")),
+    };
+    if !(16..=128).contains(&key.len())
+        || !key
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+    {
+        return Err(format!("line {line}: invalid receipt key"));
+    }
+    let elapsed_ms = parse_elapsed(elapsed).map_err(|error| format!("line {line}: {error}"))?;
+    Ok(Some(ScriptRow {
+        line,
+        mode,
+        key,
+        elapsed_ms,
+    }))
+}
+
+// All syntax is checked before opening the clock. On execution failure a
+// successful prefix remains committed: this is not a batch transaction.
+// The bounded row count fits in the receipt window when no other commands
+// interleave, so retrying the same prefix can use the original results.
+fn run_script(path: &Path, input: impl Read) -> Result<String, String> {
+    let mut bytes = Vec::new();
+    input
+        .take((SCRIPT_BYTE_LIMIT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("cannot read script: {error}"))?;
+    if bytes.len() > SCRIPT_BYTE_LIMIT {
+        return Err(format!("script exceeds {SCRIPT_BYTE_LIMIT} bytes"));
+    }
+    let input = std::str::from_utf8(&bytes).map_err(|_| "script must be UTF-8")?;
+    let mut rows = Vec::new();
+    for (offset, line) in input.lines().enumerate() {
+        if let Some(row) = parse_row(offset + 1, line)? {
+            if rows.len() == RECEIPT_LIMIT {
+                return Err(format!("script exceeds {RECEIPT_LIMIT} commands"));
+            }
+            rows.push(row);
+        }
+    }
+    if rows.is_empty() {
+        return Err("script has no commands".to_owned());
+    }
+
+    let mut clock =
+        PersistentClock::open(path).map_err(|error| format!("cannot open clock: {error:?}"))?;
+    let mut output = Vec::with_capacity(rows.len());
+    for (processed, row) in rows.into_iter().enumerate() {
+        let line = row.line;
+        let (mode, result) = match row.mode {
+            Mode::Advance => ("advance", clock.advance(row.key, row.elapsed_ms)),
+            Mode::Pause => ("pause", clock.advance_paused(row.key, row.elapsed_ms)),
+        };
+        let result = result.map_err(|error| format!(
+            "line {line}: {error:?} ({processed} prior commands accepted; successful writes remain committed)"
+        ))?;
+        let (outcome, ticks) = match result {
+            CommandOutcome::Applied(ticks) => ("applied", ticks),
+            CommandOutcome::Replayed(ticks) => ("replayed", ticks),
+        };
+        output.push(format!(
+            r#"{{"line":{line},"mode":"{mode}","outcome":"{outcome}","ticks":{ticks}}}"#
+        ));
+    }
+    Ok(output.join("\n"))
 }
 
 fn status_json(status: SchedulerSnapshot) -> String {

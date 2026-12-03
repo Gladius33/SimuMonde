@@ -25,7 +25,7 @@ M06-03	Socle	validee	Construire un paquet Linux reproductible et jouer les scén
 M06-04	Socle	en_cours	Vérifier migration et récupération autoritaire en cas d’entrées invalides ou d’arrêt brutal ; documenter les limites et le contrat de rendu.	fixtures/reference-test-inventory-v0.4.126.tsv;docs/native-checkpoint-recovery.md
 M07-01	Socle	en_cours	Clore chacun des 320 cas avec une preuve Rust comparable ou un écart explicitement approuvé, sans omission silencieuse.	fixtures/reference-test-inventory-v0.4.126.tsv
 M07-02	Socle	en_cours	Clore les 24 parcours navigateur historiques sur le produit Rust ou par un écart approuvé ; les succès JavaScript ne suffisent pas.	ROADMAP.md;docs/historical-browser-case-map.md
-M07-03	Socle	en_cours	Mesurer temps CPU et RAM sur un scénario composé représentatif et documenter charge, plateforme, tolérances et budget.	https://github.com/Gladius33/SimuMonde/pull/152
+M07-03	Socle	validee	Mesurer temps CPU et RAM sur un scénario composé représentatif et documenter charge, plateforme, tolérances et budget.	docs/SOCLE_MESURE_CENTRAL.md;scripts/measure-foundation-central.py
 M07-04	Socle	a_faire	Clore la qualification du socle : isolation, sécurité défensive, provenance, trois OS, installation, reprise et preuve consolidée.	-
 P01-01	Médical	a_faire	Fixer le périmètre adulte fictif, les entrées/sorties, hypothèses et exclusions, avec choix et droits documentés.	-
 P01-02	Médical	a_faire	Définir un paquet Rust médical sans dépendance de domaine obligatoire et vérifier sa compilation et son exécution seules.	-

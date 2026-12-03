@@ -18,3 +18,26 @@ the target uses that directory instead of Cargo's executables.
 The target needs IPv4 loopback and a local temporary filesystem with hard-link
 support. It uses no external service and does not qualify whole-world state,
 legacy HTTP compatibility, or persistence after sudden power loss.
+
+## Build and verify a local bundle
+
+This packages only the native clock subsystem, not a SimuMonde V1 release.
+Build all three executables and package the resulting, unchanged binaries:
+
+```text
+cargo build --locked --release -p simumonde-core --bins
+python3 scripts/package-native-clock.py --bin-dir target/release --output-dir dist-clock --target x86_64-unknown-linux-gnu
+```
+
+Use the actual compiler target in place of the example. For a build with
+`--target`, pass `target/<target>/release` as the binary directory. The
+packager uses `.exe` names for Windows target labels; it does not inspect
+binary architecture, sign output, or publish anything. It produces an
+uncompressed tar and a separate SHA-256 file. Identical executable bytes
+give identical output on repeated runs; this is not a guarantee that Rust
+builds on different systems produce identical executables.
+
+Verify the archive against the adjacent `.sha256` file before extraction.
+The archive also contains `SHA256SUMS` for the three files under `bin/`.
+Extract into a new directory and set `SIMUMONDE_CLOCK_BIN_DIR` to that
+`bin/` directory before running the release acceptance above.

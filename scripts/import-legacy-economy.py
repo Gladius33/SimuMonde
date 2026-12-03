@@ -93,15 +93,23 @@ def projection(doc):
     return out
 
 
-def continuation(doc, base):
+def continuation(doc, base, *, regional=False):
     count = uint(doc["capacity"], "capacity")
-    if len(doc.get("extraMarketAccounts", [])) != 1:
-        raise ValueError("East seed requires the explicit East market account")
+    if len(doc.get("extraMarketAccounts", [])) != (0 if regional else 1):
+        raise ValueError("regional seed requires Central only; East seed requires explicit East")
+    regional_cursors = None
+    if regional:
+        regional_cursors = sequence(doc["legacyWageCursor"], "legacyWageCursor", 4)
+        if len(regional_cursors) != 4:
+            raise ValueError("legacyWageCursor must contain four cursors")
+        regional_cursors = [uint(x, "legacyWageCursor") for x in regional_cursors]
+        if any(c >= count for c in regional_cursors):
+            raise ValueError("legacyWageCursor outside population")
     saved_time = uint(doc["time"], "time")
     last = uint(doc["lastEconomyAt"], "lastEconomyAt")
     if not 0 <= saved_time - last < 300:
-        raise ValueError("East seed requires a time within one economy period")
-    cursor = uint(doc["eastWageCursor"], "eastWageCursor")
+        raise ValueError("seed requires a time within one economy period")
+    cursor = regional_cursors[3] if regional else uint(doc["eastWageCursor"], "eastWageCursor")
     if cursor >= count:
         raise ValueError("eastWageCursor outside population")
 
@@ -118,8 +126,8 @@ def continuation(doc, base):
                 raise ValueError("invalid or duplicate lifecycle firm")
             seen.add(firm)
             closing.add(firm)
-    if {3, 5} & closing:
-        raise ValueError("East seed does not support liquidating or dissolved markets")
+    if ({1, 2, 3, 5} if regional else {3, 5}) & closing:
+        raise ValueError("seed does not support liquidating or dissolved participant firms")
     overrides = set()
     for pair in sequence(doc["capacityOverrides"], "capacityOverrides", 6):
         if len(sequence(pair, "capacityOverrides row", 2)) != 2:
@@ -128,7 +136,10 @@ def continuation(doc, base):
         if not isinstance(place, str) or not place or place in overrides:
             raise ValueError("invalid or duplicate capacity override")
         overrides.add(place)
-        if uint(limit, "capacity override") == 0 and place in ("market", "market-east"):
+        limit = uint(limit, "capacity override")
+        if regional and place in ("farm", "clinic", "market", "market-east"):
+            raise ValueError("regional seed requires default participant capacities")
+        if not regional and limit == 0 and place in ("market", "market-east"):
             raise ValueError("East seed requires both markets open")
 
     arrays = obj(doc["arrays"], "arrays")
@@ -139,7 +150,7 @@ def continuation(doc, base):
             raise ValueError(f"arrays.{field} length differs from capacity")
         columns.append(column)
 
-    east_remainders = {}
+    selected_remainders = {}
     seen = set()
     for pair in sequence(doc["wageRemainders"], "wageRemainders", 4 * count):
         if len(sequence(pair, "wageRemainders row", 2)) != 2:
@@ -151,8 +162,10 @@ def continuation(doc, base):
                 type(value) not in (int, float) or not 0 < value < 400):
             raise ValueError("invalid or duplicate wage remainder")
         seen.add(key)
-        if firm == 5:
-            east_remainders[slot] = value
+        if firm == (3 if regional else 5):
+            selected_remainders[slot] = value
+        elif regional:
+            raise ValueError("regional seed cannot carry another debtor's work remainder")
 
     out = bytearray(b"SMEV3C01")
     out.extend(struct.pack("<I", len(base)))
@@ -168,9 +181,25 @@ def continuation(doc, base):
             raise ValueError("invalid workSeconds")
         if struct.unpack("<f", struct.pack("<f", seconds))[0] != seconds:
             raise ValueError("workSeconds is not an exact legacy Float32 value")
+        if regional and employer != 3 and seconds != 0:
+            raise ValueError("regional seed cannot carry another debtor's accrued work")
         out.extend(struct.pack("<BBBfd", job, employer, activity, seconds,
-                               east_remainders.get(slot, 0)))
-    return out
+                               selected_remainders.get(slot, 0)))
+    if not regional:
+        return out
+
+    fiscal = [regional_cursors[1], regional_cursors[2]]
+    for key in ("taxDay", "taxRevenue", "publicBudgetDay", "supplyBlockedPeriods"):
+        fiscal.append(uint(doc[key], key))
+    spent = sequence(doc["essentialAidSpent"], "essentialAidSpent", 2)
+    if len(spent) != 2 or any(uint(x, "essentialAidSpent") > 120 for x in spent):
+        raise ValueError("invalid Farm/Clinic aid envelopes")
+    roads = [uint(x, "closedRoads key") for x in sequence(doc["closedRoads"], "closedRoads", 15)]
+    if len(set(roads)) != len(roads) or any(x >= 14 * 14 for x in roads):
+        raise ValueError("invalid or duplicate closed road key")
+    return (b"SMEV3R01" + struct.pack("<I", len(out)) + out
+            + struct.pack("<8QB", *fiscal, *spent, len(roads))
+            + b"".join(struct.pack("<H", key) for key in roads))
 
 
 
@@ -179,13 +208,18 @@ def main():
         description="Read a v3 JSON save and print its validated Rust economy projection; "
                     "not a World migration. The input is never modified.",
         epilog="Build the engine with: cargo build --locked -p simumonde-agents "
-               "--features economy --bin simumonde-legacy-economy-import",
+               "--features economy,navigation --bin simumonde-legacy-economy-import",
     )
     parser.add_argument("save", type=Path, help="legacy JSON (≤16 MiB), or native input for --advance-east")
     parser.add_argument("--engine", type=Path, required=True, help="path to the compiled Rust importer")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--seed-east", type=Path, metavar="NEW", help="create a fresh East native checkpoint")
     modes.add_argument("--advance-east", type=Path, metavar="NEW", help="advance an East checkpoint into a new file")
+    modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
+    modes.add_argument("--advance-regional", type=Path, metavar="NEW", help="advance a joined regional fiscal checkpoint into a new file")
+    parser.add_argument("--fresh-local-counters", action="store_true",
+                        help="required for --seed-regional; historic global wages and sales cannot be split")
+    parser.add_argument("--clinic", choices=("open", "closed"), help="explicit future regional Clinic availability")
     parser.add_argument("--at", type=int, help="integral simulated seconds")
     parser.add_argument("--route", choices=("connected", "blocked"), help="explicit future supplier policy")
     parser.add_argument("--east", choices=("open", "closed"), help="explicit future East availability")
@@ -193,7 +227,15 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
-    if options.advance_east:
+    if bool(options.seed_regional) != options.fresh_local_counters:
+        parser.error("--fresh-local-counters is required only with --seed-regional")
+    if options.advance_regional:
+        if (options.at is None or not 0 <= options.at <= MAX_SAFE or options.clinic is None
+                or options.central != "open" or options.route or options.east or options.close_slot):
+            parser.error("--advance-regional requires --at, --central open and --clinic; routing follows the checkpoint")
+    elif options.clinic is not None:
+        parser.error("--clinic requires --advance-regional")
+    elif options.advance_east:
         if any(value is None for value in advance_options) or not 0 <= options.at <= MAX_SAFE:
             parser.error("--advance-east needs --at, --route, --east and --central")
         if options.close_slot and (options.east != "closed" or
@@ -203,6 +245,11 @@ def main():
         parser.error("future policy options require --advance-east")
     try:
         engine = str(options.engine.resolve())
+        if options.advance_regional:
+            return subprocess.run(
+                [engine, "advance-regional", str(options.save), str(options.advance_regional),
+                 str(options.at), options.central, options.clinic], check=False,
+            ).returncode
         if options.advance_east:
             return subprocess.run(
                 [engine, "advance-east", str(options.save), str(options.advance_east),
@@ -218,6 +265,9 @@ def main():
         if options.seed_east:
             return subprocess.run([engine, "seed-east", str(options.seed_east)],
                                   input=continuation(document, frame), check=False).returncode
+        if options.seed_regional:
+            return subprocess.run([engine, "seed-regional", str(options.seed_regional)],
+                                  input=continuation(document, frame, regional=True), check=False).returncode
         return subprocess.run([engine], input=frame, check=False).returncode
     except (OSError, ValueError, KeyError, RecursionError) as error:
         print(f"legacy economy import: {error}", file=sys.stderr)

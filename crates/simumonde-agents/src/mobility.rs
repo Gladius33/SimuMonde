@@ -17,8 +17,8 @@ pub use scheduled::{
     HouseholdMarketFileError, HouseholdMarketOffer, HouseholdMarketOutlet, HouseholdMarketRow,
     HouseholdTownCapacityReport, HouseholdTownCheckpoint, HouseholdTownError,
     HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
-    HouseholdTownPayrollFileError, HouseholdTownPayrollTick, HouseholdTwoMarketCheckpoint,
-    WorkplaceFileError,
+    HouseholdTownPayrollFileError, HouseholdTownPayrollTick, HouseholdTownWorkTick,
+    HouseholdTwoMarketCheckpoint, HouseholdWorkPeriod, WorkplaceFileError,
 };
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,

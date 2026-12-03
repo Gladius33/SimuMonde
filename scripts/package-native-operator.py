@@ -11,6 +11,7 @@ BINARIES = (
     "simumonde-mobility",
     "simumonde-navigation-http",
     "simumonde-navigation-market",
+    "simumonde-regional-fiscal",
     "simumonde-town",
 )
 
@@ -22,6 +23,7 @@ def package(bin_dir, output_dir, target):
     files.extend([
         ("launch-operator", HERE / "launch-native-operator.sh", 0o755),
         ("QUICKSTART.md", HERE.parent / "docs/native-operator-bundle.md", 0o644),
+        ("REGIONAL-FISCAL.md", HERE.parent / "docs/native-regional-fiscal.md", 0o644),
         ("TOWN.md", HERE.parent / "docs/native-household-town.md", 0o644),
     ])
     write_archive = runpy.run_path(str(HERE / "package-native-clock.py"))["write_archive"]

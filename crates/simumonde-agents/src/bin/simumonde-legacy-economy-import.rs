@@ -2,6 +2,9 @@
 #[cfg(feature = "economy")]
 #[path = "support/legacy_east_continuation.rs"]
 mod east;
+#[cfg(all(feature = "economy", feature = "navigation"))]
+#[path = "support/legacy_regional_continuation.rs"]
+mod regional;
 #[cfg(feature = "economy")]
 fn main() -> std::process::ExitCode {
     if let Err(error) = importer::run() {
@@ -114,6 +117,14 @@ mod importer {
     pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         if !args.is_empty() {
+            if matches!(args[0].to_str(), Some("seed-regional" | "advance-regional")) {
+                #[cfg(feature = "navigation")]
+                return super::regional::run(&args);
+                #[cfg(not(feature = "navigation"))]
+                return Err(
+                    "regional continuation requires navigation in addition to economy".into(),
+                );
+            }
             return super::east::run(&args);
         }
         let bytes = stdin_bytes(MAX_FRAME)?;

@@ -134,8 +134,8 @@ ID and a **new output path**. These are examples only; confirm the
 employers recorded by the original operator before running them:
 
 ```sh
-target/debug/simumonde-town migrate-v1 old-town.bin town-v2.bin 1=farm 2=central-market
-target/debug/simumonde-town paid-migrate-v1 old-paid.bin paid-v2.bin 1=farm 2=none
+target/debug/simumonde-town migrate-v1 old-town.bin town-current.bin 1=farm 2=central-market
+target/debug/simumonde-town paid-migrate-v1 old-paid.bin paid-current.bin 1=farm 2=none
 ```
 
 Allowed labels are `none`, `farm`, `clinic`, `central-market`,
@@ -143,7 +143,7 @@ Allowed labels are `none`, `farm`, `clinic`, `central-market`,
 distinct and every assignment must agree with the saved job and, for
 market jobs, the saved workplace. The source remains unchanged; existing
 destinations, invalid assignments and non-V1 inputs are rejected.
-Continue with the corresponding ordinary or paid commands using the V2
+Continue with the corresponding ordinary or paid commands using the new
 destination. Already-wrapped receipt sessions are not migrated by this
 command. To start receipt tracking after upgrade, use the upgraded paid
 file as a source to create a fresh receipt session.

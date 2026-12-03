@@ -1,7 +1,7 @@
 # SimuMonde native operator bundle (pre-V1, Linux)
 
 This bundle runs the native navigation operator console locally and includes
-the separate offline household-town CLI. It is not
+the separate offline household-town and regional fiscal CLIs. It is not
 the complete historical SimuMonde world, a hosted site, or a V1 release.
 It needs compatible Linux executables, Bash, IPv4 loopback, and a local
 filesystem that supports hard links for no-clobber checkpoint creation.
@@ -63,6 +63,40 @@ file is reopened on each command and is not interchangeable with the
 browser console checkpoint. Keep one writer per town file. See the bundled
 `TOWN.md` for the two-resident scenario, JSON outputs and limits.
 No command-receipt journal or automatic clock is provided by this town CLI.
+
+## Replay-safe paid town and regional fiscal scenarios
+
+The paid town has a paid source and an optional distinct receipt session.
+Neither is the ordinary household-town or navigation-console checkpoint:
+
+```sh
+bin/simumonde-town paid-init paid-source.bin
+bin/simumonde-town paid-capacity paid-source.bin workplace=close central-market=close
+bin/simumonde-town paid-receipt-init paid-session.bin paid-source.bin
+bin/simumonde-town paid-receipt-advance paid-session.bin bundle-town-key-0001 1
+bin/simumonde-town paid-receipt-advance paid-session.bin bundle-town-key-0002 9
+bin/simumonde-town paid-receipt-advance paid-session.bin bundle-town-key-0001 1
+bin/simumonde-town paid-receipt-status paid-session.bin
+```
+
+The old key returns its original result while the live session retains
+the later east-market purchase. A separate bounded regional scenario
+shows public funding and wages at the simulated midnight boundary:
+
+```sh
+bin/simumonde-regional-fiscal init regional-before.bin
+bin/simumonde-regional-fiscal advance regional-before.bin 86399
+bin/simumonde-regional-fiscal split regional-before.bin regional-midnight.bin 86400
+bin/simumonde-regional-fiscal status regional-midnight.bin
+bin/simumonde-regional-fiscal advance regional-midnight.bin 86400
+```
+
+The split leaves the pre-boundary source unchanged; repeating second 86400
+does not pay again. Use fresh filenames for initialization and split, and
+keep the regional checkpoints separate from all town, console and separate
+market files. The offline programs do not feed one another or run the
+whole historical world. See `TOWN.md` and `REGIONAL-FISCAL.md` for scope
+and limits.
 
 ## Build locally
 

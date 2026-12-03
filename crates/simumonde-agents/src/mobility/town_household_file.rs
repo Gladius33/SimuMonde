@@ -13,7 +13,8 @@ use crate::mobility::{HouseholdMarketFileError, HouseholdMarketOutlet, MobilityW
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 
 const LEGACY_MAGIC: &[u8; 8] = b"SMTOWN01";
-const MAGIC: &[u8; 8] = b"SMTOWN02";
+const EMPLOYMENT_MAGIC: &[u8; 8] = b"SMTOWN02";
+const MAGIC: &[u8; 8] = b"SMTOWN03";
 const HEADER_SIZE: usize = MAGIC.len() + 2 + 8;
 const UNASSIGNED: u32 = u32::MAX;
 
@@ -93,13 +94,11 @@ impl MobilityWorld {
     }
 }
 
-fn size(
-    nested: usize,
-    workplaces: usize,
-    employment: bool,
-) -> Result<usize, HouseholdTownFileError> {
+fn size(nested: usize, workplaces: usize, version: u16) -> Result<usize, HouseholdTownFileError> {
     workplaces
-        .checked_mul(size_of::<u32>() + if employment { 5 } else { 0 })
+        .checked_mul(
+            size_of::<u32>() + if version >= 2 { 5 } else { 0 } + if version >= 3 { 4 } else { 0 },
+        )
         .and_then(|n| n.checked_add(HEADER_SIZE))
         .and_then(|n| n.checked_add(nested))
         .filter(|&n| n <= command_checkpoint::STATE_LIMIT)
@@ -114,10 +113,17 @@ pub(super) fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, Househo
         .ok_or(HouseholdTownFileError::Town(
             HouseholdTownError::MissingEmployment,
         ))?;
-    size(0, saved.workplaces.len(), true)?;
+    let work = saved
+        .work_residuals
+        .as_deref()
+        .filter(|rows| rows.len() == saved.workplaces.len())
+        .ok_or(HouseholdTownFileError::Town(
+            HouseholdTownError::WorkResidual(saved.workplaces.len()),
+        ))?;
+    size(0, saved.workplaces.len(), saved.version)?;
     let nested =
         two_market_file::encode(&saved.markets).map_err(HouseholdTownFileError::Markets)?;
-    let len = size(nested.len(), saved.workplaces.len(), true)?;
+    let len = size(nested.len(), saved.workplaces.len(), saved.version)?;
     let mut out = Vec::with_capacity(len);
     out.extend_from_slice(MAGIC);
     out.extend_from_slice(&saved.version.to_le_bytes());
@@ -138,6 +144,9 @@ pub(super) fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, Househo
         out.extend_from_slice(&row.id.to_le_bytes());
         out.push(row.employer);
     }
+    for &seconds in work {
+        out.extend_from_slice(&seconds.to_le_bytes());
+    }
     Ok(out)
 }
 
@@ -150,6 +159,8 @@ pub(super) fn decode(
     use HouseholdTownFileError::{Format, Markets, Town};
     let (mut body, expected) = if let Some(body) = data.strip_prefix(MAGIC) {
         (body, HOUSEHOLD_TOWN_CHECKPOINT_VERSION)
+    } else if let Some(body) = data.strip_prefix(EMPLOYMENT_MAGIC) {
+        (body, 2)
     } else {
         (data.strip_prefix(LEGACY_MAGIC).ok_or(Format)?, 1)
     };
@@ -159,7 +170,7 @@ pub(super) fn decode(
     }
     let nested_len = u32::from_le_bytes(read(&mut body)?) as usize;
     let count = u32::from_le_bytes(read(&mut body)?) as usize;
-    if count != population || data.len() != size(nested_len, count, version != 1)? {
+    if count != population || data.len() != size(nested_len, count, version)? {
         return Err(Format);
     }
     let (nested, mut tail) = body.split_at(nested_len);
@@ -185,12 +196,22 @@ pub(super) fn decode(
         }
         Some(rows)
     };
+    let work_residuals = if version >= 3 {
+        let mut rows = Vec::with_capacity(count);
+        for _ in 0..count {
+            rows.push(f32::from_le_bytes(read(&mut tail)?));
+        }
+        Some(rows)
+    } else {
+        None
+    };
     let markets = two_market_file::decode(nested, places, population, outlets).map_err(Markets)?;
     Ok(HouseholdTownCheckpoint {
         version,
         markets,
         workplaces,
         employment,
+        work_residuals,
     })
 }
 

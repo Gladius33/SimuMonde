@@ -1,27 +1,27 @@
 {
   "projet": "SimuMonde",
-  "iteration": 463,
+  "iteration": 472,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M02-M03-M04-M06-parallel-lots",
+  "rust_candidate": "standalone-rust-backend",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 519,
+  "rust_tests_passed_per_platform": 541,
   "rust_tests_passed_by_platform": {
-    "Linux": 520,
-    "Windows": 519,
-    "macOS": 519
+    "Linux": 542,
+    "Windows": 541,
+    "macOS": 541
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47160019823,
-  "rust_validated_head": "f7fa6567bfd06e462816f16b20054ab253da5c3c",
-  "rust_merge_commit": "98e1b46ed067ba4a71bff54c4322cada6eba10ae",
+  "rust_ci_run": 47166144349,
+  "rust_validated_head": "a1916bb921a0799dec4b8e70ae050ce7297e3893",
+  "rust_merge_commit": "2295bf5f738335593c63ab8fd38b9529e0221d8b",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47160019823; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47166144349; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",

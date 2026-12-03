@@ -3,7 +3,7 @@ use super::{AdvanceError, NavigationSession, NavigationSessionError, decode, enc
 use crate::road::RoadNetwork;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 
-const ROAD_COMMAND: &[u8; 8] = b"SMNRDE01";
+pub(super) const ROAD_COMMAND: &[u8; 8] = b"SMNRDE01";
 const RECEIPT_BYTES: usize = 15;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -84,7 +84,7 @@ impl NavigationSession {
     }
 }
 
-fn read(mut bytes: &[u8]) -> Result<RoadCommandReply, NavigationSessionError> {
+pub(super) fn read(mut bytes: &[u8]) -> Result<RoadCommandReply, NavigationSessionError> {
     if bytes.len() != RECEIPT_BYTES {
         return Err(NavigationSessionError::InvalidState);
     }

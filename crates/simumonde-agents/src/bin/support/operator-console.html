@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uU/4lq8LUfokzO8Ab9TbVJtGrwqRn2ZJlrs8Ns/p/u8='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8b6opVCkzXRceB7HcwRFURan0x1Y3sfo93wsQM8q2Ts='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -54,6 +54,11 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <button id="export-checkpoint" disabled>Télécharger le point de reprise</button>
 </div>
 <p id="message" role="status" aria-live="polite"></p>
+<div class="controls">
+<label>Fichier natif à vérifier <input id="checkpoint-candidate" type="file" accept=".bin,application/octet-stream"></label>
+<button id="preview-checkpoint" disabled>Vérifier sans restaurer</button>
+</div>
+<p id="preview-result" role="status" aria-live="polite">Aucun fichier vérifié.</p>
 </fieldset>
 <fieldset>
 <legend>Réseau routier</legend>
@@ -227,6 +232,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('refresh').disabled = busy;
         node('save').disabled = unavailable;
         node('export-checkpoint').disabled = unavailable;
+        node('preview-checkpoint').disabled = unavailable || !node('checkpoint-candidate').files?.length;
         node('prev').disabled = busy || !page || page.first_id === 1;
         node('next').disabled = busy || !page || page.next_id === null;
         node('retry').hidden = !pending;
@@ -368,6 +374,58 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    const previewLimit = 512 * 1024;
+    function previewCheckpoint() {
+        return run(async () => {
+            const input = node('checkpoint-candidate');
+            const file = input.files?.[0];
+            const output = node('preview-result');
+            if (!file || !status || pending) return;
+            if (file.size === 0 || file.size > previewLimit) {
+                output.textContent = 'Taille refusée (1 octet à 512 Kio). Aucun fichier transmis.';
+                return;
+            }
+            output.textContent = 'Vérification en cours…';
+            try {
+                const response = await fetch('/checkpoint-preview', {
+                    method: 'POST',
+                    mode: 'same-origin',
+                    redirect: 'error',
+                    cache: 'no-store',
+                    headers: {'Content-Type': 'application/vnd.simumonde.checkpoint-preview'},
+                    body: file,
+                    signal: AbortSignal.timeout(6000),
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    const errors = {
+                        invalid_envelope: 'Enveloppe native invalide ou endommagée.',
+                        incompatible_state: 'Configuration ou état natif incompatible avec cette session.',
+                        invalid_receipts: 'Reçus de commandes natifs invalides.',
+                        too_large: 'Ce fichier dépasse 512 Kio.',
+                    };
+                    output.textContent = errors[data.error] ?? 'Vérification refusée (HTTP ' + response.status + ').';
+                    return;
+                }
+                if (typeof data.matches_current !== 'boolean' || !Number.isSafeInteger(data.world_tick)
+                    || !Number.isSafeInteger(data.population) || !Number.isFinite(data.sim_time_s)
+                    || typeof data.paused !== 'boolean' || ![1, 2, 4, 8].includes(data.speed)) {
+                    output.textContent = 'Réponse de vérification invalide.';
+                    return;
+                }
+                const relation = data.matches_current
+                    ? 'Identique à la session active, reçus compris.'
+                    : 'Compatible avec cette configuration, mais différent de la session active.';
+                output.textContent = relation + ' Pas ' + data.world_tick + ', ' + data.population
+                    + ' agents, ' + number.format(data.sim_time_s) + ' s, '
+                    + (data.paused ? 'en pause' : 'en marche') + ', vitesse ×' + data.speed
+                    + '. Aucun état restauré.';
+            } catch {
+                output.textContent = 'Vérification interrompue. Aucun état restauré.';
+            }
+        });
+    }
+
     const observerControl = node('observer-control');
     observerControl.addEventListener('keydown', event => {
         const key = event.key.toLowerCase();
@@ -395,6 +453,11 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     node('apply-speed').addEventListener('click', () => command('/speed', 'speed', node('speed').value));
     node('save').addEventListener('click', () => command('/save', 'save'));
     node('export-checkpoint').addEventListener('click', exportCheckpoint);
+    node('checkpoint-candidate').addEventListener('change', () => {
+        node('preview-result').textContent = 'Fichier sélectionné. Cliquez pour vérifier.';
+        controls();
+    });
+    node('preview-checkpoint').addEventListener('click', previewCheckpoint);
     node('pause').addEventListener('click', () => command('/pause', 'pause'));
     node('resume').addEventListener('click', () => command('/resume', 'pause'));
     node('advance').addEventListener('click', () => command('/advance', 'navigation', 100));

@@ -1,12 +1,20 @@
 //! Shared food waiting age, independent market slots and resident-funded sales.
-use super::{InvalidFrame, PairedMarketFile, RegionalSupplyFileError, StalePeriod, field};
+use super::{
+    InvalidFrame, PairedMarketFile, PairedMarketSnapshot, RegionalSupplyFileError, StalePeriod,
+    field,
+};
 use crate::food_queue::{
     FoodAid, FoodBuyer, FoodFrame, FoodHousehold, FoodQueue, MAX_ACCOUNT_VALUE,
+    fiscal::{FiscalCheckpoint, FiscalLedger},
 };
 use std::collections::BTreeMap;
 
 const MAX_SERVICE_TIME: f64 = 9_007_199_254_740_991.0 / 8.0;
 const WAIT_ROW_BYTES: usize = 4 + 8;
+const PUBLIC_RECORD_BYTES: usize = 6 * 8;
+const DAY: u64 = 86_400;
+const ALLOWANCE: u64 = 120;
+const TREASURY_RESERVE: u64 = 120;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PairedCustomerState {
@@ -15,6 +23,51 @@ pub struct PairedCustomerState {
     hunger: Vec<u8>,
     waiting: BTreeMap<usize, f64>,
     households: Option<Households>,
+    public: Option<PairedPublicAid>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PairedPublicAid {
+    /// Canonical public cash and sequence; not another service treasury.
+    pub fiscal: FiscalCheckpoint,
+    pub budget_day: u64,
+    pub spent: u64,
+}
+
+impl PairedPublicAid {
+    fn valid(self, economy: &PairedMarketSnapshot) -> bool {
+        self.spent <= ALLOWANCE
+            && self.budget_day <= economy.phase.last_period / DAY
+            && FiscalLedger::from_checkpoint(self.fiscal, economy.phase.last_period).is_ok()
+            && self.fiscal.ledger_seq >= economy.markets.iter().map(|m| m.ledger_seq).sum()
+    }
+
+    fn post_sequences(
+        &mut self,
+        before: &PairedMarketSnapshot,
+        after: &PairedMarketSnapshot,
+    ) -> Result<(), RegionalSupplyFileError> {
+        let added = after
+            .markets
+            .iter()
+            .zip(&before.markets)
+            .try_fold(0_u64, |sum, (now, old)| {
+                sum.checked_add(now.ledger_seq.checked_sub(old.ledger_seq)?)
+            })
+            .ok_or(InvalidFrame)?;
+        self.fiscal.ledger_seq = self
+            .fiscal
+            .ledger_seq
+            .checked_add(added)
+            .filter(|&value| value <= MAX_ACCOUNT_VALUE)
+            .ok_or(InvalidFrame)?;
+        Ok(())
+    }
+
+    fn covers(self, need: u32) -> bool {
+        u64::from(need) <= ALLOWANCE - self.spent
+            && u64::from(need) <= self.fiscal.treasury.saturating_sub(TREASURY_RESERVE)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,7 +114,28 @@ impl PairedCustomerState {
         })
     }
 
-    fn valid(&self, population: usize) -> bool {
+    pub fn public_food_aid(&self) -> Option<PairedPublicAid> {
+        self.public
+    }
+
+    pub(super) fn post_economic_period(
+        &mut self,
+        before: &PairedMarketSnapshot,
+        after: &PairedMarketSnapshot,
+    ) -> Result<(), RegionalSupplyFileError> {
+        if let Some(public) = self.public.as_mut() {
+            public.post_sequences(before, after)?;
+            let day = after.phase.last_period / DAY;
+            if day > public.budget_day {
+                public.budget_day = day;
+                public.spent = 0;
+            }
+        }
+        Ok(())
+    }
+
+    fn valid(&self, economy: &PairedMarketSnapshot) -> bool {
+        let population = economy.payroll.wallets.len();
         (0.0..=MAX_SERVICE_TIME).contains(&self.observed_through)
             && self.hunger.len() == population
             && self.hunger.iter().all(|&value| value <= 100)
@@ -73,14 +147,15 @@ impl PairedCustomerState {
                     && households.trust.iter().all(|&value| value <= 100)
                     && households.transferred <= MAX_ACCOUNT_VALUE
             })
+            && self.public.is_none_or(|public| public.valid(economy))
     }
 
     pub(super) fn encode_into(
         &self,
         output: &mut Vec<u8>,
-        population: usize,
+        economy: &PairedMarketSnapshot,
     ) -> Result<(), RegionalSupplyFileError> {
-        if !self.valid(population) {
+        if !self.valid(economy) {
             return Err(InvalidFrame);
         }
         output.extend_from_slice(&self.observed_through.to_le_bytes());
@@ -99,14 +174,28 @@ impl PairedCustomerState {
             output.extend_from_slice(&households.transferred.to_le_bytes());
             output.extend_from_slice(&households.trust);
         }
+        if let Some(public) = self.public {
+            for field in [
+                public.budget_day,
+                public.spent,
+                public.fiscal.assessed_day,
+                public.fiscal.treasury,
+                public.fiscal.revenue,
+                public.fiscal.ledger_seq,
+            ] {
+                output.extend_from_slice(&field.to_le_bytes());
+            }
+        }
         Ok(())
     }
 
     pub(super) fn decode(
         mut data: &[u8],
-        population: usize,
+        economy: &PairedMarketSnapshot,
         with_households: bool,
+        with_public: bool,
     ) -> Result<Self, RegionalSupplyFileError> {
+        let population = economy.payroll.wallets.len();
         let observed_through = f64::from_le_bytes(field(&mut data)?);
         let tick = u64::from_le_bytes(field(&mut data)?);
         let count =
@@ -116,7 +205,10 @@ impl PairedCustomerState {
         } else {
             0
         };
-        if count > population || data.len() != population + count * WAIT_ROW_BYTES + household_len {
+        let public_len = if with_public { PUBLIC_RECORD_BYTES } else { 0 };
+        if count > population
+            || data.len() != population + count * WAIT_ROW_BYTES + household_len + public_len
+        {
             return Err(InvalidFrame);
         }
         let (hunger, mut entries) = data.split_at(population);
@@ -132,7 +224,25 @@ impl PairedCustomerState {
         let households = if with_households {
             Some(Households {
                 transferred: u64::from_le_bytes(field(&mut entries)?),
-                trust: entries.to_vec(),
+                trust: {
+                    let (trust, rest) = entries.split_at(population / 2);
+                    entries = rest;
+                    trust.to_vec()
+                },
+            })
+        } else {
+            None
+        };
+        let public = if with_public {
+            Some(PairedPublicAid {
+                budget_day: u64::from_le_bytes(field(&mut entries)?),
+                spent: u64::from_le_bytes(field(&mut entries)?),
+                fiscal: FiscalCheckpoint {
+                    assessed_day: u64::from_le_bytes(field(&mut entries)?),
+                    treasury: u64::from_le_bytes(field(&mut entries)?),
+                    revenue: u64::from_le_bytes(field(&mut entries)?),
+                    ledger_seq: u64::from_le_bytes(field(&mut entries)?),
+                },
             })
         } else {
             None
@@ -143,8 +253,9 @@ impl PairedCustomerState {
             hunger: hunger.to_vec(),
             waiting,
             households,
+            public,
         };
-        if !state.valid(population) {
+        if !state.valid(economy) {
             return Err(InvalidFrame);
         }
         Ok(state)
@@ -176,7 +287,7 @@ impl PairedMarketFile {
 
     /// Attach local-wallet service once; an existing FIFO is never reset.
     /// Resident-funded household assistance is an independent opt-in;
-    /// neither mode offers public subsidy.
+    /// public subsidy is absent until its fiscal owner is transferred.
     pub fn attach_customers(
         &mut self,
         through_tick: u64,
@@ -194,6 +305,7 @@ impl PairedMarketFile {
                 hunger: hunger.to_vec(),
                 waiting: BTreeMap::new(),
                 households: None,
+                public: None,
             }),
         )
     }
@@ -212,6 +324,30 @@ impl PairedMarketFile {
         customers.households = Some(Households {
             trust: trust.to_vec(),
             transferred: 0,
+        });
+        self.commit_all(self.state.clone(), Some(customers))
+    }
+
+    /// Transfer the single fiscal owner into the paired checkpoint. The
+    /// previous caller must stop posting against that treasury or making
+    /// independent copies. This scope posts only paired activity; it does
+    /// not create public cash, tax, run external expenses or rescue firms.
+    /// An absent historical day starts on the current paired fiscal day
+    /// without clearing the supplied spent allowance.
+    pub fn attach_public_food_aid(
+        &mut self,
+        fiscal: FiscalLedger,
+        budget_day: Option<u64>,
+        spent: u64,
+    ) -> Result<(), RegionalSupplyFileError> {
+        let mut customers = self.customers.clone().ok_or(InvalidFrame)?;
+        if customers.public.is_some() {
+            return Err(InvalidFrame);
+        }
+        customers.public = Some(PairedPublicAid {
+            fiscal: fiscal.checkpoint(),
+            budget_day: budget_day.unwrap_or(self.state.phase.last_period / DAY),
+            spent,
         });
         self.commit_all(self.state.clone(), Some(customers))
     }
@@ -255,10 +391,13 @@ impl PairedMarketFile {
                         .partner(slot, &next.payroll.wallets)
                         .filter(|pair| pair.trust >= 30)
                         .map_or(0, |pair| u32::from(pair.partner_wallet));
-                if open
-                    && customers.hunger[slot] >= 50
-                    && available >= u32::from(next.markets[branch].price)
-                {
+                let market = next.markets[branch];
+                let need = u32::from(market.price).saturating_sub(available);
+                let access = need == 0
+                    || (market.stock != 0
+                        && customers.hunger[slot] >= 90
+                        && customers.public.is_some_and(|public| public.covers(need)));
+                if open && customers.hunger[slot] >= 50 && access {
                     eligible[branch].push(slot);
                     *found = 2;
                 }
@@ -275,11 +414,11 @@ impl PairedMarketFile {
         };
         // Same order as the archived service path. Each market gets its own
         // throughput, but both see the sole published set of wallets.
-        // A zero treasury and exhausted allowance expressly disable public
-        // aid. This report counter still records actual resident assistance.
+        // A transient transaction view is discarded unless the sole
+        // fiscal/wallet/stock/FIFO replacement commits together.
         let mut posting = FoodAid {
-            treasury: 0,
-            spent: 120,
+            treasury: customers.public.map_or(0, |public| public.fiscal.treasury),
+            spent: customers.public.map_or(ALLOWANCE, |public| public.spent),
             household_transfers: customers.household_transferred().unwrap_or_default(),
         };
         for branch in [1, 0] {
@@ -329,6 +468,11 @@ impl PairedMarketFile {
             .count();
         if let Some(funding) = customers.households.as_mut() {
             funding.transferred = posting.household_transfers;
+        }
+        if let Some(public) = customers.public.as_mut() {
+            public.post_sequences(&self.state, &next)?;
+            public.fiscal.treasury = posting.treasury;
+            public.spent = posting.spent;
         }
         customers.waiting = next_waits;
         customers.tick = input.tick;

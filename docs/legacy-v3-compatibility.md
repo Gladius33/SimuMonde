@@ -19,7 +19,7 @@ operations. `--seed-regional-town NEW` is a separate, no-clobber action.
 The single JSON diagnostic uses schema `simumonde-legacy-compat-v1`. Its status
 is `compatible` (exit 0), `incompatible` (exit 2, first failing stage and
 bounded reason), or `unavailable` (exit 2 for source access or engine failure).
-Stages are `source`, `json`, `economic_projection`, `joined_projection`,
+Stages are `source`, `journal_validation`, `json`, `economic_projection`, `joined_projection`,
 and `native_validation`. The capability labels describe the target, not fields
 accepted from an incompatible input. Invalid command-line usage follows normal
 CLI error reporting. The untrusted input is bounded to 16 MiB.
@@ -175,3 +175,53 @@ entrant at a full market, clears it on administrative closure, and converts
 work into a Central wage claim. The native run verifies closed capacity,
 zero queue grants or sales, no freight, and settlement of that claim once
 across a process restart.
+
+## Historical base plus journal
+
+A historical base JSON is not necessarily the latest saved state. Legacy JSON
+operations now refuse a base with a nearby `.journal` unless the exact sibling
+is explicitly included in the joined Central mode. An existing `.compact`
+intent is always refused. Do not copy just the base to hide its companion or
+move/repair the original archive with this tool.
+
+On frozen local inputs from the stopped v0.4.126 backend, use:
+
+```sh
+python3 scripts/import-legacy-economy.py state.json \
+  --legacy-journal state.json.journal \
+  --engine target/debug/simumonde-legacy-economy-import \
+  --check-regional-town --known-layout v0.4.126-central --fresh-local-counters
+```
+
+For final publication into an unused native path, replace
+`--check-regional-town` with `--seed-regional-town imported.sim`. Replay is
+in memory only, followed by the same typed Central validation. Neither run
+edits, repairs, truncates or promotes any historical file. The diagnostic
+includes `journal_records` once the selected chain is verified. Standalone
+base copies without sidecars remain supported, but this tool cannot prove
+that a detached copy includes all the original sidecars.
+
+Explicit journal replay uses **Node.js 24** in addition to Python and the
+native validator. The repo's bounded data-only decoder uses the exact archived
+JavaScript JSON serialization for SHA-256 predecessor/digest and sequence
+checks; those checks detect inconsistent records, **not authenticity**.
+It does not load or execute archived code from your files. Inputs have a
+16 MiB limit each, at most 63 complete journal records, and the same v3
+resident population and known columns throughout. Both bounded full columns
+and ascending sparse indices are supported. A truncated line, duplicate key,
+wrong chain, unsupported field, active writer or pending compaction fails
+closed. No `.compact` repair or rollback is attempted.
+
+Use frozen regular files, not symlinks. When an archived save's normal
+`.lock` marker exists, systems with advisory `flock` verify and hold a
+nonblocking shared lock during capture. An active writer is refused; a marker
+left by a clean exit is not itself a writer. Where this advisory lock cannot
+be checked, use fresh frozen copies of **both** base and journal taken after
+the historical service stops and compaction is resolved. No check can make
+an uncooperative concurrent filesystem writer trustworthy.
+
+To reproduce the test with the private SHA-verified archive and both built
+native CLIs, use the same archive/binary test command as above with
+`-p test_import_legacy_journal.py`. The real historical producer writes a
+base and sparse/full records; replay produces native bytes identical to a
+direct live serializer snapshot, including after process restart.

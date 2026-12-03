@@ -264,6 +264,36 @@ try {
     assert.deepEqual(await (await fetch(fork.base + '/pause')).json(), initialClock);
     assert.deepEqual(await observerStatus(fork), movedObserver);
     assert.deepEqual(await roadStatus(fork), await roadStatus(server));
+    const earlierCandidate = join(root, 'older-candidate.bin');
+    const corruptCandidate = join(root, 'corrupt-candidate.bin');
+    const alternateCandidate = join(root, 'alternate-candidate.bin');
+    const corrupt = Buffer.from(savedBytes);
+    corrupt[corrupt.length - 1] ^= 0x80;
+    await writeFile(earlierCandidate, beforeSave);
+    await writeFile(corruptCandidate, corrupt);
+    execFileSync(executable('simumonde-mobility'),
+        ['session-init', alternateCandidate, '--population', '4'], {timeout: 8000, stdio: 'ignore'});
+    const {root: dom} = await cdp('DOM.getDocument', {});
+    const {nodeId: fileInput} = await cdp('DOM.querySelector', {
+        nodeId: dom.nodeId, selector: '#checkpoint-candidate',
+    });
+    for (const [file, expected] of [
+        [exportedPath, 'Identique à la session active, reçus compris. Pas 1, 250 agents'],
+        [earlierCandidate, 'Compatible avec cette configuration, mais différent de la session active.'],
+        [corruptCandidate, 'Enveloppe native invalide ou endommagée.'],
+        [alternateCandidate, 'Configuration ou état natif incompatible avec cette session.'],
+    ]) {
+        await cdp('DOM.setFileInputFiles', {nodeId: fileInput, files: [file]});
+        await expect(text('preview-result') + ".includes('Fichier sélectionné') && !"
+            + element('preview-checkpoint') + '.disabled', 'real browser file selection');
+        await click('preview-checkpoint');
+        await expect(text('preview-result') + '.includes(' + JSON.stringify(expected) + ') && !'
+            + element('preview-checkpoint') + '.disabled', 'read-only preview response');
+        assert.deepEqual(await readFile(path), savedBytes, 'preview does not change the active checkpoint');
+        assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
+        assert.deepEqual(await observerStatus(server), movedObserver);
+    }
+
     // Replacing the committed publication with its older *same model* file
     // must not allow the browser to retrieve a stale receipt window.
     await writeFile(path, beforeSave);
@@ -313,7 +343,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, engineTiming: lastTiming}));
 } finally {
     await stop();
 }

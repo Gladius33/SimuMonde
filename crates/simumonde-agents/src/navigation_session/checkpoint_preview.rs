@@ -1,0 +1,152 @@
+//! Read-only typed validation of a candidate supplied by the local operator.
+
+use super::{
+    MAGIC, MAX_ELAPSED_MS, NavigationSession, NavigationSpeed, PAUSE_COMMAND, SAVE_COMMAND,
+    SPEED_COMMAND, WEATHER_COMMAND, decode, field, parse_reply, read_weather,
+};
+use crate::road::ROAD_EDGES;
+use simumonde_core::command_checkpoint::{self, CommandCheckpoint};
+
+/// This transport intentionally leaves large files to the native offline tools.
+pub const MAX_PREVIEW_BYTES: usize = 512 * 1024;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NavigationCheckpointPreviewError {
+    TooLarge,
+    Envelope,
+    IncompatibleState,
+    Receipts,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NavigationCheckpointPreview {
+    pub matches_current: bool,
+    pub world_tick: u64,
+    pub sim_time_s: f64,
+    pub population: u16,
+    pub paused: bool,
+    pub speed: NavigationSpeed,
+}
+
+impl NavigationSession {
+    /// Check a candidate against the running owner's native setup without
+    /// assuming that matching seed/layout proves provenance. A compatible
+    /// candidate can describe a different time or receipt window. Never
+    /// restore, write or accept it as authoritative here.
+    pub fn preview_checkpoint(
+        &self,
+        bytes: &[u8],
+    ) -> Result<NavigationCheckpointPreview, NavigationCheckpointPreviewError> {
+        use NavigationCheckpointPreviewError::{Envelope, IncompatibleState, Receipts, TooLarge};
+        if bytes.len() > MAX_PREVIEW_BYTES {
+            return Err(TooLarge);
+        }
+        let candidate = command_checkpoint::decode_v2(bytes).map_err(|_| Envelope)?;
+        let (world, _, controls) =
+            decode(&self.setup, &candidate.state).map_err(|_| IncompatibleState)?;
+        let tick = world.tick();
+        if !valid_receipts(&candidate, tick, self.setup.population) {
+            return Err(Receipts);
+        }
+        Ok(NavigationCheckpointPreview {
+            matches_current: self
+                .session
+                .matches_checkpoint(&candidate)
+                .map_err(|_| Receipts)?,
+            world_tick: tick,
+            sim_time_s: world.time(),
+            population: self.setup.population,
+            paused: controls.paused,
+            speed: controls.speed,
+        })
+    }
+}
+
+/// A valid envelope can still carry foreign receipt kinds or impossible
+/// replies. Check recognizable request payloads and native response shapes
+/// in insertion order. This does not re-execute history or authenticate it.
+fn valid_receipts(candidate: &CommandCheckpoint, tick: u64, population: u16) -> bool {
+    let mut previous_tick = 0;
+    for row in candidate.receipts.snapshot() {
+        let (kind, args) = row
+            .digest
+            .split_first_chunk::<8>()
+            .expect("fixed command digest");
+        let response = row.response.as_slice();
+        let zero_suffix = |start| args[start..].iter().all(|&b| b == 0);
+        let reply_tick = match kind {
+            MAGIC if zero_suffix(2) => {
+                let elapsed = u16::from_le_bytes([args[0], args[1]]);
+                let Ok(reply) = parse_reply(response) else {
+                    return false;
+                };
+                if elapsed > MAX_ELAPSED_MS
+                    || reply.ticks > 4
+                    || u64::from(reply.ticks) > reply.world_tick
+                {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
+            SPEED_COMMAND
+                if zero_suffix(1)
+                    && NavigationSpeed::from_multiplier(args[0]).is_some()
+                    && response == [args[0]] =>
+            {
+                None
+            }
+            PAUSE_COMMAND if zero_suffix(1) && args[0] <= 1 && response == [args[0]] => None,
+            WEATHER_COMMAND
+                if zero_suffix(1) && read_weather(args[0]).is_ok() && response == [args[0]] =>
+            {
+                None
+            }
+            SAVE_COMMAND if zero_suffix(0) => {
+                let Ok(bytes) = <[u8; 8]>::try_from(response) else {
+                    return false;
+                };
+                Some(u64::from_le_bytes(bytes))
+            }
+            super::road_command::ROAD_COMMAND if zero_suffix(3) => {
+                let Ok(reply) = super::road_command::read(response) else {
+                    return false;
+                };
+                if !ROAD_EDGES.contains(&reply.endpoints)
+                    || (args[0], args[1], args[2])
+                        != (reply.endpoints.0, reply.endpoints.1, u8::from(reply.closed))
+                    || reply.replanned > u32::from(population)
+                    || (!reply.changed && reply.replanned != 0)
+                {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
+            super::observer_command::OBSERVER_COMMAND if zero_suffix(1) => {
+                let mut response = response;
+                let (Ok(raw_tick), Ok(x), Ok(y)) = (
+                    field(&mut response),
+                    field(&mut response),
+                    field(&mut response),
+                ) else {
+                    return false;
+                };
+                if !(1..=4).contains(&args[0])
+                    || !response.is_empty()
+                    || !(0.0..=2400.0).contains(&f64::from_le_bytes(x))
+                    || !(0.0..=1600.0).contains(&f64::from_le_bytes(y))
+                {
+                    return false;
+                }
+                Some(u64::from_le_bytes(raw_tick))
+            }
+            _ => return false,
+        };
+        if let Some(reply_tick) = reply_tick {
+            if !(previous_tick..=tick).contains(&reply_tick) {
+                return false;
+            }
+            previous_tick = reply_tick;
+        }
+    }
+    true
+}

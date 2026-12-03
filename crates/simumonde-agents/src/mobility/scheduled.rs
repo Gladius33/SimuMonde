@@ -21,6 +21,15 @@ pub use visit_checkpoint::{
     HouseholdVisitFileError, HouseholdVisitRow,
 };
 
+#[cfg(feature = "legacy-full")]
+#[path = "market_visit_checkpoint.rs"]
+mod market_visit_checkpoint;
+#[cfg(feature = "legacy-full")]
+pub use market_visit_checkpoint::{
+    HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HouseholdMarketCheckpoint, HouseholdMarketCheckpointError,
+    HouseholdMarketRow,
+};
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;
@@ -1140,6 +1149,11 @@ mod household_food_queue_tests {
                 household_transfers: 0,
             };
 
+            let mut resumed =
+                MobilityWorld::new(2, 99, RoadNetwork::default(), &[(rectangle, 5)]).unwrap();
+            let mut resumed_queue = FoodQueue::default();
+            let mut resumed_market = market;
+            let mut resumed_aid = aid;
             for (index, (&dt, row)) in deltas
                 .iter()
                 .zip(fixture.lines().filter(|row| row.starts_with(mode)))
@@ -1193,6 +1207,71 @@ mod household_food_queue_tests {
                     _ => vec![],
                 };
                 assert_eq!(report.served, served);
+                if index == 0 {
+                    let saved = world
+                        .household_market_checkpoint(&HouseholdFoodService {
+                            building: 0,
+                            queue: &mut queue,
+                            market: &mut market,
+                            aid: &mut aid,
+                        })
+                        .unwrap();
+                    let before_wallet = resumed.mobility.population().wallet().to_vec();
+                    let mut malformed = saved.clone();
+                    malformed.waiting[0].1 = saved.visits.captured_time + 1.0;
+                    assert_eq!(
+                        resumed.restore_household_market_checkpoint(
+                            HouseholdFoodService {
+                                building: 0,
+                                queue: &mut resumed_queue,
+                                market: &mut resumed_market,
+                                aid: &mut resumed_aid
+                            },
+                            &malformed
+                        ),
+                        Err(HouseholdMarketCheckpointError::Waiting)
+                    );
+                    assert_eq!(resumed.tick(), 0);
+                    assert_eq!(resumed.mobility.population().wallet(), before_wallet);
+                    assert_eq!(resumed_market.stock, 1);
+                    assert!(resumed_queue.waiting().is_empty());
+                    resumed
+                        .restore_household_market_checkpoint(
+                            HouseholdFoodService {
+                                building: 0,
+                                queue: &mut resumed_queue,
+                                market: &mut resumed_market,
+                                aid: &mut resumed_aid,
+                            },
+                            &saved,
+                        )
+                        .unwrap();
+                    assert_eq!(resumed_queue.waiting(), queue.waiting());
+                } else {
+                    let (resumed_tick, resumed_report) = resumed
+                        .step_with_household_food_queue(
+                            dt,
+                            1.0,
+                            &[frame; 2],
+                            HouseholdFoodService {
+                                building: 0,
+                                queue: &mut resumed_queue,
+                                market: &mut resumed_market,
+                                aid: &mut resumed_aid,
+                            },
+                        )
+                        .unwrap();
+                    assert_eq!(resumed_tick, tick);
+                    assert_eq!(resumed_report, report);
+                    assert_eq!(resumed_queue.waiting(), queue.waiting());
+                    assert_eq!((resumed_market, resumed_aid), (market, aid));
+                    let restored = resumed.mobility.population();
+                    let original = world.mobility.population();
+                    assert_eq!(restored.wallet(), original.wallet());
+                    assert_eq!(restored.household_trust(), original.household_trust());
+                    assert_eq!(restored.x(), original.x());
+                    assert_eq!(restored.hunger(), original.hunger());
+                }
             }
             market.stock = 1;
             let unchanged = (market, aid, world.tick());

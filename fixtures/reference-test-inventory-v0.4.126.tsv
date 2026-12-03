@@ -196,7 +196,7 @@ id	status	evidence	title
 195	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#restored_index_is_updated_by_settlement_without_mixing_debtors	claim index rebuilt on restore and updated by settlement
 196	partial	crates/simumonde-agents/tests/reference_payroll_index.rs#moving_an_employee_moves_the_provision_not_the_debt	payroll snapshot counts current workers and former worker claims
 197	partial	crates/simumonde-agents/tests/reference_market_staff.rs#historical_closed_east_market_releases_only_idle_staff_and_retains_debt	closed market releases idle workers only and retains claims
-198	partial	crates/simumonde-agents/tests/reference_market_staff.rs#one_bounded_staffing_step_has_the_reference_cycle_worker_count	economic cycle releases one worker from closed east market
+198	partial	crates/simumonde-agents/tests/reference_market_staff.rs#one_bounded_staffing_step_has_the_reference_cycle_worker_count;crates/simumonde-agents/tests/reference_market_staff_cycle.rs#elapsed_closed_market_staffing_matches_reference_cycle_observations	economic cycle releases one worker from closed east market
 199	partial	crates/simumonde-agents/tests/reference_market_procurement.rs#east_market_uses_only_its_own_reserve_without_touching_a_disconnected_supplier	east procurement protects payroll and retains actual cash
 200	unassessed	-	reserve includes former workers claims and survives restoration
 201	unassessed	-	SIGKILL persistance : journal-synced

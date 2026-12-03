@@ -902,6 +902,50 @@ pub enum MarketBranch {
     East,
 }
 
+impl MarketBranch {
+    fn firm(self) -> crate::wage::Firm {
+        match self {
+            Self::Central => crate::wage::Firm::Market,
+            Self::East => crate::wage::Firm::EastMarket,
+        }
+    }
+}
+
+/// A market account's slot and historical identity for this procurement batch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PayrollRestockRequest {
+    pub market: usize,
+    pub branch: MarketBranch,
+    pub open: bool,
+    pub connected: bool,
+}
+
+/// Use each market's derived reserve against a shared supplier. A branch and
+/// an account slot may each appear at most once, even when closed. Requests
+/// allocate stock in input order; an invalid batch leaves all accounts intact.
+pub fn restock_batch_from_payroll(
+    markets: &mut [FoodMarket],
+    supplier: &mut WholesaleSupplier,
+    payroll: &crate::wage::claim_index::PayrollReserves,
+    requests: &[PayrollRestockRequest],
+) -> Result<Vec<RestockReport>, FoodError> {
+    if requests.len() > 2
+        || matches!(requests, [a, b] if a.branch == b.branch || a.market == b.market)
+    {
+        return Err(FoodError);
+    }
+    let requests: Vec<_> = requests
+        .iter()
+        .map(|r| RestockRequest {
+            market: r.market,
+            reserve: payroll.for_firm(r.branch.firm()).reserve,
+            open: r.open,
+            connected: r.connected,
+        })
+        .collect();
+    restock_batch(markets, supplier, &requests)
+}
+
 impl FoodMarket {
     /// Spend only the cash above this market's derived payroll reserve.
     /// The caller owns market identities; the provision is calculated from
@@ -914,11 +958,11 @@ impl FoodMarket {
         open: bool,
         connected: bool,
     ) -> Result<RestockReport, FoodError> {
-        use crate::wage::Firm;
-        let firm = match branch {
-            MarketBranch::Central => Firm::Market,
-            MarketBranch::East => Firm::EastMarket,
-        };
-        self.restock(supplier, payroll.for_firm(firm).reserve, open, connected)
+        self.restock(
+            supplier,
+            payroll.for_firm(branch.firm()).reserve,
+            open,
+            connected,
+        )
     }
 }

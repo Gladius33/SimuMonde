@@ -84,3 +84,97 @@ fn east_market_uses_only_its_own_reserve_without_touching_a_disconnected_supplie
     assert_eq!(market.cash + supplier.cash, 20);
     assert_eq!(claims.total(Firm::EastMarket), 4);
 }
+
+#[test]
+fn shared_stock_is_allocated_in_input_order_above_each_payroll_reserve() {
+    use simumonde_agents::food_queue::{PayrollRestockRequest, restock_batch_from_payroll};
+
+    let mut claims = ClaimIndex::new(2).unwrap();
+    claims.set(Firm::Market, 0, 4).unwrap();
+    claims.set(Firm::EastMarket, 1, 7).unwrap();
+    let payroll = claims
+        .reserves(&[Some(Firm::Market), Some(Firm::EastMarket)])
+        .unwrap();
+    // Account slots are deliberately opposite to the typed branch ordering.
+    let central = PayrollRestockRequest {
+        market: 1,
+        branch: MarketBranch::Central,
+        open: true,
+        connected: true,
+    };
+    let east = PayrollRestockRequest {
+        market: 0,
+        branch: MarketBranch::East,
+        ..central
+    };
+    for (requests, expected, final_cash) in [
+        ([central, east], [10, 2], [18, 10]),
+        ([east, central], [7, 5], [13, 15]),
+    ] {
+        let mut markets = [market(), market()];
+        let mut supplier = WholesaleSupplier { stock: 12, cash: 3 };
+        let reports =
+            restock_batch_from_payroll(&mut markets, &mut supplier, &payroll, &requests).unwrap();
+        assert_eq!(
+            reports.iter().map(|r| r.quantity).collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(markets.map(|m| m.cash), final_cash);
+        assert_eq!(markets.map(|m| m.ledger_seq), [1, 1]);
+        assert_eq!(supplier, WholesaleSupplier { stock: 0, cash: 15 });
+        assert_eq!(
+            markets.iter().map(|m| m.cash).sum::<u64>() + supplier.cash,
+            43
+        );
+        assert_eq!(
+            markets.iter().map(|m| m.stock).sum::<u64>() + supplier.stock,
+            32
+        );
+    }
+    assert_eq!(claims.total(Firm::Market), 4);
+    assert_eq!(claims.total(Firm::EastMarket), 7);
+}
+
+#[test]
+fn invalid_payroll_batches_never_publish_the_first_purchase() {
+    use simumonde_agents::food_queue::{
+        FoodError, PayrollRestockRequest, restock_batch_from_payroll,
+    };
+
+    let payroll = ClaimIndex::new(1).unwrap().reserves(&[None]).unwrap();
+    let central = PayrollRestockRequest {
+        market: 0,
+        branch: MarketBranch::Central,
+        open: true,
+        connected: true,
+    };
+    let invalid_later = [
+        PayrollRestockRequest {
+            market: 1,
+            open: false,
+            ..central
+        },
+        PayrollRestockRequest {
+            branch: MarketBranch::East,
+            ..central
+        },
+        PayrollRestockRequest {
+            market: 2,
+            branch: MarketBranch::East,
+            ..central
+        },
+    ];
+    let mut markets = [market(), market()];
+    let mut supplier = WholesaleSupplier {
+        stock: 100,
+        cash: 0,
+    };
+    let before = (markets, supplier);
+    for invalid in invalid_later {
+        assert_eq!(
+            restock_batch_from_payroll(&mut markets, &mut supplier, &payroll, &[central, invalid]),
+            Err(FoodError)
+        );
+        assert_eq!((markets, supplier), before);
+    }
+}

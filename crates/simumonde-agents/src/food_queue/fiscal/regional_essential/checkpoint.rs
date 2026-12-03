@@ -83,6 +83,12 @@ impl RegionalEssentialFile {
     /// Save a single checksummed record using the ordinary atomic container.
     /// This does not claim power-loss guarantees or authenticate the save.
     pub fn save_file(&self, path: &Path) -> Result<(), FiscalFileError> {
+        let frame = self.state_bytes()?;
+        command_checkpoint::save(path, &frame, &CommandReceipts::default())?;
+        Ok(())
+    }
+
+    pub(crate) fn state_bytes(&self) -> Result<Vec<u8>, FiscalFileError> {
         let saved = self.checkpoint();
         validate(&saved)?;
         let market = self.market.period_state_bytes()?;
@@ -92,8 +98,7 @@ impl RegionalEssentialFile {
         frame.extend_from_slice(&market_len.to_le_bytes());
         frame.extend_from_slice(&market);
         put_tail(&mut frame, &saved);
-        command_checkpoint::save(path, &frame, &CommandReceipts::default())?;
-        Ok(())
+        Ok(frame)
     }
 
     pub fn open_file(path: &Path) -> Result<Self, FiscalFileError> {
@@ -101,7 +106,11 @@ impl RegionalEssentialFile {
         if !file.receipts.is_empty() {
             return Err(FiscalFileError::UnexpectedReceipts);
         }
-        let mut bytes = file.state.strip_prefix(MAGIC).ok_or(FoodError)?;
+        Self::from_state_bytes(&file.state)
+    }
+
+    pub(crate) fn from_state_bytes(data: &[u8]) -> Result<Self, FiscalFileError> {
+        let mut bytes = data.strip_prefix(MAGIC).ok_or(FoodError)?;
         let size = usize::try_from(u32::from_le_bytes(take(&mut bytes)?)).map_err(|_| FoodError)?;
         let (market, tail) = bytes.split_at_checked(size).ok_or(FoodError)?;
         let market = MarketPeriodRuntime::from_period_state_bytes(market)?.checkpoint();

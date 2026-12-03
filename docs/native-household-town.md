@@ -178,3 +178,35 @@ The owner rejects invalid roles and attempts to change an active worker or
 discard accrued work. This is a fixed-scenario administrative operation,
 not an automatic hiring market. It does not pay, update payroll receipts or
 open the distinct paid/receipt-mode files.
+
+## Earned work and later wages
+
+The paid-worker fixture is a **separate** checkpoint from the ordinary
+town, pre-existing-claim paid town and receipt session. It starts with a
+hired resident just outside the farm workplace, two units of farm cash,
+and no indexed debts or resident cash:
+
+```sh
+target/debug/simumonde-town paid-worker-init earned-work.bin
+for n in 64 64 64 29; do
+  target/debug/simumonde-town paid-worker-advance earned-work.bin "$n" || break
+done
+target/debug/simumonde-town paid-worker-status earned-work.bin
+target/debug/simumonde-town paid-worker-advance earned-work.bin 1
+target/debug/simumonde-town paid-worker-advance earned-work.bin 1
+```
+
+Each step takes 0.5 input seconds (six simulated seconds at ×1).
+The resident first travels to work, then accrues residual work time on
+site. At tick 222 completed work posts a farm debt of three units, with
+no payment that step. Tick 223 settles two units from the available farm
+cash into the worker's wallet, leaving one owed. The `worker` object shows
+the worker's stable ID, employer, destination, residual seconds and
+remaining farm debt, and `payroll` shows actual cash and wages paid.
+The amounts are simulation units, not real currency.
+
+Each advance validates 1–64 steps before publishing the one updated
+checkpoint. Status does not rewrite it. This fixed scenario does not
+supply an operator treasury or automatically refill employer cash.
+It does not accept ordinary, paid or receipt-session files, and it has
+no command receipt journal of its own.

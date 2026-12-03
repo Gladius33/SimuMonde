@@ -1,4 +1,6 @@
 //! A single Central market across actual regional and household ticks.
+#[path = "regional_economy/road_edits.rs"]
+mod road_edits;
 use super::{
     DecisionFrame, HouseholdFoodService, MobilityTick, MobilityWorld, ScheduleError,
     household_food_access,
@@ -12,6 +14,10 @@ use crate::{
     },
     wage::Firm,
 };
+
+#[path = "regional_household_file.rs"]
+mod file;
+pub use file::RegionalHouseholdFileError;
 
 const MAX_SAFE: u64 = 9_007_199_254_740_991;
 
@@ -292,7 +298,7 @@ mod tests {
         width: 190.0,
         height: 120.0,
     };
-    const FRAME: DecisionFrame = DecisionFrame {
+    pub(super) const FRAME: DecisionFrame = DecisionFrame {
         places: DecisionPlaces {
             workplace: None,
             clinic: None,
@@ -329,7 +335,11 @@ mod tests {
         }
     }
 
-    fn fixture() -> (MobilityWorld, RegionalHouseholdLink) {
+    pub(super) fn fixture() -> (MobilityWorld, RegionalHouseholdLink) {
+        fixture_at([900.0, 960.0])
+    }
+
+    pub(super) fn fixture_at(other: [f32; 2]) -> (MobilityWorld, RegionalHouseholdLink) {
         let map = RoadNetwork::default();
         let geometry = Rectangle {
             x: CENTRAL.x,
@@ -338,8 +348,8 @@ mod tests {
             height: CENTRAL.height,
         };
         let mut p = LegacyPopulation::new(2, 1).unwrap();
-        p.x.copy_from_slice(&[846.0, 900.0]);
-        p.y.copy_from_slice(&[900.0, 960.0]);
+        p.x.copy_from_slice(&[846.0, other[0]]);
+        p.y.copy_from_slice(&[900.0, other[1]]);
         p.goal_x.copy_from_slice(&p.x);
         p.goal_y.copy_from_slice(&p.y);
         p.route_count.fill(0);

@@ -294,6 +294,16 @@ impl PairedMarketFile {
         through_time: f64,
         hunger: &[u8],
     ) -> Result<(), RegionalSupplyFileError> {
+        self.attach_customer_state(through_tick, through_time, hunger, BTreeMap::new())
+    }
+
+    pub(in crate::food_queue::regional_supply::paired_period) fn attach_customer_state(
+        &mut self,
+        through_tick: u64,
+        through_time: f64,
+        hunger: &[u8],
+        waiting: BTreeMap<usize, f64>,
+    ) -> Result<(), RegionalSupplyFileError> {
         if self.customers.is_some() || hunger.len() != self.state.payroll.wallets.len() {
             return Err(InvalidFrame);
         }
@@ -303,7 +313,7 @@ impl PairedMarketFile {
                 observed_through: through_time,
                 tick: through_tick,
                 hunger: hunger.to_vec(),
-                waiting: BTreeMap::new(),
+                waiting,
                 households: None,
                 public: None,
             }),

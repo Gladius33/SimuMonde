@@ -29,7 +29,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA";
+        Usage:\n  simumonde-social init FILE meeting|absent\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -65,12 +65,27 @@ mod reduced {
                     .recover_household_visit_file(Path::new(file))
                     .map_err(fail)?;
             }
+            (Some("homes"), [file]) => {
+                world
+                    .recover_household_visit_file(Path::new(file))
+                    .map_err(fail)?;
+                print_homes(&world);
+                return Ok(());
+            }
+            (Some("set-home"), [file, id, x, y]) => {
+                let id = resident_id(id)?;
+                let position = [home_axis(x, 2400.0)?, home_axis(y, 1600.0)?];
+                let path = Path::new(file);
+                world.recover_household_visit_file(path).map_err(fail)?;
+                let previous = world.change_scheduled_home(id, position).map_err(fail)?;
+                if previous != position {
+                    world.save_household_visit_file(path).map_err(fail)?;
+                }
+                print_homes(&world);
+                return Ok(());
+            }
             (Some("adjust-bond"), [file, id, expected, delta]) => {
-                let id = id
-                    .to_str()
-                    .and_then(|value| value.parse::<u32>().ok())
-                    .filter(|&value| value != 0)
-                    .ok_or("RESIDENT_ID must be a positive stable resident ID")?;
+                let id = resident_id(id)?;
                 let expected = expected
                     .to_str()
                     .and_then(|value| value.parse::<u8>().ok())
@@ -160,6 +175,32 @@ mod reduced {
         world
             .restore_household_visit_checkpoint(&seeded)
             .map_err(fail)
+    }
+
+    fn resident_id(value: &OsStr) -> Result<u32, String> {
+        value
+            .to_str()
+            .and_then(|value| value.parse::<u32>().ok())
+            .filter(|&value| value != 0)
+            .ok_or_else(|| "RESIDENT_ID must be a positive stable resident ID".into())
+    }
+
+    fn home_axis(value: &OsStr, limit: f64) -> Result<f32, String> {
+        // Check the entered number before rounding it to a saved f32.
+        value
+            .to_str()
+            .and_then(|value| value.parse::<f64>().ok())
+            .filter(|value| (0.0..=limit).contains(value))
+            .map(|value| if value == 0.0 { 0.0 } else { value as f32 })
+            .ok_or_else(|| format!("Home coordinate must be finite and between 0 and {limit}"))
+    }
+
+    fn print_homes(world: &MobilityWorld) {
+        println!("id\thome_x\thome_y");
+        for resident in world.household_visit_checkpoint().visits {
+            let [x, y] = resident.home;
+            println!("{}\t{x}\t{y}", resident.id);
+        }
     }
 
     fn print_status(world: &MobilityWorld) {

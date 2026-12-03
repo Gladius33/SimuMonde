@@ -463,3 +463,24 @@ East purchase without funds. There is no inferred market arrival or replay
 of old movements. The joint native Food-travel reader requires canonical
 native positions/routes/admission/clock bytes; this importer has not proved
 a faithful conversion of those historical structures.
+
+### Require a named administratively closed outlet
+
+A paired seed can require `--require-closed-outlet market-east` (or
+`market`). A matching capacity override of exactly zero is required.
+A closure of the other market, a positive override, a distress suspension,
+a pending queue or retained commands do not satisfy this contract. The
+importer and native projection receiver check the selected outlet before
+publishing. The scope is the paired economic policy, not navigation's
+building occupancy.
+
+The archived East setter converts a 400-second completed work chunk into
+one additional unit owed by East and clears the Work activity. In the
+synthetic archive comparison, East retains its previous 3-unit claim plus
+that new unit, the employee's actual assignment, and its own cash and stock.
+Across independent native continuations, the outlet declines an otherwise
+affordable sale and receives no freight when closed; settling its existing
+debt is still allowed. An explicit native policy reopening restores service
+and posts one East sale, with no transfer of outstanding East debt to
+Centre. Nothing reopens automatically. Continuous and restarted output
+files match byte-for-byte.

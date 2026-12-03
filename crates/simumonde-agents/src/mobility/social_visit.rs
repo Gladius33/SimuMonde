@@ -19,7 +19,34 @@ pub enum ScheduledSocialVisitError {
     Schedule(ScheduleError),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScheduledHomeChangeError {
+    UnknownResident,
+    InvalidHome,
+}
+
 impl MobilityWorld {
+    /// Set a future ordinary home destination by stable ID, returning its
+    /// previous location. The current route, position, decision deadline,
+    /// household bond, random stream and clock remain untouched.
+    pub fn change_scheduled_home(
+        &mut self,
+        resident_id: u32,
+        home: [f32; 2],
+    ) -> Result<[f32; 2], ScheduledHomeChangeError> {
+        if !(0.0..=2400.0).contains(&home[0]) || !(0.0..=1600.0).contains(&home[1]) {
+            return Err(ScheduledHomeChangeError::InvalidHome);
+        }
+        let p = &mut self.mobility.population;
+        let slot = p
+            .agent_ids()
+            .binary_search(&resident_id)
+            .map_err(|_| ScheduledHomeChangeError::UnknownResident)?;
+        let previous = [p.home_x[slot], p.home_y[slot]];
+        [p.home_x[slot], p.home_y[slot]] = home;
+        Ok(previous)
+    }
+
     /// Apply a signed change to the live household bond by stable resident ID.
     /// Both residents observe the same clamped bond; returns (before, after).
     /// Unknown IDs and unpaired residents return `None` without changes.

@@ -10,8 +10,8 @@ use simumonde_agents::{
     food_queue::{
         FoodMarket, WholesaleSupplier,
         regional_supply::{
-            PairedHistoricalServiceError, PairedMarketFile, PairedMarketPhase, PairedMarketPolicy,
-            PairedMarketSnapshot,
+            HistoricalFoodWait, HistoricalFoodWaits, PairedHistoricalServiceError,
+            PairedMarketFile, PairedMarketPhase, PairedMarketPolicy, PairedMarketSnapshot,
         },
     },
     mobility::{MobilityWorld, geography::HistoricalLayout},
@@ -263,4 +263,168 @@ fn foreign_geography_closed_mismatch_and_changed_roads_cannot_publish() {
         owner.serve_historical_arrivals(&world),
         Ok(Some(_))
     ));
+}
+
+#[test]
+fn observed_dual_waiting_rows_restore_older_first_at_each_real_outlet() {
+    let path = Temp::new("waiting");
+    let file = path.0.join("markets");
+    let mut owner = PairedMarketFile::create(&file, starter(4, true)).unwrap();
+    let mut world = HistoricalLayout::EastMarket.create_world(4, 1).unwrap();
+    let mut scene = world.household_visit_checkpoint();
+    let positions = [
+        [840.0, 860.0],
+        [842.0, 860.0],
+        [1810.0, 790.0],
+        [1812.0, 790.0],
+    ];
+    let time = START as f64 + 2.0;
+    for (i, at) in positions.into_iter().enumerate() {
+        let row = &mut scene.navigation.agents[i];
+        row.position = at;
+        row.goal = at;
+        row.moving = false;
+        row.route_count = 0;
+        row.route_cursor = 0;
+        row.last_update = time;
+        scene.visits[i].activity = Activity::Food as u8;
+    }
+    scene.captured_time = time;
+    scene.navigation.time = time;
+    scene.captured_tick = 3;
+    scene.navigation.tick = 3;
+    world.restore_household_visit_checkpoint(&scene).unwrap();
+    let row = |resident_id, age| HistoricalFoodWait {
+        resident_id,
+        since: time - age,
+    };
+    let central = [row(1, 0.0), row(2, 1.0)];
+    let east = [row(3, 0.0), row(4, 1.0)];
+    let observation = HistoricalFoodWaits {
+        tick: 3,
+        time,
+        central: &central,
+        east: &east,
+    };
+    let original = std::fs::read(&file).unwrap();
+    for bad in [
+        HistoricalFoodWaits {
+            tick: 2,
+            ..observation
+        },
+        HistoricalFoodWaits {
+            time: time + 0.16,
+            ..observation
+        },
+        HistoricalFoodWaits {
+            central: &east,
+            ..observation
+        },
+        HistoricalFoodWaits {
+            east: &[east[0], central[0]],
+            ..observation
+        },
+        HistoricalFoodWaits {
+            central: &[central[0], central[0]],
+            ..observation
+        },
+        HistoricalFoodWaits {
+            central: &[row(0, 0.0)],
+            ..observation
+        },
+        HistoricalFoodWaits {
+            central: &[row(1, -1.0)],
+            ..observation
+        },
+        HistoricalFoodWaits {
+            central: &[row(1, f64::NAN)],
+            ..observation
+        },
+    ] {
+        assert!(
+            owner
+                .attach_historical_waiting(&world, &[90; 4], bad)
+                .is_err()
+        );
+    }
+    assert!(
+        owner
+            .attach_historical_waiting(&world, &[49, 90, 90, 90], observation)
+            .is_err()
+    );
+    assert!(owner.customers().is_none());
+    assert_eq!(std::fs::read(&file).unwrap(), original);
+    let balances = owner.snapshot().clone();
+    owner
+        .attach_historical_waiting(&world, &[90; 4], observation)
+        .unwrap();
+    assert_eq!(*owner.snapshot(), balances);
+    let attached = std::fs::read(&file).unwrap();
+    drop(owner);
+
+    let mut owner = PairedMarketFile::open(&file).unwrap();
+    assert_eq!(
+        owner
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, time), (1, time - 1.0), (2, time), (3, time - 1.0)]
+    );
+    assert!(
+        owner
+            .attach_historical_waiting(&world, &[90; 4], observation)
+            .is_err()
+    );
+    assert!(owner.serve_historical_arrivals(&world).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), attached);
+    scene.navigation.time = time + 0.16;
+    scene.captured_time = time + 0.16;
+    scene.navigation.tick = 4;
+    scene.captured_tick = 4;
+    world.restore_household_visit_checkpoint(&scene).unwrap();
+    let report = owner.serve_historical_arrivals(&world).unwrap().unwrap();
+    // Independently measured archive World._serveDestinations, including
+    // v3 serialize/deserialize at tick 3, exact first-sale ages and cash.
+    assert_eq!(
+        (report.central_served, report.east_served),
+        (vec![1], vec![3])
+    );
+    assert_eq!(
+        (report.central_wait_seconds, report.east_wait_seconds),
+        (world.time() - (time - 1.0), world.time() - (time - 1.0))
+    );
+    drop(owner);
+    let owner = PairedMarketFile::open(&file).unwrap();
+    assert_eq!(
+        owner
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(0, time), (2, time)]
+    );
+    let [central, east] = owner.snapshot().markets;
+    assert_eq!(
+        [central.cash, central.stock, east.cash, east.stock],
+        [2, 3, 3, 3]
+    );
+    assert_eq!(owner.snapshot().payroll.wallets, [20, 18, 20, 17]);
+    assert_eq!(owner.customers().unwrap().hunger(), &[90, 48, 90, 48]);
+    assert_eq!(
+        80,
+        central.cash
+            + east.cash
+            + owner
+                .snapshot()
+                .payroll
+                .wallets
+                .iter()
+                .map(|&v| u64::from(v))
+                .sum::<u64>()
+    );
 }

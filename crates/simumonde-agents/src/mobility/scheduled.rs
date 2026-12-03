@@ -65,7 +65,7 @@ pub use regional_economy::{
 #[path = "social_visit.rs"]
 mod social_visit;
 #[cfg(all(feature = "social", feature = "behavior"))]
-pub use social_visit::{ScheduledSocialVisit, ScheduledSocialVisitError};
+pub use social_visit::{ScheduledHomeChangeError, ScheduledSocialVisit, ScheduledSocialVisitError};
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;

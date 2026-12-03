@@ -301,9 +301,15 @@ fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
-    if args.len() != 2 {
-        return Err("use --seed-paired-cash via the legacy JSON frontend".into());
-    }
+    let required_closed = match args {
+        [_, _] => None,
+        [_, _, flag, outlet] if flag == "--require-closed-outlet" => match outlet.to_str() {
+            Some("market") => Some(false),
+            Some("market-east") => Some(true),
+            _ => return Err("unknown required paired outlet".into()),
+        },
+        _ => return Err("use the paired seed modes via the legacy JSON frontend".into()),
+    };
     let mode = if args[0] == "seed-paired-aid" {
         Mode::Aid
     } else if args[0] == "seed-paired-households" {
@@ -313,6 +319,17 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     };
     let bytes = stdin_bytes(MAX)?;
     let Seed { state, service } = seed(&bytes, mode)?;
+    if required_closed.is_some_and(|east| {
+        if east {
+            state.policy.east_open
+        } else {
+            state.policy.central_open
+        }
+    }) {
+        return Err(
+            "paired seed requires the selected outlet to be administratively closed".into(),
+        );
+    }
     let saved = (
         state.phase.last_period,
         state.phase.observed_through,

@@ -284,3 +284,89 @@ fn bond_edit_rejects_stale_unknown_or_malformed_requests_without_a_write() {
     assert!(!edit(&path, "1", "100", "-1").status.success());
     assert_eq!(fs::read(&path).unwrap(), bad);
 }
+
+fn set_home(file: &Path, id: &str, x: &str, y: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("set-home")
+        .arg(file)
+        .args([id, x, y])
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn saved_residence_changes_the_next_visit_but_not_an_in_flight_trip() {
+    let source = include_str!("../../../fixtures/household-residence-v0.4.126.tsv");
+    let tmp = Scratch::new();
+    for mode in ["unmoved", "before", "midtrip"] {
+        let path = tmp.0.join(format!("{mode}.bin"));
+        ok(command("init", &path, Some("meeting")));
+        for tick in 0..3 {
+            if (mode == "before" && tick == 0) || (mode == "midtrip" && tick == 1) {
+                let before = ok(command("status", &path, None));
+                assert_eq!(
+                    ok(set_home(&path, "1", "180", "120")),
+                    "id\thome_x\thome_y\n1\t180\t120\n2\t130\t100\n"
+                );
+                assert_eq!(ok(command("status", &path, None)), before);
+            }
+            let raw = source
+                .lines()
+                .filter_map(|line| line.split_once('\t'))
+                .filter(|(branch, _)| *branch == mode)
+                .nth(tick)
+                .unwrap()
+                .1;
+            let expected: Vec<f64> = raw.split('\t').map(|col| col.parse().unwrap()).collect();
+            let saved = fs::read(&path).unwrap();
+            let homes = observed(&ok(command("homes", &path, None)));
+            assert_eq!(homes[0], [1.0, expected[4], expected[5]]);
+            assert_eq!(homes[1], [2.0, 130.0, 100.0]);
+            let rows = observed(&ok(command("status", &path, None)));
+            let actual = &rows[1];
+            assert_eq!(&actual[..4], &expected[..4]);
+            for i in 0..4 {
+                assert_eq!(
+                    actual[5 + i] as f32,
+                    expected[6 + i] as f32,
+                    "{mode} {tick} column {i}"
+                );
+            }
+            assert_eq!(actual[9], expected[10]);
+            assert_eq!(actual[12], expected[11]);
+            assert_eq!(fs::read(&path).unwrap(), saved);
+            if tick < 2 {
+                ok(command("advance", &path, Some("1")));
+            }
+        }
+    }
+}
+
+#[test]
+fn residence_rejects_bad_identity_or_coordinates_without_publishing() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("residence.bin");
+    ok(command("init", &path, Some("meeting")));
+    let original = fs::read(&path).unwrap();
+    for (id, x, y) in [
+        ("0", "180", "120"),
+        ("3", "180", "120"),
+        ("1", "NaN", "120"),
+        ("1", "180", "inf"),
+        ("1", "-0.01", "0"),
+        ("1", "2400.00001", "120"),
+        ("1", "0", "1600.00001"),
+    ] {
+        let failed = set_home(&path, id, x, y);
+        assert!(!failed.status.success());
+        assert!(failed.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), original);
+    }
+    ok(set_home(&path, "1", "100", "100"));
+    assert_eq!(fs::read(&path).unwrap(), original);
+    let mut damage = original;
+    *damage.last_mut().unwrap() ^= 1;
+    fs::write(&path, &damage).unwrap();
+    assert!(!set_home(&path, "1", "180", "120").status.success());
+    assert_eq!(fs::read(&path).unwrap(), damage);
+}

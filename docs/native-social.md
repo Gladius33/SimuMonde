@@ -95,3 +95,29 @@ motion and destination, activity and decision deadline. A bond of 75 or 100
 sends the second resident towards the partner's home; 0, 73 or 74 sends them
 towards the park. This isolates only the historical ordinary social decision;
 higher-priority World policies are not part of this demo.
+
+## Change a modeled residence without interrupting an active trip
+
+```sh
+target/debug/simumonde-social init residence.bin meeting
+target/debug/simumonde-social homes residence.bin
+target/debug/simumonde-social set-home residence.bin 1 180 120
+target/debug/simumonde-social advance residence.bin 1
+```
+
+`homes` is read-only. `set-home` edits the saved coordinates for a stable
+resident ID within the 2400 × 1600 map. It requires the same validated
+household checkpoint and single-writer rules, preserves other residents
+and does not tick, move, or immediately replan anyone. A later ordinary
+decision uses the new home. A no-op or rejected command leaves the file
+byte-identical. This models a home address, not eviction, ownership or
+building assignment.
+
+`fixtures/household-residence-v0.4.126.tsv` records three branches from the
+known-hash archive. The reference uses its existing v3 save and restore
+with edited home fields, not a historical relocation command: after the
+real meeting raises the bond, resident 2 travels to the newly stored home
+if it changes before the first decision, but an edit after the decision
+does not interrupt the active trip across a restart. The native subprocess
+test reads homes separately and compares exact clocks, bond, seed, both
+coordinates of the real motion and goal, activity and decision deadline.

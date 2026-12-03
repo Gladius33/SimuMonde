@@ -10,6 +10,23 @@ use crate::{
 
 const MAX_FOOD_GOAL_DISTANCE_SQUARED: f64 = 18.0 * 18.0;
 
+/// One observed v0.4.126 food wait, using a stable 1-based resident ID.
+#[derive(Debug, Clone, Copy)]
+pub struct HistoricalFoodWait {
+    pub resident_id: u32,
+    pub since: f64,
+}
+
+/// Both observed outlet slices must refer to this same live movement frame.
+/// Legacy wait keys alone do not identify their outlet.
+#[derive(Debug, Clone, Copy)]
+pub struct HistoricalFoodWaits<'a> {
+    pub tick: u64,
+    pub time: f64,
+    pub central: &'a [HistoricalFoodWait],
+    pub east: &'a [HistoricalFoodWait],
+}
+
 #[derive(Debug)]
 pub enum PairedHistoricalServiceError {
     Layout,
@@ -35,7 +52,7 @@ impl PairedMarketFile {
         &mut self,
         world: &MobilityWorld,
     ) -> Result<Option<PairedCustomerReport>, PairedHistoricalServiceError> {
-        self.historical_market_frame(world, false)
+        self.historical_market_frame(world, false, None)
     }
 
     /// Adopt the live navigation owner's verified road closures and
@@ -51,13 +68,34 @@ impl PairedMarketFile {
         &mut self,
         world: &MobilityWorld,
     ) -> Result<Option<PairedCustomerReport>, PairedHistoricalServiceError> {
-        self.historical_market_frame(world, true)
+        self.historical_market_frame(world, true, None)
+    }
+
+    /// Attach an observed food-only FIFO once, after qualifying each source
+    /// row against the exact historical movement frame. Only independently
+    /// funded local-wallet customers are supported at this boundary. This
+    /// imports neither money nor household, fiscal, or medical waiting state.
+    /// No time advances and no sale is posted by the attachment.
+    pub fn attach_historical_waiting(
+        &mut self,
+        world: &MobilityWorld,
+        hunger: &[u8],
+        observation: HistoricalFoodWaits<'_>,
+    ) -> Result<(), PairedHistoricalServiceError> {
+        use crate::food_queue::regional_supply::RegionalSupplyFileError::InvalidFrame;
+        use PairedHistoricalServiceError::Service;
+        if world.paused() || world.tick() != observation.tick || world.time() != observation.time {
+            return Err(Service(InvalidFrame));
+        }
+        self.historical_market_frame(world, false, Some((hunger, observation)))?;
+        Ok(())
     }
 
     fn historical_market_frame(
         &mut self,
         world: &MobilityWorld,
         synchronize: bool,
+        seed: Option<(&[u8], HistoricalFoodWaits<'_>)>,
     ) -> Result<Option<PairedCustomerReport>, PairedHistoricalServiceError> {
         use PairedHistoricalServiceError::{
             Availability, Layout, Population, Roads, Service, StaffedClosure,
@@ -186,6 +224,38 @@ impl PairedMarketFile {
             central_arrivals: &arrivals[0],
             east_arrivals: &arrivals[1],
         };
+        if let Some((hunger, observation)) = seed {
+            use crate::food_queue::regional_supply::RegionalSupplyFileError::InvalidFrame;
+            let mut waiting = std::collections::BTreeMap::new();
+            for (branch, rows) in [observation.central, observation.east]
+                .into_iter()
+                .enumerate()
+            {
+                if rows.len() > arrivals[branch].len() {
+                    return Err(Service(InvalidFrame));
+                }
+                for row in rows {
+                    let slot = row
+                        .resident_id
+                        .checked_sub(1)
+                        .ok_or(Service(InvalidFrame))? as usize;
+                    if arrivals[branch].binary_search(&slot).is_err()
+                        || !hunger.get(slot).is_some_and(|&value| value >= 50)
+                        || paired.payroll.accounts[branch].liquidating
+                        || paired.payroll.wallets[slot] < paired.markets[branch].price
+                        || waiting.insert(slot, row.since).is_some()
+                    {
+                        return Err(Service(InvalidFrame));
+                    }
+                }
+            }
+            if world.time() < paired.phase.observed_through as f64 {
+                return Err(Service(InvalidFrame));
+            }
+            self.attach_customer_state(world.tick(), world.time(), hunger, waiting)
+                .map_err(Service)?;
+            return Ok(None);
+        }
         let travel = self.prepare_travel_frame(world, layout).map_err(Service)?;
         let mut next = paired.clone();
         if synchronize {

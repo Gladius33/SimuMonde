@@ -21,8 +21,8 @@ Choose an unused directory whose parent exists. The selector determines the
 native Linux Rust target, compiles only the requested executable in a fresh
 temporary Cargo target, checks the resolved crate set and active executable
 features, and runs that package's actual offline extracted-binary verifier.
-It then publishes its tar and SHA-256 sidecar without clobbering another
-output. If an archive or unexpected file differs from the verified result,
+It then publishes its tar, SHA-256 sidecar and build inventory without
+clobbering another output. If an archive or unexpected file differs from the verified result,
 it is not exported. The final JSON records the selected crate graph,
 features, archive path and hash. An existing output directory, even an empty
 one, is refused before a compile. Use a trusted local filesystem supporting
@@ -63,3 +63,34 @@ unknown members/layouts are refused. Checksums and markers detect
 mismatches and corruption; they do not prove executable authenticity,
 authorization, Cargo features, or absence of malicious code. Use the
 separate export path to rebuild and execute the isolated verifier.
+
+## Audit the build inventory
+
+New exports include a separate `.tar.provenance.json` report next to the
+tar and its SHA-256 sidecar. The exporter checks the resolved graph from
+selected, locked Cargo metadata against the compiled executable target
+and feature set before reporting it. The canonical JSON contains the
+target, Rust/Cargo versions, selected Rust crate versions and dependency
+edges, and exact archive and member hashes. It omits absolute paths, raw
+Cargo package IDs, timestamps, repository history and private configuration.
+
+```sh
+python3 scripts/export-native-headless.py inspect \
+  dist-social/simumonde-native-social-x86_64-unknown-linux-gnu.tar \
+  --expect social --with-provenance
+```
+
+This optional read-only check compares the report to the inspected archive
+and this checkout's supported profile inventory. It refuses incompatible
+profiles, unknown schema fields and mismatched versions, features or
+hashes. Prior archives without a report still work with plain `inspect`.
+Identical selected metadata/toolchain and packaged bytes generate identical
+report bytes. Use plain inspection for format checking, the provenance
+option for inventory consistency, and a fresh export to obtain a report
+observed from a real build.
+
+The report covers the selected Rust workspace crates and packaged files.
+It does not inventory operating-system runtime libraries or build-host
+software. It is unsigned, does not independently attest the reported
+compiler for someone else's prebuilt binary, and does not declare or
+evaluate licensing.

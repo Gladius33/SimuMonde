@@ -711,12 +711,7 @@ impl PayrollPool {
         claims: &mut [PayrollClaim],
         slots: &[usize],
     ) -> Result<Vec<ClosedWorkAccrual>, WorkError> {
-        const SECONDS_PER_UNIT: f64 = 400.0;
-        const MAX_CREDIT_SECONDS: f32 = 87_600.0;
         if credits.len() != claims.len()
-            || credits.len() != remainders.len()
-            || credits.len() > crate::MAX_AGENTS
-            || slots.len() > credits.len()
             || [self.cash, self.treasury, self.wages_paid, self.ledger_seq]
                 .iter()
                 .any(|&v| v > MAX_SAFE)
@@ -725,38 +720,7 @@ impl PayrollPool {
             return Err(WorkError);
         }
 
-        let mut seen = std::collections::BTreeSet::new();
-        let mut staged = Vec::with_capacity(slots.len());
-        for &slot in slots {
-            let credit = *credits.get(slot).ok_or(WorkError)?;
-            let carry = remainders[slot];
-            if !seen.insert(slot)
-                || !(0.0..=MAX_CREDIT_SECONDS).contains(&credit)
-                || !(0.0..SECONDS_PER_UNIT).contains(&carry)
-            {
-                return Err(WorkError);
-            }
-            let total = f64::from(credit) + carry;
-            let accrued = (total / SECONDS_PER_UNIT).floor() as u64;
-            let remainder_seconds = total % SECONDS_PER_UNIT;
-            let due = claims[slot]
-                .arrears
-                .checked_add(accrued)
-                .filter(|&value| value <= MAX_SAFE)
-                .ok_or(WorkError)?;
-            if credit > 0.0 && due == MAX_SAFE && remainder_seconds > 0.0 {
-                return Err(WorkError);
-            }
-            staged.push((
-                due,
-                ClosedWorkAccrual {
-                    slot,
-                    accrued,
-                    remainder_seconds,
-                },
-            ));
-        }
-
+        let staged = stage_closed_work(credits, remainders, slots, |slot| claims[slot].arrears)?;
         let mut report = Vec::with_capacity(staged.len());
         for (due, accrual) in staged {
             credits[accrual.slot] = 0.0;
@@ -766,4 +730,53 @@ impl PayrollPool {
         }
         Ok(report)
     }
+}
+
+fn stage_closed_work(
+    credits: &[f32],
+    remainders: &[f64],
+    slots: &[usize],
+    prior_due: impl Fn(usize) -> u64,
+) -> Result<Vec<(u64, ClosedWorkAccrual)>, WorkError> {
+    const SECONDS_PER_UNIT: f64 = 400.0;
+    const MAX_CREDIT_SECONDS: f32 = 87_600.0;
+    if credits.len() != remainders.len()
+        || credits.len() > crate::MAX_AGENTS
+        || slots.len() > credits.len()
+    {
+        return Err(WorkError);
+    }
+
+    let mut seen = std::collections::BTreeSet::new();
+    let mut staged = Vec::with_capacity(slots.len());
+    for &slot in slots {
+        let credit = *credits.get(slot).ok_or(WorkError)?;
+        let carry = remainders[slot];
+        if !seen.insert(slot)
+            || !(0.0..=MAX_CREDIT_SECONDS).contains(&credit)
+            || !(0.0..SECONDS_PER_UNIT).contains(&carry)
+        {
+            return Err(WorkError);
+        }
+        let total = f64::from(credit) + carry;
+        let accrued = (total / SECONDS_PER_UNIT).floor() as u64;
+        let remainder_seconds = total % SECONDS_PER_UNIT;
+        let due = prior_due(slot)
+            .checked_add(accrued)
+            .filter(|&value| value <= MAX_SAFE)
+            .ok_or(WorkError)?;
+        if credit > 0.0 && due == MAX_SAFE && remainder_seconds > 0.0 {
+            return Err(WorkError);
+        }
+        staged.push((
+            due,
+            ClosedWorkAccrual {
+                slot,
+                accrued,
+                remainder_seconds,
+            },
+        ));
+    }
+
+    Ok(staged)
 }

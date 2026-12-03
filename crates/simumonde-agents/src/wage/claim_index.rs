@@ -1,0 +1,112 @@
+//! Sparse debt ownership, independent of a worker's current employer.
+use super::{Firm, MAX_SAFE};
+use crate::{MAX_AGENTS, work::WorkError};
+use std::collections::{BTreeMap, btree_map::Entry};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IndexedClaim {
+    pub firm: Firm,
+    pub slot: usize,
+    pub due: u64,
+}
+
+const FIRMS: [Firm; 4] = [Firm::Farm, Firm::Clinic, Firm::Market, Firm::EastMarket];
+
+const fn index(firm: Firm) -> usize {
+    match firm {
+        Firm::Farm => 0,
+        Firm::Clinic => 1,
+        Firm::Market => 2,
+        Firm::EastMarket => 3,
+    }
+}
+
+pub struct ClaimIndex {
+    population: usize,
+    claims: [BTreeMap<usize, u64>; FIRMS.len()],
+    totals: [u128; FIRMS.len()],
+}
+
+impl ClaimIndex {
+    pub fn new(population: usize) -> Result<Self, WorkError> {
+        if !(1..=MAX_AGENTS).contains(&population) {
+            return Err(WorkError);
+        }
+        Ok(Self {
+            population,
+            claims: std::array::from_fn(|_| BTreeMap::new()),
+            totals: [0; FIRMS.len()],
+        })
+    }
+
+    pub fn claim(&self, firm: Firm, slot: usize) -> Option<u64> {
+        self.claims[index(firm)].get(&slot).copied()
+    }
+
+    /// The uncapped sum, retained even when the displayed total saturates.
+    pub fn exact_total(&self, firm: Firm) -> u128 {
+        self.totals[index(firm)]
+    }
+
+    /// The historical safe-integer projection; never use it to update debts.
+    pub fn total(&self, firm: Firm) -> u64 {
+        self.exact_total(firm).min(MAX_SAFE.into()) as u64
+    }
+
+    /// Replace a debtor's claim for one slot, or remove it when fully paid.
+    /// Invalid inputs leave both the claim and running total intact.
+    pub fn set(&mut self, firm: Firm, slot: usize, due: u64) -> Result<(), WorkError> {
+        if slot >= self.population || due > MAX_SAFE {
+            return Err(WorkError);
+        }
+        let i = index(firm);
+        let previous = if due == 0 {
+            self.claims[i].remove(&slot)
+        } else {
+            self.claims[i].insert(slot, due)
+        };
+        self.totals[i] = self.totals[i] - u128::from(previous.unwrap_or(0)) + u128::from(due);
+        Ok(())
+    }
+
+    pub fn clear(&mut self) {
+        for claims in &mut self.claims {
+            claims.clear();
+        }
+        self.totals = [0; FIRMS.len()];
+    }
+
+    /// Stable debtor order, then ascending slot; stores claims, not totals.
+    pub fn snapshot(&self) -> impl Iterator<Item = IndexedClaim> + '_ {
+        FIRMS
+            .into_iter()
+            .zip(&self.claims)
+            .flat_map(|(firm, claims)| {
+                claims
+                    .iter()
+                    .map(move |(&slot, &due)| IndexedClaim { firm, slot, due })
+            })
+    }
+
+    /// Rebuild derived totals from a typed checkpoint, rejecting duplicate
+    /// debtor/slot pairs, zero-value rows, and out-of-range values atomically.
+    pub fn restore(&mut self, snapshot: &[IndexedClaim]) -> Result<(), WorkError> {
+        if snapshot.len() > self.population * FIRMS.len() {
+            return Err(WorkError);
+        }
+        let mut candidate = Self::new(self.population)?;
+        for &IndexedClaim { firm, slot, due } in snapshot {
+            if slot >= self.population || due == 0 || due > MAX_SAFE {
+                return Err(WorkError);
+            }
+            let i = index(firm);
+            let Entry::Vacant(entry) = candidate.claims[i].entry(slot) else {
+                return Err(WorkError);
+            };
+            entry.insert(due);
+            candidate.totals[i] += u128::from(due);
+        }
+        *self = candidate;
+        Ok(())
+    }
+}

@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kN7Hlg+CcNvcdsgJBkA99AVOOeqmZA/4byWYTN6AOCQ='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v/q2n9B/5ecEuCH80iT7x/jZEKDfFbX3qovaMgrEzRA='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -77,6 +77,16 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <p id="new-session-result" role="status" aria-live="polite"></p>
 </fieldset>
 <fieldset>
+<legend>Lecture limitée à un nombre de pas</legend>
+<div class="controls">
+<label>Pas <select id="play-count" disabled><option value="5">5</option><option value="10">10</option><option value="20">20</option></select></label>
+<button id="play-start" disabled>Exécuter les pas</button>
+<button id="play-stop" disabled>Arrêter après le pas en cours</button>
+</div>
+<p id="play-progress" role="status" aria-live="polite">Aucune série en cours.</p>
+<p>L’arrêt attend le reçu du pas envoyé. Aucun rattrapage de temps réel ni lecture en arrière-plan.</p>
+</fieldset>
+<fieldset>
 <legend>Maintenance de l’accès du bâtiment de démonstration</legend>
 <dl><dt>Accès</dt><dd id="maintenance-status" aria-live="polite">—</dd></dl>
 <div class="controls">
@@ -147,6 +157,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     const pageSize = 25;
     const number = new Intl.NumberFormat('fr', {maximumFractionDigits: 3});
     let status, page, pending, busy = false;
+    let finitePlayback;
     const selectedRoad = () => [node('road-from').value, node('road-to').value];
     const svgNS = 'http://www.w3.org/2000/svg';
     const zoomLevels = [1, 1.5, 2.25, 3];
@@ -266,6 +277,9 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('pause').disabled = unavailable || status.paused;
         node('resume').disabled = unavailable || !status.paused;
         node('advance').disabled = unavailable || status.paused;
+        node('play-count').disabled = unavailable;
+        node('play-start').disabled = unavailable || status.paused || status.debt_ms !== 0 || document.hidden;
+        node('play-stop').disabled = !finitePlayback || finitePlayback.stopped;
         node('refresh').disabled = busy;
         node('save').disabled = unavailable;
         node('export-checkpoint').disabled = unavailable;
@@ -366,7 +380,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         }
     }
 
-    async function submit() {
+    async function submit(refreshAfter = true) {
         if (!pending) return;
         const request = pending;
         const response = await fetch(request.path, {method: 'POST',
@@ -383,6 +397,11 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
                 throw Error('Confirmation de sauvegarde invalide.');
             }
             message('Point de reprise enregistré au pas ' + receipt.world_tick + '.');
+        } else if (request.type === 'exact-step') {
+            if (receipt.ticks !== 1 || receipt.world_tick !== request.afterTick) {
+                throw Error('Le reçu ne confirme pas exactement le pas attendu.');
+            }
+            message('Pas confirmé : ' + receipt.world_tick + '.');
         } else if (request.type === 'maintenance') {
             if (typeof receipt.active !== 'boolean' || typeof receipt.changed !== 'boolean'
                 || !Number.isSafeInteger(receipt.capacity) || !Number.isSafeInteger(receipt.world_tick)) {
@@ -393,7 +412,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         } else {
             message('Commande enregistrée.');
         }
-        await refresh();
+        if (refreshAfter) await refresh();
+        return receipt;
     }
 
     function command(path, type, value) {
@@ -617,6 +637,66 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    function stopPlayback() {
+        const play = finitePlayback;
+        if (!play || play.stopped) return;
+        play.stopped = true;
+        play.wake?.();
+        node('play-progress').textContent = 'Arrêt demandé. Attente du pas déjà envoyé, s’il y en a un.';
+        controls();
+    }
+
+    function playFixedSteps() {
+        return run(async () => {
+            const count = Number(node('play-count').value);
+            const output = node('play-progress');
+            if (pending || !status || status.paused || status.debt_ms !== 0
+                || document.hidden || ![5, 10, 20].includes(count)) return;
+            const play = {stopped: false, wake: undefined, completed: 0};
+            const speed = status.speed;
+            let tick = status.world_tick;
+            if (!Number.isSafeInteger(tick) || tick > Number.MAX_SAFE_INTEGER - count) {
+                throw Error('Pas de départ non représentable.');
+            }
+            finitePlayback = play;
+            controls();
+            const progress = () => play.completed + '/' + count + ' pas confirmés';
+            output.textContent = progress() + '.';
+            try {
+                while (!play.stopped && !document.hidden && play.completed < count) {
+                    const key = crypto.randomUUID();
+                    pending = {path: '/exact-step', type: 'exact-step', body: key + ' ' + tick + ' ' + speed,
+                        afterTick: tick + 1};
+                    const receipt = await submit(false);
+                    tick = receipt.world_tick;
+                    play.completed++;
+                    await refresh();
+                    if (play.stopped || document.hidden || play.completed === count) break;
+                    output.textContent = progress() + '.';
+                    // This delay is only an opportunity to stop between
+                    // requests. It is never elapsed input or catch-up time.
+                    await new Promise(resolve => {
+                        const timer = setTimeout(finish, 125);
+                        play.wake = finish;
+                        function finish() {
+                            clearTimeout(timer);
+                            play.wake = undefined;
+                            resolve();
+                        }
+                    });
+                }
+                output.textContent = (play.completed === count ? 'Série terminée : ' : 'Arrêt confirmé : ')
+                    + progress() + '.';
+            } catch (error) {
+                output.textContent = 'Série interrompue : ' + progress() + '.'
+                    + (pending ? ' Reçu incertain : réessayez seulement ce pas.' : ' Actualisez avant de relancer.');
+                throw error;
+            } finally {
+                finitePlayback = undefined;
+            }
+        });
+    }
+
     const observerControl = node('observer-control');
     observerControl.addEventListener('keydown', event => {
         const key = event.key.toLowerCase();
@@ -638,8 +718,13 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     observerControl.addEventListener('blur', releaseObserverKey);
     window.addEventListener('blur', releaseObserverKey);
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden) releaseObserverKey();
+        if (document.hidden) {
+            releaseObserverKey();
+            stopPlayback();
+        }
+        controls();
     });
+    window.addEventListener('pagehide', stopPlayback);
     node('apply-weather').addEventListener('click', () => command('/weather', 'weather', node('weather').value));
     node('apply-speed').addEventListener('click', () => command('/speed', 'speed', node('speed').value));
     node('save').addEventListener('click', () => command('/save', 'save'));
@@ -661,6 +746,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     node('pause').addEventListener('click', () => command('/pause', 'pause'));
     node('resume').addEventListener('click', () => command('/resume', 'pause'));
     node('advance').addEventListener('click', () => command('/advance', 'navigation', 100));
+    node('play-start').addEventListener('click', playFixedSteps);
+    node('play-stop').addEventListener('click', stopPlayback);
     for (const id of ['road-from', 'road-to']) {
         node(id).addEventListener('change', () => {
             node('road-route').textContent = 'Trajet à recalculer';

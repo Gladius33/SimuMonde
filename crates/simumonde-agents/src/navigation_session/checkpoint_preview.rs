@@ -1,9 +1,9 @@
 //! Read-only typed validation of a candidate supplied by the local operator.
 
 use super::{
-    MAGIC, MAX_ELAPSED_MS, NavigationSession, NavigationSessionError, NavigationSetup,
-    NavigationSpeed, PAUSE_COMMAND, SAVE_COMMAND, SPEED_COMMAND, WEATHER_COMMAND, decode, field,
-    parse_reply, read_weather,
+    EXACT_STEP_COMMAND, MAGIC, MAX_ELAPSED_MS, NavigationSession, NavigationSessionError,
+    NavigationSetup, NavigationSpeed, PAUSE_COMMAND, SAVE_COMMAND, SPEED_COMMAND, WEATHER_COMMAND,
+    decode, field, parse_reply, read_weather,
 };
 use crate::road::ROAD_EDGES;
 use simumonde_core::command_checkpoint::{self, CommandCheckpoint, CommandSession};
@@ -121,6 +121,20 @@ fn valid_receipts(candidate: &CommandCheckpoint, tick: u64, population: u16) -> 
                 if elapsed > MAX_ELAPSED_MS
                     || reply.ticks > 4
                     || u64::from(reply.ticks) > reply.world_tick
+                {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
+            EXACT_STEP_COMMAND if zero_suffix(9) => {
+                let Ok(reply) = parse_reply(response) else {
+                    return false;
+                };
+                let expected =
+                    u64::from_le_bytes(args[..8].try_into().expect("fixed command digest"));
+                if NavigationSpeed::from_multiplier(args[8]).is_none()
+                    || reply.ticks != 1
+                    || expected.checked_add(1) != Some(reply.world_tick)
                 {
                     return false;
                 }

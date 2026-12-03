@@ -10,8 +10,8 @@ historical case to each similarly named Rust feature.
 | Case | Historical observables | Native evidence and limits |
 |---|---|---|
 | B01 Compact population | 1000 residents, exactly 84500 allocated bytes | [Population browser](../scripts/verify-native-population-browser.py) checks real native populations; JS allocation count not claimed. |
-| B02 Speed | ×8 selected, clock advances >3 during an 850 ms interval | [Speed browser](../scripts/verify-native-speed-browser.py) and [console](../scripts/verify-native-operator-console.mjs) check real ×8 and movement, not legacy automatic wall-time stepping. |
-| B03 Pause | Paused, unchanged world time after 450 ms | [Pause browser](../scripts/verify-native-pause-browser.py) checks native paused commands/time and durable resume, not the historical autonomous loop. |
+| B02 Speed | ×8 selected, clock advances >3 during an 850 ms interval | [Speed browser](../scripts/verify-native-speed-browser.py) and [console](../scripts/verify-native-operator-console.mjs) check real ×8 and exact finite stepping at the selected rate. No legacy automatic wall-time stepping claim. |
+| B03 Pause | Paused, unchanged world time after 450 ms | [Pause browser](../scripts/verify-native-pause-browser.py) checks paused commands/time and durable resume; the [console](../scripts/verify-native-operator-console.mjs) also refuses a finite run while paused, stops even with one pending step, and does not continue after reload. Partial native evidence, not the historical autonomous loop. |
 | B04 Civil incident | First displayed event changes to civil incident | The [operator console](../scripts/verify-native-operator-console.mjs) exercises a reversible, neutral maintenance interruption on the actual native demonstration building. It confirms the durable action and reads back admission capacity across restart. Partial only: not the historical incident event or its effects. |
 | B05 Treatment | Treatment counter increases, stock decreases by one | Not evaluated by this nonclinical browser work. |
 | B06 Delivery | Sales increase, treasury +75, food −10 | [Market browser](../scripts/verify-native-navigation-market-browser.py) exercises other native sales. The opt-in [operator console](../scripts/verify-native-operator-console.mjs) now reads actual posted Central/East stock and sales; neither proves the historical delivery assertion. |
@@ -273,3 +273,28 @@ capacity 0 after restart, then restores capacity 3 without advancing the
 clock. The checkpoint preview also recognizes these typed maintenance
 receipts. This is bounded B04 admission evidence; it does not model injury,
 treatment, security incidents or whole historical World parity.
+
+## Execute a fixed number of native steps, then stop
+
+The local console can run a manually selected series of 5, 10 or 20 native
+steps. Nothing runs when the page loads. The same receipt-bearing scheduler
+processes each request serially. The exact-step command binds the caller's
+observed tick and speed before publishing, refuses an already changed,
+paused or debt-bearing owner, and commits exactly one native step. Retry of
+the identical committed receipt returns its recorded reply without adding
+a step. The ordinary elapsed-time command is unchanged.
+
+**Arrêter après le pas en cours** sends no new steps. It confirms the stop
+only after any already sent step settles. The browser does not try to undo an
+accepted command, generates no automatic retries, and retains an uncertain
+request only for the existing explicit retry action. The next step is never
+sent after an error. Hiding or leaving the page stops the series; reloading
+does not resume it. A single already accepted request may survive the unload.
+The short pacing delay is only an opportunity to stop and is not simulated
+elapsed time, catch-up debt, or continuous wall-time playback.
+
+The Chromium test measures exactly five ×8 steps, confirms pause blocks
+start, stops midway, holds a real request in flight before stopping, and
+rechecks that neither stop nor reload leaves another running step. The
+native HTTP test also distinguishes clock/rate mismatch and existing debt,
+and verifies durable receipt replay after server restart.

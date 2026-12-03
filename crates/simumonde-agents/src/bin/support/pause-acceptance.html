@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BZuLQF/jwmrPzv3PCCyAbaSQ9jiZYuLlKO13cwWbyzU='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Pause et gel de l’horloge</title>
+<h1>Pause et gel de l’horloge</h1>
+<p>État : <output id="paused"></output></p>
+<p>Heure simulée : <output id="clock"></output></p>
+<p>Position X : <output id="motion"></output></p>
+<output id="result" data-status="pending">En attente</output>
+<script>
+(async () => {
+    const element = id => document.getElementById(id);
+    const assert = (ok, message) => { if (!ok) throw Error(message); };
+    const equals = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const pauseKey = 'browser-navigation-pause-01';
+    const frozenKey = 'browser-navigation-frozen-01';
+    async function read(path) {
+        const response = await fetch(path, {cache: 'no-store'});
+        assert(response.ok, 'read failed: ' + path);
+        return response.json();
+    }
+    async function inspect() {
+        const state = await read('/pause');
+        const page = await read('/agents/1/1');
+        assert(state.world_tick === page.world_tick, 'inconsistent ticks');
+        element('clock').textContent = String(state.sim_time_s);
+        element('motion').textContent = String(page.agents[0].x);
+        element('paused').textContent = state.paused ? 'En pause' : 'En marche';
+        return {paused: state.paused, speed: state.speed, tick: state.world_tick,
+            debt: state.debt_ms, time: element('clock').textContent, x: element('motion').textContent};
+    }
+    async function post(path, type, body, expected = 200) {
+        const response = await fetch(path, {method: 'POST',
+            headers: {'Content-Type': 'application/vnd.simumonde.' + type + '-command'}, body});
+        assert(response.status === expected, 'wrong command status: ' + response.status);
+        return response.json();
+    }
+    const control = (path, key, expected) => post(path, 'pause', key, expected);
+    const advance = (key, elapsed) => post('/advance', 'navigation', key + ' ' + elapsed);
+    const resume = location.search === '?resume';
+    const before = await inspect();
+    assert(before.paused === resume && before.speed === 2 && before.debt === 250 && before.tick === 4,
+        'wrong starting navigation state');
+    let after, frozenReceipt;
+    if (!resume) {
+        assert((await control('/pause', pauseKey)).paused === true, 'pause not applied');
+        frozenReceipt = await advance(frozenKey, 1000);
+        after = await inspect();
+        assert(frozenReceipt.ticks === 0 && frozenReceipt.world_tick === 4 &&
+               equals({...before, paused: true}, after), 'clock, debt or movement changed while frozen');
+    } else {
+        await control('/resume', pauseKey, 409);
+        assert((await control('/resume', 'browser-navigation-resume-01')).paused === false, 'resume not applied');
+        assert((await control('/pause', pauseKey)).paused === true, 'original pause receipt not replayed');
+        frozenReceipt = await advance(frozenKey, 1000);
+        assert(frozenReceipt.ticks === 0 && frozenReceipt.world_tick === 4 &&
+               equals({...before, paused: false}, await inspect()), 'old replay changed resumed state');
+        const advanced = await advance('browser-navigation-debt-01', 0);
+        after = await inspect();
+        assert(advanced.ticks === 2 && after.tick === 6 && after.debt === 50 && after.speed === 2 &&
+               Math.abs(Number(after.time) - Number(before.time) - 4.8) < 0.00001 &&
+               Number(after.x) > Number(before.x), 'pre-pause debt did not advance world after resume');
+    }
+    element('result').textContent = JSON.stringify({before, after, frozenReceipt});
+    element('result').dataset.status = 'passed';
+})().catch(error => {
+    document.getElementById('result').textContent = String(error);
+    document.getElementById('result').dataset.status = 'failed';
+});
+</script>
+</html>

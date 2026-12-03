@@ -153,3 +153,19 @@ server and browser and verifies both receipts without advancing again.
 Only that mode recognizes the exact same-origin header for browser calls
 to `POST /advance`; unrelated origins remain rejected. The fixture
 intentionally changes the temporary session, not a production UI.
+
+### Pausing and resuming navigation
+
+`GET /pause` reports the authoritative pause state, speed, tick, simulated
+time and scheduler debt. Send `POST /pause` or `POST /resume` with
+`application/vnd.simumonde.pause-command` and a single receipt key as the
+body. While paused, advance calls return zero ticks and discard their
+elapsed input while retaining debt gathered before pausing. The state
+survives restart without changing route closures or speed. An old pause or
+zero-tick advance receipt never pauses or advances the resumed world.
+
+The scoped historical clock-freeze scenario can be verified in sandboxed
+Chromium with `scripts/verify-native-pause-browser.py` (same arguments as the
+speed check). It uses the opt-in `--pause-acceptance-page` fixture and a
+temporary session. This tests the native navigation clock, not the combined
+market owner, whole-world pause, or historical UI parity.

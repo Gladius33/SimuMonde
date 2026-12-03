@@ -108,7 +108,11 @@ impl Server {
             .set_read_timeout(Some(Duration::from_secs(3)))
             .unwrap();
         if let Some(body) = body {
-            let media = if route == "/speed" { "speed" } else { "road" };
+            let media = match route {
+                "/speed" => "speed",
+                "/pause" | "/resume" => "pause",
+                _ => "road",
+            };
             write!(stream, "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.{media}-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
         } else {
             write!(
@@ -458,4 +462,85 @@ fn live_speed_api_rejects_foreign_origin_and_replays_original_rate_after_restart
         409
     );
     assert_eq!(fs::read(&path).unwrap(), saved);
+}
+
+#[test]
+fn authoritative_pause_keeps_speed_debt_and_roads_across_restart_and_old_replay() {
+    let dir = Scratch::new();
+    let path = dir.0.join("navigation-pause");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    const PAUSE: &str = "navigation-pause-control-01";
+    let frozen;
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        let initial = fs::read(&path).unwrap();
+        assert_eq!(
+            server.road("/pause", Some(PAUSE), "http://127.0.0.1").0,
+            400
+        );
+        assert_eq!(fs::read(&path).unwrap(), initial);
+        assert_eq!(
+            server
+                .road("/speed", Some("navigation-pause-speed-01 2"), &origin)
+                .0,
+            200
+        );
+        assert_eq!(server.call(Some("navigation-pause-backlog-01 650")).0, 200);
+        assert_eq!(
+            server.road("/pause", Some(PAUSE), &origin),
+            (200, r#"{"paused":true}"#.into())
+        );
+        assert_eq!(
+            server
+                .road("/road", Some("navigation-pause-road-01 1 2 close"), &origin)
+                .0,
+            200
+        );
+        frozen = server.call(None);
+        assert_eq!(
+            server.call(Some("navigation-pause-no-tick-01 1000")),
+            (200, br#"{"ticks":0,"world_tick":4}"#.to_vec())
+        );
+        assert_eq!(server.call(None), frozen);
+    }
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    let before = fs::read(&path).unwrap();
+    assert_eq!(server.call(None), frozen);
+    let (code, snapshot) = server.road("/pause", None, &origin);
+    assert_eq!(code, 200);
+    assert!(snapshot.starts_with(r#"{"paused":true,"speed":2,"world_tick":4,"sim_time_s":"#));
+    assert!(snapshot.ends_with(r#","debt_ms":250}"#));
+    assert_eq!(server.road("/resume", Some(PAUSE), &origin).0, 409);
+    assert_eq!(fs::read(&path).unwrap(), before);
+    assert_eq!(
+        server.road("/resume", Some("navigation-resume-control-01"), &origin),
+        (200, r#"{"paused":false}"#.into())
+    );
+    let resumed = fs::read(&path).unwrap();
+    assert_eq!(
+        server.road("/pause", Some(PAUSE), &origin),
+        (200, r#"{"paused":true}"#.into())
+    );
+    assert_eq!(
+        server.call(Some("navigation-pause-no-tick-01 1000")),
+        (200, br#"{"ticks":0,"world_tick":4}"#.to_vec())
+    );
+    assert_eq!(fs::read(&path).unwrap(), resumed);
+    assert_eq!(
+        server.call(Some("navigation-resume-backlog-01 0")),
+        (200, br#"{"ticks":2,"world_tick":6}"#.to_vec())
+    );
+    let (code, route) = server.road("/route/1/2", None, &origin);
+    assert_eq!(code, 200);
+    assert_eq!(
+        route,
+        r#"{"world_tick":6,"closed_edges":[[1,2]],"route":[1, 6, 7, 2]}"#
+    );
 }

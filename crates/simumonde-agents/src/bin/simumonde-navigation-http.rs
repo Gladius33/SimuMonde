@@ -39,13 +39,14 @@ mod server {
     const AGENT_PAGE_LIMIT: usize = 64;
     const TIMEOUT: Duration = Duration::from_secs(2);
     const COMMAND_MEDIA: &str = "application/vnd.simumonde.navigation-command";
+    const PAUSE_MEDIA: &str = "application/vnd.simumonde.pause-command";
     const SPEED_MEDIA: &str = "application/vnd.simumonde.speed-command";
     const ROAD_MEDIA: &str = "application/vnd.simumonde.road-command";
     const FRAME_MEDIA: &str = "application/vnd.simumonde.observation-frame";
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page]";
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page]";
         let [checkpoint, port, options @ ..] = args.as_slice() else {
             return Err(USAGE.into());
         };
@@ -58,6 +59,7 @@ mod server {
             [flag] if flag == "--road-acceptance-page" => Some(AcceptancePage::Road),
             [flag] if flag == "--population-acceptance-page" => Some(AcceptancePage::Population),
             [flag] if flag == "--speed-acceptance-page" => Some(AcceptancePage::Speed),
+            [flag] if flag == "--pause-acceptance-page" => Some(AcceptancePage::Pause),
             _ => return Err(USAGE.into()),
         };
         let port = port
@@ -121,6 +123,7 @@ mod server {
         Road,
         Population,
         Speed,
+        Pause,
     }
 
     fn serve(
@@ -187,14 +190,29 @@ mod server {
         let road_route = route.strip_prefix("/route/");
         let agent_page = route.strip_prefix("/agents/");
         let same_origin_endpoint = (method == "GET"
-            && (road_route.is_some() || agent_page.is_some() || route == "/speed"))
-            || matches!((method, route), ("POST", "/road" | "/speed"))
-            || (acceptance_page == Some(AcceptancePage::Speed)
-                && (method, route) == ("POST", "/advance"));
+            && (road_route.is_some()
+                || agent_page.is_some()
+                || matches!(route, "/speed" | "/pause")))
+            || matches!(
+                (method, route),
+                ("POST", "/road" | "/speed" | "/pause" | "/resume")
+            )
+            || (matches!(
+                acceptance_page,
+                Some(AcceptancePage::Speed | AcceptancePage::Pause)
+            ) && (method, route) == ("POST", "/advance"));
         let origin_ok = headers
             .get("origin")
             .is_none_or(|origin| same_origin_endpoint && *origin == format!("http://{host}"));
-        if !origin_ok && !matches!((method, route), ("POST", "/advance" | "/road" | "/speed")) {
+        if !origin_ok
+            && !matches!(
+                (method, route),
+                (
+                    "POST",
+                    "/advance" | "/road" | "/speed" | "/pause" | "/resume"
+                )
+            )
+        {
             return Err(Problem::Invalid);
         }
 
@@ -241,7 +259,9 @@ mod server {
                 | "/road-acceptance?reopen"
                 | "/population-acceptance"
                 | "/speed-acceptance"
-                | "/speed-acceptance?replay",
+                | "/speed-acceptance?replay"
+                | "/pause-acceptance"
+                | "/pause-acceptance?resume",
             ) if length.unwrap_or_default() == 0
                 && headers
                     .get("sec-fetch-site")
@@ -259,10 +279,23 @@ mod server {
                         Some(AcceptancePage::Speed),
                         "/speed-acceptance" | "/speed-acceptance?replay",
                     ) => include_bytes!("support/speed-acceptance.html"),
+                    (
+                        Some(AcceptancePage::Pause),
+                        "/pause-acceptance" | "/pause-acceptance?resume",
+                    ) => include_bytes!("support/pause-acceptance.html"),
                     _ => return Err(Problem::Missing),
                 };
                 Ok(("text/html; charset=utf-8", page.to_vec()))
             }
+            ("GET", "/pause") if length.unwrap_or_default() == 0 => {
+                let status = session.status().map_err(|_| Problem::Failure)?;
+                Ok(("application/json", format!(
+                    r#"{{"paused":{},"speed":{},"world_tick":{},"sim_time_s":{},"debt_ms":{}}}"#,
+                    status.paused, status.speed.multiplier(), status.frame.tick,
+                    status.frame.time_seconds, status.clock.debt_ms,
+                ).into_bytes()))
+            }
+            ("GET", "/pause") => Err(Problem::Invalid),
             ("GET", "/speed") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;
                 Ok((
@@ -287,10 +320,11 @@ mod server {
                 Ok((FRAME_MEDIA, frame))
             }
             ("GET", "/frame") => Err(Problem::Invalid),
-            ("POST", "/advance" | "/road" | "/speed") => {
+            ("POST", "/advance" | "/road" | "/speed" | "/pause" | "/resume") => {
                 let media = match route {
                     "/road" => ROAD_MEDIA,
                     "/speed" => SPEED_MEDIA,
+                    "/pause" | "/resume" => PAUSE_MEDIA,
                     _ => COMMAND_MEDIA,
                 };
                 if headers.get("content-type") != Some(&media) {
@@ -311,6 +345,7 @@ mod server {
                 match route {
                     "/road" => return edit_road(session, body),
                     "/speed" => return set_speed(session, body),
+                    "/pause" | "/resume" => return set_paused(session, body, route == "/pause"),
                     _ => {}
                 }
                 let mut fields = body.split_ascii_whitespace();
@@ -404,6 +439,26 @@ mod server {
             .then(|| input.parse().ok())
             .flatten()
             .ok_or(Problem::Invalid)
+    }
+
+    fn set_paused(
+        session: &mut NavigationSession,
+        body: &str,
+        paused: bool,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let mut fields = body.split_ascii_whitespace();
+        let (Some(key), None) = (fields.next(), fields.next()) else {
+            return Err(Problem::Invalid);
+        };
+        match session.set_paused(key, paused) {
+            Ok(CommandOutcome::Applied(paused) | CommandOutcome::Replayed(paused)) => Ok((
+                "application/json",
+                format!(r#"{{"paused":{paused}}}"#).into_bytes(),
+            )),
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
+            Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
+            Err(_) => Err(Problem::Failure),
+        }
     }
 
     fn set_speed(

@@ -39,7 +39,7 @@ impl NavigationSession {
         digest[..8].copy_from_slice(ROAD_COMMAND);
         digest[8..11].copy_from_slice(&[a, b, u8::from(closed)]);
         let result = self.session.submit(key, digest, |state| {
-            let (mut world, saved, speed) = decode(&self.setup, state)?;
+            let (mut world, saved, controls) = decode(&self.setup, state)?;
             let changed = world
                 .set_road_closed(a, b, closed)
                 .map_err(NavigationSessionError::World)?;
@@ -49,7 +49,7 @@ impl NavigationSession {
             answer.extend_from_slice(&[a, b, u8::from(closed) | (u8::from(changed.changed) << 1)]);
             answer.extend_from_slice(&count.to_le_bytes());
             answer.extend_from_slice(&world.tick().to_le_bytes());
-            *state = encode(&self.setup, &world, saved, speed)?;
+            *state = encode(&self.setup, &world, saved, controls)?;
             Ok(answer)
         })?;
         match result {

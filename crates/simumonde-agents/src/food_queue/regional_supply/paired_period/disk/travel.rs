@@ -232,6 +232,7 @@ pub(super) fn unwrap_owner(
 #[cfg(all(feature = "behavior", feature = "social"))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct JointTravelFrontier {
+    pub layout: HistoricalLayout,
     pub tick: u64,
     pub revision: u64,
     pub paused: bool,
@@ -251,6 +252,7 @@ impl super::PairedMarketFile {
                 (hash ^ u64::from(byte)).wrapping_mul(0x0000_0100_0000_01b3)
             });
         Ok(JointTravelFrontier {
+            layout: travel.layout,
             tick: world.tick(),
             revision,
             paused: world.paused(),

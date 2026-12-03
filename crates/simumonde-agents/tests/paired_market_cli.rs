@@ -596,3 +596,127 @@ fn wrong_tick_same_tick_foreign_edit_and_late_posting_failure_publish_no_fork() 
     assert_eq!(std::fs::read(&source).unwrap(), before_fork);
     assert!(!target.exists());
 }
+
+fn base_status(path: &std::path::Path) -> (String, String, String) {
+    let output = successful(invoke(&[OsStr::new("joint-status"), path.as_os_str()]));
+    let fields: Vec<&str> = output.trim_end().split('\t').collect();
+    assert_eq!(fields.len(), 4);
+    assert_eq!(fields[0], "joint-base");
+    (fields[1].into(), fields[2].into(), fields[3].into())
+}
+
+#[test]
+fn base_without_east_exact_archive_detour_and_public_joint_resume() {
+    use simumonde_agents::mobility::geography::HistoricalLayout;
+    let dir = Temp::new("base");
+    let source = dir.0.join("paused-base");
+    let partial = dir.0.join("midway-base");
+    let resumed = dir.0.join("resumed-base");
+    let direct = dir.0.join("direct-base");
+    let output = invoke(&[OsStr::new("travel-base"), source.as_os_str()]);
+    let routes = String::from_utf8(output.stderr.clone()).unwrap();
+    let rows = successful(output);
+    assert!(!rows.lines().next().unwrap().contains("east"));
+    assert!(!routes.contains("east"));
+    let reference = include_str!("../../../fixtures/base-market-travel-v0.4.126.tsv");
+    for archived in reference.lines().skip(1) {
+        let archived: Vec<_> = archived.split('\t').collect();
+        let label = archived[0];
+        let row: Vec<_> = rows
+            .lines()
+            .find(|line| line.starts_with(&format!("Base\t{label}\t")))
+            .unwrap()
+            .split('\t')
+            .collect();
+        assert_eq!(archived[1], "0");
+        assert_eq!(&row[4..], &archived[3..], "{label}");
+        if archived[2] == "-" {
+            assert!(
+                routes
+                    .lines()
+                    .any(|line| line == format!("dispatch-refused\t{label}"))
+            );
+        } else {
+            assert!(
+                routes
+                    .lines()
+                    .any(|line| line == format!("route\t{label}\t{}", archived[2]))
+            );
+        }
+    }
+
+    let before = std::fs::read(&source).unwrap();
+    let initial = PairedMarketFile::open(&source).unwrap();
+    assert!(
+        initial
+            .resume_historical_travel(HistoricalLayout::EastMarket)
+            .is_err()
+    );
+    let initial_world = initial
+        .resume_historical_travel(HistoricalLayout::Base)
+        .unwrap();
+    assert_eq!(initial_world.mobility().occupancy().counts().count(), 5);
+    assert!(initial_world.paused());
+    assert_eq!(
+        initial_world.road_closure_checkpoint().closed_edges,
+        [(1, 6)]
+    );
+    let (tick, rev, phase) = base_status(&source);
+    assert_eq!(phase, "paused");
+    successful(resume(&source, &partial, &tick, &rev, "30", true));
+    let (next_tick, next_rev, _) = base_status(&partial);
+    successful(resume(
+        &partial, &resumed, &next_tick, &next_rev, "45", false,
+    ));
+    let output = successful(resume(&source, &direct, &tick, &rev, "75", true));
+    assert!(
+        output
+            .lines()
+            .any(|line| line.starts_with("Base\tcontinued\t"))
+    );
+    assert!(!output.contains("east"));
+    let direct_bytes = std::fs::read(&direct).unwrap();
+    assert_eq!(std::fs::read(&resumed).unwrap(), direct_bytes);
+    assert_eq!(std::fs::read(&source).unwrap(), before);
+
+    let result = PairedMarketFile::open(&resumed).unwrap();
+    let snap = result.snapshot();
+    let movement = result
+        .resume_historical_travel(HistoricalLayout::Base)
+        .unwrap();
+    assert_eq!(movement.mobility().population().x(), &[925.0]);
+    assert_eq!(movement.mobility().population().route_cursor(), &[4]);
+    assert_eq!(snap.markets[0].sales, 1);
+    assert_eq!(snap.payroll.wallets, [16]);
+    assert_eq!(
+        snap.farm.cash + snap.markets[0].cash + u64::from(snap.payroll.wallets[0]),
+        26
+    );
+    assert_eq!(snap.markets[1].cash, 0);
+    assert_eq!(snap.markets[1].stock, 0);
+    assert_eq!(snap.markets[1].sales, 0);
+    assert_eq!(snap.markets[1].ledger_seq, 0);
+    assert_eq!(snap.payroll.accounts[1].account.wages_paid, 0);
+    assert!(!snap.policy.east_open);
+    assert!(snap.payroll.claims.is_empty());
+
+    let inspect = successful(invoke(&[OsStr::new("inspect"), resumed.as_os_str()]));
+    assert!(
+        inspect
+            .lines()
+            .any(|line| line.starts_with("Base\tinspect\t"))
+    );
+    assert!(!inspect.contains("east"));
+    assert!(
+        !invoke(&[OsStr::new("travel-base"), source.as_os_str()])
+            .status
+            .success()
+    );
+    assert!(
+        !resume(&source, &direct, &tick, &rev, "75", true)
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&direct).unwrap(), direct_bytes);
+    assert_eq!(std::fs::read(&source).unwrap(), before);
+}

@@ -181,8 +181,9 @@ across a process restart.
 
 A historical base JSON is not necessarily the latest saved state. Legacy JSON
 operations now refuse a base with a nearby `.journal` unless the exact sibling
-is explicitly included in the joined Central mode. An existing `.compact`
-intent is always refused. Do not copy just the base to hide its companion or
+is explicitly included in the joined Central mode. An existing `.compact` intent is refused by
+default; the separate, explicit predecessor proof below is the only supported
+exception. Do not copy just the base to hide its companion or
 move/repair the original archive with this tool.
 
 On frozen local inputs from the stopped v0.4.126 backend, use:
@@ -210,7 +211,7 @@ It does not load or execute archived code from your files. Inputs have a
 16 MiB limit each, at most 63 complete journal records, and the same v3
 resident population and known columns throughout. Both bounded full columns
 and ascending sparse indices are supported. A truncated line, duplicate key,
-wrong chain, unsupported field, active writer or pending compaction fails
+wrong chain, unsupported field, active writer or unselected pending compaction fails
 closed. No `.compact` repair or rollback is attempted.
 
 Use frozen regular files, not symlinks. When an archived save's normal
@@ -257,3 +258,40 @@ record and a historical standalone checkpoint containing that receipt are
 refused. The native handoff still needs a compatible command/receipt owner
 and proof of exact historical replay without reposting before it can support
 these states.
+
+## Explicit pending-compaction predecessor proof
+
+A frozen v0.4.126 save interrupted after syncing its intent but **before**
+replacing the base checkpoint can be materialized in memory with both
+original, explicitly selected siblings:
+
+```sh
+python3 scripts/import-legacy-economy.py state.json \
+  --legacy-journal state.json.journal --legacy-compaction-intent state.json.compact \
+  --engine target/debug/simumonde-legacy-economy-import \
+  --check-regional-town --known-layout v0.4.126-central --fresh-local-counters
+```
+
+The original regular lock marker is required: verification holds a nonblocking
+shared advisory lease while capturing the three regular, unchanged files and
+refuses an active writer. The intent must name distinct predecessor/successor
+digests. The still-published raw base must match its predecessor, and the
+nonempty, complete journal bytes must match its recorded journal digest.
+The exact ordered chain is verified under the same payload and byte bounds
+(up to 64 records for this explicit boundary, 63 otherwise). The exact
+materialized successor must itself hash to `next` before the ordinary typed
+compatibility check. Neither the marker nor a digest by itself establishes
+authority or authentication.
+
+This path cannot independently verify an already published successor whose
+predecessor is gone, including after clearing the journal, so it refuses those
+phases. It does not resume or repair historical compaction, substitute a path,
+or touch the originals. If valid and supported, the only publication option
+remains `--seed-regional-town NEW`. Retained historical command receipts still
+refuse that native handoff, even after a successful compaction proof.
+
+Run the fixture with `-p test_import_legacy_compaction_predecessor.py`. The real
+archived writer reaches its default 64th delta before interruption, and the
+native result matches a direct archived serializer snapshot byte-for-byte,
+including after restart. Separate actual successor-phase and retained-receipt
+fixtures are refused.

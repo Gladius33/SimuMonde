@@ -131,6 +131,10 @@ function apply(state, delta) {
 }
 
 async function replay() {
+  const options = process.argv.slice(2);
+  assert(options.length === 0 || (options.length === 1 &&
+    options[0] === '--compaction-predecessor-record-limit'), 'legacy journal decoder option is invalid');
+  const maxRecords = MAX_RECORDS + (options.length ? 1 : 0);
   const chunks = [];
   let length = 0;
   for await (const chunk of process.stdin) {
@@ -149,7 +153,7 @@ async function replay() {
   validateBase(state);
   assert(journal === '' || journal.endsWith('\n'), 'legacy journal has an incomplete line');
   const records = journal === '' ? [] : journal.slice(0, -1).split('\n');
-  assert(records.length <= MAX_RECORDS, 'legacy journal has too many uncompacted records');
+  assert(records.length <= maxRecords, 'legacy journal has too many uncompacted records');
 
   let previous = hash(state);
   let serialized;

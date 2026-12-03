@@ -20,7 +20,7 @@ historical case to each similarly named Rust feature.
 | B09 Compact routes | Routes built, same 84500-byte budget | [Navigation browser](../scripts/verify-native-navigation-browser.py) exercises real routes and movement; native representation/metrics differ. |
 | B10 Weather | Rain then clear in the browser snapshot | [Console](../scripts/verify-native-operator-console.mjs) observes real rain then clear and checks persisted rain; native DOM and session replace the historical snapshot hook. |
 | B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | [Console](../scripts/verify-native-operator-console.mjs) downloads the byte-exact current native checkpoint and reopens the downloaded copy. Partial native evidence only: neither legacy JSON v3 nor localStorage is emulated. |
-| B12 Exact restore | Restore time, treasury, stock and mod after a change | [Console](../scripts/verify-native-operator-console.mjs) validates a browser-selected native file against the live navigation setup, reports its clock and whether its state and receipts match, and never restores it. Partial native evidence, not the historical full reload. |
+| B12 Exact restore | Restore time, treasury, stock and mod after a change | [Console](../scripts/verify-native-operator-console.mjs) verifies a selected native file and, on a separate explicit action, opens its exact navigation state and receipts in an isolated console while leaving the active session untouched. Partial native evidence, no treasury, stock, mod, or historical full World reload. |
 | B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
 | B14 Map | Zoom in/back within tolerance, canvas click shows inspection | [Console](../scripts/verify-native-operator-console.mjs) tests reversible SVG zoom and clicking a real road node to read coordinates and neighbors. It covers the road map, not the historical canvas or whole-town inspection. |
 | B15 Variable population | Live browser resets to 250 then 1000 | [Operator console](../scripts/verify-native-operator-console.mjs) explicitly starts separate native 250- and 1000-agent sessions, verifies both live browser totals and advances both without resetting the original. Partial evidence, not the historical same-session reset. |
@@ -171,8 +171,8 @@ navigation state and receipt window. The active clock and checkpoint are not
 reset or copied. The selected count must be exactly one of the two presets,
 and the same native count should be used to reopen its checkpoint later.
 
-The server creates at most two fixed sibling files in the original
-checkpoint's directory, `simumonde-new-250.bin` and
+The preset controls can create at most two fixed sibling files in the
+original checkpoint's directory, `simumonde-new-250.bin` and
 `simumonde-new-1000.bin`, with no-clobber publication. The browser never
 chooses a path. An existing file is neither overwritten nor automatically
 opened, even after restarting the parent. During the current process a
@@ -188,3 +188,30 @@ configuration. Native HTTP tests cover invalid/foreign requests, preexisting
 slots, idempotent retries, isolation and process exit. This is native
 population selection with a safe new-session workflow, not localStorage,
 the historical 120-agent remote reset or whole-world reload.
+
+### Open a verified candidate in its own console
+
+With the same explicit `--allow-new-sessions` opt-in, select a native
+checkpoint, use **Vérifier sans restaurer**, then click **Ouvrir cette
+sauvegarde dans une copie séparée**. The second explicitly requested local
+operation repeats the bounded same-origin validation, including configuration,
+typed state and receipts. It publishes the selected checked bytes unchanged
+to the fixed sibling file `simumonde-restored-session.bin`, then starts one
+separate loopback console in the parent server process. The original owner
+is never reset, overwritten or switched; the checked candidate is untouched.
+The new owner may independently advance and update only its copy.
+
+One restored copy is allowed per parent process, in addition to the fresh
+population presets. Repeating the exact selected bytes returns the same
+running copy, not a rewind; other candidates and preexisting destination
+files are refused without overwrite. The restored console cannot create
+descendants and stops when the parent process exits. Its file remains for
+an explicit native reopen. No request names a destination or authenticates
+a file's provenance.
+
+Chromium checks a real selected paused candidate at tick 2, its weather
+and road closure in the separate copy, and the original tick-1 checkpoint
+staying byte-identical. Native tests also verify old receipt replay in the
+copied owner and rejection of missing opt-in, foreign origin, damaged bytes
+and a preexisting destination. This proves native navigation restoration in
+a separate owner, not the historical browser load of the complete World.

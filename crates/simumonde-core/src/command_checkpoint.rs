@@ -420,6 +420,23 @@ impl CommandSession {
         })
     }
 
+    /// Create a new session from the exact bounded V2 bytes of a caller's
+    /// already selected native candidate. This validates the envelope again
+    /// and publishes with no-clobber semantics. Application setup and typed
+    /// contents must be checked before invoking this operation.
+    pub fn create_from_v2(path: &Path, bytes: &[u8]) -> Result<Self, CheckpointError> {
+        let checkpoint = decode_v2(bytes)?;
+        let path = std::path::absolute(path)?;
+        ordinary_name(&path)?;
+        stage_and_publish(
+            &path,
+            Publication::Create,
+            |file, _| file.write_all(bytes),
+            |_| Ok(()),
+        )?;
+        Ok(Self { path, checkpoint })
+    }
+
     /// Open an existing checkpoint. A missing or corrupt file is an error,
     /// never an instruction to silently reset the simulation.
     pub fn open(path: &Path) -> Result<Self, CheckpointError> {

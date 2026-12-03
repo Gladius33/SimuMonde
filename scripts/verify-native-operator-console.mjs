@@ -295,6 +295,45 @@ try {
         assert.deepEqual(await observerStatus(server), movedObserver);
     }
 
+    async function applyOnSeparateSource(endpoint, medium, body) {
+        const response = await fetch(fork.base + endpoint, {
+            method: 'POST',
+            headers: {Origin: fork.base, 'Content-Type': 'application/vnd.simumonde.' + medium + '-command'},
+            body,
+            signal: AbortSignal.timeout(3000),
+        });
+        assert.equal(response.status, 200);
+    }
+    await applyOnSeparateSource('/advance', 'navigation', 'browser-restored-source-advance-01 100');
+    await applyOnSeparateSource('/pause', 'pause', 'browser-restored-source-pause-01');
+    const chosen = join(root, 'paused-tick-two.bin');
+    const chosenBytes = await readFile(exportedPath);
+    await writeFile(chosen, chosenBytes);
+    await cdp('DOM.setFileInputFiles', {nodeId: fileInput, files: [chosen]});
+    await expect(element('fork-checkpoint') + '.disabled', 'unverified file cannot launch a copy');
+    await click('preview-checkpoint');
+    await expect(text('preview-result') + ".includes('Pas 2, 250 agents') && !"
+        + element('fork-checkpoint') + '.disabled', 'verified paused candidate');
+    await click('fork-checkpoint');
+    await expect(text('fork-checkpoint-result') + ".includes('Copie isolée prête') && !"
+        + element('fork-checkpoint-link') + '.hidden', 'isolated restored console ready');
+    const restoredUrl = new URL(await evalPage(element('fork-checkpoint-link') + '.href'));
+    assert.equal(restoredUrl.hostname, '127.0.0.1');
+    assert.notEqual(restoredUrl.origin, server.base);
+    assert.notEqual(restoredUrl.origin, fork.base);
+    assert.deepEqual(await readFile(join(root, 'simumonde-restored-session.bin')), chosenBytes);
+    assert.deepEqual(await (await fetch(restoredUrl.origin + '/pause')).json(),
+        await (await fetch(fork.base + '/pause')).json());
+    await cdp('Page.navigate', {url: restoredUrl.href});
+    await expect(text('tick') + " === '2' && " + text('state') + " === 'En pause' && "
+        + text('road-closures') + " === '1–2' && " + text('weather-label') + " === 'pluie'",
+    'selected native state resumes in its own console');
+    assert(await evalPage(element('checkpoint-fork-controls') + '.hidden'), 'no nested restored console');
+    assert.deepEqual(await readFile(path), savedBytes);
+
+    await cdp('Page.navigate', {url: server.base + '/console'});
+    await expect(text('tick') + " === '1' && !" + element('export-checkpoint') + '.disabled',
+        'original remains live after opening the restored fork');
     // Replacing the committed publication with its older *same model* file
     // must not allow the browser to retrieve a stale receipt window.
     await writeFile(path, beforeSave);
@@ -338,7 +377,7 @@ try {
     const exited = once(server.child, 'close');
     server.child.kill();
     await exited;
-    for (const url of newUrls) {
+    for (const url of [...newUrls, restoredUrl]) {
         await assert.rejects(() => fetch(url.origin + '/pause', {signal: AbortSignal.timeout(3000)}));
     }
     const restarted = await launchServer();
@@ -377,7 +416,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
 } finally {
     await stop();
 }

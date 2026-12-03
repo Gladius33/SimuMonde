@@ -1,22 +1,22 @@
 {
   "projet": "SimuMonde",
-  "iteration": 184,
+  "iteration": 186,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
-  "rust_candidate": "M03-read-only-admission-diagnostics",
+  "rust_candidate": "M06-sparse-admission-checkpoint",
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 119,
+  "rust_tests_passed_per_platform": 122,
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 46996692696,
-  "rust_validated_head": "c5b42f6f399b95e85fd5c3b4b84f13fe6a8d4c28",
-  "rust_merge_commit": "c5b42f6f399b95e85fd5c3b4b84f13fe6a8d4c28",
+  "rust_ci_run": 47003710043,
+  "rust_validated_head": "5f79932f7d0eaf7b574588606216fb70fbbe74d9",
+  "rust_merge_commit": "5f79932f7d0eaf7b574588606216fb70fbbe74d9",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -105,5 +105,5 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 46996692696; isolated-profile reruns are excluded."
+  "rust_test_count_scope": "All-feature workspace tests per OS on main, CI 47003710043; isolated-profile reruns are excluded."
 }

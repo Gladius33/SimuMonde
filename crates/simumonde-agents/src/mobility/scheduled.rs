@@ -50,6 +50,12 @@ pub use town_household::{
     HouseholdTownPayrollTick, HouseholdTownWorkTick, HouseholdWorkPeriod,
 };
 
+#[cfg(feature = "legacy-full")]
+#[path = "regional_economy.rs"]
+mod regional_economy;
+#[cfg(feature = "legacy-full")]
+pub use regional_economy::{RegionalHouseholdError, RegionalHouseholdLink, RegionalHouseholdTick};
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;

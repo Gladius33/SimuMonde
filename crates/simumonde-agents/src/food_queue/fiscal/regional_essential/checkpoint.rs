@@ -136,44 +136,77 @@ impl RegionalEssentialFile {
         let saved = self.checkpoint();
         let observed = saved.market.state.clock.phase().1;
         let mut next = Self::from_checkpoint(saved)?;
-        let result = next
+        let result = next.advance_live(seconds, policy, clinic_open, closing_slots)?;
+        if matches!(result, RegionalEssentialAdvance::Deferred { .. }) || seconds == observed {
+            return Ok(result);
+        }
+        next.save_file(path)?;
+        *self = next;
+        Ok(result)
+    }
+
+    pub(crate) fn advance_live(
+        &mut self,
+        seconds: u64,
+        policy: RegionalPayrollPolicy,
+        clinic_open: bool,
+        closing_slots: &[usize],
+    ) -> Result<RegionalEssentialAdvance, FoodError> {
+        let result = self
             .supply
             .advance_linked_essential_fiscal(
                 seconds,
                 policy,
                 closing_slots,
                 RegionalEssentialAccounts {
-                    market: &mut next.market,
-                    public: &mut next.public,
-                    essential: &mut next.essential,
-                    farm: &mut next.farm,
+                    market: &mut self.market,
+                    public: &mut self.public,
+                    essential: &mut self.essential,
+                    farm: &mut self.farm,
                     clinic: EssentialArrearsAccount {
-                        payroll: &mut next.clinic,
+                        payroll: &mut self.clinic,
                         open: clinic_open,
                     },
-                    other_market: next.other_market.as_mut(),
+                    other_market: self.other_market.as_mut(),
                 },
             )
             .map_err(|_| FoodError)?;
-        if matches!(result, RegionalEssentialAdvance::Deferred { .. }) || seconds == observed {
-            return Ok(result);
-        }
         if let RegionalEssentialAdvance::Committed(report) = &result {
             let levy = match &report.regional.tax {
                 DailyLevy::Collected { entries, .. } => entries.clone(),
                 _ => Vec::new(),
             };
             if !report.essential.funding.is_empty() || !levy.is_empty() {
-                next.last_posting = Some(RegionalPublicPosting {
+                self.last_posting = Some(RegionalPublicPosting {
                     period_end: report.regional.period_end,
                     funding: report.essential.funding.clone(),
                     levy,
                 });
             }
         }
-        next.save_file(path)?;
-        *self = next;
         Ok(result)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    pub(crate) fn observed_seconds(&self) -> u64 {
+        self.market.checkpoint().state.clock.phase().1
+    }
+
+    // Only the joined household adapter may use this publication, after
+    // preflighting all bound columns and ledger space and running the real
+    // household transaction on the staged MarketPeriodRuntime account.
+    #[cfg(feature = "legacy-full")]
+    pub(crate) fn publish_household_sale(
+        &mut self,
+        market: crate::food_queue::FoodMarket,
+        wallets: &[u16],
+        treasury: u64,
+        postings: u64,
+    ) {
+        self.market.sync_household_sale(market, wallets);
+        self.supply.sync_household_market(market);
+        self.public.0.treasury = treasury;
+        self.public.0.ledger_seq += postings;
     }
 }
 

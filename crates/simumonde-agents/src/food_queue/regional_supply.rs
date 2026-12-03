@@ -107,6 +107,11 @@ impl RegionalSupply {
         }
     }
 
+    #[cfg(feature = "legacy-full")]
+    pub(crate) fn sync_household_market(&mut self, market: FoodMarket) {
+        self.market = market;
+    }
+
     pub fn restore(&mut self, saved: RegionalSupplyCheckpoint) -> Result<(), RegionalSupplyError> {
         if saved.branch != self.branch {
             return Err(RegionalSupplyError::Account(FoodError));

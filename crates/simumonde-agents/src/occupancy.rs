@@ -60,6 +60,14 @@ pub enum OccupancyError {
     Place,
     Count,
     Queue(QueueError),
+    DuplicatePlace,
+}
+
+/// Update a place's live limit or remove its override.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CapacityChange {
+    Set { place: usize, limit: u32 },
+    Reset { place: usize },
 }
 
 struct Building {
@@ -229,15 +237,21 @@ impl Occupancy {
     }
 
     pub fn set_limit(&mut self, place: usize, limit: u32) -> Result<(), OccupancyError> {
-        let b = self.buildings.get_mut(place).ok_or(OccupancyError::Place)?;
-        b.limit = limit;
+        if place >= self.buildings.len() {
+            return Err(OccupancyError::Place);
+        }
+        self.apply_limit(place, limit);
+        Ok(())
+    }
+
+    fn apply_limit(&mut self, place: usize, limit: u32) {
+        self.buildings[place].limit = limit;
         if limit == 0 {
             while let Some(id) = self.buildings[place].queue.first_id() {
                 self.remove(place, id);
             }
         }
         self.refresh_gate(place);
-        Ok(())
     }
 
     /// Restore the configured limit, not the limit from the latest checkpoint.
@@ -248,6 +262,32 @@ impl Occupancy {
             .ok_or(OccupancyError::Place)?
             .default_limit;
         self.set_limit(place, limit)
+    }
+
+    /// Apply a sparse batch of limit changes. An invalid or duplicate place
+    /// leaves all limits, queues and attendance unchanged. Closing a place
+    /// clears its queue but does not remove current occupants.
+    pub fn change_limits(&mut self, changes: &[CapacityChange]) -> Result<(), OccupancyError> {
+        let mut places = BTreeSet::new();
+        for change in changes {
+            let place = match *change {
+                CapacityChange::Set { place, .. } | CapacityChange::Reset { place } => place,
+            };
+            if place >= self.buildings.len() {
+                return Err(OccupancyError::Place);
+            }
+            if !places.insert(place) {
+                return Err(OccupancyError::DuplicatePlace);
+            }
+        }
+        for change in changes {
+            let (place, limit) = match *change {
+                CapacityChange::Set { place, limit } => (place, limit),
+                CapacityChange::Reset { place } => (place, self.buildings[place].default_limit),
+            };
+            self.apply_limit(place, limit);
+        }
+        Ok(())
     }
 
     /// Check every gated and crossed building, recording blocked requests without

@@ -38,7 +38,7 @@ pub use scheduled::{
 };
 
 #[cfg(all(feature = "social", feature = "behavior"))]
-pub use scheduled::{ScheduledSocialVisit, ScheduledSocialVisitError};
+pub use scheduled::{ScheduledHomeChangeError, ScheduledSocialVisit, ScheduledSocialVisitError};
 
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};

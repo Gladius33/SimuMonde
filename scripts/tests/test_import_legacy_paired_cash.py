@@ -110,6 +110,22 @@ class ArchivedPairedCash(unittest.TestCase):
                 assert(!household.buyFood(2,'market-east'));
                 const householdSpent=household.serialize();
 
+                const closed=World.deserialize(householdSeed);
+                closed.wallet[2]=8;
+                closed.activity[5]=1;
+                closed.workSeconds[5]=400;
+                closed.setBuildingCapacity('market-east',0);
+                assert.equal(closed.activity[5],0);
+                assert.equal(closed.workSeconds[5],0);
+                const closedSeed=closed.serialize();
+                assert.deepEqual(closedSeed.capacityOverrides,[['market-east',0]]);
+                assert.deepEqual(closedSeed.eastWageArrears,[[5,4]]);
+                assert.equal(closedSeed.eastSuspended,false);
+                assert(!closed.buyFood(2,'market-east'));
+                closed.setBuildingCapacity('market-east',null);
+                assert(closed.buyFood(2,'market-east'));
+                assert.equal(closed.wallet[2],4);
+
                 const capped=World.deserialize(posted);
                 capped.food=200;
                 capped.wallet[0]=1000;
@@ -117,13 +133,13 @@ class ArchivedPairedCash(unittest.TestCase):
                 const truncated=capped.serialize();
                 assert.equal(truncated.ledger.length,96);
                 assert(truncated.ledger[0].seq>1);
-                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent]));
+                process.stdout.write(JSON.stringify([snapshot,posted,truncated,aidSeed,aidSpent,householdSeed,householdSpent,closedSeed]));
             """],
             cwd=self.reference, capture_output=True, timeout=15, check=True,
             env={key: value for key, value in os.environ.items()
                  if not key.upper().startswith("NODE_")},
         )
-        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent = json.loads(archived.stdout)
+        clean, posted, truncated, aid_seed, aid_spent, household_seed, household_spent, closed_seed = json.loads(archived.stdout)
         self.source.write_text(json.dumps(clean), encoding="utf-8")
         self.posted = self.temp / "paired-complete-ledger.json"
         self.posted.write_text(json.dumps(posted), encoding="utf-8")
@@ -139,6 +155,68 @@ class ArchivedPairedCash(unittest.TestCase):
         self.households.write_text(json.dumps(household_seed), encoding="utf-8")
         self.households_spent = self.temp / "paired-households-spent.json"
         self.households_spent.write_text(json.dumps(household_spent), encoding="utf-8")
+
+        self.closed = self.temp / "paired-closed.json"
+        self.closed.write_text(json.dumps(closed_seed), encoding="utf-8")
+
+    def test_archived_east_closure_is_required_and_restartable(self):
+        def seed(source, destination, required="market-east"):
+            return call(sys.executable, SCRIPT, source, "--engine", self.engine,
+                        "--seed-paired-households", destination,
+                        "--known-layout", "v0.4.126-paired-households",
+                        "--require-closed-outlet", required)
+
+        original = self.closed.read_bytes()
+        destination = self.temp / "native-closed"
+        result = seed(self.closed, destination)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        saved = destination.read_bytes()
+        runner = os.environ.get("SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN")
+        if runner:
+            result = call(Path(runner).resolve(), "--exact",
+                          "archived_paired_administrative_east_closure_and_reopen",
+                          env=os.environ | {
+                              "SIMUMONDE_LEGACY_PAIRED_CLOSED_SEED": str(destination),
+                          })
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn(b"1 passed", result.stdout)
+        self.assertEqual(destination.read_bytes(), saved)
+        self.assertEqual(self.closed.read_bytes(), original)
+        absent = self.temp / "refused-closed"
+        for source, outlet in ((self.closed, "market"), (self.households, "market-east")):
+            result = seed(source, absent, outlet)
+            self.assertNotEqual(result.returncode, 0, result.stdout)
+            self.assertIn(b"administrative zero capacity", result.stderr)
+            self.assertFalse(absent.exists())
+        for field, value in (("eastSuspended", True), ("capacityOverrides", [["market-east", 1]]),
+                             ("commandReceipts", [["retained", {}]])):
+            with self.subTest(field=field):
+                malformed = self.temp / "malformed-closure"
+                data = json.loads(original)
+                data[field] = value
+                malformed.write_text(json.dumps(data), encoding="utf-8")
+                self.assertNotEqual(seed(malformed, absent).returncode, 0)
+                self.assertFalse(absent.exists())
+
+        # Independent native guard sees the actual open bit, not Python's assertion.
+        frame = self.temp / "captured-bridge"
+        bridge = self.temp / "capture-engine"
+        bridge.write_text("#!/usr/bin/env python3\n"
+                          "import os,sys,pathlib\n"
+                          "pathlib.Path(os.environ['SM_TEST_CAPTURE']).write_bytes(sys.stdin.buffer.read())\n",
+                          encoding="utf-8")
+        if os.name == "posix":
+            bridge.chmod(0o700)
+            result = call(sys.executable, SCRIPT, self.households, "--engine", bridge,
+                          "--seed-paired-households", absent,
+                          "--known-layout", "v0.4.126-paired-households",
+                          env=os.environ | {"SM_TEST_CAPTURE": str(frame)})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            result = call(self.engine, "seed-paired-households", absent,
+                          "--require-closed-outlet", "market-east", input=frame.read_bytes())
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"administratively closed", result.stderr)
+            self.assertFalse(absent.exists())
 
     def test_household_funding_restarts_without_a_public_ledger(self):
         def seed(source, destination):

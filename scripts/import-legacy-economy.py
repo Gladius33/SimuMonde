@@ -546,7 +546,7 @@ def paired_ledger_rows(doc, time, count):
     return proof
 
 
-def paired_cash_frame(doc, base, *, public_aid=False, households=False):
+def paired_cash_frame(doc, base, *, public_aid=False, households=False, required_closed=None):
     require_native_seed_receipt_handoff(doc)
     known_world_shape(doc, 3)
     if not doc.keys() <= PAIRED_WORLD_FIELDS:
@@ -604,6 +604,8 @@ def paired_cash_frame(doc, base, *, public_aid=False, households=False):
         if bit is None or not open_bits & bit or uint(row[1], "closure capacity") != 0:
             raise ValueError("paired cash seed only supports unique administrative zero-capacity closures")
         open_bits &= ~bit
+    if required_closed is not None and open_bits & place_bits[required_closed]:
+        raise ValueError(f"paired seed requires administrative zero capacity for {required_closed}")
 
     cols = doc["arrays"]
     assignments = bytearray()
@@ -1022,6 +1024,8 @@ def main():
                         help="explicitly verify a known pending-compaction phase")
     parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE",
                         help="verify the already published successor using an exact retained predecessor copy")
+    parser.add_argument("--require-closed-outlet", choices=("market", "market-east"),
+                        help="require the selected paired source outlet to have an administrative capacity of zero")
     parser.add_argument("--known-layout", choices=("v0.4.126-central", "v0.4.126-paired-cash",
                                                    "v0.4.126-paired-aid", "v0.4.126-paired-households"),
                         help="confirm the original layout for the selected native seed")
@@ -1052,6 +1056,9 @@ def main():
         parser.error("--engine is required for native importer modes")
     if bool(options.seed_regional or options.seed_regional_town or options.check_regional_town) != options.fresh_local_counters:
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
+    if options.require_closed_outlet and not (options.seed_paired_cash or options.seed_paired_aid
+                                              or options.seed_paired_households):
+        parser.error("--require-closed-outlet requires a paired seed mode")
     if options.seed_paired_households:
         if options.known_layout != "v0.4.126-paired-households":
             parser.error("--seed-paired-households requires --known-layout v0.4.126-paired-households")
@@ -1109,15 +1116,17 @@ def main():
                 or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households):
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
-        if options.seed_paired_households:
-            return subprocess.run([engine, "seed-paired-households", str(options.seed_paired_households)],
-                                  input=paired_cash_frame(document, frame, households=True), check=False).returncode
-        if options.seed_paired_aid:
-            return subprocess.run([engine, "seed-paired-aid", str(options.seed_paired_aid)],
-                                  input=paired_cash_frame(document, frame, public_aid=True), check=False).returncode
-        if options.seed_paired_cash:
-            return subprocess.run([engine, "seed-paired-cash", str(options.seed_paired_cash)],
-                                  input=paired_cash_frame(document, frame), check=False).returncode
+        for mode, destination in (("seed-paired-households", options.seed_paired_households),
+                                  ("seed-paired-aid", options.seed_paired_aid),
+                                  ("seed-paired-cash", options.seed_paired_cash)):
+            if destination:
+                required = options.require_closed_outlet
+                args = [engine, mode, str(destination)]
+                if required is not None:
+                    args.extend(("--require-closed-outlet", required))
+                paired = paired_cash_frame(document, frame, public_aid=mode == "seed-paired-aid",
+                                           households=mode == "seed-paired-households", required_closed=required)
+                return subprocess.run(args, input=paired, check=False).returncode
         if options.seed_east:
             return subprocess.run([engine, "seed-east", str(options.seed_east)],
                                   input=continuation(document, frame), check=False).returncode

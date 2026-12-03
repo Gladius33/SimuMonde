@@ -340,3 +340,174 @@ fn archived_paired_funding_restarts_and_preserves_boundaries() {
     assert_eq!(fs::read(&direct).unwrap(), published);
     assert_eq!(fs::read(&seed).unwrap(), original);
 }
+
+#[test]
+fn archived_paired_administrative_east_closure_and_reopen() {
+    use simumonde_agents::food_queue::regional_supply::PairedCustomerFrame;
+
+    const SEED: &str = "SIMUMONDE_LEGACY_PAIRED_CLOSED_SEED";
+    const CHILD: &str = "SIMUMONDE_LEGACY_PAIRED_CLOSED_CHILD";
+    const STEP: &str = "SIMUMONDE_LEGACY_PAIRED_CLOSED_STEP";
+    const TEST: &str = "archived_paired_administrative_east_closure_and_reopen";
+
+    let closed_sale = || PairedCustomerFrame {
+        tick: 13,
+        now: 29_098.5,
+        central_arrivals: &[],
+        east_arrivals: &[2],
+    };
+    let reopened_sale = || PairedCustomerFrame {
+        tick: 14,
+        now: 29_100.5,
+        central_arrivals: &[],
+        east_arrivals: &[2],
+    };
+    let perform = |owner: &mut PairedMarketFile, step: &str| match step {
+        "closed-sale" => {
+            assert!(
+                owner
+                    .serve_customers(closed_sale())
+                    .unwrap()
+                    .east_served
+                    .is_empty()
+            );
+            assert!(owner.customers().unwrap().waiting().is_empty());
+        }
+        "due" => {
+            let result = owner.advance(29_100).unwrap().unwrap();
+            assert_eq!(result.procurement[1].quantity, 0);
+            assert_eq!(result.wages, [3, 1]);
+        }
+        "reopen" => {
+            let mut policy = owner.snapshot().policy;
+            assert!(policy.central_open);
+            assert!(!policy.east_open);
+            policy.east_open = true;
+            assert!(owner.set_policy(policy).unwrap());
+        }
+        "sale" => {
+            assert_eq!(
+                owner.serve_customers(reopened_sale()).unwrap().east_served,
+                [2]
+            );
+        }
+        _ => panic!("unexpected operation"),
+    };
+    if let Some(path) = std::env::var_os(CHILD) {
+        let mut owner = PairedMarketFile::open(&PathBuf::from(path)).unwrap();
+        perform(&mut owner, &std::env::var(STEP).unwrap());
+        return;
+    }
+    let Some(seed) = std::env::var_os(SEED).map(PathBuf::from) else {
+        return;
+    };
+    let original = fs::read(&seed).unwrap();
+    let owner = PairedMarketFile::open(&seed).unwrap();
+    let initial = owner.snapshot().clone();
+    assert!(initial.policy.central_open);
+    assert!(!initial.policy.east_open);
+    assert_eq!(initial.assignments[5], Some(Firm::EastMarket));
+    assert_eq!(
+        initial.payroll.claims,
+        [
+            IndexedClaim {
+                firm: Firm::Market,
+                slot: 5,
+                due: 3
+            },
+            IndexedClaim {
+                firm: Firm::EastMarket,
+                slot: 5,
+                due: 4
+            },
+        ]
+    );
+    assert!(!initial.payroll.accounts[1].liquidating);
+    assert_eq!(initial.payroll.wallets[2], 8);
+    assert_eq!((initial.markets[1].cash, initial.markets[1].stock), (60, 7));
+
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let scratch = Scratch(std::env::temp_dir().join(format!(
+        "simumonde-legacy-paired-closed-{}-{nonce}",
+        std::process::id()
+    )));
+    fs::create_dir(&scratch.0).unwrap();
+    let restarted = scratch.0.join("restarted");
+    let direct = scratch.0.join("direct");
+    fs::write(&restarted, &original).unwrap();
+    fs::write(&direct, &original).unwrap();
+    let run = |step: &str| {
+        let output = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", TEST])
+            .env(CHILD, &restarted)
+            .env(STEP, step)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "native closure step failed: {output:?}"
+        );
+        assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    };
+    run("closed-sale");
+    assert_eq!(
+        PairedMarketFile::open(&restarted).unwrap().snapshot(),
+        &initial
+    );
+    run("due");
+    let due = PairedMarketFile::open(&restarted)
+        .unwrap()
+        .snapshot()
+        .clone();
+    assert!(!due.policy.east_open);
+    assert_eq!(
+        due.payroll.claims,
+        [IndexedClaim {
+            firm: Firm::EastMarket,
+            slot: 5,
+            due: 3
+        }]
+    );
+    assert_eq!(due.payroll.wallets[5], 65_535);
+    assert_eq!(
+        (
+            due.markets[1].cash,
+            due.markets[1].stock,
+            due.markets[1].sales
+        ),
+        (59, initial.markets[1].stock, initial.markets[1].sales)
+    );
+    run("reopen");
+    let reopened = PairedMarketFile::open(&restarted)
+        .unwrap()
+        .snapshot()
+        .clone();
+    assert!(reopened.policy.east_open);
+    assert_eq!(reopened.markets, due.markets);
+    assert_eq!(reopened.payroll, due.payroll);
+    run("sale");
+    let posted = PairedMarketFile::open(&restarted)
+        .unwrap()
+        .snapshot()
+        .clone();
+    assert_eq!(posted.payroll.wallets[2], 4);
+    assert_eq!(posted.payroll.claims, due.payroll.claims);
+    assert_eq!(posted.markets[0], due.markets[0]);
+    assert_eq!(
+        (
+            posted.markets[1].cash,
+            posted.markets[1].stock,
+            posted.markets[1].sales
+        ),
+        (63, 6, initial.markets[1].sales + 1)
+    );
+    let mut continuous = PairedMarketFile::open(&direct).unwrap();
+    for step in ["closed-sale", "due", "reopen", "sale"] {
+        perform(&mut continuous, step);
+    }
+    assert_eq!(fs::read(&direct).unwrap(), fs::read(&restarted).unwrap());
+    assert_eq!(fs::read(&seed).unwrap(), original);
+}

@@ -21,7 +21,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy)]
 enum Operation {
@@ -680,6 +680,50 @@ fn fork_scenario(source: &Path, destination: &Path) -> Result<String, String> {
     output.ok_or_else(|| "scenario fork was not validated".into())
 }
 
+fn verify_scenario(path: &Path, reference: Option<&Path>) -> Result<String, String> {
+    use simumonde_core::command_receipts::RECEIPT_LIMIT;
+
+    let (bytes, checkpoint) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+    let state = validate_fork_source(&checkpoint)?;
+    let retained = checkpoint.receipts.len();
+    // At capacity, eviction is possible. Do not claim that replay from
+    // initial clock zero is known even if this particular window is uncut.
+    let complete_clock_history = retained < RECEIPT_LIMIT;
+    let assurance = if complete_clock_history {
+        "complete-clock-and-retained-chain"
+    } else {
+        "bounded-retained-chain"
+    };
+    let reference_match = if let Some(reference) = reference {
+        let (expected, saved) = command_checkpoint::read_published_v2(reference)
+            .map_err(|error| format!("invalid exact reference: {error:?}"))?;
+        validate_fork_source(&saved)
+            .map_err(|error| format!("invalid exact reference: {error}"))?;
+        if expected != bytes {
+            return Err(
+                "verified checkpoint bytes differ from the verified exact reference".into(),
+            );
+        }
+        "true"
+    } else {
+        "null"
+    };
+    Ok(format!(
+        concat!(
+            r#"{{"verified":true,"format":"scenario-checkpoint-envelope-v2","assurance":"{assurance}","#,
+            r#""complete_clock_history":{complete_clock_history},"retained_receipts":{retained},"#,
+            r#""retained_successor_transitions":{},"checkpoint_bytes":{},"exact_reference_match":{reference_match},"state":{state}}}"#
+        ),
+        retained.saturating_sub(1),
+        bytes.len(),
+        assurance = assurance,
+        complete_clock_history = complete_clock_history,
+        retained = retained,
+        reference_match = reference_match,
+        state = state
+    ))
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
         [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
@@ -738,6 +782,11 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, source, destination] if op == "fork" => {
             fork_scenario(Path::new(source), Path::new(destination))
         }
+        [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
+        [op, path, reference] if op == "verify" => {
+            verify_scenario(Path::new(path), Some(Path::new(reference)))
+        }
+
         [op, checkpoint, new_trace, stream] if op == "export-causal" => {
             let stream = stream
                 .to_str()

@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Build and run an external neutral consumer, without the parent workspace."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import tempfile
+import tomllib
+
+SCRIPTS = Path(__file__).resolve().parent
+REPO = SCRIPTS.parent
+FIXTURE = REPO / "fixtures" / "external-core-consumer"
+DEMO = "external-signal-demo"
+CORE = "simumonde-core"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def verify_graph(metadata, demo, embedded_core):
+    """Match the exact reachable package graph, not the workspace's package names."""
+    resolved = metadata["resolve"]
+    packages = {package["id"]: package for package in metadata["packages"]}
+    nodes = {node["id"]: node for node in resolved["nodes"]}
+    by_name = {package["name"]: package for package in packages.values()}
+    require(len(metadata["packages"]) == len(resolved["nodes"]) == len(packages) == len(nodes) == 2
+            and set(by_name) == {DEMO, CORE} and set(packages) == set(nodes),
+            "external fixture resolved packages outside the two-node graph")
+    original, core = by_name[DEMO], by_name[CORE]
+    demo_id, core_id = original["id"], core["id"]
+    require(resolved["root"] == demo_id and metadata["workspace_members"] == [demo_id]
+            and Path(metadata["workspace_root"]).resolve() == demo.resolve(),
+            "external fixture did not resolve as its own workspace root")
+    require(original["source"] is None and core["source"] is None
+            and Path(original["manifest_path"]).resolve() == (demo / "Cargo.toml").resolve()
+            and Path(core["manifest_path"]).resolve() == (embedded_core / "Cargo.toml").resolve(),
+            "external fixture does not use just the staged local SDK")
+    require(nodes[demo_id]["features"] == nodes[core_id]["features"] == []
+            and nodes[core_id]["deps"] == [] and nodes[core_id]["dependencies"] == []
+            and nodes[demo_id]["dependencies"] == [core_id],
+            "core has features or outgoing dependencies, or is not the sole consumer dependency")
+    require(nodes[demo_id]["deps"] == [{
+        "name": "simumonde_core", "pkg": core_id,
+        "dep_kinds": [{"kind": None, "target": None}],
+    }], "external consumer requires one direct, unconditional normal edge to core")
+    return demo_id, core_id
+
+
+def compiled_graph(output, demo_id, core_id, executable):
+    names = {("lib", "simumonde_core"): core_id, ("bin", DEMO): demo_id}
+    seen = set()
+    for line in output.splitlines():
+        item = json.loads(line)
+        if item.get("reason") != "compiler-artifact":
+            continue
+        target = item["target"]
+        key = (tuple(target["kind"]), target["name"])
+        require(len(key[0]) == 1, "unexpected artifact kind in external build")
+        key = (key[0][0], key[1])
+        require(key in names and key not in seen and item["package_id"] == names[key]
+                and item["features"] == [] and item["profile"]["test"] is False
+                and item["fresh"] is False, "unexpected artifact in the clean external build")
+        seen.add(key)
+        if key == ("bin", DEMO):
+            require(Path(item["executable"]).resolve() == executable.resolve(),
+                    "Cargo reported a different external executable")
+    require(seen == set(names) and executable.is_file() and not executable.is_symlink(),
+            "external build did not compile precisely the staged core library and its external consumer")
+
+
+def stage(work):
+    embedded = work / "sdk" / "core"
+    embedded.mkdir(parents=True)
+    source = REPO / "crates" / CORE
+    shutil.copyfile(source / "Cargo.toml", embedded / "Cargo.toml")
+    shutil.copytree(source / "src", embedded / "src")
+    project = tomllib.loads((REPO / "Cargo.toml").read_text(encoding="utf-8"))
+    inherited = project["workspace"]["package"]
+    lines = "\n".join(f"{key} = {json.dumps(inherited[key])}"
+                      for key in ("version", "edition", "rust-version"))
+    (embedded.parent / "Cargo.toml").write_text(
+        f'[workspace]\nmembers = ["core"]\nresolver = "3"\n\n[workspace.package]\n{lines}\n',
+        encoding="utf-8",
+    )
+    demo = work / "external"
+    shutil.copytree(FIXTURE, demo)
+    return demo, embedded
+
+
+def prove_runtime(cli, directory):
+    direct = directory / "continuous fixture"
+    split = directory / "split fixture"
+    env = {key: value for key, value in os.environ.items()
+           if not key.upper().startswith(("CARGO", "RUST"))}
+
+    def call(command, file):
+        return subprocess.run([cli, command, file], cwd=directory, env=env,
+                              capture_output=True, timeout=8, check=False)
+
+    def state(command, file):
+        result = call(command, file)
+        require(result.returncode == 0, f"external program could not {command}")
+        return json.loads(result.stdout)
+
+    def reject(command, file, reason):
+        before = file.read_bytes()
+        result = call(command, file)
+        require(result.returncode != 0 and not result.stdout and reason in result.stderr
+                and file.read_bytes() == before, "external refusal wrote state or reported the wrong error")
+
+    initial = {"sample": 5, "sum": 10, "observations": 0}
+    require(state("init", direct) == state("init", split) == initial, "external seed differs")
+    require(direct.read_bytes() == split.read_bytes(), "external seed is not deterministic")
+    reject("init", split, b"AlreadyExists")
+    require(state("step", split) == {"sample": 2, "sum": 15, "observations": 1},
+            "first phase did not use the committed pre-phase snapshot")
+    checkpoint = split.read_bytes()
+    require(state("status", split) == {"sample": 2, "sum": 15, "observations": 1}
+            and split.read_bytes() == checkpoint, "read-only reopen differs")
+    reject("wrong-schema", split, b"SchemaMismatch")
+    reject("reject", split, b"InvalidPayload")
+    final = {"sample": 7, "sum": 17, "observations": 2}
+    require(state("step", split) == state("two", direct) == final
+            and split.read_bytes() == direct.read_bytes(),
+            "independent second process does not match the uninterrupted two-phase checkpoint")
+    checkpoint = split.read_bytes()
+    require(state("status", split) == final and split.read_bytes() == checkpoint,
+            "final reopen is not exact or read-only")
+    return final, hashlib.sha256(checkpoint).hexdigest()
+
+
+def verify():
+    exporter = runpy.run_path(str(SCRIPTS / "export-native-headless.py"))
+    verifier = runpy.run_path(str(SCRIPTS / "verify-native-core-scenario-bundle.py"))
+    target, toolchain = exporter["rust_toolchain"]()
+    verifier["native_target"](target)
+    native_name = DEMO + (".exe" if target.endswith("-pc-windows-msvc") else "")
+    with tempfile.TemporaryDirectory(prefix="simumonde-external-run-") as run:
+        runner = Path(run).resolve()
+        cli = runner / native_name
+        with tempfile.TemporaryDirectory(prefix="simumonde-external-build-") as temp:
+            work = Path(temp).resolve()
+            demo, core = stage(work)
+            lock = (demo / "Cargo.lock").read_bytes()
+            target_dir = work / "fresh-target"
+            target_dir.mkdir()
+            env = os.environ | {"CARGO_TARGET_DIR": str(target_dir), "CARGO_NET_OFFLINE": "true"}
+
+            def cargo(*args):
+                return subprocess.check_output(
+                    ["cargo", *args], cwd=demo, env=env, text=True, timeout=120
+                )
+
+            flags = ("--locked", "--offline", "--no-default-features")
+            metadata = json.loads(cargo("metadata", *flags, "--format-version", "1",
+                                        "--filter-platform", target))
+            demo_id, core_id = verify_graph(metadata, demo, core)
+            program = target_dir / target / "release" / native_name
+            compiled_graph(cargo("build", *flags, "--target", target, "--release", "--bin", DEMO,
+                                 "--message-format=json"), demo_id, core_id, program)
+            require((demo / "Cargo.lock").read_bytes() == lock,
+                    "offline locked external build changed its lockfile")
+            verifier["executable_header"](program, target)
+            shutil.copy2(program, cli)
+        # Neither the source SDK, Cargo workspace nor build target exists during
+        # any continuation; there is just the copied exe and the emitted files.
+        require(not work.exists() and not demo.exists() and not core.exists(),
+                "external continuation still has its source workspace")
+        verifier["executable_header"](cli, target)
+        final, checkpoint = prove_runtime(cli, runner)
+    return {"target": target, "toolchain": toolchain, "graph": {DEMO: [CORE], CORE: []},
+            "core_features": [], "runtime_workspace_removed": True, "final": final,
+            "checkpoint_sha256": checkpoint}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
+    try:
+        print(json.dumps(verify(), sort_keys=True))
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"external core consumer verification failed: {error}\n")
+
+
+if __name__ == "__main__":
+    main()

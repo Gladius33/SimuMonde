@@ -46,3 +46,25 @@ cargo test --locked -p simumonde-agents --no-default-features \
 The test compares split-process continuation with a single advance, exact
 checkpoint bytes and selected tick observations from the archived JavaScript
 `meeting` and `absent` cases captured in the iteration 366 fixture.
+
+## Edit a running household from Rust
+
+The library operation
+`MobilityWorld::adjust_scheduled_household_bond(resident_id, delta)`
+edits the live pair by its stable resident ID, not an array index. It returns
+the previous and resulting bond in 0–100; both members read the same value.
+An unknown ID or a singleton returns `None` with no state change. Edits do
+not consume random draws, move residents, replace a route or change the
+decision deadline. Save them with the normal household visit checkpoint.
+The next ordinary decision considers the updated relationship.
+
+The numeric fixture `fixtures/household-live-bond-v0.4.126.tsv` comes from
+the known-hash historical archive: at 19:00, two paired residents and one
+singleton, deterministic seed 1, no work or service priorities. Archived
+cases 221–223 were exercised by checking symmetry, bounds and relationship
+serialization, then running the actual world with the bond set to 74 or
+75. Only the latter selects the partner's home instead of the park. The
+native test matches both two-tick traces and compares exact checkpoint bytes
+after a resumed versus uninterrupted stronger-bond run. That evidence is
+specific to the independently scheduled social behavior, not all World
+decisions or P01.

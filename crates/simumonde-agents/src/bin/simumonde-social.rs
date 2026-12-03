@@ -33,7 +33,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|four|nightfall\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -56,6 +56,7 @@ mod reduced {
                 let (partner_x, count) = match scenario.to_str() {
                     Some("meeting") => (142.0, 2),
                     Some("absent") => (154.0, 2),
+                    Some("singleton") => (142.0, 3),
                     Some("four" | "nightfall") => (142.0, 4),
                     _ => return Err(HELP.into()),
                 };
@@ -172,7 +173,8 @@ mod reduced {
         seeded.navigation.time = START;
         seeded.navigation.observer = [100.0; 2];
         seeded.decision_rng = 1;
-        seeded.household_bonds.fill(74);
+        let resident_count = seeded.visits.len();
+        seeded.household_bonds[..resident_count / 2].fill(74);
         for (row, x) in seeded
             .navigation
             .agents
@@ -193,7 +195,7 @@ mod reduced {
                 [144.0, 100.0],
                 [184.0, 100.0],
             ][slot];
-            if slot % 2 == 0 {
+            if slot % 2 == 0 && slot + 1 < resident_count {
                 row.social = 50;
                 row.social_remainder = 0.8;
                 row.activity = Activity::Social as u8;
@@ -371,7 +373,11 @@ mod reduced {
                 "{}\t{}\t{}\t{}\t{}\t{x}\t{y}\t{gx}\t{gy}\t{}\t{}\t{}\t{}",
                 saved.captured_tick,
                 saved.captured_time,
-                saved.household_bonds[slot / 2],
+                world
+                    .mobility()
+                    .population()
+                    .household_bond(slot)
+                    .map_or(-1, i16::from),
                 saved.decision_rng,
                 visit.id,
                 visit.activity,

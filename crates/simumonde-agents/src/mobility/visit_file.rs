@@ -69,7 +69,7 @@ impl MobilityWorld {
             .map_err(HouseholdVisitFileError::Visit)
     }
     /// Open the independent ordinary social profile without a caller-supplied
-    /// population count. This profile admits only two or four stable residents
+    /// population count. This profile admits only two, three or four stable residents
     /// and has no configured admission buildings. The trusted decoder and
     /// typed restore still validate both layouts and all identities.
     pub fn open_independent_household_visit_file(
@@ -201,7 +201,7 @@ fn decode_with_population(
     };
     let population = match population {
         PopulationBound::Exact(count) if visit_count == count => count,
-        PopulationBound::Independent if matches!(visit_count, 2 | 4) => visit_count,
+        PopulationBound::Independent if matches!(visit_count, 2..=4) => visit_count,
         _ => return Err(Visit(HouseholdVisitError::Population)),
     };
     if bond_count != population.div_ceil(2) {

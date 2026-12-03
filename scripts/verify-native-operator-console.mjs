@@ -8,14 +8,16 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const [browser, binDir, ...excess] = process.argv.slice(2);
-if (!browser || !binDir || excess.length) {
-    console.error('Usage: node scripts/verify-native-operator-console.mjs <chromium> <bin-dir>');
+const [browser, binDir, ...options] = process.argv.slice(2);
+const withPaired = options.length === 1 && options[0] === '--paired-market';
+if (!browser || !binDir || (options.length && !withPaired)) {
+    console.error('Usage: node scripts/verify-native-operator-console.mjs <chromium> <bin-dir> [--paired-market]');
     process.exit(2);
 }
 const root = await mkdtemp(join(tmpdir(), 'simumonde-console-'));
 const profile = join(root, 'profile');
 const path = join(root, 'navigation');
+const pairedPath = join(root, 'synthetic-paired-market.bin');
 const downloads = join(root, 'downloads');
 const exportedPath = join(downloads, 'simumonde-navigation.bin');
 const suffix = process.platform === 'win32' ? '.exe' : '';
@@ -52,9 +54,14 @@ try {
     execFileSync(executable('simumonde-mobility'),
         ['session-init', path, '--population', '250'], {timeout: 8000, stdio: 'ignore'});
     const before = await readFile(path);
+    if (withPaired) {
+        execFileSync(executable('simumonde-paired-market'),
+            ['demo', pairedPath], {timeout: 8000, stdio: 'ignore'});
+    }
     async function launchServer(source = path, allowFresh = false) {
         const options = [source, '0', '--population', '250', '--operator-console'];
         if (allowFresh) options.push('--allow-new-sessions');
+        if (withPaired && source === path) options.push('--observe-paired-market', pairedPath);
         const child = start(executable('simumonde-navigation-http'), options);
         let address = '';
         child.stdout.setEncoding('ascii').on('data', chunk => { address += chunk; });
@@ -131,6 +138,46 @@ try {
     await cdp('Page.navigate', {url: server.base + '/console'});
     await expect(text('population') + " === 'Agents 1 à 25 sur 250'", 'first page');
     assert.deepEqual(await readFile(path), before, 'loading the page must not write');
+    if (withPaired) {
+        const marketBefore = await readFile(pairedPath);
+        await expect('!' + element('paired-market-section') + '.hidden && !'
+            + element('paired-market-refresh') + '.disabled', 'paired economic observation is opt-in');
+        await click('paired-market-refresh');
+        await expect(text('paired-market-central') + ".includes('stock 3 · ventes 1 · séquence ') && "
+            + text('paired-market-east') + ".includes('stock 5 · ventes 2 · séquence ')",
+        'actual native paired stock and completed sales');
+        const receipt = await fetch(server.base + '/paired-market-observe', {
+            method: 'POST',
+            headers: {Origin: server.base, 'Content-Type': 'application/vnd.simumonde.paired-market-observe'},
+            body: 'published',
+        });
+        assert.equal(receipt.status, 200);
+        const economic = await receipt.json();
+        assert.equal(economic.last_period, '29100');
+        assert.equal(await evalPage(text('paired-market-period')), economic.last_period + ' s');
+        assert((await evalPage(text('paired-market-central'))).endsWith('séquence ' + economic.central.ledger_seq));
+        assert((await evalPage(text('paired-market-east'))).endsWith('séquence ' + economic.east.ledger_seq));
+        const corrupted = Buffer.from(marketBefore);
+        corrupted[corrupted.length - 1] ^= 0x80;
+        await writeFile(pairedPath, corrupted);
+        try {
+            await click('paired-market-refresh');
+            await expect(text('paired-market-result') + ".includes('Aucun ancien chiffre affiché.') && "
+                + element('paired-market-values') + '.hidden && ' + text('paired-market-east') + " === '—'",
+            'invalid paired publication clears stale quantities');
+            assert.deepEqual(await readFile(pairedPath), corrupted);
+        } finally {
+            await writeFile(pairedPath, marketBefore);
+        }
+        await click('paired-market-refresh');
+        await expect(text('paired-market-east') + ".includes('stock 5 · ventes 2')", 'published paired reading returns');
+        assert.deepEqual(await readFile(pairedPath), marketBefore);
+        assert.deepEqual(await readFile(path), before, 'economic observation never writes navigation');
+        assert.equal(await evalPage(text('tick')), '0');
+    } else {
+        assert(await evalPage(element('paired-market-section') + '.hidden'));
+    }
+
     const graphResponse = await fetch(server.base + '/road-graph', {signal: AbortSignal.timeout(3000)});
     assert.equal(graphResponse.status, 200);
     const graph = await graphResponse.json();
@@ -416,7 +463,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
 } finally {
     await stop();
 }

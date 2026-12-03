@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OQnm1kZR59Wipi0sW1JX6fBuiPXXLPZpMuFUj3Mq5nU='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-01NEhm5ditSjJ3Ha4WG+QVW75qscw4UG8y2eTisDtHI='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -75,6 +75,18 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <a id="new-link-1000" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la session de 1 000 agents</a>
 </div>
 <p id="new-session-result" role="status" aria-live="polite"></p>
+</fieldset>
+<fieldset id="paired-market-section" hidden>
+<legend>Marchés Centre et Est · lecture seule</legend>
+<p>Dernier fichier économique publié, indépendant de cette session de navigation.</p>
+<button id="paired-market-refresh" disabled>Lire le dernier état publié</button>
+<p id="paired-market-result" role="status" aria-live="polite">Aucune lecture effectuée.</p>
+<dl id="paired-market-values" hidden>
+<dt>Période comptabilisée</dt><dd id="paired-market-period">—</dd>
+<dt>Observé jusqu’à</dt><dd id="paired-market-observed">—</dd>
+<dt>Centre</dt><dd id="paired-market-central">—</dd>
+<dt>Est</dt><dd id="paired-market-east">—</dd>
+</dl>
 </fieldset>
 <fieldset>
 <legend>Réseau routier</legend>
@@ -251,6 +263,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('preview-checkpoint').disabled = unavailable || !node('checkpoint-candidate').files?.length;
         node('new-session-250').disabled = unavailable || !newSessionEnabled;
         node('new-session-1000').disabled = unavailable || !newSessionEnabled;
+        node('paired-market-refresh').disabled = busy || !pairedObservationEnabled;
         node('fork-checkpoint').disabled = unavailable || !newSessionEnabled || !verifiedCheckpoint;
         node('prev').disabled = busy || !page || page.first_id === 1;
         node('next').disabled = busy || !page || page.next_id === null;
@@ -283,6 +296,9 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         newSessionEnabled = capability.enabled === true;
         node('new-session-controls').hidden = !newSessionEnabled;
         node('checkpoint-fork-controls').hidden = !newSessionEnabled;
+        const economy = await read('/paired-market-capability');
+        pairedObservationEnabled = economy.enabled === true;
+        node('paired-market-section').hidden = !pairedObservationEnabled;
         const weather = await read('/weather');
         const timing = await read('/timing');
         observerPosition = await read('/observer');
@@ -528,6 +544,52 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    let pairedObservationEnabled = false;
+    function observePairedMarket() {
+        return run(async () => {
+            if (!pairedObservationEnabled) return;
+            const output = node('paired-market-result');
+            const fields = ['period', 'observed', 'central', 'east'];
+            node('paired-market-values').hidden = true;
+            for (const field of fields) node('paired-market-' + field).textContent = '—';
+            output.textContent = 'Lecture en cours…';
+            try {
+                const response = await fetch('/paired-market-observe', {
+                    method: 'POST',
+                    mode: 'same-origin',
+                    redirect: 'error',
+                    cache: 'no-store',
+                    headers: {'Content-Type': 'application/vnd.simumonde.paired-market-observe'},
+                    body: 'published',
+                    signal: AbortSignal.timeout(6000),
+                });
+                if (response.status === 503) {
+                    output.textContent = 'État publié indisponible ou invalide. Aucun ancien chiffre affiché.';
+                    return;
+                }
+                if (!response.ok) throw Error('Lecture économique refusée (HTTP ' + response.status + ').');
+                const data = await response.json();
+                const decimal = value => typeof value === 'string' && /^(?:0|[1-9][0-9]{0,19})$/.test(value);
+                const market = value => value && typeof value.open === 'boolean'
+                    && ['stock', 'sales', 'ledger_seq'].every(key => decimal(value[key]));
+                if (data.source !== 'published_snapshot' || !decimal(data.last_period)
+                    || !decimal(data.observed_through) || !market(data.central) || !market(data.east)) {
+                    throw Error('Format d’observation économique inattendu.');
+                }
+                const describe = value => (value.open ? 'ouvert' : 'fermé')
+                    + ' · stock ' + value.stock + ' · ventes ' + value.sales + ' · séquence ' + value.ledger_seq;
+                node('paired-market-period').textContent = data.last_period + ' s';
+                node('paired-market-observed').textContent = data.observed_through + ' s';
+                node('paired-market-central').textContent = describe(data.central);
+                node('paired-market-east').textContent = describe(data.east);
+                node('paired-market-values').hidden = false;
+                output.textContent = 'Dernière lecture du fichier publié. Cliquez pour actualiser.';
+            } catch (error) {
+                output.textContent = String(error.message);
+            }
+        });
+    }
+
     const observerControl = node('observer-control');
     observerControl.addEventListener('keydown', event => {
         const key = event.key.toLowerCase();
@@ -564,6 +626,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     });
     node('preview-checkpoint').addEventListener('click', previewCheckpoint);
     node('fork-checkpoint').addEventListener('click', forkCheckpoint);
+    node('paired-market-refresh').addEventListener('click', observePairedMarket);
     node('new-session-250').addEventListener('click', () => openNewSession(250));
     node('new-session-1000').addEventListener('click', () => openNewSession(1000));
     node('pause').addEventListener('click', () => command('/pause', 'pause'));

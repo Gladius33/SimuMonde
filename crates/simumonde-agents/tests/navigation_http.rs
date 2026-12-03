@@ -1516,3 +1516,157 @@ fn explicit_checkpoint_fork_preserves_exact_candidate_and_never_switches_authori
     assert_eq!(fs::read(restored).unwrap(), source_bytes);
     assert_eq!(fs::read(original).unwrap(), live_bytes);
 }
+
+#[cfg(not(all(feature = "economy", feature = "behavior", feature = "social")))]
+#[test]
+fn navigation_only_does_not_enable_the_optional_paired_market_reader() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-http"))
+        .args([
+            "not-opened-navigation.bin",
+            "0",
+            "--operator-console",
+            "--observe-paired-market",
+            "not-opened-paired.bin",
+        ])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("paired observation requires economy,navigation,behavior,social")
+    );
+}
+
+#[cfg(all(feature = "economy", feature = "behavior", feature = "social"))]
+#[test]
+fn observed_paired_markets_use_the_published_owner_and_hide_unavailable_data() {
+    use simumonde_agents::food_queue::regional_supply::PairedMarketFile;
+
+    fn read(server: &Server, route: &str, body: Option<(&str, &str)>) -> (u16, String) {
+        let address = server.address;
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let request = if let Some((origin, payload)) = body {
+            format!(
+                "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.paired-market-observe\r\nContent-Length: {}\r\n\r\n{payload}",
+                payload.len()
+            )
+        } else {
+            format!("GET {route} HTTP/1.1\r\nHost: {address}\r\n\r\n")
+        };
+        stream.write_all(request.as_bytes()).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    let tmp = Scratch::new();
+    let nav = tmp.0.join("authority.bin");
+    let market = tmp.0.join("private-owner-name.bin");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&nav)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-paired-market"))
+        .arg("demo")
+        .arg(&market)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    const CAPABILITY: &str = "/paired-market-capability";
+    const OBSERVE: &str = "/paired-market-observe";
+    {
+        let disabled = Server::start_with(&nav, &["--operator-console"]);
+        let origin = format!("http://{}", disabled.address);
+        assert_eq!(
+            read(&disabled, CAPABILITY, None),
+            (200, r#"{"enabled":false}"#.into())
+        );
+        assert_eq!(
+            read(&disabled, OBSERVE, Some((&origin, "published"))).0,
+            404
+        );
+    }
+    let enabled = Server::start_with(
+        &nav,
+        &[
+            "--operator-console",
+            "--observe-paired-market",
+            market.to_str().unwrap(),
+        ],
+    );
+    let origin = format!("http://{}", enabled.address);
+    let status = || read(&enabled, OBSERVE, Some((&origin, "published")));
+    let navigation_bytes = fs::read(&nav).unwrap();
+    let market_bytes = fs::read(&market).unwrap();
+    let navigation_frame = enabled.frame();
+    let owner = PairedMarketFile::open(&market).unwrap();
+    let paired = owner.snapshot();
+    let [central, east] = paired.markets;
+    assert_eq!([central.stock, east.stock], [3, 5]);
+    assert_eq!([central.sales, east.sales], [1, 2]);
+    assert!(central.ledger_seq > 0 && east.ledger_seq > 0);
+    let expected = format!(
+        r#"{{"source":"published_snapshot","last_period":"{}","observed_through":"{}","central":{{"open":{},"stock":"3","sales":"1","ledger_seq":"{}"}},"east":{{"open":{},"stock":"5","sales":"2","ledger_seq":"{}"}}}}"#,
+        paired.phase.last_period,
+        paired.phase.observed_through,
+        paired.policy.central_open,
+        central.ledger_seq,
+        paired.policy.east_open,
+        east.ledger_seq
+    );
+    assert_eq!(
+        read(&enabled, CAPABILITY, None),
+        (200, r#"{"enabled":true}"#.into())
+    );
+    assert_eq!(status(), (200, expected.clone()));
+    assert!(!expected.contains("private-owner-name"));
+    assert!(!expected.contains("wallet"));
+    assert!(!expected.contains("receipt"));
+    assert_eq!(
+        read(
+            &enabled,
+            OBSERVE,
+            Some(("http://example.invalid", "published"))
+        )
+        .0,
+        400
+    );
+    assert_eq!(read(&enabled, OBSERVE, Some((&origin, "../secret"))).0, 400);
+    assert_ne!(
+        read(
+            &enabled,
+            "/paired-market-observe?file=authority.bin",
+            Some((&origin, "published"))
+        )
+        .0,
+        200
+    );
+    assert_eq!(fs::read(&market).unwrap(), market_bytes);
+
+    let unavailable = (503, r#"{"error":"paired snapshot unavailable"}"#.to_owned());
+    let mut broken = market_bytes.clone();
+    let last = broken.len() - 1;
+    broken[last] ^= 0x80;
+    for replacement in [broken, navigation_bytes.clone()] {
+        fs::write(&market, &replacement).unwrap();
+        assert_eq!(status(), unavailable);
+        assert_eq!(fs::read(&market).unwrap(), replacement);
+    }
+    fs::remove_file(&market).unwrap();
+    assert_eq!(status(), unavailable);
+    fs::write(&market, &market_bytes).unwrap();
+    assert_eq!(status(), (200, expected));
+    assert_eq!(fs::read(market).unwrap(), market_bytes);
+    assert_eq!(fs::read(nav).unwrap(), navigation_bytes);
+    assert_eq!(enabled.frame(), navigation_frame);
+}

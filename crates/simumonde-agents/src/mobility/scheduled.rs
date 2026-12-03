@@ -118,6 +118,14 @@ pub struct HouseholdMarketOffer {
     pub price: u16,
 }
 
+/// Accounts and FIFO service state for one configured market.
+#[cfg(feature = "legacy-full")]
+pub struct HouseholdMarketOutlet<'a> {
+    pub building: usize,
+    pub queue: &'a mut crate::food_queue::FoodQueue,
+    pub market: &'a mut crate::food_queue::FoodMarket,
+}
+
 /// Owns the population, grid, admission queues and logical clock.
 /// No services, autonomous decisions or needs are executed by this stage.
 pub struct MobilityWorld {
@@ -514,6 +522,18 @@ impl MobilityWorld {
         aid: &crate::food_queue::FoodAid,
         cancelled_food: &mut Vec<usize>,
     ) -> Result<MobilityTick, ScheduleError> {
+        let derived = self.household_market_frames(frames, offers, aid, None)?;
+        self.step_with_decisions(real_seconds, speed, &derived, cancelled_food)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    fn household_market_frames(
+        &self,
+        frames: &[DecisionFrame],
+        offers: [HouseholdMarketOffer; 2],
+        aid: &crate::food_queue::FoodAid,
+        queues: Option<[&crate::food_queue::FoodQueue; 2]>,
+    ) -> Result<Vec<DecisionFrame>, ScheduleError> {
         use crate::decision_transaction::Place;
         if offers[0].building == offers[1].building
             || offers.iter().any(|offer| offer.price == 0)
@@ -552,18 +572,8 @@ impl MobilityWorld {
             let position = [f64::from(p.x[slot]), f64::from(p.y[slot])];
             let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
             let current = usize::from(markets[1].0.contains(goal));
-            let funding = |price: u16, stocked_and_open: bool| {
-                let partner_wallet = p
-                    .household_partner(slot)
-                    .filter(|_| p.household_bond(slot).is_some_and(|bond| bond >= 30))
-                    .map_or(0, |partner| u64::from(p.wallet[partner]));
-                let deficit =
-                    u64::from(price).saturating_sub(u64::from(p.wallet[slot]) + partner_wallet);
-                deficit == 0
-                    || (stocked_and_open
-                        && p.hunger[slot] >= 90
-                        && deficit <= 120 - aid.spent
-                        && deficit <= aid.treasury.saturating_sub(120))
+            let funding = |price, stocked_and_open| {
+                household_food_access(p, slot, price, stocked_and_open, aid)
             };
             let score = |index: usize| {
                 let (r, _, open) = markets[index];
@@ -596,11 +606,129 @@ impl MobilityWorld {
             f.market_has_stock = offers[current].stock > 0;
             f.market_accessible =
                 funding(offers[current].price, f.market_has_stock && f.market_open);
+            if let Some(queues) = queues {
+                f.food_waiting = queues[current].waiting().contains_key(&slot);
+            }
             f.places.alternative_market_exists = true;
             f.places.selected_market_changed = selected.is_some_and(|index| index != current);
             f.places.food = selected.map(|index| markets[index].1);
         }
-        self.step_with_decisions(real_seconds, speed, &derived, cancelled_food)
+        Ok(derived)
+    }
+
+    /// Choose, move and serve two household market outlets in one simulation
+    /// tick. Inputs and returned reports are primary then alternate. When both
+    /// can serve, the alternate commits first, matching reference market order.
+    /// The caller owns account/queue bindings and any external journal.
+    #[cfg(feature = "legacy-full")]
+    pub fn step_with_household_markets(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        mut outlets: [HouseholdMarketOutlet<'_>; 2],
+        aid: &mut crate::food_queue::FoodAid,
+    ) -> Result<(MobilityTick, [crate::food_queue::FoodReport; 2]), ScheduleError> {
+        use crate::food_queue::{FoodFrame, FoodReport};
+        if !real_seconds.is_finite() {
+            return Err(ScheduleError::Time);
+        }
+        if !(0.25..=8.0).contains(&speed) {
+            return Err(ScheduleError::Speed);
+        }
+        let count = self.mobility.population.count();
+        let previous = self.time;
+        let now = if self.paused {
+            previous
+        } else {
+            previous + real_seconds.clamp(0.0, 0.5) * speed * 12.0
+        };
+        if !(0.0..=9_007_199_254_740_991.0 / 8.0).contains(&now)
+            || outlets.iter().any(|outlet| {
+                outlet
+                    .queue
+                    .waiting()
+                    .iter()
+                    .any(|(&slot, &at)| slot >= count || !(0.0..=previous).contains(&at))
+            })
+        {
+            return Err(ScheduleError::FoodVisitInput);
+        }
+        let offers = [0, 1].map(|i| HouseholdMarketOffer {
+            building: outlets[i].building,
+            stock: outlets[i].market.stock,
+            price: outlets[i].market.price,
+        });
+        let derived = self.household_market_frames(
+            frames,
+            offers,
+            aid,
+            Some([outlets[0].queue, outlets[1].queue]),
+        )?;
+        let geometry = offers.map(|offer| {
+            let occ = &self.mobility.occupancy;
+            let (rectangle, _) = occ
+                .configured_places()
+                .nth(offer.building)
+                .expect("preflight building");
+            let open = occ
+                .building_load(offer.building)
+                .expect("preflight building")
+                .capacity
+                > 0;
+            (rectangle, open)
+        });
+        let mut cancelled = Vec::new();
+        let tick = self.step_with_decisions(real_seconds, speed, &derived, &mut cancelled)?;
+        let mut reports = [FoodReport::default(), FoodReport::default()];
+        if self.paused {
+            return Ok((tick, reports));
+        }
+        for slot in cancelled {
+            for outlet in &mut outlets {
+                outlet.queue.cancel(slot);
+            }
+        }
+        let p = &mut self.mobility.population;
+        for i in [1, 0] {
+            let outlet = &mut outlets[i];
+            let (rectangle, open) = geometry[i];
+            let candidates: Vec<_> = (0..count)
+                .filter(|&slot| {
+                    let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
+                    open && (i == 1 || !geometry[1].0.contains(goal))
+                        && p.hunger[slot] >= 50
+                        && household_arrived_at_market(p, slot, rectangle)
+                        && household_food_access(
+                            p,
+                            slot,
+                            outlet.market.price,
+                            outlet.market.stock > 0,
+                            aid,
+                        )
+                })
+                .collect();
+            reports[i] = outlet
+                .queue
+                .serve(
+                    FoodFrame {
+                        now: tick.time,
+                        previous,
+                        tick: tick.tick,
+                        population: count,
+                    },
+                    &candidates,
+                    |slot| {
+                        let served = p.serve_household_food(slot, outlet.market, aid);
+                        if served {
+                            p.next_decision[slot] = tick.time;
+                        }
+                        served
+                    },
+                )
+                .expect("preflight queue and unique scheduled residents");
+        }
+        Ok((tick, reports))
     }
 
     /// Advance the normal decisions, travel and needs tick, then serve at most
@@ -1024,6 +1152,26 @@ mod infrastructure_checkpoint_tests;
 #[cfg(all(test, feature = "legacy-full"))]
 #[path = "household_visit_tests.rs"]
 mod household_visit_tests;
+
+#[cfg(feature = "legacy-full")]
+fn household_food_access(
+    p: &LegacyPopulation,
+    slot: usize,
+    price: u16,
+    stocked_and_open: bool,
+    aid: &crate::food_queue::FoodAid,
+) -> bool {
+    let partner_wallet = p
+        .household_partner(slot)
+        .filter(|_| p.household_bond(slot).is_some_and(|bond| bond >= 30))
+        .map_or(0, |partner| u64::from(p.wallet[partner]));
+    let deficit = u64::from(price).saturating_sub(u64::from(p.wallet[slot]) + partner_wallet);
+    deficit == 0
+        || (stocked_and_open
+            && p.hunger[slot] >= 90
+            && deficit <= 120_u64.saturating_sub(aid.spent)
+            && deficit <= aid.treasury.saturating_sub(120))
+}
 
 #[cfg(feature = "legacy-full")]
 fn household_arrived_at_market(p: &LegacyPopulation, slot: usize, rectangle: Rectangle) -> bool {
@@ -1649,5 +1797,193 @@ mod household_market_choice_tests {
             assert_eq!(cancelled, if empty { vec![0] } else { vec![] }, "{case}");
         }
         assert_eq!(fixture.lines().count(), 9);
+    }
+}
+
+#[cfg(all(test, feature = "legacy-full"))]
+mod household_market_cycle_tests {
+    use super::*;
+    use crate::decision::Activity;
+    use crate::decision_transaction::{DecisionPlaces, Place};
+    use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
+
+    #[test]
+    fn v04126_two_market_choices_continue_to_the_actual_household_purchase() {
+        let central = Rectangle {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let east = Rectangle {
+            x: 1800.0,
+            y: 780.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let park = Place {
+            x: 950.0,
+            y: 265.0,
+            width: 205.0,
+            height: 160.0,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: None,
+                park,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: park,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        let fixture = include_str!("../../../../fixtures/household-market-cycle-v0.4.126.tsv");
+        for (mode, x, y, selected) in [
+            ("east", 1790.0, 840.0, 1_usize),
+            ("central", 820.0, 910.0, 0),
+        ] {
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[x, 100.0]);
+            p.y.copy_from_slice(&[y, 100.0]);
+            p.goal_x.copy_from_slice(&[x, 100.0]);
+            p.goal_y.copy_from_slice(&[y, 100.0]);
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.activity.fill(Activity::Rest as u8);
+            p.hunger.copy_from_slice(&[86, 0]);
+            p.health.fill(100);
+            p.energy.fill(60);
+            p.social.fill(20);
+            p.jobs.fill(0);
+            p.wallet.copy_from_slice(&[0, 5]);
+            p.next_decision.fill(29_800.0);
+            let mobility =
+                Mobility::new(p, RoadNetwork::default(), &[(central, 20), (east, 20)]).unwrap();
+            let mut world = MobilityWorld::from_initial_mobility(mobility);
+            world.set_observer([f64::from(x), f64::from(y)]).unwrap();
+            let mut market_a = FoodMarket {
+                stock: 1,
+                price: 3,
+                cash: 0,
+                sales: 0,
+                ledger_seq: 0,
+            };
+            let mut market_b = market_a;
+            let mut queue_a = FoodQueue::default();
+            let mut queue_b = FoodQueue::default();
+            let mut aid = FoodAid {
+                treasury: 0,
+                spent: 0,
+                household_transfers: 0,
+            };
+            queue_b
+                .restore_waiting(2, 28_801.0, &[(0, 28_801.0)])
+                .unwrap();
+            assert_eq!(
+                world.step_with_household_markets(
+                    0.2,
+                    1.0,
+                    &[frame; 2],
+                    [
+                        HouseholdMarketOutlet {
+                            building: 0,
+                            market: &mut market_a,
+                            queue: &mut queue_a
+                        },
+                        HouseholdMarketOutlet {
+                            building: 1,
+                            market: &mut market_b,
+                            queue: &mut queue_b
+                        }
+                    ],
+                    &mut aid,
+                ),
+                Err(ScheduleError::FoodVisitInput)
+            );
+            assert_eq!((world.tick(), world.mobility.population().x()[0]), (0, x));
+            assert_eq!(
+                (market_a.stock, market_b.stock, aid.household_transfers),
+                (1, 1, 0)
+            );
+            assert_eq!(queue_b.waiting().get(&0), Some(&28_801.0));
+            queue_b.cancel(0);
+
+            for index in 1..=11 {
+                let (tick, reports) = world
+                    .step_with_household_markets(
+                        0.2,
+                        1.0,
+                        &[frame; 2],
+                        [
+                            HouseholdMarketOutlet {
+                                building: 0,
+                                market: &mut market_a,
+                                queue: &mut queue_a,
+                            },
+                            HouseholdMarketOutlet {
+                                building: 1,
+                                market: &mut market_b,
+                                queue: &mut queue_b,
+                            },
+                        ],
+                        &mut aid,
+                    )
+                    .unwrap();
+                assert_eq!(tick.tick, index);
+                assert!(reports[1 - selected].served.is_empty());
+                let p = world.mobility.population();
+                if index == 10 {
+                    assert_eq!(reports[selected].served, [0]);
+                } else {
+                    assert!(reports[selected].served.is_empty());
+                }
+                if index == 1 || index == 10 {
+                    let row = fixture
+                        .lines()
+                        .filter(|row| row.starts_with(mode))
+                        .nth(usize::from(index == 10))
+                        .unwrap();
+                    let (_, numbers) = row.split_once('\t').unwrap();
+                    let expected: Vec<f64> = numbers
+                        .split('\t')
+                        .map(|col| col.parse().unwrap())
+                        .collect();
+                    let actual = [
+                        tick.tick as f64,
+                        f64::from(p.goal_x[0]),
+                        f64::from(p.goal_y[0]),
+                        f64::from(p.x[0]),
+                        f64::from(p.y[0]),
+                        f64::from(p.activity[0]),
+                        f64::from(p.hunger[0]),
+                        f64::from(p.wallet[0]),
+                        f64::from(p.wallet[1]),
+                        f64::from(p.household_bond(1).unwrap()),
+                        (market_a.sales + market_b.sales) as f64,
+                        aid.household_transfers as f64,
+                        market_a.stock as f64,
+                        market_a.cash as f64,
+                        market_b.stock as f64,
+                        market_b.cash as f64,
+                        p.next_decision[0],
+                    ];
+                    assert_eq!(actual.as_slice(), expected, "{mode}");
+                }
+                if index == 11 {
+                    assert_eq!(
+                        (market_a.sales + market_b.sales, aid.household_transfers),
+                        (1, 3)
+                    );
+                    assert_eq!(p.wallet(), [0, 2]);
+                }
+            }
+        }
+        assert_eq!(fixture.lines().count(), 5);
     }
 }

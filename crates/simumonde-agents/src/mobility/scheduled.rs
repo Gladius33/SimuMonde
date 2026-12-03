@@ -27,7 +27,7 @@ mod market_visit_checkpoint;
 #[cfg(feature = "legacy-full")]
 pub use market_visit_checkpoint::{
     HOUSEHOLD_MARKET_CHECKPOINT_VERSION, HouseholdMarketCheckpoint, HouseholdMarketCheckpointError,
-    HouseholdMarketRow,
+    HouseholdMarketFileError, HouseholdMarketRow,
 };
 
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
@@ -1088,6 +1088,29 @@ mod household_food_queue_tests {
     use crate::decision_transaction::{DecisionPlaces, Place};
     use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
 
+    struct TempDir(std::path::PathBuf);
+
+    impl TempDir {
+        fn new(mode: &str) -> Self {
+            let time = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-market-{mode}-{}-{time}",
+                std::process::id()
+            ));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
     #[test]
     fn v04126_real_approaches_respect_fifo_and_rotating_tie() {
         let place = Place {
@@ -1208,42 +1231,88 @@ mod household_food_queue_tests {
                 };
                 assert_eq!(report.served, served);
                 if index == 0 {
-                    let saved = world
-                        .household_market_checkpoint(&HouseholdFoodService {
-                            building: 0,
-                            queue: &mut queue,
-                            market: &mut market,
-                            aid: &mut aid,
-                        })
-                        .unwrap();
+                    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+                    let temp = TempDir::new(mode);
+                    let path = temp.0.join("market.bin");
+                    let service = HouseholdFoodService {
+                        building: 0,
+                        queue: &mut queue,
+                        market: &mut market,
+                        aid: &mut aid,
+                    };
+                    world.save_household_market_file(&path, &service).unwrap();
+                    let bytes = std::fs::read(&path).unwrap();
+                    let original_price = service.market.price;
+                    service.market.price = 0;
+                    assert!(matches!(
+                        world.save_household_market_file(&path, &service),
+                        Err(HouseholdMarketFileError::Checkpoint(
+                            HouseholdMarketCheckpointError::Accounts
+                        ))
+                    ));
+                    service.market.price = original_price;
+                    assert_eq!(bytes, std::fs::read(&path).unwrap());
+
+                    let corrupt_path = temp.0.join("invalid.bin");
+                    let mut raw = command_checkpoint::load(&path).unwrap().state;
+                    let len = raw.len();
                     let before_wallet = resumed.mobility.population().wallet().to_vec();
-                    let mut malformed = saved.clone();
-                    malformed.waiting[0].1 = saved.visits.captured_time + 1.0;
-                    assert_eq!(
-                        resumed.restore_household_market_checkpoint(
+                    let before_market = resumed_market;
+                    let before_aid = resumed_aid;
+                    for reason in [
+                        HouseholdMarketCheckpointError::Waiting,
+                        HouseholdMarketCheckpointError::Accounts,
+                    ] {
+                        let mut changed = raw.clone();
+                        if reason == HouseholdMarketCheckpointError::Waiting {
+                            // One known waiting row; replace its time immediately
+                            // before the 58-byte account tail.
+                            changed[len - 66..len - 58]
+                                .copy_from_slice(&(world.time() + 1.0).to_le_bytes());
+                        } else {
+                            changed[len - 8..].copy_from_slice(&u64::MAX.to_le_bytes());
+                        }
+                        command_checkpoint::save(
+                            &corrupt_path,
+                            &changed,
+                            &CommandReceipts::default(),
+                        )
+                        .unwrap();
+                        assert!(
+                            matches!(resumed.recover_household_market_file(&corrupt_path,
+                            HouseholdFoodService { building: 0, queue: &mut resumed_queue,
+                                market: &mut resumed_market, aid: &mut resumed_aid }),
+                            Err(HouseholdMarketFileError::Checkpoint(found)) if found == reason)
+                        );
+                        assert_eq!(resumed.tick(), 0);
+                        assert_eq!(resumed.mobility.population().wallet(), before_wallet);
+                        assert_eq!((resumed_market, resumed_aid), (before_market, before_aid));
+                        assert!(resumed_queue.waiting().is_empty());
+                    }
+                    raw.push(0);
+                    command_checkpoint::save(&corrupt_path, &raw, &CommandReceipts::default())
+                        .unwrap();
+                    assert!(matches!(
+                        resumed.recover_household_market_file(
+                            &corrupt_path,
                             HouseholdFoodService {
                                 building: 0,
                                 queue: &mut resumed_queue,
                                 market: &mut resumed_market,
                                 aid: &mut resumed_aid
-                            },
-                            &malformed
+                            }
                         ),
-                        Err(HouseholdMarketCheckpointError::Waiting)
-                    );
-                    assert_eq!(resumed.tick(), 0);
-                    assert_eq!(resumed.mobility.population().wallet(), before_wallet);
-                    assert_eq!(resumed_market.stock, 1);
-                    assert!(resumed_queue.waiting().is_empty());
+                        Err(HouseholdMarketFileError::Format)
+                    ));
                     resumed
-                        .restore_household_market_checkpoint(
+                        .recover_household_market_file(
+                            &path,
                             HouseholdFoodService {
                                 building: 0,
                                 queue: &mut resumed_queue,
                                 market: &mut resumed_market,
                                 aid: &mut resumed_aid,
                             },
-                            &saved,
                         )
                         .unwrap();
                     assert_eq!(resumed_queue.waiting(), queue.waiting());

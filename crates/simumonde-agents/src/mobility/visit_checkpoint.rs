@@ -5,7 +5,7 @@ use crate::decision::Activity;
 use simumonde_core::rng::LegacyRng;
 
 #[path = "visit_file.rs"]
-mod file;
+pub(super) mod file;
 pub use file::HouseholdVisitFileError;
 
 pub const HOUSEHOLD_VISIT_CHECKPOINT_VERSION: u16 = 2;

@@ -3,6 +3,10 @@
 use super::{HouseholdFoodService, HouseholdVisitCheckpoint, HouseholdVisitError, MobilityWorld};
 use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
 
+#[path = "market_visit_file.rs"]
+mod file;
+pub use file::HouseholdMarketFileError;
+
 pub const HOUSEHOLD_MARKET_CHECKPOINT_VERSION: u16 = 1;
 const MAX_ACCOUNT_VALUE: u64 = 9_007_199_254_740_991;
 

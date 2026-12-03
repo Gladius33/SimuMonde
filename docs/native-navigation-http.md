@@ -50,3 +50,23 @@ if present, their exact same HTTP Origin; there is no CORS.
 
 This exercises the native remote state transition from the historical
 road closure scenario, not the legacy browser or renderer contract.
+
+### Native browser acceptance: road closure and reopening
+
+With the navigation binaries built, run the sandboxed Chromium check (using
+the directory that contains both native executables):
+
+```sh
+python3 scripts/verify-native-road-browser.py --bin-dir target/debug --browser /path/to/chrome-headless-shell
+```
+
+The check starts the local server with the opt-in `--road-acceptance-page` flag,
+which enables the two exact test page URLs `/road-acceptance` and
+`/road-acceptance?reopen`. A temporary demo checkpoint is used; do not point
+the test page at a session you intend to keep unmodified. The page uses the
+actual native same-origin road endpoints and checks closure and route in its
+DOM. It closes the historical edge 1–2 and observes the detour 1–6–7–2, then
+starts a fresh server and browser, sees the retained closure, reopens the
+edge, and confirms that replaying the old closure receipt does not reclose
+it. This covers the remote road transition in a native acceptance fixture,
+not migration of the historical renderer or the full historical browser suite.

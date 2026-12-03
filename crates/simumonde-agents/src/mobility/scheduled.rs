@@ -37,6 +37,8 @@ pub enum ScheduleError {
     TickOverflow,
     #[cfg(feature = "legacy-full")]
     DecisionInput,
+    #[cfg(feature = "legacy-full")]
+    FoodVisitInput,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -74,6 +76,17 @@ impl DecisionFrame {
                 .flatten()
                 .all(crate::decision_transaction::Place::valid)
     }
+}
+
+/// A caller-selected market and single service candidate for this tick.
+/// The caller binds the account to the configured building, and retains ownership
+/// of FIFO selection, other markets and the journal.
+#[cfg(feature = "legacy-full")]
+pub struct HouseholdFoodVisit<'a> {
+    pub slot: usize,
+    pub building: usize,
+    pub market: &'a mut crate::food_queue::FoodMarket,
+    pub aid: &'a mut crate::food_queue::FoodAid,
 }
 
 /// Owns the population, grid, admission queues and logical clock.
@@ -457,6 +470,60 @@ impl MobilityWorld {
         Ok(stats)
     }
 
+    /// Advance the normal decisions, travel and needs tick, then serve at most
+    /// one nominated resident who has reached the open market. No credit is
+    /// banked while idle or paused. Returns whether the purchase succeeded.
+    #[cfg(feature = "legacy-full")]
+    pub fn step_with_household_food(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        cancelled_food: &mut Vec<usize>,
+        visit: HouseholdFoodVisit<'_>,
+    ) -> Result<(MobilityTick, bool), ScheduleError> {
+        use crate::decision::{Activity, JourneyStatus};
+        let slot = visit.slot;
+        let occupancy = &self.mobility.occupancy;
+        let (rectangle, _) = occupancy
+            .configured_places()
+            .nth(visit.building)
+            .ok_or(ScheduleError::FoodVisitInput)?;
+        if slot >= self.mobility.population.count() {
+            return Err(ScheduleError::FoodVisitInput);
+        }
+        let open = occupancy
+            .building_load(visit.building)
+            .is_some_and(|load| load.capacity > 0);
+        let previous = self.time;
+        let tick = self.step_with_decisions(real_seconds, speed, frames, cancelled_food)?;
+        // The archive uses absolute interval boundaries, not fractional credit
+        // saved per resident or per market.
+        let credits = |time: f64| (time * (20.0 / 3.0) + 1e-7_f64).floor();
+        if !open || credits(tick.time) <= credits(previous) {
+            return Ok((tick, false));
+        }
+        let p = &mut self.mobility.population;
+        let [x, y] = [f64::from(p.x[slot]), f64::from(p.y[slot])];
+        let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
+        let dx = x - goal[0];
+        let dy = y - goal[1];
+        let journey = JourneyStatus {
+            route_count: p.route_count[slot],
+            route_cursor: p.route_cursor[slot],
+            distance_squared: dx * dx + dy * dy,
+        };
+        let served = p.activity[slot] == Activity::Food as u8
+            && journey.arrived()
+            && rectangle.contains([x, y])
+            && rectangle.contains(goal)
+            && p.serve_household_food(slot, visit.market, visit.aid);
+        if served {
+            p.next_decision[slot] = tick.time;
+        }
+        Ok((tick, served))
+    }
+
     fn step_inner(
         &mut self,
         real_seconds: f64,
@@ -738,3 +805,155 @@ mod infrastructure_checkpoint_tests;
 #[cfg(all(test, feature = "legacy-full"))]
 #[path = "household_visit_tests.rs"]
 mod household_visit_tests;
+
+#[cfg(all(test, feature = "legacy-full"))]
+mod household_food_visit_tests {
+    use super::*;
+    use crate::decision::Activity;
+    use crate::decision_transaction::{DecisionPlaces, Place};
+    use crate::food_queue::{FoodAid, FoodMarket};
+
+    #[test]
+    fn scheduled_household_service_observes_archive_arrival() {
+        let place = Place {
+            x: 830.0,
+            y: 850.0,
+            width: 190.0,
+            height: 120.0,
+        };
+        let rectangle = Rectangle {
+            x: place.x,
+            y: place.y,
+            width: place.width,
+            height: place.height,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: Some(place),
+                park: place,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: place,
+            market_open: true,
+            market_has_stock: true,
+            market_accessible: true,
+            food_waiting: false,
+        };
+        let fixture = include_str!("../../../../fixtures/household-market-arrival-v0.4.126.tsv");
+        for mode in ["open", "wrong", "zero-credit", "closed"] {
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[
+                if mode == "zero-credit" || mode == "closed" {
+                    846.0
+                } else {
+                    822.0
+                },
+                900.0,
+            ]);
+            p.y.copy_from_slice(&[900.0, 960.0]);
+            p.goal_x.copy_from_slice(&[846.0, 900.0]);
+            p.goal_y.copy_from_slice(&[900.0, 960.0]);
+            p.route_count.fill(0);
+            p.route_cursor.fill(0);
+            p.hunger.copy_from_slice(&[52, 0]);
+            p.wallet.copy_from_slice(&[0, 5]);
+            p.activity.copy_from_slice(&[
+                if mode == "wrong" {
+                    Activity::Rest as u8
+                } else {
+                    Activity::Food as u8
+                },
+                Activity::Rest as u8,
+            ]);
+            p.next_decision.fill(29_800.0);
+            let mobility = Mobility::new(p, RoadNetwork::default(), &[(rectangle, 5)]).unwrap();
+            let mut world = MobilityWorld::from_initial_mobility(mobility);
+            world.set_observer([822.0, 900.0]).unwrap();
+            if mode == "closed" {
+                world.set_building_limit(0, 0).unwrap();
+            }
+            let mut market = FoodMarket {
+                stock: 10,
+                price: 3,
+                cash: 0,
+                sales: 0,
+                ledger_seq: 0,
+            };
+            let mut aid = FoodAid {
+                treasury: 0,
+                spent: 0,
+                household_transfers: 0,
+            };
+            let mut cancelled = vec![];
+            // An invalid nominated resident must not advance any owner.
+            assert_eq!(
+                world.step_with_household_food(
+                    0.2,
+                    1.0,
+                    &[frame; 2],
+                    &mut cancelled,
+                    HouseholdFoodVisit {
+                        slot: 2,
+                        building: 0,
+                        market: &mut market,
+                        aid: &mut aid
+                    }
+                ),
+                Err(ScheduleError::FoodVisitInput)
+            );
+            assert_eq!(world.tick(), 0);
+
+            for index in 1..=3 {
+                let (tick, served) = world
+                    .step_with_household_food(
+                        if mode == "zero-credit" { 0.0 } else { 0.2 },
+                        1.0,
+                        &[frame; 2],
+                        &mut cancelled,
+                        HouseholdFoodVisit {
+                            slot: 0,
+                            building: 0,
+                            market: &mut market,
+                            aid: &mut aid,
+                        },
+                    )
+                    .unwrap();
+                assert_eq!(tick.tick, index);
+                assert_eq!(served, mode == "open" && index == 2, "{mode}");
+                let p = world.mobility.population();
+                if mode == "closed" {
+                    assert_eq!(
+                        (p.hunger[0], p.wallet[1], p.household_bond(0), market.sales),
+                        (52, 5, Some(60), 0)
+                    );
+                    continue;
+                }
+                let row = fixture
+                    .lines()
+                    .skip(1)
+                    .filter(|row| row.starts_with(mode))
+                    .nth(index as usize - 1)
+                    .unwrap();
+                let fields: Vec<_> = row.split('\t').collect();
+                let number = |i: usize| fields[i].parse::<f64>().unwrap();
+                assert_eq!(tick.tick as f64, number(1));
+                if fields[2] != "-" {
+                    assert_eq!(f64::from(p.x[0]), number(2));
+                }
+                assert_eq!(tick.time, number(3));
+                assert_eq!(f64::from(p.hunger[0]), number(4));
+                assert_eq!(f64::from(p.wallet[1]), number(5));
+                assert_eq!(f64::from(p.household_bond(1).unwrap()), number(6));
+                assert_eq!(market.stock as f64, number(7));
+                assert_eq!(market.sales as f64, number(8));
+                if fields[9] != "-" {
+                    assert_eq!(p.next_decision[0], number(9));
+                }
+            }
+        }
+    }
+}

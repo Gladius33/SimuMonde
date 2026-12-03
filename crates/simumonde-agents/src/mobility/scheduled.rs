@@ -232,6 +232,10 @@ impl MobilityWorld {
         self.tick
     }
 
+    pub fn paused(&self) -> bool {
+        self.paused
+    }
+
     pub fn set_paused(&mut self, paused: bool) {
         self.paused = paused;
     }

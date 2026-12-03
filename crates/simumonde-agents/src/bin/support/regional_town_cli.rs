@@ -27,7 +27,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town compare <published-left> <published-right>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
+const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town compare <published-left> <published-right>\n       simumonde-regional-town set-paused <checkpoint> <pause|resume>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
 const CENTRAL: Place = Place {
     x: 830.0,
     y: 850.0,
@@ -288,6 +288,11 @@ fn advance(
     link: &mut RegionalHouseholdLink,
     steps: u8,
 ) -> Result<Effects, String> {
+    if world.paused() {
+        return Err(
+            "regional town is paused; explicitly set-paused resume before advancing".into(),
+        );
+    }
     let mut effects = Effects::default();
     let frames = vec![FRAME; world.mobility().population().count()];
     for _ in 0..steps {
@@ -362,14 +367,14 @@ fn emit(
         r#""positions":[{positions}],"hunger":{:?},"wallets":{:?},"#,
         r#""central":{{"stock":{},"cash":{},"sales":{}}},"farm_stock":{},"treasury":{},"wages_paid":[{farm_wages},{clinic_wages}],"#,
         r#""food_spent":{food_spent},"household_transfers":{household_transfers},"closed_roads":[{roads}],"#,
-        r#""effects":{{"regional_commits":{},"served_ids":{:?},"wait_seconds":{},"replanned":{replanned}}}{metadata}}}"#,
+        r#""paused":{paused},"effects":{{"regional_commits":{},"served_ids":{:?},"wait_seconds":{},"replanned":{replanned}}}{metadata}}}"#,
     ), world.tick(), world.time(), economy.market.state.clock.last_period(),
        &p.hunger()[..sample], &p.wallet()[..sample],
        central.stock, central.cash, central.sales, economy.supply.farm.stock, economy.public.treasury,
        effects.committed, effects.served, effects.wait_seconds,
        farm_wages=farm_wages, clinic_wages=clinic_wages, food_spent=food_spent,
        household_transfers=household_transfers, roads=roads, replanned=replanned,
-       positions=positions, metadata=metadata,
+       positions=positions, metadata=metadata, paused=world.paused(),
     ).and_then(|()| output.flush()).map_err(fail)
 }
 
@@ -435,6 +440,20 @@ pub fn run() -> Result<(), String> {
         }
         [command, file] if command == "status" => {
             let (world, link) = open(Path::new(file), layout)?;
+            emit(&world, &link, Effects::default(), layout)
+        }
+        [command, file, action] if command == "set-paused" => {
+            let pause = match action.to_str() {
+                Some("pause") => true,
+                Some("resume") => false,
+                _ => return Err("set-paused action must be pause or resume".into()),
+            };
+            let path = Path::new(file);
+            let (mut world, link) = open(path, layout)?;
+            if world.paused() != pause {
+                world.set_paused(pause);
+                link.save_file(&world, path).map_err(fail)?;
+            }
             emit(&world, &link, Effects::default(), layout)
         }
         [command, left, right] if command == "compare" => {

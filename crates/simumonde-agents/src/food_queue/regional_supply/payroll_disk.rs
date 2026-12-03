@@ -13,8 +13,8 @@ const MAGIC: &[u8; 8] = b"SMRSPY01";
 /// phase are committed in one checksummed file. No whole World or power-loss
 /// recovery guarantee is implied.
 pub struct RegionalPayrollFile {
-    supply: RegionalSupply,
-    runtime: MarketPeriodRuntime,
+    pub(super) supply: RegionalSupply,
+    pub(super) runtime: MarketPeriodRuntime,
 }
 
 impl RegionalPayrollFile {
@@ -43,6 +43,11 @@ impl RegionalPayrollFile {
     }
 
     pub fn save_file(&self, path: &Path) -> Result<(), RegionalSupplyFileError> {
+        command_checkpoint::save(path, &self.state_bytes()?, &CommandReceipts::default())?;
+        Ok(())
+    }
+
+    pub(super) fn state_bytes(&self) -> Result<Vec<u8>, RegionalSupplyFileError> {
         let marker = self.runtime.checkpoint().state.clock.last_period();
         let regional = disk::encode(&self.supply.checkpoint(), Some(marker));
         let market = self.runtime.period_state_bytes().map_err(market_error)?;
@@ -53,17 +58,20 @@ impl RegionalPayrollFile {
         frame.extend_from_slice(&regional_len.to_le_bytes());
         frame.extend_from_slice(&regional);
         frame.extend_from_slice(&market);
-        command_checkpoint::save(path, &frame, &CommandReceipts::default())?;
-        Ok(())
+        Ok(frame)
     }
 
     pub fn open_file(path: &Path) -> Result<Self, RegionalSupplyFileError> {
-        use RegionalSupplyFileError::InvalidFrame;
         let container = command_checkpoint::load(path)?;
         if !container.receipts.is_empty() {
             return Err(RegionalSupplyFileError::UnexpectedReceipts);
         }
-        let bytes = container.state.strip_prefix(MAGIC).ok_or(InvalidFrame)?;
+        Self::from_state_bytes(&container.state)
+    }
+
+    pub(super) fn from_state_bytes(data: &[u8]) -> Result<Self, RegionalSupplyFileError> {
+        use RegionalSupplyFileError::InvalidFrame;
+        let bytes = data.strip_prefix(MAGIC).ok_or(InvalidFrame)?;
         let (size, records) = bytes.split_first_chunk().ok_or(InvalidFrame)?;
         let (regional, market) = records
             .split_at_checked(usize::from(u16::from_le_bytes(*size)))

@@ -17,7 +17,10 @@ fn main() -> std::process::ExitCode {
 #[cfg(feature = "navigation")]
 mod server {
     use simumonde_agents::LegacyPopulation;
-    use simumonde_agents::navigation_session::{NavigationSession, NavigationSetup};
+    use simumonde_agents::mobility::{MobilityError, ScheduleError};
+    use simumonde_agents::navigation_session::{
+        NavigationSession, NavigationSessionError, NavigationSetup,
+    };
     use simumonde_agents::occupancy::Rectangle;
     use simumonde_core::command_receipts::ReceiptError;
     use simumonde_core::command_transaction::{CommandError, CommandOutcome};
@@ -31,6 +34,7 @@ mod server {
     const BODY_LIMIT: usize = 256;
     const TIMEOUT: Duration = Duration::from_secs(2);
     const COMMAND_MEDIA: &str = "application/vnd.simumonde.navigation-command";
+    const ROAD_MEDIA: &str = "application/vnd.simumonde.road-command";
     const FRAME_MEDIA: &str = "application/vnd.simumonde.observation-frame";
 
     pub fn run() -> Result<(), String> {
@@ -151,7 +155,7 @@ mod server {
             }
         }
         if headers.get("host") != Some(&host)
-            || ["transfer-encoding", "expect", "origin", "upgrade"]
+            || ["transfer-encoding", "expect", "upgrade"]
                 .iter()
                 .any(|key| headers.contains_key(*key))
         {
@@ -167,6 +171,43 @@ mod server {
             })
             .transpose()?;
 
+        let road_route = route.strip_prefix("/route/");
+        let new_road_endpoint =
+            (method == "GET" && road_route.is_some()) || (method, route) == ("POST", "/road");
+        let origin_ok = headers
+            .get("origin")
+            .is_none_or(|origin| new_road_endpoint && *origin == format!("http://{host}"));
+        if !origin_ok && !matches!((method, route), ("POST", "/advance" | "/road")) {
+            return Err(Problem::Invalid);
+        }
+
+        if method == "GET"
+            && let Some(nodes) = road_route
+        {
+            if length.unwrap_or_default() != 0 {
+                return Err(Problem::Invalid);
+            }
+            let (from, to) = nodes.split_once('/').ok_or(Problem::Invalid)?;
+            let info =
+                session
+                    .observe_road(node(from)?, node(to)?)
+                    .map_err(|error| match error {
+                        NavigationSessionError::Road(_) => Problem::Invalid,
+                        _ => Problem::Failure,
+                    })?;
+            let edges = info
+                .closed_edges
+                .iter()
+                .map(|(a, b)| format!("[{a},{b}]"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let json = format!(
+                r#"{{"world_tick":{},"closed_edges":[{edges}],"route":{:?}}}"#,
+                info.world_tick, info.route
+            );
+            return Ok(("application/json", json.into_bytes()));
+        }
+
         match (method, route) {
             ("GET", "/frame") if length.unwrap_or_default() == 0 => {
                 let status = session.status().map_err(|_| Problem::Failure)?;
@@ -178,8 +219,13 @@ mod server {
                 Ok((FRAME_MEDIA, frame))
             }
             ("GET", "/frame") => Err(Problem::Invalid),
-            ("POST", "/advance") => {
-                if headers.get("content-type") != Some(&COMMAND_MEDIA) {
+            ("POST", "/advance" | "/road") => {
+                let media = if route == "/road" {
+                    ROAD_MEDIA
+                } else {
+                    COMMAND_MEDIA
+                };
+                if headers.get("content-type") != Some(&media) {
                     return Err(Problem::Invalid);
                 }
                 let length = length
@@ -189,6 +235,14 @@ mod server {
                 io.read_exact(&mut body[..length])
                     .map_err(|_| Problem::Invalid)?;
                 let body = std::str::from_utf8(&body[..length]).map_err(|_| Problem::Invalid)?;
+                // Drain only the already validated, bounded command before
+                // rejecting Origin, to reliably send the error on close.
+                if !origin_ok {
+                    return Err(Problem::Invalid);
+                }
+                if route == "/road" {
+                    return edit_road(session, body);
+                }
                 let mut fields = body.split_ascii_whitespace();
                 let (Some(key), Some(elapsed), None) =
                     (fields.next(), fields.next(), fields.next())
@@ -219,6 +273,56 @@ mod server {
                 }
             }
             _ => Err(Problem::Missing),
+        }
+    }
+
+    fn node(input: &str) -> Result<u8, Problem> {
+        input
+            .bytes()
+            .all(|b| b.is_ascii_digit())
+            .then(|| input.parse().ok())
+            .flatten()
+            .ok_or(Problem::Invalid)
+    }
+
+    fn edit_road(
+        session: &mut NavigationSession,
+        body: &str,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let mut fields = body.split_ascii_whitespace();
+        let (Some(key), Some(a), Some(b), Some(action), None) = (
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+            fields.next(),
+        ) else {
+            return Err(Problem::Invalid);
+        };
+        let closed = match action {
+            "close" => true,
+            "open" => false,
+            _ => return Err(Problem::Invalid),
+        };
+        match session.edit_road(key, node(a)?, node(b)?, closed) {
+            Ok(CommandOutcome::Applied(result) | CommandOutcome::Replayed(result)) => {
+                let json = format!(
+                    r#"{{"edge":[{},{}],"closed":{},"changed":{},"replanned":{},"world_tick":{}}}"#,
+                    result.endpoints.0,
+                    result.endpoints.1,
+                    result.closed,
+                    result.changed,
+                    result.replanned,
+                    result.world_tick,
+                );
+                Ok(("application/json", json.into_bytes()))
+            }
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
+            Err(CommandError::Receipt(ReceiptError::InvalidKey))
+            | Err(CommandError::Apply(NavigationSessionError::World(ScheduleError::Mobility(
+                MobilityError::Road(_),
+            )))) => Err(Problem::Invalid),
+            Err(_) => Err(Problem::Failure),
         }
     }
 

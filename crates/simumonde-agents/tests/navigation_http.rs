@@ -83,6 +83,50 @@ impl Server {
         } else {
             write!(stream, "GET /frame HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
         }
+        let (header, body) = Self::response(stream);
+        if command.is_none() {
+            assert!(header.lines().any(|line| line == "Content-Type: application/vnd.simumonde.observation-frame"));
+        }
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, body)
+    }
+
+    fn road(&self, route: &str, body: Option<&str>, origin: &str) -> (u16, String) {
+        let address = self.address;
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        if let Some(body) = body {
+            write!(stream, "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.road-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+        } else {
+            write!(
+                stream,
+                "GET {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\n\r\n"
+            )
+            .unwrap();
+        }
+        let (header, body) = Self::response(stream);
+        assert!(
+            header
+                .lines()
+                .any(|line| line == "Content-Type: application/json")
+        );
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(body).unwrap())
+    }
+
+    fn response(mut stream: TcpStream) -> (String, Vec<u8>) {
         let mut wire = Vec::new();
         stream.read_to_end(&mut wire).unwrap();
         let split = wire
@@ -96,16 +140,7 @@ impl Server {
                 .lines()
                 .any(|line| line == format!("Content-Length: {}", body.len()))
         );
-        if command.is_none() {
-            assert!(header.lines().any(|line| line == "Content-Type: application/vnd.simumonde.observation-frame"));
-        }
-        let code = header
-            .split_ascii_whitespace()
-            .nth(1)
-            .unwrap()
-            .parse()
-            .unwrap();
-        (code, body.to_owned())
+        (header.to_owned(), body.to_owned())
     }
 
     fn frame(&self) -> ObservationFrame {
@@ -166,4 +201,78 @@ fn actual_navigation_server_restarts_and_does_not_move_twice_for_one_key() {
     let final_frame = restarted.frame();
     assert_eq!(final_frame.tick, 7);
     assert!(final_frame.agents[0].x > advanced.agents[0].x);
+}
+
+#[test]
+fn historical_road_edge_detours_and_reopens_through_native_http_across_restart() {
+    const KEY: &str = "navigation-http-road-01";
+    let tmp = Scratch::new();
+    let path = tmp.0.join("world");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success());
+    let opened = (
+        200,
+        r#"{"world_tick":0,"closed_edges":[],"route":[1, 2]}"#.to_owned(),
+    );
+    let detour = (
+        200,
+        r#"{"world_tick":0,"closed_edges":[[1,2]],"route":[1, 6, 7, 2]}"#.to_owned(),
+    );
+    let initial = fs::read(&path).unwrap();
+    let receipt;
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(server.road("/route/1/2", None, &origin), opened);
+        let body = format!("{KEY} 1 2 close");
+        assert_eq!(server.road("/road", Some(&body), "http://127.0.0.1").0, 400);
+        assert_eq!(fs::read(&path).unwrap(), initial);
+        assert_eq!(
+            server
+                .road("/road", Some(&format!("{KEY} 0 9 close")), &origin)
+                .0,
+            400
+        );
+        assert_eq!(fs::read(&path).unwrap(), initial);
+        receipt = server.road("/road", Some(&body), &origin);
+        assert_eq!(
+            receipt,
+            (
+                200,
+                r#"{"edge":[1,2],"closed":true,"changed":true,"replanned":1,"world_tick":0}"#
+                    .to_owned()
+            )
+        );
+        assert_eq!(server.road("/route/1/2", None, &origin), detour);
+    }
+    let closed = fs::read(&path).unwrap();
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    assert_eq!(server.road("/route/1/2", None, &origin), detour);
+    assert_eq!(
+        server.road("/road", Some(&format!("{KEY} 2 1 close")), &origin),
+        receipt
+    );
+    assert_eq!(
+        server
+            .road("/road", Some(&format!("{KEY} 1 2 open")), &origin)
+            .0,
+        409
+    );
+    assert_eq!(fs::read(&path).unwrap(), closed);
+
+    let reopen = server.road("/road", Some("navigation-http-road-02 1 2 open"), &origin);
+    assert_eq!(reopen.0, 200);
+    assert!(reopen.1.contains(r#""closed":false,"changed":true"#));
+    let reopened = fs::read(&path).unwrap();
+    assert_eq!(
+        server.road("/road", Some(&format!("{KEY} 1 2 close")), &origin),
+        receipt
+    );
+    assert_eq!(server.road("/route/1/2", None, &origin), opened);
+    assert_eq!(fs::read(&path).unwrap(), reopened);
 }

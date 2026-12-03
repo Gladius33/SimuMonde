@@ -42,7 +42,7 @@ pub struct FiscalWorldCheckpoint {
 }
 
 impl FiscalWorldCheckpoint {
-    pub(super) fn validate(&self) -> Result<(), FoodError> {
+    pub(in crate::food_queue) fn validate(&self) -> Result<(), FoodError> {
         FiscalLedger::from_checkpoint(self.public, self.world_seconds)?;
         let positions = validated_positions(&self.firms)?;
         if self.last_entries.len() > FIRM_ORDER.len() {
@@ -118,7 +118,7 @@ impl FiscalWorldCheckpoint {
         Ok(result)
     }
 
-    pub(super) fn encode(&self) -> Vec<u8> {
+    pub(in crate::food_queue) fn encode(&self) -> Vec<u8> {
         let mut data = Vec::with_capacity(
             FIXED + self.firms.len() * FIRM_ROW + self.last_entries.len() * ENTRY_ROW,
         );
@@ -147,7 +147,7 @@ impl FiscalWorldCheckpoint {
         data
     }
 
-    pub(super) fn decode(data: &[u8]) -> Result<Self, FoodError> {
+    pub(in crate::food_queue) fn decode(data: &[u8]) -> Result<Self, FoodError> {
         let mut bytes = data.strip_prefix(MAGIC).ok_or(FoodError)?;
         let n = usize::from(field::<1>(&mut bytes)?[0]);
         let m = usize::from(field::<1>(&mut bytes)?[0]);

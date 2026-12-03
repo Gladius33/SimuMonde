@@ -525,3 +525,153 @@ fn late_global_levy_overflow_preserves_the_market_transfer_and_original_debt_for
     );
     assert_eq!(market.checkpoint().state.wallets[0], 106);
 }
+
+fn fiscal_file_initial() -> simumonde_agents::food_queue::regional_supply::RegionalFiscalFile {
+    use simumonde_agents::food_queue::{
+        fiscal::{FiscalCheckpoint, FiscalWorldCheckpoint, TaxableFirm},
+        regional_supply::RegionalFiscalFile,
+    };
+    let (supply, market) = fiscal_initial();
+    let fiscal = FiscalWorldCheckpoint {
+        world_seconds: 86_100,
+        public: FiscalCheckpoint {
+            assessed_day: 0,
+            treasury: 6000,
+            revenue: 0,
+            ledger_seq: 0,
+        },
+        firms: vec![
+            TaxableFirm {
+                firm: Firm::Farm,
+                cash: 330,
+                operating: true,
+            },
+            TaxableFirm {
+                firm: Firm::Market,
+                cash: 240,
+                operating: true,
+            },
+            TaxableFirm {
+                firm: Firm::Clinic,
+                cash: 0,
+                operating: true,
+            },
+        ],
+        last_entries: Vec::new(),
+    };
+    RegionalFiscalFile::from_checkpoints(supply.checkpoint(), market.checkpoint(), fiscal).unwrap()
+}
+
+#[test]
+fn disk_reopen_preserves_actual_fiscal_boundary_and_does_not_repeat_wage_or_levy() {
+    use simumonde_agents::food_queue::{
+        fiscal::DailyLevy,
+        regional_supply::{RegionalFiscalAdvance, RegionalFiscalFile},
+    };
+    let tmp = PayrollTempDir::new();
+    let path = tmp.0.join("regional-fiscal.sm");
+    let mut before = fiscal_file_initial();
+    assert_eq!(
+        before.advance_and_save(&path, 86_399, POLICY, &[]).unwrap(),
+        RegionalFiscalAdvance::ObservedOnly,
+    );
+    let mut owner = RegionalFiscalFile::open_file(&path).unwrap();
+    assert_eq!(owner.checkpoints(), before.checkpoints());
+    let RegionalFiscalAdvance::Committed(report) =
+        owner.advance_and_save(&path, 86_400, POLICY, &[]).unwrap()
+    else {
+        panic!("daily boundary must commit");
+    };
+    assert_eq!(report.regional.period.market.cash.wages, 4);
+    assert_eq!(report.regional.transfer.unwrap().amount, 50);
+    assert!(matches!(report.tax, DailyLevy::Collected { total: 15, .. }));
+
+    owner = RegionalFiscalFile::open_file(&path).unwrap();
+    let (supply, market, fiscal) = owner.checkpoints();
+    assert_eq!(
+        (
+            supply.market.cash,
+            supply.farm.cash,
+            market.state.wallets[0]
+        ),
+        (183, 368, 106)
+    );
+    assert_eq!(supply.market.cash, market.state.debtor.account.cash);
+    assert_eq!(
+        (
+            fiscal.public.treasury,
+            fiscal.public.revenue,
+            fiscal.public.ledger_seq
+        ),
+        (6015, 15, 4)
+    );
+    assert_eq!(
+        fiscal
+            .last_entries
+            .iter()
+            .map(|x| (x.amount, x.sequence))
+            .collect::<Vec<_>>(),
+        [(12, 3), (3, 4)]
+    );
+    let committed = std::fs::read(&path).unwrap();
+    assert_eq!(
+        owner.advance_and_save(&path, 86_400, POLICY, &[]).unwrap(),
+        RegionalFiscalAdvance::ObservedOnly
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), committed);
+    owner.set_closed_and_save(&path, 1, 10, true).unwrap();
+
+    owner = RegionalFiscalFile::open_file(&path).unwrap();
+    let RegionalFiscalAdvance::Committed(next) =
+        owner.advance_and_save(&path, 86_700, POLICY, &[]).unwrap()
+    else {
+        panic!("next market boundary must commit");
+    };
+    assert!(next.regional.route.is_empty());
+    assert_eq!(next.regional.period.market.cash.wages, 0);
+    assert_eq!(next.tax, DailyLevy::NotDue);
+    let after = RegionalFiscalFile::open_file(&path).unwrap().checkpoints();
+    assert_eq!(after.2.public.revenue, 15);
+    assert_eq!(after.1.state.wallets[0], 106);
+    assert_eq!(after.0.market.cash, 183);
+    assert!(after.2.last_entries.is_empty());
+}
+
+#[test]
+fn late_disk_failure_and_individually_valid_fiscal_mirror_corruption_are_atomic() {
+    use simumonde_agents::food_queue::regional_supply::{
+        RegionalFiscalFile, RegionalFiscalFileError,
+    };
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let tmp = PayrollTempDir::new();
+    let path = tmp.0.join("regional-fiscal.sm");
+    let blocked = tmp.0.join("not-a-file");
+    std::fs::create_dir(&blocked).unwrap();
+    let mut owner = fiscal_file_initial();
+    owner.save_file(&path).unwrap();
+    let before = owner.checkpoints();
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(matches!(
+        owner.advance_and_save(&blocked, 86_400, POLICY, &[]),
+        Err(RegionalFiscalFileError::Storage(_))
+    ));
+    assert_eq!(owner.checkpoints(), before);
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    assert!(owner.advance_and_save(&path, 86_400, POLICY, &[]).is_ok());
+
+    let committed = owner.checkpoints();
+    let frame = command_checkpoint::load(&path).unwrap().state;
+    assert_eq!(&frame[..8], b"SMRSFY01");
+    let linked = u32::from_le_bytes(frame[8..12].try_into().unwrap()) as usize;
+    let fiscal_start = 12 + linked;
+    for offset in [fiscal_start + 10, fiscal_start + 51] {
+        let mut bad = frame.clone();
+        bad[offset] ^= 1; // Fiscal observed time, then the fiscal farm cash mirror.
+        command_checkpoint::save(&path, &bad, &CommandReceipts::default()).unwrap();
+        assert!(matches!(
+            RegionalFiscalFile::open_file(&path),
+            Err(RegionalFiscalFileError::InvalidFrame)
+        ));
+        assert_eq!(owner.checkpoints(), committed);
+    }
+}

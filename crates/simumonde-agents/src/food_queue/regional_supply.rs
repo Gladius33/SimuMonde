@@ -1,6 +1,8 @@
 //! Native fixed-corridor supply from the northern farm to a southern market.
 mod disk;
+mod fiscal_disk;
 mod fiscal_link;
+pub use fiscal_disk::{RegionalFiscalFile, RegionalFiscalFileError};
 pub use fiscal_link::{RegionalFiscalAdvance, RegionalFiscalStep};
 mod payroll;
 mod payroll_disk;

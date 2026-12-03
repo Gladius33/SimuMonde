@@ -134,7 +134,52 @@ class HeadlessExport(unittest.TestCase):
                     self.assertEqual(set(report["features"]), features)
                     archive = Path(report["archive"])
                     checksum = archive.with_suffix(".tar.sha256")
-                    self.assertEqual(set(destination.iterdir()), {archive, checksum})
+                    provenance = Path(report["provenance"])
+                    self.assertEqual(set(destination.iterdir()), {archive, checksum, provenance})
+                    raw = provenance.read_bytes()
+                    self.assertNotIn(str(SCRIPT.parent.parent).encode(), raw)
+                    self.assertNotIn(b"path+file:", raw)
+                    document = json.loads(raw)
+                    self.assertEqual(document["profile"], profile)
+                    self.assertEqual(set(document["build"]["features"]), features)
+                    self.assertEqual({row["name"] for row in document["components"]}, crates)
+                    self.assertEqual(document["archive"]["sha256"], report["sha256"])
+                    expected_edges = {"simumonde-agents": ["simumonde-core"]} if profile == "social" else {}
+                    self.assertEqual({row["name"]: row["dependencies"] for row in document["components"]
+                                      if row["dependencies"]}, expected_edges)
+                    audited = subprocess.run(
+                        [sys.executable, SCRIPT, "inspect", archive, "--expect", profile, "--with-provenance"],
+                        cwd=root, capture_output=True, timeout=8,
+                    )
+                    self.assertEqual(audited.returncode, 0, audited.stderr)
+                    self.assertEqual(json.loads(audited.stdout)["provenance"], document)
+                    self.assertEqual(provenance.read_bytes(), raw)
+
+                    rerun = self.invoke(profile, root / (profile + "-again"))
+                    self.assertEqual(rerun.returncode, 0, rerun.stderr)
+                    another = json.loads(rerun.stdout)
+                    self.assertEqual(another["sha256"], report["sha256"])
+                    self.assertEqual(Path(another["provenance"]).read_bytes(), raw)
+
+                    for change in (
+                        lambda obj: obj.update(profile="operator"),
+                        lambda obj: obj["build"].update(features=["economy"]),
+                        lambda obj: obj["components"][0].update(version="2.0.0"),
+                        lambda obj: obj["archive"]["members"][0].update(sha256="0" * 64),
+                    ):
+                        tampered = json.loads(raw)
+                        change(tampered)
+                        incorrect = module["encode_provenance"](tampered)
+                        provenance.write_bytes(incorrect)
+                        audit = subprocess.run(
+                            [sys.executable, SCRIPT, "inspect", archive, "--expect", profile, "--with-provenance"],
+                            cwd=root, capture_output=True, timeout=8,
+                        )
+                        self.assertNotEqual(audit.returncode, 0)
+                        self.assertFalse(audit.stdout)
+                        self.assertIn(b"provenance does not match", audit.stderr)
+                        self.assertEqual(provenance.read_bytes(), incorrect)
+                    provenance.write_bytes(raw)
                     with tarfile.open(archive, "r:") as stream:
                         self.assertEqual(set(stream.getnames()), {
                             "QUICKSTART.md", "SHA256SUMS", f"bin/{binary}", sample,
@@ -151,6 +196,13 @@ class HeadlessExport(unittest.TestCase):
                     with archive.open("rb") as source:
                         self.assertEqual(hashlib.file_digest(source, "sha256").hexdigest(), actual)
 
+                    # check_products inspects the stage before the separate
+                    # report is generated, so reproduce that phase here.
+                    provenance.unlink()
+                    module["check_products"](
+                        module["SELECTIONS"][profile], destination,
+                        report["target"], {"archive": archive.name, "sha256": actual},
+                    )
                     unexpected = destination / "not-from-the-packager"
                     unexpected.write_bytes(b"keep")
                     with self.assertRaisesRegex(ValueError, "unexpected output"):
@@ -160,7 +212,10 @@ class HeadlessExport(unittest.TestCase):
                         )
                     self.assertEqual(unexpected.read_bytes(), b"keep")
                     unexpected.unlink()
-            self.assertEqual({path.name for path in root.iterdir()}, {"core", "gameplay", "social"})
+                    provenance.write_bytes(raw)
+            self.assertEqual({path.name for path in root.iterdir()}, {
+                "core", "core-again", "gameplay", "gameplay-again", "social", "social-again",
+            })
 
 
 if __name__ == "__main__":

@@ -54,3 +54,20 @@ nor a subset of receipts proves lineage: old receipts can be evicted, and
 two clocks can advance independently. A higher tick does not make a file
 authoritative. Named stages are never accepted, even when fully written and
 synced before an interrupted rename. No path is modified or chosen for you.
+
+## Export a joined regional town with its expected layout
+
+```sh
+simumonde-regional-town backup regional-town.chk regional-town-backup.chk
+# For an imported, supported v0.4.126 Central layout with 4 residents:
+simumonde-regional-town --legacy-central 4 backup imported.chk backup.chk
+```
+
+This applies the same no-clobber export rules to the native joined regional
+checkpoint. Use the same layout selector on backup and on subsequent
+`status` or `advance`. An isolated receiving world must accept the full typed
+restore, not just the envelope CRC. That includes the resident roster, layout
+and clock, and the linked regional economy, wallets, work credits, and service
+queues. Any unsupported branch/layout or malformed state stops publication.
+The CLI checks Central only; the Rust API requires the expected branch and
+receiver explicitly. This does not validate or export a historical World save.

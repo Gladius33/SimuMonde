@@ -327,8 +327,13 @@ pub(crate) fn read_published_v2(
     Ok((bytes, checkpoint))
 }
 
-// Use the original immutable bytes for both validation and publication.
-pub(crate) fn backup_validated<E>(
+/// Read one published V2 envelope, validate its typed contents, and copy
+/// the exact verified bytes to a new unused path. Reserved staging names
+/// and final-component source symlinks are refused. The typed validator
+/// operates on the same bytes eventually copied, not a second file read.
+/// Caller supplies the known authoritative source in a private, quiescent
+/// filesystem; this does not establish provenance or power-loss durability.
+pub fn backup_validated<E>(
     source: &Path,
     destination: &Path,
     validate: impl FnOnce(&CommandCheckpoint) -> Result<(), E>,

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -63,12 +64,19 @@ def run(argv, *, env=None):
     return subprocess.check_output(argv, cwd=REPO, env=env, text=True, timeout=TIMEOUT)
 
 
-def host_target():
+def build_toolchain():
     output = run(["rustc", "-vV"])
     match = re.search(r"^host: ([a-z0-9_]+-unknown-linux-(?:gnu|musl))$", output, re.MULTILINE)
     if not match:
         raise ValueError("the verified selector needs a native Linux Rust target")
-    return match[1]
+    release = re.search(r"^release: (\S+)$", output, re.MULTILINE)
+    commit = re.search(r"^commit-hash: ([a-f0-9]{40})$", output, re.MULTILINE)
+    cargo = re.match(r"^cargo (\S+)", run(["cargo", "--version"]))
+    if not release or not commit or not cargo:
+        raise ValueError("cannot identify the native Rust toolchain")
+    toolchain = {"rustc": release[1], "rustc_commit": commit[1], "cargo": cargo[1]}
+    check_toolchain(toolchain)
+    return match[1], toolchain
 
 
 def verify_tree(selection, cargo_flags, env):
@@ -100,7 +108,7 @@ def selected_binary(selection, cargo_flags, env, target_dir, target):
         raise ValueError("Cargo produced an unexpected executable or feature set")
     if not expected.is_file() or expected.is_symlink():
         raise ValueError("the chosen Cargo executable is missing or not a regular file")
-    return expected
+    return expected, bins[0]["package_id"], bins[0]["target"]["kind"]
 
 
 ARCHIVE_LIMIT = 32 * 1024 * 1024
@@ -250,6 +258,129 @@ def check_products(selection, package_dir, target, report):
     return archive, checksum
 
 
+PROVENANCE_SCHEMA = "simumonde-headless-provenance-v1"
+REPORT_LIMIT = 64 * 1024
+VERSION = r"[0-9]+\.[0-9]+\.[0-9]+(?:[-+][a-zA-Z0-9.-]+)?"
+
+
+def check_toolchain(toolchain):
+    if not isinstance(toolchain, dict) or set(toolchain) != {"rustc", "rustc_commit", "cargo"}:
+        raise ValueError("invalid provenance toolchain fields")
+    if any(not isinstance(toolchain[key], str) or not re.fullmatch(pattern, toolchain[key])
+           for key, pattern in [("rustc", VERSION), ("cargo", VERSION), ("rustc_commit", r"[a-f0-9]{40}")]):
+        raise ValueError("invalid provenance toolchain version")
+
+
+def audit_inventory(selection):
+    # The read-only consumer checks profile and workspace versions without
+    # Cargo. The exporter separately gets the actual graph from Cargo.
+    workspace = tomllib.loads((REPO / "Cargo.toml").read_text(encoding="utf-8"))
+    rows = []
+    for name in sorted(selection.allowed_crates):
+        manifest = tomllib.loads((REPO / "crates" / name / "Cargo.toml").read_text(encoding="utf-8"))
+        package = manifest["package"]
+        version = package["version"]
+        if version == {"workspace": True}:
+            version = workspace["workspace"]["package"]["version"]
+        if package["name"] != name or not isinstance(version, str) or not re.fullmatch(VERSION, version):
+            raise ValueError("unrecognized workspace package inventory")
+        dependencies = sorted(set(manifest.get("dependencies", {})) & set(selection.allowed_crates))
+        rows.append({
+            "name": name, "version": version, "origin": "workspace",
+            "features": sorted(selection.features) if name == selection.crate else [],
+            "dependencies": dependencies,
+        })
+    return rows
+
+
+def cargo_inventory(selection, target, env, package_id, kinds):
+    flags = ["cargo", "metadata", "--locked", "--format-version", "1",
+             "--filter-platform", target, "--no-default-features",
+             "--manifest-path", REPO / "crates" / selection.crate / "Cargo.toml"]
+    if selection.features:
+        flags.extend(["--features", ",".join(selection.features)])
+    raw = run(flags, env=env)
+    if len(raw.encode("utf-8")) > 2 * 1024 * 1024:
+        raise ValueError("Cargo metadata exceeds the audit input bound")
+    metadata = json.loads(raw)
+    resolved = metadata["resolve"]
+    if kinds != ["bin"] or resolved["root"] != package_id:
+        raise ValueError("Cargo artifact and metadata roots do not agree")
+    packages = {row["id"]: row for row in metadata["packages"]}
+    nodes = {row["id"]: row for row in resolved["nodes"]}
+    queue = [package_id]
+    visited = set()
+    rows = []
+    while queue:
+        identity = queue.pop()
+        if identity in visited:
+            continue
+        visited.add(identity)
+        package, node = packages[identity], nodes[identity]
+        if package["name"] not in selection.allowed_crates or package["source"] is not None:
+            raise ValueError("Cargo resolved an out-of-scope package")
+        children = [dep["pkg"] for dep in node["deps"]]
+        queue.extend(children)
+        rows.append({
+            "name": package["name"], "version": package["version"], "origin": "workspace",
+            "features": sorted(node["features"]),
+            "dependencies": sorted(packages[child]["name"] for child in children),
+        })
+    rows.sort(key=lambda row: row["name"])
+    if rows != audit_inventory(selection) or not any(
+        item["name"] == selection.executable and "bin" in item["kind"]
+        for item in packages[package_id]["targets"]
+    ):
+        raise ValueError("Cargo metadata graph or executable differs from the supported profile")
+    return rows
+
+
+def provenance_path(archive):
+    return archive.with_suffix(".tar.provenance.json")
+
+
+def make_provenance(selection, inspected, toolchain, inventory):
+    return {
+        "schema": PROVENANCE_SCHEMA,
+        "profile": inspected["profile"],
+        "scope": "resolved Rust workspace crates and packaged files; not OS runtime libraries",
+        "target": inspected["target"],
+        "build": {"locked": True, "default_features": False, "profile": "release",
+                  "crate": selection.crate, "executable": selection.executable,
+                  "kind": ["bin"], "features": sorted(selection.features)},
+        "toolchain": toolchain,
+        "components": inventory,
+        "archive": {
+            "name": Path(inspected["archive"]).name, "format": inspected["format"],
+            "sha256": inspected["sha256"], "members": inspected["members"],
+        },
+    }
+
+
+def encode_provenance(report):
+    return (json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True) + "\n").encode("ascii")
+
+
+def verify_provenance(archive, inspected):
+    # Strict canonical encoding rules out duplicate JSON fields and unknown
+    # metadata from a report claiming to be generated by this selector.
+    path = provenance_path(archive)
+    with regular_read(path, REPORT_LIMIT)[0] as source:
+        raw = source.read(REPORT_LIMIT + 1)
+    if len(raw) > REPORT_LIMIT:
+        raise ValueError("provenance report exceeds its storage bound")
+    actual = json.loads(raw)
+    if not isinstance(actual, dict):
+        raise ValueError("invalid provenance report")
+    toolchain = actual.get("toolchain")
+    check_toolchain(toolchain)
+    selection = SELECTIONS[inspected["profile"]]
+    expected = make_provenance(selection, inspected, toolchain, audit_inventory(selection))
+    if raw != encode_provenance(expected):
+        raise ValueError("provenance does not match the archive or selected profile")
+    return expected
+
+
 def publish_new(directory, files):
     # Exclusive directory ownership keeps file links from replacing existing
     # paths. Staging and publication live on the same filesystem.
@@ -276,7 +407,7 @@ def export(choice, output):
     if not destination.parent.is_dir():
         raise ValueError("output parent must be an existing directory")
     selection = SELECTIONS[choice]
-    target = host_target()
+    target, toolchain = build_toolchain()
     with tempfile.TemporaryDirectory(prefix=".simumonde-headless-", dir=destination.parent) as temp:
         stage = Path(temp)
         target_dir = stage / "target"
@@ -285,7 +416,8 @@ def export(choice, output):
         if selection.features:
             flags.extend(["--features", ",".join(selection.features)])
         crates = verify_tree(selection, flags, env)
-        executable = selected_binary(selection, flags, env, target_dir, target)
+        executable, package_id, kinds = selected_binary(selection, flags, env, target_dir, target)
+        inventory = cargo_inventory(selection, target, env, package_id, kinds)
         inputs = stage / "verified-inputs"
         inputs.mkdir()
         shutil.copy2(executable, inputs / selection.executable)
@@ -294,11 +426,16 @@ def export(choice, output):
         products = stage / "products"
         run([sys.executable, HERE / selection.packager, *options, "--output-dir", products])
         archive, checksum = check_products(selection, products, target, report)
-        publish_new(destination, [archive, checksum])
+        report_path = provenance_path(archive)
+        inspected = inspect(archive, choice)
+        report_path.write_bytes(encode_provenance(make_provenance(selection, inspected, toolchain, inventory)))
+        verify_provenance(archive, inspected)
+        publish_new(destination, [archive, checksum, report_path])
         return {
             "selection": choice, "target": target, "executable": selection.executable,
             "features": list(selection.features), "crates": crates,
             "archive": str(destination / archive.name), "sha256": report["sha256"],
+            "provenance": str(destination / report_path.name),
         }
 
 
@@ -307,9 +444,12 @@ def main():
         parser = argparse.ArgumentParser(description="Inspect one headless archive without extracting or running it")
         parser.add_argument("archive", type=Path)
         parser.add_argument("--expect", choices=SELECTIONS)
+        parser.add_argument("--with-provenance", action="store_true", help="verify the adjacent build inventory")
         args = parser.parse_args(sys.argv[2:])
         try:
             report = inspect(args.archive, args.expect)
+            if args.with_provenance:
+                report["provenance"] = verify_provenance(args.archive, report)
         except (OSError, ValueError, tarfile.TarError) as error:
             parser.exit(1, f"headless inspection failed: {error}\n")
         print(json.dumps(report, sort_keys=True))

@@ -66,6 +66,11 @@ try {
         assert.equal(timing.sample_limit, 128);
         return timing;
     }
+    async function observerStatus(server) {
+        const response = await fetch(server.base + '/observer', {signal: AbortSignal.timeout(3000)});
+        assert.equal(response.status, 200);
+        return response.json();
+    }
     async function roadStatus(server) {
         const response = await fetch(server.base + '/route/1/2', {signal: AbortSignal.timeout(3000)});
         assert.equal(response.status, 200);
@@ -204,6 +209,26 @@ try {
     assert(await evalPage(text('map-inspection') + ".includes('2 (fermé)')"));
     assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('#road-map .map-path'), el => el.dataset.edge).sort()"),
         ['1-6', '2-7', '6-7']);
+    const initialObserver = await observerStatus(server);
+    const initialClock = await (await fetch(server.base + '/pause')).json();
+    const observerX = "Number(document.querySelector('.map-observer').getAttribute('cx'))";
+    await evalPage(element('observer-control') + '.focus()');
+    try {
+        await cdp('Input.dispatchKeyEvent', {type: 'keyDown', key: 'd', code: 'KeyD'});
+        await expect(observerX + ' >= ' + (initialObserver.x + 64), 'two committed steps while holding D');
+    } finally {
+        await cdp('Input.dispatchKeyEvent', {type: 'keyUp', key: 'd', code: 'KeyD'});
+    }
+    await expect('!' + element('refresh') + '.disabled', 'observer command settled after release');
+    const movedObserver = await observerStatus(server);
+    assert(movedObserver.x >= initialObserver.x + 64);
+    assert.equal(movedObserver.y, initialObserver.y);
+    assert.equal(movedObserver.world_tick, initialObserver.world_tick);
+    assert.equal(await evalPage(observerX), movedObserver.x);
+    assert((await evalPage(text('observer-position'))).includes('Observateur · X'));
+    await delay(500);
+    assert.deepEqual(await observerStatus(server), movedObserver, 'release stops repeat');
+    assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
     const rainBytes = await readFile(path);
     const exited = once(server.child, 'close');
     server.child.kill();
@@ -211,6 +236,8 @@ try {
     const restarted = await launchServer();
     await cdp('Page.navigate', {url: restarted.base + '/console'});
     await expect(text('weather-label') + " === 'pluie' && " + text('tick') + " === '1'", 'persisted rain');
+    await expect(observerX + ' === ' + movedObserver.x, 'observer survives process restart');
+    assert.deepEqual(await observerStatus(restarted), movedObserver);
     await expect(text('engine-timing') + " === 'Aucun échantillon'", 'timing window resets, checkpoint survives');
     assert.deepEqual(await engineTiming(restarted), {
         sample_count: 0, sample_limit: 128, p95_ms: null, p99_ms: null,
@@ -242,7 +269,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, engineTiming: lastTiming}));
 } finally {
     await stop();
 }

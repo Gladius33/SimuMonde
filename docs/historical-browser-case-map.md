@@ -24,7 +24,7 @@ historical case to each similarly named Rust feature.
 | B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
 | B14 Map | Zoom in/back within tolerance, canvas click shows inspection | [Console](../scripts/verify-native-operator-console.mjs) tests reversible SVG zoom and clicking a real road node to read coordinates and neighbors. It covers the road map, not the historical canvas or whole-town inspection. |
 | B15 Variable population | Live browser resets to 250 then 1000 | [Population browser](../scripts/verify-native-population-browser.py) checks both sizes with separately initialized native sessions, not live reset. |
-| B16 Keyboard | Resume, hold D, player X increases >5 | Agent movement via command is not player keyboard/observer movement. |
+| B16 Keyboard | Resume, hold D, player X increases >5 | [Console](../scripts/verify-native-operator-console.mjs) holds D and observes durable authoritative X motion independent of the simulated clock. Native observer controls LOD but is not the historical continuously moved player/camera. |
 | B17 Timing statistics | Samples >0, finite P95 and P99 | [Console](../scripts/verify-native-operator-console.mjs) verifies finite P95/P99 from actual committed engine ticks. Native timing is the mobility step only, not the historical sampling pipeline or entire browser runtime. |
 | A01 Initialisation | Population 100 and visible canvas | Native HTML console differs; no equivalent canvas assertion. |
 | A02 Remote pause | Both iframe snapshot and server paused | [Pause browser](../scripts/verify-native-pause-browser.py) checks native authority via browser; historical iframe mirror protocol not claimed. |
@@ -77,3 +77,17 @@ Enter or Space, to inspect its coordinates and connected nodes. Zoom is
 bounded and reversible; neither zoom nor node inspection edits the world,
 advances time or changes the checkpoint. The map depicts the road graph;
 it does not reproduce the historical full-town canvas or entity inspection.
+
+## Keyboard observer
+
+Focus the « Déplacer l’observateur » area in the local operator console and
+hold an arrow or ZQSD/WASD. The keyboard submits one bounded 32-unit cardinal
+step at a time; it does not dispatch the next step while a command is pending.
+Releasing the key or leaving focus stops the repeat. A command in flight can
+finish after release. The marker and coordinates come from the authoritative
+observer, which determines the next simulation tick’s distance-based LOD.
+Movement is possible while the clock is paused and never consumes clock time
+or changes agents directly. The position survives server restart; repeating a
+receipt key cannot move it again. The operator-console flag and exact browser
+origin are required for writes. This is not a continuous camera or a player
+entity and does not reproduce the historical velocity formula.

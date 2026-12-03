@@ -23,7 +23,8 @@ mod server {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, population_arg, setup};
     use simumonde_agents::mobility::{MobilityError, ScheduleError};
     use simumonde_agents::navigation_session::{
-        NavigationSession, NavigationSessionError, NavigationSpeed,
+        NavigationSession, NavigationSessionError, NavigationSpeed, ObserverDirection,
+        ObserverPosition,
     };
     use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
     use simumonde_core::command_receipts::ReceiptError;
@@ -44,6 +45,7 @@ mod server {
     const PAUSE_MEDIA: &str = "application/vnd.simumonde.pause-command";
     const SPEED_MEDIA: &str = "application/vnd.simumonde.speed-command";
     const ROAD_MEDIA: &str = "application/vnd.simumonde.road-command";
+    const OBSERVER_MEDIA: &str = "application/vnd.simumonde.observer-command";
     const FRAME_MEDIA: &str = "application/vnd.simumonde.observation-frame";
 
     pub fn run() -> Result<(), String> {
@@ -198,7 +200,7 @@ mod server {
                 || agent_page.is_some()
                 || matches!(
                     route,
-                    "/speed" | "/pause" | "/weather" | "/timing" | "/road-graph"
+                    "/speed" | "/pause" | "/weather" | "/timing" | "/road-graph" | "/observer"
                 )))
             || matches!(
                 (method, route),
@@ -210,7 +212,9 @@ mod server {
             || (matches!(
                 acceptance_page,
                 Some(AcceptancePage::Speed | AcceptancePage::Pause | AcceptancePage::Console)
-            ) && (method, route) == ("POST", "/advance"));
+            ) && (method, route) == ("POST", "/advance"))
+            || (acceptance_page == Some(AcceptancePage::Console)
+                && (method, route) == ("POST", "/observer"));
         let origin_ok = headers
             .get("origin")
             .is_none_or(|origin| same_origin_endpoint && *origin == format!("http://{host}"));
@@ -219,7 +223,13 @@ mod server {
                 (method, route),
                 (
                     "POST",
-                    "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather"
+                    "/advance"
+                        | "/road"
+                        | "/speed"
+                        | "/pause"
+                        | "/resume"
+                        | "/weather"
+                        | "/observer"
                 )
             )
         {
@@ -329,6 +339,11 @@ mod server {
                 ))
             }
             ("GET", "/speed") => Err(Problem::Invalid),
+            ("GET", "/observer") if length.unwrap_or_default() == 0 => {
+                let info = session.observer_position().map_err(|_| Problem::Failure)?;
+                Ok(observer_response(info))
+            }
+            ("GET", "/observer") => Err(Problem::Invalid),
             ("GET", "/road-graph") if length.unwrap_or_default() == 0 => {
                 let nodes = ROAD_NODES.map(|[x, y]| format!("[{x},{y}]")).join(",");
                 let edges = ROAD_EDGES.map(|(a, b)| format!("[{a},{b}]")).join(",");
@@ -364,9 +379,13 @@ mod server {
                 Ok((FRAME_MEDIA, frame))
             }
             ("GET", "/frame") => Err(Problem::Invalid),
-            ("POST", "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather") => {
+            (
+                "POST",
+                "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather" | "/observer",
+            ) => {
                 let media = match route {
                     "/road" => ROAD_MEDIA,
+                    "/observer" => OBSERVER_MEDIA,
                     "/speed" => SPEED_MEDIA,
                     "/weather" => WEATHER_MEDIA,
                     "/pause" | "/resume" => PAUSE_MEDIA,
@@ -388,6 +407,14 @@ mod server {
                     return Err(Problem::Invalid);
                 }
                 match route {
+                    "/observer" => {
+                        if acceptance_page != Some(AcceptancePage::Console)
+                            || !headers.contains_key("origin")
+                        {
+                            return Err(Problem::Invalid);
+                        }
+                        return move_observer(session, body);
+                    }
                     "/road" => return edit_road(session, body),
                     "/speed" => return set_speed(session, body),
                     "/weather" => return set_weather(session, body),
@@ -501,6 +528,39 @@ mod server {
                 "application/json",
                 format!(r#"{{"paused":{paused}}}"#).into_bytes(),
             )),
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
+            Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
+            Err(_) => Err(Problem::Failure),
+        }
+    }
+
+    fn observer_response(position: ObserverPosition) -> (&'static str, Vec<u8>) {
+        let [x, y] = position.point;
+        let tick = position.world_tick;
+        let json = format!(r#"{{"world_tick":{tick},"x":{x},"y":{y}}}"#);
+        ("application/json", json.into_bytes())
+    }
+
+    fn move_observer(
+        session: &mut NavigationSession,
+        body: &str,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let mut fields = body.split_ascii_whitespace();
+        let (Some(key), Some(direction), None) = (fields.next(), fields.next(), fields.next())
+        else {
+            return Err(Problem::Invalid);
+        };
+        let direction = match direction {
+            "north" => ObserverDirection::North,
+            "east" => ObserverDirection::East,
+            "south" => ObserverDirection::South,
+            "west" => ObserverDirection::West,
+            _ => return Err(Problem::Invalid),
+        };
+        match session.move_observer(key, direction) {
+            Ok(CommandOutcome::Applied(position) | CommandOutcome::Replayed(position)) => {
+                Ok(observer_response(position))
+            }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
             Err(_) => Err(Problem::Failure),

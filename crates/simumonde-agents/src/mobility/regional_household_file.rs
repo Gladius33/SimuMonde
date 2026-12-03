@@ -34,6 +34,12 @@ pub enum RegionalHouseholdFileError {
     UnexpectedReceipts,
 }
 
+impl From<command_checkpoint::CheckpointError> for RegionalHouseholdFileError {
+    fn from(error: command_checkpoint::CheckpointError) -> Self {
+        Self::Storage(error)
+    }
+}
+
 impl RegionalHouseholdLink {
     /// Save a single joined Central or East owner. Only the regional state carries
     /// wallets, balances and roster; the associated resident payload carries
@@ -160,10 +166,36 @@ impl RegionalHouseholdLink {
         outlet_building: usize,
         expected_branch: MarketBranch,
     ) -> Result<Self, RegionalHouseholdFileError> {
+        let data = command_checkpoint::load(path)?;
+        Self::open_checkpoint(world, &data, outlet_building, expected_branch)
+    }
+
+    /// Verify and back up a published joined checkpoint byte-for-byte, to
+    /// a new unused path. The separately owned receiver provides the
+    /// expected layout and stable roster and is not returned or published.
+    /// This uses the same full typed restore as ordinary reopen, including
+    /// regional/household consistency. No orphan stage can be promoted.
+    pub fn backup_file_for_branch(
+        mut receiver: MobilityWorld,
+        source: &Path,
+        destination: &Path,
+        outlet_building: usize,
+        expected_branch: MarketBranch,
+    ) -> Result<(), RegionalHouseholdFileError> {
+        command_checkpoint::backup_validated(source, destination, |data| {
+            Self::open_checkpoint(&mut receiver, data, outlet_building, expected_branch).map(drop)
+        })
+    }
+
+    fn open_checkpoint(
+        world: &mut MobilityWorld,
+        data: &command_checkpoint::CommandCheckpoint,
+        outlet_building: usize,
+        expected_branch: MarketBranch,
+    ) -> Result<Self, RegionalHouseholdFileError> {
         use RegionalHouseholdFileError::{
-            Format, Link, Regional, Restore, Storage, UnexpectedReceipts, Visit,
+            Format, Link, Regional, Restore, UnexpectedReceipts, Visit,
         };
-        let data = command_checkpoint::load(path).map_err(Storage)?;
         if !data.receipts.is_empty() {
             return Err(UnexpectedReceipts);
         }

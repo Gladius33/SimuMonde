@@ -167,3 +167,109 @@ fn late_ledger_ceiling_rejects_both_funding_transfers() {
     assert_eq!(budget.spent(), [0, 0]);
     assert_eq!((farm.account.cash, clinic.account.cash), (0, 0));
 }
+
+use simumonde_agents::food_queue::fiscal::EssentialPayrollPeriod;
+
+#[test]
+fn archived_daily_renewal_funds_and_settles_without_creation_or_repeat() {
+    // Composed measured v0.4.126 renewPublicBudgets -> fundEssentialArrears
+    // -> settleLegacyArrears observations, not the complete economy tick.
+    let mut period = EssentialPayrollPeriod::from_snapshot(
+        0,
+        EssentialAidBudget::from_spent(120, 120).unwrap(),
+        86_399,
+    )
+    .unwrap();
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(123, 0, 0).unwrap();
+    let mut claims = ClaimIndex::new(2).unwrap();
+    claims.set(Firm::Farm, 0, 3).unwrap();
+    claims.set(Firm::Clinic, 1, 3).unwrap();
+    claims.set(Firm::EastMarket, 1, 10).unwrap();
+    let mut wallets = [0; 2];
+    let (mut farm, mut clinic) = (actor(Firm::Farm), actor(Firm::Clinic));
+    for (time, renewed, paid, day, budget, treasury, wallet, seq) in [
+        (86_399, false, 0, 0, [120, 120], 123, 0, 0),
+        (86_400, true, 3, 1, [0, 3], 120, 3, 2),
+        (86_400, false, 0, 1, [0, 3], 120, 3, 2),
+        (432_000, true, 0, 5, [0, 0], 120, 3, 2),
+    ] {
+        let r = period
+            .advance(
+                time,
+                &mut fiscal,
+                selected(&mut farm, false),
+                selected(&mut clinic, true),
+                &mut claims,
+                &mut wallets,
+            )
+            .unwrap();
+        assert_eq!((r.renewed, r.wages), (renewed, [0, paid]));
+        assert_eq!(r.funding.iter().map(|e| e.amount).sum::<u64>(), paid);
+        let (actual_day, actual_budget) = period.snapshot();
+        assert_eq!((actual_day, actual_budget.spent()), (day, budget));
+        assert_eq!(fiscal.checkpoint().treasury, treasury);
+        assert_eq!(wallets, [0, wallet]);
+        assert_eq!(
+            fiscal.checkpoint().ledger_seq + clinic.account.ledger_seq,
+            seq
+        );
+        assert_eq!(claims.claim(Firm::Farm, 0), Some(3));
+        assert_eq!(claims.claim(Firm::EastMarket, 1), Some(10));
+        assert_eq!(treasury + u64::from(wallets[1]) + clinic.account.cash, 123);
+    }
+}
+
+#[test]
+fn renewal_and_funding_are_not_published_if_second_payroll_account_fails() {
+    let mut period = EssentialPayrollPeriod::from_snapshot(
+        0,
+        EssentialAidBudget::from_spent(120, 120).unwrap(),
+        86_399,
+    )
+    .unwrap();
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(128, 0, 0).unwrap();
+    let mut claims = ClaimIndex::new(2).unwrap();
+    claims.set(Firm::Farm, 0, 3).unwrap();
+    claims.set(Firm::Clinic, 1, 3).unwrap();
+    let mut wallets = [0; 2];
+    let mut farm = actor(Firm::Farm);
+    let mut clinic = actor(Firm::Clinic);
+    clinic.account.cursor = 2;
+    let before = (period, fiscal.checkpoint(), farm, clinic);
+    assert!(
+        period
+            .advance(
+                86_400,
+                &mut fiscal,
+                selected(&mut farm, true),
+                selected(&mut clinic, true),
+                &mut claims,
+                &mut wallets
+            )
+            .is_err()
+    );
+    assert_eq!((period, fiscal.checkpoint(), farm, clinic), before);
+    assert_eq!(wallets, [0; 2]);
+    assert_eq!(claims.claim(Firm::Farm, 0), Some(3));
+    assert_eq!(claims.claim(Firm::Clinic, 1), Some(3));
+
+    // Correct the input; liquidating Clinic cannot draw aid or pay wages
+    // via this path even when declared physically open.
+    clinic.account.cursor = 0;
+    clinic.liquidating = true;
+    clinic.account.cash = 2;
+    let report = period
+        .advance(
+            86_400,
+            &mut fiscal,
+            selected(&mut farm, true),
+            selected(&mut clinic, true),
+            &mut claims,
+            &mut wallets,
+        )
+        .unwrap();
+    assert!(report.renewed);
+    assert_eq!(report.wages, [3, 0]);
+    assert_eq!(claims.claim(Firm::Clinic, 1), Some(3));
+    assert_eq!(clinic.account.cash, 2);
+}

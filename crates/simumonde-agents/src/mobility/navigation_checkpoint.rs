@@ -7,6 +7,10 @@ use crate::movement::MovementError;
 use crate::road::{ROAD_NODES, RoadNetwork};
 use crate::spatial::SpatialGrid;
 
+#[path = "navigation_file.rs"]
+mod file;
+pub use file::NavigationFileError;
+
 pub const NAVIGATION_CHECKPOINT_VERSION: u16 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -9,7 +9,7 @@ mod scheduled;
 pub use scheduled::{ClinicWorld, DecisionFrame};
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,
-    NavigationCheckpointError, NavigationRow, ScheduleError,
+    NavigationCheckpointError, NavigationFileError, NavigationRow, ScheduleError,
 };
 
 use crate::LegacyPopulation;

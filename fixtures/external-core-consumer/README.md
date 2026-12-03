@@ -38,3 +38,20 @@ while both components remain at revision 2. Repeat requests, conflicting
 keys and stale revisions must leave the complete checkpoint byte-identical.
 This simulates a lost acknowledgement (not a crash during publication)
 and tests local single-writer use only.
+
+The separate clocked profile uses the public clocked extension owner with
+100 ms fixed steps and at most two steps per submitted interval. Both neutral
+callbacks validate the shared delta; the signal is derived from the native
+tick and the accumulator uses that same tick and the previous signal.
+
+| Submitted interval | Revision | Ticks | Remaining debt | Signal | Sum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 650 ms | 1 | 2 | 450 ms | -2 | 15 |
+| 777 ms paused | 2 | 2 | 450 ms | -2 | 15 |
+| 0 ms resume | 3 | 4 | 250 ms | 0 | 19 |
+
+The paused interval does not change either section or burn the prior debt.
+Independent process restarts at every revision must produce the exact same
+checkpoint as one uninterrupted process. An old pause retry yields only its
+original receipt; it cannot rewind the components or clock. The unclocked,
+receipted and clocked formats are not silently converted.

@@ -172,10 +172,39 @@ def prove_runtime(cli, directory):
             and split.read_bytes() == checkpoint,
             "second receipt replay changed durable continuation")
 
-    return final, plain_sha256, {"original_receipt": applied[0], "replayed_receipt": first_reply,
-                                "final_revision": 2,
-                                "checkpoint_sha256": hashlib.sha256(checkpoint).hexdigest()}
-
+    receipted = {"original_receipt": applied[0], "replayed_receipt": first_reply,
+                 "final_revision": 2, "checkpoint_sha256": hashlib.sha256(checkpoint).hexdigest()}
+    reject("clock-status", split, b"Malformed")
+    direct = directory / "continuous clocked fixture"
+    split = directory / "split clocked fixture"
+    clock_start = initial | {"revision": 0, "ticks": 0, "batch": 0, "debt_ms": 0}
+    require(state("clock-init", direct) == state("clock-init", split) == clock_start
+            and split.read_bytes() == direct.read_bytes(), "clocked seeds differ")
+    reject("receipt-status", split, b"Malformed")
+    schedule = [
+        ("clock-advance", 1, 2, 2, 450, -2, 15),
+        ("clock-pause", 2, 2, 0, 450, -2, 15),
+        ("clock-resume", 3, 4, 2, 250, 0, 19),
+    ]
+    outputs = []
+    for command, revision, ticks, batch, debt, sample, total in schedule:
+        receipt = {"revision": revision, "ticks": ticks, "batch": batch, "replayed": False}
+        require(state(command, split) == receipt, f"wrong receipt for {command}")
+        outputs.append(receipt)
+        checkpoint = split.read_bytes()
+        clock_state = {"revision": revision, "ticks": ticks, "batch": batch, "debt_ms": debt,
+                       "sample": sample, "sum": total, "observations": ticks}
+        require(state("clock-status", split) == clock_state and split.read_bytes() == checkpoint,
+                f"clock/components changed or disagreed after restarting {command}")
+    complete = call("clock-all", direct)
+    require(complete.returncode == 0
+            and [json.loads(row) for row in complete.stdout.splitlines()] == outputs
+            and direct.read_bytes() == checkpoint,
+            "restarted clocked execution differs from the uninterrupted schedule")
+    require(state("clock-pause", split) == outputs[1] | {"replayed": True}
+            and split.read_bytes() == checkpoint, "old pause replay rewound the clock or its sections")
+    clocked = clock_state | {"checkpoint_sha256": hashlib.sha256(checkpoint).hexdigest()}
+    return final, plain_sha256, receipted, clocked
 
 
 def verify():
@@ -216,10 +245,10 @@ def verify():
         require(not work.exists() and not demo.exists() and not core.exists(),
                 "external continuation still has its source workspace")
         verifier["executable_header"](cli, target)
-        final, checkpoint, receipted = prove_runtime(cli, runner)
+        final, checkpoint, receipted, clocked = prove_runtime(cli, runner)
     return {"target": target, "toolchain": toolchain, "graph": {DEMO: [CORE], CORE: []},
             "core_features": [], "runtime_workspace_removed": True, "final": final,
-            "checkpoint_sha256": checkpoint, "receipted": receipted}
+            "checkpoint_sha256": checkpoint, "receipted": receipted, "clocked": clocked}
 
 
 def main():

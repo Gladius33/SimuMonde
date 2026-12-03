@@ -38,3 +38,28 @@ Run the real selector acceptance test (it compiles all three separately):
 ```sh
 python3 scripts/tests/test_export_native_headless.py
 ```
+
+## Inspect an exported archive without unpacking it
+
+```sh
+python3 scripts/export-native-headless.py inspect \
+  dist-social/simumonde-native-social-x86_64-unknown-linux-gnu.tar --expect social
+```
+
+This Linux inspection path requires Python only, not Rust, Git or a
+matching machine for the archived executable. It reads the tar and the
+adjacent `.tar.sha256`, never extracts or executes anything, and emits
+JSON containing the recognized profile, declared target, format and
+member sizes and SHA-256 hashes. Omit `--expect` to identify a known
+profile from its canonical filename and verify the corresponding contents.
+
+The inspector accepts the selector's bounded USTAR V1 format (up to 32 MiB),
+canonical member order and metadata, exact manifest and outer checksum,
+and the matching Linux ELF class/architecture and lightweight program marker.
+It checks the public quickstart and sample against the corresponding
+revision in this checkout; use the inspector revision that matches the
+bundle if those companion files change. Extra, linked, noncanonical or
+unknown members/layouts are refused. Checksums and markers detect
+mismatches and corruption; they do not prove executable authenticity,
+authorization, Cargo features, or absence of malicious code. Use the
+separate export path to rebuild and execute the isolated verifier.

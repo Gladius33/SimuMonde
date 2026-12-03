@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1eoG+KnI0mK717/bBWqcyjZofaeKnNpf1ImAPFI+9bM='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bB5HDshq3xY94ZZZYwCLpmfrHFLDMwMvoTJ7ksG1/FQ='; style-src 'sha256-SkdvNtK8rGbg7/ZQgK/fM38jq3beEkcQ5k1uwftKMLc='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -18,6 +18,12 @@ table { width: 100%; text-align: left; border-collapse: collapse; }
 th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: nowrap; }
 #message { min-height: 1.5em; }
 #message[data-error="true"] { font-weight: bold; }
+#road-map { display: block; width: 100%; max-height: 23rem; background: Canvas; border: 1px solid GrayText; margin-top: .55rem; }
+.map-edge { stroke: GrayText; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.map-closed { stroke-dasharray: 6 5; stroke-width: 4px; }
+.map-path { stroke: LinkText; stroke-width: 5px; }
+.map-node { cursor: pointer; fill: Canvas; stroke: CanvasText; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.map-node[aria-pressed="true"] { fill: Highlight; }
 </style>
 <main>
 <h1>SimuMonde · Navigation locale</h1>
@@ -55,6 +61,13 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <button id="close-road" disabled>Fermer le segment</button>
 <button id="open-road" disabled>Rouvrir le segment</button>
 </div>
+<div class="controls">
+<button id="map-zoom-in" disabled>Zoom avant</button>
+<button id="map-zoom-out" disabled>Zoom arrière</button>
+<output id="map-zoom">×1</output>
+</div>
+<svg id="road-map" viewBox="-80 -80 2560 1760" aria-label="Carte du réseau routier"></svg>
+<p id="map-inspection" aria-live="polite">Sélectionnez un nœud sur la carte.</p>
 <p>Seuls les nœuds directement voisins forment un segment modifiable.</p>
 <dl>
 <dt>Trajet</dt><dd id="road-route" aria-live="polite">—</dd>
@@ -84,19 +97,85 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     const number = new Intl.NumberFormat('fr', {maximumFractionDigits: 3});
     let status, page, pending, busy = false;
     const selectedRoad = () => [node('road-from').value, node('road-to').value];
-    for (const [id, initial] of [['road-from', '1'], ['road-to', '2']]) {
-        for (let i = 0; i < 14; i++) node(id).add(new Option(String(i), String(i)));
-        node(id).value = initial;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const zoomLevels = [1, 1.5, 2.25, 3];
+    let topology, routeObservation, inspected, zoom = 0;
+
+    function zoomMap() {
+        const scale = zoomLevels[zoom];
+        const w = 2560 / scale, h = 1760 / scale;
+        node('road-map').setAttribute('viewBox', [1200 - w / 2, 800 - h / 2, w, h].join(' '));
+        node('map-zoom').textContent = '×' + number.format(scale);
+        controls();
+    }
+
+    async function loadTopology() {
+        if (topology) return;
+        topology = await read('/road-graph');
+        for (const [id, initial] of [['road-from', '1'], ['road-to', '2']]) {
+            for (const idx of topology.nodes.keys()) node(id).add(new Option(String(idx), String(idx)));
+            node(id).value = initial;
+        }
+    }
+
+    const edgeKey = (a, b) => [Math.min(a, b), Math.max(a, b)].join('-');
+    function mapStatus() {
+        if (inspected === undefined) return;
+        const [x, y] = topology.nodes[inspected];
+        const closed = new Set(routeObservation.closed_edges.map(edge => edgeKey(...edge)));
+        const neighbors = topology.edges
+            .filter(edge => edge.includes(inspected))
+            .map(edge => {
+                const other = edge[0] === inspected ? edge[1] : edge[0];
+                return other + (closed.has(edgeKey(...edge)) ? ' (fermé)' : '');
+            });
+        node('map-inspection').textContent =
+            'Nœud ' + inspected + ' · X ' + number.format(x) + ' · Y ' + number.format(y) +
+            ' · Voisins : ' + neighbors.join(', ');
+        for (const mark of node('road-map').querySelectorAll('[data-node]')) {
+            mark.setAttribute('aria-pressed', String(Number(mark.dataset.node) === inspected));
+        }
+    }
+
+    function drawRoadMap() {
+        const map = node('road-map');
+        const closed = new Set(routeObservation.closed_edges.map(edge => edgeKey(...edge)));
+        const path = new Set(routeObservation.route.slice(1).map((b, i) => edgeKey(routeObservation.route[i], b)));
+        const line = ([a, b]) => {
+            const edge = document.createElementNS(svgNS, 'line');
+            const [x1, y1] = topology.nodes[a], [x2, y2] = topology.nodes[b];
+            for (const [key, value] of Object.entries({x1, y1, x2, y2})) edge.setAttribute(key, value);
+            const key = edgeKey(a, b);
+            edge.classList.add('map-edge');
+            if (closed.has(key)) edge.classList.add('map-closed');
+            if (path.has(key)) edge.classList.add('map-path');
+            edge.dataset.edge = key;
+            return edge;
+        };
+        const mark = ([cx, cy], idx) => {
+            const marker = document.createElementNS(svgNS, 'circle');
+            for (const [key, value] of Object.entries({cx, cy, r: 32, tabindex: 0, role: 'button'})) {
+                marker.setAttribute(key, value);
+            }
+            marker.setAttribute('aria-label', 'Inspecter le nœud ' + idx);
+            marker.setAttribute('aria-pressed', 'false');
+            marker.classList.add('map-node');
+            marker.dataset.node = idx;
+            return marker;
+        };
+        const focused = document.activeElement?.dataset.node;
+        map.replaceChildren(...topology.edges.map(line), ...topology.nodes.map(mark));
+        mapStatus();
+        if (focused !== undefined) map.querySelector('[data-node="' + focused + '"]')?.focus({preventScroll: true});
     }
 
     async function readRoad() {
         const [from, to] = selectedRoad();
-        if (from === to) {
-            node('road-route').textContent = 'Choisissez deux nœuds différents.';
-            return;
-        }
         const road = await read('/route/' + from + '/' + to);
-        node('road-route').textContent = road.route.length ? road.route.join('→') : 'Aucun trajet';
+        routeObservation = road;
+        drawRoadMap();
+        node('road-route').textContent = from === to ? 'Choisissez deux nœuds différents.' :
+            road.route.length ? road.route.join('→') : 'Aucun trajet';
         node('road-closures').textContent = road.closed_edges.length ?
             road.closed_edges.map(edge => edge.join('–')).join(', ') : 'Aucun';
     }
@@ -123,6 +202,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('retry').disabled = busy;
         node('road-from').disabled = unavailable;
         node('road-to').disabled = unavailable;
+        node('map-zoom-in').disabled = !routeObservation || zoom === zoomLevels.length - 1;
+        node('map-zoom-out').disabled = !routeObservation || zoom === 0;
         const [from, to] = selectedRoad();
         for (const id of ['inspect-road', 'close-road', 'open-road']) {
             node(id).disabled = unavailable || from === to;
@@ -144,6 +225,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         }
         const weather = await read('/weather');
         const timing = await read('/timing');
+        await loadTopology();
         await readRoad();
         status = clock;
         page = agents;
@@ -220,9 +302,24 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     for (const id of ['road-from', 'road-to']) {
         node(id).addEventListener('change', () => {
             node('road-route').textContent = 'Trajet à recalculer';
+            for (const edge of node('road-map').querySelectorAll('.map-path')) edge.classList.remove('map-path');
             controls();
         });
     }
+    node('map-zoom-in').addEventListener('click', () => { zoom++; zoomMap(); });
+    node('map-zoom-out').addEventListener('click', () => { zoom--; zoomMap(); });
+    const inspectMapNode = event => {
+        if (!event.target.classList.contains('map-node')) return;
+        inspected = Number(event.target.dataset.node);
+        mapStatus();
+    };
+    node('road-map').addEventListener('click', inspectMapNode);
+    node('road-map').addEventListener('keydown', event => {
+        if (['Enter', ' '].includes(event.key) && event.target.classList.contains('map-node')) {
+            event.preventDefault();
+            inspectMapNode(event);
+        }
+    });
     node('inspect-road').addEventListener('click', () => run(readRoad));
     node('close-road').addEventListener('click', () => command('/road', 'road', selectedRoad().join(' ') + ' close'));
     node('open-road').addEventListener('click', () => command('/road', 'road', selectedRoad().join(' ') + ' open'));

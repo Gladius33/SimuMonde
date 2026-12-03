@@ -707,3 +707,30 @@ fn engine_timing_measures_committed_steps_not_replays_or_paused_commands() {
     );
     assert_eq!(fs::read(path).unwrap(), state);
 }
+
+#[test]
+fn road_graph_readback_is_canonical_origin_bounded_and_read_only() {
+    use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
+    let tmp = Scratch::new();
+    let path = tmp.0.join("graph");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    let before = fs::read(&path).unwrap();
+    let server = Server::start(&path);
+    let same_origin = format!("http://{}", server.address);
+    let nodes = ROAD_NODES.map(|[x, y]| format!("[{x},{y}]")).join(",");
+    let edges = ROAD_EDGES.map(|(a, b)| format!("[{a},{b}]")).join(",");
+    assert_eq!(
+        server.road("/road-graph", None, &same_origin),
+        (200, format!(r#"{{"nodes":[{nodes}],"edges":[{edges}]}}"#))
+    );
+    assert_eq!(
+        server.road("/road-graph", None, "http://example.invalid").0,
+        400
+    );
+    assert_eq!(fs::read(path).unwrap(), before);
+}

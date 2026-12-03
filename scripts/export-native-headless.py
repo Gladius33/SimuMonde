@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, verify and export one supported native headless archive for this Linux host."""
+"""Export a native headless product or inspect a previously exported archive."""
 import argparse
 from dataclasses import dataclass
 import hashlib
@@ -7,7 +7,9 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -28,22 +30,31 @@ class Selection:
     packager: str
     verifier: str
     sample: str
+    guide_source: str
+    sample_source: str
+    binary_marker: bytes
 
 
 SELECTIONS = {
     "core": Selection(
         "simumonde-core", "simumonde-scenario", "core-scenario", (), ("simumonde-core",),
         "package-native-core-scenario.py", "verify-native-core-scenario-bundle.py", "plans/smoke.plan",
+        "docs/native-core-scenario-bundle.md", "fixtures/core-scenario-smoke.plan",
+        b"simumonde-scenario export-causal",
     ),
     "gameplay": Selection(
         "simumonde-legacy-needs", "simumonde-gameplay-needs", "gameplay-needs", (),
         ("simumonde-legacy-needs",), "package-native-gameplay-needs.py",
         "verify-native-gameplay-needs-bundle.py", "samples/archived.steps",
+        "docs/native-gameplay-needs-bundle.md", "fixtures/gameplay-needs-v0.4.126.steps",
+        b"simumonde-gameplay-needs step",
     ),
     "social": Selection(
         "simumonde-agents", "simumonde-social", "social", ("navigation", "behavior", "social"),
         ("simumonde-agents", "simumonde-core"), "package-native-social.py",
         "verify-native-social-bundle.py", "samples/ordered-social-contact-v0.4.126.tsv",
+        "docs/native-social-bundle.md", "fixtures/ordered-social-contact-v0.4.126.tsv",
+        b"simumonde-social: reduced off-duty household demo",
     ),
 }
 
@@ -92,31 +103,150 @@ def selected_binary(selection, cargo_flags, env, target_dir, target):
     return expected
 
 
-def sha256(path):
-    with path.open("rb") as source:
-        return hashlib.file_digest(source, "sha256").hexdigest()
+ARCHIVE_LIMIT = 32 * 1024 * 1024
+COMPANION_LIMIT = 256 * 1024
+MANIFEST_LIMIT = 1024
+ELF_TARGETS = {
+    # ELF class, byte order, e_machine
+    "x86_64": (2, 1, 62),
+    "aarch64": (2, 1, 183),
+    "riscv64gc": (2, 1, 243),
+    "loongarch64": (2, 1, 258),
+    "powerpc64le": (2, 1, 21),
+    "s390x": (2, 2, 22),
+}
+TARGET_NAME = r"([a-z0-9_]+-unknown-linux-(?:gnu|musl))"
+
+
+def identification(filename):
+    for name, selection in SELECTIONS.items():
+        pattern = rf"simumonde-native-{re.escape(selection.archive_profile)}-{TARGET_NAME}\.tar"
+        match = re.fullmatch(pattern, filename)
+        if match:
+            return name, selection, match[1]
+    raise ValueError("archive filename does not identify a supported headless profile")
+
+
+def regular_read(path, limit):
+    # Never follow links or block opening a pipe/device. Verify the opened
+    # descriptor, rather than trusting a separate pathname stat.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    source = os.fdopen(fd, "rb")
+    try:
+        info = os.fstat(source.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 1 <= info.st_size <= limit:
+            raise ValueError(f"not a bounded regular file: {path.name}")
+        return source, info.st_size
+    except BaseException:
+        source.close()
+        raise
+
+
+def binary_shape(data, target, marker):
+    if len(data) < 64 or data[:4] != b"\x7fELF" or data[6] != 1:
+        raise ValueError("packaged executable is not a supported ELF")
+    elf_class, endian = data[4:6]
+    order = "little" if endian == 1 else "big"
+    kind, machine = (
+        int.from_bytes(data[offset:offset + 2], order) for offset in (16, 18)
+    )
+    if ELF_TARGETS.get(target.split("-", 1)[0]) != (elf_class, endian, machine) or kind not in (2, 3):
+        raise ValueError("packaged executable does not match the declared Linux target")
+    if marker not in data:
+        raise ValueError("packaged executable does not match the selected module marker")
+
+
+def inspect(archive, expected_profile=None):
+    if sys.platform != "linux":
+        raise ValueError("the headless archive inspector is currently supported on Linux")
+    profile, selection, target = identification(archive.name)
+    if expected_profile is not None and profile != expected_profile:
+        raise ValueError(f"expected profile {expected_profile}, found {profile}")
+    sidecar_path = archive.with_suffix(".tar.sha256")
+    sidecar, sidecar_size = regular_read(sidecar_path, 192)
+    with sidecar:
+        advertised = sidecar.read(193)
+    if len(advertised) != sidecar_size or not re.fullmatch(
+        rb"[0-9a-f]{64}  " + re.escape(archive.name.encode("ascii")) + rb"\n", advertised
+    ):
+        raise ValueError("invalid exact archive checksum sidecar")
+
+    binary = f"bin/{selection.executable}"
+    sources = {
+        "QUICKSTART.md": REPO / selection.guide_source,
+        selection.sample: REPO / selection.sample_source,
+    }
+    names = [*sorted((*sources, binary)), "SHA256SUMS"]
+    canonical_member = runpy.run_path(str(HERE / "package-native-clock.py"))["member"]
+    sum_manifest = bytearray()
+    headers = []
+    digest = hashlib.sha256()
+    consumed = 0
+
+    source, size = regular_read(archive, ARCHIVE_LIMIT)
+    with source:
+        def read(length):
+            nonlocal consumed
+            if length > size - consumed:
+                raise ValueError("truncated archive")
+            data = source.read(length)
+            if len(data) != length:
+                raise ValueError("truncated archive")
+            consumed += length
+            digest.update(data)
+            return data
+
+        for name in names:
+            header = read(tarfile.BLOCKSIZE)
+            info = tarfile.TarInfo.frombuf(header, "ascii", "strict")
+            mode = 0o755 if name == binary else 0o644
+            limit = ARCHIVE_LIMIT if name == binary else (
+                MANIFEST_LIMIT if name == "SHA256SUMS" else COMPANION_LIMIT
+            )
+            if info.name != name or not 1 <= info.size <= limit or (
+                header != canonical_member(name, info.size, mode).tobuf(tarfile.USTAR_FORMAT)
+            ):
+                raise ValueError(f"noncanonical or unexpected archive member: expected {name}")
+            data = read(info.size)
+            padding = (-info.size) % tarfile.BLOCKSIZE
+            if read(padding) != bytes(padding):
+                raise ValueError("nonzero tar member padding")
+            if name == binary:
+                binary_shape(data, target, selection.binary_marker)
+            elif name == "SHA256SUMS":
+                if data != sum_manifest:
+                    raise ValueError("archive member checksum manifest differs")
+            elif data != sources[name].read_bytes():
+                raise ValueError(f"unsupported companion revision: {name}")
+            sha = hashlib.sha256(data).hexdigest()
+            if name != "SHA256SUMS":
+                sum_manifest.extend(f"{sha}  {name}\n".encode("ascii"))
+            headers.append({"name": name, "bytes": info.size, "sha256": sha})
+
+        end_size = 2 * tarfile.BLOCKSIZE
+        end_size += (-(consumed + end_size)) % tarfile.RECORDSIZE
+        if size - consumed != end_size or read(end_size) != bytes(end_size) or source.read(1):
+            raise ValueError("archive has trailing content or noncanonical terminator")
+    sha = digest.hexdigest()
+    if advertised != f"{sha}  {archive.name}\n".encode("ascii"):
+        raise ValueError("outer archive checksum differs")
+    return {
+        "format": "simumonde-headless-ustar-v1", "profile": profile, "target": target,
+        "archive": str(archive), "sha256": sha, "executable": selection.executable,
+        "members": headers,
+    }
 
 
 def check_products(selection, package_dir, target, report):
     name = f"simumonde-native-{selection.archive_profile}-{target}.tar"
     archive = package_dir / name
     checksum = archive.with_suffix(".tar.sha256")
-    if set(package_dir.iterdir()) != {archive, checksum} or any(
-        not path.is_file() or path.is_symlink() for path in (archive, checksum)
-    ):
+    if set(package_dir.iterdir()) != {archive, checksum}:
         raise ValueError("packager wrote unexpected output")
-    sha = sha256(archive)
-    if checksum.read_text(encoding="ascii") != f"{sha}  {name}\n" or (
-        report.get("archive"), report.get("sha256")
-    ) != (name, sha):
+    profile, _, _ = identification(name)
+    inspected = inspect(archive, profile)
+    if (report.get("archive"), report.get("sha256")) != (name, inspected["sha256"]):
         raise ValueError("packaged bytes differ from the verifier result")
-    expected = {"QUICKSTART.md", "SHA256SUMS", selection.sample, f"bin/{selection.executable}"}
-    with tarfile.open(archive, "r:") as stream:
-        entries = stream.getmembers()
-        if len(entries) != len(expected) or {item.name for item in entries} != expected or not all(
-            item.isfile() for item in entries
-        ):
-            raise ValueError("archive includes missing or unexpected members")
     return archive, checksum
 
 
@@ -173,7 +303,18 @@ def export(choice, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if len(sys.argv) > 1 and sys.argv[1] == "inspect":
+        parser = argparse.ArgumentParser(description="Inspect one headless archive without extracting or running it")
+        parser.add_argument("archive", type=Path)
+        parser.add_argument("--expect", choices=SELECTIONS)
+        args = parser.parse_args(sys.argv[2:])
+        try:
+            report = inspect(args.archive, args.expect)
+        except (OSError, ValueError, tarfile.TarError) as error:
+            parser.exit(1, f"headless inspection failed: {error}\n")
+        print(json.dumps(report, sort_keys=True))
+        return
+    parser = argparse.ArgumentParser(description=__doc__, epilog="Read-only: %(prog)s inspect <archive> [--expect core|gameplay|social]")
     parser.add_argument("selection", choices=SELECTIONS)
     parser.add_argument("--output-dir", required=True, type=Path, help="new directory under an existing parent")
     args = parser.parse_args()

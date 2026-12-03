@@ -9,7 +9,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -49,6 +49,25 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 .status()
                 .map(status_json)
                 .map_err(|error| format!("invalid clock state: {error:?}"))
+        }
+        [command, left, right] if command == "compare" => {
+            let comparison = PersistentClock::compare(Path::new(left), Path::new(right))
+                .map_err(|error| format!("cannot compare clocks: {error:?}"))?;
+            Ok(format!(
+                concat!(
+                    "{{\"scope\":\"published-clock-v2\",\"exact_bytes\":{},\"same_clock_state\":{},",
+                    "\"left_ticks\":{},\"right_ticks\":{},\"matching_receipts\":{},",
+                    "\"conflicting_receipts\":{},\"left_only_receipts\":{},\"right_only_receipts\":{}}}"
+                ),
+                comparison.exact_bytes,
+                comparison.same_clock_state,
+                comparison.left_ticks,
+                comparison.right_ticks,
+                comparison.matching_receipts,
+                comparison.conflicting_receipts,
+                comparison.left_only_receipts,
+                comparison.right_only_receipts,
+            ))
         }
         [command, source, destination] if command == "backup" => {
             PersistentClock::backup(Path::new(source), Path::new(destination))

@@ -22,7 +22,7 @@ historical case to each similarly named Rust feature.
 | B11 Local save | Browser localStorage JSON v3, population and two exact array lengths | Native checkpoint is not that localStorage contract. |
 | B12 Exact restore | Restore time, treasury, stock and mod after a change | Native slice checkpoints do not demonstrate this full historical reload. |
 | B13 Invalid mod | Error UI, unchanged active mod | No corresponding native browser check mapped. |
-| B14 Map | Zoom in/back within tolerance, canvas click shows inspection | Navigation console has no canvas or zoom; route inspection is not equivalent. |
+| B14 Map | Zoom in/back within tolerance, canvas click shows inspection | [Console](../scripts/verify-native-operator-console.mjs) tests reversible SVG zoom and clicking a real road node to read coordinates and neighbors. It covers the road map, not the historical canvas or whole-town inspection. |
 | B15 Variable population | Live browser resets to 250 then 1000 | [Population browser](../scripts/verify-native-population-browser.py) checks both sizes with separately initialized native sessions, not live reset. |
 | B16 Keyboard | Resume, hold D, player X increases >5 | Agent movement via command is not player keyboard/observer movement. |
 | B17 Timing statistics | Samples >0, finite P95 and P99 | [Console](../scripts/verify-native-operator-console.mjs) verifies finite P95/P99 from actual committed engine ticks. Native timing is the mobility step only, not the historical sampling pipeline or entire browser runtime. |
@@ -66,3 +66,14 @@ writing, browser work, and network latency. This is not a CPU-percent or a
 whole-world benchmark. Small sample counts are shown explicitly. Paused and
 replayed commands do not produce samples. On native process restart the timing
 window is empty and the simulation state is unchanged.
+
+## Road map inspection
+
+The navigation console reads the actual 14-node/15-edge topology from the
+native road graph endpoint and combines it with authoritative route and
+closure readback. The diagram highlights the active inspected route and
+draws closed segments dashed. Click a road node, or focus it and press
+Enter or Space, to inspect its coordinates and connected nodes. Zoom is
+bounded and reversible; neither zoom nor node inspection edits the world,
+advances time or changes the checkpoint. The map depicts the road graph;
+it does not reproduce the historical full-town canvas or entity inspection.

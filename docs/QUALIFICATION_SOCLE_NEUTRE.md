@@ -44,23 +44,33 @@ commandes exactes de génération et de contrôle de la paire, avec les trois
 empreintes à conserver indépendamment des fichiers reçus. Voir aussi
 le [contrat des extensions](NATIVE_EXTENSION_CHECKPOINT.md).
 
-### Plateformes et questions ouvertes
+### Renouvellement sur la révision fusionnée 493
 
-- Le [workflow natif](../.github/workflows/rust.yml) programme le test du
-  paquet extrait et du consommateur sur Linux, Windows et macOS. Les
-  exécutions [PR 206](https://github.com/Gladius33/SimuMonde/actions/runs/47171798605)
-  et [PR 207](https://github.com/Gladius33/SimuMonde/actions/runs/47171821590)
-  n'étaient pas terminées au relevé ; consulter le résultat de **l'étape**
-  « Verify the isolated offline core scenario on the native runner »
-  pour les trois jobs du SHA retenu, pas celui d'une ancienne révision.
-- Le contrôle de provenance de la paire et le parcours d'installation ne
-  constituent pas une qualification d'installation Windows/macOS. Il reste à
-  établir, sur le commit livré, l'installation réelle, le contrôle installé,
-  la désinstallation et la conservation des données pour les cibles annoncées.
-- La reproductibilité d'un tar issu du même exécutable ne signifie ni
-  binaires identiques entre OS, ni construction hermétique. Aucune signature,
-  attestation indépendante, preuve multi-écrivains ou garantie générale de
-  résistance à une panne d'alimentation n'est déduite de ce contrôle.
+La [CI de la PR 210](https://github.com/Gladius33/SimuMonde/actions/runs/47175646097)
+a exécuté les parcours du tableau ci-dessous. Le checkout vérifié par la CI
+(`f1c3d7d1d55377d177996c8b3182b872f68f2775`) et le [commit fusionné](https://github.com/Gladius33/SimuMonde/commit/1ebefd5380e31ea4feb02280145853fc970bc88d)
+ont le même arbre `8407e94d30b5fe6d80cc711bd195990aeb818e50`.
+
+| Cible CI | Tests Rust du workspace | Installation neuve, exécution et refus d'écrasement | SDK extrait compilé hors ligne |
+| --- | ---: | --- | --- |
+| GNU/Linux x86_64 | 566 | Réussis | Réussi |
+| Windows x86_64 MSVC | 565 | Réussis | Réussi |
+| macOS arm64 | 565 | Réussis | Réussi |
+
+Les parcours exécutés installent le vrai binaire dans un nouveau préfixe et
+l'utilisent depuis le terminal. Ils vérifient également que le fichier de
+simulation ne change pas lors d'un contrôle et que l'installation ne peut pas
+remplacer un répertoire concurrent. Le consommateur externe est compilé avec
+le SDK extrait seul, sans dépendance de domaine. Les preuves ci-dessus ne
+concernent pas le navigateur.
+
+La génération groupée hors ligne de la paire runtime/SDK et le test réel
+d'arrêt forcé avant publication sont spécifiques à GNU/Linux dans cette
+qualification. L'audit de désinstallation est un plan sans suppression,
+non pris en charge sous Windows. Aucune signature, attestation indépendante,
+preuve multi-écrivains ni garantie générale contre les coupures d'alimentation
+n'est établie. Ces résultats ne qualifient ni les scénarios historiques ni
+le produit médical.
 
 ## Correspondance avec le registre M01–M07
 

@@ -75,7 +75,7 @@ mod server {
 
     pub fn run() -> Result<(), String> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
-        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --renderer-observer | --operator-console [--allow-new-sessions] [--observe-paired-market FILE]]";
+        const USAGE: &str = "Usage: simumonde-navigation-http <demo-session-file> <loopback-port> [--population N] [--road-acceptance-page | --population-acceptance-page | --speed-acceptance-page | --pause-acceptance-page | --renderer-observer | --farm-mod-preview | --operator-console [--allow-new-sessions] [--observe-paired-market FILE]]";
         let [checkpoint, port, options @ ..] = args.as_slice() else {
             return Err(USAGE.into());
         };
@@ -113,6 +113,12 @@ mod server {
             [flag] if flag == "--population-acceptance-page" => Some(AcceptancePage::Population),
             [flag] if flag == "--speed-acceptance-page" => Some(AcceptancePage::Speed),
             [flag] if flag == "--pause-acceptance-page" => Some(AcceptancePage::Pause),
+            [flag] if flag == "--farm-mod-preview" => {
+                if !cfg!(feature = "economy") {
+                    return Err("farm mod preview requires economy and navigation".into());
+                }
+                Some(AcceptancePage::FarmModPreview)
+            }
             [flag] if flag == "--renderer-observer" => Some(AcceptancePage::Renderer),
             [flag] if flag == "--operator-console" => Some(AcceptancePage::Console),
             [_, _] if allow_new_sessions => Some(AcceptancePage::Console),
@@ -381,6 +387,7 @@ mod server {
         Speed,
         Pause,
         Renderer,
+        FarmModPreview,
         Console,
     }
 
@@ -759,11 +766,13 @@ mod server {
         let agent_page = route.strip_prefix("/agents/");
         let visible_frame = route.strip_prefix("/visible-frame/");
         let visible_stream = route.strip_prefix("/visible-stream/");
+        let farm_preview = route.strip_prefix("/farm-yield-preview/");
         let same_origin_endpoint = (method == "GET"
             && (road_route.is_some()
                 || agent_page.is_some()
                 || visible_frame.is_some()
                 || visible_stream.is_some()
+                || farm_preview.is_some()
                 || matches!(
                     route,
                     "/speed" | "/pause" | "/weather" | "/timing" | "/road-graph" | "/observer"
@@ -850,7 +859,8 @@ mod server {
                 | "/pause-acceptance"
                 | "/pause-acceptance?resume"
                 | "/console"
-                | "/renderer-observer",
+                | "/renderer-observer"
+                | "/farm-mod-preview",
             ) if length.unwrap_or_default() == 0
                 && headers
                     .get("sec-fetch-site")
@@ -877,6 +887,13 @@ mod server {
                         "/renderer-observer",
                     ) => {
                         include_bytes!("support/renderer-observer.html")
+                    }
+                    #[cfg(feature = "economy")]
+                    (
+                        Some(AcceptancePage::FarmModPreview | AcceptancePage::Console),
+                        "/farm-mod-preview",
+                    ) => {
+                        include_bytes!("support/farm-mod-preview.html")
                     }
                     (Some(AcceptancePage::Console), "/console") => {
                         include_bytes!("support/operator-console.html")
@@ -943,6 +960,19 @@ mod server {
                 Ok(("application/json", json.into_bytes()))
             }
             ("GET", "/timing") => Err(Problem::Invalid),
+            #[cfg(feature = "economy")]
+            ("GET", _) if farm_preview.is_some() => {
+                if !matches!(
+                    acceptance_page,
+                    Some(AcceptancePage::FarmModPreview | AcceptancePage::Console)
+                ) {
+                    return Err(Problem::Missing);
+                }
+                if length.unwrap_or_default() != 0 {
+                    return Err(Problem::Invalid);
+                }
+                preview_farm_yield(session, farm_preview.ok_or(Problem::Invalid)?)
+            }
             ("GET", _) if visible_stream.is_some() => {
                 if let Some(count) = length.filter(|&count| count != 0) {
                     if count <= BODY_LIMIT {
@@ -1072,6 +1102,48 @@ mod server {
             }
             _ => Err(Problem::Missing),
         }
+    }
+
+    #[cfg(feature = "economy")]
+    fn preview_farm_yield(
+        session: &NavigationSession,
+        input: &str,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        use simumonde_agents::work::FarmProduction;
+
+        // Only a bounded scalar leaves the browser. The local manifest and
+        // all descriptive text remain in its tab, never server input.
+        let (whole, fraction) = input.split_once('.').unwrap_or((input, ""));
+        if !matches!(whole, "0" | "1" | "2")
+            || input.len() > 24
+            || (input.contains('.') && fraction.is_empty())
+            || !fraction.bytes().all(|byte| byte.is_ascii_digit())
+        {
+            return Err(Problem::Invalid);
+        }
+        let factor = input
+            .parse::<f64>()
+            .ok()
+            .filter(|value| (0.5..=2.0).contains(value))
+            .ok_or(Problem::Invalid)?;
+        let frame = session.status().map_err(|_| Problem::Failure)?.frame;
+        let population = frame.agents.len();
+        let farmers = u32::try_from(population * 2 / 7).map_err(|_| Problem::Failure)?;
+        let projected = |yield_factor| {
+            FarmProduction {
+                stock: 0,
+                produced: 0,
+            }
+            .periodic(farmers, yield_factor, true)
+            .map_err(|_| Problem::Failure)
+        };
+        let baseline = projected(1.0)?;
+        let preview = projected(factor)?;
+        let body = format!(
+            r#"{{"mode":"detached-periodic-preview","population":{population},"world_tick":{},"farmers":{farmers},"factor":{factor},"baseline":{baseline},"preview":{preview}}}"#,
+            frame.tick
+        );
+        Ok(("application/json", body.into_bytes()))
     }
 
     fn positive_index(input: &str, max: usize) -> Result<usize, Problem> {

@@ -958,3 +958,221 @@ fn single_staffed_physical_east_handoff_closes_queues_and_reopens_retail_with_ol
         0
     );
 }
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+#[test]
+fn archived_autonomous_east_choice_and_closed_restart_redirect_use_one_real_paired_wallet() {
+    use simumonde_agents::{
+        decision::Activity,
+        food_queue::{
+            MarketBranch,
+            regional_supply::{HistoricalFoodWait, HistoricalFoodWaits},
+        },
+        mobility::geography::HistoricalLayout,
+    };
+    let temp = Temp::new("joined-auto-food");
+    let file = temp.0.join("same-original");
+    let east_file = temp.0.join("east-sale");
+    let closed_file = temp.0.join("east-closed");
+    let centre_file = temp.0.join("centre-sale");
+    let waiting_file = temp.0.join("dual-wait");
+    let mut snapshot = starter();
+    snapshot.phase.last_period = 28_800;
+    snapshot.phase.observed_through = 28_800;
+    snapshot.policy.farm_open = false;
+    snapshot.markets = [(120, 2), (50, 3)].map(|(stock, price)| FoodMarket {
+        cash: 0,
+        stock,
+        price,
+        ledger_seq: 0,
+        sales: 0,
+    });
+    let claims = ClaimIndex::new(2).unwrap();
+    let mut accounts = snapshot.payroll.accounts.clone();
+    for account in &mut accounts {
+        account.account.cash = 0;
+    }
+    snapshot.payroll = PayrollCheckpoint::capture(&claims, &accounts, &[100, 100]).unwrap();
+    snapshot.assignments = vec![None; 2];
+    snapshot.farm = WholesaleSupplier {
+        cash: 50,
+        stock: 50,
+    };
+
+    let layout = HistoricalLayout::EastMarket;
+    let east = layout.admission_index("market-east").unwrap();
+    let mut world = layout.create_world(2, 1).unwrap();
+    let mut scene = world.household_visit_checkpoint();
+    for (slot, at) in [[1900.0, 820.0], [715.0, 700.0]].into_iter().enumerate() {
+        let row = &mut scene.navigation.agents[slot];
+        row.position = at;
+        row.goal = at;
+        row.route_count = 0;
+        row.route_cursor = 0;
+        row.route_nodes.fill(0);
+        row.moving = false;
+        scene.visits[slot].activity = Activity::Food as u8;
+    }
+    world.restore_household_visit_checkpoint(&scene).unwrap();
+    let mut owner = PairedMarketFile::create(&file, snapshot.clone()).unwrap();
+    owner.attach_customers(0, 28_800.0, &[90, 0]).unwrap();
+    owner.attach_historical_travel(&world, layout).unwrap();
+    drop(world);
+
+    let initial = owner.historical_travel_frontier().unwrap();
+    let bytes = std::fs::read(&file).unwrap();
+    assert_eq!(owner.dispatch_joined_food_choice(2, initial).unwrap(), None);
+    assert!(owner.dispatch_joined_food_choice(3, initial).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), bytes);
+    assert_eq!(
+        owner.dispatch_joined_food_choice(1, initial).unwrap(),
+        Some(MarketBranch::East)
+    );
+    assert!(owner.dispatch_joined_food_choice(1, initial).is_err());
+    let after_choice = owner.historical_travel_frontier().unwrap();
+    let chosen = owner.resume_historical_travel(layout).unwrap();
+    assert_eq!(chosen.mobility().population().goal_x()[0], 1895.0);
+    assert_eq!(chosen.mobility().population().x()[0], 1900.0);
+    assert_eq!(owner.snapshot().payroll.wallets, [100, 100]);
+    std::fs::copy(&file, &closed_file).unwrap();
+
+    owner
+        .fork_historical_travel(
+            after_choice.tick,
+            after_choice.revision,
+            60,
+            false,
+            &east_file,
+        )
+        .unwrap();
+    let paid_east = PairedMarketFile::open(&east_file).unwrap();
+    let east_arrival = paid_east.resume_historical_travel(layout).unwrap();
+    assert_eq!(east_arrival.mobility().population().x()[0], 1895.0);
+    assert_eq!(east_arrival.mobility().population().y()[0], 840.0);
+    assert_eq!(
+        paid_east
+            .snapshot()
+            .markets
+            .map(|m| (m.cash, m.stock, m.sales)),
+        [(0, 120, 0), (3, 49, 1)]
+    );
+    assert_eq!(paid_east.snapshot().payroll.wallets, [97, 100]);
+    assert_eq!(paid_east.customers().unwrap().hunger(), &[48, 0]);
+
+    let mut closed_owner = PairedMarketFile::open(&closed_file).unwrap();
+    closed_owner
+        .set_unstaffed_joined_east_open(after_choice, false)
+        .unwrap();
+    drop(closed_owner);
+    let mut closed_owner = PairedMarketFile::open(&closed_file).unwrap();
+    let closed = closed_owner.resume_historical_travel(layout).unwrap();
+    assert_eq!(
+        closed
+            .mobility()
+            .occupancy()
+            .building_load(east)
+            .unwrap()
+            .capacity,
+        0
+    );
+    assert_eq!(closed.mobility().population().goal_x()[0], 1895.0);
+    let reloaded = closed_owner.historical_travel_frontier().unwrap();
+    assert_eq!(
+        closed_owner
+            .dispatch_joined_food_choice(1, reloaded)
+            .unwrap(),
+        Some(MarketBranch::Central)
+    );
+    let redirect = closed_owner.resume_historical_travel(layout).unwrap();
+    assert_eq!(redirect.mobility().population().goal_x()[0], 925.0);
+    assert_eq!(redirect.mobility().population().x()[0], 1900.0);
+    assert!(redirect.mobility().population().route_count()[0] > 0);
+    let frontier = closed_owner.historical_travel_frontier().unwrap();
+    closed_owner
+        .fork_historical_travel(frontier.tick, frontier.revision, 100, false, &centre_file)
+        .unwrap();
+    let paid_centre = PairedMarketFile::open(&centre_file).unwrap();
+    let centre_arrival = paid_centre.resume_historical_travel(layout).unwrap();
+    assert_eq!(centre_arrival.mobility().population().x()[0], 925.0);
+    assert_eq!(centre_arrival.mobility().population().y()[0], 910.0);
+    assert_eq!(
+        paid_centre
+            .snapshot()
+            .markets
+            .map(|m| (m.cash, m.stock, m.sales)),
+        [(2, 119, 1), (0, 50, 0)]
+    );
+    assert_eq!(paid_centre.snapshot().payroll.wallets, [98, 100]);
+    assert_eq!(paid_centre.customers().unwrap().hunger(), &[48, 0]);
+    for owner in [&paid_centre, &paid_east] {
+        let snapshot = owner.snapshot();
+        let checked = snapshot
+            .payroll
+            .wallets
+            .iter()
+            .map(|&v| u64::from(v))
+            .sum::<u64>()
+            + snapshot.markets.iter().map(|m| m.cash).sum::<u64>()
+            + snapshot.farm.cash;
+        assert_eq!(checked, 250);
+    }
+    let mut scene_world = layout.create_world(2, 1).unwrap();
+    scene.captured_tick = 3;
+    scene.navigation.tick = 3;
+    scene.captured_time = 28_802.0;
+    scene.navigation.time = 28_802.0;
+    scene.navigation.agents[1].position = [925.0, 910.0];
+    scene.navigation.agents[1].goal = [925.0, 910.0];
+    scene_world
+        .restore_household_visit_checkpoint(&scene)
+        .unwrap();
+    let mut waiting = PairedMarketFile::create(&waiting_file, snapshot).unwrap();
+    waiting
+        .attach_historical_waiting(
+            &scene_world,
+            &[90, 90],
+            HistoricalFoodWaits {
+                tick: 3,
+                time: 28_802.0,
+                east: &[HistoricalFoodWait {
+                    resident_id: 1,
+                    since: 28_800.0,
+                }],
+                central: &[HistoricalFoodWait {
+                    resident_id: 2,
+                    since: 28_801.0,
+                }],
+            },
+        )
+        .unwrap();
+    waiting
+        .attach_historical_travel(&scene_world, layout)
+        .unwrap();
+    let frontier = waiting.historical_travel_frontier().unwrap();
+    assert_eq!(
+        waiting.dispatch_joined_food_choice(1, frontier).unwrap(),
+        Some(MarketBranch::East)
+    );
+    assert_eq!(waiting.historical_travel_frontier().unwrap(), frontier); // didn't lose original age or route
+    waiting
+        .set_unstaffed_joined_east_open(frontier, false)
+        .unwrap();
+    drop(waiting);
+    let mut waiting = PairedMarketFile::open(&waiting_file).unwrap();
+    let fixture = waiting.historical_travel_frontier().unwrap();
+    assert_eq!(
+        waiting.dispatch_joined_food_choice(1, fixture).unwrap(),
+        Some(MarketBranch::Central)
+    );
+    assert_eq!(
+        waiting
+            .customers()
+            .unwrap()
+            .waiting()
+            .clone()
+            .into_iter()
+            .collect::<Vec<_>>(),
+        [(1, 28_801.0)]
+    );
+    assert_eq!(waiting.snapshot().payroll.wallets, [100, 100]);
+}

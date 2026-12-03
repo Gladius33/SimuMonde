@@ -2188,3 +2188,58 @@ fn exact_step_receipt_confirms_published_original_after_restart_without_executin
     assert_eq!(send(&restarted, true, step, true).0, 500);
     assert_eq!(fs::read(path).unwrap(), b"not a published checkpoint");
 }
+
+#[cfg(feature = "economy")]
+#[test]
+fn farm_mod_preview_uses_native_population_without_installing_or_writing() {
+    let tmp = Scratch::new();
+    let path = tmp.0.join("farm-mod-preview");
+    assert!(
+        Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+            .arg("session-init")
+            .arg(&path)
+            .args(["--population", "250"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    let initial = fs::read(&path).unwrap();
+    {
+        let server = Server::start_with(&path, &["--population", "250"]);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(server.road("/farm-yield-preview/1.5", None, &origin).0, 404);
+    }
+    let server = Server::start_with(&path, &["--population", "250", "--farm-mod-preview"]);
+    let local = format!("http://{}", server.address);
+    let response = server.road("/farm-yield-preview/1.5", None, &local);
+    assert_eq!(response, (
+        200,
+        r#"{"mode":"detached-periodic-preview","population":250,"world_tick":0,"farmers":71,"factor":1.5,"baseline":2,"preview":3}"#.to_owned()
+    ));
+    for rejected in [
+        "0.49",
+        "2.1",
+        "1.5/2",
+        "NaN",
+        "1.5?factor=2",
+        "1.00.1",
+        "00.5",
+        "2.",
+    ] {
+        assert_eq!(
+            server
+                .road(&format!("/farm-yield-preview/{rejected}"), None, &local)
+                .0,
+            400
+        );
+    }
+    assert_eq!(
+        server
+            .road("/farm-yield-preview/1.5", None, "http://example.invalid")
+            .0,
+        400
+    );
+    assert_eq!(server.frame().tick, 0);
+    assert_eq!(fs::read(path).unwrap(), initial);
+}

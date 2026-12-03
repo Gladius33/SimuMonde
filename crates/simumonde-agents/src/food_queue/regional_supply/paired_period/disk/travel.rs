@@ -691,6 +691,152 @@ impl super::PairedMarketFile {
         )
     }
 
+    /// Re-evaluate one hungry resident's existing Food intent against
+    /// authoritative paired cash access, stock, price and the live roads.
+    /// No venue is supplied. This is the Food branch of the historical
+    /// decision, not a medical/behavior clock or random destination sampler.
+    pub fn dispatch_joined_food_choice(
+        &mut self,
+        resident_id: u32,
+        expected: JointTravelFrontier,
+    ) -> Result<Option<crate::food_queue::MarketBranch>, RegionalSupplyFileError> {
+        use crate::{decision::Activity, food_queue::MarketBranch};
+        if self.historical_travel_frontier()? != expected
+            || super::load(self.path.as_deref().ok_or(InvalidFrame)?)? != self.published
+        {
+            return Err(super::StalePeriod);
+        }
+        let record = self.travel.as_ref().ok_or(InvalidFrame)?;
+        if expected.paused || expected.layout != HistoricalLayout::EastMarket {
+            return Err(InvalidFrame);
+        }
+        let mut world = self.resume_historical_travel(expected.layout)?;
+        let slot = resident_id.checked_sub(1).ok_or(InvalidFrame)? as usize;
+        let populace = world.mobility().population();
+        if populace.agent_ids().get(slot) != Some(&resident_id)
+            || populace.activity()[slot] != Activity::Food as u8
+        {
+            return Err(InvalidFrame);
+        }
+        let mut customers = self.customers.clone().ok_or(InvalidFrame)?;
+        if customers.hunger()[slot] <= 74 {
+            return Ok(None);
+        }
+        let at = [f64::from(populace.x()[slot]), f64::from(populace.y()[slot])];
+        let goal = [
+            f64::from(populace.goal_x()[slot]),
+            f64::from(populace.goal_y()[slot]),
+        ];
+        let roads = super::roads(&self.state.closures)?;
+        let ids = [
+            (MarketBranch::Central, "market"),
+            (MarketBranch::East, "market-east"),
+        ];
+        let openings = [self.state.policy.central_open, self.state.policy.east_open];
+        let mut selected: Option<(usize, f64)> = None;
+        let mut current = None;
+        for (index, (_, id)) in ids.into_iter().enumerate() {
+            let rect = expected
+                .layout
+                .places()
+                .iter()
+                .find(|p| p.id == id)
+                .ok_or(InvalidFrame)?
+                .rectangle;
+            if rect.contains(goal) {
+                current = Some(index);
+            }
+            let market = self.state.markets[index];
+            if !openings[index]
+                || market.stock == 0
+                || self.state.payroll.accounts[index].liquidating
+                || !customers.can_access(market, slot, &self.state.payroll.wallets)
+            {
+                continue;
+            }
+            let center = [rect.x + rect.width / 2.0, rect.y + rect.height / 2.0];
+            if roads.plan(at, center).map_err(|_| InvalidFrame)?.count == u8::MAX {
+                continue;
+            }
+            let score =
+                (at[0] - center[0]).hypot(at[1] - center[1]) + 50.0 * f64::from(market.price);
+            if selected.is_none_or(|(_, prior)| score < prior) {
+                selected = Some((index, score));
+            }
+        }
+        let Some((index, _)) = selected else {
+            return Ok(None);
+        };
+        let (branch, id) = ids[index];
+        // An existing queued, qualified customer does not lose its age or
+        // get a fresh route simply because the same outlet still wins.
+        if current == Some(index)
+            && (customers.waiting().contains_key(&slot)
+                || (at != goal && populace.route_count()[slot] != u8::MAX))
+        {
+            return Ok(Some(branch));
+        }
+        expected
+            .layout
+            .dispatch_to_place(&mut world, resident_id, id)
+            .map_err(|_| InvalidFrame)?;
+        if current != Some(index) {
+            customers.abandon_wait_if_redirected(slot);
+        }
+        let travel = TravelRecord::capture_profile(&world, expected.layout, record.idle.clone())?;
+        self.commit_travel(
+            self.state.clone(),
+            Some(customers),
+            self.production,
+            Some(travel),
+        )?;
+        Ok(Some(branch))
+    }
+
+    /// Edit the physical East shop and the paired posting policy together
+    /// for the unstaffed joined profile. Staffed closure is a distinct
+    /// transaction that owns credit and former Work intents.
+    pub fn set_unstaffed_joined_east_open(
+        &mut self,
+        expected: JointTravelFrontier,
+        open: bool,
+    ) -> Result<(), RegionalSupplyFileError> {
+        use crate::wage::Firm;
+        if self.historical_travel_frontier()? != expected
+            || super::load(self.path.as_deref().ok_or(InvalidFrame)?)? != self.published
+        {
+            return Err(super::StalePeriod);
+        }
+        let record = self.travel.as_ref().ok_or(InvalidFrame)?;
+        if expected.paused
+            || expected.layout != HistoricalLayout::EastMarket
+            || record.staffed()
+            || self.east_work.is_some()
+            || self.state.payroll.accounts[1].liquidating
+            || self.state.assignments.contains(&Some(Firm::EastMarket))
+        {
+            return Err(InvalidFrame);
+        }
+        if self.state.policy.east_open == open {
+            return Ok(());
+        }
+        let mut world = self.resume_historical_travel(expected.layout)?;
+        let index = expected
+            .layout
+            .admission_index("market-east")
+            .ok_or(InvalidFrame)?;
+        if open {
+            world.reset_building_limit(index)
+        } else {
+            world.set_building_limit(index, 0)
+        }
+        .map_err(|_| InvalidFrame)?;
+        let travel = TravelRecord::capture(&world, expected.layout)?;
+        let mut next = self.state.clone();
+        next.policy.east_open = open;
+        self.commit_travel(next, self.customers.clone(), self.production, Some(travel))
+    }
+
     /// Make a continuation at a fresh explicit destination. Both the source
     /// bytes and tick/revision are checked, and the source is never advanced.
     /// No intermediate retail, tax-aid or freight phase is published. The
@@ -729,7 +875,9 @@ impl super::PairedMarketFile {
         // This profile resumes actual Food journeys, not an arbitrary clock
         // jump, previously diverged economic history or terminal scene.
         let now = world.time().floor() as u64;
-        if (!has_active_route(&world) && !self.travel.as_ref().ok_or(InvalidFrame)?.staffed())
+        if (!has_active_route(&world)
+            && !has_active_direct_food(&world, self.customers.as_ref().ok_or(InvalidFrame)?)
+            && !self.travel.as_ref().ok_or(InvalidFrame)?.staffed())
             || now
                 .checked_sub(self.state.phase.last_period)
                 .is_none_or(|lag| lag >= super::super::PERIOD_SECONDS)
@@ -783,4 +931,21 @@ fn has_active_route(world: &MobilityWorld) -> bool {
         .iter()
         .zip(people.route_count())
         .any(|(&cursor, &count)| count != u8::MAX && cursor < count)
+}
+
+#[cfg(all(feature = "behavior", feature = "social"))]
+fn has_active_direct_food(world: &MobilityWorld, customers: &PairedCustomerState) -> bool {
+    use crate::decision::Activity;
+    let population = world.mobility().population();
+    world
+        .navigation_checkpoint()
+        .agents
+        .iter()
+        .enumerate()
+        .any(|(slot, row)| {
+            population.activity()[slot] == Activity::Food as u8
+                && customers.hunger()[slot] >= 50
+                && row.route_count == 0
+                && row.position != row.goal
+        })
 }

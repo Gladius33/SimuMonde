@@ -334,3 +334,23 @@ queue again and then pay its original creditor at the due period. The
 bounded profile does not reconstruct jobs or needs of an arbitrary World,
 restart work accrual after reopening, or transfer an active work controller
 outside this handoff. Old travel and work-only formats remain distinct.
+
+### Autonomous Food outlet decision (Rust API)
+
+`dispatch_joined_food_choice` takes one resident and the current joined
+frontier, not a market selection. The bounded Food-intent action uses the
+same authoritative wallet/aid checks as retail, current stock and price,
+physical opening and the live road graph. It chooses the lower historical
+distance-plus-price score, with Centre winning a tie, and dispatches a
+native route. A different destination clears just that resident's old
+service wait. Selection itself never posts a sale; native physical arrival
+on a later step applies the charge at most once.
+
+For the unstaffed joined profile, `set_unstaffed_joined_east_open` publishes
+physical East capacity and its economic policy together. The same
+decision can choose Centre after restoring a closed East. These checks
+match the autonomous outlet choices and settled sale outcomes in the
+v0.4.126 multi-market reference. Native dispatch uses the deterministic
+outlet centre rather than the old randomly sampled service point. This
+is the Food decision branch, not full World priorities, periodic decision
+scheduling, or exact historical tick-for-tick route parity.

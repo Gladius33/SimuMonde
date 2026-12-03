@@ -204,7 +204,18 @@ impl AdmissionQueue {
             }
         }
         if stats.waiting != 0 {
-            stats.mean_seconds = total / stats.waiting as f64;
+            let count = stats.waiting as f64;
+            stats.mean_seconds = if total.is_finite() {
+                total / count
+            } else {
+                // All ages are nonnegative and finite. Normalize by their maximum
+                // only on overflow, preserving ordinary sums and reference rounding.
+                let scaled: f64 = self
+                    .requests()
+                    .map(|r| (now - r.first).max(0.0) / stats.oldest_seconds)
+                    .sum();
+                stats.oldest_seconds * (scaled / count).min(1.0)
+            };
         }
         Ok(stats)
     }

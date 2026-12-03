@@ -13,7 +13,8 @@ use crate::navigation_session::NavigationSetup;
 use crate::road::RoadNetwork;
 pub use disk::NavigationMarketFileError;
 pub use session::{
-    MarketAdvance, NavigationMarketReceipt, NavigationMarketSession, NavigationMarketSessionError,
+    MarketAdvance, NavigationMarketPauseReceipt, NavigationMarketReceipt, NavigationMarketSession,
+    NavigationMarketSessionError,
 };
 
 const MAX_AGENTS: u16 = 1024;

@@ -117,6 +117,7 @@ mod server {
         Invalid,
         Missing,
         Conflict,
+        Paused,
         Failure,
     }
 
@@ -184,7 +185,7 @@ mod server {
         let origin_ok = headers
             .get("origin")
             .is_none_or(|origin| *origin == format!("http://{host}"));
-        if !origin_ok && (method, route) != ("POST", "/advance") {
+        if !origin_ok && !matches!((method, route), ("POST", "/advance" | "/pause" | "/resume")) {
             return Err(Problem::Invalid);
         }
 
@@ -201,11 +202,12 @@ mod server {
                 let market = snapshot.market.state;
                 let data = format!(
                     concat!(
-                        r#"{{"simulation_second":{},"tick":{},"agent":{{"id":{},"x":{},"y":{},"moving":{}}},"#,
+                        r#"{{"simulation_second":{},"tick":{},"paused":{},"agent":{{"id":{},"x":{},"y":{},"moving":{}}},"#,
                         r#""market":{{"period":{},"cash":{},"supplier_cash":{},"wallets":{:?},"wages_paid":{}}}}}"#,
                     ),
                     nav.time as u64,
                     nav.tick,
+                    session.is_paused().map_err(|_| Problem::Failure)?,
                     first.id,
                     first.position[0],
                     first.position[1],
@@ -219,7 +221,7 @@ mod server {
                 Ok(("application/json", data.into_bytes()))
             }
             ("GET", "/status") => Err(Problem::Invalid),
-            ("POST", "/advance") => {
+            ("POST", "/advance" | "/pause" | "/resume") => {
                 if headers.get("content-type") != Some(&COMMAND_MEDIA) {
                     return Err(Problem::Invalid);
                 }
@@ -235,6 +237,31 @@ mod server {
                     return Err(Problem::Invalid);
                 }
                 let body = std::str::from_utf8(&body[..length]).map_err(|_| Problem::Invalid)?;
+                if route == "/pause" || route == "/resume" {
+                    let mut keys = body.split_ascii_whitespace();
+                    let (Some(key), None) = (keys.next(), keys.next()) else {
+                        return Err(Problem::Invalid);
+                    };
+                    return match session.set_paused(key, route == "/pause") {
+                        Ok(CommandOutcome::Applied(result) | CommandOutcome::Replayed(result)) => {
+                            let data = format!(
+                                r#"{{"paused":{},"changed":{},"simulation_second":{},"navigation_tick":{}}}"#,
+                                result.paused,
+                                result.changed,
+                                result.simulation_second,
+                                result.navigation_tick,
+                            );
+                            Ok(("application/json", data.into_bytes()))
+                        }
+                        Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
+                            Err(Problem::Conflict)
+                        }
+                        Err(CommandError::Receipt(ReceiptError::InvalidKey)) => {
+                            Err(Problem::Invalid)
+                        }
+                        Err(_) => Err(Problem::Failure),
+                    };
+                }
                 let mut fields = body.split_ascii_whitespace();
                 let (Some(key), Some(time), slot, None) =
                     (fields.next(), fields.next(), fields.next(), fields.next())
@@ -268,6 +295,9 @@ mod server {
                     }
                     Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
                         Err(Problem::Conflict)
+                    }
+                    Err(CommandError::Apply(NavigationMarketSessionError::Paused)) => {
+                        Err(Problem::Paused)
                     }
                     Err(CommandError::Receipt(ReceiptError::InvalidKey))
                     | Err(CommandError::Apply(NavigationMarketSessionError::InvalidInput))
@@ -306,6 +336,11 @@ mod server {
                 "404 Not Found",
                 "application/json",
                 br#"{"error":"not found"}"#,
+            ),
+            Err(Problem::Paused) => (
+                "409 Conflict",
+                "application/json",
+                br#"{"error":"world is paused"}"#,
             ),
             Err(Problem::Conflict) => (
                 "409 Conflict",

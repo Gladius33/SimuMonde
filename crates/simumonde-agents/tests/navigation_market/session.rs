@@ -157,3 +157,89 @@ fn failed_late_market_action_leaves_key_and_checkpoint_available() {
         Ok(CommandOutcome::Applied(_))
     ));
 }
+
+#[test]
+fn legacy_checkpoint_is_unpaused_and_retained_receipts_survive_the_first_pause_write() {
+    use simumonde_core::command_checkpoint;
+    const ADVANCE: &str = "joined-command-01";
+    const PAUSE: &str = "joined-command-02";
+    const NEXT: &str = "joined-command-03";
+    let tmp = Scratch::new();
+    let path = tmp.0.join("joint");
+    let (setup, initial) = before_boundary();
+    let active = NavigationMarket::from_checkpoint(setup.clone(), initial).unwrap();
+    let mut session = NavigationMarketSession::create(&path, &active).unwrap();
+    let applied = match session.submit(ADVANCE, FIRST).unwrap() {
+        CommandOutcome::Applied(result) => result,
+        _ => panic!("first command"),
+    };
+    drop(session);
+
+    // Rebuild a genuine legacy envelope using the unmodified V1 command
+    // fingerprint/receipt and nested world record, without a pause flag.
+    let latest = command_checkpoint::load(&path).unwrap();
+    assert_eq!(&latest.state[..9], b"SMNMRC02\x00");
+    let legacy = [b"SMNMRC01".as_slice(), &latest.state[9..]].concat();
+    command_checkpoint::save(&path, &legacy, &latest.receipts).unwrap();
+    let legacy_file = fs::read(&path).unwrap();
+    let mut reopened = NavigationMarketSession::open(&path, setup.clone()).unwrap();
+    assert!(!reopened.is_paused().unwrap());
+    assert_eq!(
+        reopened.submit(ADVANCE, FIRST).unwrap(),
+        CommandOutcome::Replayed(applied)
+    );
+    assert_eq!(fs::read(&path).unwrap(), legacy_file);
+
+    let boundary = reopened.checkpoint().unwrap();
+    let applied_pause = match reopened.set_paused(PAUSE, true).unwrap() {
+        CommandOutcome::Applied(result) => result,
+        _ => panic!("first pause"),
+    };
+    assert!(applied_pause.paused && applied_pause.changed);
+    assert_eq!(applied_pause.simulation_second, 29_100);
+    let paused_file = fs::read(&path).unwrap();
+    assert_eq!(
+        &command_checkpoint::load(&path).unwrap().state[..9],
+        b"SMNMRC02\x01"
+    );
+    drop(reopened);
+    let mut reopened = NavigationMarketSession::open(&path, setup).unwrap();
+    assert!(reopened.is_paused().unwrap());
+    let next = MarketAdvance {
+        now_seconds: 29_101,
+        ..FIRST
+    };
+    assert!(matches!(
+        reopened.submit(NEXT, next),
+        Err(CommandError::Apply(NavigationMarketSessionError::Paused))
+    ));
+    assert!(matches!(
+        reopened.set_paused(PAUSE, false),
+        Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+    ));
+    assert!(matches!(
+        reopened.set_paused(ADVANCE, true),
+        Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), paused_file);
+    same(&reopened.checkpoint().unwrap(), &boundary);
+    assert!(matches!(
+        reopened.set_paused("joined-command-04", false),
+        Ok(CommandOutcome::Applied(_))
+    ));
+    assert!(matches!(
+        reopened.submit(NEXT, next),
+        Ok(CommandOutcome::Applied(_))
+    ));
+    let resumed = fs::read(&path).unwrap();
+    assert_eq!(
+        reopened.set_paused(PAUSE, true).unwrap(),
+        CommandOutcome::Replayed(applied_pause)
+    );
+    assert!(!reopened.is_paused().unwrap());
+    assert_eq!(fs::read(&path).unwrap(), resumed);
+    assert_eq!(
+        reopened.checkpoint().unwrap().market.state.wallets,
+        [0, 7, 0]
+    );
+}

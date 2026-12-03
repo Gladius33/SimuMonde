@@ -21,14 +21,23 @@ Do not place the reference ZIP in Git.
 
 ## Observations
 
-- Inventory literal `url.pathname` HTTP API branches from the pinned archive
-  and probe them on the live backend; 15 representative GET responses and
-  both POST paths' missing-token rejection. An authenticated synthetic pause
-  and save exercise the local checkpoint and first JSON-lines journal delta.
-  This is not a sweep of query validation, HTTP status codes or every payload.
-- Discover the 22 accepted command names and the 9-command receipt subset
-  from live `GET /api/v1/schema`. Apart from the synthetic pause and save,
-  command effects and replay are **not** exercised here.
+- Compare the separate [HTTP contract matrix](legacy-http-contracts.tsv)
+  with all 17 live route envelopes and all 22 schema/dispatch commands.
+  Each entry fixes its native disposition, query or consumed request members,
+  success envelope, and what was exercised. The bounded sample covers 15
+  safe reads, four known invalid read parameters, both POST paths'
+  missing-token rejection, a full render frame followed by a matching
+  revision delta, and an authenticated synthetic pause/save.
+- The root member names and JSON types are checked exactly in these samples.
+  Selected nested maps and array row shapes also have checks; `empty` means
+  the test observed no rows, not that populated rows are supported or tested.
+  The command catalog checks dispatch member names against the archived
+  source and the 9-command receipt subset against live `GET /api/v1/schema`.
+  `command-result` is the unexercised handler result slot, not a result type
+  guarantee. No other command is dispatched and no receipt is replayed.
+- The response bodies, sample values, error text and generated token are not
+  serialized to the catalog or printed by verification. Verification prints
+  only aggregate results or category/name drift.
 - Enumerate the live v3 World envelope (61 fields, including optional East
   account), its 25 array names and the backend-only receipt field; separately
   inventory the first journal entry and its delta envelope. No nested shape
@@ -84,14 +93,14 @@ rather than inferring a source.
 | `.lock` and `.new-&lt;pid&gt;` | Separate coordination/staging names, never candidate saves. Identifying a lock file alone does not establish an active writer. Classification of an associated base uses the existing nonblocking shared lock check where supported. No orphans are promoted. |
 | Native command envelope | Native v1/v2 magic is a routing hint only. The owning native command must verify its checksum/payload; the historical classifier does not. |
 
-The archive catalog and this audit now cover the listed envelope branches and
-two compaction phase offsets. **M01-03 remains open:** the evidence still needs
-an assertion-level request/response matrix for all in-scope HTTP endpoints
-(including failures, command receipt/replay and stream revisions), nested
-schema and option coverage for the supported save projections, documented
-dispositions for native-unsupported state and remaining historical recovery
-phases, and reviewed parity/approved differences. No full coverage is inferred
-from names, a SHA match or successful test-only synthetic branches.
+The archive catalog and this audit now cover the listed envelope branches, two
+compaction phase offsets, and the bounded HTTP contract matrix above.
+**M01-03 remains open:** unexercised command effects and exact result variants,
+receipt retry/conflict/failure behavior, populated sample arrays and deeper
+schema/option combinations, render history eviction and resynchronization
+variants, remaining historical recovery phases, and reviewed native parity
+or approved differences are not covered. The HTTP result is historical
+evidence only; the Rust product does not accept these wire contracts.
 
 The separate audit can be reproduced with Node.js 24 and a pinned private
 archive outside Git. Set a sandboxed Chromium executable for the actual

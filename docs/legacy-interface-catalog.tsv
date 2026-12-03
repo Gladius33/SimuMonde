@@ -100,7 +100,7 @@ world_v3_field	events	unsupported	Do not claim historical preservation of this f
 world_v3_field	externalRevenue	unsupported	Do not claim historical preservation of this field in the current v3 projections.
 world_v3_field	extraMarketAccounts	projected	Read only along supported economy or joined Central paths; not a full World import.
 world_v3_field	farmStock	projected	Read only along supported economy or joined Central paths; not a full World import.
-world_v3_field	farmYield	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	farmYield	projected	Paired production accepts an exact default or audited declarative yield-only parameter.
 world_v3_field	food	projected	Read only along supported economy or joined Central paths; not a full World import.
 world_v3_field	foodAidSpent	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
 world_v3_field	foodPrice	projected	Read only along supported economy or joined Central paths; not a full World import.
@@ -108,7 +108,7 @@ world_v3_field	foodRescueSpent	unsupported	Do not claim historical preservation 
 world_v3_field	householdTransfers	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
 world_v3_field	householdTrust	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
 world_v3_field	lastEconomyAt	projected	Read only along supported economy or joined Central paths; not a full World import.
-world_v3_field	ledger	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	ledger	projected	Complete supported paired posting histories reconcile bounded native counters; rows are not preserved as historical history.
 world_v3_field	ledgerSeq	projected	Read only along supported economy or joined Central paths; not a full World import.
 world_v3_field	legacyWageArrears	projected	Read only along supported economy or joined Central paths; not a full World import.
 world_v3_field	legacyWageCursor	projected	Read only along supported economy or joined Central paths; not a full World import.
@@ -119,7 +119,7 @@ world_v3_field	modName	different	Joined Central restricts this to the default va
 world_v3_field	paused	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
 world_v3_field	playerX	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
 world_v3_field	playerY	projected	Read along the fixed-layout joined Central path with field and receiving-state validation.
-world_v3_field	production	unsupported	Do not claim historical preservation of this field in the current v3 projections.
+world_v3_field	production	projected	Paired production verifies total against stock and complete known freight before typed restore.
 world_v3_field	publicBudgetDay	projected	Read only along supported economy or joined Central paths; not a full World import.
 world_v3_field	routesBuilt	unsupported	Do not claim historical preservation of this field in the current v3 projections.
 world_v3_field	runningCosts	unsupported	Do not claim historical preservation of this field in the current v3 projections.

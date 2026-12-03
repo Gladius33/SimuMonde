@@ -50,6 +50,22 @@ pub struct PairedMarketSnapshot {
     pub assignments: Vec<Option<Firm>>,
 }
 
+/// A read-only current observation from the caller's East workplace owner.
+/// The paired runtime stores neither these columns nor a second work owner.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EastIdleWorkObservation {
+    pub resident_id: u32,
+    pub credited_seconds: f32,
+    pub debtor_remainder_seconds: f64,
+    pub working: bool,
+}
+
+#[derive(Debug)]
+pub struct PairedIdleEastStep {
+    pub market: Option<PairedMarketStep>,
+    pub reassigned: Option<u32>,
+}
+
 /// Owns the sole native publication for the two-market cash stage. The
 /// checkpoint binds both balances and original debtors, the reserve inputs,
 /// common wallets, live freight closures, supplier and phase. Optional
@@ -160,6 +176,63 @@ impl PairedMarketFile {
         &mut self,
         now_seconds: u64,
     ) -> Result<Option<PairedMarketStep>, RegionalSupplyFileError> {
+        Ok(self.advance_market(now_seconds, None)?.market)
+    }
+
+    /// Scoped historical closed-East staffing at the same due period as
+    /// wage payment and supply. The caller must borrow a complete, current
+    /// observation from the actual East work owner and serialize it against
+    /// other work updates. Only wholly idle, zero-credit East rosters are
+    /// supported; active workplace closure/credit conversion is not.
+    pub fn advance_idle_east_staff(
+        &mut self,
+        now_seconds: u64,
+        observed_through: u64,
+        east_workers: &[EastIdleWorkObservation],
+    ) -> Result<PairedIdleEastStep, RegionalSupplyFileError> {
+        if self.travel.is_some()
+            || now_seconds != observed_through
+            || self.state.policy.east_open
+            || !self.state.policy.central_open
+            || self.state.payroll.accounts.iter().any(|a| a.liquidating)
+        {
+            return Err(InvalidFrame);
+        }
+        let due = self
+            .state
+            .phase
+            .last_period
+            .checked_add(super::PERIOD_SECONDS)
+            .ok_or(InvalidFrame)?;
+        if now_seconds > due {
+            return Err(InvalidFrame);
+        }
+        let mut input = east_workers.iter();
+        for (slot, firm) in self.state.assignments.iter().enumerate() {
+            if *firm != Some(Firm::EastMarket) {
+                continue;
+            }
+            let worker = input.next().ok_or(InvalidFrame)?;
+            if usize::try_from(worker.resident_id) != Ok(slot + 1)
+                || worker.working
+                || worker.credited_seconds != 0.0
+                || worker.debtor_remainder_seconds != 0.0
+            {
+                return Err(InvalidFrame);
+            }
+        }
+        if input.next().is_some() {
+            return Err(InvalidFrame);
+        }
+        let first = east_workers.first().map(|worker| worker.resident_id);
+        self.advance_market(now_seconds, first)
+    }
+
+    fn advance_market(
+        &mut self,
+        now_seconds: u64,
+        idle_east_candidate: Option<u32>,
+    ) -> Result<PairedIdleEastStep, RegionalSupplyFileError> {
         let mut next = self.state.clone();
         let mut phase = PairedMarketPeriod::from_phase(next.phase)?;
         let roads = roads(&next.closures)?;
@@ -181,6 +254,13 @@ impl PairedMarketFile {
                 assignments: &next.assignments,
             },
         )?;
+        // The archived closed-East release occurs after the booked-wage
+        // posting. It changes future assignment/reserve, never the debtor
+        // identity of any remaining claim or accrued credit.
+        let reassigned = idle_east_candidate.filter(|_| result.is_some());
+        if let Some(resident) = reassigned {
+            next.assignments[resident as usize - 1] = Some(Firm::Market);
+        }
         next.phase = phase.checkpoint();
         next.payroll =
             PayrollCheckpoint::capture(&claims, &accounts, &wallets).map_err(|_| InvalidFrame)?;
@@ -191,7 +271,10 @@ impl PairedMarketFile {
             customers.post_economic_period(&self.state, &next)?;
         }
         self.commit_production(next, customers, production)?;
-        Ok(result)
+        Ok(PairedIdleEastStep {
+            market: result,
+            reassigned,
+        })
     }
 
     fn commit(&mut self, next: PairedMarketSnapshot) -> Result<(), RegionalSupplyFileError> {

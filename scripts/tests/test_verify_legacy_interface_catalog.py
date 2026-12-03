@@ -11,6 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "verify-legacy-interface-catalog.py"
 CATALOG = ROOT / "docs" / "legacy-interface-catalog.tsv"
+CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 HEADER = "category\tname\tdisposition\tdecision\n"
 
 
@@ -43,6 +44,21 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
                 self.assertIn(expected, result.stderr)
                 self.assertEqual(result.stdout, "")
 
+    def test_bad_contract_matrix_refuses_to_launch_archive(self):
+        text = CONTRACTS.read_text(encoding="utf-8")
+        header, row, *_ = text.splitlines()
+        for content, diagnostic in (
+            (header + "\n" + row + "\n" + row + "\n", "invalid legacy HTTP contract row"),
+            ("x" * 65_537, "matrix exceeds its read bound"),
+        ):
+            with self.subTest(diagnostic=diagnostic), tempfile.TemporaryDirectory() as directory:
+                bad_matrix = Path(directory, "bad.tsv")
+                bad_matrix.write_text(content, encoding="utf-8")
+                result = audit("not-opened.zip", "--contracts", bad_matrix)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertEqual(result.stdout, "")
+
     @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
     def test_real_archived_backend_and_catalog_drift(self):
         archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
@@ -56,6 +72,7 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             "http": 17, "journal_delta_field": 2, "journal_entry_field": 4,
             "world_v3_column": 25, "world_v3_field": 61,
         })
+        self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 1})
         self.assertEqual(result.stderr, "")
 
         with tempfile.TemporaryDirectory() as directory:
@@ -72,6 +89,19 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertEqual(json.loads(rejected.stderr), {
             "missing_decisions": [["command", "pause"]],
             "unobserved_decisions": [["command", "unknownPause"]],
+        })
+
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            text = CONTRACTS.read_text(encoding="utf-8")
+            text = text.replace("unsupported\tcapital,type", "unsupported\ttype", 1)
+            text = text.replace("buildings:array", "buildings:object", 1)
+            altered.write_text(text, encoding="utf-8")
+            rejected = audit(archive, "--contracts", altered)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertEqual(rejected.stdout, "")
+        self.assertEqual(json.loads(rejected.stderr), {
+            "contract_drift": [["command", "activateEastMarket"], ["http", "GET /api/v1/admissions"]],
         })
 
 

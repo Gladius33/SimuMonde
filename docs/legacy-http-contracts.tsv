@@ -1,0 +1,40 @@
+category	name	disposition	request	response	evidence
+command	activateEastMarket	unsupported	capital,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	advanceLiquidation	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	assignMarketWorker	unsupported	id,index,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	beginLiquidation	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	buildingCapacity	unsupported	id,type,value	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	delivery	unsupported	type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	dissolveFirm	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	distributeLiquidationSurplus	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	incident	unsupported	type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	mod	unsupported	data,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	pause	different	type	ok:boolean,result:boolean,tick:number,time:number	live-synthetic
+command	player	different	type,x,y	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	releaseLiquidationWorkers	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	reset	unsupported	count,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	road	different	a,b,closed,type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	sellLiquidationMedicine	unsupported	limit,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	sellLiquidationStock	unsupported	buyer,firm,limit,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	settleClosedPayroll	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+command	speed	different	type,value	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	treat	unsupported	type	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	weather	different	type,value	ok:boolean,result:command-result,tick:number,time:number	schema-not-executed
+command	writeOffLiquidationClaims	unsupported	firm,type	ok:boolean,result:command-result,tick:number,time:number	schema-durable-not-executed
+http	GET /api/v1/admissions	unsupported	threshold	buildings:array,threshold:number,time:number|buildings=available:number,id:string,meanSeconds:number,oldestSeconds:number,overdue:number,waiting:number	live-200|400=error:string
+http	GET /api/v1/ledger	unsupported	-	entries:array,externalRevenue:number,runningCosts:number,seq:number,totalWallets:number,treasury:number|entries=empty	live-200
+http	GET /api/v1/liquidation-inventory	unsupported	-	firms:array|firms=accruedSeconds:number,arrears:number,available:number,bookedCashShortfall:number,cash:number,claimants:number,employees:number,firm:number,lifecycle:string,remainderSeconds:number,reserve:number,shortfall:number,stock:number,unbookedWageEquivalent:number	live-200
+http	GET /api/v1/liquidation-losses	unsupported	firm	claims:array,firm:number,total:number	live-200
+http	GET /api/v1/liquidation-plan	unsupported	firm	allocated:number,cash:number,claimants:number,firm:number,remainingCash:number,total:number	live-200|400=error:string
+http	GET /api/v1/market-accounts	unsupported	-	accounts:array|accounts=cash:number,id:string,price:number,stock:number	live-200
+http	GET /api/v1/mods	unsupported	-	active:null,api:number,policy:string	live-200
+http	GET /api/v1/payroll-solvency	unsupported	-	firms:array|firms=arrears:number,available:number,cash:number,employees:number,firm:number,reserve:number,shortfall:number	live-200
+http	GET /api/v1/places	unsupported	-	places:array|places=capacity:null,h:number,id:string,kind:string,name:string,w:number,x:number,y:number/capacity:number,h:number,id:string,kind:string,name:string,w:number,x:number,y:number	live-200
+http	GET /api/v1/render	different	limit	api:number,entities:array,epoch:string,limit:number,tick:number,time:number|entities=activity:number,health:number,id:number,job:number,state:number,x:number,y:number,z:number	live-200|400=error:string,ok:boolean
+http	GET /api/v1/render-stream	different	base,limit	full:object|full=api:number,entities:array,epoch:string,limit:number,revision:number,tick:number,time:number|delta=api:number,baseRevision:number,baseTick:number,epoch:string,limit:number,order:array,remove:array,revision:number,tick:number,time:number,upsert:array	live-200|400=error:string,ok:boolean|live-delta
+http	GET /api/v1/schema	unsupported	-	commands:array,coordinateSystem:string,economicDurability:object,idempotency:object,renderAdapters:object,transport:string,version:number,worldState:string|idempotency=commands:array,header:string,requiresPersistence:boolean,retained:number|renderAdapters=api:number,axes:string,endpoint:string,history:number,maxEntities:number,stream:string|economicDurability=commit:string,failure:string,requiresPersistence:boolean	live-200
+http	GET /api/v1/snapshot	different	limit	agents:object,allocatedBytes:number,businessCash:array,capacity:number,causalEvents:array,causalSeq:number,closedRoads:array,events:array,farmStock:number,fiscal:object,food:number,foodPrice:number,householdTransfers:number,ledger:array,ledgerSeq:number,medicine:number,modName:string,paused:boolean,places:array,playerX:number,playerY:number,production:number,publicBudgets:object,regional:object,routesBuilt:number,runningCosts:number,runtime:object,sales:number,spatialBytes:number,speed:number,stats:object,temperature:number,time:number,totalTypedBytes:number,treasury:number,treated:number,wagesPaid:number,weather:string|agents=activity:array,health:array,ids:array,jobs:array,state:array,x:array,y:array|runtime=avgMs:number,budgetPctP95:number,catchUpEvents:number,debtMs:number,droppedMs:number,gapEvents:number,lastBatch:number,overdueMs:number,p50Ms:number,p95Ms:number,p99Ms:number,sampleCount:number,stepBudgetMs:number,ticks:number	live-200
+http	GET /api/v1/status	different	-	allocatedBytes:number,ledgerSeq:number,memory:number,ok:boolean,population:number,routesBuilt:number,runtime:object,tick:number,time:number,version:string|runtime=avgMs:number,budgetPctP95:number,catchUpEvents:number,debtMs:number,droppedMs:number,gapEvents:number,lastBatch:number,overdueMs:number,p50Ms:number,p95Ms:number,p99Ms:number,sampleCount:number,stepBudgetMs:number,ticks:number	live-200
+http	GET /api/v1/wage-arrears	unsupported	-	claims:array|claims=empty	live-200
+http	POST /api/v1/command	different	type,dispatch-members	ok:boolean,result:boolean,tick:number,time:number	live-200|401=error:string|live-synthetic-pause
+http	POST /api/v1/save	different	-	bytes:number,file:string,mode:string,persisted:boolean	live-200|401=error:string|live-checkpoint-and-delta

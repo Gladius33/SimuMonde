@@ -25,3 +25,6 @@ pub mod units;
 
 /// Fictional adult fixture and validated identifiers.
 pub mod subject;
+
+/// Fictional subject and clock snapshot contract.
+pub mod fixture_state;

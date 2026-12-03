@@ -1,0 +1,9 @@
+dispatch:	phase/place/status/road_nodes/goal_x/goal_y/route_count; motion:	tick/time/x/y/route_cursor
+central	market	installed	10,1,6,7	925	910	4
+east	market-east	installed	10,1,2,3	1895	840	4
+east-detour	market-east	installed	10,1,6,7,2,3	1895	840	6
+isolation	market	unreachable	-	1895	840	255
+closed-east	market-east	closed	-	1895	840	255
+restored-isolation	market	unreachable	-	1895	840	255
+reopened-east	market-east	installed	10,1,6,7,2,3	1895	840	6
+motion	1	28848	700	8	1

@@ -135,15 +135,17 @@ def frozen_legacy_marker(lock, require_lease=False):
         yield verify_lock
 
 
-def historical_source(source, journal=None, compaction=None):
+def historical_source(source, journal=None, compaction=None, predecessor=None):
     if re.search(r"(?:\.journal|\.compact|\.lock|\.new-[0-9]+)$", source.name):
         raise LegacyJournalError("legacy base must not be a journal, lock, intent or staged file")
+    if predecessor is not None and compaction is None:
+        raise LegacyJournalError("legacy predecessor evidence requires explicit compaction verification")
     lock = source.with_name(source.name + ".lock")
     with frozen_legacy_marker(lock, require_lease=compaction is not None) as verify_lock:
-        return capture_legacy_pair(source, journal, compaction, verify_lock)
+        return capture_legacy_pair(source, journal, compaction, predecessor, verify_lock)
 
 
-def capture_legacy_pair(source, journal, compaction, verify_lock):
+def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock):
     sidecar = source.with_name(source.name + ".journal")
     compact = source.with_name(source.name + ".compact")
 
@@ -160,6 +162,7 @@ def capture_legacy_pair(source, journal, compaction, verify_lock):
     if compaction is not None and (journal is None or os.path.abspath(compaction) != os.path.abspath(compact)):
         raise LegacyJournalError("--legacy-compaction-intent must name the exact sibling BASE.compact and its journal")
     data, identity = regular_input(source, "legacy JSON")
+    replay_base = data
     if journal is None:
         guard_pair()
         if file_identity(source.lstat()) != identity:
@@ -183,14 +186,23 @@ def capture_legacy_pair(source, journal, compaction, verify_lock):
         if marker["previous"] == marker["next"]:
             raise LegacyJournalError("legacy compaction intent has ambiguous equal base digests")
         base_digest = hashlib.sha256(data).hexdigest()
-        if base_digest == marker["next"]:
-            raise LegacyJournalError("legacy compaction successor published; predecessor chain cannot be verified")
-        if base_digest != marker["previous"]:
-            raise LegacyJournalError("legacy compaction base does not match the recorded predecessor")
+        if predecessor is None:
+            if base_digest == marker["next"]:
+                raise LegacyJournalError("legacy compaction successor published; predecessor chain cannot be verified")
+            if base_digest != marker["previous"]:
+                raise LegacyJournalError("legacy compaction base does not match the recorded predecessor")
+        else:
+            if base_digest != marker["next"]:
+                raise LegacyJournalError("explicit predecessor evidence requires the recorded published successor")
+            if re.search(r"(?:\.journal|\.compact|\.lock|\.new-[0-9]+)$", predecessor.name):
+                raise LegacyJournalError("legacy predecessor evidence must be a retained World checkpoint copy")
+            replay_base, predecessor_identity = regular_input(predecessor, "legacy predecessor evidence")
+            if hashlib.sha256(replay_base).hexdigest() != marker["previous"]:
+                raise LegacyJournalError("legacy predecessor evidence does not match the recorded predecessor")
         if records == 0 or hashlib.sha256(raw).hexdigest() != marker["journal"]:
             raise LegacyJournalError("legacy compaction journal does not match the complete recorded chain")
     try:
-        parse_save(data)
+        parse_save(replay_base)
         for line in raw.split(b"\n")[:-1]:
             parse_save(line)  # strict UTF-8, no duplicate JSON object keys
     except (ValueError, RecursionError):
@@ -202,7 +214,7 @@ def capture_legacy_pair(source, journal, compaction, verify_lock):
         command.append("--compaction-predecessor-record-limit")
     decoded = subprocess.run(
         command,
-        input=struct.pack("<I", len(data)) + data + raw,
+        input=struct.pack("<I", len(replay_base)) + replay_base + raw,
         capture_output=True, check=False, timeout=20,
         env={key: value for key, value in os.environ.items()
              if not key.upper().startswith("NODE_")},
@@ -220,6 +232,11 @@ def capture_legacy_pair(source, journal, compaction, verify_lock):
             raise LegacyJournalError("legacy compaction intent changed during replay")
         if hashlib.sha256(decoded.stdout).hexdigest() != marker["next"]:
             raise LegacyJournalError("legacy compaction replay does not match the recorded successor")
+        if predecessor is not None:
+            if file_identity(predecessor.lstat()) != predecessor_identity:
+                raise LegacyJournalError("legacy predecessor evidence changed during replay")
+            if decoded.stdout != data:
+                raise LegacyJournalError("legacy compaction replay does not reproduce the published successor")
     return decoded.stdout, records
 
 
@@ -731,7 +748,7 @@ def joined_frame(document, base):
     return joined_town(document, continuation(document, base, regional=True, joined=True))
 
 
-def diagnose_joined(source, engine, journal=None, compaction=None):
+def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=None):
     stage = "source"
     result = {
         "schema": "simumonde-legacy-compat-v1",
@@ -747,11 +764,12 @@ def diagnose_joined(source, engine, journal=None, compaction=None):
     try:
         if journal is not None:
             stage = "journal_validation"
-        data, records = historical_source(source, journal, compaction)
+        data, records = historical_source(source, journal, compaction, predecessor)
         if records is not None:
             result["journal_records"] = records
         if compaction is not None:
-            result["compaction_proof"] = "verified_predecessor_materialization"
+            result["compaction_proof"] = ("verified_published_successor" if predecessor is not None
+                                          else "verified_predecessor_materialization")
         stage = "json"
         document = parse_save(data)
         stage = "receipt_handoff"
@@ -822,7 +840,9 @@ def main():
     parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal",
                         help="verify and replay a frozen v0.4.126 sibling journal in memory before joined import")
     parser.add_argument("--legacy-compaction-intent", type=Path, metavar="BASE.compact",
-                        help="explicitly verify the still-published predecessor plus its recorded journal")
+                        help="explicitly verify a known pending-compaction phase")
+    parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE",
+                        help="verify the already published successor using an exact retained predecessor copy")
     parser.add_argument("--known-layout", choices=("v0.4.126-central",),
                         help="confirm the original unmodified Central layout for a joined seed")
     modes.add_argument("--seed-regional", type=Path, metavar="NEW", help="create a joined Central regional fiscal checkpoint")
@@ -840,6 +860,7 @@ def main():
     if options.classify_legacy_source:
         if (options.engine is not None or options.legacy_journal is not None
                 or options.legacy_compaction_intent is not None
+                or options.legacy_compaction_predecessor is not None
                 or options.known_layout is not None or options.fresh_local_counters
                 or options.clinic is not None or options.close_slot
                 or any(value is not None for value in advance_options)):
@@ -853,6 +874,8 @@ def main():
         parser.error("--fresh-local-counters is required for regional seed or joined diagnostic")
     if bool(options.seed_regional_town or options.check_regional_town) != bool(options.known_layout):
         parser.error("joined seed or diagnostic requires --known-layout v0.4.126-central")
+    if options.legacy_compaction_predecessor is not None and options.legacy_compaction_intent is None:
+        parser.error("--legacy-compaction-predecessor requires --legacy-compaction-intent")
     if options.legacy_compaction_intent is not None and options.legacy_journal is None:
         parser.error("--legacy-compaction-intent requires --legacy-journal")
     if options.legacy_journal is not None and not (options.seed_regional_town or options.check_regional_town):
@@ -875,7 +898,7 @@ def main():
         engine = str(options.engine.resolve())
         if options.check_regional_town:
             return diagnose_joined(options.save, engine, options.legacy_journal,
-                                   options.legacy_compaction_intent)
+                                   options.legacy_compaction_intent, options.legacy_compaction_predecessor)
         if options.advance_regional:
             return subprocess.run(
                 [engine, "advance-regional", str(options.save), str(options.advance_regional),
@@ -888,7 +911,7 @@ def main():
                  *map(str, options.close_slot)], check=False,
             ).returncode
         data, _ = historical_source(options.save, options.legacy_journal,
-                                    options.legacy_compaction_intent)
+                                    options.legacy_compaction_intent, options.legacy_compaction_predecessor)
         document = parse_save(data)
         if options.seed_east or options.seed_regional_town or options.seed_regional:
             require_native_seed_receipt_handoff(document)

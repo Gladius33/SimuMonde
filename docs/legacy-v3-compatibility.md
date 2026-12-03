@@ -283,10 +283,11 @@ materialized successor must itself hash to `next` before the ordinary typed
 compatibility check. Neither the marker nor a digest by itself establishes
 authority or authentication.
 
-This path cannot independently verify an already published successor whose
-predecessor is gone, including after clearing the journal, so it refuses those
-phases. It does not resume or repair historical compaction, substitute a path,
-or touch the originals. If valid and supported, the only publication option
+Without a retained predecessor copy, an already published successor
+cannot be independently verified by this operation. The explicit successor
+proof below is a separate choice; there is no fallback between branches.
+Neither path resumes or repairs historical compaction, substitutes a path,
+or touches the originals. If valid and supported, the only publication option
 remains `--seed-regional-town NEW`. Retained historical command receipts still
 refuse that native handoff, even after a successful compaction proof.
 
@@ -295,3 +296,38 @@ archived writer reaches its default 64th delta before interruption, and the
 native result matches a direct archived serializer snapshot byte-for-byte,
 including after restart. Separate actual successor-phase and retained-receipt
 fixtures are refused.
+
+## Published successor with a retained predecessor copy
+
+If the historical base was already replaced but its original journal was
+not cleared, the published base is supported **only** if you independently
+retained the exact previous base file. Pass it explicitly as evidence:
+
+```sh
+python3 scripts/import-legacy-economy.py state.json \
+  --legacy-journal state.json.journal --legacy-compaction-intent state.json.compact \
+  --legacy-compaction-predecessor retained-previous.json \
+  --engine target/debug/simumonde-legacy-economy-import \
+  --check-regional-town --known-layout v0.4.126-central --fresh-local-counters
+```
+
+The current published bytes must match the intent's successor digest, and the
+detached copy's bytes must match its predecessor digest. The exact original
+journal sibling must still match the recorded digest; the shared lease and
+stable file protections are unchanged. The bounded verifier replays from the
+copy and requires both the final digest **and exact published bytes** to
+match before proceeding to typed Central validation. The copy is not a
+migration target or a substitute authority. Success reports
+`compaction_proof: verified_published_successor`.
+
+A missing copy or original journal, a cleared journal even with a copy,
+an incorrect digest, or a base that is still the predecessor does not select
+a fallback. No originals are repaired or rewritten; retained command receipts
+remain a hard blocker. This does not discover another native receiving preset
+or imply compatibility beyond the supported typed Central scope.
+
+The same `test_import_legacy_compaction_predecessor.py` fixture now preserves
+actual archived previous bytes before interrupting the backend just after
+successor publication. Native restart agrees byte-for-byte with migration of
+a direct serializer snapshot. Genuine journal-cleared and receipt-bearing
+variants remain refused.

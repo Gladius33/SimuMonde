@@ -151,3 +151,115 @@ fn invalid_contract_and_exhausted_ledger_publish_nothing() {
     assert_eq!(estate.seller, seller);
     assert_eq!(estate.buyer, buyer);
 }
+
+use simumonde_agents::{
+    food_queue::{
+        fiscal::FiscalLedger,
+        regional_supply::{FarmLiquidation, FarmLiquidationAccounts},
+    },
+    wage::claim_index::ClosedPayrollWork,
+};
+
+fn composition_estate(market_stock: u64) -> Estate {
+    let baseline = Estate::new(market_stock, 100, 0);
+    let mut saved = baseline.supply.checkpoint();
+    saved.farm.stock = 10;
+    let mut estate = Estate::open(saved);
+    estate.claims.set(Firm::Farm, 0, 7).unwrap();
+    estate
+}
+
+fn advance(
+    estate: &mut Estate,
+    fiscal: &mut FiscalLedger,
+    wallet: &mut [u16; 1],
+) -> Result<FarmLiquidation, RegionalSupplyError> {
+    estate.supply.advance_farm_liquidation(
+        true,
+        true,
+        120,
+        FarmLiquidationAccounts {
+            fiscal,
+            seller: &mut estate.seller,
+            buyer: &mut estate.buyer,
+            claims: &mut estate.claims,
+            work: ClosedPayrollWork {
+                assignments: &[None],
+                credits: &mut [0.0],
+                debtor_remainders: &mut [0.0],
+                wallets: wallet,
+            },
+        },
+    )
+}
+
+#[test]
+fn archived_ordered_farm_orchestration_sale_wages_and_surplus() {
+    // Measured v0.4.126 orchestration estate: 10 sale, 7 wages, 3 to
+    // treasury. Native separate wholesale/payroll/public ledgers emit
+    // three entries collectively; historical radiation is out of scope.
+    let mut estate = composition_estate(0);
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(6000, 0, 0).unwrap();
+    let mut wallet = [0];
+    let report = advance(&mut estate, &mut fiscal, &mut wallet).unwrap();
+    let state = estate.supply.checkpoint();
+    assert_eq!(report.sale.unwrap().quantity, 10);
+    assert_eq!(report.settlement.payroll.allocated, 7);
+    assert_eq!(report.settlement.residual.unwrap().amount, 3);
+    assert_eq!(fiscal.checkpoint().treasury, 6003);
+    assert_eq!(wallet, [7]);
+    assert_eq!(
+        (estate.seller.account.cash, estate.buyer.account.cash),
+        (0, 90)
+    );
+    assert_eq!((state.farm.stock, state.market.stock), (0, 10));
+    assert_eq!((state.farm.cash, state.market.cash), (0, 90));
+    assert_eq!(
+        state.market.ledger_seq + estate.seller.account.ledger_seq + fiscal.checkpoint().ledger_seq,
+        3
+    );
+    assert_eq!(
+        state.farm.cash + state.market.cash + u64::from(wallet[0]) + fiscal.checkpoint().treasury,
+        6100
+    );
+    let replay = advance(&mut estate, &mut fiscal, &mut wallet).unwrap();
+    assert_eq!(replay.sale.unwrap().quantity, 0);
+    assert_eq!(replay.settlement.payroll.allocated, 0);
+    assert_eq!(replay.settlement.residual.unwrap().sequence, None);
+}
+
+#[test]
+fn blocked_buyer_retains_claims_until_capacity_reopens() {
+    let mut estate = composition_estate(120);
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(6000, 0, 0).unwrap();
+    let mut wallet = [0];
+    let first = advance(&mut estate, &mut fiscal, &mut wallet).unwrap();
+    assert_eq!(first.sale.unwrap().quantity, 0);
+    assert_eq!(first.settlement.payroll.allocated, 0);
+    assert!(first.settlement.residual.is_none());
+    assert_eq!(estate.claims.claim(Firm::Farm, 0), Some(7));
+    assert_eq!(estate.supply.checkpoint().farm.stock, 10);
+    let mut open = estate.supply.checkpoint();
+    open.market.stock = 0;
+    estate.supply.restore(open).unwrap();
+    let next = advance(&mut estate, &mut fiscal, &mut wallet).unwrap();
+    assert_eq!(next.sale.unwrap().quantity, 10);
+    assert_eq!(next.settlement.payroll.allocated, 7);
+    assert_eq!(next.settlement.residual.unwrap().amount, 3);
+}
+
+#[test]
+fn public_ledger_overflow_rolls_back_sale_and_payroll_together() {
+    let mut estate = composition_estate(0);
+    let saved = estate.supply.checkpoint();
+    let mut fiscal = FiscalLedger::from_legacy_without_tax(6000, MAX_SAFE, 0).unwrap();
+    let public = fiscal.checkpoint();
+    let mut wallet = [0];
+    assert!(advance(&mut estate, &mut fiscal, &mut wallet).is_err());
+    assert_eq!(estate.supply.checkpoint(), saved);
+    assert_eq!(fiscal.checkpoint(), public);
+    assert_eq!(wallet, [0]);
+    assert_eq!(estate.claims.claim(Firm::Farm, 0), Some(7));
+    assert_eq!(estate.seller, account(Firm::Farm, 0, true));
+    assert_eq!(estate.buyer, account(Firm::Market, 100, false));
+}

@@ -99,6 +99,9 @@ jobs:
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py
           "$py" -m unittest discover -s scripts/tests -p test_package_native_core_sdk.py -v
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            "$py" -m unittest discover -s scripts/tests -p test_prepare_native_core_candidate.py -v
+          fi
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'
         run: |

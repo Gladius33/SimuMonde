@@ -1074,4 +1074,7 @@ mod work_cycle;
 pub use work_cycle::{ClosedMarketWork, MarketWorkReport};
 
 mod staff;
-pub use staff::{EastMarketStaffing, MarketAvailability, release_east_market_workers};
+pub use staff::{
+    EastMarketStaffCycle, EastMarketStaffing, MarketAvailability, MarketOperatingState,
+    MarketStaffAdvance, release_east_market_workers,
+};

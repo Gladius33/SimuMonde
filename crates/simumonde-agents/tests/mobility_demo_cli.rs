@@ -252,3 +252,116 @@ fn actual_road_closure_detours_and_reopening_survives_replay_across_processes() 
     assert_eq!(successful(demo(&["session-route", path, "1", "2"])), opened);
     assert_eq!(std::fs::read(path).unwrap(), reopened);
 }
+
+#[test]
+fn historical_rate_choices_change_real_motion_not_the_fixed_tick_or_receipt_identity() {
+    use simumonde_core::command_checkpoint::CommandSession;
+    let scratch = Scratch::new();
+    let normal_path = scratch.0.join("normal");
+    let fast_path = scratch.0.join("fast");
+    let normal = normal_path.to_str().unwrap();
+    let fast = fast_path.to_str().unwrap();
+    let x = |status: &str| {
+        status
+            .split_once(r#""x":"#)
+            .unwrap()
+            .1
+            .split(',')
+            .next()
+            .unwrap()
+            .parse::<f64>()
+            .unwrap()
+    };
+    let initial = successful(demo(&["session-init", normal]));
+    assert_eq!(successful(demo(&["session-init", fast])), initial);
+    let initial_x = x(&initial);
+    assert!(
+        CommandSession::open(&fast_path)
+            .unwrap()
+            .state()
+            .starts_with(b"SMNSES01")
+    );
+    assert!(
+        successful(demo(&[
+            "session-advance",
+            normal,
+            "speed-normal-tick-01",
+            "100"
+        ]))
+        .contains(r#""ticks":1,"world_tick":1"#)
+    );
+    let normal_status = successful(demo(&["session-status", normal]));
+    let fast_key = "speed-fast-config-01";
+    let fast_tick = "speed-fast-advance-01";
+    let before = std::fs::read(&fast_path).unwrap();
+    assert!(
+        !demo(&["session-speed", fast, fast_key, "3"])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&fast_path).unwrap(), before);
+    assert_eq!(
+        successful(demo(&["session-speed", fast, fast_key, "8"])),
+        "{\"outcome\":\"applied\",\"speed\":8}\n"
+    );
+    let accelerated = CommandSession::open(&fast_path).unwrap();
+    assert!(accelerated.state().starts_with(b"SMNSES02\x08"));
+    assert!(
+        successful(demo(&["session-status", fast]))
+            .contains(r#""tick":0,"sim_time_s":28800,"debt_ms":0,"#)
+    );
+    assert!(
+        successful(demo(&["session-advance", fast, fast_tick, "100"]))
+            .contains(r#""ticks":1,"world_tick":1"#)
+    );
+    let fast_status = successful(demo(&["session-status", fast]));
+    assert!(fast_status.contains(r#""tick":1,"sim_time_s":28809.6,"#));
+    assert!(normal_status.contains(r#""tick":1,"sim_time_s":28801.2,"#));
+    let fast_delta = x(&fast_status) - initial_x;
+    let normal_delta = x(&normal_status) - initial_x;
+    // The fixture is near the observer, so its accelerated step hits
+    // the historical 8-unit movement cap rather than traveling 8× farther.
+    assert!((normal_delta - 2.16).abs() < 0.001);
+    assert!((fast_delta - 8.0).abs() < 0.001);
+
+    successful(demo(&[
+        "session-road",
+        fast,
+        "speed-fast-road-001",
+        "1",
+        "2",
+        "close",
+    ]));
+    assert!(successful(demo(&["session-status", fast])).contains(r#""speed":8}"#));
+    let snapshot = std::fs::read(&fast_path).unwrap();
+    assert!(
+        !demo(&["session-speed", fast, fast_key, "4"])
+            .status
+            .success()
+    );
+    assert!(
+        !demo(&["session-speed", fast, fast_tick, "8"])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&fast_path).unwrap(), snapshot);
+    successful(demo(&[
+        "session-speed",
+        fast,
+        "speed-normal-config-01",
+        "1",
+    ]));
+    let restored = CommandSession::open(&fast_path).unwrap();
+    assert!(restored.state().starts_with(b"SMNSES01"));
+    let snapshot = std::fs::read(&fast_path).unwrap();
+    assert_eq!(
+        successful(demo(&["session-speed", fast, fast_key, "8"])),
+        "{\"outcome\":\"replayed\",\"speed\":8}\n"
+    );
+    assert_eq!(
+        successful(demo(&["session-advance", fast, fast_tick, "100"])),
+        "{\"outcome\":\"replayed\",\"ticks\":1,\"world_tick\":1}\n"
+    );
+    assert!(successful(demo(&["session-status", fast])).contains(r#""speed":1}"#));
+    assert_eq!(std::fs::read(&fast_path).unwrap(), snapshot);
+}

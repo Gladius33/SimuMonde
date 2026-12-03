@@ -1,8 +1,11 @@
 //! Native persistent simulation clock, without world state or host timestamps.
-use crate::command_checkpoint::{CheckpointError, CommandSession, backup_validated, save};
+use crate::command_checkpoint::{
+    CheckpointError, CommandCheckpoint, CommandSession, backup_validated, read_published_v2, save,
+};
 use crate::command_receipts::CommandReceipts;
 use crate::command_transaction::{CommandError, CommandOutcome};
 use crate::scheduler::{Config, Counters, Error, Scheduler, SchedulerSnapshot};
+use std::collections::BTreeMap;
 use std::path::Path;
 
 const MAX_CATCH_UP: u32 = 4096;
@@ -19,6 +22,19 @@ impl From<CheckpointError> for ClockError {
     fn from(error: CheckpointError) -> Self {
         Self::Storage(error)
     }
+}
+
+/// A read-only comparison, not a proof of lineage or a choice of authority.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ClockComparison {
+    pub exact_bytes: bool,
+    pub same_clock_state: bool,
+    pub left_ticks: u64,
+    pub right_ticks: u64,
+    pub matching_receipts: usize,
+    pub conflicting_receipts: usize,
+    pub left_only_receipts: usize,
+    pub right_only_receipts: usize,
 }
 
 pub struct PersistentClock(CommandSession);
@@ -52,28 +68,45 @@ impl PersistentClock {
     /// recover an orphan or promise survival across power loss.
     pub fn backup(source: &Path, destination: &Path) -> Result<(), ClockError> {
         backup_validated(source, destination, |checkpoint| {
-            let max_catch_up = decode(&checkpoint.state)?.snapshot().config.max_catch_up;
-            for receipt in checkpoint.receipts.snapshot() {
-                let elapsed = f64::from_le_bytes(
-                    receipt.digest[8..16]
-                        .try_into()
-                        .expect("fixed digest width"),
-                );
-                let ticks = <[u8; 4]>::try_from(receipt.response.as_slice())
-                    .map(u32::from_le_bytes)
-                    .map_err(|_| ClockError::InvalidState)?;
-                if &receipt.digest[..8] != MAGIC
-                    || !elapsed.is_finite()
-                    || elapsed.to_bits() >> 63 != 0
-                    || receipt.digest[16] > 1
-                    || receipt.digest[17..] != [0; 15]
-                    || ticks > max_catch_up
-                    || (receipt.digest[16] == 1 && ticks != 0)
-                {
-                    return Err(ClockError::InvalidState);
+            validate_backup_clock(checkpoint).map(drop)
+        })
+    }
+
+    /// Compare two operator-selected published V2 clocks without modifying
+    /// either. Uses the same path/envelope/application checks as backup.
+    /// Receipt counts compare payload and response for shared receipt keys;
+    /// absent keys may be due to eviction, not evidence of lineage.
+    pub fn compare(left: &Path, right: &Path) -> Result<ClockComparison, ClockError> {
+        let (left_bytes, left) = read_published_v2(left)?;
+        let ls = validate_backup_clock(&left)?;
+        let (right_bytes, right) = read_published_v2(right)?;
+        let rs = validate_backup_clock(&right)?;
+        let left_receipts = left.receipts.snapshot();
+        let right_receipts = right.receipts.snapshot();
+        let by_key: BTreeMap<_, _> = right_receipts
+            .iter()
+            .map(|receipt| (&receipt.key, receipt))
+            .collect();
+        let (mut matching, mut conflicting) = (0, 0);
+        for receipt in &left_receipts {
+            if let Some(other) = by_key.get(&receipt.key) {
+                if receipt == *other {
+                    matching += 1;
+                } else {
+                    conflicting += 1;
                 }
             }
-            Ok(())
+        }
+        let shared = matching + conflicting;
+        Ok(ClockComparison {
+            exact_bytes: left_bytes == right_bytes,
+            same_clock_state: left.state == right.state,
+            left_ticks: ls.counters.ticks,
+            right_ticks: rs.counters.ticks,
+            matching_receipts: matching,
+            conflicting_receipts: conflicting,
+            left_only_receipts: left_receipts.len() - shared,
+            right_only_receipts: right_receipts.len() - shared,
         })
     }
 
@@ -157,6 +190,31 @@ impl PersistentClock {
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(decode_result(bytes)?)),
         }
     }
+}
+
+fn validate_backup_clock(checkpoint: &CommandCheckpoint) -> Result<SchedulerSnapshot, ClockError> {
+    let snapshot = decode(&checkpoint.state)?.snapshot();
+    for receipt in checkpoint.receipts.snapshot() {
+        let elapsed = f64::from_le_bytes(
+            receipt.digest[8..16]
+                .try_into()
+                .expect("fixed digest width"),
+        );
+        let ticks = <[u8; 4]>::try_from(receipt.response.as_slice())
+            .map(u32::from_le_bytes)
+            .map_err(|_| ClockError::InvalidState)?;
+        if &receipt.digest[..8] != MAGIC
+            || !elapsed.is_finite()
+            || elapsed.to_bits() >> 63 != 0
+            || receipt.digest[16] > 1
+            || receipt.digest[17..] != [0; 15]
+            || ticks > snapshot.config.max_catch_up
+            || (receipt.digest[16] == 1 && ticks != 0)
+        {
+            return Err(ClockError::InvalidState);
+        }
+    }
+    Ok(snapshot)
 }
 
 fn encode(clock: &Scheduler) -> Vec<u8> {

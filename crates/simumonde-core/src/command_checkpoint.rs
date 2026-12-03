@@ -64,7 +64,13 @@ fn publish(
     receipts: &CommandReceipts<Vec<u8>>,
     publication: Publication,
 ) -> Result<(), CheckpointError> {
-    publish_with(path, state, receipts, publication, |_| Ok(()))
+    publish_with(path, state, receipts, publication, |_, _| Ok(()))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum StagePhase {
+    HeaderWritten,
+    Synced,
 }
 
 fn publish_with(
@@ -72,7 +78,7 @@ fn publish_with(
     state: &[u8],
     receipts: &CommandReceipts<Vec<u8>>,
     publication: Publication,
-    after_header: impl FnOnce(&Path) -> io::Result<()>,
+    stage_observer: impl Fn(&Path, StagePhase) -> io::Result<()>,
 ) -> Result<(), CheckpointError> {
     if state.len() > STATE_LIMIT {
         return Err(CheckpointError::TooLarge);
@@ -80,30 +86,38 @@ fn publish_with(
     let encoded = receipts.encode_v1().map_err(CheckpointError::Receipts)?;
     let state_len = (state.len() as u32).to_le_bytes();
     let checksum = crc32(&[MAGIC_V2, &state_len, state, &encoded]).to_le_bytes();
-    stage_and_publish(path, publication, |file, temporary| {
-        file.write_all(MAGIC_V2)?;
-        file.write_all(&state_len)?;
-        after_header(temporary)?;
-        file.write_all(state)?;
-        file.write_all(&encoded)?;
-        file.write_all(&checksum)
-    })
+    stage_and_publish(
+        path,
+        publication,
+        |file, temporary| {
+            file.write_all(MAGIC_V2)?;
+            file.write_all(&state_len)?;
+            stage_observer(temporary, StagePhase::HeaderWritten)?;
+            file.write_all(state)?;
+            file.write_all(&encoded)?;
+            file.write_all(&checksum)
+        },
+        |temporary| stage_observer(temporary, StagePhase::Synced),
+    )
 }
 
 fn stage_and_publish(
     path: &Path,
     publication: Publication,
     write: impl FnOnce(&mut File, &Path) -> io::Result<()>,
+    after_sync: impl FnOnce(&Path) -> io::Result<()>,
 ) -> Result<(), CheckpointError> {
     let destination = path.file_name().ok_or(CheckpointError::InvalidPath)?;
     let parent = path.parent().ok_or(CheckpointError::InvalidPath)?;
     let (temporary, mut file) = temporary_file(parent, destination)?;
     let staged = write(&mut file, &temporary).and_then(|()| file.sync_all());
     drop(file);
-    let result = staged.and_then(|()| match publication {
-        Publication::Replace => rename(&temporary, path),
-        Publication::Create => hard_link(&temporary, path),
-    });
+    let result = staged
+        .and_then(|()| after_sync(&temporary))
+        .and_then(|()| match publication {
+            Publication::Replace => rename(&temporary, path),
+            Publication::Create => hard_link(&temporary, path),
+        });
     if result.is_err() || matches!(publication, Publication::Create) {
         // After a successful link, failure to remove the staging alias is
         // not an initialization error: the complete destination already exists.
@@ -277,6 +291,42 @@ fn decode(buffer: &[u8]) -> Result<CommandCheckpoint, CheckpointError> {
     })
 }
 
+fn ordinary_name(path: &Path) -> Result<(), CheckpointError> {
+    let name = path.file_name().ok_or(CheckpointError::InvalidPath)?;
+    let bytes = name.as_encoded_bytes();
+    let prefix = b".simumonde-stage-";
+    if bytes
+        .get(..prefix.len())
+        .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+    {
+        return Err(CheckpointError::InvalidPath);
+    }
+    Ok(())
+}
+
+pub(crate) fn read_published_v2(
+    source: &Path,
+) -> Result<(Vec<u8>, CommandCheckpoint), CheckpointError> {
+    ordinary_name(source)?;
+    // The operator identifies the authoritative destination in a private,
+    // quiescent directory. Never follow a final-component symlink or read
+    // a known staging name. This is not provenance checking of arbitrary copies.
+    let metadata = std::fs::symlink_metadata(source)?;
+    if !metadata.is_file() {
+        return Err(CheckpointError::InvalidPath);
+    }
+    let file = File::open(source)?;
+    if !file.metadata()?.is_file() {
+        return Err(CheckpointError::InvalidPath);
+    }
+    let bytes = read_bytes(file)?;
+    if !bytes.starts_with(MAGIC_V2) {
+        return Err(CheckpointError::Malformed);
+    }
+    let checkpoint = decode(&bytes)?;
+    Ok((bytes, checkpoint))
+}
+
 // Use the original immutable bytes for both validation and publication.
 pub(crate) fn backup_validated<E>(
     source: &Path,
@@ -286,40 +336,16 @@ pub(crate) fn backup_validated<E>(
 where
     E: From<CheckpointError>,
 {
-    fn ordinary_name(path: &Path) -> Result<(), CheckpointError> {
-        let name = path.file_name().ok_or(CheckpointError::InvalidPath)?;
-        let bytes = name.as_encoded_bytes();
-        let prefix = b".simumonde-stage-";
-        if bytes
-            .get(..prefix.len())
-            .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
-        {
-            return Err(CheckpointError::InvalidPath);
-        }
-        Ok(())
-    }
-    ordinary_name(source)?;
     ordinary_name(destination)?;
-    // The operator identifies the authoritative destination in a private,
-    // quiescent directory. Never follow a final-component symlink or copy
-    // a known staging name. This is not provenance checking of arbitrary copies.
-    let metadata = std::fs::symlink_metadata(source).map_err(CheckpointError::Io)?;
-    if !metadata.is_file() {
-        return Err(CheckpointError::InvalidPath.into());
-    }
-    let file = File::open(source).map_err(CheckpointError::Io)?;
-    if !file.metadata().map_err(CheckpointError::Io)?.is_file() {
-        return Err(CheckpointError::InvalidPath.into());
-    }
-    let bytes = read_bytes(file)?;
-    if !bytes.starts_with(MAGIC_V2) {
-        return Err(CheckpointError::Malformed.into());
-    }
-    validate(&decode(&bytes)?)?;
+    let (bytes, checkpoint) = read_published_v2(source)?;
+    validate(&checkpoint)?;
     let destination = std::path::absolute(destination).map_err(CheckpointError::Io)?;
-    stage_and_publish(&destination, Publication::Create, |file, _| {
-        file.write_all(&bytes)
-    })?;
+    stage_and_publish(
+        &destination,
+        Publication::Create,
+        |file, _| file.write_all(&bytes),
+        |_| Ok(()),
+    )?;
     Ok(())
 }
 
@@ -416,6 +442,7 @@ mod recovery_tests {
     use std::process::{Child, Command};
     use std::time::{Duration, Instant};
 
+    const CHILD_PHASE: &str = "SIMUMONDE_INTERRUPT_CHECKPOINT_TEST_PHASE";
     const CHILD_DIR: &str = "SIMUMONDE_INTERRUPT_CHECKPOINT_TEST_DIR";
 
     #[test]
@@ -423,12 +450,21 @@ mod recovery_tests {
         let Some(dir) = std::env::var_os(CHILD_DIR).map(PathBuf::from) else {
             return;
         };
+        let phase = if std::env::var_os(CHILD_PHASE).is_some() {
+            StagePhase::Synced
+        } else {
+            StagePhase::HeaderWritten
+        };
+        let next = load(&dir.join("next")).unwrap();
         publish_with(
             &dir.join("committed"),
-            b"the next intended simulation state",
-            &CommandReceipts::default(),
+            &next.state,
+            &next.receipts,
             Publication::Replace,
-            |stage| {
+            |stage, observed| {
+                if phase != observed {
+                    return Ok(());
+                }
                 std::fs::write(
                     dir.join("ready-tmp"),
                     stage.file_name().unwrap().as_encoded_bytes(),
@@ -459,6 +495,15 @@ mod recovery_tests {
 
     #[test]
     fn killed_writer_leaves_only_the_previous_target_authoritative() {
+        assert_interruption(false);
+    }
+
+    #[test]
+    fn killed_writer_cannot_publish_a_synced_next_clock() {
+        assert_interruption(true);
+    }
+
+    fn assert_interruption(synced: bool) {
         let dir = TempDir(std::env::temp_dir().join(format!(
             "simumonde-interrupted-checkpoint-{}-{}",
             std::process::id(),
@@ -472,14 +517,21 @@ mod recovery_tests {
         clock.advance("interrupted-backup-0001", 250.0).unwrap();
         let old_state = load(&committed).unwrap().state;
         let previous = std::fs::read(&committed).unwrap();
-
-        let mut writer = ChildGuard(
-            Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "command_checkpoint::recovery_tests::child_write"])
-                .env(CHILD_DIR, &dir.0)
-                .spawn()
-                .unwrap(),
-        );
+        let next = dir.0.join("next");
+        PersistentClock::backup(&committed, &next).unwrap();
+        PersistentClock::open(&next)
+            .unwrap()
+            .advance("interrupted-backup-0002", 600.0)
+            .unwrap();
+        let next_bytes = std::fs::read(&next).unwrap();
+        let mut child = Command::new(std::env::current_exe().unwrap());
+        child
+            .args(["--exact", "command_checkpoint::recovery_tests::child_write"])
+            .env(CHILD_DIR, &dir.0);
+        if synced {
+            child.env(CHILD_PHASE, "after-sync");
+        }
+        let mut writer = ChildGuard(child.spawn().unwrap());
         let until = Instant::now() + Duration::from_secs(10);
         let stage = loop {
             if let Ok(name) = std::fs::read_to_string(dir.0.join("ready"))
@@ -497,19 +549,37 @@ mod recovery_tests {
         writer.0.kill().unwrap();
         assert!(!writer.0.wait().unwrap().success());
         let unfinished = std::fs::read(&stage).unwrap();
-        assert_eq!(unfinished.len(), 12);
-        assert!(unfinished.starts_with(MAGIC_V2));
+        if synced {
+            assert_eq!(unfinished, next_bytes);
+        } else {
+            assert_eq!(unfinished, next_bytes[..12]);
+        }
+        assert!(PersistentClock::compare(&committed, &stage).is_err());
         assert_eq!(
             inspect_recovery(&committed, &stage).unwrap(),
             RecoveryInspection {
                 committed: RecoveryFile::ValidEnvelope,
-                staging: RecoveryFile::InvalidEnvelope,
+                staging: if synced {
+                    RecoveryFile::ValidEnvelope
+                } else {
+                    RecoveryFile::InvalidEnvelope
+                },
             }
         );
         assert_eq!(load(&committed).unwrap().state, old_state);
         let backup = dir.0.join("clock.backup");
         PersistentClock::backup(&committed, &backup).unwrap();
         assert_eq!(std::fs::read(&backup).unwrap(), previous);
+        assert!(
+            PersistentClock::compare(&committed, &backup)
+                .unwrap()
+                .exact_bytes
+        );
+        assert!(
+            !PersistentClock::compare(&committed, &next)
+                .unwrap()
+                .exact_bytes
+        );
         let mut reopened = PersistentClock::open(&backup).unwrap();
         assert!(matches!(
             reopened.advance("interrupted-backup-0001", 250.0).unwrap(),

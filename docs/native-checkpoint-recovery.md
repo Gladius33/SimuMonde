@@ -38,3 +38,19 @@ clock continuation. The source and existing outputs are never overwritten.
 Source symlinks, invalid data, unchecked V1 files and reserved staging names
 are refused. This does not authenticate provenance of bytes renamed outside
 the application and is not qualified for loss of power.
+
+## Compare two verified, published clocks
+
+```sh
+simumonde-clock compare clock.chk clock-backup.chk
+```
+
+This read-only command verifies both inputs under the backup rules. It reports
+exact byte equality, equality of encoded clock state, tick counters, and the
+counts of matching, conflicting and unique receipt keys (without displaying
+keys, digests or results). Two copies at the same tick and with the same
+state can disagree on what a receipt key represents. Neither matching state
+nor a subset of receipts proves lineage: old receipts can be evicted, and
+two clocks can advance independently. A higher tick does not make a file
+authoritative. Named stages are never accepted, even when fully written and
+synced before an interrupted rename. No path is modified or chosen for you.

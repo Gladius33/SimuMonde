@@ -246,10 +246,21 @@ mod tests {
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap()
                 .as_nanos();
-            let dir =
-                std::env::temp_dir().join(format!("simumonde-home-job-{}-{t}", std::process::id()));
-            std::fs::create_dir(&dir).unwrap();
-            Self(dir)
+            use std::sync::atomic::{AtomicU64, Ordering};
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            for _ in 0..128 {
+                let serial = NEXT.fetch_add(1, Ordering::Relaxed);
+                let dir = std::env::temp_dir().join(format!(
+                    "simumonde-home-job-{}-{t}-{serial}",
+                    std::process::id()
+                ));
+                match std::fs::create_dir(&dir) {
+                    Ok(()) => return Self(dir),
+                    Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {}
+                    Err(err) => panic!("cannot create test directory: {err}"),
+                }
+            }
+            panic!("could not allocate a unique test directory")
         }
     }
 
@@ -257,6 +268,24 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn concurrent_home_tests_reserve_distinct_directories() {
+        let start = std::sync::Arc::new(std::sync::Barrier::new(8));
+        let children: Vec<_> = (0..8)
+            .map(|_| {
+                let start = start.clone();
+                std::thread::spawn(move || {
+                    start.wait();
+                    TempDir::new()
+                })
+            })
+            .collect();
+        let dirs: Vec<_> = children.into_iter().map(|t| t.join().unwrap()).collect();
+        let paths: std::collections::BTreeSet<_> = dirs.iter().map(|dir| &dir.0).collect();
+        assert_eq!(paths.len(), dirs.len());
+        assert!(paths.iter().all(|path| path.is_dir()));
     }
 
     fn observe(world: &MobilityWorld, success: bool) -> [f64; 13] {

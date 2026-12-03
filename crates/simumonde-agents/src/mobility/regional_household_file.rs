@@ -40,6 +40,35 @@ impl From<command_checkpoint::CheckpointError> for RegionalHouseholdFileError {
     }
 }
 
+/// Aggregate view of one verified joined owner. No resident values or IDs.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RegionalTownRevision {
+    pub tick: u64,
+    pub time: f64,
+    pub paused: bool,
+    pub regional_period: u64,
+    pub admission_requests: usize,
+    pub food_requests: usize,
+    pub wallet_total: u64,
+    pub public_ledger_sequence: u64,
+}
+
+/// Changes between two equally validated snapshots, not a choice of authority.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RegionalTownComparison {
+    pub exact_bytes: bool,
+    pub left: RegionalTownRevision,
+    pub right: RegionalTownRevision,
+    pub navigation_changed: bool,
+    pub roads_changed: bool,
+    pub admission_changed: bool,
+    pub food_queue_changed: bool,
+    pub wallets_changed: bool,
+    pub work_credits_changed: bool,
+    pub regional_accounts_changed: bool,
+    pub wage_claims_changed: bool,
+}
+
 impl RegionalHouseholdLink {
     /// Save a single joined Central or East owner. Only the regional state carries
     /// wallets, balances and roster; the associated resident payload carries
@@ -184,6 +213,100 @@ impl RegionalHouseholdLink {
     ) -> Result<(), RegionalHouseholdFileError> {
         command_checkpoint::backup_validated(source, destination, |data| {
             Self::open_checkpoint(&mut receiver, data, outlet_building, expected_branch).map(drop)
+        })
+    }
+
+    /// Validate two published V2 checkpoints using the same ordered receiving
+    /// roster, layout, branch and outlet, then compare without writing either.
+    /// The caller identifies the published files; equality and deltas do not
+    /// prove lineage, and this never promotes a staging name.
+    pub fn compare_files_for_branch(
+        mut receiver: MobilityWorld,
+        left: &Path,
+        right: &Path,
+        outlet_building: usize,
+        expected_branch: MarketBranch,
+    ) -> Result<RegionalTownComparison, RegionalHouseholdFileError> {
+        let (left_bytes, checkpoint) = command_checkpoint::read_published_v2(left)?;
+        let left =
+            Self::open_checkpoint(&mut receiver, &checkpoint, outlet_building, expected_branch)?;
+        drop(checkpoint);
+        let left_nav = receiver.navigation_checkpoint();
+        let left_work = receiver.mobility.population().work_seconds().to_vec();
+        let left_economy = left.economy();
+
+        let (right_bytes, checkpoint) = command_checkpoint::read_published_v2(right)?;
+        let right =
+            Self::open_checkpoint(&mut receiver, &checkpoint, outlet_building, expected_branch)?;
+        drop(checkpoint);
+        let right_nav = receiver.navigation_checkpoint();
+        let right_economy = right.economy();
+        let revision =
+            |nav: &super::super::NavigationCheckpoint,
+             link: &Self,
+             economy: &RegionalEssentialCheckpoint| RegionalTownRevision {
+                tick: nav.tick,
+                time: nav.time,
+                paused: nav.paused,
+                regional_period: economy.market.state.clock.last_period(),
+                admission_requests: nav
+                    .infrastructure
+                    .1
+                    .queues
+                    .iter()
+                    .map(|(_, rows)| rows.len())
+                    .sum(),
+                food_requests: link.queue.waiting().len(),
+                wallet_total: economy
+                    .market
+                    .state
+                    .wallets
+                    .iter()
+                    .map(|&wallet| u64::from(wallet))
+                    .sum(),
+                public_ledger_sequence: economy.public.ledger_seq,
+            };
+
+        Ok(RegionalTownComparison {
+            exact_bytes: left_bytes == right_bytes,
+            left: revision(&left_nav, &left, &left_economy),
+            right: revision(&right_nav, &right, &right_economy),
+            navigation_changed: left_nav.observer != right_nav.observer
+                || left_nav.agents.iter().zip(&right_nav.agents).any(|(l, r)| {
+                    (
+                        l.position,
+                        l.goal,
+                        l.moving,
+                        l.route_count,
+                        l.route_cursor,
+                        l.route_nodes.get(..usize::from(l.route_count)),
+                    ) != (
+                        r.position,
+                        r.goal,
+                        r.moving,
+                        r.route_count,
+                        r.route_cursor,
+                        r.route_nodes.get(..usize::from(r.route_count)),
+                    )
+                }),
+            roads_changed: left_nav.infrastructure.0 != right_nav.infrastructure.0,
+            admission_changed: left_nav.infrastructure.1 != right_nav.infrastructure.1,
+            food_queue_changed: left.queue.waiting() != right.queue.waiting(),
+            wallets_changed: left_economy.market.state.wallets
+                != right_economy.market.state.wallets,
+            work_credits_changed: left_work != receiver.mobility.population().work_seconds()
+                || left_economy.market.state.credits != right_economy.market.state.credits
+                || left_economy.market.state.remainders != right_economy.market.state.remainders,
+            regional_accounts_changed: left_economy.public != right_economy.public
+                || left_economy.supply.farm != right_economy.supply.farm
+                || left_economy.supply.market != right_economy.supply.market
+                || left_economy.last_posting != right_economy.last_posting
+                || left_economy.farm != right_economy.farm
+                || left_economy.clinic != right_economy.clinic
+                || left_economy.market.state.debtor != right_economy.market.state.debtor
+                || left_economy.essential != right_economy.essential
+                || left.food_budget() != right.food_budget(),
+            wage_claims_changed: left_economy.market.claims != right_economy.market.claims,
         })
     }
 

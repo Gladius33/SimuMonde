@@ -57,8 +57,8 @@ mod regional_economy;
 pub use regional_economy::{
     MAX_REGIONAL_SCENARIO_RESIDENTS, RegionalHouseholdError, RegionalHouseholdFileError,
     RegionalHouseholdLink, RegionalHouseholdScenario, RegionalHouseholdScenarioError,
-    RegionalHouseholdTick, RegionalHouseholdWorkTick, RegionalTwoMarketRetail,
-    RegionalTwoMarketRetailTick,
+    RegionalHouseholdTick, RegionalHouseholdWorkTick, RegionalTownComparison, RegionalTownRevision,
+    RegionalTwoMarketRetail, RegionalTwoMarketRetailTick,
 };
 
 #[cfg(all(feature = "social", feature = "behavior"))]

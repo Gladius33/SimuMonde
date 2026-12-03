@@ -11,7 +11,10 @@ use simumonde_agents::{
         },
         regional_supply::RegionalSupplyCheckpoint,
     },
-    mobility::{DecisionFrame, HouseholdFoodService, MobilityWorld, RegionalHouseholdLink},
+    mobility::{
+        DecisionFrame, HouseholdFoodService, MobilityWorld, RegionalHouseholdLink,
+        RegionalTownRevision,
+    },
     occupancy::Rectangle,
     road::{RoadClosureEdit, RoadNetwork},
     wage::{
@@ -24,7 +27,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
+const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town compare <published-left> <published-right>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
 const CENTRAL: Place = Place {
     x: 830.0,
     y: 850.0,
@@ -370,6 +373,23 @@ fn emit(
     ).and_then(|()| output.flush()).map_err(fail)
 }
 
+fn revision_json(r: RegionalTownRevision) -> String {
+    format!(
+        concat!(
+            r#"{{"tick":{},"time":{},"paused":{},"regional_period":{},"admission_requests":{},"#,
+            r#""food_requests":{},"wallet_total":{},"public_ledger_sequence":{}}}"#,
+        ),
+        r.tick,
+        r.time,
+        r.paused,
+        r.regional_period,
+        r.admission_requests,
+        r.food_requests,
+        r.wallet_total,
+        r.public_ledger_sequence,
+    )
+}
+
 fn unsigned(value: &OsStr) -> Option<u8> {
     let value = value.to_str()?;
     if value.is_empty() || value.len() > 3 || !value.bytes().all(|b| b.is_ascii_digit()) {
@@ -416,6 +436,35 @@ pub fn run() -> Result<(), String> {
         [command, file] if command == "status" => {
             let (world, link) = open(Path::new(file), layout)?;
             emit(&world, &link, Effects::default(), layout)
+        }
+        [command, left, right] if command == "compare" => {
+            let comparison = RegionalHouseholdLink::compare_files_for_branch(
+                layout.receiving_world()?,
+                Path::new(left),
+                Path::new(right),
+                0,
+                MarketBranch::Central,
+            )
+            .map_err(fail)?;
+            println!(
+                concat!(
+                    r#"{{"scope":"native-central-regional-town","exact_bytes":{},"left":{},"right":{},"#,
+                    r#""navigation_changed":{},"roads_changed":{},"admission_changed":{},"food_queue_changed":{},"#,
+                    r#""wallets_changed":{},"work_credits_changed":{},"regional_accounts_changed":{},"wage_claims_changed":{}}}"#,
+                ),
+                comparison.exact_bytes,
+                revision_json(comparison.left),
+                revision_json(comparison.right),
+                comparison.navigation_changed,
+                comparison.roads_changed,
+                comparison.admission_changed,
+                comparison.food_queue_changed,
+                comparison.wallets_changed,
+                comparison.work_credits_changed,
+                comparison.regional_accounts_changed,
+                comparison.wage_claims_changed,
+            );
+            Ok(())
         }
         [command, source, target] if command == "backup" => {
             RegionalHouseholdLink::backup_file_for_branch(

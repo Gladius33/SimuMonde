@@ -23,7 +23,7 @@ pub use two_market_retail::{RegionalTwoMarketRetail, RegionalTwoMarketRetailTick
 
 #[path = "regional_household_file.rs"]
 mod file;
-pub use file::RegionalHouseholdFileError;
+pub use file::{RegionalHouseholdFileError, RegionalTownComparison, RegionalTownRevision};
 
 #[path = "regional_household_work.rs"]
 mod farm_work;

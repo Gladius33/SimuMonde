@@ -8,6 +8,10 @@ use crate::wage::{
 };
 use crate::work::WorkError;
 
+#[path = "town_payroll_file.rs"]
+mod file;
+pub use file::HouseholdTownPayrollFileError;
+
 /// The debt owner and two outlet owners for a household town tick. Outlet
 /// employer accounts are not accepted as external debtors: their cash already
 /// belongs to the corresponding FoodMarket, and this slice does not unify it.
@@ -204,6 +208,29 @@ mod tests {
         }
     }
 
+    struct TempDir(std::path::PathBuf);
+
+    impl TempDir {
+        fn new() -> Self {
+            let time = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-town-payroll-{}-{time}",
+                std::process::id()
+            ));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
     #[test]
     fn late_invalid_queue_rolls_back_payroll_then_real_partner_wage_funds_market_trip() {
         let buildings = [
@@ -285,10 +312,83 @@ mod tests {
         assert_eq!(a.debtors, before.0);
         world.set_paused(false);
 
+        use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+        let temp = TempDir::new();
+        let path = temp.0.join("town-payroll.bin");
+        let bad = temp.0.join("bad.bin");
+        world
+            .save_household_town_payroll_file(&path, &workplaces, &a.funding())
+            .unwrap();
+        let mut raw = command_checkpoint::load(&path).unwrap().state;
+        let nested_len = u32::from_le_bytes(raw[8..12].try_into().unwrap()) as usize;
+        assert_eq!(raw.len() - 17 - nested_len, 2 * 30 + 2 * 13);
+        let mut resumed = MobilityWorld::new(2, 327, RoadNetwork::default(), &buildings).unwrap();
+        let mut resumed_accounts = Accounts::new();
+        resumed_accounts.claims.clear();
+        resumed_accounts.debtors.swap(0, 1);
+        let initial_wallet = resumed.mobility.population().wallet().to_vec();
+        let initial_debtors = resumed_accounts.debtors;
+        let len = raw.len();
+        // Keep the framing and CRC valid, corrupt only the late debt amount.
+        raw[len - 8..].copy_from_slice(&0_u64.to_le_bytes());
+        command_checkpoint::save(&bad, &raw, &CommandReceipts::default()).unwrap();
+        assert!(matches!(
+            resumed.recover_household_town_payroll_file(&bad, resumed_accounts.funding()),
+            Err(HouseholdTownPayrollFileError::Payroll)
+        ));
+        assert_eq!(resumed.tick(), 0);
+        assert_eq!(resumed.mobility.population().wallet(), initial_wallet);
+        assert_eq!(resumed_accounts.debtors, initial_debtors);
+        assert!(resumed_accounts.claims.snapshot().next().is_none());
+        assert_eq!(
+            (
+                resumed_accounts.central,
+                resumed_accounts.east,
+                resumed_accounts.aid
+            ),
+            (before.1, before.2, before.3)
+        );
+
+        let bindings = resumed
+            .recover_household_town_payroll_file(&path, resumed_accounts.funding())
+            .unwrap();
+        assert_eq!(bindings, workplaces);
+        assert_eq!(resumed_accounts.debtors, a.debtors);
+        assert_eq!(resumed_accounts.claims.claim(Firm::Farm, 1), Some(2));
+        assert_eq!(resumed_accounts.claims.claim(Firm::Clinic, 1), Some(1));
+        assert_eq!(resumed.mobility.population().wallet(), [0, 0]);
+
         for step in 1..=11 {
             let result = world
                 .step_household_town_with_payroll(0.2, 1.0, &frames, &workplaces, a.funding())
                 .unwrap();
+            let resumed_result = resumed
+                .step_household_town_with_payroll(
+                    0.2,
+                    1.0,
+                    &frames,
+                    &bindings,
+                    resumed_accounts.funding(),
+                )
+                .unwrap();
+            assert_eq!(resumed_result, result);
+            assert_eq!(resumed_accounts.debtors, a.debtors);
+            assert_eq!(
+                (
+                    resumed_accounts.central,
+                    resumed_accounts.east,
+                    resumed_accounts.aid
+                ),
+                (a.central, a.east, a.aid)
+            );
+            assert_eq!(
+                resumed.mobility.population().wallet(),
+                world.mobility.population().wallet()
+            );
+            assert_eq!(
+                resumed.mobility.population().x(),
+                world.mobility.population().x()
+            );
             let p = world.mobility.population();
             if step == 1 {
                 assert_eq!(result.wages, [2, 1]);

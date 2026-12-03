@@ -76,7 +76,7 @@ fn size(nested: usize, workplaces: usize) -> Result<usize, HouseholdTownFileErro
         .ok_or(HouseholdTownFileError::TooLarge)
 }
 
-fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, HouseholdTownFileError> {
+pub(super) fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, HouseholdTownFileError> {
     size(0, saved.workplaces.len())?;
     let nested =
         two_market_file::encode(&saved.markets).map_err(HouseholdTownFileError::Markets)?;
@@ -100,7 +100,7 @@ fn encode(saved: &HouseholdTownCheckpoint) -> Result<Vec<u8>, HouseholdTownFileE
     Ok(out)
 }
 
-fn decode(
+pub(super) fn decode(
     data: &[u8],
     places: usize,
     population: usize,

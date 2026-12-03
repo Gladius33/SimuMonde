@@ -1,5 +1,8 @@
 //! Strict projection transport behind scripts/import-legacy-economy.py.
 #[cfg(feature = "economy")]
+#[path = "support/legacy_east_continuation.rs"]
+mod east;
+#[cfg(feature = "economy")]
 fn main() -> std::process::ExitCode {
     if let Err(error) = importer::run() {
         eprintln!("legacy economy import: {error}");
@@ -27,20 +30,21 @@ mod importer {
     use std::io::{self, Read, Write};
 
     const MAGIC: &[u8; 8] = b"SMEV3P01";
-    const MAX_FRAME: usize = MAGIC.len() + 13 * 8 + 1 + 3 * 8 + 8 + MAX_AGENTS * (4 * 16 + 8);
+    pub(super) const MAX_FRAME: usize =
+        MAGIC.len() + 13 * 8 + 1 + 3 * 8 + 8 + MAX_AGENTS * (4 * 16 + 8);
     const INVALID: &str = "invalid v3 projection framing";
     type Decode<T> = Result<T, &'static str>;
 
-    fn read<const N: usize>(data: &mut &[u8]) -> Decode<[u8; N]> {
+    pub(super) fn read<const N: usize>(data: &mut &[u8]) -> Decode<[u8; N]> {
         let (field, tail) = data.split_first_chunk().ok_or(INVALID)?;
         *data = tail;
         Ok(*field)
     }
-    fn number(data: &mut &[u8]) -> Decode<u64> {
+    pub(super) fn number(data: &mut &[u8]) -> Decode<u64> {
         Ok(u64::from_le_bytes(read(data)?))
     }
 
-    fn decode(mut data: &[u8]) -> Decode<ImportedLegacyEconomy> {
+    pub(super) fn decode(mut data: &[u8]) -> Decode<ImportedLegacyEconomy> {
         data = data.strip_prefix(MAGIC).ok_or(INVALID)?;
         let v = u32::try_from(number(&mut data)?).map_err(|_| INVALID)?;
         let capacity = usize::try_from(number(&mut data)?).map_err(|_| INVALID)?;
@@ -108,22 +112,28 @@ mod importer {
     }
 
     pub fn run() -> Result<(), Box<dyn std::error::Error>> {
-        if std::env::args_os().len() != 1 {
-            return Err("this engine expects projection bytes on stdin; use scripts/import-legacy-economy.py for JSON".into());
+        let args: Vec<_> = std::env::args_os().skip(1).collect();
+        if !args.is_empty() {
+            return super::east::run(&args);
         }
-        let mut bytes = Vec::new();
-        io::stdin()
-            .lock()
-            .take((MAX_FRAME + 1) as u64)
-            .read_to_end(&mut bytes)?;
-        if bytes.len() > MAX_FRAME {
-            return Err("projection exceeds permitted capacity".into());
-        }
+        let bytes = stdin_bytes(MAX_FRAME)?;
         let state = decode(&bytes)?;
         let mut out = io::BufWriter::new(io::stdout().lock());
         emit(&state, &mut out)?;
         out.flush()?;
         Ok(())
+    }
+
+    pub(super) fn stdin_bytes(limit: usize) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+        let mut bytes = Vec::new();
+        io::stdin()
+            .lock()
+            .take((limit + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() > limit {
+            return Err("projection exceeds permitted capacity".into());
+        }
+        Ok(bytes)
     }
 
     fn market(out: &mut impl Write, value: ImportedLegacyMarket) -> io::Result<()> {

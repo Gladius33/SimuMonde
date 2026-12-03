@@ -1,4 +1,5 @@
 //! Earmarked simulated funding for essential employers' booked arrears.
+mod checkpoint;
 use super::{FiscalLedger, FoodError, MAX_ACCOUNT_VALUE};
 use crate::wage::{
     Firm,

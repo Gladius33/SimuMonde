@@ -1,0 +1,3 @@
+case	route	wages	quantity	food	price	farm_stock	market_cash	farm_cash	blocked_periods	ledger_seq	cash_delta	central_payroll_reserve	former_worker_wallet
+closed	-	4	0	10	4	50	36	0	1	1	0	6	106
+opened	10,1,6	0	30	40	3	20	6	30	1	2	0	6	106

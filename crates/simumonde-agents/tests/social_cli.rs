@@ -594,3 +594,113 @@ fn malformed_or_wrong_population_schedule_is_rejected_before_publication() {
         ok(scoped_advance(&path, "1", "1"));
     }
 }
+
+fn migrate(source: &Path, destination: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("migrate-v01-social")
+        .arg(source)
+        .arg(destination)
+        .output()
+        .unwrap()
+}
+
+const TWO_OLD_ROWS: &str = "1\t130\t100\t150\t100\t1\n2\t154\t100\t154\t100\t0\n";
+const TWO_OLD_HEADER: &str = "SM-SOCIAL-SEED-V01\n91\t7\t79152\t100\t100\n";
+
+#[test]
+fn legacy_social_seed_migrates_archived_defaults_then_makes_real_native_decisions() {
+    use simumonde_agents::mobility::{MobilityWorld, Weather};
+    let fixture = include_str!("../../../fixtures/household-v01-seed-migration-v0.4.126.tsv");
+    let temp = Scratch::new();
+    for (count, seed) in [("2", 91), ("4", 77)] {
+        let source = temp.0.join(format!("{count}.txt"));
+        let dest = temp.0.join(format!("{count}.bin"));
+        let mut projection =
+            format!("SM-SOCIAL-SEED-V01\n{seed}\t7\t79152\t100\t100\n{TWO_OLD_ROWS}");
+        if count == "4" {
+            projection.push_str("3\t184\t100\t200\t100\t1\n4\t212\t100\t212\t100\t0\n");
+        }
+        fs::write(&source, &projection).unwrap();
+        let initial = ok(migrate(&source, &dest));
+        let initial_saved = fs::read(&dest).unwrap();
+        assert_eq!(fs::read_to_string(&source).unwrap(), projection);
+        assert!(!migrate(&source, &dest).status.success());
+        assert_eq!(fs::read(&dest).unwrap(), initial_saved);
+        let world = MobilityWorld::open_independent_household_visit_file(&dest).unwrap();
+        let saved = world.household_visit_checkpoint();
+        assert_eq!(saved.weather, Weather::Clear);
+        assert!(!saved.navigation.paused);
+        assert_eq!(saved.navigation.observer, [100.0; 2]);
+        for (index, row) in saved.navigation.agents.iter().enumerate() {
+            assert_eq!(row.moving, index % 2 == 0);
+            assert_eq!(row.last_update, 79_152.0);
+            assert_eq!((row.route_count, row.route_cursor), (0, 0));
+        }
+
+        let mut rows = fixture.lines().skip(1).filter_map(|line| {
+            let (n, data) = line.split_once('\t')?;
+            (n == count).then_some(data)
+        });
+        for k in 0..3 {
+            let output = if k == 0 {
+                initial.clone()
+            } else {
+                ok(command("advance", &dest, Some("1")))
+            };
+            assert_eq!(ok(command("status", &dest, None)), output);
+            let homes = observed(&ok(command("homes", &dest, None)));
+            let actual = observed(&output);
+            assert_eq!(actual.len(), count.parse::<usize>().unwrap());
+            for (row, home) in actual.into_iter().zip(homes) {
+                let expected: Vec<f64> = rows
+                    .next()
+                    .unwrap()
+                    .split('\t')
+                    .map(|col| col.parse().unwrap())
+                    .collect();
+                assert_eq!(&row[..5], &expected[..5], "{count} {k}");
+                assert_eq!(&row[9..], &expected[9..13], "{count} {k}");
+                for (value, wanted) in row[5..9]
+                    .iter()
+                    .chain(&home[1..])
+                    .zip(expected[5..9].iter().chain(&expected[13..]))
+                {
+                    assert_eq!(*value as f32, *wanted as f32, "{count} {k}");
+                }
+            }
+        }
+        assert!(rows.next().is_none());
+    }
+}
+
+#[test]
+fn legacy_social_projection_rejects_whole_saves_incompatible_values_and_alias_output() {
+    let temp = Scratch::new();
+    let source = temp.0.join("old.txt");
+    let output = temp.0.join("new.bin");
+    let valid = format!("{TWO_OLD_HEADER}{TWO_OLD_ROWS}");
+    for data in [
+        "{\"v\":1,\"capacity\":2}".into(),
+        valid.replace("2\t154", "1\t154"),
+        valid.replace("2\t154", "3\t154"),
+        valid.replace("130", "NaN"),
+        valid.replace("130", "2400.00001"),
+        valid.replace("91\t7", "0\t7"),
+        valid.replace("91\t7", "91\t9007199254740992"),
+        valid.replace("91\t7", "91\t7\textra"),
+        format!("{valid}\n"),
+        format!("{valid}householdTrust\t61\n"),
+        "x".repeat(2049),
+    ] {
+        fs::write(&source, &data).unwrap();
+        let failed = migrate(&source, &output);
+        assert!(!failed.status.success(), "accepted invalid projection");
+        assert!(failed.stdout.is_empty());
+        assert!(!output.exists());
+        assert_eq!(fs::read_to_string(&source).unwrap(), data);
+    }
+    fs::write(&source, &valid).unwrap();
+    assert!(!migrate(&source, &source).status.success());
+    assert_eq!(fs::read_to_string(&source).unwrap(), valid);
+    ok(migrate(&source, &output));
+}

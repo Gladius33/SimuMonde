@@ -20,6 +20,10 @@ fn main() -> std::process::ExitCode {
 }
 
 #[cfg(not(any(feature = "economy", feature = "physiology")))]
+#[path = "support/legacy_social_seed.rs"]
+mod legacy_social_seed;
+
+#[cfg(not(any(feature = "economy", feature = "physiology")))]
 mod reduced {
     use simumonde_agents::{
         decision::{Activity, JourneyStatus, Place},
@@ -29,7 +33,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|four|nightfall\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID";
+        Usage:\n  simumonde-social init FILE meeting|absent|four|nightfall\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -64,6 +68,13 @@ mod reduced {
                 }
                 world
                     .create_household_visit_file(Path::new(file))
+                    .map_err(fail)?;
+                world
+            }
+            (Some("migrate-v01-social"), [source, destination]) => {
+                let world = super::legacy_social_seed::read_social_seed(Path::new(source))?;
+                world
+                    .create_household_visit_file(Path::new(destination))
                     .map_err(fail)?;
                 world
             }

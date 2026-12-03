@@ -202,3 +202,42 @@ temporarily held for the omitted step to isolate that participation policy.
 That is an archive test control, not a legacy command or a whole-world
 policy. The scoped profile still excludes employment, service, and health
 priorities.
+
+## Seed the reduced profile with v0.1 social defaults
+
+`migrate-v01-social PROJECTION NEW_FILE` accepts a deliberately narrow
+UTF-8, tab-separated projection, not an archived JSON World or a general
+save importer. You must build the projection explicitly. Do not use it as
+a replacement for a complete historical save. It rejects extra fields and
+unknown formats, never edits the input, and requires a fresh native output.
+
+Example projection (fields are separated by literal tabs):
+
+```text
+SM-SOCIAL-SEED-V01
+91	7	79152	100	100
+1	130	100	150	100	1
+2	154	100	154	100	0
+```
+
+The second line is seed, tick, simulated seconds, and observer x/y.
+Exactly 2 or 4 subsequent rows contain consecutive stable resident IDs,
+position x/y, current goal x/y, and a 0/1 movement flag. The projection
+represents only saves whose social state, household trust, weather, and
+route state are absent. It does not carry economy, jobs, other needs,
+services, mods, histories, or simulation speed. No such input is accepted
+or silently consumed. The profile keeps its own fixed stepping rate.
+
+The native checkpoint preserves those projected columns, initializes
+homes and social meters from the saved seed using the historical constructor
+draw order, and resumes from that seed rather than the constructor's advanced
+RNG. Bond defaults to 60; activity and social progress start at zero;
+update and decision deadlines equal the saved simulated time. It starts
+unpaused in clear weather. The original archive's omitted speed is 1×;
+that speed is verified separately, then the native test comparison
+explicitly selects 8× in the archive to match the demo.
+
+`fixtures/household-v01-seed-migration-v0.4.126.tsv` compares the actual
+v0.1 deserializer and later real home choices at 22:00, for two and four
+residents with different seeds. This is scoped evidence for historical case
+51, not general v0.1 World migration.

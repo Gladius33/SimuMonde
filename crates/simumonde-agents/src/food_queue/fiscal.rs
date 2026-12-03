@@ -53,6 +53,7 @@ pub enum DailyLevy {
     },
 }
 
+#[derive(Clone)]
 pub struct FiscalLedger(FiscalCheckpoint);
 
 impl FiscalLedger {

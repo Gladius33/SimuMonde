@@ -33,6 +33,7 @@ const fn index(firm: Firm) -> usize {
     }
 }
 
+#[derive(Clone)]
 pub struct ClaimIndex {
     population: usize,
     claims: [BTreeMap<usize, u64>; FIRMS.len()],

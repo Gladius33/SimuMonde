@@ -5,7 +5,9 @@ mod fiscal_link;
 mod liquidation_stock;
 pub use fiscal_disk::{RegionalFiscalFile, RegionalFiscalFileError};
 pub use fiscal_link::{RegionalFiscalAdvance, RegionalFiscalStep};
-pub use liquidation_stock::{FarmEstateSale, FarmEstateSaleAccounts};
+pub use liquidation_stock::{
+    FarmEstateSale, FarmEstateSaleAccounts, FarmLiquidation, FarmLiquidationAccounts,
+};
 mod payroll;
 mod payroll_disk;
 use super::{

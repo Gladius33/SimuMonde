@@ -16,6 +16,14 @@ use std::path::Path;
 const MAGIC: &[u8; 8] = b"SMNSES01";
 const SPEED_STATE_MAGIC: &[u8; 8] = b"SMNSES02";
 const SPEED_COMMAND: &[u8; 8] = b"SMNSPD01";
+const PAUSED_STATE_MAGIC: &[u8; 8] = b"SMNSES03";
+const PAUSE_COMMAND: &[u8; 8] = b"SMNPAU01";
+
+#[derive(Clone, Copy, Default)]
+struct NavigationControls {
+    speed: NavigationSpeed,
+    paused: bool,
+}
 
 /// The four choices exposed by the historical speed selector.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -56,6 +64,7 @@ pub struct NavigationSetup {
 }
 
 pub struct NavigationStatus {
+    pub paused: bool,
     pub speed: NavigationSpeed,
     pub clock: Counters,
     pub frame: ObservationFrame,
@@ -108,7 +117,12 @@ impl NavigationSession {
                 .set_goal(slot, goal)
                 .map_err(NavigationSessionError::World)?;
         }
-        let state = encode(&setup, &world, Counters::default(), NavigationSpeed::Normal)?;
+        let state = encode(
+            &setup,
+            &world,
+            Counters::default(),
+            NavigationControls::default(),
+        )?;
         let session =
             CommandSession::create(path, state).map_err(NavigationSessionError::Checkpoint)?;
         Ok(Self { setup, session })
@@ -122,9 +136,10 @@ impl NavigationSession {
     }
 
     pub fn status(&self) -> Result<NavigationStatus, NavigationSessionError> {
-        let (world, clock, speed) = decode(&self.setup, self.session.state())?;
+        let (world, clock, controls) = decode(&self.setup, self.session.state())?;
         Ok(NavigationStatus {
-            speed,
+            speed: controls.speed,
+            paused: controls.paused,
             clock,
             frame: observe_mobility(&world),
         })
@@ -145,14 +160,23 @@ impl NavigationSession {
         digest[..8].copy_from_slice(MAGIC);
         digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
         let reply = self.session.submit(key, digest, |bytes| {
-            let (mut world, saved, speed) = decode(&self.setup, bytes)?;
+            let (mut world, saved, controls) = decode(&self.setup, bytes)?;
+            if controls.paused {
+                let mut answer = Vec::with_capacity(12);
+                answer.extend_from_slice(&0_u32.to_le_bytes());
+                answer.extend_from_slice(&world.tick().to_le_bytes());
+                return Ok(answer);
+            }
             let config = Config::default();
             let forecast = restored_scheduler(saved)?
                 .preview(f64::from(elapsed_ms), false)
                 .map_err(NavigationSessionError::Clock)?;
             for _ in 0..forecast.batch {
                 world
-                    .step(config.tick_ms / 1000.0, f64::from(speed.multiplier()))
+                    .step(
+                        config.tick_ms / 1000.0,
+                        f64::from(controls.speed.multiplier()),
+                    )
                     .map_err(NavigationSessionError::World)?;
             }
             if world.tick() != forecast.counters.ticks {
@@ -161,7 +185,7 @@ impl NavigationSession {
             let mut answer = Vec::with_capacity(12);
             answer.extend_from_slice(&forecast.batch.to_le_bytes());
             answer.extend_from_slice(&world.tick().to_le_bytes());
-            *bytes = encode(&self.setup, &world, forecast.counters, speed)?;
+            *bytes = encode(&self.setup, &world, forecast.counters, controls)?;
             Ok(answer)
         })?;
         match reply {
@@ -183,8 +207,9 @@ impl NavigationSession {
         digest[..8].copy_from_slice(SPEED_COMMAND);
         digest[8] = multiplier;
         let result = self.session.submit(key, digest, |bytes| {
-            let (world, counters, _) = decode(&self.setup, bytes)?;
-            *bytes = encode(&self.setup, &world, counters, new_speed)?;
+            let (world, counters, mut controls) = decode(&self.setup, bytes)?;
+            controls.speed = new_speed;
+            *bytes = encode(&self.setup, &world, counters, controls)?;
             Ok(vec![multiplier])
         })?;
         fn read(bytes: &[u8]) -> Result<NavigationSpeed, AdvanceError> {
@@ -193,6 +218,35 @@ impl NavigationSession {
             };
             NavigationSpeed::from_multiplier(*value)
                 .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))
+        }
+        match result {
+            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(read(&bytes)?)),
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
+        }
+    }
+    /// Freeze or resume the authoritative navigation clock. Control commands
+    /// consume no input time. Advance commands while frozen commit a zero-tick
+    /// receipt, discard their own elapsed input and retain pre-existing debt.
+    pub fn set_paused(
+        &mut self,
+        key: &str,
+        paused: bool,
+    ) -> Result<CommandOutcome<bool>, AdvanceError> {
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(PAUSE_COMMAND);
+        digest[8] = u8::from(paused);
+        let result = self.session.submit(key, digest, |bytes| {
+            let (world, counters, mut controls) = decode(&self.setup, bytes)?;
+            controls.paused = paused;
+            *bytes = encode(&self.setup, &world, counters, controls)?;
+            Ok(vec![u8::from(paused)])
+        })?;
+        fn read(bytes: &[u8]) -> Result<bool, AdvanceError> {
+            match bytes {
+                [0] => Ok(false),
+                [1] => Ok(true),
+                _ => Err(CommandError::Apply(NavigationSessionError::InvalidState)),
+            }
         }
         match result {
             CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(read(&bytes)?)),
@@ -239,13 +293,15 @@ fn encode(
     setup: &NavigationSetup,
     world: &MobilityWorld,
     c: Counters,
-    speed: NavigationSpeed,
+    controls: NavigationControls,
 ) -> Result<Vec<u8>, NavigationSessionError> {
     let state = world
         .navigation_state_bytes()
         .map_err(NavigationSessionError::Navigation)?;
-    let multiplier = [speed.multiplier()];
-    let (magic, rate): (&[u8; 8], &[u8]) = if speed == NavigationSpeed::Normal {
+    let multiplier = [controls.speed.multiplier()];
+    let (magic, rate): (&[u8; 8], &[u8]) = if controls.paused {
+        (PAUSED_STATE_MAGIC, &multiplier)
+    } else if controls.speed == NavigationSpeed::Normal {
         (MAGIC, &[])
     } else {
         (SPEED_STATE_MAGIC, &multiplier)
@@ -269,15 +325,20 @@ fn encode(
 fn decode(
     setup: &NavigationSetup,
     bytes: &[u8],
-) -> Result<(MobilityWorld, Counters, NavigationSpeed), NavigationSessionError> {
-    let (mut bytes, speed) = if let Some(payload) = bytes.strip_prefix(MAGIC) {
-        (payload, NavigationSpeed::Normal)
+) -> Result<(MobilityWorld, Counters, NavigationControls), NavigationSessionError> {
+    let (mut bytes, speed, paused) = if let Some(payload) = bytes.strip_prefix(MAGIC) {
+        (payload, NavigationSpeed::Normal, false)
+    } else if let Some(mut payload) = bytes.strip_prefix(PAUSED_STATE_MAGIC) {
+        let [rate] = field(&mut payload)?;
+        let speed =
+            NavigationSpeed::from_multiplier(rate).ok_or(NavigationSessionError::InvalidState)?;
+        (payload, speed, true)
     } else if let Some(mut payload) = bytes.strip_prefix(SPEED_STATE_MAGIC) {
         let [rate] = field(&mut payload)?;
         let speed = NavigationSpeed::from_multiplier(rate)
             .filter(|value| *value != NavigationSpeed::Normal)
             .ok_or(NavigationSessionError::InvalidState)?;
-        (payload, speed)
+        (payload, speed, false)
     } else {
         return Err(NavigationSessionError::InvalidState);
     };
@@ -302,7 +363,7 @@ fn decode(
     if world.tick() != counters.ticks || world.navigation_checkpoint().paused {
         return Err(NavigationSessionError::InvalidState);
     }
-    Ok((world, counters, speed))
+    Ok((world, counters, NavigationControls { speed, paused }))
 }
 
 fn field<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], NavigationSessionError> {

@@ -4,6 +4,7 @@
 use crate::decision::{Activity, DecisionContext, DestinationContinuity, JourneyStatus};
 use crate::decision::{replan_delay, select_activity};
 use crate::{LegacyPopulation, ROUTE_CAP};
+use simumonde_core::rng::LegacyRng;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Place {
@@ -68,17 +69,53 @@ pub struct DecisionEffect {
     pub cancel_food_wait: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DecisionDestination {
+    Home,
+    PartnerHome { slot: usize },
+    Park,
+    Workplace,
+    Clinic,
+    Market,
+}
+
+/// Read-only prediction for a particular decision input. The caller still
+/// owns scheduling/eligibility and the route may be unreachable. Repeating
+/// this call does not advance the historical RNG.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct DecisionPreview {
+    pub activity: Activity,
+    pub destination: DecisionDestination,
+    pub goal: [f32; 2],
+    pub retained: bool,
+}
+
+struct PreparedDecision {
+    preview: DecisionPreview,
+    retained_deadline: Option<f64>,
+    rng: LegacyRng,
+}
+
 impl LegacyPopulation {
-    /// Select and commit one decision. Errors leave the population and RNG
-    /// unchanged. Route planning must be read-only; its side effects are not
-    /// covered by this transaction.
-    pub fn decide_agent(
-        &mut self,
+    /// Predict the next decision and exact target without changing the route,
+    /// deadlines, random stream, or admission/service queues. When using the
+    /// same state/inputs, the transaction commits this target if scheduling
+    /// requests a decision and its route can be planned.
+    pub fn preview_agent_decision(
+        &self,
         slot: usize,
         now: f64,
         places: DecisionPlaces,
-        plan: impl FnOnce([f32; 2]) -> Option<RouteProposal>,
-    ) -> Result<DecisionEffect, DecisionError> {
+    ) -> Result<DecisionPreview, DecisionError> {
+        Ok(self.prepare_decision(slot, now, places)?.preview)
+    }
+
+    fn prepare_decision(
+        &self,
+        slot: usize,
+        now: f64,
+        places: DecisionPlaces,
+    ) -> Result<PreparedDecision, DecisionError> {
         if slot >= self.count() {
             return Err(DecisionError::Slot);
         }
@@ -111,18 +148,24 @@ impl LegacyPopulation {
         )
         .ok_or(DecisionError::Time)?;
 
-        let partner = slot ^ 1;
-        let visit_partner = selected == Activity::Social
-            && partner < self.count()
-            && self.household_trust[slot / 2] >= 75;
-        let place = match selected {
-            Activity::Work => places.workplace,
-            Activity::Food => places.food,
-            Activity::Care => places.clinic,
-            Activity::Social if !visit_partner => Some(places.park),
-            _ => None,
+        let partner = if selected == Activity::Social
+            && self.household_bond(slot).is_some_and(|bond| bond >= 75)
+        {
+            self.household_partner(slot)
+        } else {
+            None
         };
-        let home_slot = if visit_partner { partner } else { slot };
+        use DecisionDestination as Destination;
+        let (place, destination) = match selected {
+            Activity::Work => (places.workplace, Destination::Workplace),
+            Activity::Food => (places.food, Destination::Market),
+            Activity::Care => (places.clinic, Destination::Clinic),
+            Activity::Social => partner.map_or((Some(places.park), Destination::Park), |slot| {
+                (None, Destination::PartnerHome { slot })
+            }),
+            Activity::Rest => (None, Destination::Home),
+        };
+        let home_slot = partner.unwrap_or(slot);
         let home = [self.home_x[home_slot], self.home_y[home_slot]];
         let goal = [self.goal_x[slot], self.goal_y[slot]];
         let position = [self.x[slot], self.y[slot]];
@@ -148,13 +191,15 @@ impl LegacyPopulation {
             if !deadline.is_finite() {
                 return Err(DecisionError::Time);
             }
-            self.next_decision[slot] = deadline;
-            self.rng = rng;
-            return Ok(DecisionEffect {
-                activity: selected,
-                retained: true,
-                cancel_admission: false,
-                cancel_food_wait: false,
+            return Ok(PreparedDecision {
+                preview: DecisionPreview {
+                    activity: selected,
+                    destination,
+                    goal,
+                    retained: true,
+                },
+                retained_deadline: Some(deadline),
+                rng,
             });
         }
 
@@ -166,6 +211,46 @@ impl LegacyPopulation {
         } else {
             home
         };
+        Ok(PreparedDecision {
+            preview: DecisionPreview {
+                activity: selected,
+                destination,
+                goal: target,
+                retained: false,
+            },
+            retained_deadline: None,
+            rng,
+        })
+    }
+
+    /// Select and commit one decision. Errors leave the population and RNG
+    /// unchanged. Route planning must be read-only; its side effects are not
+    /// covered by this transaction.
+    pub fn decide_agent(
+        &mut self,
+        slot: usize,
+        now: f64,
+        places: DecisionPlaces,
+        plan: impl FnOnce([f32; 2]) -> Option<RouteProposal>,
+    ) -> Result<DecisionEffect, DecisionError> {
+        let PreparedDecision {
+            preview,
+            retained_deadline,
+            mut rng,
+        } = self.prepare_decision(slot, now, places)?;
+        let selected = preview.activity;
+        if let Some(deadline) = retained_deadline {
+            self.next_decision[slot] = deadline;
+            self.rng = rng;
+            return Ok(DecisionEffect {
+                activity: selected,
+                retained: true,
+                cancel_admission: false,
+                cancel_food_wait: false,
+            });
+        }
+        let target = preview.goal;
+        let current = self.activity[slot];
         let route = plan(target).ok_or(DecisionError::Route)?;
         if route.count != 255
             && (usize::from(route.count) > ROUTE_CAP

@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Native joined HTTP browser acceptance</title>
+<h1>Native movement and payroll</h1>
+<p id="motion"></p>
+<p id="payroll"></p>
+<output id="result">waiting for native navigation market</output>
+<script>
+"use strict";
+const result = document.getElementById("result");
+const motion = document.getElementById("motion");
+const payroll = document.getElementById("payroll");
+
+async function state() {
+  const response = await fetch("/status", {cache: "no-store"});
+  if (response.status !== 200) throw new Error("state request failed");
+  const world = await response.json();
+  if (world.agent.id !== 1 || !Number.isFinite(world.agent.x)) throw new Error("unexpected agent");
+  return {second: world.simulation_second, tick: world.tick, x: world.agent.x,
+    paid: world.market.wages_paid, wallet: world.market.wallets[1]};
+}
+
+async function submit(key, time) {
+  const response = await fetch("/advance", {
+    method: "POST",
+    headers: {"Content-Type": "application/vnd.simumonde.navigation-market-command"},
+    body: key + " " + time
+  });
+  return {code: response.status, receipt: await response.json()};
+}
+
+(async () => {
+  const replay = location.search === "?replay";
+  const before = await state();
+  const original = await submit("native-browser-join-01", 29100);
+  const receipt = original.receipt;
+  if (original.code !== 200 || receipt.simulation_second !== 29100 ||
+      receipt.navigation_tick !== 1 || receipt.payroll_wages !== 7 || !receipt.advanced) {
+    throw new Error("unexpected original joined receipt");
+  }
+  const after = await state();
+  let later;
+  let conflict = null;
+  if (replay) {
+    conflict = await submit("native-browser-join-01", 29101);
+    later = await state();
+    if (conflict.code !== 409 || JSON.stringify(before) !== JSON.stringify(after) ||
+        JSON.stringify(after) !== JSON.stringify(later)) throw new Error("replay changed native state");
+  } else {
+    if (before.tick !== 0 || before.paid !== 0 || after.tick !== 1 || after.second !== 29100 ||
+        !(after.x > before.x) || after.paid !== 7 || after.wallet !== 7) throw new Error("world and payroll did not advance together");
+    const next = await submit("native-browser-join-02", 29101);
+    later = await state();
+    if (next.code !== 200 || next.receipt.payroll_wages !== null || later.tick !== 2 ||
+        later.second !== 29101 || !(later.x > after.x) || later.paid !== 7 ||
+        later.wallet !== 7) throw new Error("unexpected next phase");
+  }
+  motion.textContent = "Agent 1 x=" + later.x + " at tick " + later.tick;
+  payroll.textContent = "Wages paid: " + later.paid + "; worker wallet: " + later.wallet +
+    "; receipt for " + receipt.simulation_second + ": " + receipt.payroll_wages;
+  result.textContent = JSON.stringify({before, after, later, receipt, conflict: conflict?.code ?? null,
+    motionText: motion.textContent, payrollText: payroll.textContent});
+  result.setAttribute("data-status", "passed");
+})().catch(error => {
+  result.textContent = String(error);
+  result.setAttribute("data-status", "failed");
+});
+</script>

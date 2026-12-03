@@ -3,7 +3,7 @@ id	status	evidence	title
 2	partial	crates/simumonde-agents/tests/payroll_closure.rs#invalid_later_work_and_overflow_never_clear_earlier_credits	closure isolates employers and preserves work on overflow
 3	partial	crates/simumonde-agents/tests/payroll_closure.rs#closing_selected_workers_accrues_units_once_without_moving_cash	close and reopen between cycles settles once without moving cash
 4	unassessed	-	restoration does not settle old closed workplace until economic cycle
-5	unassessed	-	clock commits economic boundary without periodic autosave
+5	partial	crates/simumonde-agents/src/mobility/regional_economy.rs#regional_stock_and_paid_wallet_fund_same_scheduled_central_sale	clock commits economic boundary without periodic autosave
 6	unassessed	-	economic commit failure blocks HTTP and stops clock
 7	unassessed	-	four simulated days: autonomous wages, purchases, care and monetary balance
 8	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace;crates/simumonde-agents/src/wage.rs#work_batch_is_atomic_on_overflow;crates/simumonde-agents/src/work.rs#sparse_batch_preserves_order_and_untouched_columns	distant worker accounts for multiple completed wage periods
@@ -16,7 +16,7 @@ id	status	evidence	title
 15	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	blocked final approach cannot earn fractional arrival credit
 16	partial	crates/simumonde-agents/src/work.rs#exact_historical_work_credit_trace	fractional arrival credit survives JSON v3 round trip
 17	unassessed	-	closed workplace redirects even unreachable workers and converts earned fraction to debt
-18	unassessed	-	periodic production and wholesale deliveries respect closures after restore
+18	partial	crates/simumonde-agents/src/mobility/regional_household_file.rs#actual_central_arrival_observes_post_restart_procurement_and_payroll_once	periodic production and wholesale deliveries respect closures after restore
 19	unassessed	-	eligible commercial outlet enters irreversible liquidation without monetary mutation
 20	unassessed	-	last outlet, administrative closure, temporary distress and remaining assets are protected
 21	unassessed	-	economic cycle initiates liquidation after recovery opportunities

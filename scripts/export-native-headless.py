@@ -95,18 +95,42 @@ def verify_tree(selection, cargo_flags, env):
     return sorted(crates)
 
 
+def assert_isolated_core_artifacts(artifacts, package_id):
+    """Match the actual outputs of a clean core-only Cargo invocation."""
+    expected = {("lib", "simumonde_core"), ("bin", "simumonde-scenario")}
+    seen = set()
+    for entry in artifacts:
+        kind = entry["target"]["kind"]
+        shape = (kind[0], entry["target"]["name"]) if len(kind) == 1 else None
+        if (
+            entry["package_id"] != package_id
+            or shape not in expected
+            or shape in seen
+            or entry["features"] != []
+            or entry["fresh"] is not False
+            or entry["profile"]["test"] is not False
+        ):
+            raise ValueError("unexpected package, feature or non-clean artifact in the core-only build")
+        seen.add(shape)
+    if seen != expected:
+        raise ValueError("core-only build must compile exactly its library and scenario executable")
+
+
 def selected_binary(selection, cargo_flags, env, target_dir, target):
     output = run(["cargo", "build", *cargo_flags, "--release", "--bin", selection.executable,
                   "--message-format=json-render-diagnostics"], env=env)
     bins = []
+    artifacts = []
     for line in output.splitlines():
         message = json.loads(line)
         if message.get("reason") == "compiler-message":
             diagnostic = message["message"].get("rendered")
             if diagnostic:
                 sys.stderr.write(diagnostic)
-        if message.get("reason") == "compiler-artifact" and "bin" in message["target"]["kind"]:
-            bins.append(message)
+        if message.get("reason") == "compiler-artifact":
+            artifacts.append(message)
+            if "bin" in message["target"]["kind"]:
+                bins.append(message)
     expected = target_dir / target / "release" / selection.executable
     if len(bins) != 1 or (
         bins[0]["target"]["name"] != selection.executable
@@ -114,6 +138,8 @@ def selected_binary(selection, cargo_flags, env, target_dir, target):
         or set(bins[0]["features"]) != set(selection.features)
     ):
         raise ValueError("Cargo produced an unexpected executable or feature set")
+    if selection.archive_profile == "core-scenario":
+        assert_isolated_core_artifacts(artifacts, bins[0]["package_id"])
     if not expected.is_file() or expected.is_symlink():
         raise ValueError("the chosen Cargo executable is missing or not a regular file")
     return expected, bins[0]["package_id"], bins[0]["target"]["kind"]

@@ -4,11 +4,13 @@ import argparse
 from filecmp import cmp
 import hashlib
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
 import tarfile
 import tempfile
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 
@@ -21,6 +23,31 @@ def require(condition, reason):
 def digest(path):
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def build_core(args, root):
+    """Build only the deployable core target, then audit what Cargo actually resolved."""
+    tools = runpy.run_path(str(HERE / "export-native-headless.py"))
+    selection = tools["SELECTIONS"]["core"]
+    target, toolchain = tools["build_toolchain"]()
+    if args.target != target:
+        raise ValueError("the isolated build must use the native Rust target")
+    target_dir = root / "isolated-cargo-target"
+    target_dir.mkdir()
+    env = os.environ | {"CARGO_TARGET_DIR": str(target_dir), "CARGO_NET_OFFLINE": "true"}
+    flags = ["--locked", "--offline", "-p", selection.crate, "--no-default-features",
+             "--target", target]
+    crates = tools["verify_tree"](selection, [*flags, "--edges", "normal,build"], env)
+    binary, identity, kinds = tools["selected_binary"](selection, flags, env, target_dir, target)
+    inventory = tools["cargo_inventory"](selection, target, env, identity, kinds)
+    require(crates == ["simumonde-core"] and len(inventory) == 1
+            and inventory[0]["name"] == "simumonde-core" and inventory[0]["features"] == []
+            and inventory[0]["dependencies"] == [],
+            "the core-only resolved package and feature graph is not isolated")
+    return SimpleNamespace(bin_dir=binary.parent, target=target), {
+        "target": target, "toolchain": toolchain, "inventory": inventory,
+        "binaries": [selection.executable], "fresh_target": True, "offline": True,
+    }
 
 
 def verify(args, root):
@@ -118,12 +145,19 @@ def verify(args, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bin-dir", required=True, type=Path)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--bin-dir", type=Path, help="verify an independently built bundle input")
+    inputs.add_argument("--build", action="store_true", help="audit and build the actual offline core-only profile")
     parser.add_argument("--target", required=True)
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="simumonde-core-scenario-bundle-") as directory:
-            result = verify(args, Path(directory))
+            root = Path(directory)
+            if args.build:
+                inputs, proof = build_core(args, root)
+                result = verify(inputs, root) | {"isolated_build": proof}
+            else:
+                result = verify(args, root)
     except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"core scenario bundle verification failed: {error}\n")
     print(json.dumps(result, sort_keys=True))

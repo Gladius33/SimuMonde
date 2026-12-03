@@ -511,3 +511,81 @@ fn archived_paired_administrative_east_closure_and_reopen() {
     assert_eq!(fs::read(&direct).unwrap(), fs::read(&restarted).unwrap());
     assert_eq!(fs::read(&seed).unwrap(), original);
 }
+
+#[test]
+fn archived_paired_waits_survive_separate_owner_processes() {
+    use simumonde_agents::food_queue::regional_supply::PairedCustomerFrame;
+
+    const SEED: &str = "SIMUMONDE_LEGACY_PAIRED_WAITING_SEED";
+    const CHILD: &str = "SIMUMONDE_LEGACY_PAIRED_WAITING_CHILD";
+    const TEST: &str = "archived_paired_waits_survive_separate_owner_processes";
+
+    let serve = |owner: &mut PairedMarketFile| {
+        let report = owner
+            .serve_customers(PairedCustomerFrame {
+                tick: 13,
+                now: 29_098.15,
+                central_arrivals: &[0, 1],
+                east_arrivals: &[2],
+            })
+            .unwrap();
+        assert_eq!(report.central_served, [1]);
+        assert_eq!(report.east_served, [2]);
+        assert!((report.central_wait_seconds - 0.65).abs() < 1e-8);
+        assert!((report.east_wait_seconds - 0.65).abs() < 1e-8);
+    };
+    if let Some(path) = std::env::var_os(CHILD) {
+        serve(&mut PairedMarketFile::open(&PathBuf::from(path)).unwrap());
+        return;
+    }
+    let Some(seed) = std::env::var_os(SEED).map(PathBuf::from) else {
+        return;
+    };
+    let original = fs::read(&seed).unwrap();
+    let owner = PairedMarketFile::open(&seed).unwrap();
+    let before = owner.snapshot();
+    let customers = owner.customers().unwrap();
+    assert_eq!(customers.tick(), 12);
+    assert_eq!(
+        customers
+            .waiting()
+            .iter()
+            .map(|(&slot, &time)| (slot, time))
+            .collect::<Vec<_>>(),
+        [(0, 29_097.75), (1, 29_097.5), (2, 29_097.5)]
+    );
+    assert_eq!(&before.payroll.wallets[..3], &[20; 3]);
+    assert!(customers.public_food_aid().is_none());
+
+    let scratch = Scratch(std::env::temp_dir().join(format!(
+        "simumonde-legacy-paired-waiting-{}-{}",
+        std::process::id(),
+        SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()
+    )));
+    fs::create_dir(&scratch.0).unwrap();
+    let restarted = scratch.0.join("restarted");
+    let direct = scratch.0.join("direct");
+    fs::write(&restarted, &original).unwrap();
+    fs::write(&direct, &original).unwrap();
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", TEST])
+        .env(CHILD, &restarted)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "native archived queue step failed: {output:?}"
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("1 passed"));
+    let resumed = PairedMarketFile::open(&restarted).unwrap();
+    assert_eq!(&resumed.snapshot().payroll.wallets[..3], &[20, 16, 16]);
+    assert_eq!(
+        resumed.customers().unwrap().waiting().get(&0),
+        Some(&29_097.75)
+    );
+    assert_eq!(resumed.customers().unwrap().waiting().len(), 1);
+    let mut continuous = PairedMarketFile::open(&direct).unwrap();
+    serve(&mut continuous);
+    assert_eq!(fs::read(&direct).unwrap(), fs::read(&restarted).unwrap());
+    assert_eq!(fs::read(&seed).unwrap(), original);
+}

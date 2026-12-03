@@ -484,3 +484,32 @@ debt is still allowed. An explicit native policy reopening restores service
 and posts one East sale, with no transfer of outstanding East debt to
 Centre. Nothing reopens automatically. Continuous and restarted output
 files match byte-for-byte.
+
+### Geometry-qualified paired food waits
+
+Use `--seed-paired-waiting paired-waiting.sim --known-layout v0.4.126-paired-waiting`
+for a first-day paired household-service seed with existing food waits.
+The historical odd waiting key encodes a resident, not an outlet. Both
+saved position and goal must unambiguously be inside the same known
+outlet, the resident must be stationary in Food activity with a completed
+route, and the typed historical service receiver must verify the live
+layout, road closures, opening, hunger and sufficient personal wallet.
+Coordinates must be exact at historical float32 precision. Duplicate,
+future, medical, unaligned, unpaid or ambiguous waits fail before output.
+The bounded replay preparation covers at most 256 stable residents.
+
+This is an observed retail FIFO handoff, not a saved navigation transfer.
+The importer checks exact source position, goal, time, observer, movement
+flag, route and opening data in a validation-only movement owner and
+does not step it. The published file stores the paired customer clock
+and precise waiting ages with the existing sole wallet owner; the caller
+must supply real, current validated arrivals on subsequent service frames.
+It does not invent a historical outlet for a visit that no longer has
+corresponding geometry, or claim to reconstruct travel history.
+
+The archived service path records two Centre waits and one East wait.
+Both the archive and independent restarted Rust owner serve the earlier
+Centre arrival rather than the lower-index resident, serve East
+independently, and preserve the unserved Centre timestamp. Equivalent
+continuous and restarted native files match byte-for-byte; the old
+snapshot is never overwritten.

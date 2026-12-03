@@ -21,6 +21,10 @@ use simumonde_agents::{
 use std::ffi::OsString;
 use std::path::Path;
 
+#[cfg(feature = "legacy-full")]
+#[path = "legacy_paired_waiting.rs"]
+mod waiting;
+
 const MAGIC: &[u8; 8] = b"SMEV3D01";
 const LEDGER_MAGIC: &[u8; 8] = b"SMEV3D02";
 const AID_MAGIC: &[u8; 8] = b"SMEV3D03";
@@ -36,7 +40,10 @@ const MAX: usize = FIXED
     + MAX_AGENTS / 2
     + AID_FIXED
     + 2 * ROAD_EDGES.len()
-    + LEDGER_LIMIT * LEDGER_ROW;
+    + LEDGER_LIMIT * LEDGER_ROW
+    + 12
+    + 18
+    + 256 * (40 + 10);
 const INVALID: &str = "invalid or unsupported paired legacy cash frame";
 const INVALID_LEDGER: &str = "invalid or unreconciled paired legacy ledger proof";
 
@@ -312,13 +319,26 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     };
     let mode = if args[0] == "seed-paired-aid" {
         Mode::Aid
-    } else if args[0] == "seed-paired-households" {
+    } else if args[0] == "seed-paired-households" || args[0] == "seed-paired-waiting" {
         Mode::Households
     } else {
         Mode::Cash
     };
     let bytes = stdin_bytes(MAX)?;
-    let Seed { state, service } = seed(&bytes, mode)?;
+    let waits = args[0] == "seed-paired-waiting";
+    #[cfg(not(feature = "legacy-full"))]
+    if waits {
+        return Err("paired waiting requires legacy-full".into());
+    }
+    let frame = bytes.as_slice();
+    #[cfg(feature = "legacy-full")]
+    let (frame, observation) = if waits {
+        let (cash, observed) = waiting::split(frame)?;
+        (cash, Some(observed))
+    } else {
+        (frame, None)
+    };
+    let Seed { state, service } = seed(frame, mode)?;
     if required_closed.is_some_and(|east| {
         if east {
             state.policy.east_open
@@ -348,6 +368,15 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                     .map_err(|error| error.to_string())?;
             }
             let mut owner = PairedMarketFile::create(temp, state).map_err(|e| format!("{e:?}"))?;
+            #[cfg(feature = "legacy-full")]
+            if let Some(observation) = observation {
+                waiting::attach(&mut owner, observation, service.tick, time, &service.hunger)?;
+            } else {
+                owner
+                    .attach_customers(service.tick, time, &service.hunger)
+                    .map_err(|e| format!("{e:?}"))?;
+            }
+            #[cfg(not(feature = "legacy-full"))]
             owner
                 .attach_customers(service.tick, time, &service.hunger)
                 .map_err(|e| format!("{e:?}"))?;
@@ -361,7 +390,9 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
             }
             Ok(())
         })?;
-        if mode == Mode::Aid {
+        if waits {
+            "native-paired-market-waiting"
+        } else if mode == Mode::Aid {
             "native-paired-market-aid"
         } else {
             "native-paired-market-households"

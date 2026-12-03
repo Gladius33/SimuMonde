@@ -127,6 +127,38 @@ impl super::PairedMarketFile {
 
 #[cfg(all(feature = "behavior", feature = "social"))]
 impl super::PairedMarketFile {
+    /// Publish one fresh joined Food-travel checkpoint from validated
+    /// historical waiting slices, with no intermediate economy-only file.
+    pub fn create_historical_travel_waiting(
+        path: &std::path::Path,
+        snapshot: PairedMarketSnapshot,
+        world: &MobilityWorld,
+        layout: HistoricalLayout,
+        hunger: &[u8],
+        observation: super::super::HistoricalFoodWaits<'_>,
+    ) -> Result<Self, super::super::PairedHistoricalServiceError> {
+        use super::super::PairedHistoricalServiceError::Service;
+        use simumonde_core::command_checkpoint::CommandSession;
+        let path = super::verified_path(path).map_err(Service)?;
+        let state = snapshot.validated().map_err(Service)?;
+        let mut staged = Self {
+            path: None,
+            state,
+            customers: None,
+            production: None,
+            travel: None,
+            published: Vec::new(),
+        };
+        staged.attach_historical_waiting(world, hunger, observation)?;
+        staged
+            .attach_historical_travel(world, layout)
+            .map_err(Service)?;
+        CommandSession::create(&path, staged.published.clone())
+            .map_err(|error| Service(error.into()))?;
+        staged.path = Some(path);
+        Ok(staged)
+    }
+
     /// Bind an aligned food-travel navigation frame to this same economic
     /// checkpoint. The frame carries routes, physical occupancy and movement
     /// clock, never a second set of wallets, hunger, household trust or tax.

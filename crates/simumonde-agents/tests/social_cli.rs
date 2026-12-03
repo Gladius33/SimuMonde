@@ -370,3 +370,86 @@ fn residence_rejects_bad_identity_or_coordinates_without_publishing() {
     assert!(!set_home(&path, "1", "180", "120").status.success());
     assert_eq!(fs::read(&path).unwrap(), damage);
 }
+
+#[test]
+fn explicit_visit_publishes_actual_park_or_partner_route_then_resumes() {
+    let source = include_str!("../../../fixtures/household-visit-request-v0.4.126.tsv");
+    let tmp = Scratch::new();
+    for bond in ["74", "75"] {
+        let path = tmp.0.join(format!("{bond}.bin"));
+        ok(command("init", &path, Some("absent")));
+        if bond == "75" {
+            ok(edit(&path, "2", "74", "1"));
+        }
+        let original = fs::read(&path).unwrap();
+        for bad in ["0", "1", "3", "no-id"] {
+            let failure = command("request-visit", &path, Some(bad));
+            assert!(!failure.status.success());
+            assert!(failure.stdout.is_empty());
+            assert_eq!(fs::read(&path).unwrap(), original);
+        }
+        let first = ok(command("request-visit", &path, Some("2")));
+        let filed = fs::read(&path).unwrap();
+        assert_ne!(filed, original);
+        assert_eq!(ok(command("status", &path, None)), first);
+        assert!(!command("request-visit", &path, Some("2")).status.success());
+        assert_eq!(fs::read(&path).unwrap(), filed);
+        for (tick, raw) in source
+            .lines()
+            .filter_map(|line| line.split_once('\t'))
+            .filter_map(|(start, data)| (start == bond).then_some(data))
+            .enumerate()
+        {
+            let expected: Vec<f64> = raw.split('\t').map(|col| col.parse().unwrap()).collect();
+            let output = if tick == 0 {
+                first.clone()
+            } else {
+                let result = ok(command("advance", &path, Some("1")));
+                assert_eq!(ok(command("status", &path, None)), result);
+                result
+            };
+            let rows = observed(&output);
+            let actual = &rows[1];
+            assert_eq!(&actual[..4], &expected[..4]);
+            for i in 0..4 {
+                assert_eq!(actual[5 + i] as f32, expected[4 + i] as f32);
+            }
+            assert_eq!(&actual[9..11], &expected[8..10]);
+            assert_eq!(actual[12], expected[10]);
+        }
+    }
+}
+
+#[test]
+fn paused_sated_or_travelling_resident_cannot_publish_a_visit_request() {
+    use simumonde_agents::{mobility::MobilityWorld, road::RoadNetwork};
+    let temp = Scratch::new();
+    let path = temp.0.join("state.bin");
+    ok(command("init", &path, Some("absent")));
+    let original = fs::read(&path).unwrap();
+    let mut world = MobilityWorld::new(2, 1, RoadNetwork::default(), &[]).unwrap();
+    for condition in ["paused", "sated", "travelling", "night"] {
+        fs::write(&path, &original).unwrap();
+        world.recover_household_visit_file(&path).unwrap();
+        let mut saved = world.household_visit_checkpoint();
+        match condition {
+            "paused" => saved.navigation.paused = true,
+            "sated" => saved.visits[1].social = 43,
+            "travelling" => saved.navigation.agents[1].goal = [200.0, 100.0],
+            "night" => {
+                saved.captured_time = 22.0 * 3600.0;
+                saved.navigation.time = saved.captured_time;
+            }
+            _ => unreachable!(),
+        }
+        world.restore_household_visit_checkpoint(&saved).unwrap();
+        world.save_household_visit_file(&path).unwrap();
+        let rejected = fs::read(&path).unwrap();
+        let output = command("request-visit", &path, Some("2"));
+        assert!(!output.status.success(), "{condition}");
+        assert!(output.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), rejected);
+    }
+    fs::write(&path, original).unwrap();
+    ok(command("request-visit", &path, Some("2")));
+}

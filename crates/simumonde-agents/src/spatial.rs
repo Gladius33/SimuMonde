@@ -1,6 +1,7 @@
 //! Dense cell index with intrusive agent lists, matching the reference traversal order.
 
 use crate::occupancy::Rectangle;
+use std::collections::BTreeSet;
 
 const NONE: u32 = u32::MAX;
 const MAX_CELLS: usize = 1_000_000;
@@ -12,6 +13,14 @@ pub enum GridError {
     Capacity,
     Geometry,
     Slot,
+    DuplicateSlot,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SpatialUpdate {
+    pub slot: usize,
+    pub x: f64,
+    pub y: f64,
 }
 
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
@@ -134,9 +143,36 @@ impl SpatialGrid {
             return Err(GridError::Slot);
         }
         let k = self.key(x, y)?;
+        self.update_key(i, k);
+        Ok(())
+    }
+
+    /// Validate every slot and coordinate before changing cell membership.
+    /// On success, updates have the same ordering as individual calls to
+    /// `update`; duplicate slots are rejected. The caller still owns the
+    /// coordinates and must publish them alongside the committed index.
+    pub fn update_batch(&mut self, updates: &[SpatialUpdate]) -> Result<(), GridError> {
+        let mut slots = BTreeSet::new();
+        let mut staged = Vec::new();
+        for &SpatialUpdate { slot, x, y } in updates {
+            if slot >= self.active {
+                return Err(GridError::Slot);
+            }
+            if !slots.insert(slot) {
+                return Err(GridError::DuplicateSlot);
+            }
+            staged.push((slot, self.key(x, y)?));
+        }
+        for (slot, key) in staged {
+            self.update_key(slot, key);
+        }
+        Ok(())
+    }
+
+    fn update_key(&mut self, i: usize, k: usize) {
         let old = self.keys[i] as usize;
         if k == old {
-            return Ok(());
+            return;
         }
         self.count[old] -= 1;
         let (p, n) = (self.prev[i], self.next[i]);
@@ -149,7 +185,6 @@ impl SpatialGrid {
             self.prev[n as usize] = p;
         }
         self.insert(i, k);
-        Ok(())
     }
 
     pub fn density(&self) -> Density {

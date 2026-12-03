@@ -128,7 +128,7 @@ fn serve(
     match (method, route) {
         ("GET", "/status") if length.unwrap_or_default() == 0 => status(clock),
         ("GET", "/status") => Err(Problem::BadRequest),
-        ("POST", "/advance") => {
+        ("POST", "/advance" | "/pause") => {
             if headers.get("content-type") != Some(&COMMAND_TYPE) {
                 return Err(Problem::BadRequest);
             }
@@ -138,7 +138,7 @@ fn serve(
             let mut body = [0; BODY_LIMIT];
             io.read_exact(&mut body[..length])
                 .map_err(|_| Problem::BadRequest)?;
-            advance(clock, &body[..length])
+            clock_command(clock, route == "/pause", &body[..length])
         }
         _ => Err(Problem::NotFound),
     }
@@ -172,7 +172,11 @@ fn status(clock: &PersistentClock) -> Result<String, Problem> {
     ))
 }
 
-fn advance(clock: &mut PersistentClock, body: &[u8]) -> Result<String, Problem> {
+fn clock_command(
+    clock: &mut PersistentClock,
+    paused: bool,
+    body: &[u8],
+) -> Result<String, Problem> {
     let body = std::str::from_utf8(body).map_err(|_| Problem::BadRequest)?;
     let mut fields = body.split_ascii_whitespace();
     let (Some(key), Some(elapsed), None) = (fields.next(), fields.next(), fields.next()) else {
@@ -183,7 +187,12 @@ fn advance(clock: &mut PersistentClock, body: &[u8]) -> Result<String, Problem> 
         .ok()
         .filter(|value| value.is_finite() && *value >= 0.0)
         .ok_or(Problem::BadRequest)?;
-    let ticks = match clock.advance(key, elapsed) {
+    let result = if paused {
+        clock.advance_paused(key, elapsed)
+    } else {
+        clock.advance(key, elapsed)
+    };
+    let ticks = match result {
         Ok(CommandOutcome::Applied(ticks) | CommandOutcome::Replayed(ticks)) => ticks,
         Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
             return Err(Problem::Conflict);

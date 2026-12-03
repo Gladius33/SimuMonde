@@ -4,7 +4,7 @@ use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-const USAGE: &str = "Usage:\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
+const USAGE: &str = "Usage:\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
 const RESPONSE_LIMIT: usize = 8192;
 const TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -35,7 +35,7 @@ fn run(args: &[String]) -> Result<String, String> {
     let (port, command) = match args {
         [help] if help == "-h" || help == "--help" => return Ok(USAGE.to_owned()),
         [action, port] if action == "status" => (port, None),
-        [action, port, key, elapsed] if action == "advance" => {
+        [action, port, key, elapsed] if matches!(action.as_str(), "advance" | "pause") => {
             if !(16..=128).contains(&key.len())
                 || !key
                     .bytes()
@@ -50,7 +50,7 @@ fn run(args: &[String]) -> Result<String, String> {
                 .ok_or("elapsed-ms must be a finite nonnegative number")?;
             // Canonicalize through f64 so overlong textual aliases of the
             // same duration do not exceed the server's command body bound.
-            (port, Some(format!("{key} {elapsed:e}")))
+            (port, Some((action, format!("{key} {elapsed:e}"))))
         }
         _ => return Err(USAGE.to_owned()),
     };
@@ -67,8 +67,8 @@ fn run(args: &[String]) -> Result<String, String> {
     stream
         .set_write_timeout(Some(TIMEOUT))
         .map_err(|e| e.to_string())?;
-    if let Some(body) = command {
-        write!(stream, "POST /advance HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/vnd.simumonde.clock-command\r\nContent-Length: {}\r\n\r\n{body}", body.len())
+    if let Some((action, body)) = command {
+        write!(stream, "POST /{action} HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/vnd.simumonde.clock-command\r\nContent-Length: {}\r\n\r\n{body}", body.len())
     } else {
         write!(stream, "GET /status HTTP/1.1\r\nHost: {address}\r\n\r\n")
     }.map_err(|e| format!("cannot write HTTP request: {e}"))?;

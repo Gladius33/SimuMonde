@@ -8,7 +8,7 @@ mod replan;
 pub use replan::RoadChange;
 mod scheduled;
 #[cfg(feature = "legacy-full")]
-pub use scheduled::{ClinicWorld, DecisionFrame};
+pub use scheduled::{ClinicWorld, DecisionFrame, HouseholdFoodVisit};
 pub use scheduled::{
     MobilityTick, MobilityWorld, NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint,
     NavigationCheckpointError, NavigationFileError, NavigationRow, ScheduleError,

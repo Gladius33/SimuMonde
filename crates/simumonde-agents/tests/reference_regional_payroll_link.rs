@@ -201,3 +201,134 @@ fn late_shortage_overflow_or_cash_drift_never_commits_wages_or_clock() {
             .is_none()
     );
 }
+
+struct PayrollTempDir(std::path::PathBuf);
+
+impl PayrollTempDir {
+    fn new() -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        loop {
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-regional-payroll-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed),
+            ));
+            match std::fs::create_dir(&path) {
+                Ok(()) => return Self(path),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => panic!("temporary regional payroll directory: {e}"),
+            }
+        }
+    }
+}
+
+impl Drop for PayrollTempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn single_file_reopens_the_link_and_resumes_unshipped_order_without_paying_twice() {
+    use simumonde_agents::food_queue::regional_supply::RegionalPayrollFile;
+    let tmp = PayrollTempDir::new();
+    let path = tmp.0.join("linked.sm");
+    let (supply, runtime) = initial(0);
+    let mut disk =
+        RegionalPayrollFile::from_checkpoints(supply.checkpoint(), runtime.checkpoint()).unwrap();
+    disk.set_closed_and_save(&path, 1, 10, true).unwrap();
+    let blocked = disk
+        .advance_and_save(&path, 300, POLICY, &[])
+        .unwrap()
+        .unwrap();
+    assert_eq!(blocked.period.market.cash.wages, 4);
+    assert!(blocked.transfer.is_none());
+    assert_eq!(blocked.blocked_periods, 1);
+    let before = disk.checkpoints();
+    drop(disk);
+
+    let mut reopened = RegionalPayrollFile::open_file(&path).unwrap();
+    assert_eq!(reopened.checkpoints(), before);
+    assert!(reopened.supply_route().unwrap().is_empty());
+    assert!(reopened.set_closed_and_save(&path, 10, 1, false).unwrap());
+    assert!(
+        reopened
+            .advance_and_save(&path, 450, POLICY, &[])
+            .unwrap()
+            .is_none()
+    );
+    reopened = RegionalPayrollFile::open_file(&path).unwrap();
+    assert_eq!(reopened.supply_route().unwrap(), [10, 1, 6]);
+    assert!(reopened.advance_and_save(&path, 449, POLICY, &[]).is_err());
+    let shipment = reopened
+        .advance_and_save(&path, 600, POLICY, &[])
+        .unwrap()
+        .unwrap();
+    assert_eq!(shipment.period.market.cash.wages, 0);
+    assert_eq!(shipment.transfer.unwrap().amount, 30);
+    assert_eq!(shipment.blocked_periods, 1);
+    let mut final_owner = RegionalPayrollFile::open_file(&path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(
+        final_owner
+            .advance_and_save(&path, 600, POLICY, &[])
+            .unwrap()
+            .is_none()
+    );
+    assert_eq!(std::fs::read(path).unwrap(), bytes);
+    let (supply, market) = final_owner.checkpoints();
+    assert_eq!(
+        (supply.market, supply.farm),
+        (market.state.market, market.state.supplier)
+    );
+    assert_eq!(
+        (
+            supply.market.cash,
+            supply.farm.cash,
+            supply.market.ledger_seq
+        ),
+        (6, 30, 2)
+    );
+    assert_eq!(market.state.wallets[0], 106);
+    assert!(market.claims.is_empty());
+}
+
+#[test]
+fn failed_write_joint_period_or_inventory_mismatch_cannot_publish() {
+    use simumonde_agents::food_queue::regional_supply::{
+        RegionalPayrollFile, RegionalSupplyFileError,
+    };
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let tmp = PayrollTempDir::new();
+    let path = tmp.0.join("linked.sm");
+    let blocked = tmp.0.join("not-a-file");
+    std::fs::create_dir(&blocked).unwrap();
+    let (supply, runtime) = initial(0);
+    let mut disk =
+        RegionalPayrollFile::from_checkpoints(supply.checkpoint(), runtime.checkpoint()).unwrap();
+    disk.save_file(&path).unwrap();
+    let initial = disk.checkpoints();
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(matches!(
+        disk.advance_and_save(&blocked, 300, POLICY, &[]),
+        Err(RegionalSupplyFileError::Storage(_))
+    ));
+    assert_eq!(disk.checkpoints(), initial);
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+
+    let mut wrong_market = initial.0.clone();
+    wrong_market.market.stock += 1;
+    assert!(RegionalPayrollFile::from_checkpoints(wrong_market, initial.1.clone()).is_err());
+    let frame = command_checkpoint::load(&path).unwrap().state;
+    for offset in [20, 44] {
+        let mut candidate = frame.clone();
+        candidate[offset] ^= 1; // Regional marker, then regional market balance.
+        command_checkpoint::save(&path, &candidate, &CommandReceipts::default()).unwrap();
+        assert!(matches!(
+            RegionalPayrollFile::open_file(&path),
+            Err(RegionalSupplyFileError::InvalidFrame)
+        ));
+        assert_eq!(disk.checkpoints(), initial);
+    }
+}

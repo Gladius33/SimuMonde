@@ -9,7 +9,9 @@ use simumonde_core::command_receipts::CommandDigest;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use std::path::Path;
 
-const MAGIC: &[u8; 8] = b"SMNMRC01";
+const LEGACY_MAGIC: &[u8; 8] = b"SMNMRC01";
+const STATE_MAGIC: &[u8; 8] = b"SMNMRC02";
+const PAUSE_DIGEST: &[u8; 8] = b"SMNPAUS1";
 const MAX_CLOSE_SLOTS: usize = 8;
 const REPLY_BYTES: usize = 33;
 
@@ -29,8 +31,17 @@ pub struct NavigationMarketReceipt {
     pub procurement_quantity: Option<u64>,
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub struct NavigationMarketPauseReceipt {
+    pub paused: bool,
+    pub changed: bool,
+    pub simulation_second: u64,
+    pub navigation_tick: u64,
+}
+
 #[derive(Debug)]
 pub enum NavigationMarketSessionError {
+    Paused,
     Storage(CheckpointError),
     State(NavigationMarketFileError),
     Advance(NavigationMarketError),
@@ -50,7 +61,7 @@ impl NavigationMarketSession {
         path: &Path,
         initial: &NavigationMarket,
     ) -> Result<Self, NavigationMarketSessionError> {
-        let session = CommandSession::create(path, encode(initial)?)
+        let session = CommandSession::create(path, encode(initial, false)?)
             .map_err(NavigationMarketSessionError::Storage)?;
         Ok(Self {
             setup: initial.setup.clone(),
@@ -65,7 +76,60 @@ impl NavigationMarketSession {
     }
 
     pub fn checkpoint(&self) -> Result<NavigationMarketCheckpoint, NavigationMarketSessionError> {
-        Ok(decode(self.session.state(), self.setup.clone())?.checkpoint())
+        Ok(decode(self.session.state(), self.setup.clone())?
+            .0
+            .checkpoint())
+    }
+
+    pub fn is_paused(&self) -> Result<bool, NavigationMarketSessionError> {
+        Ok(state_body(self.session.state())?.1)
+    }
+
+    /// Pause or resume authoritative advancement without consuming time.
+    /// The switch and its receipt commit together. Historical replay can
+    /// return an old transition result but never reapply the switch.
+    pub fn set_paused(
+        &mut self,
+        key: &str,
+        paused: bool,
+    ) -> Result<
+        CommandOutcome<NavigationMarketPauseReceipt>,
+        CommandError<NavigationMarketSessionError, CheckpointError>,
+    > {
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(PAUSE_DIGEST);
+        digest[8] = u8::from(paused);
+        let result = self.session.submit(key, digest, |state| {
+            let (active, old_paused) = decode(state, self.setup.clone())?;
+            let mut answer = Vec::with_capacity(17);
+            answer.push(u8::from(paused) | (u8::from(paused != old_paused) << 1));
+            answer.extend_from_slice(&active.time().to_le_bytes());
+            answer.extend_from_slice(&active.world.tick().to_le_bytes());
+            *state = encode(&active, paused)?;
+            Ok(answer)
+        })?;
+        let parse = |bytes: Vec<u8>| {
+            if bytes.len() != 17 || bytes[0] > 3 {
+                return Err(CommandError::Apply(
+                    NavigationMarketSessionError::InvalidReceipt,
+                ));
+            }
+            let flags = bytes[0];
+            let time = <[u8; 8]>::try_from(&bytes[1..9])
+                .map_err(|_| CommandError::Apply(NavigationMarketSessionError::InvalidReceipt))?;
+            let tick = <[u8; 8]>::try_from(&bytes[9..17])
+                .map_err(|_| CommandError::Apply(NavigationMarketSessionError::InvalidReceipt))?;
+            Ok(NavigationMarketPauseReceipt {
+                paused: flags & 1 != 0,
+                changed: flags & 2 != 0,
+                simulation_second: u64::from_le_bytes(time),
+                navigation_tick: u64::from_le_bytes(tick),
+            })
+        };
+        match result {
+            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(parse(bytes)?)),
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(parse(bytes)?)),
+        }
     }
 
     /// Retained keys return the original result even after time advances.
@@ -82,7 +146,10 @@ impl NavigationMarketSession {
     > {
         let digest = fingerprint(command).map_err(CommandError::Apply)?;
         let result = self.session.submit(key, digest, |state| {
-            let mut active = decode(state, self.setup.clone())?;
+            let (mut active, paused) = decode(state, self.setup.clone())?;
+            if paused {
+                return Err(NavigationMarketSessionError::Paused);
+            }
             let report = active
                 .advance_to(command.now_seconds, command.policy, command.closing_slots)
                 .map_err(NavigationMarketSessionError::Advance)?;
@@ -97,7 +164,7 @@ impl NavigationMarketSession {
                 payroll_wages: payroll.map(|cash| cash.wages),
                 procurement_quantity: payroll.map(|cash| cash.procurement.quantity),
             };
-            *state = encode(&active)?;
+            *state = encode(&active, false)?;
             Ok(encode_reply(&receipt).to_vec())
         })?;
         match result {
@@ -111,23 +178,37 @@ impl NavigationMarketSession {
     }
 }
 
-fn encode(world: &NavigationMarket) -> Result<Vec<u8>, NavigationMarketSessionError> {
+fn encode(world: &NavigationMarket, paused: bool) -> Result<Vec<u8>, NavigationMarketSessionError> {
     let state = world
         .encode_file_state()
         .map_err(NavigationMarketSessionError::State)?;
-    Ok([MAGIC.as_slice(), &state].concat())
+    Ok([STATE_MAGIC.as_slice(), &[u8::from(paused)], &state].concat())
+}
+
+fn state_body(bytes: &[u8]) -> Result<(&[u8], bool), NavigationMarketSessionError> {
+    if let Some(body) = bytes.strip_prefix(LEGACY_MAGIC) {
+        return Ok((body, false));
+    }
+    if let Some((&flag, body)) = bytes
+        .strip_prefix(STATE_MAGIC)
+        .and_then(|state| state.split_first())
+        && flag <= 1
+    {
+        return Ok((body, flag != 0));
+    }
+    Err(NavigationMarketSessionError::State(
+        NavigationMarketFileError::Malformed,
+    ))
 }
 
 fn decode(
     bytes: &[u8],
     setup: NavigationSetup,
-) -> Result<NavigationMarket, NavigationMarketSessionError> {
-    let body = bytes
-        .strip_prefix(MAGIC)
-        .ok_or(NavigationMarketSessionError::State(
-            NavigationMarketFileError::Malformed,
-        ))?;
-    NavigationMarket::decode_file_state(body, setup).map_err(NavigationMarketSessionError::State)
+) -> Result<(NavigationMarket, bool), NavigationMarketSessionError> {
+    let (body, paused) = state_body(bytes)?;
+    let owner = NavigationMarket::decode_file_state(body, setup)
+        .map_err(NavigationMarketSessionError::State)?;
+    Ok((owner, paused))
 }
 
 // The command has bounded finite fields, so no hash (or collision chance)
@@ -146,7 +227,7 @@ fn fingerprint(command: MarketAdvance<'_>) -> Result<CommandDigest, NavigationMa
         MarketAvailability::Closed => 2,
     };
     let mut digest = [0; 32];
-    digest[..8].copy_from_slice(MAGIC);
+    digest[..8].copy_from_slice(LEGACY_MAGIC);
     digest[8..12].copy_from_slice(&time.to_le_bytes());
     digest[12] = branch
         | (u8::from(policy.cash.open) << 1)

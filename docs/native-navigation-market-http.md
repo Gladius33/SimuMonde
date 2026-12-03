@@ -54,3 +54,24 @@ payroll, then a fresh browser profile opens the restarted native service
 to replay the old receipt. The test checks unchanged DOM values and file
 bytes, plus HTTP 409 for conflicting input. The Python harness only starts
 local processes and compares results; it serves or forwards no requests.
+
+## Pause and resume the authoritative world
+
+Use the same media type as advancement. These commands take a receipt key
+only, and change neither simulation time nor agent or payroll state:
+
+```text
+curl -H "Content-Type: application/vnd.simumonde.navigation-market-command" --data "joined-pause-http-01" http://127.0.0.1:8251/pause
+curl -H "Content-Type: application/vnd.simumonde.navigation-market-command" --data "joined-resume-http-01" http://127.0.0.1:8251/resume
+```
+
+Status includes `paused`. New advance commands attempted during pause
+return HTTP 409 without consuming the key. After resuming, they are
+retryable. A matching previously successful command still replays its
+original result, without moving agents or repeating the switch. Different
+operations or modes with the same retained key are conflicts.
+
+Older native receipt files open unpaused; their original receipts remain
+readable and the next committed command writes the versioned pause state.
+This verifies the narrow authoritative pause behavior under normal process
+restart, not historical World parity or unattended wall-clock continuation.

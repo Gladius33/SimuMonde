@@ -38,6 +38,28 @@ impl LegacyPopulation {
         aid: &mut crate::food_queue::FoodAid,
         open: bool,
     ) -> bool {
+        self.transact_food(slot, market, aid, open, false)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    pub(crate) fn serve_household_food(
+        &mut self,
+        slot: usize,
+        market: &mut crate::food_queue::FoodMarket,
+        aid: &mut crate::food_queue::FoodAid,
+    ) -> bool {
+        self.transact_food(slot, market, aid, true, true)
+    }
+
+    #[cfg(all(feature = "economy", feature = "physiology"))]
+    fn transact_food(
+        &mut self,
+        slot: usize,
+        market: &mut crate::food_queue::FoodMarket,
+        aid: &mut crate::food_queue::FoodAid,
+        open: bool,
+        serve: bool,
+    ) -> bool {
         use crate::food_queue::{FoodBuyer, FoodHousehold};
 
         let Some(&wallet) = self.wallet.get(slot) else {
@@ -52,10 +74,16 @@ impl LegacyPopulation {
             partner_wallet: self.wallet[partner],
             trust: self.household_trust[slot / 2],
         });
-        if !market.purchase(&mut buyer, household.as_mut(), aid, open) {
+        let purchased = if serve {
+            market.serve_buyer(&mut buyer, household.as_mut(), aid, open)
+        } else {
+            market.purchase(&mut buyer, household.as_mut(), aid, open)
+        };
+        if !purchased {
             return false;
         }
         self.wallet[slot] = buyer.wallet;
+        self.hunger[slot] = buyer.hunger;
         if let (Some(partner), Some(household)) = (partner, household) {
             self.wallet[partner] = household.partner_wallet;
             self.household_trust[slot / 2] = household.trust;

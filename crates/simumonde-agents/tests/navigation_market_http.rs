@@ -83,13 +83,17 @@ impl Server {
     }
 
     fn call_origin(&self, command: Option<&str>, origin: &str) -> (u16, String) {
+        self.request("/advance", command, origin)
+    }
+
+    fn request(&self, target: &str, command: Option<&str>, origin: &str) -> (u16, String) {
         let address = self.address;
         let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
         stream
             .set_read_timeout(Some(Duration::from_secs(3)))
             .unwrap();
         if let Some(body) = command {
-            write!(stream, "POST /advance HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.navigation-market-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
+            write!(stream, "POST {target} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.navigation-market-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
         } else {
             write!(stream, "GET /status HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
         }
@@ -258,4 +262,77 @@ fn same_origin_acceptance_fixture_is_off_by_default_and_read_only_when_enabled()
             .starts_with("HTTP/1.1 404")
     );
     assert_eq!(fs::read(path).unwrap(), saved);
+}
+
+#[test]
+fn pause_before_payroll_survives_restart_and_old_pause_does_not_refreeze() {
+    use simumonde_core::command_checkpoint;
+    let tmp = Scratch::new();
+    let path = tmp.0.join("joined");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-navigation-market"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success());
+    let pause;
+    let start;
+    {
+        let server = Server::start(&path);
+        start = server.state();
+        let host = format!("http://{}", server.address);
+        pause = server.request("/pause", Some("joined-pause-http-01"), &host);
+        assert_eq!(
+            pause,
+            (
+                200,
+                r#"{"paused":true,"changed":true,"simulation_second":29099,"navigation_tick":0}"#
+                    .to_owned()
+            )
+        );
+    }
+    let paused = fs::read(&path).unwrap();
+    let server = Server::start(&path);
+    let host = format!("http://{}", server.address);
+    let state = server.state();
+    assert!(state.contains(r#""paused":true"#));
+    assert_eq!(x(&state), x(&start));
+    assert!(state.contains(r#""wallets":[0, 0, 0],"wages_paid":0"#));
+    assert_eq!(
+        server.request("/pause", Some("joined-pause-http-01"), &host),
+        pause
+    );
+    assert_eq!(
+        server.call(Some("joined-advance-http-01 29100")),
+        (409, r#"{"error":"world is paused"}"#.to_owned())
+    );
+    assert_eq!(
+        server
+            .request("/resume", Some("joined-pause-http-01"), &host)
+            .0,
+        409
+    );
+    assert_eq!(fs::read(&path).unwrap(), paused);
+    assert_eq!(command_checkpoint::load(&path).unwrap().receipts.len(), 1);
+
+    assert_eq!(
+        server
+            .request("/resume", Some("joined-resume-http-01"), &host)
+            .0,
+        200
+    );
+    let actual = server.call(Some("joined-advance-http-01 29100"));
+    assert_eq!(actual.0, 200);
+    assert!(actual.1.contains(r#""payroll_wages":7"#));
+    let now = server.state();
+    assert!(now.contains(r#""paused":false"#));
+    assert!(x(&now) > x(&start));
+    assert!(now.contains(r#""wallets":[0, 7, 0],"wages_paid":7"#));
+    let committed = fs::read(&path).unwrap();
+    assert_eq!(
+        server.request("/pause", Some("joined-pause-http-01"), &host),
+        pause
+    );
+    assert_eq!(server.state(), now);
+    assert_eq!(fs::read(&path).unwrap(), committed);
 }

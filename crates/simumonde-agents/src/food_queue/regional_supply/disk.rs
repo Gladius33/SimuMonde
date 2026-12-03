@@ -135,7 +135,7 @@ impl RegionalSupplyFile {
     }
 }
 
-fn encode(saved: &RegionalSupplyCheckpoint, last_period: Option<u64>) -> Vec<u8> {
+pub(super) fn encode(saved: &RegionalSupplyCheckpoint, last_period: Option<u64>) -> Vec<u8> {
     let mut bytes = Vec::with_capacity(FIXED + 2 * saved.closures.closed_edges.len());
     bytes.extend_from_slice(MAGIC);
     bytes.push(match saved.branch {
@@ -164,7 +164,9 @@ fn encode(saved: &RegionalSupplyCheckpoint, last_period: Option<u64>) -> Vec<u8>
     bytes
 }
 
-fn decode(data: &[u8]) -> Result<(RegionalSupplyCheckpoint, Option<u64>), RegionalSupplyFileError> {
+pub(super) fn decode(
+    data: &[u8],
+) -> Result<(RegionalSupplyCheckpoint, Option<u64>), RegionalSupplyFileError> {
     use RegionalSupplyFileError::InvalidFrame;
     let mut bytes = data.strip_prefix(MAGIC).ok_or(InvalidFrame)?;
     let branch = match field::<1>(&mut bytes)?[0] {

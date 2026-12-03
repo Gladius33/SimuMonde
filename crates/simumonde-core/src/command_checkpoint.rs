@@ -112,3 +112,44 @@ pub fn load(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
         receipts,
     })
 }
+
+/// Single local writer for a previously initialized checkpoint. The session
+/// keeps state private so that updates cannot bypass the receipt transaction.
+/// It does not lock the file: callers must not open concurrent writers.
+pub struct CommandSession {
+    path: PathBuf,
+    checkpoint: CommandCheckpoint,
+}
+
+impl CommandSession {
+    /// Open an existing checkpoint. A missing or corrupt file is an error,
+    /// never an instruction to silently reset the simulation.
+    pub fn open(path: &Path) -> Result<Self, CheckpointError> {
+        let path = std::path::absolute(path)?;
+        let checkpoint = load(&path)?;
+        Ok(Self { path, checkpoint })
+    }
+
+    pub fn state(&self) -> &[u8] {
+        &self.checkpoint.state
+    }
+
+    pub fn submit<A>(
+        &mut self,
+        key: &str,
+        digest: crate::command_receipts::CommandDigest,
+        apply: impl FnOnce(&mut Vec<u8>) -> Result<Vec<u8>, A>,
+    ) -> Result<
+        crate::command_transaction::CommandOutcome<Vec<u8>>,
+        crate::command_transaction::CommandError<A, CheckpointError>,
+    > {
+        crate::command_transaction::execute(
+            &mut self.checkpoint.state,
+            &mut self.checkpoint.receipts,
+            key,
+            digest,
+            apply,
+            |state, receipts| save(&self.path, state, receipts),
+        )
+    }
+}

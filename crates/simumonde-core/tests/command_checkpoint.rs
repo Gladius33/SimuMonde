@@ -104,3 +104,92 @@ fn a_truncated_receipt_tail_does_not_return_a_partial_checkpoint() {
     fs::write(&path, bytes).unwrap();
     assert!(matches!(load(&path), Err(CheckpointError::Receipts(_))));
 }
+
+// A subprocess executes only this test, then exits before another subprocess
+// opens the same file. The parent does not hand over any in-memory state.
+#[test]
+#[ignore = "child of distinct_processes_replay_the_persisted_result"]
+fn checkpoint_process_worker() {
+    use simumonde_core::command_checkpoint::CommandSession;
+    use simumonde_core::command_receipts::ReceiptError;
+    use simumonde_core::command_transaction::CommandError;
+    let Some(path) = std::env::var_os("SIMUMONDE_TEST_CHECKPOINT") else {
+        return;
+    };
+    let mut session = CommandSession::open(&PathBuf::from(path)).unwrap();
+    if std::env::var_os("SIMUMONDE_TEST_REPLAY").is_none() {
+        assert_eq!(session.state(), [1]);
+        let result = session
+            .submit(KEY, DIGEST, |state| {
+                state.push(2);
+                Ok::<_, ()>(vec![19])
+            })
+            .unwrap();
+        assert_eq!(result, CommandOutcome::Applied(vec![19]));
+    } else {
+        assert_eq!(session.state(), [1, 2]);
+        let reply = session
+            .submit(KEY, DIGEST, |_| -> Result<_, ()> {
+                panic!("duplicate must not apply")
+            })
+            .unwrap();
+        assert_eq!(reply, CommandOutcome::Replayed(vec![19]));
+        let conflict = session.submit(KEY, [4; 32], |_| -> Result<_, ()> {
+            panic!("conflict must not apply")
+        });
+        assert!(matches!(
+            conflict,
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+        ));
+        assert_eq!(session.state(), [1, 2]);
+    }
+}
+
+#[test]
+fn distinct_processes_replay_the_persisted_result() {
+    let tmp = TestDirectory::new();
+    let path = tmp.0.join("world.sm");
+    save(&path, &[1], &CommandReceipts::default()).unwrap();
+    for replay in [false, true] {
+        let mut cmd = std::process::Command::new(std::env::current_exe().unwrap());
+        cmd.args(["--ignored", "--exact", "checkpoint_process_worker"]);
+        cmd.env("SIMUMONDE_TEST_CHECKPOINT", &path)
+            .env_remove("SIMUMONDE_TEST_REPLAY");
+        if replay {
+            cmd.env("SIMUMONDE_TEST_REPLAY", "1");
+        }
+        let output = cmd.output().unwrap();
+        let log = String::from_utf8_lossy(&output.stdout);
+        assert!(output.status.success() && log.contains("1 passed"), "{log}");
+    }
+    assert_eq!(load(&path).unwrap().state, [1, 2]);
+}
+
+#[test]
+fn session_write_failure_does_not_change_live_state_or_consume_the_key() {
+    use simumonde_core::command_checkpoint::CommandSession;
+    use simumonde_core::command_receipts::RECEIPT_RESPONSE_LIMIT;
+    use simumonde_core::command_transaction::CommandError;
+    let tmp = TestDirectory::new();
+    let path = tmp.0.join("world.sm");
+    save(&path, &[1], &CommandReceipts::default()).unwrap();
+    let mut session = CommandSession::open(&path).unwrap();
+    let reply = session.submit(KEY, DIGEST, |state| {
+        state.push(2);
+        Ok::<_, ()>(vec![0; RECEIPT_RESPONSE_LIMIT + 1])
+    });
+    assert!(matches!(
+        reply,
+        Err(CommandError::Persist(CheckpointError::Receipts(_)))
+    ));
+    assert_eq!(session.state(), [1]);
+    assert_eq!(load(&path).unwrap().state, [1]);
+    let valid = session
+        .submit(KEY, DIGEST, |state| {
+            state.push(3);
+            Ok::<_, ()>(vec![0])
+        })
+        .unwrap();
+    assert_eq!(valid, CommandOutcome::Applied(vec![0]));
+    assert_eq!(load(&path).unwrap().state, [1, 3]);
+}

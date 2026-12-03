@@ -79,7 +79,9 @@ fn expected_size(
 // V2 appends a weather code to the little-endian V1 header before
 // navigation bytes, bond bytes and fixed rows. Zero is clear, one cloudy,
 // two rain. The navigation format is unchanged.
-fn encode(checkpoint: &HouseholdVisitCheckpoint) -> Result<Vec<u8>, HouseholdVisitFileError> {
+pub(in crate::mobility) fn encode(
+    checkpoint: &HouseholdVisitCheckpoint,
+) -> Result<Vec<u8>, HouseholdVisitFileError> {
     let bonds = checkpoint.household_bonds.len();
     let visits = checkpoint.visits.len();
     expected_size(HEADER_BYTES, 0, bonds, visits)?;
@@ -115,7 +117,7 @@ fn encode(checkpoint: &HouseholdVisitCheckpoint) -> Result<Vec<u8>, HouseholdVis
     Ok(buffer)
 }
 
-fn decode(
+pub(in crate::mobility) fn decode(
     data: &[u8],
     places: usize,
     population: usize,

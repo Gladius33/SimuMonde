@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v/q2n9B/5ecEuCH80iT7x/jZEKDfFbX3qovaMgrEzRA='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hO0HldZPvIPvfxBo9tFotMPgvE+spzmQc2DWhAqTjJg='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -49,6 +49,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <button id="resume" disabled>Reprendre</button>
 <button id="advance" disabled>Avancer (100 ms)</button>
 <button id="retry" hidden>Réessayer la commande</button>
+<button id="verify-step-receipt" hidden>Vérifier le dernier pas</button>
+<button id="dismiss-step-receipt" hidden>Écarter le suivi du reçu</button>
 <button id="refresh" disabled>Actualiser</button>
 <button id="save" disabled>Enregistrer le point de reprise</button>
 <button id="export-checkpoint" disabled>Télécharger le point de reprise</button>
@@ -158,6 +160,67 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     const number = new Intl.NumberFormat('fr', {maximumFractionDigits: 3});
     let status, page, pending, busy = false;
     let finitePlayback;
+    const stepStorage = 'simumonde.exact-step.unresolved.v1';
+    let recoveredStep = readRecoveredStep();
+
+    function readRecoveredStep() {
+        try {
+            const saved = sessionStorage.getItem(stepStorage);
+            if (!saved || saved.length > 200) return undefined;
+            const value = JSON.parse(saved);
+            if (value && Object.keys(value).length === 3 && typeof value.key === 'string'
+                && /^[a-zA-Z0-9_-]{16,128}$/.test(value.key)
+                && Number.isSafeInteger(value.tick) && value.tick >= 0
+                && value.tick < Number.MAX_SAFE_INTEGER && [1,2,4,8].includes(value.speed)) {
+                return value;
+            }
+        } catch { /* No recovery marker in this tab. */ }
+        return undefined;
+    }
+
+    function storeStep(step) {
+        try {
+            if (step) sessionStorage.setItem(stepStorage, JSON.stringify(step));
+            else sessionStorage.removeItem(stepStorage);
+        } catch { /* Storage restrictions do not authorize a retry. */ }
+    }
+
+    function confirmStep(receipt, step) {
+        if (!receipt || receipt.ticks !== 1 || receipt.world_tick !== step.tick + 1) {
+            throw Error('Le reçu ne confirme pas exactement le pas attendu.');
+        }
+    }
+
+    function trackedStep() { return pending?.step ?? recoveredStep; }
+
+    async function verifyStepReceipt() {
+        const step = trackedStep();
+        if (!step) return;
+        const response = await fetch('/exact-step-receipt', {method:'POST',
+            mode:'same-origin', redirect:'error', cache:'no-store',
+            headers:{'Content-Type':'application/vnd.simumonde.exact-step-receipt'},
+            body:[step.key,step.tick,step.speed].join(' '), signal:AbortSignal.timeout(6000)});
+        if (response.status === 404) {
+            message('Reçu introuvable dans cet état publié. Aucun pas envoyé. Le reçu a pu expirer.', true);
+            return;
+        }
+        if (!response.ok) throw Error('Vérification du reçu refusée (HTTP ' + response.status + ').');
+        const receipt = await response.json();
+        confirmStep(receipt,step);
+        if (pending?.step === step) pending = undefined;
+        recoveredStep = undefined;
+        storeStep();
+        await refresh();
+        message('Pas déjà confirmé : ' + receipt.world_tick + '. Aucun nouveau pas envoyé.');
+    }
+
+    function dismissStepReceipt() {
+        if (!trackedStep()) return;
+        if (pending?.step) pending = undefined;
+        recoveredStep = undefined;
+        storeStep();
+        message('Suivi écarté. Aucun pas envoyé ni annulé.');
+    }
     const selectedRoad = () => [node('road-from').value, node('road-to').value];
     const svgNS = 'http://www.w3.org/2000/svg';
     const zoomLevels = [1, 1.5, 2.25, 3];
@@ -269,7 +332,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     }
 
     function controls() {
-        const unavailable = busy || !status || Boolean(pending);
+        const unavailable = busy || !status || Boolean(pending || recoveredStep);
         node('speed').disabled = unavailable;
         node('weather').disabled = unavailable;
         node('apply-weather').disabled = unavailable;
@@ -294,6 +357,10 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('next').disabled = busy || !page || page.next_id === null;
         node('retry').hidden = !pending;
         node('retry').disabled = busy;
+        node('verify-step-receipt').hidden = !trackedStep();
+        node('verify-step-receipt').disabled = busy;
+        node('dismiss-step-receipt').hidden = !trackedStep();
+        node('dismiss-step-receipt').disabled = busy;
         node('road-from').disabled = unavailable;
         node('road-to').disabled = unavailable;
         node('map-zoom-in').disabled = !routeObservation || zoom === zoomLevels.length - 1;
@@ -387,10 +454,19 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             headers: {'Content-Type': 'application/vnd.simumonde.' + request.type + '-command'},
             body: request.body, signal: AbortSignal.timeout(6000)});
         if (!response.ok) {
-            if (response.status < 500) pending = undefined;
+            if (response.status < 500) {
+                pending = undefined;
+                if (request.step) storeStep();
+            }
             throw Error('Commande refusée (HTTP ' + response.status + ').');
         }
         const receipt = await response.json();
+        // Keep the exact key until the original positive result is validated,
+        // even if the server returned a malformed HTTP 200 after publication.
+        if (request.step) {
+            confirmStep(receipt,request.step);
+            storeStep();
+        }
         pending = undefined;
         if (request.type === 'save') {
             if (receipt.checkpoint_saved !== true || !Number.isSafeInteger(receipt.world_tick)) {
@@ -398,9 +474,6 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             }
             message('Point de reprise enregistré au pas ' + receipt.world_tick + '.');
         } else if (request.type === 'exact-step') {
-            if (receipt.ticks !== 1 || receipt.world_tick !== request.afterTick) {
-                throw Error('Le reçu ne confirme pas exactement le pas attendu.');
-            }
             message('Pas confirmé : ' + receipt.world_tick + '.');
         } else if (request.type === 'maintenance') {
             if (typeof receipt.active !== 'boolean' || typeof receipt.changed !== 'boolean'
@@ -418,7 +491,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 
     function command(path, type, value) {
         return run(async () => {
-            if (pending) return;
+            if (pending || recoveredStep) return;
             const key = crypto.randomUUID();
             pending = {path, type, body: value === undefined ? key : key + ' ' + value};
             message('');
@@ -462,7 +535,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     let newSessionEnabled = false;
     function openNewSession(population) {
         return run(async () => {
-            if (!newSessionEnabled || pending) return;
+            if (!newSessionEnabled || pending || recoveredStep) return;
             const output = node('new-session-result');
             output.textContent = 'Création de la nouvelle session…';
             try {
@@ -555,7 +628,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     function forkCheckpoint() {
         return run(async () => {
             const selection = verifiedCheckpoint;
-            if (!selection || !newSessionEnabled || pending
+            if (!selection || !newSessionEnabled || pending || recoveredStep
                 || node('checkpoint-candidate').files?.[0] !== selection.file) return;
             const output = node('fork-checkpoint-result');
             const link = node('fork-checkpoint-link');
@@ -650,7 +723,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         return run(async () => {
             const count = Number(node('play-count').value);
             const output = node('play-progress');
-            if (pending || !status || status.paused || status.debt_ms !== 0
+            if (pending || recoveredStep || !status || status.paused || status.debt_ms !== 0
                 || document.hidden || ![5, 10, 20].includes(count)) return;
             const play = {stopped: false, wake: undefined, completed: 0};
             const speed = status.speed;
@@ -665,8 +738,9 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             try {
                 while (!play.stopped && !document.hidden && play.completed < count) {
                     const key = crypto.randomUUID();
-                    pending = {path: '/exact-step', type: 'exact-step', body: key + ' ' + tick + ' ' + speed,
-                        afterTick: tick + 1};
+                    const step = {key,tick,speed};
+                    pending = {path: '/exact-step', type: 'exact-step', body: key + ' ' + tick + ' ' + speed,step};
+                    storeStep(step);
                     const receipt = await submit(false);
                     tick = receipt.world_tick;
                     play.completed++;
@@ -702,7 +776,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         const key = event.key.toLowerCase();
         if (event.altKey || event.ctrlKey || event.metaKey || !directions.has(key)) return;
         event.preventDefault();
-        if (event.repeat || heldKey || busy || pending || !status) return;
+        if (event.repeat || heldKey || busy || pending || recoveredStep || !status) return;
         heldKey = key;
         const move = () => {
             if (heldKey === key && !busy && !pending) {
@@ -773,10 +847,15 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     node('close-road').addEventListener('click', () => command('/road', 'road', selectedRoad().join(' ') + ' close'));
     node('open-road').addEventListener('click', () => command('/road', 'road', selectedRoad().join(' ') + ' open'));
     node('retry').addEventListener('click', () => run(submit));
+    node('verify-step-receipt').addEventListener('click', () => run(verifyStepReceipt));
+    node('dismiss-step-receipt').addEventListener('click', () => run(dismissStepReceipt));
     node('refresh').addEventListener('click', () => run(() => refresh()));
     node('prev').addEventListener('click', () => run(() => refresh(Math.max(1, page.first_id - pageSize))));
     node('next').addEventListener('click', () => run(() => refresh(page.next_id)));
-    run(() => refresh());
+    run(async () => {
+        await refresh();
+        if (recoveredStep) message('Un pas attend confirmation dans cet onglet. Aucun renvoi automatique.');
+    });
 })();
 </script>
 </html>

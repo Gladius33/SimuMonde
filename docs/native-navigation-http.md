@@ -289,3 +289,34 @@ invalid-packet recovery, and verifies that the panel only issues reads:
 ```sh
 node scripts/verify-native-renderer-browser.mjs /path/to/chromium target/debug
 ```
+
+### Verify an uncertain exact-step receipt after a reload
+
+If a finite manual series loses its last response or receives an invalid
+success response, it stops at that request. The console keeps only that
+one unresolved step in the current tab's same-origin session storage.
+After reloading, use **Vérifier le dernier pas** to check the published
+receipt. This action never submits another step or starts the series.
+If the receipt is not retained or the published checkpoint cannot be
+verified, the console does not infer a result. **Écarter le suivi du reçu**
+clears only the local marker; it does not cancel an already applied step.
+
+Native console clients can POST the exact original
+`<key> <expected-tick> <rate>` to `/exact-step-receipt` using
+`application/vnd.simumonde.exact-step-receipt` and the same-origin
+restrictions. It returns the original `ticks` and `world_tick` only if
+the current published file matches the owner and the retained key
+matches the exact command digest. Unknown or evicted keys return 404,
+a key bound to a different payload returns 409, and an unavailable or
+replaced checkpoint does not yield old in-memory history. This does not
+inspect other command receipts, import old receipts, or recover across
+different origins or browser tabs.
+
+The isolated v0.4.126 case 36 verifies a positive historical fiscal
+transaction replay across restart and payload conflict. The native
+console proves only the corresponding receipt persistence and no-repeat
+invariants for a finite navigation step. Chromium tests a malformed
+successful response after an actual commit, restarts the server,
+reloads the same tab, and obtains the original positive result without
+changing the checkpoint. Historical fiscal effects and wire compatibility
+are not claimed.

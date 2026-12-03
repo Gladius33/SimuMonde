@@ -1,6 +1,8 @@
 //! Single-file checkpoints of command state and receipts. This is native
 //! persistence, not legacy world interchange or a power-loss-safe journal.
-use crate::command_receipts::{CommandReceipts, RECEIPT_SNAPSHOT_LIMIT, ReceiptSnapshotError};
+use crate::command_receipts::{
+    CommandDigest, CommandReceipts, RECEIPT_SNAPSHOT_LIMIT, ReceiptError, ReceiptSnapshotError,
+};
 use std::fs::{File, OpenOptions, hard_link, remove_file, rename};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -473,6 +475,18 @@ impl CommandSession {
         Ok(candidate.state == self.checkpoint.state
             && canonical_receipts(&candidate.receipts)?
                 == canonical_receipts(&self.checkpoint.receipts)?)
+    }
+
+    /// Look up the exact retained receipt without applying or recording a command.
+    pub fn lookup_receipt(
+        &self,
+        key: &str,
+        digest: CommandDigest,
+    ) -> Result<Option<&[u8]>, ReceiptError> {
+        self.checkpoint
+            .receipts
+            .lookup(key, digest)
+            .map(|value| value.map(Vec::as_slice))
     }
 
     pub fn submit<A>(

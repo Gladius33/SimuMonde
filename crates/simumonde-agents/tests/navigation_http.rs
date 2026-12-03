@@ -2116,3 +2116,75 @@ fn renderer_observer_page_is_explicit_and_does_not_replace_operator_console() {
     }
     assert_eq!(fs::read(path).unwrap(), saved);
 }
+
+#[test]
+fn exact_step_receipt_confirms_published_original_after_restart_without_executing() {
+    fn send(server: &Server, lookup: bool, body: &str, same_origin: bool) -> (u16, Vec<u8>) {
+        let address = server.address;
+        let origin = if same_origin {
+            format!("http://{address}")
+        } else {
+            "http://example.invalid".to_owned()
+        };
+        let (route, media) = if lookup {
+            ("exact-step-receipt", "exact-step-receipt")
+        } else {
+            ("exact-step", "exact-step-command")
+        };
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        write!(stream, "POST /{route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.{media}\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
+        let (head, bytes) = Server::response(stream);
+        (
+            head.split_ascii_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse()
+                .unwrap(),
+            bytes,
+        )
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("receipt-checkpoint");
+    assert!(
+        Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+            .arg("session-init")
+            .arg(&path)
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
+    let initial = fs::read(&path).unwrap();
+    let step = "native-verified-receipt-01 0 1";
+    let original;
+    {
+        let server = Server::start_with(&path, &["--operator-console"]);
+        assert_eq!(send(&server, true, step, true).0, 404);
+        assert_eq!(fs::read(&path).unwrap(), initial);
+        assert_eq!(server.frame().tick, 0);
+        original = send(&server, false, step, true);
+        assert_eq!(original, (200, br#"{"ticks":1,"world_tick":1}"#.to_vec()));
+        assert_eq!(send(&server, true, step, true), original);
+    }
+    let published = fs::read(&path).unwrap();
+    let restarted = Server::start_with(&path, &["--operator-console"]);
+    assert_eq!(send(&restarted, true, step, false).0, 400);
+    assert_eq!(
+        send(&restarted, true, "native-verified-receipt-01 0 2", true).0,
+        409
+    );
+    assert_eq!(
+        send(&restarted, true, "native-verified-unknown-01 1 1", true).0,
+        404
+    );
+    assert_eq!(send(&restarted, true, step, true), original);
+    assert_eq!(restarted.frame().tick, 1);
+    assert_eq!(fs::read(&path).unwrap(), published);
+    fs::write(&path, b"not a published checkpoint").unwrap();
+    assert_eq!(send(&restarted, true, step, true).0, 500);
+    assert_eq!(fs::read(path).unwrap(), b"not a published checkpoint");
+}

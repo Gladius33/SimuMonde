@@ -240,6 +240,34 @@ impl NavigationSession {
         self.advance_transaction(key, digest, f64::from(elapsed_ms), None)
     }
 
+    /// Confirm only a previously published finite exact-step receipt.
+    /// No missing or expired key can create a step here. The current disk
+    /// checkpoint and in-memory owner must agree before returning history.
+    pub fn published_exact_step_receipt(
+        &self,
+        key: &str,
+        expected_tick: u64,
+        expected_speed: NavigationSpeed,
+    ) -> Result<Option<AdvanceReply>, AdvanceError> {
+        self.session
+            .published_v2_bytes()
+            .map_err(CommandError::Persist)?;
+        let digest = exact_step_digest(expected_tick, expected_speed);
+        let receipt = self
+            .session
+            .lookup_receipt(key, digest)
+            .map_err(CommandError::Receipt)?;
+        receipt
+            .map(|bytes| {
+                let reply = parse_reply(bytes)?;
+                if reply.ticks != 1 || expected_tick.checked_add(1) != Some(reply.world_tick) {
+                    return Err(CommandError::Apply(NavigationSessionError::InvalidState));
+                }
+                Ok(reply)
+            })
+            .transpose()
+    }
+
     /// Commit exactly one native step against the caller's observed clock
     /// and rate. A stale, paused or debt-bearing owner will not publish a
     /// fresh command. An already committed key still replays its old reply.
@@ -249,13 +277,9 @@ impl NavigationSession {
         expected_tick: u64,
         expected_speed: NavigationSpeed,
     ) -> Result<CommandOutcome<AdvanceReply>, AdvanceError> {
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
-        digest[8..16].copy_from_slice(&expected_tick.to_le_bytes());
-        digest[16] = expected_speed.multiplier();
         self.advance_transaction(
             key,
-            digest,
+            exact_step_digest(expected_tick, expected_speed),
             Config::default().tick_ms,
             Some((expected_tick, expected_speed)),
         )
@@ -409,6 +433,14 @@ impl NavigationSession {
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
         }
     }
+}
+
+fn exact_step_digest(tick: u64, speed: NavigationSpeed) -> [u8; 32] {
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
+    digest[8..16].copy_from_slice(&tick.to_le_bytes());
+    digest[16] = speed.multiplier();
+    digest
 }
 
 fn parse_reply(mut bytes: &[u8]) -> Result<AdvanceReply, AdvanceError> {

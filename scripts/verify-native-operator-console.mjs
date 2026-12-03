@@ -58,8 +58,8 @@ try {
         execFileSync(executable('simumonde-paired-market'),
             ['demo', pairedPath], {timeout: 8000, stdio: 'ignore'});
     }
-    async function launchServer(source = path, allowFresh = false) {
-        const options = [source, '0', '--population', '250', '--operator-console'];
+    async function launchServer(source = path, allowFresh = false, port = '0') {
+        const options = [source, port, '--population', '250', '--operator-console'];
         if (allowFresh) options.push('--allow-new-sessions');
         if (withPaired && source === path) options.push('--observe-paired-market', pairedPath);
         const child = start(executable('simumonde-navigation-http'), options);
@@ -547,14 +547,66 @@ try {
         + "parseInt(" + text('play-progress') + ",10) > 0", 'next run is active before reload');
     const beforeReload = await readClock();
     await cdp('Page.reload', {});
-    await expect(text('play-progress') + " === 'Aucune série en cours.' && !"
-        + element('play-start') + '.disabled', 'reload does not restart the action');
+    await expect(text('play-progress') + " === 'Aucune série en cours.' && "
+        + element('play-stop') + '.disabled', 'reload does not restart the action');
     const afterReload = await readClock();
     assert(afterReload.world_tick >= beforeReload.world_tick &&
         afterReload.world_tick <= beforeReload.world_tick + 1);
     await delay(400);
     assert.deepEqual(await readClock(), afterReload, 'no post-reload backdating or auto-resume');
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, maintenanceReopenedCapacity: 3, finitePlaybackExactSteps: 5, finitePlaybackStopped: true, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
+    const case36 = join(root, 'receipt-checkpoint');
+    execFileSync(executable('simumonde-mobility'),
+        ['session-init', case36, '--population', '250'], {timeout:8000,stdio:'ignore'});
+    const receiptServer = await launchServer(case36);
+    await cdp('Page.navigate',{url:receiptServer.base+'/console'});
+    await expect(text('tick')+" === '0' && !"+element('play-start')+'.disabled','receipt session ready');
+    await evalPage(`(() => {
+        const original=window.fetch.bind(window);
+        window.fetch=async (url,options) => {
+            const response=await original(url,options);
+            if(url==='/exact-step') {
+                window.__realStepReceipt=await response.json();
+                return new Response('{"ticks":0,"world_tick":0}',{
+                    status:200,headers:{'Content-Type':'application/json'}});
+            }
+            return response;
+        };
+    })()`);
+    await click('play-start');
+    await expect(text('play-progress')+".includes('Série interrompue : 0/5') && !"+
+        element('verify-step-receipt')+'.hidden','malformed 200 preserves uncertain key');
+    const exactReceipt = await evalPage('window.__realStepReceipt');
+    assert.deepEqual(exactReceipt,{ticks:1,world_tick:1});
+    const marker = await evalPage('JSON.parse(sessionStorage.getItem("simumonde.exact-step.unresolved.v1"))');
+    assert.equal(marker.tick,0);
+    const publishedReceipt = await readFile(case36);
+    const end = once(receiptServer.child,'close');
+    receiptServer.child.kill();
+    await end;
+    const receiptReopened = await launchServer(case36,false,new URL(receiptServer.base).port);
+    assert.equal(receiptServer.base,receiptReopened.base);
+    await cdp('Page.reload',{});
+    await expect(text('tick')+" === '1' && !"+element('verify-step-receipt')+'.hidden && '+
+        element('retry')+'.hidden && '+element('play-start')+'.disabled','reload offers receipt only');
+    await delay(250);
+    assert.deepEqual(await readFile(case36),publishedReceipt);
+    async function checkReceipt(key,tick,speed) {
+        const response=await fetch(receiptReopened.base+'/exact-step-receipt',{
+            method:'POST',redirect:'error',signal:AbortSignal.timeout(3000),
+            headers:{Origin:receiptReopened.base,'Content-Type':'application/vnd.simumonde.exact-step-receipt'},
+            body:[key,tick,speed].join(' ')});
+        return [response.status,await response.json()];
+    }
+    assert.deepEqual(await checkReceipt(marker.key,marker.tick,marker.speed),[200,exactReceipt]);
+    assert.equal((await checkReceipt(marker.key,marker.tick+1,marker.speed))[0],409);
+    assert.equal((await checkReceipt('native-unrecorded-step',1,1))[0],404);
+    await click('verify-step-receipt');
+    await expect(text('message')+".includes('Pas déjà confirmé : 1') && "+
+        element('verify-step-receipt')+'.hidden && !'+element('play-start')+'.disabled',
+        'original positive receipt resolved without a new command');
+    assert.equal(await evalPage('sessionStorage.getItem("simumonde.exact-step.unresolved.v1")'),null);
+    assert.deepEqual(await readFile(case36),publishedReceipt);
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, downloadedCheckpointReopened: true, filePreviewReadOnly: true, restoredForkTick: 2, pairedMarketReadOnly: withPaired, maintenanceReopenedCapacity: 3, finitePlaybackExactSteps: 5, finitePlaybackStopped: true, exactStepReceiptRestartVerified: true, separateLivePopulations: [250, 1000], engineTiming: lastTiming}));
 } finally {
     await stop();
 }

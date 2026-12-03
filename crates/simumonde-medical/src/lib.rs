@@ -19,3 +19,6 @@ pub fn capability_record() -> String {
         CAPABILITY_SCHEMA
     )
 }
+
+/// Exact simulation clock primitives.
+pub mod units;

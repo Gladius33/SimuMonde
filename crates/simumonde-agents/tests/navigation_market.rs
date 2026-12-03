@@ -167,3 +167,6 @@ fn late_market_rejection_rolls_back_motion_balances_and_both_phases() {
             .is_some()
     );
 }
+
+#[path = "navigation_market/disk.rs"]
+mod disk;

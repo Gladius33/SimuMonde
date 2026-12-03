@@ -40,8 +40,7 @@ impl MarketPeriodRuntime {
     /// and synchronized temporary-file replacement. No legacy World data,
     /// multi-writer arbitration or power-loss recovery is promised.
     pub fn save_file(&self, path: &Path) -> Result<(), MarketCheckpointFileError> {
-        let checkpoint = self.checkpoint();
-        let data = encode(&checkpoint)?;
+        let data = self.period_state_bytes()?;
         command_checkpoint::save(path, &data, &CommandReceipts::default())?;
         Ok(())
     }
@@ -52,7 +51,15 @@ impl MarketPeriodRuntime {
         if !container.receipts.is_empty() {
             return Err(MarketCheckpointFileError::UnexpectedReceipts);
         }
-        Ok(Self::from_checkpoint(decode(&container.state)?)?)
+        Ok(Self::from_period_state_bytes(&container.state)?)
+    }
+
+    pub(crate) fn period_state_bytes(&self) -> Result<Vec<u8>, FoodError> {
+        encode(&self.checkpoint())
+    }
+
+    pub(crate) fn from_period_state_bytes(data: &[u8]) -> Result<Self, FoodError> {
+        Self::from_checkpoint(decode(data)?)
     }
 
     /// Replace the running state only after the complete file validates

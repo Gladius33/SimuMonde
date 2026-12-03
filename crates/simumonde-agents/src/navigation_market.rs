@@ -1,5 +1,6 @@
 //! Native in-memory navigation and a single market, aligned to one time.
-//! No other World state, persistence, services, or cross-domain feedback.
+//! No other World state, services, or cross-domain feedback.
+mod disk;
 use crate::food_queue::{
     FoodError, MarketAvailability, MarketBranch, MarketCashCycle, MarketOperatingState,
     MarketPeriodCheckpoint, MarketPeriodPolicy, MarketPeriodReport, MarketPeriodRuntime,
@@ -9,6 +10,7 @@ use crate::mobility::{
 };
 use crate::navigation_session::NavigationSetup;
 use crate::road::RoadNetwork;
+pub use disk::NavigationMarketFileError;
 
 const MAX_AGENTS: u16 = 1024;
 const MAX_PLACES: usize = 1024;
@@ -51,15 +53,27 @@ impl NavigationMarket {
         setup: NavigationSetup,
         saved: NavigationMarketCheckpoint,
     ) -> Result<Self, NavigationMarketError> {
-        if saved.market.state.wallets.len() != usize::from(setup.population) {
+        let world = restore_world(&setup, &saved.navigation)?;
+        let market = MarketPeriodRuntime::from_checkpoint(saved.market)
+            .map_err(NavigationMarketError::Market)?;
+        Self::from_subsystems(setup, world, market)
+    }
+
+    fn from_subsystems(
+        setup: NavigationSetup,
+        world: MobilityWorld,
+        mut market: MarketPeriodRuntime,
+    ) -> Result<Self, NavigationMarketError> {
+        let checkpoint = market.checkpoint();
+        if checkpoint.state.wallets.len() != usize::from(setup.population) {
             return Err(NavigationMarketError::Configuration);
         }
-        let now_seconds = time_seconds(saved.navigation.time)?;
-        let world = restore_world(&setup, &saved.navigation)?;
-        let branch = saved.market.state.branch;
-        let phase = saved.market.state.clock;
-        let mut market = MarketPeriodRuntime::from_checkpoint(saved.market)
-            .map_err(NavigationMarketError::Market)?;
+        let now_seconds = time_seconds(world.time())?;
+        if world.navigation_checkpoint().paused {
+            return Err(NavigationMarketError::Phase);
+        }
+        let branch = checkpoint.state.branch;
+        let phase = checkpoint.state.clock;
         // A no-op observation probes the public market phase without
         // exporting its internals. If it consumes a period, rejects a rewind,
         // or moves the observed-through time, the pair was not aligned.
@@ -155,21 +169,25 @@ fn restore_world(
     setup: &NavigationSetup,
     saved: &NavigationCheckpoint,
 ) -> Result<MobilityWorld, NavigationMarketError> {
-    if !(1..=MAX_AGENTS).contains(&setup.population) || setup.places.len() > MAX_PLACES {
-        return Err(NavigationMarketError::Configuration);
-    }
     if saved.paused {
         return Err(NavigationMarketError::Phase);
     }
-    let mut world = MobilityWorld::new(
+    let mut world = fresh_world(setup)?;
+    world
+        .restore_navigation_checkpoint(saved)
+        .map_err(NavigationMarketError::RestoreNavigation)?;
+    Ok(world)
+}
+
+fn fresh_world(setup: &NavigationSetup) -> Result<MobilityWorld, NavigationMarketError> {
+    if !(1..=MAX_AGENTS).contains(&setup.population) || setup.places.len() > MAX_PLACES {
+        return Err(NavigationMarketError::Configuration);
+    }
+    MobilityWorld::new(
         usize::from(setup.population),
         setup.seed,
         RoadNetwork::default(),
         &setup.places,
     )
-    .map_err(NavigationMarketError::Navigation)?;
-    world
-        .restore_navigation_checkpoint(saved)
-        .map_err(NavigationMarketError::RestoreNavigation)?;
-    Ok(world)
+    .map_err(NavigationMarketError::Navigation)
 }

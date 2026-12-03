@@ -49,6 +49,8 @@ pub enum ScheduleError {
     DecisionInput,
     #[cfg(feature = "legacy-full")]
     FoodVisitInput,
+    #[cfg(feature = "legacy-full")]
+    WorkplaceInput,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -413,6 +415,109 @@ impl MobilityWorld {
                     .expect("validated owned slot and monotonic clock");
             },
         )
+    }
+
+    /// Update one assigned workplace's owned capacity. On the first closure,
+    /// active workers assigned to that building leave Work immediately, cancel
+    /// any admission request, and become due for the next scheduled decision.
+    /// This does not move them, close accrued wages, or advance the clock.
+    /// Reopening does not redirect their in-flight routes.
+    #[cfg(feature = "legacy-full")]
+    pub fn set_workplace_capacity(
+        &mut self,
+        building: usize,
+        capacity: u32,
+        assignments: &[Option<usize>],
+    ) -> Result<usize, ScheduleError> {
+        use crate::decision::Activity;
+        self.workplace_places(assignments)?;
+        let before = self
+            .mobility
+            .occupancy
+            .building_load(building)
+            .ok_or(ScheduleError::WorkplaceInput)?;
+        self.set_building_limit(building, capacity)?;
+        if capacity != 0 || before.capacity == 0 {
+            return Ok(0);
+        }
+        let m = &mut self.mobility;
+        let mut released = 0;
+        for (slot, &assignment) in assignments.iter().enumerate() {
+            if assignment == Some(building)
+                && m.population.jobs[slot] != 0
+                && m.population.activity[slot] == Activity::Work as u8
+            {
+                m.population.activity[slot] = 0;
+                m.population.next_decision[slot] = self.time;
+                m.occupancy.cancel(slot as u32);
+                released += 1;
+            }
+        }
+        Ok(released)
+    }
+
+    /// Run scheduled decisions with workplace geometry and open status taken
+    /// from owned buildings. Other decision and service inputs remain external.
+    #[cfg(feature = "legacy-full")]
+    pub fn step_with_workplaces(
+        &mut self,
+        real_seconds: f64,
+        speed: f64,
+        frames: &[DecisionFrame],
+        assignments: &[Option<usize>],
+        cancelled_food: &mut Vec<usize>,
+    ) -> Result<MobilityTick, ScheduleError> {
+        if frames.len() != self.mobility.population.count() {
+            return Err(ScheduleError::DecisionInput);
+        }
+        let work = self.workplace_places(assignments)?;
+        let derived: Vec<_> = frames
+            .iter()
+            .zip(work)
+            .map(|(&frame, workplace)| {
+                let mut frame = frame;
+                frame.places.workplace = workplace;
+                frame
+            })
+            .collect();
+        self.step_with_decisions(real_seconds, speed, &derived, cancelled_food)
+    }
+
+    #[cfg(feature = "legacy-full")]
+    fn workplace_places(
+        &self,
+        assignments: &[Option<usize>],
+    ) -> Result<Vec<Option<crate::decision_transaction::Place>>, ScheduleError> {
+        use crate::decision_transaction::Place;
+        if assignments.len() != self.mobility.population.count() {
+            return Err(ScheduleError::WorkplaceInput);
+        }
+        let occupancy = &self.mobility.occupancy;
+        assignments
+            .iter()
+            .map(|&assignment| {
+                let Some(building) = assignment else {
+                    return Ok(None);
+                };
+                let (r, _) = occupancy
+                    .configured_places()
+                    .nth(building)
+                    .ok_or(ScheduleError::WorkplaceInput)?;
+                let place = Place {
+                    x: r.x,
+                    y: r.y,
+                    width: r.width,
+                    height: r.height,
+                };
+                if !place.valid() {
+                    return Err(ScheduleError::WorkplaceInput);
+                }
+                Ok(occupancy
+                    .building_load(building)
+                    .filter(|load| load.capacity > 0)
+                    .map(|_| place))
+            })
+            .collect()
     }
 
     /// Integrate autonomous decisions before movement and needs. The caller
@@ -1986,5 +2091,158 @@ mod household_market_cycle_tests {
             }
         }
         assert_eq!(fixture.lines().count(), 5);
+    }
+}
+
+#[cfg(all(test, feature = "legacy-full"))]
+mod workplace_closure_tests {
+    use super::*;
+    use crate::decision::Activity;
+    use crate::decision_transaction::{DecisionPlaces, Place};
+
+    #[test]
+    fn v04126_closure_releases_workers_into_the_real_next_decision() {
+        let buildings = [
+            (
+                Rectangle {
+                    x: 420.0,
+                    y: 340.0,
+                    width: 200.0,
+                    height: 130.0,
+                },
+                20,
+            ),
+            (
+                Rectangle {
+                    x: 830.0,
+                    y: 850.0,
+                    width: 190.0,
+                    height: 120.0,
+                },
+                20,
+            ),
+        ];
+        let park = Place {
+            x: 950.0,
+            y: 265.0,
+            width: 205.0,
+            height: 160.0,
+        };
+        let frame = DecisionFrame {
+            places: DecisionPlaces {
+                workplace: None,
+                clinic: None,
+                food: None,
+                park,
+                has_admission_request: false,
+                alternative_market_exists: false,
+                selected_market_changed: false,
+            },
+            current_market: park,
+            market_open: false,
+            market_has_stock: false,
+            market_accessible: false,
+            food_waiting: false,
+        };
+        let fixture = include_str!("../../../../fixtures/workplace-closure-v0.4.126.tsv");
+        for mode in ["night", "day", "unreachable"] {
+            let now = if mode == "day" { 32_400.0 } else { 79_260.0 };
+            let mut p = LegacyPopulation::new(2, 1).unwrap();
+            p.x.copy_from_slice(&[490.0, 900.0]);
+            p.y.copy_from_slice(&[400.0, 910.0]);
+            p.goal_x.copy_from_slice(&[490.0, 900.0]);
+            p.goal_y.copy_from_slice(&[400.0, 910.0]);
+            p.home_x.copy_from_slice(&[570.0, 650.0]);
+            p.home_y.copy_from_slice(&[470.0, 450.0]);
+            p.route_count
+                .copy_from_slice(&[if mode == "unreachable" { 255 } else { 0 }, 0]);
+            p.route_cursor.fill(0);
+            p.activity.fill(Activity::Work as u8);
+            p.jobs.copy_from_slice(&[1, 3]);
+            p.health.fill(100);
+            p.energy.fill(60);
+            p.social.fill(if mode == "day" { 35 } else { 90 });
+            p.hunger.fill(0);
+            p.last_update.fill(now);
+            p.next_decision.fill(now + 1000.0);
+            p.work_seconds.copy_from_slice(&[400.0, 50.0]);
+            let mobility = Mobility::new(p, RoadNetwork::default(), &buildings).unwrap();
+            let mut world = MobilityWorld::from_initial_mobility(mobility);
+            world.time = now;
+            world.set_observer([490.0, 400.0]).unwrap();
+            let assignments = [Some(0), Some(1)];
+            let mut cancelled = vec![];
+            assert_eq!(
+                world.set_workplace_capacity(0, 0, &[Some(0), Some(9)]),
+                Err(ScheduleError::WorkplaceInput)
+            );
+            assert_eq!(
+                world
+                    .mobility
+                    .occupancy()
+                    .building_load(0)
+                    .unwrap()
+                    .capacity,
+                20
+            );
+            assert_eq!(world.mobility.population().activity(), [1, 1]);
+
+            for row in fixture.lines().filter(|row| row.starts_with(mode)) {
+                let (_, step) = row.split_once('\t').unwrap();
+                let (phase, raw) = step.split_once('\t').unwrap();
+                let expected: Vec<f64> = raw.split('\t').map(|col| col.parse().unwrap()).collect();
+                match phase {
+                    "close" => {
+                        assert_eq!(world.set_workplace_capacity(0, 0, &assignments), Ok(1));
+                        assert_eq!(world.set_workplace_capacity(0, 0, &assignments), Ok(0));
+                        assert_eq!((world.tick(), world.time()), (0, now));
+                    }
+                    "step" => {
+                        world
+                            .step_with_workplaces(
+                                0.1,
+                                1.0,
+                                &[frame; 2],
+                                &assignments,
+                                &mut cancelled,
+                            )
+                            .unwrap();
+                    }
+                    "reopen" => {
+                        assert_eq!(world.set_workplace_capacity(0, 15, &assignments), Ok(0));
+                        world
+                            .step_with_workplaces(
+                                0.1,
+                                1.0,
+                                &[frame; 2],
+                                &assignments,
+                                &mut cancelled,
+                            )
+                            .unwrap();
+                    }
+                    _ => unreachable!(),
+                }
+                let p = world.mobility.population();
+                assert_eq!(
+                    [
+                        f64::from(p.activity[0]),
+                        f64::from(p.activity[1]),
+                        f64::from(p.goal_x[0]),
+                        f64::from(p.goal_y[0]),
+                        f64::from(p.x[0]),
+                        f64::from(p.y[0]),
+                        f64::from(p.route_count[0]),
+                        p.next_decision[0],
+                        p.next_decision[1],
+                    ]
+                    .as_slice(),
+                    expected,
+                    "{mode} {phase}"
+                );
+                // Payroll remains with the separate owning runtime.
+                assert_eq!(p.work_seconds, [400.0, 50.0]);
+            }
+        }
+        assert_eq!(fixture.lines().count(), 10);
     }
 }

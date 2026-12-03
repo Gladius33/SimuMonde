@@ -1367,3 +1367,152 @@ fn operator_new_native_sessions_are_bounded_isolated_and_never_clobber() {
     assert_eq!(fs::read(&small_path).unwrap(), small_bytes);
     assert_eq!(fs::read(path).unwrap(), original);
 }
+
+#[test]
+fn explicit_checkpoint_fork_preserves_exact_candidate_and_never_switches_authority() {
+    fn request(server: &Server, bytes: &[u8], local: bool) -> (u16, String) {
+        let address = server.address;
+        let origin = if local {
+            format!("http://{address}")
+        } else {
+            "http://example.invalid".to_owned()
+        };
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let mut wire = format!(
+            "POST /checkpoint-fork HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.checkpoint-fork\r\nContent-Length: {}\r\n\r\n",
+            bytes.len()
+        ).into_bytes();
+        wire.extend_from_slice(bytes);
+        stream.write_all(&wire).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    fn observe(address: SocketAddr, route: &str, advance: Option<&str>) -> (u16, String) {
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let wire = if let Some(body) = advance {
+            format!(
+                "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/vnd.simumonde.navigation-command\r\nContent-Length: {}\r\n\r\n{body}",
+                body.len()
+            )
+        } else {
+            format!("GET {route} HTTP/1.1\r\nHost: {address}\r\n\r\n")
+        };
+        stream.write_all(wire.as_bytes()).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    let tmp = Scratch::new();
+    let original = tmp.0.join("original.bin");
+    let source = tmp.0.join("candidate.bin");
+    let restored = tmp.0.join("simumonde-restored-session.bin");
+    let out = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&original)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{out:?}");
+    let initialized = fs::read(&original).unwrap();
+    fs::write(&source, &initialized).unwrap();
+    let candidate = Server::start_with(&source, &["--operator-console"]);
+    let candidate_origin = format!("http://{}", candidate.address);
+    const ADVANCE: &str = "checkpoint-fork-source-advance-01 200";
+    assert_eq!(candidate.call(Some(ADVANCE)).0, 200);
+    assert_eq!(
+        candidate
+            .road(
+                "/road",
+                Some("checkpoint-fork-road-close-01 1 2 close"),
+                &candidate_origin
+            )
+            .0,
+        200
+    );
+    assert_eq!(
+        candidate
+            .road(
+                "/pause",
+                Some("checkpoint-fork-source-pause-01"),
+                &candidate_origin
+            )
+            .0,
+        200
+    );
+    let source_bytes = fs::read(&source).unwrap();
+    let candidate_clock = observe(candidate.address, "/pause", None);
+    let candidate_road = observe(candidate.address, "/route/1/2", None);
+    {
+        let disabled = Server::start_with(&original, &["--operator-console"]);
+        assert_eq!(request(&disabled, &source_bytes, true).0, 404);
+    }
+    let operator = Server::start_with(&original, &["--operator-console", "--allow-new-sessions"]);
+    assert_eq!(
+        operator
+            .call(Some("checkpoint-fork-original-advance-01 100"))
+            .0,
+        200
+    );
+    let live_bytes = fs::read(&original).unwrap();
+    let live_status = operator.frame();
+    let mut corrupt = source_bytes.clone();
+    let last = corrupt.len() - 1;
+    corrupt[last] ^= 0x80;
+    assert_eq!(request(&operator, &corrupt, true).0, 422);
+    assert_eq!(request(&operator, &source_bytes, false).0, 400);
+    assert!(!restored.exists());
+    fs::write(&restored, b"existing independent save").unwrap();
+    assert_eq!(request(&operator, &source_bytes, true).0, 409);
+    assert_eq!(fs::read(&restored).unwrap(), b"existing independent save");
+    fs::remove_file(&restored).unwrap();
+
+    let (code, reply) = request(&operator, &source_bytes, true);
+    assert_eq!(code, 200);
+    let prefix = r#"{"population":4,"console_url":"http://"#;
+    let child: SocketAddr = reply
+        .strip_prefix(prefix)
+        .unwrap()
+        .strip_suffix(r#"/console"}"#)
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert_eq!(child.ip(), Ipv4Addr::LOCALHOST);
+    assert_ne!(child, operator.address);
+    assert_eq!(fs::read(&restored).unwrap(), source_bytes);
+    assert_eq!(request(&operator, &source_bytes, true), (200, reply));
+    assert_eq!(request(&operator, &initialized, true).0, 409);
+    assert_eq!(observe(child, "/pause", None), candidate_clock);
+    assert_eq!(observe(child, "/route/1/2", None), candidate_road);
+    // Exact receipt replay on the child has no extra publication while the
+    // old wall-clock, pause flag and road closure remain in force.
+    assert_eq!(observe(child, "/advance", Some(ADVANCE)).0, 200);
+    assert_eq!(fs::read(&restored).unwrap(), source_bytes);
+    assert_eq!(observe(child, "/pause", None), candidate_clock);
+    assert_eq!(fs::read(&original).unwrap(), live_bytes);
+    assert_eq!(operator.frame(), live_status);
+    drop(operator);
+    assert!(TcpStream::connect_timeout(&child, Duration::from_millis(100)).is_err());
+
+    let restarted = Server::start_with(&original, &["--operator-console", "--allow-new-sessions"]);
+    assert_eq!(request(&restarted, &source_bytes, true).0, 409);
+    assert_eq!(fs::read(restored).unwrap(), source_bytes);
+    assert_eq!(fs::read(original).unwrap(), live_bytes);
+}

@@ -11,6 +11,7 @@ use crate::occupancy::Rectangle;
 use crate::road::RoadNetwork;
 pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
+    PreparedNavigationFork,
 };
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};

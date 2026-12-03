@@ -1,11 +1,14 @@
 //! Read-only typed validation of a candidate supplied by the local operator.
 
 use super::{
-    MAGIC, MAX_ELAPSED_MS, NavigationSession, NavigationSpeed, PAUSE_COMMAND, SAVE_COMMAND,
-    SPEED_COMMAND, WEATHER_COMMAND, decode, field, parse_reply, read_weather,
+    MAGIC, MAX_ELAPSED_MS, NavigationSession, NavigationSessionError, NavigationSetup,
+    NavigationSpeed, PAUSE_COMMAND, SAVE_COMMAND, SPEED_COMMAND, WEATHER_COMMAND, decode, field,
+    parse_reply, read_weather,
 };
 use crate::road::ROAD_EDGES;
-use simumonde_core::command_checkpoint::{self, CommandCheckpoint};
+use simumonde_core::command_checkpoint::{self, CommandCheckpoint, CommandSession};
+use std::path::Path;
+use std::sync::Arc;
 
 /// This transport intentionally leaves large files to the native offline tools.
 pub const MAX_PREVIEW_BYTES: usize = 512 * 1024;
@@ -28,7 +31,42 @@ pub struct NavigationCheckpointPreview {
     pub speed: NavigationSpeed,
 }
 
+/// A candidate already validated against its source owner's native setup.
+pub struct PreparedNavigationFork {
+    bytes: Arc<[u8]>,
+    setup: NavigationSetup,
+}
+
+impl PreparedNavigationFork {
+    pub fn population(&self) -> u16 {
+        self.setup.population
+    }
+
+    /// Publish once to a new path and transfer ownership to the new session.
+    /// Preserves the candidate's actual file bytes and receipt window.
+    pub fn create(self, path: &Path) -> Result<NavigationSession, NavigationSessionError> {
+        let session = CommandSession::create_from_v2(path, &self.bytes)
+            .map_err(NavigationSessionError::Checkpoint)?;
+        Ok(NavigationSession {
+            setup: self.setup,
+            session,
+            timing: Default::default(),
+        })
+    }
+}
+
 impl NavigationSession {
+    pub fn prepare_checkpoint_fork(
+        &self,
+        bytes: Arc<[u8]>,
+    ) -> Result<PreparedNavigationFork, NavigationCheckpointPreviewError> {
+        self.preview_checkpoint(&bytes)?;
+        Ok(PreparedNavigationFork {
+            bytes,
+            setup: self.setup.clone(),
+        })
+    }
+
     /// Check a candidate against the running owner's native setup without
     /// assuming that matching seed/layout proves provenance. A compatible
     /// candidate can describe a different time or receipt window. Never

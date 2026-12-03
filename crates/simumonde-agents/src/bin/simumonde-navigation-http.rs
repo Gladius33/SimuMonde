@@ -34,6 +34,7 @@ mod server {
     use std::io::{self, BufReader, Read, Write};
     use std::net::{Ipv4Addr, TcpListener, TcpStream};
     use std::path::{Path, PathBuf};
+    use std::sync::Arc;
     use std::time::{Duration, Instant};
 
     const HEADER_LIMIT: usize = 4096;
@@ -52,6 +53,8 @@ mod server {
     const CHECKPOINT_MEDIA: &str = "application/vnd.simumonde.navigation-checkpoint";
     const EXPORT_REQUEST: &[u8] = b"published";
     const PREVIEW_MEDIA: &str = "application/vnd.simumonde.checkpoint-preview";
+    const FORK_MEDIA: &str = "application/vnd.simumonde.checkpoint-fork";
+    const RESTORED_NAME: &str = "simumonde-restored-session.bin";
     const NEW_SESSION_MEDIA: &str = "application/vnd.simumonde.new-navigation-session";
     const NEW_NAMES: [&str; 2] = ["simumonde-new-250.bin", "simumonde-new-1000.bin"];
 
@@ -134,6 +137,13 @@ mod server {
         directory: PathBuf,
         // One independent writer/listener per fixed preset, for this process.
         children: [Option<FreshSession>; 2],
+        restored: Option<RestoredSession>,
+    }
+
+    struct RestoredSession {
+        population: u16,
+        candidate: Arc<[u8]>,
+        child: FreshSession,
     }
 
     struct FreshSession {
@@ -153,7 +163,7 @@ mod server {
                 parent
             })
             .map_err(|_| "cannot resolve the checkpoint directory")?;
-            for name in NEW_NAMES {
+            for name in [NEW_NAMES[0], NEW_NAMES[1], RESTORED_NAME] {
                 if active_name.is_some_and(|active| active.eq_ignore_ascii_case(name))
                     || active_path
                         .to_string_lossy()
@@ -165,6 +175,7 @@ mod server {
             Ok(Self {
                 directory,
                 children: [None, None],
+                restored: None,
             })
         }
 
@@ -176,66 +187,111 @@ mod server {
             };
             if self.children[index].is_none() {
                 let path = self.directory.join(NEW_NAMES[index]);
-                let listener =
-                    TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| Problem::Failure)?;
-                let address = listener
-                    .local_addr()
-                    .map_err(|_| Problem::Failure)?
-                    .to_string();
-                let (ready, result) = std::sync::mpsc::sync_channel(0);
-                let thread = std::thread::Builder::new()
-                    .name(format!("navigation-{population}"))
-                    .spawn(move || {
-                        let created = Self::create_session(&path, population);
-                        match created {
-                            Ok(session) => {
-                                if ready.send(Ok(address.clone())).is_ok() {
-                                    // No child can start grandchildren or reuse its
-                                    // parent's path. It owns this one new checkpoint.
-                                    let _ = listen(
-                                        listener,
-                                        &address,
-                                        session,
-                                        Some(AcceptancePage::Console),
-                                        None,
-                                    );
-                                }
-                            }
-                            Err(problem) => {
-                                let _ = ready.send(Err(problem));
-                            }
-                        }
-                    })
-                    .map_err(|_| Problem::Failure)?;
-                let address = result.recv().map_err(|_| Problem::Failure)??;
-                self.children[index] = Some(FreshSession { address, thread });
+                self.children[index] = Some(FreshSession::start(
+                    format!("navigation-{population}"),
+                    move || {
+                        let (setup, start) = setup(population).map_err(|_| Problem::Failure)?;
+                        NavigationSession::create(
+                            &path,
+                            setup,
+                            start.map(f64::from),
+                            &[(0, [start[0] + 30.0, start[1]])],
+                        )
+                        .map_err(creation_problem)
+                    },
+                )?);
             }
             let child = self.children[index].as_ref().expect("launched preset");
-            if child.thread.is_finished() {
+            Ok((population, child.address()?))
+        }
+
+        fn launch_restored(
+            &mut self,
+            current: &NavigationSession,
+            bytes: Vec<u8>,
+        ) -> Result<(u16, &str), Problem> {
+            let candidate: Arc<[u8]> = bytes.into();
+            if self.restored.is_none() {
+                let prepared = current
+                    .prepare_checkpoint_fork(candidate.clone())
+                    .map_err(Problem::Preview)?;
+                let population = prepared.population();
+                let path = self.directory.join(RESTORED_NAME);
+                let child = FreshSession::start("navigation-restored".into(), move || {
+                    prepared.create(&path).map_err(creation_problem)
+                })?;
+                self.restored = Some(RestoredSession {
+                    population,
+                    candidate: candidate.clone(),
+                    child,
+                });
+            }
+            let restored = self.restored.as_ref().expect("published restored session");
+            if restored.candidate.as_ref() != candidate.as_ref() {
+                return Err(Problem::ExistingSession);
+            }
+            Ok((restored.population, restored.child.address()?))
+        }
+    }
+
+    impl FreshSession {
+        fn start(
+            name: String,
+            create: impl FnOnce() -> Result<NavigationSession, Problem> + Send + 'static,
+        ) -> Result<Self, Problem> {
+            let listener =
+                TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(|_| Problem::Failure)?;
+            let address = listener
+                .local_addr()
+                .map_err(|_| Problem::Failure)?
+                .to_string();
+            let (ready, result) = std::sync::mpsc::sync_channel(0);
+            let thread = std::thread::Builder::new()
+                .name(name)
+                .spawn(move || {
+                    match create() {
+                        Ok(session) => {
+                            if ready.send(Ok(address.clone())).is_ok() {
+                                // No child can start grandchildren or reuse its
+                                // parent's path. It owns this one new checkpoint.
+                                let _ = listen(
+                                    listener,
+                                    &address,
+                                    session,
+                                    Some(AcceptancePage::Console),
+                                    None,
+                                );
+                            }
+                        }
+                        Err(problem) => {
+                            let _ = ready.send(Err(problem));
+                        }
+                    }
+                })
+                .map_err(|_| Problem::Failure)?;
+            let address = result.recv().map_err(|_| Problem::Failure)??;
+            Ok(Self { address, thread })
+        }
+
+        fn address(&self) -> Result<&str, Problem> {
+            if self.thread.is_finished() {
                 // Leave the independent file untouched. The operator can reopen
                 // it explicitly; never re-initialize behind a stale link.
                 return Err(Problem::Failure);
             }
-            Ok((population, child.address.as_str()))
+            Ok(&self.address)
         }
+    }
 
-        fn create_session(path: &Path, population: u16) -> Result<NavigationSession, Problem> {
-            use simumonde_core::command_checkpoint::CheckpointError;
-            let (setup, start) = setup(population).map_err(|_| Problem::Failure)?;
-            NavigationSession::create(
-                path,
-                setup,
-                start.map(f64::from),
-                &[(0, [start[0] + 30.0, start[1]])],
-            )
-            .map_err(|error| match error {
-                NavigationSessionError::Checkpoint(CheckpointError::Io(e))
-                    if e.kind() == io::ErrorKind::AlreadyExists =>
-                {
-                    Problem::ExistingSession
-                }
-                _ => Problem::Failure,
-            })
+    fn creation_problem(error: NavigationSessionError) -> Problem {
+        use simumonde_core::command_checkpoint::CheckpointError;
+        match error {
+            NavigationSessionError::Checkpoint(CheckpointError::Io(e))
+                if e.kind() == io::ErrorKind::AlreadyExists =>
+            {
+                Problem::ExistingSession
+            }
+            _ => Problem::Failure,
         }
     }
 
@@ -361,13 +417,20 @@ mod server {
             return Ok((CHECKPOINT_MEDIA, exact));
         }
 
-        if route == "/checkpoint-preview" {
-            if acceptance_page != Some(AcceptancePage::Console) {
+        if matches!(route, "/checkpoint-preview" | "/checkpoint-fork") {
+            let create_fork = route == "/checkpoint-fork";
+            let media = if create_fork {
+                FORK_MEDIA
+            } else {
+                PREVIEW_MEDIA
+            };
+            if acceptance_page != Some(AcceptancePage::Console) || (create_fork && fresh.is_none())
+            {
                 return Err(Problem::Missing);
             }
             if method != "POST"
                 || headers.get("origin") != Some(&format!("http://{host}").as_str())
-                || headers.get("content-type") != Some(&PREVIEW_MEDIA)
+                || headers.get("content-type") != Some(&media)
                 || headers
                     .get("sec-fetch-site")
                     .is_some_and(|site| *site != "same-origin")
@@ -381,6 +444,18 @@ mod server {
             let mut candidate = vec![0; length];
             io.read_exact(&mut candidate)
                 .map_err(|_| Problem::Invalid)?;
+            if create_fork {
+                let (population, address) = fresh
+                    .ok_or(Problem::Missing)?
+                    .launch_restored(session, candidate)?;
+                return Ok((
+                    "application/json",
+                    format!(
+                        r#"{{"population":{population},"console_url":"http://{address}/console"}}"#
+                    )
+                    .into_bytes(),
+                ));
+            }
             let info = session
                 .preview_checkpoint(&candidate)
                 .map_err(Problem::Preview)?;

@@ -253,3 +253,88 @@ fn persistent_clock_refuses_invalid_state_and_durations() {
         CommandOutcome::Replayed(0)
     );
 }
+
+#[test]
+fn persisted_pause_preserves_debt_and_resumes_after_reopening() {
+    use simumonde_core::command_receipts::ReceiptError;
+    use simumonde_core::command_transaction::CommandError;
+    use simumonde_core::scheduler::{Config, Counters};
+    use simumonde_core::scheduler_checkpoint::PersistentClock;
+    const PAUSE: &str = "pause-0000000001";
+    const RESUME: &str = "resume-000000001";
+
+    let tmp = TestDirectory::new();
+    let path = tmp.0.join("clock.sm");
+    let paused;
+    {
+        let mut clock = PersistentClock::reset(&path, Config::default()).unwrap();
+        assert_eq!(
+            clock.advance(KEY, 650.0).unwrap(),
+            CommandOutcome::Applied(4)
+        );
+        let before = clock.counters().unwrap();
+        assert_eq!(before.debt_ms, 250.0);
+        paused = Counters {
+            last_batch: 0,
+            ..before
+        };
+        assert_eq!(
+            clock.advance_paused(PAUSE, 60_000.0).unwrap(),
+            CommandOutcome::Applied(0)
+        );
+        assert_eq!(clock.counters().unwrap(), paused);
+    }
+
+    let mut clock = PersistentClock::open(&path).unwrap();
+    assert_eq!(clock.counters().unwrap(), paused);
+    let persisted = fs::read(&path).unwrap();
+    assert_eq!(
+        clock.advance_paused(PAUSE, 60_000.0).unwrap(),
+        CommandOutcome::Replayed(0)
+    );
+    for (key, elapsed, paused) in [
+        (PAUSE, 60_000.0, false),
+        (PAUSE, 59_999.0, true),
+        (KEY, 650.0, true),
+    ] {
+        let result = if paused {
+            clock.advance_paused(key, elapsed)
+        } else {
+            clock.advance(key, elapsed)
+        };
+        assert!(matches!(
+            result,
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload))
+        ));
+    }
+    assert!(clock.advance_paused(RESUME, f64::INFINITY).is_err());
+    assert_eq!(fs::read(&path).unwrap(), persisted);
+    assert_eq!(
+        clock.advance(RESUME, 50.0).unwrap(),
+        CommandOutcome::Applied(3)
+    );
+    assert_eq!(clock.counters().unwrap().ticks, 7);
+    assert_eq!(clock.counters().unwrap().debt_ms, 0.0);
+}
+
+#[test]
+fn paused_support_keeps_original_advance_receipt_fingerprint() {
+    use simumonde_core::scheduler::Config;
+    use simumonde_core::scheduler_checkpoint::PersistentClock;
+    let tmp = TestDirectory::new();
+    let path = tmp.0.join("clock.sm");
+    let mut clock = PersistentClock::reset(&path, Config::default()).unwrap();
+    assert_eq!(
+        clock.advance(KEY, 650.0).unwrap(),
+        CommandOutcome::Applied(4)
+    );
+
+    let mut original_digest = [0; 32];
+    original_digest[..8].copy_from_slice(b"SMCLCK01");
+    original_digest[8..16].copy_from_slice(&650.0_f64.to_le_bytes());
+    let saved = load(&path).unwrap();
+    assert_eq!(
+        saved.receipts.lookup(KEY, original_digest),
+        Ok(Some(&4_u32.to_le_bytes().to_vec()))
+    );
+}

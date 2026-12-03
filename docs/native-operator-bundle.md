@@ -1,0 +1,62 @@
+# SimuMonde native operator bundle (pre-V1, Linux)
+
+This bundle runs the native navigation operator console locally. It is not
+the complete historical SimuMonde world, a hosted site, or a V1 release.
+It needs compatible Linux executables, Bash, IPv4 loopback, and a local
+filesystem that supports hard links for no-clobber checkpoint creation.
+
+## Launch after extraction
+
+Verify the archive before extraction, then check every bundled file:
+
+```sh
+sha256sum -c simumonde-native-operator-x86_64-unknown-linux-gnu.tar.sha256
+mkdir operator && tar -xf simumonde-native-operator-x86_64-unknown-linux-gnu.tar -C operator
+cd operator
+sha256sum -c SHA256SUMS
+./launch-operator "$HOME/navigation-demo.bin" --population 250 --port 8080
+```
+
+Open `http://127.0.0.1:8080/console` on this machine. Browse agent pages,
+inspect simulation time, set speed or weather, pause or resume, and advance
+the clock explicitly. Road closures/reopenings are available via the
+receipt-backed native road API. For example, with the server running:
+
+```sh
+curl -fsS http://127.0.0.1:8080/route/1/2
+curl -fsS -H 'Content-Type: application/vnd.simumonde.road-command' \
+  --data 'operator-road-1-2-close 1 2 close' http://127.0.0.1:8080/road
+curl -fsS http://127.0.0.1:8080/route/1/2
+```
+
+Population is required and bounded to 1–1024. The launcher creates a new
+checkpoint only when absent and never replaces an existing one. To restart,
+stop the first process and repeat the same command with the same population.
+A mismatch or unreadable checkpoint is an error, not a reset. Use a distinct
+new path for a different population and never run two writers against the
+same checkpoint. Omit `--port` (or use 0) to get an available loopback port;
+the actual `127.0.0.1:<port>` is printed on stdout.
+
+A separate composed navigation-and-market demonstration can be read with
+`bin/simumonde-navigation-market session-status <market-session-file>`.
+For a new demonstration use `session-init` on its own new file first.
+That file is independent of the operator navigation session.
+
+## Build locally
+
+```sh
+cargo build --locked --release -p simumonde-agents --features legacy-full --bins
+python3 scripts/package-native-operator.py --bin-dir target/release   --output-dir dist-operator --target x86_64-unknown-linux-gnu
+```
+
+Use the actual Linux target label. Identical built executables and companion
+files create byte-identical USTAR archives and SHA-256 files in independent
+output directories. The packager will not replace an existing archive or
+checksum. This does not claim reproducible Rust builds across environments
+or support for non-Linux launchers.
+
+With Python 3.12 or newer, repeat the extracted-bundle acceptance check:
+
+```sh
+python3 scripts/verify-native-operator-bundle.py --bin-dir target/release   --target x86_64-unknown-linux-gnu
+```

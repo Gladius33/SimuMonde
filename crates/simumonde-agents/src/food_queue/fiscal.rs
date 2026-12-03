@@ -12,7 +12,10 @@ pub use cycle::{
     FiscalCycle, FiscalCycleResult, FiscalEconomyAccounts, FiscalMarketAccount, FiscalOperating,
 };
 pub use disk::{FiscalFileError, FiscalWorldCheckpoint};
-pub use essential::{EssentialAidBudget, EssentialArrearsAccount, EssentialFunding};
+pub use essential::{
+    EssentialAidBudget, EssentialArrearsAccount, EssentialFunding, EssentialPayrollPeriod,
+    EssentialPayrollReport,
+};
 pub use liquidation::{LiquidationInventory, PublicLiquidationSettlement, PublicResidual};
 pub use liquidation_disk::{PublicLiquidationCheckpoint, PublicLiquidationPayroll};
 pub use scheduled_checkpoint::ScheduledFiscalCheckpoint;

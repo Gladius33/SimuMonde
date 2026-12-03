@@ -47,7 +47,11 @@ def package(bin_dir, output_dir, target, mobility_bin_dir=None):
             ("QUICKSTART.md", root / "docs/native-demo-bundle.md", 0o644),
             ("accept-native-demo.py", root / "scripts/accept-native-demo.py", 0o644),
         ])
-    files.sort()
+    return write_archive(files, output_dir, profile, target)
+
+
+def write_archive(files, output_dir, profile, target):
+    files = sorted(files)
     for _, path, _ in files:
         if not path.is_file() or path.stat().st_size == 0:
             raise ValueError(f"missing or empty bundle input: {path}")

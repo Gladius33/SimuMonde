@@ -106,3 +106,94 @@ impl FiscalLedger {
         Ok(entries)
     }
 }
+
+/// Only the Farm/Clinic appropriation epoch. Food aid and market rescue
+/// have separate owners, and this is not a World or scheduler checkpoint.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EssentialPayrollPeriod {
+    day: u64,
+    budget: EssentialAidBudget,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EssentialPayrollReport {
+    pub renewed: bool,
+    pub funding: Vec<EssentialFunding>,
+    /// Stable Farm, Clinic order; uses the original debtor, not today's job.
+    pub wages: [u64; 2],
+}
+
+impl EssentialPayrollPeriod {
+    pub fn from_snapshot(
+        day: u64,
+        budget: EssentialAidBudget,
+        world_seconds: u64,
+    ) -> Result<Self, FoodError> {
+        if day > world_seconds / super::DAY_SECONDS {
+            return Err(FoodError);
+        }
+        Ok(Self { day, budget })
+    }
+
+    pub fn snapshot(&self) -> (u64, EssentialAidBudget) {
+        (self.day, self.budget)
+    }
+
+    /// Renew the two envelopes on an observed day crossing (no carryover),
+    /// fund eligible arrears, then pay using the existing fair indexed payroll.
+    /// Closed or liquidating firms retain their obligations. Valid funding
+    /// that cannot be paid yet remains with the debtor, never the wallet.
+    pub fn advance(
+        &mut self,
+        world_seconds: u64,
+        fiscal: &mut FiscalLedger,
+        farm: EssentialArrearsAccount<'_>,
+        clinic: EssentialArrearsAccount<'_>,
+        claims: &mut ClaimIndex,
+        wallets: &mut [u16],
+    ) -> Result<EssentialPayrollReport, FoodError> {
+        let stamp = world_seconds / super::DAY_SECONDS;
+        if stamp < self.day {
+            return Err(FoodError);
+        }
+        let renewed = stamp != self.day;
+        let mut budget = if renewed {
+            EssentialAidBudget::from_spent(0, 0)?
+        } else {
+            self.budget
+        };
+        let mut ledger = fiscal.clone();
+        let [mut farm_actor, mut clinic_actor] = [*farm.payroll, *clinic.payroll];
+        let funding = ledger.fund_essential_arrears(
+            &mut budget,
+            claims,
+            EssentialArrearsAccount {
+                payroll: &mut farm_actor,
+                open: farm.open,
+            },
+            EssentialArrearsAccount {
+                payroll: &mut clinic_actor,
+                open: clinic.open,
+            },
+        )?;
+        let mut actors = [farm_actor, clinic_actor];
+        actors[0].liquidating |= !farm.open;
+        actors[1].liquidating |= !clinic.open;
+
+        // settle_batch is itself staged, including all shared wallet changes.
+        // It is the only remaining fallible phase and commits nothing on error.
+        let wages = claims
+            .settle_batch(&mut actors, wallets)
+            .map_err(|_| FoodError)?;
+        *fiscal = ledger;
+        farm.payroll.account = actors[0].account;
+        clinic.payroll.account = actors[1].account;
+        *self = Self { day: stamp, budget };
+
+        Ok(EssentialPayrollReport {
+            renewed,
+            funding,
+            wages: [wages[0], wages[1]],
+        })
+    }
+}

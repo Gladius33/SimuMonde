@@ -9,6 +9,7 @@ pub use file::HouseholdMarketFileError;
 
 #[path = "two_market_checkpoint.rs"]
 mod two_market;
+pub(super) use two_market::file as two_market_file;
 pub use two_market::{HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION, HouseholdTwoMarketCheckpoint};
 
 pub const HOUSEHOLD_MARKET_CHECKPOINT_VERSION: u16 = 1;

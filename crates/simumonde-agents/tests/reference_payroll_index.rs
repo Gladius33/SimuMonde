@@ -155,3 +155,98 @@ fn invalid_indexed_settlement_is_atomic() {
     assert_eq!(wallets, [1, 0]);
     assert_eq!(claims.total(Firm::Farm), 4);
 }
+
+#[test]
+fn restored_payroll_reserves_keep_debts_with_original_firms() {
+    use simumonde_agents::wage::claim_index::PayrollPosition;
+    let mut index = ClaimIndex::new(20).unwrap();
+    // Agent zero has left the market. Agent one works for the clinic but
+    // previously worked for the farm. Employer assignments are not debts.
+    let mut employed = [Some(Firm::Farm); 20];
+    employed[1] = Some(Firm::Clinic);
+    employed[2] = Some(Firm::Market);
+    index.set(Firm::Market, 0, 4).unwrap();
+    index.set(Firm::Farm, 1, 7).unwrap();
+    let snapshot = index.snapshot().collect::<Vec<_>>();
+    let mut restored = ClaimIndex::new(20).unwrap();
+    restored.restore(&snapshot).unwrap();
+    let positions = restored.reserves(&employed).unwrap();
+    assert_eq!(positions, index.reserves(&employed).unwrap());
+    assert_eq!(
+        positions.for_firm(Firm::Farm),
+        PayrollPosition {
+            employees: 18,
+            arrears: 7,
+            reserve: 115
+        }
+    );
+    assert_eq!(
+        positions.for_firm(Firm::Clinic),
+        PayrollPosition {
+            employees: 1,
+            arrears: 0,
+            reserve: 6
+        }
+    );
+    assert_eq!(
+        positions.for_firm(Firm::Market),
+        PayrollPosition {
+            employees: 1,
+            arrears: 4,
+            reserve: 10
+        }
+    );
+}
+
+#[test]
+fn moving_an_employee_moves_the_provision_not_the_debt() {
+    use simumonde_agents::wage::claim_index::PayrollPosition;
+    let mut index = ClaimIndex::new(100).unwrap();
+    let mut employed = [None; 100];
+    employed[4] = Some(Firm::EastMarket);
+    index.set(Firm::EastMarket, 4, 7).unwrap();
+    assert_eq!(
+        index
+            .reserves(&employed)
+            .unwrap()
+            .for_firm(Firm::EastMarket),
+        PayrollPosition {
+            employees: 1,
+            arrears: 7,
+            reserve: 13
+        }
+    );
+
+    employed[4] = Some(Firm::Market);
+    let mut restored = ClaimIndex::new(100).unwrap();
+    restored
+        .restore(&index.snapshot().collect::<Vec<_>>())
+        .unwrap();
+    let positions = restored.reserves(&employed).unwrap();
+    assert_eq!(
+        positions.for_firm(Firm::EastMarket),
+        PayrollPosition {
+            employees: 0,
+            arrears: 7,
+            reserve: 7
+        }
+    );
+    assert_eq!(
+        positions.for_firm(Firm::Market),
+        PayrollPosition {
+            employees: 1,
+            arrears: 0,
+            reserve: 6
+        }
+    );
+    assert!(restored.reserves(&employed[..99]).is_err());
+    index.set(Firm::Market, 4, MAX_SAFE).unwrap();
+    assert_eq!(
+        index
+            .reserves(&employed)
+            .unwrap()
+            .for_firm(Firm::Market)
+            .reserve,
+        MAX_SAFE
+    );
+}

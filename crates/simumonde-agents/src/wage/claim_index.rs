@@ -147,3 +147,45 @@ impl ClaimIndex {
         Ok(())
     }
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PayrollPosition {
+    pub employees: usize,
+    pub arrears: u64,
+    pub reserve: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PayrollReserves([PayrollPosition; FIRMS.len()]);
+
+impl PayrollReserves {
+    pub fn for_firm(&self, firm: Firm) -> PayrollPosition {
+        self.0[index(firm)]
+    }
+}
+
+impl ClaimIndex {
+    /// Derive the historical six-unit provision per current employee, plus
+    /// liabilities still owed by the original debtor, including departed
+    /// workers. Does not move money or persist headcounts.
+    pub fn reserves(&self, employers: &[Option<Firm>]) -> Result<PayrollReserves, WorkError> {
+        if employers.len() != self.population {
+            return Err(WorkError);
+        }
+        let mut counts = [0; FIRMS.len()];
+        for &firm in employers.iter().flatten() {
+            counts[index(firm)] += 1;
+        }
+        Ok(PayrollReserves(std::array::from_fn(|i| {
+            let firm = FIRMS[i];
+            let employees = counts[i];
+            let arrears = self.total(firm);
+            let reserve = (arrears + 6 * employees as u64).min(MAX_SAFE);
+            PayrollPosition {
+                employees,
+                arrears,
+                reserve,
+            }
+        })))
+    }
+}

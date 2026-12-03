@@ -1,6 +1,7 @@
 //! Single authorized writer for a native paired posting, not World persistence.
 mod production;
 mod service;
+pub(super) mod travel;
 use super::{
     PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
     PairedMarketStep, RegionalSupplyError,
@@ -62,6 +63,7 @@ pub struct PairedMarketFile {
     state: PairedMarketSnapshot,
     customers: Option<PairedCustomerState>,
     production: Option<PairedFarmProduction>,
+    travel: Option<travel::TravelRecord>,
     published: Vec<u8>,
 }
 
@@ -79,6 +81,7 @@ impl PairedMarketFile {
             state,
             customers: None,
             production: None,
+            travel: None,
             published,
         })
     }
@@ -86,14 +89,20 @@ impl PairedMarketFile {
     pub fn open(path: &Path) -> Result<Self, RegionalSupplyFileError> {
         let path = verified_path(path)?;
         let published = load(&path)?;
-        let (body, production) = production::unwrap_owner(&published)?;
+        let (body, travel) = travel::unwrap_owner(&published)?;
+        let (body, production) = production::unwrap_owner(body)?;
         let (state, customers) = decode_owner(body)?;
         // Refuse ambiguous, noncanonical data rather than silently rewriting
         // the authority. Files created by this owner round-trip exactly.
-        if production::wrap_owner(
-            encode_owner(&state, customers.as_ref())?,
+        if travel::wrap_owner(
+            production::wrap_owner(
+                encode_owner(&state, customers.as_ref())?,
+                &state,
+                production,
+            )?,
             &state,
-            production,
+            customers.as_ref(),
+            travel.as_ref(),
         )? != published
         {
             return Err(InvalidFrame);
@@ -103,6 +112,7 @@ impl PairedMarketFile {
             state,
             customers,
             production,
+            travel,
             published,
         })
     }
@@ -197,19 +207,39 @@ impl PairedMarketFile {
         customers: Option<PairedCustomerState>,
         production: Option<PairedFarmProduction>,
     ) -> Result<(), RegionalSupplyFileError> {
+        self.commit_travel(next, customers, production, self.travel.clone())
+    }
+
+    fn commit_travel(
+        &mut self,
+        next: PairedMarketSnapshot,
+        customers: Option<PairedCustomerState>,
+        production: Option<PairedFarmProduction>,
+        travel: Option<travel::TravelRecord>,
+    ) -> Result<(), RegionalSupplyFileError> {
         if load(&self.path)? != self.published {
             return Err(StalePeriod);
         }
-        if next != self.state || customers != self.customers || production != self.production {
-            let bytes = production::wrap_owner(
-                encode_owner(&next, customers.as_ref())?,
+        if next != self.state
+            || customers != self.customers
+            || production != self.production
+            || travel != self.travel
+        {
+            let bytes = travel::wrap_owner(
+                production::wrap_owner(
+                    encode_owner(&next, customers.as_ref())?,
+                    &next,
+                    production,
+                )?,
                 &next,
-                production,
+                customers.as_ref(),
+                travel.as_ref(),
             )?;
             command_checkpoint::save(&self.path, &bytes, &CommandReceipts::default())?;
             self.state = next;
             self.customers = customers;
             self.production = production;
+            self.travel = travel;
             self.published = bytes;
         }
         Ok(())

@@ -1670,3 +1670,137 @@ fn observed_paired_markets_use_the_published_owner_and_hide_unavailable_data() {
     assert_eq!(fs::read(nav).unwrap(), navigation_bytes);
     assert_eq!(enabled.frame(), navigation_frame);
 }
+
+#[test]
+fn municipal_maintenance_is_real_durable_same_clock_and_not_reapplied() {
+    fn request(server: &Server, body: Option<(&str, &str)>) -> (u16, String) {
+        let address = server.address;
+        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let request = if let Some((origin, payload)) = body {
+            format!(
+                "POST /maintenance HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.maintenance-command\r\nContent-Length: {}\r\n\r\n{payload}",
+                payload.len()
+            )
+        } else {
+            format!("GET /maintenance HTTP/1.1\r\nHost: {address}\r\n\r\n")
+        };
+        stream.write_all(request.as_bytes()).unwrap();
+        let (header, bytes) = Server::response(stream);
+        let code = header
+            .split_ascii_whitespace()
+            .nth(1)
+            .unwrap()
+            .parse()
+            .unwrap();
+        (code, String::from_utf8(bytes).unwrap())
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("municipal-maintenance.bin");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    const CLOSE: &str = "municipal-maintenance-close-01 close";
+    const REOPEN: &str = "municipal-maintenance-reopen-01 reopen";
+    {
+        let disabled = Server::start_with(&path, &[]);
+        let origin = format!("http://{}", disabled.address);
+        assert_eq!(request(&disabled, Some((&origin, CLOSE))).0, 404);
+    }
+    let operator = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", operator.address);
+    assert_eq!(
+        operator.call(Some("maintenance-advance-before-01 100")).0,
+        200
+    );
+    let frame = operator.frame();
+    let before = fs::read(&path).unwrap();
+    assert_eq!(
+        request(&operator, None),
+        (
+            200,
+            r#"{"active":false,"changed":false,"capacity":3,"world_tick":1}"#.into()
+        )
+    );
+    assert_eq!(
+        request(&operator, Some(("http://example.invalid", CLOSE))).0,
+        400
+    );
+    assert_eq!(
+        request(
+            &operator,
+            Some((&origin, "municipal-maintenance-close-01 close ../anything"))
+        )
+        .0,
+        400
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+
+    let held = tmp.0.join("held.bin");
+    fs::rename(&path, &held).unwrap();
+    fs::create_dir(&path).unwrap();
+    assert_eq!(request(&operator, Some((&origin, CLOSE))).0, 500);
+    assert_eq!(
+        request(&operator, None),
+        (
+            200,
+            r#"{"active":false,"changed":false,"capacity":3,"world_tick":1}"#.into()
+        )
+    );
+    fs::remove_dir(&path).unwrap();
+    fs::rename(&held, &path).unwrap();
+    let closed = (
+        200,
+        r#"{"active":true,"changed":true,"capacity":0,"world_tick":1}"#.into(),
+    );
+    assert_eq!(request(&operator, Some((&origin, CLOSE))), closed);
+    assert_eq!(operator.frame(), frame);
+    let closed_bytes = fs::read(&path).unwrap();
+    assert_ne!(closed_bytes, before);
+    assert_eq!(request(&operator, Some((&origin, CLOSE))), closed);
+    assert_eq!(fs::read(&path).unwrap(), closed_bytes);
+
+    drop(operator);
+    let restarted = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", restarted.address);
+    assert_eq!(
+        request(&restarted, None),
+        (
+            200,
+            r#"{"active":true,"changed":false,"capacity":0,"world_tick":1}"#.into()
+        )
+    );
+    assert_eq!(
+        request(&restarted, Some((&origin, REOPEN))),
+        (
+            200,
+            r#"{"active":false,"changed":true,"capacity":3,"world_tick":1}"#.into()
+        )
+    );
+    let final_bytes = fs::read(&path).unwrap();
+    // An old closure receipt never closes again after reopening.
+    assert_eq!(request(&restarted, Some((&origin, CLOSE))), closed);
+    assert_eq!(
+        request(
+            &restarted,
+            Some((&origin, "municipal-maintenance-close-01 reopen"))
+        )
+        .0,
+        409
+    );
+    assert_eq!(
+        request(&restarted, None),
+        (
+            200,
+            r#"{"active":false,"changed":false,"capacity":3,"world_tick":1}"#.into()
+        )
+    );
+    assert_eq!(fs::read(path).unwrap(), final_bytes);
+    assert_eq!(restarted.frame(), frame);
+}

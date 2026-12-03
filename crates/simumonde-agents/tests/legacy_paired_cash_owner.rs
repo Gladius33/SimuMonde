@@ -35,6 +35,8 @@ fn archived_paired_cash_seed_survives_separate_owner_processes() {
     let Some(seed) = std::env::var_os(SEED).map(PathBuf::from) else {
         return; // Real private archived fixture is supplied by the Python acceptance.
     };
+    let with_history =
+        std::env::var("SIMUMONDE_LEGACY_PAIRED_CASH_LEDGER").as_deref() == Ok("present");
     let initial_bytes = fs::read(&seed).unwrap();
     let owner = PairedMarketFile::open(&seed).unwrap();
     let initial = owner.snapshot();
@@ -71,8 +73,30 @@ fn archived_paired_cash_seed_survives_separate_owner_processes() {
         initial
             .markets
             .map(|market| (market.cash, market.stock, market.price)),
-        [(30, 4, 2), (60, 7, 4)]
+        if with_history {
+            [(27, 5, 4), (60, 7, 4)]
+        } else {
+            [(30, 4, 2), (60, 7, 4)]
+        }
     );
+    let historical_sales = if with_history { [1, 2] } else { [0, 0] };
+    let historical_wages = if with_history { [3, 6] } else { [0, 0] };
+    let historical_sequences = if with_history { [3, 5] } else { [0, 0] };
+    assert_eq!(initial.markets.map(|market| market.sales), historical_sales);
+    assert_eq!(
+        initial.markets.map(|market| market.ledger_seq),
+        historical_sequences
+    );
+    for index in 0..2 {
+        assert_eq!(
+            initial.payroll.accounts[index].account.wages_paid,
+            historical_wages[index]
+        );
+        assert_eq!(
+            initial.payroll.accounts[index].account.ledger_seq,
+            historical_sequences[index]
+        );
+    }
 
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -118,8 +142,25 @@ fn archived_paired_cash_seed_survives_separate_owner_processes() {
         (29_100, 29_100)
     );
     assert_eq!(post.payroll.wallets[5], 65_535);
-    assert_eq!(post.payroll.accounts[0].account.wages_paid, 3);
-    assert_eq!(post.payroll.accounts[1].account.wages_paid, 1);
+    assert_eq!(
+        post.payroll.accounts[0].account.wages_paid,
+        historical_wages[0] + 3
+    );
+    assert_eq!(
+        post.payroll.accounts[1].account.wages_paid,
+        historical_wages[1] + 1
+    );
+    assert_eq!(post.markets.map(|market| market.sales), historical_sales);
+    assert_eq!(
+        post.markets.map(|market| market.ledger_seq),
+        [historical_sequences[0] + 2, historical_sequences[1] + 1]
+    );
+    for index in 0..2 {
+        assert_eq!(
+            post.payroll.accounts[index].account.ledger_seq,
+            post.markets[index].ledger_seq
+        );
+    }
     assert_eq!(
         post.payroll.claims,
         [IndexedClaim {
@@ -130,9 +171,16 @@ fn archived_paired_cash_seed_survives_separate_owner_processes() {
     );
     assert_eq!(
         post.markets.map(|market| (market.cash, market.stock)),
-        [(17, 14), (59, 7)]
+        if with_history {
+            [(14, 15), (59, 7)]
+        } else {
+            [(17, 14), (59, 7)]
+        }
     );
-    assert_eq!((post.farm.cash, post.farm.stock), (27, 0));
+    assert_eq!(
+        (post.farm.cash, post.farm.stock),
+        (if with_history { 31 } else { 27 }, 0)
+    );
 
     let mut unbroken = PairedMarketFile::open(&direct).unwrap();
     let effects = unbroken.advance(29_100).unwrap().unwrap();

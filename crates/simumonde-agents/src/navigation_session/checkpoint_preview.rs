@@ -159,6 +159,15 @@ fn valid_receipts(candidate: &CommandCheckpoint, tick: u64, population: u16) -> 
                 }
                 Some(reply.world_tick)
             }
+            super::maintenance_command::MAINTENANCE_COMMAND if zero_suffix(1) => {
+                let Ok(reply) = super::maintenance_command::read(response) else {
+                    return false;
+                };
+                if args[0] != u8::from(reply.active) {
+                    return false;
+                }
+                Some(reply.world_tick)
+            }
             super::observer_command::OBSERVER_COMMAND if zero_suffix(1) => {
                 let mut response = response;
                 let (Ok(raw_tick), Ok(x), Ok(y)) = (

@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-01NEhm5ditSjJ3Ha4WG+QVW75qscw4UG8y2eTisDtHI='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kN7Hlg+CcNvcdsgJBkA99AVOOeqmZA/4byWYTN6AOCQ='; style-src 'sha256-99nW2fLOA5l8GbV+7OfA/v19XiVRyZHDS6Rn2F96bSY='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -75,6 +75,15 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 <a id="new-link-1000" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la session de 1 000 agents</a>
 </div>
 <p id="new-session-result" role="status" aria-live="polite"></p>
+</fieldset>
+<fieldset>
+<legend>Maintenance de l’accès du bâtiment de démonstration</legend>
+<dl><dt>Accès</dt><dd id="maintenance-status" aria-live="polite">—</dd></dl>
+<div class="controls">
+<button id="maintenance-close" disabled>Fermer temporairement l’accès</button>
+<button id="maintenance-reopen" disabled>Rétablir la capacité précédente</button>
+</div>
+<p>Les occupants peuvent sortir. Les anciennes demandes annulées ne sont pas rétablies.</p>
 </fieldset>
 <fieldset id="paired-market-section" hidden>
 <legend>Marchés Centre et Est · lecture seule</legend>
@@ -264,6 +273,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('new-session-250').disabled = unavailable || !newSessionEnabled;
         node('new-session-1000').disabled = unavailable || !newSessionEnabled;
         node('paired-market-refresh').disabled = busy || !pairedObservationEnabled;
+        node('maintenance-close').disabled = unavailable || !maintenance || maintenance.active || maintenance.capacity === 0;
+        node('maintenance-reopen').disabled = unavailable || !maintenance || !maintenance.active;
         node('fork-checkpoint').disabled = unavailable || !newSessionEnabled || !verifiedCheckpoint;
         node('prev').disabled = busy || !page || page.first_id === 1;
         node('next').disabled = busy || !page || page.next_id === null;
@@ -299,6 +310,14 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         const economy = await read('/paired-market-capability');
         pairedObservationEnabled = economy.enabled === true;
         node('paired-market-section').hidden = !pairedObservationEnabled;
+        maintenance = await read('/maintenance');
+        if (typeof maintenance.active !== 'boolean' || !Number.isSafeInteger(maintenance.capacity)
+            || maintenance.capacity < 0 || !Number.isSafeInteger(maintenance.world_tick)) {
+            throw Error('Format de la maintenance invalide.');
+        }
+        node('maintenance-status').textContent = maintenance.active
+            ? 'Maintenance active · capacité 0'
+            : (maintenance.capacity === 0 ? 'Fermé hors maintenance' : 'Ouvert · capacité ' + maintenance.capacity);
         const weather = await read('/weather');
         const timing = await read('/timing');
         observerPosition = await read('/observer');
@@ -364,6 +383,13 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
                 throw Error('Confirmation de sauvegarde invalide.');
             }
             message('Point de reprise enregistré au pas ' + receipt.world_tick + '.');
+        } else if (request.type === 'maintenance') {
+            if (typeof receipt.active !== 'boolean' || typeof receipt.changed !== 'boolean'
+                || !Number.isSafeInteger(receipt.capacity) || !Number.isSafeInteger(receipt.world_tick)) {
+                throw Error('Confirmation de maintenance invalide.');
+            }
+            message((receipt.active ? 'Maintenance enregistrée' : 'Capacité rétablie')
+                + ' au pas ' + receipt.world_tick + '.');
         } else {
             message('Commande enregistrée.');
         }
@@ -544,6 +570,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         });
     }
 
+    let maintenance;
     let pairedObservationEnabled = false;
     function observePairedMarket() {
         return run(async () => {
@@ -627,6 +654,8 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     node('preview-checkpoint').addEventListener('click', previewCheckpoint);
     node('fork-checkpoint').addEventListener('click', forkCheckpoint);
     node('paired-market-refresh').addEventListener('click', observePairedMarket);
+    node('maintenance-close').addEventListener('click', () => command('/maintenance', 'maintenance', 'close'));
+    node('maintenance-reopen').addEventListener('click', () => command('/maintenance', 'maintenance', 'reopen'));
     node('new-session-250').addEventListener('click', () => openNewSession(250));
     node('new-session-1000').addEventListener('click', () => openNewSession(1000));
     node('pause').addEventListener('click', () => command('/pause', 'pause'));

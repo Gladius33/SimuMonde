@@ -186,18 +186,17 @@ impl PairedMarketFile {
             central_arrivals: &arrivals[0],
             east_arrivals: &arrivals[1],
         };
-        let report = if synchronize {
-            let mut next = paired.clone();
+        let travel = self.prepare_travel_frame(world, layout).map_err(Service)?;
+        let mut next = paired.clone();
+        if synchronize {
             next.policy = PairedMarketPolicy {
                 central_open: openings[0],
                 east_open: openings[1],
                 ..paired.policy
             };
             next.closures = observed_roads;
-            self.serve_customers_from(next, frame)
-        } else {
-            self.serve_customers(frame)
-        };
+        }
+        let report = self.serve_customers_from(next, frame, travel);
         report.map(Some).map_err(Service)
     }
 }

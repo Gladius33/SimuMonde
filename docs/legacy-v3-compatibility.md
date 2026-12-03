@@ -354,11 +354,12 @@ assignment cannot move an old claim to a new employer. The paired owner
 allocates freight once against one Farm stock. No future historical order of
 recruitment, Farm production, retail or daily fiscal postings is promised.
 
-This profile accepts only first-day stages with **zero** global posting
-counters and no ledger rows: a mixed historical total cannot be split into
-two debtor-local counters. It also refuses unowned treasury/Clinic cash or
-claims, other fiscal state, unsupported lifecycle, pause/mods, nonzero
-unposted work, retained receipts, and admission or food queues. Positive
+This profile accepts only first-day stages and never guesses a split from
+mixed global posting counters. An empty ledger requires all three posting
+aggregates to be zero. A nonempty ledger is accepted only with the complete
+proof below. The profile also refuses unowned treasury/Clinic cash or claims,
+other fiscal state, unsupported lifecycle, pause/mods, nonzero unposted work,
+retained receipts, and admission or food queues. Positive
 nondefault capacity overrides are out of scope. Economic suspension is
 not interchangeable with a stored administrative closure. Nonmarket Farm
 and Clinic assignments preserve only their debtor class, not gameplay roles.
@@ -383,3 +384,39 @@ SIMUMONDE_LEGACY_IMPORT_BIN=target/debug/simumonde-legacy-economy-import \
 SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN=/path/to/compiled-test-executable \
   python3 -m unittest discover -s scripts/tests -p test_import_legacy_paired_cash.py
 ```
+
+### Complete paired posting history
+
+The paired cash seed can initialize nonzero local counters when the World
+retains its **entire** archived ledger, starting at global sequence 1.
+The archived writer only retains 96 ledger rows. The seed checks all recorded
+positions and their times against the saved frontier, and derives exact
+per-market counts from three audited one-posting families:
+
+| Historical row | Native accounting correspondence |
+|---|---|
+| Unassisted resident food purchase attributed exactly to Centre or East | One market sale and one local posting |
+| Ordinary salary paid by exactly Centre or East to a stable resident | Exact employer wage amount and one local posting |
+| Farm shipment paid by exactly Centre or East to the Farm | One local posting for the receiving market |
+
+The frontend verifies complete ordering, exact aliases, amounts, agent role,
+and agreement with the source's global sales, wage and sequence totals.
+The native bridge rechecks the compact row proof and rederives the two counter
+sets before creating the actual paired owner. The new local sequences count
+postings attributable to each debtor; original global ordinal numbers,
+ledger rows and receipts are not native replay receipts.
+
+Truncated, reordered, mixed and ambiguous histories are refused; this
+includes household/municipal assistance, closed-payroll settlement, capital
+injections and other unrecognized posting types. Do not select, edit, or
+renumber historical rows to force a seed. The zero-ledger wire and native
+paired snapshot format are unchanged. This initialization does not carry
+retail queues or promise identical historical ordering of later periods.
+
+The archive fixture creates genuine sales, salary and freight postings for
+both branches and also generates a genuinely truncated ledger by driving the
+archived 96-row limit. On the supported sample, the separate native processes
+observe Centre sales/wages/sequence 1/3/3 and East 2/6/5 before continuing,
+and the next real due period produces identical restored bytes with no
+double-posting. Run the existing `test_import_legacy_paired_cash.py` command
+above.

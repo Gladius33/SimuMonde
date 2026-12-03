@@ -12,7 +12,7 @@ historical case to each similarly named Rust feature.
 | B01 Compact population | 1000 residents, exactly 84500 allocated bytes | [Population browser](../scripts/verify-native-population-browser.py) checks real native populations; JS allocation count not claimed. |
 | B02 Speed | ×8 selected, clock advances >3 during an 850 ms interval | [Speed browser](../scripts/verify-native-speed-browser.py) and [console](../scripts/verify-native-operator-console.mjs) check real ×8 and movement, not legacy automatic wall-time stepping. |
 | B03 Pause | Paused, unchanged world time after 450 ms | [Pause browser](../scripts/verify-native-pause-browser.py) checks native paused commands/time and durable resume, not the historical autonomous loop. |
-| B04 Civil incident | First displayed event changes to civil incident | No corresponding native browser check mapped. |
+| B04 Civil incident | First displayed event changes to civil incident | The [operator console](../scripts/verify-native-operator-console.mjs) exercises a reversible, neutral maintenance interruption on the actual native demonstration building. It confirms the durable action and reads back admission capacity across restart. Partial only: not the historical incident event or its effects. |
 | B05 Treatment | Treatment counter increases, stock decreases by one | Not evaluated by this nonclinical browser work. |
 | B06 Delivery | Sales increase, treasury +75, food −10 | [Market browser](../scripts/verify-native-navigation-market-browser.py) exercises other native sales. The opt-in [operator console](../scripts/verify-native-operator-console.mjs) now reads actual posted Central/East stock and sales; neither proves the historical delivery assertion. |
 | B07 Beekeeping mod | Fetch manifest, selected mod name changes to expected | No corresponding native browser check mapped. |
@@ -248,3 +248,28 @@ confirms both stock/sale rows and ledger counters, rejects a corrupt
 publication, and leaves both the navigation and market files unchanged.
 This is partial B06/B08 observability, not delivery, journal publication
 or historical full-world parity.
+
+## Neutral maintenance on the fixed demonstration building
+
+The local operator console can temporarily close **its own fixed navigation
+admission building** for maintenance, and later restore its exact prior
+positive admission limit. The current native label is an administrative
+maintenance confirmation, not the historical World incident event. The
+request uses the existing receipt-bearing command authority with exact
+local Origin, a fixed action and no place index, path or caller-supplied
+capacity. The same saved record owns the active indicator, restoration limit,
+admission state and receipt. There is no wall-clock toggle or automatic reopen.
+
+Closure uses the real admission gate: new entry is closed, occupants can
+leave, and old waiting requests cancelled by the gate are not restored.
+The operation reverses the capacity policy only. It does not reopen a site
+already closed by another policy. Replaying a prior successful receipt after
+reopening cannot close the building again. Testing covers an existing
+non-default limit, an external zero-capacity policy, and a failed checkpoint
+publication that leaves the active state untouched.
+
+Chromium clicks the actual maintenance button at native tick 1, confirms
+capacity 0 after restart, then restores capacity 3 without advancing the
+clock. The checkpoint preview also recognizes these typed maintenance
+receipts. This is bounded B04 admission evidence; it does not model injury,
+treatment, security incidents or whole historical World parity.

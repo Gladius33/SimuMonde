@@ -282,3 +282,148 @@ fn actual_walkthrough_detours_moves_to_both_outlets_and_replays_economy_without_
     assert!(refused.stdout.is_empty());
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
 }
+
+#[test]
+fn same_file_joint_food_travel_restores_actual_movement_and_charges_each_sale_once() {
+    use simumonde_agents::{
+        decision::Activity, food_queue::regional_supply::PairedCustomerFrame,
+        mobility::geography::HistoricalLayout,
+    };
+
+    let dir = Temp::new("joint");
+    let path = dir.0.join("joint");
+    let command = OsStr::new("travel-joint");
+    let reopened = invoke(&[command, path.as_os_str()]);
+    let trace = String::from_utf8(reopened.stderr.clone()).unwrap();
+    let restarted = successful(reopened);
+    let checkpoint = command_checkpoint::load(&path).unwrap().state;
+    assert!(
+        restarted
+            .lines()
+            .any(|line| line.starts_with("resumed-in-transit\t"))
+    );
+    assert_eq!(&checkpoint[..8], b"SMPAIR06");
+    assert_eq!(&checkpoint[13..21], b"SMNAVD01");
+    assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+    let isolated = restarted
+        .lines()
+        .find(|line| line.starts_with("isolated-harvest\t"))
+        .unwrap();
+    let resumed = restarted
+        .lines()
+        .find(|line| line.starts_with("resumed-joint\t"))
+        .unwrap();
+    assert_eq!(
+        isolated.split_once('\t').unwrap().1,
+        resumed.split_once('\t').unwrap().1
+    );
+    assert!(
+        trace
+            .lines()
+            .any(|line| line == "route\teast-reopened-detour\t10,1,6,7,2,3")
+    );
+    assert!(
+        trace
+            .lines()
+            .any(|line| line == "arrival\tcentral\t925\t910\t4\t4")
+    );
+    assert!(
+        trace
+            .lines()
+            .any(|line| line == "arrival\teast\t1895\t840\t6\t6")
+    );
+
+    let direct = dir.0.join("uninterrupted");
+    let output = invoke(&[command, direct.as_os_str(), OsStr::new("--uninterrupted")]);
+    assert_eq!(String::from_utf8(output.stderr.clone()).unwrap(), trace);
+    let uninterrupted = successful(output);
+    assert!(
+        !uninterrupted
+            .lines()
+            .any(|line| line.starts_with("resumed-"))
+    );
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(std::fs::read(&direct).unwrap(), bytes);
+
+    let mut authority = PairedMarketFile::open(&path).unwrap();
+    assert!(
+        authority
+            .resume_historical_travel(HistoricalLayout::Base)
+            .is_err()
+    );
+    let restored = authority
+        .resume_historical_travel(HistoricalLayout::EastMarket)
+        .unwrap();
+    let travelers = restored.mobility().population();
+    assert_eq!(travelers.x(), &[925.0, 1895.0]);
+    assert_eq!(travelers.y(), &[910.0, 840.0]);
+    assert_eq!(travelers.activity(), &[Activity::Food as u8; 2]);
+    assert_eq!(restored.tick(), authority.customers().unwrap().tick());
+    assert_eq!(
+        restored.road_closure_checkpoint(),
+        authority.snapshot().closures
+    );
+    assert_eq!(authority.snapshot().payroll.wallets, [16, 16]);
+    assert_eq!(authority.snapshot().markets.map(|m| m.sales), [1, 1]);
+    let default = HistoricalLayout::EastMarket.create_world(2, 1).unwrap();
+    assert_eq!(travelers.wallet(), default.mobility().population().wallet()); // not restored money
+    assert!(
+        authority
+            .synchronize_historical_market_frame(&restored)
+            .is_err()
+    );
+    assert!(
+        authority
+            .serve_customers(PairedCustomerFrame {
+                tick: restored.tick() + 1,
+                now: restored.time() + 0.16,
+                central_arrivals: &[0],
+                east_arrivals: &[1],
+            })
+            .is_err()
+    );
+    assert!(authority.set_route_closed(1, 10, true).is_err());
+    assert!(!invoke(&[command, path.as_os_str()]).status.success());
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+}
+
+#[test]
+fn malformed_joint_layout_clock_and_receipt_frames_are_refused_in_place() {
+    let dir = Temp::new("joint-invalid");
+    let path = dir.0.join("joint");
+    successful(invoke(&[OsStr::new("travel-joint"), path.as_os_str()]));
+    let checkpoint = command_checkpoint::load(&path).unwrap().state;
+    let invalid = dir.0.join("mismatch");
+    for corrupt in [
+        {
+            let mut bytes = checkpoint.clone();
+            bytes[8] = 1; // Base tag on verified East geometry and books.
+            bytes
+        },
+        {
+            let mut bytes = checkpoint.clone();
+            // V6 magic/layout/length (13), navigation magic/version (10), then clock.
+            let old = f64::from_le_bytes(bytes[23..31].try_into().unwrap());
+            bytes[23..31].copy_from_slice(&(old + 1.0).to_le_bytes());
+            bytes
+        },
+    ] {
+        command_checkpoint::save(&invalid, &corrupt, &CommandReceipts::default()).unwrap();
+        let before = std::fs::read(&invalid).unwrap();
+        let rejected = invoke(&[OsStr::new("inspect"), invalid.as_os_str()]);
+        assert!(!rejected.status.success());
+        assert_eq!(std::fs::read(&invalid).unwrap(), before);
+    }
+    let mut receipts = CommandReceipts::default();
+    receipts
+        .record_success("foreign-command-receipt", [7; 32], vec![1])
+        .unwrap();
+    command_checkpoint::save(&invalid, &checkpoint, &receipts).unwrap();
+    let before = std::fs::read(&invalid).unwrap();
+    assert!(
+        !invoke(&[OsStr::new("inspect"), invalid.as_os_str()])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&invalid).unwrap(), before);
+}

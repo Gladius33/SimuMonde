@@ -496,6 +496,56 @@ PAIRED_WORLD_FIELDS = set((
 ).split())
 
 
+# Audited archived row aliases, not guesses from account names or the
+# resident's current job. Codes carry both branch and posting type.
+PAIRED_LEDGER_CODES = {
+    ("achat alimentaire", "habitant", "marché"): 1,
+    ("achat alimentaire", "habitant", "market-east"): 2,
+    ("salaire", "entreprise:3", "habitant"): 3,
+    ("salaire", "market-east", "habitant"): 4,
+    ("approvisionnement alimentaire", "marché", "ferme"): 5,
+    ("approvisionnement alimentaire", "market-east", "ferme"): 6,
+}
+
+
+def paired_ledger_rows(doc, time, count):
+    """Project only a complete, unambiguous archived two-market ledger."""
+    rows = sequence(doc["ledger"], "paired historical ledger", 96)
+    if uint(doc["ledgerSeq"], "historical ledger sequence") != len(rows):
+        raise ValueError("paired cash seed requires the full retained historical ledger from sequence 1")
+    proof = []
+    previous_time = -1
+    sales = wages = 0
+    for sequence_number, value in enumerate(rows, 1):
+        row = obj(value, "historical paired ledger row")
+        if set(row) != {"seq", "t", "from", "to", "amount", "reason", "agent"}:
+            raise ValueError("paired cash seed refuses an unknown historical ledger row shape")
+        if uint(row["seq"], "historical row sequence") != sequence_number:
+            raise ValueError("paired historical ledger sequence is missing, duplicated or reordered")
+        instant = uint(row["t"], "historical row time")
+        if not previous_time <= instant <= time:
+            raise ValueError("paired historical ledger times are not ordered within the saved world")
+        previous_time = instant
+        owner = tuple(row[field] for field in ("reason", "from", "to"))
+        code = PAIRED_LEDGER_CODES.get(owner) if all(type(field) is str for field in owner) else None
+        if code is None:
+            raise ValueError("paired cash seed refuses an ambiguous or unsupported historical ledger posting")
+        amount = uint(row["amount"], "historical row amount")
+        agent = uint(row["agent"], "historical row agent")
+        if code in (1, 2) and 2 <= amount <= 4 and 1 <= agent <= count:
+            sales += 1
+        elif code in (3, 4) and 1 <= amount <= 65535 and 1 <= agent <= count:
+            wages += amount
+        elif not (code in (5, 6) and 1 <= amount <= 20_000 and agent == 0):
+            raise ValueError("paired historical ledger amount or agent does not fit its posting type")
+        proof.append((sequence_number, instant, amount, agent, code))
+    if sales != uint(doc["sales"], "historical global sales"):
+        raise ValueError("historical global sales do not reconcile with the complete paired ledger")
+    if wages != uint(doc["wagesPaid"], "historical global wages"):
+        raise ValueError("historical global wages do not reconcile with the complete paired ledger")
+    return proof
+
+
 def paired_cash_frame(doc, base):
     require_native_seed_receipt_handoff(doc)
     known_world_shape(doc, 3)
@@ -507,7 +557,7 @@ def paired_cash_frame(doc, base):
     if extra[0]["id"] != "market-east":
         raise ValueError("paired cash seed needs an explicit East market account")
 
-    for field in ("sales", "wagesPaid", "ledgerSeq", "treasury", "externalRevenue", "runningCosts",
+    for field in ("treasury", "externalRevenue", "runningCosts",
                   "taxRevenue", "taxDay", "publicBudgetDay", "householdTransfers", "foodAidSpent",
                   "foodRescueSpent", "centralDistressCycles", "eastDistressCycles", "production", "treated"):
         if uint(doc[field], field):
@@ -516,7 +566,7 @@ def paired_cash_frame(doc, base):
     if (len(aid) != 2 or any(uint(amount, "essential aid amount") for amount in aid)
             or doc["businessCash"][2] != 0):
         raise ValueError("paired cash seed cannot carry public aid or Clinic cash")
-    for field in ("ledger", "liquidatingFirms", "dissolvedFirms", "liquidationLosses",
+    for field in ("liquidatingFirms", "dissolvedFirms", "liquidationLosses",
                   "wageRemainders", "admissionWaiting", "serviceWaiting"):
         if doc[field] != []:
             raise ValueError(f"paired cash seed cannot carry historical {field}")
@@ -571,13 +621,18 @@ def paired_cash_frame(doc, base):
     roads = [uint(key, "closed road key") for key in sequence(doc["closedRoads"], "closedRoads", 15)]
     if len(set(roads)) != len(roads) or any(key >= 14 * 14 for key in roads):
         raise ValueError("paired cash seed refuses an invalid or duplicate closed road key")
-    frame = bytearray(b"SMEV3D01")
+    history = paired_ledger_rows(doc, time, count)
+    frame = bytearray(b"SMEV3D02" if history else b"SMEV3D01")
     frame.extend(struct.pack("<I", len(base)))
     frame.extend(base)
     frame.extend(struct.pack("<5QBB", last, time, blocked, cursors[3], east_cursor, open_bits, len(roads)))
+    if history:
+        frame.append(len(history))
     for road in roads:
         frame.extend(struct.pack("<H", road))
     frame.extend(assignments)
+    for row in history:
+        frame.extend(struct.pack("<QQQIB", *row))
     return frame
 
 

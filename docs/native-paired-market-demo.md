@@ -69,3 +69,18 @@ observations de vente proviennent de déplacements réels, mais le parcours
 n'exécute pas toutes les autres activités du monde. Ici aussi,
 `--uninterrupted` permet de reproduire le même fichier final sans réouvrir
 l'économie, et `inspect` lit le résultat sans écrire.
+
+## Reprise économique et navigation dans un seul fichier
+
+La variante `travel-joint ./paired-travel-joint.state` joue le même parcours,
+mais enregistre les trajets, les routes, les capacités et l'horloge de
+navigation **dans le même fichier** que les deux marchés. À l'isolement, elle
+recrée en mémoire le moteur de navigation depuis ce fichier, puis recommence
+cette reprise pendant un trajet déjà engagé, sans recalculer la destination.
+Les arrivées et les ventes se poursuivent ensuite. Un fichier neuf est exigé. Le résultat
+natif doit être identique octet pour octet avec `--uninterrupted`.
+
+Ce format optionnel est borné à 256 résidents dont l'intention est d'aller se
+nourrir. Il ne contient pas une deuxième copie des portefeuilles, de la faim
+ou des liens de ménage, et ne restaure ni les autres comportements ni le
+monde complet. Les anciens formats de la démo continuent de fonctionner seuls.

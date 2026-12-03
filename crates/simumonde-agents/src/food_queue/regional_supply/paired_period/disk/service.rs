@@ -364,14 +364,21 @@ impl PairedMarketFile {
         &mut self,
         input: PairedCustomerFrame<'_>,
     ) -> Result<PairedCustomerReport, RegionalSupplyFileError> {
-        self.serve_customers_from(self.state.clone(), input)
+        if self.travel.is_some() {
+            return Err(InvalidFrame);
+        }
+        self.serve_customers_from(self.state.clone(), input, None)
     }
 
     pub(in crate::food_queue::regional_supply::paired_period) fn serve_customers_from(
         &mut self,
         mut next: PairedMarketSnapshot,
         input: PairedCustomerFrame<'_>,
+        travel: Option<super::travel::TravelRecord>,
     ) -> Result<PairedCustomerReport, RegionalSupplyFileError> {
+        if travel.is_some() != self.travel.is_some() {
+            return Err(InvalidFrame);
+        }
         let mut customers = self.customers.clone().ok_or(InvalidFrame)?;
         if input.tick <= customers.tick || input.now < customers.observed_through {
             return Err(StalePeriod);
@@ -484,7 +491,7 @@ impl PairedMarketFile {
         customers.waiting = next_waits;
         customers.tick = input.tick;
         customers.observed_through = input.now;
-        self.commit_all(next, Some(customers))?;
+        self.commit_travel(next, Some(customers), self.production, travel)?;
         let [central_served, east_served] = served;
         Ok(PairedCustomerReport {
             central_served,

@@ -3,7 +3,7 @@
 use super::{Mobility, MobilityError};
 use crate::ROUTE_CAP;
 use crate::movement::MovementError;
-use crate::road::{ROAD_NODES, RoadNetwork};
+use crate::road::{ROAD_NODES, RoadClosureEdit, RoadNetwork};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RoadChange {
@@ -21,16 +21,49 @@ impl Mobility {
         b: u8,
         closed: bool,
     ) -> Result<RoadChange, MobilityError> {
+        self.edit_road_closures(&[RoadClosureEdit {
+            endpoints: (a, b),
+            closed,
+        }])
+    }
+
+    /// Apply a sparse batch of road edits and replan against the final graph.
+    /// Newly closed edges affect only remaining, intersecting route segments
+    /// and eligible direct routes; a real reopening retries unreachable
+    /// journeys. Each route is staged at most once, and invalid edits or
+    /// planning errors leave both the old graph and all old routes intact.
+    pub fn edit_road_closures(
+        &mut self,
+        edits: &[RoadClosureEdit],
+    ) -> Result<RoadChange, MobilityError> {
         let mut road = self.road.clone();
-        let changed = road.set_closed(a, b, closed).map_err(MobilityError::Road)?;
+        let changed = road.edit_closures(edits).map_err(MobilityError::Road)?;
         if !changed {
             return Ok(RoadChange {
                 changed: false,
                 replanned: 0,
             });
         }
-        let mut single = RoadNetwork::default();
-        single.set_closed(a, b, true).map_err(MobilityError::Road)?;
+        let previous = self.road.closure_checkpoint();
+        let mut new_closures = RoadNetwork::default();
+        let mut closed_edges = Vec::new();
+        let mut reopened = false;
+        for &RoadClosureEdit {
+            endpoints: (a, b),
+            closed,
+        } in edits
+        {
+            let edge = (a.min(b), a.max(b));
+            let was_closed = previous.closed_edges.binary_search(&edge).is_ok();
+            if closed && !was_closed {
+                new_closures
+                    .set_closed(a, b, true)
+                    .map_err(MobilityError::Road)?;
+                closed_edges.push(edge);
+            }
+            reopened |= !closed && was_closed;
+        }
+        closed_edges.sort_unstable();
         let p = &self.population;
         let mut staged = Vec::new();
         for slot in 0..p.count() {
@@ -39,8 +72,8 @@ impl Mobility {
             let from = [f64::from(p.x[slot]), f64::from(p.y[slot])];
             let goal = [f64::from(p.goal_x[slot]), f64::from(p.goal_y[slot])];
             let affected = if count == 255 {
-                !closed
-            } else if !closed {
+                reopened
+            } else if closed_edges.is_empty() {
                 false
             } else {
                 let count = usize::from(count);
@@ -59,11 +92,11 @@ impl Mobility {
                     }
                     let first = ROAD_NODES[usize::from(nodes[cursor])];
                     let last = ROAD_NODES[usize::from(nodes[count - 1])];
-                    single.blocked_leg(from, first)
-                        || single.blocked_leg(last, goal)
+                    new_closures.blocked_leg(from, first)
+                        || new_closures.blocked_leg(last, goal)
                         || (cursor.max(1)..count).any(|k| {
                             let (u, v) = (nodes[k - 1], nodes[k]);
-                            (u == a && v == b) || (u == b && v == a)
+                            closed_edges.binary_search(&(u.min(v), u.max(v))).is_ok()
                         })
                 }
             };
@@ -157,3 +190,7 @@ mod tests {
         assert_eq!(world.population.route_cursor, vec![0, 0]);
     }
 }
+
+#[cfg(test)]
+#[path = "replan_batch_tests.rs"]
+mod batch_tests;

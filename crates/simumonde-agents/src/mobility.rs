@@ -11,7 +11,7 @@ pub use scheduled::{MobilityTick, MobilityWorld, ScheduleError};
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};
 use crate::movement::{MovementError, MovementInput, MovementOutcome, MovementPlan};
-use crate::occupancy::{Occupancy, OccupancyError, Rectangle};
+use crate::occupancy::{CapacityChange, Occupancy, OccupancyError, Rectangle};
 use crate::road::{RoadError, RoadNetwork};
 use crate::spatial::{GridError, SpatialGrid};
 
@@ -130,6 +130,17 @@ impl Mobility {
     pub fn reset_building_limit(&mut self, place: usize) -> Result<(), MobilityError> {
         self.occupancy
             .reset_limit(place)
+            .map_err(MobilityError::Occupancy)
+    }
+
+    /// Apply capacity edits to the live admission state atomically.
+    /// An invalid or duplicate place leaves all limits and queues unchanged.
+    pub fn change_building_limits(
+        &mut self,
+        changes: &[CapacityChange],
+    ) -> Result<(), MobilityError> {
+        self.occupancy
+            .change_limits(changes)
             .map_err(MobilityError::Occupancy)
     }
 

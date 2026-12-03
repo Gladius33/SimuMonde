@@ -2,7 +2,7 @@
 use crate::command_checkpoint::{CheckpointError, CommandSession, save};
 use crate::command_receipts::CommandReceipts;
 use crate::command_transaction::{CommandError, CommandOutcome};
-use crate::scheduler::{Config, Counters, Error, Scheduler};
+use crate::scheduler::{Config, Counters, Error, Scheduler, SchedulerSnapshot};
 use std::path::Path;
 
 const MAX_CATCH_UP: u32 = 4096;
@@ -18,7 +18,16 @@ pub enum ClockError {
 pub struct PersistentClock(CommandSession);
 
 impl PersistentClock {
-    /// Write a new clock, replacing the supplied checkpoint if it exists.
+    /// Initialize a checkpoint without replacing any existing path.
+    /// Requires a private directory on a local filesystem supporting hard
+    /// links, like `CommandSession::create`. The clock starts with no receipts.
+    pub fn create(path: &Path, config: Config) -> Result<Self, ClockError> {
+        let clock = clock_from_config(config)?;
+        let session = CommandSession::create(path, encode(&clock)).map_err(ClockError::Storage)?;
+        Ok(Self(session))
+    }
+
+    /// Explicitly replace the supplied checkpoint with a new clock.
     pub fn reset(path: &Path, config: Config) -> Result<Self, ClockError> {
         let clock = clock_from_config(config)?;
         save(path, &encode(&clock), &CommandReceipts::default()).map_err(ClockError::Storage)?;
@@ -31,8 +40,14 @@ impl PersistentClock {
         Ok(Self(session))
     }
 
+    /// Read validated configuration and counters from the session's last
+    /// committed checkpoint. Does not advance or rewrite the clock.
+    pub fn status(&self) -> Result<SchedulerSnapshot, ClockError> {
+        Ok(decode(self.0.state())?.snapshot())
+    }
+
     pub fn counters(&self) -> Result<Counters, ClockError> {
-        Ok(decode(self.0.state())?.counters())
+        Ok(self.status()?.counters)
     }
 
     /// Advance the scheduling model by a caller-supplied duration only, not

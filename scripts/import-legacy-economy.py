@@ -149,8 +149,8 @@ def continuation(doc, base, *, regional=False, joined=False):
         overrides.add(place)
         limit = uint(limit, "capacity override")
         if regional and place in ("farm", "clinic", "market", "market-east"):
-            if not (joined and place == "market" and 0 < limit <= 0xffffffff):
-                raise ValueError("capacityOverrides only supports a positive Central override for the joined seed")
+            if not (joined and place == "market" and limit <= 0xffffffff):
+                raise ValueError("capacityOverrides only supports a Central override for the joined seed")
         if not regional and limit == 0 and place in ("market", "market-east"):
             raise ValueError("East seed requires both markets open")
 
@@ -241,15 +241,17 @@ def joined_town(doc, regional):
             raise ValueError(f"{field} is not an exact legacy Float32")
         return value
 
-    limit = 0  # internal marker for the unmodified Central default
+    limit = 0  # older frames: marker for the unmodified Central default
+    closed = False
     overrides = sequence(doc["capacityOverrides"], "capacityOverrides", 1)
     if overrides:
         row = sequence(overrides[0], "capacityOverrides row", 2)
         if len(row) != 2 or row[0] != "market":
             raise ValueError("only the Central market capacity override is supported")
         limit = uint(row[1], "Central capacity")
-        if not 0 < limit <= 0xffffffff:
-            raise ValueError("Central capacity must remain open and fit u32")
+        if limit > 0xffffffff:
+            raise ValueError("Central capacity must fit u32")
+        closed = limit == 0
     waiting = []
     queues = sequence(doc["admissionWaiting"], "admissionWaiting", 1)
     saved_time = joined_saved_time(doc)
@@ -298,9 +300,14 @@ def joined_town(doc, regional):
     spent = uint(doc["foodAidSpent"], "foodAidSpent")
     if spent > 120:
         raise ValueError("invalid legacy food aid envelope")
-    with_rate = rate != 1.0
+    if closed and (waiting or food_waiting):
+        raise ValueError("administratively closed Central requires no pending admission or food queue")
+    with_rate = rate != 1.0 or closed
     integral = saved_time.is_integer() and not with_rate
-    out = bytearray(b"SMEV3T05" if with_rate else (b"SMEV3T03" if integral else b"SMEV3T04"))
+    magic = b"SMEV3T03" if integral else b"SMEV3T04"
+    if with_rate:
+        magic = b"SMEV3T06" if closed else b"SMEV3T05"
+    out = bytearray(magic)
     out.extend(struct.pack("<I", len(regional)))
     out.extend(regional)
     out.extend(struct.pack("<Q" if integral else "<d", int(saved_time) if integral else saved_time))
@@ -359,7 +366,7 @@ def diagnose_joined(source, engine):
         "fresh_local_counters": True,
         "preserves": ["regional_economy", "resident_routes", "central_admission",
                       "central_food_fifo", "subsecond_motion_clock", "released_legacy_roster",
-                      "bounded_playback_rate"],
+                      "bounded_playback_rate", "central_closed_empty_queues"],
         "omits": ["historical_ledger_rows", "global_counter_split", "unmapped_world_state"],
     }
     code = 2

@@ -29,7 +29,7 @@ CLI error reporting. The untrusted input is bounded to 16 MiB.
 | Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and native playback speed 0.25–8, same stable receiving IDs; original active roles or explicitly released residents |
 | Regional economy | Central account, original wage debtors, Farm/Clinic balances and essential funding, treasury, ledger sequence and tax/period frontier; alternate market or unsupported lifecycle refused |
 | Navigation | Exact binary64 world clock (including seconds with a fractional part), exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs, including exit to the destination, refused |
-| Admission | Central positive capacity override and bounded FIFO; other places and closed Central refused |
+| Admission | Central positive capacity override and bounded FIFO, or explicit administrative Central closure with empty queues; other places refused |
 | Retail service | Active, eligible Central FIFO with exact wait times, not other service channels or unavailable/ambiguous outlets |
 | Omitted or reinitialized | Full historical ledger rows, unsupported World state outside the projection, market-local counters not derivable from global history; declared fresh counters required |
 
@@ -150,3 +150,28 @@ Run the archive/binary test command as above with
 `-p test_import_legacy_playback_rate.py`. It sets speed over the authentic
 archived local backend and verifies the exact saved fractional time, native
 clock progression, split/restart artifact bytes and invalid-rate rejection.
+
+## Administrative Central closure
+
+A historical v3 save produced by setting Central's capacity to zero can be
+imported if neither Central admission nor food service is still queued and
+there is no unsettled live work. A closure may leave residents inside and
+already-posted wage claims outstanding. Native restore derives the
+closed policy from the actual stored capacity; residents cannot enter or be
+served, and fiscal periods do not restock that outlet. Existing wage claims
+still obey their original debtor and are not suppressed by closing capacity.
+
+This is not a migration of East, economic suspension, liquidation, or an
+ambiguous snapshot containing queue entries at a closed site. No pending queue
+is discarded during import. The existing typed native capacity-reset operation
+can reopen the outlet; there is no new operator command in this tranche.
+The internal bridge uses a distinct closure-frame version instead of changing
+what zero meant in old frames. The native checkpoint format is unchanged;
+older joined binaries still reject a closed-capacity replay.
+
+Run the archive/binary test command as above with
+`-p test_import_legacy_closed_central.py`. The archive really queues an
+entrant at a full market, clears it on administrative closure, and converts
+work into a Central wage claim. The native run verifies closed capacity,
+zero queue grants or sales, no freight, and settlement of that claim once
+across a process restart.

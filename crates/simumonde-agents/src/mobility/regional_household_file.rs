@@ -427,6 +427,7 @@ impl RegionalHouseholdLink {
             &residents,
             building,
             economy.observed_seconds(),
+            waits,
         )
         .map_err(Link)?;
         world
@@ -492,6 +493,7 @@ fn validate_join(
     rows: &[ResidentRow],
     building: usize,
     observed: u64,
+    waits: usize,
 ) -> Result<(), RegionalHouseholdError> {
     let market = &region.market.state;
     let nav = &visit.navigation;
@@ -512,7 +514,11 @@ fn validate_join(
         || market.assignments.len() != rows.len()
         || observed != integer_time(visit.captured_time)?
         || region.supply.closures != nav.infrastructure.0
-        || capacity == 0
+        || (capacity == 0
+            && (region.supply.branch != MarketBranch::Central
+                || waits != 0
+                || market.credits.iter().any(|&credit| credit != 0.0)
+                || market.east_work_seconds.iter().any(|&work| work != 0.0)))
         || !rows
             .iter()
             .zip(&market.assignments)
@@ -668,6 +674,65 @@ mod tests {
         }
         link.set_playback_rate(1.0).unwrap();
         assert_eq!(link.file_payload(&world).unwrap(), original);
+    }
+
+    #[test]
+    fn restored_administrative_central_closure_can_use_existing_typed_reopen() {
+        let (mut town, mut link) = fixture();
+        town.edit_household_market_capacity(0, Some(0), &mut link.queue)
+            .unwrap();
+        let data = command_checkpoint::CommandCheckpoint {
+            state: link.file_payload(&town).unwrap(),
+            receipts: CommandReceipts::default(),
+        };
+        let (mut receiver, _) = fixture();
+        let mut reopened =
+            RegionalHouseholdLink::open_checkpoint(&mut receiver, &data, 0, MarketBranch::Central)
+                .unwrap();
+        assert_eq!(
+            receiver
+                .mobility
+                .occupancy
+                .building_load(0)
+                .unwrap()
+                .capacity,
+            0
+        );
+        let first = reopened
+            .step(&mut receiver, 0.5 / 12.0, 1.0, &[FRAME; 2], true)
+            .unwrap();
+        assert!(first.service.served.is_empty());
+        assert_eq!(first.schedule.time, 86_399.5);
+        assert!(reopened.queue.waiting().is_empty());
+        receiver
+            .edit_household_market_capacity(0, None, &mut reopened.queue)
+            .unwrap();
+        assert_eq!(
+            receiver
+                .mobility
+                .occupancy
+                .building_load(0)
+                .unwrap()
+                .capacity,
+            5
+        );
+        let after = reopened
+            .step(&mut receiver, 0.5 / 12.0, 1.0, &[FRAME; 2], true)
+            .unwrap();
+        let RegionalEssentialAdvance::Committed(cycle) = after.regional else {
+            panic!("expected due period after explicit reopen");
+        };
+        assert_eq!(
+            cycle
+                .regional
+                .regional
+                .period
+                .market
+                .cash
+                .procurement
+                .quantity,
+            10
+        );
     }
 
     #[test]

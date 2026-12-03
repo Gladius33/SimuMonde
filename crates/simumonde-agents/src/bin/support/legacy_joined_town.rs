@@ -22,6 +22,7 @@ const ADMISSION_MAGIC: &[u8; 8] = b"SMEV3T02";
 const FOOD_WAIT_MAGIC: &[u8; 8] = b"SMEV3T03";
 const FRACTIONAL_TIME_MAGIC: &[u8; 8] = b"SMEV3T04";
 const RATE_MAGIC: &[u8; 8] = b"SMEV3T05";
+const CLOSED_MAGIC: &[u8; 8] = b"SMEV3T06";
 const MAX_JOINED_TIME: f64 = 9_007_199_254_740_991.0 / 8.0;
 const FIXED: usize = RATE_MAGIC.len() + 4 + 8 + 8 + 4 + 2 * 8 + 2 + 2 * 8 + 8 + 3 * 4;
 const WAIT_ROW: usize = 4 + 2 * 8;
@@ -78,8 +79,10 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
 
 fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String> {
     let bad = "invalid or unsupported native joined legacy slice";
-    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(RATE_MAGIC) {
-        (new, 5)
+    let (mut bytes, version) = if let Some(new) = frame.strip_prefix(CLOSED_MAGIC) {
+        (new, 6)
+    } else if let Some(old) = frame.strip_prefix(RATE_MAGIC) {
+        (old, 5)
     } else if let Some(old) = frame.strip_prefix(FRACTIONAL_TIME_MAGIC) {
         (old, 4)
     } else if let Some(old) = frame.strip_prefix(FOOD_WAIT_MAGIC) {
@@ -123,7 +126,7 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     let [food_spent, household_transfers] = [number(&mut rows)?, number(&mut rows)?];
     let playback_rate = if version >= 5 {
         let rate = f64::from_le_bytes(read(&mut rows)?);
-        if !(0.25..=8.0).contains(&rate) || rate == 1.0 {
+        if !(0.25..=8.0).contains(&rate) || (version == 5 && rate == 1.0) {
             return Err("invalid legacy playback rate".into());
         }
         rate
@@ -142,6 +145,10 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
     } else {
         0
     };
+    let closed = version >= 6;
+    if closed && (capacity != 0 || waiting != 0 || food_waiting != 0) {
+        return Err("invalid closed Central capacity or queue in legacy import".into());
+    }
     let bonds = count.div_ceil(2);
     if waiting > count
         || food_waiting > count
@@ -286,7 +293,7 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
             energy_remainder,
         });
     }
-    if capacity != 0 && capacity != CENTRAL_CAPACITY {
+    if closed || (capacity != 0 && capacity != CENTRAL_CAPACITY) {
         visits
             .navigation
             .infrastructure

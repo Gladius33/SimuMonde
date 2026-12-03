@@ -1,0 +1,3 @@
+case	route	quantity	food	price	farm_stock	market_cash	farm_cash	blocked_periods	ledger_seq	cash_delta
+blocked	-	0	10	4	50	40	0	1	0	0
+reopened	10,1,6	40	50	3	10	0	40	1	1	0

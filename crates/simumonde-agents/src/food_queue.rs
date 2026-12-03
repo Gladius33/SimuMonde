@@ -1096,3 +1096,6 @@ pub use continuity::{
 };
 
 pub mod fiscal;
+
+#[cfg(feature = "navigation")]
+pub mod regional_supply;

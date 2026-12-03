@@ -134,6 +134,51 @@ impl RegionalHouseholdLink {
         (self.food_spent, self.household_transfers)
     }
 
+    /// Attach already-established historical Central food waits without
+    /// performing a sale or changing wallets, cash or the clock. Input
+    /// keys are validated resident slots, not generic historical service IDs.
+    /// Each request must still be a verifiable Central arrival; eligibility
+    /// follows the actual household funding and arrival rules.
+    pub fn restore_historical_central_food_wait(
+        &mut self,
+        world: &MobilityWorld,
+        entries: &[(usize, f64)],
+    ) -> Result<(), RegionalHouseholdError> {
+        use RegionalHouseholdError::Alignment;
+        self.validate(world)?;
+        let state = self.economy();
+        if state.supply.branch != MarketBranch::Central || entries.len() > self.residents.len() {
+            return Err(Alignment);
+        }
+        let p = world.mobility.population();
+        let (rectangle, _) = world
+            .mobility
+            .occupancy
+            .configured_places()
+            .nth(self.building)
+            .ok_or(Alignment)?;
+        let aid = FoodAid {
+            treasury: state.public.treasury,
+            spent: self.food_spent,
+            household_transfers: self.household_transfers,
+        };
+        let market = state.market.state.market;
+        for &(slot, _) in entries {
+            if slot >= p.count()
+                || p.hunger[slot] < 50
+                || !super::household_arrived_at_market(p, slot, rectangle)
+                || !household_food_access(p, slot, market.price, market.stock > 0, &aid)
+            {
+                return Err(Alignment);
+            }
+        }
+        // Native FIFO ranks by exact time, then rotating slot rank, as in
+        // the historical Central loop. Serialized map order is not priority.
+        self.queue
+            .restore_waiting(p.count(), world.time(), entries)
+            .map_err(|_| Alignment)
+    }
+
     fn validate(&self, world: &MobilityWorld) -> Result<(), RegionalHouseholdError> {
         let p = world.mobility.population();
         let regional = self.economy.checkpoint();

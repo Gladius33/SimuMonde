@@ -20,8 +20,8 @@ mod town {
     use simumonde_agents::decision_transaction::{DecisionPlaces, Place};
     use simumonde_agents::food_queue::{FoodAid, FoodMarket, FoodQueue};
     use simumonde_agents::mobility::{
-        DecisionFrame, HouseholdMarketOutlet, HouseholdTownCapacityReport, HouseholdTownFunding,
-        MobilityWorld,
+        DecisionFrame, HouseholdEmploymentRow, HouseholdMarketOutlet, HouseholdTownCapacityReport,
+        HouseholdTownFunding, MobilityWorld,
     };
     use simumonde_agents::occupancy::{CapacityChange, Rectangle};
     use simumonde_agents::road::RoadNetwork;
@@ -34,7 +34,7 @@ mod town {
     use std::io::{self, Write};
     use std::path::{Path, PathBuf};
 
-    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>";
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>\n       simumonde-town migrate-v1|paid-migrate-v1 <source> <new-destination> <resident-id>=<employer> <resident-id>=<employer>";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -202,15 +202,23 @@ mod town {
         }
 
         fn load(path: &Path) -> Result<Self, String> {
+            Self::load_with_employment(path, None)
+        }
+
+        fn load_with_employment(
+            path: &Path,
+            rows: Option<&[HouseholdEmploymentRow]>,
+        ) -> Result<Self, String> {
             let mut town = Self::empty()?;
-            town.workplaces = town
-                .world
-                .recover_household_town_file(
-                    path,
-                    outlets(&mut town.markets, &mut town.queues),
-                    &mut town.aid,
-                )
-                .map_err(fail)?;
+            let markets = outlets(&mut town.markets, &mut town.queues);
+            town.workplaces = if let Some(rows) = rows {
+                town.world
+                    .recover_legacy_household_town_file(path, markets, &mut town.aid, rows)
+            } else {
+                town.world
+                    .recover_household_town_file(path, markets, &mut town.aid)
+            }
+            .map_err(fail)?;
             Ok(town)
         }
 
@@ -360,6 +368,13 @@ mod town {
         }
 
         fn load(path: &Path) -> Result<Self, String> {
+            Self::load_with_employment(path, None)
+        }
+
+        fn load_with_employment(
+            path: &Path,
+            rows: Option<&[HouseholdEmploymentRow]>,
+        ) -> Result<Self, String> {
             let mut this = Self::new(Town::empty()?)?;
             let Town {
                 world,
@@ -368,17 +383,18 @@ mod town {
                 queues,
                 aid,
             } = &mut this.town;
-            *workplaces = world
-                .recover_household_town_payroll_file(
-                    path,
-                    HouseholdTownFunding {
-                        claims: &mut this.claims,
-                        debtors: &mut this.debtors,
-                        outlets: outlets(markets, queues),
-                        aid,
-                    },
-                )
-                .map_err(fail)?;
+            let funding = HouseholdTownFunding {
+                claims: &mut this.claims,
+                debtors: &mut this.debtors,
+                outlets: outlets(markets, queues),
+                aid,
+            };
+            *workplaces = if let Some(rows) = rows {
+                world.recover_legacy_household_town_payroll_file(path, funding, rows)
+            } else {
+                world.recover_household_town_payroll_file(path, funding)
+            }
+            .map_err(fail)?;
             Ok(this)
         }
 
@@ -570,6 +586,71 @@ mod town {
         output_line(format!(r#"{{"outcome":"{outcome}","state":{state}}}"#))
     }
 
+    fn employment_row(value: &std::ffi::OsStr) -> Result<HouseholdEmploymentRow, String> {
+        let (id, employer) = value
+            .to_str()
+            .and_then(|value| value.split_once('='))
+            .ok_or("use <resident-id>=<employer>")?;
+        let id = match id {
+            "1" => 1,
+            "2" => 2,
+            _ => return Err("resident ID must be 1 or 2 in this fixed town".into()),
+        };
+        let employer = match employer {
+            "none" => 0,
+            "farm" => 1,
+            "clinic" => 2,
+            "central-market" => 3,
+            "admin" => 4,
+            "east-market" => 5,
+            _ => return Err(
+                "unknown employer (use none, farm, clinic, central-market, admin or east-market)"
+                    .into(),
+            ),
+        };
+        Ok(HouseholdEmploymentRow { id, employer })
+    }
+
+    fn migrate(
+        source: &Path,
+        destination: &Path,
+        paid: bool,
+        rows: &[HouseholdEmploymentRow; 2],
+    ) -> Result<(), String> {
+        let snapshot = command_checkpoint::load(source).map_err(fail)?;
+        if !snapshot.receipts.is_empty() {
+            return Err("V1 migration does not accept a session with receipts".into());
+        }
+        let bytes = snapshot.state.as_slice();
+        // This is a version gate only. All nested rows, framing and bindings
+        // still validate in the owning migration decoder below.
+        let town_header = if paid {
+            if !bytes.starts_with(b"SMTPAY01") {
+                return Err("not a legacy paid-town checkpoint".into());
+            }
+            bytes.get(17..27)
+        } else {
+            bytes.get(..10)
+        };
+        if town_header != Some(b"SMTOWN01\x01\x00") {
+            return Err("migration requires an ordinary or paid SMTOWN01 V1 payload".into());
+        }
+        // Decode the exact bounded source inspected above, not a second read
+        // of a possibly replaced source. This staging file is not published.
+        let stage = allocate_stage(destination)?;
+        let file = stage.0.join("town");
+        command_checkpoint::save(&file, bytes, &CommandReceipts::default()).map_err(fail)?;
+        if paid {
+            let mut town = PaidTown::load_with_employment(&file, Some(rows))?;
+            create(destination, |path| town.save(path))?;
+            town.output()
+        } else {
+            let mut town = Town::load_with_employment(&file, Some(rows))?;
+            create(destination, |path| town.save(path))?;
+            town.output()
+        }
+    }
+
     fn capacity_change(value: &std::ffi::OsStr) -> Result<CapacityChange, String> {
         let (building, action) = value
             .to_str()
@@ -703,6 +784,21 @@ mod town {
             [command, session, key, steps] if command == "paid-receipt-advance" => {
                 let key = key.to_str().ok_or("receipt key must be ASCII")?;
                 receipt_advance(Path::new(session), key, parse_steps(steps)?)
+            }
+            [command, source, destination, first, second]
+                if command == "migrate-v1" || command == "paid-migrate-v1" =>
+            {
+                let mut rows = [employment_row(first)?, employment_row(second)?];
+                if rows[0].id == rows[1].id {
+                    return Err("duplicate resident ID".into());
+                }
+                rows.sort_by_key(|row| row.id);
+                migrate(
+                    Path::new(source),
+                    Path::new(destination),
+                    command == "paid-migrate-v1",
+                    &rows,
+                )
             }
             _ => Err(USAGE.to_owned()),
         }

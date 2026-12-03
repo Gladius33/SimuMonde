@@ -42,7 +42,8 @@ pub use workplace_file::WorkplaceFileError;
 mod town_household;
 #[cfg(feature = "legacy-full")]
 pub use town_household::{
-    HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdEmploymentRow, HouseholdJobRelease,
+    HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HouseholdEmploymentRow, HouseholdJobAssignment,
+    HouseholdJobAssignmentEffect, HouseholdJobAssignmentError, HouseholdJobRelease,
     HouseholdJobReleaseError, HouseholdTownCapacityReport, HouseholdTownCheckpoint,
     HouseholdTownError, HouseholdTownFileError, HouseholdTownFunding, HouseholdTownPayrollError,
     HouseholdTownPayrollFileError, HouseholdTownPayrollTick,

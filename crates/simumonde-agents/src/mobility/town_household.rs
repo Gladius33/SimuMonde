@@ -21,7 +21,10 @@ pub use payroll::{
 
 #[path = "town_home.rs"]
 mod home;
-pub use home::{HouseholdJobRelease, HouseholdJobReleaseError};
+pub use home::{
+    HouseholdJobAssignment, HouseholdJobAssignmentEffect, HouseholdJobAssignmentError,
+    HouseholdJobRelease, HouseholdJobReleaseError,
+};
 
 pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 2;
 
@@ -250,18 +253,35 @@ impl HouseholdTownCheckpoint {
         let mut employers = Vec::with_capacity(rows.len());
         for (slot, (row, resident)) in rows.iter().zip(residents).enumerate() {
             let workplace = self.workplaces[slot];
-            let valid = match (resident.job, row.employer) {
-                (0, 0) | (1, 1) | (2, 2) | (4, 4) => true,
-                (3, 3) => workplace == Some(self.markets.primary.building),
-                (3, 5) => workplace == Some(self.markets.alternate_building),
-                _ => false,
-            };
+            let valid = valid_household_employment(
+                resident.job,
+                row.employer,
+                workplace,
+                [
+                    self.markets.primary.building,
+                    self.markets.alternate_building,
+                ],
+            );
             if row.id != resident.id || !valid {
                 return Err(Employment(slot));
             }
             employers.push(row.employer);
         }
         Ok(employers)
+    }
+}
+
+fn valid_household_employment(
+    job: u8,
+    employer: u8,
+    workplace: Option<usize>,
+    markets: [usize; 2],
+) -> bool {
+    match (job, employer) {
+        (0, 0) | (1, 1) | (2, 2) | (4, 4) => true,
+        (3, 3) => workplace == Some(markets[0]),
+        (3, 5) => workplace == Some(markets[1]),
+        _ => false,
     }
 }
 

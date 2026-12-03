@@ -11,7 +11,8 @@ mod scheduled;
 pub use scheduled::{
     ClinicWorld, DecisionFrame, HOUSEHOLD_MARKET_CHECKPOINT_VERSION,
     HOUSEHOLD_TOWN_CHECKPOINT_VERSION, HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION,
-    HouseholdEmploymentRow, HouseholdFoodService, HouseholdFoodVisit, HouseholdJobRelease,
+    HouseholdEmploymentRow, HouseholdFoodService, HouseholdFoodVisit, HouseholdJobAssignment,
+    HouseholdJobAssignmentEffect, HouseholdJobAssignmentError, HouseholdJobRelease,
     HouseholdJobReleaseError, HouseholdMarketCheckpoint, HouseholdMarketCheckpointError,
     HouseholdMarketFileError, HouseholdMarketOffer, HouseholdMarketOutlet, HouseholdMarketRow,
     HouseholdTownCapacityReport, HouseholdTownCheckpoint, HouseholdTownError,

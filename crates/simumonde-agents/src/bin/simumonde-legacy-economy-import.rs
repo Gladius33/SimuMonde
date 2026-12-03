@@ -6,6 +6,9 @@ mod east;
 #[path = "support/legacy_joined_town.rs"]
 mod joined_town;
 #[cfg(all(feature = "economy", feature = "navigation"))]
+#[path = "support/legacy_paired_continuation.rs"]
+mod paired;
+#[cfg(all(feature = "economy", feature = "navigation"))]
 #[path = "support/legacy_regional_continuation.rs"]
 mod regional;
 #[cfg(feature = "economy")]
@@ -120,6 +123,12 @@ mod importer {
     pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         let args: Vec<_> = std::env::args_os().skip(1).collect();
         if !args.is_empty() {
+            if args[0] == "seed-paired-cash" {
+                #[cfg(feature = "navigation")]
+                return super::paired::run(&args);
+                #[cfg(not(feature = "navigation"))]
+                return Err("paired cash seed requires navigation in addition to economy".into());
+            }
             if args[0] == "check-regional-town" {
                 #[cfg(feature = "legacy-full")]
                 return super::joined_town::check(&args);

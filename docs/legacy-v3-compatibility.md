@@ -331,3 +331,55 @@ actual archived previous bytes before interrupting the backend just after
 successor publication. Native restart agrees byte-for-byte with migration of
 a direct serializer snapshot. Genuine journal-cleared and receipt-bearing
 variants remain refused.
+
+## Explicit Central + East cash-stage seed
+
+For a compatible v0.4.126 World with exactly one explicit East account, this
+is a separate native cash-stage seed rather than a joined Central town:
+
+```sh
+cargo build --locked -p simumonde-agents --features legacy-full \
+  --bin simumonde-legacy-economy-import --bin simumonde-paired-market
+python3 scripts/import-legacy-economy.py paired-world.json \
+  --engine target/debug/simumonde-legacy-economy-import \
+  --seed-paired-cash paired.sim --known-layout v0.4.126-paired-cash
+target/debug/simumonde-paired-market inspect paired.sim
+```
+
+The native paired owner receives the two independent market balances and
+cursors, shared ordered wallet column, each original market debtor's exact
+claims, Farm stock and cash, live road closures, explicit administrative
+market policy and the in-period integral time frontier. An employee's present
+assignment cannot move an old claim to a new employer. The paired owner
+allocates freight once against one Farm stock. No future historical order of
+recruitment, Farm production, retail or daily fiscal postings is promised.
+
+This profile accepts only first-day stages with **zero** global posting
+counters and no ledger rows: a mixed historical total cannot be split into
+two debtor-local counters. It also refuses unowned treasury/Clinic cash or
+claims, other fiscal state, unsupported lifecycle, pause/mods, nonzero
+unposted work, retained receipts, and admission or food queues. Positive
+nondefault capacity overrides are out of scope. Economic suspension is
+not interchangeable with a stored administrative closure. Nonmarket Farm
+and Clinic assignments preserve only their debtor class, not gameplay roles.
+This is not a World/navigation/retail checkpoint or an alternate receiver
+for the joined town. Do not edit historical state to force a compatible
+seed. No destination is overwritten.
+
+The privately pinned archived test creates two actual unpaid claims for
+the same resident before and after transfer to East. Independent native
+processes reopen the seed, verify both original obligations and post the
+due boundary over a shared wallet near its cap. Farm stock is consumed once;
+a remaining East claim stays with East, and replay at the same instant
+does not post again. The test compares continuous and restarted file bytes.
+It also rejects malformed or unsupported mixed archives without publication.
+
+```sh
+cargo test --locked -p simumonde-agents --features legacy-full \
+  --test legacy_paired_cash_owner --no-run --message-format json
+# Set the test runner to the executable from the Cargo message for that test.
+SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
+SIMUMONDE_LEGACY_IMPORT_BIN=target/debug/simumonde-legacy-economy-import \
+SIMUMONDE_LEGACY_PAIRED_CASH_TEST_BIN=/path/to/compiled-test-executable \
+  python3 -m unittest discover -s scripts/tests -p test_import_legacy_paired_cash.py
+```

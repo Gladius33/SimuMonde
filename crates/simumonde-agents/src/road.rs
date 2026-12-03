@@ -45,6 +45,17 @@ pub enum RoadError {
     Node,
     Edge,
     Geometry,
+    ClosureVersion,
+    DuplicateEdge,
+}
+
+/// Version 1 stores only closed undirected edges of the fixed road graph.
+pub const ROAD_CLOSURE_VERSION: u16 = 1;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoadClosureCheckpoint {
+    pub version: u16,
+    pub closed_edges: Vec<(u8, u8)>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -138,6 +149,48 @@ impl RoadNetwork {
             self.paths = Default::default();
         }
         Ok(changed)
+    }
+
+    /// Export closed edges in ascending endpoint and then lexicographic order.
+    /// Cached routes are derived state and are never saved.
+    pub fn closure_checkpoint(&self) -> RoadClosureCheckpoint {
+        let mut closed_edges: Vec<_> = ROAD_EDGES
+            .iter()
+            .zip(self.closed)
+            .filter_map(|(&(a, b), closed)| closed.then_some((a.min(b), a.max(b))))
+            .collect();
+        closed_edges.sort_unstable();
+        RoadClosureCheckpoint {
+            version: ROAD_CLOSURE_VERSION,
+            closed_edges,
+        }
+    }
+
+    /// Replace all closures atomically. Input may be unsorted or use either
+    /// direction; repeated undirected edges, nonexistent edges, and unknown
+    /// versions are invalid. An empty checkpoint reopens every road.
+    /// Returns whether the graph changed.
+    pub fn restore_closures(
+        &mut self,
+        checkpoint: &RoadClosureCheckpoint,
+    ) -> Result<bool, RoadError> {
+        if checkpoint.version != ROAD_CLOSURE_VERSION {
+            return Err(RoadError::ClosureVersion);
+        }
+        let mut closed = [false; ROAD_EDGES.len()];
+        for &(a, b) in &checkpoint.closed_edges {
+            let i = edge_index(a, b).ok_or(RoadError::Edge)?;
+            if closed[i] {
+                return Err(RoadError::DuplicateEdge);
+            }
+            closed[i] = true;
+        }
+        if closed == self.closed {
+            return Ok(false);
+        }
+        self.closed = closed;
+        self.paths = Default::default();
+        Ok(true)
     }
 
     pub fn any_closed(&self) -> bool {

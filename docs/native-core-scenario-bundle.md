@@ -42,14 +42,48 @@ checkpoint and export names. Initialization and export refuse to replace
 existing files. Use one writer per checkpoint, and avoid reusing keys
 after the bounded receipt history has expired. Checksums are not signatures.
 
+## Atomic workload and an independent fork
+
+Use the same extracted binary and choose fresh output names. A workload is a
+UTF-8 text file with one receipt key and elapsed interval in milliseconds
+per nonblank line. A complete valid workload saves all intervals together.
+Replaying all retained keys yields the original responses; mixing fresh and
+retained keys or failing a later plan instruction publishes nothing.
+
+```sh
+printf '%s\n' 'core-bundle-first-01 125' 'core-bundle-second-01 75' > two-intervals.workload
+bin/simumonde-scenario init batch.bin 50 1 plans/smoke.plan
+bin/simumonde-scenario advance-workload batch.bin two-intervals.workload
+bin/simumonde-scenario verify batch.bin trial.bin
+bin/simumonde-scenario fork batch.bin branch.bin
+bin/simumonde-scenario verify branch.bin batch.bin
+bin/simumonde-scenario advance branch.bin core-bundle-fork-01 50
+bin/simumonde-scenario verify branch.bin
+```
+
+With the same seed, plan and receipts as the sequential example, the new
+`batch.bin` matches `trial.bin` byte for byte. `verify` reads only published
+native checkpoints; an optional reference must be valid and exactly equal.
+`fork` preserves the validated state and receipt history in a new file without
+overwriting a destination. The last advance moves only the branch to tick 5;
+the batch and trial remain at tick 4 and will no longer match the branch.
+Verification of retained history is not authentication.
+
 ## Build and verify locally
 
 ```sh
-cargo build --locked --release -p simumonde-core --bin simumonde-scenario
+cargo build --locked --offline --release -p simumonde-core --no-default-features --bin simumonde-scenario
 python3 scripts/package-native-core-scenario.py --bin-dir target/release \
   --output-dir dist-core --target x86_64-unknown-linux-gnu
 python3 scripts/verify-native-core-scenario-bundle.py --bin-dir target/release \
   --target x86_64-unknown-linux-gnu
+```
+
+The verifier can build from a fresh isolated target, audit the resolved core-only
+package graph, and execute the extracted package itself:
+
+```sh
+python3 scripts/verify-native-core-scenario-bundle.py --build
 ```
 
 Packaging needs Python 3; the extracted archive verifier needs Python 3.12

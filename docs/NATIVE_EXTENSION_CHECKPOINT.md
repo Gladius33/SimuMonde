@@ -68,3 +68,25 @@ destination without replacing an existing path. The source remains an
 independent checkpoint; callers must explicitly select which owner they
 will use afterward. This is not a two-file takeover or a user plug-in
 execution mechanism.
+
+## Retry a fixed phase without reapplying it
+
+`ReceiptedExtensionCheckpoint` is an explicit opt-in native format. Open
+it with the registered nonzero phase ID, manifest, and participating
+processors. Register a new phase ID for changed semantics. An ordinary
+extension checkpoint is not implicitly upgraded. A command has an
+idempotency key, the bound phase ID and an expected revision; it carries
+no other payload. A successful command advances the revision and commits
+the receipt with the complete staged state in the same V2 publication.
+Even a successful unchanged phase consumes a revision.
+
+Retained identical commands return their original revision/change receipt
+without running a processor or writing a file. A conflicting retained key
+or an old revision is an error. The native receipt window retains 1,024
+results; after eviction, an old request remains stale, but its original
+result is no longer available. A deliberately new request at the current
+revision is a new transaction, not a way to recover an evicted response.
+The request encoding is injective for its fixed fields, not a signature.
+The contained receipt history is checked before resume; this is still a
+single-writer native boundary, not a proof of authentication or power-loss
+recovery.

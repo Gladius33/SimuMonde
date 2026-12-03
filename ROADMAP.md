@@ -18,7 +18,7 @@ M03: navigation, obstacles, geography and logistics.
 M04: economic accounting, firms, households, wages, fiscal policy, liquidations.
 M05: behavior/AI, relationships, health and all remaining reference features.
 M06: persistence and crash recovery, authoritative backend, modding, render contract, test launcher and legacy compatibility.
-M07: differential parity, reproduce 320 historical tests (or map each to equivalent Rust tests; no silent omissions), benchmark CPU/RAM, audit safety and dependency isolation. Historical 24 browser end-to-end scenarios remain pending validation. Reference JS frozen except instrumentation. Migration gate requires demonstrated parity or explicitly approved deviations; no new domain release declared beforehand.
+M07: differential parity, reproduce 320 historical tests (or map each to equivalent Rust tests; no silent omissions), benchmark CPU/RAM, audit safety and dependency isolation. The historical JavaScript baseline passed the 24 browser end-to-end scenarios under Linux Chromium on 2026-12-03. Porting or explicitly mapping those scenarios to the Rust product remains pending. Reference JS frozen except instrumentation. Migration gate requires demonstrated parity or explicitly approved deviations; no new domain release declared beforehand.
 
 ## 3. Phase P — sequential commercially usable domain releases
 
@@ -55,7 +55,7 @@ Default: typed native Rust API, semver and documented contracts; no guaranteed s
 - Décision du propriétaire du 01/12/2026 — P01 : la validation médicale ou clinique formelle et la revue par des professionnels de santé ne conditionnent pas la première release technique. Elles pourront être réalisées après livraison si un besoin commercial ou un usage le justifie. Les tests fonctionnels, numériques, de reproductibilité et de sécurité restent exigés ; aucune allégation clinique ou réglementaire non démontrée.
 - Benchmarks on CPU-only baseline and realistic workloads; target budgets defined per component, no fabricated speedups. Security review, SBOM, notices, license compatibility, release provenance/checksums, versioned docs/API/ABI, customer installation and support, upgrade/rollback.
 - Technical release, commercial rights and validation for a specific intended use are separate gates; the owner must decide licensing/business terms. Domain release does not imply full-platform MVP.
-- Keep hourly automation active until full agreed MVP criteria, including actual local browser validation if required, are met. Increment historical iteration counter only for real verified development deliveries, not planning edits.
+- Continue implementation at the cadence agreed with the owner until the full release criteria, including applicable browser validation, are met. Increment historical iteration counter only for real verified development deliveries, not planning edits.
 
 ## 7. Current status / État réel
 

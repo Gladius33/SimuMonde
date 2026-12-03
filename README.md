@@ -4,9 +4,9 @@ A renderer-independent, deterministic world simulation engine under migration to
 
 ## Status / État
 
-The existing JavaScript prototype V0.4.126 (iteration 127) is the migration reference, not the new runtime. Its complete 320-test suite was rerun successfully on 2026-11-30 in a Linux validation environment. Rust parity and browser validation are pending. No completed Rust engine is claimed.
+The existing JavaScript prototype V0.4.126 (iteration 127) is the migration reference, not the new runtime. Its complete 320-test suite was rerun successfully on 2026-11-30 in a Linux validation environment. The JavaScript reference also passed all 24 browser scenarios under Linux Chromium. Rust parity and equivalent Rust browser validation remain pending. No completed Rust engine is claimed.
 
-Le prototype JavaScript V0.4.126 (itération 127) sert de référence de migration. La suite historique de 320 tests a été réexécutée avec succès. La parité Rust et la validation navigateur restent à établir.
+Le prototype JavaScript V0.4.126 (itération 127) sert de référence de migration. La suite historique de 320 tests a été réexécutée avec succès. La référence JavaScript a aussi réussi ses 24 scénarios sous Chromium Linux. La parité du moteur Rust et sa validation équivalente dans le navigateur restent à établir.
 
 ## Architecture goals / Objectifs
 

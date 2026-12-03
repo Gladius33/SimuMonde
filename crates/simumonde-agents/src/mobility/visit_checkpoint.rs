@@ -1,6 +1,6 @@
 //! Typed continuation of the scheduled behavior/social household visit slice.
 
-use super::{MobilityWorld, NavigationCheckpoint, NavigationCheckpointError};
+use super::{MobilityWorld, NavigationCheckpoint, NavigationCheckpointError, Weather};
 use crate::decision::Activity;
 use simumonde_core::rng::LegacyRng;
 
@@ -8,7 +8,7 @@ use simumonde_core::rng::LegacyRng;
 mod file;
 pub use file::HouseholdVisitFileError;
 
-pub const HOUSEHOLD_VISIT_CHECKPOINT_VERSION: u16 = 1;
+pub const HOUSEHOLD_VISIT_CHECKPOINT_VERSION: u16 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HouseholdVisitRow {
@@ -26,6 +26,7 @@ pub struct HouseholdVisitCheckpoint {
     pub navigation: NavigationCheckpoint,
     pub captured_tick: u64,
     pub captured_time: f64,
+    pub weather: Weather,
     pub decision_rng: u32,
     pub household_bonds: Vec<u8>,
     pub visits: Vec<HouseholdVisitRow>,
@@ -45,7 +46,8 @@ pub enum HouseholdVisitError {
 impl MobilityWorld {
     /// Capture navigation plus household bonds, social progress, visit
     /// activity, homes, next decision deadlines and the decision random
-    /// stream at the same clock boundary. External decision inputs, jobs
+    /// stream at the same clock boundary. Weather is descriptive only.
+    /// External decision inputs, jobs
     /// and other needs, services or economic/physiology columns are omitted.
     pub fn household_visit_checkpoint(&self) -> HouseholdVisitCheckpoint {
         let p = self.mobility().population();
@@ -64,6 +66,7 @@ impl MobilityWorld {
             navigation: self.navigation_checkpoint(),
             captured_tick: self.tick(),
             captured_time: self.time(),
+            weather: self.weather(),
             decision_rng: p.rng_state(),
             household_bonds: p.household_trust().to_vec(),
             visits,
@@ -131,6 +134,7 @@ impl MobilityWorld {
             p.next_decision[slot] = row.next_decision;
             p.activity[slot] = row.activity;
         }
+        self.set_weather(checkpoint.weather);
         Ok(())
     }
 }

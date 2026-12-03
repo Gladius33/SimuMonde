@@ -63,6 +63,7 @@ fn assert_same_visit(a: &MobilityWorld, b: &MobilityWorld) {
     let b = b.household_visit_checkpoint();
     assert_eq!(a.visits, b.visits);
     assert_eq!(a.household_bonds, b.household_bonds);
+    assert_eq!(a.weather, b.weather);
     assert_eq!(a.decision_rng, b.decision_rng);
     assert_eq!(
         (a.captured_time, a.captured_tick),
@@ -163,14 +164,16 @@ fn disk_save_replaces_and_reopens_a_real_mid_visit_with_same_continuation() {
     source.save_household_visit_file(&path).unwrap();
     let initial = std::fs::read(&path).unwrap();
     decide(&mut source);
+    source.set_weather(Weather::Rain);
     source.save_household_visit_file(&path).unwrap();
     assert_ne!(std::fs::read(&path).unwrap(), initial);
     assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
     let framed = simumonde_core::command_checkpoint::load(&path).unwrap();
-    assert_eq!(&framed.state[..10], b"SMVISD01\x01\x00");
+    assert_eq!(&framed.state[..10], b"SMVISD02\x02\x00");
 
     let mut resumed = world(2);
     resumed.recover_household_visit_file(&path).unwrap();
+    assert_eq!(resumed.weather(), Weather::Rain);
     assert_same_visit(&source, &resumed);
     let mut visited = false;
     for _ in 0..16 {
@@ -227,6 +230,18 @@ fn valid_container_cannot_hide_malformed_late_row_lengths_or_section_clock() {
     ));
     assert_same_visit(&receiver, &before);
 
+    let mut bad_weather = framed.state.clone();
+    bad_weather[42] = 3;
+    command_checkpoint::save(&path, &bad_weather, &CommandReceipts::default()).unwrap();
+    receiver.set_weather(Weather::Cloudy);
+    assert!(matches!(
+        receiver.recover_household_visit_file(&path),
+        Err(HouseholdVisitFileError::Weather)
+    ));
+    assert_eq!(receiver.weather(), Weather::Cloudy);
+    receiver.set_weather(Weather::Clear);
+    assert_same_visit(&receiver, &before);
+
     let mut bad_clock = framed.state;
     bad_clock[10..18].copy_from_slice(&0_u64.to_le_bytes());
     command_checkpoint::save(&path, &bad_clock, &CommandReceipts::default()).unwrap();
@@ -257,4 +272,32 @@ fn scratch() -> Scratch {
             Err(error) => panic!("cannot create household visit test directory: {error}"),
         }
     }
+}
+
+#[test]
+fn legacy_visit_file_resumes_with_explicit_clear_weather_default() {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let dir = scratch();
+    let path = dir.0.join("legacy-visit.sm");
+    let mut source = world(1);
+    decide(&mut source);
+    source.save_household_visit_file(&path).unwrap();
+    let framed = command_checkpoint::load(&path).unwrap();
+    // Independently write the previous inner layout under the core CRC,
+    // with an unchanged navigation section and no weather byte.
+    let mut legacy = framed.state;
+    legacy[..10].copy_from_slice(b"SMVISD01\x01\x00");
+    legacy.remove(42);
+    command_checkpoint::save(&path, &legacy, &CommandReceipts::default()).unwrap();
+
+    let mut receiver = world(2);
+    receiver.set_weather(Weather::Rain);
+    receiver.recover_household_visit_file(&path).unwrap();
+    assert_eq!(receiver.weather(), Weather::Clear);
+    assert_same_visit(&source, &receiver);
+    assert_eq!(
+        source.step_with_needs(0.5, 8.0).unwrap(),
+        receiver.step_with_needs(0.5, 8.0).unwrap()
+    );
+    assert_same_visit(&source, &receiver);
 }

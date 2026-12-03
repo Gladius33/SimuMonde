@@ -179,10 +179,10 @@ id	status	evidence	title
 178	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	changed urgent destination cancels obsolete admission request
 179	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	renewal preserves original arrival and expires only after last contact
 180	partial	crates/simumonde-agents/tests/reference_admission.rs#restore_rejects_bad_chronology_and_duplicates_atomically	renewed admission timestamps round trip and invalid chronology is rejected atomically
-181	partial	crates/simumonde-agents/tests/reference_admission.rs#diagnostics_use_first_arrival_and_do_not_mutate	waiting diagnostics distinguish age from renewal and do not mutate queues
-182	unassessed	-	world admission diagnostics survive save and restore without mutating state
-183	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO survives middle and head deletion, renewal and re-entry
-184	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	linked admission FIFO prunes consecutive expired nodes and restores head
+181	verified	crates/simumonde-agents/tests/reference_waiting_diagnostics.rs#historical_waiting_diagnostics_use_first_arrival_and_are_read_only	waiting diagnostics distinguish age from renewal and do not mutate queues
+182	partial	crates/simumonde-agents/tests/reference_waiting_diagnostics.rs#a_native_checkpoint_restores_waiting_observations_without_mutation	world admission diagnostics survive save and restore without mutating state
+183	verified	crates/simumonde-agents/tests/reference_fifo_lifecycle.rs#historical_fifo_survives_middle_and_head_deletion_and_reentry	linked admission FIFO survives middle and head deletion, renewal and re-entry
+184	verified	crates/simumonde-agents/tests/reference_fifo_lifecycle.rs#historical_fifo_prunes_consecutive_expirations_and_discards_closed_queues	linked admission FIFO prunes consecutive expired nodes and restores head
 185	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_detects_a_later_saturated_building	sparse admission fast path still blocks a later saturated building
 186	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	direct queue traversal handles alternating expired nodes and empty diagnostics
 187	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incidental requests are cancelled after moving away but destination requests survive

@@ -1,0 +1,57 @@
+# Standalone social household demonstration (Linux)
+
+This optional archive contains the reduced native social executable, a
+small public TSV of historical observations for its two cases and this
+guide. The demo uses scheduled household decisions and navigation, not
+economy, the abstract gameplay-needs library, a browser or graphics.
+It is separate from the core, gameplay and operator archives, not P01
+or a complete historical World.
+
+## Run after extraction
+
+Verify the archive before extraction. Example for the tested Linux x86_64
+target:
+
+```sh
+sha256sum -c simumonde-native-social-x86_64-unknown-linux-gnu.tar.sha256
+mkdir social
+tar -xf simumonde-native-social-x86_64-unknown-linux-gnu.tar -C social
+cd social
+sha256sum -c SHA256SUMS
+bin/simumonde-social init meeting.bin meeting
+bin/simumonde-social advance meeting.bin 1
+bin/simumonde-social status meeting.bin
+bin/simumonde-social advance meeting.bin 5
+bin/simumonde-social init absent.bin absent
+bin/simumonde-social advance absent.bin 1
+```
+
+Every command is a separate process. In `meeting`, the first resident's
+contact raises the household bond from 74 to 75 and the second chooses
+the partner's home. In `absent`, the bond stays at 74 and the second
+chooses the park. The runtime actually evolves both residents. The
+included TSV is a reference result, not an input file or an archive
+of playable World saves. Each 48-second simulation tick advances the
+existing decisions and movement and emits TSV with stable IDs.
+
+Use a separate new file when switching scenario; `init` refuses to replace
+any existing file. `status` only reads. Valid advances are 1–240 ticks.
+Use one writer per checkpoint and trusted local storage supporting hard
+links. The checksum does not authenticate files or guarantee power-loss
+recovery. The extracted binary needs no Git, Python, Rust or server.
+
+## Build and verify locally
+
+```sh
+cargo build --locked --release -p simumonde-agents --no-default-features \
+  --features navigation,behavior,social --bin simumonde-social
+python3 scripts/package-native-social.py --bin-dir target/release \
+  --output-dir dist-social --target x86_64-unknown-linux-gnu
+python3 scripts/verify-native-social-bundle.py --bin-dir target/release \
+  --target x86_64-unknown-linux-gnu
+```
+
+Use exactly these features: a build with economy or physiology deliberately
+refuses to run. The packaging tools need Python 3 (3.12+ for verification).
+Identical binary and companion files produce byte-identical archives and
+checksums; only Linux x86_64 was verified here.

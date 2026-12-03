@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Verify the reduced social archive using processes started only after extraction."""
+import argparse
+import csv
+from filecmp import cmp
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+import tarfile
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def digest(path):
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def verify(args, root):
+    tools = runpy.run_path(str(HERE / "package-native-social.py"))
+    package = tools["package"]
+    binary_name, sample = tools["NAME"], tools["REFERENCE"]
+    archive = package(args.bin_dir, root / "one", args.target)
+    duplicate = package(args.bin_dir, root / "two", args.target)
+    sidecar = archive.with_suffix(".tar.sha256")
+    sha = digest(archive)
+    expected_checksum = f"{sha}  {archive.name}\n".encode("ascii")
+    require(sidecar.read_bytes() == expected_checksum == duplicate.with_suffix(".tar.sha256").read_bytes()
+            and cmp(archive, duplicate, shallow=False), "bundle or checksum was not reproducible")
+    try:
+        package(args.bin_dir, archive.parent, args.target)
+    except FileExistsError:
+        pass
+    else:
+        raise ValueError("packager replaced an existing archive")
+    require(digest(archive) == sha and sidecar.read_bytes() == expected_checksum,
+            "refused archive replacement did not preserve bytes")
+
+    extracted = root / "extracted"
+    expected = {"QUICKSTART.md", f"samples/{sample}", f"bin/{binary_name}"}
+    with tarfile.open(archive, "r:") as stream:
+        entries = stream.getmembers()
+        require(len(entries) == len(expected) + 1 and
+                {member.name for member in entries} == expected | {"SHA256SUMS"}
+                and all(member.isfile() for member in entries), "archive has unexpected members")
+        stream.extractall(extracted, filter="data")
+    sums = {}
+    for line in (extracted / "SHA256SUMS").read_text(encoding="ascii").splitlines():
+        checksum, name = line.split("  ", 1)
+        require(name not in sums, "duplicate member checksum")
+        sums[name] = checksum
+    require(sums.keys() == expected and all(digest(extracted / name) == sums[name] for name in expected),
+            "extracted member checksum mismatch")
+    cli = extracted / "bin" / binary_name
+    require("reduced" in subprocess.check_output([cli, "--help"], cwd=extracted,
+            text=True, timeout=8), "binary is not the reduced feature build")
+    with (extracted / "samples" / sample).open(encoding="ascii", newline="") as stream:
+        observations = {
+            (row["scenario"], int(row["tick"])): row for row in csv.DictReader(stream, delimiter="\t")
+        }
+
+    def run(*values):
+        return subprocess.check_output([cli, *values], cwd=extracted, text=True, timeout=8)
+
+    def reject(*values):
+        result = subprocess.run([cli, *values], cwd=extracted, capture_output=True, timeout=8)
+        require(result.returncode != 0 and not result.stdout,
+                "invalid native social command did not fail cleanly")
+
+    def verify_rows(status, scenario, tick):
+        reference = observations[(scenario, tick)]
+        rows = list(csv.DictReader(status.splitlines(), delimiter="\t"))
+        require(len(rows) == 2, "wrong number of social residents")
+        for slot, row in enumerate(rows):
+            require(all(row[key] == reference[key] for key in ("tick", "time", "bond", "seed"))
+                    and row["id"] == str(slot + 1),
+                    "wrong social time, identity, RNG or household bond")
+            for key in ("x", "goal_x"):
+                require(struct.pack("<f", float(row[key])) ==
+                        struct.pack("<f", float(reference[f"{key}{slot}"])),
+                        "position or goal differs from the public observation")
+            require(all(row[key] == reference[f"{key}{slot}"]
+                        for key in ("activity", "social", "social_bits", "deadline")),
+                    "actual social decision or exact progress differs")
+        return {"bond": int(rows[1]["bond"]), "partner_goal_x": float(rows[1]["goal_x"])}
+
+    report = {}
+    for scenario in ("meeting", "absent"):
+        split = root / (scenario + " split")
+        direct = root / (scenario + " uninterrupted")
+        archive_status = run("init", split, scenario)
+        require(archive_status == run("init", direct, scenario), "independent initialization differs")
+        verify_rows(archive_status, scenario, 0)
+        for tick in range(1, 7):
+            archive_status = run("advance", split, "1")
+            observation = verify_rows(archive_status, scenario, tick)
+            if tick == 1:
+                report[scenario] = observation
+            saved = split.read_bytes()
+            require(run("status", split) == archive_status
+                    and split.read_bytes() == saved, "status did not reopen read-only")
+        require(run("advance", direct, "6") == archive_status and cmp(split, direct, shallow=False),
+                "partitioned and single-process runs have different bytes")
+        reject("init", split, scenario)
+        reject("advance", split, "241")
+        require(split.read_bytes() == saved, "invalid invocation modified social checkpoint")
+        wrong = root / (scenario + " wrong")
+        wrong.write_bytes(b"not a social checkpoint")
+        corrupted = root / (scenario + " corrupt")
+        damage = bytearray(saved)
+        damage[-1] ^= 1
+        corrupted.write_bytes(damage)
+        for bad in wrong, corrupted:
+            before = bad.read_bytes()
+            reject("status", bad)
+            reject("advance", bad, "1")
+            reject("init", bad, scenario)
+            require(bad.read_bytes() == before, "invalid format was overwritten")
+    require(report["meeting"] == {"bond": 75, "partner_goal_x": 100.0}
+            and report["absent"]["bond"] == 74 and report["absent"]["partner_goal_x"] > 950,
+            "early social meeting/absent decision did not differ")
+    return {"archive": archive.name, "sha256": sha,
+            "observations": len(observations), "tick_one": report}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bin-dir", required=True, type=Path)
+    parser.add_argument("--target", required=True)
+    args = parser.parse_args()
+    try:
+        with tempfile.TemporaryDirectory(prefix="simumonde-social-bundle-") as directory:
+            result = verify(args, Path(directory))
+    except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
+        parser.exit(1, f"social bundle verification failed: {error}\n")
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

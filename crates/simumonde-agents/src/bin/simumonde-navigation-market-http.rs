@@ -155,9 +155,6 @@ mod server {
             }
         }
         if headers.get("host") != Some(&host)
-            || headers
-                .get("origin")
-                .is_some_and(|origin| *origin != format!("http://{host}"))
             || ["transfer-encoding", "expect", "upgrade"]
                 .iter()
                 .any(|key| headers.contains_key(*key))
@@ -173,6 +170,13 @@ mod server {
                 value.parse::<usize>().map_err(|_| Problem::Invalid)
             })
             .transpose()?;
+
+        let origin_ok = headers
+            .get("origin")
+            .is_none_or(|origin| *origin == format!("http://{host}"));
+        if !origin_ok && (method, route) != ("POST", "/advance") {
+            return Err(Problem::Invalid);
+        }
 
         match (method, route) {
             ("GET", "/status") if length.unwrap_or_default() == 0 => {
@@ -210,6 +214,11 @@ mod server {
                 let mut body = [0; BODY_LIMIT];
                 io.read_exact(&mut body[..length])
                     .map_err(|_| Problem::Invalid)?;
+                // Consume only the validated bounded request body before the
+                // rejection, so closing the socket can deliver the response.
+                if !origin_ok {
+                    return Err(Problem::Invalid);
+                }
                 let body = std::str::from_utf8(&body[..length]).map_err(|_| Problem::Invalid)?;
                 let mut fields = body.split_ascii_whitespace();
                 let (Some(key), Some(time), slot, None) =

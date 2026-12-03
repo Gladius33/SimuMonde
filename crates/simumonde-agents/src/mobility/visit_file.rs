@@ -5,14 +5,16 @@ use super::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
     HouseholdVisitRow, MobilityWorld,
 };
-use crate::mobility::NavigationFileError;
+use crate::mobility::{NavigationFileError, Weather};
 use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
 use std::path::Path;
 
 use super::super::navigation_checkpoint::file as navigation_file;
 
-const MAGIC: &[u8; 8] = b"SMVISD01";
-const HEADER_BYTES: usize = MAGIC.len() + 2 + 8 + 8 + 4 + 4 + 4 + 4;
+const LEGACY_MAGIC: &[u8; 8] = b"SMVISD01";
+const MAGIC: &[u8; 8] = b"SMVISD02";
+const LEGACY_HEADER_BYTES: usize = MAGIC.len() + 2 + 8 + 8 + 4 + 4 + 4 + 4;
+const HEADER_BYTES: usize = LEGACY_HEADER_BYTES + 1;
 const VISIT_ROW_BYTES: usize = 4 + 8 + 1 + 4 + 8 + 1;
 
 #[derive(Debug)]
@@ -21,6 +23,7 @@ pub enum HouseholdVisitFileError {
     Format,
     TooLarge,
     UnexpectedReceipts,
+    Weather,
     Navigation(NavigationFileError),
     Visit(HouseholdVisitError),
 }
@@ -36,7 +39,9 @@ impl MobilityWorld {
     }
 
     /// Reopen into a matching world, validating both disk sections and then
-    /// restoring them together. External eligibility and services are omitted
+    /// restoring them together. V1 files contain no weather and explicitly
+    /// restore clear; unknown V2 labels are invalid. External eligibility
+    /// and services are omitted
     /// as with the typed checkpoint; this is not a full World save.
     pub fn recover_household_visit_file(
         &mut self,
@@ -57,28 +62,30 @@ impl MobilityWorld {
 }
 
 fn expected_size(
+    header: usize,
     navigation: usize,
     bonds: usize,
     visits: usize,
 ) -> Result<usize, HouseholdVisitFileError> {
     visits
         .checked_mul(VISIT_ROW_BYTES)
-        .and_then(|len| len.checked_add(HEADER_BYTES))
+        .and_then(|len| len.checked_add(header))
         .and_then(|len| len.checked_add(bonds))
         .and_then(|len| len.checked_add(navigation))
         .filter(|&len| len <= command_checkpoint::STATE_LIMIT)
         .ok_or(HouseholdVisitFileError::TooLarge)
 }
 
-// V1: little-endian header then navigation V1 bytes, bond bytes and fixed
-// rows (ID, home x/y, whole social, fractional social, deadline, activity).
+// V2 appends a weather code to the little-endian V1 header before
+// navigation bytes, bond bytes and fixed rows. Zero is clear, one cloudy,
+// two rain. The navigation format is unchanged.
 fn encode(checkpoint: &HouseholdVisitCheckpoint) -> Result<Vec<u8>, HouseholdVisitFileError> {
     let bonds = checkpoint.household_bonds.len();
     let visits = checkpoint.visits.len();
-    expected_size(0, bonds, visits)?;
+    expected_size(HEADER_BYTES, 0, bonds, visits)?;
     let navigation = navigation_file::encode(&checkpoint.navigation)
         .map_err(HouseholdVisitFileError::Navigation)?;
-    let total = expected_size(navigation.len(), bonds, visits)?;
+    let total = expected_size(HEADER_BYTES, navigation.len(), bonds, visits)?;
     let mut buffer = Vec::with_capacity(total);
     buffer.extend_from_slice(MAGIC);
     buffer.extend_from_slice(&checkpoint.version.to_le_bytes());
@@ -88,6 +95,11 @@ fn encode(checkpoint: &HouseholdVisitCheckpoint) -> Result<Vec<u8>, HouseholdVis
     buffer.extend_from_slice(&(navigation.len() as u32).to_le_bytes());
     buffer.extend_from_slice(&(bonds as u32).to_le_bytes());
     buffer.extend_from_slice(&(visits as u32).to_le_bytes());
+    buffer.push(match checkpoint.weather {
+        Weather::Clear => 0,
+        Weather::Cloudy => 1,
+        Weather::Rain => 2,
+    });
     buffer.extend_from_slice(&navigation);
     buffer.extend_from_slice(&checkpoint.household_bonds);
     for row in &checkpoint.visits {
@@ -109,9 +121,18 @@ fn decode(
     population: usize,
 ) -> Result<HouseholdVisitCheckpoint, HouseholdVisitFileError> {
     use HouseholdVisitFileError::{Format, Navigation, Visit};
-    let mut reader = Reader(data.strip_prefix(MAGIC).ok_or(Format)?);
+    let (body, expected_version, header) = if let Some(body) = data.strip_prefix(MAGIC) {
+        (body, HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HEADER_BYTES)
+    } else {
+        (
+            data.strip_prefix(LEGACY_MAGIC).ok_or(Format)?,
+            1,
+            LEGACY_HEADER_BYTES,
+        )
+    };
+    let mut reader = Reader(body);
     let version = u16::from_le_bytes(reader.read()?);
-    if version != HOUSEHOLD_VISIT_CHECKPOINT_VERSION {
+    if version != expected_version {
         return Err(Visit(HouseholdVisitError::Version));
     }
     let captured_tick = u64::from_le_bytes(reader.read()?);
@@ -120,13 +141,23 @@ fn decode(
     let navigation_len = reader.u32()? as usize;
     let bond_count = reader.u32()? as usize;
     let visit_count = reader.u32()? as usize;
+    let weather = if version == 1 {
+        Weather::Clear
+    } else {
+        match reader.read::<1>()?[0] {
+            0 => Weather::Clear,
+            1 => Weather::Cloudy,
+            2 => Weather::Rain,
+            _ => return Err(HouseholdVisitFileError::Weather),
+        }
+    };
     if visit_count != population {
         return Err(Visit(HouseholdVisitError::Population));
     }
     if bond_count != population.div_ceil(2) {
         return Err(Visit(HouseholdVisitError::Bond));
     }
-    if data.len() != expected_size(navigation_len, bond_count, visit_count)? {
+    if data.len() != expected_size(header, navigation_len, bond_count, visit_count)? {
         return Err(Format);
     }
 
@@ -152,10 +183,11 @@ fn decode(
         });
     }
     Ok(HouseholdVisitCheckpoint {
-        version,
+        version: HOUSEHOLD_VISIT_CHECKPOINT_VERSION,
         navigation,
         captured_tick,
         captured_time,
+        weather,
         decision_rng,
         household_bonds: bonds.to_vec(),
         visits,

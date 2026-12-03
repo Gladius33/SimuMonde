@@ -69,7 +69,7 @@ id	status	evidence	title
 68	unassessed	-	employment transition protects accrued work and retains former employer claims
 69	unassessed	-	solvency agrees with independent reserves after mutations and restore
 70	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages;crates/simumonde-agents/src/wage.rs#workers_share_cash_and_subsidy_budget	essential direct wage subsidies share a persistent per-firm ceiling with arrears funding
-71	unassessed	-	essential arrears funding respects closures, treasury reserve and separate budgets
+71	partial	crates/simumonde-agents/tests/reference_essential_funding.rs#archived_essential_funding_respects_closure_and_pays_from_the_real_debtor	essential arrears funding respects closures, treasury reserve and separate budgets
 72	partial	crates/simumonde-agents/src/food_queue.rs#household_and_targeted_aid_preserve_cash	aide alimentaire ciblée, ménage prioritaire et conservation
 73	partial	crates/simumonde-agents/src/food_queue.rs#invalid_purchase_is_atomic_and_service_has_hunger_floor	refus atomique, plafond, réserve et ancienne sauvegarde
 74	partial	crates/simumonde-agents/tests/reference_food_continuity.rs#legacy_open_restock_resume_and_exact_restart_share_observed_cash_transfers	emergency alternative is funded once, preserves treasury floor and survives restore

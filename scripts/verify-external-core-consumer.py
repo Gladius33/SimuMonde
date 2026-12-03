@@ -141,21 +141,21 @@ def prove_runtime(cli, directory):
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith(("CARGO", "RUST"))}
 
-    def call(command, file, *, discard_reply=False):
+    def call(command, file, *extra, discard_reply=False):
         return subprocess.run(
-            [cli, command, file], cwd=directory, env=env,
+            [cli, command, file, *extra], cwd=directory, env=env,
             stdout=subprocess.DEVNULL if discard_reply else subprocess.PIPE,
             stderr=subprocess.PIPE, timeout=8, check=False,
         )
 
-    def state(command, file):
-        result = call(command, file)
+    def state(command, file, *extra):
+        result = call(command, file, *extra)
         require(result.returncode == 0, f"external program could not {command}")
         return json.loads(result.stdout)
 
-    def reject(command, file, reason):
+    def reject(command, file, reason, *extra):
         before = file.read_bytes()
-        result = call(command, file)
+        result = call(command, file, *extra)
         require(result.returncode != 0 and not result.stdout and reason in result.stderr
                 and file.read_bytes() == before, "external refusal wrote state or reported the wrong error")
 
@@ -245,7 +245,42 @@ def prove_runtime(cli, directory):
     require(state("clock-pause", split) == outputs[1] | {"replayed": True}
             and split.read_bytes() == checkpoint, "old pause replay rewound the clock or its sections")
     clocked = clock_state | {"checkpoint_sha256": hashlib.sha256(checkpoint).hexdigest()}
-    return final, plain_sha256, receipted, clocked
+    source = directory / "clock migration original"
+    migrated = directory / "clock migration destination"
+    require(state("clock-init", source) == clock_start
+            and state("clock-advance", source) == outputs[0]
+            and state("clock-pause", source) == outputs[1], "migration source did not build debt")
+    source_bytes = source.read_bytes()
+    source_state = state("clock-status", source)
+    require(source_state == {"revision": 2, "ticks": 2, "batch": 0, "debt_ms": 450,
+                             "sample": -2, "sum": 15, "observations": 2},
+            "migration source is not the expected paused clock and components")
+    origin = state("clock-upgrade", source, migrated)
+    require(origin == source_state | {"revision": 0}
+            and state("clock-wide-status", migrated) == origin and source.read_bytes() == source_bytes,
+            "approved schema migration did not preserve the authoritative clock or original")
+    originated = migrated.read_bytes()
+    reject("clock-upgrade", source, b"AlreadyExists", migrated)
+    require(migrated.read_bytes() == originated, "repeated migration replaced its destination")
+    reject("clock-status", migrated, b"WrongPhase")
+    reject("clock-wide-old-command", migrated, b"WrongPhase")
+    resumed = {"revision": 1, "ticks": 4, "batch": 2, "replayed": False}
+    require(state("clock-wide-resume", migrated) == resumed,
+            "new generation did not apply the reused old key at revision zero")
+    resumed_bytes = migrated.read_bytes()
+    end = clock_state | {"revision": 1}
+    require(state("clock-wide-status", migrated) == end
+            and state("clock-wide-resume", migrated) == resumed | {"replayed": True}
+            and migrated.read_bytes() == resumed_bytes
+            and state("clock-status", source) == source_state and source.read_bytes() == source_bytes,
+            "new receipt generation did not replay exactly or changed the old owner")
+    migration = {
+        "origin": origin, "resumed": end, "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+        "migrated_sha256": hashlib.sha256(originated).hexdigest(),
+        "resumed_sha256": hashlib.sha256(resumed_bytes).hexdigest(),
+        "old_phase_refused": True, "old_key_applied_then_replayed": True,
+    }
+    return final, plain_sha256, receipted, clocked, migration
 
 
 def build_and_run(stage, target, verifier):
@@ -285,9 +320,9 @@ def build_and_run(stage, target, verifier):
         require(not work.exists() and not demo.exists() and not core.exists(),
                 "external continuation still has its source workspace")
         verifier["executable_header"](cli, target)
-        final, checkpoint, receipted, clocked = prove_runtime(cli, runner)
+        final, checkpoint, receipted, clocked, migration = prove_runtime(cli, runner)
     return {"final": final, "checkpoint_sha256": checkpoint,
-            "receipted": receipted, "clocked": clocked}, provenance
+            "receipted": receipted, "clocked": clocked, "clocked_migration": migration}, provenance
 
 
 def verify():

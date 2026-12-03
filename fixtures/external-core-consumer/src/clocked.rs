@@ -2,7 +2,8 @@ use crate::{SEED, SPECS, accumulator, signal};
 use simumonde_core::{
     command_transaction::CommandOutcome,
     extension_checkpoint::{
-        ClockedExtensionCheckpoint, ClockedExtensionCommand, ExtensionProcessor, ExtensionSnapshot,
+        ClockedExtensionCheckpoint, ClockedExtensionCommand, ExtensionConverter, ExtensionDraft,
+        ExtensionProcessor, ExtensionSchema, ExtensionSnapshot, ExtensionSpec,
     },
     scheduler::Config,
 };
@@ -23,27 +24,165 @@ const PROCESSORS: [ExtensionProcessor<&'static str>; 2] = [
     ExtensionProcessor {
         schema: accumulator::SCHEMA,
         process: |view, output| {
-            let tick = fixed_tick(view)?;
             let previous_sample = view
                 .get(signal::SCHEMA)
                 .and_then(signal::decode)
                 .ok_or("signal")?;
-            let (sum, count) = view
-                .get(accumulator::SCHEMA)
-                .and_then(accumulator::decode)
-                .ok_or("accumulator")?;
-            if count + 1 != tick as u64 {
-                return Err("nonconsecutive shared clock");
-            }
-            output
-                .extend(&accumulator::encode(
-                    sum + i64::from(previous_sample + tick),
-                    count + 1,
-                ))
-                .map_err(|_| "accumulator draft")
+            accumulate_at(view, previous_sample, output)
         },
     },
 ];
+
+type Owner<'a> = ClockedExtensionCheckpoint<'a, &'static str>;
+
+fn accumulate_at(
+    view: ExtensionSnapshot<'_>,
+    sample: i32,
+    output: &mut ExtensionDraft,
+) -> Result<(), &'static str> {
+    let tick = fixed_tick(view)?;
+    let (sum, count) = view
+        .get(accumulator::SCHEMA)
+        .and_then(accumulator::decode)
+        .ok_or("accumulator")?;
+    if count + 1 != tick as u64 {
+        return Err("nonconsecutive shared clock");
+    }
+    output
+        .extend(&accumulator::encode(
+            sum + i64::from(sample + tick),
+            count + 1,
+        ))
+        .map_err(|_| "accumulator draft")
+}
+
+const NEW_PHASE: u32 = PHASE + 1;
+const WIDE: ExtensionSchema = ExtensionSchema {
+    version: signal::SCHEMA.version + 1,
+    ..signal::SCHEMA
+};
+
+fn wide_signal(bytes: &[u8]) -> Option<i32> {
+    let wide = i64::from_le_bytes(bytes.try_into().ok()?);
+    let sample = i32::try_from(wide).ok()?;
+    (-8..=8).contains(&sample).then_some(sample)
+}
+
+const WIDE_SPECS: [ExtensionSpec; 2] = [
+    ExtensionSpec {
+        schema: WIDE,
+        max_payload: 8,
+        validate: |bytes| wide_signal(bytes).is_some(),
+    },
+    accumulator::SPEC,
+];
+const WIDE_PROCESSORS: [ExtensionProcessor<&'static str>; 2] = [
+    ExtensionProcessor {
+        schema: WIDE,
+        process: |view, output| {
+            let tick = fixed_tick(view)?;
+            output
+                .extend(&i64::from(tick - 4).to_le_bytes())
+                .map_err(|_| "wide draft")
+        },
+    },
+    ExtensionProcessor {
+        schema: accumulator::SCHEMA,
+        process: |view, output| {
+            let sample = view.get(WIDE).and_then(wide_signal).ok_or("wide signal")?;
+            accumulate_at(view, sample, output)
+        },
+    },
+];
+const APPROVALS: [ExtensionConverter<&'static str>; 1] = [ExtensionConverter {
+    from: signal::SCHEMA,
+    to: WIDE,
+    convert: |view, output| {
+        if view.step().is_some() {
+            return Err("conversion must not advance a tick");
+        }
+        let sample = view
+            .get(signal::SCHEMA)
+            .and_then(signal::decode)
+            .ok_or("signal")?;
+        output
+            .extend(&i64::from(sample).to_le_bytes())
+            .map_err(|_| "wide output")
+    },
+}];
+
+pub(super) fn upgrade(source: &Path, destination: &Path) -> Result<(), String> {
+    let old =
+        Owner::open(source, &SPECS, PHASE, &PROCESSORS).map_err(|error| format!("{error:?}"))?;
+    let migrated = old
+        .upgrade_to(
+            destination,
+            &WIDE_SPECS,
+            NEW_PHASE,
+            &WIDE_PROCESSORS,
+            &APPROVALS,
+        )
+        .map_err(|error| format!("{error:?}"))?;
+    show(&migrated, WIDE, wide_signal)
+}
+
+fn show(
+    owner: &Owner<'_>,
+    schema: ExtensionSchema,
+    decode: fn(&[u8]) -> Option<i32>,
+) -> Result<(), String> {
+    let clock = owner
+        .clock_status()
+        .map_err(|error| format!("{error:?}"))?
+        .counters;
+    let payload = owner.get(schema).ok_or("signal section")?;
+    let sample = decode(payload).ok_or("signal")?;
+    let (sum, observations) = owner
+        .get(accumulator::SCHEMA)
+        .and_then(accumulator::decode)
+        .ok_or("accumulator")?;
+    println!(
+        r#"{{"revision":{},"ticks":{},"batch":{},"debt_ms":{},"sample":{sample},"sum":{sum},"observations":{observations}}}"#,
+        owner.revision(),
+        clock.ticks,
+        clock.last_batch,
+        clock.debt_ms
+    );
+    Ok(())
+}
+
+fn submit(owner: &mut Owner<'_>, command: ClockedExtensionCommand<'_>) -> Result<(), String> {
+    let (receipt, replayed) = match owner
+        .submit(command)
+        .map_err(|error| format!("{error:?}"))?
+    {
+        CommandOutcome::Applied(receipt) => (receipt, false),
+        CommandOutcome::Replayed(receipt) => (receipt, true),
+    };
+    println!(
+        r#"{{"revision":{},"ticks":{},"batch":{},"replayed":{replayed}}}"#,
+        receipt.revision, receipt.clock_ticks, receipt.batch
+    );
+    Ok(())
+}
+
+fn wide_action(action: &str, path: &Path) -> Result<(), String> {
+    let mut owner = Owner::open(path, &WIDE_SPECS, NEW_PHASE, &WIDE_PROCESSORS)
+        .map_err(|error| format!("{error:?}"))?;
+    match action {
+        "clock-wide-status" => show(&owner, WIDE, wide_signal),
+        "clock-wide-old-command" => submit(&mut owner, COMMANDS[0]),
+        "clock-wide-resume" => submit(
+            &mut owner,
+            ClockedExtensionCommand {
+                phase_id: NEW_PHASE,
+                elapsed_ms: 0.0,
+                ..COMMANDS[0]
+            },
+        ),
+        _ => Err("unknown migrated fixture command".into()),
+    }
+}
 
 fn fixed_tick(view: ExtensionSnapshot<'_>) -> Result<i32, &'static str> {
     let step = view.step().ok_or("missing shared clock")?;
@@ -78,6 +217,9 @@ const COMMANDS: [ClockedExtensionCommand<'static>; 3] = [
 ];
 
 pub(super) fn run(action: &str, path: &Path) -> Result<(), String> {
+    if action.starts_with("clock-wide-") {
+        return wide_action(action, path);
+    }
     let mut owner = if action == "clock-init" {
         ClockedExtensionCheckpoint::create(
             path,
@@ -101,42 +243,11 @@ pub(super) fn run(action: &str, path: &Path) -> Result<(), String> {
         "clock-pause" => &COMMANDS[1..2],
         "clock-resume" => &COMMANDS[2..3],
         "clock-all" => &COMMANDS[..],
-        "clock-init" | "clock-status" => {
-            let clock = owner
-                .clock_status()
-                .map_err(|error| format!("{error:?}"))?
-                .counters;
-            let sample = owner
-                .get(signal::SCHEMA)
-                .and_then(signal::decode)
-                .ok_or("signal")?;
-            let (sum, observations) = owner
-                .get(accumulator::SCHEMA)
-                .and_then(accumulator::decode)
-                .ok_or("accumulator")?;
-            println!(
-                r#"{{"revision":{},"ticks":{},"batch":{},"debt_ms":{},"sample":{sample},"sum":{sum},"observations":{observations}}}"#,
-                owner.revision(),
-                clock.ticks,
-                clock.last_batch,
-                clock.debt_ms
-            );
-            return Ok(());
-        }
+        "clock-init" | "clock-status" => return show(&owner, signal::SCHEMA, signal::decode),
         _ => return Err("unknown clocked fixture command".into()),
     };
     for &command in commands {
-        let (receipt, replayed) = match owner
-            .submit(command)
-            .map_err(|error| format!("{error:?}"))?
-        {
-            CommandOutcome::Applied(receipt) => (receipt, false),
-            CommandOutcome::Replayed(receipt) => (receipt, true),
-        };
-        println!(
-            r#"{{"revision":{},"ticks":{},"batch":{},"replayed":{replayed}}}"#,
-            receipt.revision, receipt.clock_ticks, receipt.batch
-        );
+        submit(&mut owner, command)?;
     }
     Ok(())
 }

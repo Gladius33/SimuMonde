@@ -25,3 +25,15 @@ not globally unique checkpoint identities and this is not event history.
 The core acceptance test advances and pauses a real checkpoint, exports
 matching bytes from a fresh process, and reads those bytes in a second
 process without the checkpoint, asserting the actual projected rows.
+
+The separate clocked-upgrade acceptance checks the combined boundary:
+schema V1 → V2 with an explicit newer phase retains tick 2 and the exact
+450 ms debt, but changes the observation from old revision 1 to new
+revision 0. A fresh producer independently emits the same migrated bytes;
+its subsequent continuation reaches tick 4 with 250 ms debt and new
+revision 1. A separate reader in a directory containing only observation
+files checks all three records against explicit little-endian wire values
+and refuses both a wrong phase and a truncated record. The original owner
+is unchanged; a converter that rejects after staging emits no destination.
+This does not extend single-writer interruption tests to power loss,
+concurrent writers, or any complete simulation domain.

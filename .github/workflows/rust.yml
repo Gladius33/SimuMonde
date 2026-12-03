@@ -103,6 +103,7 @@ jobs:
           "$py" -m unittest discover -s scripts/tests -p test_smoke_installed_core.py -v
           if [ "$RUNNER_OS" = "Linux" ]; then
             "$py" -m unittest discover -s scripts/tests -p test_prepare_native_core_candidate.py -v
+            "$py" -m unittest discover -s scripts/tests -p test_build_native_core_candidate.py -v
           fi
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'

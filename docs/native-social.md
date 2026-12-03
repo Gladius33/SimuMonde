@@ -174,3 +174,31 @@ subsequent real contact raises the second bond. Numeric observations in
 archived World with the same four synthetic starting conditions, actual steps,
 and restarts. The native process test matches both traces, exact decision
 order and a byte-identical uninterrupted continuation.
+
+## Enable ordinary decisions for selected residents
+
+```sh
+target/debug/simumonde-social init late.bin nightfall
+target/debug/simumonde-social advance late.bin 1 4,3,1
+target/debug/simumonde-social advance late.bin 1
+```
+
+The optional comma-separated stable IDs select who may make a new ordinary
+home/social decision for this invocation. Omit the list to use every resident
+as before. Selection never stops an omitted person's motion or needs, never
+changes their decision deadline as an administrative action, and is not saved
+as a persistent policy. Input order does not change processing order. Unknown,
+duplicate, or malformed IDs reject the entire advance without changing the
+file.
+
+`nightfall` is a four-resident scenario with a tick landing exactly at
+22:00. Due residents return home; a resident whose active social trip is
+not due continues along their old route. Selecting 4, 3, 1 also
+leaves resident 2 on their active social leg; including them on the next
+invocation at 22:00:48 permits their overdue ordinary decision.
+`fixtures/household-nightfall-v0.4.126.tsv` records the archived World's
+actual steps and reloads for both timelines, with resident 2's deadline
+temporarily held for the omitted step to isolate that participation policy.
+That is an archive test control, not a legacy command or a whole-world
+policy. The scoped profile still excludes employment, service, and health
+priorities.

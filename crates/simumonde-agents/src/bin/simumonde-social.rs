@@ -29,7 +29,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|four\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS  (1-240)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID";
+        Usage:\n  simumonde-social init FILE meeting|absent|four|nightfall\n  simumonde-social status FILE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -52,12 +52,16 @@ mod reduced {
                 let (partner_x, count) = match scenario.to_str() {
                     Some("meeting") => (142.0, 2),
                     Some("absent") => (154.0, 2),
-                    Some("four") => (142.0, 4),
+                    Some("four" | "nightfall") => (142.0, 4),
                     _ => return Err(HELP.into()),
                 };
                 let mut world =
                     MobilityWorld::new(count, 1, RoadNetwork::default(), &[]).map_err(fail)?;
-                initialize(&mut world, partner_x)?;
+                if scenario == OsStr::new("nightfall") {
+                    initialize_nightfall(&mut world)?;
+                } else {
+                    initialize(&mut world, partner_x)?;
+                }
                 world
                     .create_household_visit_file(Path::new(file))
                     .map_err(fail)?;
@@ -124,7 +128,7 @@ mod reduced {
                 }
                 world
             }
-            (Some("advance"), [file, ticks]) => {
+            (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => {
                 let ticks = ticks
                     .to_str()
                     .and_then(|ticks| ticks.parse::<u16>().ok())
@@ -135,10 +139,11 @@ mod reduced {
                 if world.household_visit_checkpoint().navigation.paused {
                     return Err("Cannot advance a paused household checkpoint".into());
                 }
-                let count = world.mobility().population().count();
+                let slots =
+                    routine_slots(&world, selection.first().map(|value| value.as_os_str()))?;
                 for _ in 0..ticks {
                     world
-                        .step_with_ordinary_social_routines(&[0, 1, 2, 3][..count], PARK, 0.5, 8.0)
+                        .step_with_ordinary_social_routines(&slots, PARK, 0.5, 8.0)
                         .map_err(fail)?;
                 }
                 world.save_household_visit_file(path).map_err(fail)?;
@@ -192,6 +197,83 @@ mod reduced {
         world
             .restore_household_visit_checkpoint(&seeded)
             .map_err(fail)
+    }
+
+    fn initialize_nightfall(world: &mut MobilityWorld) -> Result<(), String> {
+        let mut saved = world.household_visit_checkpoint();
+        saved.captured_time = 79_152.0;
+        saved.navigation.time = saved.captured_time;
+        saved.navigation.observer = [100.0; 2];
+        saved.decision_rng = 1;
+        saved.household_bonds.fill(74);
+        for (slot, (motion, visit)) in saved
+            .navigation
+            .agents
+            .iter_mut()
+            .zip(&mut saved.visits)
+            .enumerate()
+        {
+            motion.position = [
+                [130.0, 100.0],
+                [142.0, 100.0],
+                [184.0, 100.0],
+                [244.0, 100.0],
+            ][slot];
+            motion.goal = [
+                [130.0, 100.0],
+                [176.0, 100.0],
+                [224.0, 100.0],
+                [244.0, 100.0],
+            ][slot];
+            motion.last_update = saved.captured_time;
+            motion.route_count = 0;
+            motion.route_cursor = 0;
+            motion.route_nodes.fill(0);
+            visit.home = [
+                [100.0, 100.0],
+                [142.0, 100.0],
+                [184.0, 100.0],
+                [220.0, 100.0],
+            ][slot];
+            visit.activity = if matches!(slot, 1 | 2) {
+                Activity::Social
+            } else {
+                Activity::Rest
+            } as u8;
+            visit.social = 35;
+            visit.social_remainder = 0.0;
+            visit.next_decision = if slot == 2 { 79_248.0 } else { 79_200.0 };
+        }
+        world
+            .restore_household_visit_checkpoint(&saved)
+            .map_err(fail)
+    }
+
+    fn routine_slots(
+        world: &MobilityWorld,
+        selection: Option<&OsStr>,
+    ) -> Result<Vec<usize>, String> {
+        let ids = world.mobility().population().agent_ids();
+        let Some(selection) = selection else {
+            return Ok((0..ids.len()).collect());
+        };
+        let selection = selection
+            .to_str()
+            .filter(|value| value.len() <= 64)
+            .ok_or("Expected a bounded comma-separated list of resident IDs")?;
+        let mut selected = vec![false; ids.len()];
+        for value in selection.split(',') {
+            let id = resident_id(OsStr::new(value))?;
+            let slot = ids.binary_search(&id).map_err(|_| "Unknown resident ID")?;
+            if std::mem::replace(&mut selected[slot], true) {
+                return Err("Duplicate resident ID".into());
+            }
+        }
+        Ok(selected
+            .into_iter()
+            .enumerate()
+            .filter_map(|(slot, selected)| selected.then_some(slot))
+            .collect())
     }
 
     fn request_visit(world: &mut MobilityWorld, id: u32) -> Result<(), String> {

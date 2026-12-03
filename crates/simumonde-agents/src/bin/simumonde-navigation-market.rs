@@ -28,7 +28,8 @@ mod demo {
     };
     use simumonde_agents::mobility::MobilityWorld;
     use simumonde_agents::navigation_market::{
-        NavigationMarket, NavigationMarketCheckpoint, NavigationMarketStep,
+        MarketAdvance, NavigationMarket, NavigationMarketCheckpoint, NavigationMarketSession,
+        NavigationMarketStep,
     };
     use simumonde_agents::navigation_session::NavigationSetup;
     use simumonde_agents::road::RoadNetwork;
@@ -36,10 +37,13 @@ mod demo {
         ArrearsAccount, Firm,
         claim_index::{IndexedClaim, PayrollSettlement},
     };
+    use simumonde_core::command_checkpoint;
+    use simumonde_core::command_receipts::RECEIPT_LIMIT;
+    use simumonde_core::command_transaction::CommandOutcome;
     use std::ffi::OsString;
     use std::path::Path;
 
-    const USAGE: &str = "Usage:\n  simumonde-navigation-market init <checkpoint>\n  simumonde-navigation-market status <checkpoint>\n  simumonde-navigation-market advance <checkpoint> <simulation-second> [--close-slot <slot>]\n\nSingle local writer. The fixture starts at 29099, one second before payroll. Successful commands return JSON.";
+    const USAGE: &str = "Usage:\n  simumonde-navigation-market init <checkpoint>\n  simumonde-navigation-market status <checkpoint>\n  simumonde-navigation-market advance <checkpoint> <simulation-second> [--close-slot <slot>]\n  simumonde-navigation-market session-init <checkpoint>\n  simumonde-navigation-market session-status <checkpoint>\n  simumonde-navigation-market session-advance <checkpoint> <receipt-key> <simulation-second> [--close-slot <slot>]\n\nSingle local writer. The fixture starts at 29099, one second before payroll. Successful commands return JSON.";
     const POLICY: MarketPeriodPolicy = MarketPeriodPolicy {
         cash: MarketCashCycle {
             branch: MarketBranch::Central,
@@ -74,6 +78,33 @@ mod demo {
             [mode, path, time, option, slot] if mode == "advance" && option == "--close-slot" => {
                 let slot = parse(slot).ok_or("invalid closure slot")?;
                 advance(path, time, &[slot])
+            }
+            [mode, path] if mode == "session-init" => {
+                let world = fixture()?;
+                NavigationMarketSession::create(Path::new(path), &world).map_err(fail)?;
+                Ok(format!(
+                    r#"{{"retained_receipts":0,"world":{}}}"#,
+                    status(&world)
+                ))
+            }
+            [mode, path] if mode == "session-status" => {
+                let path = Path::new(path);
+                let owner = NavigationMarketSession::open(path, setup()).map_err(fail)?;
+                let state = owner.checkpoint().map_err(fail)?;
+                let count = receipt_count(path)?;
+                Ok(format!(
+                    r#"{{"retained_receipts":{count},"world":{}}}"#,
+                    status_of(&state)
+                ))
+            }
+            [mode, path, key, time] if mode == "session-advance" => {
+                session_advance(path, key, time, &[])
+            }
+            [mode, path, key, time, option, slot]
+                if mode == "session-advance" && option == "--close-slot" =>
+            {
+                let slot = parse(slot).ok_or("invalid closure slot")?;
+                session_advance(path, key, time, &[slot])
             }
             _ => Err(USAGE.to_owned()),
         }
@@ -174,8 +205,55 @@ mod demo {
         Ok(report(&world, result))
     }
 
+    fn receipt_count(path: &Path) -> Result<usize, String> {
+        Ok(command_checkpoint::load(path).map_err(fail)?.receipts.len())
+    }
+
+    fn session_advance(
+        path: &OsString,
+        key: &OsString,
+        time: &OsString,
+        slots: &[usize],
+    ) -> Result<String, String> {
+        let path = Path::new(path);
+        let key = key.to_str().ok_or("receipt key must be ASCII")?;
+        let now_seconds = parse(time).ok_or("simulation-second must be an integer")?;
+        let mut session = NavigationMarketSession::open(path, setup()).map_err(fail)?;
+        // Read the prior count before submission. An applied command adds
+        // exactly one entry up to the FIFO window, so no fallible inspection
+        // is needed after a checkpoint commits. One local writer is required.
+        let prior = receipt_count(path)?;
+        let command = MarketAdvance {
+            now_seconds,
+            policy: POLICY,
+            closing_slots: slots,
+        };
+        let (mode, retained, result) = match session.submit(key, command).map_err(fail)? {
+            CommandOutcome::Applied(result) => ("applied", (prior + 1).min(RECEIPT_LIMIT), result),
+            CommandOutcome::Replayed(result) => ("replayed", prior, result),
+        };
+        let optional_number =
+            |value: Option<u64>| value.map_or_else(|| "null".to_owned(), |v| v.to_string());
+        Ok(format!(
+            concat!(
+                r#"{{"outcome":"{mode}","retained_receipts":{retained},"receipt":{{"advanced":{},"#,
+                r#""simulation_second":{},"navigation_tick":{},"payroll_wages":{},"procurement_quantity":{}}}}}"#,
+            ),
+            result.advanced,
+            result.simulation_second,
+            result.navigation_tick,
+            optional_number(result.payroll_wages),
+            optional_number(result.procurement_quantity),
+            mode = mode,
+            retained = retained,
+        ))
+    }
+
     fn status(world: &NavigationMarket) -> String {
-        let c = world.checkpoint();
+        status_of(&world.checkpoint())
+    }
+
+    fn status_of(c: &NavigationMarketCheckpoint) -> String {
         let nav = &c.navigation;
         let agent = nav.agents[0];
         let state = &c.market.state;
@@ -185,7 +263,7 @@ mod demo {
                 r#"{{"simulation_second":{},"tick":{},"agent":{{"id":{},"x":{},"y":{},"moving":{}}},"#,
                 r#""market":{{"period":{},"cash":{},"stock":{},"supplier_cash":{},"wallets":{:?},"wages_paid":{},"remaining_claims":{}}}}}"#,
             ),
-            world.time(),
+            nav.time as u64,
             nav.tick,
             agent.id,
             agent.position[0],

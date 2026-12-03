@@ -30,3 +30,25 @@ This is one native navigation-and-market slice, not a general World/V1
 save, social integration, legacy compatibility, or a power-loss guarantee.
 
 Acceptance: `cargo test --locked -p simumonde-agents --features navigation,economy --test navigation_market_cli`.
+
+## Durable receipt commands
+
+Use a distinct checkpoint with the receipt-bearing mode:
+
+```text
+target/debug/simumonde-navigation-market session-init demo.receipts
+target/debug/simumonde-navigation-market session-advance demo.receipts joined-command-01 29100
+target/debug/simumonde-navigation-market session-advance demo.receipts joined-command-02 29101
+target/debug/simumonde-navigation-market session-advance demo.receipts joined-command-01 29100
+target/debug/simumonde-navigation-market session-status demo.receipts
+```
+
+The replay still returns the **original** receipt for tick 1 (seven
+units paid), while live status stays at tick 2. `retained_receipts`
+counts distinct keys in the bounded receipt window, and a replay does
+not increase it. Changing the timestamp or closure slot for the same
+retained key returns an error. Rejected commands do not persist a
+receipt. Do not mix `session-*` commands with the earlier `init`,
+`status`, or `advance` commands on the same path; the two file formats
+are intentionally separate. The receipt-bearing mode also requires one
+local writer.

@@ -229,7 +229,18 @@ try {
     await delay(500);
     assert.deepEqual(await observerStatus(server), movedObserver, 'release stops repeat');
     assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
-    const rainBytes = await readFile(path);
+    const beforeSave = await readFile(path);
+    await click('save');
+    await expect(text('message') + " === 'Point de reprise enregistré au pas 1.' && !" +
+        element('save') + '.disabled', 'explicit durable save acknowledgment');
+    const savedBytes = await readFile(path);
+    assert.notDeepEqual(savedBytes, beforeSave, 'a successful save persists its independent receipt');
+    // Format header is magic (8 bytes) then LE state length. The simulation
+    // payload is identical after the receipt-bearing save.
+    const stateEnd = 12 + beforeSave.readUInt32LE(8);
+    assert.deepEqual(savedBytes.subarray(0, stateEnd), beforeSave.subarray(0, stateEnd));
+    assert.deepEqual(await (await fetch(server.base + '/pause')).json(), initialClock);
+    assert.deepEqual(await observerStatus(server), movedObserver);
     const exited = once(server.child, 'close');
     server.child.kill();
     await exited;
@@ -242,7 +253,7 @@ try {
     assert.deepEqual(await engineTiming(restarted), {
         sample_count: 0, sample_limit: 128, p95_ms: null, p99_ms: null,
     });
-    assert.deepEqual(await readFile(path), rainBytes);
+    assert.deepEqual(await readFile(path), savedBytes);
     await evalPage(element('weather') + ".value = 'clair'");
     await click('apply-weather');
     await expect(text('weather-label') + " === 'clair'", 'return to clear');
@@ -269,7 +280,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, observerXBefore: initialObserver.x, observerXAfter: movedObserver.x, explicitSavedTick: 1, engineTiming: lastTiming}));
 } finally {
     await stop();
 }

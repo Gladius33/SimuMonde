@@ -112,6 +112,7 @@ impl Server {
                 "/speed" => "speed",
                 "/weather" => "weather",
                 "/observer" => "observer",
+                "/save" => "save",
                 "/pause" | "/resume" => "pause",
                 _ => "road",
             };
@@ -812,4 +813,67 @@ fn operator_observer_moves_durably_and_affects_real_lod_without_stepping() {
     let final_frame = resumed.frame();
     assert_eq!(final_frame.tick, 5);
     assert!(final_frame.agents[0].x > initial.agents[0].x);
+}
+
+#[test]
+fn explicit_console_save_publishes_only_a_receipt_and_reports_write_failure() {
+    use simumonde_core::command_checkpoint;
+    let tmp = Scratch::new();
+    let path = tmp.0.join("checkpoint");
+    let initialized = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(initialized.status.success(), "{initialized:?}");
+    const KEY: &str = "navigation-save-point-01";
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(server.road("/save", Some(KEY), &origin).0, 400);
+    }
+    let server = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", server.address);
+    assert_eq!(server.call(Some("navigation-save-advance-01 100")).0, 200);
+    let frame = server.frame();
+    let before = fs::read(&path).unwrap();
+    let before_checkpoint = command_checkpoint::load(&path).unwrap();
+    for (body, supplied_origin) in [
+        (KEY, "http://example.invalid"),
+        ("navigation-save-point-01 some-other-path", origin.as_str()),
+    ] {
+        assert_eq!(server.road("/save", Some(body), supplied_origin).0, 400);
+        assert_eq!(fs::read(&path).unwrap(), before);
+    }
+
+    // Make atomic publication fail without modifying the original data.
+    let moved = tmp.0.join("original");
+    fs::rename(&path, &moved).unwrap();
+    fs::create_dir(&path).unwrap();
+    assert_eq!(server.road("/save", Some(KEY), &origin).0, 500);
+    assert_eq!(server.frame(), frame);
+    fs::remove_dir(&path).unwrap();
+    fs::rename(moved, &path).unwrap();
+    assert_eq!(fs::read(&path).unwrap(), before);
+
+    let result = (
+        200,
+        r#"{"checkpoint_saved":true,"world_tick":1}"#.to_owned(),
+    );
+    assert_eq!(server.road("/save", Some(KEY), &origin), result);
+    let saved = fs::read(&path).unwrap();
+    let saved_checkpoint = command_checkpoint::load(&path).unwrap();
+    assert_eq!(before_checkpoint.state, saved_checkpoint.state);
+    assert_eq!(
+        before_checkpoint.receipts.len() + 1,
+        saved_checkpoint.receipts.len()
+    );
+    assert_eq!(server.frame(), frame);
+    drop(server);
+    let restarted = Server::start_with(&path, &["--operator-console"]);
+    let origin = format!("http://{}", restarted.address);
+    assert_eq!(restarted.road("/save", Some(KEY), &origin), result);
+    assert_eq!(restarted.call(Some("navigation-save-point-01 100")).0, 409);
+    assert_eq!(fs::read(path).unwrap(), saved);
+    assert_eq!(restarted.frame(), frame);
 }

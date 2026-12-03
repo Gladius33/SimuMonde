@@ -26,6 +26,7 @@ const PAUSED_STATE_MAGIC: &[u8; 8] = b"SMNSES03";
 const PAUSE_COMMAND: &[u8; 8] = b"SMNPAU01";
 const WEATHER_STATE_MAGIC: &[u8; 8] = b"SMNSES04";
 const WEATHER_COMMAND: &[u8; 8] = b"SMNWTH01";
+const SAVE_COMMAND: &[u8; 8] = b"SMNSAV01";
 
 #[derive(Clone, Copy, Default)]
 struct NavigationControls {
@@ -162,6 +163,28 @@ impl NavigationSession {
             clock,
             frame: observe_mobility(&world),
         })
+    }
+
+    /// Publish the current state and a save receipt without stepping or
+    /// re-encoding the simulation. Success means the checkpoint transaction
+    /// completed; replay returns the original saved tick without another write.
+    pub fn save_current(&mut self, key: &str) -> Result<CommandOutcome<u64>, AdvanceError> {
+        let mut digest = [0; 32];
+        digest[..8].copy_from_slice(SAVE_COMMAND);
+        let receipt = self.session.submit(key, digest, |state| {
+            let (world, _, _) = decode(&self.setup, state)?;
+            Ok(world.tick().to_le_bytes().to_vec())
+        })?;
+        let read = |bytes: Vec<u8>| {
+            bytes
+                .try_into()
+                .map(u64::from_le_bytes)
+                .map_err(|_| CommandError::Apply(NavigationSessionError::InvalidState))
+        };
+        match receipt {
+            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(read(bytes)?)),
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(bytes)?)),
+        }
     }
 
     /// Process-local durations of the last committed mobility steps.

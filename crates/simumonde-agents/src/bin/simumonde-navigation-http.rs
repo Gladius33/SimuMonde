@@ -45,6 +45,7 @@ mod server {
     const PAUSE_MEDIA: &str = "application/vnd.simumonde.pause-command";
     const SPEED_MEDIA: &str = "application/vnd.simumonde.speed-command";
     const ROAD_MEDIA: &str = "application/vnd.simumonde.road-command";
+    const SAVE_MEDIA: &str = "application/vnd.simumonde.save-command";
     const OBSERVER_MEDIA: &str = "application/vnd.simumonde.observer-command";
     const FRAME_MEDIA: &str = "application/vnd.simumonde.observation-frame";
 
@@ -214,7 +215,7 @@ mod server {
                 Some(AcceptancePage::Speed | AcceptancePage::Pause | AcceptancePage::Console)
             ) && (method, route) == ("POST", "/advance"))
             || (acceptance_page == Some(AcceptancePage::Console)
-                && (method, route) == ("POST", "/observer"));
+                && matches!((method, route), ("POST", "/observer" | "/save")));
         let origin_ok = headers
             .get("origin")
             .is_none_or(|origin| same_origin_endpoint && *origin == format!("http://{host}"));
@@ -230,6 +231,7 @@ mod server {
                         | "/resume"
                         | "/weather"
                         | "/observer"
+                        | "/save"
                 )
             )
         {
@@ -381,11 +383,13 @@ mod server {
             ("GET", "/frame") => Err(Problem::Invalid),
             (
                 "POST",
-                "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather" | "/observer",
+                "/advance" | "/road" | "/speed" | "/pause" | "/resume" | "/weather" | "/observer"
+                | "/save",
             ) => {
                 let media = match route {
                     "/road" => ROAD_MEDIA,
                     "/observer" => OBSERVER_MEDIA,
+                    "/save" => SAVE_MEDIA,
                     "/speed" => SPEED_MEDIA,
                     "/weather" => WEATHER_MEDIA,
                     "/pause" | "/resume" => PAUSE_MEDIA,
@@ -407,13 +411,17 @@ mod server {
                     return Err(Problem::Invalid);
                 }
                 match route {
-                    "/observer" => {
+                    "/observer" | "/save" => {
                         if acceptance_page != Some(AcceptancePage::Console)
                             || !headers.contains_key("origin")
                         {
                             return Err(Problem::Invalid);
                         }
-                        return move_observer(session, body);
+                        return if route == "/observer" {
+                            move_observer(session, body)
+                        } else {
+                            save_current(session, body)
+                        };
                     }
                     "/road" => return edit_road(session, body),
                     "/speed" => return set_speed(session, body),
@@ -528,6 +536,25 @@ mod server {
                 "application/json",
                 format!(r#"{{"paused":{paused}}}"#).into_bytes(),
             )),
+            Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
+            Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
+            Err(_) => Err(Problem::Failure),
+        }
+    }
+
+    fn save_current(
+        session: &mut NavigationSession,
+        body: &str,
+    ) -> Result<(&'static str, Vec<u8>), Problem> {
+        let mut fields = body.split_ascii_whitespace();
+        let (Some(key), None) = (fields.next(), fields.next()) else {
+            return Err(Problem::Invalid);
+        };
+        match session.save_current(key) {
+            Ok(CommandOutcome::Applied(tick) | CommandOutcome::Replayed(tick)) => {
+                let json = format!(r#"{{"checkpoint_saved":true,"world_tick":{tick}}}"#);
+                Ok(("application/json", json.into_bytes()))
+            }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
             Err(_) => Err(Problem::Failure),

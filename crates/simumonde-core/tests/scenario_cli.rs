@@ -162,3 +162,133 @@ fn invalid_plans_and_no_clobber_never_publish() {
     reject("init", &path, &["100", "1", raw.to_str().unwrap()]);
     assert_eq!(fs::read(&path).unwrap(), before);
 }
+
+#[test]
+fn authoritative_scenario_history_exports_verified_causal_replay_for_independent_processes() {
+    use simumonde_core::causal_trace::CausalTrace;
+    let dir = Temp::new();
+    let plan = dir.0.join("plan");
+    let source = dir.0.join("scenario");
+    let trace = dir.0.join("export with spaces");
+    let duplicate = dir.0.join("second export");
+    fs::write(&plan, "add 0 2\ndraw 1 100\nmul 0 3\n").unwrap();
+    run("init", &source, &["50", "1", plan.to_str().unwrap()]);
+    let first = run("advance", &source, &["scenario-export-first-01", "125"]);
+    let second = run("advance", &source, &["scenario-export-second-01", "75"]);
+    run("advance", &source, &["scenario-export-no-ticks-01", "0"]);
+    run("advance", &source, &["scenario-export-first-01", "125"]);
+    let live = fs::read(&source).unwrap();
+    let trace_arg = trace.to_str().unwrap();
+    assert_eq!(
+        run("export-causal", &source, &[trace_arg, "873"]),
+        "{\"stream\":873,\"events\":4}\n"
+    );
+    let expected = [first, second]
+        .iter()
+        .map(|report| {
+            report
+                .split_once("\"events\":[")
+                .unwrap()
+                .1
+                .strip_suffix("]}}\n")
+                .unwrap()
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    assert_eq!(run("replay-causal", &trace, &[]), format!("[{expected}]\n"));
+    let draw = run("replay-causal", &trace, &["draw"]);
+    assert_eq!(
+        draw,
+        concat!(
+            r#"[{"tick":2,"instruction":1,"op":"draw","register":1,"value":"69","rng_state":270369}]"#,
+            "\n"
+        )
+    );
+    assert_eq!(
+        run("verify-causal", &source, &[trace_arg]),
+        "{\"verified\":true,\"stream\":873,\"events\":4}\n"
+    );
+    let wire = CausalTrace::open_file(&trace).unwrap();
+    let events = wire
+        .replay(wire.start(), wire.capabilities())
+        .unwrap()
+        .collect::<Vec<_>>();
+    assert_eq!(events[0].at.simulation_ns, 50_000_000);
+    assert_eq!(events[3].at.simulation_ns, 200_000_000);
+    assert_eq!(events[0].caused_by, None);
+    assert_eq!(events[3].caused_by, Some(3));
+    assert_eq!(events[1].subject, 2);
+    let bytes = fs::read(&trace).unwrap();
+    run(
+        "export-causal",
+        &source,
+        &[duplicate.to_str().unwrap(), "873"],
+    );
+    assert_eq!(fs::read(&duplicate).unwrap(), bytes);
+    reject("export-causal", &source, &[trace_arg, "874"]);
+    assert_eq!(fs::read(&trace).unwrap(), bytes);
+    assert_eq!(fs::read(&source).unwrap(), live);
+
+    run("advance", &source, &["scenario-export-third-01", "50"]);
+    let after = fs::read(&source).unwrap();
+    assert!(
+        reject("verify-causal", &source, &[trace_arg])
+            .contains("differs from authoritative scenario history")
+    );
+    assert_eq!(fs::read(&source).unwrap(), after);
+    assert_eq!(fs::read(&trace).unwrap(), bytes);
+}
+
+#[test]
+fn causal_consumer_refuses_alien_capabilities_and_incompatible_payload() {
+    use simumonde_core::causal_trace::{Capability, CausalTrace, EventInput, TraceTime};
+    let dir = Temp::new();
+    let alien = dir.0.join("alien");
+    let malformed = dir.0.join("malformed");
+    let trace = CausalTrace::new(
+        1,
+        vec![Capability {
+            producer: 77,
+            kind: 1,
+        }],
+    )
+    .unwrap();
+    trace.save_file(&alien).unwrap();
+    let alien_bytes = fs::read(&alien).unwrap();
+    assert!(reject("replay-causal", &alien, &[]).contains("incompatible scenario capability"));
+    assert_eq!(fs::read(&alien).unwrap(), alien_bytes);
+
+    let mut trace = CausalTrace::new(
+        1,
+        (1..=5)
+            .map(|kind| Capability { producer: 1, kind })
+            .collect(),
+    )
+    .unwrap();
+    trace
+        .producer(1)
+        .unwrap()
+        .append(
+            TraceTime {
+                tick: 1,
+                simulation_ns: 1,
+            },
+            &[EventInput {
+                kind: 1,
+                subject: 1,
+                caused_by: None,
+                payload: &[9; 15],
+            }],
+        )
+        .unwrap();
+    trace.save_file(&malformed).unwrap();
+    let before = fs::read(&malformed).unwrap();
+    assert!(
+        reject("replay-causal", &malformed, &[]).contains("incompatible scenario event payload")
+    );
+    assert!(
+        reject("replay-causal", &malformed, &["unknown"])
+            .contains("incompatible scenario capability")
+    );
+    assert_eq!(fs::read(&malformed).unwrap(), before);
+}

@@ -6,29 +6,7 @@ use crate::decision::{replan_delay, select_activity};
 use crate::{LegacyPopulation, ROUTE_CAP};
 use simumonde_core::rng::LegacyRng;
 
-#[derive(Debug, Clone, Copy)]
-pub struct Place {
-    pub x: f64,
-    pub y: f64,
-    pub width: f64,
-    pub height: f64,
-}
-
-impl Place {
-    pub(crate) fn valid(self) -> bool {
-        self.x >= 0.0
-            && self.y >= 0.0
-            && self.width > 0.0
-            && self.height > 0.0
-            && self.x + self.width <= 2400.0
-            && self.y + self.height <= 1600.0
-    }
-
-    fn contains(self, point: [f64; 2]) -> bool {
-        (self.x..=self.x + self.width).contains(&point[0])
-            && (self.y..=self.y + self.height).contains(&point[1])
-    }
-}
+pub use crate::decision::Place;
 
 /// None means the corresponding service is unavailable or ineligible.
 #[derive(Debug, Clone, Copy)]
@@ -148,10 +126,8 @@ impl LegacyPopulation {
         )
         .ok_or(DecisionError::Time)?;
 
-        let partner = if selected == Activity::Social
-            && self.household_bond(slot).is_some_and(|bond| bond >= 75)
-        {
-            self.household_partner(slot)
+        let partner = if selected == Activity::Social {
+            self.social_visit_partner(slot)
         } else {
             None
         };
@@ -203,14 +179,7 @@ impl LegacyPopulation {
             });
         }
 
-        let target = if let Some(p) = place {
-            [
-                (p.x + 6.0 + rng.next_f64() * (p.width - 12.0)).clamp(0.0, 2400.0) as f32,
-                (p.y + 6.0 + rng.next_f64() * (p.height - 12.0)).clamp(0.0, 1600.0) as f32,
-            ]
-        } else {
-            home
-        };
+        let target = place.map_or(home, |p| p.sample_goal(|| rng.next_f64()));
         Ok(PreparedDecision {
             preview: DecisionPreview {
                 activity: selected,

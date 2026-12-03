@@ -1,0 +1,220 @@
+use super::{COMMAND, MAX_OPS, Operation, REGISTERS, Scenario, fail, plan_index};
+use simumonde_core::{
+    causal_trace::{Capability, CausalEvent, CausalTrace, EventInput, TraceTime},
+    command_checkpoint::{self, CommandSession},
+};
+use std::path::Path;
+
+const PRODUCER: u32 = 1;
+const PAYLOAD_VERSION: u8 = 1;
+const PAYLOAD_SIZE: usize = 15;
+
+pub(super) struct StepEvent {
+    pub tick: u64,
+    pub index: u8,
+    pub op: Operation,
+    pub register: u8,
+    pub value: i64,
+    pub rng_state: u32,
+}
+
+impl StepEvent {
+    pub fn json(&self) -> String {
+        format!(
+            r#"{{"tick":{},"instruction":{},"op":"{}","register":{},"value":"{}","rng_state":{}}}"#,
+            self.tick,
+            self.index,
+            self.op.name(),
+            self.register,
+            self.value,
+            self.rng_state
+        )
+    }
+
+    fn parse(json: &str) -> Result<Self, String> {
+        let invalid = "invalid scenario receipt event";
+        let rest = json.strip_prefix(r#"{"tick":"#).ok_or(invalid)?;
+        let (tick, rest) = rest.split_once(r#","instruction":"#).ok_or(invalid)?;
+        let (index, rest) = rest.split_once(r#","op":""#).ok_or(invalid)?;
+        let (op, rest) = rest.split_once(r#"","register":"#).ok_or(invalid)?;
+        let (register, rest) = rest.split_once(r#","value":""#).ok_or(invalid)?;
+        let (value, rest) = rest.split_once(r#"","rng_state":"#).ok_or(invalid)?;
+        let event = Self {
+            tick: tick.parse().map_err(fail)?,
+            index: index.parse().map_err(fail)?,
+            op: Operation::from_name(op).ok_or(invalid)?,
+            register: register.parse().map_err(fail)?,
+            value: value.parse().map_err(fail)?,
+            rng_state: rest
+                .strip_suffix('}')
+                .ok_or(invalid)?
+                .parse()
+                .map_err(fail)?,
+        };
+        // Accept precisely the canonical records emitted by this CLI, also
+        // covering existing V1 receipts without modifying their JSON or format.
+        if event.json() != json || !event.valid() {
+            return Err(invalid.into());
+        }
+        Ok(event)
+    }
+
+    fn valid(&self) -> bool {
+        self.tick > 0
+            && self.rng_state > 0
+            && usize::from(self.register) < REGISTERS
+            && usize::from(self.index) < MAX_OPS
+    }
+
+    fn wire(&self) -> [u8; PAYLOAD_SIZE] {
+        let mut bytes = [0; PAYLOAD_SIZE];
+        bytes[..3].copy_from_slice(&[PAYLOAD_VERSION, self.index, self.register]);
+        bytes[3..11].copy_from_slice(&self.value.to_le_bytes());
+        bytes[11..].copy_from_slice(&self.rng_state.to_le_bytes());
+        bytes
+    }
+
+    fn from_causal(row: &CausalEvent) -> Result<Self, String> {
+        let invalid = "incompatible scenario event payload";
+        let [version, index, register, tail @ ..] =
+            <[u8; PAYLOAD_SIZE]>::try_from(row.payload.as_slice()).map_err(|_| invalid)?;
+        if version != PAYLOAD_VERSION || row.subject != u64::from(register) + 1 {
+            return Err(invalid.into());
+        }
+        let event = Self {
+            tick: row.at.tick,
+            index,
+            op: u8::try_from(row.capability.kind)
+                .ok()
+                .and_then(Operation::from_code)
+                .ok_or(invalid)?,
+            register,
+            value: i64::from_le_bytes(tail[..8].try_into().map_err(|_| invalid)?),
+            rng_state: u32::from_le_bytes(tail[8..].try_into().map_err(|_| invalid)?),
+        };
+        if !event.valid() {
+            return Err(invalid.into());
+        }
+        Ok(event)
+    }
+}
+
+fn capabilities() -> Vec<Capability> {
+    (1..=5)
+        .map(|kind| Capability {
+            producer: PRODUCER,
+            kind,
+        })
+        .collect()
+}
+
+fn build(checkpoint: &Path, stream: u64) -> Result<CausalTrace, String> {
+    let source = command_checkpoint::load(checkpoint).map_err(fail)?;
+    let scenario = Scenario::decode(&source.state)?;
+    let mut trace = CausalTrace::new(stream, capabilities()).map_err(fail)?;
+    let mut previous_tick: Option<u64> = None;
+    for receipt in source.receipts.snapshot() {
+        if !receipt.digest.starts_with(COMMAND) {
+            return Err("invalid scenario receipt".into());
+        }
+        let result = std::str::from_utf8(&receipt.response).map_err(fail)?;
+        let events = result
+            .rsplit_once(r#","events":["#)
+            .and_then(|(_, tail)| tail.strip_suffix("]}"))
+            .ok_or("invalid scenario receipt trace")?;
+        if events.is_empty() {
+            continue;
+        }
+        if events.ends_with(',') {
+            return Err("invalid scenario receipt trace".into());
+        }
+        let records = events.split_inclusive("},");
+        for (index, raw) in records.enumerate() {
+            if index >= 4 {
+                return Err("scenario receipt exceeds scheduler batch limit".into());
+            }
+            let event = StepEvent::parse(raw.strip_suffix(',').unwrap_or(raw))?;
+            if previous_tick.is_some_and(|prior| prior.checked_add(1) != Some(event.tick))
+                || event.tick > scenario.counters.ticks
+                || usize::from(event.index) != plan_index(event.tick - 1, scenario.plan.len())
+            {
+                return Err("scenario history is inconsistent".into());
+            }
+            let instruction = scenario.plan[usize::from(event.index)];
+            if instruction.op.code() != event.op.code() || instruction.reg != event.register {
+                return Err("scenario history differs from the step plan".into());
+            }
+            let simulation_ns = event
+                .tick
+                .checked_mul(u64::from(scenario.tick_ms) * 1_000_000)
+                .ok_or("simulation nanoseconds exceed causal trace range")?;
+            let parent = trace.tail().through;
+            trace
+                .producer(PRODUCER)
+                .map_err(fail)?
+                .append(
+                    TraceTime {
+                        tick: event.tick,
+                        simulation_ns,
+                    },
+                    &[EventInput {
+                        kind: u16::from(event.op.code()),
+                        subject: u64::from(event.register) + 1,
+                        caused_by: (parent != 0).then_some(parent),
+                        payload: &event.wire(),
+                    }],
+                )
+                .map_err(fail)?;
+            previous_tick = Some(event.tick);
+        }
+    }
+    if previous_tick.is_some_and(|tick| tick != scenario.counters.ticks) {
+        return Err("scenario history does not reach the current tick".into());
+    }
+    Ok(trace)
+}
+
+fn open(path: &Path) -> Result<CausalTrace, String> {
+    let trace = CausalTrace::open_file(path).map_err(fail)?;
+    if trace.capabilities() != capabilities() {
+        return Err("incompatible scenario capability contract".into());
+    }
+    Ok(trace)
+}
+
+pub(super) fn export(source: &Path, target: &Path, stream: u64) -> Result<String, String> {
+    let trace = build(source, stream)?;
+    CommandSession::create(target, trace.encode_v1()).map_err(fail)?;
+    Ok(format!(
+        r#"{{"stream":{stream},"events":{}}}"#,
+        trace.tail().through
+    ))
+}
+
+pub(super) fn replay(path: &Path, filter: Option<Operation>) -> Result<String, String> {
+    let trace = open(path)?;
+    let subscriptions = filter.map_or_else(capabilities, |op| {
+        vec![Capability {
+            producer: PRODUCER,
+            kind: u16::from(op.code()),
+        }]
+    });
+    let events = trace
+        .replay(trace.start(), &subscriptions)
+        .map_err(fail)?
+        .map(|row| StepEvent::from_causal(row).map(|event| event.json()))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(format!("[{}]", events.join(",")))
+}
+
+pub(super) fn verify(source: &Path, path: &Path) -> Result<String, String> {
+    let trace = open(path)?;
+    let stream = trace.start().stream;
+    if trace != build(source, stream)? {
+        return Err("causal trace differs from authoritative scenario history".into());
+    }
+    Ok(format!(
+        r#"{{"verified":true,"stream":{stream},"events":{}}}"#,
+        trace.tail().through
+    ))
+}

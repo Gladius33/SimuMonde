@@ -2,7 +2,7 @@
 <html lang="fr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0vthauSKsxmEoBhO4K54wSSRXEx8dlSEeC2uZy4QNB8='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vYc4sCQTciBlVe8FLushuz6vIXFghygi1WT4pqF71gA='; style-src 'sha256-ipHVRHu66onPRAFSKZSz4nJFaOJ2wgepLOZPfdmO8KM='; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>SimuMonde · Navigation locale</title>
 <style>
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
@@ -45,6 +45,21 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
 </div>
 <p id="message" role="status" aria-live="polite"></p>
 </fieldset>
+<fieldset>
+<legend>Réseau routier</legend>
+<div class="controls">
+<label>Départ <select id="road-from" disabled></select></label>
+<label>Arrivée <select id="road-to" disabled></select></label>
+<button id="inspect-road" disabled>Calculer le trajet</button>
+<button id="close-road" disabled>Fermer le segment</button>
+<button id="open-road" disabled>Rouvrir le segment</button>
+</div>
+<p>Seuls les nœuds directement voisins forment un segment modifiable.</p>
+<dl>
+<dt>Trajet</dt><dd id="road-route" aria-live="polite">—</dd>
+<dt>Segments fermés</dt><dd id="road-closures" aria-live="polite">—</dd>
+</dl>
+</fieldset>
 <section aria-labelledby="agents-heading">
 <h2 id="agents-heading">Agents</h2>
 <p id="population">—</p>
@@ -67,6 +82,23 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     const pageSize = 25;
     const number = new Intl.NumberFormat('fr', {maximumFractionDigits: 3});
     let status, page, pending, busy = false;
+    const selectedRoad = () => [node('road-from').value, node('road-to').value];
+    for (const [id, initial] of [['road-from', '1'], ['road-to', '2']]) {
+        for (let i = 0; i < 14; i++) node(id).add(new Option(String(i), String(i)));
+        node(id).value = initial;
+    }
+
+    async function readRoad() {
+        const [from, to] = selectedRoad();
+        if (from === to) {
+            node('road-route').textContent = 'Choisissez deux nœuds différents.';
+            return;
+        }
+        const road = await read('/route/' + from + '/' + to);
+        node('road-route').textContent = road.route.length ? road.route.join('→') : 'Aucun trajet';
+        node('road-closures').textContent = road.closed_edges.length ?
+            road.closed_edges.map(edge => edge.join('–')).join(', ') : 'Aucun';
+    }
 
     async function read(path) {
         const response = await fetch(path, {cache: 'no-store', signal: AbortSignal.timeout(6000)});
@@ -88,6 +120,12 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
         node('next').disabled = busy || !page || page.next_id === null;
         node('retry').hidden = !pending;
         node('retry').disabled = busy;
+        node('road-from').disabled = unavailable;
+        node('road-to').disabled = unavailable;
+        const [from, to] = selectedRoad();
+        for (const id of ['inspect-road', 'close-road', 'open-road']) {
+            node(id).disabled = unavailable || from === to;
+        }
     }
 
     function message(text, error = false) {
@@ -104,6 +142,7 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
             if (attempt === 2) throw Error('Le monde change. Actualisez pour réessayer.');
         }
         const weather = await read('/weather');
+        await readRoad();
         status = clock;
         page = agents;
         node('state').textContent = clock.paused ? 'En pause' : 'En marche';
@@ -173,6 +212,15 @@ th, td { padding: .35rem .5rem; border-bottom: 1px solid GrayText; white-space: 
     node('pause').addEventListener('click', () => command('/pause', 'pause'));
     node('resume').addEventListener('click', () => command('/resume', 'pause'));
     node('advance').addEventListener('click', () => command('/advance', 'navigation', 100));
+    for (const id of ['road-from', 'road-to']) {
+        node(id).addEventListener('change', () => {
+            node('road-route').textContent = 'Trajet à recalculer';
+            controls();
+        });
+    }
+    node('inspect-road').addEventListener('click', () => run(readRoad));
+    node('close-road').addEventListener('click', () => command('/road', 'road', selectedRoad().join(' ') + ' close'));
+    node('open-road').addEventListener('click', () => command('/road', 'road', selectedRoad().join(' ') + ' open'));
     node('retry').addEventListener('click', () => run(submit));
     node('refresh').addEventListener('click', () => run(() => refresh()));
     node('prev').addEventListener('click', () => run(() => refresh(Math.max(1, page.first_id - pageSize))));

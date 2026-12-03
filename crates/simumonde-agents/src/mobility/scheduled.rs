@@ -61,6 +61,12 @@ pub use regional_economy::{
     RegionalTwoMarketRetailTick,
 };
 
+#[cfg(all(feature = "social", feature = "behavior"))]
+#[path = "social_visit.rs"]
+mod social_visit;
+#[cfg(all(feature = "social", feature = "behavior"))]
+pub use social_visit::{ScheduledSocialVisit, ScheduledSocialVisitError};
+
 use super::{Mobility, MobilityError, MobilityFrame, RoadChange, UnknownWeather, Weather};
 use crate::LegacyPopulation;
 use crate::movement::MovementError;

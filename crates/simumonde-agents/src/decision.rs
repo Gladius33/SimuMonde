@@ -1,6 +1,37 @@
 //! Pure selection and replanning delay from the historical decision stage.
 //! Eligibility is supplied by the owning domains; no routing or service mutation.
 
+#[derive(Debug, Clone, Copy)]
+pub struct Place {
+    pub x: f64,
+    pub y: f64,
+    pub width: f64,
+    pub height: f64,
+}
+
+#[cfg(all(feature = "social", feature = "navigation"))]
+impl Place {
+    pub(crate) fn valid(self) -> bool {
+        self.x >= 0.0
+            && self.y >= 0.0
+            && self.width > 0.0
+            && self.height > 0.0
+            && self.x + self.width <= 2400.0
+            && self.y + self.height <= 1600.0
+    }
+
+    pub(crate) fn contains(self, point: [f64; 2]) -> bool {
+        (self.x..=self.x + self.width).contains(&point[0])
+            && (self.y..=self.y + self.height).contains(&point[1])
+    }
+    pub(crate) fn sample_goal(self, mut draw: impl FnMut() -> f64) -> [f32; 2] {
+        [
+            (self.x + 6.0 + draw() * (self.width - 12.0)).clamp(0.0, 2400.0) as f32,
+            (self.y + 6.0 + draw() * (self.height - 12.0)).clamp(0.0, 1600.0) as f32,
+        ]
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Activity {

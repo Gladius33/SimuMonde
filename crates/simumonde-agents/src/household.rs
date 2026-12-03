@@ -15,6 +15,13 @@ impl LegacyPopulation {
             .map(|_| self.household_trust[slot / 2])
     }
 
+    /// Partner-home preference for an already selected Social activity.
+    #[cfg(all(feature = "navigation", feature = "behavior"))]
+    pub(crate) fn social_visit_partner(&self, slot: usize) -> Option<usize> {
+        self.household_partner(slot)
+            .filter(|_| self.household_bond(slot).is_some_and(|bond| bond >= 75))
+    }
+
     /// Apply a signed change to the shared bond. Returns false only if no
     /// valid pair exists (a successful clamped change can leave it unchanged).
     pub fn adjust_household_bond(&mut self, slot: usize, delta: i32) -> bool {

@@ -35,6 +35,9 @@ pub use scheduled::{
     HouseholdVisitFileError, HouseholdVisitRow,
 };
 
+#[cfg(all(feature = "social", feature = "behavior"))]
+pub use scheduled::{ScheduledSocialVisit, ScheduledSocialVisitError};
+
 use crate::LegacyPopulation;
 use crate::detour::{DetourContext, Refusal};
 use crate::movement::{MovementError, MovementInput, MovementOutcome, MovementPlan};
@@ -182,6 +185,12 @@ impl Mobility {
             .road
             .plan(from, goal.map(f64::from))
             .map_err(MobilityError::Road)?;
+        self.install_planned_goal(slot, goal, route);
+        Ok(())
+    }
+
+    fn install_planned_goal(&mut self, slot: usize, goal: [f32; 2], route: crate::road::RoadRoute) {
+        let p = &mut self.population;
         p.goal_x[slot] = goal[0];
         p.goal_y[slot] = goal[1];
         p.route_count[slot] = route.count;
@@ -189,7 +198,6 @@ impl Mobility {
         let offset = slot * crate::ROUTE_CAP;
         p.route_nodes[offset..offset + crate::ROUTE_CAP].copy_from_slice(&route.nodes);
         self.occupancy.cancel(slot as u32);
-        Ok(())
     }
 
     /// Gate a proposed leg. A blocked request is an intentional queue effect,

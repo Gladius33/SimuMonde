@@ -1,0 +1,393 @@
+//! Bounded, renderer- and domain-independent native causal traces.
+//!
+//! A capability is an explicit producer/kind contract, not authentication.
+//! The trace stores observations of already applied decisions; it does not
+//! itself replay side effects or replace a command receipt store.
+use crate::{command_checkpoint, command_receipts::CommandReceipts};
+use std::path::Path;
+
+const MAGIC: &[u8; 8] = b"SMCAUSE1";
+const HEADER_BYTES: usize = MAGIC.len() + 8 + 2 + 4;
+const CAPABILITY_BYTES: usize = 4 + 2;
+const EVENT_BYTES: usize = 8 * 5 + 4 + 2 + 2;
+pub const CAPABILITY_LIMIT: usize = 64;
+pub const EVENT_LIMIT: usize = 4_096;
+pub const PAYLOAD_LIMIT: usize = 128;
+const MAX_FRAME: usize = HEADER_BYTES
+    + CAPABILITY_LIMIT * CAPABILITY_BYTES
+    + EVENT_LIMIT * (EVENT_BYTES + PAYLOAD_LIMIT);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Capability {
+    pub producer: u32,
+    pub kind: u16,
+}
+
+/// Integral clock coordinates: no rounding during encode/replay.
+/// The hosting simulation supplies the tick and simulated time in nanoseconds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TraceTime {
+    pub tick: u64,
+    pub simulation_ns: u64,
+}
+
+/// Stream-local positive event IDs are consecutive, starting at one.
+/// IDs of subjects are supplied by producers and must also be positive.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CausalEvent {
+    pub id: u64,
+    pub at: TraceTime,
+    pub capability: Capability,
+    pub subject: u64,
+    pub caused_by: Option<u64>,
+    pub payload: Vec<u8>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct EventInput<'a> {
+    pub kind: u16,
+    pub subject: u64,
+    pub caused_by: Option<u64>,
+    pub payload: &'a [u8],
+}
+
+/// The last fully consumed event position, in one named stream.
+/// Persisting a consumer's own state and watermark is outside this API.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TraceCursor {
+    pub stream: u64,
+    pub through: u64,
+}
+
+#[derive(Debug)]
+pub enum TraceError {
+    UnsupportedVersion,
+    Frame,
+    Capacity,
+    Capability,
+    TimeOrder,
+    Causality,
+    Cursor,
+    UnexpectedReceipts,
+    Storage(command_checkpoint::CheckpointError),
+}
+
+impl From<command_checkpoint::CheckpointError> for TraceError {
+    fn from(error: command_checkpoint::CheckpointError) -> Self {
+        Self::Storage(error)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CausalTrace {
+    stream: u64,
+    capabilities: Vec<Capability>,
+    events: Vec<CausalEvent>,
+}
+
+/// Binds append operations to a single producer. Producers use independent
+/// handles and cannot accidentally emit another producer's permitted kind.
+pub struct TraceProducer<'a> {
+    trace: &'a mut CausalTrace,
+    producer: u32,
+}
+
+impl CausalTrace {
+    pub fn new(stream: u64, mut capabilities: Vec<Capability>) -> Result<Self, TraceError> {
+        if stream == 0 {
+            return Err(TraceError::Frame);
+        }
+        if capabilities.len() > CAPABILITY_LIMIT {
+            return Err(TraceError::Capacity);
+        }
+        capabilities.sort_unstable();
+        check_capabilities(&capabilities)?;
+        Ok(Self {
+            stream,
+            capabilities,
+            events: Vec::new(),
+        })
+    }
+
+    pub fn capabilities(&self) -> &[Capability] {
+        &self.capabilities
+    }
+
+    pub fn start(&self) -> TraceCursor {
+        TraceCursor {
+            stream: self.stream,
+            through: 0,
+        }
+    }
+
+    pub fn tail(&self) -> TraceCursor {
+        TraceCursor {
+            stream: self.stream,
+            through: self.events.len() as u64,
+        }
+    }
+
+    pub fn producer(&mut self, producer: u32) -> Result<TraceProducer<'_>, TraceError> {
+        if !self.capabilities.iter().any(|c| c.producer == producer) {
+            return Err(TraceError::Capability);
+        }
+        Ok(TraceProducer {
+            trace: self,
+            producer,
+        })
+    }
+
+    /// Replay authorized observation classes after a cursor, in event-ID
+    /// order. A filtered consumer may see a reference to a prior event it
+    /// didn't subscribe to. Take the new tail only after successful replay.
+    pub fn replay<'a>(
+        &'a self,
+        after: TraceCursor,
+        subscriptions: &'a [Capability],
+    ) -> Result<impl Iterator<Item = &'a CausalEvent> + 'a, TraceError> {
+        if after.stream != self.stream || after.through > self.events.len() as u64 {
+            return Err(TraceError::Cursor);
+        }
+        if subscriptions.len() > CAPABILITY_LIMIT || subscriptions.is_empty() {
+            return Err(TraceError::Capability);
+        }
+        for (i, cap) in subscriptions.iter().enumerate() {
+            if self.capabilities.binary_search(cap).is_err() || subscriptions[..i].contains(cap) {
+                return Err(TraceError::Capability);
+            }
+        }
+        Ok(self.events[after.through as usize..]
+            .iter()
+            .filter(move |e| subscriptions.contains(&e.capability)))
+    }
+
+    /// Wire V1: little-endian magic/stream/counts, ordered capability rows,
+    /// then event rows with explicit bounded payload lengths. No trailing
+    /// padding or unknown classes are accepted by the decoder.
+    pub fn encode_v1(&self) -> Vec<u8> {
+        let size = HEADER_BYTES
+            + self.capabilities.len() * CAPABILITY_BYTES
+            + self
+                .events
+                .iter()
+                .map(|event| EVENT_BYTES + event.payload.len())
+                .sum::<usize>();
+        let mut bytes = Vec::with_capacity(size);
+        bytes.extend_from_slice(MAGIC);
+        bytes.extend_from_slice(&self.stream.to_le_bytes());
+        bytes.extend_from_slice(&(self.capabilities.len() as u16).to_le_bytes());
+        bytes.extend_from_slice(&(self.events.len() as u32).to_le_bytes());
+        for cap in &self.capabilities {
+            put_capability(&mut bytes, *cap);
+        }
+        for event in &self.events {
+            for number in [
+                event.id,
+                event.at.tick,
+                event.at.simulation_ns,
+                event.subject,
+                event.caused_by.unwrap_or(0),
+            ] {
+                bytes.extend_from_slice(&number.to_le_bytes());
+            }
+            put_capability(&mut bytes, event.capability);
+            bytes.extend_from_slice(&(event.payload.len() as u16).to_le_bytes());
+            bytes.extend_from_slice(&event.payload);
+        }
+        bytes
+    }
+
+    pub fn decode_v1(bytes: &[u8]) -> Result<Self, TraceError> {
+        if bytes.len() > MAX_FRAME {
+            return Err(TraceError::Capacity);
+        }
+        let mut rest = bytes
+            .strip_prefix(MAGIC)
+            .ok_or(TraceError::UnsupportedVersion)?;
+        let stream = u64::from_le_bytes(read(&mut rest)?);
+        if stream == 0 {
+            return Err(TraceError::Frame);
+        }
+        let cap_count = usize::from(u16::from_le_bytes(read(&mut rest)?));
+        let event_count = usize::try_from(u32::from_le_bytes(read(&mut rest)?))
+            .map_err(|_| TraceError::Capacity)?;
+        if cap_count > CAPABILITY_LIMIT || event_count > EVENT_LIMIT {
+            return Err(TraceError::Capacity);
+        }
+        if rest.len() < cap_count * CAPABILITY_BYTES + event_count * EVENT_BYTES {
+            return Err(TraceError::Frame);
+        }
+        let mut capabilities = Vec::with_capacity(cap_count);
+        for _ in 0..cap_count {
+            capabilities.push(get_capability(&mut rest)?);
+        }
+        check_capabilities(&capabilities)?;
+        let mut events = Vec::with_capacity(event_count);
+        let mut previous = None;
+        for ordinal in 1..=event_count {
+            let id = u64::from_le_bytes(read(&mut rest)?);
+            let at = TraceTime {
+                tick: u64::from_le_bytes(read(&mut rest)?),
+                simulation_ns: u64::from_le_bytes(read(&mut rest)?),
+            };
+            let subject = u64::from_le_bytes(read(&mut rest)?);
+            let parent = u64::from_le_bytes(read(&mut rest)?);
+            let capability = get_capability(&mut rest)?;
+            let length = usize::from(u16::from_le_bytes(read(&mut rest)?));
+            if length > PAYLOAD_LIMIT {
+                return Err(TraceError::Capacity);
+            }
+            let (body, remaining) = rest.split_at_checked(length).ok_or(TraceError::Frame)?;
+            rest = remaining;
+            if id != ordinal as u64 {
+                return Err(TraceError::Frame);
+            }
+            let caused_by = (parent != 0).then_some(parent);
+            check_event(id, subject, caused_by, capability, &capabilities)?;
+            check_time(previous, at)?;
+            events.push(CausalEvent {
+                id,
+                at,
+                capability,
+                subject,
+                caused_by,
+                payload: body.to_vec(),
+            });
+            previous = Some(at);
+        }
+        if !rest.is_empty() {
+            return Err(TraceError::Frame);
+        }
+        Ok(Self {
+            stream,
+            capabilities,
+            events,
+        })
+    }
+
+    /// Single-writer checkpoint replacement via the normal CRC container.
+    /// No power-loss durability, authentication, or consumer state is implied.
+    pub fn save_file(&self, path: &Path) -> Result<(), TraceError> {
+        command_checkpoint::save(path, &self.encode_v1(), &CommandReceipts::default())?;
+        Ok(())
+    }
+
+    pub fn open_file(path: &Path) -> Result<Self, TraceError> {
+        let checkpoint = command_checkpoint::load(path)?;
+        if !checkpoint.receipts.is_empty() {
+            return Err(TraceError::UnexpectedReceipts);
+        }
+        Self::decode_v1(&checkpoint.state)
+    }
+
+    /// Atomically replace only this stream and its exact capability contract.
+    /// An error leaves the existing readable trace unchanged.
+    pub fn restore_file(&mut self, path: &Path) -> Result<(), TraceError> {
+        let next = Self::open_file(path)?;
+        if self.stream != next.stream || self.capabilities != next.capabilities {
+            return Err(TraceError::Capability);
+        }
+        *self = next;
+        Ok(())
+    }
+}
+
+impl TraceProducer<'_> {
+    /// Append a producer's same-tick block atomically. Causal references
+    /// may target earlier IDs in this stream, including earlier block rows.
+    pub fn append(
+        &mut self,
+        at: TraceTime,
+        inputs: &[EventInput<'_>],
+    ) -> Result<TraceCursor, TraceError> {
+        if inputs.is_empty() || inputs.len() > EVENT_LIMIT - self.trace.events.len() {
+            return Err(TraceError::Capacity);
+        }
+        check_time(self.trace.events.last().map(|e| e.at), at)?;
+        let start = self.trace.events.len() as u64 + 1;
+        for (offset, input) in inputs.iter().enumerate() {
+            if input.payload.len() > PAYLOAD_LIMIT {
+                return Err(TraceError::Capacity);
+            }
+            check_event(
+                start + offset as u64,
+                input.subject,
+                input.caused_by,
+                Capability {
+                    producer: self.producer,
+                    kind: input.kind,
+                },
+                &self.trace.capabilities,
+            )?;
+        }
+        self.trace
+            .events
+            .extend(inputs.iter().enumerate().map(|(offset, item)| CausalEvent {
+                id: start + offset as u64,
+                at,
+                capability: Capability {
+                    producer: self.producer,
+                    kind: item.kind,
+                },
+                subject: item.subject,
+                caused_by: item.caused_by,
+                payload: item.payload.to_vec(),
+            }));
+        Ok(self.trace.tail())
+    }
+}
+
+fn check_capabilities(caps: &[Capability]) -> Result<(), TraceError> {
+    if caps.is_empty()
+        || caps.windows(2).any(|p| p[0] >= p[1])
+        || caps.iter().any(|c| c.kind == 0 || c.producer == 0)
+    {
+        return Err(TraceError::Capability);
+    }
+    Ok(())
+}
+
+fn check_event(
+    id: u64,
+    subject: u64,
+    parent: Option<u64>,
+    cap: Capability,
+    caps: &[Capability],
+) -> Result<(), TraceError> {
+    if subject == 0 || parent.is_some_and(|p| p == 0 || p >= id) {
+        return Err(TraceError::Causality);
+    }
+    if caps.binary_search(&cap).is_err() {
+        return Err(TraceError::Capability);
+    }
+    Ok(())
+}
+
+fn check_time(before: Option<TraceTime>, at: TraceTime) -> Result<(), TraceError> {
+    if before.is_some_and(|b| {
+        at.tick < b.tick
+            || at.simulation_ns < b.simulation_ns
+            || (at.tick == b.tick && at.simulation_ns != b.simulation_ns)
+    }) {
+        return Err(TraceError::TimeOrder);
+    }
+    Ok(())
+}
+
+fn put_capability(bytes: &mut Vec<u8>, value: Capability) {
+    bytes.extend_from_slice(&value.producer.to_le_bytes());
+    bytes.extend_from_slice(&value.kind.to_le_bytes());
+}
+
+fn get_capability(bytes: &mut &[u8]) -> Result<Capability, TraceError> {
+    Ok(Capability {
+        producer: u32::from_le_bytes(read(bytes)?),
+        kind: u16::from_le_bytes(read(bytes)?),
+    })
+}
+
+fn read<const N: usize>(bytes: &mut &[u8]) -> Result<[u8; N], TraceError> {
+    let (field, rest) = bytes.split_first_chunk().ok_or(TraceError::Frame)?;
+    *bytes = rest;
+    Ok(*field)
+}

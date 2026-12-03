@@ -2,6 +2,9 @@
 
 use crate::LegacyPopulation;
 
+#[cfg(feature = "physiology")]
+pub use simumonde_legacy_needs as legacy_gameplay;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NeedsError {
     InvalidSlot,
@@ -27,6 +30,7 @@ pub struct NeedsDelta {
 }
 
 // Round the accumulator to f32 on both writes, matching Float32Array.
+#[cfg(feature = "social")]
 fn accumulate(value: &mut u8, remainder: &mut f32, increment: f64) -> i32 {
     *remainder = (f64::from(*remainder) + increment) as f32;
     let delta = remainder.trunc() as i32;
@@ -55,22 +59,22 @@ impl LegacyPopulation {
         }
         let elapsed = (now - self.last_update[slot]).min(86_400.0);
         #[cfg(feature = "physiology")]
-        let hunger = accumulate(
-            &mut self.hunger[slot],
-            &mut self.hunger_acc[slot],
-            elapsed / 750.0,
-        );
-        #[cfg(feature = "physiology")]
-        let energy = accumulate(
-            &mut self.energy[slot],
-            &mut self.energy_acc[slot],
-            elapsed
-                * if context.resting_at_destination {
-                    1.0 / 180.0
-                } else {
-                    -1.0 / 1400.0
-                },
-        );
+        let legacy = {
+            let mut meters = legacy_gameplay::GameplayMeters {
+                hunger: self.hunger[slot],
+                energy: self.energy[slot],
+                hunger_remainder: self.hunger_acc[slot],
+                energy_remainder: self.energy_acc[slot],
+            };
+            let delta = meters
+                .advance_elapsed(elapsed, context.resting_at_destination)
+                .expect("validated owned legacy meters and capped elapsed time");
+            self.hunger[slot] = meters.hunger;
+            self.energy[slot] = meters.energy;
+            self.hunger_acc[slot] = meters.hunger_remainder;
+            self.energy_acc[slot] = meters.energy_remainder;
+            delta
+        };
         #[cfg(feature = "social")]
         let social = accumulate(
             &mut self.social[slot],
@@ -103,9 +107,9 @@ impl LegacyPopulation {
         Ok(NeedsDelta {
             elapsed,
             #[cfg(feature = "physiology")]
-            hunger,
+            hunger: legacy.hunger,
             #[cfg(feature = "physiology")]
-            energy,
+            energy: legacy.energy,
             #[cfg(feature = "social")]
             social,
         })

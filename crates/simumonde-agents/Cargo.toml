@@ -8,13 +8,14 @@ publish = false
 [features]
 default = []
 navigation = []
-physiology = []
+physiology = ["dep:simumonde-legacy-needs"]
 social = []
 economy = []
 behavior = []
 legacy-full = ["navigation", "physiology", "social", "economy", "behavior"]
 
 [dependencies]
+simumonde-legacy-needs = { path = "../simumonde-legacy-needs", optional = true }
 simumonde-core = { path = "../simumonde-core", default-features = false }
 
 [[bench]]

@@ -1,0 +1,50 @@
+# Independent native scenario runner
+
+`simumonde-scenario` exercises deterministic state and events without
+loading SimuMonde agents, economy, a renderer, or a World. The existing
+`simumonde-clock script` advances the clock only. This runner also applies
+a typed workload, checkpoints its state and preserves the exact event
+results for retried commands. It is an infrastructure tool, not a medical
+model, native module loader or whole-world simulation.
+
+```sh
+cargo build --locked -p simumonde-core --bin simumonde-scenario
+cli=target/debug/simumonde-scenario
+printf '%s\n' 'add 0 2' 'draw 1 100' 'mul 0 3' > example.plan
+"$cli" init scenario.bin 50 1 example.plan
+"$cli" advance scenario.bin scenario-input-first-01 125
+"$cli" advance scenario.bin scenario-input-second-01 75
+"$cli" advance scenario.bin scenario-input-first-01 125
+"$cli" status scenario.bin
+"$cli" trace scenario.bin
+```
+
+The example advances two 50 ms ticks with 25 ms left over, then reuses that
+debt on the next call. The repeated key returns its original result,
+including the exact generated draw and its old state, without rerunning
+a step. Use `status` for current state and `trace` for retained receipts in
+application order. Each advance reports elapsed input, state after the batch,
+and a trace of instructions actually run. No host downtime is simulated.
+
+A plan contains 1–128 lines of `operation register operand` (maximum
+16 KiB, blank lines and `#` comments allowed). Its validated typed sequence
+is embedded in the checkpoint, runs one instruction per simulation tick
+and repeats. Registers 0–3 start at zero:
+
+- `set`, `add` and `mul` use signed 64-bit operands and checked arithmetic.
+- `draw` writes a deterministic, noncryptographic sample modulo its positive
+  bound (at most 4,294,967,295). It uses the explicit 32-bit seed; zero maps
+  to seed one. This is not a statistically unbiased sampler.
+- `require` checks that the register equals its operand. A failed
+  requirement or arithmetic overflow commits none of that batch: no
+  partial registers, RNG, clock or receipt changes.
+
+The timer interval is 1–1000 ms, elapsed input is 0–1000 ms per command,
+and the existing scheduler runs up to four catch-up ticks per command.
+Use a fresh 16–128-character receipt key for each new command. Reusing an
+unexpired key with different elapsed input fails. The file keeps at most
+1,024 receipts; do not rely on replaying a key that has aged out.
+Register values are emitted as decimal JSON strings to preserve their
+full precision. Initialization refuses existing paths. Use a single local
+writer and a filesystem supporting hard links for no-clobber creation.
+The checkpoint is checksummed, not authenticated or a power-loss guarantee.

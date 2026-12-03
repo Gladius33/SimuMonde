@@ -25,6 +25,7 @@ mod server {
     use simumonde_agents::navigation_session::{
         NavigationSession, NavigationSessionError, NavigationSpeed,
     };
+    use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
     use simumonde_core::command_receipts::ReceiptError;
     use simumonde_core::command_transaction::{CommandError, CommandOutcome};
     use std::collections::BTreeMap;
@@ -195,7 +196,10 @@ mod server {
         let same_origin_endpoint = (method == "GET"
             && (road_route.is_some()
                 || agent_page.is_some()
-                || matches!(route, "/speed" | "/pause" | "/weather" | "/timing")))
+                || matches!(
+                    route,
+                    "/speed" | "/pause" | "/weather" | "/timing" | "/road-graph"
+                )))
             || matches!(
                 (method, route),
                 (
@@ -325,6 +329,13 @@ mod server {
                 ))
             }
             ("GET", "/speed") => Err(Problem::Invalid),
+            ("GET", "/road-graph") if length.unwrap_or_default() == 0 => {
+                let nodes = ROAD_NODES.map(|[x, y]| format!("[{x},{y}]")).join(",");
+                let edges = ROAD_EDGES.map(|(a, b)| format!("[{a},{b}]")).join(",");
+                let json = format!(r#"{{"nodes":[{nodes}],"edges":[{edges}]}}"#);
+                Ok(("application/json", json.into_bytes()))
+            }
+            ("GET", "/road-graph") => Err(Problem::Invalid),
             ("GET", "/timing") if length.unwrap_or_default() == 0 => {
                 let stats = session.engine_timing();
                 let ms = |value: Option<Duration>| {

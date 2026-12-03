@@ -123,6 +123,36 @@ try {
     await cdp('Page.navigate', {url: server.base + '/console'});
     await expect(text('population') + " === 'Agents 1 à 25 sur 250'", 'first page');
     assert.deepEqual(await readFile(path), before, 'loading the page must not write');
+    const graphResponse = await fetch(server.base + '/road-graph', {signal: AbortSignal.timeout(3000)});
+    assert.equal(graphResponse.status, 200);
+    const graph = await graphResponse.json();
+    assert.deepEqual([graph.nodes.length, graph.edges.length, graph.nodes[1]], [14, 15, [700, 690]]);
+    const topologyInDom = await evalPage(`({
+        nodes: Array.from(document.querySelectorAll('#road-map [data-node]'), el =>
+            [Number(el.getAttribute('cx')), Number(el.getAttribute('cy'))]),
+        edges: Array.from(document.querySelectorAll('#road-map [data-edge]'), el => el.dataset.edge)
+    })`);
+    assert.deepEqual(topologyInDom.nodes, graph.nodes);
+    assert.deepEqual(topologyInDom.edges, graph.edges.map(edge => edge.join('-')));
+    const viewBox = element('road-map') + ".getAttribute('viewBox')";
+    const initialView = await evalPage(viewBox);
+    await evalPage(element('road-map') + ".scrollIntoView({block:'center', inline:'nearest'})");
+    const nodeCenter = () => evalPage(`(() => {
+        const r = document.querySelector('#road-map [data-node="1"]').getBoundingClientRect();
+        return {x: r.left + r.width / 2, y: r.top + r.height / 2, width: r.width};
+    })()`);
+    const originalCenter = await nodeCenter();
+    await click('map-zoom-in');
+    assert(await evalPage(viewBox + ".split(' ')[2] < " + Number(initialView.split(' ')[2])));
+    const {x, y, width} = await nodeCenter();
+    assert(width > originalCenter.width);
+    for (const type of ['mousePressed', 'mouseReleased']) {
+        await cdp('Input.dispatchMouseEvent', {type, x, y, button: 'left', clickCount: 1});
+    }
+    await expect(text('map-inspection') + ".includes('Nœud 1 · X 700 · Y 690')", 'pointer reads real graph node');
+    await click('map-zoom-out');
+    assert.equal(await evalPage(viewBox), initialView, 'zoom reverses exactly');
+    assert.deepEqual(await readFile(path), before, 'map inspection and zoom are read-only');
     assert.equal(await evalPage(text('engine-timing')), 'Aucun échantillon');
     await click('next');
     await expect(text('population') + " === 'Agents 26 à 50 sur 250'", 'next page');
@@ -159,12 +189,21 @@ try {
     assert.equal(await evalPage(text('tick')), '1');
     assert.equal(await evalPage("document.querySelector('#agents td:nth-child(2)').textContent"), finalAgent);
     await expect(text('road-route') + " === '1→2' && " + text('road-closures') + " === 'Aucun'", 'initial road');
+    await evalPage("document.querySelector('#road-map [data-node=\"1\"]').focus()");
+    for (const type of ['keyDown', 'keyUp']) {
+        await cdp('Input.dispatchKeyEvent', {type, key: 'Enter', code: 'Enter'});
+    }
+    await expect(text('map-inspection') + ".includes('Nœud 1 · X 700 · Y 690')", 'keyboard inspects reloaded map');
     await click('close-road');
     await expect(text('road-route') + " === '1→6→7→2' && " + text('road-closures') +
         " === '1–2' && !" + element('open-road') + '.disabled', 'road detour');
     assert.equal(await evalPage(text('tick')), '1');
     assert.equal(await evalPage("document.querySelector('#agents td:nth-child(2)').textContent"), finalAgent);
     assert.deepEqual(await roadStatus(server), {world_tick: 1, closed_edges: [[1, 2]], route: [1, 6, 7, 2]});
+    assert(await evalPage("document.querySelector('#road-map [data-edge=\"1-2\"]').classList.contains('map-closed')"));
+    assert(await evalPage(text('map-inspection') + ".includes('2 (fermé)')"));
+    assert.deepEqual(await evalPage("Array.from(document.querySelectorAll('#road-map .map-path'), el => el.dataset.edge).sort()"),
+        ['1-6', '2-7', '6-7']);
     const rainBytes = await readFile(path);
     const exited = once(server.child, 'close');
     server.child.kill();
@@ -203,7 +242,7 @@ try {
     assert.equal(lastTiming.sample_count, 4);
     assert(Number.isFinite(lastTiming.p95_ms) && lastTiming.p95_ms >= 0);
     assert(Number.isFinite(lastTiming.p99_ms) && lastTiming.p99_ms >= lastTiming.p95_ms);
-    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", engineTiming: lastTiming}));
+    console.log(JSON.stringify({population: 250, speed: 8, tick: 1, initialAgent, finalAgent, weatherAfterRestart: "pluie", weatherFinal: "clair", roadClosedAfterRestart: "1→6→7→2", roadReopened: "1→2", mapNodes: graph.nodes.length, mapEdges: graph.edges.length, engineTiming: lastTiming}));
 } finally {
     await stop();
 }

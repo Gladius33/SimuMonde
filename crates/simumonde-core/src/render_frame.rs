@@ -120,6 +120,72 @@ impl ObservationFrame {
     }
 }
 
+const CLOCKED_MAGIC: [u8; 8] = *b"SMCFRM01";
+
+/// One committed clocked extension observation. This wraps a standard
+/// SMRFRM01 frame, adding an explicit phase and command revision so observers
+/// can distinguish a pause or no-tick command from a prior clock frontier.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ClockedObservation {
+    pub phase_id: u32,
+    pub revision: u64,
+    pub frame: ObservationFrame,
+}
+
+impl ClockedObservation {
+    /// Write one observation. Its embedded V1 frame remains unchanged.
+    pub fn write_to(&self, mut output: impl Write) -> Result<(), FrameError> {
+        self.validate()?;
+        output.write_all(&CLOCKED_MAGIC)?;
+        output.write_all(&self.phase_id.to_le_bytes())?;
+        output.write_all(&self.revision.to_le_bytes())?;
+        self.frame.write_to(output)
+    }
+
+    /// Parse exactly one bounded record. Missing or trailing bytes fail.
+    /// Expected phase is an explicit application contract, not authentication.
+    pub fn read_exact_from(mut input: impl Read, expected_phase: u32) -> Result<Self, FrameError> {
+        if read_array::<8>(&mut input)? != CLOCKED_MAGIC {
+            return Err(FrameError::UnsupportedVersion);
+        }
+        let phase_id = u32::from_le_bytes(read_array(&mut input)?);
+        if phase_id == 0 || phase_id != expected_phase {
+            return Err(FrameError::InvalidFrame);
+        }
+        let revision = u64::from_le_bytes(read_array(&mut input)?);
+        let frame = ObservationFrame::read_from(&mut input)?.ok_or(FrameError::InvalidFrame)?;
+        if input.read(&mut [0])? != 0 {
+            return Err(FrameError::InvalidFrame);
+        }
+        Ok(Self {
+            phase_id,
+            revision,
+            frame,
+        })
+    }
+
+    fn validate(&self) -> Result<(), FrameError> {
+        if self.phase_id == 0 {
+            return Err(FrameError::InvalidFrame);
+        }
+        self.frame.validate()
+    }
+
+    pub(crate) fn checked(
+        phase_id: u32,
+        revision: u64,
+        frame: ObservationFrame,
+    ) -> Result<Self, FrameError> {
+        let observation = Self {
+            phase_id,
+            revision,
+            frame,
+        };
+        observation.validate()?;
+        Ok(observation)
+    }
+}
+
 fn read_array<const N: usize>(input: &mut impl Read) -> io::Result<[u8; N]> {
     let mut value = [0; N];
     input.read_exact(&mut value)?;

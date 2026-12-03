@@ -9,6 +9,7 @@ use crate::{
     command_checkpoint::{self, CheckpointError, CommandSession},
     command_receipts::{CommandDigest, CommandReceipts, RECEIPT_LIMIT, ReceiptError},
     command_transaction::{CommandError, CommandOutcome},
+    render_frame::{ClockedObservation, FrameError, ObservationFrame, ObservedAgent},
     scheduler::{AdvanceTransactionError, Config, Counters, SchedulerSnapshot},
     scheduler_checkpoint::{self, ClockError},
 };
@@ -80,6 +81,12 @@ impl<E> From<ExtensionUpgradeError<E>> for ClockedExtensionUpgradeError<E> {
     fn from(error: ExtensionUpgradeError<E>) -> Self {
         Self::Sections(error)
     }
+}
+
+#[derive(Debug)]
+pub enum ClockedObservationError<E> {
+    Owner(ClockedExtensionError<E>),
+    Frame(FrameError),
 }
 
 /// The phase ID binds trusted host behavior. Change it on incompatible
@@ -256,6 +263,27 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
     pub fn get(&self, schema: ExtensionSchema) -> Option<&[u8]> {
         let slot = locate(&self.specs, schema.namespace).ok()?;
         (self.specs[slot].schema.version == schema.version).then(|| self.sections[slot].as_slice())
+    }
+
+    /// Revalidate the published owner and project explicit host-selected rows
+    /// from committed sections. The clock coordinates and revision come only
+    /// from the owner. This never runs processors or writes the checkpoint.
+    pub fn observe(
+        &self,
+        project: impl FnOnce(&Self) -> Vec<ObservedAgent>,
+    ) -> Result<ClockedObservation, ClockedObservationError<E>> {
+        self.ensure_current()
+            .map_err(ClockedObservationError::Owner)?;
+        let clock = self
+            .clock_status()
+            .map_err(|error| ClockedObservationError::Owner(error.into()))?;
+        let frame = ObservationFrame {
+            tick: clock.counters.ticks,
+            time_seconds: clock.counters.ticks as f64 * (clock.config.tick_ms / 1000.0),
+            agents: project(self),
+        };
+        ClockedObservation::checked(self.phase, self.revision, frame)
+            .map_err(ClockedObservationError::Frame)
     }
 
     /// A bounded caller-supplied interval. A pause drops the supplied

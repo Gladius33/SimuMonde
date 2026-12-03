@@ -7,7 +7,7 @@
 mod clocked;
 pub use clocked::{
     ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
-    ClockedExtensionReceipt, ClockedExtensionUpgradeError,
+    ClockedExtensionReceipt, ClockedExtensionUpgradeError, ClockedObservationError,
 };
 mod receipted;
 pub use receipted::{

@@ -188,8 +188,8 @@ id	status	evidence	title
 187	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incidental requests are cancelled after moving away but destination requests survive
 188	partial	crates/simumonde-agents/tests/reference_occupancy.rs#historical_multi_building_trace	reverse admission index tracks multiple queues, renewal, expiry and closure
 189	verified	crates/simumonde-agents/tests/reference_queue_diagnostics.rs#historical_failed_restore_preserves_reverse_memberships_until_cancelled	reverse index survives rejected restore and cancels all memberships
-190	unassessed	-	reverse index promotes and demotes singleton including index zero
-191	unassessed	-	multi-queue traversal cancels every membership after demotion
+190	partial	crates/simumonde-agents/tests/reference_queue_membership.rs#closing_other_queues_keeps_place_zero_and_allows_later_reentry	reverse index promotes and demotes singleton including index zero
+191	verified	crates/simumonde-agents/tests/reference_queue_membership.rs#historical_multi_queue_removal_leaves_no_reverse_membership	multi-queue traversal cancels every membership after demotion
 192	unassessed	-	historical reserves isolate firms and include former employees after restore
 193	partial	crates/simumonde-agents/src/food_queue.rs#procurement_protects_payroll_and_reports_blocked_supply	historical market procurement preserves payroll and money
 194	unassessed	-	incremental claims preserve exact totals after saturation, replacement and deletion

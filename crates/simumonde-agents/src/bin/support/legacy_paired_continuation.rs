@@ -24,6 +24,7 @@ use std::path::Path;
 const MAGIC: &[u8; 8] = b"SMEV3D01";
 const LEDGER_MAGIC: &[u8; 8] = b"SMEV3D02";
 const AID_MAGIC: &[u8; 8] = b"SMEV3D03";
+const HOUSEHOLD_MAGIC: &[u8; 8] = b"SMEV3D04";
 const AID_FIXED: usize = 5 * 8;
 const MAX_TICK: u64 = 9_007_199_254_740_991;
 const LEDGER_ROW: usize = 3 * 8 + 4 + 1;
@@ -95,71 +96,85 @@ fn posting_counts(
     Ok(totals)
 }
 
-struct AidSeed {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    Cash,
+    Aid,
+    Households,
+}
+
+struct ServiceSeed {
     tick: u64,
-    fiscal: FiscalLedger,
-    budget_day: u64,
-    spent: u64,
+    public: Option<FiscalLedger>,
     hunger: Vec<u8>,
     trust: Vec<u8>,
 }
 
 struct Seed {
     state: PairedMarketSnapshot,
-    aid: Option<AidSeed>,
+    service: Option<ServiceSeed>,
 }
 
-fn read_aid(
+fn read_service(
     mut rows: &[u8],
     residents: usize,
     treasury: u64,
     sequence: u64,
     last_period: u64,
-) -> Result<AidSeed, &'static str> {
-    let bad = "unsupported paired legacy public-aid frontier";
+    mode: Mode,
+) -> Result<ServiceSeed, &'static str> {
+    let bad = "unsupported paired legacy food-service frontier";
     let tick = number(&mut rows)?;
-    let assessed_day = number(&mut rows)?;
-    let revenue = number(&mut rows)?;
-    let budget_day = number(&mut rows)?;
-    let spent = number(&mut rows)?;
+    let public = if mode == Mode::Aid {
+        let assessed_day = number(&mut rows)?;
+        let revenue = number(&mut rows)?;
+        let budget_day = number(&mut rows)?;
+        let spent = number(&mut rows)?;
+        if [assessed_day, revenue, budget_day, spent] != [0; 4] {
+            return Err(bad);
+        }
+        Some(
+            FiscalLedger::from_checkpoint(
+                FiscalCheckpoint {
+                    assessed_day,
+                    treasury,
+                    revenue,
+                    ledger_seq: sequence,
+                },
+                last_period,
+            )
+            .map_err(|_| bad)?,
+        )
+    } else {
+        None
+    };
     if tick > MAX_TICK
-        || [assessed_day, revenue, budget_day, spent] != [0; 4]
         || residents % 2 != 0
         || rows.len() != residents + residents / 2
         || rows.iter().any(|&value| value > 100)
     {
         return Err(bad);
     }
-    let fiscal = FiscalLedger::from_checkpoint(
-        FiscalCheckpoint {
-            assessed_day,
-            treasury,
-            revenue,
-            ledger_seq: sequence,
-        },
-        last_period,
-    )
-    .map_err(|_| bad)?;
     let (hunger, trust) = rows.split_at(residents);
-    Ok(AidSeed {
+    Ok(ServiceSeed {
         tick,
-        fiscal,
-        budget_day,
-        spent,
+        public,
         hunger: hunger.to_vec(),
         trust: trust.to_vec(),
     })
 }
 
-fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
-    let (tail, has_ledger, has_aid) = if let Some(tail) = data.strip_prefix(AID_MAGIC) {
-        (tail, true, true)
+fn seed(mut data: &[u8], mode: Mode) -> Result<Seed, &'static str> {
+    let (tail, has_ledger, wire_mode) = if let Some(tail) = data.strip_prefix(AID_MAGIC) {
+        (tail, true, Mode::Aid)
+    } else if let Some(tail) = data.strip_prefix(HOUSEHOLD_MAGIC) {
+        (tail, true, Mode::Households)
     } else if let Some(tail) = data.strip_prefix(LEDGER_MAGIC) {
-        (tail, true, false)
+        (tail, true, Mode::Cash)
     } else {
-        (data.strip_prefix(MAGIC).ok_or(INVALID)?, false, false)
+        (data.strip_prefix(MAGIC).ok_or(INVALID)?, false, Mode::Cash)
     };
-    if has_aid != wants_aid {
+    if wire_mode != mode {
         return Err(INVALID);
     }
     data = tail;
@@ -169,7 +184,7 @@ fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
     }
     let (base, mut rows) = data.split_at_checked(len).ok_or(INVALID)?;
     let economy = decode(base)?;
-    if (!has_aid && economy.treasury != 0) || economy.clinic_cash != 0 {
+    if (mode != Mode::Aid && economy.treasury != 0) || economy.clinic_cash != 0 {
         return Err("unowned cash in paired seed");
     }
     let last_period = number(&mut rows)?;
@@ -180,7 +195,7 @@ fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
     let count = usize::from(count);
     let ledger_rows = if has_ledger {
         let [number] = read::<1>(&mut rows)?;
-        if usize::from(number) > LEDGER_LIMIT || (!has_aid && number == 0) {
+        if usize::from(number) > LEDGER_LIMIT || (mode == Mode::Cash && number == 0) {
             return Err(INVALID_LEDGER);
         }
         usize::from(number)
@@ -188,10 +203,10 @@ fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
         0
     };
     let residents = economy.wallets.len();
-    let aid_bytes = if has_aid {
-        AID_FIXED + residents + residents / 2
-    } else {
-        0
+    let service_bytes = match mode {
+        Mode::Cash => 0,
+        Mode::Aid => AID_FIXED + residents + residents / 2,
+        Mode::Households => 8 + residents + residents / 2,
     };
     if observed_through >= 86_400
         || observed_through
@@ -200,7 +215,7 @@ fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
         || cursors.into_iter().any(|slot| slot >= residents as u64)
         || open > 7
         || count > ROAD_EDGES.len()
-        || rows.len() != 2 * count + residents + ledger_rows * LEDGER_ROW + aid_bytes
+        || rows.len() != 2 * count + residents + ledger_rows * LEDGER_ROW + service_bytes
     {
         return Err(INVALID);
     }
@@ -214,14 +229,15 @@ fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
         }
     }
     let (assignment_rows, rows) = rows.split_at(residents);
-    let (ledger, aid) = rows.split_at(ledger_rows * LEDGER_ROW);
-    let aid = if has_aid {
-        Some(read_aid(
-            aid,
+    let (ledger, service) = rows.split_at(ledger_rows * LEDGER_ROW);
+    let service = if mode != Mode::Cash {
+        Some(read_service(
+            service,
             residents,
             economy.treasury,
             economy.global_ledger_seq,
             last_period,
+            mode,
         )?)
     } else {
         None
@@ -281,16 +297,22 @@ fn seed(mut data: &[u8], wants_aid: bool) -> Result<Seed, &'static str> {
         payroll,
         assignments,
     };
-    Ok(Seed { state, aid })
+    Ok(Seed { state, service })
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     if args.len() != 2 {
         return Err("use --seed-paired-cash via the legacy JSON frontend".into());
     }
-    let wants_aid = args[0] == "seed-paired-aid";
+    let mode = if args[0] == "seed-paired-aid" {
+        Mode::Aid
+    } else if args[0] == "seed-paired-households" {
+        Mode::Households
+    } else {
+        Mode::Cash
+    };
     let bytes = stdin_bytes(MAX)?;
-    let Seed { state, aid } = seed(&bytes, wants_aid)?;
+    let Seed { state, service } = seed(&bytes, mode)?;
     let saved = (
         state.phase.last_period,
         state.phase.observed_through,
@@ -298,7 +320,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         state.payroll.claims.len(),
     );
     let path = Path::new(&args[1]);
-    let scope = if let Some(aid) = aid {
+    let scope = if let Some(service) = service {
         let time = state.phase.observed_through as f64;
         publish_new(path, |temp| {
             #[cfg(unix)]
@@ -310,17 +332,23 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
             }
             let mut owner = PairedMarketFile::create(temp, state).map_err(|e| format!("{e:?}"))?;
             owner
-                .attach_customers(aid.tick, time, &aid.hunger)
+                .attach_customers(service.tick, time, &service.hunger)
                 .map_err(|e| format!("{e:?}"))?;
             owner
-                .attach_household_funding(&aid.trust)
+                .attach_household_funding(&service.trust)
                 .map_err(|e| format!("{e:?}"))?;
-            owner
-                .attach_public_food_aid(aid.fiscal, Some(aid.budget_day), aid.spent)
-                .map_err(|e| format!("{e:?}"))?;
+            if let Some(public) = service.public {
+                owner
+                    .attach_public_food_aid(public, Some(0), 0)
+                    .map_err(|e| format!("{e:?}"))?;
+            }
             Ok(())
         })?;
-        "native-paired-market-aid"
+        if mode == Mode::Aid {
+            "native-paired-market-aid"
+        } else {
+            "native-paired-market-households"
+        }
     } else {
         PairedMarketFile::create(path, state)
             .map_err(|error| format!("paired cash owner refused seed: {error:?}"))?;

@@ -443,3 +443,23 @@ Independent native processes reproduce both outcomes and match uninterrupted
 output byte-for-byte; the old snapshot after spending is refused. This seed
 does not reconstruct historic public postings, daily settlement, rescue,
 Clinic funding, geometry-derived arrivals, or the rest of World.
+
+### Paired food service with household funds only
+
+Use `--seed-paired-households paired-households.sim --known-layout v0.4.126-paired-households`
+for the first-day paired stage when there is no public treasury or prior
+household transfer to migrate. This writes the household-funded V3 paired
+checkpoint, not a V4 checkpoint with a guessed public ledger. It preserves
+the exact population order, wallets, hunger, tick, complete paired trust
+and proven two-market histories. Nonzero public treasury, existing
+household spending, incomplete pair data and the other unsupported cash
+profile conditions block publication.
+
+The actual archived serializer and purchase path produce a 4-unit Centre
+sale funded by one buyer unit and three partner units, raising their trust
+from 35 to 37. The separately restarted native owner matches the balances,
+bond, transfer total and exact Centre posting delta and refuses a subsequent
+East purchase without funds. There is no inferred market arrival or replay
+of old movements. The joint native Food-travel reader requires canonical
+native positions/routes/admission/clock bytes; this importer has not proved
+a faithful conversion of those historical structures.

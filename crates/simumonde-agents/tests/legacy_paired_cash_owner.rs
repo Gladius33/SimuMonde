@@ -195,13 +195,14 @@ fn archived_paired_cash_seed_survives_separate_owner_processes() {
 }
 
 #[test]
-fn archived_paired_aid_restarts_and_preserves_reserve() {
+fn archived_paired_funding_restarts_and_preserves_boundaries() {
     use simumonde_agents::food_queue::regional_supply::PairedCustomerFrame;
 
     const AID_SEED: &str = "SIMUMONDE_LEGACY_PAIRED_AID_SEED";
     const AID_PATH: &str = "SIMUMONDE_LEGACY_PAIRED_AID_PATH";
     const AID_STEP: &str = "SIMUMONDE_LEGACY_PAIRED_AID_STEP";
 
+    let households = std::env::var_os("SIMUMONDE_LEGACY_PAIRED_HOUSEHOLD_PROFILE").is_some();
     let serve = |owner: &mut PairedMarketFile, first| {
         let report = owner
             .serve_customers(PairedCustomerFrame {
@@ -236,19 +237,26 @@ fn archived_paired_aid_restarts_and_preserves_reserve() {
     assert_eq!([customers.hunger()[0], customers.hunger()[2]], [90, 95]);
     assert_eq!(customers.household_trust(), Some(&[35, 70, 100][..]));
     assert_eq!(customers.household_transferred(), Some(0));
-    let public = customers.public_food_aid().unwrap();
-    assert_eq!((public.fiscal.treasury, public.fiscal.ledger_seq), (125, 8));
-    assert_eq!(
-        (
-            public.fiscal.assessed_day,
-            public.fiscal.revenue,
-            public.budget_day,
-            public.spent
-        ),
-        (0, 0, 0, 0)
-    );
+    if households {
+        assert!(customers.public_food_aid().is_none());
+    } else {
+        let public = customers.public_food_aid().unwrap();
+        assert_eq!((public.fiscal.treasury, public.fiscal.ledger_seq), (125, 8));
+        assert_eq!(
+            (
+                public.fiscal.assessed_day,
+                public.fiscal.revenue,
+                public.budget_day,
+                public.spent
+            ),
+            (0, 0, 0, 0)
+        );
+    }
     assert_eq!(initial.markets.map(|market| market.ledger_seq), [3, 5]);
-    assert_eq!(&initial.payroll.wallets[..4], &[1, 0, 0, 0]);
+    assert_eq!(
+        &initial.payroll.wallets[..4],
+        &[1, if households { 3 } else { 0 }, 0, 0]
+    );
 
     let scratch = Scratch(std::env::temp_dir().join(format!(
         "simumonde-legacy-paired-aid-{}-{}",
@@ -265,7 +273,7 @@ fn archived_paired_aid_restarts_and_preserves_reserve() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
-                "archived_paired_aid_restarts_and_preserves_reserve",
+                "archived_paired_funding_restarts_and_preserves_boundaries",
             ])
             .env(AID_PATH, &resumed)
             .env(AID_STEP, step)
@@ -282,27 +290,36 @@ fn archived_paired_aid_restarts_and_preserves_reserve() {
     owner = PairedMarketFile::open(&resumed).unwrap();
     let first = owner.snapshot().clone();
     let customers = owner.customers().unwrap();
-    let public = customers.public_food_aid().unwrap();
-    assert_eq!(
-        (
-            public.fiscal.treasury,
-            public.spent,
-            public.fiscal.ledger_seq
-        ),
-        (122, 3, 10)
-    );
+    let public = customers.public_food_aid();
+    if households {
+        assert!(public.is_none());
+        assert_eq!(customers.household_trust(), Some(&[37, 70, 100][..]));
+    } else {
+        let public = public.unwrap();
+        assert_eq!(
+            (
+                public.fiscal.treasury,
+                public.spent,
+                public.fiscal.ledger_seq
+            ),
+            (122, 3, 10)
+        );
+    }
     assert_eq!(first.markets.map(|market| market.ledger_seq), [5, 5]);
     assert_eq!(first.markets[0].cash, initial.markets[0].cash + 4);
     assert_eq!(first.markets[0].stock, initial.markets[0].stock - 1);
     assert_eq!(first.markets[0].sales, initial.markets[0].sales + 1);
     assert_eq!(first.markets[1], initial.markets[1]);
     assert_eq!(&first.payroll.wallets[..4], &[0, 0, 0, 0]);
-    assert_eq!(customers.household_transferred(), Some(0));
+    assert_eq!(
+        customers.household_transferred(),
+        Some(if households { 3 } else { 0 })
+    );
 
     run("second");
     owner = PairedMarketFile::open(&resumed).unwrap();
     assert_eq!(owner.snapshot(), &first);
-    assert_eq!(owner.customers().unwrap().public_food_aid(), Some(public));
+    assert_eq!(owner.customers().unwrap().public_food_aid(), public);
     assert!(owner.customers().unwrap().waiting().is_empty());
 
     let published = fs::read(&resumed).unwrap();

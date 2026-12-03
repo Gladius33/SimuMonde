@@ -1,6 +1,7 @@
 # SimuMonde native operator bundle (pre-V1, Linux)
 
-This bundle runs the native navigation operator console locally. It is not
+This bundle runs the native navigation operator console locally and includes
+the separate offline household-town CLI. It is not
 the complete historical SimuMonde world, a hosted site, or a V1 release.
 It needs compatible Linux executables, Bash, IPv4 loopback, and a local
 filesystem that supports hard links for no-clobber checkpoint creation.
@@ -41,6 +42,27 @@ A separate composed navigation-and-market demonstration can be read with
 `bin/simumonde-navigation-market session-status <market-session-file>`.
 For a new demonstration use `session-init` on its own new file first.
 That file is independent of the operator navigation session.
+
+## Run the household town offline
+
+Run these commands from the extracted bundle. Choose a **different file**
+from the navigation console and the separate payroll demonstration:
+
+```sh
+bin/simumonde-town init "$HOME/household-town-demo.bin"
+bin/simumonde-town capacity "$HOME/household-town-demo.bin" workplace=close central-market=close
+bin/simumonde-town advance "$HOME/household-town-demo.bin" 10
+bin/simumonde-town status "$HOME/household-town-demo.bin"
+bin/simumonde-town capacity "$HOME/household-town-demo.bin" workplace=reset central-market=open
+```
+
+This needs no running server, browser or network. Closing the workplace
+and central market releases the worker and cancels the existing central
+waiter; over 10 steps the worker reaches the east market. The durable
+file is reopened on each command and is not interchangeable with the
+browser console checkpoint. Keep one writer per town file. See the bundled
+`TOWN.md` for the two-resident scenario, JSON outputs and limits.
+No command-receipt journal or automatic clock is provided by this town CLI.
 
 ## Build locally
 

@@ -2,6 +2,7 @@
 """Verify reproducible operator archives and launch the actual extracted Linux bundle."""
 import argparse
 from contextlib import contextmanager
+from filecmp import cmp
 import hashlib
 import json
 from pathlib import Path
@@ -58,6 +59,50 @@ def require(condition, cause):
         raise ValueError(cause)
 
 
+def verify_town(extracted, root, navigation, navigation_bytes):
+    town = extracted / "bin/simumonde-town"
+    checkpoint = root / "offline town.bin"
+    baseline = root / "offline town baseline.bin"
+
+    def run(command, path, *values):
+        return json.loads(subprocess.check_output([town, command, path, *values], timeout=8))
+
+    initial = run("init", checkpoint)
+    require(initial["central"]["waiting"] == 1 and initial["workplace_capacity"] == 20,
+            "wrong initial town workspace or central queue")
+    closed = run("capacity", checkpoint, "workplace=close", "central-market=close")
+    require(closed["capacity"] == {"workplace": 0, "central-market": 0, "east-market": 20}
+            and closed["released_workers"] == [1]
+            and closed["cancelled_waiters"] == {"central-market": 1, "east-market": 0},
+            "native capacity batch did not release and cancel the expected residents")
+    first = run("advance", checkpoint, "1")
+    before = checkpoint.read_bytes()
+    require(run("status", checkpoint) == first and checkpoint.read_bytes() == before,
+            "town status did not reopen read-only")
+    late = run("advance", checkpoint, "9")
+    require(late["tick"] == 11 and late["central"]["sales"] == 0
+            and late["east"]["sales"] == 1 and late["household_transfers"] == 3,
+            "restart did not preserve the east-market reroute and transfer")
+    run("init", baseline)
+    run("capacity", baseline, "workplace=close", "central-market=close")
+    require(run("advance", baseline, "10") == late
+            and baseline.read_bytes() == checkpoint.read_bytes(),
+            "split and uninterrupted town execution disagree")
+    reopened = run("capacity", checkpoint, "workplace=reset", "central-market=open")
+    require(all(limit == 20 for limit in reopened["capacity"].values())
+            and reopened["tick"] == 11 and run("capacity", checkpoint) == reopened,
+            "town capacity changes did not survive an independent reopen")
+    invalid = subprocess.run([town, "init", navigation], capture_output=True, timeout=8)
+    require(invalid.returncode != 0 and not invalid.stdout
+            and navigation.read_bytes() == navigation_bytes,
+            "town initialization modified the independent console checkpoint")
+    invalid = subprocess.run([town, "status", navigation], capture_output=True, timeout=8)
+    require(invalid.returncode != 0 and not invalid.stdout,
+            "town status accepted an incompatible navigation checkpoint")
+    return {"tick": late["tick"], "central_sales": late["central"]["sales"],
+            "east_sales": late["east"]["sales"], "household_transfers": late["household_transfers"]}
+
+
 def verify(args, root):
     package = runpy.run_path(str(HERE / "package-native-operator.py"))["package"]
     archive = package(args.bin_dir, root / "one", args.target)
@@ -66,7 +111,7 @@ def verify(args, root):
     prior = checksum.read_bytes()
     expected = f"{digest(archive)}  {archive.name}\n".encode("ascii")
     require(prior == expected and prior == duplicate.with_suffix(".tar.sha256").read_bytes()
-            and digest(archive) == digest(duplicate), "non-reproducible archive or checksum")
+            and cmp(archive, duplicate, shallow=False), "non-reproducible archive or checksum")
     try:
         package(args.bin_dir, root / "one", args.target)
     except FileExistsError:
@@ -112,13 +157,14 @@ def verify(args, root):
                 and call(base, "/route/1/2")["closed_edges"] == [[1, 2]]
                 and status["paused"] and status["speed"] == 8 and status["world_tick"] == 1
                 and checkpoint.read_bytes() == saved, "restart did not preserve operator state")
+    town_status = verify_town(extracted, root, checkpoint, saved)
     market = extracted / "bin/simumonde-navigation-market"
     market_file = root / "market checkpoint.bin"
     subprocess.run([market, "session-init", market_file], check=True,
                    stdout=subprocess.DEVNULL, timeout=8)
     market_read = json.loads(subprocess.check_output([market, "session-status", market_file], timeout=8))
     return {"archive": archive.name, "sha256": digest(archive), "population": 250,
-            "navigation": status, "separate_market_read": bool(market_read)}
+            "navigation": status, "town": town_status, "separate_market_read": bool(market_read)}
 
 
 def main():

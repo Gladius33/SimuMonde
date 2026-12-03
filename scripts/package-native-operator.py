@@ -7,7 +7,12 @@ import runpy
 import tarfile
 
 HERE = Path(__file__).resolve().parent
-BINARIES = ("simumonde-mobility", "simumonde-navigation-http", "simumonde-navigation-market")
+BINARIES = (
+    "simumonde-mobility",
+    "simumonde-navigation-http",
+    "simumonde-navigation-market",
+    "simumonde-town",
+)
 
 
 def package(bin_dir, output_dir, target):
@@ -17,6 +22,7 @@ def package(bin_dir, output_dir, target):
     files.extend([
         ("launch-operator", HERE / "launch-native-operator.sh", 0o755),
         ("QUICKSTART.md", HERE.parent / "docs/native-operator-bundle.md", 0o644),
+        ("TOWN.md", HERE.parent / "docs/native-household-town.md", 0o644),
     ])
     write_archive = runpy.run_path(str(HERE / "package-native-clock.py"))["write_archive"]
     return write_archive(files, output_dir, "operator", target)

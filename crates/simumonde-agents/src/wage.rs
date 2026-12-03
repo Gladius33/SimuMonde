@@ -1,4 +1,6 @@
 //! Historical wage settlement, separated from the global ledger owner.
+pub mod claim_index;
+
 use crate::work::{WorkCredit, WorkError, WorkFrame, accrue_work};
 
 const MAX_SAFE: u64 = 9_007_199_254_740_991;

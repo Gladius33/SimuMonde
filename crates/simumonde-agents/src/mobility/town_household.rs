@@ -6,6 +6,10 @@ use super::{
 };
 use crate::food_queue::{FoodAid, FoodReport};
 
+#[path = "town_household_file.rs"]
+mod file;
+pub use file::HouseholdTownFileError;
+
 pub const HOUSEHOLD_TOWN_CHECKPOINT_VERSION: u16 = 1;
 
 #[derive(Debug, Clone)]
@@ -203,8 +207,31 @@ mod tests {
         ]
     }
 
+    struct TempDir(std::path::PathBuf);
+
+    impl TempDir {
+        fn new() -> Self {
+            let time = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos();
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-household-town-{}-{time}",
+                std::process::id()
+            ));
+            std::fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
     #[test]
-    fn v04126_closed_workplace_and_live_fifo_resume_in_one_town_owner() {
+    fn v04126_closed_workplace_and_live_fifo_reopen_in_one_town_owner() {
         let buildings = [
             (
                 Rectangle {
@@ -261,39 +288,62 @@ mod tests {
         assert_eq!(live.set_workplace_capacity(0, 0, &ASSIGNMENTS), Ok(1));
 
         let (outlets, aid) = control.bind();
-        let saved = live
-            .household_town_checkpoint(&ASSIGNMENTS, &outlets, aid)
+        let temp = TempDir::new();
+        let path = temp.0.join("town.bin");
+        let bad = temp.0.join("bad.bin");
+        live.save_household_town_file(&path, &ASSIGNMENTS, &outlets, aid)
             .unwrap();
+        let original_file = std::fs::read(&path).unwrap();
+        assert!(matches!(
+            live.save_household_town_file(&path, &[Some(0), Some(3)], &outlets, aid),
+            Err(HouseholdTownFileError::Town(HouseholdTownError::Workplaces))
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), original_file);
         let mut receiving = MobilityWorld::new(2, 315, RoadNetwork::default(), &buildings).unwrap();
         let mut fresh = Accounts::new();
         let original = (fresh.primary, fresh.alternate, fresh.aid);
         let initial_wallet = receiving.mobility.population().wallet().to_vec();
-        let mut invalid = saved.clone();
-        invalid.workplaces[1] = Some(3);
-        let (outlets, aid) = fresh.bind();
-        assert_eq!(
-            receiving.restore_household_town_checkpoint(outlets, aid, &invalid),
-            Err(HouseholdTownError::Workplaces)
-        );
-        assert_eq!(
-            (
-                receiving.tick(),
-                receiving
-                    .mobility
-                    .occupancy()
-                    .building_load(0)
-                    .unwrap()
-                    .capacity
-            ),
-            (0, 20)
-        );
-        assert_eq!(receiving.mobility.population().wallet(), initial_wallet);
-        assert_eq!((fresh.primary, fresh.alternate, fresh.aid), original);
-        assert!(fresh.a.waiting().is_empty());
+        use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+        let raw = command_checkpoint::load(&path).unwrap().state;
+        for expected in [
+            HouseholdTownError::Workplaces,
+            HouseholdTownError::Markets(HouseholdMarketCheckpointError::Accounts),
+        ] {
+            let mut changed = raw.clone();
+            let len = changed.len();
+            if expected == HouseholdTownError::Workplaces {
+                // Last resident's assignment comes after both market sections.
+                changed[len - 4..].copy_from_slice(&3_u32.to_le_bytes());
+            } else {
+                // Alternate sales close the nested file, before both bindings.
+                changed[len - 16..len - 8].copy_from_slice(&u64::MAX.to_le_bytes());
+            }
+            command_checkpoint::save(&bad, &changed, &CommandReceipts::default()).unwrap();
+            let (outlets, aid) = fresh.bind();
+            assert!(
+                matches!(receiving.recover_household_town_file(&bad, outlets, aid),
+                Err(HouseholdTownFileError::Town(reason)) if reason == expected)
+            );
+            assert_eq!(
+                (
+                    receiving.tick(),
+                    receiving
+                        .mobility
+                        .occupancy()
+                        .building_load(0)
+                        .unwrap()
+                        .capacity
+                ),
+                (0, 20)
+            );
+            assert_eq!(receiving.mobility.population().wallet(), initial_wallet);
+            assert_eq!((fresh.primary, fresh.alternate, fresh.aid), original);
+            assert!(fresh.a.waiting().is_empty() && fresh.b.waiting().is_empty());
+        }
 
         let (outlets, aid) = fresh.bind();
         let assignments = receiving
-            .restore_household_town_checkpoint(outlets, aid, &saved)
+            .recover_household_town_file(&path, outlets, aid)
             .unwrap();
         assert_eq!(assignments, ASSIGNMENTS);
         assert_eq!(

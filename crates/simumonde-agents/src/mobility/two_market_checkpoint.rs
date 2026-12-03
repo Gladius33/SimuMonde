@@ -5,7 +5,7 @@ use crate::food_queue::{FoodAid, FoodMarket, FoodQueue};
 use crate::mobility::{HouseholdFoodService, HouseholdMarketOutlet, MobilityWorld};
 
 #[path = "two_market_file.rs"]
-mod file;
+pub(in crate::mobility) mod file;
 
 pub const HOUSEHOLD_TWO_MARKET_CHECKPOINT_VERSION: u16 = 1;
 

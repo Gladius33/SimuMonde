@@ -64,7 +64,9 @@ fn size(primary: usize, waiting: usize) -> Result<usize, HouseholdMarketFileErro
         .ok_or(HouseholdMarketFileError::TooLarge)
 }
 
-fn encode(saved: &HouseholdTwoMarketCheckpoint) -> Result<Vec<u8>, HouseholdMarketFileError> {
+pub(in crate::mobility) fn encode(
+    saved: &HouseholdTwoMarketCheckpoint,
+) -> Result<Vec<u8>, HouseholdMarketFileError> {
     size(0, saved.alternate_waiting.len())?;
     let primary = single::encode(&saved.primary)?;
     let len = size(primary.len(), saved.alternate_waiting.len())?;
@@ -80,7 +82,7 @@ fn encode(saved: &HouseholdTwoMarketCheckpoint) -> Result<Vec<u8>, HouseholdMark
     Ok(out)
 }
 
-fn decode(
+pub(in crate::mobility) fn decode(
     data: &[u8],
     places: usize,
     population: usize,

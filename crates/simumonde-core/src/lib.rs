@@ -5,6 +5,7 @@ pub mod causal_trace;
 pub mod command_checkpoint;
 pub mod command_receipts;
 pub mod command_transaction;
+pub mod extension_checkpoint;
 pub mod lod;
 pub mod render_frame;
 pub mod rng;

@@ -79,3 +79,35 @@ refuses to overwrite a path. If the scenario has advanced or retained its
 history no longer reaches the same events, export a new artifact.
 The core trace limit is 4,096 events. This is observation replay, not
 another command journal, authentication or an external module capability host.
+
+## Commit a bounded timing workload in one publication
+
+Use `advance-workload` when several elapsed intervals should succeed
+together, rather than issuing commands that can leave half the workload
+committed. The original instruction plan remains in the checkpoint; this
+second file specifies **when** to run it:
+
+```sh
+printf '%s\n' 'workload-first-01 125' 'workload-second-01 75' > timing.plan
+"$cli" advance-workload scenario.bin timing.plan
+"$cli" status scenario.bin
+"$cli" advance-workload scenario.bin timing.plan
+```
+
+The timing file accepts 1–32 lines of `receipt-key elapsed-ms` in at most
+16 KiB. Blank lines and `#` comments are allowed. Use unique keys and the
+same 0–1000 ms range as `advance`. The usual per-command scheduler and
+catch-up rules still apply. The result lists each actual response and
+totals for applied and replayed intervals. The file is read-only input.
+
+Fresh intervals are staged in order and published atomically once with
+their original per-interval receipts. A late assertion failure, overflow,
+invalid key, or changed retained payload commits nothing. Retrying while
+every receipt remains retained replays read-only after reopening. A list
+mixing retained and fresh keys is rejected, not applied as a partial
+retry. As with individual commands, a key can no longer protect against
+reapplication after its receipt is evicted. The final state, trace and
+checkpoint bytes match the same sequence of successful individual
+commands, and causal event export works unchanged. This is a bounded
+offline backend operation, not a workflow across processes or a
+power-loss guarantee.

@@ -26,14 +26,7 @@ pub fn release_east_market_workers(
     work_seconds: &[f32],
     working: &[bool],
 ) -> Result<Vec<usize>, FoodError> {
-    if assignments.len() > MAX_AGENTS
-        || work_seconds.len() != assignments.len()
-        || working.len() != assignments.len()
-        || !(1..=1000).contains(&policy.release_limit)
-        || work_seconds.iter().any(|v| !v.is_finite() || *v < 0.0)
-    {
-        return Err(FoodError);
-    }
+    validate_staff(policy.release_limit, assignments, work_seconds, working)?;
     if policy.east != MarketAvailability::Closed || policy.central != MarketAvailability::Open {
         return Ok(Vec::new());
     }
@@ -50,4 +43,106 @@ pub fn release_east_market_workers(
         assignments[slot] = Some(Firm::Market);
     }
     Ok(released)
+}
+
+fn validate_staff(
+    release_limit: usize,
+    assignments: &[Option<Firm>],
+    work_seconds: &[f32],
+    working: &[bool],
+) -> Result<(), FoodError> {
+    if assignments.len() > MAX_AGENTS
+        || work_seconds.len() != assignments.len()
+        || working.len() != assignments.len()
+        || !(1..=1000).contains(&release_limit)
+        || work_seconds.iter().any(|v| !v.is_finite() || *v < 0.0)
+    {
+        return Err(FoodError);
+    }
+    Ok(())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MarketOperatingState {
+    pub east: MarketAvailability,
+    pub central: MarketAvailability,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MarketStaffAdvance {
+    pub periods: u32,
+    pub skipped_periods: u64,
+    pub released: Vec<usize>,
+}
+
+/// Clocked staffing slice of the economy. It owns 300-second period
+/// consumption, but not sales, budgets, demands or the wider World loop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EastMarketStaffCycle {
+    last_period: u64,
+    observed_through: u64,
+}
+
+impl EastMarketStaffCycle {
+    pub fn new(start_seconds: u64) -> Self {
+        Self {
+            last_period: start_seconds,
+            observed_through: start_seconds,
+        }
+    }
+
+    pub fn last_period(&self) -> u64 {
+        self.last_period
+    }
+
+    /// Consume elapsed complete periods and release at most one eligible
+    /// worker per period. Policy and activity inputs describe the whole
+    /// interval up to this observation. After 64 processed periods, excess
+    /// backlog is reported and skipped, with the clock rebased to now.
+    pub fn advance(
+        &mut self,
+        now_seconds: u64,
+        markets: MarketOperatingState,
+        assignments: &mut [Option<Firm>],
+        work_seconds: &[f32],
+        working: &[bool],
+    ) -> Result<MarketStaffAdvance, FoodError> {
+        const SECONDS_PER_PERIOD: u64 = 300;
+        const MAX_CATCH_UP: u64 = 64;
+        if now_seconds < self.observed_through {
+            return Err(FoodError);
+        }
+        let due = (now_seconds - self.last_period) / SECONDS_PER_PERIOD;
+        let periods = due.min(MAX_CATCH_UP);
+        let skipped_periods = due - periods;
+        let released = if periods == 0 {
+            validate_staff(1, assignments, work_seconds, working)?;
+            Vec::new()
+        } else {
+            // With fixed eligibility, taking the first N ready slots is
+            // equivalent to N repetitions of the one-per-boundary rule.
+            release_east_market_workers(
+                EastMarketStaffing {
+                    east: markets.east,
+                    central: markets.central,
+                    release_limit: periods as usize,
+                },
+                assignments,
+                work_seconds,
+                working,
+            )?
+        };
+
+        self.observed_through = now_seconds;
+        self.last_period = if skipped_periods > 0 {
+            now_seconds
+        } else {
+            self.last_period + periods * SECONDS_PER_PERIOD
+        };
+        Ok(MarketStaffAdvance {
+            periods: periods as u32,
+            skipped_periods,
+            released,
+        })
+    }
 }

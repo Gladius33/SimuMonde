@@ -133,3 +133,65 @@ fn invalid_checkpoints_and_failed_save_report_errors_without_trajectory() {
             .contains("cannot save navigation checkpoint")
     );
 }
+
+fn session_first_x(status: &str) -> f32 {
+    status
+        .split_once(r#""agents":[{"id":1,"x":"#)
+        .unwrap()
+        .1
+        .split(',')
+        .next()
+        .unwrap()
+        .parse()
+        .unwrap()
+}
+
+#[test]
+fn separate_session_commands_move_the_world_once_and_preserve_replay_receipts() {
+    const KEY: &str = "navigation-tick-01";
+    let dir = Scratch::new();
+    let path = dir.0.join("transactional navigation");
+    let path = path.to_str().unwrap();
+    let before = successful(demo(&["session-init", path]));
+    assert!(before.contains(r#"{"tick":0,"sim_time_s":28800,"debt_ms":0,"agents":["#));
+    let x = session_first_x(&before);
+    let advance = successful(demo(&["session-advance", path, KEY, "650"]));
+    assert_eq!(
+        advance.trim_end(),
+        r#"{"outcome":"applied","ticks":4,"world_tick":4}"#
+    );
+    let committed = std::fs::read(path).unwrap();
+    let moved = successful(demo(&["session-status", path]));
+    assert!(moved.contains(r#"{"tick":4,"sim_time_s":"#));
+    assert!(moved.contains(r#""debt_ms":250,"#));
+    assert!(session_first_x(&moved) > x);
+
+    let replay = successful(demo(&["session-advance", path, KEY, "0650"]));
+    assert_eq!(
+        replay.trim_end(),
+        r#"{"outcome":"replayed","ticks":4,"world_tick":4}"#
+    );
+    let conflict = demo(&["session-advance", path, KEY, "651"]);
+    assert!(!conflict.status.success() && conflict.stdout.is_empty());
+    assert!(
+        String::from_utf8(conflict.stderr)
+            .unwrap()
+            .contains("ConflictingPayload")
+    );
+    let invalid = demo(&["session-advance", path, "navigation-tick-02", "1001"]);
+    assert!(!invalid.status.success() && invalid.stdout.is_empty());
+    let duplicate_init = demo(&["session-init", path]);
+    assert!(!duplicate_init.status.success() && duplicate_init.stdout.is_empty());
+    assert_eq!(successful(demo(&["session-status", path])), moved);
+    assert_eq!(std::fs::read(path).unwrap(), committed);
+
+    let second = successful(demo(&["session-advance", path, "navigation-tick-02", "50"]));
+    assert_eq!(
+        second.trim_end(),
+        r#"{"outcome":"applied","ticks":3,"world_tick":7}"#
+    );
+    let final_state = successful(demo(&["session-status", path]));
+    assert!(final_state.contains(r#"{"tick":7,"sim_time_s":"#));
+    assert!(final_state.contains(r#""debt_ms":0,"#));
+    assert!(session_first_x(&final_state) > session_first_x(&moved));
+}

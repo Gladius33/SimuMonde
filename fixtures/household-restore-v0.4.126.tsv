@@ -1,0 +1,9 @@
+scenario	population	input_trust	result_trust	bond0	bond1	bond2
+roundtrip	3	45,60	45,60	45	45	-
+missing	3	-	60,60	60	60	-
+range_rejected	3	101,60	reject	-	-	-
+short_rejected	3	45	reject	-	-	-
+long_rejected	3	45,60,60	reject	-	-	-
+negative_rejected	3	-1,60	reject	-	-	-
+fraction_rejected	3	45.5,60	reject	-	-	-
+upper_lower_endpoints	3	0,100	0,100	0	0	-

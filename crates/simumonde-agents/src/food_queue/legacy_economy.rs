@@ -147,3 +147,6 @@ fn market(stock: u64, cash: u64, price: u64) -> Result<ImportedLegacyMarket, Foo
         price: price as u16,
     })
 }
+
+mod continuation;
+pub use continuation::{LegacyMarketContinuation, LegacyMarketCounters};

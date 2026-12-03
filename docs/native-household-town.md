@@ -63,3 +63,33 @@ and cancels the existing central queue; advancing then allows the resident
 to buy at the open east market. Reopening does not restore cancelled
 requests or reverse completed sales. The original `workplace` command
 and its output remain unchanged.
+
+## Payroll-funded scenario
+
+Use a **new, separate checkpoint** for the paid scenario. The regular town
+commands do not accept this file, and the paid commands do not migrate or
+overwrite a regular town checkpoint.
+
+```sh
+target/debug/simumonde-town paid-init paid-town.bin
+target/debug/simumonde-town paid-capacity paid-town.bin workplace=close central-market=close
+target/debug/simumonde-town paid-advance paid-town.bin 1
+target/debug/simumonde-town paid-status paid-town.bin
+target/debug/simumonde-town paid-advance paid-town.bin 9
+```
+
+Both residents start without cash. The farm owes resident 2 three units
+but has only two; the clinic owes one and can pay it. The first step
+credits three units to the household partner's live wallet and leaves
+one unit of farm debt. The hungry worker released by the capacity batch
+walks to the east market. At the tenth step the household transfers the
+three paid units to cover the purchase, while the central market remains
+untouched. The `payroll` object shows debtor cash, cumulative wages paid,
+and the remaining claim for resident 2. `paid-status` reads without
+advancing or settling anything. Capacity commands retain the regular
+capacity JSON contract and do not settle wages.
+
+This fixture settles pre-existing claims only; it does not accrue new
+wages, unify employer and outlet cash, run public appropriations or mark
+simulation commands as exactly-once. As with the regular town, use a
+single local writer. A repeated advance is another advance.

@@ -180,3 +180,99 @@ fn single_native_capacity_batch_releases_worker_cancels_waiter_and_reroutes_afte
         run("status", &path, &[]).contains(r#""east":{"stock":0,"sales":1,"cash":3,"waiting":0}"#)
     );
 }
+
+#[test]
+fn separate_paid_town_restarts_with_wages_in_the_wallet_then_an_east_market_purchase() {
+    let dir = Temp::new();
+    let split = dir.0.join("paid split");
+    let continuous = dir.0.join("paid continuous");
+    for path in [&split, &continuous] {
+        let start = run("paid-init", path, &[]);
+        assert!(start.contains(r#""farm":{"cash":2,"paid":0,"resident_2_due":3}"#));
+        assert!(start.contains(r#""clinic":{"cash":1,"paid":0,"resident_2_due":1}"#));
+        assert!(start.contains(
+            r#""id":2,"workplace":1,"activity":3,"x":900,"y":910,"hunger":0,"wallet":0"#
+        ));
+        let closed = run(
+            "paid-capacity",
+            path,
+            &["workplace=close", "central-market=close"],
+        );
+        assert!(closed.contains(r#""central-market":0,"east-market":20},"released_workers":[1]"#));
+    }
+    let first = run("paid-advance", &split, &["1"]);
+    assert!(first.contains(r#""farm":{"cash":0,"paid":2,"resident_2_due":1}"#));
+    assert!(first.contains(r#""clinic":{"cash":0,"paid":1,"resident_2_due":0}"#));
+    assert!(
+        first
+            .contains(r#""id":2,"workplace":1,"activity":3,"x":900,"y":910,"hunger":0,"wallet":3"#)
+    );
+    assert!(first.contains(r#""east":{"stock":1,"sales":0,"cash":0,"waiting":0}"#));
+    let checkpoint = fs::read(&split).unwrap();
+    assert_eq!(run("paid-status", &split, &[]), first);
+    assert_eq!(fs::read(&split).unwrap(), checkpoint);
+    let purchase = run("paid-advance", &split, &["9"]);
+    assert!(purchase.contains(r#""central":{"stock":1,"sales":0,"cash":0,"waiting":0}"#));
+    assert!(
+        purchase.contains(
+            r#""east":{"stock":0,"sales":1,"cash":3,"waiting":0},"household_transfers":3"#
+        )
+    );
+    assert!(
+        purchase
+            .contains(r#""id":2,"workplace":1,"activity":3,"x":900,"y":910,"hunger":0,"wallet":0"#)
+    );
+    assert!(purchase.contains(r#""farm":{"cash":0,"paid":2,"resident_2_due":1}"#));
+    assert_eq!(purchase, run("paid-advance", &continuous, &["10"]));
+    assert_eq!(fs::read(&split).unwrap(), fs::read(&continuous).unwrap());
+}
+
+#[test]
+fn paid_town_rejects_mismatched_formats_bad_batches_and_a_late_invalid_payroll_record() {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let dir = Temp::new();
+    let plain = dir.0.join("plain");
+    let paid = dir.0.join("paid");
+    let corrupt = dir.0.join("bad payroll");
+    run("init", &plain, &[]);
+    run("paid-init", &paid, &[]);
+    for (command, path, args) in [
+        ("paid-status", &plain, vec![]),
+        ("paid-advance", &plain, vec!["1"]),
+        ("paid-capacity", &plain, vec!["workplace=close"]),
+        ("paid-init", &plain, vec![]),
+        ("status", &paid, vec![]),
+        ("advance", &paid, vec!["1"]),
+        ("capacity", &paid, vec!["workplace=close"]),
+        ("init", &paid, vec![]),
+        ("paid-advance", &paid, vec!["65"]),
+        (
+            "paid-capacity",
+            &paid,
+            vec!["workplace=close", "east-market=close", "central-market=bad"],
+        ),
+        (
+            "paid-capacity",
+            &paid,
+            vec!["workplace=close", "east-market=close", "workplace=reset"],
+        ),
+    ] {
+        let saved = fs::read(path).unwrap();
+        let rejected = invoke(command, path, &args);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        assert_eq!(fs::read(path).unwrap(), saved);
+    }
+    // Preserve the outer framing and CRC, but invalidate the last indexed
+    // claim. The actual late validator must reject it without publication.
+    let mut invalid = command_checkpoint::load(&paid).unwrap().state;
+    let end = invalid.len();
+    invalid[end - 8..].copy_from_slice(&0_u64.to_le_bytes());
+    command_checkpoint::save(&corrupt, &invalid, &CommandReceipts::default()).unwrap();
+    let saved = fs::read(&corrupt).unwrap();
+    let rejected = invoke("paid-advance", &corrupt, &["1"]);
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("Payroll"));
+    assert_eq!(fs::read(&corrupt).unwrap(), saved);
+}

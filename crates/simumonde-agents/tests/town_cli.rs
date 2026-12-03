@@ -598,3 +598,71 @@ fn ordinary_job_commands_reject_bad_inputs_and_other_owner_files_without_writes(
         assert_eq!(fs::read(path).unwrap(), saved);
     }
 }
+
+#[test]
+fn actual_paid_worker_arrives_earns_debt_then_is_partially_paid_after_restart() {
+    let dir = Temp::new();
+    let split = dir.0.join("worker split");
+    let direct = dir.0.join("worker direct");
+    let started = run("paid-worker-init", &split, &[]);
+    assert_eq!(started, run("paid-worker-init", &direct, &[]));
+    assert!(started.contains(r#""farm":{"cash":2,"paid":0,"resident_2_due":0}"#));
+    assert!(started.contains(
+        r#""worker":{"id":1,"employer":1,"residual_seconds":0,"farm_due":0,"goal":[620.5,450]"#
+    ));
+    let traveling = run("paid-worker-advance", &split, &["1"]);
+    assert!(!traveling.contains(r#""x":620.5,"y":450"#));
+    assert!(traveling.contains(r#""residual_seconds":0,"farm_due":0"#));
+    let mut at_work = String::new();
+    for steps in ["32", "64", "64", "60"] {
+        at_work = run("paid-worker-advance", &split, &[steps]);
+    }
+    assert!(at_work.starts_with(r#"{"tick":221,"#));
+    assert!(at_work.contains(r#""farm_due":0"#));
+    let before = fs::read(&split).unwrap();
+    assert_eq!(run("paid-worker-status", &split, &[]), at_work);
+    assert_eq!(fs::read(&split).unwrap(), before);
+    let accrued = run("paid-worker-advance", &split, &["1"]);
+    assert!(accrued.starts_with(r#"{"tick":222,"#));
+    assert!(accrued.contains(r#""cash":2,"paid":0"#));
+    assert!(accrued.contains(r#""farm_due":3"#));
+    assert!(!accrued.contains(r#""wallet":2"#));
+
+    let paid = run("paid-worker-advance", &split, &["1"]);
+    assert!(paid.starts_with(r#"{"tick":223,"#));
+    assert!(paid.contains(r#""wallet":2},{"id":2"#));
+    assert!(paid.contains(r#""cash":0,"paid":2"#));
+    assert!(paid.contains(r#""farm_due":1"#));
+    for n in ["64", "64", "64"] {
+        run("paid-worker-advance", &direct, &[n]);
+    }
+    assert_eq!(run("paid-worker-advance", &direct, &["31"]), paid);
+    assert_eq!(fs::read(&direct).unwrap(), fs::read(&split).unwrap());
+    assert_eq!(run("paid-worker-status", &split, &[]), paid);
+}
+
+#[test]
+fn paid_worker_files_are_separate_and_invalid_steps_never_write() {
+    let dir = Temp::new();
+    let worker = dir.0.join("worker");
+    let paid = dir.0.join("paid");
+    run("paid-worker-init", &worker, &[]);
+    run("paid-init", &paid, &[]);
+    for (command, path, args) in [
+        ("paid-worker-init", &worker, vec![]),
+        ("paid-worker-advance", &worker, vec!["65"]),
+        ("paid-worker-advance", &worker, vec!["0"]),
+        ("paid-worker-status", &paid, vec![]),
+        ("paid-worker-advance", &paid, vec!["1"]),
+        ("paid-advance", &worker, vec!["1"]),
+        ("paid-status", &worker, vec![]),
+        ("status", &worker, vec![]),
+    ] {
+        let saved = fs::read(path).unwrap();
+        let rejected = invoke(command, path, &args);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        assert_eq!(fs::read(path).unwrap(), saved);
+    }
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 2);
+}

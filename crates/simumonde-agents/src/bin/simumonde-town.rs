@@ -35,7 +35,7 @@ mod town {
     use std::io::{self, Write};
     use std::path::{Path, PathBuf};
 
-    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>\n       simumonde-town migrate-v1|paid-migrate-v1 <source> <new-destination> <resident-id>=<employer> <resident-id>=<employer>\n       simumonde-town assign-job <checkpoint> <resident-id> <role> <building>\n       simumonde-town release-job|job-status <checkpoint> <resident-id>";
+    const USAGE: &str = "Usage: simumonde-town init|status <checkpoint>\n       simumonde-town workplace <checkpoint> <open|close>\n       simumonde-town capacity <checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town advance <checkpoint> <steps:1..64>\n       simumonde-town paid-init|paid-status <paid-checkpoint>\n       simumonde-town paid-capacity <paid-checkpoint> [<building>=<close|open|reset> ...]\n       simumonde-town paid-advance <paid-checkpoint> <steps:1..64>\n       simumonde-town paid-receipt-init <new-session> <paid-checkpoint>\n       simumonde-town paid-receipt-status <session>\n       simumonde-town paid-receipt-advance <session> <receipt-key> <steps:1..64>\n       simumonde-town migrate-v1|paid-migrate-v1 <source> <new-destination> <resident-id>=<employer> <resident-id>=<employer>\n       simumonde-town assign-job <checkpoint> <resident-id> <role> <building>\n       simumonde-town release-job|job-status <checkpoint> <resident-id>\n       simumonde-town paid-worker-init|paid-worker-status <worker-checkpoint>\n       simumonde-town paid-worker-advance <worker-checkpoint> <steps:1..64>";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -199,6 +199,68 @@ mod town {
                 )
                 .map_err(fail)?;
             town.step(0.0)?;
+            Ok(town)
+        }
+
+        fn worker_fixture() -> Result<Self, String> {
+            let mut town = Self::empty()?;
+            town.workplaces.fill(None);
+            let start = [[620.5, 450.0], [500.0, 420.0]];
+            town.world
+                .set_observer(start[0].map(f64::from))
+                .map_err(fail)?;
+            let mut snapshot = town
+                .world
+                .household_town_checkpoint(
+                    &town.workplaces,
+                    &outlets(&mut town.markets, &mut town.queues),
+                    &town.aid,
+                )
+                .map_err(fail)?;
+            let employment = snapshot
+                .employment
+                .as_mut()
+                .ok_or("missing fixture employer rows")?;
+            let primary = &mut snapshot.markets.primary;
+            for (slot, (resident, visit)) in primary
+                .residents
+                .iter_mut()
+                .zip(&mut primary.visits.visits)
+                .enumerate()
+            {
+                let row = &mut primary.visits.navigation.agents[slot];
+                row.position = start[slot];
+                row.goal = start[slot];
+                row.route_count = 0;
+                row.route_cursor = 0;
+                row.moving = false;
+                resident.job = 0;
+                resident.hunger = 0;
+                resident.health = 100;
+                resident.energy = 60;
+                resident.wallet = 0;
+                employment[slot].employer = 0;
+                visit.home = start[slot];
+                visit.activity = Activity::Rest as u8;
+                visit.social = 35;
+                visit.next_decision = 29_800.0;
+            }
+            town.workplaces = town
+                .world
+                .restore_household_town_checkpoint(
+                    outlets(&mut town.markets, &mut town.queues),
+                    &mut town.aid,
+                    &snapshot,
+                )
+                .map_err(fail)?;
+            let role = HouseholdJobAssignment {
+                job: 1,
+                employer: 1,
+                building: 0,
+            };
+            town.world
+                .assign_household_job(0, role, &mut town.workplaces, [1, 2])
+                .map_err(fail)?;
             Ok(town)
         }
 
@@ -379,6 +441,15 @@ mod town {
 
     impl PaidTown {
         fn new(town: Town) -> Result<Self, String> {
+            let mut paid = Self::without_claims(town, [2, 1])?;
+            // Resident 2 is the household partner. Farm starts one unit
+            // short, so a genuine unpaid balance persists after the purchase.
+            paid.claims.set(Firm::Farm, 1, 3).map_err(fail)?;
+            paid.claims.set(Firm::Clinic, 1, 1).map_err(fail)?;
+            Ok(paid)
+        }
+
+        fn without_claims(town: Town, cash: [u64; 2]) -> Result<Self, String> {
             let debtor = |firm, cash| PayrollSettlement {
                 firm,
                 account: ArrearsAccount {
@@ -389,15 +460,10 @@ mod town {
                 },
                 liquidating: false,
             };
-            let mut claims = ClaimIndex::new(2).map_err(fail)?;
-            // Resident 2 is the household partner. Farm starts one unit
-            // short, so a genuine unpaid balance persists after the purchase.
-            claims.set(Firm::Farm, 1, 3).map_err(fail)?;
-            claims.set(Firm::Clinic, 1, 1).map_err(fail)?;
             Ok(Self {
                 town,
-                claims,
-                debtors: [debtor(Firm::Farm, 2), debtor(Firm::Clinic, 1)],
+                claims: ClaimIndex::new(2).map_err(fail)?,
+                debtors: [debtor(Firm::Farm, cash[0]), debtor(Firm::Clinic, cash[1])],
             })
         }
 
@@ -479,6 +545,43 @@ mod town {
                 .map_err(fail)
         }
 
+        fn step_paid_work(&mut self) -> Result<(), String> {
+            let Town {
+                world,
+                workplaces,
+                markets,
+                queues,
+                aid,
+            } = &mut self.town;
+            world
+                .step_household_town_with_paid_work(
+                    0.5,
+                    1.0,
+                    &[FRAME; 2],
+                    workplaces,
+                    HouseholdTownFunding {
+                        claims: &mut self.claims,
+                        debtors: &mut self.debtors,
+                        outlets: outlets(markets, queues),
+                        aid,
+                    },
+                )
+                .map(|_| ())
+                .map_err(fail)
+        }
+
+        fn output_worker(&self) -> Result<(), String> {
+            let mut response = self.summary()?;
+            response.pop(); // The fixed paid-state summary ends in one closing object brace.
+            let p = self.town.world.mobility().population();
+            let due = self.claims.claim(Firm::Farm, 0).unwrap_or_default();
+            use std::fmt::Write as _;
+            write!(response, r#","worker":{{"id":{},"employer":{},"residual_seconds":{},"farm_due":{due},"goal":[{},{}]}}}}"#,
+                p.agent_ids()[0], p.employer()[0], p.work_seconds()[0], p.goal_x()[0], p.goal_y()[0],
+            ).map_err(fail)?;
+            output_line(response)
+        }
+
         fn summary(&self) -> Result<String, String> {
             let account = |firm| {
                 let debtor = self
@@ -551,6 +654,7 @@ mod town {
     /// the core checkpoint receipts. Only the outer path is authoritative.
     const PAID_SESSION: &[u8; 8] = b"SMTPRC01";
     const PAID_ADVANCE: &[u8; 8] = b"SMTPAD01";
+    const PAID_WORKER: &[u8; 8] = b"SMTPWK01";
 
     fn unwrap_paid(state: &[u8]) -> Result<&[u8], String> {
         state
@@ -559,15 +663,15 @@ mod town {
             .ok_or_else(|| "not a paid-town receipt session".into())
     }
 
-    fn wrap_paid(paid_file: &Path) -> Result<Vec<u8>, String> {
+    fn wrap_paid(paid_file: &Path, magic: &[u8; 8]) -> Result<Vec<u8>, String> {
         let nested = command_checkpoint::load(paid_file).map_err(fail)?;
         if !nested.receipts.is_empty()
-            || nested.state.len() > command_checkpoint::STATE_LIMIT - PAID_SESSION.len()
+            || nested.state.len() > command_checkpoint::STATE_LIMIT - magic.len()
         {
             return Err("unsupported paid-town payload".into());
         }
-        let mut state = Vec::with_capacity(PAID_SESSION.len() + nested.state.len());
-        state.extend_from_slice(PAID_SESSION);
+        let mut state = Vec::with_capacity(magic.len() + nested.state.len());
+        state.extend_from_slice(magic);
         state.extend_from_slice(&nested.state);
         Ok(state)
     }
@@ -575,7 +679,13 @@ mod town {
     // The payroll owner exposes a path codec. Give it a bounded disposable
     // checkpoint in a private staging directory, never a second live file.
     fn stage_paid(destination: &Path, state: &[u8]) -> Result<(Stage, PaidTown), String> {
-        let payload = unwrap_paid(state)?;
+        restore_paid_payload(destination, unwrap_paid(state)?)
+    }
+
+    fn restore_paid_payload(
+        destination: &Path,
+        payload: &[u8],
+    ) -> Result<(Stage, PaidTown), String> {
         let stage = allocate_stage(destination)?;
         let staged_file = stage.0.join("town");
         command_checkpoint::save(&staged_file, payload, &CommandReceipts::default())
@@ -589,7 +699,7 @@ mod town {
         let stage = allocate_stage(destination)?;
         let file = stage.0.join("town");
         town.save(&file)?;
-        CommandSession::create(destination, wrap_paid(&file)?).map_err(fail)?;
+        CommandSession::create(destination, wrap_paid(&file, PAID_SESSION)?).map_err(fail)?;
         town.output()
     }
 
@@ -608,7 +718,7 @@ mod town {
                 let file = stage.0.join("town");
                 town.save(&file)?;
                 let response = town.summary()?;
-                *candidate = wrap_paid(&file)?;
+                *candidate = wrap_paid(&file, PAID_SESSION)?;
                 Ok::<_, String>(response.into_bytes())
             })
             .map_err(fail)?;
@@ -618,6 +728,43 @@ mod town {
         };
         let state = std::str::from_utf8(&payload).map_err(fail)?;
         output_line(format!(r#"{{"outcome":"{outcome}","state":{state}}}"#))
+    }
+
+    fn worker_command(path: &Path, mode: &str, steps: u8) -> Result<(), String> {
+        if mode == "paid-worker-init" {
+            // The new fixture has a small funded farm account, but no claims
+            // of any kind. Debt must be earned by the actual work engine.
+            let mut town = PaidTown::without_claims(Town::worker_fixture()?, [2, 0])?;
+            let stage = allocate_stage(path)?;
+            let file = stage.0.join("town");
+            town.save(&file)?;
+            CommandSession::create(path, wrap_paid(&file, PAID_WORKER)?).map_err(fail)?;
+            return town.output_worker();
+        }
+
+        let saved = command_checkpoint::load(path).map_err(fail)?;
+        if !saved.receipts.is_empty() {
+            return Err("paid-worker checkpoints do not carry receipts".into());
+        }
+        let payload = saved
+            .state
+            .strip_prefix(PAID_WORKER)
+            .ok_or("not a paid-worker checkpoint")?;
+        let (stage, mut town) = restore_paid_payload(path, payload)?;
+        if mode == "paid-worker-advance" {
+            for _ in 0..steps {
+                town.step_paid_work()?;
+            }
+            let file = stage.0.join("town");
+            town.save(&file)?;
+            command_checkpoint::save(
+                path,
+                &wrap_paid(&file, PAID_WORKER)?,
+                &CommandReceipts::default(),
+            )
+            .map_err(fail)?;
+        }
+        town.output_worker()
     }
 
     fn employment_row(value: &std::ffi::OsStr) -> Result<HouseholdEmploymentRow, String> {
@@ -908,6 +1055,12 @@ mod town {
                     "read-only"
                 };
                 town.output_job(slot, outcome)
+            }
+            [command, file] if command == "paid-worker-init" || command == "paid-worker-status" => {
+                worker_command(Path::new(file), command.to_str().ok_or(USAGE)?, 0)
+            }
+            [command, file, steps] if command == "paid-worker-advance" => {
+                worker_command(Path::new(file), "paid-worker-advance", parse_steps(steps)?)
             }
             _ => Err(USAGE.to_owned()),
         }

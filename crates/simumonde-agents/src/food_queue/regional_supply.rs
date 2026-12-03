@@ -23,8 +23,8 @@ use crate::road::{RoadClosureCheckpoint, RoadError, RoadNetwork};
 use crate::wage::claim_index::PayrollReserves;
 pub use disk::{RegionalSupplyFile, RegionalSupplyFileError, ShipmentPeriod};
 pub use paired_period::{
-    PairedMarketAccounts, PairedMarketPeriod, PairedMarketPhase, PairedMarketPolicy,
-    PairedMarketStep,
+    PairedMarketAccounts, PairedMarketFile, PairedMarketPeriod, PairedMarketPhase,
+    PairedMarketPolicy, PairedMarketSnapshot, PairedMarketStep,
 };
 pub use payroll::{RegionalPayrollPolicy, RegionalPayrollStep};
 pub use payroll_disk::RegionalPayrollFile;

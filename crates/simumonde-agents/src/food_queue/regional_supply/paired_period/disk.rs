@@ -119,7 +119,10 @@ impl PairedMarketFile {
         let published = load(&path)?;
         let (body, east_work) = east_work::unwrap(&published)?;
         let (body, travel) = travel::unwrap_owner(body)?;
-        if east_work.is_some() && travel.is_some() {
+        if travel
+            .as_ref()
+            .is_some_and(|record| record.staffed() != east_work.is_some())
+        {
             return Err(InvalidFrame);
         }
         let (body, production) = production::unwrap_owner(body)?;
@@ -341,7 +344,10 @@ impl PairedMarketFile {
         travel: Option<travel::TravelRecord>,
         east_work: Option<east_work::EastWork>,
     ) -> Result<(), RegionalSupplyFileError> {
-        if east_work.is_some() && travel.is_some() {
+        if travel
+            .as_ref()
+            .is_some_and(|record| record.staffed() != east_work.is_some())
+        {
             return Err(InvalidFrame);
         }
         if let Some(path) = &self.path

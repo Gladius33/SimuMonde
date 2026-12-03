@@ -28,7 +28,7 @@ CLI error reporting. The untrusted input is bounded to 16 MiB.
 |---|---|
 | Input and layout | UTF-8 v3 JSON, no duplicate JSON object keys; fixed vanilla Central layout and speed 1, same stable receiving IDs; original active roles or explicitly released residents |
 | Regional economy | Central account, original wage debtors, Farm/Clinic balances and essential funding, treasury, ledger sequence and tax/period frontier; alternate market or unsupported lifecycle refused |
-| Navigation | Exact binary64 world clock (including seconds with a fractional part), exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs refused |
+| Navigation | Exact binary64 world clock (including seconds with a fractional part), exact legacy resident geometry, route cursor/waypoints, road closures; invalid remaining road legs, including exit to the destination, refused |
 | Admission | Central positive capacity override and bounded FIFO; other places and closed Central refused |
 | Retail service | Active, eligible Central FIFO with exact wait times, not other service channels or unavailable/ambiguous outlets |
 | Omitted or reinitialized | Full historical ledger rows, unsupported World state outside the projection, market-local counters not derivable from global history; declared fresh counters required |
@@ -86,3 +86,22 @@ new employer. A later tick does not pay it twice. This is projection of saved
 employment and arrears, not implementation of historical hiring in the native
 town. Run the same archive/binary test command as above with
 `-p test_import_legacy_released_roster.py`.
+
+## Closed-road exits
+
+For an unfinished waypoint route the importer checks access to the next
+junction, remaining road edges, and the final junction-to-goal exit against
+the saved closures. If all waypoints have already been passed (including a
+direct route with no waypoints), it checks the actual position-to-goal leg
+instead. It never replans, invents new waypoints or treats an already traversed
+road segment as a pending movement. The archived closure operation leaves a
+final leg of at most two metres alone; this migration preserves that exception.
+Unreachable routes retain their existing separate checks.
+
+The archived test closes edge 1–6, produces the real detour through 6 and 7
+and verifies the open exit is retained across process restart. Changing only
+the goal to create a crossing exit, or replacing the tail with a crossing
+direct leg, fails diagnosis and leaves any published destination unchanged.
+Run the same archive/binary test command as above with
+`-p test_import_legacy_road_exit.py`. This checks the receiving geometry and
+restart, not full historical movement equivalence.

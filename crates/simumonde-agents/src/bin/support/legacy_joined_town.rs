@@ -222,12 +222,27 @@ fn import(frame: &[u8]) -> Result<(MobilityWorld, RegionalHouseholdLink), String
                     return Err("unsupported legacy journey road leg".into());
                 }
             }
+            let from = position.map(f64::from);
+            let destination = goal.map(f64::from);
             if cursor < count {
                 // With any road closure, both engines use the exact
                 // junction coordinates (no stable lane offset).
                 let next = ROAD_NODES[usize::from(path[cursor])];
-                if roads.blocked_leg(position.map(f64::from), next) {
+                if roads.blocked_leg(from, next) {
                     return Err("legacy journey approach crosses a closed road".into());
+                }
+                let final_waypoint = ROAD_NODES[usize::from(path[count - 1])];
+                if roads.blocked_leg(final_waypoint, destination) {
+                    return Err("legacy journey exit crosses a closed road".into());
+                }
+            } else {
+                let dx = destination[0] - from[0];
+                let dy = destination[1] - from[1];
+                // The archived closure operation leaves a direct leg at
+                // most two metres long alone. Do not reinterpret a completed
+                // waypoint's old egress as if it were still to be travelled.
+                if dx * dx + dy * dy > 4.0 && roads.blocked_leg(from, destination) {
+                    return Err("legacy journey final leg crosses a closed road".into());
                 }
             }
         }

@@ -1,0 +1,5 @@
+observation	central_cash	central_stock	east_cash	east_stock	farm_cash	farm_stock	wallet0	wallet1	central_claim	east_claim	blocked_periods	central_delivery	east_delivery
+start	16	0	14	0	0	8	100	100	4	5	0	0	0
+scarce	6	6	7	2	8	0	109	100	0	0	0	6	2
+blocked	6	6	7	2	8	10	109	100	0	0	2	0	0
+reopen	6	6	6	3	9	9	109	100	0	0	2	0	1

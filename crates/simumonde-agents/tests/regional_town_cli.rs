@@ -161,3 +161,79 @@ fn explicit_legacy_selector_rejects_demo_layout_even_with_correct_population() {
         assert_eq!(fs::read(&demo).unwrap(), native);
     }
 }
+
+#[test]
+fn typed_backup_keeps_queued_owner_and_restarts_the_same_period_once() {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+
+    let dir = Temp::new();
+    let live = dir.0.join("live");
+    let backup = dir.0.join("backup");
+    let absent = dir.0.join("must-not-exist");
+    let staged = dir.0.join(".SimuMonde-stage-82-0");
+    let invalid = dir.0.join("invalid");
+    let source_path = |path: &Path| path.to_str().unwrap().to_owned();
+
+    run("init", &live, &[]);
+    let queued_status = run("advance", &live, &["1"]);
+    assert!(queued_status.contains(r#""sim_time_s":86399.5"#));
+    let before = fs::read(&live).unwrap();
+    let backup_path = source_path(&backup);
+    let absent_path = source_path(&absent);
+    assert_eq!(
+        run("backup", &live, &[&backup_path]).trim(),
+        r#"{"outcome":"backed-up","scope":"native-central-regional-town"}"#
+    );
+    assert_eq!(fs::read(&backup).unwrap(), before);
+    assert_eq!(run("status", &backup, &[]), queued_status);
+    reject("backup", &live, &[&backup_path]);
+    reject("backup", &live, &[&source_path(&live)]);
+    reject("backup", &live, &[&source_path(&staged)]);
+    assert!(!staged.exists());
+
+    // Matching population is insufficient on a different configured layout.
+    let wrong_layout = Command::new(env!("CARGO_BIN_EXE_simumonde-regional-town"))
+        .args(["--legacy-central", "2", "backup"])
+        .args([&live, &absent])
+        .output()
+        .unwrap();
+    assert!(!wrong_layout.status.success());
+    assert!(wrong_layout.stdout.is_empty());
+
+    fs::write(&staged, &before).unwrap();
+    reject("backup", &staged, &[&absent_path]);
+    fs::write(&invalid, &before[..11]).unwrap();
+    reject("backup", &invalid, &[&absent_path]);
+    let mut broken = before.clone();
+    *broken.last_mut().unwrap() ^= 1;
+    fs::write(&invalid, broken).unwrap();
+    reject("backup", &invalid, &[&absent_path]);
+    command_checkpoint::save(&invalid, b"foreign payload", &CommandReceipts::default()).unwrap();
+    reject("backup", &invalid, &[&absent_path]);
+
+    // Give a late malformed FIFO timestamp a completely fresh valid CRC.
+    let mut malformed = command_checkpoint::load(&live).unwrap().state;
+    let queue_timestamp = malformed.len() - 8;
+    assert_eq!(&malformed[queue_timestamp..], &86_399.5_f64.to_le_bytes());
+    malformed[queue_timestamp..].copy_from_slice(&86_500.0_f64.to_le_bytes());
+    command_checkpoint::save(&invalid, &malformed, &CommandReceipts::default()).unwrap();
+    assert!(command_checkpoint::load(&invalid).is_ok());
+    reject("backup", &invalid, &[&absent_path]);
+    assert!(!absent.exists());
+    assert_eq!(fs::read(&live).unwrap(), before);
+    assert_eq!(fs::read(&backup).unwrap(), before);
+    assert_eq!(fs::read(&staged).unwrap(), before);
+
+    let after_backup = run("advance", &backup, &["1"]);
+    assert!(after_backup.contains(r#""sim_time_s":86400,"regional_period":86400"#));
+    assert!(after_backup.contains(r#""central":{"stock":9,"cash":191,"sales":1}"#));
+    assert!(after_backup.contains(r#""wages_paid":[4,0]"#));
+    assert!(after_backup.contains(r#""served_ids":[1],"wait_seconds":0.5"#));
+    assert_eq!(fs::read(&live).unwrap(), before);
+    assert_eq!(run("advance", &live, &["1"]), after_backup);
+    assert_eq!(fs::read(&live).unwrap(), fs::read(&backup).unwrap());
+    assert!(
+        run("advance", &backup, &["1"])
+            .contains(r#""regional_commits":0,"served_ids":[],"wait_seconds":0"#)
+    );
+}

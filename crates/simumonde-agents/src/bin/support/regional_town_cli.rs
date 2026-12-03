@@ -24,7 +24,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
-const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
+const HELP: &str = "Usage: simumonde-regional-town init|status <checkpoint>\n       simumonde-regional-town backup <published-checkpoint> <unused-output>\n       simumonde-regional-town advance <checkpoint> <half-second-steps:1..64>\n       simumonde-regional-town split <source> <new-destination> <half-second-steps:1..64>\n       simumonde-regional-town road <checkpoint> <node-a> <node-b> <close|open>\nPrefix a restore command with --legacy-central <population> for the v0.4.126 Central importer output.";
 const CENTRAL: Place = Place {
     x: 830.0,
     y: 850.0,
@@ -416,6 +416,18 @@ pub fn run() -> Result<(), String> {
         [command, file] if command == "status" => {
             let (world, link) = open(Path::new(file), layout)?;
             emit(&world, &link, Effects::default(), layout)
+        }
+        [command, source, target] if command == "backup" => {
+            RegionalHouseholdLink::backup_file_for_branch(
+                layout.receiving_world()?,
+                Path::new(source),
+                Path::new(target),
+                0,
+                MarketBranch::Central,
+            )
+            .map_err(fail)?;
+            println!(r#"{{"outcome":"backed-up","scope":"native-central-regional-town"}}"#);
+            Ok(())
         }
         [command, file, steps] if command == "advance" => {
             let count = step_count(steps)?;

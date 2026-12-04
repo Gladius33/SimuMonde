@@ -129,8 +129,11 @@ def main():
     mode.add_argument("--preflight", action="store_true")
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--native-sha256")
+    parser.add_argument("--expect-plan-sha256")
     args = parser.parse_args()
     try:
+        if args.expect_plan_sha256 is not None and args.publish is None:
+            raise ValueError("an expected navigation plan requires a publication destination")
         native_options = (args.native_bin is not None, args.native_sha256 is not None)
         need_native = args.preflight or args.publish is not None
         if native_options != (need_native, need_native):
@@ -145,7 +148,8 @@ def main():
                                                              profile=profile)
             else:
                 output = publication["publish_projection"](output, args.native_bin, args.native_sha256,
-                                                           args.publish, profile=profile)
+                                                           args.publish, profile=profile,
+                                                           navigation_plan_sha256=args.expect_plan_sha256)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("navigation handoff refused: source or trusted publication did not verify", file=sys.stderr)
         return 2

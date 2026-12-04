@@ -69,3 +69,20 @@ sans le rejouer, utiliser `receipt-check base FICHIER CLE DUREE_MS` ou
 Remplacer `base` par `east` pour la géométrie Est. L’absence de reçu conservé
 ne prouve pas qu’une commande n’a jamais été exécutée. Le kit couvre seulement
 la navigation importée et ne garantit pas la reprise après une coupure de courant.
+
+### Vérifier avant une publication
+
+Remplacer `--publish navigation.bin` par `--preflight`, en gardant les
+mêmes empreintes de confiance, options de capture et géométrie. Le véritable
+moteur valide la reprise en mémoire. Le script émet un JSON canonique
+sans coordonnées, trajets ni identifiants de résidents, et ne crée aucun
+checkpoint. Une simple sortie de projection TSV n’est pas cette preuve.
+
+Après relecture, calculer le SHA-256 des octets exacts de ce JSON, y
+compris le saut de ligne final. Le transmettre à la commande de publication
+avec `--expect-plan-sha256`. Le script reproduit la vérification avec
+le même exécutable et les mêmes octets projetés avant de préparer la
+publication exclusive. Une divergence refuse toute publication. La
+preuve porte sur les champs repris, pas sur les données écartées ou
+sur la provenance du fichier historique ; les empreintes des sources
+et de l’exécutable restent requises.

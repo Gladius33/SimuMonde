@@ -53,6 +53,8 @@ pub mod named_exchange_timeline;
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;
 
+/// Two independently dynamic fictional respiratory compartments.
+pub mod parallel_respiration;
 /// Fictional passive respiratory pressure and flow mechanics.
 pub mod respiratory_mechanics;
 

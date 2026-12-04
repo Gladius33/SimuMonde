@@ -238,6 +238,7 @@ pub mod authored_inert_refined_restart;
 pub mod authored_inert_refinement;
 /// Apply one hypothetical configuration event at an authored boundary.
 pub mod authored_inert_retune;
+pub mod authored_inert_retune_restart;
 pub mod authored_inert_subdivision;
 /// Causal observation view of a bounded authored synthetic program.
 pub mod authored_observe;

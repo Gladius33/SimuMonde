@@ -1102,6 +1102,43 @@ jobs:
                       assert rejected.returncode and not rejected.stdout
                   return {"boundary_ms":1000,"ordinary":classic[6:],"altered":revised[9:]}
               authored_inert_retune = verify_authored_inert_retune()
+              def verify_authored_inert_retune_restart():
+                  assert "reciprocal-inert-retune-restart" in capabilities["features"].split(",")
+                  data = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      b"1000\t0\t0\t0\t1\n1000\t1\t0\t0\t0\n800\t0.4\t0\t0\t0.3\n700\t0.2\t0\t0\t0.2\n"
+                  )
+                  coefficients = ("2","2","1","1","1","2")
+                  def execute(verb, *extra, source=data, config=coefficients):
+                      return subprocess.run((executable,verb,*config,*extra), input=source,capture_output=True,
+                                            timeout=60,env=recipient_env)
+                  full = execute("reciprocal-inert-retune")
+                  assert full.returncode == 0, full.stderr
+                  full_rows = full.stdout.splitlines(keepends=True)
+                  assert full_rows[6] == b"retune_at_ms=2000\n" and len(full_rows[9:]) == 4
+                  with tempfile.TemporaryDirectory(prefix="simumonde-inert-retune-restart-") as work:
+                      for split in (1,2,3):
+                          record = pathlib.Path(work) / f"retune-{split}.bin"
+                          first = execute("reciprocal-inert-retune-save",str(split),str(record))
+                          assert first.returncode == 0, first.stderr
+                          saved = record.read_bytes()
+                          assert saved.startswith(b"SMARTV01")
+                          last = execute("reciprocal-inert-retune-resume",str(record))
+                          assert last.returncode == 0, last.stderr
+                          a, b = first.stdout.splitlines(keepends=True), last.stdout.splitlines(keepends=True)
+                          assert len(a[6:]) == split and a[:6] == b[:6]
+                          assert a[6:] + b[6:] == full_rows[9:]
+                          for rejected in (
+                              execute("reciprocal-inert-retune-save",str(split),str(record)),
+                              execute("reciprocal-inert-retune-resume",str(record),config=("1",*coefficients[1:])),
+                              execute("reciprocal-inert-retune-resume",str(record),config=(*coefficients[:-1],"2.0000000000000004")),
+                              execute("reciprocal-inert-retune-resume",str(record),source=data.replace(b"0.4",b"0.40")),
+                          ):
+                              assert rejected.returncode and not rejected.stdout
+                          assert record.read_bytes() == saved
+                  return {"splits": [1,2,3], "event_ms": 2000, "rows": len(full_rows[9:]), "byte_exact": True}
+              authored_inert_retune_restart = verify_authored_inert_retune_restart()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -1145,6 +1182,7 @@ jobs:
                   "authored_inert_terminal_reference": authored_inert_terminal_reference,
                   "authored_refined_inert_restart": authored_refined_inert_restart,
                   "authored_inert_retune": authored_inert_retune,
+                  "authored_inert_retune_restart": authored_inert_retune_restart,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

@@ -70,6 +70,7 @@ SOURCE_FILES = (
     "named_exchange_timeline.rs",
     "parallel_respiration.rs",
     "parallel_respiration_fixture.rs",
+    "parallel_respiration_periodic.rs",
     "passive_bench.rs",
     "passive_checkpoint.rs",
     "passive_scenario.rs",

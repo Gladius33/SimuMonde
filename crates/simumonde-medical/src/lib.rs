@@ -80,6 +80,8 @@ pub mod closed_compliant_pair;
 pub mod closed_shared_pressure;
 /// Standalone fixture for the closed common-pressure boundary.
 pub mod closed_shared_pressure_fixture;
+/// Periodic initial states for two passively relaxing air regions.
+pub mod parallel_respiration_periodic;
 /// Held hydraulic chamber with explicitly applied external pressure.
 pub mod pressure_driven_liquid;
 /// Exact signed simultaneous airflow decomposition.

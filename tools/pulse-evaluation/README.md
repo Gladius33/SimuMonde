@@ -45,3 +45,18 @@ par une valeur fictive de remplacement. BioGears serait un comparateur
 technique potentiel, pas un deuxième propriétaire du même état ;
 un composant pharmacologique spécialisé demanderait un contrat et une
 validation séparés.
+
+L’API Rust d’évaluation est une crate séparée et sans dépendances. Elle
+n’embarque pas Pulse, ne modifie pas les fonctionnalités du paquet par
+défaut et met le moteur dans un processus distinct. Le chemin du binaire
+et celui des données proviennent de la configuration de l’opérateur,
+pas des données du patient.
+
+~~~sh
+cargo build --manifest-path tools/pulse-evaluation/api/Cargo.toml --locked
+cargo test --manifest-path tools/pulse-evaluation/api/Cargo.toml --locked
+~~~
+
+Cette bibliothèque reçoit des paramètres typés, vérifie le fournisseur
+et contrôle une sortie bornée. En cas d’échec elle n’invente pas de
+courbe et ne bascule pas vers le démonstrateur P01.

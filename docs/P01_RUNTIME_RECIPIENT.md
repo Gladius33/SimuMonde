@@ -100,3 +100,11 @@ n’est ni signé ni une preuve de l’historique ; une reprise depuis un
 fichier de confiance n’est pas une garantie de durabilité après panne.
 L’écriture n’écrase jamais un fichier existant et exige un système de
 fichiers qui accepte les liens physiques.
+
+`simumonde-medical shared-pressure-fixture` compare deux chambres
+mécaniques fictives, à pression extérieure commune imposée. L’air répond
+à la différence entre pression d’entrée et pression extérieure. Côté
+liquide, cette même pression s’ajoute à la pression produite par le stock
+de la chambre et modifie physiquement ses débits. Ce n’est ni une mesure
+de pression pleurale ni une simulation circulatoire complète. La pression
+est une entrée du scénario, pas une estimation ni une valeur clinique.

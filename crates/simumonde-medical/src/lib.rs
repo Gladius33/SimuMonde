@@ -70,10 +70,16 @@ pub mod synthetic_joint_ledger;
 /// Atomic execution of a bounded sequence of held fictional inputs.
 pub mod synthetic_joint_program;
 
+/// Held hydraulic chamber with explicitly applied external pressure.
+pub mod pressure_driven_liquid;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.
 pub mod respiratory_mechanics;
+/// Explicit gauge reference and pressure-unit boundary for held mechanics.
+pub mod shared_gauge_pressure;
+/// Fictional shared external pressure across independent mechanical models.
+pub mod shared_pressure_system;
 
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;

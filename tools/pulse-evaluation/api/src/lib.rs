@@ -1,5 +1,6 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
 pub mod program;
+pub mod scenario;
 pub mod series;
 
 use std::{

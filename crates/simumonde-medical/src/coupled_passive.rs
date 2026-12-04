@@ -103,6 +103,24 @@ impl CoupledPassive {
         })
     }
 
+    pub(crate) const fn checkpoint_parts(
+        &self,
+    ) -> (ArterialReservoir, PassiveCompartment, ExchangeStores) {
+        (self.reservoir, self.respiratory, self.exchange)
+    }
+
+    pub(crate) const fn from_checkpoint_parts(
+        reservoir: ArterialReservoir,
+        respiratory: PassiveCompartment,
+        exchange: ExchangeStores,
+    ) -> Self {
+        Self {
+            reservoir,
+            respiratory,
+            exchange,
+        }
+    }
+
     /// Return the current hydraulic state, including the shared frontier.
     #[must_use]
     pub const fn hydraulic_state(&self) -> ReservoirState {

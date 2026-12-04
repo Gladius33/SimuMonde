@@ -166,3 +166,113 @@ mod tests {
         ));
     }
 }
+
+#[derive(Debug)]
+pub enum ReciprocalCheckpointFileError {
+    File(crate::checkpoint_file::CheckpointFileError),
+    Record(ReciprocalCheckpointError),
+}
+
+impl ChestWallReciprocalPair {
+    /// Write under a new name only; requires support for same-directory hard
+    /// links. The operation does not guarantee durability after power loss.
+    pub fn save_new_checkpoint(
+        &self,
+        path: &std::path::Path,
+    ) -> Result<(), ReciprocalCheckpointFileError> {
+        crate::checkpoint_file::write_new_record(path, &self.encode_checkpoint())
+            .map_err(ReciprocalCheckpointFileError::File)
+    }
+
+    /// Read at most one record and one sentinel byte from a regular file.
+    /// No state files are changed by this operation.
+    pub fn load_checkpoint(path: &std::path::Path) -> Result<Self, ReciprocalCheckpointFileError> {
+        let bytes = crate::checkpoint_file::read_bounded_regular(path, RECIPROCAL_CHECKPOINT_LEN)
+            .map_err(ReciprocalCheckpointFileError::File)?;
+        Self::decode_checkpoint(&bytes).map_err(ReciprocalCheckpointFileError::Record)
+    }
+}
+
+#[cfg(test)]
+mod file_tests {
+    use super::*;
+    use crate::{
+        authored_reciprocal_program::AuthoredReciprocalProgram,
+        authored_reciprocal_runner::run_authored_reciprocal,
+    };
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::atomic::{AtomicU64, Ordering},
+    };
+
+    struct Scratch(PathBuf);
+    impl Scratch {
+        fn new() -> Self {
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            for _ in 0..64 {
+                let p = std::env::temp_dir().join(format!(
+                    "simumonde-reciprocal-sdk-{}-{}",
+                    std::process::id(),
+                    NEXT.fetch_add(1, Ordering::Relaxed)
+                ));
+                match fs::create_dir(&p) {
+                    Ok(()) => return Self(p),
+                    Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => (),
+                    Err(e) => panic!("temporary directory: {e}"),
+                }
+            }
+            panic!("no available temporary directory")
+        }
+    }
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn program(rows: &str) -> AuthoredReciprocalProgram {
+        AuthoredReciprocalProgram::parse(
+            format!(
+                concat!(
+                    "p01-reciprocal-program-v1\n",
+                    "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n",
+                    "{}"
+                ),
+                rows
+            )
+            .as_bytes(),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn file_continuation_matches_actual_compound_program_and_cannot_overwrite() {
+        let scratch = Scratch::new();
+        let path = scratch.0.join("held state.bin");
+        let a = "1000\t1\t0\t0\t4\n";
+        let b = "300\t0.5\t0\t0\t3\n200\t0.4\t0\t0\t2\n";
+        let mut full = tests::model();
+        let expected = run_authored_reciprocal(&mut full, &program(&format!("{a}{b}"))).unwrap();
+        let mut prefix = tests::model();
+        let mut observed = run_authored_reciprocal(&mut prefix, &program(a)).unwrap();
+        prefix.save_new_checkpoint(&path).unwrap();
+        let bytes = fs::read(&path).unwrap();
+        assert_eq!(bytes, prefix.encode_checkpoint());
+        let mut loaded = ChestWallReciprocalPair::load_checkpoint(&path).unwrap();
+        observed.extend(run_authored_reciprocal(&mut loaded, &program(b)).unwrap());
+        assert_eq!(observed, expected);
+        assert_eq!(loaded.encode_checkpoint(), full.encode_checkpoint());
+        assert!(loaded.save_new_checkpoint(&path).is_err());
+        assert_eq!(fs::read(&path).unwrap(), bytes);
+        let oversize = [bytes.as_slice(), &[0]].concat();
+        fs::write(&path, &oversize).unwrap();
+        assert!(matches!(
+            ChestWallReciprocalPair::load_checkpoint(&path),
+            Err(ReciprocalCheckpointFileError::Record(
+                ReciprocalCheckpointError::Length
+            ))
+        ));
+        assert_eq!(fs::read(&path).unwrap(), oversize);
+    }
+}

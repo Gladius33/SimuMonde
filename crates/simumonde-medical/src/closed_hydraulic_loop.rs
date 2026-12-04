@@ -31,16 +31,46 @@ pub struct ClosedLoop {
 
 impl ClosedLoop {
     pub fn new(amounts: [f64; 2]) -> Result<Self, ClosedLoopError> {
-        for (index, &amount) in amounts.iter().enumerate() {
-            if !(0.0..=MAX_TOTAL_AMOUNT).contains(&amount) {
-                return Err(ClosedLoopError::InvalidAmount { index });
-            }
-        }
+        Self::validate_amounts(amounts)?;
         let total = amounts[0] + amounts[1];
         if total > MAX_TOTAL_AMOUNT {
             return Err(ClosedLoopError::InvalidTotal);
         }
         Ok(Self { amounts, total })
+    }
+
+    pub(crate) const fn checkpoint_parts(self) -> ([f64; 2], f64) {
+        (self.amounts, self.total)
+    }
+
+    pub(crate) fn from_checkpoint_parts(
+        amounts: [f64; 2],
+        total: f64,
+    ) -> Result<Self, ClosedLoopError> {
+        Self::validate_amounts(amounts)?;
+        if !(0.0..=MAX_TOTAL_AMOUNT).contains(&total)
+            || amounts.into_iter().any(|amount| amount > total)
+        {
+            return Err(ClosedLoopError::InvalidTotal);
+        }
+
+        // Positive IEEE-754 encodings order by magnitude. Treat the two
+        // signs of zero alike only for this check, not for stored bits.
+        let magnitude = |value: f64| if value == 0.0 { 0 } else { value.to_bits() };
+        let sum = amounts[0] + amounts[1];
+        if magnitude(sum).abs_diff(magnitude(total)) > 1 {
+            return Err(ClosedLoopError::InvalidTotal);
+        }
+        Ok(Self { amounts, total })
+    }
+
+    fn validate_amounts(amounts: [f64; 2]) -> Result<(), ClosedLoopError> {
+        for (index, &amount) in amounts.iter().enumerate() {
+            if !(0.0..=MAX_TOTAL_AMOUNT).contains(&amount) {
+                return Err(ClosedLoopError::InvalidAmount { index });
+            }
+        }
+        Ok(())
     }
 
     /// Amounts A and B, in arbitrary units.

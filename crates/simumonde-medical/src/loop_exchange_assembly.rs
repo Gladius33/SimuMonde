@@ -68,6 +68,22 @@ impl LoopExchangeAssembly {
         }
     }
 
+    pub(crate) const fn checkpoint_parts(&self) -> (ClosedLoop, ExchangeStores, ElapsedMs) {
+        (self.liquid, self.tracers, self.elapsed)
+    }
+
+    pub(crate) const fn from_checkpoint_parts(
+        liquid: ClosedLoop,
+        tracers: ExchangeStores,
+        elapsed: ElapsedMs,
+    ) -> Self {
+        Self {
+            liquid,
+            tracers,
+            elapsed,
+        }
+    }
+
     pub const fn elapsed_ms(&self) -> u64 {
         self.elapsed.as_millis()
     }

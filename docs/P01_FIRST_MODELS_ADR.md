@@ -92,3 +92,13 @@ chaque branche. Le temps et les deux états ne publient qu'après
 validation de toute la chaîne. C'est une approximation séquentielle à
 volumes figés pour l'échange ; elle ne prétend pas intégrer deux lois
 couplées en temps continu ni établir une anatomie humaine.
+
+Pour rejouer les commandes maintenues dans ce démonstrateur :
+`simumonde-medical named-exchange-run` exécute la trace complète,
+`simumonde-medical named-exchange-save 1 checkpoint.bin` publie un
+nouveau fichier après le premier pas, et
+`simumonde-medical named-exchange-resume checkpoint.bin` affiche le
+reste dans un nouveau processus. Le point 2 se teste de la même façon.
+Le fichier n'est ni remplacé ni modifié par la reprise. La validation
+compare les octets à ceux du préfixe calculé de la même fixture : ni
+authentification, ni garantie interversion, ni données médicales.

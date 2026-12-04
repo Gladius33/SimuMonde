@@ -83,6 +83,8 @@ pub mod authored_runner;
 pub mod feedback_fixture;
 /// Typed output projection of committed synthetic model observations.
 pub mod synthetic_observation;
+/// Bounded uniform sampling of the latest available observations.
+pub mod synthetic_sampling;
 /// Bounded proportional correction for a fictional test compartment.
 pub mod synthetic_feedback;
 /// Numerical comparison of aligned fictional compartment traces.

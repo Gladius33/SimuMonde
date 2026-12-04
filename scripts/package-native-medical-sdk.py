@@ -35,6 +35,8 @@ SOURCE_FILES = (
     "authored_adjustment_audit.rs",
     "authored_adjustment_fixture.rs",
     "authored_checkpoint.rs",
+    "authored_inert_refinement.rs",
+    "authored_inert_subdivision.rs",
     "authored_observe.rs",
     "authored_program.rs",
     "authored_restart.rs",

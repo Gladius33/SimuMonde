@@ -194,6 +194,7 @@ pub struct ProviderCapabilities {
     pub conditioned_program: bool,
     pub conditioned_control_audit: bool,
     pub warm_plan: bool,
+    pub conditioned_warm_session: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -503,6 +504,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     conditioned_program: true,
     conditioned_control_audit: true,
     warm_plan: true,
+    conditioned_warm_session: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -620,6 +622,9 @@ impl Pulse440 {
             self.capabilities(),
         )?;
         if let Some(condition) = condition {
+            if !self.capabilities().conditioned_warm_session {
+                return Err(SimulationError::UnsupportedWarmPlan);
+            }
             conditions::BaselineRequest {
                 profile,
                 condition: Some(condition),
@@ -889,6 +894,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     conditioned_program: false,
     conditioned_control_audit: false,
     warm_plan: false,
+    conditioned_warm_session: false,
 };
 
 pub struct BioGears820 {
@@ -1582,6 +1588,7 @@ mod tests {
             conditioned_program: false,
             conditioned_control_audit: false,
             warm_plan: false,
+            conditioned_warm_session: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

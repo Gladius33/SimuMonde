@@ -663,3 +663,24 @@ RUST_PROBE` on GNU/Linux to verify a genuine local lease: compare three
 acknowledged observations to the native program, simulate a lost
 acknowledgment, attempt a stale retry, close explicitly, and test expiry
 of a second idle lease.
+
+For a declared starting model, the Pulse warm-session profile may instead
+start with `simumonde-synthetic-conditioned-warm-session-v1`, followed by
+the same fictional profile row and a
+`condition<TAB>MODEL_ID<TAB>MODEL_PARAMETER` row. No condition is
+inferred from profile attributes. A matching rebuilt native probe must
+acknowledge the exact condition and parameter before the lease becomes
+usable. The additional `initial-condition` record contains the explicit
+model identity, dimensionless model parameter, modeled hemoglobin mass
+in grams, and modeled hematocrit fraction. The live worker remains the
+single state owner as later controls arrive.
+
+These starting observations are local synthetic computations tagged with
+native provenance, not clinical measurements, diagnosis, disease
+progression or therapeutic effects.
+
+Use `python3 verify-conditioned-warm-http.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE` on GNU/Linux to check two initial model
+observations and three live acknowledgments against separate real Pulse
+executions. The fixture is fictional and the API refuses undeclared
+conditions before opening a native worker.

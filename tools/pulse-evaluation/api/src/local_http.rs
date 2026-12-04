@@ -3,7 +3,7 @@
 use crate::{RequestPlan, describe, native_info_body};
 use simumonde_pulse_api_probe::{
     Pulse440,
-    scenario::{MAX_SCENARIO_BYTES, warm_session_profile},
+    scenario::{MAX_SCENARIO_BYTES, warm_session_open},
     warm::WarmStep,
     warm_owner::{OwnerError, WarmCursor, WarmOwner, WarmStatus},
 };
@@ -224,6 +224,17 @@ fn labeled_status(label: &str, status: &WarmStatus) -> String {
         status.accepted_steps,
         status.native_clock_seconds
     );
+    if let Some(initial) = status.initial_observation {
+        writeln!(
+            body,
+            "initial-condition\t{}\t{}\t{}\t{}",
+            initial.condition.kind.id(),
+            initial.condition.model_parameter,
+            initial.modeled_hemoglobin_mass_g,
+            initial.modeled_hematocrit_fraction,
+        )
+        .expect("writing to String is infallible");
+    }
     if let Some(row) = status.last_observation {
         writeln!(
             body,
@@ -421,10 +432,23 @@ fn dispatch(
                 if warm.status().is_some() {
                     return Err(WARM_ACTIVE);
                 }
-                let profile = warm_session_profile(&request.body).map_err(|_| WARM_INPUT)?;
+                let input = warm_session_open(&request.body).map_err(|_| WARM_INPUT)?;
+                if let Some(condition) = input.condition {
+                    simumonde_pulse_api_probe::conditions::BaselineRequest {
+                        profile: input.profile,
+                        condition: Some(condition),
+                        duration_ms: 100,
+                    }
+                    .validate(chosen.plan.caps)
+                    .map_err(|_| WARM_INPUT)?;
+                }
                 let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
                     .map_err(|_| response_problem("native-failure"))?;
-                let result = warm.open(&provider, profile).map_err(owner_problem)?;
+                let result = match input.condition {
+                    Some(condition) => warm.open_conditioned(&provider, input.profile, condition),
+                    None => warm.open(&provider, input.profile),
+                }
+                .map_err(owner_problem)?;
                 return Ok(labeled_status("simumonde-api-warm-ready-v1", &result));
             }
             Operation::WarmStep => {

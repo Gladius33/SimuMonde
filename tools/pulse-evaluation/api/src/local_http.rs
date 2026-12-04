@@ -142,6 +142,7 @@ enum Operation {
 #[derive(Clone, Copy)]
 enum Route {
     Catalog,
+    Independent,
     Provider {
         provider: Option<&'static str>,
         operation: Operation,
@@ -152,10 +153,11 @@ impl Route {
     fn body_required(self) -> bool {
         matches!(
             self,
-            Self::Provider {
-                operation: Operation::Check | Operation::Run,
-                ..
-            }
+            Self::Independent
+                | Self::Provider {
+                    operation: Operation::Check | Operation::Run,
+                    ..
+                }
         )
     }
 }
@@ -179,6 +181,40 @@ fn response_problem(code: &'static str) -> Problem {
 }
 
 fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String, Problem> {
+    if matches!(request.route, Route::Independent) {
+        let [first, second] = providers else {
+            return Err(Problem(409, "Conflict", "two-providers-required"));
+        };
+        let configs = [first, second];
+        // Entrances with incompatible declarations do no native work, not even
+        // on the first provider. Do not emit results until both runs finish.
+        for configured in configs {
+            configured
+                .plan
+                .respond(None, &request.body)
+                .map_err(response_problem)?;
+        }
+        let paths = [
+            first.native.ok_or(DISABLED)?,
+            second.native.ok_or(DISABLED)?,
+        ];
+        let mut body = String::from("simumonde-independent-local-http-v1\t2\tnot-combined\n");
+        for (configured, path) in configs.into_iter().zip(paths) {
+            let output = configured
+                .plan
+                .respond(Some(path), &request.body)
+                .map_err(response_problem)?;
+            writeln!(
+                body,
+                "provider\t{}\t{}",
+                configured.plan.caps.provider,
+                output.len()
+            )
+            .expect("writing to String is infallible");
+            body.push_str(&output);
+        }
+        return Ok(body);
+    }
     let Route::Provider {
         provider,
         operation,
@@ -234,6 +270,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     let rest = path.strip_prefix("/v1/synthetic/").ok_or(ROUTE)?;
     if method == "GET" && rest == "providers" {
         return Ok(Route::Catalog);
+    }
+    if method == "POST" && rest == "independent/run" {
+        return Ok(Route::Independent);
     }
     let (provider, suffix) = match rest.split_once('/') {
         Some(("pulse-4.4.0", suffix)) => (Some("pulse-4.4.0"), suffix),

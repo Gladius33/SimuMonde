@@ -490,27 +490,6 @@ fn main() -> Result<(), String> {
         let document = ConditionScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
         let request = document.request();
         let pulse = configure(false, pulse_bin, pulse_data)?;
-        if let [mode, path, provider] = a.as_slice()
-            && mode == "validate-conditioned-scenario"
-        {
-            let bytes = read_scenario(path)?;
-            let document = ConditionedScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
-            let caps = match provider.as_str() {
-                "pulse-4.4.0" => Pulse440::declared_capabilities(),
-                "biogears-8.2.0" => BioGears820::declared_capabilities(),
-                _ => return Err("unavailable provider capability contract".into()),
-            };
-            document
-                .request()
-                .map_err(|e| format!("{e:?}"))?
-                .validate(caps)
-                .map_err(|e| format!("{e:?}"))?;
-            println!(
-                "simumonde-conditioned-scenario-check-v1\t{}\tcontract-only\tnative-installation-unchecked\tnot-executed",
-                caps.provider
-            );
-            return Ok(());
-        }
         let biogears = configure(true, bg_bin, bg_work)?;
         request
             .validate(pulse.capabilities())
@@ -525,6 +504,33 @@ fn main() -> Result<(), String> {
                 .map_err(|e| format!("{e:?}"))?;
         println!("{}", condition_record(&p, request, first));
         println!("{}", condition_record(&b, request, second));
+        return Ok(());
+    }
+    if let [mode, path, provider] = a.as_slice()
+        && mode == "validate-conditioned-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let document = ConditionedScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let caps = match provider.as_str() {
+            "pulse-4.4.0" => Pulse440::declared_capabilities(),
+            "biogears-8.2.0" => BioGears820::declared_capabilities(),
+            _ => return Err("unavailable provider capability contract".into()),
+        };
+        let request = document.request().map_err(|e| format!("{e:?}"))?;
+        request.validate(caps).map_err(|e| format!("{e:?}"))?;
+        println!(
+            "simumonde-conditioned-scenario-check-v1\t{}\tcontract-only\tnative-installation-unchecked\tnot-executed",
+            caps.provider
+        );
+        let grid = request.program.samples();
+        println!(
+            "plan\t{}\t{}\t{}\t{}\t{}",
+            request.initial_condition.kind.id(),
+            request.program.channel(),
+            request.program.changes().len(),
+            grid.offsets_ms().len(),
+            grid.horizon_ms()
+        );
         return Ok(());
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");

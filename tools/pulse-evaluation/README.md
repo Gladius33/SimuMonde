@@ -374,3 +374,9 @@ sample	10000
 aucune simulation. Cette vérification déclarative refuse notamment
 un fournisseur qui possède une condition initiale, mais pas le
 contrat permettant de la composer avec le contrôle programmé.
+
+La validation seule affiche le plan déclaré (condition, contrôle,
+nombre de changements et d’échantillons, horizon en ms), sans
+observations inventées. `verify-conditioned-file.py` vérifie
+l’accord de la requête fichier avec la requête équivalente par
+arguments et le refus préalable des fournisseurs incompatibles.

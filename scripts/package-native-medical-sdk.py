@@ -49,6 +49,7 @@ SOURCE_FILES = (
     "scenario_restart.rs",
     "subject.rs",
     "synthetic_feedback.rs",
+    "synthetic_feedback_score.rs",
     "transfer_audit.rs",
     "units.rs",
     "ventilation_demo.rs",

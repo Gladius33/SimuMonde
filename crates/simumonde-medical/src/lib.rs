@@ -79,6 +79,8 @@ pub mod authored_program;
 pub mod authored_restart;
 /// Bounded proportional correction for a fictional test compartment.
 pub mod synthetic_feedback;
+/// Numerical comparison of aligned fictional compartment traces.
+pub mod synthetic_feedback_score;
 /// Run bounded authored boundary drives over the real passive models.
 pub mod authored_runner;
 /// Analytic reference and quantization budget for a fixed synthetic transfer.

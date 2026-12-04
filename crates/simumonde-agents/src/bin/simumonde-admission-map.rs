@@ -9,13 +9,14 @@ use simumonde_agents::{
     },
     occupancy::{CapacityChange, Rectangle},
 };
+use simumonde_core::command_checkpoint::TypedRecoveryFile;
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -42,6 +43,32 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
     let (map, outcome) = match args {
         [help] if help == "--help" || help == "-h" => {
             return writeln!(output, "{USAGE}").map_err(debug);
+        }
+        [operation, file, stage] if operation == "recovery-check" => {
+            let inspection =
+                AdmissionMap::inspect_recovery(Path::new(file), Path::new(stage)).map_err(debug)?;
+            return writeln!(
+                output,
+                "scope\tneutral-admission-map-recovery\ncommitted\t{}\nstaging\t{}",
+                recovery_kind(inspection.committed),
+                recovery_kind(inspection.staging)
+            )
+            .map_err(debug);
+        }
+        [operation, file, destination] if operation == "backup" => {
+            AdmissionMap::backup(Path::new(file), Path::new(destination)).map_err(debug)?;
+            return writeln!(output, "scope\tneutral-admission-map-backup\ncopied\t1")
+                .map_err(debug);
+        }
+        [operation, left, right] if operation == "compare" => {
+            let exact = AdmissionMap::exact_publications_match(Path::new(left), Path::new(right))
+                .map_err(debug)?;
+            return writeln!(
+                output,
+                "scope\tneutral-admission-map-compare\nexact\t{}",
+                u8::from(exact)
+            )
+            .map_err(debug);
         }
         [operation, file] if operation == "seed" => {
             let map = AdmissionMap::from_snapshot(&read_projection(input)?).map_err(debug)?;
@@ -217,6 +244,18 @@ fn describe(out: &mut impl Write, map: &AdmissionMap, outcome: Outcome) -> io::R
         writeln!(out, "resident\t{slot}\t{x}\t{y}")?;
     }
     Ok(())
+}
+
+fn recovery_kind(status: TypedRecoveryFile) -> &'static str {
+    match status {
+        TypedRecoveryFile::ValidState => "valid-state",
+        TypedRecoveryFile::RejectedState => "rejected-state",
+        TypedRecoveryFile::UnsupportedV1 => "unsupported-v1",
+        TypedRecoveryFile::Missing => "missing",
+        TypedRecoveryFile::InvalidEnvelope => "invalid-envelope",
+        TypedRecoveryFile::NotRegularFile => "not-regular",
+        TypedRecoveryFile::Unreadable => "unreadable",
+    }
 }
 
 fn next<T: FromStr>(row: &mut std::str::Split<'_, char>) -> Result<T, String> {

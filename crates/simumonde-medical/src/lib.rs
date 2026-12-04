@@ -67,3 +67,6 @@ pub mod passive_transfer;
 
 /// Fictional scenario with calculated transfers linked to both mechanics.
 pub mod calculated_scenario;
+
+/// Timing for fixed-count isolated and assembled fictional workloads.
+pub mod passive_bench;

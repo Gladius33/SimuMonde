@@ -3,7 +3,7 @@ use crate::command_checkpoint::{
     CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection, backup_validated,
     inspect_validated_recovery, read_published_v2, save,
 };
-use crate::command_receipts::CommandReceipts;
+use crate::command_receipts::{CommandDigest, CommandReceipts, ReceiptError};
 use crate::command_transaction::{CommandError, CommandOutcome};
 use crate::scheduler::{Config, Counters, Error, Scheduler, SchedulerSnapshot};
 use std::collections::BTreeMap;
@@ -36,6 +36,23 @@ pub struct ClockComparison {
     pub conflicting_receipts: usize,
     pub left_only_receipts: usize,
     pub right_only_receipts: usize,
+}
+
+/// Result of a read-only query against the retained command history.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ClockReceiptCheck {
+    Matched {
+        ticks: u32,
+    },
+    Conflict,
+    /// Absence cannot distinguish a never-applied command from an evicted one.
+    UnknownOrEvicted,
+}
+
+#[derive(Debug)]
+pub enum ClockReceiptCheckError {
+    Clock(ClockError),
+    Receipt(ReceiptError),
 }
 
 pub struct PersistentClock(CommandSession);
@@ -134,6 +151,33 @@ impl PersistentClock {
         Ok(self.status()?.counters)
     }
 
+    /// Look up the historical result of an exact clock command in a single
+    /// validated read of the operator-selected published V2 file. No command
+    /// is submitted; neither clock state nor receipt order is modified.
+    pub fn check_receipt(
+        path: &Path,
+        key: &str,
+        elapsed_ms: f64,
+        paused: bool,
+    ) -> Result<ClockReceiptCheck, ClockReceiptCheckError> {
+        use ClockReceiptCheckError as Failure;
+        let (_, digest) = interval_request(elapsed_ms, paused).map_err(Failure::Clock)?;
+        let (_, checkpoint) =
+            read_published_v2(path).map_err(|error| Failure::Clock(error.into()))?;
+        validate_backup_clock(&checkpoint).map_err(Failure::Clock)?;
+        match checkpoint.receipts.lookup(key, digest) {
+            Ok(Some(bytes)) => {
+                let ticks = <[u8; 4]>::try_from(bytes.as_slice())
+                    .map(u32::from_le_bytes)
+                    .map_err(|_| Failure::Clock(ClockError::InvalidState))?;
+                Ok(ClockReceiptCheck::Matched { ticks })
+            }
+            Ok(None) => Ok(ClockReceiptCheck::UnknownOrEvicted),
+            Err(ReceiptError::ConflictingPayload) => Ok(ClockReceiptCheck::Conflict),
+            Err(error) => Err(Failure::Receipt(error)),
+        }
+    }
+
     /// Advance the scheduling model by a caller-supplied duration only, not
     /// OS time. No simulation-world ticks are performed by this clock alone.
     /// The fixed command namespace plus binary duration form an injective
@@ -164,17 +208,8 @@ impl PersistentClock {
         elapsed_ms: f64,
         paused: bool,
     ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
-        if !elapsed_ms.is_finite() || elapsed_ms < 0.0 {
-            return Err(CommandError::Apply(ClockError::Scheduler(
-                Error::InvalidTimestamp,
-            )));
-        }
-        let elapsed_ms = if elapsed_ms == 0.0 { 0.0 } else { elapsed_ms };
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(MAGIC);
-        digest[8..16].copy_from_slice(&elapsed_ms.to_le_bytes());
-        // Original advance receipts used zero for all remaining bytes.
-        digest[16] = u8::from(paused);
+        let (elapsed_ms, digest) =
+            interval_request(elapsed_ms, paused).map_err(CommandError::Apply)?;
         let reply = self.0.submit(key, digest, |state| {
             let mut clock = decode(state)?;
             let ticks = if paused {
@@ -204,6 +239,19 @@ impl PersistentClock {
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(decode_result(bytes)?)),
         }
     }
+}
+
+fn interval_request(elapsed_ms: f64, paused: bool) -> Result<(f64, CommandDigest), ClockError> {
+    if !elapsed_ms.is_finite() || elapsed_ms < 0.0 {
+        return Err(ClockError::Scheduler(Error::InvalidTimestamp));
+    }
+    let elapsed_ms = if elapsed_ms == 0.0 { 0.0 } else { elapsed_ms };
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(MAGIC);
+    digest[8..16].copy_from_slice(&elapsed_ms.to_le_bytes());
+    // Original advance receipts used zero for all remaining bytes.
+    digest[16] = u8::from(paused);
+    Ok((elapsed_ms, digest))
 }
 
 fn validate_backup_clock(checkpoint: &CommandCheckpoint) -> Result<SchedulerSnapshot, ClockError> {

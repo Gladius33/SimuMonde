@@ -74,3 +74,13 @@ can reuse its key in the new phase. A fresh process resumes to tick 4 with
 250 ms remaining, then an exact retry returns the new receipt without a
 write. Source, migrated and resumed checkpoint digests are compared between
 the source-tree build and the extracted-SDK build.
+
+The external consumer also exercises two stopped-writer operations with its
+declared phase, schemas and processors. `clock-recovery COMMITTED STAGE`
+observes the typed states and retained clock receipts in one explicitly
+named stage and the committed file. It never writes either or promotes a
+complete stage, even when the committed path is missing.
+`clock-backup SOURCE DESTINATION` makes a new exact verified copy of the
+committed profile, including debt and old receipts, without replacing an
+existing destination. This is not a lineage, concurrent writer, or
+power-loss guarantee.

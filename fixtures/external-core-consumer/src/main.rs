@@ -84,15 +84,23 @@ fn receipted(action: &str, path: &Path) -> Result<(), String> {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.first().is_some_and(|action| action == "clock-upgrade") {
-        let [_, source, destination] = args.as_slice() else {
-            return Err("Usage: external-signal-demo clock-upgrade SOURCE DESTINATION".into());
+    if let Some(action @ ("clock-upgrade" | "clock-backup" | "clock-recovery")) =
+        args.first().and_then(|action| action.to_str())
+    {
+        let [_, first, second] = args.as_slice() else {
+            return Err(format!("Usage: external-signal-demo {action} FIRST SECOND"));
         };
-        return clocked::upgrade(Path::new(source), Path::new(destination));
+        let (first, second) = (Path::new(first), Path::new(second));
+        return match action {
+            "clock-upgrade" => clocked::upgrade(first, second),
+            "clock-backup" => clocked::backup(first, second),
+            "clock-recovery" => clocked::recover(first, second),
+            _ => unreachable!("matched two-path clocked operation"),
+        };
     }
     let [action, file] = args.as_slice() else {
         return Err(
-            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,advance,pause,resume,all,wide-status,wide-resume,wide-old-command} FILE | clock-upgrade SOURCE DESTINATION".into(),
+            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,advance,pause,resume,all,wide-status,wide-resume,wide-old-command} FILE | clock-{upgrade,backup} SOURCE DESTINATION | clock-recovery COMMITTED STAGE".into(),
         );
     };
     let path = Path::new(file);

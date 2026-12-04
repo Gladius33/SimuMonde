@@ -1,0 +1,150 @@
+use simumonde_core::{
+    command_checkpoint::{CommandSession, read_published_v2},
+    command_transaction::CommandOutcome,
+    extension_checkpoint::{
+        ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
+        ClockedExtensionReceipt, ExtensionProcessor, ExtensionSchema, ExtensionSection,
+        ExtensionSpec,
+    },
+    scheduler::Config,
+};
+use std::path::PathBuf;
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+const PHASE: u32 = 8;
+const SCHEMA: ExtensionSchema = ExtensionSchema {
+    namespace: "neutral.byte",
+    version: 1,
+};
+const SPECS: [ExtensionSpec; 1] = [ExtensionSpec {
+    schema: SCHEMA,
+    max_payload: 1,
+    validate: |bytes| bytes.len() == 1,
+}];
+const PROCESSORS: [ExtensionProcessor<()>; 1] = [ExtensionProcessor {
+    schema: SCHEMA,
+    process: |view, output| {
+        output
+            .extend(&[view.get(SCHEMA).ok_or(())?[0] + 1])
+            .map_err(|_| ())
+    },
+}];
+const REQUEST: ClockedExtensionCommand<'static> = ClockedExtensionCommand {
+    key: "neutral-backup-key-0001",
+    phase_id: PHASE,
+    expected_revision: 0,
+    elapsed_ms: 650.0,
+    paused: false,
+};
+const RECEIPT: ClockedExtensionReceipt = ClockedExtensionReceipt {
+    revision: 1,
+    clock_ticks: 4,
+    batch: 4,
+};
+
+struct Scratch(PathBuf);
+impl Scratch {
+    fn new() -> Self {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir =
+            std::env::temp_dir().join(format!("neutral-backup-{}-{nonce}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        Self(dir)
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+#[ignore = "subprocess entry point"]
+fn reopen_backup_in_independent_process() {
+    let path = PathBuf::from(std::env::var_os("SIMUMONDE_CLOCKED_BACKUP_CHILD").unwrap());
+    let mut copy = ClockedExtensionCheckpoint::open(&path, &SPECS, PHASE, &PROCESSORS).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    assert_eq!(copy.revision(), 1);
+    assert_eq!(copy.clock_status().unwrap().counters.debt_ms, 250.0);
+    assert_eq!(copy.get(SCHEMA), Some(&[7][..]));
+    assert_eq!(
+        copy.submit(REQUEST).unwrap(),
+        CommandOutcome::Replayed(RECEIPT)
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+}
+
+#[test]
+fn exact_validated_backup_reopens_with_debt_and_replays_without_clobbering() {
+    let dir = Scratch::new();
+    let live = dir.0.join("live");
+    let backup = dir.0.join("backup");
+    let wrong = dir.0.join("wrong-profile");
+    let bad = dir.0.join("bad-history");
+    let unused = dir.0.join("unused");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    assert_eq!(
+        owner.submit(REQUEST).unwrap(),
+        CommandOutcome::Applied(RECEIPT)
+    );
+    let (bytes, record) = read_published_v2(&live).unwrap();
+    ClockedExtensionCheckpoint::create(
+        &wrong,
+        &SPECS,
+        &seed,
+        PHASE + 1,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    CommandSession::create(&bad, record.state).unwrap();
+    assert!(matches!(
+        ClockedExtensionCheckpoint::backup(&wrong, &unused, &SPECS, PHASE, &PROCESSORS),
+        Err(ClockedExtensionError::WrongPhase)
+    ));
+    assert!(matches!(
+        ClockedExtensionCheckpoint::backup(&bad, &unused, &SPECS, PHASE, &PROCESSORS),
+        Err(ClockedExtensionError::InvalidReceipt)
+    ));
+    assert!(!unused.exists());
+    ClockedExtensionCheckpoint::backup(&live, &backup, &SPECS, PHASE, &PROCESSORS).unwrap();
+    assert_eq!(std::fs::read(&backup).unwrap(), bytes);
+    std::fs::write(&unused, b"preserve me").unwrap();
+    assert!(
+        ClockedExtensionCheckpoint::backup(&live, &unused, &SPECS, PHASE, &PROCESSORS).is_err()
+    );
+    assert_eq!(std::fs::read(&unused).unwrap(), b"preserve me");
+    let child = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--ignored",
+            "--exact",
+            "reopen_backup_in_independent_process",
+        ])
+        .env("SIMUMONDE_CLOCKED_BACKUP_CHILD", &backup)
+        .output()
+        .unwrap();
+    assert!(
+        child.status.success(),
+        "{}",
+        String::from_utf8_lossy(&child.stdout)
+    );
+    assert!(String::from_utf8_lossy(&child.stdout).contains("1 passed"));
+    assert_eq!(std::fs::read(&live).unwrap(), bytes);
+    assert_eq!(std::fs::read(&backup).unwrap(), bytes);
+}

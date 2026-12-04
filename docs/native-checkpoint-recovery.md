@@ -41,6 +41,19 @@ promote any candidate, scan files, or change which path is authoritative.
 Use private, quiescent directories; this is not a concurrent inspection
 or power-loss guarantee.
 
+## Check a receipt without retrying the command
+
+```sh
+simumonde-clock receipt-check clock.chk advance command-receipt-01 300
+```
+
+With the writer stopped, query the exact prior mode (`advance` or `pause`),
+key, and duration against the published V2 clock. `matched` returns the
+historical command's batch size, not the current tick counter. `conflict`
+means that a retained key identifies a different mode or duration.
+`unknown-or-evicted` is not proof that the command was never applied.
+This command never retries, writes, or opens a staging file as authority.
+
 ## Export the committed V2 clock
 
 ```sh

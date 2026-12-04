@@ -1,5 +1,6 @@
 use crate::{SEED, SPECS, accumulator, signal};
 use simumonde_core::{
+    command_checkpoint::TypedRecoveryFile,
     command_transaction::CommandOutcome,
     extension_checkpoint::{
         ClockedExtensionCheckpoint, ClockedExtensionCommand, ExtensionConverter, ExtensionDraft,
@@ -110,6 +111,36 @@ const APPROVALS: [ExtensionConverter<&'static str>; 1] = [ExtensionConverter {
             .map_err(|_| "wide output")
     },
 }];
+
+pub(super) fn recover(committed: &Path, staging: &Path) -> Result<(), String> {
+    fn status(value: TypedRecoveryFile) -> &'static str {
+        match value {
+            TypedRecoveryFile::ValidState => "valid-clocked-profile",
+            TypedRecoveryFile::RejectedState => "incompatible-clocked-profile",
+            TypedRecoveryFile::UnsupportedV1 => "unsupported-v1-envelope",
+            TypedRecoveryFile::Missing => "missing",
+            TypedRecoveryFile::InvalidEnvelope => "invalid-envelope",
+            TypedRecoveryFile::NotRegularFile => "not-regular-file",
+            TypedRecoveryFile::Unreadable => "unreadable",
+        }
+    }
+
+    let report = Owner::inspect_recovery(committed, staging, &SPECS, PHASE, &PROCESSORS)
+        .map_err(|error| format!("{error:?}"))?;
+    println!(
+        r#"{{"committed":"{}","staging":"{}","authority":"committed-path-only"}}"#,
+        status(report.committed),
+        status(report.staging)
+    );
+    Ok(())
+}
+
+pub(super) fn backup(source: &Path, destination: &Path) -> Result<(), String> {
+    Owner::backup(source, destination, &SPECS, PHASE, &PROCESSORS)
+        .map_err(|error| format!("{error:?}"))?;
+    println!(r#"{{"backed_up":true}}"#);
+    Ok(())
+}
 
 pub(super) fn upgrade(source: &Path, destination: &Path) -> Result<(), String> {
     let old =

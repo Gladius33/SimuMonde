@@ -3,7 +3,7 @@ use simumonde_core::command_checkpoint::{RecoveryFile, TypedRecoveryFile, inspec
 use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
-use simumonde_core::scheduler_checkpoint::PersistentClock;
+use simumonde_core::scheduler_checkpoint::{ClockReceiptCheck, PersistentClock};
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -12,7 +12,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -102,6 +102,28 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 typed_recovery_status(inspection.committed),
                 typed_recovery_status(inspection.staging),
             ))
+        }
+        [command, path, mode, key, elapsed] if command == "receipt-check" => {
+            let paused = match mode.to_str() {
+                Some("advance") => false,
+                Some("pause") => true,
+                _ => return Err("receipt mode must be advance or pause".to_owned()),
+            };
+            let key = key.to_str().ok_or("receipt key must be ASCII")?;
+            let elapsed = parse_elapsed(elapsed.to_str().unwrap_or_default())?;
+            let check = PersistentClock::check_receipt(Path::new(path), key, elapsed, paused)
+                .map_err(|error| format!("cannot check clock receipt: {error:?}"))?;
+            Ok(match check {
+                ClockReceiptCheck::Matched { ticks } => {
+                    format!(r#"{{"scope":"clock-receipt-v2","outcome":"matched","ticks":{ticks}}}"#)
+                }
+                ClockReceiptCheck::Conflict => {
+                    r#"{"scope":"clock-receipt-v2","outcome":"conflict"}"#.to_owned()
+                }
+                ClockReceiptCheck::UnknownOrEvicted => {
+                    r#"{"scope":"clock-receipt-v2","outcome":"unknown-or-evicted"}"#.to_owned()
+                }
+            })
         }
         [command, path, key, elapsed] if command == "advance" => {
             let key = key.to_str().ok_or("receipt key must be ASCII")?;

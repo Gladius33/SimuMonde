@@ -6,7 +6,7 @@ use crate::{
     comparison::{ComparisonError, ConditionedComparison},
     scenario::{
         ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES,
-        ObservationScenario, Scenario, ScenarioError,
+        ObservationScenario, Scenario, ScenarioError, WarmScenario,
     },
     validate,
     witness_request::{WitnessRequest, WitnessRequestError},
@@ -20,6 +20,7 @@ pub enum ScenarioDocument<'a> {
     ControlAudit(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
     Witness(WitnessRequest<'a>),
+    Warm(WarmScenario),
 }
 
 #[derive(Debug)]
@@ -71,6 +72,7 @@ impl<'a> ScenarioDocument<'a> {
             b"simumonde-synthetic-conditioned-witness-request-v1" => {
                 WitnessRequest::parse(bytes).map(Self::Witness)
             }
+            b"simumonde-synthetic-warm-plan-v1" => WarmScenario::parse(bytes).map(Self::Warm),
             _ => Err(ScenarioError::BadSchema),
         }
     }
@@ -116,6 +118,10 @@ impl<'a> ScenarioDocument<'a> {
                 WitnessRequestError::Native(e) => RequestError::Unsupported(e),
                 WitnessRequestError::Witness(e) => RequestError::Witness(e),
             })?,
+            Self::Warm(p) => {
+                p.plan().validate(caps).map_err(RequestError::Unsupported)?;
+                "warm-plan"
+            }
         };
         Ok(kind)
     }

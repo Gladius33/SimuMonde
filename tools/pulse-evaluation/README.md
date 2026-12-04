@@ -380,3 +380,12 @@ nombre de changements et d’échantillons, horizon en ms), sans
 observations inventées. `verify-conditioned-file.py` vérifie
 l’accord de la requête fichier avec la requête équivalente par
 arguments et le refus préalable des fournisseurs incompatibles.
+
+`capture-conditioned-witness BINAIRE_NATIF DOSSIER_LOCAL REQUETE.tsv N`
+calcule et émet un préfixe d’observations (zéro inclus) lié aux bits
+de la condition initiale, au programme complet et à l’identité
+native. Puis `recompute-conditioned-scenario BINAIRE_NATIF
+DOSSIER_LOCAL REQUETE.tsv TEMOIN.tsv` refait le calcul depuis
+le profil d’origine. Il ne rend la suite qu’après accord bit à bit
+du préfixe et refuse tout changement de paramètre ou de calendrier.
+Il ne s’agit pas de restauration d’un état sauvegardé.

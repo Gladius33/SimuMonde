@@ -68,3 +68,21 @@ Pour une source historique v3 approuvée, le
 produit ce checkpoint à partir de deux rectangles de la variante base.
 Il ne s'agit pas d'une migration générale : l'audit exige des preuves
 du journal et n'abandonne pas silencieusement les files hors périmètre.
+
+## Contrôler et copier sans changer l'autorité
+
+- `recovery-check FILE STAGE` examine le checkpoint publié et un
+  fichier intermédiaire explicitement nommé dans le même dossier privé.
+  Il distingue état accepté, état étranger dans une enveloppe valide,
+  enveloppe incomplète ou fichier absent. Il ne recherche pas de candidat,
+  ne publie rien et ne promeut rien, même si le fichier publié manque.
+- `backup FILE DESTINATION` vérifie le type natif puis copie les octets
+  validés vers un nom neuf. La source n'est jamais réencodée ni avancée.
+- `compare LEFT RIGHT` valide les deux sources et signale l'égalité en
+  octets, sans déduire une provenance des empreintes ou du CRC.
+
+Le parcours d'acceptation crée un intermédiaire incomplet, un état
+complet sans publication et un état étranger mais correctement
+encapsulé. Il vérifie qu'aucun ne remplace la publication et qu'une
+copie évolue indépendamment après réouverture. Ce n'est pas une
+qualification de récupération après coupure de courant.

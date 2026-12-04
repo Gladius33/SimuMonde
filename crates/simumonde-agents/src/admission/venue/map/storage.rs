@@ -8,7 +8,7 @@ use crate::{
     occupancy::{CapacityChange, Rectangle},
 };
 use simumonde_core::{
-    command_checkpoint::{self, CommandSession},
+    command_checkpoint::{self, CommandCheckpoint, CommandSession, TypedRecoveryInspection},
     command_receipts::CommandReceipts,
 };
 use std::path::Path;
@@ -30,10 +30,38 @@ impl AdmissionMap {
 
     pub fn open_file(path: &Path) -> Result<Self, VenueFileError> {
         let (_, record) = command_checkpoint::read_published_v2(path)?;
-        if !record.receipts.is_empty() {
-            return Err(VenueFileError::ForeignReceipts);
-        }
-        decode(&record.state)
+        validated(&record)
+    }
+
+    /// Classify one explicit stage against the map schema without
+    /// selecting or writing anything, even when a stage looks valid.
+    pub fn inspect_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<TypedRecoveryInspection, VenueFileError> {
+        Ok(command_checkpoint::inspect_validated_recovery(
+            committed,
+            staging,
+            |record| validated(record).is_ok(),
+        )?)
+    }
+
+    /// Back up the exact typed-validated publication to an unused path.
+    /// No state is re-encoded and the source is never advanced.
+    pub fn backup(source: &Path, destination: &Path) -> Result<(), VenueFileError> {
+        command_checkpoint::backup_validated(source, destination, |record| {
+            validated(record).map(|_| ())
+        })
+    }
+
+    /// Check two ordinary published maps in a private, quiescent
+    /// directory and compare their exact verified file bytes.
+    pub fn exact_publications_match(left: &Path, right: &Path) -> Result<bool, VenueFileError> {
+        let (left, left_record) = command_checkpoint::read_published_v2(left)?;
+        validated(&left_record)?;
+        let (right, right_record) = command_checkpoint::read_published_v2(right)?;
+        validated(&right_record)?;
+        Ok(left == right)
     }
 
     /// The caller serializes operators in a private local directory. A
@@ -67,6 +95,13 @@ impl AdmissionMap {
     ) -> Result<(Self, Vec<(usize, u32)>), VenueFileError> {
         change(path, |map| map.expire_waits(now, ttl))
     }
+}
+
+fn validated(record: &CommandCheckpoint) -> Result<AdmissionMap, VenueFileError> {
+    if !record.receipts.is_empty() {
+        return Err(VenueFileError::ForeignReceipts);
+    }
+    decode(&record.state)
 }
 
 fn change<T>(

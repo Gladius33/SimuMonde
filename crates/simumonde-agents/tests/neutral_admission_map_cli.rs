@@ -143,3 +143,63 @@ fn archived_case_175_multivenue_index_and_expiry_match_across_processes() {
     assert!(!refused.status.success() && refused.stdout.is_empty());
     assert_eq!(fs::read(&bad).unwrap(), corrupt);
 }
+
+#[test]
+fn neutral_map_typed_recovery_and_backup_do_not_promote_or_clobber() {
+    let dir = Scratch::new();
+    let source = dir.0.join("source");
+    let other = dir.0.join("other");
+    let stage = dir.0.join(".simumonde-stage-171-0");
+    let missing = dir.0.join("missing");
+    let absent = dir.0.join(".simumonde-stage-172-0");
+    seed(&source, 1, "wait\t0\t1\t1\t1\nwait\t1\t2\t1\t1\n");
+    let raw = fs::read(&source).unwrap();
+
+    let check = |path: &Path, candidate: &Path| {
+        run("recovery-check", path, &[candidate.to_str().unwrap()], b"")
+    };
+    fs::write(&stage, &raw[..12]).unwrap();
+    assert!(
+        check(&source, &stage).ends_with("committed\tvalid-state\nstaging\tinvalid-envelope\n")
+    );
+    assert_eq!(fs::read(&stage).unwrap(), &raw[..12]);
+    fs::write(&stage, &raw).unwrap();
+    assert!(check(&missing, &stage).ends_with("committed\tmissing\nstaging\tvalid-state\n"));
+    assert!(!missing.exists());
+    assert_eq!(fs::read(&stage).unwrap(), raw);
+    assert!(check(&source, &absent).ends_with("committed\tvalid-state\nstaging\tmissing\n"));
+
+    simumonde_core::command_checkpoint::save(
+        &stage,
+        b"foreign payload in a valid CRC envelope",
+        &simumonde_core::command_receipts::CommandReceipts::default(),
+    )
+    .unwrap();
+    let foreign = fs::read(&stage).unwrap();
+    assert!(check(&source, &stage).ends_with("committed\tvalid-state\nstaging\trejected-state\n"));
+    assert_eq!(fs::read(&stage).unwrap(), foreign);
+    assert!(
+        !cli("backup", &stage, &[missing.to_str().unwrap()], b"")
+            .status
+            .success()
+    );
+    assert!(!missing.exists());
+    assert!(
+        !cli("recovery-check", &source, &[other.to_str().unwrap()], b"")
+            .status
+            .success()
+    );
+
+    let copied = run("backup", &source, &[other.to_str().unwrap()], b"");
+    assert!(copied.ends_with("copied\t1\n"));
+    assert_eq!(fs::read(&other).unwrap(), raw);
+    assert!(
+        !cli("backup", &source, &[other.to_str().unwrap()], b"")
+            .status
+            .success()
+    );
+    assert!(run("compare", &source, &[other.to_str().unwrap()], b"").ends_with("exact\t1\n"));
+    run("set-limit", &other, &["0", "0"], b"");
+    assert!(run("compare", &source, &[other.to_str().unwrap()], b"").ends_with("exact\t0\n"));
+    assert_eq!(fs::read(&source).unwrap(), raw);
+}

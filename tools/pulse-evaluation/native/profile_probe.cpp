@@ -87,9 +87,12 @@ ControlChange change(const std::string& raw) {
   return {offset_ms(clock.c_str(), true), number(value.c_str(), 0, 0.3)};
 }
 
+struct AppliedControl { unsigned offset; double level; double time; };
+
 int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
            const std::string& action, double strength,
-           const std::vector<ControlChange>& changes, std::string_view condition, double model_parameter) {
+           const std::vector<ControlChange>& changes, std::string_view condition,
+           double model_parameter, bool audit_program) {
   const auto baseline = observe(engine);
   const double dt = engine.GetTimeStep(TimeUnit::s);
   if (!std::isfinite(dt) || dt < 0.001 || dt > 1.0) return 8;
@@ -115,12 +118,21 @@ int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
   if (changes.empty() && !apply(engine, action, strength)) return 5;
   std::vector<std::array<double,3>> samples{baseline};
   samples.reserve(offsets.size()+1);
+  std::vector<AppliedControl> applied;
+  if (audit_program) applied.reserve(changes.size());
   unsigned completed = 0;
   std::size_t next_change = 0;
   for (std::size_t i = 0; i < offsets.size(); ++i) {
     while (completed < target_steps[i]) {
       if (next_change < change_steps.size() && change_steps[next_change] == completed) {
-        if (!apply(engine, action, changes[next_change].level)) return 5;
+        const auto& item = changes[next_change];
+        if (!apply(engine, action, item.level)) return 5;
+        if (audit_program) {
+          const auto time = engine.GetSimulationTime(TimeUnit::s);
+          if (!std::isfinite(time) || std::fabs((time-baseline[0])-item.offset/1000.0) > 1e-8)
+            return 6;
+          applied.push_back({item.offset, item.level, time});
+        }
         ++next_change;
       }
       if (!engine.AdvanceModelTime()) return 5;
@@ -135,15 +147,21 @@ int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
   if (next_change != change_steps.size()) return 8;
   // No rows are emitted until all certified steps and observations succeeded.
   std::cout << std::setprecision(17)
-            << (!condition.empty() ? "pulse-conditioned-program-v1\t" :
+            << (audit_program ? "pulse-conditioned-audit-v1\t" :
+                   !condition.empty() ? "pulse-conditioned-program-v1\t" :
                    changes.empty() ? "pulse-series-v1\t" : "pulse-program-v1\t") << PulseBuildInformation::Version()
             << '\t' << PulseBuildInformation::Hash() << '\t' << samples.size();
   if (!condition.empty()) std::cout << '\t' << condition << '\t' << model_parameter;
+  if (audit_program) std::cout << '\t' << action << '\t' << applied.size();
   std::cout << '\n';
   for (std::size_t i = 0; i < samples.size(); ++i) {
     std::cout << (i == 0 ? 0 : offsets[i-1]);
     for (auto v : samples[i]) std::cout << '\t' << v;
     std::cout << '\n';
+  }
+  for (const auto& event : applied) {
+    std::cout << "accepted-control\t" << event.offset << '\t' << event.level << '\t'
+              << event.time << '\n';
   }
   return 0;
 }
@@ -187,7 +205,9 @@ int main(int argc, char** argv) {
       return 0;
     }
 
-    const bool conditioned_program = argc >= 2 && std::string_view(argv[1]) == "--condition-program";
+    const bool audit_program = argc >= 2 && std::string_view(argv[1]) == "--audit-condition-program";
+    const bool conditioned_program = audit_program ||
+      (argc >= 2 && std::string_view(argv[1]) == "--condition-program");
     if (conditioned_program && argc < 13) return 2;
     const std::string_view program_condition = conditioned_program ? argv[2] : "";
     const auto program_parameter = conditioned_program ? number(argv[3],0.01,0.2) : 0.0;
@@ -286,7 +306,7 @@ int main(int argc, char** argv) {
       return 0;
     }
     if (samples) return series(*engine, offsets, action, strength, changes,
-                               conditioned_program ? condition : "", model_parameter);
+                               conditioned_program ? condition : "", model_parameter, audit_program);
     if (measuring) {
       const auto before = selected_observations(*engine,selection);
       if (!apply(*engine,action,strength) || !engine->AdvanceModelTime(seconds,TimeUnit::s)) return 5;

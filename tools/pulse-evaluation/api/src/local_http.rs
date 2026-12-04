@@ -146,6 +146,8 @@ enum Operation {
     Inspect,
     WarmOpen,
     WarmStep,
+    WarmStatus,
+    WarmClose,
     Check,
     Run,
 }
@@ -170,7 +172,8 @@ impl Route {
                     operation: Operation::Check
                         | Operation::Run
                         | Operation::WarmOpen
-                        | Operation::WarmStep,
+                        | Operation::WarmStep
+                        | Operation::WarmClose,
                     ..
                 }
         )
@@ -213,14 +216,44 @@ fn owner_problem(error: OwnerError) -> Problem {
 }
 
 fn labeled_status(label: &str, status: &WarmStatus) -> String {
-    format!(
+    let mut body = format!(
         "{label}\tpulse-4.4.0\t{}\t{}\t{}\t{}\t{}\n",
         status.native_revision,
         status.cursor.generation,
         status.cursor.elapsed_ms,
         status.accepted_steps,
         status.native_clock_seconds
-    )
+    );
+    if let Some(row) = status.last_observation {
+        writeln!(
+            body,
+            "step\t{}\t{}\t{}\t{}\t{}\t{}",
+            row.end_ms,
+            row.normalized_level,
+            row.observation.simulation_seconds,
+            row.observation.heart_rate_per_min,
+            row.observation.breaths_per_min,
+            row.apply_and_advance_us
+        )
+        .expect("writing to String is infallible");
+    }
+    body
+}
+
+fn closing_cursor(body: &[u8]) -> Result<WarmCursor, Problem> {
+    let text = std::str::from_utf8(body).map_err(|_| WARM_INPUT)?;
+    if !text.ends_with('\n') || !text.is_ascii() {
+        return Err(WARM_INPUT);
+    }
+    let mut lines = text.lines();
+    if lines.next() != Some("simumonde-synthetic-warm-close-v1") {
+        return Err(WARM_INPUT);
+    }
+    let cursor = warm_cursor(lines.next().ok_or(WARM_INPUT)?)?;
+    if lines.next().is_some() {
+        return Err(WARM_INPUT);
+    }
+    Ok(cursor)
 }
 
 fn warm_cursor(row: &str) -> Result<WarmCursor, Problem> {
@@ -375,36 +408,41 @@ fn dispatch(
         let info = chosen.plan.inspect(config).map_err(response_problem)?;
         return Ok(native_info_body(&info));
     }
-    if matches!(operation, Operation::WarmOpen | Operation::WarmStep) {
+    if matches!(
+        operation,
+        Operation::WarmOpen | Operation::WarmStep | Operation::WarmStatus | Operation::WarmClose
+    ) {
         if chosen.plan.caps.provider != "pulse-4.4.0" {
             return Err(response_problem("unsupported-request"));
         }
         let (binary, root) = chosen.native.ok_or(DISABLED)?;
-        if matches!(operation, Operation::WarmOpen) {
-            if warm.status().is_some() {
-                return Err(WARM_ACTIVE);
+        match operation {
+            Operation::WarmOpen => {
+                if warm.status().is_some() {
+                    return Err(WARM_ACTIVE);
+                }
+                let profile = warm_session_profile(&request.body).map_err(|_| WARM_INPUT)?;
+                let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+                    .map_err(|_| response_problem("native-failure"))?;
+                let result = warm.open(&provider, profile).map_err(owner_problem)?;
+                return Ok(labeled_status("simumonde-api-warm-ready-v1", &result));
             }
-            let profile = warm_session_profile(&request.body).map_err(|_| WARM_INPUT)?;
-            let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
-                .map_err(|_| response_problem("native-failure"))?;
-            let result = warm.open(&provider, profile).map_err(owner_problem)?;
-            return Ok(labeled_status("simumonde-api-warm-ready-v1", &result));
+            Operation::WarmStep => {
+                let (cursor, step) = warm_step(&request.body)?;
+                let (status, _) = warm.advance(cursor, step).map_err(owner_problem)?;
+                return Ok(labeled_status("simumonde-api-warm-ack-v1", &status));
+            }
+            Operation::WarmStatus => {
+                let status = warm.status().ok_or(WARM_ABSENT)?;
+                return Ok(labeled_status("simumonde-api-warm-status-v1", &status));
+            }
+            Operation::WarmClose => {
+                let cursor = closing_cursor(&request.body)?;
+                let status = warm.close(cursor).map_err(owner_problem)?;
+                return Ok(labeled_status("simumonde-api-warm-closed-v1", &status));
+            }
+            _ => return Err(ROUTE),
         }
-        let (cursor, step) = warm_step(&request.body)?;
-        let (status, row) = warm.advance(cursor, step).map_err(owner_problem)?;
-        let mut body = labeled_status("simumonde-api-warm-ack-v1", &status);
-        writeln!(
-            body,
-            "step\t{}\t{}\t{}\t{}\t{}\t{}",
-            row.end_ms,
-            row.normalized_level,
-            row.observation.simulation_seconds,
-            row.observation.heart_rate_per_min,
-            row.observation.breaths_per_min,
-            row.apply_and_advance_us
-        )
-        .expect("writing to String is infallible");
-        return Ok(body);
     }
     let paths = if matches!(operation, Operation::Run) {
         if warm.status().is_some() {
@@ -450,6 +488,8 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
         ("POST", "run") => Operation::Run,
         ("POST", "warm/open") if provider.is_some() => Operation::WarmOpen,
         ("POST", "warm/step") if provider.is_some() => Operation::WarmStep,
+        ("GET", "warm/status") if provider.is_some() => Operation::WarmStatus,
+        ("POST", "warm/close") if provider.is_some() => Operation::WarmClose,
         _ => return Err(ROUTE),
     };
     Ok(Route::Provider {

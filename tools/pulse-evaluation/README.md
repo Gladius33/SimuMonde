@@ -634,3 +634,32 @@ RUST_PROBE` on GNU/Linux to issue later commands only after the actual
 previous receipt. It compares all three accepted steps to a separate native
 Pulse program and verifies that a stale step ends the local command process
 without publishing a new observation.
+
+An opt-in loopback server can lease **one** initialized Pulse worker across
+separate requests. Use the authenticated
+`/v1/synthetic/pulse-4.4.0/warm/{open,step,status,close}` routes. POST
+`open` with the fictional warm-session profile, then send
+`simumonde-synthetic-warm-step-v1`, a TSV
+`cursor<TAB>GENERATION<TAB>ELAPSED_MS` row and a
+`step<TAB>END_MS<TAB>LEVEL` row. Use the cursor the server last
+acknowledged, never guess or automatically retry a step after a lost
+response. GET `status` returns the last verified cursor and observation
+without advancing. POST `close` with
+`simumonde-synthetic-warm-close-v1` and the current cursor. Every POST
+document ends in LF. Generation is process-local, not a credential.
+Authenticate every request, including status.
+
+After 30 seconds idle without an accepted step, the listener reaps the
+leased worker; status checks do not extend the lease. A stale cursor
+or a second concurrent session returns 409 without native work.
+Ordinary native runs are refused while the lease is active. The server
+connection budget includes all requests; server shutdown also drops
+the lease. This is a bounded local technical interface, not a remote
+service, durable state store, clinically validated model, or latency
+guarantee.
+
+Use `python3 verify-leased-warm-http.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` on GNU/Linux to verify a genuine local lease: compare three
+acknowledged observations to the native program, simulate a lost
+acknowledgment, attempt a stale retry, close explicitly, and test expiry
+of a second idle lease.

@@ -56,6 +56,12 @@ pub mod ventilation_demo;
 /// Fictional passive respiratory pressure and flow mechanics.
 pub mod respiratory_mechanics;
 
+/// Fictional three-element arterial load using the existing RC owner.
+pub mod arterial_rcr;
+/// Reproducible periodic RCR observation fixture.
+pub mod arterial_rcr_fixture;
+/// Periodic initial storage for two explicitly held synthetic inflows.
+pub mod arterial_rcr_periodic;
 /// Fictional passive arterial storage and outflow mechanics.
 pub mod arterial_reservoir;
 

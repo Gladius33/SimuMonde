@@ -278,6 +278,18 @@ jobs:
                   assert len(named_prefix) == 5 + split and len(named_suffix) == 8 - split
                   assert named_full[5:] == named_prefix[5:] + named_suffix[5:]
                   assert saved.read_bytes() == before
+              assert "arterial-rcr-cycle" in capabilities["features"].split(",")
+              rcr = without_tools(executable, "arterial-rcr-cycle").splitlines()
+              assert len(rcr) == 8 and rcr[1] == "model=arterial-rcr-cycle"
+              assert rcr[3] == "clinical_use=unsupported"
+              initial = float(rcr[4].removeprefix("initial_volume_ml="))
+              high, low = [tuple(map(float, row.split("\t"))) for row in rcr[6:]]
+              import math
+              assert len(high) == len(low) == 7 and (high[0], low[0]) == (1000, 2000)
+              assert abs(initial - 8 / 3) <= 1e-12
+              assert abs(high[1] - 16 / 3) <= 1e-12 and abs(low[1] - initial) <= 1e-12
+              assert abs(high[2] + low[2] - high[3] - low[3]) <= 1e-12
+              assert abs(high[5] - low[4] - 4 * math.log(2)) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -289,6 +301,7 @@ jobs:
                   "closed_liquid_loop": loop_trace,
                   "named_inert_exchange": joined,
                   "named_inert_exchange_restart_rows": named_full[5:],
+                  "arterial_rcr_cycle": rcr[4:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

@@ -102,3 +102,27 @@ reste dans un nouveau processus. Le point 2 se teste de la même façon.
 Le fichier n'est ni remplacé ni modifié par la reprise. La validation
 compare les octets à ceux du préfixe calculé de la même fixture : ni
 authentification, ni garantie interversion, ni données médicales.
+
+## Charge artérielle à trois éléments (décision du 4 décembre 2026)
+
+Le dispositif analogique publié par [Westerhof, Elzinga et Sipkema,
+1971](https://pubmed.ncbi.nlm.nih.gov/5117196/) motive l'ajout d'un
+élément proximal au réservoir RC existant. Nous réutilisons le solveur
+du dépôt, sans importer de code, paramètres, courbes ou données. Ne
+pas introduire le terme inertiel ou un solveur distribué à ce stade :
+ce cas n'évalue ni propagation ni réflexions d'onde.
+
+Le débit est imposé sur chaque palier. Le réservoir garde son bilan
+et sa pression continue ; l'entrée lue vaut pression du réservoir
+plus `Z × débit imposé`. La pression d'entrée peut donc sauter entre
+deux paliers sans apparition d'un saut de volume. À `Z=0`, la
+pression d’entrée du modèle se réduit à celle du réservoir.
+
+`simumonde-medical arterial-rcr-cycle` calcule le stockage de départ
+qui se reproduit après deux paliers, sans pré-simulation cachée.
+L'exemple inventé passe de 8/3 à 16/3 puis à 8/3 mL, sans dérive du
+bilan de cycle. Les valeurs sont choisies pour obtenir une demi-vie
+algébrique simple et un saut proximal vérifiable ; elles ne
+représentent pas des valeurs humaines ni des observations cliniques.
+L'équilibre et le bilan de cette fixture sont une comparaison
+analytique, pas une calibration ni une validation physiologique.

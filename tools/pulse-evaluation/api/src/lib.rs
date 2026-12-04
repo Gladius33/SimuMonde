@@ -1,0 +1,446 @@
+//! Technical boundary rehearsal. The adapter does not generate any physiology.
+use std::{
+    io::Read,
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    sync::mpsc,
+    thread,
+    time::{Duration, Instant},
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SexModel {
+    Male,
+    Female,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct SyntheticProfile {
+    pub sex_model: SexModel,
+    pub age_years: f64,
+    pub height_m: f64,
+    pub weight_kg: f64,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Action<'a> {
+    pub id: &'a str,
+    pub normalized_level: f64,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct SimulationRequest<'a> {
+    pub profile: SyntheticProfile,
+    pub action: Action<'a>,
+    pub duration_ms: u32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Observation {
+    pub simulation_seconds: f64,
+    pub heart_rate_per_min: f64,
+    pub breaths_per_min: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Trace {
+    pub before: Observation,
+    pub after: Observation,
+    pub restart_check: RestartCheck,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RestartCheck {
+    pub within_probe_tolerance: bool,
+    pub absolute_clock_delta_seconds: f64,
+    pub absolute_heart_rate_delta_per_min: f64,
+    pub absolute_breath_rate_delta_per_min: f64,
+}
+
+#[derive(Debug)]
+pub enum SimulationError {
+    BadProfile,
+    UnsupportedAction,
+    BadActionLevel,
+    BadDuration,
+    ProviderUnavailable,
+    Timeout,
+    UnexpectedProvider,
+    InvalidProviderOutput,
+    InvalidComparison,
+    IncompatibleBaseline,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Alternative<'a> {
+    pub action: Action<'a>,
+    pub trace: Trace,
+}
+
+/// Compare distinct caller-supplied alternatives. All requests are checked
+/// before the first simulation. Report no results if any run is refused or
+/// its initial observations do not match the other fresh initializations.
+/// Agreement of these observations does not prove a clinical baseline.
+pub fn compare<'a>(
+    provider: &impl SimulationProvider,
+    profile: SyntheticProfile,
+    alternatives: &[Action<'a>],
+    duration_ms: u32,
+) -> Result<Vec<Alternative<'a>>, SimulationError> {
+    if !(2..=8).contains(&alternatives.len()) {
+        return Err(SimulationError::InvalidComparison);
+    }
+    for (index, &action) in alternatives.iter().enumerate() {
+        if alternatives[..index]
+            .iter()
+            .any(|other| other.id == action.id && other.normalized_level == action.normalized_level)
+        {
+            return Err(SimulationError::InvalidComparison);
+        }
+        validate(
+            SimulationRequest {
+                profile,
+                action,
+                duration_ms,
+            },
+            provider.supported_actions(),
+        )?;
+    }
+
+    let mut before: Option<Observation> = None;
+    let mut results = Vec::with_capacity(alternatives.len());
+    for &action in alternatives {
+        let trace = provider.simulate(SimulationRequest {
+            profile,
+            action,
+            duration_ms,
+        })?;
+        let initial = trace.before;
+        if let Some(first) = before {
+            let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1.0);
+            if !(close(initial.simulation_seconds, first.simulation_seconds)
+                && close(initial.heart_rate_per_min, first.heart_rate_per_min)
+                && close(initial.breaths_per_min, first.breaths_per_min))
+            {
+                return Err(SimulationError::IncompatibleBaseline);
+            }
+        } else {
+            before = Some(initial);
+        }
+        results.push(Alternative { action, trace });
+    }
+    Ok(results)
+}
+
+pub trait SimulationProvider {
+    fn supported_actions(&self) -> &'static [&'static str];
+    /// Start a fresh subject for each request and report computed values only.
+    fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError>;
+}
+
+const PULSE_ACTIONS: &[&str] = &["none", "exercise", "acute-stress"];
+const RUN_TIMEOUT: Duration = Duration::from_secs(120);
+const OUTPUT_CAP: u64 = 512;
+
+#[derive(Debug)]
+pub struct Pulse440 {
+    executable: PathBuf,
+    data_root: PathBuf,
+}
+
+impl Pulse440 {
+    pub fn from_local_install(
+        executable: &Path,
+        data_root: &Path,
+    ) -> Result<Self, SimulationError> {
+        let missing = |_| SimulationError::ProviderUnavailable;
+        let executable = executable.canonicalize().map_err(missing)?;
+        let data_root = data_root.canonicalize().map_err(missing)?;
+        if !executable.is_file() {
+            return Err(SimulationError::ProviderUnavailable);
+        }
+        for item in [
+            "technical-data-manifest.json",
+            "patients/StandardMale.json",
+            "patients/StandardFemale.json",
+            "environments/Standard.json",
+            "substances/Oxygen.json",
+            "substances/CarbonDioxide.json",
+            "substances/Nitrogen.json",
+        ] {
+            let metadata = data_root.join(item).symlink_metadata().map_err(missing)?;
+            if !metadata.file_type().is_file() || metadata.len() < 3 {
+                return Err(SimulationError::ProviderUnavailable);
+            }
+        }
+        Ok(Self {
+            executable,
+            data_root,
+        })
+    }
+}
+
+impl SimulationProvider for Pulse440 {
+    fn supported_actions(&self) -> &'static [&'static str] {
+        PULSE_ACTIONS
+    }
+
+    fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+        validate(request, self.supported_actions())?;
+        let p = request.profile;
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(request.action.id)
+            .arg(request.action.normalized_level.to_string())
+            .arg((f64::from(request.duration_ms) / 1000.0).to_string())
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let raw = run_bounded(command, RUN_TIMEOUT)?;
+        decode(&raw)
+    }
+}
+
+fn run_bounded(mut command: Command, limit: Duration) -> Result<Vec<u8>, SimulationError> {
+    let mut child = command
+        .spawn()
+        .map_err(|_| SimulationError::ProviderUnavailable)?;
+    let stdout = child
+        .stdout
+        .take()
+        .ok_or(SimulationError::ProviderUnavailable)?;
+    let (tx, rx) = mpsc::sync_channel(1);
+    thread::spawn(move || {
+        let mut bytes = Vec::new();
+        let r = stdout
+            .take(OUTPUT_CAP + 1)
+            .read_to_end(&mut bytes)
+            .map(|_| bytes);
+        let _ = tx.send(r);
+    });
+    let started = Instant::now();
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|_| SimulationError::ProviderUnavailable)?
+        {
+            if !status.success() {
+                return Err(SimulationError::ProviderUnavailable);
+            }
+            let bytes = rx
+                .recv_timeout(limit.saturating_sub(started.elapsed()))
+                .map_err(|_| SimulationError::Timeout)?
+                .map_err(|_| SimulationError::InvalidProviderOutput)?;
+            if bytes.len() as u64 > OUTPUT_CAP {
+                return Err(SimulationError::InvalidProviderOutput);
+            }
+            return Ok(bytes);
+        }
+        if started.elapsed() >= limit {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(SimulationError::Timeout);
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
+fn validate(request: SimulationRequest<'_>, allow: &[&str]) -> Result<(), SimulationError> {
+    let p = request.profile;
+    // These are boundary limits of this candidate probe, not medical eligibility.
+    if !(18.0..=65.0).contains(&p.age_years)
+        || !(1.0..=2.5).contains(&p.height_m)
+        || !(30.0..=200.0).contains(&p.weight_kg)
+    {
+        return Err(SimulationError::BadProfile);
+    }
+    if request.action.id.is_empty()
+        || request.action.id.len() > 64
+        || !request
+            .action
+            .id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        || !allow.contains(&request.action.id)
+    {
+        return Err(SimulationError::UnsupportedAction);
+    }
+    if !(0.0..=0.3).contains(&request.action.normalized_level)
+        || (request.action.id == "none" && request.action.normalized_level != 0.0)
+    {
+        return Err(SimulationError::BadActionLevel);
+    }
+    if !(100..=10_000).contains(&request.duration_ms) {
+        return Err(SimulationError::BadDuration);
+    }
+    Ok(())
+}
+
+fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
+    use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
+    let text = std::str::from_utf8(bytes).map_err(|_| InvalidProviderOutput)?;
+    let line = text.strip_suffix('\n').ok_or(InvalidProviderOutput)?;
+    let fields = line.split('\t').collect::<Vec<_>>();
+    if fields.len() != 13 {
+        return Err(InvalidProviderOutput);
+    }
+    const PIN: &str = "5e29e5b13710a08cec90874be7d36ecb192ebcda";
+    if fields[0] != "pulse-candidate-v1"
+        || fields[1] != "4.4.0"
+        || !(7..=PIN.len()).contains(&fields[2].len())
+        || !PIN.starts_with(fields[2])
+    {
+        return Err(UnexpectedProvider);
+    }
+    let within = match fields[9] {
+        "replay-within-probe-tolerance" => true,
+        "replay-drift-observed" => false,
+        _ => return Err(InvalidProviderOutput),
+    };
+    let floats = fields[3..9]
+        .iter()
+        .map(|x| {
+            let v = x.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
+            if !v.is_finite() {
+                return Err(InvalidProviderOutput);
+            }
+            Ok(v)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    if floats[0] < 0.0
+        || floats[3] <= floats[0]
+        || floats[1] <= 0.0
+        || floats[2] <= 0.0
+        || floats[4] <= 0.0
+        || floats[5] <= 0.0
+    {
+        return Err(InvalidProviderOutput);
+    }
+    let observation = |i| Observation {
+        simulation_seconds: floats[i],
+        heart_rate_per_min: floats[i + 1],
+        breaths_per_min: floats[i + 2],
+    };
+    let delta = fields[10..13]
+        .iter()
+        .map(|value| {
+            let v = value.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
+            if !v.is_finite() || v < 0.0 {
+                return Err(InvalidProviderOutput);
+            }
+            Ok(v)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let declared = delta
+        .iter()
+        .zip(&floats[3..6])
+        .all(|(d, final_value)| *d <= 1e-9 * final_value.abs().max(1.0));
+    if delta[0] > 1e-8 || within != declared {
+        return Err(InvalidProviderOutput);
+    }
+    Ok(Trace {
+        before: observation(0),
+        after: observation(3),
+        restart_check: RestartCheck {
+            within_probe_tolerance: within,
+            absolute_clock_delta_seconds: delta[0],
+            absolute_heart_rate_delta_per_min: delta[1],
+            absolute_breath_rate_delta_per_min: delta[2],
+        },
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn comparison_validates_all_inputs_before_starting_any_engine() {
+        struct NoStart;
+        impl SimulationProvider for NoStart {
+            fn supported_actions(&self) -> &'static [&'static str] {
+                &["none"]
+            }
+            fn simulate(&self, _: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+                panic!("an invalid plan started an engine")
+            }
+        }
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Female,
+            age_years: 30.0,
+            height_m: 1.65,
+            weight_kg: 62.0,
+        };
+        let observed = Action {
+            id: "none",
+            normalized_level: 0.0,
+        };
+        assert!(matches!(
+            compare(&NoStart, profile, &[observed, observed], 1000),
+            Err(SimulationError::InvalidComparison)
+        ));
+        assert!(matches!(
+            compare(
+                &NoStart,
+                profile,
+                &[
+                    observed,
+                    Action {
+                        id: "unsupported",
+                        normalized_level: 0.0
+                    }
+                ],
+                1000
+            ),
+            Err(SimulationError::UnsupportedAction)
+        ));
+    }
+
+    #[test]
+    fn rejects_wrong_caller_or_wrong_provider_without_fallback() {
+        let x = SimulationRequest {
+            profile: SyntheticProfile {
+                sex_model: SexModel::Female,
+                age_years: 30.0,
+                height_m: 1.65,
+                weight_kg: 62.0,
+            },
+            action: Action {
+                id: "unavailable-model",
+                normalized_level: 0.0,
+            },
+            duration_ms: 1000,
+        };
+        assert!(matches!(
+            validate(x, PULSE_ACTIONS),
+            Err(SimulationError::UnsupportedAction)
+        ));
+        assert!(matches!(decode(b"pulse-candidate-v1\t4.4.1\t6c0843d\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\t0\t0\t0\n"),
+            Err(SimulationError::UnexpectedProvider)));
+    }
+
+    #[test]
+    fn accepts_only_one_finite_progressing_provider_record() {
+        let raw = b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\t0\t0\t0\n";
+        assert_eq!(decode(raw).unwrap().after.simulation_seconds, 1.0);
+        let drift=b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-drift-observed\t0\t0.000004\t0\n";
+        let probe = decode(drift).unwrap().restart_check;
+        assert!(!probe.within_probe_tolerance);
+        assert_eq!(probe.absolute_heart_rate_delta_per_min, 0.000004);
+
+        let mut twice = raw.to_vec();
+        twice.extend_from_slice(raw);
+        assert!(decode(&twice).is_err());
+        assert!(decode(&raw[..raw.len() - 1]).is_err());
+    }
+}

@@ -1,0 +1,126 @@
+# Évaluation isolée de Pulse pour SimuMonde
+
+Ce chemin d’évaluation n’est pas le moteur médical livré. Il ne fait
+partie ni du profil par défaut ni du socle neutre. Il ne contient pas de
+moteur externe, de binaire, de données personnelles, de coefficients
+cliniques ou de fichiers de modèles tiers.
+
+Candidat : [Pulse Physiology Engine 4.4.0](https://pulse.kitware.com/_docs.html),
+[tag officiel `REL_4_4_0`](https://gitlab.kitware.com/physiology/engine/-/tree/REL_4_4_0),
+révision `5e29e5b13710a08cec90874be7d36ecb192ebcda`. Le moteur
+C++ calcule les observations et possède l’unique état physiologique.
+SimuMonde n’écrit pas de nouveaux paramètres de physiologie à sa place.
+Consulter les fichiers LICENSE et NOTICE du moteur et les droits des
+données avant toute réutilisation/distribution. Le lien du candidat ne
+sélectionne pas une licence pour SimuMonde.
+
+Installer et vérifier Pulse séparément selon sa documentation, avec
+CMake 3.31 ou supérieur pour cette source. Le répertoire désigné par
+`PULSE_INSTALL` doit contenir sa configuration CMake et un jeu de données
+synthétiques généré à partir de la **même révision** par les outils
+officiels. Un nom de paquet similaire dans un registre n’est pas une
+preuve de provenance. Ne pas mélanger états sérialisés et versions.
+
+~~~sh
+cmake -S tools/pulse-evaluation/native -B build-pulse-probe \
+  -DCMAKE_PREFIX_PATH="$PULSE_INSTALL"
+cmake --build build-pulse-probe
+~~~
+
+`pulse-profile-probe` reçoit le chemin des données, le profil (sexe du
+modèle, âge, taille, masse), le stimulus synthétique, son intensité et la
+durée comme paramètres. Les seules actions de cette sonde sont `none`,
+`exercise` et `acute-stress`. Aucun cas patient n’est codé en dur.
+Les limites servent à l’essai reproductible, pas à l’éligibilité d’un
+patient. Le candidat calcule deux signaux physiologiques et mesure
+séparément la divergence d’une reprise en mémoire. Un écart hors
+tolérance est rendu explicite par `replay-drift-observed` et ses
+résidus. Les observations comparées sont celles des exécutions sous
+initialisation fraîche, pas des sorties de reprise. Aucune reprise
+exacte n’est promise. Il refuse les entrées hors contrat et ne déduit
+pas de maladie ni de traitement. Aucune validité clinique ou
+pédagogique n’est revendiquée par ce test de connexion.
+
+Le contrat médical attendu demeure une API commune aux modèles
+pris en charge, avec profils, conditions et interventions fournis en
+entrée. Un fournisseur doit pouvoir déclarer explicitement qu’une
+capacité manque ; ce qui n’est pas modélisé ne doit jamais être simulé
+par une valeur fictive de remplacement. BioGears serait un comparateur
+technique potentiel, pas un deuxième propriétaire du même état ;
+un composant pharmacologique spécialisé demanderait un contrat et une
+validation séparés.
+
+L’API Rust d’évaluation est une crate séparée et sans dépendances. Elle
+n’embarque pas Pulse, ne modifie pas les fonctionnalités du paquet par
+défaut et met le moteur dans un processus distinct. Le chemin du binaire
+et celui des données proviennent de la configuration de l’opérateur,
+pas des données du patient.
+
+~~~sh
+cargo build --manifest-path tools/pulse-evaluation/api/Cargo.toml --locked
+cargo test --manifest-path tools/pulse-evaluation/api/Cargo.toml --locked
+~~~
+
+Cette bibliothèque reçoit des paramètres typés, vérifie le fournisseur
+et contrôle une sortie bornée. En cas d’échec elle n’invente pas de
+courbe et ne bascule pas vers le démonstrateur P01.
+
+Mode `compare` : fournir le profil une fois, une durée et deux à huit
+couples explicites `ACTION INTENSITE`. Chaque branche initialise le
+fournisseur séparément. La commande refuse une alternative non prise en
+charge avant de lancer les calculs, et n’émet aucun résultat si une
+branche échoue ou si leurs observations initiales diffèrent. Comparer
+des observations n’équivaut ni à prouver la lignée d’un état ni à
+recommander une intervention. Le programme `verify.py` reproduit le
+contrôle technique sur un jeu de données généré et inventorié ; il ne
+constitue pas une validation médicale.
+
+~~~text
+simumonde-pulse-api-probe compare BINAIRE_PULSE RACINE_DONNEES female 39 1.66 63 10000 none 0 exercise 0.15 acute-stress 0.15
+~~~
+
+### Préparer et vérifier les données de l’essai Linux
+
+Pour produire les fixtures officielles du tag épinglé, compiler
+l’installation amont avec `Pulse_JAVA_API=ON` et un JDK disponible,
+sans mélanger ses états avec une autre version. Le générateur amont
+efface plusieurs répertoires relatifs : cette commande l’exécute
+uniquement dans un dossier de sortie neuf, jamais dans l’installation
+ou dans le dépôt. Elle vérifie la révision, le classeur et les fichiers
+requis, puis écrit un inventaire SHA-256.
+
+~~~sh
+python3 tools/pulse-evaluation/stage-data.py \
+  --source "$PULSE_SOURCE" --install "$PULSE_INSTALL" --java "$JAVA_HOME/bin/java" \
+  --output "$PULSE_DATA_ROOT"
+python3 tools/pulse-evaluation/verify.py "$PULSE_PROFILE_PROBE" \
+  "$SIMUMONDE_PULSE_API_PROBE" "$PULSE_DATA_ROOT"
+~~~
+
+Le vérificateur compare les observations calculées par Pulse directement
+à celles lues via l’API Rust. Il n’évalue ni la qualité scientifique du
+modèle pour un patient réel ni l’effet d’un traitement. Réexécuter la
+validation sur les autres systèmes avant de les annoncer pris en charge.
+
+Ce contrôle sépare deux questions. Il exige l’accord entre l’appel
+natif et l’adaptateur Rust, l’avancement du temps, le même départ par
+profil et le refus explicite d’une action inconnue. Il indique
+séparément, par profil et action, si un effet est observé sur les deux
+signaux choisis dans les dix secondes. Une action acceptée n’est pas
+forcément visible sur ces signaux. Utiliser
+`--require-observed-change` pour faire échouer le contrôle sur cette
+exigence supplémentaire, sans l’assimiler à une validation clinique.
+
+### Résultat de référence : Linux, 4 décembre 2026
+
+Le build natif du tag ci-dessus a été testé avec deux profils fictifs,
+chacun avec un témoin et deux stimuli (six branches). Les six réponses
+concordent avec l’appel direct ; une action inconnue est refusée sans
+résultat. L’exercice modifie au moins un signal retenu pour chacun des
+deux profils ; le stress aigu ne produit aucun effet observable sur
+ces deux signaux dans cette fenêtre. Aucune des six reprises ne passe
+la tolérance du test. L’écart absolu maximal de fréquence cardiaque
+est de 3,93 × 10⁻⁶ battement par minute. Aucune reprise exacte,
+simulation de maladie ou effet thérapeutique n’est établi.
+Le manifeste des 92 fichiers produits localement est identifié par
+`108bf3b2db3c286db762c08da2dfdc163329fe632ff398a45332763bbe40ab52`.

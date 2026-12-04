@@ -77,7 +77,7 @@ impl WarmPlan {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct WarmObservation {
     pub end_ms: u32,
     pub normalized_level: f64,

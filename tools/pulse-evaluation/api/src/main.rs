@@ -2,8 +2,9 @@ use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
     program::{ControlChange, ControlProgram},
+    scenario::{MAX_SCENARIO_BYTES, Scenario},
 };
-use std::path::Path;
+use std::{fs, io::Read, path::Path};
 
 fn value(raw: &str) -> Result<f64, String> {
     raw.parse().map_err(|_| "invalid numeric input".into())
@@ -131,10 +132,6 @@ fn compare_providers(args: &[String]) -> Result<(), String> {
     else {
         return Err("expected PULSE_BIN PULSE_DATA BG_BIN BG_WORK SEX AGE HEIGHT_M WEIGHT_KG ACTION LEVEL DURATION_MS".into());
     };
-    let p = Pulse440::from_local_install(Path::new(pulse_binary), Path::new(pulse_data))
-        .map_err(|e| format!("{e:?}"))?;
-    let b = BioGears820::from_local_install(Path::new(bg_binary), Path::new(bg_work))
-        .map_err(|e| format!("{e:?}"))?;
     let request = SimulationRequest {
         profile: profile(sex, age, height, weight)?,
         action: Action {
@@ -143,6 +140,20 @@ fn compare_providers(args: &[String]) -> Result<(), String> {
         },
         duration_ms: duration.parse().map_err(|_| "invalid duration")?,
     };
+    run_pair(pulse_binary, pulse_data, bg_binary, bg_work, request)
+}
+
+fn run_pair(
+    pulse_binary: &str,
+    pulse_data: &str,
+    bg_binary: &str,
+    bg_work: &str,
+    request: SimulationRequest<'_>,
+) -> Result<(), String> {
+    let p = Pulse440::from_local_install(Path::new(pulse_binary), Path::new(pulse_data))
+        .map_err(|e| format!("{e:?}"))?;
+    let b = BioGears820::from_local_install(Path::new(bg_binary), Path::new(bg_work))
+        .map_err(|e| format!("{e:?}"))?;
     let providers: [&dyn SimulationProvider; 2] = [&p, &b];
     let ids = [p.capabilities().provider, b.capabilities().provider];
     for provider in providers {
@@ -178,6 +189,52 @@ fn compare_providers(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn read_scenario(path: &str) -> Result<Vec<u8>, String> {
+    let path = Path::new(path);
+    let absent = |_| "scenario file unavailable".to_string();
+    let metadata = fs::symlink_metadata(path).map_err(absent)?;
+    if !metadata.file_type().is_file() {
+        return Err("scenario must be a regular file".into());
+    }
+    let mut file = fs::File::open(path)
+        .map_err(absent)?
+        .take(MAX_SCENARIO_BYTES as u64 + 1);
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).map_err(absent)?;
+    Ok(bytes)
+}
+
+fn validate_scenario(args: &[String]) -> Result<(), String> {
+    let [path, ids @ ..] = args else {
+        return Err("expected FILE PROVIDER [PROVIDER]".into());
+    };
+    if ids.is_empty() || ids.len() > 2 {
+        return Err("expected one or two declared providers".into());
+    }
+    let bytes = read_scenario(path)?;
+    let document = Scenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+    let request = document.request();
+    let mut verified = Vec::with_capacity(ids.len());
+    for name in ids {
+        let caps = match name.as_str() {
+            "pulse-4.4.0" => Pulse440::declared_capabilities(),
+            "biogears-8.2.0" => BioGears820::declared_capabilities(),
+            _ => return Err("unavailable provider capability contract".into()),
+        };
+        if verified.contains(&caps.provider) {
+            return Err("duplicate declared provider".into());
+        }
+        simumonde_pulse_api_probe::validate(request, caps).map_err(|e| format!("{e:?}"))?;
+        verified.push(caps.provider);
+    }
+    for id in verified {
+        println!(
+            "simumonde-scenario-check-v1\t{id}\tcontract-only\tnative-installation-unchecked\tnot-executed"
+        );
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(52).collect();
     if let [mode, provider @ ..] = a.as_slice()
@@ -201,8 +258,40 @@ fn main() -> Result<(), String> {
     {
         return compare_providers(args);
     }
+    if let [mode, pulse_binary, pulse_data, bg_binary, bg_work, path] = a.as_slice()
+        && mode == "compare-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let scenario = Scenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        return run_pair(
+            pulse_binary,
+            pulse_data,
+            bg_binary,
+            bg_work,
+            scenario.request(),
+        );
+    }
+    if let [mode, args @ ..] = a.as_slice()
+        && mode == "validate-scenario"
+    {
+        return validate_scenario(args);
+    }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [mode, binary, root, path] = a
+        && mode == "run-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let scenario = Scenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let provider = configure(biogears, binary, root)?;
+        let request = scenario.request();
+        simumonde_pulse_api_probe::validate(request, provider.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let trace = provider.simulate(request).map_err(|e| format!("{e:?}"))?;
+        println!("{}", row(provider.capabilities().provider, trace));
+        return Ok(());
+    }
     if let [mode, binary, root] = a
         && mode == "probe-info"
     {

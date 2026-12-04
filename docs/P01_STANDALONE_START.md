@@ -100,3 +100,19 @@ continue exacte vérifiée entre processus indépendants sur un même hôte.
 mécaniques déterminent un transfert de matière fictif. Elle produit une
 trace TSV d’équilibre puis de deux changements de gradient, sans
 recommandation ou interprétation clinique.
+
+### SDK source autonome
+
+À partir d’une révision Git de confiance et d’un dossier de destination
+inexistant :
+
+```sh
+REV=$(git rev-parse HEAD)
+python3 scripts/package-native-medical-sdk.py export --expect-revision "$REV" --output-dir ./p01-sdk
+```
+
+L’archive contient un paquet Cargo indépendant ainsi qu’un exemple d’importer
+sa bibliothèque par chemin. La commande `verify` exige la révision Git
+complète et les exécutables Rust de confiance, recompile l’archive extraite
+hors ligne, compare les reprises du binaire et construit un consommateur Rust
+séparé. Le paquet n’inclut aucun autre domaine ni ne confère une licence.

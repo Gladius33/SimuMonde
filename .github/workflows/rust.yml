@@ -115,6 +115,40 @@ jobs:
             "$py" -m unittest discover -s scripts/tests -p test_prepare_native_core_candidate.py -v
             "$py" -m unittest discover -s scripts/tests -p test_build_native_core_candidate.py -v
           fi
+      - name: Verify extracted medical source SDK and external consumer
+        env:
+          RUSTUP_TOOLCHAIN: '1.100.1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          py=
+          for candidate in python3 python; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+              py=$candidate
+              break
+            fi
+          done
+          if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
+          "$py" - <<'PYTHON'
+          import json, pathlib, subprocess, sys, tempfile
+          def out(*cmd): return subprocess.check_output(cmd, text=True, timeout=600).strip()
+          rev = out("git", "rev-parse", "HEAD")
+          cargo = out("rustup", "which", "cargo")
+          rustc = out("rustup", "which", "rustc")
+          tool = (sys.executable, "scripts/package-native-medical-sdk.py")
+          with tempfile.TemporaryDirectory(prefix="p01-native-sdk-ci-") as temp:
+              first = pathlib.Path(temp, "first")
+              second = pathlib.Path(temp, "second")
+              export = (*tool, "export", "--expect-revision", rev, "--output-dir")
+              one = json.loads(out(*export, first))
+              two = json.loads(out(*export, second))
+              name = one["archive"]
+              assert name == two["archive"] and one["sha256"] == two["sha256"]
+              assert (first / name).read_bytes() == (second / name).read_bytes()
+              verify = (*tool, "verify", "--expect-revision", rev, first / name)
+              print(out(*verify, "--cargo", cargo, "--rustc", rustc))
+          PYTHON
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'
         run: |

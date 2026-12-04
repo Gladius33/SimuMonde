@@ -568,3 +568,42 @@ inerte. Seules les phases suivantes suivent les nouveaux coefficients ;
 un échec tardif rejette l’essai complet. Cet exemple est un changement
 de configuration mécanique fictive, pas un réglage d’équipement, un
 traitement, une comparaison clinique ni un bilan d’énergie.
+
+### Rejouer le changement après fermeture et redémarrage
+
+Utiliser quatre paliers fictifs et une même source TSV. Les exemples
+ci-dessous enregistrent après le deuxième palier, juste avant que
+l'événement ne s'applique au troisième. Contenu d'exemple pour `essai.tsv`
+(avec de vraies tabulations) :
+
+```text
+p01-reciprocal-program-v1
+duration_ms	airway_cmh2o	muscle_cmh2o	external_b_pa	return_ml_per_s
+1000	0	0	0	1
+1000	1	0	0	0
+800	0.4	0	0	0.3
+700	0.2	0	0	0.2
+```
+
+```sh
+simumonde-medical reciprocal-inert-retune 2 2 1 1 1 2 < essai.tsv
+simumonde-medical reciprocal-inert-retune-save 2 2 1 1 1 2 2 reprise.bin < essai.tsv
+simumonde-medical reciprocal-inert-retune-resume 2 2 1 1 1 2 reprise.bin < essai.tsv
+```
+
+Le premier argument est le nombre de paliers après lesquels appliquer
+l'événement. Celui avant le chemin, à la sauvegarde, est le nombre de
+paliers enregistrés. La sauvegarde et la reprise affichent chacune un
+en-tête ; réunir leurs lignes de données reproduit les lignes du parcours
+continu à l'octet près dans le scénario de référence. Le format versionné
+`SMARTV01` lie les octets du TSV, le rang et les cinq valeurs binaires du
+changement, et l'état conjoint effectivement rejoué. Même une écriture
+numérique équivalente du TSV est une nouvelle source. Un point placé à
+la frontière n'applique le changement que dans la reprise ; si le point
+est après, le changement a déjà eu lieu et n'est pas réappliqué.
+
+Choisir un fichier neuf dans un répertoire local non partagé et capable
+de créer des liens physiques ; le document existant n'est jamais écrasé.
+Le contrôle du préfixe n'est ni une signature ni une protection contre un
+répertoire modifié par des tiers. N'utiliser que pour le banc fictif ;
+aucune garantie de compatibilité interversions ou de durabilité après panne.

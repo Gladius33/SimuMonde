@@ -7,6 +7,7 @@ import runpy
 import select
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -321,6 +322,34 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual(native.read_bytes(), original)
             no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
             self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
+
+    def test_render_frame_uses_exact_published_navigation_without_browser_or_write(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            source.write_text(json.dumps(fixture() | {"playerX": 832, "playerY": 853}))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            original = native.read_bytes()
+            current = invoke(self.binary(), "status", native)
+            self.assertEqual(current.returncode, 0, current.stderr)
+            # Independent Reader: derive expected flags directly from the
+            # published typed navigation rows, not the encoder under test.
+            records = [row.split(b"\t") for row in current.stdout.splitlines() if row.startswith(b"resident\t")]
+            expected = []
+            for fields in records:
+                ident, x, y, gx, gy, _, moving = fields[1:8]
+                flags = int(moving) + (2 if (float(x), float(y)) == (float(gx), float(gy)) else 0)
+                expected.append((int(ident), float(x), float(y), flags))
+            all_rows = invoke(self.binary(), "render-frame", "base", native, "all")
+            visible = invoke(self.binary(), "render-frame", "base", native, "2")
+            for proof, n in ((all_rows, len(expected)), (visible, 2)):
+                self.assertEqual((proof.returncode, proof.stderr), (0, b""))
+                self.assertEqual(struct.unpack_from("<8sQdI", proof.stdout), (b"SMRFRM01", 3, 28801.0, n))
+                self.assertEqual(list(struct.iter_unpack("<IffB", proof.stdout[28:])), expected[:n])
+            for layout, invalid in (("base", "0"), ("base", "501"), ("east", "all")):
+                refused = invoke(self.binary(), "render-frame", layout, native, invalid)
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), original)
 
     def test_restored_load_and_admission_preview_use_real_occupancy_and_fifo(self):
         with tempfile.TemporaryDirectory() as work:

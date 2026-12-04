@@ -16,6 +16,7 @@ use simumonde_agents::{
 };
 use simumonde_core::command_checkpoint::TypedRecoveryFile;
 use simumonde_core::command_transaction::CommandOutcome;
+use simumonde_core::render_frame::ObservationFrame;
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -24,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -69,6 +70,16 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry, file, selection] if operation == "render-frame" => {
+            let layout = known_layout(geometry.to_str())?;
+            let selection = render_selection(selection.to_str())?;
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            return observation_frame(&owner, selection)?
+                .write_to(&mut out)
+                .map_err(fail);
+        }
+
         [operation, geometry, file, id, x, y] if operation == "admission-preview" => {
             let layout = known_layout(geometry.to_str())?;
             let id = value(id.to_str().ok_or("invalid resident ID")?)?;
@@ -179,6 +190,25 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut out, &session, layout)
+}
+
+fn render_selection(input: Option<&str>) -> Result<Option<usize>, String> {
+    match input {
+        Some("all") => Ok(None),
+        Some(limit) => value(limit).map(Some),
+        None => Err("expected all or a visible row limit".into()),
+    }
+}
+
+fn observation_frame(
+    owner: &NavigationSession,
+    selection: Option<usize>,
+) -> Result<ObservationFrame, String> {
+    if let Some(limit) = selection {
+        owner.visible_frame(limit).map_err(fail)
+    } else {
+        owner.status().map(|status| status.frame).map_err(fail)
+    }
 }
 
 fn describe_admission_preview(

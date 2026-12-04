@@ -197,6 +197,61 @@ std::array<double,3> starting_condition_observation(PhysiologyEngine& engine) {
   return {t,g,fraction};
 }
 
+
+int warm_session(PhysiologyEngine& engine) {
+  const auto baseline = observe(engine);
+  const auto engine_step = engine.GetTimeStep(TimeUnit::s);
+  if (!std::isfinite(engine_step) || engine_step < 0.001 || engine_step > 1.0) return 8;
+  std::cout << std::setprecision(17) << "simumonde-native-warm-session-v1\t"
+            << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+            << '\t' << baseline[0] << '\n' << std::flush;
+  unsigned elapsed = 0, count = 0;
+  while (true) {
+    // At most one bounded record per step. No malformed or partial line is
+    // applied. The caller owns transport deadlines and process lifetime.
+    std::string row;
+    while (true) {
+      const auto c = std::cin.get();
+      if (c == '\n') break;
+      if (c == EOF || row.size() == 128 || (c != '\t' && (c < 0x20 || c > 0x7e)))
+        return 2;
+      row.push_back(static_cast<char>(c));
+    }
+    if (row == "quit") {
+      if (count == 0) return 2;
+      std::cout << "complete\t" << count << '\t' << elapsed << '\n' << std::flush;
+      return static_cast<bool>(std::cout) ? 0 : 7;
+    }
+    if (count == 16 || row.compare(0,5,"step\t") != 0) return 2;
+    const auto tab = row.find('\t',5);
+    if (tab == std::string::npos || row.find('\t',tab+1) != std::string::npos) return 2;
+    const auto end_text = std::string_view(row).substr(5,tab-5);
+    unsigned end = 0;
+    const auto [pos, error] = std::from_chars(end_text.data(), end_text.data()+end_text.size(), end);
+    if (error != std::errc{} || pos != end_text.data()+end_text.size() || end <= elapsed || end > 60000 ||
+        end-elapsed < 100 || end-elapsed > 10000) return 2;
+    const auto level = number(row.substr(tab+1).c_str(),0,0.3);
+    const auto seconds = (end-elapsed)/1000.0;
+    const auto steps = std::lround(seconds/engine_step);
+    if (steps < 1 || std::fabs(seconds-steps*engine_step) > 1e-8) return 2;
+    const auto started = simumonde_phases::Clock::now();
+    // The duration overload truncates a floating quotient in fixed-step mode.
+    // Once the aligned tick count is verified, advance by exactly that count.
+    if (!apply(engine,"exercise",level)) return 5;
+    for (long tick = 0; tick < steps; ++tick)
+      if (!engine.AdvanceModelTime()) return 5;
+    const auto finished = simumonde_phases::Clock::now();
+    const auto sample = observe(engine);
+    if (std::fabs((sample[0]-baseline[0])-end/1000.0) > 1e-8) return 6;
+    elapsed = end;
+    ++count;
+    std::cout << "step\t" << elapsed << '\t' << level;
+    for (auto v : sample) std::cout << '\t' << v;
+    std::cout << '\t' << simumonde_phases::us(started,finished) << '\n' << std::flush;
+    if (!std::cout) return 7;
+  }
+}
+
 int main(int argc, char** argv) {
   try {
     if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
@@ -206,6 +261,12 @@ int main(int argc, char** argv) {
       return 0;
     }
 
+    const bool warm = argc >= 2 && std::string_view(argv[1]) == "--warm-session";
+    if (warm) {
+      --argc;
+      ++argv;
+      if (argc != 9) return 2;
+    }
     const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";
     if (phase_timing) {
       --argc;
@@ -302,6 +363,10 @@ int main(int argc, char** argv) {
     const auto init = simumonde_phases::Clock::now();
     if (!engine->InitializeEngine(config)) return 3;
     const auto ready = simumonde_phases::Clock::now();
+    if (warm) {
+      if (action != "none" || strength != 0 || samples) return 2;
+      return warm_session(*engine);
+    }
     if (phase_timing) {
       const auto beginning = engine->GetSimulationTime(TimeUnit::s);
       if (!apply(*engine, action, strength)) return 5;

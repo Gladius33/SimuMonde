@@ -132,6 +132,11 @@ fn describe(contract: &ProviderCapabilities) -> String {
     } else {
         line(format_args!("unsupported\tconditioned-control-audit"));
     }
+    if contract.warm_plan {
+        line(format_args!("capability\twarm-plan"));
+    } else {
+        line(format_args!("unsupported\twarm-plan"));
+    }
     for channel in contract.scheduled_channels {
         line(format_args!("scheduled-channel\t{channel}"));
     }
@@ -762,6 +767,38 @@ impl RequestPlan {
                         Ok(body)
                     }
                 }
+            }
+            ScenarioDocument::Warm(s) => {
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                let info = provider.inspect_native().map_err(|_| "native-failure")?;
+                let trace = provider
+                    .execute_warm_plan(s.plan())
+                    .map_err(|_| "native-failure")?;
+                if trace.native_revision != info.revision {
+                    return Err("native-failure");
+                }
+                let mut body = format!(
+                    "simumonde-warm-session-result-v1\t{}\t{}\t{}\t{}\t{}\tsession-ends-after-plan\n",
+                    info.provider,
+                    info.version,
+                    info.revision,
+                    trace.starting_clock_seconds,
+                    trace.steps.len()
+                );
+                for step in trace.steps {
+                    writeln!(
+                        body,
+                        "step\t{}\t{}\t{}\t{}\t{}\t{}",
+                        step.end_ms,
+                        step.normalized_level,
+                        step.observation.simulation_seconds,
+                        step.observation.heart_rate_per_min,
+                        step.observation.breaths_per_min,
+                        step.apply_and_advance_us
+                    )
+                    .expect("writing to String is infallible");
+                }
+                Ok(body)
             }
             ScenarioDocument::Comparison(s) => {
                 let [r, a] = s

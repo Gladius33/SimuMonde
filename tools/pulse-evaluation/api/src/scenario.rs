@@ -157,6 +157,36 @@ impl<'a> ObservationScenario<'a> {
     }
 }
 
+pub struct WarmScenario(crate::warm::WarmPlan);
+
+impl WarmScenario {
+    pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        let mut rows = lines(bytes, "simumonde-synthetic-warm-plan-v1")?;
+        let patient = profile(rows.next().ok_or(ScenarioError::BadSchema)?)?;
+        let mut steps = Vec::new();
+        for row in rows {
+            let fields = row.split('\t').collect::<Vec<_>>();
+            let ["step", end, level] = fields.as_slice() else {
+                return Err(ScenarioError::BadSchema);
+            };
+            if steps.len() == crate::warm::MAX_WARM_STEPS {
+                return Err(ScenarioError::BadValue);
+            }
+            steps.push(crate::warm::WarmStep {
+                end_ms: duration(end)?,
+                normalized_level: real(level)?,
+            });
+        }
+        crate::warm::WarmPlan::new(patient, steps)
+            .map(Self)
+            .map_err(|_| ScenarioError::BadValue)
+    }
+
+    pub fn plan(&self) -> &crate::warm::WarmPlan {
+        &self.0
+    }
+}
+
 pub struct ConditionScenario {
     request: crate::conditions::BaselineRequest,
 }

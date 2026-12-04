@@ -134,3 +134,26 @@ fn the_stateless_witness_plan_preflights_without_choosing_an_executable() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn the_warm_plan_checks_a_single_forward_clock_and_does_not_assume_an_installation() {
+    let source = b"simumonde-synthetic-warm-plan-v1\nprofile\tmale\t35\t1.78\t75\nstep\t1000\t0.15\nstep\t2000\t0\n";
+    let ok = request(&["check", "pulse-4.4.0"], source);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(
+        ok.stdout,
+        b"simumonde-request-check-v1\tpulse-4.4.0\twarm-plan\tcontract-only\tnot-executed\n"
+    );
+    error(
+        request(&["check", "biogears-8.2.0"], source),
+        "unsupported-request",
+    );
+    let invalid = String::from_utf8_lossy(source).replace("step\t2000", "step\t1000");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "not-a-probe", "."],
+            invalid.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

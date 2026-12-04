@@ -8,6 +8,7 @@ pub mod request;
 pub mod scenario;
 pub mod series;
 pub mod signals;
+pub mod warm;
 pub mod witness;
 pub mod witness_request;
 
@@ -97,6 +98,8 @@ pub enum SimulationError {
     UnsupportedConditionedProgram,
     UnsupportedControlAudit,
     UnsupportedPhaseProbe,
+    UnsupportedWarmPlan,
+    InvalidWarmPlan,
     BadConditionParameter,
 }
 
@@ -188,6 +191,7 @@ pub struct ProviderCapabilities {
     pub initial_conditions: &'static [conditions::ConditionCapability],
     pub conditioned_program: bool,
     pub conditioned_control_audit: bool,
+    pub warm_plan: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -355,6 +359,9 @@ pub trait SimulationProvider {
     ) -> Result<phases::NativePhaseTrace, SimulationError> {
         Err(SimulationError::UnsupportedPhaseProbe)
     }
+    fn execute_warm_plan(&self, _: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
+        Err(SimulationError::UnsupportedWarmPlan)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -493,6 +500,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     }],
     conditioned_program: true,
     conditioned_control_audit: true,
+    warm_plan: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -577,6 +585,31 @@ impl Pulse440 {
             .stdout(Stdio::piped())
             .env("LC_ALL", "C");
         run_bounded_with_cap(command, RUN_TIMEOUT, 8192)
+    }
+    pub fn run_warm(&self, plan: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
+        plan.validate(self.capabilities())?;
+        let p = plan.profile();
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--warm-session")
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .args(["none", "0", "0.1"])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let bytes =
+            run_bounded_with_optional_input(command, RUN_TIMEOUT, 8192, Some(plan.encode()))?;
+        warm::decode(&bytes, plan)
     }
 }
 
@@ -760,6 +793,9 @@ impl SimulationProvider for Pulse440 {
             .arg(&self.data_root);
         profile_phases(command, request, NativeAdapter::Pulse)
     }
+    fn execute_warm_plan(&self, plan: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
+        self.run_warm(plan)
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -782,6 +818,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     initial_conditions: PULSE_CAPABILITIES.initial_conditions,
     conditioned_program: false,
     conditioned_control_audit: false,
+    warm_plan: false,
 };
 
 pub struct BioGears820 {
@@ -1252,13 +1289,37 @@ fn run_bounded(command: Command, limit: Duration) -> Result<Vec<u8>, SimulationE
 }
 
 fn run_bounded_with_cap(
+    command: Command,
+    limit: Duration,
+    cap: u64,
+) -> Result<Vec<u8>, SimulationError> {
+    run_bounded_with_optional_input(command, limit, cap, None)
+}
+
+fn run_bounded_with_optional_input(
     mut command: Command,
     limit: Duration,
     cap: u64,
+    input: Option<Vec<u8>>,
 ) -> Result<Vec<u8>, SimulationError> {
     let mut child = command
         .spawn()
         .map_err(|_| SimulationError::ProviderUnavailable)?;
+    let writer = if let Some(input) = input {
+        use std::io::Write;
+        let Some(mut stdin) = child.stdin.take() else {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(SimulationError::ProviderUnavailable);
+        };
+        let (sent, received) = mpsc::sync_channel(1);
+        thread::spawn(move || {
+            let _ = sent.send(stdin.write_all(&input));
+        });
+        Some(received)
+    } else {
+        None
+    };
     let stdout = child
         .stdout
         .take()
@@ -1277,6 +1338,12 @@ fn run_bounded_with_cap(
         {
             if !status.success() {
                 return Err(SimulationError::ProviderUnavailable);
+            }
+            if let Some(writer) = writer {
+                writer
+                    .recv_timeout(limit.saturating_sub(started.elapsed()))
+                    .map_err(|_| SimulationError::Timeout)?
+                    .map_err(|_| SimulationError::ProviderUnavailable)?;
             }
             let bytes = rx
                 .recv_timeout(limit.saturating_sub(started.elapsed()))
@@ -1444,6 +1511,7 @@ mod tests {
             initial_conditions: &[],
             conditioned_program: false,
             conditioned_control_audit: false,
+            warm_plan: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

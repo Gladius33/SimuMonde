@@ -45,7 +45,7 @@ impl MobilityWorld {
     /// Create a new scheduled visit file without replacing an existing path.
     pub fn create_household_visit_file(&self, path: &Path) -> Result<(), HouseholdVisitFileError> {
         let data = encode(&self.household_visit_checkpoint())?;
-        command_checkpoint::CommandSession::create(path, data)
+        command_checkpoint::CommandSession::create_published(path, data)
             .map(|_| ())
             .map_err(HouseholdVisitFileError::Storage)
     }
@@ -77,6 +77,20 @@ impl MobilityWorld {
     ) -> Result<Self, HouseholdVisitFileError> {
         let record = command_checkpoint::load_published(path)?;
         independent_world(without_receipts(&record)?)
+    }
+
+    /// Re-encode an explicitly supplied old native V1 envelope as a freshly
+    /// validated current independent household checkpoint. The old format
+    /// has no checksum. This does not read a World JSON or make the legacy
+    /// checkpoint authentic. Neither the old path nor an existing output
+    /// is changed. Old inner household V1 state restores clear weather.
+    pub fn upgrade_independent_household_checkpoint_v1(
+        source: &Path,
+        destination: &Path,
+    ) -> Result<(), HouseholdVisitFileError> {
+        let record = command_checkpoint::load_published_v1(source)?;
+        let world = independent_world(without_receipts(&record)?)?;
+        world.create_household_visit_file(destination)
     }
 
     /// Classify the exact committed file and one explicit orphan candidate

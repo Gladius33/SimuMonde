@@ -415,6 +415,16 @@ pub fn load_published(path: &Path) -> Result<CommandCheckpoint, CheckpointError>
     decode(&read_published_bytes(path)?)
 }
 
+/// Load only the named unchecksummed native V1 publication. This is
+/// intended for explicit typed migration, not validation of provenance.
+pub fn load_published_v1(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
+    let bytes = read_published_bytes(path)?;
+    if !bytes.starts_with(MAGIC_V1) {
+        return Err(CheckpointError::Malformed);
+    }
+    decode(&bytes)
+}
+
 /// Read a bounded CRC-checked V2 envelope once, retaining the exact bytes
 /// for comparison. Rejects reserved staging paths and source symlinks.
 /// Callers still validate application state and identify the published path.
@@ -533,6 +543,13 @@ impl CommandSession {
             path,
             checkpoint: CommandCheckpoint { state, receipts },
         })
+    }
+
+    /// Create a fresh published checkpoint rather than a reserved staging
+    /// location, under the same no-clobber contract as `create`.
+    pub fn create_published(path: &Path, state: Vec<u8>) -> Result<Self, CheckpointError> {
+        ordinary_name(path)?;
+        Self::create(path, state)
     }
 
     /// Create a new session from the exact bounded V2 bytes of a caller's

@@ -301,3 +301,10 @@ automatically promoted.
 Ordinary read and modification commands use the operator’s published
 checkpoint path, not a reserved staging filename or a symbolic link.
 Inspect a stage with `recovery-verify`, which never resumes it.
+
+`upgrade-native-v1 OLD_FILE UNUSED_NEW_FILE` checks the deliberately
+selected **native** V1 household publication and writes a new current
+checkpoint. It does not accept historical World JSON or an already
+checked V2 envelope; use `backup` instead for a current file. Outer
+V1 had no checksum, and old household state without weather still starts
+clear. A successful upgrade cannot attest authenticity of an old file.

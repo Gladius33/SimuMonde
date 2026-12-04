@@ -86,3 +86,32 @@ complet sans publication et un état étranger mais correctement
 encapsulé. Il vérifie qu'aucun ne remplace la publication et qu'une
 copie évolue indépendamment après réouverture. Ce n'est pas une
 qualification de récupération après coupure de courant.
+
+## Faire expirer les demandes à l'horloge du socle
+
+Copier un plan natif non horodaté par un ordonnanceur dans une
+publication qui contient **dans le même fichier** l'horloge et
+les deux ou plusieurs files :
+
+```sh
+simumonde-admission-map clock-seed admissions.bin admissions-clocked.bin 3600
+simumonde-admission-map clock-status admissions-clocked.bin
+simumonde-admission-map clock-advance admissions-clocked.bin attente-phase-0001 0 1000 running
+```
+
+Le plan initial reste intact. Le nouveau fichier exige un temps initial
+entier en secondes et un état de module encodable en 256 Kio. Le TTL
+explicite est compris entre 0 et 86 400 secondes. Le pas est d'une seconde,
+le rattrapage est limité à deux pas par commande et l'intervalle fourni
+par l'appelant va de 0 à 4 000 ms. La publication valide que le nombre
+de pas de la phase concorde avec le compteur de l'horloge centrale.
+Le mode `paused` ne fait pas expirer les demandes et garde la dette
+déjà accumulée. Une demande à la seconde exacte du TTL reste en file.
+Une clé retenue répond avec son reçu initial sans reproduire les pas ;
+une clé retenue avec des arguments différents est refusée.
+
+C'est une tranche de composition Rust neutre, limitée à l'expiration
+des files et à leur reprise conjointe. Elle ne modélise pas un World,
+ne rejoue pas le temps mural et n'exécute pas de déplacement dans cette
+phase. Le checkpoint d'horloge est volontairement distinct du plan
+natif que les commandes ordinaires de déplacement savent modifier.

@@ -20,7 +20,7 @@ const SCHEMA: ExtensionSchema = ExtensionSchema {
 const SPEC: [ExtensionSpec; 1] = [ExtensionSpec {
     schema: SCHEMA,
     max_payload: MAX_SECTION_BYTES,
-    validate: validate,
+    validate,
 }];
 static PROCESSORS: [ExtensionProcessor<ClockedMapPhaseError>; 1] = [ExtensionProcessor {
     schema: SCHEMA,

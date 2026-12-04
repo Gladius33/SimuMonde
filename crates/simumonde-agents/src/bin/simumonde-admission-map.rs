@@ -4,19 +4,22 @@ use simumonde_agents::{
         Request,
         venue::{
             MAX_VENUE_RESIDENTS,
-            map::{AdmissionMap, MAX_ADMISSION_PLACES, MapSnapshot, PlaceSnapshot},
+            map::{
+                AdmissionMap, MAX_ADMISSION_PLACES, MapSnapshot, PlaceSnapshot,
+                clocked::ClockedAdmissionMap,
+            },
         },
     },
     occupancy::{CapacityChange, Rectangle},
 };
-use simumonde_core::command_checkpoint::TypedRecoveryFile;
+use simumonde_core::{command_checkpoint::TypedRecoveryFile, command_transaction::CommandOutcome};
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | clock-seed SOURCE DEST TTL | clock-status FILE | clock-advance FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -43,6 +46,46 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
     let (map, outcome) = match args {
         [help] if help == "--help" || help == "-h" => {
             return writeln!(output, "{USAGE}").map_err(debug);
+        }
+        [operation, source, destination, ttl] if operation == "clock-seed" => {
+            let map = ClockedAdmissionMap::from_publication(
+                Path::new(source),
+                Path::new(destination),
+                os_value(ttl)?,
+            )
+            .map_err(debug)?;
+            return describe_clocked(&mut output, &map);
+        }
+        [operation, file] if operation == "clock-status" => {
+            let map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
+            return describe_clocked(&mut output, &map);
+        }
+        [operation, file, key, revision, elapsed, mode] if operation == "clock-advance" => {
+            let paused = match mode.to_str() {
+                Some("paused") => true,
+                Some("running") => false,
+                _ => return Err("select running or paused".into()),
+            };
+            let mut map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
+            let receipt = map
+                .submit(
+                    key.to_str().ok_or("invalid key")?,
+                    os_value(revision)?,
+                    os_value(elapsed)?,
+                    paused,
+                )
+                .map_err(debug)?;
+            let (action, receipt) = match receipt {
+                CommandOutcome::Applied(receipt) => ("applied", receipt),
+                CommandOutcome::Replayed(receipt) => ("replayed", receipt),
+            };
+            writeln!(
+                output,
+                "receipt\t{action}\t{}\t{}\t{}",
+                receipt.revision, receipt.clock_ticks, receipt.batch
+            )
+            .map_err(debug)?;
+            return describe_clocked(&mut output, &map);
         }
         [operation, file, stage] if operation == "recovery-check" => {
             let inspection =
@@ -244,6 +287,17 @@ fn describe(out: &mut impl Write, map: &AdmissionMap, outcome: Outcome) -> io::R
         writeln!(out, "resident\t{slot}\t{x}\t{y}")?;
     }
     Ok(())
+}
+
+fn describe_clocked(out: &mut impl Write, map: &ClockedAdmissionMap) -> Result<(), String> {
+    let status = map.status().map_err(debug)?;
+    writeln!(
+        out,
+        "scope\tneutral-clocked-admission-map\nclock\t{}\t{}\t{}\t{}",
+        status.revision, status.ticks, status.debt_ms, status.ttl_seconds
+    )
+    .map_err(debug)?;
+    describe(out, &status.map, Outcome::State).map_err(debug)
 }
 
 fn recovery_kind(status: TypedRecoveryFile) -> &'static str {

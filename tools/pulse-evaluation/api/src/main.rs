@@ -366,6 +366,17 @@ fn validate_scenario(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn native_info_body(info: &simumonde_pulse_api_probe::NativeProbeInfo) -> String {
+    format!(
+        "simumonde-local-provider-v1\t{}\t{}\t{}\t{}\t{}\tsynthetic-technical-only\n",
+        info.provider,
+        info.version,
+        info.revision,
+        info.operations.join(","),
+        info.checked_local_layout
+    )
+}
+
 fn condition_record(
     info: &simumonde_pulse_api_probe::NativeProbeInfo,
     request: BaselineRequest,
@@ -575,6 +586,16 @@ impl RequestPlan {
             _ => return Err("unsupported-provider"),
         };
         Ok(Self { biogears, caps })
+    }
+
+    fn inspect(
+        &self,
+        native: (&str, &str),
+    ) -> Result<simumonde_pulse_api_probe::NativeProbeInfo, &'static str> {
+        configure(self.biogears, native.0, native.1)
+            .map_err(|_| "native-failure")?
+            .inspect_native()
+            .map_err(|_| "native-failure")
     }
 
     fn respond(&self, native: Option<(&str, &str)>, bytes: &[u8]) -> Result<String, &'static str> {
@@ -998,14 +1019,7 @@ fn main() -> Result<(), String> {
         let info = configure(biogears, binary, root)?
             .inspect_native()
             .map_err(|e| format!("{e:?}"))?;
-        println!(
-            "simumonde-local-provider-v1\t{}\t{}\t{}\t{}\t{}\tsynthetic-technical-only",
-            info.provider,
-            info.version,
-            info.revision,
-            info.operations.join(","),
-            info.checked_local_layout
-        );
+        print!("{}", native_info_body(&info));
         return Ok(());
     }
 

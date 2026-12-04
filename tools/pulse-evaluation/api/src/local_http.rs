@@ -1,6 +1,6 @@
 //! Finite, authenticated HTTP/1.1 diagnostic transport on IPv4 loopback.
 //! This is not a network service suitable for exposure or real patient inputs.
-use crate::{RequestPlan, describe};
+use crate::{RequestPlan, describe, native_info_body};
 use simumonde_pulse_api_probe::scenario::MAX_SCENARIO_BYTES;
 use std::{
     collections::BTreeMap,
@@ -135,6 +135,7 @@ const DISABLED: Problem = Problem(503, "Service Unavailable", "native-disabled")
 #[derive(Clone, Copy)]
 enum Operation {
     Contract,
+    Inspect,
     Check,
     Run,
 }
@@ -249,6 +250,11 @@ fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String
     if matches!(operation, Operation::Contract) {
         return Ok(describe(chosen.plan.caps));
     }
+    if matches!(operation, Operation::Inspect) {
+        let config = chosen.native.ok_or(DISABLED)?;
+        let info = chosen.plan.inspect(config).map_err(response_problem)?;
+        return Ok(native_info_body(&info));
+    }
     let paths = if matches!(operation, Operation::Run) {
         Some(chosen.native.ok_or(DISABLED)?)
     } else {
@@ -282,6 +288,7 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     };
     let operation = match (method, suffix) {
         ("GET", "contract") => Operation::Contract,
+        ("GET", "native-info") => Operation::Inspect,
         ("POST", "check") => Operation::Check,
         ("POST", "run") => Operation::Run,
         _ => return Err(ROUTE),

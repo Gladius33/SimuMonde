@@ -78,7 +78,7 @@ fn start(args: &[&str]) -> (Server, SocketAddr) {
 
 #[test]
 fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
-    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", "9"]);
+    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", "10"]);
     let caps = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
         .args(["capabilities", "pulse-4.4.0"])
         .output()
@@ -88,6 +88,14 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         "GET /v1/synthetic/contract HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
     );
     assert_eq!(visit(address, &contract, b""), (200, caps.stdout));
+    let inspection = contract.replace("/contract", "/pulse-4.4.0/native-info");
+    assert_eq!(
+        visit(address, &inspection, b""),
+        (
+            503,
+            b"simumonde-request-error-v1\tnative-disabled\n".to_vec()
+        )
+    );
     let listing = format!(
         "GET /v1/synthetic/providers HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
     );

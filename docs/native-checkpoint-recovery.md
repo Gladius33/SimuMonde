@@ -62,6 +62,14 @@ The list must contain 1 to 128 commands in at most 32 KiB; blank rows are
 invalid. A malformed request or invalid checkpoint produces no partial
 result. Like the individual check, it never submits a command.
 
+A native process test stops the command after its state and receipt have
+been published, but before the call can acknowledge success. It forcibly
+terminates that process. An independent process then verifies the original
+receipt without retrying, checks that the query leaves the file unchanged,
+and successfully submits a new command. The stop point exists only in
+the test build. This covers process interruption, not power loss, filesystem
+durability, writer locking, or recovery of an archived World journal.
+
 ## Export the committed V2 clock
 
 ```sh

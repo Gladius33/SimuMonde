@@ -889,6 +889,51 @@ jobs:
                   assert rejected.returncode and not rejected.stdout and not absent.exists()
                   return [1,2]
               authored_inert_restart_splits = verify_authored_inert_restart()
+              def verify_authored_inert_alternatives():
+                  assert {"reciprocal-inert-branch", "reciprocal-inert-compare"} <= set(capabilities["features"].split(","))
+                  authored = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      b"1000\t0\t0\t0\t1\n1000\t1\t0\t0\t0\n"
+                      b"800\t0.4\t0\t0\t0.3\n600\t0.1\t0\t0\t0.1\n"
+                  )
+                  alternative = authored.replace(b"800\t0.4\t", b"800\t0.8\t")
+                  def execute(*args, source=authored):
+                      return subprocess.run((executable, *args), input=source, capture_output=True,
+                                            timeout=60, env=recipient_env)
+                  path = pathlib.Path(temp, "authored-inert-branch.bin")
+                  future = pathlib.Path(temp, "authored-inert-future.tsv")
+                  future.write_bytes(alternative)
+                  prefix = execute("reciprocal-inert-save", "2", path)
+                  assert prefix.returncode == 0
+                  old = path.read_bytes()
+                  branch = execute("reciprocal-inert-branch", path, source=alternative)
+                  alternate_full = execute("reciprocal-inert-run", source=alternative)
+                  assert branch.returncode == alternate_full.returncode == 0
+                  assert prefix.stdout + b"".join(branch.stdout.splitlines(keepends=True)[6:]) == alternate_full.stdout
+                  comparison = execute("reciprocal-inert-compare", "net-inert-transfer", path, future)
+                  assert comparison.returncode == 0 and not comparison.stderr
+                  rows = comparison.stdout.decode("ascii").splitlines()
+                  assert len(rows) == 10 and rows[4:7] == [
+                      "channel=net-inert-transfer", "unit=arbitrary", "first_difference_index=1",
+                  ]
+                  a, b = [v.split("\t") for v in rows[8:]]
+                  assert a[:2] == ["2000", "2800"] and b[:2] == ["2800", "3400"]
+                  assert float(a[3]) == float(a[5]) and float(a[6]) == 0
+                  assert float(b[6]) != 0 and float(b[6]) == float(b[5])-float(b[3])
+                  oxygen = execute("reciprocal-inert-compare", "oxygen-saturation", path, future)
+                  assert oxygen.returncode == 0
+                  assert oxygen.stdout.decode("ascii").splitlines()[6] == "first_difference_index=none"
+                  lexical = execute("reciprocal-inert-branch", path, source=alternative.replace(
+                      b"1000\t0\t0\t0\t1", b"1000\t0.0\t0\t0\t1", 1,
+                  ))
+                  assert lexical.returncode and not lexical.stdout
+                  future.write_bytes(alternative.replace(b"800\t0.8\t", b"900\t0.8\t"))
+                  bad_grid = execute("reciprocal-inert-compare", "net-inert-transfer", path, future)
+                  assert bad_grid.returncode and not bad_grid.stdout and b"Grid" in bad_grid.stderr
+                  assert path.read_bytes() == old
+                  return rows[8:]
+              authored_inert_counterfactual = verify_authored_inert_alternatives()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -927,6 +972,7 @@ jobs:
                   "reciprocal_inert_rows": reciprocal_inert_rows,
                   "authored_inert_observations": authored_inert_observations,
                   "authored_inert_restart_splits": authored_inert_restart_splits,
+                  "authored_inert_counterfactual": authored_inert_counterfactual,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

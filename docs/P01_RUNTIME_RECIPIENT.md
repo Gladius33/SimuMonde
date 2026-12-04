@@ -474,3 +474,21 @@ heure identique avec des stocks différents ne suffit pas. Le fichier
 existant n’est pas écrasé et son format ne prouve pas sa provenance.
 Ce contrat ne garantit pas de lire les fichiers d’un autre format ou
 d’une future version.
+
+### Comparer deux futurs depuis le même état validé
+
+```sh
+simumonde-medical reciprocal-inert-branch essai.etat < variante.tsv
+simumonde-medical reciprocal-inert-compare net-inert-transfer essai.etat variante.tsv < essai.tsv
+```
+
+La variante doit garder exactement les en-têtes et les paliers déjà
+exécutés, séparateurs compris. La bifurcation accepte un futur différent
+et renvoie son suffixe sans modifier le fichier. La comparaison exige en
+plus la même grille temporelle dans les deux futurs. Les deux calculs
+partent de la même sauvegarde vérifiée en lecture seule. La différence
+est calculée sur le canal sélectionné, pas sur les commandes ni sur les
+stocks internes. `first_difference_index` compte à partir de zéro dans
+le suffixe ; `none` indique l’absence de différence observable dans ce
+canal, pas un modèle équivalent. Aucune valeur n’est inventée pour un
+canal indisponible. Ce banc fictif ne représente pas un acte médical.

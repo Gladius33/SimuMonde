@@ -89,3 +89,19 @@ de lignes d’attente au quatrième champ de la deuxième ligne. Si même une
 ligne entière manque à la fin, le programme refuse de créer le fichier.
 L’ancienne V1 reste lisible pour les projections déjà produites, mais ne
 peut pas distinguer une file plus courte d’une copie tronquée en fin de ligne.
+
+`export-legacy-game-queue.py --include-count` produit le format V2.
+La commande conseillée sous Linux vérifie les empreintes **du v3 et du
+binaire** et garde la projection comptée en mémoire, sans pipeline :
+
+```sh
+python3 scripts/migrate-pinned-legacy-game-queue.py WORLD.json NEW_FILE   --source-sha256 TRUSTED_SOURCE_SHA256   --native-bin ./bin/simumonde-legacy-service-queue   --native-sha256 TRUSTED_NATIVE_SHA256
+```
+
+Elle exécute une copie privée des octets du binaire vérifié, relit
+le résultat avant de publier, puis crée exclusivement la destination.
+Le dossier de publication doit être privé, sur un système qui accepte
+les liens physiques. Un refus ne supprime ni n’écrase jamais un fichier
+existant. Les empreintes de confiance sont des entrées, pas une preuve
+d’identité du fournisseur. Cette opération transporte uniquement la
+file de jeu explicitement reconnue ; elle n’ouvre pas d’autres services.

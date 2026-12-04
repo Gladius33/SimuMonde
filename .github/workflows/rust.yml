@@ -102,7 +102,7 @@ jobs:
           python3 -B -m unittest scripts/tests/test_legacy_pinned_bare.py scripts/tests/test_legacy_pinned_other_seeds.py -v
           python3 -B -m unittest scripts/tests/test_legacy_receipt_http_catalog.py scripts/tests/test_legacy_render_resync_catalog.py -v
           cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features --features legacy-service-queue --bin simumonde-legacy-service-queue --target-dir target/profile-service-queue
-          SIMUMONDE_LEGACY_GAME_QUEUE_BIN=target/profile-service-queue/release/simumonde-legacy-service-queue python3 -B -m unittest scripts/tests/test_export_legacy_game_queue.py -v
+          SIMUMONDE_LEGACY_GAME_QUEUE_BIN=target/profile-service-queue/release/simumonde-legacy-service-queue python3 -B -m unittest scripts/tests/test_export_legacy_game_queue.py scripts/tests/test_migrate_pinned_legacy_game_queue.py -v
           python3 scripts/verify-native-legacy-service-queue-bundle.py --bin-dir target/profile-service-queue/release --target x86_64-unknown-linux-gnu
           python3 scripts/verify-native-operator-bundle.py --bin-dir target/release --target x86_64-unknown-linux-gnu
       - name: Exercise standalone component profiles with clean targets

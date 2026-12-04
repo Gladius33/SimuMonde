@@ -1,6 +1,6 @@
 # Optional Linux neutral admission migration kit
 
-This kit projects a **single rectangular venue** and its FIFO from a SHA-pinned frozen historical v3 base. The legacy names `market` and `clinic` select known built-in geometry only. It does not import markets, healthcare, general gameplay state, or an entire World. It needs no archived source, Node, or journal decoder, and will not replay a journal, repair compaction, or transfer retained receipts.
+This kit projects a **single rectangular venue** and its FIFO from a SHA-pinned frozen historical v3 base or a pinned frozen journal capture. The legacy names `market` and `clinic` select known built-in geometry only. It does not import markets, healthcare, general gameplay state, or an entire World. It needs no archived source. Bare mode needs no Node; verified journal mode uses the packaged decoder and a locally installed Node.js 24. It does not repair historical compaction or transfer receipts.
 
 Build the standalone runner using the project's pinned toolchain:
 
@@ -21,7 +21,7 @@ python3 scripts/verify-native-neutral-admission-migration-bundle.py \
   --native-sha256 "$TRUSTED_NATIVE_SHA256" --target "$NATIVE_TARGET"
 ```
 
-The verifier builds twice, compares tar and sidecar bytes, and then qualifies the exact extracted allowlist with a synthetic frozen save and a real native checkpoint. It invokes the extracted tools with an empty PATH. It needs installed Python and the native Linux executable, not Node or downloads. The ELF header checks architecture; the supplied target's compiler ABI label is not independently inferred.
+The verifier builds twice, compares tar and sidecar bytes, and then qualifies the exact extracted allowlist with a synthetic frozen save and a real native checkpoint. It invokes bare mode with an empty PATH and paired mode with only Node on PATH. The verification needs installed Python, Node and the native Linux executable, not downloads. The ELF header checks architecture; the supplied target's compiler ABI label is not independently inferred.
 
 Obtain the archive hash through a separately trusted channel before extracting a received kit. Its checksum sidecar does not establish trust. From a verified extraction, stop historical writers and keep the original save in a private local directory. Supply its independently obtained SHA-256, explicitly select the layout and place, and set a new checkpoint path:
 
@@ -32,3 +32,14 @@ python3 scripts/migrate-pinned-legacy-neutral-admission.py frozen.json fresh.bin
 ```
 
 The handoff seeds and reads back the staged checkpoint using the exact pinned executable. A wrong pin, mixed venue state or an existing destination is refused. Pins are equality checks, not signatures or provenance. The source is not modified; this is a local package and not a public release or a power-loss guarantee.
+
+
+For a verified frozen journal, replace the bare pin with
+`--legacy-journal WORLD.json.journal --capture-pins TRUSTED_PINS.json`.
+Use the included `audit-legacy-capture.py` to check a frozen pair against
+the known materialized result without publishing. For a pending compaction
+provide the explicit sibling `--legacy-compaction-intent`; when a successor
+has already been published also supply the exact retained base via
+`--legacy-compaction-predecessor`. Never fallback to bare mode when evidence
+is incomplete. The verifier compares byte-exact native checkpoints from a
+paired test capture and the independently supplied bare equivalent.

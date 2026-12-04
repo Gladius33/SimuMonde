@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -12,6 +14,16 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = HERE.parent / "migrate-pinned-legacy-neutral-admission.py"
+AUDIT = HERE.parent / "audit-legacy-capture.py"
+NODE = shutil.which("node")
+
+
+def invoke(*args, cwd=None, env=None):
+    return subprocess.run(args, cwd=cwd, env=env, capture_output=True, check=False, timeout=30)
+
+
+def dump(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode("ascii")
 
 
 def pin(path):
@@ -76,3 +88,132 @@ class MigratePinnedAdmission(unittest.TestCase):
             self.assertIn(b"movement\t0", late)
             self.assertIn(b"movement\t1", head)
             self.assertEqual(pin(binary), expected_bin)
+
+    def assert_capture_matches_bare(self, folder, base, expected, *, intent=None, predecessor=None):
+        journal = base.with_name(base.name + ".journal")
+        evidence_args = ["--legacy-journal", journal]
+        if intent is not None:
+            evidence_args += ["--legacy-compaction-intent", intent]
+        if predecessor is not None:
+            evidence_args += ["--legacy-compaction-predecessor", predecessor]
+        audit = invoke(sys.executable, AUDIT, base, "--expect-materialized", expected,
+                       "--emit-audit-pins", *evidence_args)
+        self.assertEqual(audit.returncode, 0, audit.stderr or audit.stdout)
+        observed = json.loads(audit.stdout)
+        self.assertTrue(observed["expected_bytes_matched"])
+        pins = folder / "trusted-cut.json"
+        pins.write_bytes(dump(observed["pins"]))
+        originals = [base, journal, expected, pins]
+        originals += [path for path in (intent, predecessor) if path is not None]
+        before = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in originals}
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_BIN"]).resolve()
+        common = ("--known-layout", "v0.4.126-base", "--place", "market",
+                  "--native-bin", binary, "--native-sha256", pin(binary))
+        frozen, bare, refused = [folder / f"{name}.bin" for name in ("frozen", "bare", "refused")]
+        recovered = invoke(sys.executable, SCRIPT, base, frozen, *common,
+                           "--capture-pins", pins, *evidence_args)
+        reference = invoke(sys.executable, SCRIPT, expected, bare, *common,
+                           "--source-sha256", pin(expected))
+        self.assertEqual(recovered.returncode, 0, recovered.stderr)
+        self.assertEqual(reference.returncode, 0, reference.stderr)
+        self.assertEqual(recovered.stdout, reference.stdout)
+        self.assertEqual(frozen.read_bytes(), bare.read_bytes())
+        self.assertEqual(invoke(binary, "status", frozen).stdout, reference.stdout)
+        for incomplete in (("--capture-pins", pins), ("--source-sha256", pin(base), *evidence_args)):
+            response = invoke(sys.executable, SCRIPT, base, refused, *common, *incomplete)
+            self.assertEqual((response.returncode, response.stdout), (2, b""))
+            self.assertFalse(refused.exists())
+        self.assertEqual({path: (path.read_bytes(), path.stat().st_mtime_ns) for path in originals}, before)
+        journal.write_bytes(b" " + before[journal][0])
+        tampered = invoke(sys.executable, SCRIPT, base, refused, *common,
+                          "--capture-pins", pins, *evidence_args)
+        self.assertEqual((tampered.returncode, tampered.stdout), (2, b""))
+        self.assertFalse(refused.exists())
+        return binary, frozen, bare, recovered.stdout
+
+    def test_pinned_admission_journal_handoff_matches_bare_checkpoint(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            base, expected = folder / "base.json", folder / "expected.json"
+            initial = fixture()
+            initial["admissionWaiting"] = [["market", [[2, 28800]]]]
+            changed = {"admissionWaiting": fixture()["admissionWaiting"]}
+            base.write_bytes(dump(initial))
+            expected.write_bytes(dump(initial | changed))
+            previous = pin(base)
+            delta = {"fields": changed, "arrays": {}}
+            record = {"seq": 1, "prev": previous, "delta": delta,
+                      "hash": hashlib.sha256(dump([1, previous, delta])).hexdigest()}
+            base.with_name(base.name + ".journal").write_bytes(dump(record) + b"\n")
+            _, _, _, status = self.assert_capture_matches_bare(folder, base, expected)
+            self.assertEqual(status.splitlines()[-2:], [b"wait\t2\t28800\t28800", b"wait\t1\t28800.5\t28801"])
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_176_admission_captures_resume_native_fifo(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(HERE.parent / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            env = {k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")}
+            authored = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
+                const world = new World(4,91);
+                const venue = PLACES.find(p=>p.id==='market');
+                const inside = [venue.x+1,venue.y+1], outside = [venue.x-1,venue.y+1];
+                world.x.fill(outside[0]); world.y.fill(outside[1]);
+                [world.x[0],world.y[0]]=inside;
+                world.setBuildingCapacity(venue.id,1);
+                const occupancy = world._occupancy = new Occupancy(world.occupancyPlaces());
+                occupancy.moved(...outside,...inside);
+                assert.equal(occupancy.admit(3,...outside,...inside,world.time),false);
+                await writeFile('initial-admission.json',JSON.stringify(world.serialize()));
+                world.time+=1;
+                assert.equal(occupancy.admit(1,...outside,...inside,world.time),false);
+                world.time+=1;
+                assert.equal(occupancy.admit(3,...outside,...inside,world.time),false);
+                const expected = world.serialize();
+                assert.deepEqual(World.deserialize(expected).serialize().admissionWaiting,
+                                 [['market',[[3,28800,28802],[1,28801]]]]);
+                occupancy.moved(...inside,...outside);
+                assert.equal(occupancy.admit(1,...outside,...inside,world.time+1),false);
+                assert.equal(occupancy.admit(3,...outside,...inside,world.time+1),true);
+                await writeFile('expected-admission.json',JSON.stringify(expected));
+            """, cwd=ref, env=env)
+            self.assertEqual(authored.returncode, 0, authored.stderr)
+            expected = ref / "expected-admission.json"
+            for phase in ("journal-synced", "intent-synced", "checkpoint-synced"):
+                with self.subTest(phase=phase):
+                    cut = folder / phase
+                    cut.mkdir()
+                    base, predecessor = cut / "base.json", cut / "old.json"
+                    stopped = invoke(NODE, "--input-type=module", "-e", """
+                        import {copyFile,readFile} from 'node:fs/promises';
+                        import {openPersistence} from './outils/persistence.mjs';
+                        import {lockSave} from './outils/save-lock.mjs';
+                        const [base,old,phase]=process.argv.slice(1);
+                        const lock=await lockSave(base);
+                        try {
+                          const disk=await openPersistence(base,{compactAfter:1,onPhase: current=>{
+                            if(current===phase)process.kill(process.pid,'SIGKILL');
+                          }});
+                          await disk.save(JSON.parse(await readFile('initial-admission.json','utf8')));
+                          await copyFile(base,old);
+                          await disk.save(JSON.parse(await readFile('expected-admission.json','utf8')));
+                        } finally { await lock.close(); }
+                    """, base, predecessor, phase, cwd=ref, env=env)
+                    self.assertEqual(stopped.returncode, -signal.SIGKILL, stopped.stderr)
+                    marker = None if phase == "journal-synced" else base.with_name(base.name + ".compact")
+                    binary, native, control, status = self.assert_capture_matches_bare(
+                        cut, base, expected, intent=marker,
+                        predecessor=predecessor if phase == "checkpoint-synced" else None,
+                    )
+                    self.assertEqual(status.splitlines()[-2:], [b"wait\t3\t28800\t28802", b"wait\t1\t28801\t28801"])
+                    for path in (native, control):
+                        for slot, x, allowed in ((0, 829, b"1"), (1, 831, b"0"), (3, 831, b"1")):
+                            reply = invoke(binary, "attempt", path, str(slot), str(x), "851", "28803")
+                            self.assertEqual(reply.returncode, 0, reply.stderr)
+                            self.assertIn(b"movement\t" + allowed + b"\n", reply.stdout)
+                    self.assertEqual(native.read_bytes(), control.read_bytes())

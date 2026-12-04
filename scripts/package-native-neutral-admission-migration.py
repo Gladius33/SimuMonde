@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic Linux kit for a bare, single-venue admission migration."""
+"""Build a deterministic Linux kit for a pinned, single-venue admission migration."""
 
 import argparse
 import io
@@ -14,10 +14,13 @@ HERE = Path(__file__).resolve().parent
 PROFILE = "simumonde-native-neutral-admission-migration"
 BINARY = "bin/simumonde-admission-venue"
 SCRIPTS = (
+    "audit-legacy-capture.py",
     "export-legacy-neutral-admission.py",
+    "legacy-journal-pins.py",
     "legacy-source-reader.py",
     "migrate-pinned-legacy-neutral-admission.py",
     "pinned-native-publication.py",
+    "replay-legacy-v3-journal.mjs",
 )
 LAYOUT = {"QUICKSTART.md": (0o644, 32 * 1024), BINARY: (0o755, 64 * 1024**2)}
 LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})

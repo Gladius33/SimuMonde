@@ -198,3 +198,36 @@ fn a_dual_installation_requires_an_explicit_provider_for_single_runs() {
         );
     }
 }
+
+#[test]
+fn the_independent_route_checks_both_contracts_before_attempting_native_runs() {
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "2",
+        "unused-pulse",
+        ".",
+        "unused-bio",
+        ".",
+    ]);
+    let pulse_only = b"simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.15\ncontrol\texercise\nevent\t0\t0.15\nsample\t2000\n";
+    let header = |n| {
+        format!(
+            "POST /v1/synthetic/independent/run HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {n}\r\n\r\n"
+        )
+    };
+    assert_eq!(
+        visit(address, &header(pulse_only.len()), pulse_only),
+        (
+            422,
+            b"simumonde-request-error-v1\tunsupported-request\n".to_vec()
+        )
+    );
+    assert_eq!(
+        visit(address, &header(BASIC.len()), BASIC),
+        (
+            502,
+            b"simumonde-request-error-v1\tnative-failure\n".to_vec()
+        )
+    );
+}

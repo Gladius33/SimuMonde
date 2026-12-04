@@ -41,3 +41,10 @@ attente apparaissent ensemble après réouverture. Le checkpoint
 issu de la paire et celui issu de la copie nue contrôlée sont
 identiques et progressent à l'identique. La parité du World
 historique après les pas suivants reste hors de ce périmètre.
+
+`backup FILE DESTINATION` vérifie le profil publié et la fenêtre
+de reçus, puis copie les octets déjà validés sous un nom neuf.
+La copie peut reprendre seule et rejoue les anciens reçus encore
+retenus sans refaire de pas. La source ne change pas. Cela ne
+transforme pas un fichier intermédiaire en état publié et ne
+déduit aucune garantie contre une coupure d'alimentation.

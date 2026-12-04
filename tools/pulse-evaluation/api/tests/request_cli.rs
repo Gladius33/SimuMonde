@@ -122,3 +122,15 @@ fn an_audited_control_is_declared_explicitly_without_running_a_fixture() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn the_stateless_witness_plan_preflights_without_choosing_an_executable() {
+    let source = b"simumonde-synthetic-conditioned-witness-request-v1\noperation\tcapture\t2\nsimumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.15\ncontrol\texercise\nevent\t0\t0\nevent\t400\t0.15\nsample\t200\nsample\t400\nsample\t1000\n";
+    let ok = request(&["check", "pulse-4.4.0"], source);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(ok.stdout, b"simumonde-request-check-v1\tpulse-4.4.0\tconditioned-witness-capture\tcontract-only\tnot-executed\n");
+    error(
+        request(&["check", "biogears-8.2.0"], source),
+        "unsupported-request",
+    );
+}

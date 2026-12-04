@@ -16,6 +16,7 @@ use simumonde_pulse_api_probe::{
     series::SampleGrid,
     signals::{Signal, SignalSelection},
     witness::{ConditionedWitness, MAX_WITNESS_BYTES, ProgramWitness},
+    witness_request::{WitnessOperation, WitnessRequestError, capture_prefix, recompute_suffix},
 };
 use std::{fmt::Write as _, fs, io::Read, path::Path};
 
@@ -591,6 +592,7 @@ fn stream_error(error: RequestError) -> &'static str {
         RequestError::Read => "input-read",
         RequestError::Format(ScenarioError::TooLarge) => "input-too-large",
         RequestError::Format(_) => "invalid-document",
+        RequestError::Witness(_) => "witness-conflict",
         RequestError::Unsupported(_) | RequestError::Comparison(_) => "unsupported-request",
     }
 }
@@ -725,6 +727,41 @@ impl RequestPlan {
                     .expect("writing to String is infallible");
                 }
                 Ok(body)
+            }
+            ScenarioDocument::Witness(s) => {
+                let request = s
+                    .program
+                    .request()
+                    .map_err(|e| stream_error(RequestError::Format(e)))?;
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                let identity = provider.inspect_native().map_err(|_| "native-failure")?;
+                let failed = |error| match error {
+                    WitnessRequestError::Source(e) => stream_error(RequestError::Format(e)),
+                    WitnessRequestError::Native(_) => "native-failure",
+                    WitnessRequestError::Witness(_) => "witness-conflict",
+                };
+                match s.operation {
+                    WitnessOperation::Capture { count } => {
+                        let witness = capture_prefix(provider.as_ref(), &identity, request, count)
+                            .map_err(failed)?;
+                        witness.encode().map_err(|_| "witness-conflict")
+                    }
+                    WitnessOperation::Recompute(witness) => {
+                        let suffix =
+                            recompute_suffix(provider.as_ref(), &identity, request, &witness)
+                                .map_err(failed)?;
+                        let mut body = String::new();
+                        for (elapsed, observation) in suffix {
+                            writeln!(body,
+                                "simumonde-conditioned-program-suffix-v1\t{}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
+                                identity.provider, request.initial_condition.kind.id(),
+                                observation.simulation_seconds, observation.heart_rate_per_min,
+                                observation.breaths_per_min
+                            ).expect("writing to String is infallible");
+                        }
+                        Ok(body)
+                    }
+                }
             }
             ScenarioDocument::Comparison(s) => {
                 let [r, a] = s

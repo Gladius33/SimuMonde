@@ -3,6 +3,7 @@
 use crate::{RequestPlan, describe, native_info_body};
 use simumonde_pulse_api_probe::{
     Pulse440,
+    reconstruction::{MAX_PREFIX_RECORD_BYTES, WarmPrefix},
     scenario::{MAX_SCENARIO_BYTES, warm_session_open},
     warm::WarmStep,
     warm_owner::{OwnerError, WarmCursor, WarmOwner, WarmStatus},
@@ -148,6 +149,8 @@ enum Operation {
     WarmStep,
     WarmStatus,
     WarmClose,
+    WarmExport,
+    WarmRebuild,
     Check,
     Run,
 }
@@ -173,7 +176,9 @@ impl Route {
                         | Operation::Run
                         | Operation::WarmOpen
                         | Operation::WarmStep
-                        | Operation::WarmClose,
+                        | Operation::WarmClose
+                        | Operation::WarmExport
+                        | Operation::WarmRebuild,
                     ..
                 }
         )
@@ -252,13 +257,13 @@ fn labeled_status(label: &str, status: &WarmStatus) -> String {
     body
 }
 
-fn closing_cursor(body: &[u8]) -> Result<WarmCursor, Problem> {
+fn labeled_cursor(body: &[u8], label: &str) -> Result<WarmCursor, Problem> {
     let text = std::str::from_utf8(body).map_err(|_| WARM_INPUT)?;
     if !text.ends_with('\n') || !text.is_ascii() {
         return Err(WARM_INPUT);
     }
     let mut lines = text.lines();
-    if lines.next() != Some("simumonde-synthetic-warm-close-v1") {
+    if lines.next() != Some(label) {
         return Err(WARM_INPUT);
     }
     let cursor = warm_cursor(lines.next().ok_or(WARM_INPUT)?)?;
@@ -266,6 +271,49 @@ fn closing_cursor(body: &[u8]) -> Result<WarmCursor, Problem> {
         return Err(WARM_INPUT);
     }
     Ok(cursor)
+}
+
+const RECORD_HEADER: &str = "simumonde-synthetic-warm-record-v1";
+
+fn record_body(prefix: &WarmPrefix) -> String {
+    let mut body = format!("{RECORD_HEADER}\nrecord\t");
+    for byte in prefix.to_record() {
+        write!(body, "{byte:02x}").expect("writing to String is infallible");
+    }
+    body.push('\n');
+    body
+}
+
+fn read_record_body(body: &[u8]) -> Result<WarmPrefix, Problem> {
+    let text = std::str::from_utf8(body).map_err(|_| WARM_INPUT)?;
+    let mut rows = text.strip_suffix('\n').ok_or(WARM_INPUT)?.split('\n');
+    if rows.next() != Some(RECORD_HEADER) {
+        return Err(WARM_INPUT);
+    }
+    let hex = rows
+        .next()
+        .ok_or(WARM_INPUT)?
+        .strip_prefix("record\t")
+        .ok_or(WARM_INPUT)?;
+    if rows.next().is_some()
+        || hex.is_empty()
+        || hex.len() > MAX_PREFIX_RECORD_BYTES * 2
+        || !hex.len().is_multiple_of(2)
+    {
+        return Err(WARM_INPUT);
+    }
+    fn nibble(x: u8) -> Result<u8, Problem> {
+        match x {
+            b'0'..=b'9' => Ok(x - b'0'),
+            b'a'..=b'f' => Ok(x - b'a' + 10),
+            _ => Err(WARM_INPUT),
+        }
+    }
+    let mut bytes = Vec::with_capacity(hex.len() / 2);
+    for pair in hex.as_bytes().as_chunks::<2>().0 {
+        bytes.push(nibble(pair[0])? * 16 + nibble(pair[1])?);
+    }
+    WarmPrefix::from_record(&bytes).map_err(|_| WARM_INPUT)
 }
 
 fn warm_cursor(row: &str) -> Result<WarmCursor, Problem> {
@@ -422,7 +470,12 @@ fn dispatch(
     }
     if matches!(
         operation,
-        Operation::WarmOpen | Operation::WarmStep | Operation::WarmStatus | Operation::WarmClose
+        Operation::WarmOpen
+            | Operation::WarmStep
+            | Operation::WarmStatus
+            | Operation::WarmClose
+            | Operation::WarmExport
+            | Operation::WarmRebuild
     ) {
         if chosen.plan.caps.provider != "pulse-4.4.0" {
             return Err(response_problem("unsupported-request"));
@@ -461,8 +514,23 @@ fn dispatch(
                 let status = warm.status().ok_or(WARM_ABSENT)?;
                 return Ok(labeled_status("simumonde-api-warm-status-v1", &status));
             }
+            Operation::WarmExport => {
+                let cursor = labeled_cursor(&request.body, "simumonde-synthetic-warm-export-v1")?;
+                let prefix = warm.replay_record(cursor).map_err(owner_problem)?;
+                return Ok(record_body(&prefix));
+            }
+            Operation::WarmRebuild => {
+                if warm.status().is_some() {
+                    return Err(WARM_ACTIVE);
+                }
+                let record = read_record_body(&request.body)?;
+                let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+                    .map_err(|_| response_problem("native-failure"))?;
+                let status = warm.rebuild(&provider, &record).map_err(owner_problem)?;
+                return Ok(labeled_status("simumonde-api-warm-rebuilt-v1", &status));
+            }
             Operation::WarmClose => {
-                let cursor = closing_cursor(&request.body)?;
+                let cursor = labeled_cursor(&request.body, "simumonde-synthetic-warm-close-v1")?;
                 let status = warm.close(cursor).map_err(owner_problem)?;
                 return Ok(labeled_status("simumonde-api-warm-closed-v1", &status));
             }
@@ -515,6 +583,8 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
         ("POST", "warm/step") if provider.is_some() => Operation::WarmStep,
         ("GET", "warm/status") if provider.is_some() => Operation::WarmStatus,
         ("POST", "warm/close") if provider.is_some() => Operation::WarmClose,
+        ("POST", "warm/export") if provider.is_some() => Operation::WarmExport,
+        ("POST", "warm/rebuild") if provider.is_some() => Operation::WarmRebuild,
         _ => return Err(ROUTE),
     };
     Ok(Route::Provider {

@@ -12,6 +12,8 @@
 #include <biogears/version.h>
 #include <biogears/cdm/properties/SEScalarPressure.h>
 #include <biogears/cdm/properties/SEScalarVolume.h>
+#include <biogears/cdm/patient/conditions/SEChronicAnemia.h>
+#include <biogears/cdm/system/physiology/SEBloodChemistrySystem.h>
 #include <array>
 #include <cmath>
 #include <iomanip>
@@ -60,24 +62,44 @@ simumonde_signals::Snapshot selected_observations(PhysiologyEngine& engine,
     });
 }
 
+std::array<double,3> starting_condition_observation(PhysiologyEngine& engine) {
+    const auto* measurements=engine.GetBloodChemistrySystem();
+    if (!measurements || !measurements->HasHemoglobinContent() || !measurements->HasHematocrit())
+        throw std::runtime_error("native starting condition measurements unavailable");
+    const auto g=measurements->GetHemoglobinContent(MassUnit::g);
+    const auto fraction=measurements->GetHematocrit();
+    const auto t=engine.GetSimulationTime(TimeUnit::s);
+    if (!std::isfinite(t) || t<0.0 || !std::isfinite(g) || g<=0.0 ||
+        !std::isfinite(fraction) || fraction<=0.0 || fraction>1.0)
+        throw std::runtime_error("native starting condition measurement invalid");
+    return {t,g,fraction};
+}
+
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
         if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
             std::cout << "simumonde-native-probe-v1\tbiogears-8.2.0\t"
-                      << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe\n";
+                      << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe,condition-baseline\n";
             return 0;
         }
-        const bool measuring = argc >= 2 && std::string_view(argv[1]) == "--observe";
+        const bool conditioned = argc >= 2 && std::string_view(argv[1]) == "--condition-baseline";
+        if (conditioned) { --argc; ++argv; }
+        if (conditioned && argc!=10) return 2;
+        const std::string_view condition = conditioned ? argv[8] : "none";
+        const auto model_parameter = conditioned ? input(argv[9],0,0.2) : 0.0;
+        if (conditioned && !((condition=="none" && model_parameter==0.0) ||
+                             (condition=="chronic-anemia" && model_parameter>=0.01))) return 2;
+        const bool measuring = !conditioned && argc >= 2 && std::string_view(argv[1]) == "--observe";
         if (measuring) { --argc; ++argv; }
-        if (measuring ? (argc < 9 || argc > 12) : argc != 8) return 2;
+        if (!conditioned && (measuring ? (argc < 9 || argc > 12) : argc != 8)) return 2;
         const auto selection = measuring ? simumonde_signals::parse(8,argc,argv) : std::vector<simumonde_signals::Field>{};
         const std::string sex(argv[1]), action(argv[5]);
         if (sex != "male" && sex != "female") return 2;
         if (action != "none" && action != "exercise") return 2;
         const auto age=input(argv[2],18,65), height=input(argv[3],1,2.5), weight=input(argv[4],30,200);
         const auto intensity=input(argv[6],0,0.3), seconds=input(argv[7],0.1,10);
-        if (action=="none" && intensity!=0) return 2;
+        if ((conditioned && action!="none") || (action=="none" && intensity!=0)) return 2;
         Logger logger("technical.log");
         logger.LogToConsole(false);
         logger.SetConsoleLogLevel(Logger::eFatal);
@@ -89,7 +111,26 @@ int main(int argc, char** argv) {
         patient.GetAge().SetValue(age,TimeUnit::yr);
         patient.GetHeight().SetValue(height,LengthUnit::m);
         patient.GetWeight().SetValue(weight,MassUnit::kg);
-        if (!e->InitializeEngine(patient)) return 4;
+        SEChronicAnemia anemia;
+        std::vector<const SECondition*> initial;
+        if (conditioned && condition == "chronic-anemia") {
+            anemia.GetReductionFactor().SetValue(model_parameter);
+            initial.push_back(&anemia);
+        }
+        if (!e->InitializeEngine(patient, initial.empty() ? nullptr : &initial)) return 4;
+        if (conditioned) {
+            const auto before=starting_condition_observation(*e);
+            if (!e->AdvanceModelTime(seconds,TimeUnit::s)) return 6;
+            const auto after=starting_condition_observation(*e);
+            if (after[0]<=before[0] || std::fabs((after[0]-before[0])-seconds)>1e-8) return 7;
+            std::cout << std::setprecision(17) << "simumonde-native-condition-baseline-v1\tbiogears-8.2.0\t"
+                      << biogears::version_string() << '\t' << biogears::rev_hash()
+                      << '\t' << condition << '\t' << model_parameter;
+            for (auto v: before) std::cout << '\t' << v;
+            for (auto v: after) std::cout << '\t' << v;
+            std::cout << '\n';
+            return 0;
+        }
         const auto before=observe(*e);
         const auto selected_before = measuring ? selected_observations(*e,selection) : simumonde_signals::Snapshot{};
         if (action=="exercise") {

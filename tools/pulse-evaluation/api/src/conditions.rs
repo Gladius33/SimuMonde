@@ -119,6 +119,24 @@ pub fn compare_starting_condition(
     })
 }
 
+/// Evaluate the same fictional input in two independently configured engines.
+/// The adapter never maps the model parameter to a clinical severity or combines
+/// outputs into a synthetic state.
+pub fn run_condition_independently(
+    first: &dyn crate::SimulationProvider,
+    second: &dyn crate::SimulationProvider,
+    request: BaselineRequest,
+) -> Result<[BaselineTrace; 2], SimulationError> {
+    if first.capabilities().provider == second.capabilities().provider {
+        return Err(SimulationError::DuplicateProvider);
+    }
+    request.validate(first.capabilities())?;
+    request.validate(second.capabilities())?;
+    let a = first.condition_baseline(request)?;
+    let b = second.condition_baseline(request)?;
+    Ok([a, b])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,10 +157,20 @@ mod tests {
         };
         let pulse = Pulse440::declared_capabilities();
         assert!(common.validate(pulse).is_ok());
+        assert!(
+            common
+                .validate(BioGears820::declared_capabilities())
+                .is_ok()
+        );
+        let absent = ProviderCapabilities {
+            initial_conditions: &[],
+            ..*pulse
+        };
         assert!(matches!(
-            common.validate(BioGears820::declared_capabilities()),
+            common.validate(&absent),
             Err(SimulationError::UnsupportedInitialCondition)
         ));
+
         assert_eq!(ConditionKind::from_id("unavailable-condition"), None);
         let c = InitialCondition {
             kind: ConditionKind::ChronicAnemia,

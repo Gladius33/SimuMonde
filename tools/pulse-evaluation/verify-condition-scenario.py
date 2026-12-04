@@ -30,8 +30,8 @@ def main():
         file.write_bytes(payload)
         proof = output([rust,"validate-condition-scenario",str(file),"pulse-4.4.0"],work,4)
         assert proof == [["simumonde-condition-scenario-check-v1","pulse-4.4.0","contract-only","native-installation-unchecked","not-executed"]]
-        refused = subprocess.run([rust,"validate-condition-scenario",str(file),"biogears-8.2.0"],cwd=work,capture_output=True,timeout=4)
-        assert refused.returncode and not refused.stdout and b"UnsupportedInitialCondition" in refused.stderr
+        refused = subprocess.run([rust,"validate-condition-scenario",str(file),"unavailable-provider"],cwd=work,capture_output=True,timeout=4)
+        assert refused.returncode and not refused.stdout and b"unavailable provider capability contract" in refused.stderr
         with ThreadPoolExecutor(max_workers=4) as pool:
             configured = pool.submit(output,[rust,"run-condition-scenario",native,data,str(file)],work,150)
             pair = pool.submit(output,[rust,"compare-condition-scenario",native,data,str(file)],work,270)
@@ -46,7 +46,7 @@ def main():
         assert file.read_bytes()==payload
     print(json.dumps({"scope":"simumonde-fictional-condition-document-v1",
                       "independent_baseline_rows":2,"direct_native_matches":True,"input_unchanged":True,
-                      "undeclared_provider_refused_before_execution":True,"manifest_sha256":pin,
+                      "unregistered_provider_refused_before_execution":True,"manifest_sha256":pin,
                       "treatment_evaluated":False,"clinical_validation":False},sort_keys=True))
 
 

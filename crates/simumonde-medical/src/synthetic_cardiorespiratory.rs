@@ -57,6 +57,10 @@ impl SyntheticCardiorespiratory {
         self.respiration.elapsed_ms()
     }
 
+    pub(crate) const fn checkpoint_parts(&self) -> (&ParallelRespiration, &ArterialRcr) {
+        (&self.respiration, &self.arterial)
+    }
+
     pub fn advance(
         &mut self,
         step: StepMs,

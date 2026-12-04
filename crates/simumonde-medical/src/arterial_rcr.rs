@@ -16,9 +16,10 @@
 
 use crate::{
     arterial_reservoir::{
-        ArterialReservoir, FlowMlPerS, PressureMmhg, ReservoirError, ReservoirState, ReservoirStep,
+        ArterialReservoir, ComplianceMlPerMmhg, FlowMlPerS, PressureMmhg, ReservoirError,
+        ReservoirState, ReservoirStep, ResistanceMmhgSPerMl, VolumeMl,
     },
-    units::StepMs,
+    units::{ElapsedMs, StepMs},
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -62,6 +63,35 @@ impl ArterialRcr {
         self.reservoir.state()
     }
 
+    /// Canonical snapshot order: downstream, compliance, resistance, volume, impedance.
+    pub(crate) fn checkpoint_values(&self) -> [f64; 5] {
+        let (downstream, compliance, resistance) = self.reservoir.checkpoint_configuration();
+        [
+            downstream.get(),
+            compliance.get(),
+            resistance.get(),
+            self.reservoir.state().excess_volume.get(),
+            self.proximal_impedance_mmhg_s_per_ml,
+        ]
+    }
+
+    pub(crate) fn from_checkpoint_values(
+        elapsed: ElapsedMs,
+        values: [f64; 5],
+    ) -> Result<Self, ArterialRcrError> {
+        let [downstream, compliance, resistance, volume, impedance] = values;
+        let invalid = ArterialRcrError::Reservoir;
+        let reservoir = ArterialReservoir::new(
+            PressureMmhg::new(downstream).map_err(invalid)?,
+            ComplianceMlPerMmhg::new(compliance).map_err(invalid)?,
+            ResistanceMmhgSPerMl::new(resistance).map_err(invalid)?,
+            VolumeMl::new(volume).map_err(invalid)?,
+        )
+        .map_err(invalid)?
+        .with_checkpoint_elapsed(elapsed);
+        Self::new(reservoir, impedance)
+    }
+
     /// Advance the original reservoir and both inlet observations atomically.
     pub fn advance(
         &mut self,
@@ -100,7 +130,6 @@ impl ArterialRcr {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::arterial_reservoir::{ComplianceMlPerMmhg, ResistanceMmhgSPerMl, VolumeMl};
     use core::f64::consts::LN_2;
 
     fn reservoir(
@@ -217,5 +246,36 @@ mod tests {
             Err(ArterialRcrError::Reservoir(ReservoirError::NumericRange))
         );
         assert_eq!(model, before);
+    }
+    #[test]
+    fn restoring_the_exact_configuration_and_time_matches_future_dynamics() {
+        let duration = StepMs::from_millis(321).unwrap();
+        let held = FlowMlPerS::new(0.75).unwrap();
+        let mut original = ArterialRcr::new(reservoir(1.0, 2.0, 3.0, 8.0), -0.0).unwrap();
+        original.advance(duration, held).unwrap();
+        let values = original.checkpoint_values();
+        let elapsed = original.reservoir_state().elapsed;
+        let mut decoded = ArterialRcr::from_checkpoint_values(elapsed, values).unwrap();
+        assert_eq!(
+            decoded.checkpoint_values().map(f64::to_bits),
+            values.map(f64::to_bits)
+        );
+        assert_eq!(decoded.reservoir_state(), original.reservoir_state());
+        assert_eq!(
+            decoded.advance(duration, held),
+            original.advance(duration, held)
+        );
+        for i in 0..5 {
+            let mut malformed = values;
+            malformed[i] = f64::NAN;
+            assert!(ArterialRcr::from_checkpoint_values(elapsed, malformed).is_err());
+        }
+        assert!(
+            ArterialRcr::from_checkpoint_values(elapsed, [0.0, f64::MAX, 2.0, 0.0, 0.0]).is_err()
+        );
+        assert_eq!(
+            ArterialRcr::from_checkpoint_values(elapsed, [0.0, 1.0, 1.0, 0.0, -1.0]),
+            Err(ArterialRcrError::InvalidImpedance)
+        );
     }
 }

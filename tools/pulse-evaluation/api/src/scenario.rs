@@ -71,6 +71,35 @@ fn profile(line: &str) -> Result<SyntheticProfile, ScenarioError> {
     })
 }
 
+fn basic_request<'a>(
+    profile: SyntheticProfile,
+    line: &'a str,
+) -> Result<SimulationRequest<'a>, ScenarioError> {
+    let fields = line.split('\t').collect::<Vec<_>>();
+    let ["request", action, level, duration_ms] = fields.as_slice() else {
+        return Err(ScenarioError::BadSchema);
+    };
+    let duration_ms = duration(duration_ms)?;
+    let normalized_level = real(level)?;
+    if action.is_empty()
+        || action.len() > 64
+        || !action
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        || !(0.0..=1.0).contains(&normalized_level)
+    {
+        return Err(ScenarioError::BadValue);
+    }
+    Ok(SimulationRequest {
+        profile,
+        action: Action {
+            id: action,
+            normalized_level,
+        },
+        duration_ms,
+    })
+}
+
 pub struct Scenario<'a> {
     request: SimulationRequest<'a>,
 }
@@ -79,42 +108,52 @@ impl<'a> Scenario<'a> {
     pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
         let mut lines = lines(bytes, HEADER)?;
         let profile = profile(lines.next().ok_or(ScenarioError::BadSchema)?)?;
-        let request = lines
-            .next()
-            .ok_or(ScenarioError::BadSchema)?
-            .split('\t')
-            .collect::<Vec<_>>();
-        let ["request", action, level, duration_ms] = request.as_slice() else {
-            return Err(ScenarioError::BadSchema);
+        let document = Self {
+            request: basic_request(profile, lines.next().ok_or(ScenarioError::BadSchema)?)?,
         };
         if lines.next().is_some() {
             return Err(ScenarioError::BadSchema);
         }
-        let duration_ms = duration(duration_ms)?;
-        let normalized_level = real(level)?;
-        if action.is_empty()
-            || action.len() > 64
-            || !action
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-            || !(0.0..=1.0).contains(&normalized_level)
-        {
-            return Err(ScenarioError::BadValue);
-        }
-        Ok(Self {
-            request: SimulationRequest {
-                profile,
-                action: Action {
-                    id: action,
-                    normalized_level,
-                },
-                duration_ms,
-            },
-        })
+        Ok(document)
     }
 
     pub fn request(&self) -> SimulationRequest<'a> {
         self.request
+    }
+}
+
+pub struct ObservationScenario<'a> {
+    request: SimulationRequest<'a>,
+    signals: Vec<crate::signals::Signal>,
+}
+
+impl<'a> ObservationScenario<'a> {
+    pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
+        use crate::signals::{SHARED_SIGNALS, Signal, SignalSelection};
+        let mut rows = lines(bytes, "simumonde-synthetic-observations-v1")?;
+        let input = profile(rows.next().ok_or(ScenarioError::BadSchema)?)?;
+        let request = basic_request(input, rows.next().ok_or(ScenarioError::BadSchema)?)?;
+        let mut signals = Vec::with_capacity(SHARED_SIGNALS.len());
+        for row in rows {
+            if signals.len() == SHARED_SIGNALS.len() {
+                return Err(ScenarioError::BadSchema);
+            }
+            let id = row
+                .strip_prefix("observe\t")
+                .ok_or(ScenarioError::BadSchema)?;
+            signals.push(Signal::from_id(id).ok_or(ScenarioError::BadValue)?);
+        }
+        SignalSelection::new(&signals).map_err(|_| ScenarioError::BadValue)?;
+        Ok(Self { request, signals })
+    }
+
+    pub fn request(&self) -> SimulationRequest<'a> {
+        self.request
+    }
+
+    pub fn selection(&self) -> crate::signals::SignalSelection<'_> {
+        crate::signals::SignalSelection::new(&self.signals)
+            .expect("validated immutable observation selection")
     }
 }
 
@@ -384,6 +423,32 @@ mod tests {
             doc.replace("sample\t1000", "sample\t500"),
         ] {
             assert!(ComparisonScenario::parse(bad.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
+    fn observation_payload_preserves_units_order_and_rejects_unknown_signals() {
+        let input = "simumonde-synthetic-observations-v1\nprofile\tmale\t35\t1.78\t75\nrequest\texercise\t0.15\t10000\nobserve\ttidal-volume\nobserve\tmean-arterial-pressure\n";
+        let doc = ObservationScenario::parse(input.as_bytes()).unwrap();
+        assert_eq!(doc.request().duration_ms, 10000);
+        assert_eq!(
+            doc.selection()
+                .selected()
+                .iter()
+                .map(|s| (s.id(), s.unit()))
+                .collect::<Vec<_>>(),
+            [("tidal-volume", "mL"), ("mean-arterial-pressure", "mmHg")]
+        );
+        for bad in [
+            input.replace("mean-arterial-pressure", "oxygen-saturation"),
+            input.replace("mean-arterial-pressure", "tidal-volume"),
+            input.replace("observe\ttidal-volume", "native-path\tignored"),
+            input.replace(
+                "observe\tmean-arterial-pressure",
+                "observe\tmean-arterial-pressure\textra",
+            ),
+        ] {
+            assert!(ObservationScenario::parse(bad.as_bytes()).is_err());
         }
     }
 

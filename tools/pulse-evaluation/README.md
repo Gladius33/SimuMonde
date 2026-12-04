@@ -209,3 +209,24 @@ trace. Le profil n’est pas recopié dans la réponse.
 `verify-independent.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
 contrôle le résultat de bout en bout face aux deux appels natifs
 indépendants.
+
+### Envoyer un scénario de données plutôt que des options
+
+`run-scenario BINAIRE_NATIF DOSSIER_LOCAL REQUETE.tsv` exécute un
+fournisseur ; le préfixe `biogears` le sélectionne explicitement.
+`compare-scenario PULSE_BIN PULSE_DATA BG_BIN BG_WORK REQUETE.tsv`
+soumet le même document aux deux moteurs, en gardant leurs résultats
+séparés. Le fichier ne choisit aucun chemin ou exécutable. Il est lu
+sans modification et contient exactement trois lignes, les champs
+étant séparés par des tabulations :
+
+~~~text
+simumonde-synthetic-scenario-v1
+profile	female	53	1.70	66
+request	exercise	0.15	10000
+~~~
+
+Unités : années, mètres, kilogrammes ; action déclarée par le
+fournisseur, niveau normalisé, durée en millisecondes. Ce n’est ni
+un dossier patient ni un format clinique. Les champs ou actions
+inconnus sont refusés ; aucun domaine manquant n’est inféré.

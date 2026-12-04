@@ -40,3 +40,7 @@ required-features = ["legacy-service-queue"]
 [[bin]]
 name = "simumonde-admission-venue"
 required-features = ["navigation"]
+
+[[bin]]
+name = "simumonde-admission-map"
+required-features = ["navigation"]

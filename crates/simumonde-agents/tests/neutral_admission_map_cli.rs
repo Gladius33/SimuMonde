@@ -1,0 +1,145 @@
+#![cfg(feature = "navigation")]
+
+use std::{
+    fs,
+    io::Write,
+    path::{Path, PathBuf},
+    process::{Command, Output, Stdio},
+    sync::atomic::{AtomicU64, Ordering},
+};
+
+static UNIQUE: AtomicU64 = AtomicU64::new(0);
+struct Scratch(PathBuf);
+impl Scratch {
+    fn new() -> Self {
+        for _ in 0..128 {
+            let seq = UNIQUE.fetch_add(1, Ordering::Relaxed);
+            let dir = std::env::temp_dir().join(format!(
+                "simumonde-neutral-admission-map-{}-{seq}",
+                std::process::id()
+            ));
+            match fs::create_dir(&dir) {
+                Ok(()) => return Self(dir),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+                Err(e) => panic!("could not create fixture directory: {e}"),
+            }
+        }
+        panic!("no available fixture directory");
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn cli(verb: &str, file: &Path, args: &[&str], input: &[u8]) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-admission-map"))
+        .arg(verb)
+        .arg(file)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child.stdin.take().unwrap().write_all(input).unwrap();
+    child.wait_with_output().unwrap()
+}
+
+fn run(verb: &str, file: &Path, args: &[&str], input: &[u8]) -> String {
+    let output = cli(verb, file, args, input);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).unwrap()
+}
+
+fn seed(file: &Path, now: u32, appended_waiting: &str) -> String {
+    let input = format!(
+        "SM-NEUTRAL-ADMISSION-MAP-V1\ntime\t{now}\nplace\t0\t10\t10\t10\t10\t1\t1\nplace\t1\t40\t10\t10\t10\t1\t1\nresident\t0\t15\t15\nresident\t1\t0\t15\nresident\t2\t30\t15\nresident\t3\t0\t25\nresident\t4\t45\t15\n{appended_waiting}"
+    );
+    run("seed", file, &[], input.as_bytes())
+}
+
+fn row(label: &str, output: &str) -> String {
+    let mut queued = Vec::new();
+    let mut waits = Vec::new();
+    let mut previous = None;
+    let mut allowed = "-";
+    for line in output.lines() {
+        if let Some(flag) = line.strip_prefix("movement\t") {
+            allowed = flag;
+        }
+        if let Some(rest) = line.strip_prefix("wait\t") {
+            let place = rest.split_once('\t').unwrap().0;
+            if previous != Some(place) {
+                queued.push(place);
+                previous = Some(place);
+            }
+            waits.push(rest.replace('\t', ":"));
+        }
+    }
+    let join = |xs: &[&str]| {
+        if xs.is_empty() {
+            "-".to_owned()
+        } else {
+            xs.join(",")
+        }
+    };
+    format!(
+        "{label}\t{}\t{}\t{allowed}\n",
+        join(&queued),
+        join(&waits.iter().map(String::as_str).collect::<Vec<_>>())
+    )
+}
+
+#[test]
+fn archived_case_175_multivenue_index_and_expiry_match_across_processes() {
+    let work = Scratch::new();
+    let first = work.0.join("first.bin");
+    let restored = work.0.join("restored.bin");
+    seed(&first, 0, "");
+    let first_wait = run("attempt", &first, &["1", "15", "15", "1"], b"");
+    assert!(first_wait.contains("movement\t0\n"));
+    let second_wait = run("attempt", &first, &["2", "45", "15", "2"], b"");
+    let mut observed = "event\tqueued_places\twait_rows\tallowed\n".to_owned();
+    observed.push_str(&row("two-waits", &second_wait));
+    let after_expiry = run("prune", &first, &["3602", "3600"], b"");
+    assert!(after_expiry.contains("expired\t0\t1\n"));
+    observed.push_str(&row("expired-first", &after_expiry));
+
+    seed(&restored, 3602, "wait\t0\t3\t2\t2\nwait\t1\t2\t2\t2\n");
+    let before = fs::read(&restored).unwrap();
+    let opened = run("status", &restored, &[], b"");
+    assert_eq!(fs::read(&restored).unwrap(), before);
+    observed.push_str(&row("restored", &opened));
+    let refused = cli("set-limit", &restored, &["2", "0"], b"");
+    assert!(!refused.status.success() && refused.stdout.is_empty());
+    assert_eq!(fs::read(&restored).unwrap(), before);
+    let after_close = run("set-limit", &restored, &["0", "0"], b"");
+    assert!(after_close.contains("load\t0\t0\t1\t1\t0\n"));
+    observed.push_str(&row("closed-first", &after_close));
+    let after_exit = run("attempt", &restored, &["4", "60", "15", "3602"], b"");
+    observed.push_str(&row("last-occupant-left", &after_exit));
+    let after_admission = run("attempt", &restored, &["2", "45", "15", "3602"], b"");
+    assert!(after_admission.contains("resident\t2\t45\t15\n"));
+    observed.push_str(&row("last-request-admitted", &after_admission));
+    assert_eq!(
+        observed,
+        include_str!("../../../fixtures/legacy-neutral-admission-case-175-v0.4.126.tsv")
+    );
+
+    let before = fs::read(&restored).unwrap();
+    assert!(!cli("seed", &restored, &[], b"invalid").status.success());
+    assert_eq!(fs::read(&restored).unwrap(), before);
+    let mut corrupt = before;
+    corrupt[21] ^= 0x40;
+    let bad = work.0.join("corrupt.bin");
+    fs::write(&bad, &corrupt).unwrap();
+    let refused = cli("cancel", &bad, &["2", "3602"], b"");
+    assert!(!refused.status.success() && refused.stdout.is_empty());
+    assert_eq!(fs::read(&bad).unwrap(), corrupt);
+}

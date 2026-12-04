@@ -1,0 +1,7 @@
+event	queued_places	wait_rows	allowed
+two-waits	0,1	0:1:1:1,1:2:2:2	0
+expired-first	1	1:2:2:2	-
+restored	0,1	0:3:2:2,1:2:2:2	-
+closed-first	1	1:2:2:2	-
+last-occupant-left	1	1:2:2:2	1
+last-request-admitted	-	-	1

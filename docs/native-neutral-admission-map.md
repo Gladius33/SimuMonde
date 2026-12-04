@@ -1,0 +1,64 @@
+# Admission native : plusieurs lieux neutres
+
+Le profil Rust `navigation` expose `simumonde-admission-map`. Il ne
+charge aucune règle économique ni médicale et ne lance ni serveur,
+ni navigateur. Il conserve une seule position par résident et utilise
+le même moteur FIFO et le même index inverse que le backend existant.
+
+```sh
+cargo build --locked --offline -p simumonde-agents --no-default-features \
+  --features navigation --bin simumonde-admission-map
+target/debug/simumonde-admission-map seed admissions.bin < projection.tsv
+target/debug/simumonde-admission-map status admissions.bin
+```
+
+Format TSV d'entrée : première ligne `SM-NEUTRAL-ADMISSION-MAP-V1`,
+puis `time TAB temps`, ensuite `place TAB id TAB x TAB y TAB largeur
+TAB hauteur TAB limite-configurée TAB limite-active`, `resident TAB
+slot TAB x TAB y` et enfin `wait TAB place TAB slot TAB premier-contact
+TAB dernier-contact`. Les IDs de lieu et de résident commencent à zéro
+et doivent être consécutifs ; les lignes d'attente sont regroupées par
+lieu dans leur ordre d'arrivée. Limites : 16 lieux, 4 096 résidents,
+2 Mio de texte, coordonnées et temps bornés. Aucun format historique
+n'est accepté directement.
+
+Exemple de projection minimale (deux lieux, un résident déjà présent
+dans chacun, un troisième peut tenter le second) :
+
+```text
+SM-NEUTRAL-ADMISSION-MAP-V1
+time	0
+place	0	10	10	10	10	1	1
+place	1	40	10	10	10	1	1
+resident	0	15	15
+resident	1	45	15
+resident	2	30	15
+```
+
+`attempt FILE SLOT X Y TIME` peut traverser plusieurs rectangles.
+Si la traversée est refusée, rien ne bouge, mais les demandes bloquées
+sont ajoutées aux files concernées, sauf si leur capacité est nulle.
+`set-limit FILE PLACE LIMIT|reset`
+ferme ou modifie un seul lieu ; fermer annule sa file sans évacuer.
+`cancel FILE SLOT TIME` retire toutes les attentes du résident.
+`prune FILE TIME TTL` retire les demandes dont le dernier contact
+date de strictement plus de TTL secondes.
+
+Le checkpoint CRC `SMADMM01` publie tout l'état du plan en une fois ;
+un checkpoint d'un autre profil ou avec reçus est refusé. Ce n'est
+ni une signature ni une garantie contre les coupures d'alimentation.
+Utiliser un dossier local privé et un seul opérateur écrivain.
+
+Le test du cas historique 175 compare les deux lieux, l'expiration
+à la frontière, la reconstruction des files, la fermeture sans
+évacuation et la dernière admission. Le test Rust d'index vérifie
+également un même résident qui attend dans plusieurs lieux. Le
+checkpoint n'est pas un format World général.
+
+Avec l'archive privée épinglée et Node.js 24, la référence numérique se
+reproduit sans exporter la source historique :
+
+```sh
+python3 scripts/generate-legacy-neutral-admission-map-fixture.py /chemin/prive/reference.zip \
+  | cmp - fixtures/legacy-neutral-admission-case-175-v0.4.126.tsv
+```

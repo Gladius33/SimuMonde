@@ -136,3 +136,27 @@ No resident IDs, routes or individual account values are printed. Category
 flags are not a complete state diff: exact byte inequality can also reflect
 fields outside the summarized categories. A more advanced clock or ledger is
 not proof of ancestry or authority. The command never writes or promotes files.
+
+## Diagnose a stopped historical navigation owner
+
+`simumonde-historical-navigation recovery-verify base FILE EXPLICIT_STAGE`
+(or `east`, with the originally declared geometry) inspects two exact paths
+in a private, quiescent directory. It validates the V2 envelope, canonical
+navigation state, and retained navigation receipt shapes. A fully valid
+stage, even beside a missing committed file, is never an authority. No stage
+is searched for, changed, or promoted. The read-only report contains no
+resident, route, or receipt data. Continue from `status FILE` only after
+the operator has independently identified the published checkpoint.
+
+After a lost acknowledgement, `receipt-check base FILE KEY ELAPSED_MS`
+queries a previously submitted `advance` without retrying. For more than
+one command, use `receipt-check-list base FILE`, with 1 to 128
+newline-terminated ASCII rows, each `KEY<TAB>ELAPSED_MS` (maximum 32 KiB).
+The list is checked against one published snapshot and returned in input
+order without echoing keys. An invalid command rejects the whole list.
+`unknown-or-evicted` is not proof of nonexecution. The tested real
+interruption stops a writer after commit and before the full CLI reply,
+then verifies the original command independently. A synthetic truncated
+stage checks envelope refusal. Neither qualifies filesystem durability
+after loss of power, concurrent writers, rendering parity, or full World
+restoration; only the declared historical navigation projection is covered.

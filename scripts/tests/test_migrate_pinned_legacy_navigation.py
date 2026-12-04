@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import select
 import shutil
 import stat
 import subprocess
@@ -222,6 +223,54 @@ class NativeNavigationHandoff(unittest.TestCase):
             denied = probe(key, "100", path=staged)
             self.assertEqual((denied.returncode, denied.stdout), (1, b""))
             self.assertEqual(native.read_bytes(), saved)
+
+    def test_receipt_list_reconciles_real_writer_killed_before_complete_reply(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            count = 320
+            source_doc = fixture()
+            sample = source_doc["arrays"]
+            source_doc.update(capacity=count, admissionWaiting=[],
+                              arrays={name: col[:max(1, len(col) // 3)] * count for name, col in sample.items()})
+            source_doc["arrays"]["agentIds"] = list(range(1, count + 1))
+            source.write_text(json.dumps(source_doc))
+            published = self.published(source, native)
+            self.assertEqual(published.returncode, 0, published.stderr)
+            key = "navigation-kill-advance-001"
+            # Limit the pipe below the simulator's full reply. Receipt is only
+            # emitted after publication; the unread snapshot prevents a full
+            # acknowledgment or normal exit before we terminate the writer.
+            with subprocess.Popen([self.binary(), "advance", native, key, "100"], stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, bufsize=0, pipesize=4096) as writer:
+                try:
+                    self.assertTrue(select.select([writer.stdout], [], [], 10)[0], "no committed receipt from writer")
+                    first_line = writer.stdout.readline()
+                    self.assertEqual(first_line, b"receipt\tapplied\t4\t1\n")
+                    self.assertIsNone(writer.poll())
+                    writer.kill()
+                    self.assertLess(writer.wait(timeout=10), 0)
+                finally:
+                    if writer.poll() is None:
+                        writer.kill()
+
+            original = native.read_bytes()
+            def reconcile(payload):
+                return subprocess.run([self.binary(), "receipt-check-list", "base", native], input=payload,
+                                      capture_output=True, check=False, timeout=30)
+            queries = f"{key}\t100\n{key}\t101\nnavigation-never-sent\t100\n".encode()
+            result = reconcile(queries)
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            self.assertEqual(json.loads(result.stdout)["results"],
+                             [{"index": 0, "outcome": "matched", "world_tick": 4, "ticks": 1},
+                              {"index": 1, "outcome": "conflict"}, {"index": 2, "outcome": "unknown-or-evicted"}])
+            self.assertNotIn(key.encode(), result.stdout)
+            for invalid in (queries + b"bad\t100\n", queries[:-1], queries * 44, b"x" * 32769):
+                refused = reconcile(invalid)
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), original)
+            follow_up = invoke(self.binary(), "advance", native, "navigation-after-kill-001", "100")
+            self.assertTrue(follow_up.stdout.startswith(b"receipt\tapplied\t5\t1\n"), follow_up.stderr)
 
     def test_typed_recovery_does_not_promote_a_complete_navigation_stage(self):
         with tempfile.TemporaryDirectory() as work:

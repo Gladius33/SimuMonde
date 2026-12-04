@@ -1,6 +1,6 @@
 # Kit Linux : reprise native d'une navigation historique
 
-Ce kit prend une sauvegarde v3 de la géométrie base déclarée et
+Ce kit prend une sauvegarde v3 d'une géométrie Base ou Est déclarée et
 conserve dans un seul checkpoint le trajet, les routes fermées,
 les demandes d'admission et l'horloge de navigation. Aucun World
 complet, export économique, module médical, serveur ou navigateur.
@@ -53,7 +53,19 @@ files, leur continuation identique octet pour octet, un reçu rejoué
 sans écriture et une copie de secours qui avance indépendamment.
 Aucune archive historique privée n'est dans le kit.
 
-Le même binaire accepte aussi `--known-layout v0.4.126-east` lorsque
+Le script de migration accepte `--known-layout v0.4.126-east` lorsque
 la source gelée contient son unique marqueur de géométrie. Ce
 marqueur ne transfère aucun compte : seules les coordonnées,
 la capacité et la file de ce rectangle sont reprises.
+
+### Après l’interruption d’une commande native
+
+Arrêter tous les écrivains. Avec la géométrie d’origine connue, exécuter
+`bin/simumonde-historical-navigation recovery-verify base FICHIER ETAPE_EXPLICITE`.
+Le rapport examine les deux fichiers sans en modifier ni en promouvoir aucun.
+Seul le chemin publié peut être rouvert. Pour interroger un ancien `advance`
+sans le rejouer, utiliser `receipt-check base FICHIER CLE DUREE_MS` ou
+`receipt-check-list base FICHIER` avec une ligne `CLE<TAB>DUREE_MS` par commande.
+Remplacer `base` par `east` pour la géométrie Est. L’absence de reçu conservé
+ne prouve pas qu’une commande n’a jamais été exécutée. Le kit couvre seulement
+la navigation importée et ne garantit pas la reprise après une coupure de courant.

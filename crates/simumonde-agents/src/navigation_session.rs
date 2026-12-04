@@ -298,22 +298,44 @@ impl NavigationSession {
         key: &str,
         elapsed_ms: u16,
     ) -> Result<HistoricalAdvanceReceipt, AdvanceError> {
-        let digest = elapsed_advance_digest(elapsed_ms)?;
+        let mut results =
+            Self::check_historical_advance_receipts(path, layout, &[(key, elapsed_ms)])?;
+        results
+            .pop()
+            .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))
+    }
+
+    /// Check an ordered list against one snapshot. An invalid command
+    /// rejects the whole result, without applying or recording anything.
+    pub fn check_historical_advance_receipts(
+        path: &Path,
+        layout: HistoricalLayout,
+        requests: &[(&str, u16)],
+    ) -> Result<Vec<HistoricalAdvanceReceipt>, AdvanceError> {
+        if !(1..=128).contains(&requests.len()) {
+            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
+        }
         let (_, candidate) =
             command_checkpoint::read_published_v2(path).map_err(CommandError::Persist)?;
         historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
-        match candidate.receipts.lookup(key, digest) {
-            Ok(Some(bytes)) => {
-                let reply = parse_reply(bytes)?;
-                Ok(HistoricalAdvanceReceipt::Matched {
-                    world_tick: reply.world_tick,
-                    ticks: reply.ticks,
-                })
-            }
-            Ok(None) => Ok(HistoricalAdvanceReceipt::UnknownOrEvicted),
-            Err(ReceiptError::ConflictingPayload) => Ok(HistoricalAdvanceReceipt::Conflict),
-            Err(error) => Err(CommandError::Receipt(error)),
-        }
+        requests
+            .iter()
+            .map(|(key, elapsed_ms)| {
+                let digest = elapsed_advance_digest(*elapsed_ms)?;
+                match candidate.receipts.lookup(key, digest) {
+                    Ok(Some(bytes)) => {
+                        let reply = parse_reply(bytes)?;
+                        Ok(HistoricalAdvanceReceipt::Matched {
+                            world_tick: reply.world_tick,
+                            ticks: reply.ticks,
+                        })
+                    }
+                    Ok(None) => Ok(HistoricalAdvanceReceipt::UnknownOrEvicted),
+                    Err(ReceiptError::ConflictingPayload) => Ok(HistoricalAdvanceReceipt::Conflict),
+                    Err(error) => Err(CommandError::Receipt(error)),
+                }
+            })
+            .collect()
     }
 
     pub fn historical_identity(&self) -> (u16, u32) {

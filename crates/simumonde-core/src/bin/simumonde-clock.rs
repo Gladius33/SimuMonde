@@ -9,7 +9,10 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin";
+#[path = "support/clock_absolute.rs"]
+mod clock_absolute;
+
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -32,6 +35,14 @@ fn main() -> ExitCode {
 fn run(args: &[OsString]) -> Result<String, String> {
     match args {
         [help] if help == "--help" || help == "-h" => Ok(USAGE.to_owned()),
+        [command, args @ ..] if command == "inspect-absolute" => {
+            clock_absolute::inspect(args, io::stdin().lock()).map(|mut trace| {
+                if trace.ends_with('\n') {
+                    trace.pop();
+                }
+                trace
+            })
+        }
         [command, path] if command == "init" || command == "status" => {
             let path = Path::new(path);
             let clock = if command == "init" {

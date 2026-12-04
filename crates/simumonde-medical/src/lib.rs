@@ -73,6 +73,8 @@ pub mod passive_bench;
 
 /// One-step synthetic boundary adjustment on an existing authored grid.
 pub mod authored_adjustment;
+/// Audit that a triggered adjustment edits exactly the selected drive.
+pub mod authored_adjustment_audit;
 /// Standalone comparison of a bounded authored scenario and one edit.
 pub mod authored_adjustment_fixture;
 /// Exact versioned envelope for authored program checkpoints.
@@ -87,6 +89,10 @@ pub mod authored_restart;
 pub mod authored_runner;
 /// Compare actual authored branch traces with exact pre-adjustment invariants.
 pub mod authored_trace_compare;
+/// Standalone fictional trigger exercise without clinical decision logic.
+pub mod authored_trigger_fixture;
+/// Select a synthetic trigger on the latest committed observation only.
+pub mod authored_trigger_select;
 /// Paired nonclinical feedback exercise using the full coupled model.
 pub mod coupled_feedback;
 /// Fixed nonclinical fixture comparing two real model traces.

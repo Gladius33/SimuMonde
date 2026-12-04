@@ -36,3 +36,7 @@ required-features = ["navigation", "behavior", "social"]
 [[bin]]
 name = "simumonde-legacy-service-queue"
 required-features = ["legacy-service-queue"]
+
+[[bin]]
+name = "simumonde-admission-venue"
+required-features = ["navigation"]

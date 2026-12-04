@@ -3,6 +3,8 @@
 
 use std::collections::BTreeMap;
 
+pub mod venue;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Request {
     pub id: u32,

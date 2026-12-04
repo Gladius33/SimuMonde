@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 805,
+  "iteration": 814,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,20 +8,20 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 997,
+  "rust_tests_passed_per_platform": 1002,
   "rust_tests_passed_by_platform": {
-    "Linux": 998,
-    "Windows": 997,
-    "macOS": 997
+    "Linux": 1003,
+    "Windows": 1002,
+    "macOS": 1002
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47369632722,
-  "rust_validated_head": "663bb2d43029caf3f9f2aaeabf6838c2724a74ea",
-  "rust_merge_commit": "ea496f782d1a68be15802d3a35b2d6ffff3d4cf7",
+  "rust_ci_run": 47373335330,
+  "rust_validated_head": "54d9c91adb909d3a16edcb66fac80323ca356770",
+  "rust_merge_commit": "586b24a3f9eb28d5f28d07be70869e3f4e08c9d4",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -61,9 +61,9 @@
       "total": null
     },
     "historical_tests": {
-      "verified": 17,
-      "partial": 143,
-      "unassessed": 160,
+      "verified": 18,
+      "partial": 147,
+      "unassessed": 155,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"

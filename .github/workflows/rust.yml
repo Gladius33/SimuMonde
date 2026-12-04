@@ -383,6 +383,21 @@ jobs:
                   assert max(abs(v[7] - region), abs(v[9] - storage), abs(v[13])) <= 1e-12
               rejected = authored_pressure("2000\t500\t0\t400\t200\n")
               assert rejected.returncode != 0 and not rejected.stdout and "NegativeEquilibrium" in rejected.stderr
+              assert "closed-shared-pressure" in capabilities["features"].split(",")
+              closed = without_tools(executable, "closed-shared-pressure").splitlines()
+              assert len(closed) == 7 and closed[1] == "model=closed-shared-pressure"
+              assert closed[3] == "clinical_use=unsupported"
+              g = math.log(2) / 2
+              for row, label, expected in zip(closed[5:], ("load", "release"), (
+                  (1000, 98.0665, 3, 1.5, 1.5, 75.483375, 124.516625, 24.516625, 49.03325*g),
+                  (2000, 0, 4, 2.75, 2.75, 87.7416875, 112.2583125, -12.2583125, -24.516625*g),
+              ), strict=True):
+                  phase, *fields = row.split("\t")
+                  assert phase == label
+                  values = tuple(map(float, fields))
+                  assert abs(values[5] + values[6] - 200) <= 1e-12
+                  for actual, want in zip(values, expected, strict=True):
+                      assert abs(actual - want) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -401,6 +416,7 @@ jobs:
                   "synthetic_joint_budget_restart_splits": [1, 2, 3],
                   "shared_pressure_fixture": pressure[5:],
                   "authored_shared_pressure_rows": shared_rows[5:],
+                  "closed_shared_pressure_rows": closed[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

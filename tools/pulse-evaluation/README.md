@@ -557,3 +557,26 @@ Use `python3 verify-control-audit.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` on GNU/Linux to check actual accepted controls and clock equality
 against direct local Pulse execution. The verification also checks that the
 same audit request is refused on the shared two-provider route.
+
+For a stateless observed-prefix witness, send
+`simumonde-synthetic-conditioned-witness-request-v1` on its own first line.
+For capture, follow it with a TSV `operation<TAB>capture<TAB>COUNT` row and the
+complete conditioned-program document. The count includes the initial
+observation and must leave at least one later sample. Keep the returned
+witness on the caller side. To recompute, send the same envelope with
+`operation<TAB>recompute`, the complete program, a line containing only
+`--witness--`, and the saved witness. The entire envelope is subject to the
+4096-byte request cap.
+
+The adapter checks the recipe before any native work, then checks the linked
+native identity, recomputes from the same declared starting inputs and
+returns only the suffix after an exact observed prefix match. A conflicting
+recipe, version or observation returns `witness-conflict` with no partial
+data. This does not restore a native snapshot, prove equality of hidden
+state, sign a witness or establish clinical behavior.
+
+Use the matching Linux probes and
+`python3 verify-http-witness.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+to compare capture and recomputation over HTTP to the separate file path.
+The check rejects a change to the future controls and a one-bit alteration of
+an observed prefix without exposing a partial suffix.

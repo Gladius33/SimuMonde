@@ -9,6 +9,7 @@ use crate::{
         ObservationScenario, Scenario, ScenarioError,
     },
     validate,
+    witness_request::{WitnessRequest, WitnessRequestError},
 };
 
 pub enum ScenarioDocument<'a> {
@@ -18,6 +19,7 @@ pub enum ScenarioDocument<'a> {
     ConditionedProgram(ConditionedScenario<'a>),
     ControlAudit(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
+    Witness(WitnessRequest<'a>),
 }
 
 #[derive(Debug)]
@@ -26,6 +28,7 @@ pub enum RequestError {
     Format(ScenarioError),
     Unsupported(SimulationError),
     Comparison(ComparisonError),
+    Witness(crate::witness::WitnessError),
 }
 
 /// Read exactly one bounded document. The caller must close the stream before
@@ -64,6 +67,9 @@ impl<'a> ScenarioDocument<'a> {
             }
             b"simumonde-synthetic-conditioned-comparison-v1" => {
                 ComparisonScenario::parse(bytes).map(Self::Comparison)
+            }
+            b"simumonde-synthetic-conditioned-witness-request-v1" => {
+                WitnessRequest::parse(bytes).map(Self::Witness)
             }
             _ => Err(ScenarioError::BadSchema),
         }
@@ -105,6 +111,11 @@ impl<'a> ScenarioDocument<'a> {
                 ConditionedComparison::new(r, a, caps).map_err(RequestError::Comparison)?;
                 "conditioned-comparison"
             }
+            Self::Witness(w) => w.preflight(caps).map_err(|error| match error {
+                WitnessRequestError::Source(e) => RequestError::Format(e),
+                WitnessRequestError::Native(e) => RequestError::Unsupported(e),
+                WitnessRequestError::Witness(e) => RequestError::Witness(e),
+            })?,
         };
         Ok(kind)
     }

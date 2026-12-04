@@ -653,3 +653,16 @@ materialized clock metadata. A superficially identical but differently
 encoded journal is refused by the exact pins. There is no unpinned journal
 mode or compaction handling in this inspector; it does not migrate state,
 trust the old clock as an authority, or establish recovery of a World.
+
+### Identité d'une source gelée sous Windows
+
+La date de création est utilisée pour comparer les métadonnées du chemin
+aux métadonnées du descripteur déjà ouvert : certains CPython Windows ne
+donnent pas le même sens à `st_ctime_ns` pour ces deux appels.
+Le volume, l'identifiant du fichier, la taille et la date de modification
+doivent également correspondre. Avant et après lecture, le même
+descripteur est comparé en conservant son contrôle de date de changement.
+Les redirections du fichier et les captures qui changent restent refusées.
+Ce contrôle ne remplace ni le gel préalable des écritures, ni des
+empreintes indépendamment approuvées, ni le verrou exigé pour la
+compaction. Voir [le signalement CPython](https://github.com/python/cpython/issues/157671).

@@ -17,6 +17,7 @@ MAX_JOURNAL_RECORDS = 63
 MAX_PREDECESSOR_RECORDS = 64
 MAX_AGENTS = 100_000
 MAX_SAFE = 9_007_199_254_740_991
+_WINDOWS = os.name == "nt"
 
 
 def unique_object(pairs):
@@ -64,24 +65,38 @@ class LegacyJournalError(ValueError):
 
 
 def file_identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    # On Windows, path stat may expose creation time as ctime while fstat
+    # exposes metadata change time. Use their shared birth time for an
+    # identity comparison across APIs, not two incomparable ctime values.
+    timestamp = getattr(info, "st_birthtime_ns", info.st_ctime_ns) if _WINDOWS else info.st_ctime_ns
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, timestamp)
+
+
+def regular_unredirected(info):
+    attributes = getattr(info, "st_file_attributes", 0)
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    return stat.S_ISREG(info.st_mode) and not attributes & reparse
 
 
 def regular_input(path, label, *, limit=MAX_JSON):
     before = path.lstat()
-    if not stat.S_ISREG(before.st_mode):
+    if not regular_unredirected(before):
         raise LegacyJournalError(f"{label} must be a regular, non-symlink file")
     flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
     flags |= getattr(os, "O_BINARY", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
         current = os.fstat(stream.fileno())
-        if not stat.S_ISREG(current.st_mode) or file_identity(current) != file_identity(before):
+        if not regular_unredirected(current) or file_identity(current) != file_identity(before):
             raise LegacyJournalError(f"{label} changed before reading")
         data = stream.read(limit + 1)
         if len(data) > limit:
             bound = "16 MiB" if limit == MAX_JSON else "its declared input bound"
             raise LegacyJournalError(f"{label} exceeds {bound}")
-        if file_identity(os.fstat(stream.fileno())) != file_identity(before):
+        # Comparing the descriptor to itself preserves the change-time
+        # guard, including a metadata-only change on Windows.
+        final = os.fstat(stream.fileno())
+        if (not regular_unredirected(final) or file_identity(final) != file_identity(current)
+                or final.st_ctime_ns != current.st_ctime_ns):
             raise LegacyJournalError(f"{label} changed during reading")
     return data, file_identity(before)
 

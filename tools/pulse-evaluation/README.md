@@ -768,3 +768,20 @@ Use `python3 verify-respiratory-model.py PULSE_PROBE PULSE_DATA RUST_PROBE`
 for the two-profile GNU/Linux native acceptance, including two separate
 native processes per fixture and refusal of unknown inputs before native
 setup.
+
+The same authored respiratory baseline document is accepted on
+`request-stdin check|run pulse-4.4.0` and authenticated loopback
+`/v1/synthetic/pulse-4.4.0/{check,run}`. The existing file command
+returns the same calculated receipt. The optional authenticated
+`GET /v1/synthetic/pulse-4.4.0/respiratory-contract` and `check`
+declare named inputs and output units without native execution. This
+does not replace the existing general version-1 capability document or
+prove that the native probe is installed; the explicit local
+`respiratory-contract PULSE_PROBE PULSE_DATA` command checks the probe
+contract. The other provider does not declare this model, and a
+both-providers request does not execute this asymmetric scenario.
+
+Use `python3 verify-respiratory-transports.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE` to verify the identical calculated output
+and local refusal boundaries under GNU/Linux. This remains a fictional
+initial condition scenario, not a medical service or a therapeutic model.

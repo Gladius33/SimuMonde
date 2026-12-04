@@ -644,6 +644,17 @@ impl RequestPlan {
         Ok(Self { biogears, caps })
     }
 
+    pub(crate) fn declared_respiratory(&self) -> Result<String, &'static str> {
+        if self.biogears || !self.caps.respiratory_baseline {
+            return Err("unsupported-request");
+        }
+        let mut body = String::from(
+            "simumonde-api-respiratory-capability-v1\tpulse-4.4.0\tdeclared-only\tnot-executed\n",
+        );
+        append_respiratory_contract(&mut body, RESPIRATORY_MODEL, true);
+        Ok(body)
+    }
+
     fn inspect(
         &self,
         native: (&str, &str),
@@ -676,22 +687,7 @@ impl RequestPlan {
                 } else {
                     "plain"
                 };
-                writeln!(receipt, "selected-model\t{model}\tinitial-only")
-                    .expect("writing to String is infallible");
-                if request.condition.is_some() {
-                    let (minimum, maximum) = MODEL_PARAMETER_LIMITS;
-                    for name in RESPIRATORY_PARAMETERS {
-                        writeln!(
-                            receipt,
-                            "parameter\t{name}\tmodel-normalized\t{minimum}\t{maximum}"
-                        )
-                        .expect("writing to String is infallible");
-                    }
-                }
-                for (id, unit) in RESPIRATORY_OUTPUTS {
-                    writeln!(receipt, "selected\t{id}\t{unit}")
-                        .expect("writing to String is infallible");
-                }
+                append_respiratory_contract(&mut receipt, model, request.condition.is_some());
             }
             return Ok(receipt);
         };
@@ -874,6 +870,24 @@ impl RequestPlan {
                 Ok(body)
             }
         }
+    }
+}
+
+fn append_respiratory_contract(body: &mut String, model: &str, has_condition: bool) {
+    writeln!(body, "selected-model\t{model}\tinitial-only")
+        .expect("writing to String is infallible");
+    if has_condition {
+        let (minimum, maximum) = MODEL_PARAMETER_LIMITS;
+        for name in RESPIRATORY_PARAMETERS {
+            writeln!(
+                body,
+                "parameter\t{name}\tmodel-normalized\t{minimum}\t{maximum}"
+            )
+            .expect("writing to String is infallible");
+        }
+    }
+    for (id, unit) in RESPIRATORY_OUTPUTS {
+        writeln!(body, "selected\t{id}\t{unit}").expect("writing to String is infallible");
     }
 }
 

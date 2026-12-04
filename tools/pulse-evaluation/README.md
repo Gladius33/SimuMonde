@@ -622,3 +622,20 @@ RUST_PROBE` on GNU/Linux to check the native completion receipt and the same
 observations through the local API, and to compare with the separately
 scheduled Pulse program. The measured advance times explicitly exclude
 process initialization.
+
+For a live local worker, `warm-session BINARY ROOT PROFILE_FILE` accepts a
+document headed `simumonde-synthetic-warm-session-v1` with exactly one
+fictional `profile` row and no control schedule. Wait for the acknowledged
+starting clock, send a single `step<TAB>END_MS<TAB>LEVEL` line and read its
+confirmed output before choosing the next step. Send `quit` for the
+completion receipt. The Rust SDK owns and reaps this one worker; any
+uncertain write, invalid native acknowledgment or timeout terminates the
+handle rather than attempting an implicit retry. Verified initialization
+and per-step timeouts are bounded separately. This is a local process
+interface, not a retained session between HTTP requests.
+
+Use `python3 verify-interactive-warm-session.py PULSE_PROBE PULSE_DATA
+RUST_PROBE` on GNU/Linux to issue later commands only after the actual
+previous receipt. It compares all three accepted steps to a separate native
+Pulse program and verifies that a stale step ends the local command process
+without publishing a new observation.

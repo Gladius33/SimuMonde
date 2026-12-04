@@ -13,6 +13,13 @@ pub struct WarmStep {
     pub normalized_level: f64,
 }
 
+pub(crate) fn valid_step(previous: u32, step: WarmStep) -> bool {
+    step.end_ms <= 60_000
+        && matches!(step.end_ms.checked_sub(previous), Some(100..=10_000))
+        && step.normalized_level.is_finite()
+        && (0.0..=0.3).contains(&step.normalized_level)
+}
+
 pub struct WarmPlan {
     profile: SyntheticProfile,
     steps: Vec<WarmStep>,
@@ -25,11 +32,7 @@ impl WarmPlan {
         }
         let mut previous = 0u32;
         for step in &steps {
-            if step.end_ms > 60_000
-                || !matches!(step.end_ms.checked_sub(previous), Some(100..=10_000))
-                || !step.normalized_level.is_finite()
-                || !(0.0..=0.3).contains(&step.normalized_level)
-            {
+            if !valid_step(previous, *step) {
                 return Err(SimulationError::InvalidWarmPlan);
             }
             previous = step.end_ms;
@@ -114,37 +117,9 @@ pub(crate) fn decode(raw: &[u8], plan: &WarmPlan) -> Result<WarmTrace, Simulatio
     let mut rows = Vec::with_capacity(plan.steps.len());
     let mut last_clock = origin;
     for step in &plan.steps {
-        let data = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
-        let ["step", end, level, clock, heart, breath, us] = data.as_slice() else {
-            return Err(Invalid);
-        };
-        let observed = Observation {
-            simulation_seconds: finite(clock)?,
-            heart_rate_per_min: finite(heart)?,
-            breaths_per_min: finite(breath)?,
-        };
-        let apply_and_advance_us = us
-            .parse::<u64>()
-            .ok()
-            .filter(|n| (1..=120_000_000).contains(n))
-            .ok_or(Invalid)?;
-        if end.parse::<u32>() != Ok(step.end_ms)
-            || finite(level)?.to_bits() != step.normalized_level.to_bits()
-            || observed.heart_rate_per_min <= 0.0
-            || observed.breaths_per_min <= 0.0
-            || observed.simulation_seconds <= last_clock
-            || ((observed.simulation_seconds - origin) - f64::from(step.end_ms) / 1000.0).abs()
-                > 1e-8
-        {
-            return Err(Invalid);
-        }
-        last_clock = observed.simulation_seconds;
-        rows.push(WarmObservation {
-            end_ms: step.end_ms,
-            normalized_level: step.normalized_level,
-            observation: observed,
-            apply_and_advance_us,
-        });
+        let row = decode_step(lines.next().ok_or(Invalid)?, *step, origin, last_clock)?;
+        last_clock = row.observation.simulation_seconds;
+        rows.push(row);
     }
     let complete = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
     let ["complete", count, end] = complete.as_slice() else {
@@ -160,6 +135,51 @@ pub(crate) fn decode(raw: &[u8], plan: &WarmPlan) -> Result<WarmTrace, Simulatio
         native_revision: (*revision).to_string(),
         starting_clock_seconds: origin,
         steps: rows,
+    })
+}
+
+pub(crate) fn decode_step(
+    row: &str,
+    step: WarmStep,
+    origin: f64,
+    last_clock: f64,
+) -> Result<WarmObservation, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let finite = |value: &str| {
+        value
+            .parse::<f64>()
+            .ok()
+            .filter(|x| x.is_finite())
+            .ok_or(Invalid)
+    };
+    let data = row.split('\t').collect::<Vec<_>>();
+    let ["step", end, level, clock, heart, breath, us] = data.as_slice() else {
+        return Err(Invalid);
+    };
+    let observed = Observation {
+        simulation_seconds: finite(clock)?,
+        heart_rate_per_min: finite(heart)?,
+        breaths_per_min: finite(breath)?,
+    };
+    let apply_and_advance_us = us
+        .parse::<u64>()
+        .ok()
+        .filter(|n| (1..=120_000_000).contains(n))
+        .ok_or(Invalid)?;
+    if end.parse::<u32>() != Ok(step.end_ms)
+        || finite(level)?.to_bits() != step.normalized_level.to_bits()
+        || observed.heart_rate_per_min <= 0.0
+        || observed.breaths_per_min <= 0.0
+        || observed.simulation_seconds <= last_clock
+        || ((observed.simulation_seconds - origin) - f64::from(step.end_ms) / 1000.0).abs() > 1e-8
+    {
+        return Err(Invalid);
+    }
+    Ok(WarmObservation {
+        end_ms: step.end_ms,
+        normalized_level: step.normalized_level,
+        observation: observed,
+        apply_and_advance_us,
     })
 }
 

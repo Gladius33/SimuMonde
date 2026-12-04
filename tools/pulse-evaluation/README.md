@@ -152,3 +152,25 @@ déclare pas cette fonction dans le présent prototype.
 simumonde-pulse-api-probe series "$PULSE_PROFILE_PROBE" "$PULSE_DATA_ROOT" female 39 1.66 63 none 0 200 1000 1400 3200 10000
 python3 tools/pulse-evaluation/verify-series.py "$PULSE_PROFILE_PROBE" "$SIMUMONDE_PULSE_API_PROBE" "$PULSE_DATA_ROOT"
 ~~~
+
+### Programmer un contrôle fictif sans redémarrage
+
+`program` accepte jusqu’à huit changements d’un canal annoncé par le
+fournisseur. L’instant zéro est obligatoire ; les instants suivants
+sont ordonnés et strictement antérieurs au dernier échantillon. Au
+même instant qu’un changement, l’échantillon est l’état atteint avant
+ce changement ; celui-ci s’applique au pas suivant. La grille
+effective du moteur est vérifiée avant tout pas et aucune série
+partielle n’est rendue. Pulse ne déclare ici que `exercise`, un
+contrôle technique normalisé sans sens thérapeutique ; BioGears ne
+déclare aucun programme. Avec Pulse, le niveau zéro retire cette
+action ; il ne réinitialise pas le sujet.
+
+~~~sh
+simumonde-pulse-api-probe program "$PULSE_PROFILE_PROBE" "$PULSE_DATA_ROOT" female 39 1.66 63 exercise 0:0 1000:0.15 5000:0 -- 200 1000 2000 5000 7000 10000
+~~~
+
+`verify-program.py NATIVE_PROBE RUST_PROBE DATA_ROOT` compare l’appel
+natif et Rust, puis vérifie que le démarrage et le retrait ont lieu au
+bon pas, par opposition à une exécution sans action et à une action
+maintenue. Les résultats restent strictement techniques.

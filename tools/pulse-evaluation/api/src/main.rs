@@ -1,6 +1,7 @@
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
+    program::{ControlChange, ControlProgram},
 };
 use std::path::Path;
 
@@ -82,6 +83,9 @@ fn describe(contract: &ProviderCapabilities) {
     } else {
         println!("unsupported\texact-clock-series");
     }
+    for channel in contract.scheduled_channels {
+        println!("scheduled-channel\t{channel}");
+    }
     for id in [
         "disease",
         "treatment",
@@ -111,7 +115,7 @@ fn configure(
 }
 
 fn main() -> Result<(), String> {
-    let a: Vec<_> = std::env::args().skip(1).take(43).collect();
+    let a: Vec<_> = std::env::args().skip(1).take(52).collect();
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {
@@ -130,6 +134,57 @@ fn main() -> Result<(), String> {
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [
+        mode,
+        binary,
+        root,
+        sex,
+        age,
+        height,
+        weight,
+        channel,
+        tail @ ..,
+    ] = a
+        && mode == "program"
+    {
+        let split = tail
+            .iter()
+            .position(|x| x == "--")
+            .ok_or("missing program sample separator")?;
+        let changes = tail[..split]
+            .iter()
+            .map(|x| {
+                let (time, level) = x.split_once(':').ok_or("expected OFFSET_MS:LEVEL")?;
+                Ok(ControlChange {
+                    offset_ms: time.parse().map_err(|_| "invalid control offset")?,
+                    normalized_level: value(level)?,
+                })
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let offsets = tail[split + 1..]
+            .iter()
+            .map(|x| x.parse::<u32>().map_err(|_| "invalid sample offset"))
+            .collect::<Result<Vec<_>, _>>()?;
+        let grid = simumonde_pulse_api_probe::series::SampleGrid::new(&offsets)
+            .map_err(|e| format!("{e:?}"))?;
+        let program =
+            ControlProgram::new(profile(sex, age, height, weight)?, channel, &changes, grid)
+                .map_err(|e| format!("{e:?}"))?;
+        let provider = configure(biogears, binary, root)?;
+        let data = provider
+            .sample_program(program)
+            .map_err(|e| format!("{e:?}"))?;
+        for (offset, sample) in [0].iter().chain(grid.offsets_ms()).zip(data) {
+            println!(
+                "{}\t{offset}\t{:.9}\t{:.9}\t{:.9}",
+                provider.capabilities().provider,
+                sample.simulation_seconds,
+                sample.heart_rate_per_min,
+                sample.breaths_per_min
+            );
+        }
+        return Ok(());
+    }
     if let [
         mode,
         binary,

@@ -1,4 +1,5 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
+pub mod program;
 pub mod series;
 
 use std::{
@@ -78,6 +79,8 @@ pub enum SimulationError {
     DuplicateProvider,
     InvalidSeries(series::SeriesError),
     UnsupportedSeries,
+    InvalidProgram(program::ProgramError),
+    UnsupportedProgram,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -163,6 +166,7 @@ pub struct ProviderCapabilities {
     pub duration_ms: [u32; 2],
     pub actions: &'static [ActionCapability],
     pub exact_clock_series: bool,
+    pub scheduled_channels: &'static [&'static str],
 }
 
 pub trait SimulationProvider {
@@ -176,6 +180,13 @@ pub trait SimulationProvider {
         _: series::SampleGrid<'_>,
     ) -> Result<Vec<Observation>, SimulationError> {
         Err(SimulationError::UnsupportedSeries)
+    }
+    /// No default emulation through repeated patient creation.
+    fn sample_program(
+        &self,
+        _: program::ControlProgram<'_>,
+    ) -> Result<Vec<Observation>, SimulationError> {
+        Err(SimulationError::UnsupportedProgram)
     }
 }
 
@@ -252,6 +263,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
         },
     ],
     exact_clock_series: true,
+    scheduled_channels: &["exercise"],
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -359,6 +371,42 @@ impl SimulationProvider for Pulse440 {
         let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 8192)?;
         decode_pulse_series(&raw, grid)
     }
+    fn sample_program(
+        &self,
+        program: program::ControlProgram<'_>,
+    ) -> Result<Vec<Observation>, SimulationError> {
+        program.validate(self.capabilities())?;
+        let p = program.profile();
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(program.channel())
+            .arg("0")
+            .arg("program")
+            .args(
+                program
+                    .changes()
+                    .iter()
+                    .map(|x| format!("{}:{}", x.offset_ms, x.normalized_level)),
+            )
+            .arg("--")
+            .args(program.samples().offsets_ms().iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 8192)?;
+        decode_pulse_trajectory(&raw, program.samples(), "pulse-program-v1")
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -376,6 +424,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
         },
     ],
     exact_clock_series: false,
+    scheduled_channels: &[],
 };
 
 pub struct BioGears820 {
@@ -497,6 +546,14 @@ fn decode_pulse_series(
     bytes: &[u8],
     grid: series::SampleGrid<'_>,
 ) -> Result<Vec<Observation>, SimulationError> {
+    decode_pulse_trajectory(bytes, grid, "pulse-series-v1")
+}
+
+fn decode_pulse_trajectory(
+    bytes: &[u8],
+    grid: series::SampleGrid<'_>,
+    protocol: &str,
+) -> Result<Vec<Observation>, SimulationError> {
     use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
     let text = std::str::from_utf8(bytes).map_err(|_| InvalidProviderOutput)?;
     let mut lines = text
@@ -512,7 +569,7 @@ fn decode_pulse_series(
         return Err(InvalidProviderOutput);
     }
     const PIN: &str = "5e29e5b13710a08cec90874be7d36ecb192ebcda";
-    if header[..2] != ["pulse-series-v1", "4.4.0"]
+    if header[..2] != [protocol, "4.4.0"]
         || !(7..=PIN.len()).contains(&header[2].len())
         || !PIN.starts_with(header[2])
     {
@@ -739,6 +796,7 @@ mod tests {
                 normalized_level: [0.5, 0.8],
             }],
             exact_clock_series: false,
+            scheduled_channels: &[],
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {
@@ -915,6 +973,19 @@ mod tests {
         assert!(decode_pulse_series(data.replace("5e29e5b", "5e29e5c").as_bytes(), grid).is_err());
         assert!(decode_pulse_series(&data.as_bytes()[..data.len() - 1], grid).is_err());
         assert!(decode_pulse_series(format!("{data}0\t4\t70\t14\n").as_bytes(), grid).is_err());
+    }
+
+    #[test]
+    fn program_decoder_cannot_substitute_a_constant_series() {
+        let grid = series::SampleGrid::new(&[100]).unwrap();
+        let series = "pulse-series-v1\t4.4.0\t5e29e5b\t2\n0\t0\t70\t14\n100\t0.1\t71\t14\n";
+        assert!(matches!(
+            decode_pulse_trajectory(series.as_bytes(), grid, "pulse-program-v1"),
+            Err(SimulationError::UnexpectedProvider)
+        ));
+        let program = series.replace("pulse-series-v1", "pulse-program-v1");
+        assert!(decode_pulse_trajectory(program.as_bytes(), grid, "pulse-program-v1").is_ok());
+        assert!(decode_pulse_series(program.as_bytes(), grid).is_err());
     }
 
     #[test]

@@ -114,7 +114,7 @@ fn change<T>(
     Ok((map, result))
 }
 
-fn encode(map: &AdmissionMap) -> Vec<u8> {
+pub(super) fn encode(map: &AdmissionMap) -> Vec<u8> {
     let snapshot = map.snapshot();
     let mut raw = Vec::new();
     raw.extend_from_slice(MAGIC);
@@ -152,7 +152,7 @@ impl Cursor<'_> {
     }
 }
 
-fn decode(bytes: &[u8]) -> Result<AdmissionMap, VenueFileError> {
+pub(super) fn decode(bytes: &[u8]) -> Result<AdmissionMap, VenueFileError> {
     if bytes.len() > MAX_PAYLOAD {
         return Err(VenueFileError::Wire);
     }

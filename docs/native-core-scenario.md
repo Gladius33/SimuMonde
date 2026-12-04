@@ -190,3 +190,20 @@ another file. It predicts this observed frontier with this input; a later
 preview or advance uses whatever file then exists. It is not
 a reservation, receipt acknowledgement, or lock against subsequent
 changes.
+
+### Compare stopped publications from two executions
+
+`simumonde-scenario compare left.chk right.chk` reads two committed V2 files
+without writing either. Both files must pass the typed scenario and retained
+receipt-chain checks used by verification. Its versioned scope is
+`neutral-published-scenario-v2`. Compare after both writers have stopped:
+the command does not synchronize two live writers or select an authoritative file.
+
+`same_execution_state` compares the exact saved step plan, tick duration,
+tick count, debt bits, register values and RNG state. Scheduler diagnostics
+(including the last batch size) and the ordered retained receipt window are
+reported separately. Different wakeup groupings can reach an equal execution
+state while diagnostics, replay behavior for old receipt keys and file bytes
+differ. The flag compares saved inputs to future scenario transitions, not
+the entire snapshot: it does not assert identical diagnostics, command
+history, file provenance, or equivalence of the historical World.

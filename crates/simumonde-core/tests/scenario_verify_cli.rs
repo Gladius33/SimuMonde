@@ -214,3 +214,73 @@ fn verification_reports_bounded_assurance_when_the_retention_window_is_full() {
     )));
     assert_eq!(fs::read(&live).unwrap(), bytes);
 }
+
+fn compare(left: &Path, right: &Path) -> Output {
+    run(&[word("compare"), left.as_os_str(), right.as_os_str()])
+}
+
+#[test]
+fn compare_stopped_scenarios_separates_continuation_from_wakeups_and_receipts() {
+    let temp = Scratch::new();
+    let left = temp.0.join("left.bin");
+    let right = temp.0.join("right.bin");
+    init(&left, "add 0 2\ndraw 1 97\nmul 0 3\nset 3 -8\n");
+    fork(&left, &right);
+
+    // Every advance opens the last publication in a fresh process. The two
+    // histories reach the same tick through different groupings and keys.
+    ok(advance(&left, "scenario-cadence-left01", "200"));
+    ok(advance(&right, "scenario-cadence-right1", "100"));
+    ok(advance(&right, "scenario-cadence-right2", "100"));
+    let left_bytes = fs::read(&left).unwrap();
+    let right_bytes = fs::read(&right).unwrap();
+    assert_ne!(left_bytes, right_bytes);
+    let output = ok(compare(&left, &right));
+    assert_eq!(
+        output.trim(),
+        concat!(
+            r#"{"scope":"neutral-published-scenario-v2","exact_bytes":false,"same_execution_state":true,"same_plan":true,"same_clock_frontier":true,"same_registers":true,"same_rng_state":true,"#,
+            r#""same_scheduler_diagnostics":false,"same_receipt_window":false,"left_ticks":4,"right_ticks":4,"left_retained_receipts":1,"right_retained_receipts":2}"#,
+        ),
+    );
+    assert_eq!(fs::read(&left).unwrap(), left_bytes);
+    assert_eq!(fs::read(&right).unwrap(), right_bytes);
+    assert!(ok(compare(&left, &left)).contains(r#""exact_bytes":true"#));
+
+    let common = "scenario-fresh-continue";
+    assert_eq!(
+        ok(advance(&left, common, "150")),
+        ok(advance(&right, common, "150")),
+    );
+
+    // A sub-tick advance preserves tick, registers and RNG but changes debt.
+    ok(advance(&right, "scenario-next-subtick", "25"));
+    let different = ok(compare(&left, &right));
+    assert!(different.contains(r#""same_execution_state":false"#));
+    assert!(different.contains(r#""same_clock_frontier":false"#));
+    assert!(different.contains(r#""same_registers":true"#));
+    assert!(different.contains(r#""same_rng_state":true"#));
+    assert!(different.contains(r#""left_ticks":7,"right_ticks":7"#));
+}
+
+#[test]
+fn compare_distinguishes_plans_and_never_uses_an_invalid_right_publication() {
+    let temp = Scratch::new();
+    let left = temp.0.join("left.bin");
+    let right = temp.0.join("right.bin");
+    init(&left, "add 0 2\n");
+    init(&right, "add 0 7\n");
+    let different = ok(compare(&left, &right));
+    assert!(different.contains(r#""same_execution_state":false"#));
+    assert!(different.contains(r#""same_plan":false"#));
+    assert!(different.contains(r#""same_clock_frontier":true"#));
+    assert!(different.contains(r#""same_registers":true"#));
+
+    let invalid = temp.0.join("invalid.bin");
+    command_checkpoint::save(&invalid, b"wrong-typed-payload", &Default::default()).unwrap();
+    let bad_bytes = fs::read(&invalid).unwrap();
+    let left_bytes = fs::read(&left).unwrap();
+    assert!(denied(compare(&left, &invalid)).contains("right checkpoint:"));
+    assert_eq!(fs::read(&invalid).unwrap(), bad_bytes);
+    assert_eq!(fs::read(&left).unwrap(), left_bytes);
+}

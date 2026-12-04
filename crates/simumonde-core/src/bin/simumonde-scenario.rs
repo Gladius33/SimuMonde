@@ -21,9 +21,9 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
     Set,
     Add,
@@ -76,7 +76,7 @@ impl Operation {
     }
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 struct Instruction {
     op: Operation,
     reg: u8,
@@ -764,6 +764,57 @@ fn verify_scenario(path: &Path, reference: Option<&Path>) -> Result<String, Stri
     ))
 }
 
+// Compare stopped publications, not snapshot lineage or transport idempotency.
+fn compare_scenario(left: &Path, right: &Path) -> Result<String, String> {
+    fn load_operand(
+        side: &str,
+        path: &Path,
+    ) -> Result<(Vec<u8>, command_checkpoint::CommandCheckpoint, Scenario), String> {
+        let (bytes, checkpoint) = command_checkpoint::read_published_v2(path)
+            .map_err(|error| format!("{side} checkpoint: {error:?}"))?;
+        validate_fork_source(&checkpoint).map_err(|error| format!("{side} checkpoint: {error}"))?;
+        let state = Scenario::decode(&checkpoint.state)
+            .map_err(|error| format!("{side} checkpoint: {error}"))?;
+        Ok((bytes, checkpoint, state))
+    }
+
+    let (left_bytes, left_saved, left) = load_operand("left", left)?;
+    let (right_bytes, right_saved, right) = load_operand("right", right)?;
+    let a = left.counters;
+    let b = right.counters;
+    let same_plan = left.plan == right.plan;
+    let same_clock_frontier = left.tick_ms == right.tick_ms
+        && a.ticks == b.ticks
+        && a.debt_ms.to_bits() == b.debt_ms.to_bits();
+    let same_scheduler_diagnostics = a.last_batch == b.last_batch
+        && a.dropped_ms.to_bits() == b.dropped_ms.to_bits()
+        && a.gap_events == b.gap_events
+        && a.catch_up_events == b.catch_up_events;
+    let same_registers = left.registers.values == right.registers.values;
+    let same_rng_state = left.registers.rng.state() == right.registers.rng.state();
+    let same_execution_state = same_plan && same_clock_frontier && same_registers && same_rng_state;
+    let same_receipt_window = left_saved.receipts.snapshot() == right_saved.receipts.snapshot();
+
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-published-scenario-v2","exact_bytes":{},"same_execution_state":{},"same_plan":{},"same_clock_frontier":{},"same_registers":{},"same_rng_state":{},"#,
+            r#""same_scheduler_diagnostics":{},"same_receipt_window":{},"left_ticks":{},"right_ticks":{},"left_retained_receipts":{},"right_retained_receipts":{}}}"#,
+        ),
+        left_bytes == right_bytes,
+        same_execution_state,
+        same_plan,
+        same_clock_frontier,
+        same_registers,
+        same_rng_state,
+        same_scheduler_diagnostics,
+        same_receipt_window,
+        a.ticks,
+        b.ticks,
+        left_saved.receipts.len(),
+        right_saved.receipts.len(),
+    ))
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
         [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
@@ -825,6 +876,7 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, source, destination] if op == "fork" => {
             fork_scenario(Path::new(source), Path::new(destination))
         }
+        [op, left, right] if op == "compare" => compare_scenario(Path::new(left), Path::new(right)),
         [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
         [op, path, reference] if op == "verify" => {
             verify_scenario(Path::new(path), Some(Path::new(reference)))

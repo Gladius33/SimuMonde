@@ -792,7 +792,10 @@ mod tests {
             decode_biogears(b"biogears-candidate-v1\t8.2.1\t4195c28b\t0\t67\t14\t1\t68\t15\n"),
             Err(SimulationError::UnexpectedProvider)
         ));
-        assert!(decode_biogears(b"biogears-candidate-v1\t8.2.0+1\t4195c28b\t0\t67\t14\t1\tNaN\t15\n").is_err());
+        assert!(
+            decode_biogears(b"biogears-candidate-v1\t8.2.0+1\t4195c28b\t0\t67\t14\t1\tNaN\t15\n")
+                .is_err()
+        );
         assert!(decode(raw).is_err());
         assert_eq!(BIOGEARS_CAPABILITIES.actions.len(), 2);
     }

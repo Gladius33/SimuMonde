@@ -33,3 +33,38 @@ fn capability_report_is_versioned_machine_readable_and_does_not_run_provider() {
         ]
     );
 }
+
+#[test]
+fn biogears_cli_has_no_pulse_only_action_or_invented_restart() {
+    let binary = env!("CARGO_BIN_EXE_simumonde-pulse-api-probe");
+    let info = Command::new(binary)
+        .args(["capabilities", "biogears-8.2.0"])
+        .output()
+        .unwrap();
+    assert!(info.status.success());
+    let rows = std::str::from_utf8(&info.stdout).unwrap();
+    assert!(rows.starts_with("simumonde-provider-capabilities-v1\tbiogears-8.2.0\t"));
+    assert!(rows.contains("action\texercise\t"));
+    assert!(rows.contains("unsupported\texact-restart"));
+    assert!(!rows.contains("acute-stress"));
+    let unavailable = Command::new(binary)
+        .args(["capabilities", "another-provider"])
+        .output()
+        .unwrap();
+    assert!(!unavailable.status.success());
+    assert!(unavailable.stdout.is_empty());
+
+    let refused = Command::new(binary)
+        .args(["biogears", binary])
+        .arg(std::env::temp_dir())
+        .args(["male", "30", "1.78", "75", "acute-stress", "0.15", "1000"])
+        .output()
+        .unwrap();
+    assert!(!refused.status.success());
+    assert!(refused.stdout.is_empty());
+    assert!(
+        std::str::from_utf8(&refused.stderr)
+            .unwrap()
+            .contains("UnsupportedAction")
+    );
+}

@@ -8,7 +8,8 @@ scénarios génériques, témoin et exercice fictif.
 Publication épinglée : [BioGears 8.2.0](https://github.com/BioGearsEngine/core/releases/tag/8.2.0),
 tag source pointant vers `c5227b63888a7b600087f6aeff7c5649d9b7e8f9`.
 La bibliothèque du binaire officiel annonce `8.2.0+1` et `4195c28b` ;
-les deux identités sont contrôlées sans assimiler le build au commit du tag.
+ce préfixe correspond à [ce commit amont](https://github.com/BioGearsEngine/core/commit/4195c28b3eef08b6ae89ab4e873f620b0f9da7a7),
+distinct du commit du tag. La sonde contrôle ces deux champs.
 L’archive Linux officielle
 utilisée pour cet essai a donné le SHA-256
 `572005fd1114361569d658f14d07b8193db6bba5a6711c4cf1f2d6d387cebc15`.
@@ -33,3 +34,32 @@ fournir de dossiers contenant des données personnelles. Le binaire
 vérifie la version annoncée par la bibliothèque liée et refuse toute
 action en dehors de `none` et `exercise`. Aucun état de reprise ne
 circule dans ce protocole.
+
+### Contrôle de la connexion Rust
+
+Après compilation de la sonde, la commande suivante vérifie deux
+profils fictifs et chacun des deux scénarios, directement puis via
+Rust. Elle n’utilise aucun état Pulse. Si le linker ne résout pas les
+bibliothèques indirectes, définir `LD_LIBRARY_PATH` pour ce seul essai.
+
+~~~sh
+LD_LIBRARY_PATH="$BG_SDK/lib" python3 tools/pulse-evaluation/biogears/verify.py "$PROBE" "$RUST_PROBE"
+~~~
+
+Le choix de l’adaptateur est explicite : préfixer l’appel de simulation
+avec `biogears` et substituer au dossier de données Pulse un répertoire
+de travail dédié, sous contrôle de l’opérateur. Les sous-répertoires
+temporaires sont créés par exécution ; ne pas choisir comme racine
+un dossier auquel des processus non fiables peuvent écrire.
+`capabilities biogears-8.2.0` affiche le contrat sans démarrer le moteur.
+`replay-not-tested` avec champs absents signifie que la reprise n’a
+pas été examinée, pas qu’elle a réussi avec un écart nul. Comparer les
+deux fournisseurs ne valide scientifiquement ni l’un ni l’autre.
+
+Résultat de référence Linux, 4 décembre 2026 : deux profils fictifs,
+quatre branches. Les six champs numériques concordent entre l’appel
+natif et Rust sur chaque branche ; le temps a avancé de dix secondes.
+L’exercice modifie au moins une des deux observations suivies dans
+chacun des profils de cet essai. Une action inconnue est refusée avant
+tout démarrage. Aucun écart de reprise n’est déclaré puisque la reprise
+n'a pas été essayée ; aucune comparaison clinique avec Pulse.

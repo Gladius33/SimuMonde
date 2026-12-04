@@ -1,6 +1,6 @@
 use simumonde_pulse_api_probe::{
-    Action, ProviderCatalog, Pulse440, SexModel, SimulationProvider, SimulationRequest,
-    SyntheticProfile, Trace,
+    Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
+    SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
 };
 use std::path::Path;
 
@@ -52,8 +52,7 @@ fn profile(sex: &str, age: &str, height: &str, weight: &str) -> Result<Synthetic
     })
 }
 
-fn describe() {
-    let contract = Pulse440::declared_capabilities();
+fn describe(contract: &ProviderCapabilities) {
     println!(
         "simumonde-provider-capabilities-v1\t{}\tsynthetic-technical-only\tinstallation-unchecked",
         contract.provider
@@ -88,12 +87,44 @@ fn describe() {
     }
 }
 
+fn configure(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+) -> Result<Box<dyn SimulationProvider>, String> {
+    let binary = Path::new(binary);
+    let root = Path::new(root);
+    if biogears {
+        BioGears820::from_local_install(binary, root)
+            .map(|provider| Box::new(provider) as Box<dyn SimulationProvider>)
+            .map_err(|e| format!("{e:?}"))
+    } else {
+        Pulse440::from_local_install(binary, root)
+            .map(|provider| Box::new(provider) as Box<dyn SimulationProvider>)
+            .map_err(|e| format!("{e:?}"))
+    }
+}
+
 fn main() -> Result<(), String> {
-    let a: Vec<_> = std::env::args().skip(1).take(25).collect();
-    if a.as_slice() == ["capabilities"] {
-        describe();
+    let a: Vec<_> = std::env::args().skip(1).take(26).collect();
+    if let [mode, provider @ ..] = a.as_slice()
+        && mode == "capabilities"
+    {
+        let declared = match provider {
+            [] => Pulse440::declared_capabilities(),
+            [id] if id == Pulse440::declared_capabilities().provider => {
+                Pulse440::declared_capabilities()
+            }
+            [id] if id == BioGears820::declared_capabilities().provider => {
+                BioGears820::declared_capabilities()
+            }
+            _ => return Err("unavailable provider capability contract".into()),
+        };
+        describe(declared);
         return Ok(());
     }
+    let biogears = a.first().is_some_and(|x| x == "biogears");
+    let a = &a[usize::from(biogears)..];
     if let [
         mode,
         binary,
@@ -104,7 +135,7 @@ fn main() -> Result<(), String> {
         weight,
         duration,
         events @ ..,
-    ] = a.as_slice()
+    ] = a
         && mode == "compare"
     {
         if !(4..=16).contains(&events.len()) || events.len() % 2 != 0 {
@@ -125,13 +156,12 @@ fn main() -> Result<(), String> {
                 })
             })
             .collect::<Result<Vec<_>, String>>()?;
-        let provider = Pulse440::from_local_install(Path::new(binary), Path::new(data))
-            .map_err(|e| format!("{e:?}"))?;
-        let providers: [&dyn SimulationProvider; 1] = [&provider];
+        let provider = configure(biogears, binary, data)?;
+        let providers: [&dyn SimulationProvider; 1] = [provider.as_ref()];
         let catalog = ProviderCatalog::new(&providers).map_err(|e| format!("{e:?}"))?;
         let results = catalog
             .compare(
-                Pulse440::declared_capabilities().provider,
+                provider.capabilities().provider,
                 profile,
                 &alternatives,
                 duration_ms,
@@ -158,12 +188,11 @@ fn main() -> Result<(), String> {
         event,
         level,
         duration,
-    ] = a.as_slice()
+    ] = a
     else {
         return Err("expected BINARY DATA_ROOT male|female AGE HEIGHT_M WEIGHT_KG ACTION LEVEL DURATION_MS, or compare mode".into());
     };
-    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(data))
-        .map_err(|e| format!("{e:?}"))?;
+    let provider = configure(biogears, binary, data)?;
     let request = SimulationRequest {
         profile: profile(sex, age, height, weight)?,
         action: Action {

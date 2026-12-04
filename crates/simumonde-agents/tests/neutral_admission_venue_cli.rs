@@ -55,9 +55,13 @@ fn good(reply: Output) -> String {
 }
 
 fn seed(file: &Path, limit: u32, occupied: bool) -> String {
+    seed_at(file, limit, occupied, 28800.0)
+}
+
+fn seed_at(file: &Path, limit: u32, occupied: bool, now: f64) -> String {
     let x = if occupied { 15 } else { 0 };
     let projection = format!(
-        "SM-NEUTRAL-ADMISSION-V1\nvenue\t10\t10\t10\t10\t{limit}\t{limit}\t28800\nresident\t0\t{x}\t15\nresident\t1\t0\t15\nresident\t2\t0\t14\nresident\t3\t0\t13\n"
+        "SM-NEUTRAL-ADMISSION-V1\nvenue\t10\t10\t10\t10\t{limit}\t{limit}\t{now}\nresident\t0\t{x}\t15\nresident\t1\t0\t15\nresident\t2\t0\t14\nresident\t3\t0\t13\n"
     );
     good(cli("seed", file, &[], projection.as_bytes()))
 }
@@ -182,4 +186,97 @@ fn neutral_venue_rejects_malformed_seed_regressed_time_and_staging_targets() {
     }
     assert_eq!(fs::read(&published).unwrap(), original);
     assert_eq!(fs::read(&stage).unwrap(), original);
+}
+
+#[test]
+fn archived_wait_cancel_and_expiry_replay_across_native_venue_publications() {
+    const DATA: &str =
+        include_str!("../../../fixtures/legacy-neutral-admission-cases-172-175-v0.4.126.tsv");
+    let rows = DATA
+        .lines()
+        .skip(1)
+        .map(|row| row.split('\t').collect::<Vec<_>>())
+        .collect::<Vec<_>>();
+    let row = |case, phase, venue| {
+        rows.iter()
+            .find(|r| r[0] == case && r[1] == phase && r[3] == venue)
+            .unwrap()
+    };
+    let observe = |status: &str, values: &[&str]| {
+        assert!(status.contains(&format!("time\t{}\n", values[2])));
+        let over = values[7]
+            .parse::<u32>()
+            .unwrap()
+            .saturating_sub(values[6].parse().unwrap());
+        assert!(status.contains(&format!(
+            "load\t{}\t{}\t{over}\t{}\n",
+            values[6], values[7], values[8]
+        )));
+        let movement = status
+            .lines()
+            .find_map(|line| line.strip_prefix("movement\t"))
+            .unwrap_or("-1");
+        assert_eq!(movement, values[5]);
+        let waits = status
+            .lines()
+            .filter_map(|line| line.strip_prefix("wait\t"))
+            .map(|line| line.split('\t').take(2).collect::<Vec<_>>())
+            .collect::<Vec<_>>();
+        let target = [[values[9], values[10]], [values[11], values[12]]]
+            .into_iter()
+            .filter(|pair| pair[0] != "-1")
+            .map(Vec::from)
+            .collect::<Vec<_>>();
+        assert_eq!(waits, target);
+    };
+    let work = Scratch::new();
+    let open = work.0.join("open.bin");
+    let closed = work.0.join("closed.bin");
+    let boundary = work.0.join("boundary.bin");
+    seed_at(&open, 1, true, 0.0);
+    seed_at(&closed, 0, false, 0.0);
+    seed_at(&boundary, 1, true, 0.0);
+    for (phase, verb, args) in [
+        ("0", "attempt", &["1", "15", "15", "1"][..]),
+        ("1", "attempt", &["2", "15", "15", "2"][..]),
+        ("2", "cancel", &["1", "2"][..]),
+        ("3", "prune", &["3603", "3600"][..]),
+        ("4", "attempt", &["0", "0", "15", "3603"][..]),
+        ("5", "attempt", &["3", "15", "15", "3603"][..]),
+    ] {
+        let response = good(cli(verb, &open, args, b""));
+        observe(&response, row("172", phase, "0"));
+        if verb == "cancel" {
+            assert!(response.starts_with("cancelled\t1\n"));
+        }
+        if verb == "prune" {
+            assert!(response.starts_with("pruned\t1\nexpired\t2\n"));
+        }
+        let status = good(cli("status", &open, &[], b""));
+        for line in response
+            .lines()
+            .filter(|l| l.starts_with("load\t") || l.starts_with("wait\t"))
+        {
+            assert!(status.lines().any(|entry| entry == line));
+        }
+    }
+    let refused = good(cli("attempt", &closed, &["1", "15", "15", "1"], b""));
+    observe(&refused, row("172", "6", "0"));
+    let first = good(cli("attempt", &boundary, &["2", "15", "15", "2"], b""));
+    assert!(first.contains("wait\t2\t2\t2\n"));
+    let exact = good(cli("prune", &boundary, &["3602", "3600"], b""));
+    observe(&exact, row("175", "1", "1"));
+    assert!(exact.starts_with("pruned\t0\n"));
+    let original = fs::read(&boundary).unwrap();
+    for reply in [
+        cli("prune", &boundary, &["3601", "3600"], b""),
+        cli("prune", &boundary, &["3603", "-1"], b""),
+        cli("cancel", &boundary, &["99", "3602"], b""),
+    ] {
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert_eq!(fs::read(&boundary).unwrap(), original);
+    }
+    let expired = good(cli("prune", &boundary, &["3603", "3600"], b""));
+    observe(&expired, row("175", "5", "1"));
+    assert!(expired.starts_with("pruned\t1\nexpired\t2\n"));
 }

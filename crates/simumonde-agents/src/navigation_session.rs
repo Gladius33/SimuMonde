@@ -22,7 +22,9 @@ pub use checkpoint_preview::{
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
-use simumonde_core::command_checkpoint::{CheckpointError, CommandSession};
+use simumonde_core::command_checkpoint::{
+    self, CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection,
+};
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::render_frame::ObservationFrame;
 use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
@@ -251,29 +253,7 @@ impl NavigationSession {
     ) -> Result<Self, NavigationSessionError> {
         let (_, candidate) = simumonde_core::command_checkpoint::read_published_v2(path)
             .map_err(NavigationSessionError::Checkpoint)?;
-        let variants = [
-            (MAINTENANCE_STATE_MAGIC, 7),
-            (WEATHER_STATE_MAGIC, 3),
-            (PAUSED_STATE_MAGIC, 1),
-            (SPEED_STATE_MAGIC, 1),
-            (MAGIC, 0),
-        ];
-        let mut header = variants
-            .into_iter()
-            .find_map(|(magic, controls)| {
-                candidate
-                    .state
-                    .strip_prefix(magic)
-                    .and_then(|state| state.get(controls..))
-            })
-            .ok_or(NavigationSessionError::InvalidState)?;
-        let population = u16::from_le_bytes(field(&mut header)?);
-        let seed = u32::from_le_bytes(field(&mut header)?);
-        let setup = NavigationSetup::historical(layout, population, seed);
-        let (world, _, _) = decode(&setup, &candidate.state)?;
-        if !checkpoint_preview::valid_receipts(&candidate, world.tick(), setup.population) {
-            return Err(NavigationSessionError::InvalidState);
-        }
+        let setup = historical_candidate_setup(&candidate, layout)?;
         let session = CommandSession::open(path).map_err(NavigationSessionError::Checkpoint)?;
         if !session
             .matches_checkpoint(&candidate)
@@ -286,6 +266,20 @@ impl NavigationSession {
             session,
             timing: TimingWindow::default(),
         })
+    }
+
+    /// Classify the exact committed destination and one explicit stage against
+    /// the named geometry. Neither file is ever written, promoted or selected
+    /// as authority by this report. Use a private, quiescent directory.
+    pub fn inspect_historical_recovery(
+        committed: &Path,
+        staging: &Path,
+        layout: HistoricalLayout,
+    ) -> Result<TypedRecoveryInspection, NavigationSessionError> {
+        command_checkpoint::inspect_validated_recovery(committed, staging, |candidate| {
+            historical_candidate_setup(candidate, layout).is_ok()
+        })
+        .map_err(NavigationSessionError::Checkpoint)
     }
 
     pub fn historical_identity(&self) -> (u16, u32) {
@@ -674,6 +668,36 @@ fn encode(
         &state,
     ]
     .concat())
+}
+
+fn historical_candidate_setup(
+    candidate: &CommandCheckpoint,
+    layout: HistoricalLayout,
+) -> Result<NavigationSetup, NavigationSessionError> {
+    let variants = [
+        (MAINTENANCE_STATE_MAGIC, 7),
+        (WEATHER_STATE_MAGIC, 3),
+        (PAUSED_STATE_MAGIC, 1),
+        (SPEED_STATE_MAGIC, 1),
+        (MAGIC, 0),
+    ];
+    let mut header = variants
+        .into_iter()
+        .find_map(|(magic, controls)| {
+            candidate
+                .state
+                .strip_prefix(magic)
+                .and_then(|state| state.get(controls..))
+        })
+        .ok_or(NavigationSessionError::InvalidState)?;
+    let population = u16::from_le_bytes(field(&mut header)?);
+    let seed = u32::from_le_bytes(field(&mut header)?);
+    let setup = NavigationSetup::historical(layout, population, seed);
+    let (world, _, _) = decode(&setup, &candidate.state)?;
+    if !checkpoint_preview::valid_receipts(candidate, world.tick(), setup.population) {
+        return Err(NavigationSessionError::InvalidState);
+    }
+    Ok(setup)
 }
 
 fn decode(

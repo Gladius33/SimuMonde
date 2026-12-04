@@ -10,6 +10,7 @@ use simumonde_agents::{
     occupancy::AdmissionCheckpoint,
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
 };
+use simumonde_core::command_checkpoint::TypedRecoveryFile;
 use simumonde_core::command_transaction::CommandOutcome;
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -19,7 +20,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS";
+const USAGE: &str = "Known historical navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(5).collect();
@@ -50,6 +51,21 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry, file, staging] if operation == "recovery-verify" => {
+            let layout = known_layout(geometry.to_str())?;
+            let report = NavigationSession::inspect_historical_recovery(
+                Path::new(file),
+                Path::new(staging),
+                layout,
+            )
+            .map_err(fail)?;
+            return writeln!(out,
+                "{{\"scope\":\"historical-navigation-v2-recovery\",\"geometry\":\"{}\",\"committed\":\"{}\",\"staging\":\"{}\",\"authority\":\"committed-path-only\"}}",
+                layout_label(layout),
+                recovery_status(report.committed),
+                recovery_status(report.staging)
+            ).map_err(fail);
+        }
         [operation, file, destination] if operation == "backup" => {
             let (layout, session) = open_known(Path::new(file))?;
             let original = session.published_checkpoint_bytes().map_err(fail)?;
@@ -123,11 +139,7 @@ fn parse(input: impl Read) -> Result<ProjectedCut, String> {
     if header.next() != Some("cut") {
         return Err("select the known historical layout explicitly".into());
     }
-    let layout = match header.next() {
-        Some("base") => HistoricalLayout::Base,
-        Some("east") => HistoricalLayout::EastMarket,
-        _ => return Err("unknown historical layout".into()),
-    };
+    let layout = known_layout(header.next())?;
     let count: u16 = next(&mut header)?;
     let seed: u32 = next(&mut header)?;
     let time = next(&mut header)?;
@@ -249,6 +261,33 @@ fn parse(input: impl Read) -> Result<ProjectedCut, String> {
     })
 }
 
+fn known_layout(token: Option<&str>) -> Result<HistoricalLayout, String> {
+    match token {
+        Some("base") => Ok(HistoricalLayout::Base),
+        Some("east") => Ok(HistoricalLayout::EastMarket),
+        _ => Err("unknown historical layout".into()),
+    }
+}
+
+fn layout_label(layout: HistoricalLayout) -> &'static str {
+    match layout {
+        HistoricalLayout::Base => "base",
+        HistoricalLayout::EastMarket => "east",
+    }
+}
+
+fn recovery_status(status: TypedRecoveryFile) -> &'static str {
+    match status {
+        TypedRecoveryFile::ValidState => "valid-navigation-v2",
+        TypedRecoveryFile::RejectedState => "incompatible-navigation-v2",
+        TypedRecoveryFile::UnsupportedV1 => "unsupported-unchecked-v1",
+        TypedRecoveryFile::Missing => "missing",
+        TypedRecoveryFile::InvalidEnvelope => "invalid-envelope",
+        TypedRecoveryFile::NotRegularFile => "not-regular-file",
+        TypedRecoveryFile::Unreadable => "unreadable",
+    }
+}
+
 fn place_id(field: Option<&str>, layout: HistoricalLayout) -> Result<usize, String> {
     field
         .and_then(|id| layout.admission_index(id))
@@ -270,10 +309,7 @@ fn describe(
         .map(|p| p.id)
         .collect();
     let [x, y] = cut.observer;
-    let name = match layout {
-        HistoricalLayout::Base => "base",
-        HistoricalLayout::EastMarket => "east",
-    };
+    let name = layout_label(layout);
     writeln!(out, "scope\tlegacy-{name}-navigation-cut").map_err(fail)?;
     writeln!(
         out,

@@ -190,6 +190,39 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(paired.read_bytes(), control.read_bytes())
             self.assertEqual(originals, {path: path.read_bytes() for path in originals})
 
+    def test_typed_recovery_does_not_promote_a_complete_navigation_stage(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            source.write_text(json.dumps(fixture()))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            original = native.read_bytes()
+            stage = folder / ".simumonde-stage-42-0"
+            stage.write_bytes(original)
+
+            def inspect(path, geometry="base"):
+                response = invoke(self.binary(), "recovery-verify", geometry, path, stage)
+                self.assertEqual((response.returncode, response.stderr), (0, b""))
+                result = json.loads(response.stdout)
+                self.assertEqual((result["scope"], result["geometry"], result["authority"]),
+                                 ("historical-navigation-v2-recovery", geometry, "committed-path-only"))
+                return result["committed"], result["staging"]
+
+            absent = folder / "unpublished.bin"
+            self.assertEqual(inspect(absent), ("missing", "valid-navigation-v2"))
+            self.assertEqual(inspect(native), ("valid-navigation-v2", "valid-navigation-v2"))
+            self.assertEqual(inspect(native, "east"), ("incompatible-navigation-v2", "incompatible-navigation-v2"))
+            self.assertEqual(invoke(self.binary(), "status", stage).returncode, 1)
+            self.assertFalse(absent.exists())
+            self.assertEqual(stage.read_bytes(), original)
+            stage.write_bytes(original[:len(original) // 2])
+            self.assertEqual(inspect(native), ("valid-navigation-v2", "invalid-envelope"))
+            self.assertEqual(native.read_bytes(), original)
+            wrong = folder / "stage.bin"
+            wrong.write_bytes(original)
+            refused = invoke(self.binary(), "recovery-verify", "base", native, wrong)
+            self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+
     def test_east_navigation_preserves_separate_closed_and_waiting_geometry(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

@@ -2,7 +2,9 @@
 use super::{MAX_VENUE_RESIDENTS, VenueError, point, signed_axis, valid_point, valid_time};
 use crate::{
     admission::Request,
-    occupancy::{BuildingCheckpoint, BuildingLoad, CapacityChange, Occupancy, Rectangle},
+    occupancy::{
+        AdmissionDiagnostic, BuildingCheckpoint, BuildingLoad, CapacityChange, Occupancy, Rectangle,
+    },
 };
 
 pub mod clocked;
@@ -108,6 +110,28 @@ impl AdmissionMap {
         self.occupancy.waiting_places(slot)
     }
 
+    /// Explain waiting at the authoritative saved frontier without
+    /// looking ahead, renewing an entry, or consuming the queue.
+    pub fn waiting_report(&self, threshold: f64) -> Result<Vec<AdmissionDiagnostic>, VenueError> {
+        if !valid_time(threshold) {
+            return Err(VenueError::Frontier);
+        }
+        Ok(self.occupancy.waiting_report(self.now, threshold)?)
+    }
+
+    /// The age uses the first arrival rather than the last renewal.
+    /// Unknown resident or place IDs are refused, not confused with an
+    /// existing slot that is not waiting at the requested place.
+    pub fn waiting_age(&self, slot: u32, place: usize) -> Result<Option<f64>, VenueError> {
+        if slot as usize >= self.positions.len() {
+            return Err(VenueError::Slot);
+        }
+        if self.occupancy.queue(place).is_none() {
+            return Err(crate::occupancy::OccupancyError::Place.into());
+        }
+        Ok(self.occupancy.waiting_age(slot, place, self.now)?)
+    }
+
     pub fn load(&self, place: usize) -> Option<BuildingLoad> {
         self.occupancy.building_load(place)
     }
@@ -208,6 +232,31 @@ mod tests {
                 })
                 .collect(),
         }
+    }
+
+    #[test]
+    fn admission_diagnostics_use_the_saved_frontier_without_renewal_or_expiry() {
+        let mut map = AdmissionMap::from_snapshot(&initial()).unwrap();
+        assert!(!map.attempt(1, [45.0, 15.0], 10.0).unwrap());
+        assert!(!map.attempt(1, [45.0, 15.0], 15.0).unwrap());
+        assert!(!map.attempt(2, [45.0, 15.0], 20.0).unwrap());
+        let before = map.snapshot();
+        let report = map.waiting_report(10.0).unwrap();
+        assert_eq!(
+            report.iter().map(|r| r.waiting.waiting).collect::<Vec<_>>(),
+            [1, 2]
+        );
+        assert_eq!(report[0].waiting.oldest_seconds, 10.0);
+        assert_eq!(report[1].waiting.mean_seconds, 5.0);
+        assert_eq!(report[1].waiting.overdue, 1);
+        assert_eq!(map.waiting_age(1, 1).unwrap(), Some(10.0));
+        assert_eq!(map.waiting_age(4, 0).unwrap(), None);
+        assert!(map.waiting_age(9, 0).is_err());
+        assert!(map.waiting_age(1, 9).is_err());
+        assert!(map.waiting_report(-0.0).is_err());
+        assert_eq!(map.snapshot().now, before.now);
+        assert_eq!(map.snapshot().places[0].waiting, before.places[0].waiting);
+        assert_eq!(map.snapshot().places[1].waiting, before.places[1].waiting);
     }
 
     #[test]

@@ -203,3 +203,87 @@ fn neutral_map_typed_recovery_and_backup_do_not_promote_or_clobber() {
     assert!(run("compare", &source, &[other.to_str().unwrap()], b"").ends_with("exact\t0\n"));
     assert_eq!(fs::read(&source).unwrap(), raw);
 }
+
+#[test]
+fn clock_and_two_admission_queues_expire_together_across_native_reopens() {
+    let dir = Scratch::new();
+    let source = dir.0.join("source");
+    let left = dir.0.join("left");
+    let right = dir.0.join("right");
+    let refused = dir.0.join("refused");
+    seed(&source, 3, "wait\t0\t1\t2\t2\nwait\t1\t2\t3\t3\n");
+    let raw_source = fs::read(&source).unwrap();
+    for target in [&left, &right] {
+        let start = run("clock-seed", &source, &[target.to_str().unwrap(), "2"], b"");
+        assert!(start.contains("clock\t0\t0\t0\t2\n"));
+        assert!(start.contains("wait\t0\t1\t2\t2\n"));
+        assert!(start.contains("wait\t1\t2\t3\t3\n"));
+    }
+    assert_eq!(fs::read(&left).unwrap(), fs::read(&right).unwrap());
+    assert_eq!(fs::read(&source).unwrap(), raw_source);
+    let begun = fs::read(&left).unwrap();
+    assert!(
+        !cli("clock-seed", &source, &[left.to_str().unwrap(), "2"], b"")
+            .status
+            .success()
+    );
+    assert_eq!(fs::read(&left).unwrap(), begun);
+
+    let apply = |file: &Path, key, revision, interval, mode| {
+        run("clock-advance", file, &[key, revision, interval, mode], b"")
+    };
+    let first = apply(&left, "neutral-clock-001", "0", "1500", "running");
+    assert!(first.contains("receipt\tapplied\t1\t1\t1\n"));
+    assert!(first.contains("clock\t1\t1\t500\t2\n"));
+    assert!(first.contains("wait\t0\t1\t2\t2\n")); // Exactly its TTL.
+    let paused = apply(&left, "neutral-clock-002", "1", "4000", "paused");
+    assert!(paused.contains("receipt\tapplied\t2\t1\t0\n"));
+    assert!(paused.contains("clock\t2\t1\t500\t2\n"));
+    let immutable = fs::read(&left).unwrap();
+    let replayed = apply(&left, "neutral-clock-001", "0", "1500", "running");
+    assert!(replayed.contains("receipt\treplayed\t1\t1\t1\n"));
+    assert!(replayed.contains("clock\t2\t1\t500\t2\n"));
+    for invalid in [
+        ["neutral-clock-001", "0", "1501", "running"],
+        ["neutral-clock-003", "1", "500", "running"],
+        ["neutral-clock-003", "2", "4001", "running"],
+    ] {
+        let reply = cli("clock-advance", &left, &invalid, b"");
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert_eq!(fs::read(&left).unwrap(), immutable);
+    }
+    let one = apply(&left, "neutral-clock-003", "2", "500", "running");
+    assert!(one.contains("clock\t3\t2\t0\t2\n"));
+    assert!(!one.contains("wait\t0\t"));
+    assert!(one.contains("wait\t1\t2\t3\t3\n"));
+    let two = apply(&left, "neutral-clock-004", "3", "1000", "running");
+    assert!(two.contains("clock\t4\t3\t0\t2\n"));
+    assert!(!two.contains("wait\t"));
+    assert!(two.contains("time\t6\n"));
+    for (key, rev, interval, mode) in [
+        ("neutral-clock-001", "0", "1500", "running"),
+        ("neutral-clock-002", "1", "4000", "paused"),
+        ("neutral-clock-003", "2", "500", "running"),
+        ("neutral-clock-004", "3", "1000", "running"),
+    ] {
+        apply(&right, key, rev, interval, mode);
+    }
+    assert_eq!(fs::read(&left).unwrap(), fs::read(&right).unwrap());
+    assert_eq!(fs::read(&source).unwrap(), raw_source);
+    assert!(!cli("status", &left, &[], b"").status.success());
+    assert!(!cli("clock-status", &source, &[], b"").status.success());
+    let fraction = dir.0.join("fraction");
+    seed(&fraction, 3, "");
+    run("attempt", &fraction, &["4", "60", "15", "3.5"], b"");
+    assert!(
+        !cli(
+            "clock-seed",
+            &fraction,
+            &[refused.to_str().unwrap(), "2"],
+            b""
+        )
+        .status
+        .success()
+    );
+    assert!(!refused.exists());
+}

@@ -23,7 +23,7 @@ def canonical_json(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode("ascii")
 
 
-def synthetic_base():
+def synthetic_base(admission_map=False):
     arrays = {name: [0] * (48 if name == "routeNodes" else 4) for name in COLUMNS}
     arrays.update(x=[831, 829, 829, 829], y=[851] * 4)
     state = {
@@ -33,16 +33,20 @@ def synthetic_base():
         "capacityOverrides": [["market", 1]],
         "admissionWaiting": [["market", [[3, 28800, 28802], [1, 28800]]]],
     }
+    if admission_map:
+        arrays.update(x=[831, 829, 1291, 1289], y=[851, 851, 771, 771])
+        state["capacityOverrides"] = [["market", 1], ["clinic", 1]]
+        state["admissionWaiting"] = [["market", [[1, 28800, 28802]]], ["clinic", [[3, 28801]]]]
     return canonical_json(state)
 
 
-def verify(native_bin, native_sha256, target, root):
+def verify(native_bin, native_sha256, target, root, admission_map=False):
     tools = runpy.run_path(str(HERE / "package-native-neutral-admission-migration.py"))
     comparison = runpy.run_path(str(HERE / "verify-native-legacy-service-migration-bundle.py"))
     package, require, digest, read_regular = (tools[key] for key in ("package", "require", "digest", "read_regular"))
     first_dir, second_dir = root / "first", root / "second"
-    first = package(native_bin, native_sha256, target, first_dir)
-    second = package(native_bin, native_sha256, target, second_dir)
+    first = package(native_bin, native_sha256, target, first_dir, admission_map)
+    second = package(native_bin, native_sha256, target, second_dir, admission_map)
     require(first == second, "archive reports differ across builds")
     name = first["archive"]
     sidecar = name + ".sha256"
@@ -54,7 +58,7 @@ def verify(native_bin, native_sha256, target, root):
             and read_regular(first_dir / sidecar, 192) == read_regular(second_dir / sidecar, 192) == manifest,
             "migration archives or sidecars are not byte-reproducible")
     try:
-        package(native_bin, native_sha256, target, first_dir)
+        package(native_bin, native_sha256, target, first_dir, admission_map)
     except FileExistsError:
         pass
     else:
@@ -62,17 +66,21 @@ def verify(native_bin, native_sha256, target, root):
     require(read_regular(first_dir / name, maximum) == raw and read_regular(first_dir / sidecar, 192) == manifest,
             "refused archive replacement still modified output")
 
-    contents = comparison["validate_archive"](raw, tools)
+    layout = tools["layout_for"](admission_map)
+    logical_bin = tools["MAP_BINARY"] if admission_map else tools["BINARY"]
+    contents = comparison["validate_archive"](raw, tools | {
+        "LAYOUT": layout, "canonical_archive": lambda files: tools["canonical_archive"](files, admission_map),
+    })
     extracted = root / "extracted"
     for relative, payload in contents.items():
         path = extracted / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("xb") as file:
             file.write(payload)
-        path.chmod(tools["LAYOUT"][relative][0])
-    binary = extracted / tools["BINARY"]
-    tools["check_native"](contents[tools["BINARY"]], target)
-    require(digest(read_regular(binary, tools["LAYOUT"][tools["BINARY"]][1])) == native_sha256,
+        path.chmod(layout[relative][0])
+    binary = extracted / logical_bin
+    tools["check_native"](contents[logical_bin], target)
+    require(digest(read_regular(binary, layout[logical_bin][1])) == native_sha256,
             "extracted binary does not match trusted pin")
 
     work = root / "isolated"
@@ -88,18 +96,31 @@ def verify(native_bin, native_sha256, target, root):
         return result.stdout
 
     base = work / "frozen.json"
-    frozen = synthetic_base()
+    frozen = synthetic_base(admission_map)
     base.write_bytes(frozen)
     initial_mtime = base.stat().st_mtime_ns
     source_pin = digest(frozen)
     scripts = extracted / "scripts"
-    geometry = ["--known-layout", "v0.4.126-base", "--place", "market"]
+    geometry = ["--known-layout", "v0.4.126-base"]
+    geometry += (["--map-place", "clinic", "--map-place", "market"] if admission_map
+                 else ["--place", "market"])
     exporter = [sys.executable, scripts / "export-legacy-neutral-admission.py", base, *geometry,
                 "--require-base-sha256"]
     expected_projection = (
         b"SM-NEUTRAL-ADMISSION-V1\nvenue\t830\t850\t190\t120\t5700\t1\t28802\n"
         + RESIDENTS + FIFO_WAIT
     )
+    if admission_map:
+        residents = (b"resident\t0\t831\t851\nresident\t1\t829\t851\n"
+                     b"resident\t2\t1291\t771\nresident\t3\t1289\t771\n")
+        waiting_a = b"wait\t0\t1\t28800\t28802\n"
+        waiting_b = b"wait\t1\t3\t28801\t28801\n"
+        expected_projection = (
+            b"SM-NEUTRAL-ADMISSION-MAP-V1\ntime\t28802\n"
+            b"place\t0\t830\t850\t190\t120\t5700\t1\n"
+            b"place\t1\t1290\t770\t190\t130\t2470\t1\n"
+            + residents + waiting_a + waiting_b
+        )
     require(process([*exporter, source_pin]) == expected_projection, "extracted exporter lost FIFO or geometry")
     process([*exporter, "0" * 64], success=False)
 
@@ -109,6 +130,9 @@ def verify(native_bin, native_sha256, target, root):
     process([*handoff, "0" * 64], success=False)
     require(not checkpoint.exists(), "a wrong native pin published a checkpoint")
     expected = b"scope\tneutral-admission-venue\ntime\t28802\nload\t1\t1\t0\t2\n" + RESIDENTS + FIFO_WAIT
+    if admission_map:
+        expected = (b"scope\tneutral-admission-map\ntime\t28802\nload\t0\t1\t1\t0\t1\n"
+                    + waiting_a + b"load\t1\t1\t1\t0\t1\n" + waiting_b + residents)
     require(process([*handoff, native_sha256]) == expected,
             "migration returned the wrong scoped readback")
     checkpoint_bytes = checkpoint.read_bytes()
@@ -156,20 +180,29 @@ def verify(native_bin, native_sha256, target, root):
     journal.write_bytes(b" " + journal.read_bytes())
     process(paired_handoff, success=False, tool_path=node_path)
     require(not paired_native.exists(), "stale capture pins produced a native file")
-    return first | {"schema": "simumonde-native-neutral-admission-migration-proof-v1",
+    if admission_map:
+        closed = process([binary, "set-limit", checkpoint, "0", "0"])
+        require(waiting_a not in closed and waiting_b in closed
+                and b"load\t0\t0\t1\t1\t0\n" in closed,
+                "closing one native place unexpectedly changed another queue")
+    schema = ("simumonde-native-neutral-admission-map-migration-proof-v1" if admission_map
+              else "simumonde-native-neutral-admission-migration-proof-v1")
+    return first | {"schema": schema,
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
-                    "path_empty": True, "no_clobber": True, "waiting_rows": 2}
+                    "path_empty": True, "no_clobber": True, "waiting_rows": 2,
+                    "places": 2 if admission_map else 1}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     tools = runpy.run_path(str(HERE / "package-native-legacy-service-migration.py"))
     tools["add_arguments"](parser)
+    parser.add_argument("--admission-map", action="store_true")
     args = parser.parse_args()
     try:
         with tempfile.TemporaryDirectory(prefix="simumonde-neutral-admission-kit-") as directory:
-            result = verify(args.native_bin, args.native_sha256, args.target, Path(directory))
+            result = verify(args.native_bin, args.native_sha256, args.target, Path(directory), args.admission_map)
     except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError):
         parser.exit(2, "neutral admission migration bundle verification failed\n")
     print(json.dumps(result, sort_keys=True))

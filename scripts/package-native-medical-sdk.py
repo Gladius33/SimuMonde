@@ -77,6 +77,7 @@ SOURCE_FILES = (
     "subject.rs",
     "synthetic_air_liquid_coupling.rs",
     "synthetic_cardiorespiratory.rs",
+    "synthetic_cardiorespiratory_fixture.rs",
     "synthetic_feedback.rs",
     "synthetic_feedback_score.rs",
     "synthetic_observation.rs",

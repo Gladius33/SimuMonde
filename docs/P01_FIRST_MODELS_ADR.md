@@ -143,3 +143,20 @@ le bilan net vaut zéro, à la tolérance d'arrondi. Les déplacements
 intégrés restent distincts des débits de fin de pas. Ni mouvement de
 molécules, ni diffusion, anatomie, ventilation réelle, sécurité de
 dispositif ou conclusion clinique ne sont déduits.
+
+## Jointure causale des deux modèles (fiction logicielle)
+
+`simumonde-medical synthetic-cardiorespiratory` compare deux copies des
+mêmes modèles et les mêmes entrées. Dans une seule branche, la somme
+positive des excursions des deux compartiments à la frontière **déjà
+commise** diminue, avec plafonnement, le débit imposé au réservoir pour
+le palier suivant. Les deux états et leur horloge ne publient qu'après
+réussite des deux transitions. La première sortie des deux branches est
+identique ; au second palier la branche liée reçoit un débit inférieur de
+2 mL/s et le bilan du réservoir change, tandis que les sorties régionales
+restent identiques. La valeur de fin du palier n'agit jamais sur ce même
+palier.
+
+Cette loi de couplage est choisie pour éprouver l'interface et la causalité.
+Elle n'est **pas** un modèle de pression intrathoracique, de réponse
+cardio-respiratoire humaine, de pathologie ou de prise en charge.

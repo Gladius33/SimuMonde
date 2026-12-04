@@ -301,6 +301,17 @@ jobs:
               for observed, expected in zip(branch_b[1:], (1.3125, 1.125, -0.0625,
                                                            -magnitude, magnitude, 0, magnitude), strict=True):
                   assert abs(observed - expected) <= 1e-12
+              assert "synthetic-cardiorespiratory-coupling" in capabilities["features"].split(",")
+              joint_raw = without_tools(executable, "synthetic-cardiorespiratory").splitlines()
+              assert len(joint_raw) == 10 and joint_raw[3] == "clinical_use=unsupported"
+              assert joint_raw[4] == "coupling_input=committed-prior-excursion"
+              joint = [row.split("\t") for row in joint_raw[6:]]
+              assert [row[0] for row in joint] == ["open", "open", "coupled", "coupled"]
+              assert len(joint[0]) == len(joint[1]) == len(joint[2]) == len(joint[3]) == 8
+              assert joint[0][1:] == joint[2][1:] and joint[1][1:4] == joint[3][1:4]
+              assert tuple(map(float, joint[3][1:4])) == (2000, 2.5, 2.4375)
+              assert float(joint[3][5]) == 2 and float(joint[1][5]) == 0
+              assert abs(float(joint[3][6]) - (8 - 1 / math.log(2))) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -314,6 +325,7 @@ jobs:
                   "named_inert_exchange_restart_rows": named_full[5:],
                   "arterial_rcr_cycle": rcr[4:],
                   "parallel_respiration": breathing[4:],
+                  "synthetic_cardiorespiratory": joint,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

@@ -61,6 +61,8 @@ pub mod parallel_respiration_fixture;
 pub mod synthetic_air_liquid_coupling;
 /// Atomic same-clock composition with an explicitly causal chosen boundary.
 pub mod synthetic_cardiorespiratory;
+/// Paired installed fixture demonstrating the artificial coupling.
+pub mod synthetic_cardiorespiratory_fixture;
 
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;

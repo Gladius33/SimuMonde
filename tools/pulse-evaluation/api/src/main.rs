@@ -842,6 +842,72 @@ impl RequestPlan {
     }
 }
 
+fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<(), String> {
+    use std::io::{BufRead, Write};
+    let bytes = read_scenario(path)?;
+    let profile = simumonde_pulse_api_probe::scenario::warm_session_profile(&bytes)
+        .map_err(|e| format!("{e:?}"))?;
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let mut session = provider
+        .open_warm_session(profile)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut input = std::io::stdin().lock();
+    let mut output = std::io::stdout().lock();
+    writeln!(
+        output,
+        "simumonde-interactive-warm-session-v1\tpulse-4.4.0\t{}\t{}",
+        session.native_revision(),
+        session.starting_clock_seconds()
+    )
+    .and_then(|_| output.flush())
+    .map_err(|_| "output-failed")?;
+    let mut count = 0;
+    let mut elapsed = 0;
+    loop {
+        let mut raw = Vec::new();
+        Read::take(&mut input, 128)
+            .read_until(b'\n', &mut raw)
+            .map_err(|_| "invalid-session-command")?;
+        if raw.last() != Some(&b'\n') || !raw.is_ascii() {
+            return Err("invalid-session-command".into());
+        }
+        let line = std::str::from_utf8(&raw)
+            .map_err(|_| "invalid-session-command")?
+            .trim_end_matches(['\r', '\n']);
+        if line == "quit" {
+            session.finish().map_err(|e| format!("{e:?}"))?;
+            writeln!(output, "complete\t{count}\t{elapsed}")
+                .and_then(|_| output.flush())
+                .map_err(|_| "output-failed")?;
+            return Ok(());
+        }
+        let fields = line.split('\t').collect::<Vec<_>>();
+        let ["step", end, level] = fields.as_slice() else {
+            return Err("invalid-session-command".into());
+        };
+        let step = simumonde_pulse_api_probe::warm::WarmStep {
+            end_ms: end.parse().map_err(|_| "invalid-session-command")?,
+            normalized_level: level.parse().map_err(|_| "invalid-session-command")?,
+        };
+        let row = session.advance(step).map_err(|e| format!("{e:?}"))?;
+        count += 1;
+        elapsed = row.end_ms;
+        writeln!(
+            output,
+            "step\t{}\t{}\t{}\t{}\t{}\t{}",
+            row.end_ms,
+            row.normalized_level,
+            row.observation.simulation_seconds,
+            row.observation.heart_rate_per_min,
+            row.observation.breaths_per_min,
+            row.apply_and_advance_us
+        )
+        .and_then(|_| output.flush())
+        .map_err(|_| "output-failed")?;
+    }
+}
+
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
@@ -866,6 +932,11 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
     let a: Vec<_> = std::env::args().skip(1).take(55).collect();
+    if let [mode, binary, root, profile] = a.as_slice()
+        && mode == "warm-session"
+    {
+        return run_interactive_warm_session(binary, root, profile);
+    }
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {

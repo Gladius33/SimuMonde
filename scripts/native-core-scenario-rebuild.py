@@ -13,9 +13,10 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 SCENARIO = "crates/simumonde-core/src/bin/simumonde-scenario.rs"
 SUPPORT = "crates/simumonde-core/src/bin/support/scenario_causal.rs"
+WINDOW_META = "crates/simumonde-core/src/bin/support/scenario_causal_window_meta.rs"
 QUICKSTART = "docs/native-core-scenario-bundle.md"
 PLAN = "fixtures/core-scenario-smoke.plan"
-ROSTER = (SCENARIO, SUPPORT, QUICKSTART, PLAN)
+ROSTER = (SCENARIO, SUPPORT, WINDOW_META, QUICKSTART, PLAN)
 
 
 def _pinned_files(revision, sdk):

@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 829,
+  "iteration": 832,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47389251095,
-  "rust_validated_head": "ee29de8763677300628aaefe3f318b4fc68ff3c5",
-  "rust_merge_commit": "286cdeca08634fa8c7aea5a74425abc1b107266b",
+  "rust_ci_run": 47391548100,
+  "rust_validated_head": "12773a1fc94bd5b3b94753109961197d1d466556",
+  "rust_merge_commit": "6d4c9577723effc89fe6b4716fa2dbe0a4b9e6b2",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47389251095; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47391548100; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -231,6 +231,28 @@
     "synthetic_profiles": 1,
     "matching_native_and_rust_sample_records": 8,
     "start_and_removal_boundaries_verified": true,
+    "clinical_validated": false
+  },
+  "p01_provider_inspection_evaluation": {
+    "scope": "Isolated P01 local native provider inspection and explicit identity; no diagnosis, simulation or signature attestation.",
+    "last_merged_iteration": 832,
+    "pull_request": 357,
+    "api_ci_run": 47391548100,
+    "api_tested_checkout": "12773a1fc94bd5b3b94753109961197d1d466556",
+    "merge_commit": "6d4c9577723effc89fe6b4716fa2dbe0a4b9e6b2",
+    "rust_adapter_ci": {
+      "Linux": 13,
+      "Windows": 13,
+      "macOS": 13
+    },
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "native_candidates_checked": [
+      "Pulse 4.4.0",
+      "BioGears 8.2.0+1"
+    ],
+    "wrong_provider_rejected": 2,
     "clinical_validated": false
   }
 }

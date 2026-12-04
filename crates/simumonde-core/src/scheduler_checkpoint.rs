@@ -1,6 +1,7 @@
 //! Native persistent simulation clock, without world state or host timestamps.
 use crate::command_checkpoint::{
-    CheckpointError, CommandCheckpoint, CommandSession, backup_validated, read_published_v2, save,
+    CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection, backup_validated,
+    inspect_validated_recovery, read_published_v2, save,
 };
 use crate::command_receipts::CommandReceipts;
 use crate::command_transaction::{CommandError, CommandOutcome};
@@ -60,6 +61,19 @@ impl PersistentClock {
         let session = CommandSession::open(path).map_err(ClockError::Storage)?;
         decode(session.state())?;
         Ok(Self(session))
+    }
+
+    /// Inspect one committed path and one explicit stage in a private,
+    /// quiescent directory. Validate the V2 envelope, actual clock state and
+    /// receipt format. Neither path is written, promoted or searched.
+    pub fn inspect_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<TypedRecoveryInspection, ClockError> {
+        inspect_validated_recovery(committed, staging, |record| {
+            validate_backup_clock(record).is_ok()
+        })
+        .map_err(ClockError::Storage)
     }
 
     /// Back up the published, CRC-checked V2 clock to an unused path.

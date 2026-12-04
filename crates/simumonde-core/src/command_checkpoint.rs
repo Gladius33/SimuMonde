@@ -227,12 +227,20 @@ pub fn inspect_typed_recovery(
     staging: &Path,
     validate: impl Fn(&[u8]) -> bool,
 ) -> Result<TypedRecoveryInspection, CheckpointError> {
+    inspect_validated_recovery(committed, staging, |record| validate(&record.state))
+}
+
+pub(crate) fn inspect_validated_recovery(
+    committed: &Path,
+    staging: &Path,
+    validate: impl Fn(&CommandCheckpoint) -> bool,
+) -> Result<TypedRecoveryInspection, CheckpointError> {
     use TypedRecoveryFile as Status;
     validate_recovery_paths(committed, staging)?;
     let inspect = |path: &Path| match inspect_recovery_bytes(path) {
         Ok(raw) => match decode(&raw) {
             Ok(_) if raw.starts_with(MAGIC_V1) => Status::UnsupportedV1,
-            Ok(record) if validate(&record.state) => Status::ValidState,
+            Ok(record) if validate(&record) => Status::ValidState,
             Ok(_) => Status::RejectedState,
             Err(_) => Status::InvalidEnvelope,
         },

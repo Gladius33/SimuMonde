@@ -2,7 +2,7 @@
 #[path = "support/scenario_causal.rs"]
 mod causal;
 
-use simumonde_core::command_checkpoint::{self, CommandSession};
+use simumonde_core::command_checkpoint::{self, CommandSession, TypedRecoveryFile};
 use simumonde_core::command_transaction::{self, CommandOutcome};
 use simumonde_core::rng::LegacyRng;
 use simumonde_core::scheduler::{Config, Counters, Scheduler};
@@ -21,7 +21,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -815,6 +815,33 @@ fn compare_scenario(left: &Path, right: &Path) -> Result<String, String> {
     ))
 }
 
+fn inspect_scenario_recovery(committed: &Path, staging: &Path) -> Result<String, String> {
+    fn status(status: TypedRecoveryFile) -> &'static str {
+        match status {
+            TypedRecoveryFile::ValidState => "valid-scenario-state",
+            TypedRecoveryFile::RejectedState => "rejected-scenario-state",
+            TypedRecoveryFile::UnsupportedV1 => "unsupported-v1-envelope",
+            TypedRecoveryFile::Missing => "missing",
+            TypedRecoveryFile::InvalidEnvelope => "invalid-envelope",
+            TypedRecoveryFile::NotRegularFile => "not-regular-file",
+            TypedRecoveryFile::Unreadable => "unreadable",
+        }
+    }
+
+    let report = command_checkpoint::inspect_typed_recovery(committed, staging, |bytes| {
+        Scenario::decode(bytes).is_ok()
+    })
+    .map_err(|error| format!("cannot inspect scenario recovery paths: {error:?}"))?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-scenario-recovery-v1","committed":"{}","staging":"{}","#,
+            r#""authority":"committed-path-only","retained_receipt_chain_checked":false}}"#,
+        ),
+        status(report.committed),
+        status(report.staging)
+    ))
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
         [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
@@ -877,6 +904,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
             fork_scenario(Path::new(source), Path::new(destination))
         }
         [op, left, right] if op == "compare" => compare_scenario(Path::new(left), Path::new(right)),
+        [op, committed, staging] if op == "recovery-inspect" => {
+            inspect_scenario_recovery(Path::new(committed), Path::new(staging))
+        }
         [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
         [op, path, reference] if op == "verify" => {
             verify_scenario(Path::new(path), Some(Path::new(reference)))

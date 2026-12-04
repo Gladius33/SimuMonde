@@ -284,3 +284,48 @@ fn compare_distinguishes_plans_and_never_uses_an_invalid_right_publication() {
     assert_eq!(fs::read(&invalid).unwrap(), bad_bytes);
     assert_eq!(fs::read(&left).unwrap(), left_bytes);
 }
+
+#[test]
+fn recovery_diagnostic_distinguishes_valid_scenario_and_foreign_v2_without_promoting() {
+    let temp = Scratch::new();
+    let live = temp.0.join("live.bin");
+    let missing = temp.0.join("missing.bin");
+    let stage = temp.0.join(".simumonde-stage-77-4");
+    init(&live, "draw 0 17\nadd 1 4\n");
+    ok(advance(&live, "scenario-recovery-case01", "75"));
+    let old = fs::read(&live).unwrap();
+    let inspect = |committed: &Path| {
+        run(&[
+            word("recovery-inspect"),
+            committed.as_os_str(),
+            stage.as_os_str(),
+        ])
+    };
+
+    let foreign = temp.0.join("foreign.bin");
+    let result = Command::new(env!("CARGO_BIN_EXE_simumonde-clock"))
+        .args([word("init"), foreign.as_os_str()])
+        .output()
+        .unwrap();
+    ok(result);
+    let foreign_bytes = fs::read(foreign).unwrap();
+    fs::write(&stage, &foreign_bytes).unwrap();
+    let actual = ok(inspect(&live));
+    assert_eq!(
+        actual.trim(),
+        r#"{"scope":"neutral-scenario-recovery-v1","committed":"valid-scenario-state","staging":"rejected-scenario-state","authority":"committed-path-only","retained_receipt_chain_checked":false}"#
+    );
+    assert_eq!(fs::read(&live).unwrap(), old);
+    assert_eq!(fs::read(&stage).unwrap(), foreign_bytes);
+
+    fs::write(&stage, &old).unwrap();
+    let actual = ok(inspect(&missing));
+    assert!(actual.contains(r#""committed":"missing","staging":"valid-scenario-state""#));
+    assert!(!missing.exists());
+    assert_eq!(fs::read(&stage).unwrap(), old);
+    assert!(denied(verify(&stage, None)).contains("InvalidPath"));
+
+    fs::write(&stage, &old[..old.len() - 1]).unwrap();
+    assert!(ok(inspect(&live)).contains(r#""staging":"invalid-envelope""#));
+    assert_eq!(fs::read(&live).unwrap(), old);
+}

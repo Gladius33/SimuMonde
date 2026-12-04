@@ -880,14 +880,23 @@ def continuation(doc, base, *, regional=False, joined=False):
 
 
 
+def joined_playback_settings(doc):
+    # Archived World.deserialize defaults each absent setting independently.
+    rate = doc.get("speed", 1)
+    paused = doc.get("paused", False)
+    if type(rate) not in (int, float) or not 0.25 <= rate <= 8.0:
+        raise ValueError("joined legacy playback speed must be within 0.25–8")
+    if type(paused) is not bool:
+        raise ValueError("invalid legacy weather or pause flag")
+    return rate, paused
+
+
 def joined_town(doc, regional):
     # Only the historical Central building overlaps the joined layout.
     # Preserve its admission ordering; no other place or service queues.
     if doc["modName"] != "" or doc["activeMod"] is not None:
         raise ValueError("joined import requires the unmodified v0.4.126 layout")
-    rate = doc["speed"]
-    if type(rate) not in (int, float) or not 0.25 <= rate <= 8.0:
-        raise ValueError("joined legacy playback speed must be within 0.25–8")
+    rate, paused = joined_playback_settings(doc)
     arrays = obj(doc["arrays"], "arrays")
     if any(value != 0 for value in arrays["workSeconds"]):
         raise ValueError("joined native file cannot carry live ordinary work residuals")
@@ -954,7 +963,7 @@ def joined_town(doc, regional):
         food_waiting.append((slot, since))
 
     weather = {"clair": 0, "nuageux": 1, "pluie": 2}
-    if doc["weather"] not in weather or type(doc["paused"]) is not bool:
+    if doc["weather"] not in weather:
         raise ValueError("invalid legacy weather or pause flag")
     seed = uint(doc["seed"], "seed")
     if not 0 < seed <= 0xffffffff:
@@ -980,7 +989,7 @@ def joined_town(doc, regional):
         uint(doc["tickCount"], "tickCount"), seed,
         finite(doc["playerX"], 0, 2400, "playerX"),
         finite(doc["playerY"], 0, 1600, "playerY"),
-        weather[doc["weather"]], doc["paused"], spent,
+        weather[doc["weather"]], paused, spent,
         uint(doc["householdTransfers"], "householdTransfers")))
     if with_rate:
         out.extend(struct.pack("<d", rate))

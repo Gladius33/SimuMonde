@@ -119,6 +119,7 @@ jobs:
           "$py" -m unittest discover -s scripts/tests -p test_verify_native_core_scenario_bundle.py -v
           "$py" -m unittest discover -s scripts/tests -p test_verify_archived_clock_differential.py -v
           "$py" -m unittest discover -s scripts/tests -p test_verify_archived_receipts_case37.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_import_legacy_playback_rate.py -v
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py

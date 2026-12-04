@@ -141,6 +141,11 @@ at speed 2.75). No time is inferred from elapsed wall time between commands.
 Pause freezes the clock without losing the saved setting; resume does not
 itself advance the simulation. Native steps are not historical browser
 frames, and the standalone fiscal and East projections are unchanged.
+If an otherwise supported v3 JSON save omits either setting, the joined
+importer defaults the absent `speed` to 1 and the absent `paused` flag to
+false, independently. Explicit values are still validated, including
+rejection of null; this is a projection of the two historical settings,
+not general v0.1 save import or full historical World equivalence.
 
 Writable default-rate files still use the same v2 bytes. A non-default rate
 uses a bounded v3 extension; this reader also keeps v1/v2 readability and
@@ -150,7 +155,10 @@ understand the new non-default extension.
 Run the archive/binary test command as above with
 `-p test_import_legacy_playback_rate.py`. It sets speed over the authentic
 archived local backend and verifies the exact saved fractional time, native
-clock progression, split/restart artifact bytes and invalid-rate rejection.
+clock progression, split/restart artifact bytes and invalid-value rejection.
+It also imports unchanged v3 serializer bytes for the archived case's
+explicit speed 8/pause true and both absent settings, as well as either
+setting absent alone, comparing these two fields with archived deserialization.
 
 ## Administrative Central closure
 

@@ -22,6 +22,7 @@ SCRIPTS = (
     "legacy-journal-pins.py",
     "legacy-source-reader.py",
     "migrate-pinned-legacy-game-queue.py",
+    "pinned-native-publication.py",
     "replay-legacy-v3-journal.mjs",
 )
 LAYOUT = {"QUICKSTART.md": (0o644, 32 * 1024), BINARY: (0o755, 64 * 1024**2)}

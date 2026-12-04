@@ -29,3 +29,20 @@ et rejet de limites invalides. Une fermeture d’un site indépendant ne
 touche pas la sauvegarde suivie. Les positions et la géométrie sont une
 projection volontairement limitée ; la comparaison ne prouve pas la
 restauration du World ni d’un autre quartier.
+
+`scripts/export-legacy-neutral-admission.py` accepte seulement une copie
+v3 nue, vérifiée par une empreinte de confiance, avec géométrie
+explicitement déclarée `v0.4.126-base`. Les étiquettes historiques
+`market` et `clinic` ne désignent que deux rectangles fixes. Les autres
+files, surcharges de capacité, journaux et reçus sont refusés ; aucun
+World complet, traitement, paiement ou autre routine n’est importé.
+
+Sous Linux, la commande suivante vérifie aussi le binaire avant de
+publier le nouveau checkpoint, puis le relit dans un dossier privé :
+
+```sh
+python3 scripts/migrate-pinned-legacy-neutral-admission.py WORLD.json NEW_FILE   --known-layout v0.4.126-base --place market --source-sha256 TRUSTED_SOURCE_SHA256   --native-bin ./simumonde-admission-venue --native-sha256 TRUSTED_NATIVE_SHA256
+```
+
+La source reste intacte ; la destination est créée exclusivement. Les
+empreintes fournies ne prouvent pas l’identité de leur fournisseur.

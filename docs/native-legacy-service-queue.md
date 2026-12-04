@@ -43,3 +43,21 @@ heure d’arrivée, en ordre strictement croissant par slot. Les champs sont
 séparés par des tabulations. Le programme n’ouvre pas le JSON original et
 ne remplace pas un fichier existant. Toute ligne invalide empêche la
 création. Cette projection ne constitue pas un état complet du World.
+
+Pour partir d’une sauvegarde v3 de confiance, l’exporteur facultatif lit
+la copie gelée, sans modifier la source ni montrer son empreinte :
+
+```sh
+set -o pipefail
+python3 scripts/export-legacy-game-queue.py WORLD.json --require-base-sha256 TRUSTED_SHA256   | target/debug/simumonde-legacy-service-queue migrate-wait NEW_FILE
+```
+
+L’empreinte doit avoir été obtenue séparément et vérifiée par le
+destinataire. Un journal, un compactage en attente, des reçus, une entrée
+de file étrangère (dont le marché) ou une date incohérente refusent
+l’export total. Une ancienne v3 où la colonne manque restaure la file
+vide, conformément au lecteur d’archive. La projection ne conserve ni
+les stocks, ni la population, ni les autres services. Un test local
+réouvre une vraie sauvegarde v3 de l’archive, exporte deux temps
+d’attente, puis constate que le prochain service sélectionne le même
+slot que le jeu historique.

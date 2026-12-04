@@ -389,3 +389,51 @@ fn causal_comparison_rejects_malformed_typed_suffix_even_after_earlier_differenc
             .contains("right trace: InvalidPath")
     );
 }
+
+#[test]
+fn causal_resume_proves_consumed_prefix_before_emitting_the_filtered_suffix() {
+    let dir = Temp::new();
+    let plan = dir.0.join("plan");
+    let other_plan = dir.0.join("other.plan");
+    let source = dir.0.join("source");
+    let wrong = dir.0.join("wrong");
+    let old = dir.0.join("old.trace");
+    let next = dir.0.join("next.trace");
+    let altered = dir.0.join("altered.trace");
+    let alien = dir.0.join("alien.trace");
+    fs::write(&plan, "add 0 2\nset 1 77\n").unwrap();
+    fs::write(&other_plan, "add 0 9\nset 1 77\n").unwrap();
+    run("init", &source, &["50", "1", plan.to_str().unwrap()]);
+    run("init", &wrong, &["50", "1", other_plan.to_str().unwrap()]);
+    run("advance", &source, &["causal-resume-first-1", "100"]);
+    run("export-causal", &source, &[old.to_str().unwrap(), "56"]);
+    run("advance", &source, &["causal-resume-next-01", "100"]);
+    run("advance", &wrong, &["causal-resume-first-1", "200"]);
+    run("export-causal", &source, &[next.to_str().unwrap(), "56"]);
+    run("export-causal", &source, &[alien.to_str().unwrap(), "57"]);
+    run("export-causal", &wrong, &[altered.to_str().unwrap(), "56"]);
+    let originals = [&old, &next, &alien, &altered].map(|p| fs::read(p).unwrap());
+
+    let result = run("resume-causal", &old, &[next.to_str().unwrap(), "2", "set"]);
+    assert!(result.contains(r#""stream":56,"verified_prefix":2,"through":4,"delivered":1"#));
+    assert!(result.contains(r#""tick":4,"instruction":1,"op":"set""#));
+    assert!(!result.contains(r#""tick":3"#));
+    assert!(
+        reject("resume-causal", &old, &[altered.to_str().unwrap(), "2"]).contains("PrefixChanged")
+    );
+    assert!(
+        reject("resume-causal", &old, &[alien.to_str().unwrap(), "2"])
+            .contains("DifferentStreamOrContract")
+    );
+    assert!(reject("resume-causal", &old, &[next.to_str().unwrap(), "3"]).contains("Cursor"));
+    let empty_prefix = run(
+        "resume-causal",
+        &old,
+        &[altered.to_str().unwrap(), "0", "draw"],
+    );
+    assert!(empty_prefix.contains(r#""verified_prefix":0,"through":4,"delivered":0,"events":[]}"#));
+    assert_eq!(
+        [&old, &next, &alien, &altered].map(|p| fs::read(p).unwrap()),
+        originals
+    );
+}

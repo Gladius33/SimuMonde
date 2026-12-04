@@ -258,3 +258,14 @@ returning a report, so an invalid suffix prevents even a partial result.
 Stream identity and event equality are reported separately; equal events
 do not establish provenance, compatibility of different cursor streams,
 or equivalence of a historical World. No path is modified.
+
+### Resume only after proving the consumed causal prefix
+
+`simumonde-scenario resume-causal old.trace next.trace 2 set` proves that
+the two validated publications agree on all events through ordinal 2 in
+the same stream. It returns matching subscribers' later events and the
+new tail, including when a filter matches none. Filtering does not narrow
+the consumed-prefix check. A changed consumed event, other stream,
+invalid payload or unverifiable ordinal stops the whole report. The
+consumer is responsible for retaining its trusted old export and applying
+its own state and tail together; the command never moves a saved cursor.

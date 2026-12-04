@@ -224,20 +224,20 @@ pub(super) fn verify(source: &Path, path: &Path) -> Result<String, String> {
     ))
 }
 
+fn open_published(path: &Path) -> Result<CausalTrace, String> {
+    let (_, record) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+    if !record.receipts.is_empty() {
+        return Err("published trace cannot contain command receipts".into());
+    }
+    let trace = CausalTrace::decode_v1(&record.state).map_err(fail)?;
+    if trace.capabilities() != capabilities() {
+        return Err("incompatible scenario capability contract".into());
+    }
+    Ok(trace)
+}
+
 /// Compare two stopped, published exports without treating either as truth.
 pub(super) fn compare(left: &Path, right: &Path) -> Result<String, String> {
-    fn publication(path: &Path) -> Result<CausalTrace, String> {
-        let (_, record) = command_checkpoint::read_published_v2(path).map_err(fail)?;
-        if !record.receipts.is_empty() {
-            return Err("published trace cannot contain command receipts".into());
-        }
-        let trace = CausalTrace::decode_v1(&record.state).map_err(fail)?;
-        if trace.capabilities() != capabilities() {
-            return Err("incompatible scenario capability contract".into());
-        }
-        Ok(trace)
-    }
-
     fn reason(
         left: &CausalEvent,
         a: &StepEvent,
@@ -261,8 +261,8 @@ pub(super) fn compare(left: &Path, right: &Path) -> Result<String, String> {
         .find_map(|(different, label)| different.then_some(label))
     }
 
-    let left = publication(left).map_err(|e| format!("left trace: {e}"))?;
-    let right = publication(right).map_err(|e| format!("right trace: {e}"))?;
+    let left = open_published(left).map_err(|e| format!("left trace: {e}"))?;
+    let right = open_published(right).map_err(|e| format!("right trace: {e}"))?;
     let allowed = capabilities();
     let mut a = left.replay(left.start(), &allowed).map_err(fail)?;
     let mut b = right.replay(right.start(), &allowed).map_err(fail)?;
@@ -307,5 +307,48 @@ pub(super) fn compare(left: &Path, right: &Path) -> Result<String, String> {
         right.tail().through,
         matching_prefix,
         difference
+    ))
+}
+
+pub(super) fn resume(
+    previous: &Path,
+    current: &Path,
+    after: u64,
+    filter: Option<Operation>,
+) -> Result<String, String> {
+    let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
+    let current = open_published(current).map_err(|e| format!("new trace: {e}"))?;
+    let all = capabilities();
+    for (name, trace) in [("previous", &previous), ("new", &current)] {
+        for event in trace.replay(trace.start(), &all).map_err(fail)? {
+            StepEvent::from_causal(event)
+                .map_err(|e| format!("{name} trace event {}: {e}", event.id))?;
+        }
+    }
+    let subscriptions = filter.map_or(all, |op| {
+        vec![Capability {
+            producer: PRODUCER,
+            kind: u16::from(op.code()),
+        }]
+    });
+    let cursor = simumonde_core::causal_trace::TraceCursor {
+        stream: previous.start().stream,
+        through: after,
+    };
+    let rows = current
+        .replay_verified(&previous, cursor, &subscriptions)
+        .map_err(fail)?
+        .map(|event| StepEvent::from_causal(event).map(|event| event.json()))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-verified-causal-resume-v1","stream":{},"#,
+            r#""verified_prefix":{after},"through":{},"delivered":{},"events":[{}]}}"#,
+        ),
+        cursor.stream,
+        current.tail().through,
+        rows.len(),
+        rows.join(","),
+        after = after
     ))
 }

@@ -78,6 +78,14 @@ impl From<command_checkpoint::CheckpointError> for TraceError {
     }
 }
 
+/// A resumption is meaningful only on the same stream and consumed prefix.
+#[derive(Debug)]
+pub enum TraceResumeError {
+    DifferentStreamOrContract,
+    PrefixChanged,
+    Replay(TraceError),
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CausalTrace {
     stream: u64,
@@ -159,6 +167,32 @@ impl CausalTrace {
         Ok(self.events[after.through as usize..]
             .iter()
             .filter(move |e| subscriptions.contains(&e.capability)))
+    }
+
+    /// Replay after a cursor only if both traces contain the same complete
+    /// consumed prefix in the same stream and capabilities. An unconsumed
+    /// suffix may differ. The trusted previous trace is supplied by the
+    /// caller; this is neither provenance verification nor cursor storage.
+    pub fn replay_verified<'a>(
+        &'a self,
+        previous: &Self,
+        after: TraceCursor,
+        subscriptions: &'a [Capability],
+    ) -> Result<impl Iterator<Item = &'a CausalEvent> + 'a, TraceResumeError> {
+        if previous.stream != self.stream || previous.capabilities != self.capabilities {
+            return Err(TraceResumeError::DifferentStreamOrContract);
+        }
+        let count = usize::try_from(after.through)
+            .map_err(|_| TraceResumeError::Replay(TraceError::Cursor))?;
+        if after.stream != self.stream || count > previous.events.len() || count > self.events.len()
+        {
+            return Err(TraceResumeError::Replay(TraceError::Cursor));
+        }
+        if previous.events[..count] != self.events[..count] {
+            return Err(TraceResumeError::PrefixChanged);
+        }
+        self.replay(after, subscriptions)
+            .map_err(TraceResumeError::Replay)
     }
 
     /// Wire V1: little-endian magic/stream/counts, ordered capability rows,

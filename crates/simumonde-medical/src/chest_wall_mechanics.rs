@@ -130,6 +130,30 @@ impl ChestWallMechanics {
         self.elapsed.as_millis()
     }
 
+    /// Authoritative coefficient and excursion words in stable field order.
+    pub(crate) const fn checkpoint_values(&self) -> [f64; 7] {
+        [
+            self.resistance[0],
+            self.resistance[1],
+            self.compliance[0],
+            self.compliance[1],
+            self.wall_compliance,
+            self.volumes_l[0],
+            self.volumes_l[1],
+        ]
+    }
+
+    /// Restore and revalidate the authoritative state, including its exact time.
+    pub(crate) fn from_checkpoint_values(
+        elapsed: ElapsedMs,
+        values: [f64; 7],
+    ) -> Result<Self, ChestWallError> {
+        let [r0, r1, c0, c1, wall, v0, v1] = values;
+        let mut mechanics = Self::new([r0, r1], [c0, c1], wall, [v0, v1])?;
+        mechanics.elapsed = elapsed;
+        Ok(mechanics)
+    }
+
     /// Current shared pressure referenced to the same gauge as the held input.
     pub fn pleural_airway_reference(
         &self,
@@ -428,5 +452,84 @@ mod tests {
             Err(ChestWallError::Excursion { region: 0 })
         );
         assert_eq!(wall, before);
+    }
+
+    #[test]
+    fn exact_checkpoint_words_restore_and_continue_with_held_occupancy() {
+        let mut original =
+            ChestWallMechanics::new([1.0, 2.0], [3.0, 4.0], 5.0, [-0.0, -0.75]).unwrap();
+        let initial_words = original.checkpoint_values();
+        assert_eq!(
+            initial_words.map(f64::to_bits),
+            [1.0_f64, 2.0, 3.0, 4.0, 5.0, -0.0, -0.75].map(f64::to_bits)
+        );
+        let cold =
+            ChestWallMechanics::from_checkpoint_values(ElapsedMs::ZERO, initial_words).unwrap();
+        assert_eq!(
+            cold.checkpoint_values().map(f64::to_bits),
+            initial_words.map(f64::to_bits)
+        );
+
+        let occupancy = HeldLiquidOccupancy::new(700.0, 500.0).unwrap();
+        original
+            .advance_with_occupancy(step(125), input(0.75), input(0.5), occupancy)
+            .unwrap();
+        let mut restored = ChestWallMechanics::from_checkpoint_values(
+            ElapsedMs::from_millis(125),
+            original.checkpoint_values(),
+        )
+        .unwrap();
+        assert_eq!(restored.elapsed_ms(), 125);
+        for (dt, air, external, actual, reference) in [
+            (25, -0.0, 0.125, 600.0, 400.0),
+            (600, -0.5, 0.0, 400.0, 750.0),
+        ] {
+            let held = HeldLiquidOccupancy::new(actual, reference).unwrap();
+            let first = original
+                .advance_with_occupancy(step(dt), input(air), input(external), held)
+                .unwrap();
+            let second = restored
+                .advance_with_occupancy(step(dt), input(air), input(external), held)
+                .unwrap();
+            assert_eq!(first, second);
+            assert_eq!(
+                first.volumes_l.map(f64::to_bits),
+                second.volumes_l.map(f64::to_bits)
+            );
+            assert_eq!(
+                restored.checkpoint_values().map(f64::to_bits),
+                original.checkpoint_values().map(f64::to_bits)
+            );
+        }
+    }
+
+    #[test]
+    fn checkpoint_revalidates_inputs_and_preserves_checked_frontier() {
+        let initial = [1.0, 2.0, 3.0, 4.0, 5.0, -0.0, -0.75];
+        for (index, replacement, expected) in [
+            (0, f64::NAN, ChestWallError::Resistance { region: 0 }),
+            (3, 0.0, ChestWallError::Compliance { region: 1 }),
+            (4, f64::INFINITY, ChestWallError::WallCompliance),
+            (6, -f64::MAX, ChestWallError::Excursion { region: 1 }),
+        ] {
+            let mut values = initial;
+            values[index] = replacement;
+            assert_eq!(
+                ChestWallMechanics::from_checkpoint_values(ElapsedMs::ZERO, values),
+                Err(expected)
+            );
+        }
+        let mut restored =
+            ChestWallMechanics::from_checkpoint_values(ElapsedMs::from_millis(u64::MAX), initial)
+                .unwrap();
+        assert_eq!(
+            restored.advance(step(1), input(0.0), input(0.0)),
+            Err(ChestWallError::ClockOverflow)
+        );
+        assert_eq!(restored.elapsed_ms(), u64::MAX);
+        assert_eq!(
+            restored.checkpoint_values().map(f64::to_bits),
+            initial.map(f64::to_bits)
+        );
     }
 }

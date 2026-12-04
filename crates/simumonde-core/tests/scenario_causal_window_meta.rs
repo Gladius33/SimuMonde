@@ -3,6 +3,7 @@ use simumonde_core::command_checkpoint::CommandSession;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 struct Scratch(PathBuf);
@@ -13,12 +14,20 @@ impl Scratch {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!(
-            "simumonde-scenario-window-meta-{}-{nonce}",
-            std::process::id()
-        ));
-        fs::create_dir(&dir).unwrap();
-        Self(dir)
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        for _ in 0..64 {
+            let suffix = NEXT.fetch_add(1, Ordering::Relaxed);
+            let dir = std::env::temp_dir().join(format!(
+                "simumonde-scenario-window-meta-{}-{nonce}-{suffix}",
+                std::process::id()
+            ));
+            match fs::create_dir(&dir) {
+                Ok(()) => return Self(dir),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => (),
+                Err(error) => panic!("create test scratch: {error}"),
+            }
+        }
+        panic!("no available test scratch")
     }
 }
 

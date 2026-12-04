@@ -262,11 +262,19 @@ pub struct ConditionedScenario<'a> {
 
 impl<'a> ConditionedScenario<'a> {
     pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
+        Self::parse_as(bytes, "simumonde-synthetic-conditioned-program-v1")
+    }
+
+    pub fn parse_audit(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
+        Self::parse_as(bytes, "simumonde-synthetic-conditioned-audit-v1")
+    }
+
+    fn parse_as(bytes: &'a [u8], header: &str) -> Result<Self, ScenarioError> {
         use crate::{
             program::{ControlChange, MAX_CONTROL_CHANGES},
             series::MAX_SAMPLE_OFFSETS,
         };
-        let mut lines = lines(bytes, "simumonde-synthetic-conditioned-program-v1")?;
+        let mut lines = lines(bytes, header)?;
         let profile = profile(lines.next().ok_or(ScenarioError::BadSchema)?)?;
         let (initial, channel) = initial_control(&mut lines)?;
         let mut changes = Vec::new();

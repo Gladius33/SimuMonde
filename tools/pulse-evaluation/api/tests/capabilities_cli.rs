@@ -33,6 +33,7 @@ fn capability_report_is_versioned_machine_readable_and_does_not_run_provider() {
             "synthetic-initial-condition\tchronic-anemia\tnative-model-parameter\t0.01\t0.2",
             "capability\texact-clock-series",
             "capability\tconditioned-program",
+            "capability\tconditioned-control-audit",
             "scheduled-channel\texercise",
             "unsupported\tdisease",
             "unsupported\ttreatment",
@@ -54,6 +55,7 @@ fn biogears_cli_has_no_pulse_only_action_or_invented_restart() {
     assert!(rows.starts_with("simumonde-provider-capabilities-v1\tbiogears-8.2.0\t"));
     assert!(rows.contains("action\texercise\t"));
     assert!(rows.contains("unsupported\texact-restart"));
+    assert!(rows.contains("unsupported\tconditioned-control-audit"));
     assert!(!rows.contains("acute-stress"));
     assert!(rows.contains("synthetic-initial-condition\tchronic-anemia"));
     let unavailable = Command::new(binary)

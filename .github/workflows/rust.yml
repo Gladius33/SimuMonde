@@ -934,6 +934,45 @@ jobs:
                   assert path.read_bytes() == old
                   return rows[8:]
               authored_inert_counterfactual = verify_authored_inert_alternatives()
+              def verify_authored_inert_refinement():
+                  assert "reciprocal-inert-refined-run" in capabilities["features"].split(",")
+                  header = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                  )
+                  normal = header+b"1001\t1\t0\t0\t1\n601\t0\t0\t0\t0\n"
+                  large = header+b"12000\t0\t0\t0\t30\n"
+                  def execute(source, args=("64", "1000", "1000", "1000")):
+                      return subprocess.run((executable, "reciprocal-inert-refined-run", *args), input=source,
+                                            capture_output=True, timeout=60, env=recipient_env)
+                  def rows(source, count):
+                      out = execute(source)
+                      assert out.returncode == 0 and not out.stderr, out.stderr
+                      lines = out.stdout.decode("ascii").splitlines()
+                      assert len(lines) == 6+count and lines[4] == "evidence=paired-grid-agreement-not-convergence-proof"
+                      parsed = [tuple(map(float, s.split("\t"))) for s in lines[6:]]
+                      for p in parsed:
+                          assert len(p) == 17 and all(math.isfinite(x) and x >= 0 for x in p)
+                          assert p[3] == 2*p[2] and p[3] <= 64
+                          assert abs(p[13]+p[14]-200) <= 1e-11 and abs(p[15]+p[16]-99) <= 1e-11
+                      return parsed
+                  ordinary = rows(normal, 2)
+                  assert ordinary[0][:4] == (0,1001,1,2) and ordinary[1][:4] == (1001,1602,1,2)
+                  assert abs(ordinary[0][10]-1.001) <= 1e-12
+                  trial = rows(large, 1)[0]
+                  assert trial[:2] == (0,12000) and trial[2] > 1 and abs(trial[10]-360.0) <= 1e-10
+                  base = subprocess.run((executable,"reciprocal-inert-run"), input=large, capture_output=True,
+                                        timeout=60, env=recipient_env)
+                  assert base.returncode and not base.stdout and b"ExcessTransfer" in base.stderr
+                  for failed in (
+                      execute(large, ("2", "1000", "1000", "1000")),
+                      execute(normal, ("2", "1e-14", "1e-14", "1e-14")),
+                      execute(normal+b"1000\t1\t0\t-1000\t0\n"),
+                      execute(header+b"1\t1\t0\t0\t1\n"),
+                  ):
+                      assert failed.returncode and not failed.stdout
+                  return {"ordinary": [list(r) for r in ordinary], "budget-recovered": list(trial)}
+              authored_inert_refinement = verify_authored_inert_refinement()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -973,6 +1012,7 @@ jobs:
                   "authored_inert_observations": authored_inert_observations,
                   "authored_inert_restart_splits": authored_inert_restart_splits,
                   "authored_inert_counterfactual": authored_inert_counterfactual,
+                  "authored_inert_refinement": authored_inert_refinement,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

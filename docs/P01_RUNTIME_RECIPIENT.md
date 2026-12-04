@@ -492,3 +492,25 @@ stocks internes. `first_difference_index` compte à partir de zéro dans
 le suffixe ; `none` indique l’absence de différence observable dans ce
 canal, pas un modèle équivalent. Aucune valeur n’est inventée pour un
 canal indisponible. Ce banc fictif ne représente pas un acte médical.
+
+### Vérifier l’accord sur deux grilles de calcul
+
+```sh
+simumonde-medical reciprocal-inert-refined-run 32 0.1 3 2 < essai.tsv
+```
+
+La commande compare deux subdivisions temporelles emboîtées du même
+palier écrit en TSV, à partir du même état déjà engagé. Les trois seuils
+numériques sont respectivement pour chaque excursion d’air (L), le
+liquide côté A (mL), et le scalaire inerte côté A (unités arbitraires).
+Elle ne retient que la grille fine si deux grilles consécutives
+aboutissent et respectent les seuils. Les lignes montrent les sommes de
+transfert sur le **palier entier**, non les flux du dernier sous-pas.
+
+Une grille ponctuellement trop grossière peut dépasser le volume
+disponible chez un donneur même si le bilan liquide final est faible.
+Le calcul peut alors être retenté avec moins de temps par sous-pas,
+toujours du même état et dans le budget indiqué. Les autres erreurs
+arrêtent l’essai. Un accord entre deux grilles ne démontre ni
+convergence générale, ni borne d’erreur physique, ni validité clinique ;
+il qualifie seulement la comparaison numérique demandée.

@@ -31,6 +31,7 @@ pub struct TelemetryObservation {
     pub budget_pct_p95: BudgetObservation,
 }
 
+#[derive(Clone)]
 pub struct TickSamples {
     values: Vec<f32>,
     cursor: usize,

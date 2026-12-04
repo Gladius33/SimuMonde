@@ -74,6 +74,8 @@ pub mod synthetic_joint_program;
 pub mod authored_reciprocal_checkpoint;
 /// Transactional authored mechanical and inert trials.
 pub mod authored_reciprocal_inert;
+/// Causal selected channels from an authored inert trial.
+pub mod authored_reciprocal_inert_observation;
 /// Verify immutable authored prefix before evaluating a new continuation.
 pub mod authored_reciprocal_prefix;
 /// Bounded input for reciprocal mechanical trials.

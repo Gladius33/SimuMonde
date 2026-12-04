@@ -1,6 +1,7 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
 pub mod comparison;
 pub mod conditions;
+pub mod control_audit;
 pub mod program;
 pub mod request;
 pub mod scenario;
@@ -92,6 +93,7 @@ pub enum SimulationError {
     UnsupportedSignal,
     UnsupportedInitialCondition,
     UnsupportedConditionedProgram,
+    UnsupportedControlAudit,
     BadConditionParameter,
 }
 
@@ -182,6 +184,7 @@ pub struct ProviderCapabilities {
     pub selectable_signals: &'static [signals::Signal],
     pub initial_conditions: &'static [conditions::ConditionCapability],
     pub conditioned_program: bool,
+    pub conditioned_control_audit: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -337,6 +340,12 @@ pub trait SimulationProvider {
     ) -> Result<Vec<Observation>, SimulationError> {
         Err(SimulationError::UnsupportedConditionedProgram)
     }
+    fn audit_conditioned_program(
+        &self,
+        _: conditions::ConditionedProgram<'_>,
+    ) -> Result<control_audit::ConditionedControlAudit, SimulationError> {
+        Err(SimulationError::UnsupportedControlAudit)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -474,6 +483,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
         maximum: 0.2,
     }],
     conditioned_program: true,
+    conditioned_control_audit: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -518,6 +528,46 @@ impl Pulse440 {
             executable,
             data_root,
         })
+    }
+    fn conditioned_wire(
+        &self,
+        request: conditions::ConditionedProgram<'_>,
+        mode: &str,
+    ) -> Result<Vec<u8>, SimulationError> {
+        let program = request.program;
+        let p = program.profile();
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let condition = request.initial_condition;
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg(mode)
+            .arg(condition.kind.id())
+            .arg(condition.model_parameter.to_string())
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(program.channel())
+            .arg("0")
+            .arg("program")
+            .args(
+                program
+                    .changes()
+                    .iter()
+                    .map(|x| format!("{}:{}", x.offset_ms, x.normalized_level)),
+            )
+            .arg("--")
+            .args(program.samples().offsets_ms().iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        run_bounded_with_cap(command, RUN_TIMEOUT, 8192)
     }
 }
 
@@ -672,46 +722,22 @@ impl SimulationProvider for Pulse440 {
         request: conditions::ConditionedProgram<'_>,
     ) -> Result<Vec<Observation>, SimulationError> {
         request.validate(self.capabilities())?;
-        let program = request.program;
-        let p = program.profile();
-        let sex = match p.sex_model {
-            SexModel::Male => "male",
-            SexModel::Female => "female",
-        };
-        let condition = request.initial_condition;
-        let mut command = Command::new(&self.executable);
-        command
-            .current_dir(&self.data_root)
-            .arg("--condition-program")
-            .arg(condition.kind.id())
-            .arg(condition.model_parameter.to_string())
-            .arg(&self.data_root)
-            .arg(sex)
-            .arg(p.age_years.to_string())
-            .arg(p.height_m.to_string())
-            .arg(p.weight_kg.to_string())
-            .arg(program.channel())
-            .arg("0")
-            .arg("program")
-            .args(
-                program
-                    .changes()
-                    .iter()
-                    .map(|x| format!("{}:{}", x.offset_ms, x.normalized_level)),
-            )
-            .arg("--")
-            .args(program.samples().offsets_ms().iter().map(u32::to_string))
-            .stdin(Stdio::null())
-            .stderr(Stdio::null())
-            .stdout(Stdio::piped())
-            .env("LC_ALL", "C");
-        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 8192)?;
+        let raw = self.conditioned_wire(request, "--condition-program")?;
         decode_pulse_trajectory_with_condition(
             &raw,
-            program.samples(),
+            request.program.samples(),
             "pulse-conditioned-program-v1",
-            Some(condition),
+            Some(request.initial_condition),
         )
+    }
+
+    fn audit_conditioned_program(
+        &self,
+        request: conditions::ConditionedProgram<'_>,
+    ) -> Result<control_audit::ConditionedControlAudit, SimulationError> {
+        control_audit::validate(request, self.capabilities())?;
+        let raw = self.conditioned_wire(request, "--audit-condition-program")?;
+        control_audit::decode(&raw, request)
     }
 }
 
@@ -734,6 +760,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     selectable_signals: signals::SHARED_SIGNALS,
     initial_conditions: PULSE_CAPABILITIES.initial_conditions,
     conditioned_program: false,
+    conditioned_control_audit: false,
 };
 
 pub struct BioGears820 {
@@ -1356,6 +1383,7 @@ mod tests {
             selectable_signals: signals::SHARED_SIGNALS,
             initial_conditions: &[],
             conditioned_program: false,
+            conditioned_control_audit: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

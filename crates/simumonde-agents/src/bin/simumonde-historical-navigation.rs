@@ -19,7 +19,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Base navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS";
+const USAGE: &str = "Known historical navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(5).collect();
@@ -33,33 +33,36 @@ fn main() -> ExitCode {
 }
 
 fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), String> {
-    let session = match args {
+    let (layout, session) = match args {
         [flag] if flag == "-h" || flag == "--help" => {
             return writeln!(out, "{USAGE}").map_err(fail);
         }
         [operation, file] if operation == "seed" => {
-            let (setup, cut, speed, weather) = parse(input)?;
-            NavigationSession::create_from_cut(Path::new(file), setup, cut, speed, weather)
-                .map_err(fail)?
+            let projected = parse(input)?;
+            let session = NavigationSession::create_from_cut(
+                Path::new(file),
+                projected.setup,
+                projected.cut,
+                projected.speed,
+                projected.weather,
+            )
+            .map_err(fail)?;
+            (projected.layout, session)
         }
-        [operation, file] if operation == "status" => {
-            NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
-                .map_err(fail)?
-        }
+        [operation, file] if operation == "status" => open_known(Path::new(file))?,
         [operation, file, destination] if operation == "backup" => {
-            let session =
-                NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
-                    .map_err(fail)?;
+            let (layout, session) = open_known(Path::new(file))?;
             let original = session.published_checkpoint_bytes().map_err(fail)?;
             let prepared = session
                 .prepare_checkpoint_fork(original.into())
                 .map_err(fail)?;
-            prepared.create(Path::new(destination)).map_err(fail)?
+            (
+                layout,
+                prepared.create(Path::new(destination)).map_err(fail)?,
+            )
         }
         [operation, file, key, elapsed] if operation == "advance" => {
-            let mut session =
-                NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
-                    .map_err(fail)?;
+            let (layout, mut session) = open_known(Path::new(file))?;
             let receipt = session
                 .advance(
                     key.to_str().ok_or("invalid receipt")?,
@@ -76,24 +79,31 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 reply.world_tick, reply.ticks
             )
             .map_err(fail)?;
-            session
+            (layout, session)
         }
         _ => return Err(USAGE.to_owned()),
     };
-    describe(&mut out, &session)
+    describe(&mut out, &session, layout)
 }
 
-fn parse(
-    input: impl Read,
-) -> Result<
-    (
-        NavigationSetup,
-        NavigationCheckpoint,
-        NavigationSpeed,
-        Weather,
-    ),
-    String,
-> {
+fn open_known(path: &Path) -> Result<(HistoricalLayout, NavigationSession), String> {
+    for layout in [HistoricalLayout::Base, HistoricalLayout::EastMarket] {
+        if let Ok(session) = NavigationSession::open_historical(path, layout) {
+            return Ok((layout, session));
+        }
+    }
+    Err("not a published navigation state on a supported historical geometry".into())
+}
+
+struct ProjectedCut {
+    layout: HistoricalLayout,
+    setup: NavigationSetup,
+    cut: NavigationCheckpoint,
+    speed: NavigationSpeed,
+    weather: Weather,
+}
+
+fn parse(input: impl Read) -> Result<ProjectedCut, String> {
     let mut buffer = String::new();
     input
         .take((LIMIT + 1) as u64)
@@ -110,9 +120,14 @@ fn parse(
         .next()
         .ok_or("navigation frontier required")?
         .split('\t');
-    if header.next() != Some("cut") || header.next() != Some("base") {
-        return Err("select the known base layout explicitly".into());
+    if header.next() != Some("cut") {
+        return Err("select the known historical layout explicitly".into());
     }
+    let layout = match header.next() {
+        Some("base") => HistoricalLayout::Base,
+        Some("east") => HistoricalLayout::EastMarket,
+        _ => return Err("unknown historical layout".into()),
+    };
     let count: u16 = next(&mut header)?;
     let seed: u32 = next(&mut header)?;
     let time = next(&mut header)?;
@@ -125,7 +140,6 @@ fn parse(
     if !(1..=MAX_POPULATION).contains(&count) || header.next().is_some() {
         return Err("invalid bounded navigation frontier".into());
     }
-    let layout = HistoricalLayout::Base;
     let setup = NavigationSetup::historical(layout, count, seed);
     let mut agents = Vec::with_capacity(usize::from(count));
     let mut closed_edges = Vec::new();
@@ -226,7 +240,13 @@ fn parse(
         infrastructure: (roads, admission),
         agents,
     };
-    Ok((setup, cut, speed, weather))
+    Ok(ProjectedCut {
+        layout,
+        setup,
+        cut,
+        speed,
+        weather,
+    })
 }
 
 fn place_id(field: Option<&str>, layout: HistoricalLayout) -> Result<usize, String> {
@@ -235,7 +255,11 @@ fn place_id(field: Option<&str>, layout: HistoricalLayout) -> Result<usize, Stri
         .ok_or_else(|| "unknown admission place".into())
 }
 
-fn describe(out: &mut impl Write, session: &NavigationSession) -> Result<(), String> {
+fn describe(
+    out: &mut impl Write,
+    session: &NavigationSession,
+    layout: HistoricalLayout,
+) -> Result<(), String> {
     let state = session.status().map_err(fail)?;
     let cut = session.navigation_cut().map_err(fail)?;
     let (n, seed) = session.historical_identity();
@@ -246,10 +270,14 @@ fn describe(out: &mut impl Write, session: &NavigationSession) -> Result<(), Str
         .map(|p| p.id)
         .collect();
     let [x, y] = cut.observer;
-    writeln!(out, "scope\tlegacy-base-navigation-cut").map_err(fail)?;
+    let name = match layout {
+        HistoricalLayout::Base => "base",
+        HistoricalLayout::EastMarket => "east",
+    };
+    writeln!(out, "scope\tlegacy-{name}-navigation-cut").map_err(fail)?;
     writeln!(
         out,
-        "cut\tbase\t{n}\t{seed}\t{}\t{}\t{}\t{}\t{}\t{x}\t{y}",
+        "cut\t{name}\t{n}\t{seed}\t{}\t{}\t{}\t{}\t{}\t{x}\t{y}",
         cut.time,
         cut.tick,
         u8::from(state.paused),

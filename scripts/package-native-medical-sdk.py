@@ -51,6 +51,7 @@ SOURCE_FILES = (
     "subject.rs",
     "synthetic_feedback.rs",
     "synthetic_feedback_score.rs",
+    "synthetic_observation.rs",
     "transfer_audit.rs",
     "units.rs",
     "ventilation_demo.rs",

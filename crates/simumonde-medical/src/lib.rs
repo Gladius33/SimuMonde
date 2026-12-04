@@ -81,6 +81,8 @@ pub mod authored_restart;
 pub mod authored_runner;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
+/// Typed output projection of committed synthetic model observations.
+pub mod synthetic_observation;
 /// Bounded proportional correction for a fictional test compartment.
 pub mod synthetic_feedback;
 /// Numerical comparison of aligned fictional compartment traces.

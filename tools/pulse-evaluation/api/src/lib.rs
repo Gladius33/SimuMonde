@@ -8,6 +8,7 @@ pub mod scenario;
 pub mod series;
 pub mod signals;
 pub mod witness;
+pub mod witness_request;
 
 use std::{
     io::Read,

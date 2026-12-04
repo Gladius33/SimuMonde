@@ -323,6 +323,36 @@ class NativeNavigationHandoff(unittest.TestCase):
             no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
             self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
 
+    def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native, future, foreign = (folder / name for name in ("source.json", "native.bin", "future.bin", "foreign.bin"))
+            doc = fixture() | {"playerX": 832, "playerY": 853}
+            source.write_text(json.dumps(doc))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            self.assertEqual(invoke(self.binary(), "backup", native, future).returncode, 0)
+            self.assertEqual(invoke(self.binary(), "advance", future, "render-trace-next-001", "100").returncode, 0)
+            source.write_text(json.dumps(doc | {"seed": 94, "tickCount": 4, "time": 28802}))
+            self.assertEqual(self.published(source, foreign).returncode, 0)
+            def capture(paths, selection="all"):
+                return subprocess.run([self.binary(), "render-trace", "base", selection], cwd=folder,
+                                      input=paths.encode(), capture_output=True, check=False, timeout=30)
+            originals = {path: path.read_bytes() for path in (native, future, foreign)}
+            for selection in ("all", "2"):
+                stream = capture("native.bin\nfuture.bin\n", selection)
+                self.assertEqual((stream.returncode, stream.stderr), (0, b""))
+                expected = b"".join(invoke(self.binary(), "render-frame", "base", path, selection).stdout
+                                    for path in (native, future))
+                self.assertEqual(stream.stdout, expected)
+                self.assertEqual(struct.unpack_from("<8sQdI", stream.stdout)[1], 3)
+                boundary = 28 + struct.unpack_from("<8sQdI", stream.stdout)[3] * 13
+                self.assertEqual(struct.unpack_from("<8sQdI", stream.stdout, boundary)[1], 4)
+            for invalid in ("future.bin\nnative.bin\n", "native.bin\nnative.bin\n", "native.bin\nforeign.bin\n",
+                            "native.bin\nmissing.bin\n", "native.bin\n\n", "native.bin", "x" * 65537):
+                refused = capture(invalid)
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(originals, {path: path.read_bytes() for path in originals})
+
     def test_renderer_frame_verification_rejects_stale_truncated_and_foreign_bytes(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

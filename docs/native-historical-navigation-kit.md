@@ -127,3 +127,23 @@ un calcul de route ni une réservation de place, et cela ne garantit pas
 le déplacement. Utiliser `east` pour la géométrie Est. Les deux commandes
 laissent le checkpoint inchangé, sans avancer le temps ni renouveler une
 demande.
+
+### Donner une observation à un consommateur de rendu
+
+`bin/simumonde-historical-navigation render-frame base FICHIER all` produit
+le format binaire existant `SMRFRM01` sur la sortie standard. Remplacer
+`all` par une limite de 1 à 500 sélectionne les premières lignes visibles
+dans le disque observateur de 900 unités, dans l’ordre stable des résidents.
+`render-frame-verify base FICHIER SELECTION < frame.bin` vérifie exactement
+les octets pour ce checkpoint publié et cette sélection. Toute troncature,
+branche incompatible ou divergence (y compris les octets en trop) échoue.
+
+`render-trace base SELECTION` prend un chemin explicite par ligne et
+concatène des trames existantes. Au plus 128 observations, 64 Kio en entrée
+et 2 Mio en sortie. Temps simulé et compteur de ticks doivent progresser.
+Une liste invalide ne produit aucune trame. Les mêmes graine, population
+et géométrie sont requises, mais ne prouvent pas la lignée du scénario.
+Deux vues au même tick peuvent être lues séparément par `render-frame`.
+Utiliser `east` pour la géométrie Est. Une trame est une lecture du moteur,
+jamais une sauvegarde, une preuve de provenance ou une équivalence avec
+le navigateur historique. Aucune interface n’est fournie.

@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -70,6 +70,11 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry, selection] if operation == "render-trace" => {
+            let layout = known_layout(geometry.to_str())?;
+            let selection = render_selection(selection.to_str())?;
+            return render_trace(input, &mut out, layout, selection);
+        }
         [operation, geometry, file, selection] if operation == "render-frame-verify" => {
             let layout = known_layout(geometry.to_str())?;
             let selection = render_selection(selection.to_str())?;
@@ -216,6 +221,53 @@ fn observation_frame(
     } else {
         owner.status().map(|status| status.frame).map_err(fail)
     }
+}
+
+fn render_trace(
+    input: impl Read,
+    out: &mut impl Write,
+    layout: HistoricalLayout,
+    selection: Option<usize>,
+) -> Result<(), String> {
+    const MAX_LIST_BYTES: usize = 64 * 1024;
+    const MAX_FRAMES: usize = 128;
+    const MAX_OUTPUT: usize = 2 * 1024 * 1024;
+    let mut list = String::new();
+    input
+        .take(MAX_LIST_BYTES as u64 + 1)
+        .read_to_string(&mut list)
+        .map_err(fail)?;
+    if list.len() > MAX_LIST_BYTES || !list.ends_with('\n') {
+        return Err("expected a bounded newline-terminated list of published paths".into());
+    }
+    let mut identity = None;
+    let mut frontier = None;
+    let mut bytes = Vec::new();
+    for (index, file) in list.lines().enumerate() {
+        if index >= MAX_FRAMES || file.is_empty() || file.chars().any(char::is_control) {
+            return Err("invalid renderer trace row".into());
+        }
+        let owner = NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+        let frame = observation_frame(&owner, selection)?;
+        let current = owner.historical_identity();
+        if identity.is_some_and(|expected| expected != current)
+            || frontier.is_some_and(|(tick, time)| frame.tick <= tick || frame.time_seconds <= time)
+        {
+            return Err(
+                "renderer trace must use one roster and strictly increasing frontiers".into(),
+            );
+        }
+        frame.write_to(&mut bytes).map_err(fail)?;
+        if bytes.len() > MAX_OUTPUT {
+            return Err("renderer trace exceeds its output limit".into());
+        }
+        identity = Some(current);
+        frontier = Some((frame.tick, frame.time_seconds));
+    }
+    if frontier.is_none() {
+        return Err("renderer trace requires at least one published frame".into());
+    }
+    out.write_all(&bytes).map_err(fail)
 }
 
 fn verify_observation(

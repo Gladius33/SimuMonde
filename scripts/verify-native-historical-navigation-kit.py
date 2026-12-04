@@ -235,12 +235,23 @@ def verify(native_bin, native_sha256, target, root):
                        "endedEpisodes": 0, "endedEpisodesAtLeast300Seconds": 0}
             and all(path.read_bytes() == raw for path, raw in travel_files.items()),
             "extracted navigation toolkit did not read an empty neutral travel selection exactly")
+    frame = process([binary, "render-frame", "base", native, "all"])
+    later = process([binary, "render-frame", "base", backup, "all"])
+    verified_frame = json.loads(process([binary, "render-frame-verify", "base", native, "all"], data=frame))
+    stream = process([binary, "render-trace", "base", "all"], data=b"native.bin\nbackup.bin\n")
+    process([binary, "render-frame-verify", "base", backup, "all"], success=False, data=frame)
+    process([binary, "render-trace", "base", "all"], success=False, data=b"backup.bin\nnative.bin\n")
+    require(verified_frame["exact"] and verified_frame["tick"] == 4 and frame.startswith(b"SMRFRM01")
+            and stream == frame + later
+            and all(path.read_bytes() == raw for path, raw in travel_files.items()),
+            "extracted renderer contract failed the authoritative restart checks")
     return first | {"schema": "simumonde-historical-navigation-kit-proof-v1",
                     "bare_path_empty": True, "pair_node_only_path": True, "binaries_match": True,
                     "exact_pair_continuation": True, "receipt_and_backup_verified": True,
                     "verified_east_geometry": True, "verified_read_only_recovery": True,
                     "verified_reviewed_publication": True, "verified_compaction_cuts": True,
-                    "verified_neutral_travel_observation": True, "verified_admission_observations": True}
+                    "verified_neutral_travel_observation": True, "verified_admission_observations": True,
+                    "verified_restored_render_contract": True}
 
 
 def main():

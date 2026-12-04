@@ -782,3 +782,67 @@ fn allowing_native_singletons_does_not_expand_the_v01_projection_schema() {
     assert!(!migrate(&source, &output).status.success());
     assert!(!output.exists());
 }
+
+fn checkpoint_command(verb: &str, left: &Path, right: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg(verb)
+        .arg(left)
+        .arg(right)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn independent_household_backup_is_exact_no_clobber_and_continues() {
+    let root = Scratch::new();
+    let source = root.0.join("original.bin");
+    let backup = root.0.join("preserved copy.bin");
+    ok(command("init", &source, Some("singleton")));
+    ok(command("advance", &source, Some("2")));
+    let original = fs::read(&source).unwrap();
+    let backup_status = ok(checkpoint_command("backup", &source, &backup));
+    assert_eq!(
+        backup_status.lines().collect::<Vec<_>>(),
+        ["scope\toutcome", "standalone-household-visit\tbacked-up"]
+    );
+    assert_eq!(fs::read(&backup).unwrap(), original);
+    assert_eq!(fs::read(&source).unwrap(), original);
+    for dest in [&source, &backup, &root.0.join(".simumonde-stage-17-1")] {
+        let refuse = checkpoint_command("backup", &source, dest);
+        assert!(!refuse.status.success() && refuse.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&source).unwrap(), original);
+    assert_eq!(fs::read(&backup).unwrap(), original);
+    assert!(!root.0.join(".simumonde-stage-17-1").exists());
+
+    let future = root.0.join("control.bin");
+    fs::write(&future, &original).unwrap();
+    assert_eq!(
+        ok(command("advance", &backup, Some("5"))),
+        ok(command("advance", &future, Some("5")))
+    );
+    assert_eq!(fs::read(&backup).unwrap(), fs::read(&future).unwrap());
+    assert_eq!(fs::read(&source).unwrap(), original);
+}
+
+#[test]
+fn independent_household_backup_refuses_untyped_corrupt_and_staged_sources() {
+    use simumonde_core::command_checkpoint::CommandSession;
+    let root = Scratch::new();
+    let foreign = root.0.join("foreign.bin");
+    CommandSession::create(&foreign, b"wrong-owner".to_vec()).unwrap();
+    let staged = root.0.join(".simumonde-stage-17-1");
+    let corrupt = root.0.join("corrupt.bin");
+    fs::write(&corrupt, b"not a checkpoint").unwrap();
+    let source = root.0.join("valid.bin");
+    ok(command("init", &source, Some("four")));
+    fs::copy(&source, &staged).unwrap();
+    let destination = root.0.join("new.bin");
+    for input in [&foreign, &staged, &corrupt] {
+        let original = fs::read(input).unwrap();
+        let reply = checkpoint_command("backup", input, &destination);
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert_eq!(fs::read(input).unwrap(), original);
+        assert!(!destination.exists());
+    }
+}

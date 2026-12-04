@@ -270,3 +270,13 @@ rate to the native profile’s fixed 8×. The native CLI and two independent
 resume processes match the nine initialization/step observations in
 `fixtures/household-v01-three-resident-v0.4.126.tsv`. This is a reduced
 ordinary social profile, not whole-World compatibility.
+
+## Keep an exact fallback before an experiment
+
+`simumonde-social backup PUBLISHED_FILE UNUSED_COPY` checks the CRC,
+opens and validates the standalone household state including no retained
+command receipts, and copies the very bytes it checked to a new file.
+It never replaces a destination or accepts a reserved staging path.
+The copy can be advanced by a different process without changing the
+original. Run in a private, quiescent directory; this does not prove
+which file the original owner published or guarantee power-loss durability.

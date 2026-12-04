@@ -103,7 +103,7 @@ impl NavigationSession {
 /// A valid envelope can still carry foreign receipt kinds or impossible
 /// replies. Check recognizable request payloads and native response shapes
 /// in insertion order. This does not re-execute history or authenticate it.
-fn valid_receipts(candidate: &CommandCheckpoint, tick: u64, population: u16) -> bool {
+pub(super) fn valid_receipts(candidate: &CommandCheckpoint, tick: u64, population: u16) -> bool {
     let mut previous_tick = 0;
     for row in candidate.receipts.snapshot() {
         let (kind, args) = row

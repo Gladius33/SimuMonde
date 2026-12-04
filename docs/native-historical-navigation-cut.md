@@ -1,0 +1,43 @@
+# Reprendre la navigation native depuis un v3 base vérifié
+
+Cette projection utilise la géométrie de base v0.4.126 et l'unique
+propriétaire Rust `NavigationSession`. Les positions, destinations,
+trajets en cours, fermetures, limites, demandes FIFO et temps
+simulés partagent un checkpoint. Le solde, les services, les
+décisions autonomes, l'état social ou clinique et les reçus
+historiques ne sont pas importés.
+
+~~~sh
+cargo build --locked --offline --release -p simumonde-agents --no-default-features \
+  --features navigation --bin simumonde-historical-navigation
+python3 scripts/migrate-pinned-legacy-navigation.py frozen.json \
+  --known-layout v0.4.126-base --source-sha256 TRUSTED_SHA256 \
+  --publish navigation.bin --native-bin target/release/simumonde-historical-navigation \
+  --native-sha256 TRUSTED_NATIVE_SHA256
+target/release/simumonde-historical-navigation status navigation.bin
+target/release/simumonde-historical-navigation advance navigation.bin operation-test-0001 100
+~~~
+
+Sans les trois options de publication, la commande ne produit que
+la projection TSV contrôlée sur stdout. Une paire v3 gelée vérifiée
+utilise `--capture-pins` et `--legacy-journal` à la place du hash nu,
+avec les preuves de compaction explicites lorsque nécessaires.
+La source n'est jamais modifiée. La destination neuve est publiée
+seulement après réouverture et vérification, avec le binaire Linux
+épinglé. Les entrées invalides ne produisent pas de publication.
+
+Le profil refuse les layouts non déclarés, les effets de mods ou
+suspensions reconnues, les identifiants non consécutifs, les reçus
+historiques, les routes invalides et les vitesses autres que
+1, 2, 4 ou 8. La pause et le libellé de météo sont conservés dans
+le contrat natif ; la météo n'est pas une règle de déplacement.
+La dette murale démarre à zéro, pas le compteur historique des pas.
+Les ordres natifs utilisent leurs propres reçus. Une relance avec
+la même clé et les mêmes arguments ne refait pas le trajet.
+
+Le scénario comparatif utilise une vraie capture de l'archive
+épinglée : un trajet routier déjà planifié, une fermeture et une
+attente apparaissent ensemble après réouverture. Le checkpoint
+issu de la paire et celui issu de la copie nue contrôlée sont
+identiques et progressent à l'identique. La parité du World
+historique après les pas suivants reste hors de ce périmètre.

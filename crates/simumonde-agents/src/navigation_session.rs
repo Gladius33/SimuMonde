@@ -270,7 +270,10 @@ impl NavigationSession {
         let population = u16::from_le_bytes(field(&mut header)?);
         let seed = u32::from_le_bytes(field(&mut header)?);
         let setup = NavigationSetup::historical(layout, population, seed);
-        decode(&setup, &candidate.state)?;
+        let (world, _, _) = decode(&setup, &candidate.state)?;
+        if !checkpoint_preview::valid_receipts(&candidate, world.tick(), setup.population) {
+            return Err(NavigationSessionError::InvalidState);
+        }
         let session = CommandSession::open(path).map_err(NavigationSessionError::Checkpoint)?;
         if !session
             .matches_checkpoint(&candidate)

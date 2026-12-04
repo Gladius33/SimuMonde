@@ -15,6 +15,7 @@ _PROFILES = {
     "legacy-gameplay-service-queue": "migrate-wait",
     "neutral-admission-venue": "seed",
     "neutral-admission-map": "seed",
+    "legacy-base-navigation-cut": "seed",
 }
 
 

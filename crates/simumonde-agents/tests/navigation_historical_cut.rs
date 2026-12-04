@@ -6,7 +6,14 @@ use simumonde_agents::{
     navigation_session::{NavigationSession, NavigationSetup, NavigationSpeed},
     road::RoadClosureEdit,
 };
-use std::fs;
+use std::{fs, path::PathBuf};
+
+struct Scratch(PathBuf);
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
 
 #[test]
 fn historical_navigation_cut_creates_one_native_owner_without_implicit_state() {
@@ -19,7 +26,8 @@ fn historical_navigation_cut_creates_one_native_owner_without_implicit_state() {
             .as_nanos()
     ));
     fs::create_dir(&dir).unwrap();
-    let result = (|| {
+    let _scratch = Scratch(dir.clone());
+    {
         let layout = HistoricalLayout::Base;
         let mut world = layout.create_world(3, 73).unwrap();
         let market = layout.admission_index("market").unwrap();
@@ -95,7 +103,5 @@ fn historical_navigation_cut_creates_one_native_owner_without_implicit_state() {
             .is_err()
         );
         assert_eq!(fs::read(path).unwrap(), bytes);
-    })();
-    let _ = fs::remove_dir_all(dir);
-    result
+    }
 }

@@ -235,3 +235,57 @@ fn authored_shared_pressure_program_exposes_real_ordered_boundaries_and_no_parti
     assert!(!rejected.status.success() && rejected.stdout.is_empty());
     assert!(String::from_utf8_lossy(&rejected.stderr).contains("NegativeEquilibrium"));
 }
+
+#[test]
+fn the_closed_pressure_fixture_preserves_stock_and_reverses_real_transfer() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("closed-shared-pressure")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(rows[1], "model=closed-shared-pressure");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let g = LN_2 / 2.0;
+    let load = [
+        1000.0,
+        98.0665,
+        3.0,
+        1.5,
+        1.5,
+        75.483375,
+        124.516625,
+        24.516625,
+        49.03325 * g,
+    ];
+    let release = [
+        2000.0,
+        0.0,
+        4.0,
+        2.75,
+        2.75,
+        87.7416875,
+        112.2583125,
+        -12.2583125,
+        -24.516625 * g,
+    ];
+    for (row, label, want) in [(rows[5], "load", load), (rows[6], "release", release)] {
+        let mut fields = row.split('\t');
+        assert_eq!(fields.next(), Some(label));
+        let v = fields
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), want.len());
+        for (got, expected) in v.iter().zip(want) {
+            assert!((got - expected).abs() <= 1e-12, "{got} != {expected}");
+        }
+        assert!((v[5] + v[6] - 200.0).abs() <= 1e-12);
+    }
+}

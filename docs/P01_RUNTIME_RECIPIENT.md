@@ -133,3 +133,10 @@ tabulation : `duration_ms`, `external_pa`, `airway_pa`, `liquid_source_pa`,
 La trace indique les pressions effectivement imposées, les stocks,
 les flux intégrés signés et le résidu du volume. Un programme irréalisable
 est rejeté entièrement sans écrire de trace partielle.
+
+`simumonde-medical closed-shared-pressure` applique puis relâche une
+pression commune à l’air et à l’une de deux chambres liquidiennes fermées.
+Le stock total reste 200 mL dans le cas de banc ; le sens de transfert
+s’inverse quand la charge est retirée. Ce sont deux chambres passives
+sans pompe ni anatomie, pas un appareil ni une simulation circulatoire
+clinique. La pression de la phase est imposée, non estimée.

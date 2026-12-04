@@ -851,6 +851,44 @@ jobs:
                       assert bad.returncode and not bad.stdout
                   return channel_rows
               authored_inert_observations = verify_authored_inert()
+              def verify_authored_inert_restart():
+                  assert "reciprocal-inert-restart" in capabilities["features"].split(",")
+                  authored = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      b"1000\t0\t0\t0\t1\n1000\t1\t0\t0\t0\n800\t0.4\t0\t0\t0.3\n"
+                  )
+                  def execute(*args, source=authored):
+                      return subprocess.run((executable, *args), input=source, capture_output=True,
+                                            timeout=60, env=recipient_env)
+                  full = execute("reciprocal-inert-run")
+                  assert full.returncode == 0 and not full.stderr
+                  rows = full.stdout.splitlines(keepends=True)
+                  assert len(rows) == 9
+                  for split in (1, 2):
+                      path = pathlib.Path(temp, f"authored-inert-{split}.bin")
+                      prefix = execute("reciprocal-inert-save", str(split), path)
+                      assert prefix.returncode == 0 and prefix.stdout == b"".join(rows[:6+split])
+                      old = path.read_bytes()
+                      assert old[:8] == b"SMARIV01" and old[14+len(authored):][:8] == b"SMRITV01"
+                      assert len(old) == 14 + len(authored) + 144
+                      suffix = execute("reciprocal-inert-resume", path)
+                      assert suffix.returncode == 0 and suffix.stdout == b"".join(rows[:6]+rows[6+split:])
+                      for rejected in (
+                          execute("reciprocal-inert-save", str(split), path),
+                          execute("reciprocal-inert-resume", path, source=authored[:-1]),
+                      ):
+                          assert rejected.returncode and not rejected.stdout
+                      assert path.read_bytes() == old
+                      wrong = pathlib.Path(temp, f"authored-inert-bad-stock-{split}.bin")
+                      wrong.write_bytes(old[:-8]+bytes(8))
+                      rejected = execute("reciprocal-inert-resume", wrong)
+                      assert rejected.returncode and not rejected.stdout and b"StateMismatch" in rejected.stderr
+                  absent = pathlib.Path(temp, "authored-inert-late-failure.bin")
+                  rejected = execute("reciprocal-inert-save", "1", absent, source=authored+b"1000\t1\t0\t-1000\t0\n")
+                  assert rejected.returncode and not rejected.stdout and not absent.exists()
+                  return [1,2]
+              authored_inert_restart_splits = verify_authored_inert_restart()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -888,6 +926,7 @@ jobs:
                   "regulated_reciprocal_observations": observed_channels,
                   "reciprocal_inert_rows": reciprocal_inert_rows,
                   "authored_inert_observations": authored_inert_observations,
+                  "authored_inert_restart_splits": authored_inert_restart_splits,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

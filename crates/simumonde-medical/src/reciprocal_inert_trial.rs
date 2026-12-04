@@ -42,6 +42,12 @@ impl ReciprocalInertTrial {
         Ok(Self { pair, tracer })
     }
 
+    pub(crate) const fn checkpoint_parts(
+        &self,
+    ) -> (&ChestWallReciprocalPair, SteadyInertCirculation) {
+        (&self.pair, self.tracer)
+    }
+
     pub const fn elapsed_ms(&self) -> u64 {
         self.pair.elapsed_ms()
     }

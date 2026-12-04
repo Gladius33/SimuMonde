@@ -77,6 +77,26 @@ impl SteadyInertCirculation {
         })
     }
 
+    pub(crate) fn from_checkpoint_values(
+        total: f64,
+        a: f64,
+        elapsed: ElapsedMs,
+    ) -> Result<Self, SteadyInertCirculationError> {
+        use SteadyInertCirculationError as Error;
+
+        if !(0.0..=MAX_INERT_AMOUNT).contains(&total) {
+            return Err(Error::Total);
+        }
+        if !(0.0..=total).contains(&a) {
+            return Err(Error::Amount { index: 0 });
+        }
+        Ok(Self {
+            total: total.max(0.0),
+            a: a.max(0.0),
+            elapsed,
+        })
+    }
+
     /// The one stored total, in arbitrary tracer units.
     #[must_use]
     pub const fn total_amount(&self) -> f64 {

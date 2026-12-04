@@ -457,3 +457,20 @@ Les autres canaux sont `total-air-excursion`, `wall-gauge-pressure`,
 `net-liquid-transfer` et `oxygen-saturation` (non calculé). Aucun
 échantillon ne lit le futur ni ne révèle les stocks internes. Cette
 commande n’est pas un simulateur physiologique ni un outil de soin.
+
+### Reprendre l’essai couplé, y compris le traceur
+
+```sh
+simumonde-medical reciprocal-inert-save 1 essai.etat < essai.tsv
+simumonde-medical reciprocal-inert-resume essai.etat < essai.tsv
+```
+
+Le premier appel imprime le préfixe et ne crée un nouveau fichier
+qu’après exécution réussie de tout le programme. L’ordinal doit couper
+l’essai avant son dernier palier. Le second imprime le suffixe : il
+rejoue le préfixe et compare l’état exact de la paroi, du liquide et du
+traceur au fichier. Le TSV doit être le même octet pour octet. Une
+heure identique avec des stocks différents ne suffit pas. Le fichier
+existant n’est pas écrasé et son format ne prouve pas sa provenance.
+Ce contrat ne garantit pas de lire les fichiers d’un autre format ou
+d’une future version.

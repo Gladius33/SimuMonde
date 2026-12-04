@@ -73,3 +73,5 @@ pub mod passive_bench;
 
 /// Analytic reference and quantization budget for a fixed synthetic transfer.
 pub mod transfer_audit;
+/// Versioned parser for bounded authored synthetic boundary programs.
+pub mod authored_program;

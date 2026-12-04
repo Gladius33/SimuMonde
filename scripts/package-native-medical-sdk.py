@@ -39,6 +39,7 @@ SOURCE_FILES = (
     "authored_program.rs",
     "authored_restart.rs",
     "authored_runner.rs",
+    "authored_shared_pressure.rs",
     "authored_trace_compare.rs",
     "authored_trigger_checkpoint.rs",
     "authored_trigger_fixture.rs",

@@ -70,6 +70,8 @@ pub mod synthetic_joint_ledger;
 /// Atomic execution of a bounded sequence of held fictional inputs.
 pub mod synthetic_joint_program;
 
+/// Parser for bounded authored shared-pressure trials.
+pub mod authored_shared_pressure;
 /// Held hydraulic chamber with explicitly applied external pressure.
 pub mod pressure_driven_liquid;
 /// Exact signed simultaneous airflow decomposition.

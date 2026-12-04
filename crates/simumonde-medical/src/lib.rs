@@ -140,6 +140,8 @@ pub mod steady_circulating_tracer;
 pub mod steady_circulating_tracer_fixture;
 /// Mix conservative inert tracer in two opposite, balanced held currents.
 pub mod steady_inert_circulation;
+/// Couple a single changing liquid connection to inert advection.
+pub mod transient_advective_tracer;
 
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;

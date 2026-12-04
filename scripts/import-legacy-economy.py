@@ -1296,14 +1296,20 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
+    seed_modes = (
+        options.seed_east, options.seed_regional, options.seed_regional_town,
+        options.seed_paired_cash, options.seed_paired_aid, options.seed_paired_households,
+        options.seed_paired_waiting, options.seed_paired_spent_aid, options.seed_paired_production,
+    )
+    native_seed = any(destination is not None for destination in seed_modes)
     if options.require_capture_pins is not None and (
             not (options.check_regional_town or options.seed_regional_town) or options.legacy_journal is None):
         parser.error("--require-capture-pins requires a joined Central diagnostic or seed and explicit journal")
     if options.require_base_sha256 is not None and (
-            not digest(options.require_base_sha256) or not (options.check_regional_town or options.seed_regional_town)
+            not digest(options.require_base_sha256) or not (options.check_regional_town or native_seed)
             or any(value is not None for value in (options.legacy_journal, options.legacy_compaction_intent,
                                                     options.legacy_compaction_predecessor))):
-        parser.error("--require-base-sha256 needs a lowercase SHA-256 and a bare joined Central checkpoint")
+        parser.error("--require-base-sha256 needs a lowercase SHA-256 and a bare native seed or joined diagnostic")
     if options.audit_legacy_journal:
         if (options.engine is not None or options.legacy_journal is None or options.browser_slot_value
                 or options.known_layout is not None or options.fresh_local_counters
@@ -1405,9 +1411,7 @@ def main():
                                          capture_pins=options.require_capture_pins,
                                          base_pin=options.require_base_sha256)
         document = parse_save(data)
-        if (options.seed_east or options.seed_regional_town or options.seed_regional
-                or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households
-                or options.seed_paired_waiting or options.seed_paired_spent_aid or options.seed_paired_production):
+        if native_seed:
             require_native_seed_receipt_handoff(document)
         frame = projection(document)
         if options.seed_paired_production:

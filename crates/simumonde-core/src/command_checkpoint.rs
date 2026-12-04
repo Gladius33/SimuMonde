@@ -238,7 +238,12 @@ pub fn inspect_typed_recovery(
     inspect_validated_recovery(committed, staging, |record| validate(&record.state))
 }
 
-pub(crate) fn inspect_validated_recovery(
+/// Inspect two explicitly selected checkpoint locations without changing
+/// either. Unlike `inspect_typed_recovery`, the application validator also
+/// sees the decoded receipts and may reject them. It must not publish
+/// state, disclose record content, or assume the stage belongs to the
+/// named committed path. Only checked V2 envelopes reach the validator.
+pub fn inspect_validated_recovery(
     committed: &Path,
     staging: &Path,
     validate: impl Fn(&CommandCheckpoint) -> bool,
@@ -266,6 +271,7 @@ pub(crate) fn inspect_validated_recovery(
 }
 
 fn validate_recovery_paths(committed: &Path, staging: &Path) -> Result<(), CheckpointError> {
+    ordinary_name(committed)?;
     let candidate = staging
         .file_name()
         .and_then(std::ffi::OsStr::to_str)

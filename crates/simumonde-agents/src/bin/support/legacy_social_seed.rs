@@ -66,8 +66,8 @@ pub(super) fn read_social_seed(source: &Path) -> Result<MobilityWorld, String> {
         };
         motions.push((position, goal, moving));
     }
-    if !matches!(motions.len(), 2 | 4) {
-        return Err("The independent profile requires exactly 2 or 4 residents".into());
+    if !matches!(motions.len(), 2..=4) {
+        return Err("The independent profile requires 2 to 4 residents".into());
     }
 
     // Case 51: constructor uses the saved RNG seed to supply old missing

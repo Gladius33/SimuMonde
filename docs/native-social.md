@@ -221,7 +221,7 @@ SM-SOCIAL-SEED-V01
 ```
 
 The second line is seed, tick, simulated seconds, and observer x/y.
-Exactly 2 or 4 subsequent rows contain consecutive stable resident IDs,
+Between two and four subsequent rows contain consecutive stable resident IDs,
 position x/y, current goal x/y, and a 0/1 movement flag. The projection
 represents only saves whose social state, household trust, weather, and
 route state are absent. It does not carry economy, jobs, other needs,
@@ -263,4 +263,29 @@ an immediate ordinary decision used to compare with the native request.
 The comparison covers only the unmatched identity aspect of historical
 case 136, not wages or other economy behavior. The native checkpoint
 keeps the existing format and allows 2–4 valid stable residents in the
-independent profile. The older v0.1 projection still accepts only 2 or 4.
+independent profile. The v0.1 projection also accepts an odd population.
+The pinned archive’s v1 reader restored exactly one pair and one unpaired
+resident from three rows, with defaults checked before changing the trial
+rate to the native profile’s fixed 8×. The native CLI and two independent
+resume processes match the nine initialization/step observations in
+`fixtures/household-v01-three-resident-v0.4.126.tsv`. This is a reduced
+ordinary social profile, not whole-World compatibility.
+
+## Keep an exact fallback before an experiment
+
+`simumonde-social backup PUBLISHED_FILE UNUSED_COPY` checks the CRC,
+opens and validates the standalone household state including no retained
+command receipts, and copies the very bytes it checked to a new file.
+It never replaces a destination or accepts a reserved staging path.
+The copy can be advanced by a different process without changing the
+original. Run in a private, quiescent directory; this does not prove
+which file the original owner published or guarantee power-loss durability.
+
+`simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE` classifies
+those two files independently, without changing either. The stage must
+use the reserved stage name in the same directory; it is never evidence
+that the committed path should be replaced. The report distinguishes
+checksum/framing errors from an intact but incompatible household
+payload (including a native checkpoint carrying receipts from another
+owner). If the committed path is missing, even a valid stage is not
+automatically promoted.

@@ -76,22 +76,65 @@ impl MobilityWorld {
         path: &Path,
     ) -> Result<Self, HouseholdVisitFileError> {
         let state = load_visit_state(path)?;
-        let checkpoint = decode_with_population(&state, 0, PopulationBound::Independent)?;
-        let mut world = Self::new(checkpoint.visits.len(), 1, RoadNetwork::default(), &[])
-            .map_err(HouseholdVisitFileError::World)?;
-        world
-            .restore_household_visit_checkpoint(&checkpoint)
-            .map_err(HouseholdVisitFileError::Visit)?;
-        Ok(world)
+        independent_world(&state)
+    }
+
+    /// Classify the exact committed file and one explicit orphan candidate
+    /// using the same profile rules as a standalone reopen. Even a usable
+    /// staging file is never treated as authority, promoted, or removed.
+    pub fn inspect_independent_household_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<command_checkpoint::TypedRecoveryInspection, HouseholdVisitFileError> {
+        command_checkpoint::inspect_validated_recovery(committed, staging, |record| {
+            without_receipts(record).and_then(independent_world).is_ok()
+        })
+        .map_err(HouseholdVisitFileError::Storage)
+    }
+
+    /// Copy the exact CRC-checked published household checkpoint to a new
+    /// path only after the standalone profile can reopen it. The caller
+    /// identifies the committed file in a private, quiescent directory.
+    /// No orphan promotion, pathname authenticity, or power-loss guarantee.
+    pub fn backup_independent_household_visit_file(
+        source: &Path,
+        destination: &Path,
+    ) -> Result<(), HouseholdVisitFileError> {
+        command_checkpoint::backup_validated(source, destination, |record| {
+            independent_world(without_receipts(record)?).map(drop)
+        })
     }
 }
 
-fn load_visit_state(path: &Path) -> Result<Vec<u8>, HouseholdVisitFileError> {
-    let data = command_checkpoint::load(path).map_err(HouseholdVisitFileError::Storage)?;
-    if !data.receipts.is_empty() {
+impl From<command_checkpoint::CheckpointError> for HouseholdVisitFileError {
+    fn from(error: command_checkpoint::CheckpointError) -> Self {
+        Self::Storage(error)
+    }
+}
+
+fn independent_world(state: &[u8]) -> Result<MobilityWorld, HouseholdVisitFileError> {
+    let checkpoint = decode_with_population(state, 0, PopulationBound::Independent)?;
+    let mut world = MobilityWorld::new(checkpoint.visits.len(), 1, RoadNetwork::default(), &[])
+        .map_err(HouseholdVisitFileError::World)?;
+    world
+        .restore_household_visit_checkpoint(&checkpoint)
+        .map_err(HouseholdVisitFileError::Visit)?;
+    Ok(world)
+}
+
+fn without_receipts(
+    record: &command_checkpoint::CommandCheckpoint,
+) -> Result<&[u8], HouseholdVisitFileError> {
+    if !record.receipts.is_empty() {
         return Err(HouseholdVisitFileError::UnexpectedReceipts);
     }
-    Ok(data.state)
+    Ok(&record.state)
+}
+
+fn load_visit_state(path: &Path) -> Result<Vec<u8>, HouseholdVisitFileError> {
+    let record = command_checkpoint::load(path).map_err(HouseholdVisitFileError::Storage)?;
+    without_receipts(&record)?;
+    Ok(record.state)
 }
 
 fn expected_size(

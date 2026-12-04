@@ -770,15 +770,143 @@ fn unmatched_last_resident_takes_real_park_trip_and_preserves_pair_across_proces
 }
 
 #[test]
-fn allowing_native_singletons_does_not_expand_the_v01_projection_schema() {
+fn legacy_social_projection_rejects_five_residents_without_creating_a_file() {
     let temp = Scratch::new();
     let source = temp.0.join("old.txt");
     let output = temp.0.join("new.bin");
-    fs::write(
-        &source,
-        format!("{TWO_OLD_HEADER}{TWO_OLD_ROWS}3\t144\t100\t144\t100\t0\n"),
-    )
-    .unwrap();
+    let first_two = format!("{TWO_OLD_HEADER}{TWO_OLD_ROWS}");
+    let unexpected = concat!(
+        "3\t144\t100\t144\t100\t0\n",
+        "4\t184\t100\t184\t100\t0\n",
+        "5\t205\t100\t205\t100\t0\n",
+    );
+    fs::write(&source, format!("{first_two}{unexpected}")).unwrap();
     assert!(!migrate(&source, &output).status.success());
     assert!(!output.exists());
+}
+
+fn checkpoint_command(verb: &str, left: &Path, right: &Path) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg(verb)
+        .arg(left)
+        .arg(right)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn independent_household_backup_is_exact_no_clobber_and_continues() {
+    let root = Scratch::new();
+    let source = root.0.join("original.bin");
+    let backup = root.0.join("preserved copy.bin");
+    ok(command("init", &source, Some("singleton")));
+    ok(command("advance", &source, Some("2")));
+    let original = fs::read(&source).unwrap();
+    let backup_status = ok(checkpoint_command("backup", &source, &backup));
+    assert_eq!(
+        backup_status.lines().collect::<Vec<_>>(),
+        ["scope\toutcome", "standalone-household-visit\tbacked-up"]
+    );
+    assert_eq!(fs::read(&backup).unwrap(), original);
+    assert_eq!(fs::read(&source).unwrap(), original);
+    for dest in [&source, &backup, &root.0.join(".simumonde-stage-17-1")] {
+        let refuse = checkpoint_command("backup", &source, dest);
+        assert!(!refuse.status.success() && refuse.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&source).unwrap(), original);
+    assert_eq!(fs::read(&backup).unwrap(), original);
+    assert!(!root.0.join(".simumonde-stage-17-1").exists());
+
+    let future = root.0.join("control.bin");
+    fs::write(&future, &original).unwrap();
+    assert_eq!(
+        ok(command("advance", &backup, Some("5"))),
+        ok(command("advance", &future, Some("5")))
+    );
+    assert_eq!(fs::read(&backup).unwrap(), fs::read(&future).unwrap());
+    assert_eq!(fs::read(&source).unwrap(), original);
+}
+
+#[test]
+fn independent_household_backup_refuses_untyped_corrupt_and_staged_sources() {
+    use simumonde_core::command_checkpoint::CommandSession;
+    let root = Scratch::new();
+    let foreign = root.0.join("foreign.bin");
+    CommandSession::create(&foreign, b"wrong-owner".to_vec()).unwrap();
+    let staged = root.0.join(".simumonde-stage-17-1");
+    let corrupt = root.0.join("corrupt.bin");
+    fs::write(&corrupt, b"not a checkpoint").unwrap();
+    let source = root.0.join("valid.bin");
+    ok(command("init", &source, Some("four")));
+    fs::copy(&source, &staged).unwrap();
+    let destination = root.0.join("new.bin");
+    for input in [&foreign, &staged, &corrupt] {
+        let original = fs::read(input).unwrap();
+        let reply = checkpoint_command("backup", input, &destination);
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert_eq!(fs::read(input).unwrap(), original);
+        assert!(!destination.exists());
+    }
+}
+
+#[test]
+fn independent_household_recovery_does_not_promote_a_typed_valid_stage() {
+    let root = Scratch::new();
+    let committed = root.0.join("published.bin");
+    let staged = root.0.join(".simumonde-stage-17-1");
+    let next = root.0.join("next.bin");
+    ok(command("init", &committed, Some("singleton")));
+    ok(checkpoint_command("backup", &committed, &next));
+    ok(command("advance", &next, Some("1")));
+    fs::rename(&next, &staged).unwrap();
+    let committed_bytes = fs::read(&committed).unwrap();
+    let stage_bytes = fs::read(&staged).unwrap();
+    assert_ne!(committed_bytes, stage_bytes);
+    let observed = ok(checkpoint_command("recovery-verify", &committed, &staged));
+    assert_eq!(
+        observed.trim(),
+        r#"{"scope":"standalone-household-recovery","committed":"valid-household","staging":"valid-household","authority":"committed-path-only"}"#
+    );
+    let absent = root.0.join("absent.bin");
+    let observed = ok(checkpoint_command("recovery-verify", &absent, &staged));
+    assert!(observed.contains(r#""committed":"missing","staging":"valid-household""#));
+    assert!(!absent.exists());
+    assert_eq!(fs::read(&staged).unwrap(), stage_bytes);
+    assert_eq!(fs::read(&committed).unwrap(), committed_bytes);
+
+    let reserved_as_committed = root.0.join(".simumonde-stage-17-2");
+    let unsafe_selection = checkpoint_command("recovery-verify", &reserved_as_committed, &staged);
+    assert!(!unsafe_selection.status.success() && unsafe_selection.stdout.is_empty());
+    assert_eq!(fs::read(&staged).unwrap(), stage_bytes);
+}
+
+#[test]
+fn independent_household_recovery_distinguishes_wrong_owner_receipts_and_checksum() {
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let root = Scratch::new();
+    let committed = root.0.join("published.bin");
+    let staged = root.0.join(".simumonde-stage-17-1");
+    let wrong = root.0.join("wrong-owner.bin");
+    ok(command("init", &committed, Some("four")));
+    let original = fs::read(&committed).unwrap();
+    let checked = command_checkpoint::decode_v2(&original).unwrap();
+    let mut receipts = CommandReceipts::default();
+    receipts
+        .record_success("private-command-key", [1; 32], b"private-reply".to_vec())
+        .unwrap();
+    command_checkpoint::save(&wrong, &checked.state, &receipts).unwrap();
+    fs::rename(&wrong, &staged).unwrap();
+    let evidence = fs::read(&staged).unwrap();
+    let observed = ok(checkpoint_command("recovery-verify", &committed, &staged));
+    assert!(observed.contains(r#""staging":"incompatible-household""#));
+    assert!(!observed.contains("private-"));
+    assert_eq!(fs::read(&staged).unwrap(), evidence);
+
+    let mut invalid = evidence;
+    *invalid.last_mut().unwrap() ^= 1;
+    fs::write(&staged, &invalid).unwrap();
+    let observed = ok(checkpoint_command("recovery-verify", &committed, &staged));
+    assert!(observed.contains(r#""staging":"invalid-envelope""#));
+    assert_eq!(fs::read(&staged).unwrap(), invalid);
+    assert_eq!(fs::read(&committed).unwrap(), original);
 }

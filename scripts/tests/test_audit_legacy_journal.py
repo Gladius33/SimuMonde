@@ -17,6 +17,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parents[1]
 SCRIPT = HERE / "import-legacy-economy.py"
+CLOCK = HERE / "inspect-legacy-world-clock.py"
 PIN = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 NODE = shutil.which("node")
 COLUMNS = """activity agentIds employer energy energyAcc goalX goalY health homeX homeY hunger
@@ -33,6 +34,11 @@ def audit(base, journal, *args):
         [sys.executable, SCRIPT, base, "--audit-legacy-journal", "--legacy-journal", journal, *args],
         capture_output=True, check=False, timeout=30,
     )
+
+
+def clock(base, *args):
+    return subprocess.run([sys.executable, CLOCK, base, *args], capture_output=True,
+                          check=False, timeout=30)
 
 
 @unittest.skipUnless(NODE, "Node.js is required to exercise the existing bounded decoder")
@@ -118,6 +124,41 @@ class PublicFrozenPairAudit(unittest.TestCase):
         self.assertEqual(oversized.returncode, 2)
         self.assertEqual(json.loads(oversized.stdout)["reason"], "expected_pins")
 
+    def test_pinned_pair_projects_only_replayed_clock_without_touching_inputs(self):
+        pin_path = self.root / "private-clock-pins.json"
+        observed = audit(self.base, self.journal, "--emit-audit-pins")
+        self.assertEqual(observed.returncode, 0, observed.stderr)
+        pins = json.loads(observed.stdout)["pins"]
+        pin_path.write_bytes(dump(pins))
+        opts = ("--legacy-journal", self.journal, "--require-capture-pins", pin_path)
+        before = {p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.iterdir()}
+        outcome = clock(self.base, *opts)
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        self.assertEqual(outcome.stderr, b"")
+        self.assertEqual(outcome.stdout, clock(self.expected).stdout)
+        self.assertEqual(json.loads(outcome.stdout), {
+            "schema": "simumonde-legacy-world-clock-v1", "scope": "metadata-only",
+            "version": 3, "tickCount": 1, "time": 28801, "speed": 1,
+            "paused": False, "defaulted": ["speed", "paused"],
+        })
+        self.assertEqual({p.name: (p.read_bytes(), p.stat().st_mtime_ns) for p in self.root.iterdir()}, before)
+        for arguments in ((), opts[:2], opts[2:]):
+            attempt = clock(self.base, *arguments)
+            self.assertEqual(attempt.returncode, 2, attempt.stderr)
+            self.assertEqual(attempt.stdout, b"")
+
+        # The reconstructed clock still matches, but the inspected bytes were not approved.
+        modified = b" " + self.journal.read_bytes()
+        self.journal.write_bytes(modified)
+        self.assertEqual(audit(self.base, self.journal, "--expect-materialized", self.expected).returncode, 0)
+        refusal = clock(self.base, *opts)
+        self.assertEqual(refusal.returncode, 2, refusal.stderr)
+        self.assertEqual(refusal.stdout, b"")
+        for secret in (pin_path.name, self.journal.name, pins["sha256"]["journal"]):
+            self.assertNotIn(secret.encode(), refusal.stderr)
+        self.assertEqual(self.journal.read_bytes(), modified)
+        self.assertEqual(pin_path.read_bytes(), dump(pins))
+
     def test_bad_chain_or_materialized_mismatch_never_reports_a_verified_result(self):
         original = self.journal.read_bytes()
         self.expected.write_bytes(self.expected.read_bytes() + b"\n")
@@ -184,5 +225,15 @@ class ArchivedCrashFrozenPairAudit(unittest.TestCase):
             report = json.loads(result.stdout)
             self.assertEqual((report["status"],report["records"],report["expected_bytes_matched"]),
                              ("verified",1,True))
+            emission = audit(base, journal, "--emit-audit-pins")
+            self.assertEqual(emission.returncode, 0, emission.stderr)
+            pins = root / "trusted-pins.json"
+            pins.write_bytes(dump(json.loads(emission.stdout)["pins"]))
+            inspected = clock(base, "--legacy-journal", journal, "--require-capture-pins", pins)
+            self.assertEqual(inspected.returncode, 0, inspected.stderr)
+            self.assertEqual(inspected.stdout, clock(expected).stdout)
+            result_clock = json.loads(inspected.stdout)
+            self.assertEqual(result_clock["speed"], 2)
+            self.assertEqual(result_clock["tickCount"], json.loads(originals[-1])["tickCount"])
             self.assertEqual([p.read_bytes() for p in (base,journal,expected)], originals)
             self.assertFalse((root / "base.json.compact").exists())

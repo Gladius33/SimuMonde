@@ -96,6 +96,7 @@ SOURCE_FILES = (
     "physical_demo.rs",
     "reciprocal_benchmark_compare.rs",
     "reciprocal_benchmark_reference.rs",
+    "reciprocal_phase_refinement.rs",
     "respiratory_flow_balance.rs",
     "respiratory_mechanics.rs",
     "shared_gauge_pressure.rs",

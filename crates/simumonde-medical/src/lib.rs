@@ -228,6 +228,8 @@ pub mod authored_adjustment_fixture;
 /// Exact versioned envelope for authored program checkpoints.
 pub mod authored_checkpoint;
 /// Exact integer subdivisions of a fictional held inert phase.
+/// Compare consecutive feasible grids for a fictional inert phase.
+pub mod authored_inert_refinement;
 pub mod authored_inert_subdivision;
 /// Causal observation view of a bounded authored synthetic program.
 pub mod authored_observe;

@@ -5,6 +5,8 @@ use crate::{
     occupancy::{BuildingCheckpoint, BuildingLoad, CapacityChange, Occupancy, Rectangle},
 };
 
+mod storage;
+
 pub const MAX_ADMISSION_PLACES: usize = 16;
 
 #[derive(Debug, Clone)]

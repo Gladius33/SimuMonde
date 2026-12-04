@@ -664,6 +664,13 @@ class NativeNavigationHandoff(unittest.TestCase):
             published = self.published(source, native)
             self.assertEqual(published.returncode, 0, published.stderr)
             key = "navigation-kill-advance-001"
+            control = folder / "uninterrupted.bin"
+            self.assertEqual(invoke(self.binary(), "backup", native, control).returncode, 0)
+            previous_frame = invoke(self.binary(), "render-frame", "base", native, "all")
+            ordinary = invoke(self.binary(), "advance", control, key, "100")
+            self.assertTrue(ordinary.stdout.startswith(b"receipt\tapplied\t4\t1\n"), ordinary.stderr)
+            expected_frame = invoke(self.binary(), "render-frame", "base", control, "all")
+            self.assertEqual((previous_frame.returncode, expected_frame.returncode), (0, 0))
             # Limit the pipe below the simulator's full reply. Receipt is only
             # emitted after publication; the unread snapshot prevents a full
             # acknowledgment or normal exit before we terminate the writer.
@@ -681,6 +688,19 @@ class NativeNavigationHandoff(unittest.TestCase):
                         writer.kill()
 
             original = native.read_bytes()
+            self.assertEqual(original, control.read_bytes())
+            after = invoke(self.binary(), "render-frame", "base", native, "all")
+            self.assertEqual((after.returncode, after.stderr), (0, b""))
+            self.assertEqual(after.stdout, expected_frame.stdout)
+            self.assertEqual(struct.unpack_from("<8sQdI", after.stdout)[:2], (b"SMRFRM01", 4))
+            self.assertNotEqual(after.stdout, previous_frame.stdout)
+            for raw, accepted in ((after.stdout, True), (previous_frame.stdout, False)):
+                proof = subprocess.run([self.binary(), "render-frame-verify", "base", native, "all"],
+                                       input=raw, capture_output=True, check=False, timeout=30)
+                self.assertEqual(proof.returncode, 0 if accepted else 1)
+                self.assertEqual(bool(proof.stdout), accepted)
+                self.assertEqual(native.read_bytes(), original)
+
             def reconcile(payload):
                 return subprocess.run([self.binary(), "receipt-check-list", "base", native], input=payload,
                                       capture_output=True, check=False, timeout=30)
@@ -697,6 +717,12 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(native.read_bytes(), original)
             follow_up = invoke(self.binary(), "advance", native, "navigation-after-kill-001", "100")
             self.assertTrue(follow_up.stdout.startswith(b"receipt\tapplied\t5\t1\n"), follow_up.stderr)
+            uninterrupted = invoke(self.binary(), "advance", control, "navigation-after-kill-001", "100")
+            self.assertEqual((uninterrupted.returncode, uninterrupted.stdout), (0, follow_up.stdout))
+            self.assertEqual(control.read_bytes(), native.read_bytes())
+            print(json.dumps({"scope": "neutral-render-after-real-interruption-v1",
+                              "exact_checkpoint": True, "exact_frame": True,
+                              "rejects_stale_frame": True, "exact_continuation": True}, sort_keys=True))
 
     def test_typed_recovery_does_not_promote_a_complete_navigation_stage(self):
         with tempfile.TemporaryDirectory() as work:

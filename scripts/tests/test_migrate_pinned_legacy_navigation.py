@@ -322,6 +322,85 @@ class NativeNavigationHandoff(unittest.TestCase):
             no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
             self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
 
+    def test_restored_load_and_admission_preview_use_real_occupancy_and_fifo(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            doc = fixture()
+            saved = {}
+            def publish(named, changed):
+                source.write_text(json.dumps(doc | changed))
+                path = folder / (named + ".bin")
+                accepted = self.published(source, path)
+                self.assertEqual(accepted.returncode, 0, accepted.stderr)
+                saved[path] = path.read_bytes()
+                return path
+            def command(*args):
+                result = invoke(self.binary(), *args)
+                self.assertEqual((result.returncode, result.stderr), (0, b""))
+                return result.stdout
+            full = publish("full", {})
+            report = command("admission-report", "base", full, "1")
+            self.assertIn(b"frontier\t3\t28801\t1\n", report)
+            self.assertIn(b"place\tmarket\t1\t1\t0\t2\t1\t0.75\t1\n", report)
+            self.assertIn(b"gate\tmarket\tat-capacity\n", command("admission-preview", "base", full, "3", "833", "853"))
+            self.assertIn(b"frontier\t3\tclear\n", command("admission-preview", "base", full, "1", "829", "853"))
+            next_in_line = publish("queue-head-first", {"capacityOverrides": [["market", 2]]})
+            self.assertIn(b"frontier\t3\tclear\n", command("admission-preview", "base", next_in_line, "3", "833", "853"))
+            self.assertIn(b"gate\tmarket\tbehind-queue\n",
+                          command("admission-preview", "base", next_in_line, "2", "833", "853"))
+            closed = publish("closed-but-occupied", {"capacityOverrides": [["market", 0]], "admissionWaiting": []})
+            self.assertIn(b"place\tmarket\t1\t0\t1\t0\t0\t0\t0\n",
+                          command("admission-report", "base", closed, "1"))
+            self.assertIn(b"gate\tmarket\tclosed\n",
+                          command("admission-preview", "base", closed, "3", "833", "853"))
+            for args in (("admission-report", "base", full, "NaN"),
+                         ("admission-report", "east", full, "1"),
+                         ("admission-preview", "base", full, "999", "833", "853"),
+                         ("admission-preview", "base", full, "1", "833", "853", "extra"),
+                         ("admission-preview", "base", full, "1", "2401", "853")):
+                result = invoke(self.binary(), *args)
+                self.assertEqual((result.returncode, result.stdout), (1, b""))
+            self.assertEqual(saved, {path: path.read_bytes() for path in saved})
+            self.assertFalse(native.exists())
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_159_rebuilds_every_building_load_without_checkpoint_write(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                const w=new World(3), p=PLACES.find(v=>v.id==='market');
+                w.x.fill(p.x+1); w.y.fill(p.y+1);
+                const before=w.serialize(), report=w.buildingOccupancy();
+                assert.equal(report.find(v=>v.id==='market').occupants,3);
+                assert.deepEqual(w.serialize(),before);
+                assert.deepEqual(World.deserialize(before).buildingOccupancy(),report);
+                await writeFile('occupancy-159.json',JSON.stringify(before));
+                console.log(JSON.stringify(report));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            archived, native = ref / "occupancy-159.json", folder / "loaded.bin"
+            historical = archived.read_bytes()
+            published = self.published(archived, native)
+            self.assertEqual(published.returncode, 0, published.stderr)
+            saved = native.read_bytes()
+            result = invoke(self.binary(), "admission-report", "base", native, "0")
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            observed = []
+            for line in result.stdout.decode("ascii").splitlines()[2:]:
+                label, name, physical, limit, over, *queue = line.split("\t")
+                self.assertEqual((label, queue), ("place", ["0"] * 4))
+                observed.append({"id": name, "occupants": int(physical), "capacity": int(limit),
+                                 "overCapacity": int(over)})
+            self.assertEqual(observed, json.loads(made.stdout))
+            self.assertEqual(archived.read_bytes(), historical)
+            self.assertEqual(native.read_bytes(), saved)
+
     def test_native_travel_observation_excludes_arrivals_and_never_mutates(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

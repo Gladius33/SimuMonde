@@ -14,7 +14,7 @@ use crate::mobility::{
 use crate::mobility_observation::{
     VISIBLE_FRAME_LIMIT, observe_mobility, observe_visible_mobility,
 };
-use crate::occupancy::{BuildingLoad, Rectangle};
+use crate::occupancy::{BuildingLoad, EntryBlock, Rectangle};
 use crate::road::RoadNetwork;
 pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
@@ -165,6 +165,13 @@ pub struct NavigationAdmissionSnapshot {
     pub ticks: u64,
     pub time: f64,
     pub buildings: Vec<NavigationBuildingLoad>,
+}
+
+/// A hypothetical crossing, not a route plan or a reservation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NavigationEntryPreview {
+    pub ticks: u64,
+    pub blocks: Vec<EntryBlock>,
 }
 
 pub struct NavigationSession {
@@ -424,6 +431,39 @@ impl NavigationSession {
             ticks: counters.ticks,
             time: world.time(),
             buildings,
+        })
+    }
+
+    /// Evaluate only entry gates along the segment from a known resident's
+    /// published position. No movement, route planning or queue write occurs.
+    pub fn preview_admission(
+        &self,
+        resident_id: u32,
+        destination: [f64; 2],
+    ) -> Result<NavigationEntryPreview, NavigationSessionError> {
+        let (world, counters, _) = decode(&self.setup, self.session.state())?;
+        let mobility = world.mobility();
+        let population = mobility.population();
+        let slot = population
+            .agent_ids()
+            .iter()
+            .position(|&id| id == resident_id)
+            .ok_or(NavigationSessionError::InvalidSetup)?;
+        let from = [
+            f64::from(population.x()[slot]),
+            f64::from(population.y()[slot]),
+        ];
+        let blocks = mobility
+            .occupancy()
+            .preview_entry(slot as u32, from, destination)
+            .map_err(|error| {
+                NavigationSessionError::World(ScheduleError::Mobility(
+                    crate::mobility::MobilityError::Occupancy(error),
+                ))
+            })?;
+        Ok(NavigationEntryPreview {
+            ticks: counters.ticks,
+            blocks,
         })
     }
 

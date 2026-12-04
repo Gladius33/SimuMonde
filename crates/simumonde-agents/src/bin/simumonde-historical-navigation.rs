@@ -10,7 +10,7 @@ use simumonde_agents::{
         HistoricalAdvanceReceipt, MAX_POPULATION, NavigationSession, NavigationSetup,
         NavigationSpeed,
     },
-    occupancy::AdmissionCheckpoint,
+    occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
     travel_observation::{MAX_TRAVEL_FRAMES, TravelFrame, TravelObserver},
 };
@@ -24,10 +24,10 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y";
 
 fn main() -> ExitCode {
-    let args: Vec<_> = std::env::args_os().skip(1).take(6).collect();
+    let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
     match exec(&args, io::stdin().lock(), io::stdout().lock()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {
@@ -69,6 +69,18 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry, file, id, x, y] if operation == "admission-preview" => {
+            let layout = known_layout(geometry.to_str())?;
+            let id = value(id.to_str().ok_or("invalid resident ID")?)?;
+            let x = value(x.to_str().ok_or("invalid segment coordinate")?)?;
+            let y = value(y.to_str().ok_or("invalid segment coordinate")?)?;
+            if !(0.0..=2400.0).contains(&x) || !(0.0..=1600.0).contains(&y) {
+                return Err("segment destination outside the historical map".into());
+            }
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            return describe_admission_preview(&mut out, &owner, layout, id, [x, y]);
+        }
         [operation, geometry, file, threshold] if operation == "admission-report" => {
             let layout = known_layout(geometry.to_str())?;
             let threshold = value(threshold.to_str().ok_or("invalid wait threshold")?)?;
@@ -167,6 +179,49 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut out, &session, layout)
+}
+
+fn describe_admission_preview(
+    out: &mut impl Write,
+    owner: &NavigationSession,
+    layout: HistoricalLayout,
+    id: u32,
+    destination: [f64; 2],
+) -> Result<(), String> {
+    let report = owner.preview_admission(id, destination).map_err(fail)?;
+    let names = layout
+        .places()
+        .iter()
+        .filter(|place| place.default_capacity.is_some())
+        .map(|place| place.id)
+        .collect::<Vec<_>>();
+    writeln!(
+        out,
+        "scope\tneutral-historical-admission-preview-v1\t{}",
+        layout_label(layout)
+    )
+    .map_err(fail)?;
+    writeln!(
+        out,
+        "frontier\t{}\t{}",
+        report.ticks,
+        if report.blocks.is_empty() {
+            "clear"
+        } else {
+            "blocked"
+        }
+    )
+    .map_err(fail)?;
+    for item in report.blocks {
+        let name = names.get(item.place).ok_or("unknown building index")?;
+        let reason = match item.reason {
+            EntryBlockReason::Closed => "closed",
+            EntryBlockReason::AtCapacity => "at-capacity",
+            EntryBlockReason::BehindQueue => "behind-queue",
+        };
+        writeln!(out, "gate\t{name}\t{reason}").map_err(fail)?;
+    }
+    Ok(())
 }
 
 fn describe_admission(

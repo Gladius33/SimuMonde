@@ -107,3 +107,23 @@ ni économie n’est calculée par ce diagnostic. Les sorties agrégées
 ne contiennent ni chemin, ni identifiant, ni position. Les comparaisons
 locales 154–157 utilisent le diagnostic archivé avec les mêmes identifiants
 fournis en entrée, pas un portage des décisions historiques.
+
+### Contrôler une capacité sans faire avancer le moteur
+
+`bin/simumonde-historical-navigation admission-report base FICHIER SEUIL_SECONDES`
+présente la charge reconstruite au même instant que le checkpoint. Chaque
+ligne `place` contient le nom, les occupants, la capacité effective, le
+dépassement, la taille de file, l’attente maximale, l’attente moyenne et le
+nombre d’attentes au moins égales au seuil. Les occupants restent comptés
+si la capacité tombe à zéro. Un espace ouvert comme le parc n’a pas de
+file d’admission et ne figure pas dans ce rapport.
+
+`bin/simumonde-historical-navigation admission-preview base FICHIER ID X Y`
+vérifie les portes d’entrée sur le segment entre la position du résident
+et le point proposé. Les raisons sont `closed`, `at-capacity` ou
+`behind-queue`, dans l’ordre des lieux de la géométrie. `clear` veut
+seulement dire qu’aucune de ces portes ne bloque ce segment. Ce n’est ni
+un calcul de route ni une réservation de place, et cela ne garantit pas
+le déplacement. Utiliser `east` pour la géométrie Est. Les deux commandes
+laissent le checkpoint inchangé, sans avancer le temps ni renouveler une
+demande.

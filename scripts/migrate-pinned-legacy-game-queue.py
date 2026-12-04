@@ -33,7 +33,7 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, journal=
 
     # Keep both the source projection and the exact executable bytes in
     # memory. The selected path is never executed after reopening it.
-    importer = runpy.run_path(str(HERE / "import-legacy-economy.py"))
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     if not importer["digest"](native_sha):
         raise ValueError("invalid native SHA-256 pin")
     exporter = runpy.run_path(str(HERE / "export-legacy-game-queue.py"))

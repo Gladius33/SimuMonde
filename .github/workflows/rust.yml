@@ -95,7 +95,7 @@ jobs:
           cargo +1.100.1 build --locked --release -p simumonde-agents --features legacy-full --bins
           python3 -m unittest scripts/tests/test_import_legacy_economy.py scripts/tests/test_import_legacy_regional.py -v
           node --version
-          python3 -B -m unittest scripts/tests/test_audit_legacy_journal.py -v
+          python3 -B -m unittest scripts/tests/test_audit_legacy_journal.py scripts/tests/test_audit_legacy_capture_isolated.py -v
           python3 -B -m unittest scripts/tests/test_legacy_journal_receipt_handoff.py -v
           python3 -B -m unittest scripts/tests/test_legacy_pinned_preflight.py -v
           python3 -B -m unittest scripts/tests/test_legacy_pinned_seed.py -v

@@ -727,6 +727,47 @@ jobs:
                   assert rejected.returncode and not rejected.stdout and not absent.exists()
                   return [2,3]
               gated_restart_splits = verify_gated_restarts()
+              def verify_regulated_observations():
+                  assert "reciprocal-gated-observe" in capabilities["features"].split(",")
+                  source = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      b"700\t0\t0\t0\t0\n400\t1\t0\t0\t0\n900\t1\t0\t0\t0\n350\t0\t0\t0\t0\n"
+                  )
+                  def run(period, channel):
+                      return subprocess.run((executable, "reciprocal-gated-observe", "0.24", "0.55", "0.9", period, channel),
+                                            input=source, capture_output=True, timeout=60, env=recipient_env)
+                  report = {}
+                  for channel, unit in (("total-air-excursion", "L"), ("wall-gauge-pressure", "cmH2O"),
+                                        ("net-liquid-transfer", "mL"), ("oxygen-saturation", "%")):
+                      out = run("250", channel)
+                      assert out.returncode == 0 and not out.stderr
+                      rows = out.stdout.decode("ascii").splitlines()
+                      assert len(rows) == 17 and rows[3] == "clinical_use=unsupported"
+                      assert rows[4:8] == ["period_ms=250", "channel="+channel, "unit="+unit,
+                                           "sampled_ms\tsource_ms\tstatus\tvalue"]
+                      schedule = ["", "", "700", "700", "1100", "1100", "1100", "2000", "2000"]
+                      seen = {}
+                      for i, line in enumerate(rows[8:]):
+                          sample, source_time, status, value = line.split("\t")
+                          assert sample == str((i+1)*250) and source_time == schedule[i]
+                          if not source_time:
+                              assert status == "no-source" and not value
+                          elif channel == "oxygen-saturation":
+                              assert status == "unavailable" and not value
+                          else:
+                              assert status == "available" and math.isfinite(float(value))
+                              assert float(value) == seen.setdefault(source_time, float(value))
+                              if source_time == "700":
+                                  assert float(value) == 0.0
+                      if channel == "total-air-excursion":
+                          assert seen["1100"] > 0
+                      report[channel] = rows[8:]
+                  for period, channel in (("1", "total-air-excursion"), ("250", "raw-liquid-stock")):
+                      bad = run(period, channel)
+                      assert bad.returncode and not bad.stdout
+                  return report
+              observed_channels = verify_regulated_observations()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -761,6 +802,7 @@ jobs:
                   "directional_inert_advection_row": directional[6],
                   "regulated_reciprocal_rows": gated[6:],
                   "regulated_reciprocal_restart_splits": gated_restart_splits,
+                  "regulated_reciprocal_observations": observed_channels,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

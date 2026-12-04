@@ -114,7 +114,7 @@ mod tests {
             common.validate(BioGears820::declared_capabilities()),
             Err(SimulationError::UnsupportedInitialCondition)
         ));
-        assert_eq!(ConditionKind::from_id("small-cell-lung-cancer"), None);
+        assert_eq!(ConditionKind::from_id("unavailable-condition"), None);
         let c = InitialCondition {
             kind: ConditionKind::ChronicAnemia,
             model_parameter: 0.15,

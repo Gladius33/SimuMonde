@@ -83,6 +83,8 @@ pub mod authored_restart;
 pub mod authored_runner;
 /// Paired nonclinical feedback exercise using the full coupled model.
 pub mod coupled_feedback;
+/// One-step synthetic boundary adjustment on an existing authored grid.
+pub mod authored_adjustment;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
 /// Bounded proportional correction for a fictional test compartment.

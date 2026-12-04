@@ -175,6 +175,7 @@ jobs:
           options = ("--expect-revision", rev, "--cargo", cargo, "--rustc", rustc)
           binary = pathlib.Path("target", "release", "simumonde-medical.exe" if os.name == "nt" else "simumonde-medical")
           print(out(sys.executable, "scripts/verify-p01-analytic.py", "--binary", binary))
+          print(out(sys.executable, "scripts/verify-p01-coupled.py", "--binary", binary))
           with tempfile.TemporaryDirectory(prefix="p01-runtime-ci-") as temp:
               first = pathlib.Path(temp, "first")
               second = pathlib.Path(temp, "second")
@@ -186,6 +187,16 @@ jobs:
               for file in (name, name + ".sha256"):
                   assert (first / file).read_bytes() == (second / file).read_bytes()
               print(out(*tool, "verify", *options, first / name))
+              recipient = (sys.executable, "scripts/install-p01-runtime.py")
+              installed = pathlib.Path(temp, "recipient")
+              trust = ("--expect-revision", rev, "--expect-sha256", one["sha256"], "--install-dir", installed)
+              recipient_env = dict(os.environ, PATH=str(pathlib.Path(temp, "no-tools")))
+              def without_tools(*cmd):
+                  return subprocess.check_output(cmd, text=True, timeout=60, env=recipient_env).strip()
+              installed_result = json.loads(without_tools(*recipient, "install", first / name, *trust))
+              assert installed_result["installed"] and not installed_result["executed"]
+              print(json.dumps(installed_result, sort_keys=True))
+              print(without_tools(*recipient, "smoke", *trust))
           PYTHON
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'

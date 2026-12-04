@@ -602,7 +602,7 @@ Endpoints use absolute relative milliseconds, strictly advancing by
 100–10000 ms per row and no more than 60000 ms in total. The normalized
 level applies to the declared synthetic exercise control before that step.
 Run the same verifier with `--case floating-grid` to cover a second
-fictional profile and the 1100, 3900 and 12100 ms endpoints. The native
+fictional profile and the 1100, 3900 and 9800 ms endpoints. The native
 probe checks alignment to the loaded engine's fixed tick and advances by
 the counted ticks rather than passing floating durations to the engine.
 

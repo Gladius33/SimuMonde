@@ -16,6 +16,9 @@
 #include <algorithm>
 #include <cdm/properties/SEScalarPressure.h>
 #include <cdm/properties/SEScalarVolume.h>
+#include "cdm/engine/SEConditionManager.h"
+#include "cdm/patient/conditions/SEChronicAnemia.h"
+#include "cdm/system/physiology/SEBloodChemistrySystem.h"
 #include <array>
 #include <charconv>
 #include <cmath>
@@ -159,22 +162,42 @@ simumonde_signals::Snapshot selected_observations(PhysiologyEngine& engine,
     });
 }
 
+std::array<double,3> starting_condition_observation(PhysiologyEngine& engine) {
+  const auto* measurements = engine.GetBloodChemistrySystem();
+  if (!measurements || !measurements->HasHemoglobinContent() || !measurements->HasHematocrit())
+    throw std::runtime_error("native starting condition measurements unavailable");
+  const auto g = measurements->GetHemoglobinContent(MassUnit::g);
+  const auto fraction = measurements->GetHematocrit();
+  const auto t = engine.GetSimulationTime(TimeUnit::s);
+  if (!std::isfinite(t) || t < 0.0 || !std::isfinite(g) || g <= 0.0 ||
+      !std::isfinite(fraction) || fraction <= 0.0 || fraction > 1.0)
+    throw std::runtime_error("native starting condition measurement invalid");
+  return {t,g,fraction};
+}
+
 int main(int argc, char** argv) {
   try {
     if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
       // Report the linked build without creating a physiology instance or reading inputs.
       std::cout << "simumonde-native-probe-v1\tpulse-4.4.0\t" << PulseBuildInformation::Version()
-                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program,observe\n";
+                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program,observe,condition-baseline\n";
       return 0;
     }
 
-    const bool measuring = argc >= 2 && std::string_view(argv[1]) == "--observe";
+    const bool conditioned = argc >= 2 && std::string_view(argv[1]) == "--condition-baseline";
+    if (conditioned) { --argc; ++argv; }
+    if (conditioned && argc != 11) return 2;
+    const std::string_view condition = conditioned ? argv[9] : "none";
+    const auto model_parameter = conditioned ? number(argv[10],0.0,0.2) : 0.0;
+    if (conditioned && !((condition == "none" && model_parameter == 0.0) ||
+                          (condition == "chronic-anemia" && model_parameter >= 0.01))) return 2;
+    const bool measuring = !conditioned && argc >= 2 && std::string_view(argv[1]) == "--observe";
     if (measuring) { --argc; ++argv; }
     if (measuring && (argc < 10 || argc > 13)) return 2;
     const auto selection = measuring ? simumonde_signals::parse(9,argc,argv) : std::vector<simumonde_signals::Field>{};
-    const bool program = !measuring && argc >= 9 && std::string_view(argv[8]) == "program";
-    const bool samples = program || (!measuring && argc >= 9 && std::string_view(argv[8]) == "series");
-    if (!measuring && ((!samples && argc != 9) || (samples && (argc < 10 || argc > (program ? 50 : 41))))) {
+    const bool program = !conditioned && !measuring && argc >= 9 && std::string_view(argv[8]) == "program";
+    const bool samples = program || (!conditioned && !measuring && argc >= 9 && std::string_view(argv[8]) == "series");
+    if (!conditioned && !measuring && ((!samples && argc != 9) || (samples && (argc < 10 || argc > (program ? 50 : 41))))) {
       std::cerr << "usage: profile_probe DATA_ROOT male|female AGE HEIGHT WEIGHT ACTION STRENGTH (SECONDS | series OFFSET_MS... | program CHANGE_MS:LEVEL... -- OFFSET_MS...)\n";
       return 2;
     }
@@ -219,7 +242,7 @@ int main(int argc, char** argv) {
     const auto age = number(argv[3], 18, 65), height = number(argv[4], 1, 2.5);
     const auto weight = number(argv[5], 30, 200), strength = number(argv[7], 0, 0.3);
     const auto seconds = samples ? 0.0 : number(argv[8], 0.1, 10.0);
-    if ((action == "none" && strength != 0) || (program && (action != "exercise" || strength != 0))) return 2;
+    if ((conditioned && action != "none") || (action == "none" && strength != 0) || (program && (action != "exercise" || strength != 0))) return 2;
     auto engine = CreatePulseEngine();
     if (!engine) return 3;
     // Materialize Pulse's lazy controller on the concrete instance before
@@ -233,7 +256,22 @@ int main(int argc, char** argv) {
     p.GetAge().SetValue(age, TimeUnit::yr);
     p.GetHeight().SetValue(height, LengthUnit::m);
     p.GetWeight().SetValue(weight, MassUnit::kg);
+    if (conditioned && condition == "chronic-anemia")
+      config.GetConditions().GetChronicAnemia().GetReductionFactor().SetValue(model_parameter);
     if (!engine->InitializeEngine(config)) return 3;
+    if (conditioned) {
+      const auto before = starting_condition_observation(*engine);
+      if (!engine->AdvanceModelTime(seconds, TimeUnit::s)) return 5;
+      const auto after = starting_condition_observation(*engine);
+      if (after[0] <= before[0] || std::fabs((after[0]-before[0])-seconds) > 1e-8) return 6;
+      std::cout << std::setprecision(17) << "simumonde-native-condition-baseline-v1\tpulse-4.4.0\t"
+                << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+                << '\t' << condition << '\t' << model_parameter;
+      for (auto v : before) std::cout << '\t' << v;
+      for (auto v : after) std::cout << '\t' << v;
+      std::cout << '\n';
+      return 0;
+    }
     if (samples) return series(*engine, offsets, action, strength, changes);
     if (measuring) {
       const auto before = selected_observations(*engine,selection);

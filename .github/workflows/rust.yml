@@ -1031,6 +1031,47 @@ jobs:
                       assert clock_error.returncode == 1 and not clock_error.stdout and b"TerminalTime" in clock_error.stderr
                   return results
               authored_inert_terminal_reference = verify_authored_inert_terminal_reference()
+              def verify_authored_inert_refined_restart():
+                  assert "reciprocal-inert-refined-restart" in capabilities["features"].split(",")
+                  data = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      b"1001\t0.1\t0\t0\t1\n12000\t0\t0\t0\t30\n601\t0.1\t0\t0\t0\n"
+                  )
+                  options=("64", "1000", "1000", "1000")
+                  def execute(command, *args, source=data, plan=options):
+                      return subprocess.run((executable, command, *plan, *args), input=source, capture_output=True,
+                                            timeout=60, env=recipient_env)
+                  full = execute("reciprocal-inert-refined-run")
+                  assert full.returncode == 0 and not full.stderr
+                  rows = full.stdout.splitlines(keepends=True)
+                  assert len(rows)==9 and int(rows[6].split(b"\t")[3])==2 and int(rows[7].split(b"\t")[3])>2
+                  for split in (1,2):
+                      path = pathlib.Path(temp, f"authored-refined-inert-{split}.bin")
+                      prefix = execute("reciprocal-inert-refined-save", str(split), path)
+                      assert prefix.returncode == 0 and prefix.stdout == b"".join(rows[:6+split])
+                      old = path.read_bytes()
+                      assert old[:8] == b"SMARFV01" and old[40+len(data):][:8] == b"SMRITV01"
+                      assert int.from_bytes(old[8:10], "little") == 64 and len(old) == 40 + len(data) + 144
+                      suffix = execute("reciprocal-inert-refined-resume", path)
+                      assert suffix.returncode == 0 and suffix.stdout == b"".join(rows[:6]+rows[6+split:])
+                      for rejected in (
+                          execute("reciprocal-inert-refined-save", str(split), path),
+                          execute("reciprocal-inert-refined-resume", path, source=data[:-1]),
+                      ):
+                          assert rejected.returncode and not rejected.stdout
+                      policy = execute("reciprocal-inert-refined-resume", path, plan=("64","999","1000","1000"))
+                      assert policy.returncode and not policy.stdout and b"PlanMismatch" in policy.stderr
+                      assert path.read_bytes() == old
+                      wrong = pathlib.Path(temp, f"authored-refined-inert-edited-{split}.bin")
+                      wrong.write_bytes(old[:-8]+bytes(8))
+                      rejected = execute("reciprocal-inert-refined-resume", wrong)
+                      assert rejected.returncode and not rejected.stdout and b"StateMismatch" in rejected.stderr
+                  absent = pathlib.Path(temp, "authored-refined-inert-late.bin")
+                  rejected = execute("reciprocal-inert-refined-save", "1", absent, source=data+b"1000\t1\t0\t-1000\t0\n")
+                  assert rejected.returncode and not rejected.stdout and not absent.exists()
+                  return {"splits": [1,2], "fine_substeps": [int(row.split(b"\t")[3]) for row in rows[6:]]}
+              authored_refined_inert_restart = verify_authored_inert_refined_restart()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -1072,6 +1113,7 @@ jobs:
                   "authored_inert_counterfactual": authored_inert_counterfactual,
                   "authored_inert_refinement": authored_inert_refinement,
                   "authored_inert_terminal_reference": authored_inert_terminal_reference,
+                  "authored_refined_inert_restart": authored_refined_inert_restart,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

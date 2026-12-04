@@ -537,3 +537,19 @@ vaut 0 en cas d’accord, 3 pour une comparaison valide hors tolérance,
 et 1 si l’essai ou la référence ne permet pas de comparaison (2 pour
 un appel invalide). L’outil ne certifie pas la provenance de la référence,
 un modèle physiologique ni une validité clinique.
+
+### Reprendre un essai à grilles adaptatives
+
+```sh
+simumonde-medical reciprocal-inert-refined-save 64 0.1 3 2 1 essai-raffine.etat < essai.tsv
+simumonde-medical reciprocal-inert-refined-resume 64 0.1 3 2 essai-raffine.etat < essai.tsv
+```
+
+Le fichier lie le programme, l’ordinal, le nombre maximal de sous-pas
+et les trois tolérances exactes. La sauvegarde n’est créée que si les
+paliers restants aboutissent aussi. La reprise recalcule le préfixe avec
+le même plan, vérifie l’état mécanique et le traceur à l’octet près,
+puis reprend seulement le suffixe. Les lignes incluent les décisions de
+grille : raccordées, elles reproduisent la trace d’un essai intact.
+Aucun fichier existant n’est écrasé. Aucune signature, validité
+physiologique ou compatibilité entre versions n’est déduite.

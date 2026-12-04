@@ -768,6 +768,39 @@ jobs:
                       assert bad.returncode and not bad.stdout
                   return report
               observed_channels = verify_regulated_observations()
+              def verify_reciprocal_inert():
+                  assert "reciprocal-inert-fixture" in capabilities["features"].split(",")
+                  lines = without_tools(executable, "reciprocal-inert-fixture").splitlines()
+                  assert len(lines) == 8 and lines[3:5] == [
+                      "clinical_use=unsupported", "mixing=explicit-old-donor-per-held-phase",
+                  ]
+                  with localcontext() as ctx:
+                      ctx.prec = 70
+                      decay = D(-1).exp()
+                      a1 = 101 - 2*decay
+                      gross_ab, gross_ba = 2*decay - D(2).ln(), 1 - D(2).ln()
+                      phase1 = (
+                          1000, 0, 0, 0, a1, 200-a1, gross_ab, gross_ba, 1, 99-a1,
+                          gross_ab, 0, 99-gross_ab, gross_ab,
+                      )
+                      d = (a1-99)/1000
+                      gauge = D("98.0665")*d/2
+                      a_eq = 100-gauge/2
+                      a2 = a_eq + (a1-a_eq)*decay
+                      transfer = a1-a2
+                      tracer = transfer*(99-gross_ab)/a1
+                      phase2 = (
+                          2000, d, gauge, (2-d)/3, a2, 200-a2, transfer, 0, 0, transfer,
+                          tracer, 0, 99-gross_ab-tracer, gross_ab+tracer,
+                      )
+                      for line, want in zip(lines[6:], (phase1, phase2), strict=True):
+                          observed = tuple(map(D,line.split("\t")))
+                          assert abs(observed[4]+observed[5]-200) <= D("1e-11")
+                          assert abs(observed[12]+observed[13]-99) <= D("1e-11")
+                          for actual, expected in zip(observed, want, strict=True):
+                              assert abs(actual-expected) <= D("1e-11")
+                  return lines[6:]
+              reciprocal_inert_rows = verify_reciprocal_inert()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -803,6 +836,7 @@ jobs:
                   "regulated_reciprocal_rows": gated[6:],
                   "regulated_reciprocal_restart_splits": gated_restart_splits,
                   "regulated_reciprocal_observations": observed_channels,
+                  "reciprocal_inert_rows": reciprocal_inert_rows,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

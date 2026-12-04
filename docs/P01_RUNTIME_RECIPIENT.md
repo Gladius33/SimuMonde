@@ -416,3 +416,21 @@ Une valeur nulle peut être disponible. Avant le premier palier engagé,
 le statut est `no-source` ; après lui, un canal non modélisé reste
 `unavailable`. Il s’agit d’observations logicielles fictives, ni de
 capteurs, ni de données patients ou de validation clinique.
+
+### Faire avancer la paroi, le liquide et un traceur inerte ensemble
+
+`simumonde-medical reciprocal-inert-fixture` rassemble les mécaniques
+de paroi et de liquide autour du même temps, avec un scalaire inerte
+transporté par les volumes directionnels réellement intégrés. Le
+premier palier connaît une inversion du débit passif ; le deuxième
+fait agir le nouveau volume liquide sur le chargement de paroi.
+Volumes bruts, retour imposé et transfert net restent distincts. Un
+palier rejeté (notamment si un donneur initial est insuffisant) ne
+publie ni état de paroi, ni état liquide, ni stock de traceur.
+
+L’oracle du binaire installé compare indépendamment deux paliers,
+vérifie la conservation des deux inventaires et quantifie les volumes
+bruts. Le transport saisit la concentration initiale du donneur pour
+chaque palier : c’est une approximation explicite, pas un mélange
+continu exact, une représentation du sang, une saturation ni une
+preuve de fiabilité clinique.

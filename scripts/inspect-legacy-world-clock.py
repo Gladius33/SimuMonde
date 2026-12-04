@@ -14,9 +14,9 @@ import runpy
 HERE = Path(__file__).resolve().parent
 
 
-def inspect(path):
+def inspect(path, *, base_pin=None):
     importer = runpy.run_path(str(HERE / "import-legacy-economy.py"))
-    raw, _ = importer["historical_source"](path)
+    raw, _ = importer["captured_native_source"](path, None, None, None, base_pin=base_pin)
     document = importer["parse_save"](raw)
     version = document.get("v")
     if type(version) is not int or version not in (1, 2, 3):
@@ -47,9 +47,11 @@ def inspect(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path, help="frozen published World JSON")
+    parser.add_argument("--require-base-sha256", metavar="TRUSTED_SHA256",
+                        help="require the exact privately trusted SHA-256 of the complete bare source")
     args = parser.parse_args()
     try:
-        report = inspect(args.base)
+        report = inspect(args.base, base_pin=args.require_base_sha256)
     except (OSError, ValueError, KeyError, TypeError, RecursionError):
         # Do not echo a local path, malformed input, or another owner's data.
         parser.exit(2, "cannot inspect a supported frozen legacy World clock\n")

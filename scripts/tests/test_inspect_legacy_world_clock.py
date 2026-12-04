@@ -26,8 +26,8 @@ def sample():
                                     "arrays": {key: [0] for key in CLASSIC}}
 
 
-def command(path):
-    return subprocess.run([sys.executable, SCRIPT, path], capture_output=True, timeout=15, check=False)
+def command(path, *args):
+    return subprocess.run([sys.executable, SCRIPT, path, *args], capture_output=True, timeout=15, check=False)
 
 
 class WorldClockInspection(unittest.TestCase):
@@ -55,6 +55,32 @@ class WorldClockInspection(unittest.TestCase):
             })
             self.assertEqual(source.read_bytes(), original)
             self.assertEqual(list(Path(work).iterdir()), [source])
+
+    def test_trusted_bare_pin_binds_complete_buffer_without_disclosure(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "fixture.json"
+            original = json.dumps(sample()).encode()
+            source.write_bytes(original)
+            pin = hashlib.sha256(original).hexdigest()
+            requested = ("--require-base-sha256", pin)
+            plain = command(source)
+            exact = command(source, *requested)
+            self.assertEqual(exact.returncode, 0, exact.stderr)
+            self.assertEqual(exact.stdout, plain.stdout)
+            self.assertNotIn(pin.encode(), exact.stdout)
+            self.assertEqual(source.read_bytes(), original)
+            # Semantically identical JSON is not the bytes the operator approved.
+            source.write_bytes(original + b" ")
+            for new_pin in (pin, pin.upper(), "0" * 64):
+                declined = command(source, "--require-base-sha256", new_pin)
+                self.assertEqual(declined.returncode, 2, declined.stderr)
+                self.assertEqual(declined.stdout, b"")
+                self.assertNotIn(new_pin.encode(), declined.stderr)
+            self.assertEqual(source.read_bytes(), original + b" ")
+            shadow = source.with_suffix(".json.journal")
+            shadow.write_bytes(b"")
+            self.assertEqual(command(source, *requested).returncode, 2)
+            self.assertEqual(list(sorted(Path(work).iterdir())), [source, shadow])
 
     def test_malformed_explicit_values_and_unresolved_sidecars_are_refused(self):
         with tempfile.TemporaryDirectory() as work:
@@ -162,7 +188,7 @@ class WorldClockInspection(unittest.TestCase):
                     src = root / f"{version}.json"
                     original = src.read_bytes()
                     expected = json.loads((root / f"{version}.expected").read_bytes())
-                    result = command(src)
+                    result = command(src, "--require-base-sha256", hashlib.sha256(original).hexdigest())
                     self.assertEqual(result.returncode, 0, result.stderr)
                     report = json.loads(result.stdout)
                     self.assertEqual(set(report), REPORT_KEYS)

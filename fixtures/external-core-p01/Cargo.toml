@@ -1,0 +1,13 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "external-p01-demo"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+publish = false
+
+[dependencies]
+simumonde-core = { path = "../sdk/core", default-features = false }
+simumonde-medical = { path = "../sdk/medical", default-features = false }

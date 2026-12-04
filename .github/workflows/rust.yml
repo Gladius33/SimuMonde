@@ -108,6 +108,8 @@ jobs:
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py
+          "$py" scripts/verify-external-core-p01.py --revision "$(git rev-parse HEAD)" \
+            --cargo "$(rustup which cargo)" --rustc "$(rustup which rustc)"
           "$py" -m unittest discover -s scripts/tests -p test_package_native_core_sdk.py -v
           "$py" -m unittest discover -s scripts/tests -p test_install_native_core_scenario.py -v
           "$py" -m unittest discover -s scripts/tests -p test_smoke_installed_core.py -v

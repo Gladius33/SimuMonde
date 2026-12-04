@@ -98,6 +98,18 @@ impl ProgramWitness {
         {
             return Err(WitnessError::WrongProvider);
         }
+        self.check_input(info.provider, program)
+    }
+
+    /// Check the full submitted recipe without asserting a native installation.
+    pub fn check_input(
+        &self,
+        provider: &str,
+        program: ControlProgram<'_>,
+    ) -> Result<(), WitnessError> {
+        if self.provider != provider {
+            return Err(WitnessError::WrongProvider);
+        }
         if self.recipe != recipe(program) {
             return Err(WitnessError::WrongRecipe);
         }
@@ -323,13 +335,22 @@ impl ConditionedWitness {
         info: &NativeProbeInfo,
         request: crate::conditions::ConditionedProgram<'_>,
     ) -> Result<(), WitnessError> {
+        self.check_input(info.provider, request)?;
+        self.program.check_identity(info, request.program)
+    }
+
+    pub fn check_input(
+        &self,
+        provider: &str,
+        request: crate::conditions::ConditionedProgram<'_>,
+    ) -> Result<(), WitnessError> {
         if self.condition.kind != request.initial_condition.kind
             || self.condition.model_parameter.to_bits()
                 != request.initial_condition.model_parameter.to_bits()
         {
             return Err(WitnessError::WrongRecipe);
         }
-        self.program.check_identity(info, request.program)
+        self.program.check_input(provider, request.program)
     }
 
     pub fn suffix_after_checked_prefix<'a>(

@@ -61,3 +61,13 @@ les stocks, ni la population, ni les autres services. Un test local
 réouvre une vraie sauvegarde v3 de l’archive, exporte deux temps
 d’attente, puis constate que le prochain service sélectionne le même
 slot que le jeu historique.
+
+`run-script FILE` lit un scénario de frames explicites et ne publie
+qu’après leur acceptation complète. Le fichier fourni à stdin commence
+par `SM-LEGACY-GAME-QUEUE-SCRIPT-V1`. Une ligne `frame` contient
+temps, numéro de passage et jetons, suivie de zéro ou plusieurs lignes
+`candidate` contenant slot puis score fictif. Champs séparés par des
+tabulations ; 128 frames, 32 768 candidats et 768 Kio au total au
+maximum. Une frame invalide même en fin de script ne publie rien,
+ni fichier modifié ni résultats partiels. Les index de résultats sont
+relatifs au script, à partir de zéro, et non au checkpoint.

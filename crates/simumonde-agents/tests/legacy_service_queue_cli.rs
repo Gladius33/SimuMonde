@@ -228,3 +228,48 @@ fn explicit_queue_projection_preserves_ages_and_never_partially_creates() {
     assert!(next.contains("served\t0"));
     assert!(next.contains("waiting\t2\t0.25"));
 }
+
+const SCRIPT_HEADER: &str = "SM-LEGACY-GAME-QUEUE-SCRIPT-V1\n";
+
+#[test]
+fn legacy_service_cli_publishes_one_complete_script_or_leaves_bytes_unchanged() {
+    let scratch = Scratch::new();
+    let script_path = scratch.0.join("script.bin");
+    let single_path = scratch.0.join("single.bin");
+    for path in [&script_path, &single_path] {
+        ok(cli("init", path, &["4", "10", "0"], b""));
+    }
+    let before = fs::read(&script_path).unwrap();
+    let good = format!(
+        concat!(
+            "{header}frame\t10\t0\t0\ncandidate\t0\t40\ncandidate\t1\t40\n",
+            "frame\t11\t1\t1\ncandidate\t1\t40\n",
+        ),
+        header = SCRIPT_HEADER
+    );
+    let late_invalid = format!("{good}frame\t12\t2\t1\ncandidate\t1\t40\ncandidate\t1\t40\n");
+    let orphan = format!("{SCRIPT_HEADER}candidate\t0\t40\n");
+    let too_many = format!("{SCRIPT_HEADER}{}", "frame\t10\t0\t0\n".repeat(129));
+    for malformed in [late_invalid, orphan, too_many] {
+        let reply = cli("run-script", &script_path, &[], malformed.as_bytes());
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert_eq!(fs::read(&script_path).unwrap(), before);
+    }
+    let result = ok(cli("run-script", &script_path, &[], good.as_bytes()));
+    assert_eq!(
+        result.lines().collect::<Vec<_>>(),
+        [
+            "frame-result\t0\t0\t0\t0\t0\t0",
+            "frame-result\t1\t0\t1\t1\t1\t1",
+            "frame-served\t1\t1",
+            "scope\tlegacy-gameplay-service-queue",
+            "frontier\t11\t1\t4",
+        ]
+    );
+    advance(&single_path, 10.0, 0, "0\t40\n1\t40\n");
+    ok(cli("advance", &single_path, &["11", "1", "1"], b"1\t40\n"));
+    assert_eq!(
+        fs::read(&script_path).unwrap(),
+        fs::read(&single_path).unwrap()
+    );
+}

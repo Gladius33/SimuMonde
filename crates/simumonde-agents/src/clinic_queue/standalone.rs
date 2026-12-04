@@ -176,6 +176,18 @@ impl LegacyServiceSchedule {
         Ok((schedule, report))
     }
 
+    /// One external publication after the entire script succeeds. A
+    /// rejected frame leaves the committed bytes untouched.
+    pub fn advance_sequence_published(
+        path: &Path,
+        frames: &[LegacyServiceFrame],
+    ) -> Result<(Self, Vec<ClinicReport>), ServiceScheduleError> {
+        let mut schedule = Self::open(path)?;
+        let reports = schedule.advance_sequence(frames)?;
+        command_checkpoint::save(path, &schedule.encode()?, &CommandReceipts::default())?;
+        Ok((schedule, reports))
+    }
+
     fn encode(&self) -> Result<Vec<u8>, ServiceScheduleError> {
         let snapshot = self.snapshot()?;
         let mut bytes = Vec::with_capacity(HEADER_BYTES + ROW_BYTES * snapshot.waiting.len());

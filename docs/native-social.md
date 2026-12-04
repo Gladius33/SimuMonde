@@ -280,3 +280,12 @@ It never replaces a destination or accepts a reserved staging path.
 The copy can be advanced by a different process without changing the
 original. Run in a private, quiescent directory; this does not prove
 which file the original owner published or guarantee power-loss durability.
+
+`simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE` classifies
+those two files independently, without changing either. The stage must
+use the reserved stage name in the same directory; it is never evidence
+that the committed path should be replaced. The report distinguishes
+checksum/framing errors from an intact but incompatible household
+payload (including a native checkpoint carrying receipts from another
+owner). If the committed path is missing, even a valid stage is not
+automatically promoted.

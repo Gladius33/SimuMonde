@@ -55,3 +55,10 @@ Use exactly these features: a build with economy or physiology deliberately
 refuses to run. The packaging tools need Python 3 (3.12+ for verification).
 Identical binary and companion files produce byte-identical archives and
 checksums; only Linux x86_64 was verified here.
+
+The extracted executable also accepts `backup SOURCE UNUSED_COPY` and
+`recovery-verify PUBLISHED_FILE EXPLICIT_STAGE`. A backup keeps the exact
+bytes of a validated standalone checkpoint and never replaces an existing
+file. The read-only recovery report evaluates the specified paths
+separately; even a valid staged file never replaces a missing published
+file. Use these tools only in a private, quiescent directory.

@@ -1332,6 +1332,8 @@ jobs:
           if echo "$deps" | grep -q '^simumonde-legacy-needs '; then exit 1; fi
           cargo +1.100.1 build --locked --release -p simumonde-legacy-needs --no-default-features --bin simumonde-gameplay-needs --target-dir target/profile-gameplay-only
           python3 scripts/verify-native-gameplay-needs-bundle.py --bin-dir target/profile-gameplay-only/release --target x86_64-unknown-linux-gnu
+          cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features --features navigation,behavior,social --bin simumonde-social --target-dir target/profile-social-cli
+          python3 scripts/verify-native-social-bundle.py --bin-dir target/profile-social-cli/release --target x86_64-unknown-linux-gnu
       - name: Qualify native package installation, installed audit and uninstall plan
         if: matrix.os == 'ubuntu-latest'
         env:

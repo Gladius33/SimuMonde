@@ -128,8 +128,26 @@ def verify(args, root):
     require(report["meeting"] == {"bond": 75, "partner_goal_x": 100.0}
             and report["absent"]["bond"] == 74 and report["absent"]["partner_goal_x"] > 950,
             "early social meeting/absent decision did not differ")
-    return {"archive": archive.name, "sha256": sha,
-            "observations": len(observations), "tick_one": report}
+    original = root / "singleton committed"
+    clone = root / "singleton backup"
+    stage = root / ".simumonde-stage-17-1"
+    absent = root / "singleton missing"
+    run("init", original, "singleton")
+    saved = original.read_bytes()
+    require(run("backup", original, clone).splitlines() ==
+            ["scope\toutcome", "standalone-household-visit\tbacked-up"]
+            and clone.read_bytes() == saved, "validated backup differs from published bytes")
+    reject("backup", original, clone)
+    run("advance", clone, "1")
+    clone.rename(stage)
+    future = stage.read_bytes()
+    require(future != saved and json.loads(run("recovery-verify", absent, stage)) == {
+        "scope": "standalone-household-recovery", "committed": "missing",
+        "staging": "valid-household", "authority": "committed-path-only",
+    } and not absent.exists() and stage.read_bytes() == future and original.read_bytes() == saved,
+            "typed recovery promoted a stage or touched a source")
+    return {"archive": archive.name, "sha256": sha, "observations": len(observations),
+            "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True}
 
 
 def main():

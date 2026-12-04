@@ -79,6 +79,19 @@ impl MobilityWorld {
         independent_world(&state)
     }
 
+    /// Classify the exact committed file and one explicit orphan candidate
+    /// using the same profile rules as a standalone reopen. Even a usable
+    /// staging file is never treated as authority, promoted, or removed.
+    pub fn inspect_independent_household_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<command_checkpoint::TypedRecoveryInspection, HouseholdVisitFileError> {
+        command_checkpoint::inspect_validated_recovery(committed, staging, |record| {
+            without_receipts(record).and_then(independent_world).is_ok()
+        })
+        .map_err(HouseholdVisitFileError::Storage)
+    }
+
     /// Copy the exact CRC-checked published household checkpoint to a new
     /// path only after the standalone profile can reopen it. The caller
     /// identifies the committed file in a private, quiescent directory.

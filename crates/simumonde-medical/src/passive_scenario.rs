@@ -81,7 +81,7 @@ pub struct PassiveScenario {
 }
 
 #[derive(Clone, Copy)]
-struct ScriptedStep {
+pub(crate) struct ScriptedStep {
     event: ScenarioEvent,
     ms: u64,
     airway: f64,
@@ -90,7 +90,7 @@ struct ScriptedStep {
 }
 
 impl ScriptedStep {
-    fn input(self) -> Result<PassiveInput, PassiveScenarioError> {
+    pub(crate) fn input(self) -> Result<PassiveInput, PassiveScenarioError> {
         Ok(PassiveInput {
             duration: StepMs::from_millis(self.ms).ok_or(PassiveScenarioError::InvalidScript)?,
             airway: HeldAirwayPressure::from_cmh2o(self.airway)?,
@@ -104,7 +104,7 @@ impl ScriptedStep {
         })
     }
 
-    fn observe(self, result: CoupledPassiveStep) -> ScenarioObservation {
+    pub(crate) fn observe(self, result: CoupledPassiveStep) -> ScenarioObservation {
         ScenarioObservation {
             event: self.event,
             step_ms: self.ms,
@@ -116,8 +116,8 @@ impl ScriptedStep {
     }
 }
 
-/// Run the fixed script in one atomic batch and return only committed rows.
-pub fn passive_scenario() -> Result<PassiveScenario, PassiveScenarioError> {
+pub(crate) fn scenario_start_and_steps()
+-> Result<(CoupledPassive, [ScriptedStep; 3]), PassiveScenarioError> {
     let resistance = 1.0 / (2.0 * LN_2);
     let at_equilibrium = 8.0 * LN_2;
     let reservoir = ArterialReservoir::new(
@@ -128,10 +128,10 @@ pub fn passive_scenario() -> Result<PassiveScenario, PassiveScenarioError> {
     )?;
     let respiratory = PassiveCompartment::new(PassiveRc::new(resistance, 2.0)?, 8.0)?;
     let inventory = ExchangeStores::new(Nanomoles::new(12), Nanomoles::new(8));
-    let mut system = CoupledPassive::new(Some(reservoir), Some(respiratory), Some(inventory))
+    let system = CoupledPassive::new(Some(reservoir), Some(respiratory), Some(inventory))
         .map_err(PassiveScenarioError::Coupling)?;
 
-    let [a, b, c] = [
+    let steps = [
         ScriptedStep {
             event: ScenarioEvent::Equilibrium,
             ms: 500,
@@ -154,6 +154,12 @@ pub fn passive_scenario() -> Result<PassiveScenario, PassiveScenarioError> {
             transfer: -3,
         },
     ];
+    Ok((system, steps))
+}
+
+/// Run the fixed script in one atomic batch and return only committed rows.
+pub fn passive_scenario() -> Result<PassiveScenario, PassiveScenarioError> {
+    let (mut system, [a, b, c]) = scenario_start_and_steps()?;
     let frames = system
         .advance_batch(&[a.input()?, b.input()?, c.input()?])
         .map_err(PassiveScenarioError::Batch)?;
@@ -170,49 +176,58 @@ pub fn passive_scenario() -> Result<PassiveScenario, PassiveScenarioError> {
 
 impl fmt::Display for PassiveScenario {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(out, "schema={}", self.schema)?;
-        writeln!(out, "fixture=passive-scenario")?;
-        writeln!(out, "intended_use=fictional-simulation")?;
-        writeln!(out, "subject={}", self.subject)?;
+        fmt_scenario(out, self.schema, self.subject, &self.observations)
+    }
+}
+
+pub(crate) fn fmt_scenario(
+    out: &mut fmt::Formatter<'_>,
+    schema: u32,
+    subject: SyntheticSubjectId,
+    rows: &[ScenarioObservation],
+) -> fmt::Result {
+    writeln!(out, "schema={schema}")?;
+    writeln!(out, "fixture=passive-scenario")?;
+    writeln!(out, "intended_use=fictional-simulation")?;
+    writeln!(out, "subject={}", subject)?;
+    writeln!(
+        out,
+        concat!(
+            "event\tstep_ms\telapsed_ms\theld_airway_cmh2o\theld_inflow_ml_per_s\t",
+            "air_to_fluid_nmol\tair_nmol\tfluid_nmol\ttotal_nmol\t",
+            "excursion_l\talveolar_cmh2o\tdisplacement_l\tmean_air_flow_l_per_s\tfinal_air_flow_l_per_s\t",
+            "excess_storage_ml\tupstream_mmhg\toutflow_ml_per_s\tentered_ml\texited_ml"
+        )
+    )?;
+    for row in rows {
+        let frame = row.result;
+        let r = frame.respiratory;
+        let h = frame.hydraulic;
         writeln!(
             out,
-            concat!(
-                "event\tstep_ms\telapsed_ms\theld_airway_cmh2o\theld_inflow_ml_per_s\t",
-                "air_to_fluid_nmol\tair_nmol\tfluid_nmol\ttotal_nmol\t",
-                "excursion_l\talveolar_cmh2o\tdisplacement_l\tmean_air_flow_l_per_s\tfinal_air_flow_l_per_s\t",
-                "excess_storage_ml\tupstream_mmhg\toutflow_ml_per_s\tentered_ml\texited_ml"
-            )
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            row.event.label(),
+            row.step_ms,
+            frame.elapsed.as_millis(),
+            row.held_airway_cmh2o,
+            row.held_inflow_ml_per_s,
+            row.air_to_fluid_nmol,
+            frame.exchange.air().get(),
+            frame.exchange.fluid().get(),
+            frame.exchange.total_nanomoles(),
+            r.volume_excursion_l,
+            r.alveolar_pressure_cmh2o,
+            r.displacement_l,
+            r.average_flow_l_per_s,
+            r.final_flow_l_per_s,
+            h.end.excess_volume.get(),
+            h.end.upstream_pressure.get(),
+            h.end.outflow.get(),
+            h.entered.get(),
+            h.exited.get(),
         )?;
-        for row in self.observations {
-            let frame = row.result;
-            let r = frame.respiratory;
-            let h = frame.hydraulic;
-            writeln!(
-                out,
-                "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-                row.event.label(),
-                row.step_ms,
-                frame.elapsed.as_millis(),
-                row.held_airway_cmh2o,
-                row.held_inflow_ml_per_s,
-                row.air_to_fluid_nmol,
-                frame.exchange.air().get(),
-                frame.exchange.fluid().get(),
-                frame.exchange.total_nanomoles(),
-                r.volume_excursion_l,
-                r.alveolar_pressure_cmh2o,
-                r.displacement_l,
-                r.average_flow_l_per_s,
-                r.final_flow_l_per_s,
-                h.end.excess_volume.get(),
-                h.end.upstream_pressure.get(),
-                h.end.outflow.get(),
-                h.entered.get(),
-                h.exited.get(),
-            )?;
-        }
-        Ok(())
     }
+    Ok(())
 }
 
 #[cfg(test)]

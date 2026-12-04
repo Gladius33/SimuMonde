@@ -72,3 +72,26 @@ calculées avec leurs unités. Les étapes confrontent des entrées différentes
 des échanges prescrits ; elles n’infèrent ni réponse physiologique d’un
 patient ni conduite à tenir. Deux processus indépendants reproduisent la
 même trace sur un même hôte.
+
+### Sauvegarde et reprise du scénario fixe
+
+Depuis une construction locale du binaire, dans un répertoire dont le
+système de fichiers accepte les liens durs :
+
+```sh
+simumonde-medical passive-save 1 "./exemple état.bin"
+simumonde-medical passive-resume "./exemple état.bin"
+```
+
+Le choix `1` ou `2` désigne le nombre de pas terminés de la fixture.
+La sauvegarde refuse tout chemin préexistant. La reprise vérifie le contenu
+du fichier contre le préfixe exact de ce scénario, n’écrit pas dans le
+fichier et ne produit que les observations restantes. Cette procédure ne
+constitue ni un export de données patient, ni un protocole de durabilité
+sur coupure d’alimentation, ni une garantie de portabilité bit à bit
+entre hôtes ou bibliothèques flottantes distincts.
+
+La commande `passive-prefix "./exemple état.bin"` rejoue en lecture seule
+les observations déjà terminées. En réunissant ce préfixe et les lignes
+restantes de la reprise, sans répéter l’en-tête, on retrouve la trace
+continue exacte vérifiée entre processus indépendants sur un même hôte.

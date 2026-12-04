@@ -1,9 +1,61 @@
 use std::io::{self, Write};
+use std::path::Path;
 use std::process::ExitCode;
+
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
+    match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("passive-save") => {
+            let count = args.next();
+            let path = args.next();
+            let steps = match count.as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("1") => 1,
+                Some("2") => 2,
+                _ => return usage_error(),
+            };
+            let Some(path) = path.filter(|value| !value.is_empty()) else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            return match simumonde_medical::scenario_restart::write_scenario_checkpoint(
+                Path::new(&path),
+                steps,
+            ) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(error) => {
+                    eprintln!("unable to save fixed scenario: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some("passive-resume" | "passive-prefix") => {
+            let Some(path) = args.next().filter(|value| !value.is_empty()) else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let path = Path::new(&path);
+            let record = if command.as_deref() == Some(std::ffi::OsStr::new("passive-prefix")) {
+                simumonde_medical::scenario_restart::replay_scenario_prefix(path)
+            } else {
+                simumonde_medical::scenario_restart::resume_scenario(path)
+            };
+            return match record {
+                Ok(record) => emit(&record.to_string()),
+                Err(error) => {
+                    eprintln!("unable to inspect or resume fixed scenario: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        _ => {}
+    }
     if args.next().is_none() {
         match command.as_deref().and_then(std::ffi::OsStr::to_str) {
             Some("capabilities") => return emit(&simumonde_medical::capability_record()),
@@ -31,17 +83,17 @@ fn main() -> ExitCode {
                 };
             }
             Some("-h" | "--help") => {
-                println!(
-                    "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>"
-                );
+                println!("{USAGE}");
                 return ExitCode::SUCCESS;
             }
             _ => {}
         }
     }
-    eprintln!(
-        "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>"
-    );
+    usage_error()
+}
+
+fn usage_error() -> ExitCode {
+    eprintln!("{USAGE}");
     ExitCode::from(2)
 }
 

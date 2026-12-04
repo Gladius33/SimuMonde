@@ -227,6 +227,8 @@ pub mod authored_adjustment_audit;
 pub mod authored_adjustment_fixture;
 /// Exact versioned envelope for authored program checkpoints.
 pub mod authored_checkpoint;
+/// Check a fictional authored inert endpoint against an independent reference.
+pub mod authored_inert_reference_terminal;
 /// Exact integer subdivisions of a fictional held inert phase.
 /// Compare consecutive feasible grids for a fictional inert phase.
 pub mod authored_inert_refinement;

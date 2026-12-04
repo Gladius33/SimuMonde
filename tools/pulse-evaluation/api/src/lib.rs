@@ -592,6 +592,22 @@ impl Pulse440 {
         &self,
         profile: SyntheticProfile,
     ) -> Result<warm_session::WarmSession, SimulationError> {
+        self.open_warm_with(profile, None)
+    }
+
+    pub fn open_conditioned_warm_session(
+        &self,
+        profile: SyntheticProfile,
+        condition: conditions::InitialCondition,
+    ) -> Result<warm_session::WarmSession, SimulationError> {
+        self.open_warm_with(profile, Some(condition))
+    }
+
+    fn open_warm_with(
+        &self,
+        profile: SyntheticProfile,
+        condition: Option<conditions::InitialCondition>,
+    ) -> Result<warm_session::WarmSession, SimulationError> {
         validate(
             SimulationRequest {
                 profile,
@@ -603,15 +619,30 @@ impl Pulse440 {
             },
             self.capabilities(),
         )?;
+        if let Some(condition) = condition {
+            conditions::BaselineRequest {
+                profile,
+                condition: Some(condition),
+                duration_ms: 100,
+            }
+            .validate(self.capabilities())?;
+        }
         let info = self.inspect_native()?;
         let sex = match profile.sex_model {
             SexModel::Male => "male",
             SexModel::Female => "female",
         };
         let mut command = Command::new(&self.executable);
+        command.current_dir(&self.data_root);
+        if let Some(condition) = condition {
+            command
+                .arg("--warm-conditioned-session")
+                .arg(condition.kind.id())
+                .arg(condition.model_parameter.to_string());
+        } else {
+            command.arg("--warm-session");
+        }
         command
-            .current_dir(&self.data_root)
-            .arg("--warm-session")
             .arg(&self.data_root)
             .arg(sex)
             .arg(profile.age_years.to_string())
@@ -622,7 +653,7 @@ impl Pulse440 {
             .stderr(Stdio::null())
             .stdout(Stdio::piped())
             .env("LC_ALL", "C");
-        warm_session::WarmSession::open(&mut command, &info, RUN_TIMEOUT)
+        warm_session::WarmSession::open(&mut command, &info, condition, RUN_TIMEOUT)
     }
 
     pub fn run_warm(&self, plan: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {

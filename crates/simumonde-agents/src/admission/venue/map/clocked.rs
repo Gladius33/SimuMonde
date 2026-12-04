@@ -206,6 +206,12 @@ pub struct ClockedAdmissionStatus {
     pub map: AdmissionMap,
 }
 
+pub struct ClockedAdmissionPreview {
+    pub receipt: ClockedExtensionReceipt,
+    pub would_publish: bool,
+    pub status: ClockedAdmissionStatus,
+}
+
 /// A standalone admission checkpoint becomes a copy in this single
 /// authoritative clock+map publication. The original does not advance.
 pub struct ClockedAdmissionMap {
@@ -268,21 +274,29 @@ impl ClockedAdmissionMap {
     }
 
     pub fn status(&self) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
-        let clock = self.owner.clock_status()?;
-        let payload = self
+        typed_status(
+            self.owner.clock_status()?,
+            self.owner.get(SCHEMA),
+            self.owner.revision(),
+        )
+    }
+
+    /// Preview the resulting map and retained receipt, using the same
+    /// bound phase/configuration as submit, with no writes or reservation.
+    pub fn preview(
+        &self,
+        key: &str,
+        expected_revision: u64,
+        elapsed_ms: u32,
+        paused: bool,
+    ) -> Result<ClockedAdmissionPreview, ClockedAdmissionError> {
+        let preview = self
             .owner
-            .get(SCHEMA)
-            .ok_or(ClockedAdmissionError::Contract)?;
-        let state = PhaseState::decode(payload)?;
-        if !matches_clock(clock, &state) {
-            return Err(ClockedAdmissionError::Contract);
-        }
-        Ok(ClockedAdmissionStatus {
-            revision: self.owner.revision(),
-            ticks: state.tick,
-            ttl_seconds: state.ttl,
-            debt_ms: clock.counters.debt_ms,
-            map: state.map,
+            .preview(command(key, expected_revision, elapsed_ms, paused)?)?;
+        Ok(ClockedAdmissionPreview {
+            receipt: preview.receipt,
+            would_publish: preview.would_publish,
+            status: typed_status(preview.clock, preview.get(SCHEMA), preview.state_revision)?,
         })
     }
 
@@ -295,17 +309,46 @@ impl ClockedAdmissionMap {
         elapsed_ms: u32,
         paused: bool,
     ) -> Result<CommandOutcome<ClockedExtensionReceipt>, ClockedAdmissionError> {
-        if elapsed_ms > MAX_CLOCKED_ELAPSED_MS {
-            return Err(ClockedAdmissionError::Contract);
-        }
-        Ok(self.owner.submit(ClockedExtensionCommand {
-            key,
-            phase_id: CLOCKED_MAP_PHASE,
-            expected_revision,
-            elapsed_ms: f64::from(elapsed_ms),
-            paused,
-        })?)
+        Ok(self
+            .owner
+            .submit(command(key, expected_revision, elapsed_ms, paused)?)?)
     }
+}
+
+fn command(
+    key: &str,
+    expected_revision: u64,
+    elapsed_ms: u32,
+    paused: bool,
+) -> Result<ClockedExtensionCommand<'_>, ClockedAdmissionError> {
+    if elapsed_ms > MAX_CLOCKED_ELAPSED_MS {
+        return Err(ClockedAdmissionError::Contract);
+    }
+    Ok(ClockedExtensionCommand {
+        key,
+        phase_id: CLOCKED_MAP_PHASE,
+        expected_revision,
+        elapsed_ms: f64::from(elapsed_ms),
+        paused,
+    })
+}
+
+fn typed_status(
+    clock: SchedulerSnapshot,
+    payload: Option<&[u8]>,
+    revision: u64,
+) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
+    let state = PhaseState::decode(payload.ok_or(ClockedAdmissionError::Contract)?)?;
+    if !matches_clock(clock, &state) {
+        return Err(ClockedAdmissionError::Contract);
+    }
+    Ok(ClockedAdmissionStatus {
+        revision,
+        ticks: state.tick,
+        ttl_seconds: state.ttl,
+        debt_ms: clock.counters.debt_ms,
+        map: state.map,
+    })
 }
 
 fn matches_clock(clock: SchedulerSnapshot, state: &PhaseState) -> bool {

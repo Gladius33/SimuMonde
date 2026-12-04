@@ -34,7 +34,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -163,31 +163,56 @@ mod reduced {
                 }
                 world
             }
-            (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => {
-                let ticks = ticks
+            (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => advance(
+                Path::new(file),
+                ticks,
+                8.0,
+                selection.first().map(|id| id.as_os_str()),
+            )?,
+            (Some("advance-at-rate"), [file, ticks, rate, selection @ ..])
+                if selection.len() <= 1 =>
+            {
+                let rate = rate
                     .to_str()
-                    .and_then(|ticks| ticks.parse::<u16>().ok())
-                    .filter(|ticks| (1..=240).contains(ticks))
-                    .ok_or("TICKS must be an integer from 1 to 240")?;
-                let path = Path::new(file);
-                let mut world = open(path)?;
-                if world.household_visit_checkpoint().navigation.paused {
-                    return Err("Cannot advance a paused household checkpoint".into());
-                }
-                let slots =
-                    routine_slots(&world, selection.first().map(|value| value.as_os_str()))?;
-                for _ in 0..ticks {
-                    world
-                        .step_with_ordinary_social_routines(&slots, PARK, 0.5, 8.0)
-                        .map_err(fail)?;
-                }
-                world.save_household_visit_file(path).map_err(fail)?;
-                world
+                    .and_then(|value| value.parse::<f64>().ok())
+                    .filter(|value| (0.25..=8.0).contains(value))
+                    .ok_or("RATE must be a finite number from 0.25 to 8")?;
+                advance(
+                    Path::new(file),
+                    ticks,
+                    rate,
+                    selection.first().map(|id| id.as_os_str()),
+                )?
             }
             _ => return Err(HELP.into()),
         };
         print_status(&world);
         Ok(())
+    }
+
+    fn advance(
+        path: &Path,
+        ticks: &OsStr,
+        rate: f64,
+        selection: Option<&OsStr>,
+    ) -> Result<MobilityWorld, String> {
+        let ticks = ticks
+            .to_str()
+            .and_then(|tick| tick.parse::<u16>().ok())
+            .filter(|ticks| (1..=240).contains(ticks))
+            .ok_or("TICKS must be an integer from 1 to 240")?;
+        let mut world = open(path)?;
+        if world.household_visit_checkpoint().navigation.paused {
+            return Err("Cannot advance a paused household checkpoint".into());
+        }
+        let slots = routine_slots(&world, selection)?;
+        for _ in 0..ticks {
+            world
+                .step_with_ordinary_social_routines(&slots, PARK, 0.5, rate)
+                .map_err(fail)?;
+        }
+        world.save_household_visit_file(path).map_err(fail)?;
+        Ok(world)
     }
 
     fn initialize(world: &mut MobilityWorld, partner_x: f32) -> Result<(), String> {

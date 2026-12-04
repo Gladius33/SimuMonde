@@ -959,3 +959,50 @@ fn independent_social_checkpoint_reopens_many_households_and_canonicalizes_selec
         count
     );
 }
+
+fn advance_at_rate(file: &Path, ticks: &str, rate: &str, selection: Option<&str>) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("advance-at-rate")
+        .arg(file)
+        .args([ticks, rate])
+        .args(selection)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn explicit_social_rate_controls_the_clock_but_does_not_change_default_next_run() {
+    let temp = Scratch::new();
+    let before = temp.0.join("original.bin");
+    let explicit = temp.0.join("explicit.bin");
+    let control = temp.0.join("control.bin");
+    let base_status = ok(command("init", &before, Some("singleton")));
+    let origin = observed(&base_status)[0][1];
+    let saved = fs::read(&before).unwrap();
+    assert_eq!(
+        observed(&ok(advance_at_rate(&before, "1", "0.25", Some("3,1"))))[0][1],
+        origin + 1.5
+    );
+    assert_eq!(
+        observed(&ok(advance_at_rate(&before, "1", "1", None)))[0][1],
+        origin + 7.5
+    );
+    assert_eq!(
+        observed(&ok(command("advance", &before, Some("1"))))[0][1],
+        origin + 55.5
+    );
+
+    fs::write(&explicit, &saved).unwrap();
+    fs::write(&control, &saved).unwrap();
+    assert_eq!(
+        ok(advance_at_rate(&explicit, "3", "8", None)),
+        ok(command("advance", &control, Some("3")))
+    );
+    assert_eq!(fs::read(&explicit).unwrap(), fs::read(&control).unwrap());
+    let last = fs::read(&explicit).unwrap();
+    for invalid in ["NaN", "inf", "0", "0.24", "8.001", "-1", ""] {
+        let refused = advance_at_rate(&explicit, "1", invalid, None);
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+        assert_eq!(fs::read(&explicit).unwrap(), last);
+    }
+}

@@ -146,8 +146,23 @@ def verify(args, root):
         "staging": "valid-household", "authority": "committed-path-only",
     } and not absent.exists() and stage.read_bytes() == future and original.read_bytes() == saved,
             "typed recovery promoted a stage or touched a source")
+    speed_trial = root / "singleton clock trial"
+    run("backup", original, speed_trial)
+
+    def visit_clock(result):
+        rows = list(csv.DictReader(result.splitlines(), delimiter="\t"))
+        require(len(rows) == 3, "rate trial lost an independent resident")
+        return float(rows[0]["time"])
+
+    initial_time = visit_clock(run("status", speed_trial))
+    explicit_time = visit_clock(run("advance-at-rate", speed_trial, "1", "1"))
+    default_time = visit_clock(run("advance", speed_trial, "1"))
+    require(explicit_time - initial_time == 6 and default_time - explicit_time == 48
+            and original.read_bytes() == saved,
+            "extracted explicit rate does not match the neutral clock or leaks into the default")
     return {"archive": archive.name, "sha256": sha, "observations": len(observations),
-            "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True}
+            "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True,
+            "explicit_rate_one_then_default_seconds": [6, 48]}
 
 
 def main():

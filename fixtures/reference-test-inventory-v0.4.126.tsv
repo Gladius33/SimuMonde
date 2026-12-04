@@ -152,12 +152,12 @@ id	status	evidence	title
 151	unassessed	-	sauvegarde v3 : route, salaires et registre sont persistants
 152	unassessed	-	migration depuis l’ancien format v2, et rejet d’itinéraires invalides
 153	unassessed	-	déterminisme du routage et des salaires au fil de 1000 ticks
-154	unassessed	-	stationary observations track unchanged position and reset on progress
-155	unassessed	-	unreachable and arrived agents are excluded from stationary travel observation
-156	unassessed	-	fine sampling counts only observed spans, not time until disappearance
-157	unassessed	-	unchanged samples distinguish no update from at least one update
+154	partial	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_cases_154_to_157_match_neutral_travel_observer;docs/native-historical-navigation-kit.md	stationary observations track unchanged position and reset on progress
+155	partial	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_cases_154_to_157_match_neutral_travel_observer;docs/native-historical-navigation-kit.md	unreachable and arrived agents are excluded from stationary travel observation
+156	partial	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_cases_154_to_157_match_neutral_travel_observer;docs/native-historical-navigation-kit.md	fine sampling counts only observed spans, not time until disappearance
+157	partial	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_cases_154_to_157_match_neutral_travel_observer;docs/native-historical-navigation-kit.md	unchanged samples distinguish no update from at least one update
 158	unassessed	-	full building rejects entry but allows exit and subsequent entry
-159	unassessed	-	occupancy reconstructed from v3 and report does not mutate save
+159	verified	scripts/tests/test_migrate_pinned_legacy_navigation.py#test_archived_case_159_rebuilds_every_building_load_without_checkpoint_write;docs/native-historical-navigation-kit.md	occupancy reconstructed from v3 and report does not mutate save
 160	unassessed	-	world movement refuses entry into saturated building
 161	partial	crates/simumonde-agents/tests/reference_spatial.rs#rectangle_and_incremental_index;crates/simumonde-agents/tests/reference_spatial_candidates.rs#historical_rectangle_candidates_preserve_order	allocation-free rectangle count matches exact candidates including boundaries and clamped cells
 162	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_rebuild_and_incidental_queues	incremental occupancy matches full reconstruction across overlapping rectangles

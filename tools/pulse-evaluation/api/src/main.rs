@@ -3,7 +3,7 @@ use simumonde_pulse_api_probe::{
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
     conditions::{BaselineRequest, ConditionKind, InitialCondition},
     program::{ControlChange, ControlProgram},
-    scenario::{MAX_SCENARIO_BYTES, Scenario},
+    scenario::{ConditionScenario, MAX_SCENARIO_BYTES, Scenario},
     series::SampleGrid,
     signals::{Signal, SignalSelection},
     witness::{MAX_WITNESS_BYTES, ProgramWitness},
@@ -338,6 +338,38 @@ fn validate_scenario(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn run_condition_baseline(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: BaselineRequest,
+) -> Result<(), String> {
+    let provider = configure(biogears, binary, root)?;
+    request
+        .validate(provider.capabilities())
+        .map_err(|e| format!("{e:?}"))?;
+    let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .condition_baseline(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let (id, model_parameter) = request
+        .condition
+        .map_or(("none", 0.0), |c| (c.kind.id(), c.model_parameter));
+    println!(
+        "simumonde-synthetic-condition-baseline-v1\t{}\t{}\t{}\t{id}\t{model_parameter}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
+        info.provider,
+        info.version,
+        info.revision,
+        trace.before.seconds,
+        trace.before.modeled_hemoglobin_mass_g,
+        trace.before.hematocrit_fraction,
+        trace.after.seconds,
+        trace.after.modeled_hemoglobin_mass_g,
+        trace.after.hematocrit_fraction
+    );
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(53).collect();
     if let [mode, provider @ ..] = a.as_slice()
@@ -384,8 +416,35 @@ fn main() -> Result<(), String> {
     {
         return program_witness(args, mode);
     }
+    if let [mode, path, provider] = a.as_slice()
+        && mode == "validate-condition-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let document = ConditionScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let caps = match provider.as_str() {
+            "pulse-4.4.0" => Pulse440::declared_capabilities(),
+            "biogears-8.2.0" => BioGears820::declared_capabilities(),
+            _ => return Err("unavailable provider capability contract".into()),
+        };
+        document
+            .request()
+            .validate(caps)
+            .map_err(|e| format!("{e:?}"))?;
+        println!(
+            "simumonde-condition-scenario-check-v1\t{}\tcontract-only\tnative-installation-unchecked\tnot-executed",
+            caps.provider
+        );
+        return Ok(());
+    }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [mode, binary, root, path] = a
+        && mode == "run-condition-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let document = ConditionScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        return run_condition_baseline(biogears, binary, root, document.request());
+    }
     if let [mode, binary, root, path] = a
         && mode == "run-scenario"
     {
@@ -483,27 +542,7 @@ fn main() -> Result<(), String> {
             condition,
             duration_ms: duration.parse().map_err(|_| "invalid duration")?,
         };
-        let provider = configure(biogears, binary, root)?;
-        request
-            .validate(provider.capabilities())
-            .map_err(|e| format!("{e:?}"))?;
-        let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
-        let trace = provider
-            .condition_baseline(request)
-            .map_err(|e| format!("{e:?}"))?;
-        println!(
-            "simumonde-synthetic-condition-baseline-v1\t{}\t{}\t{}\t{id}\t{model_parameter}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
-            info.provider,
-            info.version,
-            info.revision,
-            trace.before.seconds,
-            trace.before.modeled_hemoglobin_mass_g,
-            trace.before.hematocrit_fraction,
-            trace.after.seconds,
-            trace.after.modeled_hemoglobin_mass_g,
-            trace.after.hematocrit_fraction
-        );
-        return Ok(());
+        return run_condition_baseline(biogears, binary, root, request);
     }
     if let [mode, binary, root] = a
         && mode == "probe-info"

@@ -295,3 +295,21 @@ ni un traitement. Il n’existe aucun diagnostic automatique.
 `verify-condition-baseline.py PULSE_PROBE PULSE_DATA RUST_PROBE`
 compare les deux appels au fournisseur (témoin et condition initiale),
 l’accord natif/Rust et le refus préalable d’une condition inconnue.
+
+### Fournir une condition initiale par fichier
+
+`run-condition-scenario BINAIRE_NATIF DOSSIER_LOCAL REQUETE.tsv`
+utilise le même contrat que `condition-baseline`. Le profil,
+la condition et le réglage sont fournis, jamais inférés ; aucun
+chemin ni exécutable ne peut apparaître dans le document :
+
+~~~text
+simumonde-synthetic-condition-scenario-v1
+profile	female	39	1.66	63
+condition	chronic-anemia	0.15
+baseline	10000
+~~~
+
+`validate-condition-scenario REQUETE.tsv pulse-4.4.0` vérifie le
+contrat statique sans démarrer de moteur ni attester son installation.
+Ce format ne modélise ni progression pathologique ni traitement.

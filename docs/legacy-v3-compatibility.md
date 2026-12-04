@@ -582,3 +582,23 @@ validation on Linux, Windows and macOS; the pinned-archive comparison
 ran separately on Linux with the private reference. This covers the
 assertions of case 250, not general v0.1 input, the rest of the historical
 World state, or an approval to change the V1 criteria.
+
+## Audit a frozen historical journal without importing state
+
+```sh
+python3 scripts/import-legacy-economy.py checkpoint.json \
+  --audit-legacy-journal --legacy-journal checkpoint.json.journal \
+  --expect-materialized retained-copy.json
+```
+
+This read-only operator path uses the bounded decoder on a stable frozen
+base and its explicitly named journal. It outputs only verification
+metadata, not a savestate, hashes, paths or values. The last argument is
+optional and, when provided, demands byte-for-byte equality with a supplied
+separate result file. It cannot certify provenance or native importability.
+A pending compaction intent still requires the separate explicit evidence
+options and the archived shared lease; the audit does not repair or resume
+a historical engine. A private archived test kills an actual v0.4.126
+writer just after journal sync before compaction and confirms the frozen
+pair reproduces the expected bytes without changing either file. This is
+not automatic startup recovery or power-loss durability.

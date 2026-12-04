@@ -1,0 +1,69 @@
+"""A frozen standalone journal has continuity metadata but no replay authority."""
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "import-legacy-economy.py"
+
+
+def record(seq, previous="a", checksum="b"):
+    # Deliberately fake digests: the standalone observer must not claim
+    # cryptographic verification or treat its baseline label as a saved base.
+    return {"seq": seq, "prev": previous * 64, "hash": checksum * 64,
+            "delta": {"private-marker": 831174}}
+
+
+def encode(*rows):
+    return "".join(json.dumps(row) + "\n" for row in rows).encode("ascii")
+
+
+class JournalFragment(unittest.TestCase):
+    def classify(self, raw):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "frozen.journal"
+            path.write_bytes(raw)
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(path), "--classify-legacy-source"],
+                capture_output=True, timeout=15, check=False,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(result.stderr)
+            for hidden in (b"private-marker", b"831174", b"a" * 64, b"b" * 64):
+                self.assertNotIn(hidden, result.stdout)
+            self.assertEqual(path.read_bytes(), raw)
+            return json.loads(result.stdout)
+
+    def test_empty_start_and_suffix_are_not_bases(self):
+        for raw, count, coverage in (
+            (b"", 0, "empty"),
+            (encode(record(1), record(2, "b", "c")), 2, "starts-at-one"),
+            (encode(record(2**53 - 2), record(2**53 - 1, "b", "c")), 2, "retained-suffix"),
+        ):
+            with self.subTest(coverage=coverage):
+                report = self.classify(raw)
+                self.assertEqual(report["disposition"], "requires_base_and_verified_replay")
+                self.assertEqual(report["records"], count)
+                self.assertEqual(report["coverage"], coverage)
+                self.assertIn("no base or record digests verified", report["reason"])
+
+    def test_invalid_late_rows_do_not_emit_partial_coverage(self):
+        for raw, reason in (
+            (encode(record(3), record(3, "b")), "noncontiguous"),
+            (encode(record(3), record(5, "b")), "noncontiguous"),
+            (encode(record(3), record(4, "c")), "adjacent predecessor mismatch"),
+            (encode(record(3), record(True, "b")), "safe integer"),
+            (encode(record(3), record(4.0, "b")), "safe integer"),
+            (encode(record(2**53 - 1), record(2**53, "b")), "safe integer"),
+            (encode(record(3)) + b"{}\n", "invalid record envelope"),
+            (encode(record(3)) + b'{"unfinished":', "incomplete line"),
+        ):
+            with self.subTest(reason=reason):
+                report = self.classify(raw)
+                self.assertEqual(report["disposition"], "refused")
+                self.assertIn(reason, report["reason"])
+                self.assertNotIn("records", report)
+                self.assertNotIn("coverage", report)

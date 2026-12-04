@@ -325,6 +325,38 @@ def observed_compaction_marker(info):
     return marker
 
 
+def observed_journal_fragment(raw):
+    """Observe adjacent record links only; do not hash, replay or trust a base."""
+    if raw and not raw.endswith(b"\n"):
+        raise LegacySourceClassificationError("journal fragment has an incomplete line")
+    count = raw.count(b"\n")
+    if count > MAX_JOURNAL_RECORDS:
+        raise LegacySourceClassificationError("journal fragment exceeds the bounded record limit")
+    coverage = "empty"
+    prior = None
+    for line in raw.split(b"\n")[:-1]:
+        item = parse_save(line)
+        if (set(item) != {"seq", "prev", "delta", "hash"}
+                or not digest(item["prev"]) or not digest(item["hash"])
+                or not isinstance(item["delta"], dict)):
+            raise LegacySourceClassificationError("journal fragment has an invalid record envelope")
+        seq = item["seq"]
+        # The historical producer stores sequence as a JS Number. Reject
+        # booleans, floats and outside its exact integer range.
+        if type(seq) is not int or not 1 <= seq <= 2**53 - 1:
+            raise LegacySourceClassificationError("journal fragment sequence is not a positive safe integer")
+        if prior is None:
+            coverage = "starts-at-one" if seq == 1 else "retained-suffix"
+        else:
+            prior_seq, prior_hash = prior
+            if seq != prior_seq + 1:
+                raise LegacySourceClassificationError("journal fragment has noncontiguous record sequence")
+            if item["prev"] != prior_hash:
+                raise LegacySourceClassificationError("journal fragment has an adjacent predecessor mismatch")
+        prior = (seq, item["hash"])
+    return count, coverage
+
+
 def classify_historical(source, browser_slot_value=False):
     """Classify an envelope only. Do not execute it, replay records or migrate state."""
     report = {"schema": "simumonde-legacy-source-classification-v1",
@@ -355,20 +387,10 @@ def classify_historical(source, browser_slot_value=False):
             result("legacy_unpublished_stage", "not_a_published_save",
                    "staged names are never promoted by the classifier")
         elif source.name.endswith(".journal"):
-            if raw and not raw.endswith(b"\n"):
-                raise LegacySourceClassificationError("journal fragment has an incomplete line")
-            count = raw.count(b"\n")
-            if count > MAX_JOURNAL_RECORDS:
-                raise LegacySourceClassificationError("journal fragment exceeds the bounded record limit")
-            for line in raw.split(b"\n")[:-1]:
-                item = parse_save(line)
-                if (set(item) != {"seq", "prev", "delta", "hash"}
-                        or type(item["seq"]) is not int or item["seq"] < 1
-                        or not digest(item["prev"]) or not digest(item["hash"])
-                        or not isinstance(item["delta"], dict)):
-                    raise LegacySourceClassificationError("journal fragment has an invalid record envelope")
+            count, coverage = observed_journal_fragment(raw)
             result("legacy_journal_fragment", "requires_base_and_verified_replay",
-                   "record shape is not chain verification; a journal alone is not a save", records=count)
+                   "only internal sequence and adjacent digest labels checked; no base or record digests verified",
+                   records=count, coverage=coverage)
         elif raw[:8] in (b"SMCMIT01", b"SMCMIT02"):
             result("native_command_checkpoint", "use_native_owner",
                    "magic only; the native owning CLI must check payload, version and integrity",
@@ -1100,6 +1122,47 @@ def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=N
     return code
 
 
+def audit_legacy_journal(source, journal, compaction=None, predecessor=None, expected=None):
+    """Report one frozen historical verification with no native import or writes."""
+    report = {
+        "schema": "simumonde-legacy-journal-audit-v1",
+        "scope": "v0.4.126-frozen-journal",
+        "status": "refused",
+        "native_compatibility": "not-assessed",
+        "publishes_state": False,
+    }
+    code = 2
+    stage = "capture_and_replay"
+    try:
+        # Keep the existing capture/compaction authority and bounds. The
+        # replayed World is deliberately kept in memory and never emitted.
+        data, records = historical_source(source, journal, compaction, predecessor)
+        stage = "result_shape"
+        document = parse_save(data)
+        if type(document.get("v")) is not int or document["v"] != 3 or records is None:
+            raise LegacyJournalError("verified replay did not provide a supported v3 envelope")
+        receipt_count = known_world_shape(document, 3)
+        if expected is not None:
+            stage = "expected_bytes"
+            snapshot, identity = regular_input(expected, "expected materialized checkpoint")
+            if file_identity(expected.lstat()) != identity or snapshot != data:
+                raise LegacyJournalError("expected materialized checkpoint does not match replayed bytes")
+        mode = "verified_frozen_pair"
+        if compaction is not None:
+            mode = "verified_published_successor" if predecessor is not None else "verified_predecessor_materialization"
+        report.update(status="verified", evidence=mode, records=records,
+                      retained_receipt_count=receipt_count, expected_bytes_matched=expected is not None)
+        code = 0
+    except (OSError, subprocess.TimeoutExpired):
+        report.update(status="unavailable", reason=stage)
+    except (ValueError, KeyError, TypeError, RecursionError, struct.error):
+        # Error text from Node, parser, and path exceptions is intentionally
+        # not returned; diagnostics do not disclose input values or names.
+        report.update(reason=stage)
+    print(json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(",", ":")))
+    return code
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Read a v3 JSON save and print its validated Rust economy projection; "
@@ -1112,6 +1175,10 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--classify-legacy-source", action="store_true",
                        help="classify a historical file and its local recovery disposition without replay")
+    modes.add_argument("--audit-legacy-journal", action="store_true",
+                       help="verify a frozen historical journal in memory; report metadata without native import")
+    parser.add_argument("--expect-materialized", type=Path, metavar="COPIED_RESULT",
+                        help="require its exact bytes to match replay in --audit-legacy-journal")
     parser.add_argument("--browser-slot-value", action="store_true",
                         help="declare that the selected file is the raw historical browser slot value")
     modes.add_argument("--seed-paired-production", type=Path, metavar="NEW",
@@ -1157,6 +1224,19 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
+    if options.audit_legacy_journal:
+        if (options.engine is not None or options.legacy_journal is None or options.browser_slot_value
+                or options.known_layout is not None or options.fresh_local_counters
+                or options.require_closed_outlet is not None or options.clinic is not None
+                or options.close_slot or any(value is not None for value in advance_options)):
+            parser.error("--audit-legacy-journal requires an explicit journal and no native options")
+        if options.legacy_compaction_predecessor is not None and options.legacy_compaction_intent is None:
+            parser.error("--legacy-compaction-predecessor requires --legacy-compaction-intent")
+        return audit_legacy_journal(options.save, options.legacy_journal,
+                                    options.legacy_compaction_intent, options.legacy_compaction_predecessor,
+                                    options.expect_materialized)
+    if options.expect_materialized is not None:
+        parser.error("--expect-materialized requires --audit-legacy-journal")
     if options.classify_legacy_source:
         if (options.engine is not None or options.legacy_journal is not None
                 or options.legacy_compaction_intent is not None

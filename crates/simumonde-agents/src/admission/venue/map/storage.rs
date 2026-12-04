@@ -46,6 +46,24 @@ impl AdmissionMap {
         )?)
     }
 
+    /// Back up the exact typed-validated publication to an unused path.
+    /// No state is re-encoded and the source is never advanced.
+    pub fn backup(source: &Path, destination: &Path) -> Result<(), VenueFileError> {
+        command_checkpoint::backup_validated(source, destination, |record| {
+            validated(record).map(|_| ())
+        })
+    }
+
+    /// Check two ordinary published maps in a private, quiescent
+    /// directory and compare their exact verified file bytes.
+    pub fn exact_publications_match(left: &Path, right: &Path) -> Result<bool, VenueFileError> {
+        let (left, left_record) = command_checkpoint::read_published_v2(left)?;
+        validated(&left_record)?;
+        let (right, right_record) = command_checkpoint::read_published_v2(right)?;
+        validated(&right_record)?;
+        Ok(left == right)
+    }
+
     /// The caller serializes operators in a private local directory. A
     /// valid staged update replaces one atomically published map, not a
     /// sequence of separate single-place files.

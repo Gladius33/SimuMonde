@@ -8,27 +8,33 @@ fn value(raw: &str) -> Result<f64, String> {
     raw.parse().map_err(|_| "invalid numeric input".into())
 }
 
-fn row(actual: Trace) -> String {
+fn row(provider: &str, actual: Trace) -> String {
     let p = actual.before;
     let q = actual.after;
-    let resume = actual.restart_check;
-    let verdict = if resume.within_probe_tolerance {
-        "replay-within-probe-tolerance"
-    } else {
-        "replay-drift-observed"
-    };
+    let restart = actual.restart_check.map_or_else(
+        || "replay-not-tested\t-\t-\t-".to_string(),
+        |r| {
+            let verdict = if r.within_probe_tolerance {
+                "replay-within-probe-tolerance"
+            } else {
+                "replay-drift-observed"
+            };
+            format!(
+                "{verdict}\t{:.17e}\t{:.17e}\t{:.17e}",
+                r.absolute_clock_delta_seconds,
+                r.absolute_heart_rate_delta_per_min,
+                r.absolute_breath_rate_delta_per_min
+            )
+        },
+    );
     format!(
-        "pulse-4.4.0\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{}\t{:.17e}\t{:.17e}\t{:.17e}",
+        "{provider}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{restart}",
         p.simulation_seconds,
         p.heart_rate_per_min,
         p.breaths_per_min,
         q.simulation_seconds,
         q.heart_rate_per_min,
         q.breaths_per_min,
-        verdict,
-        resume.absolute_clock_delta_seconds,
-        resume.absolute_heart_rate_delta_per_min,
-        resume.absolute_breath_rate_delta_per_min,
     )
 }
 
@@ -136,7 +142,7 @@ fn main() -> Result<(), String> {
                 "{}\t{}\t{}",
                 alt.action.id,
                 alt.action.normalized_level,
-                row(alt.trace)
+                row(provider.capabilities().provider, alt.trace)
             );
         }
         return Ok(());
@@ -169,6 +175,6 @@ fn main() -> Result<(), String> {
             .map_err(|_| "invalid duration".to_string())?,
     };
     let actual = provider.simulate(request).map_err(|e| format!("{e:?}"))?;
-    println!("{}", row(actual));
+    println!("{}", row(provider.capabilities().provider, actual));
     Ok(())
 }

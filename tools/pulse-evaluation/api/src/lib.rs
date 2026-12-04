@@ -3,7 +3,10 @@ use std::{
     io::Read,
     path::{Path, PathBuf},
     process::{Command, Stdio},
-    sync::mpsc,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        mpsc,
+    },
     thread,
     time::{Duration, Instant},
 };
@@ -46,7 +49,7 @@ pub struct Observation {
 pub struct Trace {
     pub before: Observation,
     pub after: Observation,
-    pub restart_check: RestartCheck,
+    pub restart_check: Option<RestartCheck>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -314,6 +317,137 @@ impl SimulationProvider for Pulse440 {
     }
 }
 
+static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
+    provider: "biogears-8.2.0",
+    profile: PULSE_CAPABILITIES.profile,
+    duration_ms: [100, 10_000],
+    actions: &[
+        ActionCapability {
+            id: "none",
+            normalized_level: [0.0, 0.0],
+        },
+        ActionCapability {
+            id: "exercise",
+            normalized_level: [0.0, 0.3],
+        },
+    ],
+};
+
+pub struct BioGears820 {
+    executable: PathBuf,
+    work_root: PathBuf,
+}
+
+impl BioGears820 {
+    pub fn declared_capabilities() -> &'static ProviderCapabilities {
+        &BIOGEARS_CAPABILITIES
+    }
+
+    /// The caller sets both operator-owned paths; neither is patient input.
+    pub fn from_local_install(
+        executable: &Path,
+        work_root: &Path,
+    ) -> Result<Self, SimulationError> {
+        let missing = |_| SimulationError::ProviderUnavailable;
+        let executable = executable.canonicalize().map_err(missing)?;
+        let work_root = work_root.canonicalize().map_err(missing)?;
+        if !executable.is_file() || !work_root.is_dir() {
+            return Err(SimulationError::ProviderUnavailable);
+        }
+        Ok(Self {
+            executable,
+            work_root,
+        })
+    }
+}
+
+struct ProbeWorkDir(PathBuf);
+
+impl ProbeWorkDir {
+    fn new(root: &Path) -> Result<Self, SimulationError> {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        for _ in 0..64 {
+            let path = root.join(format!(
+                "simu-biogears-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            let mut builder = std::fs::DirBuilder::new();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::DirBuilderExt;
+                builder.mode(0o700);
+            }
+            match builder.create(&path) {
+                Ok(()) => return Ok(Self(path)),
+                Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(_) => return Err(SimulationError::ProviderUnavailable),
+            }
+        }
+        Err(SimulationError::ProviderUnavailable)
+    }
+}
+
+impl Drop for ProbeWorkDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+impl SimulationProvider for BioGears820 {
+    fn capabilities(&self) -> &'static ProviderCapabilities {
+        Self::declared_capabilities()
+    }
+
+    fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+        validate(request, self.capabilities())?;
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let p = request.profile;
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&work.0)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(request.action.id)
+            .arg(request.action.normalized_level.to_string())
+            .arg((f64::from(request.duration_ms) / 1000.0).to_string())
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let raw = run_bounded(command, RUN_TIMEOUT)?;
+        decode_biogears(&raw)
+    }
+}
+
+fn decode_biogears(bytes: &[u8]) -> Result<Trace, SimulationError> {
+    use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
+    let text = std::str::from_utf8(bytes).map_err(|_| InvalidProviderOutput)?;
+    let fields = text
+        .strip_suffix('\n')
+        .ok_or(InvalidProviderOutput)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    if fields.len() != 9 {
+        return Err(InvalidProviderOutput);
+    }
+    if fields[..3] != ["biogears-candidate-v1", "8.2.0+1", "4195c28b"] {
+        return Err(UnexpectedProvider);
+    }
+    let [before, after] = decode_observations(&fields[3..])?;
+    Ok(Trace {
+        before,
+        after,
+        restart_check: None,
+    })
+}
+
 fn run_bounded(mut command: Command, limit: Duration) -> Result<Vec<u8>, SimulationError> {
     let mut child = command
         .spawn()
@@ -417,7 +551,46 @@ fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
         "replay-drift-observed" => false,
         _ => return Err(InvalidProviderOutput),
     };
-    let floats = fields[3..9]
+    let [before, after] = decode_observations(&fields[3..9])?;
+    let delta = fields[10..13]
+        .iter()
+        .map(|value| {
+            let v = value.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
+            if !v.is_finite() || v < 0.0 {
+                return Err(InvalidProviderOutput);
+            }
+            Ok(v)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let declared = delta
+        .iter()
+        .zip([
+            after.simulation_seconds,
+            after.heart_rate_per_min,
+            after.breaths_per_min,
+        ])
+        .all(|(d, final_value)| *d <= 1e-9 * final_value.abs().max(1.0));
+    if delta[0] > 1e-8 || within != declared {
+        return Err(InvalidProviderOutput);
+    }
+    Ok(Trace {
+        before,
+        after,
+        restart_check: Some(RestartCheck {
+            within_probe_tolerance: within,
+            absolute_clock_delta_seconds: delta[0],
+            absolute_heart_rate_delta_per_min: delta[1],
+            absolute_breath_rate_delta_per_min: delta[2],
+        }),
+    })
+}
+
+fn decode_observations(fields: &[&str]) -> Result<[Observation; 2], SimulationError> {
+    use SimulationError::InvalidProviderOutput;
+    if fields.len() != 6 {
+        return Err(InvalidProviderOutput);
+    }
+    let floats = fields
         .iter()
         .map(|x| {
             let v = x.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
@@ -441,33 +614,7 @@ fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
         heart_rate_per_min: floats[i + 1],
         breaths_per_min: floats[i + 2],
     };
-    let delta = fields[10..13]
-        .iter()
-        .map(|value| {
-            let v = value.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
-            if !v.is_finite() || v < 0.0 {
-                return Err(InvalidProviderOutput);
-            }
-            Ok(v)
-        })
-        .collect::<Result<Vec<_>, _>>()?;
-    let declared = delta
-        .iter()
-        .zip(&floats[3..6])
-        .all(|(d, final_value)| *d <= 1e-9 * final_value.abs().max(1.0));
-    if delta[0] > 1e-8 || within != declared {
-        return Err(InvalidProviderOutput);
-    }
-    Ok(Trace {
-        before: observation(0),
-        after: observation(3),
-        restart_check: RestartCheck {
-            within_probe_tolerance: within,
-            absolute_clock_delta_seconds: delta[0],
-            absolute_heart_rate_delta_per_min: delta[1],
-            absolute_breath_rate_delta_per_min: delta[2],
-        },
-    })
+    Ok([observation(0), observation(3)])
 }
 
 #[cfg(test)]
@@ -574,12 +721,12 @@ mod tests {
                         simulation_seconds: f64::from(request.duration_ms) / 1000.0,
                         ..base
                     },
-                    restart_check: RestartCheck {
+                    restart_check: Some(RestartCheck {
                         within_probe_tolerance: true,
                         absolute_clock_delta_seconds: 0.0,
                         absolute_heart_rate_delta_per_min: 0.0,
                         absolute_breath_rate_delta_per_min: 0.0,
-                    },
+                    }),
                 })
             }
         }
@@ -633,6 +780,21 @@ mod tests {
             ProviderCatalog::new(&[&a, &a]),
             Err(SimulationError::DuplicateProvider)
         ));
+    }
+
+    #[test]
+    fn biogears_never_fabricates_restart_or_accepts_a_wrong_protocol() {
+        let raw = b"biogears-candidate-v1\t8.2.0+1\t4195c28b\t0\t67\t14\t1\t68\t15\n";
+        let result = decode_biogears(raw).unwrap();
+        assert_eq!(result.after.breaths_per_min, 15.0);
+        assert!(result.restart_check.is_none());
+        assert!(matches!(
+            decode_biogears(b"biogears-candidate-v1\t8.2.1\t4195c28b\t0\t67\t14\t1\t68\t15\n"),
+            Err(SimulationError::UnexpectedProvider)
+        ));
+        assert!(decode_biogears(b"biogears-candidate-v1\t8.2.0+1\t4195c28b\t0\t67\t14\t1\tNaN\t15\n").is_err());
+        assert!(decode(raw).is_err());
+        assert_eq!(BIOGEARS_CAPABILITIES.actions.len(), 2);
     }
 
     #[test]
@@ -705,7 +867,7 @@ mod tests {
         let raw = b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\t0\t0\t0\n";
         assert_eq!(decode(raw).unwrap().after.simulation_seconds, 1.0);
         let drift=b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-drift-observed\t0\t0.000004\t0\n";
-        let probe = decode(drift).unwrap().restart_check;
+        let probe = decode(drift).unwrap().restart_check.unwrap();
         assert!(!probe.within_probe_tolerance);
         assert_eq!(probe.absolute_heart_rate_delta_per_min, 0.000004);
 

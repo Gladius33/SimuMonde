@@ -142,6 +142,8 @@ pub mod reciprocal_regulated_fixture;
 pub mod reciprocal_volume_gate;
 /// Selected public mathematical outputs of a regulated reciprocal trial.
 pub mod regulated_reciprocal_observation;
+/// Uniform causal sampling of selected committed regulated outputs.
+pub mod regulated_reciprocal_sampling;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

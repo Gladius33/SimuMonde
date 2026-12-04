@@ -233,3 +233,16 @@ prediction or timings. No new checkpoint is created. The budget reports
 `null` with an explicit status when no callback was measured or the
 percentage is not representable. Treat timings as local observations, not a
 latency promise.
+
+### Evidence for archived case 251
+
+The exact pinned-v0.4.126 test ran under Node.js 24 and measured one real
+scheduled callback. The native Rust test
+`archived_case_251_measures_one_actual_tick` makes the same observations:
+one callback sampled after an initial anchor and a 100 ms interval, a
+nonnegative p99, and a nonnegative p95 budget. This is semantic parity of
+the test, not comparison of elapsed times across OSes or a speed claim.
+[CI 47327318588](https://github.com/Gladius33/SimuMonde/actions/runs/47327318588)
+ran the native test on Linux, macOS and Windows. The separate Linux
+installed-scenario check also reproduced a predicted two-step result with
+the actual committed result, and replayed the receipt without rewriting.

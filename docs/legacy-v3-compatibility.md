@@ -568,3 +568,17 @@ ships 3 units to Centre in one paid freight, matching the archive's
 Farm total, remaining stock and balances. Repeating that period leaves the
 file unchanged. Incorrect stock, a mismatched mod, a missing ledger prefix,
 a due or misaligned frontier, and retained commands fail before output.
+
+## Evidence for archived case 250
+
+The exact test from the pinned v0.4.126 archive ran under Node.js 24.
+Its two persisted controls are checked against the Rust receiving process:
+the archived serializer's v3 data at 25 residents and seed 17 yields
+speed 8 and pause true when explicit, and speed 1 and pause false when
+both keys are removed, with each omission also checked independently.
+No preparatory normalization or rewriting of the selected input is needed.
+[PR 299](https://github.com/Gladius33/SimuMonde/pull/299) received native
+validation on Linux, Windows and macOS; the pinned-archive comparison
+ran separately on Linux with the private reference. This covers the
+assertions of case 250, not general v0.1 input, the rest of the historical
+World state, or an approval to change the V1 criteria.

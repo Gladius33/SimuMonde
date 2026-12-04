@@ -120,6 +120,7 @@ SOURCE_FILES = (
     "synthetic_sampling.rs",
     "transfer_audit.rs",
     "transient_advective_tracer.rs",
+    "transient_advective_tracer_fixture.rs",
     "units.rs",
     "ventilation_demo.rs",
 )

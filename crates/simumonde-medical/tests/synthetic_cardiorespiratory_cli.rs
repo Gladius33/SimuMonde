@@ -899,3 +899,48 @@ fn the_steady_circulation_mixes_inert_amount_without_changing_liquid_stores() {
         }
     }
 }
+
+#[test]
+fn the_transient_connection_loads_the_new_donor_after_flow_reversal() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("transient-inert-advection")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(rows[1], "model=transient-advective-inert-tracer");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let expected = [
+        [1000.0, 98.0, 102.0, 2.0, 98.0, 2.0, 2.0],
+        [
+            2000.0,
+            101.0,
+            99.0,
+            -3.0,
+            98.0 + 1.0 / 17.0,
+            2.0 - 1.0 / 17.0,
+            -1.0 / 17.0,
+        ],
+    ];
+    for (row, want) in rows[5..].iter().zip(expected) {
+        let v = row
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), want.len());
+        assert!((v[1] + v[2] - 200.0).abs() <= 1e-12 && (v[4] + v[5] - 100.0).abs() <= 1e-12);
+        for (observed, expected) in v.iter().zip(want) {
+            assert!(
+                (observed - expected).abs() <= 1e-12,
+                "{observed} vs {expected}"
+            );
+        }
+    }
+}

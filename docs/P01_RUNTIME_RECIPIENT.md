@@ -248,3 +248,10 @@ net transféré vaut zéro. Les quantités inertes du banc passent
 de 100/0 à 80/20 puis 70/30, tandis que les stocks liquides restent
 120 et 80 mL. Le SDK refuse une phase dont les volumes changent :
 ce mécanisme ne représente ni gaz du sang, ni médicament, ni organe.
+
+`simumonde-medical transient-inert-advection` suit un traceur
+inerte lorsque le volume change sur une seule connexion. Quand le
+sens du débit s’inverse, la quantité emportée est celle du nouveau
+compartiment donneur. Les stocks totaux de liquide et de traceur
+restent distincts et conservés. Le modèle ne combine pas une
+circulation de retour et l’advection transitoire dans un même pas.

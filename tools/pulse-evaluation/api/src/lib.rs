@@ -2,6 +2,7 @@
 pub mod program;
 pub mod scenario;
 pub mod series;
+pub mod signals;
 pub mod witness;
 
 use std::{
@@ -84,6 +85,8 @@ pub enum SimulationError {
     InvalidProgram(program::ProgramError),
     UnsupportedProgram,
     UnsupportedNativeInspection,
+    InvalidSignalSelection,
+    UnsupportedSignal,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -170,6 +173,7 @@ pub struct ProviderCapabilities {
     pub actions: &'static [ActionCapability],
     pub exact_clock_series: bool,
     pub scheduled_channels: &'static [&'static str],
+    pub selectable_signals: &'static [signals::Signal],
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -422,6 +426,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     ],
     exact_clock_series: true,
     scheduled_channels: &["exercise"],
+    selectable_signals: signals::SHARED_SIGNALS,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -586,6 +591,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     ],
     exact_clock_series: false,
     scheduled_channels: &[],
+    selectable_signals: signals::SHARED_SIGNALS,
 };
 
 pub struct BioGears820 {
@@ -961,6 +967,7 @@ mod tests {
             }],
             exact_clock_series: false,
             scheduled_channels: &[],
+            selectable_signals: signals::SHARED_SIGNALS,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

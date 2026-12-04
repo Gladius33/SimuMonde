@@ -4,6 +4,7 @@ use crate::{RequestPlan, describe};
 use simumonde_pulse_api_probe::scenario::MAX_SCENARIO_BYTES;
 use std::{
     collections::BTreeMap,
+    fmt::Write as _,
     io::{self, BufReader, Read, Write},
     net::{Ipv4Addr, TcpListener, TcpStream},
     thread,
@@ -23,7 +24,11 @@ pub(crate) fn run(args: &[String]) -> Result<(), &'static str> {
         [provider, port, n, bin, root] => (provider, port, n, Some((bin.as_str(), root.as_str()))),
         _ => return Err("bad-invocation"),
     };
-    let plan = RequestPlan::new(provider)?;
+    let configured = Configured {
+        plan: RequestPlan::new(provider)?,
+        native,
+    };
+    let providers = [configured];
     let port = port.parse::<u16>().map_err(|_| "bad-invocation")?;
     let connections = connections
         .parse::<usize>()
@@ -78,22 +83,8 @@ pub(crate) fn run(args: &[String]) -> Result<(), &'static str> {
         {
             continue;
         }
-        let result = read_request(&mut stream, &host, &line[..32]).and_then(|request| {
-            if matches!(request.route, Route::Contract) {
-                return Ok(describe(plan.caps));
-            }
-            let paths = if matches!(request.route, Route::Run) {
-                Some(native.ok_or(Problem(503, "Service Unavailable", "native-disabled"))?)
-            } else {
-                None
-            };
-            plan.respond(paths, &request.body)
-                .map_err(|code| match code {
-                    "unsupported-request" => Problem(422, "Unprocessable Content", code),
-                    "native-failure" => Problem(502, "Bad Gateway", code),
-                    _ => Problem(400, "Bad Request", code),
-                })
-        });
+        let result = read_request(&mut stream, &host, &line[..32])
+            .and_then(|request| dispatch(request, &providers));
         let (code, label, body) = match result {
             Ok(body) => (200, "OK", body),
             Err(Problem(status, label, code)) => (
@@ -116,16 +107,128 @@ struct Problem(u16, &'static str, &'static str);
 const BAD: Problem = Problem(400, "Bad Request", "bad-http-request");
 const IO: Problem = Problem(408, "Request Timeout", "bad-http-stream");
 
+const ROUTE: Problem = Problem(404, "Not Found", "route-unavailable");
+const DISABLED: Problem = Problem(503, "Service Unavailable", "native-disabled");
+
 #[derive(Clone, Copy)]
-enum Route {
+enum Operation {
     Contract,
     Check,
     Run,
 }
 
+#[derive(Clone, Copy)]
+enum Route {
+    Catalog,
+    Provider {
+        provider: Option<&'static str>,
+        operation: Operation,
+    },
+}
+
+impl Route {
+    fn body_required(self) -> bool {
+        matches!(
+            self,
+            Self::Provider {
+                operation: Operation::Check | Operation::Run,
+                ..
+            }
+        )
+    }
+}
+
 struct WireRequest {
     route: Route,
     body: Vec<u8>,
+}
+
+struct Configured<'a> {
+    plan: RequestPlan,
+    native: Option<(&'a str, &'a str)>,
+}
+
+fn response_problem(code: &'static str) -> Problem {
+    match code {
+        "unsupported-request" => Problem(422, "Unprocessable Content", code),
+        "native-failure" => Problem(502, "Bad Gateway", code),
+        _ => Problem(400, "Bad Request", code),
+    }
+}
+
+fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String, Problem> {
+    let Route::Provider {
+        provider,
+        operation,
+    } = request.route
+    else {
+        let mut doc = String::from("simumonde-provider-catalog-v1\tinstallation-unchecked\n");
+        for configured in providers {
+            writeln!(
+                doc,
+                "provider\t{}\t{}",
+                configured.plan.caps.provider,
+                if configured.native.is_some() {
+                    "native-paths-supplied"
+                } else {
+                    "native-disabled"
+                }
+            )
+            .expect("writing to String is infallible");
+        }
+        return Ok(doc);
+    };
+    let chosen = match provider {
+        Some(id) => providers
+            .iter()
+            .find(|p| p.plan.caps.provider == id)
+            .ok_or(ROUTE)?,
+        None => match providers {
+            [one] => one,
+            _ => return Err(Problem(409, "Conflict", "explicit-provider-required")),
+        },
+    };
+    if matches!(operation, Operation::Contract) {
+        return Ok(describe(chosen.plan.caps));
+    }
+    let paths = if matches!(operation, Operation::Run) {
+        Some(chosen.native.ok_or(DISABLED)?)
+    } else {
+        None
+    };
+    chosen
+        .plan
+        .respond(paths, &request.body)
+        .map_err(response_problem)
+}
+
+fn parse_route(line: &str) -> Result<Route, Problem> {
+    let mut fields = line.split(' ');
+    let (Some(method), Some(path), Some("HTTP/1.1"), None) =
+        (fields.next(), fields.next(), fields.next(), fields.next())
+    else {
+        return Err(ROUTE);
+    };
+    let rest = path.strip_prefix("/v1/synthetic/").ok_or(ROUTE)?;
+    if method == "GET" && rest == "providers" {
+        return Ok(Route::Catalog);
+    }
+    let (provider, suffix) = match rest.split_once('/') {
+        Some(("pulse-4.4.0", suffix)) => (Some("pulse-4.4.0"), suffix),
+        Some(("biogears-8.2.0", suffix)) => (Some("biogears-8.2.0"), suffix),
+        Some(_) => return Err(ROUTE),
+        None => (None, rest),
+    };
+    let operation = match (method, suffix) {
+        ("GET", "contract") => Operation::Contract,
+        ("POST", "check") => Operation::Check,
+        ("POST", "run") => Operation::Run,
+        _ => return Err(ROUTE),
+    };
+    Ok(Route::Provider {
+        provider,
+        operation,
+    })
 }
 
 struct Deadline<'a> {
@@ -179,12 +282,7 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
 
     let text = std::str::from_utf8(&head[..head.len() - 4]).map_err(|_| BAD)?;
     let mut lines = text.split("\r\n");
-    let route = match lines.next() {
-        Some("GET /v1/synthetic/contract HTTP/1.1") => Route::Contract,
-        Some("POST /v1/synthetic/check HTTP/1.1") => Route::Check,
-        Some("POST /v1/synthetic/run HTTP/1.1") => Route::Run,
-        _ => return Err(Problem(404, "Not Found", "route-unavailable")),
-    };
+    let route = parse_route(lines.next().ok_or(ROUTE)?)?;
     let mut headers = BTreeMap::new();
     for line in lines {
         let (key, val) = line.split_once(':').ok_or(BAD)?;
@@ -217,7 +315,7 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
     if !authorized(token, headers.get("authorization")) {
         return Err(Problem(403, "Forbidden", "token-required"));
     }
-    if matches!(route, Route::Contract) {
+    if !route.body_required() {
         if headers.get("content-length").is_some_and(|n| *n != "0") {
             return Err(BAD);
         }

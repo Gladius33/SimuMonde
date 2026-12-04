@@ -70,6 +70,10 @@ pub mod synthetic_joint_ledger;
 /// Atomic execution of a bounded sequence of held fictional inputs.
 pub mod synthetic_joint_program;
 
+/// Bounded input for reciprocal mechanical trials.
+pub mod authored_reciprocal_program;
+/// Atomic execution of a complete reciprocal trial.
+pub mod authored_reciprocal_runner;
 /// Parser for bounded authored shared-pressure trials.
 pub mod authored_shared_pressure;
 /// Atomic execution of an authored shared-pressure trial.

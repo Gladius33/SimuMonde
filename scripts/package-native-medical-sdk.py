@@ -38,6 +38,8 @@ SOURCE_FILES = (
     "authored_observe.rs",
     "authored_program.rs",
     "authored_restart.rs",
+    "authored_reciprocal_program.rs",
+    "authored_reciprocal_runner.rs",
     "authored_runner.rs",
     "authored_shared_pressure.rs",
     "authored_shared_pressure_run.rs",

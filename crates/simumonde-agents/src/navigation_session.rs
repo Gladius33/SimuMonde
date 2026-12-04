@@ -6,6 +6,7 @@ mod maintenance_command;
 mod observer_command;
 mod road_command;
 mod timing;
+use crate::admission::WaitingStats;
 use crate::mobility::{
     MobilityWorld, NavigationCheckpoint, NavigationFileError, ScheduleError, Weather,
     geography::HistoricalLayout,
@@ -13,7 +14,7 @@ use crate::mobility::{
 use crate::mobility_observation::{
     VISIBLE_FRAME_LIMIT, observe_mobility, observe_visible_mobility,
 };
-use crate::occupancy::Rectangle;
+use crate::occupancy::{BuildingLoad, Rectangle};
 use crate::road::RoadNetwork;
 pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
@@ -149,6 +150,21 @@ pub struct NavigationCutPreflight {
     pub ticks: u64,
     pub closed_roads: usize,
     pub waiting_requests: usize,
+}
+
+/// Reconstructed physical load and any currently retained admission waits.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NavigationBuildingLoad {
+    pub place: usize,
+    pub load: BuildingLoad,
+    pub waiting: WaitingStats,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct NavigationAdmissionSnapshot {
+    pub ticks: u64,
+    pub time: f64,
+    pub buildings: Vec<NavigationBuildingLoad>,
 }
 
 pub struct NavigationSession {
@@ -379,6 +395,36 @@ impl NavigationSession {
                 }
             })
             .collect()
+    }
+
+    /// Read load and waiting statistics from the same authoritative restored
+    /// navigation state. No scheduler tick, expiration, or renewal is applied.
+    pub fn admission_snapshot(
+        &self,
+        threshold: f64,
+    ) -> Result<NavigationAdmissionSnapshot, NavigationSessionError> {
+        let (world, counters, _) = decode(&self.setup, self.session.state())?;
+        let occupancy = world.mobility().occupancy();
+        let buildings = world
+            .admission_diagnostics(threshold)
+            .map_err(NavigationSessionError::World)?
+            .into_iter()
+            .map(|record| {
+                let load = occupancy
+                    .building_load(record.place)
+                    .ok_or(NavigationSessionError::InvalidState)?;
+                Ok(NavigationBuildingLoad {
+                    place: record.place,
+                    load,
+                    waiting: record.waiting,
+                })
+            })
+            .collect::<Result<Vec<_>, NavigationSessionError>>()?;
+        Ok(NavigationAdmissionSnapshot {
+            ticks: counters.ticks,
+            time: world.time(),
+            buildings,
+        })
     }
 
     pub fn historical_identity(&self) -> (u16, u32) {

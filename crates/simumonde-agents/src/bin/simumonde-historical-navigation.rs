@@ -24,7 +24,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(6).collect();
@@ -69,6 +69,13 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry, file, threshold] if operation == "admission-report" => {
+            let layout = known_layout(geometry.to_str())?;
+            let threshold = value(threshold.to_str().ok_or("invalid wait threshold")?)?;
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            return describe_admission(&mut out, &owner, layout, threshold);
+        }
         [operation, geometry] if operation == "observe-travel" => {
             let layout = known_layout(geometry.to_str())?;
             return observe_travel(input, &mut out, layout);
@@ -160,6 +167,51 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut out, &session, layout)
+}
+
+fn describe_admission(
+    out: &mut impl Write,
+    owner: &NavigationSession,
+    layout: HistoricalLayout,
+    threshold: f64,
+) -> Result<(), String> {
+    let report = owner.admission_snapshot(threshold).map_err(fail)?;
+    let names = layout
+        .places()
+        .iter()
+        .filter(|place| place.default_capacity.is_some())
+        .map(|place| place.id)
+        .collect::<Vec<_>>();
+    writeln!(
+        out,
+        "scope\tneutral-historical-admission-report-v1\t{}",
+        layout_label(layout)
+    )
+    .map_err(fail)?;
+    writeln!(
+        out,
+        "frontier\t{}\t{}\t{threshold}",
+        report.ticks, report.time
+    )
+    .map_err(fail)?;
+    for item in report.buildings {
+        let name = names.get(item.place).ok_or("unknown building index")?;
+        let load = item.load;
+        let waiting = item.waiting;
+        writeln!(
+            out,
+            "place\t{name}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            load.occupants,
+            load.capacity,
+            load.over_capacity,
+            waiting.waiting,
+            waiting.oldest_seconds,
+            waiting.mean_seconds,
+            waiting.overdue
+        )
+        .map_err(fail)?;
+    }
+    Ok(())
 }
 
 fn observe_travel(

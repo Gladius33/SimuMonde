@@ -1,4 +1,5 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
+pub mod program;
 pub mod series;
 
 use std::{
@@ -78,6 +79,8 @@ pub enum SimulationError {
     DuplicateProvider,
     InvalidSeries(series::SeriesError),
     UnsupportedSeries,
+    InvalidProgram(program::ProgramError),
+    UnsupportedProgram,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -163,6 +166,7 @@ pub struct ProviderCapabilities {
     pub duration_ms: [u32; 2],
     pub actions: &'static [ActionCapability],
     pub exact_clock_series: bool,
+    pub scheduled_channels: &'static [&'static str],
 }
 
 pub trait SimulationProvider {
@@ -252,6 +256,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
         },
     ],
     exact_clock_series: true,
+    scheduled_channels: &["exercise"],
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -376,6 +381,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
         },
     ],
     exact_clock_series: false,
+    scheduled_channels: &[],
 };
 
 pub struct BioGears820 {
@@ -739,6 +745,7 @@ mod tests {
                 normalized_level: [0.5, 0.8],
             }],
             exact_clock_series: false,
+            scheduled_channels: &[],
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

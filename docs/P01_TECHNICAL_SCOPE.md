@@ -68,3 +68,29 @@ Ce dossier ne choisit pas de licence, n’accorde aucun droit de diffusion
 et ne déclenche aucune publication. Les conditions de redistribution, la
 décision du propriétaire et la remise d’un lot identifié doivent être
 consignées séparément.
+
+## Périmètres distincts des nouvelles mécaniques
+
+| Variante logicielle | Ce qu’elle vérifie | Ce qu’elle ne représente pas |
+| --- | --- | --- |
+| Référence RCR et régions respiratoires | Réponses passives et vérification analytique de phase ; certains assemblages emploient une politique de couplage artificielle, identifiée comme telle. | Un cœur, une estimation de pression chez une personne ou une validation clinique. |
+| Pression extérieure commune imposée | Les pressions de jauge et les différences utilisées par l’air et par le liquide ; conservation de la paire fermée ; retour à l’état périodique pour deux paliers. | Une pression déduite d’un appareil ou une assimilation de constantes d’un adulte. |
+| Paroi commune dérivée des excursions | Une loi linéaire de compliance pour les deux régions d’air. Le liquide reçoit un échantillon de la pression initiale de chaque phase, sans action en retour. La résolution et son écart face à une solution continue sont vérifiés dans un banc symétrique. | Un calcul des gaz du sang, une saturation, une boucle cardio-pulmonaire complète ou une précision générale. |
+| Retour indépendant dans la paire fermée | L’écart entre débit passif, retour imposé et transfert net, avec même volume total et une horloge partagée. | Une pompe réelle, les valves, le muscle cardiaque, la commande autonome ou l’inférence clinique. |
+| Couplage réciproque par occupation de la même enceinte | La modification du volume liquide, convertie en L, participe à la pression de paroi au pas suivant. Chaque mécanique reçoit une valeur issue d’un état déjà engagé ; la paire conserve le stock. | Un solveur entièrement implicite couplé, un bilan d’énergie démontré ou un système cardio-pulmonaire validé. |
+
+Le modèle de paroi et la notion de référence extravasculaire sont des
+principes scientifiques documentés, pas un portage des modèles publiés :
+[Ben-Tal, 2006](https://pubmed.ncbi.nlm.nih.gov/16038941/) et
+[Albanese et al., 2016](https://pubmed.ncbi.nlm.nih.gov/26683899/).
+Aucune donnée de patient ni constante d’une cohorte ne sont incorporées.
+Voir [les commandes offline et leurs limites](P01_RUNTIME_RECIPIENT.md).
+
+**Limites de la revue.** Les contrôles les plus récents s’appliquent aux
+révisions et aux cibles testées, pas à tout fichier de scénario ni à un autre
+modèle. Une entrée mathématiquement invalide est refusée plutôt que coupée
+en silence. Un fichier d’état valide n’authentifie pas son origine. La
+reproductibilité du logiciel, les contrôles numériques, la pertinence
+physiologique et l’autorisation de remise sont quatre éléments séparés.
+Ce document ne ferme pas la porte P01-12, ne change pas la feuille de route et
+ne constitue pas une décision de remise.

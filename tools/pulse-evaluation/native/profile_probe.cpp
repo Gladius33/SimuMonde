@@ -1,3 +1,4 @@
+#include "phase_timing.h"
 #include "observations.h"
 // Compatibility probe only. No diagnosis, treatment recommendations or new physiology.
 #include "engine/PulseEngine.h"
@@ -205,6 +206,12 @@ int main(int argc, char** argv) {
       return 0;
     }
 
+    const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";
+    if (phase_timing) {
+      --argc;
+      ++argv;
+      if (argc != 9) return 2;
+    }
     const bool audit_program = argc >= 2 && std::string_view(argv[1]) == "--audit-condition-program";
     const bool conditioned_program = audit_program ||
       (argc >= 2 && std::string_view(argv[1]) == "--condition-program");
@@ -276,6 +283,7 @@ int main(int argc, char** argv) {
     const auto weight = number(argv[5], 30, 200), strength = number(argv[7], 0, 0.3);
     const auto seconds = samples ? 0.0 : number(argv[8], 0.1, 10.0);
     if ((conditioned && action != "none") || (action == "none" && strength != 0) || (program && (action != "exercise" || strength != 0))) return 2;
+    const auto setup = simumonde_phases::Clock::now();
     auto engine = CreatePulseEngine();
     if (!engine) return 3;
     // Materialize Pulse's lazy controller on the concrete instance before
@@ -291,7 +299,24 @@ int main(int argc, char** argv) {
     p.GetWeight().SetValue(weight, MassUnit::kg);
     if ((conditioned || conditioned_program) && condition == "chronic-anemia")
       config.GetConditions().GetChronicAnemia().GetReductionFactor().SetValue(model_parameter);
+    const auto init = simumonde_phases::Clock::now();
     if (!engine->InitializeEngine(config)) return 3;
+    const auto ready = simumonde_phases::Clock::now();
+    if (phase_timing) {
+      const auto beginning = engine->GetSimulationTime(TimeUnit::s);
+      if (!apply(*engine, action, strength)) return 5;
+      const auto accepted = simumonde_phases::Clock::now();
+      if (!engine->AdvanceModelTime(seconds, TimeUnit::s)) return 5;
+      const auto first = simumonde_phases::Clock::now();
+      const auto middle = engine->GetSimulationTime(TimeUnit::s);
+      if (!engine->AdvanceModelTime(seconds, TimeUnit::s)) return 5;
+      const auto second = simumonde_phases::Clock::now();
+      const auto end = engine->GetSimulationTime(TimeUnit::s);
+      return simumonde_phases::emit("pulse-4.4.0", PulseBuildInformation::Version(),
+          PulseBuildInformation::Hash(), seconds, setup, init, ready, accepted, first, second,
+          beginning, middle, end) ? 0 : 6;
+    }
+
     if (conditioned) {
       const auto before = starting_condition_observation(*engine);
       if (!engine->AdvanceModelTime(seconds, TimeUnit::s)) return 5;

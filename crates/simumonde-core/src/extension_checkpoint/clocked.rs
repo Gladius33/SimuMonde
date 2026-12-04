@@ -35,6 +35,21 @@ pub struct ClockedExtensionReceipt {
     pub batch: u32,
 }
 
+/// Read-only comparison of validated committed neutral execution states.
+///
+/// Equality here is not byte identity of the checkpoint envelope, equality
+/// of receipt histories, or proof that two trusted callbacks behave alike.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClockedExecutionComparison {
+    pub same_profile: bool,
+    pub same_clock_frontier: bool,
+    pub same_clock_diagnostics: bool,
+    pub same_sections: bool,
+    pub same_execution_state: bool,
+    pub left_revision: u64,
+    pub right_revision: u64,
+}
+
 #[derive(Debug)]
 pub enum ClockedExtensionError<E> {
     Checkpoint(Error),
@@ -263,6 +278,55 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
     pub fn get(&self, schema: ExtensionSchema) -> Option<&[u8]> {
         let slot = locate(&self.specs, schema.namespace).ok()?;
         (self.specs[slot].schema.version == schema.version).then(|| self.sections[slot].as_slice())
+    }
+
+    /// Compare two published owners without invoking callbacks or writing.
+    ///
+    /// Profile equality requires matching phase, registered participant mask,
+    /// ordered schemas and payload caps. Trusted callback identities and code
+    /// are not serialized or compared. Execution equality compares this
+    /// profile, config, ticks, debt, and exact section bytes; receipt histories,
+    /// revision, and clock diagnostics are deliberately not part of it.
+    /// Both owners must match their published records when checked. This is
+    /// not an atomic snapshot of two concurrently changing files.
+    pub fn compare_committed(
+        &self,
+        other: &Self,
+    ) -> Result<ClockedExecutionComparison, ClockedExtensionError<E>> {
+        self.ensure_current()?;
+        other.ensure_current()?;
+        let left = self.clock_status()?;
+        let right = other.clock_status()?;
+        let same_profile = self.phase == other.phase
+            && self.mask == other.mask
+            && self.specs.len() == other.specs.len()
+            && self
+                .specs
+                .iter()
+                .zip(&other.specs)
+                .all(|(a, b)| a.schema == b.schema && a.max_payload == b.max_payload);
+        let (a, b) = (left.config, right.config);
+        let (l, r) = (left.counters, right.counters);
+        let same_clock_frontier = a.tick_ms.to_bits() == b.tick_ms.to_bits()
+            && a.max_catch_up == b.max_catch_up
+            && a.max_gap_ms.to_bits() == b.max_gap_ms.to_bits()
+            && a.max_debt_ms.to_bits() == b.max_debt_ms.to_bits()
+            && l.ticks == r.ticks
+            && l.debt_ms.to_bits() == r.debt_ms.to_bits();
+        let same_clock_diagnostics = l.last_batch == r.last_batch
+            && l.dropped_ms.to_bits() == r.dropped_ms.to_bits()
+            && l.gap_events == r.gap_events
+            && l.catch_up_events == r.catch_up_events;
+        let same_sections = same_profile && self.sections == other.sections;
+        Ok(ClockedExecutionComparison {
+            same_profile,
+            same_clock_frontier,
+            same_clock_diagnostics,
+            same_sections,
+            same_execution_state: same_clock_frontier && same_sections,
+            left_revision: self.revision,
+            right_revision: other.revision,
+        })
     }
 
     /// Revalidate the published owner and project explicit host-selected rows

@@ -138,6 +138,50 @@ jobs:
             "$py" -m unittest discover -s scripts/tests -p test_prepare_native_core_candidate.py -v
             "$py" -m unittest discover -s scripts/tests -p test_build_native_core_candidate.py -v
           fi
+      - name: Rebuild and install the exact standalone core candidate twice
+        env:
+          RUSTUP_TOOLCHAIN: '1.100.1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          py=
+          for candidate in python3 python; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+              py=$candidate
+              break
+            fi
+          done
+          if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
+          "$py" - <<'PYTHON'
+          import hashlib, json, pathlib, subprocess, sys, tempfile
+          def out(*cmd): return subprocess.check_output(cmd, text=True, timeout=600).strip()
+          rev = out("git", "rev-parse", "HEAD")
+          rustc = out("rustup", "which", "rustc")
+          target = next(line[6:] for line in out(rustc, "-Vv").splitlines() if line.startswith("host: "))
+          with tempfile.TemporaryDirectory(prefix="simumonde-portable-core-ci-") as work:
+              dest = pathlib.Path(work, "native candidate")
+              command = (sys.executable, "scripts/build-portable-core-candidate.py",
+                         "--expect-revision", rev, "--expect-target", target, "--rustc", rustc,
+                         "--output", dest)
+              proof = json.loads(out(*command))
+              assert proof["schema"] == "simumonde-native-portable-core-candidate-v1"
+              assert proof["revision"] == rev and proof["target"] == target
+              assert proof["rebuilt_byte_exact"] is True
+              assert proof["installed_smoke"] == {"tick": 2, "debt_ms": 25, "reopened": True,
+                                                   "replayed_without_write": True}
+              paths = tuple(sorted(x for x in dest.rglob("*") if x.is_file()))
+              assert paths and all(not x.is_symlink() for x in paths)
+              archives = [x for x in paths if x.suffix == ".tar"]
+              assert len(archives) == 2
+              digests = {hashlib.sha256(x.read_bytes()).hexdigest() for x in archives}
+              assert digests == {proof["runtime_sha256"], proof["sdk_sha256"]}
+              before = [(x.relative_to(dest), x.read_bytes()) for x in paths]
+              refusal = subprocess.run(command, capture_output=True, timeout=30, check=False)
+              assert refusal.returncode and not refusal.stdout
+              assert before == [(x.relative_to(dest), x.read_bytes()) for x in paths]
+              print(json.dumps(proof, sort_keys=True))
+          PYTHON
       - name: Verify extracted medical source SDK and external consumer
         env:
           RUSTUP_TOOLCHAIN: '1.100.1'

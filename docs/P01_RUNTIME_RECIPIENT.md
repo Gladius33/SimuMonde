@@ -263,3 +263,53 @@ chaque donneur au début du pas ; il n’est pas remélangé en continu
 pendant ce pas. Un retrait dépassant le volume initial du donneur
 est refusé. Ce contrôle mécanique sépare le débit net de l’effet
 sur le traceur et ne modélise pas un organisme.
+
+## Kit autonome de réception (avant toute diffusion)
+
+Le producteur assemble le paquet natif dans un ZIP reproductible avec
+`scripts/package-p01-recipient-kit.py`. Le kit correspond à **une seule
+cible** et à une révision exacte. Ne pas confondre l’empreinte du ZIP avec
+celle du paquet natif à l’intérieur. Ni la fabrication du kit, ni
+l’acceptation ci-dessous n’accordent de droits de publication.
+Sur la cible native, depuis une copie de travail de confiance contenant
+la révision choisie, préparer le kit sans écraser un fichier existant :
+
+```sh
+python3 scripts/package-p01-recipient-kit.py <runtime.tar> \
+  --expect-sha256 <empreinte-du-tar> --expect-revision <revision-complete> \
+  --output p01-recipient.zip
+```
+
+Le rapport du producteur donne l’empreinte du ZIP à transmettre par le
+canal de confiance. La construction seule ne lance pas l’exécutable.
+
+Le destinataire obtient le ZIP, les deux scripts de réception
+`unpack-p01-recipient-kit.py` et `receive-p01-runtime.py` depuis une
+source de confiance, ainsi que l’empreinte **du ZIP** et la révision
+complète par un canal fiable séparé. Il n’a besoin ni du dépôt, ni de
+Rust, ni d’un navigateur, ni d’une connexion pendant l’installation.
+
+Pour vérifier et consulter le contenu **sans exécuter** l’installateur ou
+le moteur, dans un répertoire parent que l’on contrôle :
+
+```sh
+python3 unpack-p01-recipient-kit.py <kit.zip> \
+  --expect-sha256 <empreinte-du-zip> --expect-revision <revision-complete> \
+  --unpack-dir p01-kit-inspecte
+```
+
+Pour accepter et installer le même kit, exécuter explicitement :
+
+```sh
+python3 receive-p01-runtime.py <kit.zip> \
+  --expect-sha256 <empreinte-du-zip> --expect-revision <revision-complete> \
+  --install-dir p01-local
+```
+
+Cette seconde commande contrôle les octets et la cible, exécute
+l’installateur puis le scénario fictif sur une copie temporaire, et
+installe dans la destination demandée seulement si le scénario et ses
+deux reprises exactes passent. La destination doit être neuve. Elle
+renvoie un reçu JSON avec la révision, la cible et les trois
+empreintes (kit, paquet, exécutable). Ce reçu n’est ni une signature
+ni une validation clinique.

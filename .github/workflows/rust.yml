@@ -164,6 +164,7 @@ jobs:
             fi
           done
           if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
+          "$py" -B -m unittest discover -s scripts/tests -p test_unpack_p01_recipient_kit.py -v
           cargo +1.100.1 build --locked --offline --release -p simumonde-medical
           "$py" - <<'PYTHON'
           import json, os, pathlib, subprocess, sys, tempfile
@@ -198,6 +199,46 @@ jobs:
               assert installed_result["installed"] and not installed_result["executed"]
               print(json.dumps(installed_result, sort_keys=True))
               print(without_tools(*recipient, "smoke", *trust))
+              kit_tool = (sys.executable, "scripts/package-p01-recipient-kit.py", first / name,
+                          "--expect-sha256", one["sha256"], "--expect-revision", rev)
+              kit_first, kit_second = (pathlib.Path(temp, name) for name in ("first-kit.zip", "second-kit.zip"))
+              kit_one = json.loads(out(*kit_tool, "--output", kit_first))
+              kit_two = json.loads(out(*kit_tool, "--output", kit_second))
+              assert kit_one == kit_two and kit_first.read_bytes() == kit_second.read_bytes()
+              assert kit_one["revision"] == rev and kit_one["target"] == installed_result["target"]
+              assert kit_one["runtime_sha256"] == one["sha256"]
+              trusted_tools = pathlib.Path(temp, "trusted-tools")
+              trusted_tools.mkdir()
+              for script in ("receive-p01-runtime.py", "unpack-p01-recipient-kit.py"):
+                  (trusted_tools / script).write_bytes(pathlib.Path("scripts", script).read_bytes())
+              received = pathlib.Path(temp, "received")
+              trust_kit = ("--expect-revision", rev, "--expect-sha256", kit_one["kit_sha256"])
+              inspected = pathlib.Path(temp, "inspected")
+              unpacked = json.loads(without_tools(
+                  sys.executable, trusted_tools / "unpack-p01-recipient-kit.py", kit_first,
+                  *trust_kit, "--unpack-dir", inspected,
+              ))
+              assert unpacked["unpacked"] and (inspected / "runtime.tar").read_bytes() == (first / name).read_bytes()
+              receiver = (sys.executable, trusted_tools / "receive-p01-runtime.py", kit_first,
+                          "--install-dir", received)
+              bad = ("0" if kit_one["kit_sha256"][0] != "0" else "1") + kit_one["kit_sha256"][1:]
+              rejected = subprocess.run(
+                  [*receiver, "--expect-revision", rev, "--expect-sha256", bad],
+                  text=True, capture_output=True, timeout=60, env=recipient_env,
+              )
+              assert rejected.returncode and not received.exists()
+              receipt = json.loads(without_tools(*receiver, *trust_kit))
+              assert receipt == {
+                  "schema": "simumonde-p01-recipient-receipt-v1", "revision": rev,
+                  "target": installed_result["target"], "kit_sha256": kit_one["kit_sha256"],
+                  "runtime_sha256": one["sha256"], "binary_sha256": installed_result["executable_sha256"],
+                  "accepted": True, "installed": True, "calculated_signed_nmol": [0, 4, -4],
+                  "exact_restart_suffix_steps": [1, 2], "scope": "fictional-runtime-qualification",
+              }
+              prior = (received / installed_result["executable"]).read_bytes()
+              clobber = subprocess.run([*receiver, *trust_kit], text=True, capture_output=True,
+                                       timeout=60, env=recipient_env)
+              assert clobber.returncode and (received / installed_result["executable"]).read_bytes() == prior
               executable = (installed / installed_result["executable"]).resolve(strict=True)
               assert executable.parent == installed.resolve(strict=True)
               check_reports = {}
@@ -640,6 +681,7 @@ jobs:
                   "steady_inert_circulation_rows": steady[5:],
                   "transient_inert_advection_rows": advection[5:],
                   "directional_inert_advection_row": directional[6],
+                  "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

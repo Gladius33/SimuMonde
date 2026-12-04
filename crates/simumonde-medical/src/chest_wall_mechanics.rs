@@ -1,6 +1,7 @@
 //! A fictional shared compliant boundary over two passive air stores.
 //!
 //! The boundary pressure is `P_pl = P_muscle + (V0 + V1) / C_wall` and
+//! an optional held liquid displacement enters the same sum in L, and
 //! each signed excursion solves `dVi/dt = (P_air - P_pl - Vi/Ci) / Ri`.
 //! A held step uses simultaneous backward Euler for both regions. This
 //! discrete update is not the exact continuous trajectory; subdividing a
@@ -17,6 +18,8 @@ pub const MIN_CHEST_WALL_COEFFICIENT: f64 = 1e-12;
 pub const MAX_CHEST_WALL_COEFFICIENT: f64 = 1e12;
 pub const MAX_CHEST_WALL_EXCURSION_L: f64 = 1e12;
 pub const MAX_CHEST_WALL_DRIVE_CMH2O: f64 = 1e12;
+/// Individual bound on held fictional liquid occupancy or its reference.
+pub const MAX_HELD_LIQUID_OCCUPANCY_ML: f64 = 1e15;
 
 /// Invalid coefficient, observation, or unrepresentable transition.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -24,10 +27,44 @@ pub enum ChestWallError {
     Resistance { region: usize },
     Compliance { region: usize },
     WallCompliance,
+    LiquidOccupancy,
     Excursion { region: usize },
     DriveRange,
     ClockOverflow,
     NumericRange,
+}
+
+/// Held liquid displacement relative to an explicit occupancy reference.
+///
+/// This supplies a signed volume to the cavity equation, not an
+/// inferred feedback gain or a model of tissue or a real organ.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HeldLiquidOccupancy {
+    displacement_l: f64,
+}
+
+impl HeldLiquidOccupancy {
+    /// Validate both held volumes in mL before converting the difference.
+    pub fn new(actual_ml: f64, reference_ml: f64) -> Result<Self, ChestWallError> {
+        let limits = 0.0..=MAX_HELD_LIQUID_OCCUPANCY_ML;
+        if !limits.contains(&actual_ml) || !limits.contains(&reference_ml) {
+            return Err(ChestWallError::LiquidOccupancy);
+        }
+        let displacement_l = (actual_ml - reference_ml) / 1000.0;
+        Ok(Self {
+            displacement_l: if displacement_l == 0.0 {
+                0.0
+            } else {
+                displacement_l
+            },
+        })
+    }
+
+    /// The signed occupancy difference in L.
+    #[must_use]
+    pub const fn displacement_l(self) -> f64 {
+        self.displacement_l
+    }
 }
 
 /// Both committed excursions and shared boundary pressures for one step.
@@ -99,15 +136,27 @@ impl ChestWallMechanics {
         muscle: HeldAirwayPressure,
     ) -> Result<HeldAirwayPressure, ChestWallError> {
         let muscle = validate_drive(muscle)?;
-        self.pleural_pressure(self.volumes_l, muscle)
+        self.pleural_pressure(self.volumes_l, muscle, 0.0)
+    }
+
+    /// Current shared pressure with a separately held liquid displacement.
+    pub fn pleural_airway_reference_with_occupancy(
+        &self,
+        muscle: HeldAirwayPressure,
+        occupancy: HeldLiquidOccupancy,
+    ) -> Result<HeldAirwayPressure, ChestWallError> {
+        let muscle = validate_drive(muscle)?;
+        self.pleural_pressure(self.volumes_l, muscle, occupancy.displacement_l())
     }
 
     fn pleural_pressure(
         &self,
         volumes: [f64; 2],
         muscle_cmh2o: f64,
+        displacement_l: f64,
     ) -> Result<HeldAirwayPressure, ChestWallError> {
-        let shared = muscle_cmh2o + (volumes[0] + volumes[1]) / self.wall_compliance;
+        let occupied = cavity_volume(volumes, displacement_l);
+        let shared = muscle_cmh2o + occupied / self.wall_compliance;
         HeldAirwayPressure::from_cmh2o(shared).map_err(|_| ChestWallError::NumericRange)
     }
 
@@ -118,18 +167,44 @@ impl ChestWallMechanics {
         airway: HeldAirwayPressure,
         muscle: HeldAirwayPressure,
     ) -> Result<ChestWallStep, ChestWallError> {
+        self.advance_held(step, airway, muscle, 0.0)
+    }
+
+    /// Solve the same coupled step with an explicitly held liquid occupancy.
+    ///
+    /// The displacement is held throughout the step and is added to the
+    /// signed air excursions before dividing by the wall compliance.
+    pub fn advance_with_occupancy(
+        &mut self,
+        step: StepMs,
+        airway: HeldAirwayPressure,
+        muscle: HeldAirwayPressure,
+        occupancy: HeldLiquidOccupancy,
+    ) -> Result<ChestWallStep, ChestWallError> {
+        self.advance_held(step, airway, muscle, occupancy.displacement_l())
+    }
+
+    fn advance_held(
+        &mut self,
+        step: StepMs,
+        airway: HeldAirwayPressure,
+        muscle: HeldAirwayPressure,
+        displacement_l: f64,
+    ) -> Result<ChestWallStep, ChestWallError> {
         let elapsed = self
             .elapsed
             .checked_advance(step)
             .ok_or(ChestWallError::ClockOverflow)?;
         let airway = validate_drive(airway)?;
         let muscle = validate_drive(muscle)?;
-        let pleural_start = self.pleural_pressure(self.volumes_l, muscle)?.get();
+        let pleural_start = self
+            .pleural_pressure(self.volumes_l, muscle, displacement_l)?
+            .get();
         let dt = step.as_millis() as f64 / 1000.0;
 
         // For each region, let alpha = (1 + dt / (Ri Ci))^-1 and
         // beta = Ci (1 - alpha). The implicit system is
-        // Vi' = alpha_i Vi + beta_i (P_air - P_muscle - sum(V')/Cwall).
+        // Vi' = alpha_i Vi + beta_i (P_air - P_muscle - (sum(V')+V_liquid)/Cwall).
         // Eliminating sum(V') gives the common relative drive below
         // without a determinant or a cancellation between two large diagonals.
         let mut retained = [0.0; 2];
@@ -143,7 +218,7 @@ impl ChestWallMechanics {
         let denominator = self.wall_compliance + beta[0] + beta[1];
         let common = self
             .wall_compliance
-            .mul_add(airway - muscle, -(retained[0] + retained[1]))
+            .mul_add(airway - muscle, -cavity_volume(retained, displacement_l))
             / denominator;
         let volumes_l = core::array::from_fn(|i| beta[i].mul_add(common, retained[i]));
         for (region, volume) in volumes_l.into_iter().enumerate() {
@@ -151,7 +226,9 @@ impl ChestWallMechanics {
                 return Err(ChestWallError::Excursion { region });
             }
         }
-        let pleural_end = self.pleural_pressure(volumes_l, muscle)?.get();
+        let pleural_end = self
+            .pleural_pressure(volumes_l, muscle, displacement_l)?
+            .get();
         self.volumes_l = volumes_l;
         self.elapsed = elapsed;
         Ok(ChestWallStep {
@@ -160,6 +237,17 @@ impl ChestWallMechanics {
             pleural_start_cmh2o: pleural_start,
             pleural_end_cmh2o: pleural_end,
         })
+    }
+}
+
+fn cavity_volume(air_l: [f64; 2], displacement_l: f64) -> f64 {
+    let dry = air_l[0] + air_l[1];
+    // Do not change the existing arithmetic or signed-zero encoding
+    // when the optional occupancy contributes exactly zero.
+    if displacement_l == 0.0 {
+        dry
+    } else {
+        dry + displacement_l
     }
 }
 
@@ -262,5 +350,83 @@ mod tests {
             Err(Error::ClockOverflow)
         );
         assert_eq!(m, before);
+    }
+
+    #[test]
+    fn held_liquid_displacement_is_signed_and_changes_both_regions() {
+        for (actual, reference, sign) in [(3000.0, 1000.0, 1.0), (1000.0, 3000.0, -1.0)] {
+            let liquid = HeldLiquidOccupancy::new(actual, reference).unwrap();
+            assert_eq!(liquid.displacement_l(), sign * 2.0);
+            let mut wall = ChestWallMechanics::new([1.0; 2], [1.0; 2], 2.0, [0.0; 2]).unwrap();
+            near(
+                wall.pleural_airway_reference_with_occupancy(input(0.0), liquid)
+                    .unwrap()
+                    .get(),
+                sign,
+            );
+            let row = wall
+                .advance_with_occupancy(step(1000), input(0.0), input(0.0), liquid)
+                .unwrap();
+            // The identical regions obey V' = (-delta_liquid / Cwall) / (1 + 1/C + 2/Cwall).
+            near(row.volumes_l[0], -sign / 3.0);
+            near(row.volumes_l[1], -sign / 3.0);
+            near(row.pleural_start_cmh2o, sign);
+            near(row.pleural_end_cmh2o, sign * 2.0 / 3.0);
+        }
+    }
+
+    #[test]
+    fn zero_liquid_displacement_follows_the_original_path_exactly() {
+        let mut dry = ChestWallMechanics::new([1.0, 2.0], [1.0, 2.0], 1.0, [-0.0; 2]).unwrap();
+        let mut occupied = dry;
+        let zero = HeldLiquidOccupancy::new(4.0, 4.0).unwrap();
+        for (dt, airway, muscle) in [(333, -0.0, -0.0), (500, 2.0, 2.0), (42, -1.0, 0.0)] {
+            let plain_ref = dry.pleural_airway_reference(input(muscle)).unwrap();
+            let held_ref = occupied
+                .pleural_airway_reference_with_occupancy(input(muscle), zero)
+                .unwrap();
+            assert_eq!(plain_ref.get().to_bits(), held_ref.get().to_bits());
+            let plain = dry.advance(step(dt), input(airway), input(muscle)).unwrap();
+            let held = occupied
+                .advance_with_occupancy(step(dt), input(airway), input(muscle), zero)
+                .unwrap();
+            assert_eq!(plain, held);
+            assert_eq!(
+                plain.volumes_l.map(f64::to_bits),
+                held.volumes_l.map(f64::to_bits)
+            );
+            assert_eq!(
+                plain.pleural_end_cmh2o.to_bits(),
+                held.pleural_end_cmh2o.to_bits()
+            );
+        }
+        assert_eq!(dry, occupied);
+    }
+
+    #[test]
+    fn occupancy_inputs_are_bounded_and_late_failure_has_no_state_effect() {
+        for value in [
+            f64::NAN,
+            f64::INFINITY,
+            -1.0,
+            MAX_HELD_LIQUID_OCCUPANCY_ML + 1.0,
+        ] {
+            assert_eq!(
+                HeldLiquidOccupancy::new(value, 0.0),
+                Err(ChestWallError::LiquidOccupancy)
+            );
+            assert_eq!(
+                HeldLiquidOccupancy::new(0.0, value),
+                Err(ChestWallError::LiquidOccupancy)
+            );
+        }
+        let liquid = HeldLiquidOccupancy::new(MAX_HELD_LIQUID_OCCUPANCY_ML, 0.0).unwrap();
+        let mut wall = ChestWallMechanics::new([1e-12; 2], [1e12; 2], 1e12, [0.0; 2]).unwrap();
+        let before = wall;
+        assert_eq!(
+            wall.advance_with_occupancy(step(1000), input(1e12), input(0.0), liquid),
+            Err(ChestWallError::Excursion { region: 0 })
+        );
+        assert_eq!(wall, before);
     }
 }

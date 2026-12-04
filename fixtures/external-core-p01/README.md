@@ -26,3 +26,37 @@ transaction tardive rejetée. Les deux modes réussis donnent exactement les
 mêmes octets de modèle, pas le même historique de commandes. Lors du refus
 tardif, même le fichier de l'horloge reste inchangé. Le JSON produit est
 une preuve de ce banc fictif, ni une publication ni une validation de V1.
+
+## Charger son propre programme fictif
+
+Outre l’exemple fixe, l’hôte accepte un TSV P01 composé de paliers
+d’exactement 1 000 ms (au plus 128 paliers et 32 Kio). Le fichier source
+régulier est lu à l’initialisation. Ses octets deviennent partie intégrante
+du point de reprise avec l’horloge et l’état du modèle. La reprise n’a
+pas besoin du fichier original ; elle ne lit et n’exécute aucun code du TSV.
+Un dépassement de la fin du scénario annule toute la transaction,
+y compris les paliers précédents de la même commande.
+
+Pour construire après vérification une archive **locale** et neuve de
+l’hôte natif, ajouter `--export-host p01-hote.zip` à la commande ci-dessus.
+L’export est refusé si deux constructions isolées ne reproduisent pas les
+mêmes octets sur la même cible.
+L’archive contient l’exécutable vérifié, le reçu lié à la révision, le
+scénario fictif `EXAMPLE.tsv` de six paliers et la notice. Vérifier son
+empreinte obtenue séparément avant d’exécuter le contenu. L’export ne
+publie rien et ne donne aucun droit de redistribution. Choisir un
+répertoire privé compatible avec les liens physiques.
+
+Depuis une nouvelle sortie extraite sur la cible correspondante, avec
+`./external-p01-demo` (ou `external-p01-demo.exe` sous Windows) :
+
+```sh
+./external-p01-demo authored-init essai.bin EXAMPLE.tsv
+./external-p01-demo authored-advance essai.bin p01-example-step-a 0 4000
+./external-p01-demo authored-advance essai.bin p01-example-step-b 1 2000
+./external-p01-demo authored-status essai.bin
+```
+
+Le parcours ne dépend ni d’Internet, ni d’une installation Rust à
+l’exécution. Ce banc ne couvre pas de patients, de diagnostic ou
+d’équipement, et ne constitue pas un produit clinique.

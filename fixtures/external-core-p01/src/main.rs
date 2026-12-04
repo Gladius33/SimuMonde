@@ -2,6 +2,8 @@
 
 //! External host: one fixed artificial inert trial on the neutral core clock.
 mod adapter;
+mod program_adapter;
+mod program_host;
 
 use adapter::{PHASE, PROCESSORS, SCHEMA, SPECS, initial};
 use simumonde_core::{
@@ -70,6 +72,12 @@ fn report(owner: &Owner<'_>, replayed: Option<bool>) -> Result<String, String> {
 }
 
 fn run(args: &[String]) -> Result<String, String> {
+    if args
+        .first()
+        .is_some_and(|verb| verb.starts_with("authored-"))
+    {
+        return program_host::run(args);
+    }
     match args {
         [command, file] if command == "init" => {
             let model = initial()?;

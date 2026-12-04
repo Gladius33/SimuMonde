@@ -89,6 +89,7 @@ pub enum SimulationError {
     InvalidSignalSelection,
     UnsupportedSignal,
     UnsupportedInitialCondition,
+    UnsupportedConditionedProgram,
     BadConditionParameter,
 }
 
@@ -178,6 +179,7 @@ pub struct ProviderCapabilities {
     pub scheduled_channels: &'static [&'static str],
     pub selectable_signals: &'static [signals::Signal],
     pub initial_conditions: &'static [conditions::ConditionCapability],
+    pub conditioned_program: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -456,6 +458,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
         minimum: 0.01,
         maximum: 0.2,
     }],
+    conditioned_program: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -669,6 +672,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     scheduled_channels: &[],
     selectable_signals: signals::SHARED_SIGNALS,
     initial_conditions: PULSE_CAPABILITIES.initial_conditions,
+    conditioned_program: false,
 };
 
 pub struct BioGears820 {
@@ -1275,6 +1279,7 @@ mod tests {
             scheduled_channels: &[],
             selectable_signals: signals::SHARED_SIGNALS,
             initial_conditions: &[],
+            conditioned_program: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

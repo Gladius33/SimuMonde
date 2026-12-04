@@ -137,10 +137,99 @@ pub fn run_condition_independently(
     Ok([a, b])
 }
 
+/// A vendor-declared starting condition plus a separately declared synthetic
+/// control program. This ownership contract neither prescribes nor interprets
+/// an action.
+#[derive(Clone, Copy, Debug)]
+pub struct ConditionedProgram<'a> {
+    pub initial_condition: InitialCondition,
+    pub program: crate::program::ControlProgram<'a>,
+}
+
+impl ConditionedProgram<'_> {
+    pub fn validate(self, caps: &ProviderCapabilities) -> Result<(), SimulationError> {
+        if !caps.conditioned_program {
+            return Err(SimulationError::UnsupportedConditionedProgram);
+        }
+        BaselineRequest {
+            profile: self.program.profile(),
+            condition: Some(self.initial_condition),
+            duration_ms: self.program.samples().horizon_ms(),
+        }
+        .validate(caps)?;
+        self.program.validate(caps)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{BioGears820, Pulse440, SexModel};
+
+    #[test]
+    fn conditioned_controls_are_never_inferred_from_two_independent_capabilities() {
+        use crate::{
+            program::{ControlChange, ControlProgram},
+            series::SampleGrid,
+        };
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Female,
+            age_years: 53.0,
+            height_m: 1.70,
+            weight_kg: 66.0,
+        };
+        let points = [200, 400, 1000];
+        let steps = [
+            ControlChange {
+                offset_ms: 0,
+                normalized_level: 0.0,
+            },
+            ControlChange {
+                offset_ms: 400,
+                normalized_level: 0.15,
+            },
+        ];
+        let program = ControlProgram::new(
+            profile,
+            "exercise",
+            &steps,
+            SampleGrid::new(&points).unwrap(),
+        )
+        .unwrap();
+        let initial_condition = InitialCondition {
+            kind: ConditionKind::ChronicAnemia,
+            model_parameter: 0.15,
+        };
+        let valid = ConditionedProgram {
+            initial_condition,
+            program,
+        };
+        let caps = Pulse440::declared_capabilities();
+        assert!(valid.validate(caps).is_ok());
+        let partial = ProviderCapabilities {
+            conditioned_program: false,
+            ..*caps
+        };
+        assert!(matches!(
+            valid.validate(&partial),
+            Err(SimulationError::UnsupportedConditionedProgram)
+        ));
+        assert!(matches!(
+            valid.validate(BioGears820::declared_capabilities()),
+            Err(SimulationError::UnsupportedConditionedProgram)
+        ));
+        let wrong = ConditionedProgram {
+            initial_condition: InitialCondition {
+                model_parameter: 0.25,
+                ..initial_condition
+            },
+            program,
+        };
+        assert!(matches!(
+            wrong.validate(caps),
+            Err(SimulationError::BadConditionParameter)
+        ));
+    }
 
     #[test]
     fn native_condition_catalog_refuses_unknowns_and_non_experimental_parameters() {

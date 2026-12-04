@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 820,
+  "iteration": 823,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47373335330,
-  "rust_validated_head": "54d9c91adb909d3a16edcb66fac80323ca356770",
-  "rust_merge_commit": "586b24a3f9eb28d5f28d07be70869e3f4e08c9d4",
+  "rust_ci_run": 47384641032,
+  "rust_validated_head": "9096b77959471cf2590a7e9b2a3f0d2067a8cd40",
+  "rust_merge_commit": "7be1f097e12455083929bfa1ed6025043855487e",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47300328474; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47384641032; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -164,5 +164,27 @@
       "Windows": 6,
       "macOS": 6
     }
+  },
+  "p01_biogears_evaluation": {
+    "scope": "Isolated P01 BioGears technical proof, not a medical model or a V1 claim.",
+    "last_merged_iteration": 823,
+    "pull_request": 354,
+    "api_ci_run": 47384641032,
+    "api_tested_checkout": "9096b77959471cf2590a7e9b2a3f0d2067a8cd40",
+    "merge_commit": "7be1f097e12455083929bfa1ed6025043855487e",
+    "rust_adapter_ci": {
+      "Linux": 8,
+      "Windows": 8,
+      "macOS": 8
+    },
+    "native_candidate": "BioGears 8.2.0+1",
+    "native_binary_revision": "4195c28b3eef08b6ae89ab4e873f620b0f9da7a7",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "synthetic_profiles": 2,
+    "direct_and_rust_matching_branches": 4,
+    "restart_tested": false,
+    "clinical_validated": false
   }
 }

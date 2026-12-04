@@ -108,7 +108,7 @@ jobs:
           cargo +1.100.1 test --locked -p simumonde-legacy-needs --no-default-features --target-dir target/profile-gameplay-only
           cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features navigation --target-dir target/profile-navigation --test navigation_http
           cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features economy --target-dir target/profile-economy --test reference_legacy_economy_import
-          cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features navigation,behavior,social --target-dir target/profile-social-cli --test social_cli
+          cargo +1.100.1 test --locked -p simumonde-agents --no-default-features --features navigation,behavior,social --target-dir target/profile-social-cli --test social_cli --test social_seed_singleton
       - name: Verify the isolated offline core scenario on the native runner
         env:
           RUSTUP_TOOLCHAIN: '1.100.1'

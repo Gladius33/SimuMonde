@@ -325,6 +325,38 @@ def observed_compaction_marker(info):
     return marker
 
 
+def observed_journal_fragment(raw):
+    """Observe adjacent record links only; do not hash, replay or trust a base."""
+    if raw and not raw.endswith(b"\n"):
+        raise LegacySourceClassificationError("journal fragment has an incomplete line")
+    count = raw.count(b"\n")
+    if count > MAX_JOURNAL_RECORDS:
+        raise LegacySourceClassificationError("journal fragment exceeds the bounded record limit")
+    coverage = "empty"
+    prior = None
+    for line in raw.split(b"\n")[:-1]:
+        item = parse_save(line)
+        if (set(item) != {"seq", "prev", "delta", "hash"}
+                or not digest(item["prev"]) or not digest(item["hash"])
+                or not isinstance(item["delta"], dict)):
+            raise LegacySourceClassificationError("journal fragment has an invalid record envelope")
+        seq = item["seq"]
+        # The historical producer stores sequence as a JS Number. Reject
+        # booleans, floats and outside its exact integer range.
+        if type(seq) is not int or not 1 <= seq <= 2**53 - 1:
+            raise LegacySourceClassificationError("journal fragment sequence is not a positive safe integer")
+        if prior is None:
+            coverage = "starts-at-one" if seq == 1 else "retained-suffix"
+        else:
+            prior_seq, prior_hash = prior
+            if seq != prior_seq + 1:
+                raise LegacySourceClassificationError("journal fragment has noncontiguous record sequence")
+            if item["prev"] != prior_hash:
+                raise LegacySourceClassificationError("journal fragment has an adjacent predecessor mismatch")
+        prior = (seq, item["hash"])
+    return count, coverage
+
+
 def classify_historical(source, browser_slot_value=False):
     """Classify an envelope only. Do not execute it, replay records or migrate state."""
     report = {"schema": "simumonde-legacy-source-classification-v1",
@@ -355,20 +387,10 @@ def classify_historical(source, browser_slot_value=False):
             result("legacy_unpublished_stage", "not_a_published_save",
                    "staged names are never promoted by the classifier")
         elif source.name.endswith(".journal"):
-            if raw and not raw.endswith(b"\n"):
-                raise LegacySourceClassificationError("journal fragment has an incomplete line")
-            count = raw.count(b"\n")
-            if count > MAX_JOURNAL_RECORDS:
-                raise LegacySourceClassificationError("journal fragment exceeds the bounded record limit")
-            for line in raw.split(b"\n")[:-1]:
-                item = parse_save(line)
-                if (set(item) != {"seq", "prev", "delta", "hash"}
-                        or type(item["seq"]) is not int or item["seq"] < 1
-                        or not digest(item["prev"]) or not digest(item["hash"])
-                        or not isinstance(item["delta"], dict)):
-                    raise LegacySourceClassificationError("journal fragment has an invalid record envelope")
+            count, coverage = observed_journal_fragment(raw)
             result("legacy_journal_fragment", "requires_base_and_verified_replay",
-                   "record shape is not chain verification; a journal alone is not a save", records=count)
+                   "only internal sequence and adjacent digest labels checked; no base or record digests verified",
+                   records=count, coverage=coverage)
         elif raw[:8] in (b"SMCMIT01", b"SMCMIT02"):
             result("native_command_checkpoint", "use_native_owner",
                    "magic only; the native owning CLI must check payload, version and integrity",

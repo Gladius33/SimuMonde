@@ -109,7 +109,12 @@ fn capabilities() -> Vec<Capability> {
 }
 
 fn build(checkpoint: &Path, stream: u64) -> Result<CausalTrace, String> {
-    let source = command_checkpoint::load(checkpoint).map_err(fail)?;
+    // A trace binds to one stopped, published V2 scenario, not an orphan
+    // stage or a separately reopened source. Validate the entire retained
+    // command chain before projecting events. A full bounded window can
+    // omit earlier receipts: this binds the retained suffix, not ancestry.
+    let (_, source) = command_checkpoint::read_published_v2(checkpoint).map_err(fail)?;
+    super::validate_fork_source(&source)?;
     let scenario = Scenario::decode(&source.state)?;
     let mut trace = CausalTrace::new(stream, capabilities()).map_err(fail)?;
     let mut previous_tick: Option<u64> = None;

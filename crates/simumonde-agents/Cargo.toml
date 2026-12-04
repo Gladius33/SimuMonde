@@ -12,6 +12,7 @@ physiology = ["dep:simumonde-legacy-needs"]
 social = []
 economy = []
 behavior = []
+legacy-service-queue = []
 legacy-full = ["navigation", "physiology", "social", "economy", "behavior"]
 
 [dependencies]
@@ -31,3 +32,7 @@ required-features = ["navigation"]
 [[bin]]
 name = "simumonde-social"
 required-features = ["navigation", "behavior", "social"]
+
+[[bin]]
+name = "simumonde-legacy-service-queue"
+required-features = ["legacy-service-queue"]

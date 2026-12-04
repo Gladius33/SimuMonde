@@ -2,12 +2,25 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-refined-run <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-branch <path> < alternate.tsv\n       simumonde-medical reciprocal-inert-compare <channel> <path> <alternate.tsv> < baseline.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-reference <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-inert-refined-run <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-branch <path> < alternate.tsv\n       simumonde-medical reciprocal-inert-compare <channel> <path> <alternate.tsv> < baseline.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("reciprocal-inert-reference") => {
+            let Some(reference) = args.next().filter(|value| !value.is_empty()) else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let source = match read_authored_program() {
+                Ok(value) => value,
+                Err(code) => return code,
+            };
+            return emit_inert_terminal_reference(&source, Path::new(&reference));
+        }
         Some("reciprocal-inert-refined-run") => {
             use simumonde_medical::{
                 authored_inert_refinement::InertRefinementTolerance,
@@ -1956,4 +1969,130 @@ fn emit_inert_refined(
         .expect("writing to a String is infallible");
     }
     emit(&record)
+}
+
+fn emit_inert_terminal_reference(source: &[u8], reference_file: &Path) -> ExitCode {
+    use simumonde_medical::{
+        authored_inert_reference_terminal::{
+            InertTerminalReference, InertTerminalTolerance, check_inert_terminal_reference,
+        },
+        authored_reciprocal_inert::run_authored_reciprocal_inert,
+        authored_reciprocal_program::AuthoredReciprocalProgram,
+        reciprocal_inert_fixture::new_reciprocal_inert_fixture_trial,
+    };
+    use std::{
+        fmt::Write as _,
+        fs::{File, symlink_metadata},
+    };
+    const LIMIT: u64 = 4096;
+    let compared = (|| {
+        if !symlink_metadata(reference_file)
+            .map_err(|e| e.to_string())?
+            .file_type()
+            .is_file()
+        {
+            return Err("reference must be a regular file".to_owned());
+        }
+        let file = File::open(reference_file).map_err(|e| e.to_string())?;
+        let initial_size = file.metadata().map_err(|e| e.to_string())?;
+        if !initial_size.is_file() || !(1..=LIMIT).contains(&initial_size.len()) {
+            return Err("reference size outside bounds".to_owned());
+        }
+        let mut bytes = Vec::new();
+        file.take(LIMIT + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| e.to_string())?;
+        if bytes.len() as u64 != initial_size.len() || !bytes.is_ascii() {
+            return Err("reference size changed or input was not ASCII".to_owned());
+        }
+        let text = std::str::from_utf8(&bytes).map_err(|e| e.to_string())?;
+        let mut lines = text.lines();
+        if lines.next() != Some("p01-inert-terminal-reference-v1")
+            || lines.next()
+                != Some(
+                    "elapsed_ms\ttotal_air_l\tliquid_a_ml\tinert_a\tabs_air_l\tabs_liquid_ml\tabs_inert",
+                )
+        {
+            return Err("unknown terminal reference format".to_owned());
+        }
+        let Some(row) = lines.next().filter(|_| lines.next().is_none()) else {
+            return Err("expected exactly one terminal reference row".to_owned());
+        };
+        let values = row.split('\t').collect::<Vec<_>>();
+        let [ms, a, l, i, ta, tl, ti] = values.as_slice() else {
+            return Err("invalid terminal reference row".to_owned());
+        };
+        let ms_lexical = *ms;
+        let end_ms = ms.parse::<u64>().map_err(|e| e.to_string())?;
+        if end_ms.to_string() != ms_lexical {
+            return Err("terminal time must be an exact unsigned decimal".to_owned());
+        }
+        let number = |s: &str| s.parse::<f64>().map_err(|e| e.to_string());
+        let reference = InertTerminalReference {
+            end_ms,
+            air_l: number(a)?,
+            liquid_a_ml: number(l)?,
+            inert_a: number(i)?,
+        };
+        let tolerance = InertTerminalTolerance {
+            air_l: number(ta)?,
+            liquid_a_ml: number(tl)?,
+            inert_a: number(ti)?,
+        };
+        let program = AuthoredReciprocalProgram::parse(source).map_err(|e| format!("{e:?}"))?;
+        let mut trial = new_reciprocal_inert_fixture_trial().map_err(|e| format!("{e:?}"))?;
+        let frames =
+            run_authored_reciprocal_inert(&mut trial, &program).map_err(|e| format!("{e:?}"))?;
+        let outcome = check_inert_terminal_reference(&frames, reference, tolerance)
+            .map_err(|e| format!("{e:?}"))?;
+        Ok::<_, String>((outcome, tolerance))
+    })();
+    let (result, tolerance) = match compared {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to verify fictional inert terminal reference: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let matched = result.matches();
+    let mut report = format!(
+        concat!(
+            "schema=1\nmodel=authored-inert-terminal-reference\n",
+            "intended_use=fictional-simulation\nclinical_use=unsupported\n",
+            "elapsed_ms={}\nmatch={}\ncoordinate\tunit\tobserved\treference\tabs_error\tabs_tol\twithin\n"
+        ),
+        result.observed.end_ms, matched,
+    );
+    let observed = [
+        result.observed.air_l,
+        result.observed.liquid_a_ml,
+        result.observed.inert_a,
+    ];
+    let expected = [
+        result.reference.air_l,
+        result.reference.liquid_a_ml,
+        result.reference.inert_a,
+    ];
+    let limits = [tolerance.air_l, tolerance.liquid_a_ml, tolerance.inert_a];
+    for (i, (name, unit)) in [
+        ("total-air-excursion", "L"),
+        ("liquid-a", "mL"),
+        ("inert-a", "arbitrary"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        writeln!(
+            report,
+            "{name}\t{unit}\t{}\t{}\t{}\t{}\t{}",
+            observed[i], expected[i], result.absolute_errors[i], limits[i], result.within[i],
+        )
+        .expect("writing to a String is infallible");
+    }
+    let status = emit(&report);
+    if status == ExitCode::SUCCESS && !matched {
+        ExitCode::from(3)
+    } else {
+        status
+    }
 }

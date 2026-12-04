@@ -514,3 +514,26 @@ toujours du même état et dans le budget indiqué. Les autres erreurs
 arrêtent l’essai. Un accord entre deux grilles ne démontre ni
 convergence générale, ni borne d’erreur physique, ni validité clinique ;
 il qualifie seulement la comparaison numérique demandée.
+
+### Vérifier une référence terminale indépendante
+
+```sh
+simumonde-medical reciprocal-inert-reference reference.tsv < essai.tsv
+```
+
+Le fichier ASCII contient trois lignes : la version
+`p01-inert-terminal-reference-v1`, l’en-tête ci-dessous séparé par des
+tabulations, puis exactement une ligne de valeurs.
+
+```text
+elapsed_ms  total_air_l  liquid_a_ml  inert_a  abs_air_l  abs_liquid_ml  abs_inert
+```
+
+La commande vérifie l’heure terminale exacte et compare excursion d’air,
+volume de liquide A et quantité de traceur A (unités arbitraires) aux
+valeurs de référence avec des tolérances absolues. C’est une vérification
+d’ingénierie des états, distincte de la vue observable. Le code retour
+vaut 0 en cas d’accord, 3 pour une comparaison valide hors tolérance,
+et 1 si l’essai ou la référence ne permet pas de comparaison (2 pour
+un appel invalide). L’outil ne certifie pas la provenance de la référence,
+un modèle physiologique ni une validité clinique.

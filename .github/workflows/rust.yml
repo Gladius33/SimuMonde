@@ -973,6 +973,64 @@ jobs:
                       assert failed.returncode and not failed.stdout
                   return {"ordinary": [list(r) for r in ordinary], "budget-recovered": list(trial)}
               authored_inert_refinement = verify_authored_inert_refinement()
+              def verify_authored_inert_terminal_reference():
+                  assert "reciprocal-inert-reference" in capabilities["features"].split(",")
+                  header = (
+                      "p01-reciprocal-program-v1\n"
+                      "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                  )
+                  ref_header = (
+                      "p01-inert-terminal-reference-v1\n"
+                      "elapsed_ms\ttotal_air_l\tliquid_a_ml\tinert_a\tabs_air_l\tabs_liquid_ml\tabs_inert\n"
+                  )
+                  phase_inputs = [(1001, 0, 0, 0, 1), (799, 1, 0, 0, 0)]
+                  def reference_and_source(pieces):
+                      source = [header]
+                      with localcontext() as ctx:
+                          ctx.prec = 70
+                          v, a, inert = D(0), D(99), D(99)
+                          for duration, airway, muscle, external_b, returned in phase_inputs:
+                              for j in range(pieces):
+                                  ms = duration*(j+1)//pieces - duration*j//pieces
+                                  source.append(f"{ms}\t{airway}\t{muscle}\t{external_b}\t{returned}\n")
+                                  dt = D(ms)/1000
+                                  shift = (a-99)/1000
+                                  pressure_a = D("98.0665")*(muscle + v + shift/2)
+                                  eq = (200 - (pressure_a-external_b) + 2*returned)/2
+                                  new_a = eq + (a-eq)*(-dt).exp()
+                                  passive = a-new_a+returned*dt
+                                  q0, q1 = a-eq+returned, new_a-eq+returned
+                                  if q0 < 0 < q1:
+                                      h = eq-a
+                                      reverse = h-returned-D(returned)*(h/returned).ln()
+                                      forward = passive+reverse
+                                  elif passive < 0:
+                                      forward,reverse = D(0),-passive
+                                  else:
+                                      forward,reverse = passive,D(0)
+                                  inert = inert - forward*inert/a + (reverse+returned*dt)*(99-inert)/(200-a)
+                                  v = (v+dt*(airway-muscle-shift/2))/(1+2*dt)
+                                  a = new_a
+                          return "".join(source).encode("ascii"), (2*v,a,inert)
+                  results = {}
+                  for pieces in (32,64):
+                      source, values = reference_and_source(pieces)
+                      ref_file = pathlib.Path(temp, f"inert-reference-{pieces}.tsv")
+                      def run(end, v=values):
+                          ref_file.write_bytes((ref_header+"\t".join(map(str,(end,*v,"1e-10","1e-10","1e-10")))+"\n").encode("ascii"))
+                          return subprocess.run((executable,"reciprocal-inert-reference",ref_file),
+                                                input=source,capture_output=True,timeout=60,env=recipient_env)
+                      found = run(1800)
+                      assert found.returncode == 0 and not found.stderr, found.stderr
+                      rows = found.stdout.decode("ascii").splitlines()
+                      assert rows[3:6] == ["clinical_use=unsupported","elapsed_ms=1800","match=true"] and len(rows)==10
+                      results[str(pieces)] = rows[7:]
+                      bad = run(1800,(values[0],values[1],values[2]+1))
+                      assert bad.returncode == 3 and b"match=false" in bad.stdout and not bad.stderr
+                      clock_error = run(1799)
+                      assert clock_error.returncode == 1 and not clock_error.stdout and b"TerminalTime" in clock_error.stderr
+                  return results
+              authored_inert_terminal_reference = verify_authored_inert_terminal_reference()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -1013,6 +1071,7 @@ jobs:
                   "authored_inert_restart_splits": authored_inert_restart_splits,
                   "authored_inert_counterfactual": authored_inert_counterfactual,
                   "authored_inert_refinement": authored_inert_refinement,
+                  "authored_inert_terminal_reference": authored_inert_terminal_reference,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

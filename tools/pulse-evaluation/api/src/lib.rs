@@ -212,7 +212,14 @@ impl NativeAdapter {
             Self::Pulse => (
                 "pulse-4.4.0",
                 "4.4.0",
-                &["run", "series", "program", "observe", "condition-baseline"],
+                &[
+                    "run",
+                    "series",
+                    "program",
+                    "observe",
+                    "condition-baseline",
+                    "condition-program",
+                ],
                 "data-layout-checked",
             ),
             Self::BioGears => (
@@ -321,6 +328,12 @@ pub trait SimulationProvider {
         _: conditions::BaselineRequest,
     ) -> Result<conditions::BaselineTrace, SimulationError> {
         Err(SimulationError::UnsupportedInitialCondition)
+    }
+    fn sample_conditioned_program(
+        &self,
+        _: conditions::ConditionedProgram<'_>,
+    ) -> Result<Vec<Observation>, SimulationError> {
+        Err(SimulationError::UnsupportedConditionedProgram)
     }
 }
 
@@ -652,6 +665,52 @@ impl SimulationProvider for Pulse440 {
         let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 1024)?;
         decode_condition_baseline(&raw, request, NativeAdapter::Pulse)
     }
+    fn sample_conditioned_program(
+        &self,
+        request: conditions::ConditionedProgram<'_>,
+    ) -> Result<Vec<Observation>, SimulationError> {
+        request.validate(self.capabilities())?;
+        let program = request.program;
+        let p = program.profile();
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let condition = request.initial_condition;
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--condition-program")
+            .arg(condition.kind.id())
+            .arg(condition.model_parameter.to_string())
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(program.channel())
+            .arg("0")
+            .arg("program")
+            .args(
+                program
+                    .changes()
+                    .iter()
+                    .map(|x| format!("{}:{}", x.offset_ms, x.normalized_level)),
+            )
+            .arg("--")
+            .args(program.samples().offsets_ms().iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 8192)?;
+        decode_pulse_trajectory_with_condition(
+            &raw,
+            program.samples(),
+            "pulse-conditioned-program-v1",
+            Some(condition),
+        )
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -850,6 +909,15 @@ fn decode_pulse_trajectory(
     grid: series::SampleGrid<'_>,
     protocol: &str,
 ) -> Result<Vec<Observation>, SimulationError> {
+    decode_pulse_trajectory_with_condition(bytes, grid, protocol, None)
+}
+
+fn decode_pulse_trajectory_with_condition(
+    bytes: &[u8],
+    grid: series::SampleGrid<'_>,
+    protocol: &str,
+    condition: Option<conditions::InitialCondition>,
+) -> Result<Vec<Observation>, SimulationError> {
     use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
     let text = std::str::from_utf8(bytes).map_err(|_| InvalidProviderOutput)?;
     let mut lines = text
@@ -861,7 +929,7 @@ fn decode_pulse_trajectory(
         .ok_or(InvalidProviderOutput)?
         .split('\t')
         .collect::<Vec<_>>();
-    if header.len() != 4 {
+    if header.len() != if condition.is_some() { 6 } else { 4 } {
         return Err(InvalidProviderOutput);
     }
     const PIN: &str = "5e29e5b13710a08cec90874be7d36ecb192ebcda";
@@ -870,6 +938,12 @@ fn decode_pulse_trajectory(
         || !PIN.starts_with(header[2])
     {
         return Err(UnexpectedProvider);
+    }
+    if let Some(expected) = condition
+        && (header[4] != expected.kind.id()
+            || header[5].parse::<f64>() != Ok(expected.model_parameter))
+    {
+        return Err(InvalidProviderOutput);
     }
     let count = grid.offsets_ms().len() + 1;
     if header[3].parse::<usize>() != Ok(count) {
@@ -1473,12 +1547,19 @@ mod tests {
 
     #[test]
     fn native_probe_inspection_demands_the_selected_identity_and_wire_operations() {
-        let pulse = "simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program,observe,condition-baseline\n";
+        let pulse = "simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program,observe,condition-baseline,condition-program\n";
         let bio = "simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun,observe,condition-baseline\r\n";
         let p = decode_native_info(pulse.as_bytes(), NativeAdapter::Pulse).unwrap();
         assert_eq!(
             p.operations,
-            &["run", "series", "program", "observe", "condition-baseline"]
+            &[
+                "run",
+                "series",
+                "program",
+                "observe",
+                "condition-baseline",
+                "condition-program"
+            ]
         );
         let b = decode_native_info(bio.as_bytes(), NativeAdapter::BioGears).unwrap();
         assert_eq!(b.checked_local_layout, "work-root-checked");
@@ -1676,6 +1757,35 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn conditioned_trace_cannot_replace_the_requested_initial_condition() {
+        let grid = series::SampleGrid::new(&[100]).unwrap();
+        let condition = conditions::InitialCondition {
+            kind: conditions::ConditionKind::ChronicAnemia,
+            model_parameter: 0.15,
+        };
+        let raw = "pulse-conditioned-program-v1\t4.4.0\t5e29e5b\t2\tchronic-anemia\t0.15\n0\t0\t70\t14\n100\t0.1\t71\t14\n";
+        assert!(
+            decode_pulse_trajectory_with_condition(
+                raw.as_bytes(),
+                grid,
+                "pulse-conditioned-program-v1",
+                Some(condition)
+            )
+            .is_ok()
+        );
+        assert!(
+            decode_pulse_trajectory_with_condition(
+                raw.replace("0.15", "0.2").as_bytes(),
+                grid,
+                "pulse-conditioned-program-v1",
+                Some(condition)
+            )
+            .is_err()
+        );
+        assert!(decode_pulse_series(raw.as_bytes(), grid).is_err());
     }
 
     #[test]

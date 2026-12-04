@@ -2,7 +2,7 @@ use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
     conditions::{
-        BaselineRequest, BaselineTrace, ConditionKind, InitialCondition,
+        BaselineRequest, BaselineTrace, ConditionKind, ConditionedProgram, InitialCondition,
         compare_starting_condition, run_condition_independently,
     },
     program::{ControlChange, ControlProgram},
@@ -101,6 +101,11 @@ fn describe(contract: &ProviderCapabilities) {
         println!("capability\texact-clock-series");
     } else {
         println!("unsupported\texact-clock-series");
+    }
+    if contract.conditioned_program {
+        println!("capability\tconditioned-program");
+    } else {
+        println!("unsupported\tconditioned-program");
     }
     for channel in contract.scheduled_channels {
         println!("scheduled-channel\t{channel}");
@@ -382,7 +387,7 @@ fn run_condition_baseline(
 }
 
 fn main() -> Result<(), String> {
-    let a: Vec<_> = std::env::args().skip(1).take(53).collect();
+    let a: Vec<_> = std::env::args().skip(1).take(55).collect();
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {
@@ -472,6 +477,57 @@ fn main() -> Result<(), String> {
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [
+        mode,
+        binary,
+        root,
+        sex,
+        age,
+        height,
+        weight,
+        condition,
+        parameter,
+        channel,
+        tail @ ..,
+    ] = a
+        && mode == "condition-program"
+    {
+        let (changes, offsets) = program_fields(tail)?;
+        let grid = SampleGrid::new(&offsets).map_err(|e| format!("{e:?}"))?;
+        let initial_condition = InitialCondition {
+            kind: ConditionKind::from_id(condition).ok_or("UnsupportedInitialCondition")?,
+            model_parameter: value(parameter)?,
+        };
+        let program =
+            ControlProgram::new(profile(sex, age, height, weight)?, channel, &changes, grid)
+                .map_err(|e| format!("{e:?}"))?;
+        let provider = configure(biogears, binary, root)?;
+        let request = ConditionedProgram {
+            initial_condition,
+            program,
+        };
+        request
+            .validate(provider.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let trace = provider
+            .sample_conditioned_program(request)
+            .map_err(|e| format!("{e:?}"))?;
+        for (elapsed, observation) in [0].iter().chain(grid.offsets_ms()).zip(trace) {
+            println!(
+                "simumonde-conditioned-program-v1\t{}\t{}\t{}\t{condition}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
+                info.provider,
+                info.version,
+                info.revision,
+                initial_condition.model_parameter,
+                observation.simulation_seconds,
+                observation.heart_rate_per_min,
+                observation.breaths_per_min
+            );
+        }
+        return Ok(());
+    }
+
     if let [mode, binary, root, path] = a
         && mode == "compare-condition-scenario"
     {

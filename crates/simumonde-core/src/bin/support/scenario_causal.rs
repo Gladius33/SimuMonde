@@ -5,6 +5,13 @@ use simumonde_core::{
 };
 use std::path::Path;
 
+#[path = "scenario_causal_window_meta.rs"]
+mod window_meta;
+
+pub(super) fn inspect(path: &Path) -> Result<String, String> {
+    window_meta::inspect(path)
+}
+
 const PRODUCER: u32 = 1;
 const PAYLOAD_VERSION: u8 = 1;
 const PAYLOAD_SIZE: usize = 15;

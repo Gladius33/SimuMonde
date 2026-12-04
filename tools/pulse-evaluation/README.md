@@ -707,3 +707,20 @@ cargo run --release --locked --offline \
 ```
 
 The example is synthetic; it does not predict disease or treatment effects.
+
+A confirmed prefix can also be exported as a bounded versioned record and
+reloaded by another process. It is an unencrypted synthetic command and
+observation record, not patient storage or native state. Use a
+caller-controlled local directory with hard-link support. Export flushes
+the draft contents before publishing a new pathname; it does not overwrite
+an existing record or promise power-loss durability. Records are not
+authenticated by their format. Keep trusted provenance and reconstruct
+before treating an observation as confirmed; a structurally plausible
+changed marker must still agree with actual native replay.
+
+Build the optional `verify_prefix_file` example from the same manifest,
+then run `python3 verify-prefix-file.py BUILT_EXAMPLE PULSE_PROBE PULSE_DATA`.
+This witness writes a fictional two-step prefix in one process, verifies
+and continues it in a different process, and requires exact agreement
+with a separate uninterrupted runtime. It also checks that a one-bit
+change in a plausible decoded observation is rejected by native replay.

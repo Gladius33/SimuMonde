@@ -173,3 +173,65 @@ fn separate_processes_reproduce_the_same_trace_from_each_interior_boundary() {
     }
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn authored_shared_pressure_program_exposes_real_ordered_boundaries_and_no_partial_output() {
+    use std::{io::Write, process::Stdio};
+    let run = |last: &str| {
+        let mut process = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("shared-pressure-run")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let program = format!(
+            concat!(
+                "p01-shared-pressure-program-v1\n",
+                "duration_ms\texternal_pa\tairway_pa\tliquid_source_pa\tliquid_sink_pa\n",
+                "1000\t0\t392.266\t400\t200\n",
+                "1000\t98.0665\t392.266\t400\t200\n",
+                "{}\n"
+            ),
+            last
+        );
+        process
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(program.as_bytes())
+            .unwrap();
+        process.wait_with_output().unwrap()
+    };
+    let output = run("2000\t0\t0\t400\t200");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 8);
+    assert_eq!(rows[1], "model=authored-shared-pressure");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let expected = [
+        (0.0, 1000.0, 2.0, 300.0),
+        (1000.0, 2000.0, 2.5, 250.96675),
+        (2000.0, 4000.0, 0.625, 287.7416875),
+    ];
+    for (row, want) in rows[5..].iter().zip(expected) {
+        let col = row
+            .split('\t')
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(col.len(), 14);
+        assert_eq!((col[0], col[1]), (want.0, want.1));
+        assert!((col[7] - want.2).abs() <= 1e-12);
+        assert!((col[9] - want.3).abs() <= 1e-12);
+        assert!(col[13].abs() <= 1e-12);
+    }
+    let rejected = run("2000\t500\t0\t400\t200");
+    assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("NegativeEquilibrium"));
+}

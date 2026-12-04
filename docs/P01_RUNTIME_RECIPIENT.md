@@ -122,3 +122,14 @@ Le numéro de coupure accepté est 1, 2 ou 3. La première commande affiche
 quatre lignes de résultats ; les deux suivantes donnent le préfixe et
 le suffixe, chacun avec son en-tête. Le préfixe est vérifié sur l’état
 binaire attendu du scénario fixe. La reprise n’écrit pas dans le fichier.
+
+`simumonde-medical shared-pressure-run < program.tsv` exécute un essai
+hors ligne avec les mêmes composants mécaniques fictifs. L’auteur choisit
+des paliers de pression en Pa sur une référence commune, sans données
+patient ni paramètres cliniques. Le TSV commence par
+`p01-shared-pressure-program-v1` puis ces cinq colonnes, séparées par une
+tabulation : `duration_ms`, `external_pa`, `airway_pa`, `liquid_source_pa`,
+`liquid_sink_pa`. La limite est de 128 paliers et dix minutes simulées.
+La trace indique les pressions effectivement imposées, les stocks,
+les flux intégrés signés et le résidu du volume. Un programme irréalisable
+est rejeté entièrement sans écrire de trace partielle.

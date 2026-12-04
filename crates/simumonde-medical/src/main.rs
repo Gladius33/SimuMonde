@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture>\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture>\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -542,6 +542,13 @@ fn main() -> ExitCode {
             }
             Some("transfer-audit") => return emit_transfer_audit(),
             Some("coupled-feedback") => return emit_coupled_feedback(),
+            Some("shared-pressure-run") => {
+                let source = match read_authored_program() {
+                    Ok(value) => value,
+                    Err(code) => return code,
+                };
+                return emit_authored_shared_pressure(&source);
+            }
             Some("shared-pressure-fixture") => {
                 return match simumonde_medical::shared_pressure_system::run_shared_pressure_fixture(
                 ) {
@@ -646,6 +653,64 @@ fn emit_authored_run(source: &[u8]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn emit_authored_shared_pressure(source: &[u8]) -> ExitCode {
+    use simumonde_medical::{
+        authored_shared_pressure::AuthoredSharedPressureProgram,
+        authored_shared_pressure_run::run_authored_shared_pressure,
+        shared_pressure_system::demo_shared_pressure_state,
+    };
+    use std::fmt::Write as _;
+    let program = match AuthoredSharedPressureProgram::parse(source) {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("invalid fictional shared pressure program: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut system = match demo_shared_pressure_state() {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to initialize fictional model: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let rows = match run_authored_shared_pressure(&mut system, &program) {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to run fictional shared pressure program: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut record = String::from(concat!(
+        "schema=1\nmodel=authored-shared-pressure\n",
+        "intended_use=fictional-simulation\nclinical_use=unsupported\n",
+        "start_ms\tend_ms\texternal_pa\tairway_pa\tliquid_source_pa\tliquid_sink_pa\tdrive_cmh2o\tregion_0_l\tregion_1_l\tliquid_ml\tliquid_pressure_pa\tentered_ml\texited_ml\tclosure_error_ml\n"
+    ));
+    for row in rows {
+        let o = row.observation;
+        writeln!(
+            record,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            row.start_ms,
+            row.end_ms,
+            row.held.external.pascals(),
+            row.held.airway.pascals(),
+            row.held.liquid_source.pascals(),
+            row.held.liquid_sink.pascals(),
+            o.airway_minus_external_cmh2o,
+            o.respiratory.regions[0].volume_excursion_l,
+            o.respiratory.regions[1].volume_excursion_l,
+            o.liquid.volume_ml,
+            o.liquid.chamber.pascals(),
+            o.liquid.entered_ml,
+            o.liquid.exited_ml,
+            o.liquid_balance_error_ml,
+        )
+        .expect("writing to a String is infallible");
+    }
+    emit(&record)
 }
 
 fn usage_error() -> ExitCode {

@@ -70,12 +70,12 @@ pub fn resume(path: &Path) -> Result<NamedExchangeSegment, NamedRestartError> {
     let mut loaded =
         LoopExchangeAssembly::decode_checkpoint(&encoded).map_err(NamedRestartError::Checkpoint)?;
     let mut scenario = named_exchange_timeline_fixture()?;
-    let split = (1..scenario.steps.len()).find_map(|index| {
+    let split = (1..scenario.steps.len()).find(|&index| {
         let duration = scenario.steps[..index]
             .iter()
             .map(|step| step.duration.as_millis())
             .sum::<u64>();
-        (duration == loaded.elapsed_ms()).then_some(index)
+        duration == loaded.elapsed_ms()
     });
     let completed = split.ok_or(NamedRestartError::InvalidSplit)?;
     run_named_exchange_segment(

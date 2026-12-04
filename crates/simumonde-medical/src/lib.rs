@@ -78,6 +78,8 @@ pub mod respiratory_flow_balance;
 pub mod respiratory_mechanics;
 /// Explicit gauge reference and pressure-unit boundary for held mechanics.
 pub mod shared_gauge_pressure;
+/// Fictional shared external pressure across independent mechanical models.
+pub mod shared_pressure_system;
 
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;

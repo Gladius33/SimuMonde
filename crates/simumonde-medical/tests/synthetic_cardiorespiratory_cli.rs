@@ -91,3 +91,31 @@ fn four_fictional_phases_report_the_analytic_hydraulic_budget() {
         previous_storage = want[4];
     }
 }
+
+#[test]
+fn the_same_external_pressure_changes_both_mechanical_boundaries() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("shared-pressure-fixture")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(rows[1], "model=shared-pressure-fixture");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let prior = [1000.0, 0.0, 4.0, 2.0, 2.0, 300.0, 300.0];
+    let load = [1000.0, 98.0665, 3.0, 1.5, 1.5, 250.96675, 349.03325];
+    for (row, branch, expected) in [(rows[5], "reference", prior), (rows[6], "loaded", load)] {
+        let mut columns = row.split('\t');
+        assert_eq!(columns.next(), Some(branch));
+        let nums = columns
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(nums.len(), expected.len());
+        for (result, want) in nums.into_iter().zip(expected) {
+            assert!((result - want).abs() <= 1e-12, "{result} vs {want}");
+        }
+    }
+}

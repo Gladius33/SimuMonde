@@ -89,10 +89,12 @@ pub mod authored_restart;
 pub mod authored_runner;
 /// Compare actual authored branch traces with exact pre-adjustment invariants.
 pub mod authored_trace_compare;
-/// Standalone fictional trigger exercise without clinical decision logic.
-pub mod authored_trigger_fixture;
 /// Versioned trigger threshold wrapper for exact authored checkpoints.
 pub mod authored_trigger_checkpoint;
+/// Standalone fictional trigger exercise without clinical decision logic.
+pub mod authored_trigger_fixture;
+/// Restart the actual effective causal scenario from its exact prefix.
+pub mod authored_trigger_restart;
 /// Select a synthetic trigger on the latest committed observation only.
 pub mod authored_trigger_select;
 /// Paired nonclinical feedback exercise using the full coupled model.

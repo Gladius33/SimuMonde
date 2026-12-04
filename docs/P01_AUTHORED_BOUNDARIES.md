@@ -92,3 +92,19 @@ franchissement au dernier instant ne déclenche rien. Le rapport sépare l’ins
 observé, la ligne modifiée et la première différence véritable de sortie.
 Le seuil, la règle et le résultat sont synthétiques, sans interprétation
 médicale ni prescription.
+
+### Reprendre la branche déclenchée
+
+```sh
+simumonde-medical authored-trigger-run 0.1 < program.tsv
+simumonde-medical authored-trigger-save 0.1 1 state.bin < program.tsv
+simumonde-medical authored-trigger-resume 0.1 state.bin < program.tsv
+```
+
+La commande sans sauvegarde émet la trajectoire effectivement modifiée.
+Le checkpoint lie les octets du programme, la valeur binaire du seuil et
+l’état exact après la coupure. La reprise reconstruit le plan pour le
+vérifier, puis avance l’état chargé, sans appliquer deux fois la commande
+de remplacement. Elle est en lecture seule et refuse les entrées modifiées.
+La sauvegarde refuse un fichier existant ; aucune authentification ni
+reprise entre différentes versions du moteur n’est promise.

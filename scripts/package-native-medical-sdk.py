@@ -39,6 +39,7 @@ SOURCE_FILES = (
     "authored_trace_compare.rs",
     "authored_trigger_checkpoint.rs",
     "authored_trigger_fixture.rs",
+    "authored_trigger_restart.rs",
     "authored_trigger_select.rs",
     "calculated_scenario.rs",
     "checkpoint_file.rs",

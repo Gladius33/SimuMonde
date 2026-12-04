@@ -75,6 +75,8 @@ pub mod passive_bench;
 pub mod authored_adjustment;
 /// Standalone comparison of a bounded authored scenario and one edit.
 pub mod authored_adjustment_fixture;
+/// Select a synthetic trigger on the latest committed observation only.
+pub mod authored_trigger_select;
 /// Exact versioned envelope for authored program checkpoints.
 pub mod authored_checkpoint;
 /// Causal observation view of a bounded authored synthetic program.

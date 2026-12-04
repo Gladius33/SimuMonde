@@ -36,6 +36,7 @@ SOURCE_FILES = (
     "authored_restart.rs",
     "authored_runner.rs",
     "authored_trace_compare.rs",
+    "authored_trigger_select.rs",
     "calculated_scenario.rs",
     "checkpoint_file.rs",
     "circulation_demo.rs",

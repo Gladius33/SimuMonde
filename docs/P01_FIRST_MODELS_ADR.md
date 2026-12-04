@@ -56,3 +56,20 @@ pressions, débits ou volumes : ce n’est ni une loi d’échange pulmonaire
 calibrée ni une simulation physiologique couplée complète. Les tests exercent
 en particulier un rejet tardif de l’échange, suivi d’une reprise exacte, et le
 refus d’une capacité absente.
+
+## Échange calculé entre deux volumes fictifs
+
+Le mode calculé conserve le mode prescrit comme contrôle distinct. Il résout
+d’abord les deux mécaniques, puis fige les volumes de fin de pas : volume
+d’air de base plus excursion respiratoire, volume de fluide de base plus
+stockage artériel converti en litres. Pour deux compartiments bien mélangés,
+le flux modèle est orienté par leur différence de concentration et intégré
+analytiquement avec une conductance fictive. Le transfert entier est arrondi
+à la baisse sans dépassement, puis la publication reste atomique.
+
+Cette composition est une approximation à volumes figés sur la phase
+d’échange : l’égalité entre un pas et une subdivision arbitraire n’est pas
+promise. Elle ne modélise ni l’hémoglobine, ni une diffusion pulmonaire
+calibrée, ni un état patient. La fixture montre une absence d’échange à
+l’équilibre puis deux transferts de sens opposés ; les preuves couvrent
+aussi l’effet indépendant des deux volumes et la conservation des stocks.

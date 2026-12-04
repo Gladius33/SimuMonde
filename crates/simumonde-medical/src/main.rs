@@ -2,7 +2,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -78,6 +78,15 @@ fn main() -> ExitCode {
                     Ok(record) => emit(&record.to_string()),
                     Err(error) => {
                         eprintln!("unable to run fixed passive scenario: {error:?}");
+                        ExitCode::FAILURE
+                    }
+                };
+            }
+            Some("calculated-scenario") => {
+                return match simumonde_medical::calculated_scenario::calculated_scenario() {
+                    Ok(record) => emit(&record.to_string()),
+                    Err(error) => {
+                        eprintln!("unable to run calculated synthetic scenario: {error:?}");
                         ExitCode::FAILURE
                     }
                 };

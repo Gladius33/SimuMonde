@@ -1,4 +1,6 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
+pub mod series;
+
 use std::{
     io::Read,
     path::{Path, PathBuf},
@@ -74,6 +76,7 @@ pub enum SimulationError {
     IncompatibleBaseline,
     InvalidProviderCatalog,
     DuplicateProvider,
+    InvalidSeries(series::SeriesError),
 }
 
 #[derive(Debug, Clone, Copy)]

@@ -12,7 +12,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral single venue:\n  seed NEW_FILE (reads explicit projection on stdin)\n  status FILE\n  set-limit FILE LIMIT|reset\n  attempt FILE SLOT X Y TIME";
+const USAGE: &str = "Neutral single venue:\n  seed NEW_FILE (reads explicit projection on stdin)\n  status FILE\n  set-limit FILE LIMIT|reset\n  attempt FILE SLOT X Y TIME\n  cancel FILE SLOT TIME\n  prune FILE TIME TTL";
 const MAX_BYTES: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -54,6 +54,29 @@ fn run(
                 AdmissionVenue::limit_file(Path::new(file), limit).map_err(error)?,
                 None,
             )
+        }
+        [operation, file, slot, now] if operation == "cancel" => {
+            let (venue, cancelled) = AdmissionVenue::cancel_wait_file(
+                Path::new(file),
+                as_value(slot, "slot")?,
+                as_value(now, "time")?,
+            )
+            .map_err(error)?;
+            writeln!(output, "cancelled\t{}", u8::from(cancelled)).map_err(error)?;
+            (venue, None)
+        }
+        [operation, file, now, ttl] if operation == "prune" => {
+            let (venue, expired) = AdmissionVenue::expire_waits_file(
+                Path::new(file),
+                as_value(now, "time")?,
+                as_value(ttl, "ttl")?,
+            )
+            .map_err(error)?;
+            writeln!(output, "pruned\t{}", expired.len()).map_err(error)?;
+            for slot in expired {
+                writeln!(output, "expired\t{slot}").map_err(error)?;
+            }
+            (venue, None)
         }
         [operation, file, slot, x, y, now] if operation == "attempt" => {
             let (venue, admitted) = AdmissionVenue::attempt_file(

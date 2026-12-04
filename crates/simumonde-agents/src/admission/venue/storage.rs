@@ -57,6 +57,22 @@ impl AdmissionVenue {
         update(path, |venue| venue.attempt(slot, target, now))
     }
 
+    pub fn cancel_wait_file(
+        path: &Path,
+        slot: u32,
+        now: f64,
+    ) -> Result<(Self, bool), VenueFileError> {
+        update(path, |venue| venue.cancel_wait(slot, now))
+    }
+
+    pub fn expire_waits_file(
+        path: &Path,
+        now: f64,
+        ttl: f64,
+    ) -> Result<(Self, Vec<u32>), VenueFileError> {
+        update(path, |venue| venue.expire_waits(now, ttl))
+    }
+
     pub fn limit_file(path: &Path, limit: Option<u32>) -> Result<Self, VenueFileError> {
         update(path, |venue| venue.set_limit(limit)).map(|(venue, ())| venue)
     }

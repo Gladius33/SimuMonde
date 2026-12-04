@@ -146,6 +146,43 @@ impl AdmissionVenue {
         Ok(())
     }
 
+    /// Cancel one known slot without evicting any occupant. A repeated
+    /// cancellation of the same slot does not affect a different request.
+    pub fn cancel_wait(&mut self, slot: u32, now: f64) -> Result<bool, VenueError> {
+        if slot as usize >= self.positions.len() {
+            return Err(VenueError::Slot);
+        }
+        if !valid_time(now) || now < self.now {
+            return Err(VenueError::Frontier);
+        }
+        let removed = self.occupancy.queue(0).expect("one venue").contains(slot);
+        self.occupancy.cancel(slot);
+        self.now = now;
+        Ok(removed)
+    }
+
+    /// Apply the existing strict age-since-last-contact rule. Report removed
+    /// slots in their prior FIFO order; the caller explicitly supplies a TTL.
+    pub fn expire_waits(&mut self, now: f64, ttl: f64) -> Result<Vec<u32>, VenueError> {
+        if !valid_time(now) || now < self.now || !valid_time(ttl) {
+            return Err(VenueError::Frontier);
+        }
+        let before = self
+            .occupancy
+            .queue(0)
+            .expect("one venue")
+            .requests()
+            .map(|r| r.id)
+            .collect::<Vec<_>>();
+        self.occupancy.prune(now, ttl)?;
+        let queue = self.occupancy.queue(0).expect("one venue");
+        self.now = now;
+        Ok(before
+            .into_iter()
+            .filter(|&id| !queue.contains(id))
+            .collect())
+    }
+
     /// A blocked crossing retains position and can register an arrival
     /// when the venue is not closed. A later entrant may not overtake FIFO.
     pub fn attempt(&mut self, slot: u32, target: [f32; 2], now: f64) -> Result<bool, VenueError> {
@@ -190,6 +227,24 @@ mod tests {
             positions: vec![[15.0, 15.0], [0.0, 15.0], [0.0, 14.0], [0.0, 13.0]],
             waiting: vec![],
         }
+    }
+
+    #[test]
+    fn venue_cancellation_and_strict_expiry_release_only_selected_fifo_slots() {
+        let mut venue = AdmissionVenue::from_snapshot(&observed(1)).unwrap();
+        assert!(!venue.attempt(1, [15.0, 15.0], 1.0).unwrap());
+        assert!(!venue.attempt(2, [15.0, 15.0], 2.0).unwrap());
+        assert!(venue.cancel_wait(1, 2.0).unwrap());
+        assert!(!venue.cancel_wait(1, 2.0).unwrap());
+        let before = venue.snapshot();
+        assert!(venue.expire_waits(1.0, 3600.0).is_err());
+        assert!(venue.expire_waits(3602.0, -0.5).is_err());
+        assert_eq!(venue.snapshot().waiting, before.waiting);
+        assert!(venue.expire_waits(3602.0, 3600.0).unwrap().is_empty());
+        assert_eq!(venue.expire_waits(3603.0, 3600.0).unwrap(), [2]);
+        assert!(venue.attempt(0, [0.0, 15.0], 3603.0).unwrap());
+        assert!(venue.attempt(3, [15.0, 15.0], 3603.0).unwrap());
+        assert_eq!(venue.load().occupants, 1);
     }
 
     #[test]

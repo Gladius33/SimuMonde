@@ -46,3 +46,13 @@ python3 scripts/migrate-pinned-legacy-neutral-admission.py WORLD.json NEW_FILE  
 
 La source reste intacte ; la destination est créée exclusivement. Les
 empreintes fournies ne prouvent pas l’identité de leur fournisseur.
+
+`cancel FILE SLOT TIME` retire seulement la demande de ce slot, sans
+déplacer ni évacuer un résident. `prune FILE TIME TTL` retire les
+demandes dont le dernier contact date de **strictement plus** de TTL
+secondes ; à l’égalité exacte, la place reste réservée dans la file.
+Les commandes rouvrent et publient l’état validé en un seul passage.
+Le cas archivé 172 vérifie le parcours complet attendu (annulation,
+expiration, départ puis admission, sans file quand la capacité est
+nulle) ; la comparaison au cas 175 ne couvre que la frontière
+d’expiration, pas l’index multi-sites du World.

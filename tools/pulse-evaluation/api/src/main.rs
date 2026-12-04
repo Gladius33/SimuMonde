@@ -2,7 +2,8 @@ use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
     conditions::{
-        BaselineRequest, BaselineTrace, ConditionKind, InitialCondition, compare_starting_condition,
+        BaselineRequest, BaselineTrace, ConditionKind, InitialCondition,
+        compare_starting_condition, run_condition_independently,
     },
     program::{ControlChange, ControlProgram},
     scenario::{ConditionScenario, MAX_SCENARIO_BYTES, Scenario},
@@ -444,6 +445,29 @@ fn main() -> Result<(), String> {
             "simumonde-condition-scenario-check-v1\t{}\tcontract-only\tnative-installation-unchecked\tnot-executed",
             caps.provider
         );
+        return Ok(());
+    }
+    if let [mode, pulse_bin, pulse_data, bg_bin, bg_work, path] = a.as_slice()
+        && mode == "compare-condition-providers"
+    {
+        let bytes = read_scenario(path)?;
+        let document = ConditionScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let request = document.request();
+        let pulse = configure(false, pulse_bin, pulse_data)?;
+        let biogears = configure(true, bg_bin, bg_work)?;
+        request
+            .validate(pulse.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        request
+            .validate(biogears.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        let p = pulse.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let b = biogears.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let [first, second] =
+            run_condition_independently(pulse.as_ref(), biogears.as_ref(), request)
+                .map_err(|e| format!("{e:?}"))?;
+        println!("{}", condition_record(&p, request, first));
+        println!("{}", condition_record(&b, request, second));
         return Ok(());
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");

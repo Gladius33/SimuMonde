@@ -285,7 +285,7 @@ CONDITION PARAMETRE DUREE_MS` sélectionne une condition déclarée
 par le fournisseur. Ce premier essai transmet au moteur natif Pulse
 sa condition initiale `chronic-anemia`, sans recréer un modèle ni
 interpréter un bilan sanguin. Le témoin explicite `none 0` n’applique
-aucune condition. BioGears n’annonce pas ce contrat dans cet outil.
+aucune condition. BioGears annonce désormais cette condition via son propre modèle, sans réutiliser l’état de Pulse.
 La réponse contient le temps (s), la masse d’hémoglobine modélisée
 (g) et la fraction d’hématocrite, à deux instants calculés par Pulse.
 Le paramètre représente un réglage interne à l’essai
@@ -321,3 +321,14 @@ indépendantes et étiquetées. `verify-condition-scenario.py` vérifie
 les deux réponses par rapport aux appels natifs et contrôle que le
 fichier ne change pas. Ce n’est ni une inférence de condition
 ni une comparaison de traitements.
+
+`compare-condition-providers PULSE_BIN PULSE_DATA BG_BIN BG_WORK
+REQUETE.tsv` exécute la condition initiale déclarée chez chacun des
+deux fournisseurs pris en charge. La même entrée est transmise,
+mais sa signification numérique reste celle de son moteur. Les
+deux sorties sont séparées, pas de calcul de sévérité commune,
+de progression clinique, ni d’évaluation de traitements.
+
+`verify-cross-condition.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` vérifie les valeurs de chaque fournisseur face à
+l’appel natif correspondant sur un scénario fictif.

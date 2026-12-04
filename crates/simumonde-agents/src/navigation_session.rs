@@ -22,7 +22,10 @@ pub use checkpoint_preview::{
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
-use simumonde_core::command_checkpoint::{CheckpointError, CommandSession};
+use simumonde_core::command_checkpoint::{
+    self, CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection,
+};
+use simumonde_core::command_receipts::ReceiptError;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::render_frame::ObservationFrame;
 use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
@@ -115,6 +118,13 @@ pub struct NavigationStatus {
 pub struct AdvanceReply {
     pub ticks: u32,
     pub world_tick: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoricalAdvanceReceipt {
+    Matched { world_tick: u64, ticks: u32 },
+    Conflict,
+    UnknownOrEvicted,
 }
 
 #[derive(Debug)]
@@ -251,29 +261,7 @@ impl NavigationSession {
     ) -> Result<Self, NavigationSessionError> {
         let (_, candidate) = simumonde_core::command_checkpoint::read_published_v2(path)
             .map_err(NavigationSessionError::Checkpoint)?;
-        let variants = [
-            (MAINTENANCE_STATE_MAGIC, 7),
-            (WEATHER_STATE_MAGIC, 3),
-            (PAUSED_STATE_MAGIC, 1),
-            (SPEED_STATE_MAGIC, 1),
-            (MAGIC, 0),
-        ];
-        let mut header = variants
-            .into_iter()
-            .find_map(|(magic, controls)| {
-                candidate
-                    .state
-                    .strip_prefix(magic)
-                    .and_then(|state| state.get(controls..))
-            })
-            .ok_or(NavigationSessionError::InvalidState)?;
-        let population = u16::from_le_bytes(field(&mut header)?);
-        let seed = u32::from_le_bytes(field(&mut header)?);
-        let setup = NavigationSetup::historical(layout, population, seed);
-        let (world, _, _) = decode(&setup, &candidate.state)?;
-        if !checkpoint_preview::valid_receipts(&candidate, world.tick(), setup.population) {
-            return Err(NavigationSessionError::InvalidState);
-        }
+        let setup = historical_candidate_setup(&candidate, layout)?;
         let session = CommandSession::open(path).map_err(NavigationSessionError::Checkpoint)?;
         if !session
             .matches_checkpoint(&candidate)
@@ -286,6 +274,68 @@ impl NavigationSession {
             session,
             timing: TimingWindow::default(),
         })
+    }
+
+    /// Classify the exact committed destination and one explicit stage against
+    /// the named geometry. Neither file is ever written, promoted or selected
+    /// as authority by this report. Use a private, quiescent directory.
+    pub fn inspect_historical_recovery(
+        committed: &Path,
+        staging: &Path,
+        layout: HistoricalLayout,
+    ) -> Result<TypedRecoveryInspection, NavigationSessionError> {
+        command_checkpoint::inspect_validated_recovery(committed, staging, |candidate| {
+            historical_candidate_setup(candidate, layout).is_ok()
+        })
+        .map_err(NavigationSessionError::Checkpoint)
+    }
+
+    /// Reconcile an uncertain `advance` against one typed published snapshot.
+    /// No command is retried or registered; no named staging file is accepted.
+    pub fn check_historical_advance_receipt(
+        path: &Path,
+        layout: HistoricalLayout,
+        key: &str,
+        elapsed_ms: u16,
+    ) -> Result<HistoricalAdvanceReceipt, AdvanceError> {
+        let mut results =
+            Self::check_historical_advance_receipts(path, layout, &[(key, elapsed_ms)])?;
+        results
+            .pop()
+            .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))
+    }
+
+    /// Check an ordered list against one snapshot. An invalid command
+    /// rejects the whole result, without applying or recording anything.
+    pub fn check_historical_advance_receipts(
+        path: &Path,
+        layout: HistoricalLayout,
+        requests: &[(&str, u16)],
+    ) -> Result<Vec<HistoricalAdvanceReceipt>, AdvanceError> {
+        if !(1..=128).contains(&requests.len()) {
+            return Err(CommandError::Apply(NavigationSessionError::InvalidSetup));
+        }
+        let (_, candidate) =
+            command_checkpoint::read_published_v2(path).map_err(CommandError::Persist)?;
+        historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
+        requests
+            .iter()
+            .map(|(key, elapsed_ms)| {
+                let digest = elapsed_advance_digest(*elapsed_ms)?;
+                match candidate.receipts.lookup(key, digest) {
+                    Ok(Some(bytes)) => {
+                        let reply = parse_reply(bytes)?;
+                        Ok(HistoricalAdvanceReceipt::Matched {
+                            world_tick: reply.world_tick,
+                            ticks: reply.ticks,
+                        })
+                    }
+                    Ok(None) => Ok(HistoricalAdvanceReceipt::UnknownOrEvicted),
+                    Err(ReceiptError::ConflictingPayload) => Ok(HistoricalAdvanceReceipt::Conflict),
+                    Err(error) => Err(CommandError::Receipt(error)),
+                }
+            })
+            .collect()
     }
 
     pub fn historical_identity(&self) -> (u16, u32) {
@@ -367,12 +417,7 @@ impl NavigationSession {
         key: &str,
         elapsed_ms: u16,
     ) -> Result<CommandOutcome<AdvanceReply>, AdvanceError> {
-        if elapsed_ms > MAX_ELAPSED_MS {
-            return Err(CommandError::Apply(NavigationSessionError::InvalidElapsed));
-        }
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(MAGIC);
-        digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
+        let digest = elapsed_advance_digest(elapsed_ms)?;
         self.advance_transaction(key, digest, f64::from(elapsed_ms), None)
     }
 
@@ -571,6 +616,16 @@ impl NavigationSession {
     }
 }
 
+fn elapsed_advance_digest(elapsed_ms: u16) -> Result<[u8; 32], AdvanceError> {
+    if elapsed_ms > MAX_ELAPSED_MS {
+        return Err(CommandError::Apply(NavigationSessionError::InvalidElapsed));
+    }
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(MAGIC);
+    digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
+    Ok(digest)
+}
+
 fn exact_step_digest(tick: u64, speed: NavigationSpeed) -> [u8; 32] {
     let mut digest = [0; 32];
     digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
@@ -674,6 +729,36 @@ fn encode(
         &state,
     ]
     .concat())
+}
+
+fn historical_candidate_setup(
+    candidate: &CommandCheckpoint,
+    layout: HistoricalLayout,
+) -> Result<NavigationSetup, NavigationSessionError> {
+    let variants = [
+        (MAINTENANCE_STATE_MAGIC, 7),
+        (WEATHER_STATE_MAGIC, 3),
+        (PAUSED_STATE_MAGIC, 1),
+        (SPEED_STATE_MAGIC, 1),
+        (MAGIC, 0),
+    ];
+    let mut header = variants
+        .into_iter()
+        .find_map(|(magic, controls)| {
+            candidate
+                .state
+                .strip_prefix(magic)
+                .and_then(|state| state.get(controls..))
+        })
+        .ok_or(NavigationSessionError::InvalidState)?;
+    let population = u16::from_le_bytes(field(&mut header)?);
+    let seed = u32::from_le_bytes(field(&mut header)?);
+    let setup = NavigationSetup::historical(layout, population, seed);
+    let (world, _, _) = decode(&setup, &candidate.state)?;
+    if !checkpoint_preview::valid_receipts(candidate, world.tick(), setup.population) {
+        return Err(NavigationSessionError::InvalidState);
+    }
+    Ok(setup)
 }
 
 fn decode(

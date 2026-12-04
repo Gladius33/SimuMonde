@@ -68,9 +68,9 @@ def verify(native_bin, native_sha256, target, root):
     work = root / "incoming"
     work.mkdir()
 
-    def process(args, success=True, *, tool_path=""):
+    def process(args, success=True, *, tool_path="", data=None):
         result = subprocess.run(args, cwd=work, env={"PATH": tool_path, "PYTHONDONTWRITEBYTECODE": "1"},
-                                capture_output=True, check=False, timeout=30)
+                                input=data, capture_output=True, check=False, timeout=30)
         if success:
             require(result.returncode == 0 and not result.stderr, "extracted navigation command failed")
         else:
@@ -159,10 +159,24 @@ def verify(native_bin, native_sha256, target, root):
             and east_status == process([binary, "status", east_native])
             and east_source.read_bytes() == east_payload,
             "extracted kit did not reopen the independently declared east geometry")
+    stage = work / ".simumonde-stage-42-0"
+    stage.write_bytes(east_native.read_bytes())
+    recovery = json.loads(process([binary, "recovery-verify", "base", native, stage]))
+    require(recovery["committed"] == "valid-navigation-v2"
+            and recovery["staging"] == "incompatible-navigation-v2"
+            and recovery["authority"] == "committed-path-only",
+            "extracted kit did not separate typed recovery from authority")
+    reconciliation = json.loads(process([binary, "receipt-check-list", "base", native],
+                                        data=b"historical-cut-kit-001\t100\nhistorical-cut-kit-001\t50\n"))
+    require(reconciliation["results"] == [
+        {"index": 0, "outcome": "matched", "world_tick": 4, "ticks": 1},
+        {"index": 1, "outcome": "conflict"},
+    ] and native.read_bytes() == advanced and stage.read_bytes() == east_native.read_bytes(),
+        "extracted kit changed files or could not reconcile receipts")
     return first | {"schema": "simumonde-historical-navigation-kit-proof-v1",
                     "bare_path_empty": True, "pair_node_only_path": True, "binaries_match": True,
                     "exact_pair_continuation": True, "receipt_and_backup_verified": True,
-                    "verified_east_geometry": True}
+                    "verified_east_geometry": True, "verified_read_only_recovery": True}
 
 
 def main():

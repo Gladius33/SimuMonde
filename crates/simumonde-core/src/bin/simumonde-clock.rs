@@ -1,5 +1,5 @@
 //! Native persistent simulation clock CLI, not a network server or world driver.
-use simumonde_core::command_checkpoint::{RecoveryFile, inspect_recovery};
+use simumonde_core::command_checkpoint::{RecoveryFile, TypedRecoveryFile, inspect_recovery};
 use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
@@ -12,7 +12,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -94,6 +94,15 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 recovery_status(inspection.staging),
             ))
         }
+        [command, path, staging] if command == "recovery-verify" => {
+            let inspection = PersistentClock::inspect_recovery(Path::new(path), Path::new(staging))
+                .map_err(|error| format!("cannot verify clock recovery inputs: {error:?}"))?;
+            Ok(format!(
+                r#"{{"scope":"typed-clock-v2-recovery","committed":"{}","staging":"{}","authority":"committed-path-only"}}"#,
+                typed_recovery_status(inspection.committed),
+                typed_recovery_status(inspection.staging),
+            ))
+        }
         [command, path, key, elapsed] if command == "advance" => {
             let key = key.to_str().ok_or("receipt key must be ASCII")?;
             let elapsed = parse_elapsed(elapsed.to_str().unwrap_or_default())?;
@@ -123,6 +132,18 @@ fn recovery_status(status: RecoveryFile) -> &'static str {
         RecoveryFile::InvalidEnvelope => "invalid-envelope",
         RecoveryFile::NotRegularFile => "not-regular-file",
         RecoveryFile::Unreadable => "unreadable",
+    }
+}
+
+fn typed_recovery_status(status: TypedRecoveryFile) -> &'static str {
+    match status {
+        TypedRecoveryFile::ValidState => "valid-clock-v2",
+        TypedRecoveryFile::RejectedState => "incompatible-clock-v2",
+        TypedRecoveryFile::UnsupportedV1 => "unsupported-unchecked-v1",
+        TypedRecoveryFile::Missing => "missing",
+        TypedRecoveryFile::InvalidEnvelope => "invalid-envelope",
+        TypedRecoveryFile::NotRegularFile => "not-regular-file",
+        TypedRecoveryFile::Unreadable => "unreadable",
     }
 }
 

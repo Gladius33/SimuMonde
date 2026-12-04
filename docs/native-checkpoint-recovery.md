@@ -23,6 +23,24 @@ application-specific contents, detect tampering by a cooperating writer, or
 qualify failures during power loss. The exercised interruption case is a
 writer process killed after writing the new header and before publication.
 
+## Verify actual clock state and receipts
+
+```sh
+simumonde-clock recovery-verify clock.chk .simumonde-stage-1234-0
+```
+
+This separate read-only command also runs the published clock backup's
+clock-state and clock-native receipt validation on each intact V2 envelope.
+The JSON scope is `typed-clock-v2-recovery`: `valid-clock-v2` means both
+checks passed; `incompatible-clock-v2` means the envelope was intact but
+the state or receipts did not meet the clock contract. An intact legacy V1
+envelope is `unsupported-unchecked-v1`. I/O, missing-path, non-regular-file
+and invalid-envelope outcomes remain distinct. The report never prints
+state or receipt contents. It does not validate checkpoint ancestry,
+promote any candidate, scan files, or change which path is authoritative.
+Use private, quiescent directories; this is not a concurrent inspection
+or power-loss guarantee.
+
 ## Export the committed V2 clock
 
 ```sh

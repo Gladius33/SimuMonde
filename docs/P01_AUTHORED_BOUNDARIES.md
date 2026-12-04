@@ -77,3 +77,18 @@ sorties du modèle divergent, ou `none` s’il n’y en a pas. Les observations
 précédentes et le bilan de quantité sont contrôlés, pas seulement la
 différence entre les commandes. Ce résultat n’est pas une intervention
 clinique ni une recommandation appliquée à une personne.
+
+## Déclenchement causal, exemple mathématique
+
+```sh
+simumonde-medical authored-trigger 0.1 < program.tsv
+```
+
+La commande repère le premier instant où la valeur absolue de la pression
+calculée atteint le seuil indiqué **après** validation du pas. Si un autre
+palier existe, la branche comparée emploie alors une pression d’entrée
+nulle pour ce seul palier suivant, avec la même entrée hydraulique. Un
+franchissement au dernier instant ne déclenche rien. Le rapport sépare l’instant
+observé, la ligne modifiée et la première différence véritable de sortie.
+Le seuil, la règle et le résultat sont synthétiques, sans interprétation
+médicale ni prescription.

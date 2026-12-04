@@ -467,3 +467,25 @@ BIOGEARS_PROBE RUST_PROBE`. Set the BioGears shared-library lookup path as for
 the existing native tests. This uses fresh local credentials and checks that
 both actual providers produce the same result over HTTP and stdin for the
 same fictional request.
+
+`serve-local-both PORT MAX_CONNECTIONS PULSE_BINARY PULSE_ROOT BIOGEARS_BINARY
+BIOGEARS_ROOT` selects two local configurations. The authenticated endpoint
+`GET /v1/synthetic/providers` lists configured slots and labels their actual
+installation unchecked. Address a specific provider via
+`/v1/synthetic/PROVIDER/contract`, `/check`, or `/run`. With two configured
+slots, unqualified single-provider routes return 409 rather than falling back.
+
+`POST /v1/synthetic/independent/run` checks the same fictional request against
+both provider declarations, executes two independent native runs, and returns
+both results only if both complete. Its first TSV line identifies
+`simumonde-independent-local-http-v1`, result count 2 and `not-combined`. Each
+`provider` line gives an exact provider ID and the byte length of its following
+result body. Clinical agreement, interchangeability and combined physiology
+are not inferred. Set a caller deadline that accounts for two consecutive
+native executions.
+
+Use the same native Linux build configuration and
+`python3 verify-multi-http.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+to check that the two framed result bodies match the engines when called
+separately, and that a provider-specific request is rejected on the shared
+route when the second provider does not declare it.

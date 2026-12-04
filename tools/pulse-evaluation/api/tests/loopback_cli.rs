@@ -47,11 +47,10 @@ fn visit(address: SocketAddr, head: &str, body: &[u8]) -> (u16, Vec<u8>) {
     (status, output)
 }
 
-#[test]
-fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
+fn start(args: &[&str]) -> (Server, SocketAddr) {
     let mut server = Server(
         Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
-            .args(["serve-local", "pulse-4.4.0", "0", "7"])
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -74,6 +73,12 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         .parse()
         .unwrap();
     assert!(address.ip().is_loopback() && address.is_ipv4());
+    (server, address)
+}
+
+#[test]
+fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
+    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", "9"]);
     let caps = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
         .args(["capabilities", "pulse-4.4.0"])
         .output()
@@ -83,6 +88,20 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         "GET /v1/synthetic/contract HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
     );
     assert_eq!(visit(address, &contract, b""), (200, caps.stdout));
+    let listing = format!(
+        "GET /v1/synthetic/providers HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+    );
+    assert_eq!(visit(address, &listing, b""), (
+        200, b"simumonde-provider-catalog-v1\tinstallation-unchecked\nprovider\tpulse-4.4.0\tnative-disabled\n".to_vec()
+    ));
+    let absent = contract.replace("/contract", "/biogears-8.2.0/contract");
+    assert_eq!(
+        visit(address, &absent, b""),
+        (
+            404,
+            b"simumonde-request-error-v1\troute-unavailable\n".to_vec()
+        )
+    );
     let post = |path, n, extra: &str| {
         format!(
             "POST /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\nContent-Type: {CONTENT}\r\nContent-Length: {n}\r\n{extra}\r\n"
@@ -139,4 +158,76 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         assert!(Instant::now() < until);
         thread::sleep(Duration::from_millis(10));
     }
+}
+
+#[test]
+fn a_dual_installation_requires_an_explicit_provider_for_single_runs() {
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "4",
+        "unused-pulse",
+        ".",
+        "unused-bio",
+        ".",
+    ]);
+    let get = |path: &str| {
+        format!(
+            "GET /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+        )
+    };
+    assert_eq!(visit(address, &get("providers"), b""), (
+        200, b"simumonde-provider-catalog-v1\tinstallation-unchecked\nprovider\tpulse-4.4.0\tnative-paths-supplied\nprovider\tbiogears-8.2.0\tnative-paths-supplied\n".to_vec()
+    ));
+    assert_eq!(
+        visit(address, &get("contract"), b""),
+        (
+            409,
+            b"simumonde-request-error-v1\texplicit-provider-required\n".to_vec()
+        )
+    );
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let expected = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .args(["capabilities", provider])
+            .output()
+            .unwrap();
+        assert!(expected.status.success());
+        assert_eq!(
+            visit(address, &get(format!("{provider}/contract").as_str()), b""),
+            (200, expected.stdout)
+        );
+    }
+}
+
+#[test]
+fn the_independent_route_checks_both_contracts_before_attempting_native_runs() {
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "2",
+        "unused-pulse",
+        ".",
+        "unused-bio",
+        ".",
+    ]);
+    let pulse_only = b"simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.15\ncontrol\texercise\nevent\t0\t0.15\nsample\t2000\n";
+    let header = |n| {
+        format!(
+            "POST /v1/synthetic/independent/run HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {n}\r\n\r\n"
+        )
+    };
+    assert_eq!(
+        visit(address, &header(pulse_only.len()), pulse_only),
+        (
+            422,
+            b"simumonde-request-error-v1\tunsupported-request\n".to_vec()
+        )
+    );
+    assert_eq!(
+        visit(address, &header(BASIC.len()), BASIC),
+        (
+            502,
+            b"simumonde-request-error-v1\tnative-failure\n".to_vec()
+        )
+    );
 }

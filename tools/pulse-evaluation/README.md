@@ -313,3 +313,11 @@ baseline	10000
 `validate-condition-scenario REQUETE.tsv pulse-4.4.0` vérifie le
 contrat statique sans démarrer de moteur ni attester son installation.
 Ce format ne modélise ni progression pathologique ni traitement.
+
+`compare-condition-scenario BINAIRE_NATIF DOSSIER_LOCAL REQUETE.tsv`
+exécute le profil fictif deux fois sur Pulse : sans condition
+initiale, puis avec la condition déclarée. Les traces restent
+indépendantes et étiquetées. `verify-condition-scenario.py` vérifie
+les deux réponses par rapport aux appels natifs et contrôle que le
+fichier ne change pas. Ce n’est ni une inférence de condition
+ni une comparaison de traitements.

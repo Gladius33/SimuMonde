@@ -1,7 +1,9 @@
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
-    conditions::{BaselineRequest, ConditionKind, InitialCondition},
+    conditions::{
+        BaselineRequest, BaselineTrace, ConditionKind, InitialCondition, compare_starting_condition,
+    },
     program::{ControlChange, ControlProgram},
     scenario::{ConditionScenario, MAX_SCENARIO_BYTES, Scenario},
     series::SampleGrid,
@@ -338,6 +340,28 @@ fn validate_scenario(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn condition_record(
+    info: &simumonde_pulse_api_probe::NativeProbeInfo,
+    request: BaselineRequest,
+    trace: BaselineTrace,
+) -> String {
+    let (id, model_parameter) = request
+        .condition
+        .map_or(("none", 0.0), |c| (c.kind.id(), c.model_parameter));
+    format!(
+        "simumonde-synthetic-condition-baseline-v1\t{}\t{}\t{}\t{id}\t{model_parameter}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
+        info.provider,
+        info.version,
+        info.revision,
+        trace.before.seconds,
+        trace.before.modeled_hemoglobin_mass_g,
+        trace.before.hematocrit_fraction,
+        trace.after.seconds,
+        trace.after.modeled_hemoglobin_mass_g,
+        trace.after.hematocrit_fraction
+    )
+}
+
 fn run_condition_baseline(
     biogears: bool,
     binary: &str,
@@ -352,21 +376,7 @@ fn run_condition_baseline(
     let trace = provider
         .condition_baseline(request)
         .map_err(|e| format!("{e:?}"))?;
-    let (id, model_parameter) = request
-        .condition
-        .map_or(("none", 0.0), |c| (c.kind.id(), c.model_parameter));
-    println!(
-        "simumonde-synthetic-condition-baseline-v1\t{}\t{}\t{}\t{id}\t{model_parameter}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
-        info.provider,
-        info.version,
-        info.revision,
-        trace.before.seconds,
-        trace.before.modeled_hemoglobin_mass_g,
-        trace.before.hematocrit_fraction,
-        trace.after.seconds,
-        trace.after.modeled_hemoglobin_mass_g,
-        trace.after.hematocrit_fraction
-    );
+    println!("{}", condition_record(&info, request, trace));
     Ok(())
 }
 
@@ -433,6 +443,39 @@ fn main() -> Result<(), String> {
         println!(
             "simumonde-condition-scenario-check-v1\t{}\tcontract-only\tnative-installation-unchecked\tnot-executed",
             caps.provider
+        );
+        return Ok(());
+    }
+    if let [mode, binary, root, path] = a.as_slice()
+        && mode == "compare-condition-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let document = ConditionScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let request = document.request();
+        if request.condition.is_none() {
+            return Err("InvalidComparison".into());
+        }
+        let provider = configure(false, binary, root)?;
+        request
+            .validate(provider.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let pair =
+            compare_starting_condition(provider.as_ref(), request).map_err(|e| format!("{e:?}"))?;
+        println!(
+            "reference\t{}",
+            condition_record(
+                &info,
+                BaselineRequest {
+                    condition: None,
+                    ..request
+                },
+                pair.reference
+            )
+        );
+        println!(
+            "configured\t{}",
+            condition_record(&info, request, pair.configured)
         );
         return Ok(());
     }

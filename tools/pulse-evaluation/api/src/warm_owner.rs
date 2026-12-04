@@ -23,6 +23,7 @@ pub struct WarmStatus {
     pub native_revision: String,
     pub native_clock_seconds: f64,
     pub last_observation: Option<WarmObservation>,
+    pub initial_observation: Option<crate::warm_session::WarmInitialObservation>,
 }
 
 #[derive(Debug)]
@@ -73,6 +74,7 @@ impl Active {
             native_revision: self.native.native_revision().into(),
             native_clock_seconds: self.clock,
             last_observation: self.last,
+            initial_observation: self.native.initial_observation(),
         }
     }
 }
@@ -106,6 +108,24 @@ impl WarmOwner {
         configured: &Pulse440,
         profile: SyntheticProfile,
     ) -> Result<WarmStatus, OwnerError> {
+        self.open_with(configured, profile, None)
+    }
+
+    pub fn open_conditioned(
+        &mut self,
+        configured: &Pulse440,
+        profile: SyntheticProfile,
+        condition: crate::conditions::InitialCondition,
+    ) -> Result<WarmStatus, OwnerError> {
+        self.open_with(configured, profile, Some(condition))
+    }
+
+    fn open_with(
+        &mut self,
+        configured: &Pulse440,
+        profile: SyntheticProfile,
+        condition: Option<crate::conditions::InitialCondition>,
+    ) -> Result<WarmStatus, OwnerError> {
         self.expire();
         if self.active.is_some() {
             return Err(OwnerError::Occupied);
@@ -114,9 +134,11 @@ impl WarmOwner {
             .generation
             .checked_add(1)
             .ok_or(OwnerError::Exhausted)?;
-        let native = configured
-            .open_warm_session(profile)
-            .map_err(OwnerError::Native)?;
+        let native = match condition {
+            Some(condition) => configured.open_conditioned_warm_session(profile, condition),
+            None => configured.open_warm_session(profile),
+        }
+        .map_err(OwnerError::Native)?;
         let clock = native.starting_clock_seconds();
         let lease = Lease {
             cursor: WarmCursor {

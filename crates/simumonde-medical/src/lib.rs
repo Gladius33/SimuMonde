@@ -91,6 +91,8 @@ pub mod authored_runner;
 pub mod authored_trace_compare;
 /// Standalone fictional trigger exercise without clinical decision logic.
 pub mod authored_trigger_fixture;
+/// Versioned trigger threshold wrapper for exact authored checkpoints.
+pub mod authored_trigger_checkpoint;
 /// Select a synthetic trigger on the latest committed observation only.
 pub mod authored_trigger_select;
 /// Paired nonclinical feedback exercise using the full coupled model.

@@ -67,3 +67,20 @@ destination are refused. For a journal capture use the explicit trusted
 capture pins instead of the bare hash, as above. The verification proves
 byte-exact extraction and continuation, including closing one place
 without changing the other queue. It is not a full World conversion.
+
+### Publication directe avec une horloge neuve
+
+Pour la variante à deux lieux uniquement, ajouter `--clock-ttl 3600`
+à la commande de remise. Le kit convertit le plan, relit les deux
+files, construit un fichier conjoint avec l'horloge du socle, le
+rouvre dans un processus distinct, puis publie uniquement ce dernier
+fichier sous un nom neuf. Aucune sauvegarde de plan intermédiaire
+ne reste dans le dossier utilisateur. Le plan et son horloge
+partagent leur état et une seule publication.
+
+Ce mode exige un temps source en secondes entières et un TTL explicite
+entre 0 et 86 400 secondes. Il démarre une nouvelle phase à partir
+de ce temps : ni la vitesse, ni la pause, ni les anciens reçus du
+World ne sont transposés. Si le plan initial ne peut pas être couplé,
+si les empreintes sont fausses ou si la destination existe, rien
+n'est publié. Les modes source nue et paire vérifiée restent distincts.

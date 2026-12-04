@@ -268,6 +268,45 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertIn(b"cancelled\t0\ncancelled\t1\n", cancelled.stdout)
             self.assertEqual(source.read_bytes(), raw)
 
+    def test_clocked_handoff_does_not_publish_partial_map(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "source.json", folder / "clocked.bin"
+            doc = fixture()
+            doc["capacityOverrides"].append(["clinic", 1])
+            doc["admissionWaiting"].append(["clinic", [[1, 28800]]])
+
+            def migrate(clock_ttl, argv=options):
+                return invoke(sys.executable, SCRIPT, source, out, *argv,
+                              "--source-sha256", pin(source), "--clock-ttl", clock_ttl)
+
+            fraction = dump(doc | {"time": 28801.5})
+            source.write_bytes(fraction)
+            late = migrate("1")
+            self.assertEqual((late.returncode, late.stdout), (2, b""))
+            self.assertEqual(set(folder.iterdir()), {source})
+            self.assertEqual(source.read_bytes(), fraction)
+
+            raw = dump(doc)
+            source.write_bytes(raw)
+            single = options[:2] + ("--place", "market") + options[6:]
+            for ttl, argv in (("-1", options), ("86401", options), ("1", single)):
+                denied = migrate(ttl, argv)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                self.assertFalse(out.exists())
+
+            result = migrate("1")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, invoke(binary, "clock-status", out).stdout)
+            self.assertTrue(result.stdout.startswith(b"scope\tneutral-clocked-admission-map\nclock\t0\t0\t0\t1\n"))
+            self.assertEqual(set(folder.iterdir()), {source, out})
+            self.assertEqual(stat.S_IMODE(out.stat().st_mode), 0o600)
+            before = out.read_bytes()
+            self.assertEqual(migrate("1").returncode, 2)
+            self.assertEqual(out.read_bytes(), before)
+            self.assertEqual(source.read_bytes(), raw)
+
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_actual_archived_two_venue_pair_matches_materialized_native_map(self):
         binary, options = self.arguments()
@@ -322,6 +361,15 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual(known.returncode, 0, known.stderr)
             self.assertEqual(recovered.stdout, known.stdout)
             self.assertEqual(paired.read_bytes(), bare.read_bytes())
+            self.assertEqual(raw, {path: path.read_bytes() for path in raw})
+            clocked, control = folder / "clocked.bin", folder / "clock-control.bin"
+            direct = invoke(sys.executable, SCRIPT, frozen, clocked, *options, "--clock-ttl", "2",
+                            "--legacy-journal", journal, "--capture-pins", pins)
+            separately = invoke(binary, "clock-seed", bare, control, "2")
+            self.assertEqual(direct.returncode, 0, direct.stderr)
+            self.assertEqual(separately.returncode, 0, separately.stderr)
+            self.assertEqual(direct.stdout, separately.stdout)
+            self.assertEqual(clocked.read_bytes(), control.read_bytes())
             self.assertEqual(raw, {path: path.read_bytes() for path in raw})
             for path in (paired, bare):
                 closed = invoke(binary, "set-limit", path, "0", "0")

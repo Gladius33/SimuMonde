@@ -15,9 +15,13 @@ class QuietParser(argparse.ArgumentParser):
 
 
 def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, place=None,
-            map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None):
+            map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None,
+            clock_ttl=None):
     if (place is None) == (map_places is None):
         raise ValueError("select exactly one admission profile")
+    if clock_ttl is not None and (map_places is None
+                                  or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
+        raise ValueError("clocked migration requires both declared venues and an explicit TTL")
     exporter = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     if map_places is not None:
         projection = exporter["export_map"](
@@ -38,7 +42,7 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
             )
         profile = "neutral-admission-venue"
     publish = runpy.run_path(str(HERE / "pinned-native-publication.py"))["publish_projection"]
-    return publish(projection, native_bin, native_sha, destination, profile=profile)
+    return publish(projection, native_bin, native_sha, destination, profile=profile, clock_ttl=clock_ttl)
 
 
 def main():
@@ -49,6 +53,8 @@ def main():
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=["market", "clinic"])
     profile.add_argument("--map-place", choices=["market", "clinic"], action="append")
+    parser.add_argument("--clock-ttl", type=int, metavar="SECONDS",
+                        help="publish a fresh clock and both native venues in one checkpoint")
     trust = parser.add_mutually_exclusive_group(required=True)
     trust.add_argument("--source-sha256", metavar="TRUSTED_SOURCE_SHA256")
     trust.add_argument("--capture-pins", type=Path, metavar="TRUSTED_CAPTURE_PINS")
@@ -64,7 +70,7 @@ def main():
             layout=args.known_layout, place=args.place, map_places=args.map_place,
             journal=args.legacy_journal,
             capture_pins=args.capture_pins, compaction=args.legacy_compaction_intent,
-            predecessor=args.legacy_compaction_predecessor,
+            predecessor=args.legacy_compaction_predecessor, clock_ttl=args.clock_ttl,
         )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("admission handoff refused: trusted inputs or exclusive publication did not verify",

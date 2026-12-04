@@ -18,9 +18,12 @@ _PROFILES = {
 }
 
 
-def publish_projection(projection, native_bin, native_sha, destination, *, profile):
+def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None):
     if not sys.platform.startswith("linux") or profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
+    if clock_ttl is not None and (profile != "neutral-admission-map"
+                                  or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
+        raise ValueError("the clock continuation requires a supported admission map and integer TTL")
     seed_command = _PROFILES[profile]
     scope_line = f"scope\t{profile}\n".encode("ascii")
     importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
@@ -47,17 +50,30 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
         stage = Path(stage_tmp) / "candidate.bin"
 
         def run(*options, input_bytes=None):
-            return subprocess.run([runner, *options, stage], cwd=stage_tmp, env={"PATH": ""},
+            return subprocess.run([runner, *options], cwd=stage_tmp, env={"PATH": ""},
                                   input=input_bytes, capture_output=True, check=False, timeout=30)
 
-        migrated = run(seed_command, input_bytes=projection)
+        migrated = run(seed_command, stage, input_bytes=projection)
         if migrated.returncode != 0 or migrated.stderr or not stat.S_ISREG(stage.lstat().st_mode):
             raise ValueError("staged migration refused")
-        inspected = run("status")
+        inspected = run("status", stage)
         if (inspected.returncode != 0 or inspected.stderr or inspected.stdout != migrated.stdout
                 or not inspected.stdout.startswith(scope_line)):
             raise ValueError("staged checkpoint failed readback")
-        stage.chmod(0o600)
-        os.link(stage, destination, follow_symlinks=False)
-        return inspected.stdout
+        published, readback = stage, inspected.stdout
+        if clock_ttl is not None:
+            timed = Path(stage_tmp) / "clocked-candidate.bin"
+            created = run("clock-seed", stage, timed, str(clock_ttl))
+            if created.returncode != 0 or created.stderr or not stat.S_ISREG(timed.lstat().st_mode):
+                raise ValueError("the staged map could not enter a clocked publication")
+            checkout = run("clock-status", timed)
+            expected = (b"scope\tneutral-clocked-admission-map\n"
+                        + f"clock\t0\t0\t0\t{clock_ttl}\n".encode("ascii") + inspected.stdout)
+            if (checkout.returncode != 0 or checkout.stderr or checkout.stdout != created.stdout
+                    or checkout.stdout != expected):
+                raise ValueError("staged clock and exact map could not be verified together")
+            published, readback = timed, checkout.stdout
+        published.chmod(0o600)
+        os.link(published, destination, follow_symlinks=False)
+        return readback
 

@@ -352,3 +352,22 @@ une révision ou empreinte incompatible ou un échec du scénario hors ligne
 bloque l’installation finale. Conserver l’autorisation humaine et les
 droits de remise séparément. La procédure ne produit aucune validation
 clinique ni décision sur la V1.
+
+### Comparer deux essais mécaniques à six paliers
+
+`simumonde-medical reciprocal-volume-gate-fixture` compare le même
+programme fictif avec et sans action d’un relais à deux seuils. L’entrée
+du relais est la somme des deux excursions d’air **déjà engagées** au
+début du palier. Sa mémoire est conservée entre les deux seuils. Pendant
+un palier, aucune commande ne dépend d’une observation future et ni la
+pression de paroi saisie, ni la commande de liquide ne sont modifiées par
+le relais. Le tableau donne l’observation, l’état du relais, la consigne
+effective et les deux états à la fin de chaque palier.
+
+Choix du banc : réutiliser le modèle réciproque et préférer un relais
+mathématique discret au contrôleur proportionnel existant, pour vérifier
+les deux frontières de commutation et la persistance de la mémoire entre
+elles. Les paramètres sont exclusivement inventés pour ce banc. Le test
+sur les binaires installés compare douze lignes à une récurrence scalaire
+indépendante. Il ne démontre ni stabilité générale, ni crédibilité
+physiologique, ni traitement, ni réglage d’un dispositif réel.

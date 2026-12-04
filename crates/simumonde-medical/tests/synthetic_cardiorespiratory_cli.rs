@@ -991,3 +991,40 @@ fn the_directional_trace_does_not_hide_reversed_passive_flow_in_its_net() {
         );
     }
 }
+
+#[test]
+fn reciprocal_gate_fixture_exercises_memory_and_matching_baseline() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("reciprocal-volume-gate-fixture")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    let lines: Vec<_> = stdout.lines().collect();
+    assert_eq!(lines[3], "clinical_use=unsupported");
+    assert_eq!(lines.len(), 18);
+    let records: Vec<Vec<_>> = lines[6..]
+        .iter()
+        .map(|line| line.split('\t').collect())
+        .collect();
+    assert_eq!(
+        records[..6].iter().map(|r| r[5]).collect::<Vec<_>>(),
+        ["idle"; 6]
+    );
+    assert_eq!(
+        records[6..].iter().map(|r| r[5]).collect::<Vec<_>>(),
+        ["idle", "engaged", "engaged", "idle", "engaged", "engaged"]
+    );
+    assert_eq!(&records[0][1..], &records[6][1..]);
+    for branch in records.chunks_exact(6) {
+        for pair in branch.windows(2) {
+            assert_eq!(pair[0][2], pair[1][1]);
+            assert_eq!(pair[0][8], pair[1][3]);
+            assert_eq!(pair[0][5], pair[1][4]);
+        }
+    }
+    let final_total =
+        |row: &[&str]| row[9].parse::<f64>().unwrap() + row[10].parse::<f64>().unwrap();
+    assert!((final_total(&records[5]) - 200.0).abs() <= 1e-12);
+    assert!((final_total(&records[11]) - 200.0).abs() <= 1e-12);
+}

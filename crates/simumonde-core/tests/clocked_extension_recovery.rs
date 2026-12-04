@@ -177,3 +177,51 @@ fn clocked_recovery_checks_application_invariant_on_the_same_decoded_bytes() {
     assert_eq!(std::fs::read(&live).unwrap(), stable);
     assert_eq!(std::fs::read(&stage).unwrap(), mismatched);
 }
+
+#[test]
+fn clocked_backup_checked_never_copies_an_application_mismatch() {
+    let dir = Scratch::new();
+    let source = dir.0.join("source");
+    let destination = dir.0.join("destination");
+    ClockedExtensionCheckpoint::create(
+        &source,
+        &SPECS,
+        &[ExtensionSection {
+            schema: SCHEMA,
+            payload: &[9],
+        }],
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let original = std::fs::read(&source).unwrap();
+    let denied = ClockedExtensionCheckpoint::backup_checked(
+        &source,
+        &destination,
+        &SPECS,
+        PHASE,
+        &PROCESSORS,
+        |clock, view| {
+            assert_eq!(clock.counters.ticks, 0);
+            assert!(view.step().is_none());
+            view.get(SCHEMA) == Some(&[3])
+        },
+    );
+    assert!(matches!(
+        denied,
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert!(!destination.exists());
+    ClockedExtensionCheckpoint::backup_checked(
+        &source,
+        &destination,
+        &SPECS,
+        PHASE,
+        &PROCESSORS,
+        |clock, view| clock.counters.ticks == 0 && view.get(SCHEMA) == Some(&[9]),
+    )
+    .unwrap();
+    assert_eq!(std::fs::read(source).unwrap(), original);
+    assert_eq!(std::fs::read(destination).unwrap(), original);
+}

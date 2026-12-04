@@ -155,12 +155,13 @@ fn expiry_tick(
 }
 
 use simumonde_core::{
+    command_checkpoint::TypedRecoveryInspection,
     command_transaction::CommandOutcome,
     extension_checkpoint::{
         ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
         ClockedExtensionReceipt, ExtensionSection,
     },
-    scheduler::Config,
+    scheduler::{Config, SchedulerSnapshot},
     scheduler_checkpoint::ClockError,
 };
 use std::path::Path;
@@ -241,6 +242,31 @@ impl ClockedAdmissionMap {
         Ok(state)
     }
 
+    pub fn inspect_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<TypedRecoveryInspection, ClockedAdmissionError> {
+        Ok(ClockedExtensionCheckpoint::inspect_recovery_checked(
+            committed,
+            staging,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            section_matches_clock,
+        )?)
+    }
+
+    pub fn backup(source: &Path, destination: &Path) -> Result<(), ClockedAdmissionError> {
+        Ok(ClockedExtensionCheckpoint::backup_checked(
+            source,
+            destination,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            section_matches_clock,
+        )?)
+    }
+
     pub fn status(&self) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
         let clock = self.owner.clock_status()?;
         let payload = self
@@ -248,12 +274,7 @@ impl ClockedAdmissionMap {
             .get(SCHEMA)
             .ok_or(ClockedAdmissionError::Contract)?;
         let state = PhaseState::decode(payload)?;
-        if state.tick != clock.counters.ticks
-            || clock.config.tick_ms != CONFIG.tick_ms
-            || clock.config.max_catch_up != CONFIG.max_catch_up
-            || clock.config.max_gap_ms != CONFIG.max_gap_ms
-            || clock.config.max_debt_ms != CONFIG.max_debt_ms
-        {
+        if !matches_clock(clock, &state) {
             return Err(ClockedAdmissionError::Contract);
         }
         Ok(ClockedAdmissionStatus {
@@ -285,6 +306,20 @@ impl ClockedAdmissionMap {
             paused,
         })?)
     }
+}
+
+fn matches_clock(clock: SchedulerSnapshot, state: &PhaseState) -> bool {
+    state.tick == clock.counters.ticks
+        && clock.config.tick_ms == CONFIG.tick_ms
+        && clock.config.max_catch_up == CONFIG.max_catch_up
+        && clock.config.max_gap_ms == CONFIG.max_gap_ms
+        && clock.config.max_debt_ms == CONFIG.max_debt_ms
+}
+
+fn section_matches_clock(clock: SchedulerSnapshot, view: ExtensionSnapshot<'_>) -> bool {
+    view.get(SCHEMA)
+        .and_then(|bytes| PhaseState::decode(bytes).ok())
+        .is_some_and(|state| matches_clock(clock, &state))
 }
 
 #[cfg(test)]

@@ -72,6 +72,7 @@ pub enum ClockedExtensionError<E> {
     StaleRevision,
     RevisionExhausted,
     InvalidReceipt,
+    RejectedApplicationState,
 }
 
 impl<E> From<Error> for ClockedExtensionError<E> {
@@ -282,12 +283,36 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         phase: u32,
         processors: &[ExtensionProcessor<E>],
     ) -> Result<(), ClockedExtensionError<E>> {
+        Self::backup_checked(source, destination, specs, phase, processors, |_, _| true)
+    }
+
+    /// Enforce a pure clock-section invariant on the very bytes backed up.
+    /// No processor runs, and a rejected invariant publishes no destination.
+    pub fn backup_checked(
+        source: &Path,
+        destination: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        validate: impl FnOnce(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<(), ClockedExtensionError<E>> {
         let source = published_path(source)?;
         let destination = published_path(destination)?;
         let specs = manifest(specs)?;
         let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
         command_checkpoint::backup_validated(&source, &destination, |record| {
-            decode_clocked_record::<E>(record, &specs, phase, mask).map(drop)
+            let decoded = decode_clocked_record::<E>(record, &specs, phase, mask)?;
+            if !validate(
+                decoded.snapshot,
+                ExtensionSnapshot {
+                    specs: &specs,
+                    sections: &decoded.sections,
+                    step: None,
+                },
+            ) {
+                return Err(ClockedExtensionError::RejectedApplicationState);
+            }
+            Ok(())
         })
     }
 

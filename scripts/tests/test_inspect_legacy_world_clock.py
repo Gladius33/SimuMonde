@@ -6,10 +6,14 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 import zipfile
 
 
@@ -38,8 +42,7 @@ class WorldClockInspection(unittest.TestCase):
         self.assertNotIn(str(path).encode(), output.stderr)
 
     def test_public_snapshot_discloses_only_metadata(self):
-        # A newly written NTFS fixture may safely fail the file-identity
-        # guard; this public positive case uses already-published bytes.
+        # Exercise the actual CLI with a stable checked-in source.
         source = SCRIPT.parents[1] / "fixtures" / "legacy-clock-bare-v1.json"
         original = source.read_bytes()
         before = source.stat().st_mtime_ns
@@ -59,8 +62,7 @@ class WorldClockInspection(unittest.TestCase):
         self.assertEqual(source.stat().st_mtime_ns, before)
 
     def test_trusted_bare_pin_binds_complete_buffer_without_disclosure(self):
-        # The checked-in synthetic fixture is already quiescent when Python
-        # starts. Fresh NTFS files can safely fail the file-identity guard.
+        # Bind the actual byte buffer without disclosing the supplied pin.
         source = SCRIPT.parents[1] / "fixtures" / "legacy-clock-bare-v1.json"
         original = source.read_bytes()
         pin = hashlib.sha256(original).hexdigest()
@@ -81,9 +83,6 @@ class WorldClockInspection(unittest.TestCase):
 
         # Verify the exact parser against a semantically identical fresh
         # buffer too, without depending on transient NTFS metadata.
-        import runpy
-        from unittest.mock import patch
-
         importer = runpy.run_path(str(SCRIPT.with_name("import-legacy-economy.py")))
         guard = importer["captured_native_source"]
         self.assertEqual(json.loads(original), json.loads(original + b" "))
@@ -106,6 +105,58 @@ class WorldClockInspection(unittest.TestCase):
             shadow.write_bytes(b"")
             self.assertEqual(command(copied, *requested).returncode, 2)
             self.assertEqual(list(sorted(Path(work).iterdir())), [copied, shadow])
+
+    def test_windows_path_and_handle_birth_time_match_without_ignoring_mutation(self):
+        reader = runpy.run_path(str(SCRIPT.with_name("legacy-source-reader.py")))
+        read = reader["regular_input"]
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "same-file.json"
+            payload = b"bounded synthetic bytes"
+            source.write_bytes(payload)
+            metadata = dict(st_mode=stat.S_IFREG, st_dev=11, st_ino=51, st_size=len(payload),
+                            st_mtime_ns=300, st_birthtime_ns=100, st_ctime_ns=100,
+                            st_file_attributes=0)
+            named = SimpleNamespace(**metadata)
+            handle = dict(metadata, st_ctime_ns=200)
+
+            class FrozenPath:
+                def __fspath__(self):
+                    return os.fspath(source)
+
+                def lstat(self):
+                    return named
+
+            with patch.dict(read.__globals__, {"_WINDOWS": True}):
+                fd_stat = SimpleNamespace(**handle)
+                with patch.object(os, "fstat", side_effect=[fd_stat, fd_stat]):
+                    self.assertEqual(read(FrozenPath(), "fixture")[0], payload)
+                for changed in (dict(handle, st_ino=52), dict(handle, st_birthtime_ns=101),
+                                dict(handle, st_mtime_ns=301)):
+                    with patch.object(os, "fstat", return_value=SimpleNamespace(**changed)):
+                        with self.assertRaisesRegex(reader["LegacyJournalError"], "changed before reading"):
+                            read(FrozenPath(), "fixture")
+                newer = SimpleNamespace(**dict(handle, st_ctime_ns=201))
+                with patch.object(os, "fstat", side_effect=[fd_stat, newer]):
+                    with self.assertRaisesRegex(reader["LegacyJournalError"], "changed during reading"):
+                        read(FrozenPath(), "fixture")
+                reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+                if reparse:
+                    named.st_file_attributes = reparse
+                    with self.assertRaisesRegex(reader["LegacyJournalError"], "non-symlink"):
+                        read(FrozenPath(), "fixture")
+                self.assertEqual(source.read_bytes(), payload)
+
+    def test_rewritten_frozen_source_reopens_with_exact_metadata(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "rewritten.json"
+            source.write_bytes(json.dumps(sample()).encode())
+            raw = json.dumps(sample() | {"time": 12.5}).encode()
+            source.write_bytes(raw)
+            requested = ("--require-base-sha256", hashlib.sha256(raw).hexdigest())
+            result = command(source, *requested)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["time"], 12.5)
+            self.assertEqual(source.read_bytes(), raw)
 
     def test_malformed_explicit_values_and_unresolved_sidecars_are_refused(self):
         with tempfile.TemporaryDirectory() as work:

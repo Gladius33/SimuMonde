@@ -124,3 +124,16 @@ est de 3,93 × 10⁻⁶ battement par minute. Aucune reprise exacte,
 simulation de maladie ou effet thérapeutique n’est établi.
 Le manifeste des 92 fichiers produits localement est identifié par
 `108bf3b2db3c286db762c08da2dfdc163329fe632ff398a45332763bbe40ab52`.
+
+### Interroger le contrat avant un essai
+
+`simumonde-pulse-api-probe capabilities` affiche un contrat TSV
+versionné, sans lancer Pulse ni prétendre qu’il est installé. Il
+indique les unités, les plages de test supportées par ce seul
+adaptateur, les actions accessibles et les fonctionnalités absentes.
+Le contrat ne décrit pas une population médicalement éligible. La
+bibliothèque permet de sélectionner un fournisseur enregistré par son
+identifiant exact ; un échec ne provoque aucun basculement. Une
+comparaison lance toutes ses branches chez le même fournisseur.
+L’utilisation de deux moteurs ne signifie pas que leurs états
+physiologiques sont interchangeables.

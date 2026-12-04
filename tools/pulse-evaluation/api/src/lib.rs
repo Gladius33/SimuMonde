@@ -246,6 +246,11 @@ pub struct Pulse440 {
 }
 
 impl Pulse440 {
+    /// Describe the adapter contract without loading a model or checking its installation.
+    pub fn declared_capabilities() -> &'static ProviderCapabilities {
+        &PULSE_CAPABILITIES
+    }
+
     pub fn from_local_install(
         executable: &Path,
         data_root: &Path,
@@ -279,7 +284,7 @@ impl Pulse440 {
 
 impl SimulationProvider for Pulse440 {
     fn capabilities(&self) -> &'static ProviderCapabilities {
-        &PULSE_CAPABILITIES
+        Self::declared_capabilities()
     }
 
     fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError> {

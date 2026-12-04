@@ -90,3 +90,8 @@ fichier et ne produit que les observations restantes. Cette procédure ne
 constitue ni un export de données patient, ni un protocole de durabilité
 sur coupure d’alimentation, ni une garantie de portabilité bit à bit
 entre hôtes ou bibliothèques flottantes distincts.
+
+La commande `passive-prefix "./exemple état.bin"` rejoue en lecture seule
+les observations déjà terminées. En réunissant ce préfixe et les lignes
+restantes de la reprise, sans répéter l’en-tête, on retrouve la trace
+continue exacte vérifiée entre processus indépendants sur un même hôte.

@@ -2,7 +2,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -33,17 +33,23 @@ fn main() -> ExitCode {
                 }
             };
         }
-        Some("passive-resume") => {
+        Some("passive-resume" | "passive-prefix") => {
             let Some(path) = args.next().filter(|value| !value.is_empty()) else {
                 return usage_error();
             };
             if args.next().is_some() {
                 return usage_error();
             }
-            return match simumonde_medical::scenario_restart::resume_scenario(Path::new(&path)) {
+            let path = Path::new(&path);
+            let record = if command.as_deref() == Some(std::ffi::OsStr::new("passive-prefix")) {
+                simumonde_medical::scenario_restart::replay_scenario_prefix(path)
+            } else {
+                simumonde_medical::scenario_restart::resume_scenario(path)
+            };
+            return match record {
                 Ok(record) => emit(&record.to_string()),
                 Err(error) => {
-                    eprintln!("unable to resume fixed scenario: {error:?}");
+                    eprintln!("unable to inspect or resume fixed scenario: {error:?}");
                     ExitCode::FAILURE
                 }
             };

@@ -50,7 +50,7 @@ impl From<CheckpointFileError> for ScenarioRestartError {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct ResumedScenario {
+pub struct ScenarioSegment {
     pub schema: u32,
     pub subject: SyntheticSubjectId,
     pub observations: Vec<ScenarioObservation>,
@@ -79,10 +79,16 @@ pub fn write_scenario_checkpoint(
     Ok(())
 }
 
-/// Resume the fixed scenario from an exact intermediate state, using the
-/// loaded state (not the reconstructed prefix) for the actual continuation.
-pub fn resume_scenario(path: &Path) -> Result<ResumedScenario, ScenarioRestartError> {
-    let mut loaded = read_checkpoint(path)?;
+struct VerifiedPrefix {
+    loaded: CoupledPassive,
+    script: [ScriptedStep; 3],
+    inputs: [PassiveInput; 3],
+    completed: usize,
+    frames: Vec<crate::coupled_passive::CoupledPassiveStep>,
+}
+
+fn verified_prefix(path: &Path) -> Result<VerifiedPrefix, ScenarioRestartError> {
+    let loaded = read_checkpoint(path)?;
     let (mut expected, script, inputs) = prepare()?;
     let time = loaded.hydraulic_state().elapsed.as_millis();
     // Only the two intermediate frontiers have a nonempty continuation.
@@ -95,25 +101,55 @@ pub fn resume_scenario(path: &Path) -> Result<ResumedScenario, ScenarioRestartEr
     } else {
         return Err(ScenarioRestartError::NotIntermediateFrontier);
     };
-    expected.advance_batch(&inputs[..completed])?;
+    let frames = expected.advance_batch(&inputs[..completed])?;
     if loaded.encode_checkpoint() != expected.encode_checkpoint() {
         return Err(ScenarioRestartError::PrefixMismatch);
     }
-    let frames = loaded.advance_batch(&inputs[completed..])?;
-    let observations = script[completed..]
+    Ok(VerifiedPrefix {
+        loaded,
+        script,
+        inputs,
+        completed,
+        frames,
+    })
+}
+
+fn segment(
+    script: &[ScriptedStep],
+    frames: Vec<crate::coupled_passive::CoupledPassiveStep>,
+) -> ScenarioSegment {
+    let observations = script
         .iter()
         .copied()
         .zip(frames)
         .map(|(step, frame)| step.observe(frame))
         .collect();
-    Ok(ResumedScenario {
+    ScenarioSegment {
         schema: PASSIVE_SCENARIO_SCHEMA,
         subject: BUILTIN_ADULT.id(),
         observations,
-    })
+    }
 }
 
-impl fmt::Display for ResumedScenario {
+/// Replay just the completed rows of the fixed scenario from a verified checkpoint.
+pub fn replay_scenario_prefix(path: &Path) -> Result<ScenarioSegment, ScenarioRestartError> {
+    let verified = verified_prefix(path)?;
+    Ok(segment(
+        &verified.script[..verified.completed],
+        verified.frames,
+    ))
+}
+
+/// Resume from the loaded intermediate state, not the reconstructed prefix.
+pub fn resume_scenario(path: &Path) -> Result<ScenarioSegment, ScenarioRestartError> {
+    let mut verified = verified_prefix(path)?;
+    let frames = verified
+        .loaded
+        .advance_batch(&verified.inputs[verified.completed..])?;
+    Ok(segment(&verified.script[verified.completed..], frames))
+}
+
+impl fmt::Display for ScenarioSegment {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt_scenario(out, self.schema, self.subject, &self.observations)
     }

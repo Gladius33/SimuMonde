@@ -22,7 +22,7 @@ def need(ok, problem):
 
 
 @contextmanager
-def serve(rust, pulse, data, bio, work, budget):
+def serve(rust, pulse, data, bio, work, budget, timeout=12):
     token = secrets.token_hex(16)
     args = [rust, "serve-local-both", "0", str(budget), pulse, data, bio, work]
     with subprocess.Popen(args, cwd=work, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -44,7 +44,7 @@ def serve(rust, pulse, data, bio, work, budget):
                 headers = {"Host": address, "Authorization": "Bearer " + token}
                 if payload is not None:
                     headers["Content-Type"] = CONTENT
-                connection = HTTPConnection(host, int(port), timeout=12)
+                connection = HTTPConnection(host, int(port), timeout=timeout)
                 try:
                     connection.request("GET" if payload is None else "POST",
                                        "/v1/synthetic/" + route, body=payload, headers=headers)

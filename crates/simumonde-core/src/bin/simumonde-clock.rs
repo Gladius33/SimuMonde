@@ -3,7 +3,9 @@ use simumonde_core::command_checkpoint::{RecoveryFile, TypedRecoveryFile, inspec
 use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
-use simumonde_core::scheduler_checkpoint::{ClockReceiptCheck, PersistentClock};
+use simumonde_core::scheduler_checkpoint::{
+    CLOCK_RECEIPT_QUERY_MAX, ClockReceiptCheck, ClockReceiptQuery, PersistentClock,
+};
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -12,7 +14,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -142,6 +144,9 @@ fn run(args: &[OsString]) -> Result<String, String> {
                 }
             }
         }
+        [command, path] if command == "receipt-check-list" => {
+            run_receipt_check_list(Path::new(path), io::stdin().lock())
+        }
         [command, path] if command == "script" => run_script(Path::new(path), io::stdin().lock()),
         _ => Err(USAGE.to_owned()),
     }
@@ -219,6 +224,53 @@ fn parse_row(line: usize, input: &str) -> Result<Option<ScriptRow<'_>>, String> 
         key,
         elapsed_ms,
     }))
+}
+
+fn run_receipt_check_list(path: &Path, input: impl Read) -> Result<String, String> {
+    const BYTE_LIMIT: usize = 32 * 1024;
+    let mut bytes = Vec::new();
+    input
+        .take((BYTE_LIMIT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("cannot read receipt list: {error}"))?;
+    if bytes.len() > BYTE_LIMIT {
+        return Err(format!("receipt list exceeds {BYTE_LIMIT} bytes"));
+    }
+    let text = std::str::from_utf8(&bytes).map_err(|_| "receipt list must be UTF-8")?;
+    let mut requests = Vec::new();
+    for (offset, line) in text.lines().enumerate() {
+        let row = parse_row(offset + 1, line)?
+            .ok_or_else(|| format!("line {}: empty command", offset + 1))?;
+        if requests.len() == CLOCK_RECEIPT_QUERY_MAX {
+            return Err(format!(
+                "receipt list exceeds {CLOCK_RECEIPT_QUERY_MAX} commands"
+            ));
+        }
+        requests.push(ClockReceiptQuery {
+            key: row.key,
+            elapsed_ms: row.elapsed_ms,
+            paused: matches!(row.mode, Mode::Pause),
+        });
+    }
+    let outcomes = PersistentClock::check_receipt_list(path, &requests)
+        .map_err(|error| format!("cannot check clock receipt list: {error:?}"))?;
+    let rows = outcomes
+        .into_iter()
+        .enumerate()
+        .map(|(index, check)| match check {
+            ClockReceiptCheck::Matched { ticks } => {
+                format!(r#"{{"index":{index},"outcome":"matched","ticks":{ticks}}}"#)
+            }
+            ClockReceiptCheck::Conflict => format!(r#"{{"index":{index},"outcome":"conflict"}}"#),
+            ClockReceiptCheck::UnknownOrEvicted => {
+                format!(r#"{{"index":{index},"outcome":"unknown-or-evicted"}}"#)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    Ok(format!(
+        r#"{{"scope":"clock-receipt-list-v2","results":[{rows}]}}"#
+    ))
 }
 
 // All syntax is checked before opening the clock. On execution failure a

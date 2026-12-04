@@ -55,6 +55,26 @@ pub enum ClockReceiptCheckError {
     Receipt(ReceiptError),
 }
 
+/// Maximum commands in one read-only coherent receipt query.
+pub const CLOCK_RECEIPT_QUERY_MAX: usize = 128;
+
+#[derive(Clone, Copy, Debug)]
+pub struct ClockReceiptQuery<'a> {
+    pub key: &'a str,
+    pub elapsed_ms: f64,
+    pub paused: bool,
+}
+
+#[derive(Debug)]
+pub enum ClockReceiptListError {
+    RowCount,
+    InvalidRow {
+        index: usize,
+        source: ClockReceiptCheckError,
+    },
+    Clock(ClockError),
+}
+
 pub struct PersistentClock(CommandSession);
 
 impl PersistentClock {
@@ -165,17 +185,51 @@ impl PersistentClock {
         let (_, checkpoint) =
             read_published_v2(path).map_err(|error| Failure::Clock(error.into()))?;
         validate_backup_clock(&checkpoint).map_err(Failure::Clock)?;
-        match checkpoint.receipts.lookup(key, digest) {
-            Ok(Some(bytes)) => {
-                let ticks = <[u8; 4]>::try_from(bytes.as_slice())
-                    .map(u32::from_le_bytes)
-                    .map_err(|_| Failure::Clock(ClockError::InvalidState))?;
-                Ok(ClockReceiptCheck::Matched { ticks })
-            }
-            Ok(None) => Ok(ClockReceiptCheck::UnknownOrEvicted),
-            Err(ReceiptError::ConflictingPayload) => Ok(ClockReceiptCheck::Conflict),
-            Err(error) => Err(Failure::Receipt(error)),
+        check_saved_receipt(&checkpoint, key, digest)
+    }
+
+    /// Check every request against the same typed published V2 snapshot.
+    /// Preflight the complete ordered list before reading storage; return no
+    /// prefix on error. No command is applied and no receipt is refreshed.
+    pub fn check_receipt_list(
+        path: &Path,
+        requests: &[ClockReceiptQuery<'_>],
+    ) -> Result<Vec<ClockReceiptCheck>, ClockReceiptListError> {
+        use ClockReceiptListError as Failure;
+        if requests.is_empty() || requests.len() > CLOCK_RECEIPT_QUERY_MAX {
+            return Err(Failure::RowCount);
         }
+        let empty = CommandReceipts::<()>::default();
+        let mut digests = Vec::with_capacity(requests.len());
+        for (index, request) in requests.iter().enumerate() {
+            let (_, digest) =
+                interval_request(request.elapsed_ms, request.paused).map_err(|error| {
+                    Failure::InvalidRow {
+                        index,
+                        source: ClockReceiptCheckError::Clock(error),
+                    }
+                })?;
+            // Consult an empty receipt store for the same key syntax as submit.
+            empty
+                .lookup(request.key, digest)
+                .map_err(|error| Failure::InvalidRow {
+                    index,
+                    source: ClockReceiptCheckError::Receipt(error),
+                })?;
+            digests.push(digest);
+        }
+        let (_, checkpoint) =
+            read_published_v2(path).map_err(|error| Failure::Clock(error.into()))?;
+        validate_backup_clock(&checkpoint).map_err(Failure::Clock)?;
+        requests
+            .iter()
+            .zip(digests)
+            .enumerate()
+            .map(|(index, (request, digest))| {
+                check_saved_receipt(&checkpoint, request.key, digest)
+                    .map_err(|source| Failure::InvalidRow { index, source })
+            })
+            .collect()
     }
 
     /// Advance the scheduling model by a caller-supplied duration only, not
@@ -238,6 +292,25 @@ impl PersistentClock {
             CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(decode_result(bytes)?)),
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(decode_result(bytes)?)),
         }
+    }
+}
+
+fn check_saved_receipt(
+    checkpoint: &CommandCheckpoint,
+    key: &str,
+    digest: CommandDigest,
+) -> Result<ClockReceiptCheck, ClockReceiptCheckError> {
+    use ClockReceiptCheckError as Failure;
+    match checkpoint.receipts.lookup(key, digest) {
+        Ok(Some(bytes)) => {
+            let ticks = <[u8; 4]>::try_from(bytes.as_slice())
+                .map(u32::from_le_bytes)
+                .map_err(|_| Failure::Clock(ClockError::InvalidState))?;
+            Ok(ClockReceiptCheck::Matched { ticks })
+        }
+        Ok(None) => Ok(ClockReceiptCheck::UnknownOrEvicted),
+        Err(ReceiptError::ConflictingPayload) => Ok(ClockReceiptCheck::Conflict),
+        Err(error) => Err(Failure::Receipt(error)),
     }
 }
 

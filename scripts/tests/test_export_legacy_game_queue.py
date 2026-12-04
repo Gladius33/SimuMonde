@@ -15,6 +15,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 SCRIPT = SCRIPTS / "export-legacy-game-queue.py"
 NODE = shutil.which("node")
 HEADER = b"SM-LEGACY-GAME-QUEUE-V1\n"
+COUNTED_HEADER = b"SM-LEGACY-GAME-QUEUE-V2\n"
 LIMIT = 9_007_199_254_740_991
 
 
@@ -22,10 +23,11 @@ def invoke(*args, cwd=None):
     return subprocess.run(args, cwd=cwd, capture_output=True, check=False, timeout=30)
 
 
-def project(path, pin=None):
+def project(path, pin=None, *, include_count=False):
     if pin is None:
         pin = hashlib.sha256(path.read_bytes()).hexdigest()
-    return invoke(sys.executable, SCRIPT, path, "--require-base-sha256", pin)
+    flags = ("--include-count",) if include_count else ()
+    return invoke(sys.executable, SCRIPT, path, "--require-base-sha256", pin, *flags)
 
 
 def fixture(queue=()):
@@ -70,6 +72,28 @@ class GameQueueExport(unittest.TestCase):
             del empty["serviceWaiting"]
             source.write_bytes(json.dumps(empty).encode())
             self.assertEqual(project(source).stdout, HEADER + b"3\t25.25\t17\n")
+
+    def test_opt_in_v2_counts_all_waits_and_default_v1_is_unchanged(self):
+        module = runpy.run_path(str(SCRIPT))
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "frozen.json"
+            for queue, rows in (([], b""), ([[4, 25.25], [0, 0]], b"0\t0\n2\t25.25\n")):
+                with self.subTest(count=len(queue)):
+                    raw = json.dumps(fixture(queue)).encode()
+                    source.write_bytes(raw)
+                    before = source.stat().st_mtime_ns
+                    pin = hashlib.sha256(raw).hexdigest()
+                    expected = COUNTED_HEADER + f"3\t25.25\t17\t{len(queue)}\n".encode() + rows
+                    counted = project(source, include_count=True)
+                    self.assertEqual(counted.returncode, 0, counted.stderr)
+                    self.assertEqual(counted.stdout, expected)
+                    self.assertEqual(module["export"](source, pin, include_count=True), expected)
+                    previous = project(source)
+                    self.assertEqual(previous.returncode, 0, previous.stderr)
+                    self.assertEqual(previous.stdout, HEADER + b"3\t25.25\t17\n" + rows)
+                    self.assertEqual(module["export"](source, pin), previous.stdout)
+                    self.rejected(project(source, "0" * 64, include_count=True), source.name.encode())
+                    self.assertEqual((source.read_bytes(), source.stat().st_mtime_ns), (raw, before))
 
     def test_foreign_malformed_receipted_and_negative_zero_inputs_are_all_or_nothing(self):
         with tempfile.TemporaryDirectory() as work:
@@ -164,6 +188,10 @@ class ArchivedGameQueue(unittest.TestCase):
             before = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in (source, absent)}
             self.assertEqual(project(source).stdout, HEADER + b"3\t28805.25\t7\n0\t28801\n2\t28800.25\n")
             self.assertEqual(project(absent).stdout, HEADER + b"3\t28805.25\t7\n")
+            self.assertEqual(project(source, include_count=True).stdout,
+                             COUNTED_HEADER + b"3\t28805.25\t7\t2\n0\t28801\n2\t28800.25\n")
+            self.assertEqual(project(absent, include_count=True).stdout,
+                             COUNTED_HEADER + b"3\t28805.25\t7\t0\n")
             self.assertEqual({path: (path.read_bytes(), path.stat().st_mtime_ns) for path in before}, before)
 
     @unittest.skipUnless(os.environ.get("SIMUMONDE_LEGACY_GAME_QUEUE_BIN"),

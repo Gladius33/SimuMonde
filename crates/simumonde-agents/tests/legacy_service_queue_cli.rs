@@ -228,3 +228,204 @@ fn explicit_queue_projection_preserves_ages_and_never_partially_creates() {
     assert!(next.contains("served\t0"));
     assert!(next.contains("waiting\t2\t0.25"));
 }
+
+const SCRIPT_HEADER: &str = "SM-LEGACY-GAME-QUEUE-SCRIPT-V1\n";
+
+#[test]
+fn legacy_service_cli_publishes_one_complete_script_or_leaves_bytes_unchanged() {
+    let scratch = Scratch::new();
+    let script_path = scratch.0.join("script.bin");
+    let single_path = scratch.0.join("single.bin");
+    for path in [&script_path, &single_path] {
+        ok(cli("init", path, &["4", "10", "0"], b""));
+    }
+    let before = fs::read(&script_path).unwrap();
+    let good = format!(
+        concat!(
+            "{header}frame\t10\t0\t0\ncandidate\t0\t40\ncandidate\t1\t40\n",
+            "frame\t11\t1\t1\ncandidate\t1\t40\n",
+        ),
+        header = SCRIPT_HEADER
+    );
+    let late_invalid = format!("{good}frame\t12\t2\t1\ncandidate\t1\t40\ncandidate\t1\t40\n");
+    let orphan = format!("{SCRIPT_HEADER}candidate\t0\t40\n");
+    let too_many = format!("{SCRIPT_HEADER}{}", "frame\t10\t0\t0\n".repeat(129));
+    for malformed in [late_invalid, orphan, too_many] {
+        let reply = cli("run-script", &script_path, &[], malformed.as_bytes());
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert_eq!(fs::read(&script_path).unwrap(), before);
+    }
+    let result = ok(cli("run-script", &script_path, &[], good.as_bytes()));
+    assert_eq!(
+        result.lines().collect::<Vec<_>>(),
+        [
+            "frame-result\t0\t0\t0\t0\t0\t0",
+            "frame-result\t1\t0\t1\t1\t1\t1",
+            "frame-served\t1\t1",
+            "scope\tlegacy-gameplay-service-queue",
+            "frontier\t11\t1\t4",
+        ]
+    );
+    advance(&single_path, 10.0, 0, "0\t40\n1\t40\n");
+    ok(cli("advance", &single_path, &["11", "1", "1"], b"1\t40\n"));
+    assert_eq!(
+        fs::read(&script_path).unwrap(),
+        fs::read(&single_path).unwrap()
+    );
+}
+
+#[test]
+fn archived_backlog_case_270_matches_all_frames_and_both_native_cut_paths() {
+    const CASE: &str =
+        include_str!("../../../fixtures/legacy-gameplay-service-backlog-270-v0.4.126.tsv");
+    let temp = Scratch::new();
+    let direct = temp.0.join("single-frames.bin");
+    let script_path = temp.0.join("complete-script.bin");
+    let cut = temp.0.join("split-script.bin");
+    for path in [&direct, &script_path, &cut] {
+        ok(cli("init", path, &["60", "28800", "0"], b""));
+    }
+
+    let rows = CASE
+        .lines()
+        .skip(1)
+        .map(|row| row.split('\t').collect::<Vec<_>>())
+        .collect::<Vec<_>>();
+    assert_eq!(rows.len(), 41);
+    let mut batch = String::from(SCRIPT_HEADER);
+    let mut tail = String::from(SCRIPT_HEADER);
+    let mut expected = Vec::new();
+    let mut count_total = 0;
+    for (number, row) in rows.iter().enumerate() {
+        let [
+            index,
+            _,
+            now,
+            tick,
+            stock,
+            after,
+            ordinary_mask,
+            prior_mask,
+            served_count,
+            served_time,
+            abandoned,
+            abandoned_time,
+            waiting_count,
+            waiting_mask,
+            oldest,
+            served @ ..,
+        ] = row.as_slice()
+        else {
+            panic!("unexpected numeric archive row");
+        };
+        assert_eq!(index.parse::<usize>().unwrap(), number);
+        let fresh = ordinary_mask.parse::<u64>().unwrap();
+        let prior = prior_mask.parse::<u64>().unwrap();
+        assert_eq!(fresh & prior, 0);
+        let mut current = format!("frame\t{now}\t{tick}\t{stock}\n");
+        let mut roster = String::new();
+        for slot in 0..60 {
+            let bit = 1u64 << slot;
+            let score = if fresh & bit != 0 {
+                40
+            } else if prior & bit != 0 {
+                60
+            } else {
+                continue;
+            };
+            roster.push_str(&format!("{slot}\t{score}\n"));
+            current.push_str(&format!("candidate\t{slot}\t{score}\n"));
+        }
+        batch.push_str(&current);
+        if number == 16 {
+            ok(cli("run-script", &cut, &[], batch.as_bytes()));
+        } else if number > 16 {
+            tail.push_str(&current);
+        }
+        let observed = ok(cli(
+            "advance",
+            &direct,
+            &[now, tick, stock],
+            roster.as_bytes(),
+        ));
+        let mut lines = observed.lines();
+        assert_eq!(lines.next(), Some("scope\tlegacy-gameplay-service-queue"));
+        let frontier = lines.next().unwrap().split('\t').collect::<Vec<_>>();
+        assert_eq!(
+            frontier[1].parse::<f64>().unwrap().to_bits(),
+            now.parse::<f64>().unwrap().to_bits()
+        );
+        let reply = lines.next().unwrap().split('\t').collect::<Vec<_>>();
+        assert_eq!(
+            (reply[1], reply[2], reply[4]),
+            (*after, *served_count, *abandoned)
+        );
+        for (got, reference) in [(reply[3], *served_time), (reply[5], *abandoned_time)] {
+            assert!((got.parse::<f64>().unwrap() - reference.parse::<f64>().unwrap()).abs() < 1e-9);
+        }
+        expected.push(format!(
+            "frame-result\t{number}\t{}\t{}\t{}\t{}\t{}",
+            reply[1], reply[2], reply[3], reply[4], reply[5]
+        ));
+        for slot in served.iter().copied().filter(|id| *id != "-1") {
+            assert_eq!(lines.next(), Some(format!("served\t{slot}").as_str()));
+            expected.push(format!("frame-served\t{number}\t{slot}"));
+            count_total += 1;
+        }
+        let mut mask = 0u64;
+        let mut first = None::<f64>;
+        let mut count = 0;
+        for row in lines {
+            let row = row.split('\t').collect::<Vec<_>>();
+            assert_eq!(row[0], "waiting");
+            mask |= 1 << row[1].parse::<u64>().unwrap();
+            let at = row[2].parse::<f64>().unwrap();
+            first = Some(first.map_or(at, |oldest| oldest.min(at)));
+            count += 1;
+        }
+        assert_eq!(mask, waiting_mask.parse::<u64>().unwrap());
+        assert_eq!(count, waiting_count.parse::<usize>().unwrap());
+        assert_eq!(
+            first.unwrap_or(-1.0).to_bits(),
+            oldest.parse::<f64>().unwrap().to_bits()
+        );
+    }
+    assert_eq!(count_total, 120);
+    let result = ok(cli("run-script", &script_path, &[], batch.as_bytes()));
+    ok(cli("run-script", &cut, &[], tail.as_bytes()));
+    let reported = result
+        .lines()
+        .take_while(|line| line.starts_with("frame-"))
+        .collect::<Vec<_>>();
+    assert_eq!(reported, expected);
+    assert_eq!(fs::read(&script_path).unwrap(), fs::read(&direct).unwrap());
+    assert_eq!(fs::read(&script_path).unwrap(), fs::read(&cut).unwrap());
+}
+
+#[test]
+fn counted_game_queue_projection_rejects_complete_row_truncation_before_creation() {
+    let scratch = Scratch::new();
+    let v2 = scratch.0.join("counted.bin");
+    let v1 = scratch.0.join("old-compatible.bin");
+    let refused = scratch.0.join("no-output.bin");
+    let counted = b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t2\n0\t0\n2\t5\n";
+    for bad in [
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t2\n0\t0\n".as_slice(),
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t1\n0\t0\n2\t5\n",
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t4\n",
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\n0\t0\n2\t5\n",
+    ] {
+        let reply = cli("migrate-wait", &refused, &[], bad);
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert!(!refused.exists());
+    }
+    let old = b"SM-LEGACY-GAME-QUEUE-V1\n3\t10\t1\n0\t0\n2\t5\n";
+    assert_eq!(
+        ok(cli("migrate-wait", &v2, &[], counted)),
+        ok(cli("migrate-wait", &v1, &[], old))
+    );
+    assert_eq!(fs::read(v2).unwrap(), fs::read(v1).unwrap());
+    let empty = b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t0\n";
+    let out = ok(cli("migrate-wait", &refused, &[], empty));
+    assert_eq!(out.lines().count(), 2);
+}

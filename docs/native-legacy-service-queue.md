@@ -61,3 +61,47 @@ les stocks, ni la population, ni les autres services. Un test local
 réouvre une vraie sauvegarde v3 de l’archive, exporte deux temps
 d’attente, puis constate que le prochain service sélectionne le même
 slot que le jeu historique.
+
+`run-script FILE` lit un scénario de frames explicites et ne publie
+qu’après leur acceptation complète. Le fichier fourni à stdin commence
+par `SM-LEGACY-GAME-QUEUE-SCRIPT-V1`. Une ligne `frame` contient
+temps, numéro de passage et jetons, suivie de zéro ou plusieurs lignes
+`candidate` contenant slot puis score fictif. Champs séparés par des
+tabulations ; 128 frames, 32 768 candidats et 768 Kio au total au
+maximum. Une frame invalide même en fin de script ne publie rien,
+ni fichier modifié ni résultats partiels. Les index de résultats sont
+relatifs au script, à partir de zéro, et non au checkpoint.
+
+Le scénario archivé 270 a aussi été rejoué entièrement : 41 observations
+dont la file initiale, 120 passages servis, puis dix étapes sans service.
+Le Rust compare chaque ordre et état intermédiaire, et les mêmes octets
+finaux entre un script entier, une reprise au passage 16 et des commandes
+séparées. Les candidats et jetons viennent de valeurs observées dans
+l’ancien jeu ; cela ne vérifie pas les décisions complètes de celui-ci.
+
+Le paquet de test se construit avec `scripts/package-native-legacy-service-queue.py`
+à partir du binaire de profil isolé. Le vérificateur de paquet reconstruit
+l’archive à l’identique, la vérifie et lance l’exécutable réellement extrait
+pour une reprise valide et un refus tardif sans modification.
+
+Une nouvelle projection `SM-LEGACY-GAME-QUEUE-V2` ajoute le nombre exact
+de lignes d’attente au quatrième champ de la deuxième ligne. Si même une
+ligne entière manque à la fin, le programme refuse de créer le fichier.
+L’ancienne V1 reste lisible pour les projections déjà produites, mais ne
+peut pas distinguer une file plus courte d’une copie tronquée en fin de ligne.
+
+`export-legacy-game-queue.py --include-count` produit le format V2.
+La commande conseillée sous Linux vérifie les empreintes **du v3 et du
+binaire** et garde la projection comptée en mémoire, sans pipeline :
+
+```sh
+python3 scripts/migrate-pinned-legacy-game-queue.py WORLD.json NEW_FILE   --source-sha256 TRUSTED_SOURCE_SHA256   --native-bin ./bin/simumonde-legacy-service-queue   --native-sha256 TRUSTED_NATIVE_SHA256
+```
+
+Elle exécute une copie privée des octets du binaire vérifié, relit
+le résultat avant de publier, puis crée exclusivement la destination.
+Le dossier de publication doit être privé, sur un système qui accepte
+les liens physiques. Un refus ne supprime ni n’écrase jamais un fichier
+existant. Les empreintes de confiance sont des entrées, pas une preuve
+d’identité du fournisseur. Cette opération transporte uniquement la
+file de jeu explicitement reconnue ; elle n’ouvre pas d’autres services.

@@ -14,10 +14,21 @@ const MAGIC: &[u8; 8] = b"SMCLQ001";
 const HEADER_BYTES: usize = 28;
 const ROW_BYTES: usize = 10;
 const MAX_TOKENS: usize = 1_000_000;
+pub const MAX_SERVICE_FRAMES: usize = 128;
+pub const MAX_SCRIPT_CANDIDATES: usize = 32_768;
+
+#[derive(Debug, Clone)]
+pub struct LegacyServiceFrame {
+    pub now: f64,
+    pub tick: u64,
+    pub supply: usize,
+    pub candidates: Vec<ClinicCandidate>,
+}
 
 #[derive(Debug)]
 pub enum ServiceScheduleError {
     Frontier,
+    BatchLimit,
     Queue(ClinicError),
     Wire,
     ForeignReceipts,
@@ -38,6 +49,7 @@ impl From<CheckpointError> for ServiceScheduleError {
 
 /// A scoped timeline. It does not own populations, routes, inventory,
 /// domain behavior, or a full historical World state.
+#[derive(Clone)]
 pub struct LegacyServiceSchedule {
     queue: ClinicQueue,
     capacity: usize,
@@ -105,6 +117,34 @@ impl LegacyServiceSchedule {
         Ok(report)
     }
 
+    /// Execute a bounded script entirely on a staged copy. A late invalid
+    /// frame publishes neither earlier queue changes nor any partial report.
+    pub fn advance_sequence(
+        &mut self,
+        frames: &[LegacyServiceFrame],
+    ) -> Result<Vec<ClinicReport>, ServiceScheduleError> {
+        if frames.is_empty()
+            || frames.len() > MAX_SERVICE_FRAMES
+            || frames
+                .iter()
+                .try_fold(0usize, |total, frame| {
+                    total
+                        .checked_add(frame.candidates.len())
+                        .filter(|sum| *sum <= MAX_SCRIPT_CANDIDATES)
+                })
+                .is_none()
+        {
+            return Err(ServiceScheduleError::BatchLimit);
+        }
+        let mut staged = self.clone();
+        let mut reports = Vec::with_capacity(frames.len());
+        for frame in frames {
+            reports.push(staged.advance(frame.now, frame.tick, frame.supply, &frame.candidates)?);
+        }
+        *self = staged;
+        Ok(reports)
+    }
+
     /// Require a fresh published path. Readers currently accept only the
     /// checked native envelope and this exact typed format.
     pub fn create(&self, path: &Path) -> Result<(), ServiceScheduleError> {
@@ -134,6 +174,18 @@ impl LegacyServiceSchedule {
         let report = schedule.advance(now, tick, supply, candidates)?;
         command_checkpoint::save(path, &schedule.encode()?, &CommandReceipts::default())?;
         Ok((schedule, report))
+    }
+
+    /// One external publication after the entire script succeeds. A
+    /// rejected frame leaves the committed bytes untouched.
+    pub fn advance_sequence_published(
+        path: &Path,
+        frames: &[LegacyServiceFrame],
+    ) -> Result<(Self, Vec<ClinicReport>), ServiceScheduleError> {
+        let mut schedule = Self::open(path)?;
+        let reports = schedule.advance_sequence(frames)?;
+        command_checkpoint::save(path, &schedule.encode()?, &CommandReceipts::default())?;
+        Ok((schedule, reports))
     }
 
     fn encode(&self) -> Result<Vec<u8>, ServiceScheduleError> {
@@ -187,6 +239,59 @@ impl LegacyServiceSchedule {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_queue_batches_commit_together_and_discard_all_results_on_late_rejection() {
+        let mut schedule = LegacyServiceSchedule::new(4, 10.0, 0).unwrap();
+        let candidates = [0, 1, 2].map(|slot| ClinicCandidate { slot, health: 40 });
+        let start = LegacyServiceFrame {
+            now: 10.0,
+            tick: 0,
+            supply: 0,
+            candidates: candidates.to_vec(),
+        };
+        let success = LegacyServiceFrame {
+            now: 11.0,
+            tick: 1,
+            supply: 1,
+            candidates: candidates[1..].to_vec(),
+        };
+        let rejected = LegacyServiceFrame {
+            now: 12.0,
+            tick: 2,
+            supply: 1,
+            candidates: vec![candidates[1]; 2],
+        };
+        let stored = schedule.encode().unwrap();
+        assert!(
+            schedule
+                .advance_sequence(&[start.clone(), success.clone(), rejected])
+                .is_err()
+        );
+        assert_eq!(schedule.encode().unwrap(), stored);
+        assert!(schedule.advance_sequence(&[]).is_err());
+        assert_eq!(schedule.encode().unwrap(), stored);
+        let mut direct = schedule.clone();
+        let expected = [
+            direct
+                .advance(start.now, start.tick, start.supply, &start.candidates)
+                .unwrap(),
+            direct
+                .advance(
+                    success.now,
+                    success.tick,
+                    success.supply,
+                    &success.candidates,
+                )
+                .unwrap(),
+        ];
+        assert_eq!(
+            schedule.advance_sequence(&[start, success]).unwrap(),
+            expected
+        );
+        assert_eq!(schedule.encode().unwrap(), direct.encode().unwrap());
+        assert_eq!(expected[1].abandoned, 1);
+    }
 
     #[test]
     fn supplied_service_cut_retains_exact_age_and_rejects_noncanonical_entries() {

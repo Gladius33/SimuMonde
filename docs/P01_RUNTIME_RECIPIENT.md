@@ -171,3 +171,11 @@ de fluide et le changement net des deux stocks. À l’équilibre de banc,
 deux flux non nuls s’annulent et les stocks restent constants. La
 pression de paroi échantillonnée les déséquilibre au pas suivant.
 La commande n’imite ni un cœur ni un appareil médical.
+
+`simumonde-medical chest-wall-reciprocal-fixture` compare le couplage
+à sens unique à une enceinte dont le volume comprend la part liquide.
+La variation du volume liquide est convertie de mL en L et entre
+directement dans la compliance de la paroi. À chaque phase, les deux
+modèles n’utilisent que les états déjà calculés pour l’autre modèle.
+Ce couplage mécanique de banc ne garantit pas la conservation de
+l’énergie et ne fournit ni modèle d’organe ni observation clinique.

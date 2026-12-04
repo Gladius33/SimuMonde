@@ -480,3 +480,47 @@ fn the_active_return_is_distinct_from_passive_and_net_transfer() {
         }
     }
 }
+
+#[test]
+fn the_occupancy_effect_waits_for_the_next_phase_and_preserves_closed_stock() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("chest-wall-reciprocal-fixture")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 12);
+    assert_eq!(rows[1], "model=chest-wall-reciprocal-fixture");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let values = rows[6..]
+        .iter()
+        .map(|row| {
+            row.split('\t')
+                .skip(1)
+                .map(|s| s.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(&values[0], &values[1]);
+    assert_eq!(&values[2], &values[3]);
+    let dm = 98.0665 / 12.0;
+    let offset = -dm / 1000.0;
+    let terminal_unlinked = 13.0 / 27.0;
+    let terminal_reciprocal = terminal_unlinked - offset / 6.0;
+    let near = |a: f64, b: f64| assert!((a - b).abs() <= 1e-12, "{a} vs {b}");
+    near(values[5][1], offset);
+    near(values[4][2], terminal_unlinked);
+    near(values[5][2], terminal_reciprocal);
+    near(values[4][3], (4.0 / 9.0) * 98.0665);
+    near(values[5][3], ((4.0 / 9.0) + offset / 2.0) * 98.0665);
+    for row in values {
+        assert_eq!(row.len(), 6);
+        near(row[4] + row[5], 200.0);
+    }
+}

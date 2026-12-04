@@ -244,9 +244,9 @@ id	status	evidence	title
 243	unassessed	-	exclusive backend lock and release
 244	unassessed	-	byte threshold compacts before count threshold
 245	unassessed	-	SIGKILL backend releases lock and restores committed save
-246	verified	docs/native-clock-archived-differential.md;crates/simumonde-core/tests/clock_absolute_cli.rs;crates/simumonde-core/tests/reference_clock.rs	horloge a pas fixe suit le temps reel y compris minuterie irreguliere
-247	verified	docs/native-clock-archived-differential.md;crates/simumonde-core/tests/clock_absolute_cli.rs;crates/simumonde-core/tests/reference_clock.rs	rattrapage borne : dette suivie, temps ecarte rendu visible
-248	verified	docs/native-clock-archived-differential.md;crates/simumonde-core/tests/clock_absolute_cli.rs;crates/simumonde-core/tests/reference_clock.rs	pause et rechargement ne provoquent pas une avance retroactive
+246	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reference_trace	horloge a pas fixe suit le temps reel y compris minuterie irreguliere
+247	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reference_trace	rattrapage borne : dette suivie, temps ecarte rendu visible
+248	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reject_invalid_and_reset_without_retroactive_ticks	pause et rechargement ne provoquent pas une avance retroactive
 249	partial	crates/simumonde-core/tests/reference_clock.rs#equivalent_wakeups	parcours temporel identique donne le meme etat (independant des reveils)
 250	unassessed	-	vitesse sauvegardee et retrocompatibilite v0.1
 251	partial	crates/simumonde-core/tests/reference_telemetry.rs#legacy_window_trace	percentiles et budget correspondent a des observations mesurées

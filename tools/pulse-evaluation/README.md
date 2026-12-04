@@ -595,3 +595,25 @@ one synthetic input, not a latency guarantee or medical validation.
 Use `python3 verify-native-phases.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` on GNU/Linux for repeated measured phase receipts. The synthetic controls use the engine's declared normalized input; a warm
 advance measurement is not a persistent-session API or a worst-case bound.
+
+A `simumonde-synthetic-warm-plan-v1` document has a fictional `profile`
+record followed by up to 16 TSV rows of `step<TAB>END_MS<TAB>LEVEL`.
+Endpoints use absolute relative milliseconds, strictly advancing by
+100–10000 ms per row and no more than 60000 ms in total. The normalized
+level applies to the declared synthetic exercise control before that step.
+A matching native Pulse probe owns one initialized simulation for the
+whole plan; it never restarts between rows. The adapter checks each native
+clock and only emits results for a complete acknowledged plan. Each result
+gives the native clock and bounded observed values, plus measured apply
+and advance time in microseconds (not including initialization).
+
+Use `request-stdin` or the authenticated local Pulse HTTP route. The
+session ends after the plan and is not retained between HTTP requests.
+The other provider does not declare this operation. No real-time latency
+guarantee, clinical interpretation, or patient data is admitted.
+
+Use `python3 verify-warm-session.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` on GNU/Linux to check the native completion receipt and the same
+observations through the local API, and to compare with the separately
+scheduled Pulse program. The measured advance times explicitly exclude
+process initialization.

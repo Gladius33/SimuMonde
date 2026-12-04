@@ -38,7 +38,7 @@ impl WarmPlan {
     }
 
     pub fn validate(&self, caps: &ProviderCapabilities) -> Result<(), SimulationError> {
-        if caps.provider != "pulse-4.4.0" || !caps.scheduled_channels.contains(&"exercise") {
+        if !caps.warm_plan || !caps.scheduled_channels.contains(&"exercise") {
             return Err(SimulationError::UnsupportedWarmPlan);
         }
         let mut previous = 0;

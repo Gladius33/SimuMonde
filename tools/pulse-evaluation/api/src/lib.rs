@@ -191,6 +191,7 @@ pub struct ProviderCapabilities {
     pub initial_conditions: &'static [conditions::ConditionCapability],
     pub conditioned_program: bool,
     pub conditioned_control_audit: bool,
+    pub warm_plan: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -358,6 +359,9 @@ pub trait SimulationProvider {
     ) -> Result<phases::NativePhaseTrace, SimulationError> {
         Err(SimulationError::UnsupportedPhaseProbe)
     }
+    fn execute_warm_plan(&self, _: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
+        Err(SimulationError::UnsupportedWarmPlan)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -496,6 +500,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     }],
     conditioned_program: true,
     conditioned_control_audit: true,
+    warm_plan: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -788,6 +793,9 @@ impl SimulationProvider for Pulse440 {
             .arg(&self.data_root);
         profile_phases(command, request, NativeAdapter::Pulse)
     }
+    fn execute_warm_plan(&self, plan: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
+        self.run_warm(plan)
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -810,6 +818,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     initial_conditions: PULSE_CAPABILITIES.initial_conditions,
     conditioned_program: false,
     conditioned_control_audit: false,
+    warm_plan: false,
 };
 
 pub struct BioGears820 {
@@ -1502,6 +1511,7 @@ mod tests {
             initial_conditions: &[],
             conditioned_program: false,
             conditioned_control_audit: false,
+            warm_plan: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

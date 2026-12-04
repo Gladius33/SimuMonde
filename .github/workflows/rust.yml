@@ -198,6 +198,30 @@ jobs:
               assert installed_result["installed"] and not installed_result["executed"]
               print(json.dumps(installed_result, sort_keys=True))
               print(without_tools(*recipient, "smoke", *trust))
+              executable = (installed / installed_result["executable"]).resolve(strict=True)
+              assert executable.parent == installed.resolve(strict=True)
+              check_reports = {}
+              for key, script in {
+                  "authored": "scripts/verify-p01-installed-authored.py",
+                  "feedback": "scripts/verify-p01-installed-feedback.py",
+              }.items():
+                  report = json.loads(without_tools(sys.executable, script, "--binary", executable))
+                  assert report["binary_sha256"] == installed_result["executable_sha256"]
+                  if key == "authored":
+                      assert report["schema"] == "simumonde-p01-installed-authored-verification-v1"
+                      assert report["status"] == "verified"
+                  else:
+                      assert report["schema"] == "simumonde-p01-installed-feedback-verification-v1"
+                      assert report["verified"] is True
+                  check_reports[key] = report
+              print(json.dumps({
+                  "schema": "simumonde-p01-installed-acceptance-v1",
+                  "revision": rev, "target": installed_result["target"],
+                  "archive_sha256": one["sha256"],
+                  "binary_sha256": installed_result["executable_sha256"],
+                  "reports": check_reports,
+                  "scope": "fictional-runtime-qualification",
+              }, sort_keys=True))
           PYTHON
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'

@@ -44,3 +44,25 @@ resume to their exact uninterrupted trace suffix without modifying the
 checkpoint. This is local runtime acceptance, not medical validation or a
 check of the intended source build. Producers can separately use
 `scripts/package-p01-runtime.py verify` for the pinned-source rebuild check.
+
+## Vérifier aussi les chemins récents du démonstrateur
+
+Les outils versionnés ci-dessous s’exécutent **après** la vérification
+et l’installation d’un paquet d’une révision qui les prend en charge.
+Ils supposent que le binaire et les scripts proviennent d’une source
+déjà vérifiée ; ils n’authentifient pas un exécutable inconnu.
+
+```sh
+python3 scripts/verify-p01-installed-authored.py --binary p01-local/simumonde-medical
+python3 scripts/verify-p01-installed-feedback.py --binary p01-local/simumonde-medical
+```
+
+Sous Windows, le nom du binaire finit par `.exe`. Cette qualification
+teste les deux coupures du programme fictif, les observations causales,
+l’absence explicite de la mesure de saturation et les deux démonstrations
+de rétroaction. Les exécutions se font avec des fichiers temporaires, pas
+dans le dépôt ni dans les données de l’utilisateur. En CI, le rapport
+rattache le binaire effectivement vérifié à l’empreinte de l’archive, à
+la révision source et à la cible native. La validation reste limitée aux
+cas synthétiques et versions de plateforme exercés ; elle ne vaut ni
+publication, ni obligation de compatibilité interversions, ni usage clinique.

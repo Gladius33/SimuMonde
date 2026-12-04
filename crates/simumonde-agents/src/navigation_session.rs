@@ -242,6 +242,53 @@ impl NavigationSession {
         Ok(checkpoint)
     }
 
+    /// Reopen a frozen native V2 file on one explicitly declared geometry.
+    /// Infer only the bounded population and seed from its checked header;
+    /// the complete typed layout and roster still have to match.
+    pub fn open_historical(
+        path: &Path,
+        layout: HistoricalLayout,
+    ) -> Result<Self, NavigationSessionError> {
+        let (_, candidate) = simumonde_core::command_checkpoint::read_published_v2(path)
+            .map_err(NavigationSessionError::Checkpoint)?;
+        let variants = [
+            (MAINTENANCE_STATE_MAGIC, 7),
+            (WEATHER_STATE_MAGIC, 3),
+            (PAUSED_STATE_MAGIC, 1),
+            (SPEED_STATE_MAGIC, 1),
+            (MAGIC, 0),
+        ];
+        let mut header = variants
+            .into_iter()
+            .find_map(|(magic, controls)| {
+                candidate
+                    .state
+                    .strip_prefix(magic)
+                    .and_then(|state| state.get(controls..))
+            })
+            .ok_or(NavigationSessionError::InvalidState)?;
+        let population = u16::from_le_bytes(field(&mut header)?);
+        let seed = u32::from_le_bytes(field(&mut header)?);
+        let setup = NavigationSetup::historical(layout, population, seed);
+        decode(&setup, &candidate.state)?;
+        let session = CommandSession::open(path).map_err(NavigationSessionError::Checkpoint)?;
+        if !session
+            .matches_checkpoint(&candidate)
+            .map_err(NavigationSessionError::Checkpoint)?
+        {
+            return Err(NavigationSessionError::InvalidState);
+        }
+        Ok(Self {
+            setup,
+            session,
+            timing: TimingWindow::default(),
+        })
+    }
+
+    pub fn historical_identity(&self) -> (u16, u32) {
+        (self.setup.population, self.setup.seed)
+    }
+
     /// Reopen a matching checkpoint. Unknown or invalid state is never reset.
     pub fn open(path: &Path, setup: NavigationSetup) -> Result<Self, NavigationSessionError> {
         let session = CommandSession::open(path).map_err(NavigationSessionError::Checkpoint)?;

@@ -44,3 +44,7 @@ required-features = ["navigation"]
 [[bin]]
 name = "simumonde-admission-map"
 required-features = ["navigation"]
+
+[[bin]]
+name = "simumonde-historical-navigation"
+required-features = ["navigation"]

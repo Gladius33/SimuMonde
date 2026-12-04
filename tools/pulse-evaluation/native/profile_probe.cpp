@@ -64,6 +64,15 @@ int main(int argc, char** argv) {
     }
     const auto root = std::filesystem::canonical(argv[1]);
     if (!std::filesystem::is_directory(root)) return 2;
+    // Do not call native initialization on an absent/mispointed data bundle.
+    // These are only structural guards; the experiment verifier checks hashes.
+    for (const char* rel : {"technical-data-manifest.json", "patients/StandardMale.json",
+         "patients/StandardFemale.json", "environments/Standard.json", "substances/Oxygen.json",
+         "substances/CarbonDioxide.json", "substances/Nitrogen.json"}) {
+      const auto path = root / rel;
+      if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(path))
+          || std::filesystem::file_size(path) < 3) return 2;
+    }
     const std::string sex(argv[2]), action(argv[6]);
     if ((sex != "male" && sex != "female") ||
         (action != "none" && action != "exercise" && action != "acute-stress")) return 2;
@@ -71,9 +80,13 @@ int main(int argc, char** argv) {
     const auto weight = number(argv[5], 30, 200), strength = number(argv[7], 0, 0.3);
     const auto seconds = number(argv[8], 0.1, 10.0);
     if (action == "none" && strength != 0) return 2;
-    auto engine = CreatePulseEngine(), restarted = CreatePulseEngine();
-    if (!engine || !restarted) return 3;
+    auto engine = CreatePulseEngine();
+    if (!engine) return 3;
+    // Materialize Pulse's lazy controller on the concrete instance before
+    // any early return or exception reaches the base destructor.
     engine->GetLogger()->LogToConsole(false);
+    auto restarted = CreatePulseEngine();
+    if (!restarted) return 3;
     restarted->GetLogger()->LogToConsole(false);
     SEPatientConfiguration config(engine->GetLogger());
     config.SetDataRoot(root.string());
@@ -92,12 +105,20 @@ int main(int argc, char** argv) {
         !engine->AdvanceModelTime(seconds, TimeUnit::s) ||
         !restarted->AdvanceModelTime(seconds, TimeUnit::s)) return 5;
     const auto final = observe(*engine), replay = observe(*restarted);
-    if (final[0] <= baseline[0]) return 6;
-    for (std::size_t i = 0; i < final.size(); ++i)
-      if (std::fabs(final[i] - replay[i]) > 1e-9 * std::max(1.0, std::fabs(final[i]))) return 6;
+    if (final[0] <= baseline[0] || std::fabs(final[0] - replay[0]) > 1e-8) return 6;
+    std::array<double, 3> difference{};
+    bool within = true;
+    for (std::size_t i = 0; i < final.size(); ++i) {
+      difference[i] = std::fabs(final[i] - replay[i]);
+      if (difference[i] > 1e-9 * std::max(1.0, std::fabs(final[i]))) within = false;
+    }
+    // Observations correspond to the fresh run, not the reloaded branch.
+    // Report restart discrepancies rather than passing them off as exact.
     std::cout << std::setprecision(17) << "pulse-candidate-v1\t" << PulseBuildInformation::Version()
       << '\t' << PulseBuildInformation::Hash() << '\t' << baseline[0] << '\t' << baseline[1]
-      << '\t' << baseline[2] << '\t' << final[0] << '\t' << final[1] << '\t' << final[2] << "\treplay-within-probe-tolerance\n";
+      << '\t' << baseline[2] << '\t' << final[0] << '\t' << final[1] << '\t' << final[2]
+      << '\t' << (within ? "replay-within-probe-tolerance" : "replay-drift-observed")
+      << '\t' << difference[0] << '\t' << difference[1] << '\t' << difference[2] << '\n';
     return 0;
   } catch (const std::exception& e) {
     std::cerr << "profile probe rejected the input or engine state: " << e.what() << '\n';

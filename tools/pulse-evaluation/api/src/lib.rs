@@ -46,7 +46,15 @@ pub struct Observation {
 pub struct Trace {
     pub before: Observation,
     pub after: Observation,
-    pub resumed_within_probe_tolerance: bool,
+    pub restart_check: RestartCheck,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RestartCheck {
+    pub within_probe_tolerance: bool,
+    pub absolute_clock_delta_seconds: f64,
+    pub absolute_heart_rate_delta_per_min: f64,
+    pub absolute_breath_rate_delta_per_min: f64,
 }
 
 #[derive(Debug)]
@@ -59,15 +67,79 @@ pub enum SimulationError {
     Timeout,
     UnexpectedProvider,
     InvalidProviderOutput,
+    InvalidComparison,
+    IncompatibleBaseline,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct Alternative<'a> {
+    pub action: Action<'a>,
+    pub trace: Trace,
+}
+
+/// Compare distinct caller-supplied alternatives. All requests are checked
+/// before the first simulation. Report no results if any run is refused or
+/// its initial observations do not match the other fresh initializations.
+/// Agreement of these observations does not prove a clinical baseline.
+pub fn compare<'a>(
+    provider: &impl SimulationProvider,
+    profile: SyntheticProfile,
+    alternatives: &[Action<'a>],
+    duration_ms: u32,
+) -> Result<Vec<Alternative<'a>>, SimulationError> {
+    if !(2..=8).contains(&alternatives.len()) {
+        return Err(SimulationError::InvalidComparison);
+    }
+    for (index, &action) in alternatives.iter().enumerate() {
+        if alternatives[..index]
+            .iter()
+            .any(|other| other.id == action.id && other.normalized_level == action.normalized_level)
+        {
+            return Err(SimulationError::InvalidComparison);
+        }
+        validate(
+            SimulationRequest {
+                profile,
+                action,
+                duration_ms,
+            },
+            provider.supported_actions(),
+        )?;
+    }
+
+    let mut before: Option<Observation> = None;
+    let mut results = Vec::with_capacity(alternatives.len());
+    for &action in alternatives {
+        let trace = provider.simulate(SimulationRequest {
+            profile,
+            action,
+            duration_ms,
+        })?;
+        let initial = trace.before;
+        if let Some(first) = before {
+            let close = |a: f64, b: f64| (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1.0);
+            if !(close(initial.simulation_seconds, first.simulation_seconds)
+                && close(initial.heart_rate_per_min, first.heart_rate_per_min)
+                && close(initial.breaths_per_min, first.breaths_per_min))
+            {
+                return Err(SimulationError::IncompatibleBaseline);
+            }
+        } else {
+            before = Some(initial);
+        }
+        results.push(Alternative { action, trace });
+    }
+    Ok(results)
 }
 
 pub trait SimulationProvider {
     fn supported_actions(&self) -> &'static [&'static str];
+    /// Start a fresh subject for each request and report computed values only.
     fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError>;
 }
 
 const PULSE_ACTIONS: &[&str] = &["none", "exercise", "acute-stress"];
-const RUN_TIMEOUT: Duration = Duration::from_secs(60);
+const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
 
 #[derive(Debug)]
@@ -84,8 +156,22 @@ impl Pulse440 {
         let missing = |_| SimulationError::ProviderUnavailable;
         let executable = executable.canonicalize().map_err(missing)?;
         let data_root = data_root.canonicalize().map_err(missing)?;
-        if !executable.is_file() || !data_root.join("substances").is_dir() {
+        if !executable.is_file() {
             return Err(SimulationError::ProviderUnavailable);
+        }
+        for item in [
+            "technical-data-manifest.json",
+            "patients/StandardMale.json",
+            "patients/StandardFemale.json",
+            "environments/Standard.json",
+            "substances/Oxygen.json",
+            "substances/CarbonDioxide.json",
+            "substances/Nitrogen.json",
+        ] {
+            let metadata = data_root.join(item).symlink_metadata().map_err(missing)?;
+            if !metadata.file_type().is_file() || metadata.len() < 3 {
+                return Err(SimulationError::ProviderUnavailable);
+            }
         }
         Ok(Self {
             executable,
@@ -179,7 +265,15 @@ fn validate(request: SimulationRequest<'_>, allow: &[&str]) -> Result<(), Simula
     {
         return Err(SimulationError::BadProfile);
     }
-    if !allow.contains(&request.action.id) {
+    if request.action.id.is_empty()
+        || request.action.id.len() > 64
+        || !request
+            .action
+            .id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        || !allow.contains(&request.action.id)
+    {
         return Err(SimulationError::UnsupportedAction);
     }
     if !(0.0..=0.3).contains(&request.action.normalized_level)
@@ -198,7 +292,7 @@ fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
     let text = std::str::from_utf8(bytes).map_err(|_| InvalidProviderOutput)?;
     let line = text.strip_suffix('\n').ok_or(InvalidProviderOutput)?;
     let fields = line.split('\t').collect::<Vec<_>>();
-    if fields.len() != 10 {
+    if fields.len() != 13 {
         return Err(InvalidProviderOutput);
     }
     const PIN: &str = "5e29e5b13710a08cec90874be7d36ecb192ebcda";
@@ -209,9 +303,11 @@ fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
     {
         return Err(UnexpectedProvider);
     }
-    if fields[9] != "replay-within-probe-tolerance" {
-        return Err(InvalidProviderOutput);
-    }
+    let within = match fields[9] {
+        "replay-within-probe-tolerance" => true,
+        "replay-drift-observed" => false,
+        _ => return Err(InvalidProviderOutput),
+    };
     let floats = fields[3..9]
         .iter()
         .map(|x| {
@@ -236,16 +332,80 @@ fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
         heart_rate_per_min: floats[i + 1],
         breaths_per_min: floats[i + 2],
     };
+    let delta = fields[10..13]
+        .iter()
+        .map(|value| {
+            let v = value.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
+            if !v.is_finite() || v < 0.0 {
+                return Err(InvalidProviderOutput);
+            }
+            Ok(v)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let declared = delta
+        .iter()
+        .zip(&floats[3..6])
+        .all(|(d, final_value)| *d <= 1e-9 * final_value.abs().max(1.0));
+    if delta[0] > 1e-8 || within != declared {
+        return Err(InvalidProviderOutput);
+    }
     Ok(Trace {
         before: observation(0),
         after: observation(3),
-        resumed_within_probe_tolerance: true,
+        restart_check: RestartCheck {
+            within_probe_tolerance: within,
+            absolute_clock_delta_seconds: delta[0],
+            absolute_heart_rate_delta_per_min: delta[1],
+            absolute_breath_rate_delta_per_min: delta[2],
+        },
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn comparison_validates_all_inputs_before_starting_any_engine() {
+        struct NoStart;
+        impl SimulationProvider for NoStart {
+            fn supported_actions(&self) -> &'static [&'static str] {
+                &["none"]
+            }
+            fn simulate(&self, _: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+                panic!("an invalid plan started an engine")
+            }
+        }
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Female,
+            age_years: 30.0,
+            height_m: 1.65,
+            weight_kg: 62.0,
+        };
+        let observed = Action {
+            id: "none",
+            normalized_level: 0.0,
+        };
+        assert!(matches!(
+            compare(&NoStart, profile, &[observed, observed], 1000),
+            Err(SimulationError::InvalidComparison)
+        ));
+        assert!(matches!(
+            compare(
+                &NoStart,
+                profile,
+                &[
+                    observed,
+                    Action {
+                        id: "unsupported",
+                        normalized_level: 0.0
+                    }
+                ],
+                1000
+            ),
+            Err(SimulationError::UnsupportedAction)
+        ));
+    }
+
     #[test]
     fn rejects_wrong_caller_or_wrong_provider_without_fallback() {
         let x = SimulationRequest {
@@ -265,14 +425,19 @@ mod tests {
             validate(x, PULSE_ACTIONS),
             Err(SimulationError::UnsupportedAction)
         ));
-        assert!(matches!(decode(b"pulse-candidate-v1\t4.4.1\t6c0843d\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\n"),
+        assert!(matches!(decode(b"pulse-candidate-v1\t4.4.1\t6c0843d\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\t0\t0\t0\n"),
             Err(SimulationError::UnexpectedProvider)));
     }
 
     #[test]
     fn accepts_only_one_finite_progressing_provider_record() {
-        let raw = b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\n";
+        let raw = b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\t0\t0\t0\n";
         assert_eq!(decode(raw).unwrap().after.simulation_seconds, 1.0);
+        let drift=b"pulse-candidate-v1\t4.4.0\t5e29e5b\t0\t67\t14\t1\t68\t14\treplay-drift-observed\t0\t0.000004\t0\n";
+        let probe = decode(drift).unwrap().restart_check;
+        assert!(!probe.within_probe_tolerance);
+        assert_eq!(probe.absolute_heart_rate_delta_per_min, 0.000004);
+
         let mut twice = raw.to_vec();
         twice.extend_from_slice(raw);
         assert!(decode(&twice).is_err());

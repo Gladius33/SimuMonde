@@ -74,6 +74,8 @@ pub mod synthetic_joint_program;
 pub mod authored_shared_pressure;
 /// Atomic execution of an authored shared-pressure trial.
 pub mod authored_shared_pressure_run;
+/// Standalone fixture demonstrating a derived pressure and its sample timing.
+pub mod chest_wall_closed_fixture;
 /// Atomic sealed liquid dynamics driven by a committed chest boundary.
 pub mod chest_wall_closed_system;
 /// Two passive regions coupled by a shared compliant boundary.

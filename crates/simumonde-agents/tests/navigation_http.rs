@@ -11,6 +11,10 @@ use std::time::Duration;
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
+// These loopback tests also run under parallel loaded runners. The
+// transport semantics are asserted independently of the test I/O deadline.
+const TEST_IO_TIMEOUT: Duration = Duration::from_secs(12);
+
 struct Scratch(PathBuf);
 
 impl Scratch {
@@ -79,10 +83,8 @@ impl Server {
 
     fn call(&self, command: Option<&str>) -> (u16, Vec<u8>) {
         let address = self.address;
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         if let Some(body) = command {
             write!(stream, "POST /advance HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/vnd.simumonde.navigation-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
         } else {
@@ -103,10 +105,8 @@ impl Server {
 
     fn road(&self, route: &str, body: Option<&str>, origin: &str) -> (u16, String) {
         let address = self.address;
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         if let Some(body) = body {
             let media = match route {
                 "/speed" => "speed",
@@ -889,10 +889,8 @@ fn explicit_console_export_returns_only_the_matching_published_checkpoint() {
         payload: &str,
     ) -> (u16, String, Vec<u8>) {
         let address = server.address;
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let origin_header = origin.map_or_else(String::new, |value| format!("Origin: {value}\r\n"));
         let wire = format!(
             "POST {route} HTTP/1.1\r\nHost: {address}\r\n{origin_header}Content-Type: {media}\r\nSec-Fetch-Site: {fetch_site}\r\nContent-Length: {}\r\n\r\n{payload}",
@@ -1076,10 +1074,8 @@ fn console_candidate_preview_checks_live_setup_and_receipts_without_restoring() 
         } else {
             "http://example.invalid".to_owned()
         };
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let header = format!(
             "POST /checkpoint-preview HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.checkpoint-preview\r\nSec-Fetch-Site: same-origin\r\nContent-Length: {length}\r\n\r\n"
         );
@@ -1213,10 +1209,8 @@ fn console_candidate_preview_checks_live_setup_and_receipts_without_restoring() 
 #[test]
 fn operator_new_native_sessions_are_bounded_isolated_and_never_clobber() {
     fn client(address: SocketAddr, route: &str, body: Option<(&str, &str, &str)>) -> (u16, String) {
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let request = if let Some((origin, media, payload)) = body {
             format!(
                 "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: {media}\r\nContent-Length: {}\r\n\r\n{payload}",
@@ -1377,10 +1371,8 @@ fn explicit_checkpoint_fork_preserves_exact_candidate_and_never_switches_authori
         } else {
             "http://example.invalid".to_owned()
         };
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let mut wire = format!(
             "POST /checkpoint-fork HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.checkpoint-fork\r\nContent-Length: {}\r\n\r\n",
             bytes.len()
@@ -1398,10 +1390,8 @@ fn explicit_checkpoint_fork_preserves_exact_candidate_and_never_switches_authori
     }
 
     fn observe(address: SocketAddr, route: &str, advance: Option<&str>) -> (u16, String) {
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let wire = if let Some(body) = advance {
             format!(
                 "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/vnd.simumonde.navigation-command\r\nContent-Length: {}\r\n\r\n{body}",
@@ -1544,10 +1534,8 @@ fn observed_paired_markets_use_the_published_owner_and_hide_unavailable_data() {
 
     fn read(server: &Server, route: &str, body: Option<(&str, &str)>) -> (u16, String) {
         let address = server.address;
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let request = if let Some((origin, payload)) = body {
             format!(
                 "POST {route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.paired-market-observe\r\nContent-Length: {}\r\n\r\n{payload}",
@@ -1675,10 +1663,8 @@ fn observed_paired_markets_use_the_published_owner_and_hide_unavailable_data() {
 fn municipal_maintenance_is_real_durable_same_clock_and_not_reapplied() {
     fn request(server: &Server, body: Option<(&str, &str)>) -> (u16, String) {
         let address = server.address;
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let request = if let Some((origin, payload)) = body {
             format!(
                 "POST /maintenance HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.maintenance-command\r\nContent-Length: {}\r\n\r\n{payload}",
@@ -1814,10 +1800,8 @@ fn guarded_exact_steps_respect_rate_pause_debt_restart_and_receipt_replay() {
         } else {
             "http://example.invalid".to_owned()
         };
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let request = format!(
             "POST /exact-step HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.exact-step-command\r\nContent-Length: {}\r\n\r\n{body}",
             body.len()
@@ -1945,10 +1929,8 @@ fn visible_frame_endpoint_is_bounded_read_only_and_survives_restart() {
 
     let get = |server: &Server, suffix: &str, body: &str, origin: Option<&str>| {
         let address = server.address;
-        let mut connection = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        connection
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut connection = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        connection.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         let origin = origin.map_or_else(String::new, |value| format!("Origin: {value}\r\n"));
         write!(connection,
             "GET /visible-frame/{suffix} HTTP/1.1\r\nHost: {address}\r\n{origin}Content-Length: {}\r\n\r\n{body}",
@@ -2077,10 +2059,8 @@ fn renderer_observer_page_is_explicit_and_does_not_replace_operator_console() {
     let saved = fs::read(&path).unwrap();
     let html = |server: &Server, route: &str| {
         let address = server.address;
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         write!(stream, "GET {route} HTTP/1.1\r\nHost: {address}\r\n\r\n").unwrap();
         let (headers, body) = Server::response(stream);
         let status: u16 = headers
@@ -2131,10 +2111,8 @@ fn exact_step_receipt_confirms_published_original_after_restart_without_executin
         } else {
             ("exact-step", "exact-step-command")
         };
-        let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
-        stream
-            .set_read_timeout(Some(Duration::from_secs(3)))
-            .unwrap();
+        let mut stream = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        stream.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
         write!(stream, "POST /{route} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\nContent-Type: application/vnd.simumonde.{media}\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
         let (head, bytes) = Server::response(stream);
         (

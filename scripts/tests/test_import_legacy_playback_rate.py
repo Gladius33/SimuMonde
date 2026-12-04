@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import struct
 import subprocess
 import sys
@@ -16,6 +17,28 @@ import zipfile
 SCRIPT = Path(__file__).resolve().parents[1] / "import-legacy-economy.py"
 PINNED_HASH = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 MAX_ARCHIVE = 2 * 1024 * 1024
+
+
+class PublicPlaybackSettings(unittest.TestCase):
+    def test_defaults_are_independent_and_explicit_invalid_values_are_refused(self):
+        parse = runpy.run_path(str(SCRIPT))["joined_playback_settings"]
+        for source, expected in (
+            ({}, (1, False)),
+            ({"paused": True}, (1, True)),
+            ({"speed": 8}, (8, False)),
+            ({"speed": 0.25, "paused": True}, (0.25, True)),
+        ):
+            with self.subTest(source=source):
+                actual = parse(source)
+                self.assertEqual(actual[0], expected[0])
+                self.assertIs(actual[1], expected[1])
+        for source in (
+            {"speed": None}, {"speed": True}, {"speed": "1"}, {"speed": 8.01},
+            {"speed": float("nan")}, {"speed": float("inf")}, {"paused": 0},
+            {"paused": "false"}, {"paused": None},
+        ):
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                parse(source)
 
 
 @unittest.skipUnless(
@@ -123,11 +146,73 @@ class PlaybackRateImport(unittest.TestCase):
         self.assertEqual(seed.read_bytes(), original)
         self.assertEqual(self.source.read_bytes(), historical)
 
+    def test_archived_world_playback_defaults_are_independent(self):
+        subprocess.run(
+            ["node", "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(25, 17);
+                world.speed = 8;
+                world.paused = true;
+                const original = world.serialize();
+                for (const [label, remove, speed, paused] of [
+                    ['explicit', [], 8, true],
+                    ['absent', ['speed', 'paused'], 1, false],
+                    ['no-speed', ['speed'], 1, true],
+                    ['no-pause', ['paused'], 8, false],
+                ]) {
+                    const state = {...original};
+                    for (const key of remove) delete state[key];
+                    const restored = World.deserialize(state);
+                    assert.equal(restored.speed, speed);
+                    assert.equal(restored.paused, paused);
+                    await writeFile(label + '.json', JSON.stringify(state));
+                }
+            """],
+            cwd=self.root, capture_output=True, timeout=15, check=True,
+            env={key: value for key, value in os.environ.items()
+                 if not key.upper().startswith("NODE_")},
+        )
+        for label, rate, paused, omitted in (
+            ("explicit", 8, True, ()),
+            ("absent", 1, False, ("speed", "paused")),
+            ("no-speed", 1, True, ("speed",)),
+            ("no-pause", 8, False, ("paused",)),
+        ):
+            with self.subTest(label=label):
+                source = self.root / f"{label}.json"
+                raw = source.read_bytes()
+                document = json.loads(raw)
+                self.assertEqual(document["v"], 3)
+                for key in omitted:
+                    self.assertNotIn(key, document)
+                checkpoint = self.root / f"{label}.checkpoint"
+                self.json_ok(*self.import_options(source, "--seed-regional-town", checkpoint))
+                status = self.json_ok(self.town, "--legacy-central", "25", "status", checkpoint)
+                self.assertEqual(status["playback_rate"], rate)
+                self.assertIs(status["paused"], paused)
+                self.assertEqual(status["sim_time_s"], document["time"])
+                self.assertEqual(source.read_bytes(), raw)
+
+    def test_present_invalid_pause_is_not_treated_as_absent(self):
+        source = json.loads(self.source.read_bytes())
+        file = self.root / "bad-pause.json"
+        unused = self.root / "never-created-pause"
+        for value in (None, 0, "false"):
+            with self.subTest(value=value):
+                file.write_text(json.dumps(source | {"paused": value}), encoding="utf-8")
+                result = self.run_cli(*self.import_options(file, "--seed-regional-town", unused))
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, b"")
+                self.assertIn(b"pause flag", result.stderr)
+                self.assertFalse(unused.exists())
+
     def test_bad_legacy_rates_do_not_write_even_when_paused(self):
         source = json.loads(self.source.read_bytes())
         file = self.root / "bad.json"
         unused = self.root / "never-created"
-        for rate in (0, 0.24, 8.01, True, "2.75"):
+        for rate in (0, 0.24, 8.01, True, "2.75", None):
             with self.subTest(rate=rate):
                 file.write_text(json.dumps(source | {"speed": rate, "paused": True}), encoding="utf-8")
                 result = self.run_cli(*self.import_options(file, "--seed-regional-town", unused))

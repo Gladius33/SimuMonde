@@ -53,6 +53,114 @@ pub fn same_observed_warm_step(left: WarmObservation, right: WarmObservation) ->
         && left.observation.breaths_per_min.to_bits() == right.observation.breaths_per_min.to_bits()
 }
 
+/// A bounded transcript held by the caller. The buffers contain only the
+/// declared synthetic profile/condition and verified steps, not native state.
+#[derive(Clone, Debug)]
+pub struct WarmPrefix {
+    profile: crate::SyntheticProfile,
+    condition: Option<crate::conditions::InitialCondition>,
+    baseline: WarmBaseline,
+    observed: Vec<crate::warm::WarmObservation>,
+}
+
+impl WarmPrefix {
+    pub fn observed_steps(&self) -> &[WarmObservation] {
+        &self.observed
+    }
+}
+
+#[derive(Debug)]
+pub enum ReconstructionError {
+    Native(crate::SimulationError),
+    BaselineDiffers,
+    PrefixDiffers { step: usize },
+}
+
+impl From<crate::SimulationError> for ReconstructionError {
+    fn from(error: crate::SimulationError) -> Self {
+        Self::Native(error)
+    }
+}
+
+/// A live owner with a record of only its acknowledged steps. Saving a copy
+/// of the prefix does not store or expose a native checkpoint.
+pub struct RecordedWarmSession {
+    session: WarmSession,
+    prefix: WarmPrefix,
+}
+
+fn open_from_request(
+    provider: &crate::Pulse440,
+    profile: crate::SyntheticProfile,
+    condition: Option<crate::conditions::InitialCondition>,
+) -> Result<WarmSession, crate::SimulationError> {
+    match condition {
+        Some(condition) => provider.open_conditioned_warm_session(profile, condition),
+        None => provider.open_warm_session(profile),
+    }
+}
+
+impl RecordedWarmSession {
+    pub fn open(
+        provider: &crate::Pulse440,
+        profile: crate::SyntheticProfile,
+        condition: Option<crate::conditions::InitialCondition>,
+    ) -> Result<Self, crate::SimulationError> {
+        let session = open_from_request(provider, profile, condition)?;
+        let prefix = WarmPrefix {
+            profile,
+            condition,
+            baseline: WarmBaseline::from_session(&session),
+            observed: Vec::new(),
+        };
+        Ok(Self { session, prefix })
+    }
+
+    pub fn advance(
+        &mut self,
+        step: crate::warm::WarmStep,
+    ) -> Result<WarmObservation, crate::SimulationError> {
+        let proof = self.session.advance(step)?;
+        self.prefix.observed.push(proof);
+        Ok(proof)
+    }
+
+    pub fn prefix(&self) -> WarmPrefix {
+        self.prefix.clone()
+    }
+
+    /// Initialize a fresh native runtime, verify model identity and markers,
+    /// then replay the known accepted prefix. On the first difference return
+    /// no usable handle; the native worker is dropped and reaped.
+    pub fn reconstruct(
+        provider: &crate::Pulse440,
+        prefix: &WarmPrefix,
+    ) -> Result<Self, ReconstructionError> {
+        let mut recorded = Self::open(provider, prefix.profile, prefix.condition)?;
+        if !recorded.prefix.baseline.agrees_exactly(&prefix.baseline) {
+            return Err(ReconstructionError::BaselineDiffers);
+        }
+        for (index, expected) in prefix.observed.iter().enumerate() {
+            let got = recorded.advance(crate::warm::WarmStep {
+                end_ms: expected.end_ms,
+                normalized_level: expected.normalized_level,
+            })?;
+            if !same_observed_warm_step(*expected, got) {
+                return Err(ReconstructionError::PrefixDiffers { step: index + 1 });
+            }
+        }
+        Ok(recorded)
+    }
+
+    pub fn finish(self) -> Result<(), crate::SimulationError> {
+        self.session.finish()
+    }
+
+    pub fn abort(self) {
+        self.session.abort();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

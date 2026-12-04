@@ -203,6 +203,29 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         )?)
     }
 
+    /// Copy the exact validated V2 publication to a new unused path.
+    ///
+    /// The clock, sections, phase, revision and retained receipts are copied
+    /// together from the single verified source read. Schema validation runs,
+    /// but no simulation processor executes and the clock does not advance.
+    /// This does not select or promote a recovery staging file, establish
+    /// provenance, or synchronize separate owners after the copy.
+    pub fn backup(
+        source: &Path,
+        destination: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+    ) -> Result<(), ClockedExtensionError<E>> {
+        let source = published_path(source)?;
+        let destination = published_path(destination)?;
+        let specs = manifest(specs)?;
+        let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
+        command_checkpoint::backup_validated(&source, &destination, |record| {
+            decode_clocked_record::<E>(record, &specs, phase, mask).map(drop)
+        })
+    }
+
     /// Publish a fresh approved clocked profile using explicit static
     /// section converters. Exact native clock bytes become the new receipt
     /// generation's origin; no receipt is copied. A strictly higher phase

@@ -255,11 +255,37 @@ def prove_runtime(cli, directory):
     require(source_state == {"revision": 2, "ticks": 2, "batch": 0, "debt_ms": 450,
                              "sample": -2, "sum": 15, "observations": 2},
             "migration source is not the expected paused clock and components")
+    backup = directory / "clock migration backup"
+    require(state("clock-backup", source, backup) == {"backed_up": True}
+            and backup.read_bytes() == source_bytes,
+            "verified clocked backup did not copy the exact published profile")
+    require(state("clock-status", backup) == source_state
+            and state("clock-pause", backup) == outputs[1] | {"replayed": True}
+            and backup.read_bytes() == source_bytes,
+            "backup did not reopen with the paused clock, sections, and old receipt")
+    reject("clock-backup", source, b"AlreadyExists", backup)
+    require(source.read_bytes() == backup.read_bytes() == source_bytes,
+            "backing up again changed source or existing destination")
+    stage = directory / ".simumonde-stage-73-0"
+    stage.write_bytes(source_bytes)
+    missing = directory / "missing clock migration source"
+    valid = {"committed": "valid-clocked-profile", "staging": "valid-clocked-profile",
+             "authority": "committed-path-only"}
+    require(state("clock-recovery", source, stage) == valid
+            and state("clock-recovery", missing, stage) == valid | {"committed": "missing"}
+            and not missing.exists() and source.read_bytes() == stage.read_bytes() == source_bytes,
+            "typed recovery did not observe the explicit stage without promoting it")
+
     origin = state("clock-upgrade", source, migrated)
     require(origin == source_state | {"revision": 0}
             and state("clock-wide-status", migrated) == origin and source.read_bytes() == source_bytes,
             "approved schema migration did not preserve the authoritative clock or original")
     originated = migrated.read_bytes()
+    stage.write_bytes(migrated.read_bytes())
+    require(state("clock-recovery", source, stage)
+            == valid | {"staging": "incompatible-clocked-profile"}
+            and source.read_bytes() == source_bytes and stage.read_bytes() == migrated.read_bytes(),
+            "clocked recovery accepted a stage from a different declared profile")
     reject("clock-upgrade", source, b"AlreadyExists", migrated)
     require(migrated.read_bytes() == originated, "repeated migration replaced its destination")
     reject("clock-status", migrated, b"WrongPhase")

@@ -684,6 +684,49 @@ jobs:
                               ):
                                   assert abs(D(actual)-expected) <= D("0.00000000001")
               verify_gated_rows()
+              def verify_gated_restarts():
+                  assert {"reciprocal-gated-run", "reciprocal-gated-restart"} <= set(capabilities["features"].split(","))
+                  params = ("0.24", "0.55", "0.9")
+                  source = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      + b"1000\t1\t0\t0\t0\n"*6
+                  )
+                  def run(command, *args, options=params, program=source):
+                      return subprocess.run((executable, command, *options, *args), input=program,
+                                            capture_output=True, timeout=60, env=recipient_env)
+                  full = run("reciprocal-gated-run")
+                  assert full.returncode == 0 and not full.stderr
+                  rows = full.stdout.splitlines(keepends=True)
+                  assert len(rows) == 11 and rows[3].rstrip() == b"clinical_use=unsupported"
+                  for actual, expected in zip(rows[5:], gated[12:], strict=True):
+                      a = actual.decode("ascii").rstrip().split("\t")
+                      b = expected.split("\t")
+                      assert a[:7] == b[1:8] and a[10:] == b[8:11]
+                  for split in (2, 3):
+                      save = pathlib.Path(temp, f"gated-restart-{split}.bin")
+                      prefix = run("reciprocal-gated-save", str(split), save)
+                      assert prefix.returncode == 0 and prefix.stdout == b"".join(rows[:5+split])
+                      old = save.read_bytes()
+                      assert old[:8] == b"SMRGPV01" and old[32] == 1
+                      resumed = run("reciprocal-gated-resume", save)
+                      assert resumed.returncode == 0 and resumed.stdout == b"".join(rows[:5]+rows[5+split:])
+                      for rejected in (
+                          run("reciprocal-gated-save", str(split), save),
+                          run("reciprocal-gated-resume", save, options=("0.24", "0.55", "0.8")),
+                          run("reciprocal-gated-resume", save, program=source[:-1]),
+                      ):
+                          assert rejected.returncode and not rejected.stdout
+                      assert save.read_bytes() == old
+                      altered = pathlib.Path(temp, f"gated-bad-memory-{split}.bin")
+                      altered.write_bytes(old[:32] + b"\0" + old[33:])
+                      rejected = run("reciprocal-gated-resume", altered)
+                      assert rejected.returncode and not rejected.stdout and b"StateMismatch" in rejected.stderr
+                  absent = pathlib.Path(temp, "gated-late-failure.bin")
+                  rejected = run("reciprocal-gated-save", "2", absent, program=source+b"1000\t1\t0\t-1000\t0\n")
+                  assert rejected.returncode and not rejected.stdout and not absent.exists()
+                  return [2,3]
+              gated_restart_splits = verify_gated_restarts()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -717,6 +760,7 @@ jobs:
                   "transient_inert_advection_rows": advection[5:],
                   "directional_inert_advection_row": directional[6],
                   "regulated_reciprocal_rows": gated[6:],
+                  "regulated_reciprocal_restart_splits": gated_restart_splits,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

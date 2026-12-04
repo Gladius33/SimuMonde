@@ -371,3 +371,25 @@ elles. Les paramètres sont exclusivement inventés pour ce banc. Le test
 sur les binaires installés compare douze lignes à une récurrence scalaire
 indépendante. Il ne démontre ni stabilité générale, ni crédibilité
 physiologique, ni traitement, ni réglage d’un dispositif réel.
+
+### Rejouer un programme de paliers avec mémoire du relais
+
+Les commandes ci-dessous acceptent le format TSV
+`p01-reciprocal-program-v1` déjà documenté. Les seuils et la correction
+sont des paramètres de calcul du banc fictif, pas des valeurs médicales.
+Le programme versionné reste borné. Exemple d’un essai synthétique :
+
+```sh
+simumonde-medical reciprocal-gated-run 0.24 0.55 0.9 < essai.tsv
+simumonde-medical reciprocal-gated-save 0.24 0.55 0.9 2 etat-p01.bin < essai.tsv
+simumonde-medical reciprocal-gated-resume 0.24 0.55 0.9 etat-p01.bin < essai.tsv
+```
+
+La commande de sauvegarde imprime le préfixe et exige un chemin neuf ;
+`2` suppose ici au moins trois paliers. La reprise imprime uniquement
+le suffixe, avec les mêmes colonnes. Elle relit le programme octet pour
+octet, compare les paramètres numériques exacts, puis reconstruit le
+préfixe avant de retenir l’état mécanique **et** la mémoire du relais.
+Un fichier modifié, un régime différent ou une même heure avec un état
+différent ne donnent pas droit à une reprise. La sauvegarde seule ne
+prouve ni son origine ni une compatibilité entre versions.

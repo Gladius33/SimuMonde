@@ -59,6 +59,8 @@ pub mod parallel_respiration;
 pub mod parallel_respiration_fixture;
 /// Bounded arithmetic connecting committed excursions to synthetic inflow.
 pub mod synthetic_air_liquid_coupling;
+/// Atomic same-clock composition with an explicitly causal chosen boundary.
+pub mod synthetic_cardiorespiratory;
 
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;

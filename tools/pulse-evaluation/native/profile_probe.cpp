@@ -89,7 +89,7 @@ ControlChange change(const std::string& raw) {
 
 int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
            const std::string& action, double strength,
-           const std::vector<ControlChange>& changes) {
+           const std::vector<ControlChange>& changes, std::string_view condition, double model_parameter) {
   const auto baseline = observe(engine);
   const double dt = engine.GetTimeStep(TimeUnit::s);
   if (!std::isfinite(dt) || dt < 0.001 || dt > 1.0) return 8;
@@ -135,8 +135,11 @@ int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
   if (next_change != change_steps.size()) return 8;
   // No rows are emitted until all certified steps and observations succeeded.
   std::cout << std::setprecision(17)
-            << (changes.empty() ? "pulse-series-v1\t" : "pulse-program-v1\t") << PulseBuildInformation::Version()
-            << '\t' << PulseBuildInformation::Hash() << '\t' << samples.size() << '\n';
+            << (!condition.empty() ? "pulse-conditioned-program-v1\t" :
+                   changes.empty() ? "pulse-series-v1\t" : "pulse-program-v1\t") << PulseBuildInformation::Version()
+            << '\t' << PulseBuildInformation::Hash() << '\t' << samples.size();
+  if (!condition.empty()) std::cout << '\t' << condition << '\t' << model_parameter;
+  std::cout << '\n';
   for (std::size_t i = 0; i < samples.size(); ++i) {
     std::cout << (i == 0 ? 0 : offsets[i-1]);
     for (auto v : samples[i]) std::cout << '\t' << v;
@@ -180,22 +183,32 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
       // Report the linked build without creating a physiology instance or reading inputs.
       std::cout << "simumonde-native-probe-v1\tpulse-4.4.0\t" << PulseBuildInformation::Version()
-                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program,observe,condition-baseline\n";
+                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program,observe,condition-baseline,condition-program\n";
       return 0;
     }
 
-    const bool conditioned = argc >= 2 && std::string_view(argv[1]) == "--condition-baseline";
+    const bool conditioned_program = argc >= 2 && std::string_view(argv[1]) == "--condition-program";
+    if (conditioned_program && argc < 13) return 2;
+    const std::string_view program_condition = conditioned_program ? argv[2] : "";
+    const auto program_parameter = conditioned_program ? number(argv[3],0.01,0.2) : 0.0;
+    if (conditioned_program) {
+      if (program_condition != "chronic-anemia") return 2;
+      argc -= 3;
+      argv += 3;
+    }
+    const bool conditioned = !conditioned_program && argc >= 2 && std::string_view(argv[1]) == "--condition-baseline";
     if (conditioned) { --argc; ++argv; }
     if (conditioned && argc != 11) return 2;
-    const std::string_view condition = conditioned ? argv[9] : "none";
-    const auto model_parameter = conditioned ? number(argv[10],0.0,0.2) : 0.0;
+    const std::string_view condition = conditioned_program ? program_condition : conditioned ? argv[9] : "none";
+    const auto model_parameter = conditioned_program ? program_parameter : conditioned ? number(argv[10],0.0,0.2) : 0.0;
     if (conditioned && !((condition == "none" && model_parameter == 0.0) ||
                           (condition == "chronic-anemia" && model_parameter >= 0.01))) return 2;
-    const bool measuring = !conditioned && argc >= 2 && std::string_view(argv[1]) == "--observe";
+    const bool measuring = !conditioned_program && !conditioned && argc >= 2 && std::string_view(argv[1]) == "--observe";
     if (measuring) { --argc; ++argv; }
     if (measuring && (argc < 10 || argc > 13)) return 2;
     const auto selection = measuring ? simumonde_signals::parse(9,argc,argv) : std::vector<simumonde_signals::Field>{};
     const bool program = !conditioned && !measuring && argc >= 9 && std::string_view(argv[8]) == "program";
+    if (conditioned_program && !program) return 2;
     const bool samples = program || (!conditioned && !measuring && argc >= 9 && std::string_view(argv[8]) == "series");
     if (!conditioned && !measuring && ((!samples && argc != 9) || (samples && (argc < 10 || argc > (program ? 50 : 41))))) {
       std::cerr << "usage: profile_probe DATA_ROOT male|female AGE HEIGHT WEIGHT ACTION STRENGTH (SECONDS | series OFFSET_MS... | program CHANGE_MS:LEVEL... -- OFFSET_MS...)\n";
@@ -256,7 +269,7 @@ int main(int argc, char** argv) {
     p.GetAge().SetValue(age, TimeUnit::yr);
     p.GetHeight().SetValue(height, LengthUnit::m);
     p.GetWeight().SetValue(weight, MassUnit::kg);
-    if (conditioned && condition == "chronic-anemia")
+    if ((conditioned || conditioned_program) && condition == "chronic-anemia")
       config.GetConditions().GetChronicAnemia().GetReductionFactor().SetValue(model_parameter);
     if (!engine->InitializeEngine(config)) return 3;
     if (conditioned) {
@@ -272,7 +285,8 @@ int main(int argc, char** argv) {
       std::cout << '\n';
       return 0;
     }
-    if (samples) return series(*engine, offsets, action, strength, changes);
+    if (samples) return series(*engine, offsets, action, strength, changes,
+                               conditioned_program ? condition : "", model_parameter);
     if (measuring) {
       const auto before = selected_observations(*engine,selection);
       if (!apply(*engine,action,strength) || !engine->AdvanceModelTime(seconds,TimeUnit::s)) return 5;

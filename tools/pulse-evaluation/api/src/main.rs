@@ -11,8 +11,8 @@ use simumonde_pulse_api_probe::{
     program::{ControlChange, ControlProgram},
     request::{RequestError, ScenarioDocument, read_request},
     respiratory_condition::{
-        RESPIRATORY_MODEL, RESPIRATORY_PARAMETERS, RespiratoryBaselineRequest,
-        parse_respiratory_document,
+        MODEL_PARAMETER_LIMITS, RESPIRATORY_MODEL, RESPIRATORY_OUTPUTS, RESPIRATORY_PARAMETERS,
+        RespiratoryBaselineRequest, parse_respiratory_document,
     },
     scenario::{
         ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
@@ -667,6 +667,29 @@ impl RequestPlan {
             if let ScenarioDocument::Observations(s) = &document {
                 for signal in s.selection().selected() {
                     writeln!(receipt, "selected\t{}\t{}", signal.id(), signal.unit())
+                        .expect("writing to String is infallible");
+                }
+            }
+            if let ScenarioDocument::RespiratoryBaseline(request) = &document {
+                let model = if request.condition.is_some() {
+                    RESPIRATORY_MODEL
+                } else {
+                    "plain"
+                };
+                writeln!(receipt, "selected-model\t{model}\tinitial-only")
+                    .expect("writing to String is infallible");
+                if request.condition.is_some() {
+                    let (minimum, maximum) = MODEL_PARAMETER_LIMITS;
+                    for name in RESPIRATORY_PARAMETERS {
+                        writeln!(
+                            receipt,
+                            "parameter\t{name}\tmodel-normalized\t{minimum}\t{maximum}"
+                        )
+                        .expect("writing to String is infallible");
+                    }
+                }
+                for (id, unit) in RESPIRATORY_OUTPUTS {
+                    writeln!(receipt, "selected\t{id}\t{unit}")
                         .expect("writing to String is infallible");
                 }
             }

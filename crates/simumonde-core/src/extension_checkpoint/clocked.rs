@@ -37,6 +37,15 @@ pub struct ClockedExtensionReceipt {
     pub batch: u32,
 }
 
+/// Result of an exact query against the typed retained command history.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ClockedExtensionReceiptCheck {
+    Matched(ClockedExtensionReceipt),
+    Conflict,
+    /// Never submitted and already evicted cannot be distinguished.
+    UnknownOrEvicted,
+}
+
 /// Read-only comparison of validated committed neutral execution states.
 ///
 /// Equality here is not byte identity of the checkpoint envelope, equality
@@ -257,6 +266,33 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         })
     }
 
+    /// Query one exact command against a single fully validated published V2
+    /// checkpoint. No processor runs, no timestamp is advanced and no
+    /// receipt is refreshed. An old expected revision is valid for lookup.
+    pub fn check_receipt(
+        path: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        command: ClockedExtensionCommand<'_>,
+    ) -> Result<ClockedExtensionReceiptCheck, ClockedExtensionError<E>> {
+        use ClockedExtensionReceiptCheck::{Conflict, Matched, UnknownOrEvicted};
+        let (_, digest) = command_request(phase, command)?;
+        let path = published_path(path)?;
+        let specs = manifest(specs)?;
+        let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
+        let (_, record) = command_checkpoint::read_published_v2(&path)?;
+        decode_clocked_record::<E>(&record, &specs, phase, mask)?;
+        match record.receipts.lookup(command.key, digest) {
+            Ok(Some(bytes)) => read_reply(bytes)
+                .map(Matched)
+                .ok_or(ClockedExtensionError::InvalidReceipt),
+            Ok(None) => Ok(UnknownOrEvicted),
+            Err(ReceiptError::ConflictingPayload) => Ok(Conflict),
+            Err(error) => Err(ClockedExtensionError::Receipt(error)),
+        }
+    }
+
     /// Publish a fresh approved clocked profile using explicit static
     /// section converters. Exact native clock bytes become the new receipt
     /// generation's origin; no receipt is copied. A strictly higher phase
@@ -463,19 +499,8 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         command: ClockedExtensionCommand<'_>,
     ) -> Result<CommandOutcome<ClockedExtensionReceipt>, ClockedExtensionError<E>> {
         use ClockedExtensionError as Failure;
-        if command.phase_id != self.phase {
-            return Err(Failure::WrongPhase);
-        }
-        let duration = canonical_duration(command.elapsed_ms).ok_or(Failure::Clock(
-            ClockError::Scheduler(crate::scheduler::Error::InvalidTimestamp),
-        ))?;
+        let (duration, digest) = command_request(self.phase, command)?;
         self.ensure_current()?;
-        let digest = request(
-            command.phase_id,
-            command.expected_revision,
-            duration,
-            command.paused,
-        );
         let mut next = None;
         let result = self
             .session
@@ -631,6 +656,22 @@ fn participant_mask<E>(
         .iter()
         .enumerate()
         .fold(0, |mask, (i, p)| mask | (u32::from(p.is_some()) << i)))
+}
+
+fn command_request<E>(
+    phase: u32,
+    command: ClockedExtensionCommand<'_>,
+) -> Result<(f64, CommandDigest), ClockedExtensionError<E>> {
+    if command.phase_id != phase {
+        return Err(ClockedExtensionError::WrongPhase);
+    }
+    let duration = canonical_duration(command.elapsed_ms).ok_or(ClockedExtensionError::Clock(
+        ClockError::Scheduler(crate::scheduler::Error::InvalidTimestamp),
+    ))?;
+    Ok((
+        duration,
+        request(phase, command.expected_revision, duration, command.paused),
+    ))
 }
 
 fn canonical_duration(duration: f64) -> Option<f64> {

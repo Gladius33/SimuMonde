@@ -90,3 +90,9 @@ conversion plan used by the fixture's approved migration, without supplying
 a destination or writing a file. It reports the new phase, revision zero,
 unchanged clock frontier and which registered sections are kept or converted.
 It does not certify that a future destination is free or authorize writing it.
+
+`clock-first-receipt SOURCE` reads the typed outcome of the fixture's first
+clocked request without resubmitting it. The original revision, tick, and
+batch are returned when its exact command is retained, even after later
+commands or an exact backup. An unknown-or-evicted result is not proof
+that a command never ran.

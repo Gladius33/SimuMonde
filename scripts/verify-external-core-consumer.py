@@ -222,6 +222,8 @@ def prove_runtime(cli, directory):
     require(state("clock-init", direct) == state("clock-init", split) == clock_start
             and split.read_bytes() == direct.read_bytes(), "clocked seeds differ")
     reject("receipt-status", split, b"Malformed")
+    require(state("clock-first-receipt", split) == {"outcome": "unknown-or-evicted"},
+            "unapplied composed receipt was reported as retained")
     schedule = [
         ("clock-advance", 1, 2, 2, 450, -2, 15),
         ("clock-pause", 2, 2, 0, 450, -2, 15),
@@ -244,6 +246,10 @@ def prove_runtime(cli, directory):
             "restarted clocked execution differs from the uninterrupted schedule")
     require(state("clock-pause", split) == outputs[1] | {"replayed": True}
             and split.read_bytes() == checkpoint, "old pause replay rewound the clock or its sections")
+    require(state("clock-first-receipt", split)
+            == {"outcome": "matched", "revision": 1, "ticks": 2, "batch": 2}
+            and split.read_bytes() == checkpoint,
+            "typed query returned a later composed frontier or rewrote the publication")
     clocked = clock_state | {"checkpoint_sha256": hashlib.sha256(checkpoint).hexdigest()}
     source = directory / "clock migration original"
     migrated = directory / "clock migration destination"
@@ -263,6 +269,10 @@ def prove_runtime(cli, directory):
             and state("clock-pause", backup) == outputs[1] | {"replayed": True}
             and backup.read_bytes() == source_bytes,
             "backup did not reopen with the paused clock, sections, and old receipt")
+    require(state("clock-first-receipt", backup)
+            == {"outcome": "matched", "revision": 1, "ticks": 2, "batch": 2}
+            and backup.read_bytes() == source_bytes,
+            "read-only receipt check did not survive an independent composed backup")
     reject("clock-backup", source, b"AlreadyExists", backup)
     require(source.read_bytes() == backup.read_bytes() == source_bytes,
             "backing up again changed source or existing destination")

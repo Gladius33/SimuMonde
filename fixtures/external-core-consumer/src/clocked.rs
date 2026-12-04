@@ -3,9 +3,9 @@ use simumonde_core::{
     command_checkpoint::TypedRecoveryFile,
     command_transaction::CommandOutcome,
     extension_checkpoint::{
-        ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedUpgradeDisposition,
-        ExtensionConverter, ExtensionDraft, ExtensionProcessor, ExtensionSchema, ExtensionSnapshot,
-        ExtensionSpec,
+        ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionReceiptCheck,
+        ClockedUpgradeDisposition, ExtensionConverter, ExtensionDraft, ExtensionProcessor,
+        ExtensionSchema, ExtensionSnapshot, ExtensionSpec,
     },
     scheduler::Config,
 };
@@ -280,6 +280,21 @@ const COMMANDS: [ClockedExtensionCommand<'static>; 3] = [
 ];
 
 pub(super) fn run(action: &str, path: &Path) -> Result<(), String> {
+    if action == "clock-first-receipt" {
+        let outcome = Owner::check_receipt(path, &SPECS, PHASE, &PROCESSORS, COMMANDS[0])
+            .map_err(|error| format!("{error:?}"))?;
+        match outcome {
+            ClockedExtensionReceiptCheck::Matched(receipt) => println!(
+                r#"{{"outcome":"matched","revision":{},"ticks":{},"batch":{}}}"#,
+                receipt.revision, receipt.clock_ticks, receipt.batch
+            ),
+            ClockedExtensionReceiptCheck::Conflict => println!(r#"{{"outcome":"conflict"}}"#),
+            ClockedExtensionReceiptCheck::UnknownOrEvicted => {
+                println!(r#"{{"outcome":"unknown-or-evicted"}}"#)
+            }
+        }
+        return Ok(());
+    }
     if action == "clock-preview-upgrade" {
         return preview_upgrade(path);
     }

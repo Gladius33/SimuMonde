@@ -57,30 +57,53 @@ class WorldClockInspection(unittest.TestCase):
             self.assertEqual(list(Path(work).iterdir()), [source])
 
     def test_trusted_bare_pin_binds_complete_buffer_without_disclosure(self):
+        # The checked-in synthetic fixture is already quiescent when Python
+        # starts. Fresh NTFS files can safely fail the file-identity guard.
+        source = SCRIPT.parents[1] / "fixtures" / "legacy-clock-bare-v1.json"
+        original = source.read_bytes()
+        pin = hashlib.sha256(original).hexdigest()
+        requested = ("--require-base-sha256", pin)
+        plain = command(source)
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        exact = command(source, *requested)
+        self.assertEqual(exact.returncode, 0, exact.stderr)
+        self.assertEqual(exact.stdout, plain.stdout)
+        self.assertEqual(json.loads(exact.stdout)["time"], 10.25)
+        self.assertNotIn(pin.encode(), exact.stdout)
+        self.assertEqual(source.read_bytes(), original)
+        for new_pin in (pin.upper(), "0" * 64):
+            declined = command(source, "--require-base-sha256", new_pin)
+            self.assertEqual(declined.returncode, 2, declined.stderr)
+            self.assertEqual(declined.stdout, b"")
+            self.assertNotIn(new_pin.encode(), declined.stderr)
+
+        # Verify the exact parser against a semantically identical fresh
+        # buffer too, without depending on transient NTFS metadata.
+        import runpy
+        from unittest.mock import patch
+
+        importer = runpy.run_path(str(SCRIPT.with_name("import-legacy-economy.py")))
+        guard = importer["captured_native_source"]
+        self.assertEqual(json.loads(original), json.loads(original + b" "))
+        for raw, accepted in ((original, True), (original + b" ", False)):
+            with patch.dict(guard.__globals__, {"historical_source": lambda *a, **k: (raw, None)}):
+                if accepted:
+                    self.assertEqual(guard(source, None, None, None, base_pin=pin)[0], original)
+                else:
+                    with self.assertRaisesRegex(importer["LegacyCapturePinError"], "pin did not verify"):
+                        guard(source, None, None, None, base_pin=pin)
+
         with tempfile.TemporaryDirectory() as work:
-            source = Path(work) / "fixture.json"
-            original = json.dumps(sample()).encode()
-            source.write_bytes(original)
-            pin = hashlib.sha256(original).hexdigest()
-            requested = ("--require-base-sha256", pin)
-            plain = command(source)
-            exact = command(source, *requested)
-            self.assertEqual(exact.returncode, 0, exact.stderr)
-            self.assertEqual(exact.stdout, plain.stdout)
-            self.assertNotIn(pin.encode(), exact.stdout)
-            self.assertEqual(source.read_bytes(), original)
-            # Semantically identical JSON is not the bytes the operator approved.
-            source.write_bytes(original + b" ")
-            for new_pin in (pin, pin.upper(), "0" * 64):
-                declined = command(source, "--require-base-sha256", new_pin)
-                self.assertEqual(declined.returncode, 2, declined.stderr)
-                self.assertEqual(declined.stdout, b"")
-                self.assertNotIn(new_pin.encode(), declined.stderr)
-            self.assertEqual(source.read_bytes(), original + b" ")
-            shadow = source.with_suffix(".json.journal")
+            copied = Path(work) / "fixture.json"
+            copied.write_bytes(original + b" ")
+            declined = command(copied, *requested)
+            self.assertEqual(declined.returncode, 2, declined.stderr)
+            self.assertEqual(declined.stdout, b"")
+            self.assertEqual(copied.read_bytes(), original + b" ")
+            shadow = copied.with_suffix(".json.journal")
             shadow.write_bytes(b"")
-            self.assertEqual(command(source, *requested).returncode, 2)
-            self.assertEqual(list(sorted(Path(work).iterdir())), [source, shadow])
+            self.assertEqual(command(copied, *requested).returncode, 2)
+            self.assertEqual(list(sorted(Path(work).iterdir())), [copied, shadow])
 
     def test_malformed_explicit_values_and_unresolved_sidecars_are_refused(self):
         with tempfile.TemporaryDirectory() as work:

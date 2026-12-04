@@ -1,0 +1,49 @@
+{
+  "arrays": {
+    "agentIds": [
+      0
+    ],
+    "energy": [
+      0
+    ],
+    "goalX": [
+      0
+    ],
+    "goalY": [
+      0
+    ],
+    "health": [
+      0
+    ],
+    "hunger": [
+      0
+    ],
+    "jobs": [
+      0
+    ],
+    "state": [
+      0
+    ],
+    "wallet": [
+      0
+    ],
+    "x": [
+      0
+    ],
+    "y": [
+      0
+    ]
+  },
+  "capacity": 1,
+  "farmYield": 0,
+  "food": 0,
+  "medicine": 0,
+  "playerX": 0,
+  "playerY": 0,
+  "production": 0,
+  "tickCount": 17,
+  "time": 10.25,
+  "treasury": 0,
+  "treated": 0,
+  "v": 1
+}

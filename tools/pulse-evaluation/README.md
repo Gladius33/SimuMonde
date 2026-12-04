@@ -489,3 +489,18 @@ Use the same native Linux build configuration and
 to check that the two framed result bodies match the engines when called
 separately, and that a provider-specific request is rejected on the shared
 route when the second provider does not declare it.
+
+Use authenticated `GET /v1/synthetic/readiness` to distinguish a declared slot
+from a verified local native adapter. Its `identity-verified` status means only
+that inspection confirmed the expected linked engine, wire operations and
+local layout; it does not initialize a subject or verify a simulation. Mixed
+states are reported independently. A provider-specific `/native-info` route
+returns that adapter's technical identity receipt. The independent run first
+validates both input contracts and both configured native identities, before
+attempting either simulation. Invalid or unavailable configured adapters yield
+an error with no result and without echoing paths.
+
+On GNU/Linux, `python3 verify-http-readiness.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE` checks both identity receipts against the local
+CLI and verifies that no simulation starts when the other installation is
+unavailable.

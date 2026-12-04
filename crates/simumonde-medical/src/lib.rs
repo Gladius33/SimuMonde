@@ -75,5 +75,7 @@ pub mod passive_bench;
 pub mod authored_program;
 /// Run bounded authored boundary drives over the real passive models.
 pub mod authored_runner;
+/// Exact versioned envelope for authored program checkpoints.
+pub mod authored_checkpoint;
 /// Analytic reference and quantization budget for a fixed synthetic transfer.
 pub mod transfer_audit;

@@ -95,6 +95,8 @@ pub mod authored_trigger_checkpoint;
 pub mod authored_trigger_fixture;
 /// Restart the actual effective causal scenario from its exact prefix.
 pub mod authored_trigger_restart;
+/// Versioned inventory of the actual nonclinical model capabilities.
+pub mod model_capabilities;
 /// Select a synthetic trigger on the latest committed observation only.
 pub mod authored_trigger_select;
 /// Paired nonclinical feedback exercise using the full coupled model.

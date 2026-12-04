@@ -1,4 +1,4 @@
-# P01 : preuves de développement, itérations 608 à 652
+# P01 : preuves de développement, itérations 608 à 673
 
 État fusionné au 4 décembre 2026. Le registre `ETAT_ITERATION.json`
 suit les numéros fusionnés et les preuves ; `docs/SUIVI_ITERATIONS.tsv`
@@ -22,6 +22,23 @@ qualification médicale ou de la V1.
 | 644–646 | Piloter, sauvegarder et reprendre un essai à l’octet près en vérifiant aussi la mémoire du relais. | [47295688509](https://github.com/Gladius33/SimuMonde/actions/runs/47295688509), 883 / 882 / 882 |
 | 647–649 | Vue causale bornée ; silence avant le premier palier, indisponibilité et zéro sont distingués. | [47296150150](https://github.com/Gladius33/SimuMonde/actions/runs/47296150150), 888 / 887 / 887 |
 | 650–652 | Paroi, liquide et traceur avancent ensemble ; deux phases confrontées à des références analytiques sur les binaires installés. | [47296905605](https://github.com/Gladius33/SimuMonde/actions/runs/47296905605), 891 / 890 / 890 |
+| 653–655 | Essai couplé piloté par TSV et cinq canaux d’observation causale. | [47298854709](https://github.com/Gladius33/SimuMonde/actions/runs/47298854709), 895 / 894 / 894 |
+| 656–658 | Sauvegarde exacte des trois composantes, deux coupures et rejet d’un traceur changé à temps égal. | [47299129453](https://github.com/Gladius33/SimuMonde/actions/runs/47299129453), 899 / 898 / 898 |
+| 659–661 | Deux futurs depuis le même état : différence observée, sur la même grille, au second palier. | [47299446008](https://github.com/Gladius33/SimuMonde/actions/runs/47299446008), 903 / 902 / 902 |
+| 662–664 | Deux grilles emboîtées et budgets du palier complet, y compris un calcul rejeté sans subdivision. | [47299771417](https://github.com/Gladius33/SimuMonde/actions/runs/47299771417), 907 / 906 / 906 |
+| 665–667 | Correctif de rejet à l’inversion et références terminales indépendantes à 32 et 64 sous-pas. | [47300328474](https://github.com/Gladius33/SimuMonde/actions/runs/47300328474), 911 / 910 / 910 |
+| 668–670 | Sauvegarde de la reprise à pas adaptatifs et rejeu exact aux deux points de coupure ; maillage fin [2, 16, 2]. | [47300802812](https://github.com/Gladius33/SimuMonde/actions/runs/47300802812), 916 / 915 / 915 |
+| 671–673 | Changement ponctuel de coefficients sans saut d’état ; l’effet sur le traceur apparaît après le premier pas modifié. | [47301564874](https://github.com/Gladius33/SimuMonde/actions/runs/47301564874), 921 / 920 / 920 |
+
+Pour 673, le checkout réellement testé est
+`57b008952c3e0b2312b2424f2cd97c81e8d4b246` et le commit fusionné
+`3719ce763607b16a8da7936e5a3d0798085948bb`. Leur arbre commun est
+`7a1177250234ffabb6ab4cc7ec9b7fb3412dcdc7`.
+
+Pour 667, le checkout réellement testé est
+`6c46587f95cedac8757b5226387b1459efd3f47f` et le commit fusionné
+`3e5b31b3727548076be810e1505fb304c57e2a14`. Ils ont le même arbre
+`dac36cc0d0415e40ceac95ee70c7e22259227252`.
 
 Pour 652, le checkout réellement testé est
 `85ba66b3edec2964765519c2b12375cf06f133ae` et le commit fusionné
@@ -51,3 +68,21 @@ médical ont chacun un seul paquet dans leur graphe Cargo. Six tests
 d’extension et la terminaison forcée de l’écrivain passent, sans
 économie ni interface. Ces contrôles répétés ne qualifient pas la
 compatibilité des archives historiques.
+
+### Reproduire la comparaison continue fictive
+
+Après vérification de la provenance du binaire installé :
+
+```sh
+python3 scripts/verify-p01-inert-continuous-reference.py --binary /chemin/de/confiance/simumonde-medical
+```
+
+Le script compare six cas symétriques inventés à une référence RK4
+indépendante. Il confronte deux maillages de référence, puis mesure les
+écarts des états terminaux sur quatre nombres de sous-pas du moteur natif.
+Dans l’essai de développement Linux qui couvre la correction de 665,
+les maxima mesurés sont passés de 0,184 L, 7,679 mL et 7,277 unités
+inertes à respectivement 0,00409 L, 0,127 mL et 0,125 unité entre
+1 et 64 subdivisions. Ces chiffres ne valent que pour ces six cas
+et cette révision. Ce ne sont ni des seuils médicaux, ni une borne
+d’erreur générale, ni une preuve de convergence.

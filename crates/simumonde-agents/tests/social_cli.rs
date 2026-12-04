@@ -515,8 +515,8 @@ fn four_resident_profile_preserves_two_real_contact_histories_and_pair_specific_
 fn independent_social_commands_never_rewrite_a_valid_unsupported_population() {
     use simumonde_agents::{mobility::MobilityWorld, road::RoadNetwork};
     let temp = Scratch::new();
-    let path = temp.0.join("five.bin");
-    MobilityWorld::new(5, 1, RoadNetwork::default(), &[])
+    let path = temp.0.join("over-limit.bin");
+    MobilityWorld::new(33, 1, RoadNetwork::default(), &[])
         .unwrap()
         .create_household_visit_file(&path)
         .unwrap();
@@ -909,4 +909,42 @@ fn independent_household_recovery_distinguishes_wrong_owner_receipts_and_checksu
     assert!(observed.contains(r#""staging":"invalid-envelope""#));
     assert_eq!(fs::read(&staged).unwrap(), invalid);
     assert_eq!(fs::read(&committed).unwrap(), original);
+}
+
+#[test]
+fn independent_social_checkpoint_reopens_many_households_and_canonicalizes_selected_ids() {
+    use simumonde_agents::{
+        mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
+        road::RoadNetwork,
+    };
+    let temp = Scratch::new();
+    let direct = temp.0.join("many-direct.bin");
+    let selected = temp.0.join("many-selected.bin");
+    let count = MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS;
+    let world = MobilityWorld::new(count, 7, RoadNetwork::default(), &[]).unwrap();
+    world.create_household_visit_file(&direct).unwrap();
+    world.create_household_visit_file(&selected).unwrap();
+    let before = ok(command("status", &direct, None));
+    let residents = observed(&before);
+    assert_eq!(residents.len(), count);
+    assert!(
+        residents
+            .iter()
+            .enumerate()
+            .all(|(i, row)| row[4] == (i + 1) as f64)
+    );
+    let reverse = (1..=count)
+        .rev()
+        .map(|id| id.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    assert_eq!(
+        ok(command("advance", &direct, Some("2"))),
+        ok(scoped_advance(&selected, "2", &reverse))
+    );
+    assert_eq!(fs::read(&direct).unwrap(), fs::read(&selected).unwrap());
+    assert_eq!(
+        observed(&ok(command("status", &selected, None))).len(),
+        count
+    );
 }

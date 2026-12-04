@@ -18,7 +18,7 @@ mod visit_checkpoint;
 #[cfg(all(feature = "social", feature = "behavior"))]
 pub use visit_checkpoint::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitFileError, HouseholdVisitRow,
+    HouseholdVisitFileError, HouseholdVisitRow, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
 };
 
 #[cfg(feature = "legacy-full")]

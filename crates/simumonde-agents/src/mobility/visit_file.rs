@@ -3,7 +3,7 @@
 
 use super::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitRow, MobilityWorld,
+    HouseholdVisitRow, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld,
 };
 use crate::{
     mobility::{NavigationFileError, ScheduleError, Weather},
@@ -69,8 +69,8 @@ impl MobilityWorld {
             .map_err(HouseholdVisitFileError::Visit)
     }
     /// Open the independent ordinary social profile without a caller-supplied
-    /// population count. This profile admits only two, three or four stable residents
-    /// and has no configured admission buildings. The trusted decoder and
+    /// population count. This profile admits 2–32 stable residents and
+    /// has no configured admission buildings. The trusted decoder and
     /// typed restore still validate both layouts and all identities.
     pub fn open_independent_household_visit_file(
         path: &Path,
@@ -244,7 +244,11 @@ fn decode_with_population(
     };
     let population = match population {
         PopulationBound::Exact(count) if visit_count == count => count,
-        PopulationBound::Independent if matches!(visit_count, 2..=4) => visit_count,
+        PopulationBound::Independent
+            if (2..=MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS).contains(&visit_count) =>
+        {
+            visit_count
+        }
         _ => return Err(Visit(HouseholdVisitError::Population)),
     };
     if bond_count != population.div_ceil(2) {

@@ -27,7 +27,7 @@ mod legacy_social_seed;
 mod reduced {
     use simumonde_agents::{
         decision::{Activity, JourneyStatus, Place},
-        mobility::MobilityWorld,
+        mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
         road::RoadNetwork,
     };
     use simumonde_core::command_checkpoint::TypedRecoveryFile;
@@ -295,7 +295,7 @@ mod reduced {
         };
         let selection = selection
             .to_str()
-            .filter(|value| value.len() <= 64)
+            .filter(|value| value.len() <= MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS * 3)
             .ok_or("Expected a bounded comma-separated list of resident IDs")?;
         let mut selected = vec![false; ids.len()];
         for value in selection.split(',') {

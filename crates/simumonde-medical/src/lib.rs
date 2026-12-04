@@ -72,6 +72,8 @@ pub mod synthetic_joint_program;
 
 /// Authored reciprocal snapshot with exact program bytes.
 pub mod authored_reciprocal_checkpoint;
+/// Verify immutable authored prefix before evaluating a new continuation.
+pub mod authored_reciprocal_prefix;
 /// Bounded input for reciprocal mechanical trials.
 pub mod authored_reciprocal_program;
 /// Save and resume an exactly verified authored prefix.

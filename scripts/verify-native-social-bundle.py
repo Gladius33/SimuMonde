@@ -160,9 +160,27 @@ def verify(args, root):
     require(explicit_time - initial_time == 6 and default_time - explicit_time == 48
             and original.read_bytes() == saved,
             "extracted explicit rate does not match the neutral clock or leaks into the default")
+    reject("advance", stage, "1")
+    require(stage.read_bytes() == future, "standalone CLI used a stage as a published save")
+    upgraded = root / "single checked upgrade"
+    unchecked = root / "single old native envelope"
+    require(saved[:8] == b"SMCMIT02", "starter is not a checked native envelope")
+    old_wire = b"SMCMIT01" + saved[8:-4]
+    unchecked.write_bytes(old_wire)
+    run("upgrade-native-v1", unchecked, upgraded)
+    require(upgraded.read_bytes() == saved and unchecked.read_bytes() == old_wire,
+            "typed upgrade did not recreate current checkpoint exactly")
+    split = root / "single split experimental future"
+    reject("fork-advance", original, split, "1", "9", "2")
+    require(not split.exists(), "rejected fork left an output")
+    require(run("fork-advance", original, split, "2", "1", "3,1") ==
+            run("advance-at-rate", upgraded, "2", "1", "1,3")
+            and split.read_bytes() == upgraded.read_bytes() and original.read_bytes() == saved,
+            "fork continuation differs from the direct resumed copy or changed the source")
     return {"archive": archive.name, "sha256": sha, "observations": len(observations),
             "tick_one": report, "exact_household_backup": True, "stage_not_promoted": True,
-            "explicit_rate_one_then_default_seconds": [6, 48]}
+            "explicit_rate_one_then_default_seconds": [6, 48], "native_v1_upgrade_exact": True,
+            "fork_publishes_only_success": True}
 
 
 def main():

@@ -308,3 +308,10 @@ checkpoint. It does not accept historical World JSON or an already
 checked V2 envelope; use `backup` instead for a current file. Outer
 V1 had no checksum, and old household state without weather still starts
 clear. A successful upgrade cannot attest authenticity of an old file.
+
+`fork-advance SOURCE UNUSED_NEW_FILE TICKS RATE [IDS]` runs the requested
+advance in memory first and publishes the resulting checkpoint only on
+success. It is the same ordinary step as `advance-at-rate`, but keeps the
+source byte-for-byte unchanged and never replaces an existing destination.
+A refused command leaves no branch file, unlike taking a persistent
+backup first and then trying to advance it.

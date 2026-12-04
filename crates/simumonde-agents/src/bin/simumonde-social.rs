@@ -34,7 +34,7 @@ mod reduced {
     use std::{ffi::OsStr, fmt::Debug, path::Path};
 
     const HELP: &str = "simumonde-social: reduced off-duty household demo\n\
-        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
+        Usage:\n  simumonde-social init FILE meeting|absent|singleton|four|nightfall\n  simumonde-social status FILE\n  simumonde-social backup SOURCE NEW_FILE\n  simumonde-social upgrade-native-v1 SOURCE NEW_FILE\n  simumonde-social recovery-verify PUBLISHED_FILE EXPLICIT_STAGE\n  simumonde-social advance FILE TICKS [ID[,ID...]]  (1-240 ticks)\n  simumonde-social advance-at-rate FILE TICKS RATE [ID[,ID...]]  (0.25-8x)\n  simumonde-social fork-advance SOURCE NEW_FILE TICKS RATE [ID[,ID...]]\n  simumonde-social adjust-bond FILE RESIDENT_ID EXPECTED DELTA\n  simumonde-social homes FILE\n  simumonde-social set-home FILE RESIDENT_ID X Y\n  simumonde-social request-visit FILE RESIDENT_ID\n  simumonde-social migrate-v01-social PROJECTION NEW_FILE";
     const PARK: Place = Place {
         x: 950.0,
         y: 265.0,
@@ -44,7 +44,7 @@ mod reduced {
     const START: f64 = 72_000.0;
 
     pub fn run() -> Result<(), String> {
-        let args: Vec<_> = std::env::args_os().skip(1).take(6).collect();
+        let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
         if args == [OsStr::new("--help")] {
             println!("{HELP}");
             return Ok(());
@@ -172,31 +172,50 @@ mod reduced {
                 }
                 world
             }
-            (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => advance(
-                Path::new(file),
-                ticks,
-                8.0,
-                selection.first().map(|id| id.as_os_str()),
-            )?,
+            (Some("advance"), [file, ticks, selection @ ..]) if selection.len() <= 1 => {
+                let path = Path::new(file);
+                let world = advance(path, ticks, 8.0, selection.first().map(|id| id.as_os_str()))?;
+                world.save_household_visit_file(path).map_err(fail)?;
+                world
+            }
             (Some("advance-at-rate"), [file, ticks, rate, selection @ ..])
                 if selection.len() <= 1 =>
             {
-                let rate = rate
-                    .to_str()
-                    .and_then(|value| value.parse::<f64>().ok())
-                    .filter(|value| (0.25..=8.0).contains(value))
-                    .ok_or("RATE must be a finite number from 0.25 to 8")?;
-                advance(
-                    Path::new(file),
+                let path = Path::new(file);
+                let world = advance(
+                    path,
                     ticks,
-                    rate,
+                    playback_rate(rate)?,
                     selection.first().map(|id| id.as_os_str()),
-                )?
+                )?;
+                world.save_household_visit_file(path).map_err(fail)?;
+                world
+            }
+            (Some("fork-advance"), [source, destination, ticks, rate, selection @ ..])
+                if selection.len() <= 1 =>
+            {
+                let candidate = advance(
+                    Path::new(source),
+                    ticks,
+                    playback_rate(rate)?,
+                    selection.first().map(|id| id.as_os_str()),
+                )?;
+                candidate
+                    .create_household_visit_file(Path::new(destination))
+                    .map_err(fail)?;
+                candidate
             }
             _ => return Err(HELP.into()),
         };
         print_status(&world);
         Ok(())
+    }
+
+    fn playback_rate(rate: &OsStr) -> Result<f64, String> {
+        rate.to_str()
+            .and_then(|value| value.parse::<f64>().ok())
+            .filter(|value| (0.25..=8.0).contains(value))
+            .ok_or_else(|| "RATE must be a finite number from 0.25 to 8".into())
     }
 
     fn advance(
@@ -220,7 +239,6 @@ mod reduced {
                 .step_with_ordinary_social_routines(&slots, PARK, 0.5, rate)
                 .map_err(fail)?;
         }
-        world.save_household_visit_file(path).map_err(fail)?;
         Ok(world)
     }
 

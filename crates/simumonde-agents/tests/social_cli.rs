@@ -1103,3 +1103,49 @@ fn explicit_native_household_v1_upgrade_copies_typed_state_without_replacing_inp
     assert_eq!(fs::read(&upgraded).unwrap(), fs::read(&canonical).unwrap());
     assert_eq!(fs::read(&source).unwrap(), v1);
 }
+
+fn fork_advance(source: &Path, destination: &Path, arguments: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("fork-advance")
+        .arg(source)
+        .arg(destination)
+        .args(arguments)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn forked_social_continuation_is_exact_immutable_and_creates_only_after_success() {
+    let dir = Scratch::new();
+    let source = dir.0.join("original.bin");
+    let control = dir.0.join("control.bin");
+    let branch = dir.0.join("alternative.bin");
+    ok(command("init", &source, Some("nightfall")));
+    let original = fs::read(&source).unwrap();
+    let absent = dir.0.join("absent.bin");
+    for invalid in [
+        &["1", "9", "2"][..],
+        &["241", "1", "2"][..],
+        &["5", "1", "2,2"][..],
+        &["5", "1", "2", "unexpected"][..],
+    ] {
+        let rejected = fork_advance(&source, &absent, invalid);
+        assert!(!rejected.status.success() && rejected.stdout.is_empty());
+        assert!(!absent.exists());
+        assert_eq!(fs::read(&source).unwrap(), original);
+    }
+    ok(checkpoint_command("backup", &source, &control));
+    assert_eq!(
+        ok(fork_advance(&source, &branch, &["5", "1", "4,3,1"])),
+        ok(advance_at_rate(&control, "5", "1", Some("1,3,4")))
+    );
+    let fork = fs::read(&branch).unwrap();
+    assert_eq!(fs::read(&control).unwrap(), fork);
+    assert_eq!(fs::read(&source).unwrap(), original);
+    for dest in [&source, &branch] {
+        let blocked = fork_advance(&source, dest, &["1", "1"]);
+        assert!(!blocked.status.success() && blocked.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&source).unwrap(), original);
+    assert_eq!(fs::read(&branch).unwrap(), fork);
+}

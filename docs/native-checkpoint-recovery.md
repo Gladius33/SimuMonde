@@ -54,6 +54,14 @@ means that a retained key identifies a different mode or duration.
 `unknown-or-evicted` is not proof that the command was never applied.
 This command never retries, writes, or opens a staging file as authority.
 
+For several uncertain commands, use `simumonde-clock receipt-check-list
+clock.chk` with one `advance|pause <key> <elapsed-ms>` row per line on stdin.
+The tool validates the whole list before reading one shared published
+snapshot, then returns ordered, zero-based results without echoing keys.
+The list must contain 1 to 128 commands in at most 32 KiB; blank rows are
+invalid. A malformed request or invalid checkpoint produces no partial
+result. Like the individual check, it never submits a command.
+
 ## Export the committed V2 clock
 
 ```sh

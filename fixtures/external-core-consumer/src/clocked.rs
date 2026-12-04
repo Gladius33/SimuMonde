@@ -3,8 +3,9 @@ use simumonde_core::{
     command_checkpoint::TypedRecoveryFile,
     command_transaction::CommandOutcome,
     extension_checkpoint::{
-        ClockedExtensionCheckpoint, ClockedExtensionCommand, ExtensionConverter, ExtensionDraft,
-        ExtensionProcessor, ExtensionSchema, ExtensionSnapshot, ExtensionSpec,
+        ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedUpgradeDisposition,
+        ExtensionConverter, ExtensionDraft, ExtensionProcessor, ExtensionSchema, ExtensionSnapshot,
+        ExtensionSpec,
     },
     scheduler::Config,
 };
@@ -142,6 +143,37 @@ pub(super) fn backup(source: &Path, destination: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn preview_upgrade(source: &Path) -> Result<(), String> {
+    let owner =
+        Owner::open(source, &SPECS, PHASE, &PROCESSORS).map_err(|error| format!("{error:?}"))?;
+    let preview = owner
+        .preview_upgrade(&WIDE_SPECS, NEW_PHASE, &WIDE_PROCESSORS, &APPROVALS)
+        .map_err(|error| format!("{error:?}"))?;
+    let sections = preview
+        .sections
+        .iter()
+        .map(|section| {
+            let disposition = match section.disposition {
+                ClockedUpgradeDisposition::Kept => "kept",
+                ClockedUpgradeDisposition::Converted => "converted",
+            };
+            format!(
+                r#"{{"namespace":"{}","target_version":{},"disposition":"{disposition}"}}"#,
+                section.schema.namespace, section.schema.version
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+    println!(
+        r#"{{"published":false,"phase":{},"next_revision":{},"ticks":{},"debt_ms":{},"sections":[{sections}]}}"#,
+        preview.target_phase,
+        preview.next_revision,
+        preview.clock.counters.ticks,
+        preview.clock.counters.debt_ms
+    );
+    Ok(())
+}
+
 pub(super) fn upgrade(source: &Path, destination: &Path) -> Result<(), String> {
     let old =
         Owner::open(source, &SPECS, PHASE, &PROCESSORS).map_err(|error| format!("{error:?}"))?;
@@ -248,6 +280,9 @@ const COMMANDS: [ClockedExtensionCommand<'static>; 3] = [
 ];
 
 pub(super) fn run(action: &str, path: &Path) -> Result<(), String> {
+    if action == "clock-preview-upgrade" {
+        return preview_upgrade(path);
+    }
     if action.starts_with("clock-wide-") {
         return wide_action(action, path);
     }

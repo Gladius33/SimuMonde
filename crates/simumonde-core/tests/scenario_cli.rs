@@ -292,3 +292,100 @@ fn causal_consumer_refuses_alien_capabilities_and_incompatible_payload() {
     );
     assert_eq!(fs::read(&malformed).unwrap(), before);
 }
+
+#[test]
+fn compares_published_causal_prefixes_and_first_divergence_without_exposing_values() {
+    let dir = Temp::new();
+    let a = dir.0.join("left");
+    let b = dir.0.join("right");
+    let pa = dir.0.join("left.plan");
+    let pb = dir.0.join("right.plan");
+    let ta = dir.0.join("left trace");
+    let tb = dir.0.join("right trace");
+    let tc = dir.0.join("other stream");
+    let td = dir.0.join("longer trace");
+    fs::write(&pa, "add 0 2\nset 1 77\n").unwrap();
+    fs::write(&pb, "add 0 2\nset 1 88\n").unwrap();
+    run("init", &a, &["50", "1", pa.to_str().unwrap()]);
+    run("init", &b, &["50", "1", pb.to_str().unwrap()]);
+    run("advance", &a, &["causal-compare-base-1", "100"]);
+    run("advance", &b, &["causal-compare-base-1", "100"]);
+    run("export-causal", &a, &[ta.to_str().unwrap(), "1"]);
+    run("export-causal", &b, &[tb.to_str().unwrap(), "1"]);
+    run("export-causal", &a, &[tc.to_str().unwrap(), "2"]);
+    run("advance", &a, &["causal-compare-base-2", "50"]);
+    run("export-causal", &a, &[td.to_str().unwrap(), "1"]);
+    let originals = [&ta, &tb, &tc, &td].map(|p| fs::read(p).unwrap());
+    assert_eq!(
+        run("compare-causal", &ta, &[tb.to_str().unwrap()]).trim(),
+        r#"{"scope":"neutral-published-causal-comparison-v1","same_stream":true,"same_events":false,"left_events":2,"right_events":2,"matching_prefix":1,"first_difference":{"ordinal":2,"field":"value"}}"#
+    );
+    let same = run("compare-causal", &ta, &[tc.to_str().unwrap()]);
+    assert!(same.contains(r#""same_stream":false,"same_events":true"#));
+    assert!(same.contains(r#""matching_prefix":2,"first_difference":null"#));
+    let longer = run("compare-causal", &ta, &[td.to_str().unwrap()]);
+    assert!(
+        longer.contains(
+            r#""matching_prefix":2,"first_difference":{"ordinal":3,"field":"left-ended"}"#
+        )
+    );
+    assert_eq!(
+        [&ta, &tb, &tc, &td].map(|p| fs::read(p).unwrap()),
+        originals
+    );
+}
+
+#[test]
+fn causal_comparison_rejects_malformed_typed_suffix_even_after_earlier_difference() {
+    use simumonde_core::causal_trace::{Capability, CausalTrace, EventInput, TraceTime};
+    let dir = Temp::new();
+    let a = dir.0.join("left");
+    let b = dir.0.join("right trace");
+    let plan = dir.0.join("base.plan");
+    let ta = dir.0.join("left trace");
+    fs::write(&plan, "add 0 2\n").unwrap();
+    run("init", &a, &["50", "1", plan.to_str().unwrap()]);
+    run("advance", &a, &["causal-compare-base-1", "50"]);
+    run("export-causal", &a, &[ta.to_str().unwrap(), "1"]);
+    let mut bad = CausalTrace::new(
+        1,
+        (1..=5)
+            .map(|kind| Capability { producer: 1, kind })
+            .collect(),
+    )
+    .unwrap();
+    let mut valid = [0u8; 15];
+    valid[0] = 1;
+    valid[3] = 9;
+    valid[11] = 1;
+    for (tick, bytes) in [(1, valid.as_slice()), (2, &[0u8; 15][..])] {
+        bad.producer(1)
+            .unwrap()
+            .append(
+                TraceTime {
+                    tick,
+                    simulation_ns: 50_000_000 * tick,
+                },
+                &[EventInput {
+                    kind: 2,
+                    subject: 1,
+                    caused_by: (tick == 2).then_some(1),
+                    payload: bytes,
+                }],
+            )
+            .unwrap();
+    }
+    bad.save_file(&b).unwrap();
+    let original = fs::read(&b).unwrap();
+    assert!(
+        reject("compare-causal", &ta, &[b.to_str().unwrap()])
+            .contains("right trace event 2: incompatible scenario event payload")
+    );
+    assert_eq!(fs::read(&b).unwrap(), original);
+    let stage = dir.0.join(".simumonde-stage-77-0");
+    fs::copy(&ta, &stage).unwrap();
+    assert!(
+        reject("compare-causal", &ta, &[stage.to_str().unwrap()])
+            .contains("right trace: InvalidPath")
+    );
+}

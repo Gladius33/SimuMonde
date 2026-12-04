@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 817,
+  "iteration": 820,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -151,5 +151,18 @@
     "direct_and_rust_matching_branches": 6,
     "restart_branches_within_tolerance": 0,
     "clinical_validated": false
+  },
+  "p01_provider_capability_contract": {
+    "scope": "Isolated P01 provider selection and capability discovery; no clinical or V1 qualification.",
+    "last_merged_iteration": 820,
+    "pull_request": 353,
+    "api_ci_run": 47382844355,
+    "api_tested_checkout": "5828a9c4204f13987fe309f804949ab0666018bc",
+    "merge_commit": "fa994c656b64cbaa67f2b25f53883a859cb3b541",
+    "rust_adapter_ci": {
+      "Linux": 6,
+      "Windows": 6,
+      "macOS": 6
+    }
   }
 }

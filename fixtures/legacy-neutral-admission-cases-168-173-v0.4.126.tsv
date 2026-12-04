@@ -1,0 +1,12 @@
+case	phase	capacity	occupants	over_capacity	allowed	waiting_count	first_slot	first_since	second_slot	second_since	invalid_limits_rejected
+168	0	0	0	0	0	0	-1	-1	-1	-1	0
+168	1	0	1	1	1	0	-1	-1	-1	-1	0
+168	2	0	0	0	0	0	-1	-1	-1	-1	0
+168	3	0	0	0	-1	0	-1	-1	-1	-1	5
+173	0	1	1	0	0	1	3	28800	-1	-1	0
+173	1	1	1	0	0	2	3	28800	1	28800	0
+173	2	1	1	0	-1	2	3	28800	1	28800	0
+173	3	1	1	0	-1	2	3	28800	1	28800	0
+173	4	2	1	0	-1	2	3	28800	1	28800	0
+173	5	0	1	1	-1	0	-1	-1	-1	-1	0
+173	6	1	1	0	-1	0	-1	-1	-1	-1	0

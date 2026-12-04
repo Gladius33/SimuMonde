@@ -78,6 +78,8 @@ pub mod authored_shared_pressure_run;
 pub mod chest_wall_closed_fixture;
 /// Mechanical wall plus a separately imposed closed-loop return path.
 pub mod chest_wall_closed_return;
+/// Engineering fixture with explicit passive, active and net transport.
+pub mod chest_wall_closed_return_fixture;
 /// Atomic sealed liquid dynamics driven by a committed chest boundary.
 pub mod chest_wall_closed_system;
 /// Two passive regions coupled by a shared compliant boundary.

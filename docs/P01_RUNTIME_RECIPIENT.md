@@ -164,3 +164,10 @@ de simulation. Les écarts affichés concernent seulement ce cas de banc.
 Le SDK permet également de comparer deux résolutions sous un budget fixé
 et de refuser un état dont l’écart mesuré dépasse ce budget ; ce n’est
 pas une borne générale de l’erreur ni une validation physiologique.
+
+`simumonde-medical closed-return-fixture` ajoute une voie de retour
+imposée à la paire fermée. Il distingue le débit passif, le retour
+de fluide et le changement net des deux stocks. À l’équilibre de banc,
+deux flux non nuls s’annulent et les stocks restent constants. La
+pression de paroi échantillonnée les déséquilibre au pas suivant.
+La commande n’imite ni un cœur ni un appareil médical.

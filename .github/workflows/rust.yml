@@ -447,6 +447,19 @@ jobs:
                   assert 0 < a_diff < previous[0] and 0 < l_diff < previous[1]
                   previous = (a_diff, l_diff)
               assert previous[0] < 0.006 and previous[1] < 0.3
+              assert "closed-return-fixture" in capabilities["features"].split(",")
+              active = without_tools(executable, "closed-return-fixture").splitlines()
+              assert len(active) == 7 and active[3] == "clinical_use=unsupported"
+              dm, returned = 98.0665/12, 20*math.log(2)
+              for row, expected in zip(active[5:], (
+                  (1000, 0, 120, 80, returned, returned, 0, returned),
+                  (2000, 98.0665/3, 120-dm, 80+dm, returned+dm, returned, dm, returned+dm*math.log(2)),
+              ), strict=True):
+                  values = tuple(map(float, row.split("\t")))
+                  assert abs(values[2]+values[3]-200) <= 1e-12
+                  assert abs(values[4]-values[5]-values[6]) <= 1e-12
+                  for actual, want in zip(values, expected, strict=True):
+                      assert abs(actual - want) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -469,6 +482,7 @@ jobs:
                   "closed_shared_pressure_cycle": cycle[6:],
                   "chest_wall_closed_fixture": wall[6:],
                   "chest_wall_resolution_fixture": resolution[6:],
+                  "closed_return_fixture": active[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

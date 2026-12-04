@@ -246,3 +246,15 @@ the test, not comparison of elapsed times across OSes or a speed claim.
 ran the native test on Linux, macOS and Windows. The separate Linux
 installed-scenario check also reproduced a predicted two-step result with
 the actual committed result, and replayed the receipt without rewriting.
+
+### Locate the first divergent event between two scenario traces
+
+`simumonde-scenario compare-causal left.trace right.trace` reads two
+stopped publications with the known scenario capability and record types.
+It reports the common event-prefix length, the first divergent ordinal
+(1-based), and a field category or which trace ended first. It does not
+display payload values. It validates both entire typed traces before
+returning a report, so an invalid suffix prevents even a partial result.
+Stream identity and event equality are reported separately; equal events
+do not establish provenance, compatibility of different cursor streams,
+or equivalence of a historical World. No path is modified.

@@ -218,3 +218,89 @@ pub(super) fn verify(source: &Path, path: &Path) -> Result<String, String> {
         trace.tail().through
     ))
 }
+
+/// Compare two stopped, published exports without treating either as truth.
+pub(super) fn compare(left: &Path, right: &Path) -> Result<String, String> {
+    fn publication(path: &Path) -> Result<CausalTrace, String> {
+        let (_, record) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+        if !record.receipts.is_empty() {
+            return Err("published trace cannot contain command receipts".into());
+        }
+        let trace = CausalTrace::decode_v1(&record.state).map_err(fail)?;
+        if trace.capabilities() != capabilities() {
+            return Err("incompatible scenario capability contract".into());
+        }
+        Ok(trace)
+    }
+
+    fn reason(
+        left: &CausalEvent,
+        a: &StepEvent,
+        right: &CausalEvent,
+        b: &StepEvent,
+    ) -> Option<&'static str> {
+        [
+            (left.at.tick != right.at.tick, "tick"),
+            (
+                left.at.simulation_ns != right.at.simulation_ns,
+                "simulation-time",
+            ),
+            (left.caused_by != right.caused_by, "causal-parent"),
+            (a.op != b.op, "operation"),
+            (a.index != b.index, "plan-index"),
+            (a.register != b.register, "register"),
+            (a.value != b.value, "value"),
+            (a.rng_state != b.rng_state, "rng-state"),
+        ]
+        .into_iter()
+        .find_map(|(different, label)| different.then_some(label))
+    }
+
+    let left = publication(left).map_err(|e| format!("left trace: {e}"))?;
+    let right = publication(right).map_err(|e| format!("right trace: {e}"))?;
+    let allowed = capabilities();
+    let mut a = left.replay(left.start(), &allowed).map_err(fail)?;
+    let mut b = right.replay(right.start(), &allowed).map_err(fail)?;
+    let mut first = None;
+    for ordinal in 1..=left.tail().through.max(right.tail().through) {
+        let le = a.next();
+        let re = b.next();
+        // Validate both entire typed traces before returning a report, even
+        // after divergence or when the other trace has no further events.
+        let av = le
+            .map(StepEvent::from_causal)
+            .transpose()
+            .map_err(|e| format!("left trace event {ordinal}: {e}"))?;
+        let bv = re
+            .map(StepEvent::from_causal)
+            .transpose()
+            .map_err(|e| format!("right trace event {ordinal}: {e}"))?;
+        let changed = match (le, av, re, bv) {
+            (Some(l), Some(x), Some(r), Some(y)) => reason(l, &x, r, &y),
+            (None, None, Some(_), Some(_)) => Some("left-ended"),
+            (Some(_), Some(_), None, None) => Some("right-ended"),
+            _ => return Err("invalid scenario trace position".into()),
+        };
+        if let (None, Some(field)) = (first, changed) {
+            first = Some((ordinal, field));
+        }
+    }
+
+    let difference = first.map_or_else(
+        || "null".to_owned(),
+        |(ordinal, field)| format!(r#"{{"ordinal":{ordinal},"field":"{field}"}}"#),
+    );
+    let matching_prefix = first.map_or(left.tail().through, |(ordinal, _)| ordinal - 1);
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-published-causal-comparison-v1","same_stream":{},"same_events":{},"#,
+            r#""left_events":{},"right_events":{},"matching_prefix":{},"first_difference":{}}}"#,
+        ),
+        left.start().stream == right.start().stream,
+        first.is_none(),
+        left.tail().through,
+        right.tail().through,
+        matching_prefix,
+        difference
+    ))
+}

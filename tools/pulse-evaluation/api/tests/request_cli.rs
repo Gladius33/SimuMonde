@@ -53,3 +53,37 @@ fn rejected_input_is_not_echoed_and_precedes_native_configuration() {
     );
     error(request(&bio, &vec![b'x'; 4097]), "input-too-large");
 }
+
+#[test]
+fn paired_controls_share_one_versioned_request_and_reject_equivalent_schedules() {
+    let example = b"simumonde-synthetic-conditioned-comparison-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.15\ncontrol\texercise\nreference\t0\t0\nreference\t1000\t0.1\nalternate\t0\t0\nalternate\t1000\t0.2\nsample\t1000\nsample\t2000\n";
+    let ok = request(&["check", "pulse-4.4.0"], example);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(ok.stdout, b"simumonde-request-check-v1\tpulse-4.4.0\tconditioned-comparison\tcontract-only\tnot-executed\n");
+    error(
+        request(&["check", "biogears-8.2.0"], example),
+        "unsupported-request",
+    );
+    let equivalent = String::from_utf8_lossy(example).replace("1000\t0.2", "1000\t0.1");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "never-an-executable", "."],
+            equivalent.as_bytes(),
+        ),
+        "unsupported-request",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn invalid_os_argument_is_rejected_without_echoing_its_bytes() {
+    use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+    let raw = OsString::from_vec(b"invalid-path-\xff".to_vec());
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .args(["request-stdin", "run", "pulse-4.4.0"])
+        .arg(raw)
+        .arg(".")
+        .output()
+        .unwrap();
+    error(output, "bad-invocation");
+}

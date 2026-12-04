@@ -417,3 +417,21 @@ For a native Linux acceptance run with both local SDK probes installed, execute
 with the BioGears shared libraries discoverable. This checks exact equivalence
 to the file entry points for the five supported synthetic provider/scenario
 pairs and absence of a result for an unsupported composition.
+
+The same local request interface accepts
+`simumonde-synthetic-conditioned-comparison-v1`: one `profile`, `condition`
+and `control` record as above, then ordered `reference OFFSET_MS LEVEL`
+records, ordered `alternate OFFSET_MS LEVEL` records, and one shared set of
+`sample OFFSET_MS` records. Records are TSV. Both schedules start at zero;
+equivalent schedules are refused. This mode requires a provider that declares
+conditioned programs. The adapter starts two independent runs with the same
+inputs, checks every observed point through the first different effective
+control bit-for-bit, and returns both complete traces on success. A changed
+control takes effect after the observation at its boundary.
+
+The first line reports provider, version, revision, boundary in milliseconds,
+row count, and `observed-prefix-exact`. Each `pair` line carries a relative
+offset in milliseconds, then native time in seconds, heart rate and breathing
+rate per minute for the reference and alternate respectively. No hidden-state
+equality, disease trajectory, treatment effect, or clinical interpretation
+follows from this comparison. If a branch fails, neither trace is emitted.

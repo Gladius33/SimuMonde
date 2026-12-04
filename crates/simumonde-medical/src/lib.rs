@@ -55,6 +55,8 @@ pub mod ventilation_demo;
 
 /// Two independently dynamic fictional respiratory compartments.
 pub mod parallel_respiration;
+/// Exact signed simultaneous airflow decomposition.
+pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.
 pub mod respiratory_mechanics;
 

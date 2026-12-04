@@ -70,6 +70,7 @@ SOURCE_FILES = (
     "passive_three_store.rs",
     "passive_transfer.rs",
     "physical_demo.rs",
+    "respiratory_flow_balance.rs",
     "respiratory_mechanics.rs",
     "scenario_restart.rs",
     "subject.rs",

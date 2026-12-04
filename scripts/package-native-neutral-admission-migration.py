@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a deterministic Linux kit for a pinned, single-venue admission migration."""
+"""Build a deterministic Linux kit for a pinned neutral admission migration."""
 
 import argparse
 import io
@@ -13,6 +13,8 @@ import tarfile
 HERE = Path(__file__).resolve().parent
 PROFILE = "simumonde-native-neutral-admission-migration"
 BINARY = "bin/simumonde-admission-venue"
+MAP_BINARY = "bin/simumonde-admission-map"
+MAP_PROFILE = "simumonde-native-neutral-admission-map-migration"
 SCRIPTS = (
     "audit-legacy-capture.py",
     "export-legacy-neutral-admission.py",
@@ -31,13 +33,20 @@ require, digest, read_regular, check_native = (
 )
 
 
-def canonical_archive(files):
-    require(set(files) == set(LAYOUT), "unexpected neutral admission kit member set")
+def layout_for(admission_map):
+    if not admission_map:
+        return LAYOUT
+    return {path: mode for path, mode in LAYOUT.items() if path != BINARY} | {MAP_BINARY: LAYOUT[BINARY]}
+
+
+def canonical_archive(files, admission_map=False):
+    layout = layout_for(admission_map)
+    require(set(files) == set(layout), "unexpected neutral admission kit member set")
     manifest = "".join(f"{digest(files[name])}  {name}\n" for name in sorted(files)).encode("ascii")
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w", format=tarfile.USTAR_FORMAT) as archive:
         for name, raw in sorted((files | {"SHA256SUMS": manifest}).items()):
-            mode, bound = LAYOUT.get(name, (0o644, 4096))
+            mode, bound = layout.get(name, (0o644, 4096))
             require(0 < len(raw) <= bound, "member outside size bounds")
             member = tarfile.TarInfo(name)
             member.size = len(raw)
@@ -49,23 +58,26 @@ def canonical_archive(files):
     return result
 
 
-def package(native_bin, native_sha256, target, output_dir):
+def package(native_bin, native_sha256, target, output_dir, admission_map=False):
+    layout = layout_for(admission_map)
+    logical_bin = MAP_BINARY if admission_map else BINARY
+    profile = MAP_PROFILE if admission_map else PROFILE
     require(sys.platform.startswith("linux"), "the neutral admission kit requires Linux")
     require(re.fullmatch(r"[a-f0-9]{64}", native_sha256) is not None, "expected a lowercase native SHA-256")
-    binary = read_regular(Path(native_bin), LAYOUT[BINARY][1])
+    binary = read_regular(Path(native_bin), layout[logical_bin][1])
     require(digest(binary) == native_sha256, "native executable SHA-256 mismatch")
     check_native(binary, target)
-    files = {BINARY: binary}
+    files = {logical_bin: binary}
     for name in SCRIPTS:
         logical = f"scripts/{name}"
-        files[logical] = read_regular(HERE / name, LAYOUT[logical][1])
+        files[logical] = read_regular(HERE / name, layout[logical][1])
     files["QUICKSTART.md"] = read_regular(
-        HERE.parent / "docs/native-neutral-admission-migration-bundle.md", LAYOUT["QUICKSTART.md"][1],
+        HERE.parent / "docs/native-neutral-admission-migration-bundle.md", layout["QUICKSTART.md"][1],
     )
-    raw = canonical_archive(files)
+    raw = canonical_archive(files, admission_map)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    name = f"{PROFILE}-{target}.tar"
+    name = f"{profile}-{target}.tar"
     pin = digest(raw)
     outputs = {output_dir / name: raw,
                output_dir / (name + ".sha256"): f"{pin}  {name}\n".encode("ascii")}
@@ -86,9 +98,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     _SHARED["add_arguments"](parser)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--admission-map", action="store_true")
     args = parser.parse_args()
     try:
-        result = package(args.native_bin, args.native_sha256, args.target, args.output_dir)
+        result = package(args.native_bin, args.native_sha256, args.target, args.output_dir, args.admission_map)
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral admission migration packaging refused\n")
     print(json.dumps(result, sort_keys=True))

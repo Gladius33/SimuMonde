@@ -43,3 +43,27 @@ has already been published also supply the exact retained base via
 `--legacy-compaction-predecessor`. Never fallback to bare mode when evidence
 is incomplete. The verifier compares byte-exact native checkpoints from a
 paired test capture and the independently supplied bare equivalent.
+
+## Two-venue map variant
+
+Build `simumonde-admission-map` with the same isolated `navigation`
+profile. Use `--admission-map` with the packaging and verification tools
+and pin that executable, not the single-venue executable. The two
+variants use disjoint archive names and native checkpoint types.
+
+From the extracted map kit:
+
+```sh
+python3 scripts/migrate-pinned-legacy-neutral-admission.py frozen.json map.bin \
+  --source-sha256 "$TRUSTED_SOURCE_SHA256" --known-layout v0.4.126-base \
+  --map-place market --map-place clinic \
+  --native-bin bin/simumonde-admission-map --native-sha256 "$TRUSTED_NATIVE_SHA256"
+```
+
+The two required labels name only known rectangles; their argument order
+does not change native place IDs. Both queues and all positions are
+published together. Other venue records, mixed profiles and an existing
+destination are refused. For a journal capture use the explicit trusted
+capture pins instead of the bare hash, as above. The verification proves
+byte-exact extraction and continuation, including closing one place
+without changing the other queue. It is not a full World conversion.

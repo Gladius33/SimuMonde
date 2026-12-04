@@ -62,3 +62,9 @@ reproduit sans exporter la source historique :
 python3 scripts/generate-legacy-neutral-admission-map-fixture.py /chemin/prive/reference.zip \
   | cmp - fixtures/legacy-neutral-admission-case-175-v0.4.126.tsv
 ```
+
+Pour une source historique v3 approuvée, le
+[kit Linux d'admission](native-neutral-admission-migration-bundle.md#two-venue-map-variant)
+produit ce checkpoint à partir de deux rectangles de la variante base.
+Il ne s'agit pas d'une migration générale : l'audit exige des preuves
+du journal et n'abandonne pas silencieusement les files hors périmètre.

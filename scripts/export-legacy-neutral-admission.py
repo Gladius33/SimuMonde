@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read a pinned frozen v3 save or capture and extract one explicitly selected neutral venue."""
+"""Project explicitly selected neutral admission geometry from a source or capture."""
 
 import argparse
 import json
@@ -12,6 +12,7 @@ import sys
 
 READER = Path(__file__).resolve().with_name("legacy-source-reader.py")
 HEADER = "SM-NEUTRAL-ADMISSION-V1"
+MAP_HEADER = "SM-NEUTRAL-ADMISSION-MAP-V1"
 LAYOUT = "v0.4.126-base"
 VENUES = {"market": (830, 850, 190, 120, 5700), "clinic": (1290, 770, 190, 130, 2470)}
 MAX_CAPACITY = 4096
@@ -19,6 +20,7 @@ MAX_AXIS = 1_000_000
 MAX_TIME = 9_007_199_254_740_991
 MAX_LIMIT = (1 << 32) - 1
 MAX_PROJECTION = 256 * 1024
+MAX_MAP_PROJECTION = 2 * 1024 * 1024
 
 
 class QuietParser(argparse.ArgumentParser):
@@ -53,45 +55,50 @@ def decimal(value):
     return str(int(value)) if value.is_integer() else repr(value)
 
 
-def selected_rows(document, field, place):
+def selected_rows(document, field, selected):
     rows = document.get(field, [])
-    if type(rows) is not list or len(rows) > 1:
-        raise ValueError("unsupported rows outside the selected venue")
-    if not rows:
-        return None
-    item = rows[0]
-    if type(item) is not list or len(item) != 2 or item[0] != place:
-        raise ValueError("unsupported rows outside the selected venue")
-    return item
+    if type(rows) is not list or len(rows) > len(selected):
+        raise ValueError("unsupported rows outside the selected venues")
+    result = {}
+    for item in rows:
+        if (type(item) is not list or len(item) != 2 or type(item[0]) is not str
+                or item[0] not in selected or item[0] in result):
+            raise ValueError("unsupported or duplicate row for the selected venues")
+        result[item[0]] = item[1]
+    return result
+
+
+def verified_bytes(source, bare_sha, journal, capture_pins, compaction, predecessor):
+    if bare_sha is None and (journal is None or capture_pins is None):
+        raise ValueError("a frozen pair requires its exact sibling and trusted pins")
+    if predecessor is not None and compaction is None:
+        raise ValueError("the retained predecessor requires explicit compaction evidence")
+    tools = runpy.run_path(str(READER))
+    raw, _ = tools["captured_native_source"](
+        source, journal, compaction, predecessor, base_pin=bare_sha, capture_pins=capture_pins,
+    )
+    return raw, tools
 
 
 def export(source, expected_sha256, *, layout, place):
     """Emit canonical ASCII for one declared historical geometry, not a World save."""
-    tools = runpy.run_path(str(READER))
-    if not tools["digest"](expected_sha256):
-        raise ValueError("expected trusted bare checkpoint SHA-256")
-    raw, _ = tools["captured_native_source"](
-        source, None, None, None, base_pin=expected_sha256,
-    )
+    raw, tools = verified_bytes(source, expected_sha256, None, None, None, None)
     return project(raw, tools, layout=layout, place=place)
 
 
 def export_capture(source, journal, capture_pins, *, layout, place,
                    compaction=None, predecessor=None):
-    if journal is None or capture_pins is None:
-        raise ValueError("the verified frozen pair requires its exact sibling and trusted pins")
-    if predecessor is not None and compaction is None:
-        raise ValueError("the retained predecessor requires explicit compaction evidence")
-    tools = runpy.run_path(str(READER))
-    raw, _ = tools["captured_native_source"](
-        source, journal, compaction, predecessor, capture_pins=capture_pins,
-    )
+    raw, tools = verified_bytes(source, None, journal, capture_pins, compaction, predecessor)
     return project(raw, tools, layout=layout, place=place)
 
 
-def project(raw, tools, *, layout, place):
-    if layout != LAYOUT or place not in VENUES:
-        raise ValueError("unsupported layout or venue")
+def export_map(source, expected_sha256, *, layout, places, journal=None, capture_pins=None,
+               compaction=None, predecessor=None):
+    raw, tools = verified_bytes(source, expected_sha256, journal, capture_pins, compaction, predecessor)
+    return project_map(raw, tools, layout=layout, places=places)
+
+
+def documented_state(raw, tools):
     document = json.loads(raw.decode("utf-8"), parse_int=json_integer,
                           object_pairs_hook=tools["unique_object"],
                           parse_constant=tools["nonstandard_constant"])
@@ -102,33 +109,27 @@ def project(raw, tools, *, layout, place):
         raise ValueError("outside neutral admission population bounds")
     if tools["known_world_shape"](document, 3):
         raise ValueError("retained historical command receipts")
-    # Archived World stores no venue geometry on disk. Disallow recognizable
-    # alternate geometry definitions instead of interpreting them as the base.
     if any(field in document for field in ("places", "occupancyPlaces", "layout", "layoutId")):
         raise ValueError("unsupported explicit geometry")
-
-    left, top, width, height, default = VENUES[place]
     now = time(document["time"])
-    override = selected_rows(document, "capacityOverrides", place)
-    active = default if override is None else override[1]
+    positions = [(axis(x), axis(y)) for x, y in zip(document["arrays"]["x"], document["arrays"]["y"])]
+    return document, now, positions
+
+
+def project_place(place, now, positions, overrides, queues):
+    left, top, width, height, default = VENUES[place]
+    active = overrides.get(place, default)
     if type(active) is not int or not 0 <= active <= MAX_LIMIT:
         raise ValueError("invalid active limit")
-
-    selected_waiting = selected_rows(document, "admissionWaiting", place)
-    queue = [] if selected_waiting is None else selected_waiting[1]
-    if type(queue) is not list or len(queue) > capacity or (active == 0 and queue):
+    queue = queues.get(place, [])
+    if type(queue) is not list or len(queue) > len(positions) or (active == 0 and queue):
         raise ValueError("invalid neutral venue waiting population")
-    positions = [(axis(x), axis(y)) for x, y in zip(document["arrays"]["x"], document["arrays"]["y"])]
-    lines = [HEADER, f"venue\t{left}\t{top}\t{width}\t{height}\t{default}\t{active}\t{decimal(now)}"]
-    lines.extend(f"resident\t{slot}\t{decimal(x)}\t{decimal(y)}"
-                 for slot, (x, y) in enumerate(positions))
-
-    seen = set()
+    seen, waiting = set(), []
     for entry in queue:
         if type(entry) is not list or len(entry) not in (2, 3):
             raise ValueError("invalid neutral venue waiting entry")
         slot = entry[0]
-        if type(slot) is not int or not 0 <= slot < capacity or slot in seen:
+        if type(slot) is not int or not 0 <= slot < len(positions) or slot in seen:
             raise ValueError("invalid or duplicate waiting slot")
         x, y = positions[slot]
         if left <= x <= left + width and top <= y <= top + height:
@@ -138,12 +139,48 @@ def project(raw, tools, *, layout, place):
         if not first <= last <= now:
             raise ValueError("invalid waiting chronology")
         seen.add(slot)
-        lines.append(f"wait\t{slot}\t{decimal(first)}\t{decimal(last)}")
+        waiting.append(f"{slot}\t{decimal(first)}\t{decimal(last)}")
+    geometry = f"{left}\t{top}\t{width}\t{height}\t{default}\t{active}"
+    return geometry, waiting
 
+
+def residents(positions):
+    return [f"resident\t{slot}\t{decimal(x)}\t{decimal(y)}"
+            for slot, (x, y) in enumerate(positions)]
+
+
+def bounded_ascii(lines, limit):
     projection = ("\n".join(lines) + "\n").encode("ascii")
-    if len(projection) > MAX_PROJECTION:
+    if len(projection) > limit:
         raise ValueError("projection exceeds native intake limit")
     return projection
+
+
+def project(raw, tools, *, layout, place):
+    if layout != LAYOUT or place not in VENUES:
+        raise ValueError("unsupported layout or venue")
+    document, now, positions = documented_state(raw, tools)
+    overrides = selected_rows(document, "capacityOverrides", (place,))
+    queues = selected_rows(document, "admissionWaiting", (place,))
+    geometry, waiting = project_place(place, now, positions, overrides, queues)
+    lines = [HEADER, f"venue\t{geometry}\t{decimal(now)}", *residents(positions)]
+    lines.extend(f"wait\t{row}" for row in waiting)
+    return bounded_ascii(lines, MAX_PROJECTION)
+
+
+def project_map(raw, tools, *, layout, places):
+    if layout != LAYOUT or len(places) != len(VENUES) or set(places) != set(VENUES):
+        raise ValueError("explicitly select both known venues with no duplicates")
+    document, now, positions = documented_state(raw, tools)
+    ordered = tuple(name for name in VENUES if name in places)
+    overrides = selected_rows(document, "capacityOverrides", ordered)
+    queues = selected_rows(document, "admissionWaiting", ordered)
+    lines, waiting = [MAP_HEADER, f"time\t{decimal(now)}"], []
+    for identifier, name in enumerate(ordered):
+        geometry, rows = project_place(name, now, positions, overrides, queues)
+        lines.append(f"place\t{identifier}\t{geometry}")
+        waiting.extend(f"wait\t{identifier}\t{row}" for row in rows)
+    return bounded_ascii([*lines, *residents(positions), *waiting], MAX_MAP_PROJECTION)
 
 
 def main():
@@ -156,11 +193,20 @@ def main():
     parser.add_argument("--legacy-compaction-intent", type=Path, metavar="BASE.compact")
     parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE")
     parser.add_argument("--known-layout", choices=(LAYOUT,), required=True)
-    parser.add_argument("--place", choices=VENUES, required=True)
+    profile = parser.add_mutually_exclusive_group(required=True)
+    profile.add_argument("--place", choices=VENUES)
+    profile.add_argument("--map-place", choices=VENUES, action="append")
     args = parser.parse_args()
     try:
         selection = dict(layout=args.known_layout, place=args.place)
-        if args.require_base_sha256 is not None:
+        if args.map_place is not None:
+            projection = export_map(
+                args.source, args.require_base_sha256, layout=args.known_layout,
+                places=args.map_place, journal=args.legacy_journal,
+                capture_pins=args.require_capture_pins, compaction=args.legacy_compaction_intent,
+                predecessor=args.legacy_compaction_predecessor,
+            )
+        elif args.require_base_sha256 is not None:
             if any(path is not None for path in (args.legacy_journal,
                                                 args.legacy_compaction_intent,
                                                 args.legacy_compaction_predecessor)):

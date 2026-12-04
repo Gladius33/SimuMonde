@@ -14,6 +14,7 @@ MAX_NATIVE_BYTES = 64 * 1024 * 1024
 _PROFILES = {
     "legacy-gameplay-service-queue": "migrate-wait",
     "neutral-admission-venue": "seed",
+    "neutral-admission-map": "seed",
 }
 
 

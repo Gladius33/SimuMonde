@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish a verified, single-venue native cut without overwriting existing files."""
+"""Publish a verified, single-venue or multi-venue native cut without overwriting existing files."""
 import argparse
 from pathlib import Path
 import runpy
@@ -14,21 +14,31 @@ class QuietParser(argparse.ArgumentParser):
         self.exit(2, "admission handoff refused: invalid arguments\n")
 
 
-def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, place,
-            journal=None, capture_pins=None, compaction=None, predecessor=None):
+def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, place=None,
+            map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None):
+    if (place is None) == (map_places is None):
+        raise ValueError("select exactly one admission profile")
     exporter = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
-    selection = dict(layout=layout, place=place)
-    if source_sha is not None:
-        if any(path is not None for path in (journal, capture_pins, compaction, predecessor)):
-            raise ValueError("bare mode must not be mixed with capture evidence")
-        projection = exporter["export"](source, source_sha, **selection)
-    else:
-        projection = exporter["export_capture"](
-            source, journal, capture_pins, compaction=compaction, predecessor=predecessor,
-            **selection,
+    if map_places is not None:
+        projection = exporter["export_map"](
+            source, source_sha, layout=layout, places=map_places,
+            journal=journal, capture_pins=capture_pins, compaction=compaction, predecessor=predecessor,
         )
+        profile = "neutral-admission-map"
+    else:
+        selection = dict(layout=layout, place=place)
+        if source_sha is not None:
+            if any(path is not None for path in (journal, capture_pins, compaction, predecessor)):
+                raise ValueError("bare mode must not be mixed with capture evidence")
+            projection = exporter["export"](source, source_sha, **selection)
+        else:
+            projection = exporter["export_capture"](
+                source, journal, capture_pins, compaction=compaction, predecessor=predecessor,
+                **selection,
+            )
+        profile = "neutral-admission-venue"
     publish = runpy.run_path(str(HERE / "pinned-native-publication.py"))["publish_projection"]
-    return publish(projection, native_bin, native_sha, destination, profile="neutral-admission-venue")
+    return publish(projection, native_bin, native_sha, destination, profile=profile)
 
 
 def main():
@@ -36,7 +46,9 @@ def main():
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--known-layout", required=True, choices=["v0.4.126-base"])
-    parser.add_argument("--place", required=True, choices=["market", "clinic"])
+    profile = parser.add_mutually_exclusive_group(required=True)
+    profile.add_argument("--place", choices=["market", "clinic"])
+    profile.add_argument("--map-place", choices=["market", "clinic"], action="append")
     trust = parser.add_mutually_exclusive_group(required=True)
     trust.add_argument("--source-sha256", metavar="TRUSTED_SOURCE_SHA256")
     trust.add_argument("--capture-pins", type=Path, metavar="TRUSTED_CAPTURE_PINS")
@@ -49,7 +61,8 @@ def main():
     try:
         result = handoff(
             args.source, args.source_sha256, args.native_bin, args.native_sha256, args.destination,
-            layout=args.known_layout, place=args.place, journal=args.legacy_journal,
+            layout=args.known_layout, place=args.place, map_places=args.map_place,
+            journal=args.legacy_journal,
             capture_pins=args.capture_pins, compaction=args.legacy_compaction_intent,
             predecessor=args.legacy_compaction_predecessor,
         )

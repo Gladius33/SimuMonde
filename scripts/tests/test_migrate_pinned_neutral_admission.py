@@ -217,3 +217,115 @@ class MigratePinnedAdmission(unittest.TestCase):
                             self.assertEqual(reply.returncode, 0, reply.stderr)
                             self.assertIn(b"movement\t" + allowed + b"\n", reply.stdout)
                     self.assertEqual(native.read_bytes(), control.read_bytes())
+
+
+@unittest.skipUnless(sys.platform.startswith("linux") and os.environ.get("SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"),
+                     "actual standalone native Linux map binary required")
+class MigratePinnedAdmissionMap(unittest.TestCase):
+    def arguments(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        return binary, ("--known-layout", "v0.4.126-base", "--map-place", "clinic", "--map-place", "market",
+                        "--native-bin", binary, "--native-sha256", pin(binary))
+
+    def test_map_projection_rejects_mixed_profile_bad_place_and_tampered_pins(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "state.json", folder / "map.bin"
+            doc = fixture()
+            doc["capacityOverrides"].append(["clinic", 2])
+            doc["admissionWaiting"].append(["clinic", [[1, 28800]]])
+            raw = dump(doc)
+            source.write_bytes(raw)
+
+            def migrate(choices=options, trusted=pin(source), target=out):
+                return invoke(sys.executable, SCRIPT, source, target, *choices,
+                              "--source-sha256", trusted)
+
+            for opts, expected in ((options[:4] + options[6:], pin(source)),
+                                   (options + ("--place", "market"), pin(source)),
+                                   (options, "0" * 64)):
+                refused = migrate(opts, expected)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertFalse(out.exists())
+
+            repeated = options[:5] + ("clinic",) + options[6:]
+            self.assertEqual(migrate(repeated).returncode, 2)
+            doc["admissionWaiting"][1][0] = "fair"
+            source.write_bytes(dump(doc))
+            self.assertEqual(migrate(trusted=pin(source)).returncode, 2)
+            source.write_bytes(raw)
+            accepted = migrate()
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            self.assertEqual(invoke(binary, "status", out).stdout, accepted.stdout)
+            self.assertIn(b"wait\t0\t1\t28800.5\t28801\n", accepted.stdout)
+            self.assertIn(b"wait\t1\t1\t28800\t28800\n", accepted.stdout)
+            before = out.read_bytes()
+            self.assertEqual(migrate().returncode, 2)
+            self.assertEqual(out.read_bytes(), before)
+            cancelled = invoke(binary, "cancel", out, "1", "28802")
+            self.assertEqual(cancelled.returncode, 0, cancelled.stderr)
+            self.assertIn(b"cancelled\t0\ncancelled\t1\n", cancelled.stdout)
+            self.assertEqual(source.read_bytes(), raw)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_actual_archived_two_venue_pair_matches_materialized_native_map(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(HERE.parent / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
+                import {openPersistence} from './outils/persistence.mjs';
+                const world = new World(4,91);
+                const places = ['market','clinic'].map(id => PLACES.find(p=>p.id===id));
+                const occupancy = world._occupancy = new Occupancy(world.occupancyPlaces());
+                for(const [index,venue] of places.entries()) {
+                  const inside = [venue.x+1,venue.y+1], outside = [venue.x-1,venue.y+1];
+                  [world.x[2*index],world.y[2*index]] = inside;
+                  [world.x[2*index+1],world.y[2*index+1]] = outside;
+                  world.setBuildingCapacity(venue.id,1);
+                  occupancy.moved(...outside,...inside);
+                }
+                const disk = await openPersistence('frozen.json',{compactAfter:32});
+                await disk.save(world.serialize());
+                for(const [index,venue] of places.entries()) {
+                  const inside = [venue.x+1,venue.y+1], outside = [venue.x-1,venue.y+1];
+                  assert.equal(occupancy.admit(2*index+1,...outside,...inside,world.time),false);
+                  world.time++;
+                }
+                const expected = world.serialize();
+                assert.deepEqual(Object.fromEntries(World.deserialize(expected).serialize().admissionWaiting),
+                                 {market:[[1,28800]],clinic:[[3,28801]]});
+                await disk.save(expected);
+                await writeFile('expected.json',JSON.stringify(expected));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            frozen, journal, expected = [ref / name for name in ("frozen.json", "frozen.json.journal", "expected.json")]
+            audit = invoke(sys.executable, AUDIT, frozen, "--legacy-journal", journal,
+                           "--expect-materialized", expected, "--emit-audit-pins")
+            self.assertEqual(audit.returncode, 0, audit.stderr or audit.stdout)
+            observed = json.loads(audit.stdout)
+            self.assertTrue(observed["expected_bytes_matched"])
+            pins = folder / "verified-evidence.json"
+            pins.write_bytes(dump(observed["pins"]))
+            raw = {path: path.read_bytes() for path in (frozen, journal, expected, pins)}
+            paired, bare = folder / "paired.bin", folder / "bare.bin"
+            recovered = invoke(sys.executable, SCRIPT, frozen, paired, *options,
+                               "--legacy-journal", journal, "--capture-pins", pins)
+            known = invoke(sys.executable, SCRIPT, expected, bare, *options, "--source-sha256", pin(expected))
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            self.assertEqual(known.returncode, 0, known.stderr)
+            self.assertEqual(recovered.stdout, known.stdout)
+            self.assertEqual(paired.read_bytes(), bare.read_bytes())
+            self.assertEqual(raw, {path: path.read_bytes() for path in raw})
+            for path in (paired, bare):
+                closed = invoke(binary, "set-limit", path, "0", "0")
+                self.assertEqual(closed.returncode, 0, closed.stderr)
+                self.assertIn(b"load\t0\t0\t1\t1\t0\n", closed.stdout)
+                self.assertIn(b"wait\t1\t3\t28801\t28801\n", closed.stdout)
+            self.assertEqual(paired.read_bytes(), bare.read_bytes())

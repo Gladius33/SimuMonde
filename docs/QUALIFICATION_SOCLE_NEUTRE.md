@@ -72,6 +72,43 @@ preuve multi-écrivains ni garantie générale contre les coupures d'alimentatio
 n'est établie. Ces résultats ne qualifient ni les scénarios historiques ni
 le produit médical.
 
+## Vérification native renouvelée sur les preuves de 679
+
+La [CI 47305969093](https://github.com/Gladius33/SimuMonde/actions/runs/47305969093)
+a testé la révision `c4ab160b1b7541828df6b745147845704c90e984`,
+de même arbre que le commit de registre
+`c283e2eeaac07ead6b3bcde9e36800c986e36566`.
+Le périmètre est le produit neutre sans interface, domaine métier ni
+dépendance de compilation. Le chemin P01 composé est vérifié séparément.
+
+| Preuve commune aux trois cibles déclarées | Résultat testé |
+| --- | --- |
+| Produit headless isolé | Compilation hors ligne dans une cible vide, seul `simumonde-core`, aucune feature ni dépendance ; quatre événements à quatre ticks. |
+| Transaction | Deux intervalles produisent les mêmes octets que les commandes successives ; le dernier intervalle invalide annule la sortie et un fork n’écrase pas une cible existante. |
+| SDK extrait | Source identique sur les trois systèmes, SHA-256 `6dbc77d9f25d700b3e3dd48935f0fceaf1cecbe6b6593cb214f254eb0cb80b1a`. Le consommateur n’ajoute qu’un arc vers le SDK et tourne après retrait des sources. |
+| Reprise du consommateur | Quatre pas, 250 ms de dette ; même fichier `da522408ac77091bfc4f766273dbc6c75e94a7e713562241c4b2f1c6dad3d146`. Le renvoi du premier reçu ne réécrit pas le fichier. |
+| Installation vérifiée | L’installation dans un préfixe neuf, le lancement du binaire installé et la non-écriture dans un préfixe existant passent sur les trois cibles. En revanche, les deux tests d’audit des liens et du plan de désinstallation nécessitant des descripteurs POSIX sont explicitement ignorés sous Windows. |
+| Arrêt forcé **du socle neutre** | Le test nommé `killed_native_writer_leaves_only_previous_clock_extensions_and_receipt_authoritative` a réussi sur chacune des trois cibles. Il arrête le processus avant publication, conserve l’ancien fichier et exprime la reprise dans un second processus. |
+
+Linux GNU x86-64, Windows MSVC x86-64 et macOS ARM64 ont tous produit
+et utilisé leur archive native. Dans ce contrôle, « reproductible »
+pour ces archives signifie « mêmes octets d’archive à partir du même
+exécutable », pas reconstruction indépendante identique sur les trois
+systèmes ni identité des exécutables entre plateformes. La différence
+du **nombre** de tests Linux vient du test distinct du fork de l’ancien
+module apparié, pas du test d’arrêt du socle neutre.
+
+Sur le commit fonctionnel fusionné `d2ef624ce532e5283fb40fca09a205fc620ed5c2`,
+une préqualification Linux séparée a reconstruit bit pour bit la paire
+runtime/SDK, puis installé le véritable paquet frais sans chaîne de
+compilation. Le test installé a rejoué un reçu sans écriture au tick 2,
+avec 25 ms de dette. La preuve Linux ne s’attribue pas au checkout CI et
+ne prouve pas une reconstruction complète Windows/macOS. Pas de garantie
+multi-écrivains, de durabilité après coupure d’alimentation ni de déploiement
+dans un répertoire modifiable en concurrence. En particulier, la
+qualification historique, les conditions de distribution et le critère
+M07-04 ne sont pas déclarés clos par cette seule note.
+
 ## Correspondance avec le registre M01–M07
 
 Source : [critères et états du registre](SUIVI_ITERATIONS.tsv),

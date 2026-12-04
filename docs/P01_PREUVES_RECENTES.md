@@ -55,8 +55,10 @@ Pour 652, le checkout réellement testé est
 `82e4fd14875b33febcca31bf82e59a4c7878aaa4`. Les preuves des reçus sont
 rattachées à la révision construite, pas recopiées au nom d’une autre.
 Le tableau compte les tests de l’espace Rust toutes fonctionnalités,
-sans répétitions des profils isolés. Le test de terminaison forcée de
-l’écrivain explique le test Linux supplémentaire. Les tests Python
+sans répétitions des profils isolés. Le test de terminaison forcée du **fork
+apparié historique**, limité à GNU/Linux, explique le test Linux
+supplémentaire ; le test d’arrêt de l’écrivain du socle neutre passe
+sur les trois systèmes. Les tests Python
 d’intégrité et d’installation sont distincts.
 
 Les réservoirs fictifs, le relais mathématique et les transports inertes

@@ -160,3 +160,16 @@ then verifies the original command independently. A synthetic truncated
 stage checks envelope refusal. Neither qualifies filesystem durability
 after loss of power, concurrent writers, rendering parity, or full World
 restoration; only the declared historical navigation projection is covered.
+
+### Renderer-independent readout from a published navigation cut
+
+The headless `render-frame`, `render-frame-verify` and `render-trace`
+commands reuse the existing versioned `SMRFRM01` byte contract, with
+no viewer or browser involved. Recovery inspection does not choose
+which snapshot to render: each renderer input is an explicit typed
+published path. A stage cannot be rendered as an authoritative cut.
+After a restart with the same published state and view selection the
+frame bytes are identical; a frame from the older frontier is refused
+when verified against the later one. Neither the frame nor the equality
+test authenticates history, or qualifies browser parity or power loss.
+See [the native kit procedure](native-historical-navigation-kit.md).

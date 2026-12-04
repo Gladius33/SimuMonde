@@ -34,8 +34,8 @@ def fixture():
     return doc
 
 
-def project(path, *args, trusted=None):
-    return invoke(sys.executable, SCRIPT, path, "--known-layout", "v0.4.126-base",
+def project(path, *args, trusted=None, layout="v0.4.126-base"):
+    return invoke(sys.executable, SCRIPT, path, "--known-layout", layout,
                   "--source-sha256", trusted or pin(path), *args)
 
 
@@ -189,3 +189,81 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertIn(b"receipt\tapplied\t10\t1\n", advanced.stdout)
             self.assertEqual(paired.read_bytes(), control.read_bytes())
             self.assertEqual(originals, {path: path.read_bytes() for path in originals})
+
+    def test_east_navigation_preserves_separate_closed_and_waiting_geometry(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "east.json", folder / "east.bin"
+            doc = fixture()
+            doc["extraMarketAccounts"] = [{"id": "market-east", "cash": 100}]
+            doc["capacityOverrides"] = [["market", 0], ["market-east", 1]]
+            doc["admissionWaiting"] = [["market-east", [[2, 28800]]]]
+            original = json.dumps(doc).encode()
+            source.write_bytes(original)
+            self.assertEqual(project(source).returncode, 2)
+            result = project(source, "--publish", native, "--native-bin", self.binary(),
+                             "--native-sha256", pin(self.binary()), layout="v0.4.126-east")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"scope\tlegacy-east-navigation-cut\n", result.stdout)
+            self.assertIn(b"limit\tmarket\t0\nlimit\tmarket-east\t1\nwait\tmarket-east\t2\t28800\t28800\n",
+                          result.stdout)
+            before = native.read_bytes()
+            self.assertEqual(invoke(self.binary(), "status", native).stdout, result.stdout)
+            self.assertEqual(native.read_bytes(), before)
+            # Fields belonging to an omitted domain are not re-emitted.
+            doc["extraMarketAccounts"][0]["cash"] = 200
+            source.write_text(json.dumps(doc))
+            other = folder / "same-geometry.bin"
+            second = project(source, "--publish", other, "--native-bin", self.binary(),
+                             "--native-sha256", pin(self.binary()), layout="v0.4.126-east")
+            self.assertEqual(second.returncode, 0, second.stderr)
+            self.assertEqual(second.stdout, result.stdout)
+            self.assertEqual(other.read_bytes(), before)
+            doc["extraMarketAccounts"] = []
+            source.write_text(json.dumps(doc))
+            self.assertEqual(project(source, layout="v0.4.126-east").returncode, 2)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_actual_east_layout_is_migrated_without_any_economic_state(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
+                const world = new World(3,73);
+                assert.ok(world.activateEastMarket(20));
+                const limit = world.occupancyPlaces().find(v=>v.id==='market-east');
+                const inside = [limit.x+1,limit.y+1], outside = [limit.x-1,limit.y+1];
+                assert.deepEqual(inside,[1801,781]);
+                [world.x[0],world.y[0]]=inside;
+                [world.x[1],world.y[1]]=outside;
+                world.setRoadClosed(0,1,true);
+                world._setDestination(1,...inside);
+                world.setBuildingCapacity('market-east',1);
+                const o=world._occupancy=new Occupancy(world.occupancyPlaces());
+                o.moved(...outside,...inside);
+                assert.equal(o.admit(1,...outside,...inside,world.time),false);
+                const snapshot=world.serialize();
+                assert.deepEqual(World.deserialize(snapshot).serialize().admissionWaiting,
+                                 [['market-east',[[1,28800]]]]);
+                await writeFile('east.json',JSON.stringify(snapshot));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            source, native = ref / "east.json", folder / "native-east.bin"
+            bytes_before = source.read_bytes()
+            record = project(source, "--publish", native, "--native-bin", self.binary(),
+                             "--native-sha256", pin(self.binary()), layout="v0.4.126-east")
+            self.assertEqual(record.returncode, 0, record.stderr)
+            self.assertIn(b"limit\tmarket-east\t1\nwait\tmarket-east\t1\t28800\t28800\n", record.stdout)
+            self.assertIn(b"closed\t0\t1\n", record.stdout)
+            self.assertEqual(invoke(self.binary(), "status", native).stdout, record.stdout)
+            initial = native.read_bytes()
+            backup = folder / "east-backup.bin"
+            self.assertEqual(invoke(self.binary(), "backup", native, backup).returncode, 0)
+            self.assertEqual(backup.read_bytes(), initial)
+            self.assertEqual(native.read_bytes(), initial)
+            self.assertEqual(source.read_bytes(), bytes_before)

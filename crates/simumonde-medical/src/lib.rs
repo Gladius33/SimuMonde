@@ -58,3 +58,6 @@ pub mod passive_checkpoint;
 
 /// No-overwrite file publication for a passive checkpoint.
 pub mod checkpoint_file;
+
+/// Save and resume the documented synthetic passive scenario.
+pub mod scenario_restart;

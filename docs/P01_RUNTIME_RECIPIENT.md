@@ -231,3 +231,13 @@ L’en-tête et toutes les phases déjà réalisées doivent avoir exactement
 les mêmes octets. L’état sauvegardé est vérifié puis le nouveau suffixe
 est évalué sans réécrire le checkpoint. Cette commande ne recommande
 ni traitement ni réglage d’un dispositif.
+
+`simumonde-medical reciprocal-wall-refined-run 16 0.02 0.8 0.02 < program.tsv`
+compare, pour chaque phase, deux grilles exactes puis publie seulement
+le résultat de la grille fine quand les écarts terminaux respectent
+les tolérances (air en L, stock A en mL, paroi en cmH₂O). Le premier
+argument borne les essais sur la grille grossière ; la subdivision
+doit tenir exactement dans la durée entière en ms. La trace distingue
+les grandeurs de fin de phase et les flux intégrés sur toute la phase.
+Une phase refusée annule la trace entière. L’accord de deux grilles
+n’est ni une borne mathématique générale, ni une précision clinique.

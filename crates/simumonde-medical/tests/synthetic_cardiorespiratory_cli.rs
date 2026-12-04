@@ -804,3 +804,62 @@ fn the_branch_operator_changes_only_an_unfinished_authored_suffix() {
     assert_eq!(fs::read(&file).unwrap(), before);
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn the_refined_operator_commits_only_agreement_at_exact_phase_boundaries() {
+    use std::{io::Write, process::Stdio};
+    let program = concat!(
+        "p01-reciprocal-program-v1\n",
+        "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n",
+        "1024\t0\t0\t0\t0\n512\t1\t0\t0\t2\n"
+    );
+    let run = |options: [&str; 4]| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("reciprocal-wall-refined-run")
+            .args(options)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(program.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let got = run(["16", "0.02", "0.8", "0.02"]);
+    assert!(
+        got.status.success(),
+        "{}",
+        String::from_utf8_lossy(&got.stderr)
+    );
+    let out = String::from_utf8(got.stdout).unwrap();
+    let rows = out.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 8);
+    assert_eq!(rows[1], "model=authored-refined-reciprocal-wall");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let columns = rows[6..]
+        .iter()
+        .map(|r| {
+            r.split('\t')
+                .map(|s| s.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(&columns[0][..3], &[0.0, 1024.0, 2.0]);
+    assert_eq!(&columns[1][..2], &[1024.0, 1536.0]);
+    assert!(columns[1][2] > 2.0);
+    assert!((columns[1][12] - 1.024).abs() <= 1e-12);
+    assert!((columns[0][5] - columns[1][5] - columns[1][13]).abs() <= 1e-12);
+    for v in columns {
+        assert_eq!(v.len(), 14);
+        assert!(v[7] <= 0.02 && v[8] <= 0.02 && v[9] <= 0.8 && v[10] <= 0.02);
+        assert!((v[11] - v[12] - v[13]).abs() <= 1e-12);
+    }
+    let got = run(["1", "1e-12", "1e-12", "1e-12"]);
+    assert!(!got.status.success() && got.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&got.stderr).contains("Exhausted"));
+}

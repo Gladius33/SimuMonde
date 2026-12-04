@@ -76,6 +76,8 @@ pub mod authored_reciprocal_checkpoint;
 pub mod authored_reciprocal_prefix;
 /// Bounded input for reciprocal mechanical trials.
 pub mod authored_reciprocal_program;
+/// Bounded deterministic refinement of complete authored reciprocal programs.
+pub mod authored_reciprocal_refined;
 /// Save and resume an exactly verified authored prefix.
 pub mod authored_reciprocal_restart;
 /// Atomic execution of a complete reciprocal trial.
@@ -122,6 +124,8 @@ pub mod pressure_driven_liquid;
 pub mod reciprocal_benchmark_compare;
 /// Bounded versioned criteria for a fictional engineering benchmark.
 pub mod reciprocal_benchmark_reference;
+/// Compare two exact grids for a reciprocal held phase.
+pub mod reciprocal_phase_refinement;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

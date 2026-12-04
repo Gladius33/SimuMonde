@@ -219,6 +219,12 @@ fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String
             first.native.ok_or(DISABLED)?,
             second.native.ok_or(DISABLED)?,
         ];
+        // If either configured native adapter is absent or mismatched, do
+        // not simulate through the other. The execution path rechecks identity
+        // as part of its own run and never fakes a missing result.
+        for (configured, path) in configs.into_iter().zip(paths) {
+            configured.plan.inspect(path).map_err(response_problem)?;
+        }
         let mut body = String::from("simumonde-independent-local-http-v1\t2\tnot-combined\n");
         for (configured, path) in configs.into_iter().zip(paths) {
             let output = configured

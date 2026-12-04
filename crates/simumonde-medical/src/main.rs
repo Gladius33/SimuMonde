@@ -2,12 +2,74 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture>\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture>\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some(
+            kind @ ("reciprocal-gated-run" | "reciprocal-gated-save" | "reciprocal-gated-resume"),
+        ) => {
+            use simumonde_medical::reciprocal_volume_gate::ReciprocalVolumeGate;
+            let number = |value: Option<std::ffi::OsString>| -> Option<f64> {
+                value.as_deref()?.to_str()?.parse().ok()
+            };
+            let (Some(lower), Some(upper), Some(correction)) = (
+                number(args.next()),
+                number(args.next()),
+                number(args.next()),
+            ) else {
+                return usage_error();
+            };
+            let gate = match ReciprocalVolumeGate::new(lower, upper, correction) {
+                Ok(value) => value,
+                Err(error) => {
+                    eprintln!("invalid fictional reciprocal gate: {error:?}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let count = if kind == "reciprocal-gated-save" {
+                let Some(count) = args
+                    .next()
+                    .as_deref()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .and_then(|s| {
+                        let n = s.parse::<usize>().ok()?;
+                        (n > 0 && n.to_string() == s).then_some(n)
+                    })
+                else {
+                    return usage_error();
+                };
+                Some(count)
+            } else {
+                None
+            };
+            let path = if kind == "reciprocal-gated-run" {
+                None
+            } else {
+                let Some(value) = args.next().filter(|value| !value.is_empty()) else {
+                    return usage_error();
+                };
+                Some(value)
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let source = match read_authored_program() {
+                Ok(value) => value,
+                Err(code) => return code,
+            };
+            let op = match (path.as_deref(), count) {
+                (Some(path), Some(steps)) => RegulatedOperation::Save {
+                    steps,
+                    path: Path::new(path),
+                },
+                (Some(path), None) => RegulatedOperation::Resume(Path::new(path)),
+                (None, _) => RegulatedOperation::Run,
+            };
+            return emit_regulated_reciprocal(&source, gate, op);
+        }
         Some("reciprocal-wall-refined-run") => {
             use simumonde_medical::chest_wall_phase_refinement::RefinementTolerance;
             let number = |value: Option<std::ffi::OsString>| -> Option<f64> {
@@ -899,6 +961,91 @@ fn emit_authored_shared_pressure(source: &[u8]) -> ExitCode {
             o.liquid.entered_ml,
             o.liquid.exited_ml,
             o.liquid_balance_error_ml,
+        )
+        .expect("writing to a String is infallible");
+    }
+    emit(&record)
+}
+
+enum RegulatedOperation<'a> {
+    Run,
+    Save { steps: usize, path: &'a Path },
+    Resume(&'a Path),
+}
+
+fn emit_regulated_reciprocal(
+    source: &[u8],
+    gate: simumonde_medical::reciprocal_volume_gate::ReciprocalVolumeGate,
+    mode: RegulatedOperation<'_>,
+) -> ExitCode {
+    use simumonde_medical::{
+        authored_reciprocal_program::AuthoredReciprocalProgram,
+        authored_reciprocal_regulated::run_regulated_reciprocal,
+        authored_reciprocal_regulated_restart::{
+            resume_regulated_reciprocal, save_regulated_reciprocal,
+        },
+        reciprocal_volume_gate::GateState,
+    };
+    use std::fmt::Write as _;
+    let mut system = match new_cli_reciprocal_model() {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to initialize fictional regulated reciprocal wall: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let result = match mode {
+        RegulatedOperation::Run => AuthoredReciprocalProgram::parse(source)
+            .map_err(|error| format!("{error:?}"))
+            .and_then(|program| {
+                let mut initial_gate = GateState::Idle;
+                run_regulated_reciprocal(&mut system, &mut initial_gate, gate, &program)
+                    .map_err(|error| format!("{error:?}"))
+            }),
+        RegulatedOperation::Save { steps, path } => {
+            save_regulated_reciprocal(system, gate, source, steps, path)
+                .map_err(|error| format!("{error:?}"))
+        }
+        RegulatedOperation::Resume(path) => resume_regulated_reciprocal(system, gate, source, path)
+            .map_err(|error| format!("{error:?}")),
+    };
+    let trace = match result {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to execute fictional regulated reciprocal program: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut record = String::from(concat!(
+        "schema=1\nmodel=authored-regulated-reciprocal-wall\n",
+        "intended_use=fictional-simulation\nclinical_use=unsupported\n",
+        "start_ms\tend_ms\tobserved_air_l\tgate_before\tgate_after\tauthored_airway_cmh2o\t",
+        "applied_airway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\tend_air_l\ta_ml\tb_ml\n"
+    ));
+    let gate_name = |state| match state {
+        GateState::Idle => "idle",
+        GateState::Engaged => "engaged",
+    };
+    for row in trace {
+        let o = row.observation;
+        let l = o.liquid.state;
+        let [a, b] = o.air.volumes_l;
+        writeln!(
+            record,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            row.start_ms,
+            row.end_ms,
+            row.observed_total_air_l,
+            gate_name(row.gate_before),
+            gate_name(row.gate_after),
+            row.authored.held.airway.get(),
+            row.applied_airway.get(),
+            row.authored.held.muscle.get(),
+            row.authored.held.external_b.pascals(),
+            row.authored.return_ml_per_s,
+            a + b,
+            l.a_ml,
+            l.b_ml,
         )
         .expect("writing to a String is infallible");
     }

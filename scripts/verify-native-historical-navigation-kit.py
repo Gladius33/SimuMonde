@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Check an extracted native navigation kit without the source tree on PATH."""
+import argparse
+import json
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+
+
+def wire(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+
+
+def synthetic(reader):
+    names = reader["CLASSIC_COLUMNS"] | reader["SOCIAL_COLUMNS"] | reader["ROUTE_COLUMNS"]
+    columns = {key: [0] * (36 if key == "routeNodes" else 3) for key in sorted(names)}
+    columns.update(x=[832, 827, 825], y=[853, 853, 852], goalX=[832, 832, 832], goalY=[853, 853, 852],
+                   agentIds=[1, 2, 3], state=[0, 1, 1], lastUpdate=[28800, 28800, 28800])
+    core = dict.fromkeys(("treasury", "food", "medicine", "production", "treated", "farmYield"), 0)
+    return (core | {"v": 3, "capacity": 3, "time": 28801, "tickCount": 3,
+                    "seed": 73, "playerX": 831, "playerY": 851, "weather": "clair",
+                    "speed": 2, "paused": False, "arrays": columns,
+                    "capacityOverrides": [["market", 1]], "closedRoads": [], "admissionWaiting": []})
+
+
+def verify(native_bin, native_sha256, target, root):
+    tools = runpy.run_path(str(HERE / "package-native-historical-navigation.py"))
+    compare = runpy.run_path(str(HERE / "verify-native-legacy-service-migration-bundle.py"))
+    reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    package, require, digest, read_regular = (tools[key] for key in ("package", "require", "digest", "read_regular"))
+    one, two = root / "one", root / "two"
+    first = package(native_bin, native_sha256, target, one)
+    second = package(native_bin, native_sha256, target, two)
+    name = first["archive"]
+    sidecar = name + ".sha256"
+    maximum = tools["SHARED"]["MAX_ARCHIVE_BYTES"]
+    raw = read_regular(one / name, maximum)
+    manifest = f"{digest(raw)}  {name}\n".encode("ascii")
+    require(first == second and digest(raw) == first["sha256"]
+            and raw == read_regular(two / name, maximum)
+            and read_regular(one / sidecar, 192) == read_regular(two / sidecar, 192) == manifest,
+            "non-reproducible navigation kit")
+    try:
+        package(native_bin, native_sha256, target, one)
+    except FileExistsError:
+        pass
+    else:
+        raise ValueError("navigation kit overwrote an output")
+    require(raw == read_regular(one / name, maximum) and read_regular(one / sidecar, 192) == manifest,
+            "refused replacement changed the existing kit")
+    contents = compare["validate_archive"](raw, tools)
+    extracted = root / "extracted"
+    for relative, content in contents.items():
+        path = extracted / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as file:
+            file.write(content)
+        path.chmod(tools["LAYOUT"][relative][0])
+    binary = extracted / tools["BINARY"]
+    require(digest(read_regular(binary, tools["LAYOUT"][tools["BINARY"]][1])) == native_sha256,
+            "extracted executable did not match its pin")
+    work = root / "incoming"
+    work.mkdir()
+
+    def process(args, success=True, *, tool_path=""):
+        result = subprocess.run(args, cwd=work, env={"PATH": tool_path, "PYTHONDONTWRITEBYTECODE": "1"},
+                                capture_output=True, check=False, timeout=30)
+        if success:
+            require(result.returncode == 0 and not result.stderr, "extracted navigation command failed")
+        else:
+            require(result.returncode != 0 and not result.stdout, "invalid extracted navigation command succeeded")
+        return result.stdout
+
+    changed = {"closedRoads": [1], "admissionWaiting": [["market", [[2, 28800], [1, 28800.5, 28801]]]]}
+    historical = synthetic(reader)
+    bare, base = work / "bare.json", work / "base.json"
+    initial, recovered = wire(historical), wire(historical | changed)
+    bare.write_bytes(recovered)
+    base.write_bytes(initial)
+    previous = digest(initial)
+    delta = {"fields": changed, "arrays": {}}
+    entry = {"seq": 1, "prev": previous, "delta": delta,
+             "hash": digest(wire([1, previous, delta]))}
+    journal = work / "base.json.journal"
+    journal.write_bytes(wire(entry) + b"\n")
+    scripts = extracted / "scripts"
+    native, paired, backup = [work / label for label in ("native.bin", "paired.bin", "backup.bin")]
+    options = ["--known-layout", "v0.4.126-base", "--native-bin", binary, "--native-sha256", native_sha256]
+    def handoff(source, destination, *trust):
+        return [sys.executable, scripts / "migrate-pinned-legacy-navigation.py", source,
+                "--publish", destination, *options, *trust]
+
+    bare_command = handoff(bare, native, "--source-sha256", digest(recovered))
+    status = process(bare_command)
+    require(b"cut\tbase\t3\t73\t28801\t3\t0\t2\tclair\t831\t851\n" in status
+            and b"closed\t0\t1\nlimit\tmarket\t1\nwait\tmarket\t2\t28800\t28800\n" in status
+            and b"wait\tmarket\t1\t28800.5\t28801\n" in status,
+            "extracted source lost its clock, closure or admission order")
+    require(status == process([binary, "status", native]), "independent reopen changed the state")
+    initial_native = native.read_bytes()
+    process(bare_command, success=False)
+    require(native.read_bytes() == initial_native, "refused handoff changed the publication")
+
+    node = shutil.which("node")
+    require(node is not None, "Node is required for the frozen reference journal")
+    tools_dir = root / "node-only-path"
+    tools_dir.mkdir()
+    (tools_dir / "node").symlink_to(Path(node).resolve())
+    node_path = str(tools_dir)
+    observed = json.loads(process([sys.executable, scripts / "audit-legacy-capture.py", base,
+                                   "--legacy-journal", journal, "--expect-materialized", bare,
+                                   "--emit-audit-pins"], tool_path=node_path))
+    require(observed["expected_bytes_matched"], "frozen pair unexpectedly differs from reference")
+    pins = work / "trusted-cut.json"
+    pins.write_bytes(wire(observed["pins"]))
+    pair_command = handoff(base, paired, "--legacy-journal", journal, "--capture-pins", pins)
+    require(process(pair_command, tool_path=node_path) == status and paired.read_bytes() == initial_native,
+            "native frozen pair differs from the independent bare projection")
+    snapshots = {path: path.read_bytes() for path in (base, journal, bare, pins)}
+
+    for path in (native, paired):
+        applied = process([binary, "advance", path, "historical-cut-kit-001", "100"])
+        require(applied.startswith(b"receipt\tapplied\t4\t1\n"), "native advance did not commit exactly one step")
+        advanced = path.read_bytes()
+        replay = process([binary, "advance", path, "historical-cut-kit-001", "100"])
+        require(replay.startswith(b"receipt\treplayed\t4\t1\n") and path.read_bytes() == advanced,
+                "native replay changed published bytes")
+    advanced = native.read_bytes()
+    require(paired.read_bytes() == advanced, "continuation after the pair is not byte-exact")
+    process([binary, "backup", native, backup])
+    require(backup.read_bytes() == advanced, "verified backup changed bytes")
+    process([binary, "advance", backup, "historical-cut-kit-002", "100"])
+    require(backup.read_bytes() != advanced and native.read_bytes() == advanced,
+            "published backup is not an independent navigation owner")
+    require(all(path.read_bytes() == previous for path, previous in snapshots.items()), "a frozen source changed")
+    journal.write_bytes(b" " + snapshots[journal])
+    invalid = work / "refused.bin"
+    process(handoff(base, invalid, "--legacy-journal", journal, "--capture-pins", pins),
+            success=False, tool_path=node_path)
+    require(not invalid.exists(), "stale frozen journal evidence published a checkpoint")
+    return first | {"schema": "simumonde-historical-navigation-kit-proof-v1",
+                    "bare_path_empty": True, "pair_node_only_path": True, "binaries_match": True,
+                    "exact_pair_continuation": True, "receipt_and_backup_verified": True}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    helpers = runpy.run_path(str(HERE / "package-native-legacy-service-migration.py"))
+    helpers["add_arguments"](parser)
+    args = parser.parse_args()
+    try:
+        with tempfile.TemporaryDirectory(prefix="simumonde-navigation-kit-") as directory:
+            result = verify(args.native_bin, args.native_sha256, args.target, Path(directory))
+    except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError):
+        parser.exit(2, "historical navigation kit verification failed\n")
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

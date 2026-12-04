@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read a pinned frozen v3 save and extract one explicitly selected neutral venue."""
+"""Read a pinned frozen v3 save or capture and extract one explicitly selected neutral venue."""
 
 import argparse
 import json
@@ -66,14 +66,31 @@ def selected_rows(document, field, place):
 
 def export(source, expected_sha256, *, layout, place):
     """Emit canonical ASCII for one declared historical geometry, not a World save."""
-    if layout != LAYOUT or place not in VENUES:
-        raise ValueError("unsupported layout or venue")
     tools = runpy.run_path(str(READER))
     if not tools["digest"](expected_sha256):
         raise ValueError("expected trusted bare checkpoint SHA-256")
     raw, _ = tools["captured_native_source"](
         source, None, None, None, base_pin=expected_sha256,
     )
+    return project(raw, tools, layout=layout, place=place)
+
+
+def export_capture(source, journal, capture_pins, *, layout, place,
+                   compaction=None, predecessor=None):
+    if journal is None or capture_pins is None:
+        raise ValueError("the verified frozen pair requires its exact sibling and trusted pins")
+    if predecessor is not None and compaction is None:
+        raise ValueError("the retained predecessor requires explicit compaction evidence")
+    tools = runpy.run_path(str(READER))
+    raw, _ = tools["captured_native_source"](
+        source, journal, compaction, predecessor, capture_pins=capture_pins,
+    )
+    return project(raw, tools, layout=layout, place=place)
+
+
+def project(raw, tools, *, layout, place):
+    if layout != LAYOUT or place not in VENUES:
+        raise ValueError("unsupported layout or venue")
     document = json.loads(raw.decode("utf-8"), parse_int=json_integer,
                           object_pairs_hook=tools["unique_object"],
                           parse_constant=tools["nonstandard_constant"])
@@ -131,13 +148,29 @@ def export(source, expected_sha256, *, layout, place):
 def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--require-base-sha256", required=True, metavar="TRUSTED_SHA256")
+    trust = parser.add_mutually_exclusive_group(required=True)
+    trust.add_argument("--require-base-sha256", metavar="TRUSTED_SHA256")
+    trust.add_argument("--require-capture-pins", type=Path, metavar="TRUSTED_PINS")
+    parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal")
+    parser.add_argument("--legacy-compaction-intent", type=Path, metavar="BASE.compact")
+    parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE")
     parser.add_argument("--known-layout", choices=(LAYOUT,), required=True)
     parser.add_argument("--place", choices=VENUES, required=True)
     args = parser.parse_args()
     try:
-        projection = export(args.source, args.require_base_sha256,
-                            layout=args.known_layout, place=args.place)
+        selection = dict(layout=args.known_layout, place=args.place)
+        if args.require_base_sha256 is not None:
+            if any(path is not None for path in (args.legacy_journal,
+                                                args.legacy_compaction_intent,
+                                                args.legacy_compaction_predecessor)):
+                raise ValueError("bare mode must not be mixed with capture evidence")
+            projection = export(args.source, args.require_base_sha256, **selection)
+        else:
+            projection = export_capture(
+                args.source, args.legacy_journal, args.require_capture_pins,
+                compaction=args.legacy_compaction_intent,
+                predecessor=args.legacy_compaction_predecessor, **selection,
+            )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
         print("neutral admission export refused: source or trusted pin did not verify for this scope",
               file=sys.stderr)

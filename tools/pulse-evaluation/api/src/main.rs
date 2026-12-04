@@ -1,6 +1,7 @@
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
+    comparison::ConditionedComparison,
     conditions::{
         BaselineRequest, BaselineTrace, ConditionKind, ConditionedProgram, InitialCondition,
         compare_starting_condition, run_condition_independently,
@@ -498,7 +499,7 @@ fn stream_error(error: RequestError) -> &'static str {
         RequestError::Read => "input-read",
         RequestError::Format(ScenarioError::TooLarge) => "input-too-large",
         RequestError::Format(_) => "invalid-document",
-        RequestError::Unsupported(_) => "unsupported-request",
+        RequestError::Unsupported(_) | RequestError::Comparison(_) => "unsupported-request",
     }
 }
 
@@ -543,20 +544,58 @@ fn stdio_request(args: &[String]) -> Result<(), &'static str> {
                 .map_err(|e| stream_error(RequestError::Format(e)))?;
             run_conditioned(biogears, binary, root, request).map_err(|_| "native-failure")
         }
+        ScenarioDocument::Comparison(s) => {
+            let [r, a] = s
+                .requests()
+                .map_err(|e| stream_error(RequestError::Format(e)))?;
+            let pair = ConditionedComparison::new(r, a, caps).map_err(|_| "unsupported-request")?;
+            let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+            let info = provider.inspect_native().map_err(|_| "native-failure")?;
+            let rows = pair.run(provider.as_ref()).map_err(|_| "native-failure")?;
+            println!(
+                "simumonde-comparison-v1\t{}\t{}\t{}\t{}\t{}\tobserved-prefix-exact",
+                info.provider,
+                info.version,
+                info.revision,
+                pair.boundary_ms(),
+                rows.len()
+            );
+            for row in rows {
+                let a = row.reference;
+                let b = row.alternate;
+                println!(
+                    "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    row.offset_ms,
+                    a.simulation_seconds,
+                    a.heart_rate_per_min,
+                    a.breaths_per_min,
+                    b.simulation_seconds,
+                    b.heart_rate_per_min,
+                    b.breaths_per_min
+                );
+            }
+            Ok(())
+        }
     }
 }
 
 fn main() -> Result<(), String> {
-    let a: Vec<_> = std::env::args().skip(1).take(55).collect();
-    if let [mode, args @ ..] = a.as_slice()
-        && mode == "request-stdin"
-    {
-        if let Err(code) = stdio_request(args) {
+    let mut raw = std::env::args_os().skip(1);
+    if raw.next().is_some_and(|mode| mode == "request-stdin") {
+        let args = raw
+            .take(5)
+            .map(std::ffi::OsString::into_string)
+            .collect::<Result<Vec<_>, _>>();
+        let result = args
+            .map_err(|_| "bad-invocation")
+            .and_then(|args| stdio_request(&args));
+        if let Err(code) = result {
             eprintln!("simumonde-request-error-v1\t{code}");
             std::process::exit(2);
         }
         return Ok(());
     }
+    let a: Vec<_> = std::env::args().skip(1).take(55).collect();
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {

@@ -3,8 +3,10 @@ use std::io::Read;
 
 use crate::{
     ProviderCapabilities, SimulationError,
+    comparison::{ComparisonError, ConditionedComparison},
     scenario::{
-        ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
+        ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario,
+        ScenarioError,
     },
     validate,
 };
@@ -13,6 +15,7 @@ pub enum ScenarioDocument<'a> {
     Basic(Scenario<'a>),
     StartingCondition(ConditionScenario),
     ConditionedProgram(ConditionedScenario<'a>),
+    Comparison(ComparisonScenario<'a>),
 }
 
 #[derive(Debug)]
@@ -20,6 +23,7 @@ pub enum RequestError {
     Read,
     Format(ScenarioError),
     Unsupported(SimulationError),
+    Comparison(ComparisonError),
 }
 
 /// Read exactly one bounded document. The caller must close the stream before
@@ -50,6 +54,9 @@ impl<'a> ScenarioDocument<'a> {
             b"simumonde-synthetic-conditioned-program-v1" => {
                 ConditionedScenario::parse(bytes).map(Self::ConditionedProgram)
             }
+            b"simumonde-synthetic-conditioned-comparison-v1" => {
+                ComparisonScenario::parse(bytes).map(Self::Comparison)
+            }
             _ => Err(ScenarioError::BadSchema),
         }
     }
@@ -73,6 +80,11 @@ impl<'a> ScenarioDocument<'a> {
                     .validate(caps)
                     .map_err(RequestError::Unsupported)?;
                 "conditioned-program"
+            }
+            Self::Comparison(s) => {
+                let [r, a] = s.requests().map_err(RequestError::Format)?;
+                ConditionedComparison::new(r, a, caps).map_err(RequestError::Comparison)?;
+                "conditioned-comparison"
             }
         };
         Ok(kind)

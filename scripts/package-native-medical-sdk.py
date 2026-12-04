@@ -102,6 +102,7 @@ SOURCE_FILES = (
     "physical_demo.rs",
     "reciprocal_benchmark_compare.rs",
     "reciprocal_benchmark_reference.rs",
+    "reciprocal_inert_fixture.rs",
     "reciprocal_inert_trial.rs",
     "reciprocal_phase_refinement.rs",
     "reciprocal_regulated_fixture.rs",

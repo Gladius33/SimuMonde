@@ -157,10 +157,23 @@ impl Drop for Pipe {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct WarmInitialObservation {
+    pub condition: crate::conditions::InitialCondition,
+    pub modeled_hemoglobin_mass_g: f64,
+    pub modeled_hematocrit_fraction: f64,
+}
+
+struct Ready {
+    clock: f64,
+    initial: Option<WarmInitialObservation>,
+}
+
 pub struct WarmSession {
     pipe: Option<Pipe>,
     native_revision: String,
     starting_clock_seconds: f64,
+    initial_observation: Option<WarmInitialObservation>,
     elapsed_ms: u32,
     accepted_steps: usize,
     last_clock_seconds: f64,
@@ -170,25 +183,31 @@ impl WarmSession {
     pub(crate) fn open(
         command: &mut Command,
         info: &NativeProbeInfo,
+        condition: Option<crate::conditions::InitialCondition>,
         timeout: Duration,
     ) -> Result<Self, SimulationError> {
         let pipe = Pipe::open(command)?;
         let ready = pipe
             .record(timeout)?
             .ok_or(SimulationError::InvalidProviderOutput)?;
-        let start = ready_clock(&ready, info)?;
+        let start = ready_clock(&ready, info, condition)?;
         Ok(Self {
             pipe: Some(pipe),
             native_revision: info.revision.clone(),
-            starting_clock_seconds: start,
+            starting_clock_seconds: start.clock,
+            initial_observation: start.initial,
             elapsed_ms: 0,
             accepted_steps: 0,
-            last_clock_seconds: start,
+            last_clock_seconds: start.clock,
         })
     }
 
     pub fn starting_clock_seconds(&self) -> f64 {
         self.starting_clock_seconds
+    }
+
+    pub fn initial_observation(&self) -> Option<WarmInitialObservation> {
+        self.initial_observation
     }
 
     pub fn native_revision(&self) -> &str {
@@ -250,29 +269,80 @@ impl WarmSession {
     }
 }
 
-fn ready_clock(raw: &str, info: &NativeProbeInfo) -> Result<f64, SimulationError> {
-    use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
-    let raw = raw.strip_suffix('\n').ok_or(InvalidProviderOutput)?;
+fn ready_clock(
+    raw: &str,
+    info: &NativeProbeInfo,
+    condition: Option<crate::conditions::InitialCondition>,
+) -> Result<Ready, SimulationError> {
+    use SimulationError::{InvalidProviderOutput as Invalid, UnexpectedProvider};
+    let raw = raw.strip_suffix('\n').ok_or(Invalid)?;
     let fields = raw
         .strip_suffix('\r')
         .unwrap_or(raw)
         .split('\t')
         .collect::<Vec<_>>();
-    let ["simumonde-native-warm-session-v1", version, revision, clock] = fields.as_slice() else {
-        return Err(InvalidProviderOutput);
+    let finite = |value: &str| {
+        value
+            .parse::<f64>()
+            .ok()
+            .filter(|n| n.is_finite())
+            .ok_or(Invalid)
+    };
+    let (version, revision, clock, initial) = match (fields.as_slice(), condition) {
+        (["simumonde-native-warm-session-v1", version, revision, clock], None) => {
+            (*version, *revision, *clock, None)
+        }
+        (
+            [
+                "simumonde-native-conditioned-warm-session-v1",
+                version,
+                revision,
+                clock,
+                id,
+                parameter,
+                mass,
+                fraction,
+            ],
+            Some(condition),
+        ) => {
+            if *id != condition.kind.id()
+                || finite(parameter)?.to_bits() != condition.model_parameter.to_bits()
+            {
+                return Err(Invalid);
+            }
+            let modeled_hemoglobin_mass_g = finite(mass)?;
+            let modeled_hematocrit_fraction = finite(fraction)?;
+            if modeled_hemoglobin_mass_g <= 0.0
+                || !(0.0..=1.0).contains(&modeled_hematocrit_fraction)
+                || modeled_hematocrit_fraction == 0.0
+            {
+                return Err(Invalid);
+            }
+            (
+                *version,
+                *revision,
+                *clock,
+                Some(WarmInitialObservation {
+                    condition,
+                    modeled_hemoglobin_mass_g,
+                    modeled_hematocrit_fraction,
+                }),
+            )
+        }
+        _ => return Err(Invalid),
     };
     if info.provider != "pulse-4.4.0"
-        || info.version != *version
-        || info.revision != *revision
+        || info.version != version
+        || info.revision != revision
         || !NativeAdapter::Pulse.accepts_revision(revision)
     {
         return Err(UnexpectedProvider);
     }
-    clock
-        .parse::<f64>()
-        .ok()
-        .filter(|n| n.is_finite() && *n >= 0.0)
-        .ok_or(InvalidProviderOutput)
+    let clock = finite(clock)?;
+    if clock < 0.0 {
+        return Err(Invalid);
+    }
+    Ok(Ready { clock, initial })
 }
 
 #[cfg(test)]
@@ -288,13 +358,29 @@ mod tests {
             checked_local_layout: "data-layout-checked",
         };
         let good = "simumonde-native-warm-session-v1\t4.4.0\t5e29e5b\t5\n";
-        assert_eq!(ready_clock(good, &info).unwrap(), 5.0);
+        assert_eq!(ready_clock(good, &info, None).unwrap().clock, 5.0);
         for bad in [
             good.replace("5e29e5b", "5e29e5b1"),
             good.replace("\t5\n", "\tNaN\n"),
             good.trim().into(),
         ] {
-            assert!(ready_clock(&bad, &info).is_err());
+            assert!(ready_clock(&bad, &info, None).is_err());
+        }
+        use crate::conditions::{ConditionKind, InitialCondition};
+        let condition = InitialCondition {
+            kind: ConditionKind::ChronicAnemia,
+            model_parameter: 0.15,
+        };
+        let row = "simumonde-native-conditioned-warm-session-v1\t4.4.0\t5e29e5b\t5\tchronic-anemia\t0.15\t700\t0.4\n";
+        let ready = ready_clock(row, &info, Some(condition)).unwrap();
+        assert_eq!(ready.initial.unwrap().modeled_hematocrit_fraction, 0.4);
+        assert!(ready_clock(row, &info, None).is_err());
+        assert!(ready_clock(good, &info, Some(condition)).is_err());
+        for malformed in [
+            row.replace("\t0.15\t", "\t0.14\t"),
+            row.replace("\t0.4\n", "\t1.4\n"),
+        ] {
+            assert!(ready_clock(&malformed, &info, Some(condition)).is_err());
         }
     }
 }

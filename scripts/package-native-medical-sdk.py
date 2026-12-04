@@ -58,6 +58,7 @@ SOURCE_FILES = (
     "main.rs",
     "model_capabilities.rs",
     "named_exchange_fixture.rs",
+    "named_exchange_restart.rs",
     "named_exchange_timeline.rs",
     "passive_bench.rs",
     "passive_checkpoint.rs",

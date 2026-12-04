@@ -266,6 +266,18 @@ jobs:
                   assert (row[5], row[6], row[8]) == tracer
                   assert all(abs(float(v) - n) <= 1e-12
                              for v, n in zip(row[2:5], amounts, strict=True))
+              assert "named-inert-exchange-restart" in capabilities["features"].split(",")
+              named_full = without_tools(executable, "named-exchange-run").splitlines()
+              assert len(named_full) == 8 and named_full[3] == "clinical_use=unsupported"
+              for split in (1, 2):
+                  saved = pathlib.Path(temp, f"named checkpoint {split}.bin")
+                  named_prefix = without_tools(executable, "named-exchange-save", str(split), saved).splitlines()
+                  before = saved.read_bytes()
+                  named_suffix = without_tools(executable, "named-exchange-resume", saved).splitlines()
+                  assert named_prefix[:5] == named_full[:5] == named_suffix[:5]
+                  assert len(named_prefix) == 5 + split and len(named_suffix) == 8 - split
+                  assert named_full[5:] == named_prefix[5:] + named_suffix[5:]
+                  assert saved.read_bytes() == before
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -276,6 +288,7 @@ jobs:
                   "passive_three_store": transport,
                   "closed_liquid_loop": loop_trace,
                   "named_inert_exchange": joined,
+                  "named_inert_exchange_restart_rows": named_full[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

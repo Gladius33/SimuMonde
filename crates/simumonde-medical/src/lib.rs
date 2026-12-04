@@ -45,6 +45,8 @@ pub mod loop_exchange_assembly;
 pub mod loop_exchange_checkpoint;
 /// Paired reproducible execution of the fictional exchange assembly.
 pub mod named_exchange_fixture;
+/// Actual no-clobber file pause and restart of the bounded named fixture.
+pub mod named_exchange_restart;
 /// Deterministic bounded scenario for the named fictional assembly.
 pub mod named_exchange_timeline;
 

@@ -1,3 +1,4 @@
+#include "../native/observations.h"
 // Optional BioGears compatibility probe. Only fictional control/exercise inputs.
 #include <biogears/engine/BioGearsPhysiologyEngine.h>
 #include <biogears/cdm/patient/SEPatient.h>
@@ -9,6 +10,8 @@
 #include <biogears/cdm/system/physiology/SERespiratorySystem.h>
 #include <biogears/cdm/utils/Logger.h>
 #include <biogears/version.h>
+#include <biogears/cdm/properties/SEScalarPressure.h>
+#include <biogears/cdm/properties/SEScalarVolume.h>
 #include <array>
 #include <cmath>
 #include <iomanip>
@@ -40,15 +43,35 @@ std::array<double,3> observe(PhysiologyEngine& e) {
     return v;
 }
 
+simumonde_signals::Snapshot selected_observations(PhysiologyEngine& engine,
+                    const std::vector<simumonde_signals::Field>& selection) {
+    const auto* cv = engine.GetCardiovascularSystem();
+    const auto* resp = engine.GetRespiratorySystem();
+    if (!cv || !resp) throw std::runtime_error("selected system unavailable");
+    using Id = simumonde_signals::Id;
+    return simumonde_signals::capture(engine.GetSimulationTime(TimeUnit::s), selection, [&](Id id) {
+      switch (id) {
+        case Id::Heart: return cv->GetHeartRate(FrequencyUnit::Per_min);
+        case Id::Breath: return resp->GetRespirationRate(FrequencyUnit::Per_min);
+        case Id::MeanPressure: return cv->GetMeanArterialPressure(PressureUnit::mmHg);
+        case Id::Tidal: return resp->GetTidalVolume(VolumeUnit::mL);
+      }
+      throw std::invalid_argument("invalid observation identifier");
+    });
+}
+
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
         if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
             std::cout << "simumonde-native-probe-v1\tbiogears-8.2.0\t"
-                      << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun\n";
+                      << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe\n";
             return 0;
         }
-        if (argc != 8) return 2;
+        const bool measuring = argc >= 2 && std::string_view(argv[1]) == "--observe";
+        if (measuring) { --argc; ++argv; }
+        if (measuring ? (argc < 9 || argc > 12) : argc != 8) return 2;
+        const auto selection = measuring ? simumonde_signals::parse(8,argc,argv) : std::vector<simumonde_signals::Field>{};
         const std::string sex(argv[1]), action(argv[5]);
         if (sex != "male" && sex != "female") return 2;
         if (action != "none" && action != "exercise") return 2;
@@ -68,6 +91,7 @@ int main(int argc, char** argv) {
         patient.GetWeight().SetValue(weight,MassUnit::kg);
         if (!e->InitializeEngine(patient)) return 4;
         const auto before=observe(*e);
+        const auto selected_before = measuring ? selected_observations(*e,selection) : simumonde_signals::Snapshot{};
         if (action=="exercise") {
             SEExercise::SEGeneric g;
             g.Intensity.SetValue(intensity);
@@ -75,6 +99,11 @@ int main(int argc, char** argv) {
             if (!e->ProcessAction(event)) return 5;
         }
         if (!e->AdvanceModelTime(seconds,TimeUnit::s)) return 6;
+        if (measuring) {
+            const auto selected_after = selected_observations(*e,selection);
+            return simumonde_signals::emit("biogears-8.2.0",biogears::version_string(),biogears::rev_hash(),
+                                          selection,selected_before,selected_after,seconds) ? 0 : 7;
+        }
         const auto after=observe(*e);
         if (after[0]<=before[0]) return 7;
         std::cout << std::setprecision(17) << "biogears-candidate-v1\t" << biogears::version_string() << '\t' << biogears::rev_hash();

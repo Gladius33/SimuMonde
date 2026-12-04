@@ -174,3 +174,19 @@ simumonde-pulse-api-probe program "$PULSE_PROFILE_PROBE" "$PULSE_DATA_ROOT" fema
 natif et Rust, puis vérifie que le démarrage et le retrait ont lieu au
 bon pas, par opposition à une exécution sans action et à une action
 maintenue. Les résultats restent strictement techniques.
+
+### Vérifier le branchement local avant simulation
+
+`probe-info BINAIRE_NATIF DOSSIER_LOCAL` demande la version liée et
+les opérations du protocole à l’adaptateur configuré, sans créer de
+sujet ni fournir de données de profil. Pour BioGears utiliser le
+préfixe `biogears` et un dossier de travail à la place du dossier
+de données. Un binaire du mauvais fournisseur est refusé. Ce
+contrôle porte sur ce que rapporte le binaire et sur la disposition
+locale, pas sur sa signature, le hachage du jeu de données ou une
+validation médicale. Les binaires restent sous la responsabilité de
+l’opérateur.
+
+`verify-local-provider.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+vérifie les deux branchements et le refus des deux inversions, avec
+les bibliothèques externes résolues par l’installation locale.

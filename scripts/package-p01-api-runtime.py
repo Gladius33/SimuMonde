@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import stat
 import subprocess
 import sys
 import tarfile
@@ -145,6 +146,34 @@ def build(repo, revision, rustc, cargo):
     return manifest, FORMAT.canonical_archive(files, PROGRAM)
 
 
+def destination_path(directory):
+    require(stat.S_ISDIR(directory.lstat().st_mode),
+            "output directory must be pre-existing, real and caller-controlled")
+    path = directory / PACKAGE
+    # lstat rejects an existing path even if it is a dangling symlink.
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return path
+    raise FileExistsError("candidate archive already exists; choose a fresh directory")
+
+
+def write_archive_new(destination, raw):
+    # The named destination only becomes visible once a complete file exists.
+    # Final hard-link creation is no-clobber even if another producer races us.
+    # No guarantee of directory durability after physical power loss is made.
+    with tempfile.NamedTemporaryFile(dir=destination.parent,
+                                     prefix=".simumonde-api-", delete=False) as draft:
+        path = Path(draft.name)
+        try:
+            draft.write(raw)
+            draft.flush()
+            os.fsync(draft.fileno())
+            os.link(path, destination)
+        finally:
+            path.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
@@ -154,9 +183,9 @@ def main():
     parser.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     try:
+        destination = destination_path(args.output_dir)
         manifest, raw = build(args.repo, args.expect_revision, args.rustc, args.cargo)
-        with (args.output_dir / PACKAGE).open("xb") as sink:
-            sink.write(raw)
+        write_archive_new(destination, raw)
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"local API package refused: {error}\n")
     print(json.dumps(manifest | {"archive": PACKAGE, "archive_sha256": FORMAT.sha256(raw),

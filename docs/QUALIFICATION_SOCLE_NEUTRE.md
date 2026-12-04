@@ -127,6 +127,47 @@ une impossibilité d’inspection est un refus, non un résultat « intact ».
 Sur POSIX, le parcours de descripteurs sans suivi des liens et la vérification
 des permissions archivées restent inchangés.
 
+## Qualification de l’artefact neutre sur les trois systèmes, itération 688
+
+La [CI 47312549442](https://github.com/Gladius33/SimuMonde/actions/runs/47312549442)
+a réellement testé `58de141e3d1bc66d705817fa75d82441b766253f`. Le [commit fusionné](https://github.com/Gladius33/SimuMonde/commit/fcb0bc9bdbddd816427059547a9e4ffedf421f28)
+a exactement le même arbre `1d6f822c91cf4066d028736f129edbed3174545a`. Les preuves se rattachent aux
+commits qui ont effectivement construit les archives.
+
+| Cible | Empreinte de l’archive runtime | Constructions indépendantes à l’identique | Binaire installé |
+| --- | --- | ---: | --- |
+| GNU/Linux x86-64 | `92b43756d067da9d710e317ab9c2737bf0d8f7d95ec6dfd0eaf8456cda25cd77` | 2 | reprise et audit validés |
+| Windows MSVC x86-64 | `66a3b0aec5e651fe999ead8c443f02f7f37bef3565d445a6f72646c38a5db62c` | 2 | reprise et audit validés |
+| macOS ARM64 | `fa38bc2951be63d19aabb340ffd6b2235f65d7911065a820df966b673b9d84d2` | 2 | reprise et audit validés |
+
+L’archive SDK source de cette révision est la même sur les trois cibles :
+`32929a406586348c162447965257e7471cad93acfb068331b1589a315a82a298`. Le graphe du consommateur vérifié est
+`external-signal-demo → simumonde-core` ; le socle n’a aucune dépendance
+à un domaine, à l’économie ou à l’affichage. La reconstruction native
+repart des sources épinglées et utilise un répertoire neuf à chaque fois.
+Les archives d’une même cible coïncident bit à bit, pas les binaires
+entre cibles. Le scénario réellement installé est rouvert au tick 2,
+avec 25 ms de dette ; le renvoi du reçu n’écrit pas.
+
+Sur les trois cibles, le test d’arrêt avant publication protège le point
+précédemment engagé. L’audit d’installation vérifie les octets et refuse
+les chemins attendus remplacés par des liens, les fichiers partagés et les inventaires hors borne ;
+aucune suppression n’est exécutée. Sous Windows, les deux tests d’inventaire
+et de liens exécutent maintenant le mode natif au lieu d’être ignorés :
+le contrôle n’assimile pas les permissions Windows aux modes POSIX.
+
+**Critère M07-04 qualifié pour le paquet neutre testé**, sur les trois
+cibles nommées et sous les contraintes d’utilisation documentées :
+répertoire de confiance, pas d’écrivains concurrents, pas de prétention
+à la durabilité après panne. Aucune signature, attestation externe ni
+distribution de paquet. Cette preuve ne clôt ni les cas de parité du
+monde historique, ni les parcours navigateur historiques, ni la V1.
+
+Développement : 683–684 (audit Windows), 686–687 (reconstruction native
+et preuve de réception), avec 685 et 688 en vérifications seules.
+Les [instructions du candidat neutre](native-core-portable-candidate.md)
+permettent de répéter ce périmètre sur la cible disponible.
+
 ## Correspondance avec le registre M01–M07
 
 Source : [critères et états du registre](SUIVI_ITERATIONS.tsv),
@@ -141,7 +182,7 @@ Cette table classe les preuves ; elle ne change aucun état ni dénominateur.
 | M04 | Paie, fournitures, fiscalité, Centre/Est et autres états historiques (M04-01 à 04) sont hors du paquet testé ; aucune équivalence supposée. |
 | M05 | L'affectation, les besoins abstraits historiques, les relations et les services de population (M05-01 à 04) ne sont pas prouvés par les deux callbacks neutres. |
 | M06 | Preuves techniques de persistance atomique et paquet extrait (M06-01/03), et preuve bornée d'interruption pour une partie de M06-04. M06-02 exige l'autorité sur les états historiques dans le périmètre ; M06-04 comprend aussi le contrat de rendu. Aucun n'est clos par la seule preuve neutre. |
-| M07 | Le contrôle Linux contribue à M07-04, mais ne conclut pas la sécurité, l'installation ni les trois OS de tout le socle. Le registre exige encore ses preuves propres de parité 320 cas (M07-01), navigateur 24 parcours (M07-02) et mesure représentative (M07-03) ; le test neutre n'est aucune de ces preuves. |
+| M07 | M07-04 est qualifié pour le paquet neutre sur les trois cibles déclarées, avec les preuves et limites ci-dessus. Le registre exige encore ses preuves propres de parité 320 cas (M07-01), navigateur 24 parcours (M07-02) et mesure représentative (M07-03) ; le test neutre n'est aucune de ces preuves. |
 
 Pour déclarer un écart historique accepté, documenter d'abord la ligne et
 obtenir l'approbation explicite requise ; l'absence de navigateur ou de domaine

@@ -435,3 +435,35 @@ offset in milliseconds, then native time in seconds, heart rate and breathing
 rate per minute for the reference and alternate respectively. No hidden-state
 equality, disease trajectory, treatment effect, or clinical interpretation
 follows from this comparison. If a branch fails, neither trace is emitted.
+
+### Optional loopback HTTP test API
+
+`serve-local PROVIDER PORT MAX_CONNECTIONS [BINARY ROOT]` serves on IPv4
+loopback only. Use port `0` to let the OS choose, and set a finite connection
+budget between 1 and 32. Write a fresh, cryptographically generated 32-character
+lowercase hex token followed by LF to the process's stdin before reading its
+versioned address record. Keep the token out of command arguments and logs.
+Each request requires `Authorization: Bearer TOKEN` and the announced numeric
+`Host`, and the server exits on its connection budget or after an idle minute.
+
+- `GET /v1/synthetic/contract` returns the declared provider capabilities without
+  checking its installation or executing anything.
+- `POST /v1/synthetic/check` validates a versioned scenario against that declaration.
+- `POST /v1/synthetic/run` executes only when the operator supplied native
+  paths. A request never selects executable paths or changes providers.
+
+POST requires `Content-Type: application/vnd.simumonde.scenario+tsv` and an
+explicit byte length from 1 to 4096. Success returns the same TSV body as the
+equivalent process-interface call. The API does not expose every declared
+native operation. Errors return a versioned error record and no partial
+observations. The process handles one connection at a time, closes it after
+one response, rejects browser origins, and does not provide TLS or remote
+deployment. Do not proxy it, bind it outside its supported loopback interface,
+or submit real patient data.
+
+With the two native probes and Rust adapter built locally, qualify the actual
+loopback path via `python3 verify-local-http.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE`. Set the BioGears shared-library lookup path as for
+the existing native tests. This uses fresh local credentials and checks that
+both actual providers produce the same result over HTTP and stdin for the
+same fictional request.

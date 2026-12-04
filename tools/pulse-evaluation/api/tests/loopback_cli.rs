@@ -1,0 +1,142 @@
+use std::{
+    io::{BufRead, BufReader, Read, Write},
+    net::{SocketAddr, TcpStream},
+    process::{Child, Command, Stdio},
+    sync::mpsc,
+    thread,
+    time::{Duration, Instant},
+};
+
+const BASIC: &[u8] = b"simumonde-synthetic-scenario-v1\nprofile\tmale\t35\t1.78\t75\nrequest\texercise\t0.15\t2000\n";
+const CONTENT: &str = "application/vnd.simumonde.scenario+tsv";
+const TOKEN: &str = "a236b1f02f36b2106d049b556f7d3211";
+
+struct Server(Child);
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+fn visit(address: SocketAddr, head: &str, body: &[u8]) -> (u16, Vec<u8>) {
+    let dur = Duration::from_secs(5);
+    let mut conn = TcpStream::connect_timeout(&address, dur).unwrap();
+    conn.set_read_timeout(Some(dur)).unwrap();
+    conn.set_write_timeout(Some(dur)).unwrap();
+    conn.write_all(head.as_bytes()).unwrap();
+    conn.write_all(body).unwrap();
+    let mut result = Vec::new();
+    conn.read_to_end(&mut result).unwrap();
+    let i = result.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+    let header = std::str::from_utf8(&result[..i]).unwrap();
+    assert!(header.contains("\r\nConnection: close"));
+    assert!(header.contains("\r\nCache-Control: no-store"));
+    assert!(!header.contains("Access-Control-Allow-Origin"));
+    let status: u16 = header.split_whitespace().nth(1).unwrap().parse().unwrap();
+    let stated: usize = header
+        .lines()
+        .find_map(|r| r.strip_prefix("Content-Length: "))
+        .unwrap()
+        .parse()
+        .unwrap();
+    let output = result.split_off(i + 4);
+    assert_eq!(output.len(), stated);
+    assert!(!output.windows(TOKEN.len()).any(|w| w == TOKEN.as_bytes()));
+    (status, output)
+}
+
+#[test]
+fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
+    let mut server = Server(
+        Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .args(["serve-local", "pulse-4.4.0", "0", "7"])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    writeln!(server.0.stdin.take().unwrap(), "{TOKEN}").unwrap();
+    let mut out = BufReader::new(server.0.stdout.take().unwrap());
+    let (send, receive) = mpsc::channel();
+    thread::spawn(move || {
+        let mut line = String::new();
+        out.read_line(&mut line).unwrap();
+        let _ = send.send(line);
+    });
+    let started = receive.recv_timeout(Duration::from_secs(5)).unwrap();
+    let address: SocketAddr = started
+        .trim()
+        .strip_prefix("simumonde-local-http-v1\t")
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert!(address.ip().is_loopback() && address.is_ipv4());
+    let caps = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .args(["capabilities", "pulse-4.4.0"])
+        .output()
+        .unwrap();
+    assert!(caps.status.success());
+    let contract = format!(
+        "GET /v1/synthetic/contract HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+    );
+    assert_eq!(visit(address, &contract, b""), (200, caps.stdout));
+    let post = |path, n, extra: &str| {
+        format!(
+            "POST /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\nContent-Type: {CONTENT}\r\nContent-Length: {n}\r\n{extra}\r\n"
+        )
+    };
+    let auth = format!("Authorization: Bearer {TOKEN}\r\n");
+    let failing = |code: &str| format!("simumonde-request-error-v1\t{code}\n").into_bytes();
+    assert_eq!(
+        visit(address, &post("check", BASIC.len(), &auth), BASIC),
+        (
+            200,
+            b"simumonde-request-check-v1\tpulse-4.4.0\tbasic\tcontract-only\tnot-executed\n"
+                .to_vec()
+        )
+    );
+    assert_eq!(
+        visit(address, &post("check", BASIC.len(), ""), BASIC),
+        (403, failing("token-required"))
+    );
+    assert_eq!(
+        visit(address, &post("run", BASIC.len(), &auth), BASIC),
+        (503, failing("native-disabled"))
+    );
+    assert_eq!(
+        visit(address, &post("check", 4097, &auth), b""),
+        (413, failing("input-too-large"))
+    );
+    assert_eq!(
+        visit(
+            address,
+            &post("check", 1, &format!("{auth}Content-Length: 1\r\n")),
+            b" "
+        ),
+        (400, failing("bad-http-request"))
+    );
+    assert_eq!(
+        visit(
+            address,
+            &post(
+                "check",
+                1,
+                &format!("{auth}Origin: https://unrelated.invalid\r\n")
+            ),
+            b" "
+        ),
+        (400, failing("bad-http-request"))
+    );
+    let until = Instant::now() + Duration::from_secs(5);
+    loop {
+        if let Some(status) = server.0.try_wait().unwrap() {
+            assert!(status.success());
+            break;
+        }
+        assert!(Instant::now() < until);
+        thread::sleep(Duration::from_millis(10));
+    }
+}

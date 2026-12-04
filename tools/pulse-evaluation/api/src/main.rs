@@ -67,54 +67,67 @@ fn profile(sex: &str, age: &str, height: &str, weight: &str) -> Result<Synthetic
     })
 }
 
-fn describe(contract: &ProviderCapabilities) {
-    println!(
+fn describe(contract: &ProviderCapabilities) -> String {
+    let mut body = String::new();
+    let mut line = |args: std::fmt::Arguments<'_>| {
+        body.write_fmt(args)
+            .expect("writing to String is infallible");
+        body.push('\n');
+    };
+    line(format_args!(
         "simumonde-provider-capabilities-v1\t{}\tsynthetic-technical-only\tinstallation-unchecked",
         contract.provider
-    );
+    ));
     for (id, unit, [min, max]) in [
         ("age", "year", contract.profile.age_years),
         ("height", "m", contract.profile.height_m),
         ("weight", "kg", contract.profile.weight_kg),
     ] {
-        println!("input\t{id}\t{unit}\t{min}\t{max}");
+        line(format_args!("input\t{id}\t{unit}\t{min}\t{max}"));
     }
     let [min, max] = contract.duration_ms;
-    println!("input\tduration\tms\t{min}\t{max}");
+    line(format_args!("input\tduration\tms\t{min}\t{max}"));
     for action in contract.actions {
         let [min, max] = action.normalized_level;
-        println!("action\t{}\tnormalized\t{min}\t{max}", action.id);
+        line(format_args!(
+            "action\t{}\tnormalized\t{min}\t{max}",
+            action.id
+        ));
     }
     for (id, unit) in [
         ("time", "s"),
         ("heart-rate", "1/min"),
         ("respiration-rate", "1/min"),
     ] {
-        println!("observation\t{id}\t{unit}");
+        line(format_args!("observation\t{id}\t{unit}"));
     }
     for signal in contract.selectable_signals {
-        println!("selectable-observation\t{}\t{}", signal.id(), signal.unit());
+        line(format_args!(
+            "selectable-observation\t{}\t{}",
+            signal.id(),
+            signal.unit()
+        ));
     }
     for rule in contract.initial_conditions {
-        println!(
+        line(format_args!(
             "synthetic-initial-condition\t{}\tnative-model-parameter\t{}\t{}",
             rule.kind.id(),
             rule.minimum,
             rule.maximum
-        );
+        ));
     }
     if contract.exact_clock_series {
-        println!("capability\texact-clock-series");
+        line(format_args!("capability\texact-clock-series"));
     } else {
-        println!("unsupported\texact-clock-series");
+        line(format_args!("unsupported\texact-clock-series"));
     }
     if contract.conditioned_program {
-        println!("capability\tconditioned-program");
+        line(format_args!("capability\tconditioned-program"));
     } else {
-        println!("unsupported\tconditioned-program");
+        line(format_args!("unsupported\tconditioned-program"));
     }
     for channel in contract.scheduled_channels {
-        println!("scheduled-channel\t{channel}");
+        line(format_args!("scheduled-channel\t{channel}"));
     }
     for id in [
         "disease",
@@ -122,8 +135,9 @@ fn describe(contract: &ProviderCapabilities) {
         "clinical-validation",
         "exact-restart",
     ] {
-        println!("unsupported\t{id}");
+        line(format_args!("unsupported\t{id}"));
     }
+    body
 }
 
 fn configure(
@@ -673,7 +687,7 @@ fn main() -> Result<(), String> {
             }
             _ => return Err("unavailable provider capability contract".into()),
         };
-        describe(declared);
+        print!("{}", describe(declared));
         return Ok(());
     }
     if let [mode, args @ ..] = a.as_slice()

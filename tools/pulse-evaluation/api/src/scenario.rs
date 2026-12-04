@@ -157,6 +157,16 @@ impl<'a> ObservationScenario<'a> {
     }
 }
 
+/// Initial profile only; interactive controls are supplied after verified readiness.
+pub fn warm_session_profile(bytes: &[u8]) -> Result<SyntheticProfile, ScenarioError> {
+    let mut rows = lines(bytes, "simumonde-synthetic-warm-session-v1")?;
+    let result = profile(rows.next().ok_or(ScenarioError::BadSchema)?)?;
+    if rows.next().is_some() {
+        return Err(ScenarioError::BadSchema);
+    }
+    Ok(result)
+}
+
 pub struct WarmScenario(crate::warm::WarmPlan);
 
 impl WarmScenario {

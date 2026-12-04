@@ -69,6 +69,25 @@ class PublicFrozenPairAudit(unittest.TestCase):
         })
         self.assertEqual({p.name: (p.read_bytes(),p.stat().st_mtime_ns) for p in self.root.iterdir()}, before)
 
+    def test_opt_in_pins_are_of_verified_buffers_and_not_emitted_on_refusal(self):
+        normal = audit(self.base, self.journal)
+        self.assertEqual(normal.returncode, 0)
+        self.assertNotIn("pins", json.loads(normal.stdout))
+        outcome = audit(self.base, self.journal, "--emit-audit-pins")
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        self.assertEqual(json.loads(outcome.stdout)["pins"], {
+            "schema": "simumonde-legacy-journal-pins-v1",
+            "evidence": "verified_frozen_pair", "records": 1,
+            "sha256": {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in (
+                ("base", self.base), ("journal", self.journal), ("materialized", self.expected),
+            )},
+        })
+        self.assertNotIn(self.base.name.encode(), outcome.stdout)
+        self.expected.write_bytes(b"does not match")
+        refused = audit(self.base, self.journal, "--emit-audit-pins", "--expect-materialized", self.expected)
+        self.assertEqual(refused.returncode, 2)
+        self.assertNotIn("pins", json.loads(refused.stdout))
+
     def test_bad_chain_or_materialized_mismatch_never_reports_a_verified_result(self):
         original = self.journal.read_bytes()
         self.expected.write_bytes(self.expected.read_bytes() + b"\n")

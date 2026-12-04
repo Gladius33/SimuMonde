@@ -602,3 +602,9 @@ a historical engine. A private archived test kills an actual v0.4.126
 writer just after journal sync before compaction and confirms the frozen
 pair reproduces the expected bytes without changing either file. This is
 not automatic startup recovery or power-loss durability.
+
+Use `--emit-audit-pins` only when you want to keep private, exact
+fingerprints of the checked input buffers and materialized output. No path,
+saved value or fingerprint is returned by default. Failed audits never
+emit pins. The fingerprints describe the bytes verified at capture, not
+identity of a publisher or proof of authenticity.

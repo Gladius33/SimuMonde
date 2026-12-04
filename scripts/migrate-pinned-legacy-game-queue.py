@@ -19,16 +19,24 @@ class QuietParser(argparse.ArgumentParser):
         self.exit(2, "queue handoff refused: invalid arguments\n")
 
 
-def handoff(source, source_sha, native_bin, native_sha, destination):
+def handoff(source, source_sha, native_bin, native_sha, destination, *, journal=None, capture_pins=None):
     if not sys.platform.startswith("linux"):
         raise ValueError("the pinned native handoff expects the Linux package")
+    bare = source_sha is not None
+    paired = journal is not None and capture_pins is not None
+    if bare == paired or (bare and (journal is not None or capture_pins is not None)):
+        raise ValueError("select either a pinned bare source or one pinned frozen pair")
+
     # Keep both the source projection and the exact executable bytes in
     # memory. The selected path is never executed after reopening it.
     importer = runpy.run_path(str(HERE / "import-legacy-economy.py"))
     if not importer["digest"](native_sha):
         raise ValueError("invalid native SHA-256 pin")
-    export = runpy.run_path(str(HERE / "export-legacy-game-queue.py"))["export"]
-    projection = export(source, source_sha, include_count=True)
+    exporter = runpy.run_path(str(HERE / "export-legacy-game-queue.py"))
+    if bare:
+        projection = exporter["export"](source, source_sha, include_count=True)
+    else:
+        projection = exporter["export_capture"](source, journal, capture_pins, include_count=True)
     raw, identity = importer["regular_input"](
         native_bin, "trusted native executable", limit=MAX_NATIVE_BYTES,
     )
@@ -69,12 +77,17 @@ def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--source-sha256", required=True, metavar="TRUSTED_SOURCE_SHA256")
+    trust = parser.add_mutually_exclusive_group(required=True)
+    trust.add_argument("--source-sha256", metavar="TRUSTED_SOURCE_SHA256")
+    trust.add_argument("--capture-pins", type=Path, metavar="TRUSTED_CAPTURE_PINS")
+    parser.add_argument("--legacy-journal", type=Path, metavar="FROZEN_SIBLING_JOURNAL")
     parser.add_argument("--native-bin", type=Path, required=True)
     parser.add_argument("--native-sha256", required=True, metavar="TRUSTED_NATIVE_SHA256")
     args = parser.parse_args()
     try:
-        result = handoff(args.source, args.source_sha256, args.native_bin, args.native_sha256, args.destination)
+        result = handoff(args.source, args.source_sha256, args.native_bin, args.native_sha256,
+                         args.destination, journal=args.legacy_journal,
+                         capture_pins=args.capture_pins)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("queue handoff refused: trusted inputs or exclusive publication did not verify", file=sys.stderr)
         return 2

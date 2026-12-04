@@ -105,3 +105,18 @@ les liens physiques. Un refus ne supprime ni n’écrase jamais un fichier
 existant. Les empreintes de confiance sont des entrées, pas une preuve
 d’identité du fournisseur. Cette opération transporte uniquement la
 file de jeu explicitement reconnue ; elle n’ouvre pas d’autres services.
+
+Une capture vérifiée d’une base v3 et de son journal frère gelés est aussi
+acceptée. Auditez d’abord la paire avec `--audit-legacy-journal` et
+`--emit-audit-pins`, puis conservez **seulement** l’objet `pins` dans un
+fichier privé de confiance. Pour la migration de cette paire remplacez
+`--source-sha256` par `--legacy-journal BASE.journal --capture-pins PINS.json`.
+Le binaire et son empreinte restent obligatoires. L’exporteur seul emploie
+`--legacy-journal BASE.journal --require-capture-pins PINS.json`.
+
+Aucune compaction en attente n’est acceptée dans ce mode. Une retouche du
+journal même sans effet sur son résultat est refusée par son empreinte.
+Le cas testé arrête le vrai écrivain archivé au point `journal-synced`,
+puis compare la création et la reprise native à la copie matérialisée
+séparément. C’est une migration contrôlée de la seule file de jeu,
+pas une réparation du serveur d’origine ni une garantie de durabilité.

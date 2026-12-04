@@ -67,3 +67,35 @@ class MigratePinnedGameQueue(unittest.TestCase):
             self.assertEqual(source.read_bytes(), raw)
             self.assertEqual(pin(binary), expected_bin)
             self.assertEqual(set(folder.iterdir()), {source, out})
+
+
+    def test_paired_handoff_rejects_mixed_incomplete_and_untrusted_inputs_without_publication(self):
+        support = runpy.run_path(str(HERE / "test_export_legacy_game_queue.py"))
+        fixture = support["fixture"]
+        binary = Path(os.environ["SIMUMONDE_LEGACY_GAME_QUEUE_BIN"]).resolve()
+        expected_bin = pin(binary)
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "private-source.json", folder / "private-output.bin"
+            journal = folder / "private-source.json.journal"
+            pins = folder / "private-pins.json"
+            source.write_bytes(json.dumps(fixture([[0, 20]])).encode())
+            journal.write_bytes(b"")
+            pins.write_bytes(b"{}")
+            originals = {p: p.read_bytes() for p in (source, journal, pins)}
+            bare = ("--source-sha256", pin(source))
+            side = ("--legacy-journal", journal)
+            trust = ("--capture-pins", pins)
+            for args in (bare + side, bare + trust, trust, side, side + trust):
+                failed = subprocess.run(
+                    [sys.executable, SCRIPT, source, out, "--native-bin", binary,
+                     "--native-sha256", expected_bin, *args],
+                    capture_output=True, check=False, timeout=30,
+                )
+                self.assertEqual(failed.returncode, 2, failed.stderr)
+                self.assertEqual(failed.stdout, b"")
+                for private in (journal.name, pins.name, expected_bin):
+                    self.assertNotIn(private.encode(), failed.stderr)
+                self.assertFalse(out.exists())
+            self.assertEqual({p: p.read_bytes() for p in originals}, originals)
+            self.assertEqual(set(folder.iterdir()), set(originals))

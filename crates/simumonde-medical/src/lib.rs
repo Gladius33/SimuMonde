@@ -74,6 +74,8 @@ pub mod synthetic_joint_program;
 pub mod authored_shared_pressure;
 /// Atomic execution of an authored shared-pressure trial.
 pub mod authored_shared_pressure_run;
+/// Two passive regions coupled by a shared compliant boundary.
+pub mod chest_wall_mechanics;
 /// A closed, conservative and pressure-driven liquid pair.
 pub mod closed_compliant_pair;
 /// Compose the closed liquid pair and air mechanics at a shared boundary.

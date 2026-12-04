@@ -49,6 +49,7 @@ SOURCE_FILES = (
     "calculated_scenario.rs",
     "checkpoint_file.rs",
     "circulation_demo.rs",
+    "chest_wall_mechanics.rs",
     "closed_compliant_pair.rs",
     "closed_hydraulic_loop.rs",
     "closed_shared_pressure.rs",

@@ -77,6 +77,8 @@ pub mod authored_checkpoint;
 pub mod authored_program;
 /// Save and resume an authored boundary program with exact input binding.
 pub mod authored_restart;
+/// Bounded proportional correction for a fictional test compartment.
+pub mod synthetic_feedback;
 /// Run bounded authored boundary drives over the real passive models.
 pub mod authored_runner;
 /// Analytic reference and quantization budget for a fixed synthetic transfer.

@@ -45,6 +45,8 @@ pub mod loop_exchange_assembly;
 pub mod loop_exchange_checkpoint;
 /// Paired reproducible execution of the fictional exchange assembly.
 pub mod named_exchange_fixture;
+/// Deterministic bounded scenario for the named fictional assembly.
+pub mod named_exchange_timeline;
 
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;

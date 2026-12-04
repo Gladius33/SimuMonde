@@ -297,3 +297,21 @@ checksum/framing errors from an intact but incompatible household
 payload (including a native checkpoint carrying receipts from another
 owner). If the committed path is missing, even a valid stage is not
 automatically promoted.
+
+Ordinary read and modification commands use the operator’s published
+checkpoint path, not a reserved staging filename or a symbolic link.
+Inspect a stage with `recovery-verify`, which never resumes it.
+
+`upgrade-native-v1 OLD_FILE UNUSED_NEW_FILE` checks the deliberately
+selected **native** V1 household publication and writes a new current
+checkpoint. It does not accept historical World JSON or an already
+checked V2 envelope; use `backup` instead for a current file. Outer
+V1 had no checksum, and old household state without weather still starts
+clear. A successful upgrade cannot attest authenticity of an old file.
+
+`fork-advance SOURCE UNUSED_NEW_FILE TICKS RATE [IDS]` runs the requested
+advance in memory first and publishes the resulting checkpoint only on
+success. It is the same ordinary step as `advance-at-rate`, but keeps the
+source byte-for-byte unchanged and never replaces an existing destination.
+A refused command leaves no branch file, unlike taking a persistent
+backup first and then trying to advance it.

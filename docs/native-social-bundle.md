@@ -66,3 +66,9 @@ file. Use these tools only in a private, quiescent directory.
 `advance-at-rate FILE TICKS RATE` selects 0.25×–8× for one invocation.
 For example, 1× advances six simulated seconds per tick; the next plain
 `advance` still uses the demo’s default 8× (48 seconds per tick).
+
+`upgrade-native-v1 OLD_FILE UNUSED_NEW_FILE` produces a new checked
+checkpoint from a supported old native envelope. To explore a different
+future without modifying the published save, use
+`fork-advance SOURCE UNUSED_NEW_FILE TICKS RATE [IDS]`. It creates no
+file when the requested advance is refused.

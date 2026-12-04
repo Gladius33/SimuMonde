@@ -1006,3 +1006,146 @@ fn explicit_social_rate_controls_the_clock_but_does_not_change_default_next_run(
         assert_eq!(fs::read(&explicit).unwrap(), last);
     }
 }
+
+#[test]
+fn ordinary_social_commands_refuse_staging_and_symbolic_aliases_without_writes() {
+    fn reject_all(path: &Path) {
+        for result in [
+            command("status", path, None),
+            command("homes", path, None),
+            command("advance", path, Some("1")),
+            edit(path, "1", "74", "1"),
+        ] {
+            assert!(!result.status.success() && result.stdout.is_empty());
+        }
+    }
+
+    let root = Scratch::new();
+    let source = root.0.join("published.bin");
+    ok(command("init", &source, Some("meeting")));
+    let original = fs::read(&source).unwrap();
+    let stage = root.0.join(".SIMUMONDE-STAGE-17-1");
+    fs::write(&stage, &original).unwrap();
+    reject_all(&stage);
+    assert_eq!(fs::read(&stage).unwrap(), original);
+    assert_eq!(fs::read(&source).unwrap(), original);
+
+    #[cfg(unix)]
+    {
+        let alias = root.0.join("symbolic.bin");
+        std::os::unix::fs::symlink(&source, &alias).unwrap();
+        reject_all(&alias);
+        assert!(
+            fs::symlink_metadata(alias)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(fs::read(&source).unwrap(), original);
+    }
+}
+
+#[test]
+fn explicit_native_household_v1_upgrade_copies_typed_state_without_replacing_inputs() {
+    use simumonde_agents::mobility::{MobilityWorld, Weather};
+    use simumonde_core::{command_checkpoint, command_receipts::CommandReceipts};
+    let temp = Scratch::new();
+    let canonical = temp.0.join("known-current.bin");
+    let source = temp.0.join("unchecked-v1.bin");
+    let upgraded = temp.0.join("new-checked.bin");
+    ok(command("init", &canonical, Some("singleton")));
+    ok(command("advance", &canonical, Some("2")));
+    let original = fs::read(&canonical).unwrap();
+    let mut state = command_checkpoint::decode_v2(&original).unwrap().state;
+    assert_eq!(&state[..8], b"SMVISD02");
+    state[..8].copy_from_slice(b"SMVISD01");
+    state[8..10].copy_from_slice(&1u16.to_le_bytes());
+    assert_eq!(state.remove(42), 0); // V2 inserted its weather byte here.
+    let mut v1 = b"SMCMIT01".to_vec();
+    v1.extend_from_slice(&(state.len() as u32).to_le_bytes());
+    v1.extend_from_slice(&state);
+    v1.extend_from_slice(&CommandReceipts::<Vec<u8>>::default().encode_v1().unwrap());
+    fs::write(&source, &v1).unwrap();
+
+    let result = ok(checkpoint_command("upgrade-native-v1", &source, &upgraded));
+    assert!(result.contains("upgraded-native-v1"));
+    assert_eq!(fs::read(&source).unwrap(), v1);
+    assert_eq!(fs::read(&upgraded).unwrap(), original);
+    assert_eq!(
+        MobilityWorld::open_independent_household_visit_file(&upgraded)
+            .unwrap()
+            .weather(),
+        Weather::Clear
+    );
+    let absent = temp.0.join("absent.bin");
+    let stage = temp.0.join(".simumonde-stage-17-1");
+    assert!(
+        !checkpoint_command("upgrade-native-v1", &canonical, &absent)
+            .status
+            .success()
+    );
+    assert!(
+        !checkpoint_command("upgrade-native-v1", &source, &upgraded)
+            .status
+            .success()
+    );
+    assert!(
+        !checkpoint_command("upgrade-native-v1", &source, &stage)
+            .status
+            .success()
+    );
+    assert!(!absent.exists() && !stage.exists());
+    assert_eq!(fs::read(&upgraded).unwrap(), original);
+    assert_eq!(
+        ok(command("advance", &upgraded, Some("3"))),
+        ok(command("advance", &canonical, Some("3")))
+    );
+    assert_eq!(fs::read(&upgraded).unwrap(), fs::read(&canonical).unwrap());
+    assert_eq!(fs::read(&source).unwrap(), v1);
+}
+
+fn fork_advance(source: &Path, destination: &Path, arguments: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("fork-advance")
+        .arg(source)
+        .arg(destination)
+        .args(arguments)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn forked_social_continuation_is_exact_immutable_and_creates_only_after_success() {
+    let dir = Scratch::new();
+    let source = dir.0.join("original.bin");
+    let control = dir.0.join("control.bin");
+    let branch = dir.0.join("alternative.bin");
+    ok(command("init", &source, Some("nightfall")));
+    let original = fs::read(&source).unwrap();
+    let absent = dir.0.join("absent.bin");
+    for invalid in [
+        &["1", "9", "2"][..],
+        &["241", "1", "2"][..],
+        &["5", "1", "2,2"][..],
+        &["5", "1", "2", "unexpected"][..],
+    ] {
+        let rejected = fork_advance(&source, &absent, invalid);
+        assert!(!rejected.status.success() && rejected.stdout.is_empty());
+        assert!(!absent.exists());
+        assert_eq!(fs::read(&source).unwrap(), original);
+    }
+    ok(checkpoint_command("backup", &source, &control));
+    assert_eq!(
+        ok(fork_advance(&source, &branch, &["5", "1", "4,3,1"])),
+        ok(advance_at_rate(&control, "5", "1", Some("1,3,4")))
+    );
+    let fork = fs::read(&branch).unwrap();
+    assert_eq!(fs::read(&control).unwrap(), fork);
+    assert_eq!(fs::read(&source).unwrap(), original);
+    for dest in [&source, &branch] {
+        let blocked = fork_advance(&source, dest, &["1", "1"]);
+        assert!(!blocked.status.success() && blocked.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&source).unwrap(), original);
+    assert_eq!(fs::read(&branch).unwrap(), fork);
+}

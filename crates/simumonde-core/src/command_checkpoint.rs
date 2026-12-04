@@ -407,10 +407,34 @@ fn ordinary_name(path: &Path) -> Result<(), CheckpointError> {
     Ok(())
 }
 
+/// Load the caller's known published V1 or V2 checkpoint from a private,
+/// quiescent directory. Rejects staged names and final-component links.
+/// A legacy V1 envelope has no checksum. This guards the path and wire
+/// framing; the application must still validate ownership and state.
+pub fn load_published(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
+    decode(&read_published_bytes(path)?)
+}
+
+/// Load only the named unchecksummed native V1 publication. This is
+/// intended for explicit typed migration, not validation of provenance.
+pub fn load_published_v1(path: &Path) -> Result<CommandCheckpoint, CheckpointError> {
+    let bytes = read_published_bytes(path)?;
+    if !bytes.starts_with(MAGIC_V1) {
+        return Err(CheckpointError::Malformed);
+    }
+    decode(&bytes)
+}
+
 /// Read a bounded CRC-checked V2 envelope once, retaining the exact bytes
 /// for comparison. Rejects reserved staging paths and source symlinks.
 /// Callers still validate application state and identify the published path.
 pub fn read_published_v2(source: &Path) -> Result<(Vec<u8>, CommandCheckpoint), CheckpointError> {
+    let bytes = read_published_bytes(source)?;
+    let checkpoint = decode_v2(&bytes)?;
+    Ok((bytes, checkpoint))
+}
+
+fn read_published_bytes(source: &Path) -> Result<Vec<u8>, CheckpointError> {
     ordinary_name(source)?;
     // The operator identifies the authoritative destination in a private,
     // quiescent directory. Never follow a final-component symlink or read
@@ -423,9 +447,7 @@ pub fn read_published_v2(source: &Path) -> Result<(Vec<u8>, CommandCheckpoint), 
     if !file.metadata()?.is_file() {
         return Err(CheckpointError::InvalidPath);
     }
-    let bytes = read_bytes(file)?;
-    let checkpoint = decode_v2(&bytes)?;
-    Ok((bytes, checkpoint))
+    read_bytes(file)
 }
 
 /// Decode bytes supplied by a caller that owns their acquisition. Verify
@@ -521,6 +543,13 @@ impl CommandSession {
             path,
             checkpoint: CommandCheckpoint { state, receipts },
         })
+    }
+
+    /// Create a fresh published checkpoint rather than a reserved staging
+    /// location, under the same no-clobber contract as `create`.
+    pub fn create_published(path: &Path, state: Vec<u8>) -> Result<Self, CheckpointError> {
+        ordinary_name(path)?;
+        Self::create(path, state)
     }
 
     /// Create a new session from the exact bounded V2 bytes of a caller's

@@ -37,6 +37,7 @@ SOURCE_FILES = (
     "circulation_demo.rs",
     "coupled_passive.rs",
     "exchange_contract.rs",
+    "feedback_fixture.rs",
     "fixture_state.rs",
     "lib.rs",
     "main.rs",

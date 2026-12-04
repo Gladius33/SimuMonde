@@ -4,6 +4,7 @@ use simumonde_pulse_api_probe::{
     program::{ControlChange, ControlProgram},
     scenario::{MAX_SCENARIO_BYTES, Scenario},
     series::SampleGrid,
+    signals::{Signal, SignalSelection},
     witness::{MAX_WITNESS_BYTES, ProgramWitness},
 };
 use std::{fs, io::Read, path::Path};
@@ -80,6 +81,9 @@ fn describe(contract: &ProviderCapabilities) {
         ("respiration-rate", "1/min"),
     ] {
         println!("observation\t{id}\t{unit}");
+    }
+    for signal in contract.selectable_signals {
+        println!("selectable-observation\t{}\t{}", signal.id(), signal.unit());
     }
     if contract.exact_clock_series {
         println!("capability\texact-clock-series");
@@ -385,6 +389,58 @@ fn main() -> Result<(), String> {
         provider.inspect_native().map_err(|e| format!("{e:?}"))?;
         let trace = provider.simulate(request).map_err(|e| format!("{e:?}"))?;
         println!("{}", row(provider.capabilities().provider, trace));
+        return Ok(());
+    }
+    if let [
+        mode,
+        binary,
+        root,
+        sex,
+        age,
+        height,
+        weight,
+        event,
+        level,
+        duration,
+        ids @ ..,
+    ] = a
+        && mode == "observe"
+    {
+        let chosen = ids
+            .iter()
+            .map(|s| Signal::from_id(s).ok_or("UnsupportedSignal"))
+            .collect::<Result<Vec<_>, _>>()?;
+        let selection = SignalSelection::new(&chosen).map_err(|e| format!("{e:?}"))?;
+        let request = SimulationRequest {
+            profile: profile(sex, age, height, weight)?,
+            action: Action {
+                id: event,
+                normalized_level: value(level)?,
+            },
+            duration_ms: duration.parse().map_err(|_| "invalid duration")?,
+        };
+        let provider = configure(biogears, binary, root)?;
+        selection
+            .validate(request, provider.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        let identity = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let trace = provider
+            .observe_selected(request, selection)
+            .map_err(|e| format!("{e:?}"))?;
+        for observed in trace.values {
+            println!(
+                "simumonde-selected-observation-v1\t{}\t{}\t{}\t{}\t{}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
+                identity.provider,
+                identity.version,
+                identity.revision,
+                observed.signal.id(),
+                observed.signal.unit(),
+                trace.before_seconds,
+                trace.after_seconds,
+                observed.before,
+                observed.after
+            );
+        }
         return Ok(());
     }
     if let [mode, binary, root] = a

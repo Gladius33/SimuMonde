@@ -26,8 +26,8 @@ use crate::{
 };
 
 pub const CALCULATED_SCENARIO_SCHEMA: u32 = 1;
-const BASELINE_AIR_L: f64 = 1.0;
-const BASELINE_FLUID_L: f64 = 0.992;
+pub(crate) const BASELINE_AIR_L: f64 = 1.0;
+pub(crate) const BASELINE_FLUID_L: f64 = 0.992;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CalculatedScenarioError {
@@ -82,9 +82,8 @@ pub fn calculated_scenario() -> Result<CalculatedScenario, CalculatedScenarioErr
     run([0.0, -0.5, 0.5])
 }
 
-fn run(airway: [f64; 3]) -> Result<CalculatedScenario, CalculatedScenarioError> {
-    let duration = StepMs::from_millis(1000).ok_or(CalculatedScenarioError::InvalidScript)?;
-    let held_inflow = 8.0 * LN_2;
+pub(crate) fn start_calculated_fixture()
+-> Result<(CoupledPassive, PassiveTransferLaw), CalculatedScenarioError> {
     let reservoir = ArterialReservoir::new(
         PressureMmhg::new(1.0)?,
         ComplianceMlPerMmhg::new(2.0)?,
@@ -93,9 +92,16 @@ fn run(airway: [f64; 3]) -> Result<CalculatedScenario, CalculatedScenarioError> 
     )?;
     let respiratory = PassiveCompartment::new(PassiveRc::new(1.0 / LN_2, 1.0)?, 0.0)?;
     let stores = ExchangeStores::new(Nanomoles::new(50), Nanomoles::new(50));
-    let mut system = CoupledPassive::new(Some(reservoir), Some(respiratory), Some(stores))
+    let system = CoupledPassive::new(Some(reservoir), Some(respiratory), Some(stores))
         .map_err(CalculatedScenarioError::Coupling)?;
     let law = PassiveTransferLaw::from_conductance(0.5).map_err(CalculatedScenarioError::Law)?;
+    Ok((system, law))
+}
+
+fn run(airway: [f64; 3]) -> Result<CalculatedScenario, CalculatedScenarioError> {
+    let duration = StepMs::from_millis(1000).ok_or(CalculatedScenarioError::InvalidScript)?;
+    let held_inflow = 8.0 * LN_2;
+    let (mut system, law) = start_calculated_fixture()?;
     let mut advance = |event, pressure| {
         let before = system.exchange_stores();
         let step = system

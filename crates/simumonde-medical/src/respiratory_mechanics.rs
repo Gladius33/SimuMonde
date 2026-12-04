@@ -65,6 +65,11 @@ impl PassiveRc {
 pub struct HeldAirwayPressure(f64);
 
 impl HeldAirwayPressure {
+    /// Relative airway pressure in cmH₂O.
+    pub const fn get(self) -> f64 {
+        self.0
+    }
+
     pub fn from_cmh2o(relative: f64) -> Result<Self, MechanicsError> {
         relative
             .is_finite()

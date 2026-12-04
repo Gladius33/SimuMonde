@@ -115,3 +115,13 @@ des files et à leur reprise conjointe. Elle ne modélise pas un World,
 ne rejoue pas le temps mural et n'exécute pas de déplacement dans cette
 phase. Le checkpoint d'horloge est volontairement distinct du plan
 natif que les commandes ordinaires de déplacement savent modifier.
+
+Sur ce type de checkpoint, `clock-recovery-check FILE STAGE` examine
+une publication et un intermédiaire explicites et refuse un plan
+sans horloge ou un état dont le compteur du socle et celui du plan
+ne concordent pas. Le contrôle ne promeut jamais le candidat.
+`clock-backup FILE DEST` vérifie le même contrat avant de copier
+à l'octet vers un nom neuf, et conserve les reçus de la simulation.
+Le kit Linux extrait réexécute ce parcours depuis la migration
+de deux lieux : deux frontières TTL distinctes, copie autonome et
+absence de promotion d'un intermédiaire valide.

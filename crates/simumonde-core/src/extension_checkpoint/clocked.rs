@@ -1,9 +1,9 @@
 //! One receipted native owner for a deterministic clock and neutral extensions.
 use super::{
     Error, ExtensionConverter, ExtensionPhaseError, ExtensionProcessor, ExtensionSchema,
-    ExtensionSection, ExtensionSpec, ExtensionStep, ExtensionUpgradeError, decode, encode,
-    ensure_vacant, locate, manifest, plan_converters, plan_processors, published_path,
-    stage_converters, stage_processors_at, stage_sections,
+    ExtensionSection, ExtensionSnapshot, ExtensionSpec, ExtensionStep, ExtensionUpgradeError,
+    decode, encode, ensure_vacant, locate, manifest, plan_converters, plan_processors,
+    published_path, stage_converters, stage_processors_at, stage_sections,
 };
 use crate::{
     command_checkpoint::{
@@ -72,6 +72,7 @@ pub enum ClockedExtensionError<E> {
     StaleRevision,
     RevisionExhausted,
     InvalidReceipt,
+    RejectedApplicationState,
 }
 
 impl<E> From<Error> for ClockedExtensionError<E> {
@@ -233,13 +234,38 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         phase: u32,
         processors: &[ExtensionProcessor<E>],
     ) -> Result<TypedRecoveryInspection, ClockedExtensionError<E>> {
+        Self::inspect_recovery_checked(committed, staging, specs, phase, processors, |_, _| true)
+    }
+
+    /// The caller can require a pure invariant relating the decoded clock
+    /// and its decoded sections. It sees neither stage paths nor receipts
+    /// and cannot change the authority; the view has no active tick.
+    pub fn inspect_recovery_checked(
+        committed: &Path,
+        staging: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        validate: impl Fn(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<TypedRecoveryInspection, ClockedExtensionError<E>> {
         let path = published_path(committed)?;
         let specs = manifest(specs)?;
         let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
         Ok(command_checkpoint::inspect_validated_recovery(
             &path,
             staging,
-            |record| decode_clocked_record::<E>(record, &specs, phase, mask).is_ok(),
+            |record| {
+                decode_clocked_record::<E>(record, &specs, phase, mask).is_ok_and(|decoded| {
+                    validate(
+                        decoded.snapshot,
+                        ExtensionSnapshot {
+                            specs: &specs,
+                            sections: &decoded.sections,
+                            step: None,
+                        },
+                    )
+                })
+            },
         )?)
     }
 
@@ -257,12 +283,36 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         phase: u32,
         processors: &[ExtensionProcessor<E>],
     ) -> Result<(), ClockedExtensionError<E>> {
+        Self::backup_checked(source, destination, specs, phase, processors, |_, _| true)
+    }
+
+    /// Enforce a pure clock-section invariant on the very bytes backed up.
+    /// No processor runs, and a rejected invariant publishes no destination.
+    pub fn backup_checked(
+        source: &Path,
+        destination: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        validate: impl FnOnce(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<(), ClockedExtensionError<E>> {
         let source = published_path(source)?;
         let destination = published_path(destination)?;
         let specs = manifest(specs)?;
         let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
         command_checkpoint::backup_validated(&source, &destination, |record| {
-            decode_clocked_record::<E>(record, &specs, phase, mask).map(drop)
+            let decoded = decode_clocked_record::<E>(record, &specs, phase, mask)?;
+            if !validate(
+                decoded.snapshot,
+                ExtensionSnapshot {
+                    specs: &specs,
+                    sections: &decoded.sections,
+                    step: None,
+                },
+            ) {
+                return Err(ClockedExtensionError::RejectedApplicationState);
+            }
+            Ok(())
         })
     }
 
@@ -592,6 +642,7 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
 struct DecodedClockedRecord<'a> {
     revision: u64,
     clock: &'a [u8],
+    snapshot: SchedulerSnapshot,
     origin_clock: Option<&'a [u8]>,
     sections: Vec<Vec<u8>>,
 }
@@ -640,6 +691,7 @@ fn decode_clocked_record<'a, E>(
     Ok(DecodedClockedRecord {
         revision,
         clock,
+        snapshot,
         origin_clock,
         sections,
     })

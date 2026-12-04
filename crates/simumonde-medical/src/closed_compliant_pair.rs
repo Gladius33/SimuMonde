@@ -135,6 +135,57 @@ impl ClosedCompliantPair {
         self.elapsed.as_millis()
     }
 
+    /// Authoritative snapshot order: total, A, both inverse compliances, conductance.
+    pub(crate) const fn checkpoint_values(&self) -> [f64; 5] {
+        [
+            self.total_ml,
+            self.a_ml,
+            self.inverse_compliance_a,
+            self.inverse_compliance_b,
+            self.conductance,
+        ]
+    }
+
+    pub(crate) fn from_checkpoint_values(
+        elapsed: ElapsedMs,
+        values: [f64; 5],
+    ) -> Result<Self, ClosedCompliantPairError> {
+        use ClosedCompliantPairError as Error;
+        let [
+            total_ml,
+            a_ml,
+            inverse_compliance_a,
+            inverse_compliance_b,
+            conductance,
+        ] = values;
+        if !(0.0..=MAX_PAIR_TOTAL_ML).contains(&total_ml) {
+            return Err(Error::Total);
+        }
+        if !(0.0..=total_ml).contains(&a_ml) {
+            return Err(Error::Volume);
+        }
+        let inverse_range = MAX_PAIR_COEFFICIENT.recip()..=MIN_PAIR_COEFFICIENT.recip();
+        if !inverse_range.contains(&inverse_compliance_a)
+            || !inverse_range.contains(&inverse_compliance_b)
+        {
+            return Err(Error::Compliance);
+        }
+        if !(MIN_PAIR_COEFFICIENT..=MAX_PAIR_COEFFICIENT).contains(&conductance) {
+            return Err(Error::Conductance);
+        }
+        let inverse_compliance_sum = inverse_compliance_a + inverse_compliance_b;
+        Ok(Self {
+            total_ml,
+            a_ml,
+            inverse_compliance_a,
+            inverse_compliance_b,
+            inverse_compliance_sum,
+            conductance,
+            rate_per_s: conductance * inverse_compliance_sum,
+            elapsed,
+        })
+    }
+
     fn checked_gauges(
         external_a: GaugePressurePa,
         external_b: GaugePressurePa,
@@ -586,5 +637,31 @@ mod tests {
             Err(Error::EquilibriumOutsideStorage)
         );
         assert_eq!(pair, before);
+    }
+    #[test]
+    fn exact_inverse_coefficients_and_authoritative_total_restore_future_return() {
+        let mut model = ClosedCompliantPair::new(21.3, 45.9, 3.7, 5.3, 0.2).unwrap();
+        model
+            .advance_with_return(duration(), gauge(0.0), gauge(0.0), 0.25)
+            .unwrap();
+        let data = model.checkpoint_values();
+        let mut copy = ClosedCompliantPair::from_checkpoint_values(
+            ElapsedMs::from_millis(model.elapsed_ms()),
+            data,
+        )
+        .unwrap();
+        assert_eq!(
+            copy.checkpoint_values().map(f64::to_bits),
+            data.map(f64::to_bits)
+        );
+        assert_eq!(
+            copy.advance_with_return(duration(), gauge(1.0), gauge(2.0), 0.4),
+            model.advance_with_return(duration(), gauge(1.0), gauge(2.0), 0.4)
+        );
+        for n in 0..5 {
+            let mut bad = data;
+            bad[n] = f64::NAN;
+            assert!(ClosedCompliantPair::from_checkpoint_values(ElapsedMs::ZERO, bad).is_err());
+        }
     }
 }

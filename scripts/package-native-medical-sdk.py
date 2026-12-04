@@ -58,6 +58,7 @@ SOURCE_FILES = (
     "chest_wall_mechanics.rs",
     "chest_wall_phase_refinement.rs",
     "chest_wall_reference.rs",
+    "chest_wall_reciprocal_checkpoint.rs",
     "chest_wall_reciprocal_pair.rs",
     "chest_wall_reciprocal_fixture.rs",
     "chest_wall_resolution_fixture.rs",

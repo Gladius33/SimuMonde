@@ -90,6 +90,8 @@ pub mod chest_wall_closed_system;
 pub mod chest_wall_mechanics;
 /// Bounded refinement comparison for held wall and liquid phases.
 pub mod chest_wall_phase_refinement;
+/// Strict state record for the reciprocal engineering model.
+pub mod chest_wall_reciprocal_checkpoint;
 /// Installed verification of the signed occupancy feedback timing.
 pub mod chest_wall_reciprocal_fixture;
 /// Sampled reciprocal occupancy and pressure coupling.

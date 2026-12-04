@@ -188,3 +188,11 @@ Le retour est le débit imposé d’un modèle mécanique fermé, pas le réglag
 d’un appareil. La trace distingue les paliers imposés, le volume occupé
 au départ, la pression transmise, les stocks, les flux et le transfert net.
 Un pas tardif irréalisable ne laisse apparaître aucun préfixe de trace.
+
+Le SDK du modèle réciproque expose `save_new_checkpoint` et
+`load_checkpoint`. Son format de 120 octets (`SMRPCV01`) conserve
+l’horloge, l’état de la paroi, le stock total et les paramètres des
+chambres, et la référence d’occupation. Il ne contient pas les
+entrées futures ni une preuve d’origine. Un fichier existant n’est
+pas écrasé et le chargement est en lecture seule. La reprise sur
+un fichier fiable suppose la même suite de paliers.

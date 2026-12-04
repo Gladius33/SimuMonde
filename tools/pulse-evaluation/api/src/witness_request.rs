@@ -114,6 +114,20 @@ mod tests {
             WitnessRequest::parse(valid.as_bytes()).unwrap().operation,
             WitnessOperation::Recompute(_)
         ));
+        let edited = valid.replace("event\t400\t0.15", "event\t400\t0.14");
+        let p = WitnessRequest::parse(edited.as_bytes()).unwrap();
+        assert!(matches!(
+            p.preflight(crate::Pulse440::declared_capabilities()),
+            Err(WitnessRequestError::Witness(
+                crate::witness::WitnessError::WrongRecipe
+            ))
+        ));
+        assert!(matches!(
+            p.preflight(crate::BioGears820::declared_capabilities()),
+            Err(WitnessRequestError::Native(
+                crate::SimulationError::UnsupportedConditionedProgram
+            ))
+        ));
         for bad in [
             valid.replace("simumonde-conditioned-program-witness-v1", "other"),
             valid.replace("--witness--", "--file--"),
@@ -123,4 +137,107 @@ mod tests {
             assert!(WitnessRequest::parse(bad.as_bytes()).is_err());
         }
     }
+}
+
+#[derive(Debug)]
+pub enum WitnessRequestError {
+    Source(ScenarioError),
+    Native(crate::SimulationError),
+    Witness(crate::witness::WitnessError),
+}
+
+impl WitnessRequest<'_> {
+    /// A declaration-only check; actual provider version and observations
+    /// are checked after reaching the configured native adapter.
+    pub fn preflight(
+        &self,
+        caps: &crate::ProviderCapabilities,
+    ) -> Result<&'static str, WitnessRequestError> {
+        let request = self
+            .program
+            .request()
+            .map_err(WitnessRequestError::Source)?;
+        request
+            .validate(caps)
+            .map_err(WitnessRequestError::Native)?;
+        match &self.operation {
+            WitnessOperation::Capture { .. } => Ok("conditioned-witness-capture"),
+            WitnessOperation::Recompute(witness) => {
+                witness
+                    .check_input(caps.provider, request)
+                    .map_err(WitnessRequestError::Witness)?;
+                Ok("conditioned-witness-recompute")
+            }
+        }
+    }
+}
+
+pub fn capture_prefix(
+    provider: &(impl crate::SimulationProvider + ?Sized),
+    identity: &crate::NativeProbeInfo,
+    request: crate::conditions::ConditionedProgram<'_>,
+    count: usize,
+) -> Result<ConditionedWitness, WitnessRequestError> {
+    use crate::{program::ControlProgram, series::SampleGrid, witness::WitnessError};
+    request
+        .validate(provider.capabilities())
+        .map_err(WitnessRequestError::Native)?;
+    if identity.provider != provider.capabilities().provider {
+        return Err(WitnessRequestError::Witness(WitnessError::WrongProvider));
+    }
+    let program = request.program;
+    let grid = program.samples();
+    if !(2..=grid.offsets_ms().len()).contains(&count) {
+        return Err(WitnessRequestError::Witness(WitnessError::BadCount));
+    }
+    let prefix = SampleGrid::new(&grid.offsets_ms()[..count - 1])
+        .map_err(|_| WitnessRequestError::Witness(WitnessError::BadCount))?;
+    let limit = program
+        .changes()
+        .partition_point(|c| c.offset_ms < prefix.horizon_ms());
+    let partial = ControlProgram::new(
+        program.profile(),
+        program.channel(),
+        &program.changes()[..limit],
+        prefix,
+    )
+    .map_err(|_| WitnessRequestError::Witness(WitnessError::BadTrace))?;
+    let trace = provider
+        .sample_conditioned_program(crate::conditions::ConditionedProgram {
+            program: partial,
+            ..request
+        })
+        .map_err(WitnessRequestError::Native)?;
+    ConditionedWitness::from_prefix(identity, request, &trace).map_err(WitnessRequestError::Witness)
+}
+
+pub fn recompute_suffix(
+    provider: &(impl crate::SimulationProvider + ?Sized),
+    identity: &crate::NativeProbeInfo,
+    request: crate::conditions::ConditionedProgram<'_>,
+    witness: &ConditionedWitness,
+) -> Result<Vec<(u32, crate::Observation)>, WitnessRequestError> {
+    use crate::witness::WitnessError;
+    request
+        .validate(provider.capabilities())
+        .map_err(WitnessRequestError::Native)?;
+    if identity.provider != provider.capabilities().provider {
+        return Err(WitnessRequestError::Witness(WitnessError::WrongProvider));
+    }
+    witness
+        .check_identity(identity, request)
+        .map_err(WitnessRequestError::Witness)?;
+    let full = provider
+        .sample_conditioned_program(request)
+        .map_err(WitnessRequestError::Native)?;
+    let suffix = witness
+        .suffix_after_checked_prefix(identity, request, &full)
+        .map_err(WitnessRequestError::Witness)?;
+    Ok(
+        request.program.samples().offsets_ms()[witness.count() - 1..]
+            .iter()
+            .copied()
+            .zip(suffix.iter().copied())
+            .collect(),
+    )
 }

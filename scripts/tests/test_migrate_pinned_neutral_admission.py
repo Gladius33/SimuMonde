@@ -329,3 +329,54 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
                 self.assertIn(b"load\t0\t0\t1\t1\t0\n", closed.stdout)
                 self.assertIn(b"wait\t1\t3\t28801\t28801\n", closed.stdout)
             self.assertEqual(paired.read_bytes(), bare.read_bytes())
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_182_admission_report_survives_native_reopen_read_only(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(HERE.parent / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            original = invoke(NODE, "--test", "--test-name-pattern",
+                              "world admission diagnostics survive save and restore",
+                              "tests/occupancy.test.mjs", cwd=ref)
+            self.assertEqual(original.returncode, 0, original.stderr or original.stdout)
+            self.assertIn(b"pass 1", original.stdout)
+            archive_run = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
+                const world = new World(3,91);
+                const venue = PLACES.find(p=>p.id==='market');
+                const inside = [venue.x+1,venue.y+1], outside = [venue.x-1,venue.y+1];
+                world.x.fill(outside[0]); world.y.fill(outside[1]);
+                [world.x[0],world.y[0]]=inside;
+                world.setBuildingCapacity(venue.id,1);
+                const occupancy = world._occupancy = new Occupancy(world.occupancyPlaces());
+                occupancy.moved(...outside,...inside);
+                assert.equal(occupancy.admit(1,...outside,...inside,world.time-100),false);
+                const saved = world.serialize();
+                const recreated = World.deserialize(saved);
+                const report = recreated.admissionDiagnostics(50).find(row=>row.id===venue.id);
+                assert.deepEqual(recreated.serialize(), saved);
+                await writeFile('observation.json',JSON.stringify(saved));
+                console.log(JSON.stringify([report.waiting, report.oldestSeconds,
+                                            report.meanSeconds, report.overdue, report.available]));
+            """, cwd=ref)
+            self.assertEqual(archive_run.returncode, 0, archive_run.stderr)
+            archived = json.loads(archive_run.stdout)
+            self.assertEqual(archived, [1, 100, 100, 1, 0])
+            source, native = ref / "observation.json", folder / "native.bin"
+            source_before = source.read_bytes()
+            migrated = invoke(sys.executable, SCRIPT, source, native, *options,
+                              "--source-sha256", pin(source))
+            self.assertEqual(migrated.returncode, 0, migrated.stderr)
+            before = native.read_bytes()
+            report = invoke(binary, "report", native, "50")
+            self.assertEqual(report.returncode, 0, report.stderr)
+            numbers = report.stdout.splitlines()[1].decode().split("\t")
+            self.assertEqual((numbers[:2], list(map(int, numbers[2:]))), (["waiting", "0"], archived))
+            age = invoke(binary, "age", native, "0", "1")
+            self.assertEqual((age.returncode, age.stdout), (0, b"age\t100\n"))
+            self.assertEqual((source.read_bytes(), native.read_bytes()), (source_before, before))

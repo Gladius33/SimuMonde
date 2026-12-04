@@ -19,7 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -46,6 +46,30 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
     let (map, outcome) = match args {
         [help] if help == "--help" || help == "-h" => {
             return writeln!(output, "{USAGE}").map_err(debug);
+        }
+        [operation, file, threshold] if operation == "report" || operation == "clock-report" => {
+            let path = Path::new(file);
+            let map = if operation == "report" {
+                AdmissionMap::open_file(path).map_err(debug)?
+            } else {
+                ClockedAdmissionMap::open(path)
+                    .map_err(debug)?
+                    .status()
+                    .map_err(debug)?
+                    .map
+            };
+            return describe_report(&mut output, &map, os_value(threshold)?);
+        }
+        [operation, file, place, slot] if operation == "age" => {
+            let map = AdmissionMap::open_file(Path::new(file)).map_err(debug)?;
+            let age = map
+                .waiting_age(os_value(slot)?, os_value(place)?)
+                .map_err(debug)?;
+            return match age {
+                Some(seconds) => writeln!(output, "age\t{seconds}"),
+                None => writeln!(output, "age\tabsent"),
+            }
+            .map_err(debug);
         }
         [operation, source, destination, ttl] if operation == "clock-seed" => {
             let map = ClockedAdmissionMap::from_publication(
@@ -318,6 +342,21 @@ fn describe_clocked(out: &mut impl Write, map: &ClockedAdmissionMap) -> Result<(
     )
     .map_err(debug)?;
     describe(out, &status.map, Outcome::State).map_err(debug)
+}
+
+fn describe_report(out: &mut impl Write, map: &AdmissionMap, threshold: f64) -> Result<(), String> {
+    let report = map.waiting_report(threshold).map_err(debug)?;
+    writeln!(out, "scope\tneutral-admission-waiting-report").map_err(debug)?;
+    for item in report {
+        let w = item.waiting;
+        writeln!(
+            out,
+            "waiting\t{}\t{}\t{}\t{}\t{}\t{}",
+            item.place, w.waiting, w.oldest_seconds, w.mean_seconds, w.overdue, item.available
+        )
+        .map_err(debug)?;
+    }
+    Ok(())
 }
 
 fn recovery_kind(status: TypedRecoveryFile) -> &'static str {

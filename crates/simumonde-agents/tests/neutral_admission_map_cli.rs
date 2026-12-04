@@ -351,3 +351,29 @@ fn clocked_map_backup_replays_only_independent_published_state() {
     assert!(run("clock-status", &timed, &[], b"").contains("wait\t0\t1\t1\t1\n"));
     assert_eq!(fs::read(&timed).unwrap(), source);
 }
+
+#[test]
+fn waiting_report_is_read_only_on_both_published_frontiers() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let timed = dir.0.join("timed");
+    seed(&map, 100, "wait\t0\t1\t0\t90\nwait\t1\t2\t100\t100\n");
+    let before = fs::read(&map).unwrap();
+    let report = run("report", &map, &["50"], b"");
+    assert_eq!(
+        report,
+        "scope\tneutral-admission-waiting-report\nwaiting\t0\t1\t100\t100\t1\t0\nwaiting\t1\t1\t0\t0\t0\t0\n"
+    );
+    assert_eq!(run("age", &map, &["1", "2"], b""), "age\t0\n");
+    assert_eq!(run("age", &map, &["1", "1"], b""), "age\tabsent\n");
+    let invalid = cli("report", &map, &["NaN"], b"");
+    assert!(!invalid.status.success() && invalid.stdout.is_empty());
+    assert_eq!(fs::read(&map).unwrap(), before);
+    run("clock-seed", &map, &[timed.to_str().unwrap(), "100"], b"");
+    let clocked_before = fs::read(&timed).unwrap();
+    assert_eq!(run("clock-report", &timed, &["50"], b""), report);
+    assert_eq!(fs::read(&timed).unwrap(), clocked_before);
+    let incompatible = cli("report", &timed, &["50"], b"");
+    assert!(!incompatible.status.success() && incompatible.stdout.is_empty());
+    assert_eq!(fs::read(&timed).unwrap(), clocked_before);
+}

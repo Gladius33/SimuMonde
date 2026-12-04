@@ -259,3 +259,21 @@ données patient. La génération n’écrit aucun fichier d’elle-même.
 `verify-witness.py PULSE_PROBE PULSE_DATA RUST_PROBE` vérifie la
 suite d’une exécution technique et le refus d’une mesure modifiée
 d’un seul bit, ou d’un changement prévu dans la suite du programme.
+
+### Choisir les observations retournées
+
+`observe BINAIRE_NATIF DOSSIER_LOCAL SEX AGE HEIGHT_M WEIGHT_KG ACTION
+LEVEL DURATION_MS SIGNAL...` interroge un fournisseur. Le préfixe
+`biogears` active uniquement cet adaptateur. Les deux moteurs
+peuvent retourner, dans l’ordre demandé, les observations natives
+`heart-rate` et `respiration-rate` (par minute),
+`mean-arterial-pressure` (mmHg) et `tidal-volume` (mL).
+Le résultat signale la version et la révision, l’horloge initiale
+et finale, les unités et valeurs produites par le moteur. Aucune
+valeur manquante n’est calculée par la couche Rust, et aucun seuil
+clinique ni interprétation n’est appliqué.
+
+`verify-observations.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+vérifie l’ordre, les unités et l’accord des réponses entre les
+appels natifs et Rust, et le refus explicite d’une observation qui
+n’est pas déclarée par cet adaptateur.

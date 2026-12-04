@@ -1,3 +1,4 @@
+#include "observations.h"
 // Compatibility probe only. No diagnosis, treatment recommendations or new physiology.
 #include "engine/PulseEngine.h"
 #include "cdm/engine/SEPatientConfiguration.h"
@@ -13,6 +14,8 @@
 #include "cdm/system/physiology/SERespiratorySystem.h"
 #include "cdm/utils/Logger.h"
 #include <algorithm>
+#include <cdm/properties/SEScalarPressure.h>
+#include <cdm/properties/SEScalarVolume.h>
 #include <array>
 #include <charconv>
 #include <cmath>
@@ -139,18 +142,39 @@ int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
   return 0;
 }
 
+simumonde_signals::Snapshot selected_observations(PhysiologyEngine& engine,
+                    const std::vector<simumonde_signals::Field>& selection) {
+    const auto* cv = engine.GetCardiovascularSystem();
+    const auto* resp = engine.GetRespiratorySystem();
+    if (!cv || !resp) throw std::runtime_error("selected system unavailable");
+    using Id = simumonde_signals::Id;
+    return simumonde_signals::capture(engine.GetSimulationTime(TimeUnit::s), selection, [&](Id id) {
+      switch (id) {
+        case Id::Heart: return cv->GetHeartRate(FrequencyUnit::Per_min);
+        case Id::Breath: return resp->GetRespirationRate(FrequencyUnit::Per_min);
+        case Id::MeanPressure: return cv->GetMeanArterialPressure(PressureUnit::mmHg);
+        case Id::Tidal: return resp->GetTidalVolume(VolumeUnit::mL);
+      }
+      throw std::invalid_argument("invalid observation identifier");
+    });
+}
+
 int main(int argc, char** argv) {
   try {
     if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
       // Report the linked build without creating a physiology instance or reading inputs.
       std::cout << "simumonde-native-probe-v1\tpulse-4.4.0\t" << PulseBuildInformation::Version()
-                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program\n";
+                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program,observe\n";
       return 0;
     }
 
-    const bool program = argc >= 9 && std::string_view(argv[8]) == "program";
-    const bool samples = program || (argc >= 9 && std::string_view(argv[8]) == "series");
-    if ((!samples && argc != 9) || (samples && (argc < 10 || argc > (program ? 50 : 41)))) {
+    const bool measuring = argc >= 2 && std::string_view(argv[1]) == "--observe";
+    if (measuring) { --argc; ++argv; }
+    if (measuring && (argc < 10 || argc > 13)) return 2;
+    const auto selection = measuring ? simumonde_signals::parse(9,argc,argv) : std::vector<simumonde_signals::Field>{};
+    const bool program = !measuring && argc >= 9 && std::string_view(argv[8]) == "program";
+    const bool samples = program || (!measuring && argc >= 9 && std::string_view(argv[8]) == "series");
+    if (!measuring && ((!samples && argc != 9) || (samples && (argc < 10 || argc > (program ? 50 : 41))))) {
       std::cerr << "usage: profile_probe DATA_ROOT male|female AGE HEIGHT WEIGHT ACTION STRENGTH (SECONDS | series OFFSET_MS... | program CHANGE_MS:LEVEL... -- OFFSET_MS...)\n";
       return 2;
     }
@@ -211,6 +235,13 @@ int main(int argc, char** argv) {
     p.GetWeight().SetValue(weight, MassUnit::kg);
     if (!engine->InitializeEngine(config)) return 3;
     if (samples) return series(*engine, offsets, action, strength, changes);
+    if (measuring) {
+      const auto before = selected_observations(*engine,selection);
+      if (!apply(*engine,action,strength) || !engine->AdvanceModelTime(seconds,TimeUnit::s)) return 5;
+      const auto after = selected_observations(*engine,selection);
+      return simumonde_signals::emit("pulse-4.4.0",PulseBuildInformation::Version(),PulseBuildInformation::Hash(),
+                                    selection,before,after,seconds) ? 0 : 6;
+    }
     auto restarted = CreatePulseEngine();
     if (!restarted) return 3;
     restarted->GetLogger()->LogToConsole(false);

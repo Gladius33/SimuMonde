@@ -2,6 +2,7 @@
 pub mod program;
 pub mod scenario;
 pub mod series;
+pub mod signals;
 pub mod witness;
 
 use std::{
@@ -84,6 +85,8 @@ pub enum SimulationError {
     InvalidProgram(program::ProgramError),
     UnsupportedProgram,
     UnsupportedNativeInspection,
+    InvalidSignalSelection,
+    UnsupportedSignal,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -170,6 +173,7 @@ pub struct ProviderCapabilities {
     pub actions: &'static [ActionCapability],
     pub exact_clock_series: bool,
     pub scheduled_channels: &'static [&'static str],
+    pub selectable_signals: &'static [signals::Signal],
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -202,10 +206,15 @@ impl NativeAdapter {
             Self::Pulse => (
                 "pulse-4.4.0",
                 "4.4.0",
-                &["run", "series", "program"],
+                &["run", "series", "program", "observe"],
                 "data-layout-checked",
             ),
-            Self::BioGears => ("biogears-8.2.0", "8.2.0+1", &["run"], "work-root-checked"),
+            Self::BioGears => (
+                "biogears-8.2.0",
+                "8.2.0+1",
+                &["run", "observe"],
+                "work-root-checked",
+            ),
         }
     }
 
@@ -291,6 +300,13 @@ pub trait SimulationProvider {
     /// Confirm only the local adapter's linked identity and wire operations.
     fn inspect_native(&self) -> Result<NativeProbeInfo, SimulationError> {
         Err(SimulationError::UnsupportedNativeInspection)
+    }
+    fn observe_selected(
+        &self,
+        _: SimulationRequest<'_>,
+        _: signals::SignalSelection<'_>,
+    ) -> Result<signals::SignalTrace, SimulationError> {
+        Err(SimulationError::UnsupportedSignal)
     }
 }
 
@@ -422,6 +438,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     ],
     exact_clock_series: true,
     scheduled_channels: &["exercise"],
+    selectable_signals: signals::SHARED_SIGNALS,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -568,6 +585,19 @@ impl SimulationProvider for Pulse440 {
     fn inspect_native(&self) -> Result<NativeProbeInfo, SimulationError> {
         inspect_local_adapter(&self.executable, &self.data_root, NativeAdapter::Pulse)
     }
+    fn observe_selected(
+        &self,
+        request: SimulationRequest<'_>,
+        selection: signals::SignalSelection<'_>,
+    ) -> Result<signals::SignalTrace, SimulationError> {
+        selection.validate(request, self.capabilities())?;
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--observe")
+            .arg(&self.data_root);
+        observe_native(command, request, selection, NativeAdapter::Pulse)
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -586,6 +616,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     ],
     exact_clock_series: false,
     scheduled_channels: &[],
+    selectable_signals: signals::SHARED_SIGNALS,
 };
 
 pub struct BioGears820 {
@@ -682,6 +713,17 @@ impl SimulationProvider for BioGears820 {
     fn inspect_native(&self) -> Result<NativeProbeInfo, SimulationError> {
         inspect_local_adapter(&self.executable, &self.work_root, NativeAdapter::BioGears)
     }
+    fn observe_selected(
+        &self,
+        request: SimulationRequest<'_>,
+        selection: signals::SignalSelection<'_>,
+    ) -> Result<signals::SignalTrace, SimulationError> {
+        selection.validate(request, self.capabilities())?;
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let mut command = Command::new(&self.executable);
+        command.current_dir(&work.0).arg("--observe");
+        observe_native(command, request, selection, NativeAdapter::BioGears)
+    }
 }
 
 fn decode_biogears(bytes: &[u8]) -> Result<Trace, SimulationError> {
@@ -766,6 +808,119 @@ fn decode_pulse_trajectory(
     grid.check_observations(&actual)
         .map_err(SimulationError::InvalidSeries)?;
     Ok(actual)
+}
+
+fn observe_native(
+    mut command: Command,
+    request: SimulationRequest<'_>,
+    selection: signals::SignalSelection<'_>,
+    adapter: NativeAdapter,
+) -> Result<signals::SignalTrace, SimulationError> {
+    let p = request.profile;
+    let sex = match p.sex_model {
+        SexModel::Male => "male",
+        SexModel::Female => "female",
+    };
+    command
+        .arg(sex)
+        .arg(p.age_years.to_string())
+        .arg(p.height_m.to_string())
+        .arg(p.weight_kg.to_string())
+        .arg(request.action.id)
+        .arg(request.action.normalized_level.to_string())
+        .arg((f64::from(request.duration_ms) / 1000.0).to_string())
+        .args(selection.selected().iter().map(|signal| signal.id()))
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .stdout(Stdio::piped())
+        .env("LC_ALL", "C");
+    let payload = run_bounded_with_cap(command, RUN_TIMEOUT, 2048)?;
+    decode_selected(&payload, adapter, request.duration_ms, selection)
+}
+
+fn decode_selected(
+    payload: &[u8],
+    adapter: NativeAdapter,
+    duration_ms: u32,
+    selection: signals::SignalSelection<'_>,
+) -> Result<signals::SignalTrace, SimulationError> {
+    use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
+    let text = std::str::from_utf8(payload).map_err(|_| InvalidProviderOutput)?;
+    if !text.ends_with('\n') {
+        return Err(InvalidProviderOutput);
+    }
+    let mut lines = text.lines();
+    let header = lines
+        .next()
+        .ok_or(InvalidProviderOutput)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let [
+        "simumonde-native-observations-v1",
+        id,
+        version,
+        revision,
+        before,
+        after,
+        count,
+    ] = header.as_slice()
+    else {
+        return Err(InvalidProviderOutput);
+    };
+    let (expected, engine_version, _, _) = adapter.identity();
+    if *id != expected || *version != engine_version || !adapter.accepts_revision(revision) {
+        return Err(UnexpectedProvider);
+    }
+    if count.parse::<usize>() != Ok(selection.selected().len()) {
+        return Err(InvalidProviderOutput);
+    }
+    let number = |value: &str| {
+        let v = value.parse::<f64>().map_err(|_| InvalidProviderOutput)?;
+        if v.is_finite() {
+            Ok(v)
+        } else {
+            Err(InvalidProviderOutput)
+        }
+    };
+    let (before_seconds, after_seconds) = (number(before)?, number(after)?);
+    let elapsed = after_seconds - before_seconds;
+    if before_seconds < 0.0
+        || elapsed <= 0.0
+        || (elapsed - f64::from(duration_ms) / 1000.0).abs() > 1e-8
+    {
+        return Err(InvalidProviderOutput);
+    }
+    let mut values = Vec::with_capacity(selection.selected().len());
+    for &signal in selection.selected() {
+        let raw = lines
+            .next()
+            .ok_or(InvalidProviderOutput)?
+            .split('\t')
+            .collect::<Vec<_>>();
+        let [id, units, first, last] = raw.as_slice() else {
+            return Err(InvalidProviderOutput);
+        };
+        if *id != signal.id() || *units != signal.unit() {
+            return Err(InvalidProviderOutput);
+        }
+        let (before, after) = (number(first)?, number(last)?);
+        if before <= 0.0 || after <= 0.0 {
+            return Err(InvalidProviderOutput);
+        }
+        values.push(signals::SignalValue {
+            signal,
+            before,
+            after,
+        });
+    }
+    if lines.next().is_some() {
+        return Err(InvalidProviderOutput);
+    }
+    Ok(signals::SignalTrace {
+        before_seconds,
+        after_seconds,
+        values,
+    })
 }
 
 fn run_bounded(command: Command, limit: Duration) -> Result<Vec<u8>, SimulationError> {
@@ -961,6 +1116,7 @@ mod tests {
             }],
             exact_clock_series: false,
             scheduled_channels: &[],
+            selectable_signals: signals::SHARED_SIGNALS,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {
@@ -1154,10 +1310,11 @@ mod tests {
 
     #[test]
     fn native_probe_inspection_demands_the_selected_identity_and_wire_operations() {
-        let pulse = "simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program\n";
-        let bio = "simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun\r\n";
+        let pulse =
+            "simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program,observe\n";
+        let bio = "simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun,observe\r\n";
         let p = decode_native_info(pulse.as_bytes(), NativeAdapter::Pulse).unwrap();
-        assert_eq!(p.operations, &["run", "series", "program"]);
+        assert_eq!(p.operations, &["run", "series", "program", "observe"]);
         let b = decode_native_info(bio.as_bytes(), NativeAdapter::BioGears).unwrap();
         assert_eq!(b.checked_local_layout, "work-root-checked");
         assert!(matches!(
@@ -1274,6 +1431,36 @@ mod tests {
                 .run_independently(&ids, request),
             Err(SimulationError::InvalidProviderOutput)
         ));
+    }
+
+    #[test]
+    fn selected_signal_trace_rejects_wrong_units_order_and_clock() {
+        use signals::{Signal, SignalSelection};
+        let wanted = [Signal::TidalVolume, Signal::MeanArterialPressure];
+        let request = SignalSelection::new(&wanted).unwrap();
+        let data = "simumonde-native-observations-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\t0\t1\t2\ntidal-volume\tmL\t400\t402\nmean-arterial-pressure\tmmHg\t70\t77\n";
+        let info = decode_selected(data.as_bytes(), NativeAdapter::Pulse, 1000, request).unwrap();
+        assert_eq!(info.values[1].signal, Signal::MeanArterialPressure);
+        assert!(
+            decode_selected(
+                data.replace("mL", "L").as_bytes(),
+                NativeAdapter::Pulse,
+                1000,
+                request
+            )
+            .is_err()
+        );
+        assert!(
+            decode_selected(
+                data.replace("402", "NaN").as_bytes(),
+                NativeAdapter::Pulse,
+                1000,
+                request
+            )
+            .is_err()
+        );
+        assert!(decode_selected(data.as_bytes(), NativeAdapter::Pulse, 999, request).is_err());
+        assert!(decode_selected(data.as_bytes(), NativeAdapter::BioGears, 1000, request).is_err());
     }
 
     #[test]

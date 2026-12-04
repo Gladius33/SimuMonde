@@ -35,3 +35,11 @@ départ et abandon compté une seule fois, tranche fractionnaire avec
 reprise sans remise à zéro, et ordre exact lors d’un service après
 attente. Le comparateur historique général du cas 261 utilise un marché ;
 la mesure de cette file isolée ne prouve ni sa parité, ni celle du World.
+
+`migrate-wait NEW_FILE` accepte une projection ASCII explicite sur stdin,
+bornée à 160 Kio. Première ligne `SM-LEGACY-GAME-QUEUE-V1`, deuxième ligne
+capacité, temps, numéro de passage ; les lignes suivantes donnent slot et
+heure d’arrivée, en ordre strictement croissant par slot. Les champs sont
+séparés par des tabulations. Le programme n’ouvre pas le JSON original et
+ne remplace pas un fichier existant. Toute ligne invalide empêche la
+création. Cette projection ne constitue pas un état complet du World.

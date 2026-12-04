@@ -188,3 +188,43 @@ fn published_service_queue_refuses_regression_bad_roster_and_foreign_wire_unchan
     assert!(!cli("status", &file, &[], b"").status.success());
     assert_eq!(fs::read(&file).unwrap(), damaged);
 }
+
+#[test]
+fn explicit_queue_projection_preserves_ages_and_never_partially_creates() {
+    let temp = Scratch::new();
+    let name = temp.0.join("valid-cut.bin");
+    let refused = temp.0.join("refused.bin");
+    let good = b"SM-LEGACY-GAME-QUEUE-V1\n4\t0.5\t7\n0\t0\n2\t2.5e-1\n";
+    let tree = ok(cli("migrate-wait", &name, &[], good));
+    assert_eq!(
+        tree.lines().collect::<Vec<_>>(),
+        [
+            "scope\tlegacy-gameplay-service-queue",
+            "frontier\t0.5\t7\t4",
+            "waiting\t0\t0",
+            "waiting\t2\t0.25",
+        ]
+    );
+    let initial = fs::read(&name).unwrap();
+    let foreign = b"{\"v\":3,\"serviceWaiting\":[]}";
+    let mut oversized = good.to_vec();
+    oversized.extend(std::iter::repeat_n(b' ', 160 * 1024));
+    for malformed in [
+        foreign.as_slice(),
+        &good[..good.len() - 1],
+        b"SM-LEGACY-GAME-QUEUE-V1\n4\t0.5\t7\n2\t0\n0\t0.25\n",
+        b"SM-LEGACY-GAME-QUEUE-V1\n4\t0.5\t7\n0\t0\n0\t0.25\n",
+        b"SM-LEGACY-GAME-QUEUE-V1\n4\t0.5\t7\n0\t0\n2\t0.75\n",
+        oversized.as_slice(),
+    ] {
+        let reply = cli("migrate-wait", &refused, &[], malformed);
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert!(!refused.exists());
+    }
+    assert!(!cli("migrate-wait", &name, &[], good).status.success());
+    assert_eq!(fs::read(&name).unwrap(), initial);
+    let next = ok(cli("advance", &name, &["1", "8", "1"], b"2\t40\n0\t40\n"));
+    assert!(next.contains("result\t0\t1\t1\t0\t0"));
+    assert!(next.contains("served\t0"));
+    assert!(next.contains("waiting\t2\t0.25"));
+}

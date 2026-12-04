@@ -76,6 +76,8 @@ pub mod authored_reciprocal_checkpoint;
 pub mod authored_reciprocal_inert;
 /// Causal selected channels from an authored inert trial.
 pub mod authored_reciprocal_inert_observation;
+/// Verified file-backed continuation of an authored fictional joint trial.
+pub mod authored_reciprocal_inert_restart;
 /// Verify immutable authored prefix before evaluating a new continuation.
 pub mod authored_reciprocal_prefix;
 /// Bounded input for reciprocal mechanical trials.
@@ -138,10 +140,10 @@ pub mod pressure_driven_liquid;
 pub mod reciprocal_benchmark_compare;
 /// Bounded versioned criteria for a fictional engineering benchmark.
 pub mod reciprocal_benchmark_reference;
-/// Two verified fictional phases with a passive scalar and shared enclosure.
-pub mod reciprocal_inert_fixture;
 /// Exact checkpoint for the fictional joint trial.
 pub mod reciprocal_inert_checkpoint;
+/// Two verified fictional phases with a passive scalar and shared enclosure.
+pub mod reciprocal_inert_fixture;
 /// Atomic fictional mechanics and old-donor inert transport.
 pub mod reciprocal_inert_trial;
 /// Compare two exact grids for a reciprocal held phase.

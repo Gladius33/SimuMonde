@@ -259,16 +259,16 @@ id	status	evidence	title
 258	unassessed	-	indexed filtering preserves live triage and stock exhaustion across ticks
 259	unassessed	-	profiling isolates service phase without changing saved state
 260	unassessed	-	service throughput follows simulated time across subdivisions
-261	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order	zero elapsed time cannot dispense services; fractional boundaries survive restoration
+261	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order;crates/simumonde-agents/tests/legacy_service_queue_cli.rs#archived_legacy_service_waits_dispenses_and_abandons_after_real_reopen	zero elapsed time cannot dispense services; fractional boundaries survive restoration
 262	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order	waiting order survives restoration and precedes new arrivals
-263	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	departures cancel waiting and legacy saves migrate
+263	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation;crates/simumonde-agents/tests/legacy_service_queue_cli.rs#archived_legacy_service_waits_dispenses_and_abandons_after_real_reopen;scripts/tests/test_export_legacy_game_queue.py#test_actual_archived_game_queue_serializer_and_absent_queue_default	departures cancel waiting and legacy saves migrate
 264	partial	crates/simumonde-agents/src/food_queue.rs#failed_purchase_preserves_capacity_and_old_waiting_order	observed service waiting duration survives save and is measured on admission
-265	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	abandoned requests count once and retain observed duration
-266	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	long waiting ordinary patients receive reserved capacity despite urgent demand
+265	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation;crates/simumonde-agents/tests/legacy_service_queue_cli.rs#archived_legacy_service_waits_dispenses_and_abandons_after_real_reopen	abandoned requests count once and retain observed duration
+266	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation;crates/simumonde-agents/tests/legacy_service_queue_cli.rs#archived_legacy_service_waits_dispenses_and_abandons_after_real_reopen	long waiting ordinary patients receive reserved capacity despite urgent demand
 267	unassessed	-	unused reserved medical capacity returns to urgent patients
 268	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	waiting customers retain destination during stock outage and decision expiry
 269	unassessed	-	saturated market clears backlog after replenishment without monetary loss
-270	unassessed	-	clinic backlog clears under sustained service and replenishment
+270	partial	crates/simumonde-agents/tests/legacy_service_queue_cli.rs#archived_backlog_case_270_matches_all_frames_and_both_native_cut_paths;docs/native-legacy-service-queue.md	clinic backlog clears under sustained service and replenishment
 271	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	partial medical treatment retains destination through decision expiry and restoration
 272	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_decision_gate	insolvent waiting customer can resume work rather than remain trapped
 273	partial	crates/simumonde-agents/src/mobility/scheduled.rs#v04126_single_market_admits_only_live_funding_and_keeps_real_stockout_age	insolvent customers do not accumulate waiting priority before becoming solvent

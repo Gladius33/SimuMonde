@@ -411,7 +411,17 @@ impl ClosedCompliantPair {
                 // integral evaluated from the analytic crossing. Check
                 // consistency with the signed result in either form.
                 let forward_tail = r * x_minus_relaxation(x - log_ratio) / self.rate_per_s;
-                let scale = reverse.max(signed.abs()).max(forward_tail);
+                // The ordinary signed passive integral is itself a sum
+                // of opposing terms: net displacement + imposed return.
+                // Near reversal its tiny result and the gross paths do not
+                // bound the rounding of that earlier arithmetic. Include
+                // only the two actual validated operands, not an arbitrary
+                // floor, storage magnitude, or relaxed state check.
+                let scale = reverse
+                    .max(signed.abs())
+                    .max(forward_tail)
+                    .max(liquid.net_transferred_a_to_b_ml.abs())
+                    .max(liquid.returned_b_to_a_ml);
                 let roundoff = scale * (32.0 * f64::EPSILON);
                 if !reverse.is_finite()
                     || !forward_tail.is_finite()
@@ -421,12 +431,9 @@ impl ClosedCompliantPair {
                 {
                     return Err(Error::NumericRange);
                 }
-                let forward = if forward_by_balance > roundoff {
-                    forward_by_balance
-                } else {
-                    forward_tail
-                };
-                (forward, reverse)
+                // Keep the analytic positive tail even when balance
+                // subtraction retains a nonzero but imprecise residual.
+                (forward_tail, reverse)
             } else if signed <= 0.0 {
                 (0.0, -signed)
             } else {
@@ -857,5 +864,65 @@ mod tests {
             Err(ClosedCompliantPairError::ReturnFlow)
         );
         assert_eq!(extreme, before);
+    }
+
+    #[test]
+    fn short_crossing_keeps_authored_inert_subdivision_valid() {
+        use crate::{
+            authored_inert_subdivision::advance_inert_subdivided,
+            authored_reciprocal_program::AuthoredReciprocalProgram,
+            reciprocal_inert_fixture::new_reciprocal_inert_fixture_trial,
+        };
+        let source = concat!(
+            "p01-reciprocal-program-v1\n",
+            "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n",
+            "1001\t0\t0\t0\t1\n799\t1\t0\t0\t0\n",
+        );
+        let program = AuthoredReciprocalProgram::parse(source.as_bytes()).unwrap();
+        let mut trial = new_reciprocal_inert_fixture_trial().unwrap();
+        let first = advance_inert_subdivided(&mut trial, program.steps()[0], 32).unwrap();
+        let second = advance_inert_subdivided(&mut trial, program.steps()[1], 32).unwrap();
+        assert_eq!(
+            (first.start_ms, first.end_ms, second.start_ms, second.end_ms),
+            (0, 1001, 1001, 1800)
+        );
+        assert!(first.passive_a_to_b_ml > 0.0 && first.passive_b_to_a_ml > 0.0);
+    }
+
+    #[test]
+    fn one_millisecond_crossing_retains_small_analytic_directional_tails() {
+        let step = StepMs::from_millis(1).unwrap();
+        let zero = gauge(0.0);
+        // One crossing is immediately after the start, the other only
+        // ~1e-8 s before the end. Neither may lose its smaller gross path
+        // by cancellation against the much larger signed or return term.
+        for crossing in [1e-8_f64, 0.001 - 1e-8] {
+            let delta = crossing.exp_m1();
+            let start =
+                ClosedCompliantPair::new(100.0 - delta, 100.0 + delta, 1.0, 1.0, 0.5).unwrap();
+            let mut directed = start;
+            let mut signed = start;
+            let report = directed
+                .advance_with_directional_passive(step, zero, zero, 1.0)
+                .unwrap();
+            let baseline = signed.advance_with_return(step, zero, zero, 1.0).unwrap();
+            assert_eq!(report.liquid, baseline);
+            assert_eq!(directed, signed);
+            assert!(report.forward_a_to_b_ml > 0.0 && report.reverse_b_to_a_ml > 0.0);
+            let tiny = if crossing < 0.0005 {
+                report.reverse_b_to_a_ml
+            } else {
+                report.forward_a_to_b_ml
+            };
+            let leading = (1e-8_f64).powi(2) / 2.0;
+            assert!((tiny / leading - 1.0).abs() < 5e-5, "{crossing}: {tiny}");
+            assert!(
+                (report.forward_a_to_b_ml
+                    - report.reverse_b_to_a_ml
+                    - baseline.state.transferred_a_to_b_ml)
+                    .abs()
+                    < 1e-17
+            );
+        }
     }
 }

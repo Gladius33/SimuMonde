@@ -9,6 +9,7 @@ pub mod scenario;
 pub mod series;
 pub mod signals;
 pub mod warm;
+pub mod warm_session;
 pub mod witness;
 pub mod witness_request;
 
@@ -586,6 +587,43 @@ impl Pulse440 {
             .env("LC_ALL", "C");
         run_bounded_with_cap(command, RUN_TIMEOUT, 8192)
     }
+    pub fn open_warm_session(
+        &self,
+        profile: SyntheticProfile,
+    ) -> Result<warm_session::WarmSession, SimulationError> {
+        validate(
+            SimulationRequest {
+                profile,
+                action: Action {
+                    id: "none",
+                    normalized_level: 0.0,
+                },
+                duration_ms: 100,
+            },
+            self.capabilities(),
+        )?;
+        let info = self.inspect_native()?;
+        let sex = match profile.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--warm-session")
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(profile.age_years.to_string())
+            .arg(profile.height_m.to_string())
+            .arg(profile.weight_kg.to_string())
+            .args(["none", "0", "0.1"])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        warm_session::WarmSession::open(&mut command, &info, RUN_TIMEOUT)
+    }
+
     pub fn run_warm(&self, plan: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
         plan.validate(self.capabilities())?;
         let p = plan.profile();

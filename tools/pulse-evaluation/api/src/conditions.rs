@@ -90,6 +90,35 @@ pub struct BaselineTrace {
     pub after: ConditionObservation,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BaselinePair {
+    pub reference: BaselineTrace,
+    pub configured: BaselineTrace,
+}
+
+/// Both arms are independent fictional runs from the same declared profile.
+/// This helper provides neither an interpretation nor any treatment comparison.
+pub fn compare_starting_condition(
+    provider: &(impl crate::SimulationProvider + ?Sized),
+    request: BaselineRequest,
+) -> Result<BaselinePair, SimulationError> {
+    if request.condition.is_none() {
+        return Err(SimulationError::InvalidComparison);
+    }
+    let reference = BaselineRequest {
+        condition: None,
+        ..request
+    };
+    reference.validate(provider.capabilities())?;
+    request.validate(provider.capabilities())?;
+    let reference = provider.condition_baseline(reference)?;
+    let configured = provider.condition_baseline(request)?;
+    Ok(BaselinePair {
+        reference,
+        configured,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

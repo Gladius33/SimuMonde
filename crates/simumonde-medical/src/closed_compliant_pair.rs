@@ -16,6 +16,8 @@ use crate::{
 /// Bounds of this synthetic arithmetic domain, not typical application values.
 pub const MAX_PAIR_TOTAL_ML: f64 = 1e12;
 pub const MAX_PAIR_GAUGE_ABS_PA: f64 = 1e12;
+/// Largest imposed B-to-A return boundary in synthetic mL/s.
+pub const MAX_PAIR_RETURN_ML_PER_S: f64 = 1e12;
 pub const MIN_PAIR_COEFFICIENT: f64 = 1e-12;
 pub const MAX_PAIR_COEFFICIENT: f64 = 1e12;
 
@@ -27,6 +29,7 @@ pub enum ClosedCompliantPairError {
     Compliance,
     Conductance,
     GaugeRange,
+    ReturnFlow,
     EquilibriumOutsideStorage,
     ClockOverflow,
     NumericRange,
@@ -44,6 +47,18 @@ pub struct ClosedCompliantPairStep {
     pub transferred_a_to_b_ml: f64,
     /// Instantaneous flow at the end of the phase, positive from A to B.
     pub terminal_flow_a_to_b_ml_per_s: f64,
+}
+
+/// Terminal paired state plus distinct imposed and net transfer accounting.
+///
+/// The transfer and terminal flow in `state` refer only to the passive link.
+/// The return path is nonnegative B-to-A; net signed A-to-B equals passive
+/// transfer minus that imposed return, up to float rounding.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ClosedCompliantReturnStep {
+    pub state: ClosedCompliantPairStep,
+    pub returned_b_to_a_ml: f64,
+    pub net_transferred_a_to_b_ml: f64,
 }
 
 /// Owns the total exactly once; B is always derived from total minus A.
@@ -135,7 +150,10 @@ impl ClosedCompliantPair {
     }
 
     fn equilibrium_a(&self, externals: [f64; 2]) -> Result<f64, ClosedCompliantPairError> {
-        let offset = externals[0] - externals[1];
+        self.equilibrium_for_offset(externals[0] - externals[1])
+    }
+
+    fn equilibrium_for_offset(&self, offset: f64) -> Result<f64, ClosedCompliantPairError> {
         // At A=0 and A=T, the pressure difference must enclose zero.
         // Check before dividing, so an out-of-range equilibrium cannot
         // accidentally round back into the allowed interval.
@@ -208,6 +226,86 @@ impl ClosedCompliantPair {
             .checked_advance(step)
             .ok_or(Error::ClockOverflow)?;
         let equilibrium = self.equilibrium_a(externals)?;
+        self.advance_from_equilibrium(step, externals, elapsed, equilibrium)
+    }
+
+    /// Advance with a second, explicitly imposed held B-to-A return path.
+    ///
+    /// The return shifts the storage equilibrium for `dA/dt = return - Q`.
+    /// Pressures are still reported using the original external gauges.
+    /// Both paths are entirely fictional arithmetic, not models of pumps,
+    /// equipment or a treatment. Rejected transitions leave the owner unchanged.
+    pub fn advance_with_return(
+        &mut self,
+        step: StepMs,
+        external_a: GaugePressurePa,
+        external_b: GaugePressurePa,
+        return_ml_per_s: f64,
+    ) -> Result<ClosedCompliantReturnStep, ClosedCompliantPairError> {
+        use ClosedCompliantPairError as Error;
+
+        if !(0.0..=MAX_PAIR_RETURN_ML_PER_S).contains(&return_ml_per_s) {
+            return Err(Error::ReturnFlow);
+        }
+        if return_ml_per_s == 0.0 {
+            let state = self.advance(step, external_a, external_b)?;
+            return Ok(ClosedCompliantReturnStep {
+                returned_b_to_a_ml: 0.0,
+                net_transferred_a_to_b_ml: state.transferred_a_to_b_ml,
+                state,
+            });
+        }
+        let externals = Self::checked_gauges(external_a, external_b)?;
+        let elapsed = self
+            .elapsed
+            .checked_advance(step)
+            .ok_or(Error::ClockOverflow)?;
+        let effective_offset = (externals[0] - externals[1]) - return_ml_per_s / self.conductance;
+        let equilibrium = self.equilibrium_for_offset(effective_offset)?;
+        let mut candidate = *self;
+        let mut state =
+            candidate.advance_from_equilibrium(step, externals, elapsed, equilibrium)?;
+        let returned_b_to_a_ml = return_ml_per_s * (step.as_millis() as f64 / 1000.0);
+        let net = state.transferred_a_to_b_ml;
+        let passive_transfer = net + returned_b_to_a_ml;
+        // The helper reports only the net terminal flux at its effective
+        // equilibrium. Add the imposed return to get the passive flux,
+        // with original physical gauges unchanged.
+        let terminal_displacement = (self.a_ml - equilibrium) * (-self.step_ratio(step)).exp();
+        let passive_terminal = terminal_displacement.mul_add(self.rate_per_s, return_ml_per_s);
+        if !returned_b_to_a_ml.is_finite()
+            || !passive_transfer.is_finite()
+            || !passive_terminal.is_finite()
+        {
+            return Err(Error::NumericRange);
+        }
+        state.transferred_a_to_b_ml = if passive_transfer == 0.0 {
+            0.0
+        } else {
+            passive_transfer
+        };
+        state.terminal_flow_a_to_b_ml_per_s = if passive_terminal == 0.0 {
+            0.0
+        } else {
+            passive_terminal
+        };
+
+        *self = candidate;
+        Ok(ClosedCompliantReturnStep {
+            state,
+            returned_b_to_a_ml,
+            net_transferred_a_to_b_ml: net,
+        })
+    }
+
+    fn advance_from_equilibrium(
+        &mut self,
+        step: StepMs,
+        externals: [f64; 2],
+        elapsed: ElapsedMs,
+        equilibrium: f64,
+    ) -> Result<ClosedCompliantPairStep, ClosedCompliantPairError> {
+        use ClosedCompliantPairError as Error;
         let x = self.step_ratio(step);
         let relaxation = -(-x).exp_m1();
         let displacement = self.a_ml - equilibrium;
@@ -417,5 +515,76 @@ mod tests {
             model.periodic_pair(valid, (duration(), gauge(f64::MAX), gauge(0.0))),
             Err(Error::GaugeRange)
         );
+    }
+
+    #[test]
+    fn zero_imposed_return_is_bit_exact_ordinary_advance() {
+        let start = ClosedCompliantPair::new(1.0, 7.0, 1.0, 1.0, LN_2 / 2.0).unwrap();
+        let mut ordinary = start;
+        let mut returned = start;
+        for (a, b) in [(0.0, 0.0), (4.0, 0.0), (0.0, 4.0)] {
+            let expected = ordinary.advance(duration(), gauge(a), gauge(b)).unwrap();
+            let step = returned
+                .advance_with_return(duration(), gauge(a), gauge(b), -0.0)
+                .unwrap();
+            assert_eq!(step.state, expected);
+            assert_eq!(step.returned_b_to_a_ml.to_bits(), 0);
+            assert_eq!(
+                step.net_transferred_a_to_b_ml.to_bits(),
+                expected.transferred_a_to_b_ml.to_bits()
+            );
+        }
+        assert_eq!(returned, ordinary);
+    }
+
+    #[test]
+    fn balanced_return_has_steady_volume_and_two_nonzero_path_throughputs() {
+        let mut pair = ClosedCompliantPair::new(6.0, 2.0, 1.0, 1.0, 0.5).unwrap();
+        let result = pair
+            .advance_with_return(duration(), gauge(10.0), gauge(10.0), 2.0)
+            .unwrap();
+        assert_eq!(pair.amounts_ml(), [6.0, 2.0]);
+        assert_eq!(result.state.elapsed_ms, 1000);
+        assert_eq!(result.state.pressure_a, gauge(16.0));
+        assert_eq!(result.state.pressure_b, gauge(12.0));
+        assert_eq!(result.state.transferred_a_to_b_ml, 2.0);
+        assert_eq!(result.state.terminal_flow_a_to_b_ml_per_s, 2.0);
+        assert_eq!(result.returned_b_to_a_ml, 2.0);
+        assert_eq!(result.net_transferred_a_to_b_ml.to_bits(), 0);
+    }
+
+    #[test]
+    fn transient_has_opposed_path_and_net_signs_and_rolls_back_invalid_return() {
+        type Error = ClosedCompliantPairError;
+        let mut pair = ClosedCompliantPair::new(4.0, 4.0, 1.0, 1.0, LN_2 / 2.0).unwrap();
+        let result = pair
+            .advance_with_return(duration(), gauge(13.0), gauge(13.0), LN_2)
+            .unwrap();
+        near(result.state.a_ml, 4.5);
+        near(result.state.b_ml, 3.5);
+        near(result.state.pressure_a.pascals(), 17.5);
+        near(result.state.pressure_b.pascals(), 16.5);
+        near(result.state.terminal_flow_a_to_b_ml_per_s, LN_2 / 2.0);
+        near(result.state.transferred_a_to_b_ml, LN_2 - 0.5);
+        near(result.returned_b_to_a_ml, LN_2);
+        near(result.net_transferred_a_to_b_ml, -0.5);
+        near(
+            result.state.transferred_a_to_b_ml - result.returned_b_to_a_ml,
+            result.net_transferred_a_to_b_ml,
+        );
+        assert_eq!(pair.total_ml(), 8.0);
+
+        let before = pair;
+        for invalid in [f64::NAN, -1.0, MAX_PAIR_RETURN_ML_PER_S + 1.0] {
+            assert_eq!(
+                pair.advance_with_return(duration(), gauge(0.0), gauge(0.0), invalid),
+                Err(Error::ReturnFlow)
+            );
+        }
+        assert_eq!(
+            pair.advance_with_return(duration(), gauge(0.0), gauge(0.0), 100.0),
+            Err(Error::EquilibriumOutsideStorage)
+        );
+        assert_eq!(pair, before);
     }
 }

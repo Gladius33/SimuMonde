@@ -96,7 +96,15 @@ def verify(native_bin, native_sha256, target, root):
         return [sys.executable, scripts / "migrate-pinned-legacy-navigation.py", source,
                 "--publish", destination, "--known-layout", layout, *options, *trust]
 
-    bare_command = handoff(bare, native, "--source-sha256", digest(recovered))
+    plan = process([sys.executable, scripts / "migrate-pinned-legacy-navigation.py", bare, "--preflight",
+                    "--known-layout", "v0.4.126-base", *options, "--source-sha256", digest(recovered)])
+    planned = json.loads(plan)
+    require(planned["published"] is False and not native.exists() and planned["native_sha256"] == native_sha256,
+            "extracted native preflight did not preserve the no-publication contract")
+    bare_unreviewed = handoff(bare, native, "--source-sha256", digest(recovered), "--expect-plan-sha256", "0" * 64)
+    process(bare_unreviewed, success=False)
+    require(not native.exists(), "publication ignored the required exact plan")
+    bare_command = handoff(bare, native, "--source-sha256", digest(recovered), "--expect-plan-sha256", digest(plan))
     status = process(bare_command)
     require(b"cut\tbase\t3\t73\t28801\t3\t0\t2\tclair\t831\t851\n" in status
             and b"closed\t0\t1\nlimit\tmarket\t1\nwait\tmarket\t2\t28800\t28800\n" in status
@@ -119,9 +127,49 @@ def verify(native_bin, native_sha256, target, root):
     require(observed["expected_bytes_matched"], "frozen pair unexpectedly differs from reference")
     pins = work / "trusted-cut.json"
     pins.write_bytes(wire(observed["pins"]))
-    pair_command = handoff(base, paired, "--legacy-journal", journal, "--capture-pins", pins)
+    pair_command = handoff(base, paired, "--legacy-journal", journal, "--capture-pins", pins,
+                           "--expect-plan-sha256", digest(plan))
     require(process(pair_command, tool_path=node_path) == status and paired.read_bytes() == initial_native,
             "native frozen pair differs from the independent bare projection")
+    # A complete, independently pinned compaction predecessor and a
+    # published successor with its retained predecessor must produce the
+    # same typed plan as the verified bare cut. No automatic repair.
+    compact_base = work / "compact.json"
+    compact_journal = work / "compact.json.journal"
+    compact_intent = work / "compact.json.compact"
+    compact_lock = work / "compact.json.lock"
+    retained = work / "retained-old.json"
+    compact_journal.write_bytes(journal.read_bytes())
+    compact_intent.write_bytes(wire({"previous": previous, "next": digest(recovered),
+                                     "journal": digest(compact_journal.read_bytes())}))
+    compact_lock.write_bytes(b"synthetic-released-lease")
+    retained.write_bytes(initial)
+    for side in ("predecessor", "successor"):
+        compact_base.write_bytes(initial if side == "predecessor" else recovered)
+        legacy = ["--legacy-journal", compact_journal, "--legacy-compaction-intent", compact_intent]
+        if side == "successor":
+            legacy += ["--legacy-compaction-predecessor", retained]
+        audit_compact = json.loads(process([sys.executable, scripts / "audit-legacy-capture.py", compact_base,
+                                           "--expect-materialized", bare, "--emit-audit-pins", *legacy],
+                                          tool_path=node_path))
+        require(audit_compact["expected_bytes_matched"], "frozen compact input differs from verified cut")
+        compact_pins = work / f"{side}-pins.json"
+        compact_pins.write_bytes(wire(audit_compact["pins"]))
+        compact_output = work / f"{side}.bin"
+        protect = (compact_base, compact_journal, compact_intent, compact_lock, compact_pins, retained)
+        observed_compact = [path.read_bytes() for path in protect]
+        cut = handoff(compact_base, compact_output, "--capture-pins", compact_pins,
+                      "--expect-plan-sha256", digest(plan), *legacy)
+        require(process(cut, tool_path=node_path) == status and compact_output.read_bytes() == initial_native,
+                "reviewed compaction input did not produce the same native cut")
+        require(all(path.read_bytes() == data for path, data in zip(protect, observed_compact)),
+                "verified handoff mutated a compaction source")
+    absent = work / "unproven-compaction.bin"
+    compact_journal.write_bytes(b"")
+    process(handoff(compact_base, absent, "--capture-pins", compact_pins,
+                    "--expect-plan-sha256", digest(plan), *legacy), success=False, tool_path=node_path)
+    require(not absent.exists(), "incomplete compaction evidence published a checkpoint")
+
     snapshots = {path: path.read_bytes() for path in (base, journal, bare, pins)}
 
     for path in (native, paired):
@@ -176,7 +224,8 @@ def verify(native_bin, native_sha256, target, root):
     return first | {"schema": "simumonde-historical-navigation-kit-proof-v1",
                     "bare_path_empty": True, "pair_node_only_path": True, "binaries_match": True,
                     "exact_pair_continuation": True, "receipt_and_backup_verified": True,
-                    "verified_east_geometry": True, "verified_read_only_recovery": True}
+                    "verified_east_geometry": True, "verified_read_only_recovery": True,
+                    "verified_reviewed_publication": True, "verified_compaction_cuts": True}
 
 
 def main():

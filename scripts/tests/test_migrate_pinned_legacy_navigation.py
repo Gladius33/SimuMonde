@@ -224,6 +224,153 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((denied.returncode, denied.stdout), (1, b""))
             self.assertEqual(native.read_bytes(), saved)
 
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_actual_compaction_preserves_typed_navigation_plan_and_refuses_missing_chain(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const w = new World(3,73);
+                w.time = 28801; w.tickCount = 3; w.speed = 2;
+                await writeFile('initial-nav.json', JSON.stringify(w.serialize()));
+                w.time = 28802; w.tickCount = 4;
+                w.setRoadClosed(0,1,true);
+                await writeFile('expected-nav.json', JSON.stringify(w.serialize()));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            expected = ref / "expected-nav.json"
+            native_options = ("--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            initial_plan = project(expected, "--preflight", *native_options)
+            self.assertEqual(initial_plan.returncode, 0, initial_plan.stderr)
+            trusted_plan = hashlib.sha256(initial_plan.stdout).hexdigest()
+            native_reference = folder / "bare.bin"
+            self.assertEqual(self.published(expected, native_reference).returncode, 0)
+            for phase in ("intent-synced", "checkpoint-synced", "journal-cleared"):
+                with self.subTest(phase=phase):
+                    directory = folder / phase
+                    directory.mkdir()
+                    base, predecessor = directory / "base.json", directory / "old.json"
+                    stopped = invoke(NODE, "--input-type=module", "-e", """
+                        import {copyFile,readFile} from 'node:fs/promises';
+                        import {openPersistence} from './outils/persistence.mjs';
+                        import {lockSave} from './outils/save-lock.mjs';
+                        const [base,predecessor,phase]=process.argv.slice(1);
+                        const lock=await lockSave(base);
+                        try {
+                          lock.assertHeld();
+                          const disk=await openPersistence(base,{compactAfter:1,onPhase: current=>{
+                            if(current===phase)process.kill(process.pid,'SIGKILL');
+                          }});
+                          await disk.save(JSON.parse(await readFile('initial-nav.json','utf8')));
+                          await copyFile(base,predecessor);
+                          await disk.save(JSON.parse(await readFile('expected-nav.json','utf8')));
+                        } finally { await lock.close(); }
+                    """, base, predecessor, phase, cwd=ref)
+                    self.assertLess(stopped.returncode, 0, stopped.stderr)
+                    legacy = ["--legacy-journal", directory / "base.json.journal",
+                              "--legacy-compaction-intent", directory / "base.json.compact"]
+                    if phase != "intent-synced":
+                        legacy += ["--legacy-compaction-predecessor", predecessor]
+                    unchanged = {path: path.read_bytes() for path in directory.iterdir()}
+                    audit = invoke(sys.executable, SCRIPTS / "audit-legacy-capture.py", base,
+                                   "--expect-materialized", expected, "--emit-audit-pins", *legacy)
+                    if phase == "journal-cleared":
+                        self.assertNotEqual(audit.returncode, 0)
+                        self.assertNotIn("pins", json.loads(audit.stdout))
+                        self.assertEqual(unchanged, {path: path.read_bytes() for path in directory.iterdir()})
+                        continue
+                    self.assertEqual(audit.returncode, 0, audit.stderr)
+                    captured = json.loads(audit.stdout)
+                    self.assertTrue(captured["expected_bytes_matched"])
+                    pins, target = directory / "trusted-cut.json", directory / "received.bin"
+                    pins.write_text(json.dumps(captured["pins"]))
+                    options = [sys.executable, SCRIPT, base, "--known-layout", "v0.4.126-base",
+                               "--capture-pins", pins, *legacy, *native_options]
+                    self.assertEqual(invoke(*options, "--preflight").stdout, initial_plan.stdout)
+                    accepted = invoke(*options, "--publish", target, "--expect-plan-sha256", trusted_plan)
+                    self.assertEqual(accepted.returncode, 0, accepted.stderr)
+                    self.assertEqual(target.read_bytes(), native_reference.read_bytes())
+                    self.assertEqual(unchanged, {path: path.read_bytes() for path in unchanged})
+
+    def test_reviewed_plan_precondition_binds_projection_before_publication(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            doc = fixture()
+            source.write_text(json.dumps(doc))
+            options = ("--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            preflight = project(source, "--preflight", *options)
+            self.assertEqual(preflight.returncode, 0, preflight.stderr)
+            expected = hashlib.sha256(preflight.stdout).hexdigest()
+            source.write_text(json.dumps(doc | {"speed": 4}))
+            self.assertEqual(project(source, "--preflight", *options).returncode, 0)
+            drift = project(source, "--publish", native, *options, "--expect-plan-sha256", expected)
+            self.assertEqual((drift.returncode, drift.stdout), (2, b""))
+            self.assertEqual(set(folder.iterdir()), {source})
+            source.write_text(json.dumps(doc))
+            accepted = project(source, "--publish", native, *options, "--expect-plan-sha256", expected)
+            self.assertEqual(accepted.returncode, 0, accepted.stderr)
+            self.assertEqual(invoke(self.binary(), "status", native).stdout, accepted.stdout)
+            original = native.read_bytes()
+            for extra in (expected, "0" * 64, "invalid"):
+                refused = project(source, "--publish", native, *options, "--expect-plan-sha256", extra)
+                self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                self.assertEqual(native.read_bytes(), original)
+            no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
+            self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
+
+    def test_pinned_native_preflight_rejects_bad_binary_or_non_restorable_cut(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source = folder / "frozen.json"
+            doc = fixture()
+            source.write_text(json.dumps(doc))
+            positive = project(source, "--preflight", "--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            self.assertEqual((positive.returncode, positive.stderr), (0, b""))
+            body = json.loads(positive.stdout)
+            self.assertEqual(body["native_sha256"], pin(self.binary()))
+            self.assertEqual(body["projection_sha256"], hashlib.sha256(project(source).stdout).hexdigest())
+            self.assertIs(body["published"], False)
+            self.assertEqual(set(folder.iterdir()), {source})
+            for bad_native in (project(source, "--preflight", "--native-bin", self.binary(),
+                                       "--native-sha256", "0" * 64), project(source, "--preflight")):
+                self.assertEqual((bad_native.returncode, bad_native.stdout), (2, b""))
+            source.write_text(json.dumps(doc | {"admissionWaiting": [["market", [[0, 28800]]]]}))
+            self.assertEqual(project(source).returncode, 0)
+            refused = project(source, "--preflight", "--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(set(folder.iterdir()), {source})
+
+    def test_typed_preflight_accepts_only_the_cut_the_native_engine_can_open(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            doc = fixture()
+            source.write_text(json.dumps(doc))
+            def preflight():
+                projection = project(source)
+                self.assertEqual(projection.returncode, 0, projection.stderr)
+                return subprocess.run([self.binary(), "preflight"], input=projection.stdout, cwd=folder,
+                                      capture_output=True, check=False, timeout=30)
+            before = set(folder.iterdir())
+            proof = preflight()
+            self.assertEqual((proof.returncode, proof.stderr), (0, b""))
+            self.assertEqual(json.loads(proof.stdout), {
+                "scope": "historical-navigation-native-preflight-v1", "geometry": "base", "population": 3,
+                "ticks": 3, "closed_roads": 1, "waiting_requests": 2, "published": False,
+            })
+            self.assertEqual(set(folder.iterdir()), before)
+            source.write_text(json.dumps(doc | {"admissionWaiting": [["market", [[0, 28800]]]]}))
+            # The structural Python projection is still valid, but the
+            # actual native receiver rejects a queued resident already inside.
+            refused = preflight()
+            self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(self.published(source, native).returncode, 2)
+            self.assertEqual(set(folder.iterdir()), before)
+
     def test_receipt_list_reconciles_real_writer_killed_before_complete_reply(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

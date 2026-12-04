@@ -124,20 +124,32 @@ def main():
     parser.add_argument("--legacy-journal", type=Path)
     parser.add_argument("--legacy-compaction-intent", type=Path)
     parser.add_argument("--legacy-compaction-predecessor", type=Path)
-    parser.add_argument("--publish", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--publish", type=Path)
+    mode.add_argument("--preflight", action="store_true")
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--native-sha256")
+    parser.add_argument("--expect-plan-sha256")
     args = parser.parse_args()
     try:
-        if len([value for value in (args.publish, args.native_bin, args.native_sha256)
-                if value is not None]) not in (0, 3):
-            raise ValueError("publishing requires the destination and an exact executable pin")
+        if args.expect_plan_sha256 is not None and args.publish is None:
+            raise ValueError("an expected navigation plan requires a publication destination")
+        native_options = (args.native_bin is not None, args.native_sha256 is not None)
+        need_native = args.preflight or args.publish is not None
+        if native_options != (need_native, need_native):
+            raise ValueError("native preflight and publication require an exact executable pin")
         output = project(args.source, args.source_sha256, args.legacy_journal, args.capture_pins,
                          args.legacy_compaction_intent, args.legacy_compaction_predecessor, layout=args.known_layout)
-        if args.publish is not None:
+        if need_native:
             publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
-            output = publication["publish_projection"](output, args.native_bin, args.native_sha256,
-                                                       args.publish, profile=f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut")
+            profile = f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut"
+            if args.preflight:
+                output = publication["preflight_navigation"](output, args.native_bin, args.native_sha256,
+                                                             profile=profile)
+            else:
+                output = publication["publish_projection"](output, args.native_bin, args.native_sha256,
+                                                           args.publish, profile=profile,
+                                                           navigation_plan_sha256=args.expect_plan_sha256)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("navigation handoff refused: source or trusted publication did not verify", file=sys.stderr)
         return 2

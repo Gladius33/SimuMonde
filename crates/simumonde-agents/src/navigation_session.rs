@@ -142,6 +142,15 @@ pub enum NavigationSessionError {
 
 pub type AdvanceError = CommandError<NavigationSessionError, CheckpointError>;
 
+/// A bounded summary of a projected cut accepted by the native receiver.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NavigationCutPreflight {
+    pub population: u16,
+    pub ticks: u64,
+    pub closed_roads: usize,
+    pub waiting_requests: usize,
+}
+
 pub struct NavigationSession {
     setup: NavigationSetup,
     session: CommandSession,
@@ -191,14 +200,55 @@ impl NavigationSession {
     pub fn create_from_cut(
         path: &Path,
         setup: NavigationSetup,
-        mut cut: NavigationCheckpoint,
+        cut: NavigationCheckpoint,
         speed: NavigationSpeed,
         weather: Weather,
     ) -> Result<Self, NavigationSessionError> {
+        let state = Self::prepare_projected_cut(&setup, cut, speed, weather)?;
+        let session = CommandSession::create_published(path, state)
+            .map_err(NavigationSessionError::Checkpoint)?;
+        Ok(Self {
+            setup,
+            session,
+            timing: TimingWindow::default(),
+        })
+    }
+
+    /// Check all typed restore and native serialization rules without
+    /// allocating a published or staging path or exposing resident data.
+    pub fn preflight_cut(
+        setup: &NavigationSetup,
+        cut: NavigationCheckpoint,
+        speed: NavigationSpeed,
+        weather: Weather,
+    ) -> Result<NavigationCutPreflight, NavigationSessionError> {
+        let state = Self::prepare_projected_cut(setup, cut, speed, weather)?;
+        let (world, counters, _) = decode(setup, &state)?;
+        let accepted = world.navigation_checkpoint();
+        Ok(NavigationCutPreflight {
+            population: setup.population,
+            ticks: counters.ticks,
+            closed_roads: accepted.infrastructure.0.closed_edges.len(),
+            waiting_requests: accepted
+                .infrastructure
+                .1
+                .queues
+                .iter()
+                .map(|(_, rows)| rows.len())
+                .sum(),
+        })
+    }
+
+    fn prepare_projected_cut(
+        setup: &NavigationSetup,
+        mut cut: NavigationCheckpoint,
+        speed: NavigationSpeed,
+        weather: Weather,
+    ) -> Result<Vec<u8>, NavigationSessionError> {
         if cut.time > 9_007_199_254_740_991.0 || cut.tick > 9_007_199_254_740_991 {
             return Err(NavigationSessionError::InvalidState);
         }
-        let mut world = new_world(&setup)?;
+        let mut world = new_world(setup)?;
         let paused = cut.paused;
         cut.paused = false; // Native session pause is owned by Controls.
         for (place, rows) in &cut.infrastructure.1.queues {
@@ -224,8 +274,8 @@ impl NavigationSession {
             ..Counters::default()
         };
         restored_scheduler(counters)?;
-        let state = encode(
-            &setup,
+        encode(
+            setup,
             &world,
             counters,
             NavigationControls {
@@ -233,14 +283,7 @@ impl NavigationSession {
                 paused,
                 maintenance_restore: None,
             },
-        )?;
-        let session = CommandSession::create_published(path, state)
-            .map_err(NavigationSessionError::Checkpoint)?;
-        Ok(Self {
-            setup,
-            session,
-            timing: TimingWindow::default(),
-        })
+        )
     }
 
     /// Observe the same committed navigation cut used by status. Useful for

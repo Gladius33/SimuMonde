@@ -71,5 +71,9 @@ pub mod calculated_scenario;
 /// Timing for fixed-count isolated and assembled fictional workloads.
 pub mod passive_bench;
 
+/// Versioned parser for bounded authored synthetic boundary programs.
+pub mod authored_program;
+/// Run bounded authored boundary drives over the real passive models.
+pub mod authored_runner;
 /// Analytic reference and quantization budget for a fixed synthetic transfer.
 pub mod transfer_audit;

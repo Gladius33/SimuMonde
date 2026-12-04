@@ -134,6 +134,12 @@ pub mod respiratory_mechanics;
 pub mod shared_gauge_pressure;
 /// Fictional shared external pressure across independent mechanical models.
 pub mod shared_pressure_system;
+/// Join the verified steady hydraulics and mixing at one clock.
+pub mod steady_circulating_tracer;
+/// Installed proof that zero net volume can still mix an inert amount.
+pub mod steady_circulating_tracer_fixture;
+/// Mix conservative inert tracer in two opposite, balanced held currents.
+pub mod steady_inert_circulation;
 
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;

@@ -1,0 +1,227 @@
+//! Fictional inert tracer in two held well-mixed liquid volumes.
+//!
+//! Equal opposing volume flows keep both held volumes fixed. With amounts
+//! A and B in arbitrary units, `dA/dt = q(B/Vb - A/Va)`, so A relaxes
+//! towards `T Va/(Va+Vb)` at rate `q(1/Va+1/Vb)`. Amounts share one
+//! conserved total and the transfer has a signed A-to-B convention.
+//! No particular substance, organism, equipment, or clinical interpretation
+//! is represented.
+
+use crate::units::{ElapsedMs, StepMs};
+
+/// Numerical bounds only, not real system parameters.
+pub const MAX_INERT_AMOUNT: f64 = 1e12;
+pub const MIN_INERT_STORE_ML: f64 = 1e-12;
+pub const MAX_INERT_STORE_ML: f64 = 1e12;
+pub const MAX_INERT_CIRCULATION_ML_PER_S: f64 = 1e12;
+
+/// Invalid input or an unrepresentable transition.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum SteadyInertCirculationError {
+    Amount { index: usize },
+    Total,
+    Volume { index: usize },
+    Circulation,
+    ClockOverflow,
+    NumericRange,
+}
+
+/// Held-step result in arbitrary tracer units at an exact frontier.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SteadyInertCirculationStep {
+    pub elapsed_ms: u64,
+    pub a_amount: f64,
+    pub b_amount: f64,
+    pub transfer_a_to_b: f64,
+}
+
+/// Owns the initial total exactly once; B is derived as total minus A.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SteadyInertCirculation {
+    total: f64,
+    a: f64,
+    elapsed: ElapsedMs,
+}
+
+impl SteadyInertCirculation {
+    /// Start at simulation time zero from nonnegative finite amounts.
+    pub fn new(a: f64, b: f64) -> Result<Self, SteadyInertCirculationError> {
+        use SteadyInertCirculationError as Error;
+
+        for (index, amount) in [a, b].into_iter().enumerate() {
+            if !amount.is_finite() || amount < 0.0 {
+                return Err(Error::Amount { index });
+            }
+        }
+        let total = a + b;
+        if !(0.0..=MAX_INERT_AMOUNT).contains(&total) {
+            return Err(Error::Total);
+        }
+        Ok(Self {
+            total: total.max(0.0),
+            a: a.max(0.0),
+            elapsed: ElapsedMs::ZERO,
+        })
+    }
+
+    /// The one stored total, in arbitrary tracer units.
+    #[must_use]
+    pub const fn total_amount(&self) -> f64 {
+        self.total
+    }
+
+    /// The current A and B display split, derived from one total.
+    #[must_use]
+    pub fn amounts(&self) -> [f64; 2] {
+        [self.a, self.total - self.a]
+    }
+
+    /// Exact time frontier in simulation milliseconds.
+    #[must_use]
+    pub const fn elapsed_ms(&self) -> u64 {
+        self.elapsed.as_millis()
+    }
+
+    /// Advance the analytic held solution; no state or clock changes on error.
+    pub fn advance(
+        &mut self,
+        step: StepMs,
+        volumes_ml: [f64; 2],
+        circulation_ml_per_s: f64,
+    ) -> Result<SteadyInertCirculationStep, SteadyInertCirculationError> {
+        use SteadyInertCirculationError as Error;
+
+        for (index, volume) in volumes_ml.into_iter().enumerate() {
+            if !(MIN_INERT_STORE_ML..=MAX_INERT_STORE_ML).contains(&volume) {
+                return Err(Error::Volume { index });
+            }
+        }
+        if !(0.0..=MAX_INERT_CIRCULATION_ML_PER_S).contains(&circulation_ml_per_s) {
+            return Err(Error::Circulation);
+        }
+        let elapsed = self
+            .elapsed
+            .checked_advance(step)
+            .ok_or(Error::ClockOverflow)?;
+        let mut a = self.a;
+        let mut transfer = 0.0;
+        if circulation_ml_per_s > 0.0 && self.total > 0.0 {
+            let [va, vb] = volumes_ml;
+            let ratio = va / (va + vb);
+            let equilibrium = self.total * ratio;
+            let seconds = (step.as_millis() as f64) / 1000.0;
+            let rate = circulation_ml_per_s * (va.recip() + vb.recip());
+            let x = rate * seconds;
+            let fraction = -(-x).exp_m1();
+            let displacement = self.a - equilibrium;
+            a = if fraction <= 0.5 {
+                (-displacement).mul_add(fraction, self.a)
+            } else {
+                // Preserve a small representable tail when the
+                // complementary relaxation rounds to one.
+                displacement.mul_add((-x).exp(), equilibrium)
+            };
+            transfer = displacement * fraction;
+            if !transfer.is_finite() || !(0.0..=self.total).contains(&a) {
+                return Err(Error::NumericRange);
+            }
+        }
+        self.a = a.max(0.0);
+        self.elapsed = elapsed;
+        Ok(SteadyInertCirculationStep {
+            elapsed_ms: elapsed.as_millis(),
+            a_amount: self.a,
+            b_amount: self.total - self.a,
+            transfer_a_to_b: if transfer == 0.0 { 0.0 } else { transfer },
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::f64::consts::LN_2;
+
+    fn ms(value: u64) -> StepMs {
+        StepMs::from_millis(value).unwrap()
+    }
+
+    fn near(a: f64, b: f64) {
+        assert!((a - b).abs() <= 2e-14, "{a} vs {b}");
+    }
+
+    #[test]
+    fn known_half_life_and_volume_change_reverse_signed_transfer() {
+        let mut model = SteadyInertCirculation::new(8.0, 0.0).unwrap();
+        let first = model.advance(ms(1000), [2.0, 2.0], LN_2).unwrap();
+        near(first.a_amount, 6.0);
+        near(first.b_amount, 2.0);
+        near(first.transfer_a_to_b, 2.0);
+        // New equilibrium A=7, and q chosen again for a one-second half-life.
+        let reverse = model
+            .advance(ms(1000), [7.0, 1.0], 7.0 * LN_2 / 8.0)
+            .unwrap();
+        near(reverse.a_amount, 6.5);
+        near(reverse.b_amount, 1.5);
+        near(reverse.transfer_a_to_b, -0.5);
+        assert_eq!(reverse.elapsed_ms, 2000);
+        assert_eq!(model.total_amount(), 8.0);
+    }
+
+    #[test]
+    fn fixed_inputs_split_and_zero_circulation_hold_the_conserved_total() {
+        let start = SteadyInertCirculation::new(1.0, 7.0).unwrap();
+        let mut whole = start;
+        let mut split = start;
+        let direct = whole.advance(ms(1000), [3.0, 1.0], 0.75 * LN_2).unwrap();
+        let first = split.advance(ms(333), [3.0, 1.0], 0.75 * LN_2).unwrap();
+        let last = split.advance(ms(667), [3.0, 1.0], 0.75 * LN_2).unwrap();
+        near(direct.a_amount, 3.5);
+        near(direct.a_amount, last.a_amount);
+        near(
+            direct.transfer_a_to_b,
+            first.transfer_a_to_b + last.transfer_a_to_b,
+        );
+        near(last.a_amount + last.b_amount, start.total_amount());
+        let unchanged = split.advance(ms(41), [1.0, 1.0], -0.0).unwrap();
+        assert_eq!(unchanged.a_amount.to_bits(), last.a_amount.to_bits());
+        assert_eq!(unchanged.b_amount.to_bits(), last.b_amount.to_bits());
+        assert_eq!(unchanged.transfer_a_to_b.to_bits(), 0);
+        assert_eq!(unchanged.elapsed_ms, 1041);
+    }
+
+    #[test]
+    fn rejects_invalid_bounds_and_clock_wrap_without_mutation() {
+        use SteadyInertCirculationError as Error;
+        assert_eq!(
+            SteadyInertCirculation::new(1.0, f64::NAN),
+            Err(Error::Amount { index: 1 })
+        );
+        assert_eq!(
+            SteadyInertCirculation::new(MAX_INERT_AMOUNT, 1.0),
+            Err(Error::Total)
+        );
+        let mut state = SteadyInertCirculation::new(1.0, 1.0).unwrap();
+        let before = state;
+        for (volumes, flux, error) in [
+            ([0.0, 1.0], 0.0, Error::Volume { index: 0 }),
+            ([1.0, f64::INFINITY], 1.0, Error::Volume { index: 1 }),
+            ([1.0, 1.0], -1.0, Error::Circulation),
+            (
+                [1.0, 1.0],
+                MAX_INERT_CIRCULATION_ML_PER_S + 1.0,
+                Error::Circulation,
+            ),
+        ] {
+            assert_eq!(state.advance(ms(1), volumes, flux), Err(error));
+            assert_eq!(state, before);
+        }
+        state.advance(ms(u64::MAX), [1.0, 1.0], 0.0).unwrap();
+        let before = state;
+        assert_eq!(
+            state.advance(ms(1), [1.0, 1.0], 1.0),
+            Err(Error::ClockOverflow)
+        );
+        assert_eq!(state, before);
+    }
+}

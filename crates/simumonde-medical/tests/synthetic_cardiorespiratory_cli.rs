@@ -863,3 +863,39 @@ fn the_refined_operator_commits_only_agreement_at_exact_phase_boundaries() {
     assert!(!got.status.success() && got.stdout.is_empty());
     assert!(String::from_utf8_lossy(&got.stderr).contains("Exhausted"));
 }
+
+#[test]
+fn the_steady_circulation_mixes_inert_amount_without_changing_liquid_stores() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("steady-inert-circulation")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(rows[1], "model=steady-circulating-inert-tracer");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let expected = [
+        [2400.0, 120.0, 80.0, 0.0, 48.0 * LN_2, 80.0, 20.0, 20.0],
+        [4800.0, 120.0, 80.0, 0.0, 48.0 * LN_2, 70.0, 30.0, 10.0],
+    ];
+    for (row, want) in rows[5..].iter().zip(expected) {
+        let v = row
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), want.len());
+        for (observed, expected) in v.iter().zip(want) {
+            assert!(
+                (observed - expected).abs() <= 1e-12,
+                "{observed} vs {expected}"
+            );
+        }
+    }
+}

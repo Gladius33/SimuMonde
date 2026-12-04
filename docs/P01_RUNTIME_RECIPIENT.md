@@ -241,3 +241,10 @@ doit tenir exactement dans la durée entière en ms. La trace distingue
 les grandeurs de fin de phase et les flux intégrés sur toute la phase.
 Une phase refusée annule la trace entière. L’accord de deux grilles
 n’est ni une borne mathématique générale, ni une précision clinique.
+
+`simumonde-medical steady-inert-circulation` montre pourquoi deux
+courants opposés peuvent mélanger un traceur même si le volume
+net transféré vaut zéro. Les quantités inertes du banc passent
+de 100/0 à 80/20 puis 70/30, tandis que les stocks liquides restent
+120 et 80 mL. Le SDK refuse une phase dont les volumes changent :
+ce mécanisme ne représente ni gaz du sang, ni médicament, ni organe.

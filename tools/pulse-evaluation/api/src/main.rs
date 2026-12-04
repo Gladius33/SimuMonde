@@ -126,6 +126,11 @@ fn describe(contract: &ProviderCapabilities) -> String {
     } else {
         line(format_args!("unsupported\tconditioned-program"));
     }
+    if contract.conditioned_control_audit {
+        line(format_args!("capability\tconditioned-control-audit"));
+    } else {
+        line(format_args!("unsupported\tconditioned-control-audit"));
+    }
     for channel in contract.scheduled_channels {
         line(format_args!("scheduled-channel\t{channel}"));
     }
@@ -673,6 +678,53 @@ impl RequestPlan {
                     .request()
                     .map_err(|e| stream_error(RequestError::Format(e)))?;
                 conditioned_body(biogears, binary, root, request).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::ControlAudit(s) => {
+                let request = s
+                    .request()
+                    .map_err(|e| stream_error(RequestError::Format(e)))?;
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                let info = provider.inspect_native().map_err(|_| "native-failure")?;
+                let trace = provider
+                    .audit_conditioned_program(request)
+                    .map_err(|_| "native-failure")?;
+                if trace.native_revision != info.revision {
+                    return Err("native-failure");
+                }
+                let mut body = format!(
+                    "simumonde-conditioned-control-audit-v1\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\tobservation-before-boundary-control\n",
+                    info.provider,
+                    info.version,
+                    info.revision,
+                    request.initial_condition.kind.id(),
+                    request.initial_condition.model_parameter,
+                    request.program.channel(),
+                    trace.observations.len(),
+                    trace.accepted.len(),
+                );
+                for (&offset, observation) in [0]
+                    .iter()
+                    .chain(request.program.samples().offsets_ms())
+                    .zip(trace.observations)
+                {
+                    writeln!(
+                        body,
+                        "sample\t{offset}\t{}\t{}\t{}",
+                        observation.simulation_seconds,
+                        observation.heart_rate_per_min,
+                        observation.breaths_per_min
+                    )
+                    .expect("writing to String is infallible");
+                }
+                for event in trace.accepted {
+                    writeln!(
+                        body,
+                        "accepted-control\t{}\t{}\t{}",
+                        event.offset_ms, event.normalized_level, event.native_clock_seconds
+                    )
+                    .expect("writing to String is infallible");
+                }
+                Ok(body)
             }
             ScenarioDocument::Comparison(s) => {
                 let [r, a] = s

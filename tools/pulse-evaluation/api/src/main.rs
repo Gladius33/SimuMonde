@@ -3,6 +3,8 @@ use simumonde_pulse_api_probe::{
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
     program::{ControlChange, ControlProgram},
     scenario::{MAX_SCENARIO_BYTES, Scenario},
+    series::SampleGrid,
+    witness::{MAX_WITNESS_BYTES, ProgramWitness},
 };
 use std::{fs, io::Read, path::Path};
 
@@ -189,19 +191,107 @@ fn run_pair(
     Ok(())
 }
 
-fn read_scenario(path: &str) -> Result<Vec<u8>, String> {
+fn read_small_regular(path: &str, max_bytes: usize) -> Result<Vec<u8>, String> {
     let path = Path::new(path);
-    let absent = |_| "scenario file unavailable".to_string();
+    let absent = |_| "input file unavailable".to_string();
     let metadata = fs::symlink_metadata(path).map_err(absent)?;
     if !metadata.file_type().is_file() {
-        return Err("scenario must be a regular file".into());
+        return Err("input must be a regular file".into());
     }
     let mut file = fs::File::open(path)
         .map_err(absent)?
-        .take(MAX_SCENARIO_BYTES as u64 + 1);
+        .take(max_bytes as u64 + 1);
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes).map_err(absent)?;
     Ok(bytes)
+}
+
+fn read_scenario(path: &str) -> Result<Vec<u8>, String> {
+    read_small_regular(path, MAX_SCENARIO_BYTES)
+}
+
+fn program_fields(tail: &[String]) -> Result<(Vec<ControlChange>, Vec<u32>), String> {
+    let split = tail
+        .iter()
+        .position(|x| x == "--")
+        .ok_or("missing program sample separator")?;
+    let changes = tail[..split]
+        .iter()
+        .map(|x| {
+            let (time, level) = x.split_once(':').ok_or("expected OFFSET_MS:LEVEL")?;
+            Ok(ControlChange {
+                offset_ms: time.parse().map_err(|_| "invalid control offset")?,
+                normalized_level: value(level)?,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let offsets = tail[split + 1..]
+        .iter()
+        .map(|x| x.parse::<u32>().map_err(|_| "invalid sample offset"))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((changes, offsets))
+}
+
+fn program_witness(args: &[String], mode: &str) -> Result<(), String> {
+    let [
+        binary,
+        root,
+        sex,
+        age,
+        height,
+        weight,
+        channel,
+        extra,
+        tail @ ..,
+    ] = args
+    else {
+        return Err("expected BINARY ROOT SEX AGE HEIGHT WEIGHT CHANNEL COUNT_OR_WITNESS CHANGE... -- OFFSET...".into());
+    };
+    let (changes, offsets) = program_fields(tail)?;
+    let grid = SampleGrid::new(&offsets).map_err(|e| format!("{e:?}"))?;
+    let p = profile(sex, age, height, weight)?;
+    let program = ControlProgram::new(p, channel, &changes, grid).map_err(|e| format!("{e:?}"))?;
+    let provider = configure(false, binary, root)?;
+    program
+        .validate(provider.capabilities())
+        .map_err(|e| format!("{e:?}"))?;
+    let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+    if mode == "program-witness" {
+        let count = extra.parse::<usize>().map_err(|_| "invalid prefix count")?;
+        if !(2..=offsets.len()).contains(&count) {
+            return Err("BadCount".into());
+        }
+        let prefix_grid = SampleGrid::new(&offsets[..count - 1]).map_err(|e| format!("{e:?}"))?;
+        let limit = changes.partition_point(|change| change.offset_ms < prefix_grid.horizon_ms());
+        let prefix = ControlProgram::new(p, channel, &changes[..limit], prefix_grid)
+            .map_err(|e| format!("{e:?}"))?;
+        let observations = provider
+            .sample_program(prefix)
+            .map_err(|e| format!("{e:?}"))?;
+        let document = ProgramWitness::from_prefix(&info, program, &observations)
+            .and_then(|w| w.encode())
+            .map_err(|e| format!("{e:?}"))?;
+        print!("{document}");
+    } else {
+        let raw = read_small_regular(extra, MAX_WITNESS_BYTES)?;
+        let witness = ProgramWitness::decode(&raw).map_err(|e| format!("{e:?}"))?;
+        witness
+            .check_identity(&info, program)
+            .map_err(|e| format!("{e:?}"))?;
+        let all = provider
+            .sample_program(program)
+            .map_err(|e| format!("{e:?}"))?;
+        let suffix = witness
+            .suffix_after_checked_prefix(&info, program, &all)
+            .map_err(|e| format!("{e:?}"))?;
+        for (t, s) in offsets[witness.count() - 1..].iter().zip(suffix) {
+            println!(
+                "simumonde-program-suffix-v1\t{}\t{t}\t{:.9}\t{:.9}\t{:.9}",
+                info.provider, s.simulation_seconds, s.heart_rate_per_min, s.breaths_per_min
+            );
+        }
+    }
+    Ok(())
 }
 
 fn validate_scenario(args: &[String]) -> Result<(), String> {
@@ -236,7 +326,7 @@ fn validate_scenario(args: &[String]) -> Result<(), String> {
 }
 
 fn main() -> Result<(), String> {
-    let a: Vec<_> = std::env::args().skip(1).take(52).collect();
+    let a: Vec<_> = std::env::args().skip(1).take(53).collect();
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {
@@ -275,6 +365,11 @@ fn main() -> Result<(), String> {
         && mode == "validate-scenario"
     {
         return validate_scenario(args);
+    }
+    if let [mode, args @ ..] = a.as_slice()
+        && matches!(mode.as_str(), "program-witness" | "program-replay")
+    {
+        return program_witness(args, mode);
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
@@ -322,24 +417,7 @@ fn main() -> Result<(), String> {
     ] = a
         && mode == "program"
     {
-        let split = tail
-            .iter()
-            .position(|x| x == "--")
-            .ok_or("missing program sample separator")?;
-        let changes = tail[..split]
-            .iter()
-            .map(|x| {
-                let (time, level) = x.split_once(':').ok_or("expected OFFSET_MS:LEVEL")?;
-                Ok(ControlChange {
-                    offset_ms: time.parse().map_err(|_| "invalid control offset")?,
-                    normalized_level: value(level)?,
-                })
-            })
-            .collect::<Result<Vec<_>, String>>()?;
-        let offsets = tail[split + 1..]
-            .iter()
-            .map(|x| x.parse::<u32>().map_err(|_| "invalid sample offset"))
-            .collect::<Result<Vec<_>, _>>()?;
+        let (changes, offsets) = program_fields(tail)?;
         let grid = simumonde_pulse_api_probe::series::SampleGrid::new(&offsets)
             .map_err(|e| format!("{e:?}"))?;
         let program =

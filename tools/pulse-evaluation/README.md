@@ -237,3 +237,25 @@ simulation. `verify-scenario.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` vérifie que le même document soumis aux deux moteurs
 donne les mêmes lignes que la commande équivalente, sans modifier
 le fichier et sans accepter d’option pour un chemin natif.
+
+### Rejouer depuis le profil et vérifier le préfixe observé
+
+Pour un contrôle fictif Pulse, `program-witness BINAIRE_NATIF DOSSIER_LOCAL
+SEX AGE HEIGHT_M WEIGHT_KG ACTION N CHANGE... -- OFFSET...` affiche
+une attestation technique au format TSV sur les `N` premiers points
+(zéro compris, au moins deux points et avant la fin). Elle contient
+les paramètres fictifs de l’ensemble du programme et les bits bruts
+des observations. `program-replay` prend le fichier d’attestation
+à la place de `N`, avec le même programme. Il réexécute depuis le
+profil initial et ne rend que la suite, après accord bit à bit des
+observations préfixes. Toute variation du programme, du fournisseur
+ou d’une mesure préfixe provoque un refus sans résultat partiel.
+
+Ce mécanisme ne charge pas un état sauvegardé et ne prouve pas
+l’égalité d’un état interne, une signature ou une validité clinique.
+Il est destiné à des essais fictifs bornés ; ne pas y introduire de
+données patient. La génération n’écrit aucun fichier d’elle-même.
+
+`verify-witness.py PULSE_PROBE PULSE_DATA RUST_PROBE` vérifie la
+suite d’une exécution technique et le refus d’une mesure modifiée
+d’un seul bit, ou d’un changement prévu dans la suite du programme.

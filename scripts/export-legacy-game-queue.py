@@ -45,6 +45,21 @@ def export(source, expected_sha256, *, include_count=False):
     raw, _ = tools["captured_native_source"](
         source, None, None, None, base_pin=expected_sha256,
     )
+    return project(raw, tools, include_count=include_count)
+
+
+def export_capture(source, journal, capture_pins, *, include_count=False):
+    """Project the exact verified materialization of a frozen base and journal."""
+    if journal is None or capture_pins is None:
+        raise ValueError("the verified frozen pair requires its exact sibling and trusted pins")
+    tools = runpy.run_path(str(IMPORTER))
+    raw, _ = tools["captured_native_source"](
+        source, journal, None, None, capture_pins=capture_pins,
+    )
+    return project(raw, tools, include_count=include_count)
+
+
+def project(raw, tools, *, include_count):
     document = json.loads(raw.decode("utf-8"), parse_int=json_integer,
                           object_pairs_hook=tools["unique_object"],
                           parse_constant=tools["nonstandard_constant"])
@@ -87,12 +102,22 @@ def export(source, expected_sha256, *, include_count=False):
 def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--require-base-sha256", required=True, metavar="TRUSTED_SHA256")
+    pins = parser.add_mutually_exclusive_group(required=True)
+    pins.add_argument("--require-base-sha256", metavar="TRUSTED_SHA256")
+    pins.add_argument("--require-capture-pins", type=Path, metavar="TRUSTED_PINS")
+    parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal",
+                        help="verify the exact sibling of a frozen v0.4.126 base")
     parser.add_argument("--include-count", action="store_true",
                         help="emit V2 with the exact number of waiting rows")
     args = parser.parse_args()
+    if (args.legacy_journal is None) != (args.require_capture_pins is None):
+        parser.error("journal and capture pins must be supplied together")
     try:
-        projection = export(args.source, args.require_base_sha256, include_count=args.include_count)
+        if args.require_base_sha256 is not None:
+            projection = export(args.source, args.require_base_sha256, include_count=args.include_count)
+        else:
+            projection = export_capture(args.source, args.legacy_journal, args.require_capture_pins,
+                                        include_count=args.include_count)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
         print("game queue export refused: source or trusted pin did not verify for this scope", file=sys.stderr)
         return 2

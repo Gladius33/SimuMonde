@@ -44,6 +44,7 @@ SOURCE_FILES = (
     "respiratory_mechanics.rs",
     "scenario_restart.rs",
     "subject.rs",
+    "transfer_audit.rs",
     "units.rs",
     "ventilation_demo.rs",
 )

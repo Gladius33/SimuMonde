@@ -16,6 +16,7 @@ _PROFILES = {
     "neutral-admission-venue": "seed",
     "neutral-admission-map": "seed",
     "legacy-base-navigation-cut": "seed",
+    "legacy-east-navigation-cut": "seed",
 }
 
 

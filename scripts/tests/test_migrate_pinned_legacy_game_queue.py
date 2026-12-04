@@ -86,7 +86,11 @@ class MigratePinnedGameQueue(unittest.TestCase):
             bare = ("--source-sha256", pin(source))
             side = ("--legacy-journal", journal)
             trust = ("--capture-pins", pins)
-            for args in (bare + side, bare + trust, trust, side, side + trust):
+            intent = ("--legacy-compaction-intent", folder / "private-source.json.compact")
+            predecessor = ("--legacy-compaction-predecessor", folder / "retained-private.json")
+            for args in (bare + side, bare + trust, trust, side, side + trust,
+                         bare + intent, bare + predecessor, side + trust + predecessor,
+                         side + intent):
                 failed = subprocess.run(
                     [sys.executable, SCRIPT, source, out, "--native-bin", binary,
                      "--native-sha256", expected_bin, *args],

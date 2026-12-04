@@ -19,13 +19,17 @@ class QuietParser(argparse.ArgumentParser):
         self.exit(2, "queue handoff refused: invalid arguments\n")
 
 
-def handoff(source, source_sha, native_bin, native_sha, destination, *, journal=None, capture_pins=None):
+def handoff(source, source_sha, native_bin, native_sha, destination, *, journal=None,
+            capture_pins=None, compaction=None, predecessor=None):
     if not sys.platform.startswith("linux"):
         raise ValueError("the pinned native handoff expects the Linux package")
     bare = source_sha is not None
     paired = journal is not None and capture_pins is not None
-    if bare == paired or (bare and (journal is not None or capture_pins is not None)):
+    if bare == paired or (bare and any(item is not None for item in
+                                       (journal, capture_pins, compaction, predecessor))):
         raise ValueError("select either a pinned bare source or one pinned frozen pair")
+    if predecessor is not None and compaction is None:
+        raise ValueError("a predecessor copy requires explicit compaction evidence")
 
     # Keep both the source projection and the exact executable bytes in
     # memory. The selected path is never executed after reopening it.
@@ -36,7 +40,10 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, journal=
     if bare:
         projection = exporter["export"](source, source_sha, include_count=True)
     else:
-        projection = exporter["export_capture"](source, journal, capture_pins, include_count=True)
+        projection = exporter["export_capture"](
+            source, journal, capture_pins, compaction=compaction, predecessor=predecessor,
+            include_count=True,
+        )
     raw, identity = importer["regular_input"](
         native_bin, "trusted native executable", limit=MAX_NATIVE_BYTES,
     )
@@ -81,13 +88,16 @@ def main():
     trust.add_argument("--source-sha256", metavar="TRUSTED_SOURCE_SHA256")
     trust.add_argument("--capture-pins", type=Path, metavar="TRUSTED_CAPTURE_PINS")
     parser.add_argument("--legacy-journal", type=Path, metavar="FROZEN_SIBLING_JOURNAL")
+    parser.add_argument("--legacy-compaction-intent", type=Path, metavar="EXACT_SIBLING_INTENT")
+    parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="RETAINED_PREDECESSOR")
     parser.add_argument("--native-bin", type=Path, required=True)
     parser.add_argument("--native-sha256", required=True, metavar="TRUSTED_NATIVE_SHA256")
     args = parser.parse_args()
     try:
         result = handoff(args.source, args.source_sha256, args.native_bin, args.native_sha256,
                          args.destination, journal=args.legacy_journal,
-                         capture_pins=args.capture_pins)
+                         capture_pins=args.capture_pins, compaction=args.legacy_compaction_intent,
+                         predecessor=args.legacy_compaction_predecessor)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("queue handoff refused: trusted inputs or exclusive publication did not verify", file=sys.stderr)
         return 2

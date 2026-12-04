@@ -1,10 +1,12 @@
 """A frozen standalone journal has continuity metadata but no replay authority."""
 
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "import-legacy-economy.py"
@@ -25,17 +27,32 @@ class JournalFragment(unittest.TestCase):
     def classify(self, raw):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "frozen.journal"
-            path.write_bytes(raw)
-            result = subprocess.run(
-                [sys.executable, str(SCRIPT), str(path), "--classify-legacy-source"],
-                capture_output=True, timeout=15, check=False,
-            )
+            with path.open("xb") as fixture:
+                fixture.write(raw)
+                fixture.flush()
+                os.fsync(fixture.fileno())
+            # NTFS may briefly expose just-closed path metadata that differs
+            # from an opened handle. The product correctly refuses the
+            # mismatch. Let only that safe refusal settle on this owned
+            # immutable test fixture before asserting journal semantics.
+            ends = time.monotonic() + 2
+            while True:
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPT), str(path), "--classify-legacy-source"],
+                    capture_output=True, timeout=15, check=False,
+                )
+                report = json.loads(result.stdout)
+                if (os.name != "nt" or time.monotonic() >= ends
+                        or report.get("reason") != "legacy classification input changed before reading"):
+                    break
+                self.assertEqual(path.read_bytes(), raw)
+                time.sleep(0.05)
             self.assertEqual(result.returncode, 2)
             self.assertFalse(result.stderr)
             for hidden in (b"private-marker", b"831174", b"a" * 64, b"b" * 64):
                 self.assertNotIn(hidden, result.stdout)
             self.assertEqual(path.read_bytes(), raw)
-            return json.loads(result.stdout)
+            return report
 
     def test_empty_start_and_suffix_are_not_bases(self):
         for raw, count, coverage in (

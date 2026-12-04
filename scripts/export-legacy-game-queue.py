@@ -48,13 +48,16 @@ def export(source, expected_sha256, *, include_count=False):
     return project(raw, tools, include_count=include_count)
 
 
-def export_capture(source, journal, capture_pins, *, include_count=False):
-    """Project the exact verified materialization of a frozen base and journal."""
+def export_capture(source, journal, capture_pins, *, include_count=False,
+                   compaction=None, predecessor=None):
+    """Project one frozen capture using only explicitly provided evidence."""
     if journal is None or capture_pins is None:
         raise ValueError("the verified frozen pair requires its exact sibling and trusted pins")
+    if predecessor is not None and compaction is None:
+        raise ValueError("the retained predecessor requires explicit compaction evidence")
     tools = runpy.run_path(str(IMPORTER))
     raw, _ = tools["captured_native_source"](
-        source, journal, None, None, capture_pins=capture_pins,
+        source, journal, compaction, predecessor, capture_pins=capture_pins,
     )
     return project(raw, tools, include_count=include_count)
 
@@ -107,17 +110,27 @@ def main():
     pins.add_argument("--require-capture-pins", type=Path, metavar="TRUSTED_PINS")
     parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal",
                         help="verify the exact sibling of a frozen v0.4.126 base")
+    parser.add_argument("--legacy-compaction-intent", type=Path, metavar="BASE.compact",
+                        help="verify explicitly selected pending compaction evidence")
+    parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE",
+                        help="verify a published successor against its retained predecessor")
     parser.add_argument("--include-count", action="store_true",
                         help="emit V2 with the exact number of waiting rows")
     args = parser.parse_args()
     if (args.legacy_journal is None) != (args.require_capture_pins is None):
         parser.error("journal and capture pins must be supplied together")
+    if args.legacy_compaction_intent is not None and args.legacy_journal is None:
+        parser.error("compaction evidence requires a paired capture")
+    if args.legacy_compaction_predecessor is not None and args.legacy_compaction_intent is None:
+        parser.error("the retained predecessor requires explicit compaction evidence")
     try:
         if args.require_base_sha256 is not None:
             projection = export(args.source, args.require_base_sha256, include_count=args.include_count)
         else:
             projection = export_capture(args.source, args.legacy_journal, args.require_capture_pins,
-                                        include_count=args.include_count)
+                                        include_count=args.include_count,
+                                        compaction=args.legacy_compaction_intent,
+                                        predecessor=args.legacy_compaction_predecessor)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
         print("game queue export refused: source or trusted pin did not verify for this scope", file=sys.stderr)
         return 2

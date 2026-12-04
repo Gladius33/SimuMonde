@@ -114,9 +114,18 @@ fichier privé de confiance. Pour la migration de cette paire remplacez
 Le binaire et son empreinte restent obligatoires. L’exporteur seul emploie
 `--legacy-journal BASE.journal --require-capture-pins PINS.json`.
 
-Aucune compaction en attente n’est acceptée dans ce mode. Une retouche du
+Une compaction en attente est refusée par défaut. Une retouche du
 journal même sans effet sur son résultat est refusée par son empreinte.
 Le cas testé arrête le vrai écrivain archivé au point `journal-synced`,
 puis compare la création et la reprise native à la copie matérialisée
 séparément. C’est une migration contrôlée de la seule file de jeu,
 pas une réparation du serveur d’origine ni une garantie de durabilité.
+
+Pour migrer une interruption de compaction **explicitement vérifiée**,
+ajoutez `--legacy-compaction-intent BASE.compact` à l’audit et à la
+migration. Si le nouveau fichier a déjà été publié, fournissez aussi
+`--legacy-compaction-predecessor OLD.json`, la copie exacte de l’ancien
+fichier. Le marqueur de verrou original et le journal complet doivent
+être conservés. Une fois le journal vidé, il manque une preuve : ce
+chemin refuse le dossier au lieu de choisir un état. Ces vérifications
+ne reprennent ni ne modifient l’ancien serveur.

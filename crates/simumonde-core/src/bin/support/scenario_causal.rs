@@ -359,3 +359,121 @@ pub(super) fn resume(
         after = after
     ))
 }
+
+fn retained_window(trace: &CausalTrace, first: u64) -> Result<(CausalTrace, u64), String> {
+    let allowed = capabilities();
+    let mut result = CausalTrace::new(trace.start().stream, allowed.clone()).map_err(fail)?;
+    let mut last = None;
+    for event in trace.replay(trace.start(), &allowed).map_err(fail)? {
+        if event.at.tick < first {
+            continue;
+        }
+        if last.is_none() && event.at.tick != first {
+            return Err("requested first tick is before retained scenario history".into());
+        }
+        let parent = result.tail().through;
+        result
+            .producer(PRODUCER)
+            .map_err(fail)?
+            .append(
+                event.at,
+                &[EventInput {
+                    kind: event.capability.kind,
+                    subject: event.subject,
+                    caused_by: (parent != 0).then_some(parent),
+                    payload: &event.payload,
+                }],
+            )
+            .map_err(fail)?;
+        last = Some(event.at.tick);
+    }
+    let last = last.ok_or("requested first tick is after retained history or history is empty")?;
+    Ok((result, last))
+}
+
+pub(super) fn export_window(
+    source: &Path,
+    destination: &Path,
+    stream: u64,
+    first: u64,
+) -> Result<String, String> {
+    // build validates the whole committed scenario, including retained
+    // history before the first event requested in the exported suffix.
+    let complete = build(source, stream)?;
+    let (window, last) = retained_window(&complete, first)?;
+    CommandSession::create(destination, window.encode_v1()).map_err(fail)?;
+    Ok(window_range(&window, first, last))
+}
+
+pub(super) fn verify_window(source: &Path, path: &Path) -> Result<String, String> {
+    let actual = open_published(path)?;
+    let allowed = capabilities();
+    let first = actual
+        .replay(actual.start(), &allowed)
+        .map_err(fail)?
+        .next()
+        .ok_or("published suffix window cannot be empty")?
+        .at
+        .tick;
+    let complete = build(source, actual.start().stream)?;
+    let (expected, last) = retained_window(&complete, first)?;
+    if actual != expected {
+        return Err("causal suffix differs from the verified retained scenario history".into());
+    }
+    Ok(window_range(&actual, first, last))
+}
+
+fn window_range(window: &CausalTrace, first: u64, last: u64) -> String {
+    format!(
+        r#"{{"scope":"neutral-published-causal-suffix-v1","stream":{},"first_tick":{first},"last_tick":{last},"events":{}}}"#,
+        window.start().stream,
+        window.tail().through,
+    )
+}
+
+pub(super) fn resume_window(
+    previous: &Path,
+    current: &Path,
+    through: u64,
+    filter: Option<Operation>,
+) -> Result<String, String> {
+    let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
+    let current = open_published(current).map_err(|e| format!("new trace: {e}"))?;
+    let allowed = capabilities();
+    // Validate typed events and the scenario's exact whole-ms timing scale
+    // everywhere, even before overlap and outside the subscription.
+    window_meta::validate(&previous).map_err(|e| format!("previous trace: {e}"))?;
+    window_meta::validate(&current).map_err(|e| format!("new trace: {e}"))?;
+    let last = current
+        .replay(current.start(), &allowed)
+        .map_err(fail)?
+        .last()
+        .ok_or("new causal window is empty")?
+        .at
+        .tick;
+    let subscriptions = filter.map_or(allowed, |op| {
+        vec![Capability {
+            producer: PRODUCER,
+            kind: u16::from(op.code()),
+        }]
+    });
+    let (overlap, rows) = current
+        .replay_verified_window(&previous, through, &subscriptions)
+        .map_err(fail)?;
+    let rows = rows
+        .map(|row| StepEvent::from_causal(row).map(|event| event.json()))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-verified-causal-window-resume-v1","stream":{},"#,
+            r#""verified_overlap_first_tick":{},"verified_overlap_through_tick":{},"#,
+            r#""new_tail_tick":{last},"delivered":{},"events":[{}]}}"#,
+        ),
+        current.start().stream,
+        overlap.first_tick,
+        overlap.through_tick,
+        rows.len(),
+        rows.join(","),
+        last = last
+    ))
+}

@@ -437,3 +437,138 @@ fn causal_resume_proves_consumed_prefix_before_emitting_the_filtered_suffix() {
         originals
     );
 }
+
+#[test]
+fn explicit_causal_windows_rebase_identifiers_and_resume_only_from_verified_overlap() {
+    use simumonde_core::causal_trace::CausalTrace;
+    let dir = Temp::new();
+    let source = dir.0.join("source");
+    let changed = dir.0.join("changed");
+    let old_ck = dir.0.join("old.ck");
+    let old_window = dir.0.join("old.trace");
+    let next_window = dir.0.join("next.trace");
+    let late_window = dir.0.join("late.trace");
+    let wrong_window = dir.0.join("wrong.trace");
+    let invalid = dir.0.join("never-created");
+    let plan = dir.0.join("plan");
+    let alternate = dir.0.join("alternate");
+    fs::write(&plan, "add 0 2\nset 1 77\n").unwrap();
+    fs::write(&alternate, "add 0 9\nset 1 77\n").unwrap();
+    run("init", &source, &["50", "1", plan.to_str().unwrap()]);
+    run("init", &changed, &["50", "1", alternate.to_str().unwrap()]);
+    run("advance", &source, &["causal-window-base-1", "200"]);
+    fs::copy(&source, &old_ck).unwrap();
+    let old = run(
+        "export-causal-window",
+        &source,
+        &[old_window.to_str().unwrap(), "56", "2"],
+    );
+    assert!(old.contains(r#""first_tick":2,"last_tick":4,"events":3"#));
+    assert_eq!(
+        old,
+        run(
+            "verify-causal-window",
+            &old_ck,
+            &[old_window.to_str().unwrap()]
+        )
+    );
+    run("advance", &source, &["causal-window-next-1", "100"]);
+    run("advance", &changed, &["causal-window-base-1", "200"]);
+    run("advance", &changed, &["causal-window-next-1", "100"]);
+    let next = run(
+        "export-causal-window",
+        &source,
+        &[next_window.to_str().unwrap(), "56", "3"],
+    );
+    assert_eq!(
+        next,
+        run(
+            "verify-causal-window",
+            &source,
+            &[next_window.to_str().unwrap()]
+        )
+    );
+    run(
+        "export-causal-window",
+        &source,
+        &[late_window.to_str().unwrap(), "56", "5"],
+    );
+    run(
+        "export-causal-window",
+        &changed,
+        &[wrong_window.to_str().unwrap(), "56", "3"],
+    );
+    let trace = CausalTrace::open_file(&next_window).unwrap();
+    let first = trace
+        .replay(trace.start(), trace.capabilities())
+        .unwrap()
+        .next()
+        .unwrap();
+    assert_eq!((first.id, first.at.tick, first.caused_by), (1, 3, None));
+    let before = [
+        &source,
+        &changed,
+        &old_window,
+        &next_window,
+        &wrong_window,
+        &late_window,
+    ]
+    .map(|p| fs::read(p).unwrap());
+    let suffix = run(
+        "resume-causal-window",
+        &old_window,
+        &[next_window.to_str().unwrap(), "4", "set"],
+    );
+    assert!(suffix.contains(r#""verified_overlap_first_tick":3,"verified_overlap_through_tick":4,"new_tail_tick":6,"delivered":1"#));
+    assert!(suffix.contains(r#""tick":6"#) && !suffix.contains(r#""tick":5"#));
+    assert!(
+        reject(
+            "resume-causal-window",
+            &old_window,
+            &[wrong_window.to_str().unwrap(), "4"]
+        )
+        .contains("OverlapChanged")
+    );
+    assert!(
+        reject(
+            "resume-causal-window",
+            &old_window,
+            &[late_window.to_str().unwrap(), "4"]
+        )
+        .contains("CursorOutsideOverlap")
+    );
+    assert!(
+        reject(
+            "verify-causal-window",
+            &source,
+            &[wrong_window.to_str().unwrap()]
+        )
+        .contains("differs")
+    );
+    assert!(
+        reject(
+            "export-causal-window",
+            &source,
+            &[invalid.to_str().unwrap(), "56", "7"]
+        )
+        .contains("after retained")
+    );
+    assert!(!invalid.exists());
+    reject(
+        "export-causal-window",
+        &source,
+        &[next_window.to_str().unwrap(), "56", "1"],
+    );
+    assert_eq!(
+        [
+            &source,
+            &changed,
+            &old_window,
+            &next_window,
+            &wrong_window,
+            &late_window
+        ]
+        .map(|p| fs::read(p).unwrap()),
+        before
+    );
+}

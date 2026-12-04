@@ -201,3 +201,11 @@ initiales propres. Ce n’est ni une fusion des états, ni une moyenne,
 ni une équivalence physiologique des intensités. Un résultat refusé
 empêche d’afficher un résultat partiel. L’accord ou le désaccord
 n’établit aucun effet clinique.
+
+Les lignes `simumonde-independent-provider-run-v1` identifient la
+version et la révision inspectées de chaque binaire, puis l’action,
+le niveau et la durée demandés, et finalement le fournisseur et sa
+trace. Le profil n’est pas recopié dans la réponse.
+`verify-independent.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+contrôle le résultat de bout en bout face aux deux appels natifs
+indépendants.

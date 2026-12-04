@@ -149,18 +149,31 @@ fn compare_providers(args: &[String]) -> Result<(), String> {
         simumonde_pulse_api_probe::validate(request, provider.capabilities())
             .map_err(|e| format!("{e:?}"))?;
     }
-    for provider in providers {
-        provider.inspect_native().map_err(|e| format!("{e:?}"))?;
-    }
+    let identities = providers
+        .iter()
+        .map(|provider| provider.inspect_native().map_err(|e| format!("{e:?}")))
+        .collect::<Result<Vec<_>, _>>()?;
     let catalog = ProviderCatalog::new(&providers).map_err(|e| format!("{e:?}"))?;
     let results = catalog
         .run_independently(&ids, request)
         .map_err(|e| format!("{e:?}"))?;
-    for run in results {
-        println!(
-            "simumonde-independent-provider-run-v1\t{}",
+    let mut report = Vec::with_capacity(results.len());
+    for (run, info) in results.into_iter().zip(identities) {
+        if run.provider != info.provider {
+            return Err("result no longer matches inspected provider".into());
+        }
+        report.push(format!(
+            "simumonde-independent-provider-run-v1\t{}\t{}\t{}\t{}\t{}\t{}",
+            info.version,
+            info.revision,
+            request.action.id,
+            request.action.normalized_level,
+            request.duration_ms,
             row(run.provider, run.trace)
-        );
+        ));
+    }
+    for line in report {
+        println!("{line}");
     }
     Ok(())
 }

@@ -173,7 +173,7 @@ fn a_dual_installation_requires_an_explicit_provider_for_single_runs() {
     let (_server, address) = start(&[
         "serve-local-both",
         "0",
-        "4",
+        "5",
         "unused-pulse",
         ".",
         "unused-bio",
@@ -194,6 +194,9 @@ fn a_dual_installation_requires_an_explicit_provider_for_single_runs() {
             b"simumonde-request-error-v1\texplicit-provider-required\n".to_vec()
         )
     );
+    assert_eq!(visit(address, &get("readiness"), b""), (
+        200, b"simumonde-native-readiness-v1\tno-model-executed\nprovider\tpulse-4.4.0\tnative-unavailable\t-\t-\t-\nprovider\tbiogears-8.2.0\tnative-unavailable\t-\t-\t-\n".to_vec()
+    ));
     for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
         let expected = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
             .args(["capabilities", provider])

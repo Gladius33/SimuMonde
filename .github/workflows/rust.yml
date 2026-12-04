@@ -801,6 +801,56 @@ jobs:
                               assert abs(actual-expected) <= D("1e-11")
                   return lines[6:]
               reciprocal_inert_rows = verify_reciprocal_inert()
+              def verify_authored_inert():
+                  assert {"reciprocal-inert-run", "reciprocal-inert-observe"} <= set(capabilities["features"].split(","))
+                  authored = (
+                      b"p01-reciprocal-program-v1\n"
+                      b"duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                      b"1000\t0\t0\t0\t1\n1000\t1\t0\t0\t0\n"
+                  )
+                  def execute(*args, source=authored):
+                      return subprocess.run((executable, *args), input=source, capture_output=True,
+                                            timeout=60, env=recipient_env)
+                  full = execute("reciprocal-inert-run")
+                  assert full.returncode == 0 and not full.stderr
+                  raw_lines = full.stdout.decode("ascii").splitlines()
+                  assert len(raw_lines) == 8 and raw_lines[3] == "clinical_use=unsupported"
+                  for i, (line, reference_line) in enumerate(zip(raw_lines[6:], reciprocal_inert_rows, strict=True)):
+                      row, reference = line.split("\t"), reference_line.split("\t")
+                      assert row[0] == str(1000*i)
+                      assert row[2:6] == (["0","0","0","1"] if i == 0 else ["1","0","0","0"])
+                      assert row[1:2] + row[6:] == reference
+                  channel_rows = {}
+                  for channel, unit in (("total-air-excursion", "L"), ("wall-gauge-pressure", "cmH2O"),
+                                        ("net-liquid-transfer", "mL"), ("net-inert-transfer", "arbitrary"),
+                                        ("oxygen-saturation", "%")):
+                      run = execute("reciprocal-inert-observe", "500", channel)
+                      assert run.returncode == 0 and not run.stderr
+                      rows = run.stdout.decode("ascii").splitlines()
+                      assert rows[3] == "clinical_use=unsupported" and rows[6] == "unit="+unit and len(rows) == 12
+                      for i, row in enumerate(rows[8:]):
+                          sample, source_time, status, value = row.split("\t")
+                          assert sample == str(500*(i+1))
+                          assert source_time == ("", "1000", "1000", "2000")[i]
+                          if not source_time:
+                              assert status == "no-source" and not value
+                          elif channel == "oxygen-saturation":
+                              assert status == "unavailable" and not value
+                          else:
+                              assert status == "available" and math.isfinite(float(value))
+                              if channel == "net-inert-transfer":
+                                  audit = raw_lines[6 if i < 3 else 7].split("\t")
+                                  assert float(value) == float(audit[15])-float(audit[16])
+                      assert rows[9].split("\t")[1:] == rows[10].split("\t")[1:]
+                      channel_rows[channel] = rows[8:]
+                  for bad in (
+                      execute("reciprocal-inert-run", source=authored+b"1000\t1\t0\t-1000\t0\n"),
+                      execute("reciprocal-inert-observe", "1", "net-inert-transfer"),
+                      execute("reciprocal-inert-observe", "500", "inert-stock"),
+                  ):
+                      assert bad.returncode and not bad.stdout
+                  return channel_rows
+              authored_inert_observations = verify_authored_inert()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -837,6 +887,7 @@ jobs:
                   "regulated_reciprocal_restart_splits": gated_restart_splits,
                   "regulated_reciprocal_observations": observed_channels,
                   "reciprocal_inert_rows": reciprocal_inert_rows,
+                  "authored_inert_observations": authored_inert_observations,
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

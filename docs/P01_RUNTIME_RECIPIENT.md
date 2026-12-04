@@ -434,3 +434,26 @@ bruts. Le transport saisit la concentration initiale du donneur pour
 chaque palier : c’est une approximation explicite, pas un mélange
 continu exact, une représentation du sang, une saturation ni une
 preuve de fiabilité clinique.
+
+### Programmer l’essai couplé à partir d’un TSV
+
+```sh
+simumonde-medical reciprocal-inert-run < essai.tsv
+simumonde-medical reciprocal-inert-observe 500 net-inert-transfer < essai.tsv
+```
+
+Le format `p01-reciprocal-program-v1` est le même que pour le banc
+réciproque. Le programme commande les paliers de la paroi et du liquide
+à partir d’un état initial fictif fixe. Le liquide entraîne le scalaire
+inerte par les volumes directionnels réellement intégrés. Un palier
+invalide rejette tout le programme avant l’émission de la trace.
+
+La première commande renvoie l’audit d’ingénierie des paliers. La seconde
+ne renvoie qu’un canal à la fois, avec heure de prélèvement, heure de
+source et disponibilité. `net-inert-transfer` est la différence entre
+les deux transferts inertes du **dernier palier connu**, en unités
+arbitraires ; ce n’est ni un débit, ni une concentration, ni un cumul.
+Les autres canaux sont `total-air-excursion`, `wall-gauge-pressure`,
+`net-liquid-transfer` et `oxygen-saturation` (non calculé). Aucun
+échantillon ne lit le futur ni ne révèle les stocks internes. Cette
+commande n’est pas un simulateur physiologique ni un outil de soin.

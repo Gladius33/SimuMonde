@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 547,
+  "iteration": 556,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,20 +8,20 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 687,
+  "rust_tests_passed_per_platform": 705,
   "rust_tests_passed_by_platform": {
-    "Linux": 688,
-    "Windows": 687,
-    "macOS": 687
+    "Linux": 706,
+    "Windows": 705,
+    "macOS": 705
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47264185849,
-  "rust_validated_head": "2372030800ccc5d2df0144d74a35917025fb1cca",
-  "rust_merge_commit": "f974f69d27c30be44f2355c58a14aa700b1bd7e6",
+  "rust_ci_run": 47271048992,
+  "rust_validated_head": "2bcade3893135c56519941dda3554213c28fdaae",
+  "rust_merge_commit": "e3e196a7be66ff015a63060c6012ecc1a51dafce",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47264185849; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47271048992; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",

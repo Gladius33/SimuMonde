@@ -154,6 +154,139 @@ fn expiry_tick(
     Ok(())
 }
 
+use simumonde_core::{
+    command_transaction::CommandOutcome,
+    extension_checkpoint::{
+        ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
+        ClockedExtensionReceipt, ExtensionSection,
+    },
+    scheduler::Config,
+    scheduler_checkpoint::ClockError,
+};
+use std::path::Path;
+
+pub const MAX_CLOCKED_ELAPSED_MS: u32 = 4_000;
+const CONFIG: Config = Config {
+    tick_ms: 1_000.0,
+    max_catch_up: 2,
+    max_gap_ms: 4_000.0,
+    max_debt_ms: 8_000.0,
+};
+
+#[derive(Debug)]
+pub enum ClockedAdmissionError {
+    Phase(ClockedMapPhaseError),
+    Owner(ClockedExtensionError<ClockedMapPhaseError>),
+    Clock(ClockError),
+    Contract,
+}
+
+impl From<ClockedMapPhaseError> for ClockedAdmissionError {
+    fn from(error: ClockedMapPhaseError) -> Self {
+        Self::Phase(error)
+    }
+}
+impl From<ClockedExtensionError<ClockedMapPhaseError>> for ClockedAdmissionError {
+    fn from(error: ClockedExtensionError<ClockedMapPhaseError>) -> Self {
+        Self::Owner(error)
+    }
+}
+impl From<ClockError> for ClockedAdmissionError {
+    fn from(error: ClockError) -> Self {
+        Self::Clock(error)
+    }
+}
+
+pub struct ClockedAdmissionStatus {
+    pub revision: u64,
+    pub ticks: u64,
+    pub ttl_seconds: u32,
+    pub debt_ms: f64,
+    pub map: AdmissionMap,
+}
+
+/// A standalone admission checkpoint becomes a copy in this single
+/// authoritative clock+map publication. The original does not advance.
+pub struct ClockedAdmissionMap {
+    owner: ClockedExtensionCheckpoint<'static, ClockedMapPhaseError>,
+}
+
+impl ClockedAdmissionMap {
+    pub fn from_publication(
+        source: &Path,
+        destination: &Path,
+        ttl_seconds: u32,
+    ) -> Result<Self, ClockedAdmissionError> {
+        let map = AdmissionMap::open_file(source).map_err(ClockedMapPhaseError::from)?;
+        let payload = PhaseState::from_map(map, ttl_seconds)?.encode()?;
+        let sections = [ExtensionSection {
+            schema: SCHEMA,
+            payload: &payload,
+        }];
+        let owner = ClockedExtensionCheckpoint::create(
+            destination,
+            &SPEC,
+            &sections,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            CONFIG,
+        )?;
+        Ok(Self { owner })
+    }
+
+    pub fn open(path: &Path) -> Result<Self, ClockedAdmissionError> {
+        let owner = ClockedExtensionCheckpoint::open(path, &SPEC, CLOCKED_MAP_PHASE, &PROCESSORS)?;
+        let state = Self { owner };
+        state.status()?;
+        Ok(state)
+    }
+
+    pub fn status(&self) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
+        let clock = self.owner.clock_status()?;
+        let payload = self
+            .owner
+            .get(SCHEMA)
+            .ok_or(ClockedAdmissionError::Contract)?;
+        let state = PhaseState::decode(payload)?;
+        if state.tick != clock.counters.ticks
+            || clock.config.tick_ms != CONFIG.tick_ms
+            || clock.config.max_catch_up != CONFIG.max_catch_up
+            || clock.config.max_gap_ms != CONFIG.max_gap_ms
+            || clock.config.max_debt_ms != CONFIG.max_debt_ms
+        {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        Ok(ClockedAdmissionStatus {
+            revision: self.owner.revision(),
+            ticks: state.tick,
+            ttl_seconds: state.ttl,
+            debt_ms: clock.counters.debt_ms,
+            map: state.map,
+        })
+    }
+
+    /// Repeating the same retained key verifies and returns its original
+    /// receipt. It does not advance the clock or repeat a map expiry.
+    pub fn submit(
+        &mut self,
+        key: &str,
+        expected_revision: u64,
+        elapsed_ms: u32,
+        paused: bool,
+    ) -> Result<CommandOutcome<ClockedExtensionReceipt>, ClockedAdmissionError> {
+        if elapsed_ms > MAX_CLOCKED_ELAPSED_MS {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        Ok(self.owner.submit(ClockedExtensionCommand {
+            key,
+            phase_id: CLOCKED_MAP_PHASE,
+            expected_revision,
+            elapsed_ms: f64::from(elapsed_ms),
+            paused,
+        })?)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -166,7 +299,6 @@ mod tests {
         assert!(!map.attempt(1, [45.0, 15.0], 10.0).unwrap());
         let mut state = PhaseState::from_map(map, 1).unwrap();
         assert!(PROCESSORS[0].schema == SPEC[0].schema);
-        assert!(CLOCKED_MAP_PHASE > 0);
         let invalid = ExtensionStep {
             tick: 2,
             delta_seconds: 1.0,

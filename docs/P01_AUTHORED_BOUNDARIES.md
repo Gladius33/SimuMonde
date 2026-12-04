@@ -25,5 +25,23 @@ et 32 Kio de texte. Un fichier invalide ou un calcul invalide est rejeté sans
 publier de trace partielle. Pour la même entrée, le même binaire redonne la
 même trace. La composition tient les volumes de fin de pas pendant l’échange.
 Les sorties ne sont ni des constantes vitales mesurées, ni une simulation
-d’un traitement. La reprise de programme arbitraire n’est pas encore fournie ;
-les commandes de reprise historiques de P01 concernent le scénario fixe.
+d’un traitement.
+
+## Reprendre un programme
+
+```sh
+simumonde-medical authored-save 1 state.bin < program.tsv
+simumonde-medical authored-resume state.bin < program.tsv
+```
+
+La première commande publie le checkpoint après le premier palier et émet
+le préfixe. Seule une coupure intermédiaire est acceptée. La seconde commande
+exige les octets exacts du même programme, vérifie l’état enregistré en
+rejouant le préfixe, puis poursuit depuis l’état effectivement chargé.
+Elle n’émet que le suffixe et n’écrit pas dans le checkpoint. Chaque sortie a
+son propre en-tête TSV.
+
+Le fichier de destination doit être neuf et placé sur un système de fichiers
+prenant en charge les liens physiques. Ne pas traiter le checkpoint comme un
+format authentifié ou une promesse de durabilité après coupure de courant.
+Aucune reprise entre binaires ou plateformes différents n’est garantie.

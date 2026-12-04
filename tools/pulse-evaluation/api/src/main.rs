@@ -652,19 +652,18 @@ impl RequestPlan {
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
-    if command
-        .as_deref()
-        .is_some_and(|mode| mode == "request-stdin" || mode == "serve-local")
-    {
+    if command.as_deref().is_some_and(|mode| {
+        mode == "request-stdin" || mode == "serve-local" || mode == "serve-local-both"
+    }) {
         let args = raw
-            .take(6)
+            .take(7)
             .map(std::ffi::OsString::into_string)
             .collect::<Result<Vec<_>, _>>();
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
-            if command.as_deref().is_some_and(|mode| mode == "serve-local") {
-                local_http::run(&args)
-            } else {
-                stdio_request(&args)
+            match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("serve-local") => local_http::run(&args, false),
+                Some("serve-local-both") => local_http::run(&args, true),
+                _ => stdio_request(&args),
             }
         });
         if let Err(code) = result {

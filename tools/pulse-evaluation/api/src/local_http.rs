@@ -18,17 +18,39 @@ const MAX_CONNECTIONS: usize = 32;
 const IO_LIMIT: Duration = Duration::from_secs(2);
 const IDLE_LIMIT: Duration = Duration::from_secs(60);
 
-pub(crate) fn run(args: &[String]) -> Result<(), &'static str> {
-    let (provider, port, connections, native) = match args {
-        [provider, port, n] => (provider, port, n, None),
-        [provider, port, n, bin, root] => (provider, port, n, Some((bin.as_str(), root.as_str()))),
-        _ => return Err("bad-invocation"),
+pub(crate) fn run(args: &[String], two: bool) -> Result<(), &'static str> {
+    let (port, connections, providers) = if two {
+        let [port, n, pulse, pulse_root, bio, bio_root] = args else {
+            return Err("bad-invocation");
+        };
+        (
+            port,
+            n,
+            vec![
+                Configured {
+                    plan: RequestPlan::new("pulse-4.4.0")?,
+                    native: Some((pulse.as_str(), pulse_root.as_str())),
+                },
+                Configured {
+                    plan: RequestPlan::new("biogears-8.2.0")?,
+                    native: Some((bio.as_str(), bio_root.as_str())),
+                },
+            ],
+        )
+    } else {
+        let (provider, port, connections, native) = match args {
+            [provider, port, n] => (provider, port, n, None),
+            [provider, port, n, bin, root] => {
+                (provider, port, n, Some((bin.as_str(), root.as_str())))
+            }
+            _ => return Err("bad-invocation"),
+        };
+        let configured = Configured {
+            plan: RequestPlan::new(provider)?,
+            native,
+        };
+        (port, connections, vec![configured])
     };
-    let configured = Configured {
-        plan: RequestPlan::new(provider)?,
-        native,
-    };
-    let providers = [configured];
     let port = port.parse::<u16>().map_err(|_| "bad-invocation")?;
     let connections = connections
         .parse::<usize>()

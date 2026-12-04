@@ -276,7 +276,19 @@ def prove_runtime(cli, directory):
             and not missing.exists() and source.read_bytes() == stage.read_bytes() == source_bytes,
             "typed recovery did not observe the explicit stage without promoting it")
 
+    preview = state("clock-preview-upgrade", source)
+    require(preview == {
+        "published": False, "phase": 3, "next_revision": 0, "ticks": 2, "debt_ms": 450,
+        "sections": [
+            {"namespace": "external.accumulator", "target_version": 1, "disposition": "kept"},
+            {"namespace": "external.signal", "target_version": 2, "disposition": "converted"},
+        ],
+    } and not migrated.exists() and source.read_bytes() == source_bytes,
+            "migration preview did not match the approved plan or touched published data")
     origin = state("clock-upgrade", source, migrated)
+    require(origin["revision"] == preview["next_revision"]
+            and origin["ticks"] == preview["ticks"] and origin["debt_ms"] == preview["debt_ms"],
+            "actual migration did not reproduce the previewed clock frontier")
     require(origin == source_state | {"revision": 0}
             and state("clock-wide-status", migrated) == origin and source.read_bytes() == source_bytes,
             "approved schema migration did not preserve the authoritative clock or original")

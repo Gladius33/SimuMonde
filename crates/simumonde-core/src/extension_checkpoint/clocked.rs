@@ -100,6 +100,37 @@ impl<E> From<ExtensionUpgradeError<E>> for ClockedExtensionUpgradeError<E> {
     }
 }
 
+/// The planner preserves the registered namespaces; it does not add or
+/// remove sections. Unchanged schemas retain their exact committed payloads.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ClockedUpgradeDisposition {
+    Kept,
+    Converted,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ClockedUpgradeSection {
+    pub schema: ExtensionSchema,
+    pub disposition: ClockedUpgradeDisposition,
+}
+
+/// Validated migration rehearsal without section bytes or retained receipts.
+#[derive(Clone, Debug)]
+pub struct ClockedUpgradePreview {
+    pub target_phase: u32,
+    pub next_revision: u64,
+    pub clock: SchedulerSnapshot,
+    pub sections: Vec<ClockedUpgradeSection>,
+}
+
+struct StagedUpgrade<'a, E> {
+    specs: Vec<ExtensionSpec>,
+    plan: Vec<Option<&'a ExtensionProcessor<E>>>,
+    mask: u32,
+    sections: Vec<Vec<u8>>,
+    state: Vec<u8>,
+}
+
 #[derive(Debug)]
 pub enum ClockedObservationError<E> {
     Owner(ClockedExtensionError<E>),
@@ -238,32 +269,93 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         processors: &'b [ExtensionProcessor<E>],
         converters: &[ExtensionConverter<E>],
     ) -> Result<ClockedExtensionCheckpoint<'b, E>, ClockedExtensionUpgradeError<E>> {
+        self.check_upgrade_phase(phase)?;
+        let path = published_path(destination).map_err(ClockedExtensionError::from)?;
+        let staged = self.stage_upgrade(specs, phase, processors, converters, || {
+            ensure_vacant(&path)
+        })?;
+        let session =
+            CommandSession::create(&path, staged.state).map_err(ClockedExtensionError::from)?;
+        Ok(ClockedExtensionCheckpoint {
+            session,
+            specs: staged.specs,
+            plan: staged.plan,
+            phase,
+            mask: staged.mask,
+            revision: 0,
+            clock: self.clock.clone(),
+            origin_clock: Some(self.clock.clone()),
+            sections: staged.sections,
+        })
+    }
+
+    /// Rehearse a trusted upgrade without opening a destination or writing.
+    ///
+    /// The same validators and converters as `upgrade_to` run on the committed
+    /// sections; supplied callbacks must be pure apart from their own draft.
+    /// This confirms eligibility at the current source, not future source
+    /// freshness, destination availability, or successful publication.
+    pub fn preview_upgrade(
+        &self,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        converters: &[ExtensionConverter<E>],
+    ) -> Result<ClockedUpgradePreview, ClockedExtensionUpgradeError<E>> {
+        self.check_upgrade_phase(phase)?;
+        let staged = self.stage_upgrade(specs, phase, processors, converters, || Ok(()))?;
+        let sections = self
+            .specs
+            .iter()
+            .zip(&staged.specs)
+            .map(|(old, new)| ClockedUpgradeSection {
+                schema: new.schema,
+                disposition: if old.schema == new.schema {
+                    ClockedUpgradeDisposition::Kept
+                } else {
+                    ClockedUpgradeDisposition::Converted
+                },
+            })
+            .collect();
+        Ok(ClockedUpgradePreview {
+            target_phase: phase,
+            next_revision: 0,
+            clock: self.clock_status().map_err(ClockedExtensionError::from)?,
+            sections,
+        })
+    }
+
+    fn check_upgrade_phase(&self, phase: u32) -> Result<(), ClockedExtensionUpgradeError<E>> {
         if phase <= self.phase {
             return Err(ClockedExtensionUpgradeError::NonIncreasingPhase);
         }
-        let path = published_path(destination).map_err(ClockedExtensionError::from)?;
+        Ok(())
+    }
+
+    fn stage_upgrade<'b>(
+        &self,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &'b [ExtensionProcessor<E>],
+        converters: &[ExtensionConverter<E>],
+        check_destination: impl FnOnce() -> Result<(), Error>,
+    ) -> Result<StagedUpgrade<'b, E>, ClockedExtensionUpgradeError<E>> {
         let specs = manifest(specs).map_err(ClockedExtensionError::from)?;
         let plan = plan_processors(&specs, processors).map_err(ClockedExtensionError::from)?;
         let mask = participant_mask(phase, &plan)?;
         let approved = plan_converters(&self.specs, &specs, converters)?;
         self.ensure_current()?;
-        ensure_vacant(&path).map_err(ClockedExtensionError::from)?;
+        check_destination().map_err(ClockedExtensionError::from)?;
         let sections = stage_converters(&self.specs, &self.sections, &specs, &approved)?;
-        let clock = self.clock.clone();
         let extension = encode(&specs, &sections).map_err(ClockedExtensionError::from)?;
-        let state = pack(phase, mask, 0, &clock, Some(&clock), extension);
+        let state = pack(phase, mask, 0, &self.clock, Some(&self.clock), extension);
         self.ensure_current()?;
-        let session = CommandSession::create(&path, state).map_err(ClockedExtensionError::from)?;
-        Ok(ClockedExtensionCheckpoint {
-            session,
+        Ok(StagedUpgrade {
             specs,
             plan,
-            phase,
             mask,
-            revision: 0,
-            origin_clock: Some(clock.clone()),
-            clock,
             sections,
+            state,
         })
     }
 

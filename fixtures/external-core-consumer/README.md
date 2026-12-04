@@ -84,3 +84,9 @@ complete stage, even when the committed path is missing.
 committed profile, including debt and old receipts, without replacing an
 existing destination. This is not a lineage, concurrent writer, or
 power-loss guarantee.
+
+`clock-preview-upgrade SOURCE` runs the same trusted schema validation and
+conversion plan used by the fixture's approved migration, without supplying
+a destination or writing a file. It reports the new phase, revision zero,
+unchanged clock frontier and which registered sections are kept or converted.
+It does not certify that a future destination is free or authorize writing it.

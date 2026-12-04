@@ -100,7 +100,7 @@ fn run() -> Result<(), String> {
     }
     let [action, file] = args.as_slice() else {
         return Err(
-            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,advance,pause,resume,all,wide-status,wide-resume,wide-old-command} FILE | clock-{upgrade,backup} SOURCE DESTINATION | clock-recovery COMMITTED STAGE".into(),
+            "Usage: external-signal-demo init|status|step|two|reject|wrong-schema|receipt-{init,status,first,second,two,conflict,stale}|clock-{init,status,preview-upgrade,advance,pause,resume,all,wide-status,wide-resume,wide-old-command} FILE | clock-{upgrade,backup} SOURCE DESTINATION | clock-recovery COMMITTED STAGE".into(),
         );
     };
     let path = Path::new(file);

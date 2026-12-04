@@ -54,6 +54,7 @@ fn biogears_cli_has_no_pulse_only_action_or_invented_restart() {
     assert!(rows.contains("action\texercise\t"));
     assert!(rows.contains("unsupported\texact-restart"));
     assert!(!rows.contains("acute-stress"));
+    assert!(rows.contains("synthetic-initial-condition\tchronic-anemia"));
     let unavailable = Command::new(binary)
         .args(["capabilities", "another-provider"])
         .output()

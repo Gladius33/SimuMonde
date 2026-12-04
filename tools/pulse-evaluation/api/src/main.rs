@@ -446,7 +446,9 @@ fn main() -> Result<(), String> {
         );
         return Ok(());
     }
-    if let [mode, binary, root, path] = a.as_slice()
+    let biogears = a.first().is_some_and(|x| x == "biogears");
+    let a = &a[usize::from(biogears)..];
+    if let [mode, binary, root, path] = a
         && mode == "compare-condition-scenario"
     {
         let bytes = read_scenario(path)?;
@@ -455,7 +457,7 @@ fn main() -> Result<(), String> {
         if request.condition.is_none() {
             return Err("InvalidComparison".into());
         }
-        let provider = configure(false, binary, root)?;
+        let provider = configure(biogears, binary, root)?;
         request
             .validate(provider.capabilities())
             .map_err(|e| format!("{e:?}"))?;
@@ -479,8 +481,7 @@ fn main() -> Result<(), String> {
         );
         return Ok(());
     }
-    let biogears = a.first().is_some_and(|x| x == "biogears");
-    let a = &a[usize::from(biogears)..];
+
     if let [mode, binary, root, path] = a
         && mode == "run-condition-scenario"
     {

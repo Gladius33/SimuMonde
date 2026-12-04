@@ -139,10 +139,20 @@ mod tests {
         };
         let pulse = Pulse440::declared_capabilities();
         assert!(common.validate(pulse).is_ok());
+        assert!(
+            common
+                .validate(BioGears820::declared_capabilities())
+                .is_ok()
+        );
+        let absent = ProviderCapabilities {
+            initial_conditions: &[],
+            ..*pulse
+        };
         assert!(matches!(
-            common.validate(BioGears820::declared_capabilities()),
+            common.validate(&absent),
             Err(SimulationError::UnsupportedInitialCondition)
         ));
+
         assert_eq!(ConditionKind::from_id("unavailable-condition"), None);
         let c = InitialCondition {
             kind: ConditionKind::ChronicAnemia,

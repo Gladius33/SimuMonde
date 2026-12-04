@@ -216,7 +216,7 @@ impl NativeAdapter {
             Self::BioGears => (
                 "biogears-8.2.0",
                 "8.2.0+1",
-                &["run", "observe"],
+                &["run", "observe", "condition-baseline"],
                 "work-root-checked",
             ),
         }
@@ -647,7 +647,7 @@ impl SimulationProvider for Pulse440 {
             .stdout(Stdio::piped())
             .env("LC_ALL", "C");
         let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 1024)?;
-        decode_condition_baseline(&raw, request)
+        decode_condition_baseline(&raw, request, NativeAdapter::Pulse)
     }
 }
 
@@ -668,7 +668,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     exact_clock_series: false,
     scheduled_channels: &[],
     selectable_signals: signals::SHARED_SIGNALS,
-    initial_conditions: &[],
+    initial_conditions: PULSE_CAPABILITIES.initial_conditions,
 };
 
 pub struct BioGears820 {
@@ -775,6 +775,40 @@ impl SimulationProvider for BioGears820 {
         let mut command = Command::new(&self.executable);
         command.current_dir(&work.0).arg("--observe");
         observe_native(command, request, selection, NativeAdapter::BioGears)
+    }
+    fn condition_baseline(
+        &self,
+        request: conditions::BaselineRequest,
+    ) -> Result<conditions::BaselineTrace, SimulationError> {
+        request.validate(self.capabilities())?;
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let p = request.profile;
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let (kind, level) = request
+            .condition
+            .map_or(("none", 0.0), |c| (c.kind.id(), c.model_parameter));
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&work.0)
+            .arg("--condition-baseline")
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg("none")
+            .arg("0")
+            .arg((f64::from(request.duration_ms) / 1000.0).to_string())
+            .arg(kind)
+            .arg(level.to_string())
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 1024)?;
+        decode_condition_baseline(&raw, request, NativeAdapter::BioGears)
     }
 }
 
@@ -978,6 +1012,7 @@ fn decode_selected(
 fn decode_condition_baseline(
     raw: &[u8],
     request: conditions::BaselineRequest,
+    adapter: NativeAdapter,
 ) -> Result<conditions::BaselineTrace, SimulationError> {
     use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
     let text = std::str::from_utf8(raw).map_err(|_| InvalidProviderOutput)?;
@@ -1003,11 +1038,8 @@ fn decode_condition_baseline(
     else {
         return Err(InvalidProviderOutput);
     };
-    let (expected, engine_version, _, _) = NativeAdapter::Pulse.identity();
-    if *id != expected
-        || *version != engine_version
-        || !NativeAdapter::Pulse.accepts_revision(revision)
-    {
+    let (expected, engine_version, _, _) = adapter.identity();
+    if *id != expected || *version != engine_version || !adapter.accepts_revision(revision) {
         return Err(UnexpectedProvider);
     }
     let num = |raw: &str| {
@@ -1437,7 +1469,7 @@ mod tests {
     #[test]
     fn native_probe_inspection_demands_the_selected_identity_and_wire_operations() {
         let pulse = "simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program,observe,condition-baseline\n";
-        let bio = "simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun,observe\r\n";
+        let bio = "simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun,observe,condition-baseline\r\n";
         let p = decode_native_info(pulse.as_bytes(), NativeAdapter::Pulse).unwrap();
         assert_eq!(
             p.operations,
@@ -1609,16 +1641,35 @@ mod tests {
         };
         let raw = "simumonde-native-condition-baseline-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tchronic-anemia\t0.15\t0\t510\t0.42\t1\t509\t0.41\n";
         assert_eq!(
-            decode_condition_baseline(raw.as_bytes(), r)
+            decode_condition_baseline(raw.as_bytes(), r, NativeAdapter::Pulse)
                 .unwrap()
                 .after
                 .modeled_hemoglobin_mass_g,
             509.0
         );
-        assert!(decode_condition_baseline(raw.replace("0.15", "0.16").as_bytes(), r).is_err());
-        assert!(decode_condition_baseline(raw.replace("0.41", "4.1").as_bytes(), r).is_err());
         assert!(
-            decode_condition_baseline(raw.replace("5e29e5b", "bad-hash").as_bytes(), r).is_err()
+            decode_condition_baseline(
+                raw.replace("0.15", "0.16").as_bytes(),
+                r,
+                NativeAdapter::Pulse
+            )
+            .is_err()
+        );
+        assert!(
+            decode_condition_baseline(
+                raw.replace("0.41", "4.1").as_bytes(),
+                r,
+                NativeAdapter::Pulse
+            )
+            .is_err()
+        );
+        assert!(
+            decode_condition_baseline(
+                raw.replace("5e29e5b", "bad-hash").as_bytes(),
+                r,
+                NativeAdapter::Pulse
+            )
+            .is_err()
         );
     }
 

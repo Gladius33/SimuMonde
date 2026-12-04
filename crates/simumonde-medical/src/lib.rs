@@ -57,6 +57,9 @@ pub mod ventilation_demo;
 pub mod parallel_respiration;
 /// Fixture for opposing flows at a shared mathematical pressure node.
 pub mod parallel_respiration_fixture;
+/// Bounded arithmetic connecting committed excursions to synthetic inflow.
+pub mod synthetic_air_liquid_coupling;
+
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

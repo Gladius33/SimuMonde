@@ -75,6 +75,7 @@ SOURCE_FILES = (
     "respiratory_mechanics.rs",
     "scenario_restart.rs",
     "subject.rs",
+    "synthetic_air_liquid_coupling.rs",
     "synthetic_feedback.rs",
     "synthetic_feedback_score.rs",
     "synthetic_observation.rs",

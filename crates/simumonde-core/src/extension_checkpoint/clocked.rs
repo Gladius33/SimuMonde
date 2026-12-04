@@ -6,7 +6,9 @@ use super::{
     stage_converters, stage_processors_at, stage_sections,
 };
 use crate::{
-    command_checkpoint::{self, CheckpointError, CommandSession},
+    command_checkpoint::{
+        self, CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection,
+    },
     command_receipts::{CommandDigest, CommandReceipts, RECEIPT_LIMIT, ReceiptError},
     command_transaction::{CommandError, CommandOutcome},
     render_frame::{ClockedObservation, FrameError, ObservationFrame, ObservedAgent},
@@ -161,41 +163,7 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         let plan = plan_processors(&specs, processors)?;
         let mask = participant_mask(phase, &plan)?;
         let (_, candidate) = command_checkpoint::read_published_v2(&path)?;
-        let (mut data, migrated) = if let Some(data) = candidate.state.strip_prefix(MAGIC) {
-            (data, false)
-        } else if let Some(data) = candidate.state.strip_prefix(MIGRATED) {
-            (data, true)
-        } else {
-            return Err(Error::Malformed.into());
-        };
-        let stored_phase = u32::from_le_bytes(super::read(&mut data)?);
-        let stored_mask = u32::from_le_bytes(super::read(&mut data)?);
-        let revision = u64::from_le_bytes(super::read(&mut data)?);
-        if (phase, mask) != (stored_phase, stored_mask) {
-            return Err(ClockedExtensionError::WrongPhase);
-        }
-        let clock = take_clock(&mut data)?;
-        let snapshot = scheduler_checkpoint::decode(clock)?.snapshot();
-        let origin_clock = if migrated {
-            Some(take_clock(&mut data)?)
-        } else {
-            None
-        };
-        let origin = if let Some(encoded) = origin_clock {
-            let mut original = scheduler_checkpoint::decode(encoded)?;
-            let baseline = original.checkpoint();
-            original
-                .restore_snapshot(snapshot, 0.0)
-                .map_err(ClockError::Scheduler)?;
-            if revision == 0 && clock != encoded {
-                return Err(ClockedExtensionError::InvalidReceipt);
-            }
-            baseline
-        } else {
-            Counters::default()
-        };
-        let sections = decode(&specs, data)?;
-        validate_history(phase, revision, snapshot, origin, &candidate.receipts)?;
+        let decoded = decode_clocked_record(&candidate, &specs, phase, mask)?;
         let session = CommandSession::open(&path)?;
         if !session.matches_checkpoint(&candidate)? {
             return Err(ClockedExtensionError::StaleOwner);
@@ -206,11 +174,33 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
             plan,
             phase,
             mask,
-            revision,
-            clock: clock.to_vec(),
-            origin_clock: origin_clock.map(<[u8]>::to_vec),
-            sections,
+            revision: decoded.revision,
+            clock: decoded.clock.to_vec(),
+            origin_clock: decoded.origin_clock.map(<[u8]>::to_vec),
+            sections: decoded.sections,
         })
+    }
+
+    /// Read-only diagnosis of one known publication and one explicit stage.
+    ///
+    /// Both records use the same phase, section, clock and retained-history
+    /// validation as open. An intact stage is never promoted or authoritative;
+    /// use this in a private, quiescent directory.
+    pub fn inspect_recovery(
+        committed: &Path,
+        staging: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+    ) -> Result<TypedRecoveryInspection, ClockedExtensionError<E>> {
+        let path = published_path(committed)?;
+        let specs = manifest(specs)?;
+        let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
+        Ok(command_checkpoint::inspect_validated_recovery(
+            &path,
+            staging,
+            |record| decode_clocked_record::<E>(record, &specs, phase, mask).is_ok(),
+        )?)
     }
 
     /// Publish a fresh approved clocked profile using explicit static
@@ -457,6 +447,62 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
             )),
         }
     }
+}
+
+struct DecodedClockedRecord<'a> {
+    revision: u64,
+    clock: &'a [u8],
+    origin_clock: Option<&'a [u8]>,
+    sections: Vec<Vec<u8>>,
+}
+
+fn decode_clocked_record<'a, E>(
+    candidate: &'a CommandCheckpoint,
+    specs: &[ExtensionSpec],
+    phase: u32,
+    mask: u32,
+) -> Result<DecodedClockedRecord<'a>, ClockedExtensionError<E>> {
+    let (mut data, migrated) = if let Some(data) = candidate.state.strip_prefix(MAGIC) {
+        (data, false)
+    } else if let Some(data) = candidate.state.strip_prefix(MIGRATED) {
+        (data, true)
+    } else {
+        return Err(Error::Malformed.into());
+    };
+    let stored_phase = u32::from_le_bytes(super::read(&mut data)?);
+    let stored_mask = u32::from_le_bytes(super::read(&mut data)?);
+    let revision = u64::from_le_bytes(super::read(&mut data)?);
+    if (phase, mask) != (stored_phase, stored_mask) {
+        return Err(ClockedExtensionError::WrongPhase);
+    }
+    let clock = take_clock(&mut data)?;
+    let snapshot = scheduler_checkpoint::decode(clock)?.snapshot();
+    let origin_clock = if migrated {
+        Some(take_clock(&mut data)?)
+    } else {
+        None
+    };
+    let origin = if let Some(encoded) = origin_clock {
+        let mut original = scheduler_checkpoint::decode(encoded)?;
+        let baseline = original.checkpoint();
+        original
+            .restore_snapshot(snapshot, 0.0)
+            .map_err(ClockError::Scheduler)?;
+        if revision == 0 && clock != encoded {
+            return Err(ClockedExtensionError::InvalidReceipt);
+        }
+        baseline
+    } else {
+        Counters::default()
+    };
+    let sections = decode(specs, data)?;
+    validate_history(phase, revision, snapshot, origin, &candidate.receipts)?;
+    Ok(DecodedClockedRecord {
+        revision,
+        clock,
+        origin_clock,
+        sections,
+    })
 }
 
 fn participant_mask<E>(

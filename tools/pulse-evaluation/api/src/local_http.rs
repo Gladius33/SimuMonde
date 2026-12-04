@@ -1,0 +1,269 @@
+//! Finite, authenticated HTTP/1.1 diagnostic transport on IPv4 loopback.
+//! This is not a network service suitable for exposure or real patient inputs.
+use crate::{RequestPlan, describe};
+use simumonde_pulse_api_probe::scenario::MAX_SCENARIO_BYTES;
+use std::{
+    collections::BTreeMap,
+    io::{self, BufReader, Read, Write},
+    net::{Ipv4Addr, TcpListener, TcpStream},
+    thread,
+    time::{Duration, Instant},
+};
+
+const CONTENT: &str = "application/vnd.simumonde.scenario+tsv";
+const RECEIPT: &str = "application/vnd.simumonde.result+tsv";
+const HEAD_LIMIT: usize = 4096;
+const MAX_CONNECTIONS: usize = 32;
+const IO_LIMIT: Duration = Duration::from_secs(2);
+const IDLE_LIMIT: Duration = Duration::from_secs(60);
+
+pub(crate) fn run(args: &[String]) -> Result<(), &'static str> {
+    let (provider, port, connections, native) = match args {
+        [provider, port, n] => (provider, port, n, None),
+        [provider, port, n, bin, root] => (provider, port, n, Some((bin.as_str(), root.as_str()))),
+        _ => return Err("bad-invocation"),
+    };
+    let plan = RequestPlan::new(provider)?;
+    let port = port.parse::<u16>().map_err(|_| "bad-invocation")?;
+    let connections = connections
+        .parse::<usize>()
+        .ok()
+        .filter(|n| (1..=MAX_CONNECTIONS).contains(n))
+        .ok_or("bad-invocation")?;
+    // The operator sends 32 lowercase hex digits plus LF on the startup pipe.
+    // The token is not an environment variable or an argument inherited by probes.
+    let mut line = [0; 33];
+    io::stdin()
+        .lock()
+        .read_exact(&mut line)
+        .map_err(|_| "bad-token-input")?;
+    if line[32] != b'\n'
+        || !line[..32]
+            .iter()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(b))
+    {
+        return Err("bad-token-input");
+    }
+
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map_err(|_| "bind-failed")?;
+    listener.set_nonblocking(true).map_err(|_| "bind-failed")?;
+    let host = listener
+        .local_addr()
+        .map_err(|_| "bind-failed")?
+        .to_string();
+    {
+        let mut stdout = io::stdout().lock();
+        writeln!(stdout, "simumonde-local-http-v1\t{host}")
+            .and_then(|_| stdout.flush())
+            .map_err(|_| "output-failed")?;
+    }
+
+    for _ in 0..connections {
+        let deadline = Instant::now() + IDLE_LIMIT;
+        let mut stream = loop {
+            match listener.accept() {
+                Ok((stream, _)) => break stream,
+                Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
+                    if Instant::now() >= deadline {
+                        return Ok(());
+                    }
+                    thread::sleep(Duration::from_millis(10));
+                }
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(_) => return Err("accept-failed"),
+            }
+        };
+        if stream.set_nonblocking(false).is_err()
+            || stream.set_write_timeout(Some(IO_LIMIT)).is_err()
+        {
+            continue;
+        }
+        let result = read_request(&mut stream, &host, &line[..32]).and_then(|request| {
+            if matches!(request.route, Route::Contract) {
+                return Ok(describe(plan.caps));
+            }
+            let paths = if matches!(request.route, Route::Run) {
+                Some(native.ok_or(Problem(503, "Service Unavailable", "native-disabled"))?)
+            } else {
+                None
+            };
+            plan.respond(paths, &request.body)
+                .map_err(|code| match code {
+                    "unsupported-request" => Problem(422, "Unprocessable Content", code),
+                    "native-failure" => Problem(502, "Bad Gateway", code),
+                    _ => Problem(400, "Bad Request", code),
+                })
+        });
+        let (code, label, body) = match result {
+            Ok(body) => (200, "OK", body),
+            Err(Problem(status, label, code)) => (
+                status,
+                label,
+                format!("simumonde-request-error-v1\t{code}\n"),
+            ),
+        };
+        let _ = write!(
+            stream,
+            "HTTP/1.1 {code} {label}\r\nContent-Type: {RECEIPT}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
+            body.len()
+        ).and_then(|_| stream.write_all(body.as_bytes()));
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+struct Problem(u16, &'static str, &'static str);
+const BAD: Problem = Problem(400, "Bad Request", "bad-http-request");
+const IO: Problem = Problem(408, "Request Timeout", "bad-http-stream");
+
+#[derive(Clone, Copy)]
+enum Route {
+    Contract,
+    Check,
+    Run,
+}
+
+struct WireRequest {
+    route: Route,
+    body: Vec<u8>,
+}
+
+struct Deadline<'a> {
+    stream: &'a mut TcpStream,
+    ends: Instant,
+}
+impl Read for Deadline<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        let remains = self.ends.saturating_duration_since(Instant::now());
+        if remains.is_zero() {
+            return Err(io::Error::from(io::ErrorKind::TimedOut));
+        }
+        self.stream.set_read_timeout(Some(remains))?;
+        self.stream.read(buf)
+    }
+}
+
+fn authorized(token: &[u8], provided: Option<&&str>) -> bool {
+    let Some(value) = provided.and_then(|value| value.strip_prefix("Bearer ")) else {
+        return false;
+    };
+    if value.len() != token.len() {
+        return false;
+    }
+    value
+        .as_bytes()
+        .iter()
+        .zip(token)
+        .fold(0, |diff, (a, b)| diff | (a ^ b))
+        == 0
+}
+
+fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<WireRequest, Problem> {
+    let mut reader = BufReader::new(Deadline {
+        stream,
+        ends: Instant::now() + IO_LIMIT,
+    });
+    let mut head = Vec::new();
+    while !head.ends_with(b"\r\n\r\n") {
+        if head.len() == HEAD_LIMIT {
+            return Err(Problem(
+                431,
+                "Request Header Fields Too Large",
+                "header-too-large",
+            ));
+        }
+        let mut byte = [0];
+        reader.read_exact(&mut byte).map_err(|_| IO)?;
+        head.push(byte[0]);
+    }
+
+    let text = std::str::from_utf8(&head[..head.len() - 4]).map_err(|_| BAD)?;
+    let mut lines = text.split("\r\n");
+    let route = match lines.next() {
+        Some("GET /v1/synthetic/contract HTTP/1.1") => Route::Contract,
+        Some("POST /v1/synthetic/check HTTP/1.1") => Route::Check,
+        Some("POST /v1/synthetic/run HTTP/1.1") => Route::Run,
+        _ => return Err(Problem(404, "Not Found", "route-unavailable")),
+    };
+    let mut headers = BTreeMap::new();
+    for line in lines {
+        let (key, val) = line.split_once(':').ok_or(BAD)?;
+        if key.is_empty()
+            || !key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+            || !val
+                .bytes()
+                .all(|b| b == b'\t' || (0x20..=0x7e).contains(&b))
+            || headers.len() == 32
+            || headers
+                .insert(key.to_ascii_lowercase(), val.trim_ascii())
+                .is_some()
+        {
+            return Err(BAD);
+        }
+    }
+    if headers.get("host") != Some(&host)
+        || [
+            "transfer-encoding",
+            "expect",
+            "origin",
+            "upgrade",
+            "content-encoding",
+        ]
+        .iter()
+        .any(|key| headers.contains_key(*key))
+    {
+        return Err(BAD);
+    }
+    if !authorized(token, headers.get("authorization")) {
+        return Err(Problem(403, "Forbidden", "token-required"));
+    }
+    if matches!(route, Route::Contract) {
+        if headers.get("content-length").is_some_and(|n| *n != "0") {
+            return Err(BAD);
+        }
+        return Ok(WireRequest {
+            route,
+            body: Vec::new(),
+        });
+    }
+    if headers.get("content-type") != Some(&CONTENT) {
+        return Err(Problem(
+            415,
+            "Unsupported Media Type",
+            "scenario-media-required",
+        ));
+    }
+    let raw = headers.get("content-length").ok_or(BAD)?;
+    if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(BAD);
+    }
+    let n: usize = raw.parse().map_err(|_| BAD)?;
+    if n > MAX_SCENARIO_BYTES {
+        return Err(Problem(413, "Content Too Large", "input-too-large"));
+    }
+    if n == 0 {
+        return Err(BAD);
+    }
+    let mut body = vec![0; n];
+    reader.read_exact(&mut body).map_err(|_| IO)?;
+    Ok(WireRequest { route, body })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn operator_token_is_required_for_an_exact_header() {
+        let token = b"0123456789abcdef0123456789abcdef";
+        assert!(authorized(
+            token,
+            Some(&"Bearer 0123456789abcdef0123456789abcdef")
+        ));
+        assert!(!authorized(
+            token,
+            Some(&"Bearer 1023456789abcdef0123456789abcdef")
+        ));
+        assert!(!authorized(token, Some(&"Bearer short")));
+        assert!(!authorized(token, None));
+    }
+}

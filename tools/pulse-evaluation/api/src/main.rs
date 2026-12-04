@@ -1,3 +1,5 @@
+mod local_http;
+
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
@@ -15,7 +17,7 @@ use simumonde_pulse_api_probe::{
     signals::{Signal, SignalSelection},
     witness::{ConditionedWitness, MAX_WITNESS_BYTES, ProgramWitness},
 };
-use std::{fs, io::Read, path::Path};
+use std::{fmt::Write as _, fs, io::Read, path::Path};
 
 fn value(raw: &str) -> Result<f64, String> {
     raw.parse().map_err(|_| "invalid numeric input".into())
@@ -65,54 +67,67 @@ fn profile(sex: &str, age: &str, height: &str, weight: &str) -> Result<Synthetic
     })
 }
 
-fn describe(contract: &ProviderCapabilities) {
-    println!(
+fn describe(contract: &ProviderCapabilities) -> String {
+    let mut body = String::new();
+    let mut line = |args: std::fmt::Arguments<'_>| {
+        body.write_fmt(args)
+            .expect("writing to String is infallible");
+        body.push('\n');
+    };
+    line(format_args!(
         "simumonde-provider-capabilities-v1\t{}\tsynthetic-technical-only\tinstallation-unchecked",
         contract.provider
-    );
+    ));
     for (id, unit, [min, max]) in [
         ("age", "year", contract.profile.age_years),
         ("height", "m", contract.profile.height_m),
         ("weight", "kg", contract.profile.weight_kg),
     ] {
-        println!("input\t{id}\t{unit}\t{min}\t{max}");
+        line(format_args!("input\t{id}\t{unit}\t{min}\t{max}"));
     }
     let [min, max] = contract.duration_ms;
-    println!("input\tduration\tms\t{min}\t{max}");
+    line(format_args!("input\tduration\tms\t{min}\t{max}"));
     for action in contract.actions {
         let [min, max] = action.normalized_level;
-        println!("action\t{}\tnormalized\t{min}\t{max}", action.id);
+        line(format_args!(
+            "action\t{}\tnormalized\t{min}\t{max}",
+            action.id
+        ));
     }
     for (id, unit) in [
         ("time", "s"),
         ("heart-rate", "1/min"),
         ("respiration-rate", "1/min"),
     ] {
-        println!("observation\t{id}\t{unit}");
+        line(format_args!("observation\t{id}\t{unit}"));
     }
     for signal in contract.selectable_signals {
-        println!("selectable-observation\t{}\t{}", signal.id(), signal.unit());
+        line(format_args!(
+            "selectable-observation\t{}\t{}",
+            signal.id(),
+            signal.unit()
+        ));
     }
     for rule in contract.initial_conditions {
-        println!(
+        line(format_args!(
             "synthetic-initial-condition\t{}\tnative-model-parameter\t{}\t{}",
             rule.kind.id(),
             rule.minimum,
             rule.maximum
-        );
+        ));
     }
     if contract.exact_clock_series {
-        println!("capability\texact-clock-series");
+        line(format_args!("capability\texact-clock-series"));
     } else {
-        println!("unsupported\texact-clock-series");
+        line(format_args!("unsupported\texact-clock-series"));
     }
     if contract.conditioned_program {
-        println!("capability\tconditioned-program");
+        line(format_args!("capability\tconditioned-program"));
     } else {
-        println!("unsupported\tconditioned-program");
+        line(format_args!("unsupported\tconditioned-program"));
     }
     for channel in contract.scheduled_channels {
-        println!("scheduled-channel\t{channel}");
+        line(format_args!("scheduled-channel\t{channel}"));
     }
     for id in [
         "disease",
@@ -120,8 +135,9 @@ fn describe(contract: &ProviderCapabilities) {
         "clinical-validation",
         "exact-restart",
     ] {
-        println!("unsupported\t{id}");
+        line(format_args!("unsupported\t{id}"));
     }
+    body
 }
 
 fn configure(
@@ -372,12 +388,12 @@ fn condition_record(
     )
 }
 
-fn run_condition_baseline(
+fn condition_baseline_body(
     biogears: bool,
     binary: &str,
     root: &str,
     request: BaselineRequest,
-) -> Result<(), String> {
+) -> Result<String, String> {
     let provider = configure(biogears, binary, root)?;
     request
         .validate(provider.capabilities())
@@ -386,16 +402,28 @@ fn run_condition_baseline(
     let trace = provider
         .condition_baseline(request)
         .map_err(|e| format!("{e:?}"))?;
-    println!("{}", condition_record(&info, request, trace));
+    Ok(format!("{}\n", condition_record(&info, request, trace)))
+}
+
+fn run_condition_baseline(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: BaselineRequest,
+) -> Result<(), String> {
+    print!(
+        "{}",
+        condition_baseline_body(biogears, binary, root, request)?
+    );
     Ok(())
 }
 
-fn run_conditioned(
+fn conditioned_body(
     biogears: bool,
     binary: &str,
     root: &str,
     request: ConditionedProgram<'_>,
-) -> Result<(), String> {
+) -> Result<String, String> {
     let provider = configure(biogears, binary, root)?;
     request
         .validate(provider.capabilities())
@@ -405,8 +433,10 @@ fn run_conditioned(
         .sample_conditioned_program(request)
         .map_err(|e| format!("{e:?}"))?;
     let clock = request.program.samples();
+    let mut body = String::new();
     for (elapsed, observation) in [0].iter().chain(clock.offsets_ms()).zip(trace) {
-        println!(
+        writeln!(
+            body,
             "simumonde-conditioned-program-v1\t{}\t{}\t{}\t{}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
             info.provider,
             info.version,
@@ -416,8 +446,19 @@ fn run_conditioned(
             observation.simulation_seconds,
             observation.heart_rate_per_min,
             observation.breaths_per_min
-        );
+        )
+        .expect("writing to String is infallible");
     }
+    Ok(body)
+}
+
+fn run_conditioned(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: ConditionedProgram<'_>,
+) -> Result<(), String> {
+    print!("{}", conditioned_body(biogears, binary, root, request)?);
     Ok(())
 }
 
@@ -511,84 +552,121 @@ fn stdio_request(args: &[String]) -> Result<(), &'static str> {
         }
         _ => return Err("bad-invocation"),
     };
-    let (biogears, caps) = match provider_id.as_str() {
-        "pulse-4.4.0" => (false, Pulse440::declared_capabilities()),
-        "biogears-8.2.0" => (true, BioGears820::declared_capabilities()),
-        _ => return Err("unsupported-provider"),
-    };
+    let plan = RequestPlan::new(provider_id)?;
     let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
-    let document =
-        ScenarioDocument::parse(&bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
-    let kind = document.preflight(caps).map_err(stream_error)?;
-    let Some((binary, root)) = native else {
-        println!("simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed");
-        return Ok(());
-    };
-    match document {
-        ScenarioDocument::Basic(s) => {
-            let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
-            provider.inspect_native().map_err(|_| "native-failure")?;
-            let trace = provider
-                .simulate(s.request())
-                .map_err(|_| "native-failure")?;
-            println!("{}", row(caps.provider, trace));
-            Ok(())
-        }
-        ScenarioDocument::StartingCondition(s) => {
-            run_condition_baseline(biogears, binary, root, s.request())
-                .map_err(|_| "native-failure")
-        }
-        ScenarioDocument::ConditionedProgram(s) => {
-            let request = s
-                .request()
-                .map_err(|e| stream_error(RequestError::Format(e)))?;
-            run_conditioned(biogears, binary, root, request).map_err(|_| "native-failure")
-        }
-        ScenarioDocument::Comparison(s) => {
-            let [r, a] = s
-                .requests()
-                .map_err(|e| stream_error(RequestError::Format(e)))?;
-            let pair = ConditionedComparison::new(r, a, caps).map_err(|_| "unsupported-request")?;
-            let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
-            let info = provider.inspect_native().map_err(|_| "native-failure")?;
-            let rows = pair.run(provider.as_ref()).map_err(|_| "native-failure")?;
-            println!(
-                "simumonde-comparison-v1\t{}\t{}\t{}\t{}\t{}\tobserved-prefix-exact",
-                info.provider,
-                info.version,
-                info.revision,
-                pair.boundary_ms(),
-                rows.len()
-            );
-            for row in rows {
-                let a = row.reference;
-                let b = row.alternate;
-                println!(
-                    "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-                    row.offset_ms,
-                    a.simulation_seconds,
-                    a.heart_rate_per_min,
-                    a.breaths_per_min,
-                    b.simulation_seconds,
-                    b.heart_rate_per_min,
-                    b.breaths_per_min
-                );
+    print!(
+        "{}",
+        plan.respond(native.map(|(b, r)| (b.as_str(), r.as_str())), &bytes)?
+    );
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+struct RequestPlan {
+    biogears: bool,
+    caps: &'static ProviderCapabilities,
+}
+
+impl RequestPlan {
+    fn new(provider_id: &str) -> Result<Self, &'static str> {
+        let (biogears, caps) = match provider_id {
+            "pulse-4.4.0" => (false, Pulse440::declared_capabilities()),
+            "biogears-8.2.0" => (true, BioGears820::declared_capabilities()),
+            _ => return Err("unsupported-provider"),
+        };
+        Ok(Self { biogears, caps })
+    }
+
+    fn respond(&self, native: Option<(&str, &str)>, bytes: &[u8]) -> Result<String, &'static str> {
+        let Self { biogears, caps } = *self;
+        let provider_id = caps.provider;
+        let document =
+            ScenarioDocument::parse(bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
+        let kind = document.preflight(caps).map_err(stream_error)?;
+        let Some((binary, root)) = native else {
+            return Ok(format!(
+                "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
+            ));
+        };
+        match document {
+            ScenarioDocument::Basic(s) => {
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                provider.inspect_native().map_err(|_| "native-failure")?;
+                let trace = provider
+                    .simulate(s.request())
+                    .map_err(|_| "native-failure")?;
+                Ok(format!("{}\n", row(caps.provider, trace)))
             }
-            Ok(())
+            ScenarioDocument::StartingCondition(s) => {
+                condition_baseline_body(biogears, binary, root, s.request())
+                    .map_err(|_| "native-failure")
+            }
+            ScenarioDocument::ConditionedProgram(s) => {
+                let request = s
+                    .request()
+                    .map_err(|e| stream_error(RequestError::Format(e)))?;
+                conditioned_body(biogears, binary, root, request).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::Comparison(s) => {
+                let [r, a] = s
+                    .requests()
+                    .map_err(|e| stream_error(RequestError::Format(e)))?;
+                let pair =
+                    ConditionedComparison::new(r, a, caps).map_err(|_| "unsupported-request")?;
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                let info = provider.inspect_native().map_err(|_| "native-failure")?;
+                let rows = pair.run(provider.as_ref()).map_err(|_| "native-failure")?;
+                let mut body = String::new();
+                writeln!(
+                    body,
+                    "simumonde-comparison-v1\t{}\t{}\t{}\t{}\t{}\tobserved-prefix-exact",
+                    info.provider,
+                    info.version,
+                    info.revision,
+                    pair.boundary_ms(),
+                    rows.len()
+                )
+                .expect("writing to String is infallible");
+                for row in rows {
+                    let a = row.reference;
+                    let b = row.alternate;
+                    writeln!(
+                        body,
+                        "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                        row.offset_ms,
+                        a.simulation_seconds,
+                        a.heart_rate_per_min,
+                        a.breaths_per_min,
+                        b.simulation_seconds,
+                        b.heart_rate_per_min,
+                        b.breaths_per_min
+                    )
+                    .expect("writing to String is infallible");
+                }
+                Ok(body)
+            }
         }
     }
 }
 
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
-    if raw.next().is_some_and(|mode| mode == "request-stdin") {
+    let command = raw.next();
+    if command
+        .as_deref()
+        .is_some_and(|mode| mode == "request-stdin" || mode == "serve-local")
+    {
         let args = raw
-            .take(5)
+            .take(6)
             .map(std::ffi::OsString::into_string)
             .collect::<Result<Vec<_>, _>>();
-        let result = args
-            .map_err(|_| "bad-invocation")
-            .and_then(|args| stdio_request(&args));
+        let result = args.map_err(|_| "bad-invocation").and_then(|args| {
+            if command.as_deref().is_some_and(|mode| mode == "serve-local") {
+                local_http::run(&args)
+            } else {
+                stdio_request(&args)
+            }
+        });
         if let Err(code) = result {
             eprintln!("simumonde-request-error-v1\t{code}");
             std::process::exit(2);
@@ -609,7 +687,7 @@ fn main() -> Result<(), String> {
             }
             _ => return Err("unavailable provider capability contract".into()),
         };
-        describe(declared);
+        print!("{}", describe(declared));
         return Ok(());
     }
     if let [mode, args @ ..] = a.as_slice()

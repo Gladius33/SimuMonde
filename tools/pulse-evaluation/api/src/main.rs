@@ -10,6 +10,7 @@ use simumonde_pulse_api_probe::{
     },
     program::{ControlChange, ControlProgram},
     request::{RequestError, ScenarioDocument, read_request},
+    respiratory_comparison::RespiratoryComparison,
     respiratory_condition::{
         MODEL_PARAMETER_LIMITS, RESPIRATORY_MODEL, RESPIRATORY_OUTPUTS, RESPIRATORY_PARAMETERS,
         RespiratoryBaselineRequest, parse_respiratory_document,
@@ -690,7 +691,11 @@ impl RequestPlan {
                 };
                 append_respiratory_contract(&mut receipt, model, request.condition.is_some());
             }
-            if matches!(document, ScenarioDocument::RespiratoryControls(_)) {
+            if matches!(
+                document,
+                ScenarioDocument::RespiratoryControls(_)
+                    | ScenarioDocument::RespiratoryComparison(_)
+            ) {
                 append_respiratory_contract(&mut receipt, RESPIRATORY_MODEL, true);
                 receipt.push_str("control\texercise\tmodel-normalized\t0\t0.3\n");
             }
@@ -711,6 +716,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryBaseline(request) => {
                 respiratory_baseline_body(binary, root, request).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::RespiratoryComparison(request) => {
+                respiratory_comparison_body(binary, root, &request).map_err(|_| "native-failure")
             }
             ScenarioDocument::RespiratoryControls(plan) => {
                 respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -969,6 +977,55 @@ fn respiratory_controls_body(
         .expect("writing to String is infallible");
     }
     Ok(out)
+}
+
+fn respiratory_comparison_body(
+    binary: &str,
+    root: &str,
+    request: &RespiratoryComparison,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .compare_respiratory_controls(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let first = trace
+        .first_observed_difference_ms
+        .map_or_else(|| "unobserved".to_string(), |ms| ms.to_string());
+    let mut body = format!(
+        "simumonde-api-respiratory-comparison-v1\tpulse-4.4.0\t{}\t{RESPIRATORY_MODEL}\t{}\t{}\t{first}\tclinical-use-unsupported\n",
+        trace.native_revision,
+        trace.rows.len(),
+        trace.common_control_steps
+    );
+    let common = trace.common_baseline;
+    writeln!(
+        body,
+        "baseline\t{}\t{}\t{}\t{}",
+        common.clock_seconds,
+        common.respiration_per_min,
+        common.tidal_volume_ml,
+        common.pulmonary_ventilation_l_per_min
+    )
+    .expect("writing to String is infallible");
+    for row in trace.rows {
+        writeln!(
+            body,
+            "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            row.end_ms,
+            row.reference_control,
+            row.alternate_control,
+            row.reference.clock_seconds,
+            row.reference.respiration_per_min,
+            row.reference.tidal_volume_ml,
+            row.reference.pulmonary_ventilation_l_per_min,
+            row.alternate.respiration_per_min,
+            row.alternate.tidal_volume_ml,
+            row.alternate.pulmonary_ventilation_l_per_min
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(body)
 }
 
 fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<(), String> {

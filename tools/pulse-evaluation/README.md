@@ -800,3 +800,17 @@ drug, clinical intervention, or therapeutic prediction is implied.
 Use `python3 verify-respiratory-controls.py PULSE_PROBE PULSE_DATA
 BIOGEARS_PROBE RUST_PROBE` for the GNU/Linux comparison to a separate
 native program and an explicitly neutral exercise control sequence.
+
+A comparison uses a `simumonde-synthetic-respiratory-comparison-v1`
+document with one profile, one starting condition, named parameters,
+then `pair-step<TAB>END_MS<TAB>REFERENCE_LEVEL<TAB>ALTERNATE_LEVEL`.
+Both sequences are author-supplied normalized exercise controls on
+one explicit observation grid. It starts fresh independent Pulse
+instances; it does not copy an engine snapshot or merge provider
+states. The exact common observed prefix is checked. A changed input
+is not reported as an observed change unless one of the returned
+signals actually differs. No clinical significance, intervention or
+treatment efficacy is inferred. Use
+`verify-respiratory-comparison.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` for the native comparison through authenticated loopback
+and stdin against separately scheduled native programs.

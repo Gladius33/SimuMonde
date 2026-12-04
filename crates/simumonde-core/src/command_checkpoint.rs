@@ -190,6 +190,66 @@ pub fn inspect_recovery(
     committed: &Path,
     staging: &Path,
 ) -> Result<RecoveryInspection, CheckpointError> {
+    validate_recovery_paths(committed, staging)?;
+    Ok(RecoveryInspection {
+        committed: inspect_recovery_envelope(committed),
+        staging: inspect_recovery_envelope(staging),
+    })
+}
+
+/// Typed recovery observations distinguish an intact but incompatible payload
+/// from invalid framing or checksum. Neither path is selected for recovery.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TypedRecoveryFile {
+    ValidState,
+    RejectedState,
+    UnsupportedV1,
+    Missing,
+    InvalidEnvelope,
+    NotRegularFile,
+    Unreadable,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct TypedRecoveryInspection {
+    pub committed: TypedRecoveryFile,
+    pub staging: TypedRecoveryFile,
+}
+
+/// Inspect the exact committed path and one explicit stage in the same
+/// private, quiescent directory. A pure validator sees only the state bytes
+/// of each intact V2 envelope, never its receipts. The report leaks neither.
+/// An intact legacy V1 envelope is classified but never sent to the validator.
+/// No promotion, search, write, authentication, or authority inference takes
+/// place, including when a stage is typed-valid and the destination is missing.
+pub fn inspect_typed_recovery(
+    committed: &Path,
+    staging: &Path,
+    validate: impl Fn(&[u8]) -> bool,
+) -> Result<TypedRecoveryInspection, CheckpointError> {
+    use TypedRecoveryFile as Status;
+    validate_recovery_paths(committed, staging)?;
+    let inspect = |path: &Path| match inspect_recovery_bytes(path) {
+        Ok(raw) => match decode(&raw) {
+            Ok(_) if raw.starts_with(MAGIC_V1) => Status::UnsupportedV1,
+            Ok(record) if validate(&record.state) => Status::ValidState,
+            Ok(_) => Status::RejectedState,
+            Err(_) => Status::InvalidEnvelope,
+        },
+        Err(status) => match status {
+            RecoveryFile::Missing => Status::Missing,
+            RecoveryFile::NotRegularFile => Status::NotRegularFile,
+            RecoveryFile::Unreadable => Status::Unreadable,
+            _ => Status::InvalidEnvelope,
+        },
+    };
+    Ok(TypedRecoveryInspection {
+        committed: inspect(committed),
+        staging: inspect(staging),
+    })
+}
+
+fn validate_recovery_paths(committed: &Path, staging: &Path) -> Result<(), CheckpointError> {
     let candidate = staging
         .file_name()
         .and_then(std::ffi::OsStr::to_str)
@@ -221,26 +281,37 @@ pub fn inspect_recovery(
     if parent(committed)? != parent(staging)? {
         return Err(CheckpointError::InvalidPath);
     }
-    fn inspect(path: &Path) -> RecoveryFile {
-        match std::fs::symlink_metadata(path) {
-            Ok(meta) if !meta.is_file() => return RecoveryFile::NotRegularFile,
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return RecoveryFile::Missing,
-            Err(_) => return RecoveryFile::Unreadable,
-            Ok(_) => {}
+    Ok(())
+}
+
+fn inspect_recovery_bytes(path: &Path) -> Result<Vec<u8>, RecoveryFile> {
+    let io_status = |error: io::Error| {
+        if error.kind() == io::ErrorKind::NotFound {
+            RecoveryFile::Missing
+        } else {
+            RecoveryFile::Unreadable
         }
-        match load(path) {
-            Ok(_) => RecoveryFile::ValidEnvelope,
-            Err(CheckpointError::Io(error)) if error.kind() == io::ErrorKind::NotFound => {
-                RecoveryFile::Missing
-            }
-            Err(CheckpointError::Io(_)) => RecoveryFile::Unreadable,
-            Err(_) => RecoveryFile::InvalidEnvelope,
-        }
+    };
+    let metadata = std::fs::symlink_metadata(path).map_err(io_status)?;
+    if !metadata.is_file() {
+        return Err(RecoveryFile::NotRegularFile);
     }
-    Ok(RecoveryInspection {
-        committed: inspect(committed),
-        staging: inspect(staging),
+    let file = File::open(path).map_err(io_status)?;
+    if !file.metadata().map_err(io_status)?.is_file() {
+        return Err(RecoveryFile::NotRegularFile);
+    }
+    read_bytes(file).map_err(|error| match error {
+        CheckpointError::Io(error) => io_status(error),
+        _ => RecoveryFile::InvalidEnvelope,
     })
+}
+
+fn inspect_recovery_envelope(path: &Path) -> RecoveryFile {
+    match inspect_recovery_bytes(path) {
+        Ok(raw) if decode(&raw).is_ok() => RecoveryFile::ValidEnvelope,
+        Ok(_) => RecoveryFile::InvalidEnvelope,
+        Err(status) => status,
+    }
 }
 
 /// Open either a legacy V1 file without a checksum or a protected V2

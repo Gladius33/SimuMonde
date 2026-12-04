@@ -51,6 +51,7 @@ SOURCE_FILES = (
     "fixture_state.rs",
     "lib.rs",
     "main.rs",
+    "model_capabilities.rs",
     "passive_bench.rs",
     "passive_checkpoint.rs",
     "passive_scenario.rs",

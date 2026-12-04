@@ -101,6 +101,8 @@ pub mod authored_trigger_select;
 pub mod coupled_feedback;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
+/// Versioned inventory of the actual nonclinical model capabilities.
+pub mod model_capabilities;
 /// Bounded proportional correction for a fictional test compartment.
 pub mod synthetic_feedback;
 /// Numerical comparison of aligned fictional compartment traces.

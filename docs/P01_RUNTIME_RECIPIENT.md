@@ -140,3 +140,10 @@ Le stock total reste 200 mL dans le cas de banc ; le sens de transfert
 s’inverse quand la charge est retirée. Ce sont deux chambres passives
 sans pompe ni anatomie, pas un appareil ni une simulation circulatoire
 clinique. La pression de la phase est imposée, non estimée.
+
+`simumonde-medical closed-shared-pressure-cycle` calcule l’état
+périodique de départ pour deux phases imposées et exécute deux cycles.
+Les deux régions d’air ont des temps de réponse distincts ; les deux
+chambres liquides restent fermées. Le retour des stocks et excursions
+en fin de cycle est contrôlé numériquement. Cette initialisation
+mathématique ne représente pas un patient stabilisé.

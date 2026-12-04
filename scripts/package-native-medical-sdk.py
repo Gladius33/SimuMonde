@@ -52,6 +52,7 @@ SOURCE_FILES = (
     "closed_compliant_pair.rs",
     "closed_hydraulic_loop.rs",
     "closed_shared_pressure.rs",
+    "closed_shared_pressure_cycle.rs",
     "closed_shared_pressure_fixture.rs",
     "closed_loop_timeline.rs",
     "coupled_feedback.rs",

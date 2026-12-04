@@ -78,6 +78,8 @@ pub mod authored_shared_pressure_run;
 pub mod closed_compliant_pair;
 /// Compose the closed liquid pair and air mechanics at a shared boundary.
 pub mod closed_shared_pressure;
+/// Analytically initialized cyclic closed-pressure test.
+pub mod closed_shared_pressure_cycle;
 /// Standalone fixture for the closed common-pressure boundary.
 pub mod closed_shared_pressure_fixture;
 /// Periodic initial states for two passively relaxing air regions.

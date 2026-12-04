@@ -17,7 +17,7 @@ pub const MODEL_CAPABILITY_SCHEMA: u32 = 1;
 const FEATURES: &str = concat!(
     "passive-respiration,arterial-reservoir,calculated-coupling,authored-boundary,",
     "causal-sampling,authored-adjustment,authored-single-trigger,",
-    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle,parallel-respiration,synthetic-cardiorespiratory-coupling,synthetic-joint-budget,synthetic-joint-budget-restart,shared-pressure-fixture,shared-pressure-run,closed-shared-pressure"
+    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle,parallel-respiration,synthetic-cardiorespiratory-coupling,synthetic-joint-budget,synthetic-joint-budget-restart,shared-pressure-fixture,shared-pressure-run,closed-shared-pressure,closed-shared-pressure-cycle"
 );
 
 /// Stable ASCII key/value lines. A new interpretation of existing fields
@@ -111,10 +111,11 @@ mod tests {
             "shared-pressure-fixture",
             "shared-pressure-run",
             "closed-shared-pressure",
+            "closed-shared-pressure-cycle",
         ] {
             assert!(implemented.contains(feature));
         }
-        assert_eq!(implemented.len(), 21);
+        assert_eq!(implemented.len(), 22);
         for id in known["unavailable_outputs"]
             .split(',')
             .chain(known["unsupported_capabilities"].split(','))

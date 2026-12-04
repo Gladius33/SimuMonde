@@ -130,6 +130,8 @@ pub mod reciprocal_benchmark_compare;
 pub mod reciprocal_benchmark_reference;
 /// Compare two exact grids for a reciprocal held phase.
 pub mod reciprocal_phase_refinement;
+/// Hysteretic policy for a fictional reciprocal bench.
+pub mod reciprocal_volume_gate;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

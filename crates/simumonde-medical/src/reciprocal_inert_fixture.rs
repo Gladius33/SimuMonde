@@ -25,13 +25,20 @@ pub enum ReciprocalInertFixtureError {
     Joint(ReciprocalInertTrialError),
 }
 
-pub fn run_reciprocal_inert_fixture() -> Result<String, ReciprocalInertFixtureError> {
+/// The same fixed fictional initial state used by authored trials and the witness.
+pub fn new_reciprocal_inert_fixture_trial()
+-> Result<ReciprocalInertTrial, ReciprocalInertFixtureError> {
     use ReciprocalInertFixtureError as Error;
     let air = ChestWallMechanics::new([1.0; 2], [1.0; 2], 2.0, [0.0; 2]).map_err(Error::Air)?;
     let liquid = ClosedCompliantPair::new(99.0, 101.0, 1.0, 1.0, 0.5).map_err(Error::Liquid)?;
     let pair = ChestWallReciprocalPair::new(air, liquid, 99.0).map_err(Error::Pair)?;
     let tracer = SteadyInertCirculation::new(99.0, 0.0).map_err(Error::Tracer)?;
-    let mut trial = ReciprocalInertTrial::new(pair, tracer).map_err(Error::Joint)?;
+    ReciprocalInertTrial::new(pair, tracer).map_err(Error::Joint)
+}
+
+pub fn run_reciprocal_inert_fixture() -> Result<String, ReciprocalInertFixtureError> {
+    use ReciprocalInertFixtureError as Error;
+    let mut trial = new_reciprocal_inert_fixture_trial()?;
     let dt = StepMs::from_millis(1000).ok_or(Error::Duration)?;
     let mut data = String::from(concat!(
         "schema=1\nmodel=reciprocal-inert-fixture\n",

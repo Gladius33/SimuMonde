@@ -814,3 +814,23 @@ treatment efficacy is inferred. Use
 `verify-respiratory-comparison.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` for the native comparison through authenticated loopback
 and stdin against separately scheduled native programs.
+
+The Linux local adapter packager requires an existing caller-controlled
+output directory and refuses an occupied final archive name before
+starting its compiler. It writes one complete new archive without
+replacing the previous file. No power-loss durability is implied.
+
+After a trusted install, the optional `native-check` installer mode
+validates that installed adapter's original trusted SHA and revision
+before invoking its metadata-only probe. Supply the explicit
+`--provider`, an installed native `--probe` and its operator-managed
+`--native-root`, plus `--library-dir` only if that local native
+installation needs it. The receipt gives the verified provider/version/
+revision, expected layout and declared operations. It does not open a
+physiology scenario or qualify a medical model. Provider files and
+assets are not part of this package. The existing `smoke` check still
+requires no native provider or compiler.
+
+The optional `scripts/verify-p01-receiver-native-check.py` witness
+performs both explicit checks with a disabled command search path,
+and confirms refusal of a mismatched provider and incorrect trust SHA.

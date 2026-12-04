@@ -1,4 +1,5 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
+pub mod comparison;
 pub mod conditions;
 pub mod program;
 pub mod request;

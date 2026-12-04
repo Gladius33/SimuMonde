@@ -106,6 +106,8 @@ jobs:
           python3 scripts/verify-native-legacy-service-queue-bundle.py --bin-dir target/profile-service-queue/release --target x86_64-unknown-linux-gnu
           cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features --features navigation --bin simumonde-admission-venue --target-dir target/profile-navigation
           SIMUMONDE_NEUTRAL_ADMISSION_BIN=target/profile-navigation/release/simumonde-admission-venue python3 -B -m unittest scripts/tests/test_export_legacy_neutral_admission.py scripts/tests/test_migrate_pinned_neutral_admission.py -v
+          admission_binary=target/profile-navigation/release/simumonde-admission-venue
+          python3 scripts/verify-native-neutral-admission-migration-bundle.py --native-bin "$admission_binary" --native-sha256 "$(sha256sum "$admission_binary" | cut -d' ' -f1)" --target x86_64-unknown-linux-gnu
           migration_binary=target/profile-service-queue/release/simumonde-legacy-service-queue
           python3 scripts/verify-native-legacy-service-migration-bundle.py --native-bin "$migration_binary" --native-sha256 "$(sha256sum "$migration_binary" | cut -d' ' -f1)" --target x86_64-unknown-linux-gnu
           python3 scripts/verify-native-operator-bundle.py --bin-dir target/release --target x86_64-unknown-linux-gnu

@@ -81,6 +81,7 @@ pub enum SimulationError {
     UnsupportedSeries,
     InvalidProgram(program::ProgramError),
     UnsupportedProgram,
+    UnsupportedNativeInspection,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -169,6 +170,103 @@ pub struct ProviderCapabilities {
     pub scheduled_channels: &'static [&'static str],
 }
 
+/// A local report from the configured native adapter. This is not a
+/// cryptographic attestation, a datum hash check, or a clinical license.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NativeProbeInfo {
+    pub provider: &'static str,
+    pub version: &'static str,
+    pub revision: String,
+    pub operations: &'static [&'static str],
+    pub checked_local_layout: &'static str,
+}
+
+#[derive(Clone, Copy)]
+enum NativeAdapter {
+    Pulse,
+    BioGears,
+}
+
+impl NativeAdapter {
+    fn identity(
+        self,
+    ) -> (
+        &'static str,
+        &'static str,
+        &'static [&'static str],
+        &'static str,
+    ) {
+        match self {
+            Self::Pulse => (
+                "pulse-4.4.0",
+                "4.4.0",
+                &["run", "series", "program"],
+                "data-layout-checked",
+            ),
+            Self::BioGears => ("biogears-8.2.0", "8.2.0+1", &["run"], "work-root-checked"),
+        }
+    }
+
+    fn accepts_revision(self, revision: &str) -> bool {
+        match self {
+            Self::Pulse => {
+                let full = "5e29e5b13710a08cec90874be7d36ecb192ebcda";
+                (7..=full.len()).contains(&revision.len()) && full.starts_with(revision)
+            }
+            Self::BioGears => revision == "4195c28b",
+        }
+    }
+}
+
+fn decode_native_info(
+    payload: &[u8],
+    expected: NativeAdapter,
+) -> Result<NativeProbeInfo, SimulationError> {
+    use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
+    let raw = std::str::from_utf8(payload).map_err(|_| InvalidProviderOutput)?;
+    let line = raw
+        .strip_suffix("\r\n")
+        .or_else(|| raw.strip_suffix('\n'))
+        .ok_or(InvalidProviderOutput)?;
+    let field: Vec<_> = line.split('\t').collect();
+    if field.len() != 5 {
+        return Err(InvalidProviderOutput);
+    }
+    let (provider, version, operations, checked_local_layout) = expected.identity();
+    if field[0] != "simumonde-native-probe-v1"
+        || field[1] != provider
+        || field[2] != version
+        || !expected.accepts_revision(field[3])
+        || !field[4].split(',').eq(operations.iter().copied())
+    {
+        return Err(UnexpectedProvider);
+    }
+    Ok(NativeProbeInfo {
+        provider,
+        version,
+        revision: field[3].into(),
+        operations,
+        checked_local_layout,
+    })
+}
+
+fn inspect_local_adapter(
+    executable: &Path,
+    work: &Path,
+    expected: NativeAdapter,
+) -> Result<NativeProbeInfo, SimulationError> {
+    let mut command = Command::new(executable);
+    command
+        .current_dir(work)
+        .arg("--probe-info")
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .stdout(Stdio::piped())
+        .env("LC_ALL", "C");
+    let payload = run_bounded_with_cap(command, Duration::from_secs(5), 256)?;
+    decode_native_info(&payload, expected)
+}
+
 pub trait SimulationProvider {
     fn capabilities(&self) -> &'static ProviderCapabilities;
     /// Start a fresh subject for each request and report computed values only.
@@ -187,6 +285,10 @@ pub trait SimulationProvider {
         _: program::ControlProgram<'_>,
     ) -> Result<Vec<Observation>, SimulationError> {
         Err(SimulationError::UnsupportedProgram)
+    }
+    /// Confirm only the local adapter's linked identity and wire operations.
+    fn inspect_native(&self) -> Result<NativeProbeInfo, SimulationError> {
+        Err(SimulationError::UnsupportedNativeInspection)
     }
 }
 
@@ -407,6 +509,9 @@ impl SimulationProvider for Pulse440 {
         let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 8192)?;
         decode_pulse_trajectory(&raw, program.samples(), "pulse-program-v1")
     }
+    fn inspect_native(&self) -> Result<NativeProbeInfo, SimulationError> {
+        inspect_local_adapter(&self.executable, &self.data_root, NativeAdapter::Pulse)
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -517,6 +622,9 @@ impl SimulationProvider for BioGears820 {
             .env("LC_ALL", "C");
         let raw = run_bounded(command, RUN_TIMEOUT)?;
         decode_biogears(&raw)
+    }
+    fn inspect_native(&self) -> Result<NativeProbeInfo, SimulationError> {
+        inspect_local_adapter(&self.executable, &self.work_root, NativeAdapter::BioGears)
     }
 }
 
@@ -986,6 +1094,37 @@ mod tests {
         let program = series.replace("pulse-series-v1", "pulse-program-v1");
         assert!(decode_pulse_trajectory(program.as_bytes(), grid, "pulse-program-v1").is_ok());
         assert!(decode_pulse_series(program.as_bytes(), grid).is_err());
+    }
+
+    #[test]
+    fn native_probe_inspection_demands_the_selected_identity_and_wire_operations() {
+        let pulse = "simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program\n";
+        let bio = "simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun\r\n";
+        let p = decode_native_info(pulse.as_bytes(), NativeAdapter::Pulse).unwrap();
+        assert_eq!(p.operations, &["run", "series", "program"]);
+        let b = decode_native_info(bio.as_bytes(), NativeAdapter::BioGears).unwrap();
+        assert_eq!(b.checked_local_layout, "work-root-checked");
+        assert!(matches!(
+            decode_native_info(pulse.as_bytes(), NativeAdapter::BioGears),
+            Err(SimulationError::UnexpectedProvider)
+        ));
+        assert!(
+            decode_native_info(
+                pulse.replace("series,program", "program,series").as_bytes(),
+                NativeAdapter::Pulse
+            )
+            .is_err()
+        );
+        assert!(
+            decode_native_info(
+                pulse.replace("5e29e5b", "5e29e5c").as_bytes(),
+                NativeAdapter::Pulse
+            )
+            .is_err()
+        );
+        assert!(
+            decode_native_info(format!("{pulse}{pulse}").as_bytes(), NativeAdapter::Pulse).is_err()
+        );
     }
 
     #[test]

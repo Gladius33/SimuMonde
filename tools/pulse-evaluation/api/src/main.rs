@@ -134,6 +134,23 @@ fn main() -> Result<(), String> {
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [mode, binary, root] = a
+        && mode == "probe-info"
+    {
+        let info = configure(biogears, binary, root)?
+            .inspect_native()
+            .map_err(|e| format!("{e:?}"))?;
+        println!(
+            "simumonde-local-provider-v1\t{}\t{}\t{}\t{}\t{}\tsynthetic-technical-only",
+            info.provider,
+            info.version,
+            info.revision,
+            info.operations.join(","),
+            info.checked_local_layout
+        );
+        return Ok(());
+    }
+
     if let [
         mode,
         binary,

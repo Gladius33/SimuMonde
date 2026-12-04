@@ -71,3 +71,15 @@ tabulations ; 128 frames, 32 768 candidats et 768 Kio au total au
 maximum. Une frame invalide même en fin de script ne publie rien,
 ni fichier modifié ni résultats partiels. Les index de résultats sont
 relatifs au script, à partir de zéro, et non au checkpoint.
+
+Le scénario archivé 270 a aussi été rejoué entièrement : 41 observations
+dont la file initiale, 120 passages servis, puis dix étapes sans service.
+Le Rust compare chaque ordre et état intermédiaire, et les mêmes octets
+finaux entre un script entier, une reprise au passage 16 et des commandes
+séparées. Les candidats et jetons viennent de valeurs observées dans
+l’ancien jeu ; cela ne vérifie pas les décisions complètes de celui-ci.
+
+Le paquet de test se construit avec `scripts/package-native-legacy-service-queue.py`
+à partir du binaire de profil isolé. Le vérificateur de paquet reconstruit
+l’archive à l’identique, la vérifie et lance l’exécutable réellement extrait
+pour une reprise valide et un refus tardif sans modification.

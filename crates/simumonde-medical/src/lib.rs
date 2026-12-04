@@ -134,6 +134,8 @@ pub mod respiratory_mechanics;
 pub mod shared_gauge_pressure;
 /// Fictional shared external pressure across independent mechanical models.
 pub mod shared_pressure_system;
+/// Mix conservative inert tracer in two opposite, balanced held currents.
+pub mod steady_inert_circulation;
 
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;

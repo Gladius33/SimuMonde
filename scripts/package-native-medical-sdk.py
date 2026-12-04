@@ -104,6 +104,7 @@ SOURCE_FILES = (
     "shared_pressure_system.rs",
     "pressure_driven_liquid.rs",
     "scenario_restart.rs",
+    "steady_inert_circulation.rs",
     "subject.rs",
     "synthetic_air_liquid_coupling.rs",
     "synthetic_cardiorespiratory.rs",

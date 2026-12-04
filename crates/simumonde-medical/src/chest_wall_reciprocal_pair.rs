@@ -55,6 +55,26 @@ impl ChestWallReciprocalPair {
         self.air.elapsed_ms()
     }
 
+    /// Change artificial air coefficients without moving either store or clock.
+    pub fn reconfigure_air(
+        &mut self,
+        resistance: [f64; 2],
+        compliance: [f64; 2],
+        chestwall_compliance: f64,
+    ) -> Result<(), ChestWallClosedError> {
+        let frontier = self.elapsed_ms();
+        let mut staged = *self;
+        staged
+            .air
+            .reconfigure(resistance, compliance, chestwall_compliance)
+            .map_err(ChestWallClosedError::Air)?;
+        if [staged.air.elapsed_ms(), staged.liquid.elapsed_ms()] != [frontier; 2] {
+            return Err(ChestWallClosedError::ClockMismatch);
+        }
+        *self = staged;
+        Ok(())
+    }
+
     pub(crate) const fn checkpoint_parts(
         &self,
     ) -> (&ChestWallMechanics, &ClosedCompliantPair, f64) {

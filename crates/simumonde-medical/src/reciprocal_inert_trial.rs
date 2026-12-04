@@ -52,6 +52,26 @@ impl ReciprocalInertTrial {
         self.pair.elapsed_ms()
     }
 
+    /// Reconfigure only the artificial air branch at the committed frontier.
+    pub fn reconfigure_air(
+        &mut self,
+        resistance: [f64; 2],
+        compliance: [f64; 2],
+        chestwall_compliance: f64,
+    ) -> Result<(), ReciprocalInertTrialError> {
+        let frontier = self.elapsed_ms();
+        let mut staged = *self;
+        staged
+            .pair
+            .reconfigure_air(resistance, compliance, chestwall_compliance)
+            .map_err(ReciprocalInertTrialError::Mechanics)?;
+        if [staged.pair.elapsed_ms(), staged.tracer.elapsed_ms()] != [frontier; 2] {
+            return Err(ReciprocalInertTrialError::ClockMismatch);
+        }
+        *self = staged;
+        Ok(())
+    }
+
     pub fn advance(
         &mut self,
         step: StepMs,
@@ -112,6 +132,45 @@ mod tests {
         chest_wall_mechanics::ChestWallMechanics, closed_compliant_pair::ClosedCompliantPair,
         respiratory_mechanics::HeldAirwayPressure, shared_gauge_pressure::GaugePressurePa,
     };
+
+    #[test]
+    fn retune_preserves_all_other_checkpoint_words_and_changes_following_air_behavior() {
+        let dt = StepMs::from_millis(1000).unwrap();
+        let held = HeldChestWallPhase {
+            airway: HeldAirwayPressure::from_cmh2o(0.0).unwrap(),
+            muscle: HeldAirwayPressure::from_cmh2o(0.0).unwrap(),
+            external_b: GaugePressurePa::from_pa(0.0).unwrap(),
+        };
+        let mut trial =
+            crate::reciprocal_inert_fixture::new_reciprocal_inert_fixture_trial().unwrap();
+        trial.advance(dt, held, 1.0).unwrap();
+        let mut control = trial;
+        let before = trial.encode_checkpoint();
+        assert!(
+            trial
+                .reconfigure_air([2.0, 1.0], [1.0, f64::NAN], 2.0)
+                .is_err()
+        );
+        assert_eq!(trial.encode_checkpoint(), before);
+        trial.reconfigure_air([2.0, 1.0], [1.0; 2], 2.0).unwrap();
+        let after = trial.encode_checkpoint();
+        assert_ne!(before, after);
+        // 8-byte joint magic and 16-byte nested magic/clock precede the
+        // five coefficient words; every other stored word stays exact.
+        assert_eq!(before[..24], after[..24]);
+        assert_eq!(before[64..], after[64..]);
+        assert_eq!(trial.elapsed_ms(), 1000);
+        let mut next = held;
+        next.airway = HeldAirwayPressure::from_cmh2o(1.0).unwrap();
+        let altered = trial.advance(dt, next, 0.0).unwrap();
+        let baseline = control.advance(dt, next, 0.0).unwrap();
+        assert_ne!(
+            altered.mechanics.air.volumes_l,
+            baseline.mechanics.air.volumes_l
+        );
+        assert_eq!(altered.mechanics.liquid, baseline.mechanics.liquid);
+        assert_eq!(altered.tracer, baseline.tracer);
+    }
 
     #[test]
     fn late_old_donor_failure_does_not_commit_even_air_motion() {

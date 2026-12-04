@@ -118,6 +118,25 @@ impl ChestWallMechanics {
         })
     }
 
+    /// Replace the synthetic coefficients at the current committed frontier.
+    ///
+    /// The elapsed time and both signed volume excursions are unchanged,
+    /// including their bits. Derived pressure can change immediately; no
+    /// energy continuity is implied. Invalid coefficients leave this state
+    /// unchanged.
+    pub fn reconfigure(
+        &mut self,
+        resistance: [f64; 2],
+        compliance: [f64; 2],
+        chestwall_compliance: f64,
+    ) -> Result<(), ChestWallError> {
+        let mut candidate =
+            Self::new(resistance, compliance, chestwall_compliance, self.volumes_l)?;
+        candidate.elapsed = self.elapsed;
+        *self = candidate;
+        Ok(())
+    }
+
     /// The current committed signed excursions (L).
     #[must_use]
     pub const fn volume_excursions_l(&self) -> [f64; 2] {
@@ -531,5 +550,46 @@ mod tests {
             restored.checkpoint_values().map(f64::to_bits),
             initial.map(f64::to_bits)
         );
+    }
+
+    #[test]
+    fn reconfigure_preserves_state_words_and_changes_next_response() {
+        let mut control = ChestWallMechanics::from_checkpoint_values(
+            ElapsedMs::from_millis(725),
+            [1.0, 1.0, 1.0, 1.0, 2.0, -0.0, -0.75],
+        )
+        .unwrap();
+        let mut adjusted = control;
+        let volumes = adjusted.volume_excursions_l().map(f64::to_bits);
+        adjusted.reconfigure([2.0, 3.0], [4.0, 5.0], 4.0).unwrap();
+        assert_eq!(adjusted.elapsed_ms(), 725);
+        assert_eq!(adjusted.volume_excursions_l().map(f64::to_bits), volumes);
+        assert_eq!(
+            adjusted.checkpoint_values().map(f64::to_bits),
+            [2.0, 3.0, 4.0, 5.0, 4.0, -0.0, -0.75].map(f64::to_bits)
+        );
+        let changed = adjusted.advance(step(100), input(1.0), input(0.0)).unwrap();
+        let unchanged = control.advance(step(100), input(1.0), input(0.0)).unwrap();
+        assert_eq!(changed.elapsed_ms, unchanged.elapsed_ms);
+        assert_eq!(changed.elapsed_ms, 825);
+        near(changed.pleural_start_cmh2o, -0.1875);
+        near(unchanged.pleural_start_cmh2o, -0.375);
+        assert_ne!(changed.volumes_l, unchanged.volumes_l);
+    }
+
+    #[test]
+    fn reconfigure_invalid_last_coefficient_rolls_back() {
+        let mut mechanics = ChestWallMechanics::from_checkpoint_values(
+            ElapsedMs::from_millis(91),
+            [1.0, 2.0, 3.0, 4.0, 5.0, -0.0, 0.75],
+        )
+        .unwrap();
+        let before = mechanics.checkpoint_values().map(f64::to_bits);
+        assert_eq!(
+            mechanics.reconfigure([2.0, 2.0], [3.0, 3.0], f64::NAN),
+            Err(ChestWallError::WallCompliance)
+        );
+        assert_eq!(mechanics.elapsed_ms(), 91);
+        assert_eq!(mechanics.checkpoint_values().map(f64::to_bits), before);
     }
 }

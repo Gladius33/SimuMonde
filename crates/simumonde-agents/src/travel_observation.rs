@@ -109,6 +109,111 @@ impl TravelFrame {
     }
 }
 
+/// Limit an offline observation batch. No per-entity store grows beyond one frame.
+pub const MAX_TRAVEL_FRAMES: usize = 4096;
+const LONG_EPISODE_SECONDS: f64 = 300.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TravelTraceError {
+    NonIncreasingTime,
+    TooManyFrames,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct TravelSummary {
+    pub active: usize,
+    pub unchanged_without_update: u64,
+    pub unchanged_with_update: u64,
+    pub longest_observed_seconds: f64,
+    pub ended_episodes: u64,
+    pub ended_episodes_at_least_300_seconds: u64,
+}
+
+#[derive(Clone, Copy)]
+struct Episode {
+    row: TravelRow,
+    start: f64,
+    last: f64,
+}
+
+#[derive(Default)]
+pub struct TravelObserver {
+    active: BTreeMap<u32, Episode>,
+    last_time: Option<f64>,
+    samples: usize,
+    summary: TravelSummary,
+}
+
+impl TravelObserver {
+    pub fn summary(&self) -> TravelSummary {
+        self.summary
+    }
+
+    /// Observe external samples without inserting a simulation step. A row
+    /// that disappears contributes only its last witnessed span, not the
+    /// unseen time until the next sample. An invalid time leaves the tracker
+    /// unmodified.
+    pub fn observe(&mut self, frame: &TravelFrame) -> Result<TravelSummary, TravelTraceError> {
+        if self.last_time.is_some_and(|time| frame.time <= time) {
+            return Err(TravelTraceError::NonIncreasingTime);
+        }
+        if self.samples == MAX_TRAVEL_FRAMES {
+            return Err(TravelTraceError::TooManyFrames);
+        }
+        let mut previous = std::mem::take(&mut self.active);
+        for &row in &frame.rows {
+            let old = previous.remove(&row.id);
+            let episode = match old {
+                Some(episode)
+                    if episode.row.position == row.position
+                        && episode.row.goal == row.goal
+                        && episode.row.cursor == row.cursor =>
+                {
+                    if row.last_update > episode.row.last_update {
+                        self.summary.unchanged_with_update += 1;
+                    } else {
+                        self.summary.unchanged_without_update += 1;
+                    }
+                    self.summary.longest_observed_seconds = self
+                        .summary
+                        .longest_observed_seconds
+                        .max(frame.time - episode.start);
+                    Episode {
+                        row,
+                        start: episode.start,
+                        last: frame.time,
+                    }
+                }
+                old => {
+                    if let Some(episode) = old {
+                        self.close(episode);
+                    }
+                    Episode {
+                        row,
+                        start: frame.time,
+                        last: frame.time,
+                    }
+                }
+            };
+            self.active.insert(row.id, episode);
+        }
+        for episode in previous.into_values() {
+            self.close(episode);
+        }
+        self.samples += 1;
+        self.last_time = Some(frame.time);
+        self.summary.active = self.active.len();
+        Ok(self.summary())
+    }
+
+    fn close(&mut self, episode: Episode) {
+        self.summary.ended_episodes += 1;
+        if episode.last - episode.start >= LONG_EPISODE_SECONDS {
+            self.summary.ended_episodes_at_least_300_seconds += 1;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -185,5 +290,68 @@ mod tests {
         c.agents[1].last_update = 0.0;
         c.agents[1].id = 1;
         assert_eq!(TravelFrame::project(&c, &[]), Err(InvalidSnapshot));
+    }
+
+    #[test]
+    fn travel_observer_closes_progress_without_crediting_unseen_gaps() {
+        let row = sample(1, 0.0, 100.0, 1, 0);
+        let mut tracker = TravelObserver::default();
+        for (t, position, select) in [
+            (0.0, 0.0, true),
+            (3600.0, 0.0, true),
+            (7200.0, 10.0, true),
+            (10800.0, 10.0, false),
+        ] {
+            let mut here = row;
+            here.position[0] = position;
+            let ids: &[u32] = if select { &[1] } else { &[] };
+            tracker
+                .observe(&TravelFrame::project(&cut(t, vec![here]), ids).unwrap())
+                .unwrap();
+        }
+        assert_eq!(
+            tracker.summary(),
+            TravelSummary {
+                active: 0,
+                unchanged_without_update: 1,
+                unchanged_with_update: 0,
+                longest_observed_seconds: 3600.0,
+                ended_episodes: 2,
+                ended_episodes_at_least_300_seconds: 1,
+            }
+        );
+        let mut fine = TravelObserver::default();
+        fine.observe(&TravelFrame::project(&cut(0.0, vec![row]), &[1]).unwrap())
+            .unwrap();
+        fine.observe(&TravelFrame::project(&cut(300.0, vec![row]), &[1]).unwrap())
+            .unwrap();
+        fine.observe(&TravelFrame::project(&cut(600.0, vec![row]), &[]).unwrap())
+            .unwrap();
+        assert_eq!(fine.summary().longest_observed_seconds, 300.0);
+        assert_eq!(fine.summary().ended_episodes_at_least_300_seconds, 1);
+    }
+
+    #[test]
+    fn travel_observer_distinguishes_updates_and_rejects_repeated_time_atomically() {
+        let mut row = sample(1, 0.0, 100.0, 1, 0);
+        let mut tracker = TravelObserver::default();
+        for time in [0.0, 240.0, 480.0] {
+            if time == 480.0 {
+                row.last_update = time;
+            }
+            let frame = TravelFrame::project(&cut(time, vec![row]), &[1]).unwrap();
+            let witness = tracker.observe(&frame).unwrap();
+            assert_eq!(
+                tracker.observe(&frame),
+                Err(TravelTraceError::NonIncreasingTime)
+            );
+            assert_eq!(tracker.summary(), witness);
+        }
+        let out = tracker.summary();
+        assert_eq!(
+            (out.unchanged_without_update, out.unchanged_with_update),
+            (1, 1)
+        );
+        assert_eq!(out.longest_observed_seconds, 480.0);
     }
 }

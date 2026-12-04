@@ -61,3 +61,27 @@ paramètres extrêmes, le très petit pas, le régime discontinu à l’intérie
 d’un pas, l’erreur cumulée, ni la précision sur une longue trajectoire.
 La tolérance vérifie ces exemples ; elle ne constitue pas une borne
 d’erreur générale ni une garantie d’identité binaire entre plateformes.
+
+## Cas C : audit d’arrondi du transfert à volumes constants
+
+```sh
+target/release/simumonde-medical transfer-audit
+```
+
+Sans argument, la commande exécute le transfert synthétique isolé, sans
+données ni fichiers. Après les métadonnées `schema=1`, `fixture=transfer-audit`,
+`intended_use=fictional-simulation` et `scope=fixed-volume-integer-rounding`,
+elle émet six lignes TSV, dans l’ordre de 1, 2, 4, 8, 20 et 40 sous-pas.
+Les colonnes sont `partitions`, `step_ms`, `final_air_nmol`,
+`analytical_air_nmol`, `error_nmol` et `bound_nmol`.
+`bound_nmol` est une borne **exclusive** pour ce cas : un nanomole par
+sous-pas, car chaque troncature retranche moins d’un nanomole et la
+dynamique suivante contracte cet écart.
+
+Sur quatre secondes et deux volumes fixes de 1 L, la quantité initiale
+côté air est de 120 019 nmol et côté fluide de 9 013 nmol. La solution
+analytique donne 67 984,9375 nmol côté air après quatre demi-vies d’une
+seconde. Le rapport compare cette valeur à la quantité entière réellement
+obtenue, et n’émet aucune ligne si l’audit échoue. Il ne couvre ni l’erreur
+de découplage du scénario assemblé, ni les volumes variables, ni une
+dynamique clinique.

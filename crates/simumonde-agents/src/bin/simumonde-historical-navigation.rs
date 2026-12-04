@@ -1,0 +1,310 @@
+//! Native receiver for a bounded approved historical navigation projection.
+use simumonde_agents::{
+    ROUTE_CAP,
+    admission::Request,
+    mobility::{
+        NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint, NavigationRow, Weather,
+        geography::HistoricalLayout,
+    },
+    navigation_session::{MAX_POPULATION, NavigationSession, NavigationSetup, NavigationSpeed},
+    occupancy::AdmissionCheckpoint,
+    road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
+};
+use simumonde_core::command_transaction::CommandOutcome;
+use std::ffi::OsString;
+use std::io::{self, Read, Write};
+use std::path::Path;
+use std::process::ExitCode;
+use std::str::FromStr;
+
+const LIMIT: usize = 2 * 1024 * 1024;
+const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
+const USAGE: &str =
+    "Base navigation: seed FILE [projection on stdin] | status FILE | advance FILE KEY ELAPSED_MS";
+
+fn main() -> ExitCode {
+    let args: Vec<_> = std::env::args_os().skip(1).take(5).collect();
+    match exec(&args, io::stdin().lock(), io::stdout().lock()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            let _ = writeln!(io::stderr().lock(), "{message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), String> {
+    let session = match args {
+        [flag] if flag == "-h" || flag == "--help" => {
+            return writeln!(out, "{USAGE}").map_err(fail);
+        }
+        [operation, file] if operation == "seed" => {
+            let (setup, cut, speed, weather) = parse(input)?;
+            NavigationSession::create_from_cut(Path::new(file), setup, cut, speed, weather)
+                .map_err(fail)?
+        }
+        [operation, file] if operation == "status" => {
+            NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
+                .map_err(fail)?
+        }
+        [operation, file, key, elapsed] if operation == "advance" => {
+            let mut session =
+                NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
+                    .map_err(fail)?;
+            let receipt = session
+                .advance(
+                    key.to_str().ok_or("invalid receipt")?,
+                    value(elapsed.to_str().ok_or("invalid elapsed")?)?,
+                )
+                .map_err(fail)?;
+            let (status, reply) = match receipt {
+                CommandOutcome::Applied(reply) => ("applied", reply),
+                CommandOutcome::Replayed(reply) => ("replayed", reply),
+            };
+            writeln!(
+                out,
+                "receipt\t{status}\t{}\t{}",
+                reply.world_tick, reply.ticks
+            )
+            .map_err(fail)?;
+            session
+        }
+        _ => return Err(USAGE.to_owned()),
+    };
+    describe(&mut out, &session)
+}
+
+fn parse(
+    input: impl Read,
+) -> Result<
+    (
+        NavigationSetup,
+        NavigationCheckpoint,
+        NavigationSpeed,
+        Weather,
+    ),
+    String,
+> {
+    let mut buffer = String::new();
+    input
+        .take((LIMIT + 1) as u64)
+        .read_to_string(&mut buffer)
+        .map_err(fail)?;
+    if buffer.len() > LIMIT || !buffer.is_ascii() || !buffer.ends_with('\n') {
+        return Err("expected bounded newline-terminated ASCII".into());
+    }
+    let mut lines = buffer.lines();
+    if lines.next() != Some("SM-LEGACY-NAVIGATION-V1") {
+        return Err("unknown navigation projection header".into());
+    }
+    let mut header = lines
+        .next()
+        .ok_or("navigation frontier required")?
+        .split('\t');
+    if header.next() != Some("cut") || header.next() != Some("base") {
+        return Err("select the known base layout explicitly".into());
+    }
+    let count: u16 = next(&mut header)?;
+    let seed: u32 = next(&mut header)?;
+    let time = next(&mut header)?;
+    let tick = next(&mut header)?;
+    let paused = flag(&mut header)?;
+    let speed = NavigationSpeed::from_multiplier(next(&mut header)?)
+        .ok_or("unsupported saved navigation speed")?;
+    let weather = next(&mut header)?;
+    let observer = [next(&mut header)?, next(&mut header)?];
+    if !(1..=MAX_POPULATION).contains(&count) || header.next().is_some() {
+        return Err("invalid bounded navigation frontier".into());
+    }
+    let layout = HistoricalLayout::Base;
+    let setup = NavigationSetup::historical(layout, count, seed);
+    let mut agents = Vec::with_capacity(usize::from(count));
+    let mut closed_edges = Vec::new();
+    let mut admission = AdmissionCheckpoint::default();
+    let mut waits = 0;
+    for line in lines {
+        let mut row = line.split('\t');
+        match row.next() {
+            Some("resident") if agents.len() < usize::from(count) => {
+                let id = next(&mut row)?;
+                if id != agents.len() as u32 + 1 {
+                    return Err("resident IDs must match the stable roster".into());
+                }
+                let position = [next(&mut row)?, next(&mut row)?];
+                let goal = [next(&mut row)?, next(&mut row)?];
+                let last_update = next(&mut row)?;
+                let moving = flag(&mut row)?;
+                let route_count = next(&mut row)?;
+                let route_cursor = next(&mut row)?;
+                let mut route_nodes = [0; ROUTE_CAP];
+                for entry in &mut route_nodes {
+                    *entry = next(&mut row)?;
+                }
+                agents.push(NavigationRow {
+                    id,
+                    position,
+                    goal,
+                    last_update,
+                    moving,
+                    route_count,
+                    route_cursor,
+                    route_nodes,
+                });
+            }
+            Some("closed")
+                if agents.len() == usize::from(count)
+                    && admission.capacity_overrides.is_empty()
+                    && admission.queues.is_empty()
+                    && closed_edges.len() < ROAD_EDGES.len() =>
+            {
+                let pair = (next(&mut row)?, next(&mut row)?);
+                if pair.0 >= pair.1 || closed_edges.last().is_some_and(|&last| last >= pair) {
+                    return Err("closed edges must be canonical and increasing".into());
+                }
+                closed_edges.push(pair);
+            }
+            Some("limit") if agents.len() == usize::from(count) && admission.queues.is_empty() => {
+                let place = place_id(row.next(), layout)?;
+                if admission
+                    .capacity_overrides
+                    .last()
+                    .is_some_and(|&(last, _)| last >= place)
+                {
+                    return Err("capacity edits must be canonical and increasing".into());
+                }
+                admission.capacity_overrides.push((place, next(&mut row)?));
+            }
+            Some("wait") if agents.len() == usize::from(count) && waits < MAX_WAIT_ROWS => {
+                let place = place_id(row.next(), layout)?;
+                if admission
+                    .queues
+                    .last()
+                    .is_none_or(|(last, _)| *last < place)
+                {
+                    admission.queues.push((place, Vec::new()));
+                }
+                let (last, queue) = admission.queues.last_mut().expect("queue just selected");
+                if *last != place || queue.len() == usize::from(count) {
+                    return Err("wait rows must be grouped by increasing place".into());
+                }
+                queue.push(Request {
+                    id: next(&mut row)?,
+                    first: next(&mut row)?,
+                    last: next(&mut row)?,
+                });
+                waits += 1;
+            }
+            _ => return Err("invalid or out-of-order navigation row".into()),
+        }
+        if row.next().is_some() {
+            return Err("unexpected extra navigation field".into());
+        }
+    }
+    if agents.len() != usize::from(count) {
+        return Err("projection lacks the declared stable roster".into());
+    }
+    let roads = RoadClosureCheckpoint {
+        version: ROAD_CLOSURE_VERSION,
+        closed_edges,
+    };
+    let cut = NavigationCheckpoint {
+        version: NAVIGATION_CHECKPOINT_VERSION,
+        time,
+        tick,
+        paused,
+        observer,
+        configured_places: setup.places.clone(),
+        infrastructure: (roads, admission),
+        agents,
+    };
+    Ok((setup, cut, speed, weather))
+}
+
+fn place_id(field: Option<&str>, layout: HistoricalLayout) -> Result<usize, String> {
+    field
+        .and_then(|id| layout.admission_index(id))
+        .ok_or_else(|| "unknown admission place".into())
+}
+
+fn describe(out: &mut impl Write, session: &NavigationSession) -> Result<(), String> {
+    let state = session.status().map_err(fail)?;
+    let cut = session.navigation_cut().map_err(fail)?;
+    let (n, seed) = session.historical_identity();
+    let place_names: Vec<_> = HistoricalLayout::Base
+        .places()
+        .iter()
+        .filter(|p| p.default_capacity.is_some())
+        .map(|p| p.id)
+        .collect();
+    let [x, y] = cut.observer;
+    writeln!(out, "scope\tlegacy-base-navigation-cut").map_err(fail)?;
+    writeln!(
+        out,
+        "cut\tbase\t{n}\t{seed}\t{}\t{}\t{}\t{}\t{}\t{x}\t{y}",
+        cut.time,
+        cut.tick,
+        u8::from(state.paused),
+        state.speed.multiplier(),
+        state.weather.historical_label()
+    )
+    .map_err(fail)?;
+    for resident in cut.agents {
+        write!(
+            out,
+            "resident\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            resident.id,
+            resident.position[0],
+            resident.position[1],
+            resident.goal[0],
+            resident.goal[1],
+            resident.last_update,
+            u8::from(resident.moving),
+            resident.route_count,
+            resident.route_cursor,
+        )
+        .and_then(|()| {
+            for node in resident.route_nodes {
+                write!(out, "\t{node}")?;
+            }
+            writeln!(out)
+        })
+        .map_err(fail)?;
+    }
+    for (a, b) in cut.infrastructure.0.closed_edges {
+        writeln!(out, "closed\t{a}\t{b}").map_err(fail)?;
+    }
+    for (id, cap) in cut.infrastructure.1.capacity_overrides {
+        writeln!(out, "limit\t{}\t{cap}", place_names[id]).map_err(fail)?;
+    }
+    for (id, requests) in cut.infrastructure.1.queues {
+        for request in requests {
+            writeln!(
+                out,
+                "wait\t{}\t{}\t{}\t{}",
+                place_names[id], request.id, request.first, request.last
+            )
+            .map_err(fail)?;
+        }
+    }
+    Ok(())
+}
+
+fn flag(tokens: &mut std::str::Split<'_, char>) -> Result<bool, String> {
+    match tokens.next() {
+        Some("0") => Ok(false),
+        Some("1") => Ok(true),
+        _ => Err("expected a binary flag".into()),
+    }
+}
+
+fn next<T: FromStr>(tokens: &mut std::str::Split<'_, char>) -> Result<T, String> {
+    value(tokens.next().ok_or("missing navigation field")?)
+}
+
+fn value<T: FromStr>(token: &str) -> Result<T, String> {
+    token.parse().map_err(|_| "invalid navigation value".into())
+}
+
+fn fail(error: impl std::fmt::Debug) -> String {
+    format!("{error:?}")
+}

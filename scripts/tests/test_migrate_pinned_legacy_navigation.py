@@ -322,6 +322,117 @@ class NativeNavigationHandoff(unittest.TestCase):
             no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
             self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
 
+    def test_native_travel_observation_excludes_arrivals_and_never_mutates(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            first, final, other = (folder / f"{name}.bin" for name in ("first", "final", "other"))
+            source = folder / "frozen.json"
+            doc = fixture()
+            doc["admissionWaiting"] = []
+            doc["arrays"]["goalX"][0] = 1600
+            doc["arrays"]["goalY"][0] = 1030
+            source.write_text(json.dumps(doc))
+            self.assertEqual(self.published(source, first).returncode, 0)
+            source.write_text(json.dumps(doc | {"time": doc["time"] + 300}))
+            self.assertEqual(self.published(source, final).returncode, 0)
+            source.write_text(json.dumps(doc | {"time": doc["time"] + 300, "seed": 94}))
+            self.assertEqual(self.published(source, other).returncode, 0)
+            saved = {path: path.read_bytes() for path in (first, final, other)}
+            def trace(lines):
+                return subprocess.run([self.binary(), "observe-travel", "base"], cwd=folder, input=lines.encode(),
+                                      capture_output=True, check=False, timeout=30)
+            ok = trace("first.bin\t1,2\nfinal.bin\t1,2\n")
+            self.assertEqual((ok.returncode, ok.stderr), (0, b""))
+            self.assertEqual(json.loads(ok.stdout), {
+                "scope": "neutral-historical-travel-observation-v1", "frames": 2, "active": 1,
+                "unchangedWithoutUpdate": 1, "unchangedWithUpdate": 0, "longestObservedSeconds": 300,
+                "endedEpisodes": 0, "endedEpisodesAtLeast300Seconds": 0,
+            })
+            for invalid in ("first.bin\t1\nfirst.bin\t1\n", "first.bin\t1\nother.bin\t1\n",
+                            "first.bin\t1,1\n", "first.bin\t4\n",
+                            "first.bin\t1\nmissing.bin\t1\n", "first.bin\t1"):
+                observed = trace(invalid)
+                self.assertEqual((observed.returncode, observed.stdout), (1, b""))
+            self.assertEqual(saved, {path: path.read_bytes() for path in saved})
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_cases_154_to_157_match_neutral_travel_observer(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                import {NavigationObserver} from './outils/navigation-observer.mjs';
+                const traces=[];
+                for (const number of [154,155,156,157]) {
+                    const w=new World(number===155?2:1,93), o=new NavigationObserver(), files=[];
+                    w.hunger.fill(90); w.activity.fill(4); w.state.fill(0);
+                    w.time=28800;
+                    if(number===155) {
+                        w.routeCount.set([255,0]); w.routeCursor.fill(0);
+                        w.goalX.set(w.x); w.goalY.set(w.y);
+                    } else {
+                        w.x[0]=700; w.y[0]=0;
+                        w._setDestination(0,1600,1030); w.state[0]=0;
+                        assert.ok(w.routeCount[0]>0 && w.routeCount[0]<255);
+                    }
+                    const observe=async()=>{
+                        const ids=Array.from(w.agentIds).filter((_,i)=>w.hunger[i]>=75 && w.activity[i]===4 && w.state[i]===0);
+                        const file='scope-'+number+'-'+files.length;
+                        const earlier=JSON.stringify(w.serialize()); const result=o.sample(w);
+                        assert.equal(JSON.stringify(w.serialize()),earlier);
+                        await writeFile(file+'.json',earlier);
+                        files.push({file,ids});
+                        return result;
+                    };
+                    let r=await observe();
+                    if(number===154) {
+                        assert.equal(r.active,1);
+                        w.time+=3600; r=await observe(); assert.equal(r.longestObservedSeconds,3600);
+                        w.time+=3600; w.x[0]+=10; r=await observe(); assert.equal(r.endedEpisodes,1);
+                        w.time+=3600; w.state[0]=1; r=await observe(); assert.equal(r.active,0);
+                        assert.throws(()=>o.sample(w));
+                    } else if (number===155) {
+                        assert.equal(r.active,0);
+                    } else if(number===156) {
+                        w.time+=300; await observe();
+                        w.time+=300; w.state[0]=1; r=await observe();
+                        assert.equal(r.longestObservedSeconds,300);
+                        assert.equal(r.endedEpisodesAtLeast300Seconds,1);
+                    } else {
+                        w.time+=240; await observe();
+                        w.time+=240; w.lastUpdate[0]=w.time; r=await observe();
+                        assert.equal(r.unchangedWithoutUpdate,1);
+                        assert.equal(r.unchangedWithUpdate,1);
+                    }
+                    traces.push({number,files,result:r});
+                }
+                console.log(JSON.stringify(traces));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            for trace in json.loads(made.stdout):
+                with self.subTest(case=trace["number"]):
+                    rows, bins = [], {}
+                    for row in trace["files"]:
+                        source, dest = ref / (row["file"] + ".json"), folder / (row["file"] + ".bin")
+                        migrated = self.published(source, dest)
+                        self.assertEqual(migrated.returncode, 0, migrated.stderr)
+                        selection = ",".join(map(str, row["ids"])) or "-"
+                        rows.append(f"{dest.name}\t{selection}\n")
+                        bins[dest] = dest.read_bytes()
+                    actual = subprocess.run([self.binary(), "observe-travel", "base"], cwd=folder,
+                                            input="".join(rows).encode(), capture_output=True,
+                                            check=False, timeout=30)
+                    self.assertEqual((actual.returncode, actual.stderr), (0, b""))
+                    received = json.loads(actual.stdout)
+                    self.assertEqual(received.pop("scope"), "neutral-historical-travel-observation-v1")
+                    self.assertEqual(received.pop("frames"), len(rows))
+                    self.assertEqual(received, trace["result"])
+                    self.assertEqual(bins, {path: path.read_bytes() for path in bins})
+
     def test_pinned_native_preflight_rejects_bad_binary_or_non_restorable_cut(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

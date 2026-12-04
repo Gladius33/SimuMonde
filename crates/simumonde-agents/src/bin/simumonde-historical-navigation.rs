@@ -12,6 +12,7 @@ use simumonde_agents::{
     },
     occupancy::AdmissionCheckpoint,
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
+    travel_observation::{MAX_TRAVEL_FRAMES, TravelFrame, TravelObserver},
 };
 use simumonde_core::command_checkpoint::TypedRecoveryFile;
 use simumonde_core::command_transaction::CommandOutcome;
@@ -23,7 +24,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(6).collect();
@@ -68,6 +69,11 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry] if operation == "observe-travel" => {
+            let layout = known_layout(geometry.to_str())?;
+            return observe_travel(input, &mut out, layout);
+        }
+
         [operation, geometry, file, staging] if operation == "recovery-verify" => {
             let layout = known_layout(geometry.to_str())?;
             let report = NavigationSession::inspect_historical_recovery(
@@ -154,6 +160,73 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut out, &session, layout)
+}
+
+fn observe_travel(
+    input: impl Read,
+    out: &mut impl Write,
+    layout: HistoricalLayout,
+) -> Result<(), String> {
+    const CAP: usize = 256 * 1024;
+    let mut buffer = String::new();
+    input
+        .take(CAP as u64 + 1)
+        .read_to_string(&mut buffer)
+        .map_err(fail)?;
+    if buffer.len() > CAP || !buffer.ends_with('\n') {
+        return Err("expected bounded newline-terminated observation rows".into());
+    }
+    let mut tracker = TravelObserver::default();
+    let mut identity = None;
+    let mut tick = None;
+    let mut frames = 0;
+    for line in buffer.lines() {
+        let (file, selection) = line.split_once('\t').ok_or("expected FILE<TAB>SELECTION")?;
+        if frames >= MAX_TRAVEL_FRAMES || file.is_empty() || file.chars().any(char::is_control) {
+            return Err("invalid travel observation row".into());
+        }
+        let ids = if selection == "-" {
+            Vec::new()
+        } else {
+            let parsed = selection
+                .split(',')
+                .take(usize::from(MAX_POPULATION) + 1)
+                .map(|term| {
+                    if term.is_empty() || !term.bytes().all(|b| b.is_ascii_digit()) {
+                        return Err("invalid ID selection".into());
+                    }
+                    value(term)
+                })
+                .collect::<Result<Vec<u32>, String>>()?;
+            if parsed.len() > usize::from(MAX_POPULATION) {
+                return Err("observation selection exceeds population bound".into());
+            }
+            parsed
+        };
+        let session = NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+        let current_identity = session.historical_identity();
+        let checkpoint = session.navigation_cut().map_err(fail)?;
+        if identity.is_some_and(|expected| expected != current_identity)
+            || tick.is_some_and(|previous| checkpoint.tick < previous)
+        {
+            return Err("incompatible observation frontier".into());
+        }
+        let frame = TravelFrame::project(&checkpoint, &ids).map_err(fail)?;
+        tracker.observe(&frame).map_err(fail)?;
+        frames += 1;
+        identity = Some(current_identity);
+        tick = Some(checkpoint.tick);
+    }
+    if frames == 0 {
+        return Err("an observation needs a published frame".into());
+    }
+    let summary = tracker.summary();
+    writeln!(
+        out,
+        r#"{{"scope":"neutral-historical-travel-observation-v1","frames":{},"active":{},"unchangedWithoutUpdate":{},"unchangedWithUpdate":{},"longestObservedSeconds":{},"endedEpisodes":{},"endedEpisodesAtLeast300Seconds":{}}}"#,
+        frames, summary.active, summary.unchanged_without_update, summary.unchanged_with_update,
+        summary.longest_observed_seconds, summary.ended_episodes, summary.ended_episodes_at_least_300_seconds,
+    ).map_err(fail)
 }
 
 fn open_known(path: &Path) -> Result<(HistoricalLayout, NavigationSession), String> {

@@ -207,3 +207,16 @@ state while diagnostics, replay behavior for old receipt keys and file bytes
 differ. The flag compares saved inputs to future scenario transitions, not
 the entire snapshot: it does not assert identical diagnostics, command
 history, file provenance, or equivalence of the historical World.
+
+### Inspect a stopped writer's explicit stage
+
+`simumonde-scenario recovery-inspect live.chk .simumonde-stage-77-4`
+compares only the named committed file and one explicit stage in the same
+private, stopped-writer directory. It reports whether each V2 envelope
+contains valid scenario state, has an incompatible state type, or is damaged
+or missing. An intact unchecked V1 envelope is reported separately. An
+intact file from a different native component is not valid scenario state.
+A valid stage does not become authoritative when the committed file is
+missing. Nothing is searched for, moved, removed or copied. This is not a
+lineage or power-loss check. Run normal `verify live.chk` on the committed
+file to validate its retained command chain as well before resuming.

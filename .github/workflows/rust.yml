@@ -588,6 +588,16 @@ jobs:
               ), strict=True):
                   for actual, want in zip(map(float,row.split("\t")), expected, strict=True):
                       assert abs(actual-want) <= 1e-12
+              assert "transient-inert-advection" in capabilities["features"].split(",")
+              advection = without_tools(executable, "transient-inert-advection").splitlines()
+              assert len(advection) == 7 and advection[3] == "clinical_use=unsupported"
+              for row, expected in zip(advection[5:], (
+                  (1000,98,102,2,98,2,2), (2000,101,99,-3,98+1/17,2-1/17,-1/17),
+              ), strict=True):
+                  v = tuple(map(float,row.split("\t")))
+                  assert abs(v[1]+v[2]-200) <= 1e-12 and abs(v[4]+v[5]-100) <= 1e-12
+                  for actual, want in zip(v, expected, strict=True):
+                      assert abs(actual-want) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -618,6 +628,7 @@ jobs:
                   "authored_reciprocal_alternate_rows": len(changed.stdout.splitlines()[5:]),
                   "authored_reciprocal_refined_rows": refined[6:],
                   "steady_inert_circulation_rows": steady[5:],
+                  "transient_inert_advection_rows": advection[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

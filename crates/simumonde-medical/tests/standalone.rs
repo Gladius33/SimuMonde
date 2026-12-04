@@ -103,3 +103,31 @@ fn bounded_passive_scenario_is_reproducible_across_processes() {
         );
     }
 }
+
+#[test]
+fn calculated_scenario_executes_as_a_reproducible_nonclinical_trace() {
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("calculated-scenario")
+            .output()
+            .unwrap()
+    };
+    let (a, b) = (run(), run());
+    assert!(a.status.success() && b.status.success());
+    assert!(a.stderr.is_empty() && b.stderr.is_empty());
+    assert_eq!(a.stdout, b.stdout);
+    let output = String::from_utf8(a.stdout).unwrap();
+    assert!(output.lines().any(|line| line == "schema=1"));
+    assert!(
+        output
+            .lines()
+            .any(|line| line == "fixture=calculated-scenario")
+    );
+    for time in ["1000", "2000", "3000"] {
+        assert!(
+            output
+                .lines()
+                .any(|line| line.split('\t').any(|value| value == time))
+        );
+    }
+}

@@ -61,3 +61,9 @@ pub mod checkpoint_file;
 
 /// Save and resume the documented synthetic passive scenario.
 pub mod scenario_restart;
+
+/// Analytic proposal of a conserved transfer between fictional volumes.
+pub mod passive_transfer;
+
+/// Fictional scenario with calculated transfers linked to both mechanics.
+pub mod calculated_scenario;

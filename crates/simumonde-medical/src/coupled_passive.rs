@@ -1,15 +1,19 @@
 //! Atomic joint progression of three synthetic passive components.
 //!
+//! In the explicit mode, the amount is supplied by the caller. In the
+//! calculated mode, staged mechanical end states contribute to held
+//! exchange volumes. Neither mode feeds exchange back into mechanics.
+//!
 //! The reservoir's elapsed milliseconds are the single frontier. The same
-//! exact step is used by respiratory mechanics. Inventory transfer is one
-//! explicitly proposed amount at the end of the step, not a rate. There is
-//! no inferred transfer from pressure, flow, or volume, no physiological
-//! feedback law or calibration, and no diagnostic or therapeutic use.
+//! exact step is used by respiratory mechanics. Each inventory change is
+//! one discrete transfer at the end of the step, not a flow observation.
+//! There is no physiological calibration or diagnostic or therapeutic use.
 
 use crate::arterial_reservoir::{
     ArterialReservoir, FlowMlPerS, ReservoirError, ReservoirState, ReservoirStep,
 };
 use crate::exchange_contract::{ExchangeDirection, ExchangeError, ExchangeStores, Nanomoles};
+use crate::passive_transfer::{PassiveTransferLaw, TransferLawError, TransferProposal};
 use crate::respiratory_mechanics::{
     HeldAirwayPressure, MechanicsError, PassiveCompartment, PassiveStep,
 };
@@ -44,6 +48,31 @@ pub struct PassiveInput {
     pub hydraulic_inflow: FlowMlPerS,
     pub transfer_direction: ExchangeDirection,
     pub transfer_amount: Nanomoles,
+}
+
+/// Held inputs and positive reference volumes for one calculated transfer.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CalculatedPassiveInput {
+    pub duration: StepMs,
+    pub airway: HeldAirwayPressure,
+    pub hydraulic_inflow: FlowMlPerS,
+    pub baseline_air_volume_l: f64,
+    pub baseline_fluid_volume_l: f64,
+}
+
+/// Committed observations and the exact inventory proposal applied.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CalculatedPassiveStep {
+    pub committed: CoupledPassiveStep,
+    pub proposal: TransferProposal,
+}
+
+/// Failure to commit any part of a mechanical and calculated exchange step.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CalculatedCoupledError {
+    Coupled(CoupledError),
+    InvalidBaselineVolume,
+    Law(TransferLawError),
 }
 
 /// Committed component observations at the shared end frontier.
@@ -168,25 +197,89 @@ impl CoupledPassive {
     /// Stage all three changes and publish only once every result is valid.
     pub fn advance(&mut self, input: PassiveInput) -> Result<CoupledPassiveStep, CoupledError> {
         let mut next = *self;
-        let hydraulic = next
-            .reservoir
-            .advance(input.duration, input.hydraulic_inflow)
-            .map_err(CoupledError::Reservoir)?;
-        let respiratory = next
-            .respiratory
-            .step(input.duration, input.airway)
-            .map_err(CoupledError::Mechanics)?;
-        next.exchange = next
-            .exchange
-            .transfer(input.transfer_direction, input.transfer_amount)
-            .map_err(CoupledError::Exchange)?;
-
+        let (hydraulic, respiratory) =
+            next.stage_mechanics(input.duration, input.airway, input.hydraulic_inflow)?;
+        let frame = next.apply_transfer(
+            hydraulic,
+            respiratory,
+            input.transfer_direction,
+            input.transfer_amount,
+        )?;
         *self = next;
+        Ok(frame)
+    }
+
+    /// Stage mechanics then calculate and commit one inventory transfer.
+    ///
+    /// The law holds both mechanical *end* volumes fixed during analytical
+    /// exchange. This is an operator-splitting approximation, not the
+    /// continuously coupled trajectory, and subdivision need not give the
+    /// same result. Baseline volumes and the law are external inputs, not
+    /// persistent state. There is no physiological calibration or clinical use.
+    pub fn advance_with_transfer_law(
+        &mut self,
+        input: CalculatedPassiveInput,
+        law: PassiveTransferLaw,
+    ) -> Result<CalculatedPassiveStep, CalculatedCoupledError> {
+        let mut next = *self;
+        let (hydraulic, respiratory) = next
+            .stage_mechanics(input.duration, input.airway, input.hydraulic_inflow)
+            .map_err(CalculatedCoupledError::Coupled)?;
+        if ![input.baseline_air_volume_l, input.baseline_fluid_volume_l]
+            .into_iter()
+            .all(|baseline| baseline.is_finite() && baseline > 0.0)
+        {
+            return Err(CalculatedCoupledError::InvalidBaselineVolume);
+        }
+        let air_volume_l = input.baseline_air_volume_l + respiratory.volume_excursion_l;
+        let fluid_volume_l =
+            input.baseline_fluid_volume_l + hydraulic.end.excess_volume.get() / 1000.0;
+        let proposal = law
+            .propose(next.exchange, air_volume_l, fluid_volume_l, input.duration)
+            .map_err(CalculatedCoupledError::Law)?;
+        let committed = next
+            .apply_transfer(hydraulic, respiratory, proposal.direction, proposal.amount)
+            .map_err(CalculatedCoupledError::Coupled)?;
+        *self = next;
+        Ok(CalculatedPassiveStep {
+            committed,
+            proposal,
+        })
+    }
+
+    fn stage_mechanics(
+        &mut self,
+        duration: StepMs,
+        airway: HeldAirwayPressure,
+        hydraulic_inflow: FlowMlPerS,
+    ) -> Result<(ReservoirStep, PassiveStep), CoupledError> {
+        let hydraulic = self
+            .reservoir
+            .advance(duration, hydraulic_inflow)
+            .map_err(CoupledError::Reservoir)?;
+        let respiratory = self
+            .respiratory
+            .step(duration, airway)
+            .map_err(CoupledError::Mechanics)?;
+        Ok((hydraulic, respiratory))
+    }
+
+    fn apply_transfer(
+        &mut self,
+        hydraulic: ReservoirStep,
+        respiratory: PassiveStep,
+        direction: ExchangeDirection,
+        amount: Nanomoles,
+    ) -> Result<CoupledPassiveStep, CoupledError> {
+        self.exchange = self
+            .exchange
+            .transfer(direction, amount)
+            .map_err(CoupledError::Exchange)?;
         Ok(CoupledPassiveStep {
             elapsed: hydraulic.end.elapsed,
             hydraulic,
             respiratory,
-            exchange: next.exchange,
+            exchange: self.exchange,
         })
     }
 }
@@ -346,6 +439,71 @@ mod tests {
         assert_eq!(
             CoupledPassive::new(Some(started), respiratory, exchange),
             Err(CoupledError::ReservoirNotAtStart)
+        );
+    }
+
+    fn calculated_input(pressure: f64, inflow: f64) -> CalculatedPassiveInput {
+        CalculatedPassiveInput {
+            duration: StepMs::from_millis(1000).unwrap(),
+            airway: HeldAirwayPressure::from_cmh2o(pressure).unwrap(),
+            hydraulic_inflow: FlowMlPerS::new(inflow).unwrap(),
+            baseline_air_volume_l: 1.0,
+            baseline_fluid_volume_l: 1.0,
+        }
+    }
+
+    #[test]
+    fn calculated_proposal_depends_on_both_mechanical_end_volumes() {
+        let law = PassiveTransferLaw::from_conductance(10.0).unwrap();
+        let mut reference = start();
+        reference.exchange = ExchangeStores::new(Nanomoles::new(100), Nanomoles::new(0));
+        let mut expanded_air = reference;
+        let mut expanded_fluid = reference;
+        let initial_inventory = reference.exchange_stores();
+        let still = reference
+            .advance_with_transfer_law(calculated_input(0.0, 0.0), law)
+            .unwrap();
+        let air = expanded_air
+            .advance_with_transfer_law(calculated_input(2.0, 0.0), law)
+            .unwrap();
+        let fluid = expanded_fluid
+            .advance_with_transfer_law(calculated_input(0.0, 1000.0), law)
+            .unwrap();
+        assert_eq!(still.proposal.amount.get(), 49);
+        assert!(air.proposal.amount.get() < still.proposal.amount.get());
+        assert!(fluid.proposal.amount.get() > still.proposal.amount.get());
+        for frame in [still, air, fluid] {
+            assert_eq!(frame.proposal.direction, ExchangeDirection::AirToFluid);
+            assert_eq!(frame.committed.elapsed.as_millis(), 1000);
+            let expected = initial_inventory
+                .transfer(frame.proposal.direction, frame.proposal.amount)
+                .unwrap();
+            assert_eq!(frame.committed.exchange, expected);
+            assert_eq!(frame.committed.exchange.total_nanomoles(), 100);
+        }
+    }
+
+    #[test]
+    fn inadmissible_effective_volume_rolls_back_both_staged_mechanics() {
+        let law = PassiveTransferLaw::from_conductance(10.0).unwrap();
+        let mut model = start();
+        let before = model;
+        let mut bad = calculated_input(-4.0, 10.0);
+        assert_eq!(
+            model.advance_with_transfer_law(bad, law),
+            Err(CalculatedCoupledError::Law(TransferLawError::InvalidVolume))
+        );
+        assert_eq!(model, before);
+        bad.baseline_air_volume_l = f64::INFINITY;
+        assert_eq!(
+            model.advance_with_transfer_law(bad, law),
+            Err(CalculatedCoupledError::InvalidBaselineVolume)
+        );
+        assert_eq!(model, before);
+        assert!(
+            model
+                .advance_with_transfer_law(calculated_input(2.0, 10.0), law)
+                .is_ok()
         );
     }
 }

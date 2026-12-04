@@ -95,3 +95,8 @@ La commande `passive-prefix "./exemple état.bin"` rejoue en lecture seule
 les observations déjà terminées. En réunissant ce préfixe et les lignes
 restantes de la reprise, sans répéter l’en-tête, on retrouve la trace
 continue exacte vérifiée entre processus indépendants sur un même hôte.
+
+`calculated-scenario` est une fixture distincte où les sorties des
+mécaniques déterminent un transfert de matière fictif. Elle produit une
+trace TSV d’équilibre puis de deux changements de gradient, sans
+recommandation ou interprétation clinique.

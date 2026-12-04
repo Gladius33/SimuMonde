@@ -53,6 +53,7 @@ SOURCE_FILES = (
     "chest_wall_closed_system.rs",
     "chest_wall_mechanics.rs",
     "chest_wall_phase_refinement.rs",
+    "chest_wall_reference.rs",
     "closed_compliant_pair.rs",
     "closed_hydraulic_loop.rs",
     "closed_shared_pressure.rs",

@@ -82,6 +82,8 @@ pub mod chest_wall_closed_system;
 pub mod chest_wall_mechanics;
 /// Bounded refinement comparison for held wall and liquid phases.
 pub mod chest_wall_phase_refinement;
+/// Exact reference in the restricted symmetric fictional case.
+pub mod chest_wall_reference;
 /// A closed, conservative and pressure-driven liquid pair.
 pub mod closed_compliant_pair;
 /// Compose the closed liquid pair and air mechanics at a shared boundary.

@@ -147,3 +147,12 @@ Les deux régions d’air ont des temps de réponse distincts ; les deux
 chambres liquides restent fermées. Le retour des stocks et excursions
 en fin de cycle est contrôlé numériquement. Cette initialisation
 mathématique ne représente pas un patient stabilisé.
+
+`simumonde-medical chest-wall-closed-fixture` montre une pression
+interne dérivée des excursions aériennes et d’une paroi compliante.
+Le liquide reçoit cette pression au début de la phase et la conserve
+jusqu’au pas suivant. La trace distingue donc la pression de début,
+celle de fin et celle réellement transmise. L’intégration est d’ordre
+un et le couplage n’a pas de retour liquide vers l’air. C’est une
+description mécanique simplifiée, sans tissu, pompe, gaz du sang,
+diagnostic, ou valeurs cliniques.

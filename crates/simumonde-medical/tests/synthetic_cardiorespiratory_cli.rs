@@ -333,3 +333,64 @@ fn the_analytic_periodic_closed_pressure_fixture_needs_no_warmup() {
         }
     }
 }
+
+#[test]
+fn the_derived_chest_wall_pressure_affects_only_the_next_liquid_phase() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("chest-wall-closed-fixture")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 8);
+    assert_eq!(rows[1], "model=chest-wall-closed-fixture");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    assert_eq!(
+        rows[4],
+        "coupling=committed-air-state-held-over-liquid-step"
+    );
+    let dm = 98.0665 / 12.0;
+    let expected = [
+        [
+            1000.0,
+            1.0 / 3.0,
+            1.0 / 3.0,
+            0.0,
+            1.0 / 3.0,
+            0.0,
+            100.0,
+            100.0,
+            0.0,
+        ],
+        [
+            2000.0,
+            4.0 / 9.0,
+            4.0 / 9.0,
+            1.0 / 3.0,
+            4.0 / 9.0,
+            98.0665 / 3.0,
+            100.0 - dm,
+            100.0 + dm,
+            dm,
+        ],
+    ];
+    for (row, want) in rows[6..].iter().zip(expected) {
+        let v = row
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), want.len());
+        for (observed, expected) in v.iter().zip(want) {
+            assert!(
+                (observed - expected).abs() <= 1e-12,
+                "{observed} vs {expected}"
+            );
+        }
+    }
+}

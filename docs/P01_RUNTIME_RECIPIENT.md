@@ -196,3 +196,18 @@ chambres, et la référence d’occupation. Il ne contient pas les
 entrées futures ni une preuve d’origine. Un fichier existant n’est
 pas écrasé et le chargement est en lecture seule. La reprise sur
 un fichier fiable suppose la même suite de paliers.
+
+Pour reprendre le même programme dans un nouveau processus :
+
+```text
+simumonde-medical reciprocal-wall-save 2 point.bin < program.tsv
+simumonde-medical reciprocal-wall-resume point.bin < program.tsv
+```
+
+La coupure doit se trouver avant la dernière phase. La sauvegarde
+valide d’abord toutes les phases et affiche seulement le préfixe.
+La reprise exige exactement les mêmes octets de programme, vérifie
+l’état attendu à la coupure, puis affiche seulement la suite. Ces
+deux traces, en retirant l’en-tête du suffixe, reconstituent celle de
+`reciprocal-wall-run`. Le checkpoint n’est ni signé ni modifié
+par la lecture ; la commande de sauvegarde ne l’écrase jamais.

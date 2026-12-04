@@ -496,6 +496,28 @@ jobs:
               assert abs(columns[2][7] - (4/9 + offset/2)*98.0665) <= 1e-12
               refused = authored_reciprocal("500\t1\t0\t1000\t0\n")
               assert refused.returncode != 0 and not refused.stdout and "EquilibriumOutsideStorage" in refused.stderr
+              assert "reciprocal-wall-restart" in capabilities["features"].split(",")
+              source_bytes = (header+"500\t1\t0\t0\t2\n").encode("ascii")
+              for split in (1,2):
+                  saved = pathlib.Path(temp,f"reciprocal point {split}.bin")
+                  def operate(args, source=source_bytes):
+                      return subprocess.run((executable, *args, saved), input=source, capture_output=True,
+                                            timeout=60, env=recipient_env)
+                  pre = operate(("reciprocal-wall-save",str(split)))
+                  assert pre.returncode == 0 and not pre.stderr
+                  original = saved.read_bytes()
+                  assert original[:8] == b"SMARPV01"
+                  post = operate(("reciprocal-wall-resume",))
+                  assert post.returncode == 0 and not post.stderr
+                  prefix, suffix = pre.stdout.decode("ascii").splitlines(), post.stdout.decode("ascii").splitlines()
+                  assert prefix[:5] == reciprocal_program[:5] == suffix[:5]
+                  assert len(prefix) == 5+split and len(suffix) == 8-split
+                  assert prefix[5:] + suffix[5:] == reciprocal_program[5:]
+                  refused = operate(("reciprocal-wall-resume",), source_bytes.replace(b"\n",b"\r\n"))
+                  assert refused.returncode != 0 and not refused.stdout
+                  no_clobber = operate(("reciprocal-wall-save",str(split)))
+                  assert no_clobber.returncode != 0 and not no_clobber.stdout
+                  assert saved.read_bytes() == original
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -521,6 +543,7 @@ jobs:
                   "closed_return_fixture": active[5:],
                   "chest_wall_reciprocal_fixture": reciprocal[6:],
                   "authored_reciprocal_rows": reciprocal_program[5:],
+                  "authored_reciprocal_restart_splits": [1,2],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

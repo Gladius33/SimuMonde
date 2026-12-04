@@ -618,3 +618,10 @@ journal whitespace can keep the same reconstructed JSON but still fail
 the exact capture check. Successful comparison prints only a match flag;
 refusal does not expose pins or state. Trust in that file is supplied by
 the caller, not established by the audit.
+
+For the existing `--check-regional-town` diagnostic, append
+`--require-capture-pins trusted-pins.json` to bind that native preflight
+to the exact captured journal. The data used by the native validator comes
+from the same verified in-memory buffer. A pin mismatch is incompatible
+at `capture_pins` and does not run the validator. A matching pin is
+not enough on its own; the typed native checks and their scope still apply.

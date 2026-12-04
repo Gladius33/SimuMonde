@@ -427,6 +427,26 @@ jobs:
               ), strict=True):
                   for actual, want in zip(map(float, row.split("\t")), expected, strict=True):
                       assert abs(actual - want) <= 1e-12
+              assert "chest-wall-resolution-fixture" in capabilities["features"].split(",")
+              resolution = without_tools(executable, "chest-wall-resolution-fixture").splitlines()
+              assert len(resolution) == 9 and resolution[3:5] == [
+                  "clinical_use=unsupported", "reference=continuous-symmetric-engineering-ode"
+              ]
+              k = math.log(2)
+              # Independent quadrature of the liquid forcing, not the native series.
+              h = 1 / 4096
+              time = ((i + 0.5) * h for i in range(4096))
+              z = math.fsum(h*k*math.exp(-k*(1-t))*(-math.expm1(-2*t)) for t in time)
+              exact_air, exact_liquid = (1-math.exp(-2))/2, 100-z*98.0665/4
+              previous = (float("inf"), float("inf"))
+              for row, n in zip(resolution[6:], (2, 10, 50), strict=True):
+                  steps, elapsed, air, liquid, a_ref, l_ref, a_diff, l_diff = map(float, row.split("\t"))
+                  assert (steps, elapsed) == (n, 1000)
+                  assert abs(a_ref-exact_air) <= 1e-14 and abs(l_ref-exact_liquid) <= 1e-6
+                  assert a_diff == abs(air-a_ref) and l_diff == abs(liquid-l_ref)
+                  assert 0 < a_diff < previous[0] and 0 < l_diff < previous[1]
+                  previous = (a_diff, l_diff)
+              assert previous[0] < 0.006 and previous[1] < 0.3
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -448,6 +468,7 @@ jobs:
                   "closed_shared_pressure_rows": closed[5:],
                   "closed_shared_pressure_cycle": cycle[6:],
                   "chest_wall_closed_fixture": wall[6:],
+                  "chest_wall_resolution_fixture": resolution[6:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

@@ -84,6 +84,8 @@ pub mod chest_wall_mechanics;
 pub mod chest_wall_phase_refinement;
 /// Exact reference in the restricted symmetric fictional case.
 pub mod chest_wall_reference;
+/// Native comparison of determined sample sizes for the same phase.
+pub mod chest_wall_resolution_fixture;
 /// A closed, conservative and pressure-driven liquid pair.
 pub mod closed_compliant_pair;
 /// Compose the closed liquid pair and air mechanics at a shared boundary.

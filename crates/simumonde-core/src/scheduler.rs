@@ -1,6 +1,6 @@
 //! Fixed-step scheduler port, with explicit debt and bounded catch-up.
 
-use crate::telemetry::{SampleSummary, TickSamples};
+use crate::telemetry::{SampleSummary, TelemetryObservation, TickSamples};
 use std::time::Instant;
 
 #[derive(Debug, Clone, Copy)]
@@ -93,6 +93,12 @@ impl Scheduler {
         self.samples.summary(self.config.tick_ms)
     }
 
+    /// Observe measured callbacks, excluding telemetry-free preview and
+    /// unprofiled transactions. This does not read or change the clock.
+    pub fn telemetry_observation(&self) -> TelemetryObservation {
+        self.samples.observation(self.config.tick_ms)
+    }
+
     pub fn overdue_ms(&self) -> f64 {
         (self.counters.debt_ms - self.config.tick_ms).max(0.0)
     }
@@ -169,7 +175,35 @@ impl Scheduler {
         now: f64,
         paused: bool,
         state: &mut S,
+        step: impl FnMut(&mut S, f64) -> Result<(), E>,
+    ) -> Result<u32, AdvanceTransactionError<E>> {
+        self.run_transaction(now, paused, state, step, false)
+    }
+
+    /// Apply a transactional batch and publish measured callback costs only
+    /// after every step succeeds. Costs are process-local diagnostics, never
+    /// given to the callback, included in the checkpoint, or used to select
+    /// ticks. Zero-tick and failed batches leave the sample window untouched.
+    ///
+    /// The caller must meet the same independent-clone and no-external-side-
+    /// effects requirements as for `advance_transactional`.
+    pub fn advance_transactional_profiled<S: Clone, E>(
+        &mut self,
+        now: f64,
+        paused: bool,
+        state: &mut S,
+        step: impl FnMut(&mut S, f64) -> Result<(), E>,
+    ) -> Result<u32, AdvanceTransactionError<E>> {
+        self.run_transaction(now, paused, state, step, true)
+    }
+
+    fn run_transaction<S: Clone, E>(
+        &mut self,
+        now: f64,
+        paused: bool,
+        state: &mut S,
         mut step: impl FnMut(&mut S, f64) -> Result<(), E>,
+        profile: bool,
     ) -> Result<u32, AdvanceTransactionError<E>> {
         let result = self
             .preview(now, paused)
@@ -177,10 +211,22 @@ impl Scheduler {
         if result.batch != 0 {
             let mut candidate = state.clone();
             let seconds = self.config.tick_ms / 1000.0;
-            for _ in 0..result.batch {
-                step(&mut candidate, seconds).map_err(AdvanceTransactionError::Step)?;
+            let mut staged_samples = profile.then(|| self.samples.clone());
+            if let Some(samples) = &mut staged_samples {
+                for _ in 0..result.batch {
+                    let started = Instant::now();
+                    step(&mut candidate, seconds).map_err(AdvanceTransactionError::Step)?;
+                    samples.record(started.elapsed().as_secs_f64() * 1000.0);
+                }
+            } else {
+                for _ in 0..result.batch {
+                    step(&mut candidate, seconds).map_err(AdvanceTransactionError::Step)?;
+                }
             }
             *state = candidate;
+            if let Some(samples) = staged_samples {
+                self.samples = samples;
+            }
         }
         self.last_now = Some(now);
         self.counters = result.counters;

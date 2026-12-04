@@ -329,3 +329,40 @@ fn recovery_diagnostic_distinguishes_valid_scenario_and_foreign_v2_without_promo
     assert!(ok(inspect(&live)).contains(r#""staging":"invalid-envelope""#));
     assert_eq!(fs::read(&live).unwrap(), old);
 }
+
+#[test]
+fn profile_advance_measures_actual_candidate_steps_without_publishing() {
+    let temp = Scratch::new();
+    let live = temp.0.join("live.bin");
+    init(&live, "draw 0 17\nadd 1 4\n");
+    let before = fs::read(&live).unwrap();
+    let profile = |elapsed| run(&[word("profile-advance"), live.as_os_str(), word(elapsed)]);
+
+    let zero = ok(profile("0"));
+    assert!(zero.contains(r#""count":0"#));
+    assert!(zero.contains(r#""budget_status":"no-samples","budget_pct_p95":null"#));
+    let measured = ok(profile("125"));
+    assert!(measured.contains(r#""published":false,"measurement":"callbacks-only","count":2"#));
+    assert!(measured.contains(r#""budget_status":"finite""#));
+    assert!(!measured.contains("NaN"));
+    assert!(!measured.contains(":inf"));
+    assert_eq!(fs::read(&live).unwrap(), before);
+    let (_, prediction) = measured.trim().split_once(r#","predicted":"#).unwrap();
+    let predicted = prediction.strip_suffix('}').unwrap();
+    let committed = ok(advance(&live, "scenario-profile-compare", "125"));
+    assert_eq!(
+        committed.trim(),
+        format!(r#"{{"outcome":"applied","result":{predicted}}}"#)
+    );
+}
+
+#[test]
+fn profile_advance_rejects_late_failure_without_partial_timing_or_checkpoint() {
+    let temp = Scratch::new();
+    let live = temp.0.join("live.bin");
+    init(&live, "add 0 7\nrequire 0 999\n");
+    let before = fs::read(&live).unwrap();
+    let output = run(&[word("profile-advance"), live.as_os_str(), word("100")]);
+    assert!(denied(output).contains("require failed at tick 2"));
+    assert_eq!(fs::read(&live).unwrap(), before);
+}

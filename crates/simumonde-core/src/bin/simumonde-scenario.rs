@@ -6,6 +6,7 @@ use simumonde_core::command_checkpoint::{self, CommandSession, TypedRecoveryFile
 use simumonde_core::command_transaction::{self, CommandOutcome};
 use simumonde_core::rng::LegacyRng;
 use simumonde_core::scheduler::{Config, Counters, Scheduler};
+use simumonde_core::telemetry::{BudgetObservation, TelemetryObservation};
 use std::collections::BTreeSet;
 use std::convert::Infallible;
 use std::ffi::OsStr;
@@ -21,7 +22,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -275,26 +276,36 @@ impl Scenario {
     }
 
     fn advance(&mut self, elapsed: u16) -> Result<Vec<u8>, String> {
+        self.advance_inner(elapsed, false)
+            .map(|(response, _)| response)
+    }
+
+    fn advance_inner(
+        &mut self,
+        elapsed: u16,
+        profile: bool,
+    ) -> Result<(Vec<u8>, Option<TelemetryObservation>), String> {
         let mut scheduler = self.scheduler()?;
         let mut events = Vec::new();
-        scheduler
-            .advance_transactional(
-                f64::from(elapsed),
-                false,
-                &mut self.registers,
-                |candidate, _| candidate.step(&self.plan, &mut events),
-            )
-            .map_err(|error| match error {
-                simumonde_core::scheduler::AdvanceTransactionError::Step(error) => error,
-                simumonde_core::scheduler::AdvanceTransactionError::Scheduler(error) => fail(error),
-            })?;
+        let step = |candidate: &mut Registers, _| candidate.step(&self.plan, &mut events);
+        let elapsed_ms = f64::from(elapsed);
+        let advance = if profile {
+            scheduler.advance_transactional_profiled(elapsed_ms, false, &mut self.registers, step)
+        } else {
+            scheduler.advance_transactional(elapsed_ms, false, &mut self.registers, step)
+        };
+        advance.map_err(|error| match error {
+            simumonde_core::scheduler::AdvanceTransactionError::Step(error) => error,
+            simumonde_core::scheduler::AdvanceTransactionError::Scheduler(error) => fail(error),
+        })?;
         self.counters = scheduler.checkpoint();
-        Ok(format!(
+        let response = format!(
             r#"{{"elapsed_ms":{elapsed},"state":{},"events":[{}]}}"#,
             self.state_json(),
             events.join(","),
         )
-        .into_bytes())
+        .into_bytes();
+        Ok((response, profile.then(|| scheduler.telemetry_observation())))
     }
 }
 
@@ -842,6 +853,35 @@ fn inspect_scenario_recovery(committed: &Path, staging: &Path) -> Result<String,
     ))
 }
 
+fn profile_advance(path: &Path, elapsed: u16) -> Result<String, String> {
+    let (_, committed) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+    validate_fork_source(&committed)?;
+    let mut candidate = Scenario::decode(&committed.state)?;
+    let (result, observed) = candidate.advance_inner(elapsed, true)?;
+    let observation = observed.ok_or("profiling observation was not collected")?;
+    let result = std::str::from_utf8(&result).map_err(fail)?;
+    let (status, percent) = match observation.budget_pct_p95 {
+        BudgetObservation::NoSamples => ("no-samples", "null".into()),
+        BudgetObservation::InvalidTickDuration => ("invalid-tick-duration", "null".into()),
+        BudgetObservation::NumericOverflow => ("numeric-overflow", "null".into()),
+        BudgetObservation::FinitePercent(percent) => ("finite", percent.to_string()),
+    };
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-scenario-profile-v1","published":false,"measurement":"callbacks-only","#,
+            r#""count":{},"p50_ms":{},"p95_ms":{},"p99_ms":{},"avg_ms":{},"budget_status":"{}","budget_pct_p95":{},"predicted":{}}}"#,
+        ),
+        observation.count,
+        observation.p50_ms,
+        observation.p95_ms,
+        observation.p99_ms,
+        observation.avg_ms,
+        status,
+        percent,
+        result,
+    ))
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
         [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
@@ -906,6 +946,12 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, left, right] if op == "compare" => compare_scenario(Path::new(left), Path::new(right)),
         [op, committed, staging] if op == "recovery-inspect" => {
             inspect_scenario_recovery(Path::new(committed), Path::new(staging))
+        }
+        [op, path, elapsed] if op == "profile-advance" => {
+            let elapsed = unsigned::<u16>(elapsed)
+                .filter(|n| *n <= 1000)
+                .ok_or("elapsed-ms must be an integer in 0..=1000")?;
+            profile_advance(Path::new(path), elapsed)
         }
         [op, path] if op == "verify" => verify_scenario(Path::new(path), None),
         [op, path, reference] if op == "verify" => {

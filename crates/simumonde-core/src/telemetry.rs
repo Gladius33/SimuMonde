@@ -10,6 +10,28 @@ pub struct SampleSummary {
     pub budget_pct_p95: f64,
 }
 
+/// The measured p95 cost as a percentage of one configured tick's duration.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum BudgetObservation {
+    NoSamples,
+    InvalidTickDuration,
+    NumericOverflow,
+    FinitePercent(f64),
+}
+
+/// Machine-readable wall-clock metrics with no nonfinite numeric fields.
+/// An empty window uses zero for elapsed metrics and `NoSamples` for budget.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TelemetryObservation {
+    pub count: usize,
+    pub p50_ms: f64,
+    pub p95_ms: f64,
+    pub p99_ms: f64,
+    pub avg_ms: f64,
+    pub budget_pct_p95: BudgetObservation,
+}
+
+#[derive(Clone)]
 pub struct TickSamples {
     values: Vec<f32>,
     cursor: usize,
@@ -74,6 +96,43 @@ impl TickSamples {
             } else {
                 0.0
             },
+        }
+    }
+
+    /// Observe the same bounded sample window and percentile ranks as
+    /// `summary`, distinguishing unavailable budgets from a measured zero.
+    pub fn observation(&self, tick_ms: f64) -> TelemetryObservation {
+        use BudgetObservation::{FinitePercent, InvalidTickDuration, NoSamples, NumericOverflow};
+
+        let summary = self.summary(tick_ms);
+        let budget_pct_p95 = if summary.count == 0 {
+            NoSamples
+        } else if !tick_ms.is_finite() || tick_ms <= 0.0 {
+            InvalidTickDuration
+        } else if !summary.budget_pct_p95.is_finite() {
+            NumericOverflow
+        } else {
+            FinitePercent(summary.budget_pct_p95)
+        };
+        // Recompute from the bounded live window. A rolling sum can lose
+        // small samples when a much larger sample is later evicted; summing
+        // at most 65,536 finite f32 values in f64 cannot overflow.
+        let avg_ms = if self.count == 0 {
+            0.0
+        } else {
+            self.values[..self.count]
+                .iter()
+                .map(|&ms| f64::from(ms))
+                .sum::<f64>()
+                / self.count as f64
+        };
+        TelemetryObservation {
+            count: summary.count,
+            p50_ms: summary.p50_ms,
+            p95_ms: summary.p95_ms,
+            p99_ms: summary.p99_ms,
+            avg_ms,
+            budget_pct_p95,
         }
     }
 }

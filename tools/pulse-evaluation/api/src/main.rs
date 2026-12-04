@@ -15,7 +15,7 @@ use simumonde_pulse_api_probe::{
     signals::{Signal, SignalSelection},
     witness::{ConditionedWitness, MAX_WITNESS_BYTES, ProgramWitness},
 };
-use std::{fs, io::Read, path::Path};
+use std::{fmt::Write as _, fs, io::Read, path::Path};
 
 fn value(raw: &str) -> Result<f64, String> {
     raw.parse().map_err(|_| "invalid numeric input".into())
@@ -372,12 +372,12 @@ fn condition_record(
     )
 }
 
-fn run_condition_baseline(
+fn condition_baseline_body(
     biogears: bool,
     binary: &str,
     root: &str,
     request: BaselineRequest,
-) -> Result<(), String> {
+) -> Result<String, String> {
     let provider = configure(biogears, binary, root)?;
     request
         .validate(provider.capabilities())
@@ -386,16 +386,28 @@ fn run_condition_baseline(
     let trace = provider
         .condition_baseline(request)
         .map_err(|e| format!("{e:?}"))?;
-    println!("{}", condition_record(&info, request, trace));
+    Ok(format!("{}\n", condition_record(&info, request, trace)))
+}
+
+fn run_condition_baseline(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: BaselineRequest,
+) -> Result<(), String> {
+    print!(
+        "{}",
+        condition_baseline_body(biogears, binary, root, request)?
+    );
     Ok(())
 }
 
-fn run_conditioned(
+fn conditioned_body(
     biogears: bool,
     binary: &str,
     root: &str,
     request: ConditionedProgram<'_>,
-) -> Result<(), String> {
+) -> Result<String, String> {
     let provider = configure(biogears, binary, root)?;
     request
         .validate(provider.capabilities())
@@ -405,8 +417,10 @@ fn run_conditioned(
         .sample_conditioned_program(request)
         .map_err(|e| format!("{e:?}"))?;
     let clock = request.program.samples();
+    let mut body = String::new();
     for (elapsed, observation) in [0].iter().chain(clock.offsets_ms()).zip(trace) {
-        println!(
+        writeln!(
+            body,
             "simumonde-conditioned-program-v1\t{}\t{}\t{}\t{}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
             info.provider,
             info.version,
@@ -416,8 +430,19 @@ fn run_conditioned(
             observation.simulation_seconds,
             observation.heart_rate_per_min,
             observation.breaths_per_min
-        );
+        )
+        .expect("writing to String is infallible");
     }
+    Ok(body)
+}
+
+fn run_conditioned(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: ConditionedProgram<'_>,
+) -> Result<(), String> {
+    print!("{}", conditioned_body(biogears, binary, root, request)?);
     Ok(())
 }
 
@@ -511,70 +536,99 @@ fn stdio_request(args: &[String]) -> Result<(), &'static str> {
         }
         _ => return Err("bad-invocation"),
     };
-    let (biogears, caps) = match provider_id.as_str() {
-        "pulse-4.4.0" => (false, Pulse440::declared_capabilities()),
-        "biogears-8.2.0" => (true, BioGears820::declared_capabilities()),
-        _ => return Err("unsupported-provider"),
-    };
+    let plan = RequestPlan::new(provider_id)?;
     let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
-    let document =
-        ScenarioDocument::parse(&bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
-    let kind = document.preflight(caps).map_err(stream_error)?;
-    let Some((binary, root)) = native else {
-        println!("simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed");
-        return Ok(());
-    };
-    match document {
-        ScenarioDocument::Basic(s) => {
-            let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
-            provider.inspect_native().map_err(|_| "native-failure")?;
-            let trace = provider
-                .simulate(s.request())
-                .map_err(|_| "native-failure")?;
-            println!("{}", row(caps.provider, trace));
-            Ok(())
-        }
-        ScenarioDocument::StartingCondition(s) => {
-            run_condition_baseline(biogears, binary, root, s.request())
-                .map_err(|_| "native-failure")
-        }
-        ScenarioDocument::ConditionedProgram(s) => {
-            let request = s
-                .request()
-                .map_err(|e| stream_error(RequestError::Format(e)))?;
-            run_conditioned(biogears, binary, root, request).map_err(|_| "native-failure")
-        }
-        ScenarioDocument::Comparison(s) => {
-            let [r, a] = s
-                .requests()
-                .map_err(|e| stream_error(RequestError::Format(e)))?;
-            let pair = ConditionedComparison::new(r, a, caps).map_err(|_| "unsupported-request")?;
-            let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
-            let info = provider.inspect_native().map_err(|_| "native-failure")?;
-            let rows = pair.run(provider.as_ref()).map_err(|_| "native-failure")?;
-            println!(
-                "simumonde-comparison-v1\t{}\t{}\t{}\t{}\t{}\tobserved-prefix-exact",
-                info.provider,
-                info.version,
-                info.revision,
-                pair.boundary_ms(),
-                rows.len()
-            );
-            for row in rows {
-                let a = row.reference;
-                let b = row.alternate;
-                println!(
-                    "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
-                    row.offset_ms,
-                    a.simulation_seconds,
-                    a.heart_rate_per_min,
-                    a.breaths_per_min,
-                    b.simulation_seconds,
-                    b.heart_rate_per_min,
-                    b.breaths_per_min
-                );
+    print!(
+        "{}",
+        plan.respond(native.map(|(b, r)| (b.as_str(), r.as_str())), &bytes)?
+    );
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+struct RequestPlan {
+    biogears: bool,
+    caps: &'static ProviderCapabilities,
+}
+
+impl RequestPlan {
+    fn new(provider_id: &str) -> Result<Self, &'static str> {
+        let (biogears, caps) = match provider_id {
+            "pulse-4.4.0" => (false, Pulse440::declared_capabilities()),
+            "biogears-8.2.0" => (true, BioGears820::declared_capabilities()),
+            _ => return Err("unsupported-provider"),
+        };
+        Ok(Self { biogears, caps })
+    }
+
+    fn respond(&self, native: Option<(&str, &str)>, bytes: &[u8]) -> Result<String, &'static str> {
+        let Self { biogears, caps } = *self;
+        let provider_id = caps.provider;
+        let document =
+            ScenarioDocument::parse(bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
+        let kind = document.preflight(caps).map_err(stream_error)?;
+        let Some((binary, root)) = native else {
+            return Ok(format!(
+                "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
+            ));
+        };
+        match document {
+            ScenarioDocument::Basic(s) => {
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                provider.inspect_native().map_err(|_| "native-failure")?;
+                let trace = provider
+                    .simulate(s.request())
+                    .map_err(|_| "native-failure")?;
+                Ok(format!("{}\n", row(caps.provider, trace)))
             }
-            Ok(())
+            ScenarioDocument::StartingCondition(s) => {
+                condition_baseline_body(biogears, binary, root, s.request())
+                    .map_err(|_| "native-failure")
+            }
+            ScenarioDocument::ConditionedProgram(s) => {
+                let request = s
+                    .request()
+                    .map_err(|e| stream_error(RequestError::Format(e)))?;
+                conditioned_body(biogears, binary, root, request).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::Comparison(s) => {
+                let [r, a] = s
+                    .requests()
+                    .map_err(|e| stream_error(RequestError::Format(e)))?;
+                let pair =
+                    ConditionedComparison::new(r, a, caps).map_err(|_| "unsupported-request")?;
+                let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+                let info = provider.inspect_native().map_err(|_| "native-failure")?;
+                let rows = pair.run(provider.as_ref()).map_err(|_| "native-failure")?;
+                let mut body = String::new();
+                writeln!(
+                    body,
+                    "simumonde-comparison-v1\t{}\t{}\t{}\t{}\t{}\tobserved-prefix-exact",
+                    info.provider,
+                    info.version,
+                    info.revision,
+                    pair.boundary_ms(),
+                    rows.len()
+                )
+                .expect("writing to String is infallible");
+                for row in rows {
+                    let a = row.reference;
+                    let b = row.alternate;
+                    writeln!(
+                        body,
+                        "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                        row.offset_ms,
+                        a.simulation_seconds,
+                        a.heart_rate_per_min,
+                        a.breaths_per_min,
+                        b.simulation_seconds,
+                        b.heart_rate_per_min,
+                        b.breaths_per_min
+                    )
+                    .expect("writing to String is infallible");
+                }
+                Ok(body)
+            }
         }
     }
 }

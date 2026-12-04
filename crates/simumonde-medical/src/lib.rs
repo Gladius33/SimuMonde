@@ -116,6 +116,8 @@ pub mod closed_shared_pressure_fixture;
 pub mod parallel_respiration_periodic;
 /// Held hydraulic chamber with explicitly applied external pressure.
 pub mod pressure_driven_liquid;
+/// Bounded versioned criteria for a fictional engineering benchmark.
+pub mod reciprocal_benchmark_reference;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

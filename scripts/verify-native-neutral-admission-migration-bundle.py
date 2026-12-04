@@ -174,6 +174,10 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
                       "--native-bin", binary, "--native-sha256", native_sha256]
     require(process(paired_handoff, tool_path=node_path) == expected and paired_native.read_bytes() == checkpoint_bytes,
             "extracted paired migration differed from the bare native checkpoint")
+    if admission_map:
+        direct = work / "direct-clocked.bin"
+        direct_args = paired_handoff[:3] + [direct] + paired_handoff[4:] + ["--clock-ttl", "1"]
+        direct_status = process(direct_args, tool_path=node_path)
     paired_native.unlink()
     process(paired_handoff, success=False)
     require(not paired_native.exists(), "pair migration ran without the selected decoder runtime")
@@ -184,6 +188,12 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
         timed, copy, absent = [work / name for name in ("clocked.bin", "clocked-backup.bin", "missing.bin")]
         seeded = process([binary, "clock-seed", checkpoint, timed, "1"])
         require(waiting_a in seeded and waiting_b in seeded, "clock did not copy both admitted queues")
+        require(seeded == direct_status and timed.read_bytes() == direct.read_bytes(),
+                "direct clocked handoff differs from the same separately verified steps")
+        required = work / "rejected-clocked.bin"
+        process(direct_args[:3] + [required] + direct_args[4:], success=False, tool_path=node_path)
+        require(not required.exists(), "stale capture evidence published a clocked state")
+
         first_tick = process([binary, "clock-advance", timed, "neutral-clock-001", "0", "1000", "running"])
         require(waiting_a in first_tick and waiting_b not in first_tick,
                 "clock did not preserve the exact TTL frontier for one venue")
@@ -221,7 +231,7 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
                     "path_empty": True, "no_clobber": True, "waiting_rows": 2,
-                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map, "verified_clock_preview": admission_map}
+                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map, "verified_clock_preview": admission_map, "verified_direct_clock_migration": admission_map}
 
 
 def main():

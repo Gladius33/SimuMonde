@@ -1,4 +1,4 @@
-# P01 : preuves de développement, itérations 608 à 673
+# P01 : preuves de développement, itérations 608 à 679
 
 État fusionné au 4 décembre 2026. Le registre `ETAT_ITERATION.json`
 suit les numéros fusionnés et les preuves ; `docs/SUIVI_ITERATIONS.tsv`
@@ -29,6 +29,15 @@ qualification médicale ou de la V1.
 | 665–667 | Correctif de rejet à l’inversion et références terminales indépendantes à 32 et 64 sous-pas. | [47300328474](https://github.com/Gladius33/SimuMonde/actions/runs/47300328474), 911 / 910 / 910 |
 | 668–670 | Sauvegarde de la reprise à pas adaptatifs et rejeu exact aux deux points de coupure ; maillage fin [2, 16, 2]. | [47300802812](https://github.com/Gladius33/SimuMonde/actions/runs/47300802812), 916 / 915 / 915 |
 | 671–673 | Changement ponctuel de coefficients sans saut d’état ; l’effet sur le traceur apparaît après le premier pas modifié. | [47301564874](https://github.com/Gladius33/SimuMonde/actions/runs/47301564874), 921 / 920 / 920 |
+| 674–676 | Reprise d’un changement fictif avant, à et après sa frontière ; même trace et refus des entrées différentes. | [47303191526](https://github.com/Gladius33/SimuMonde/actions/runs/47303191526), 926 / 925 / 925 |
+| 677–679 | Le banc P01 et l’horloge du socle reprennent ensemble, sans dépendance entre bibliothèques. Le dernier pas invalide annule le lot. | [47304265652](https://github.com/Gladius33/SimuMonde/actions/runs/47304265652), 926 / 925 / 925, plus deux tests de l’hôte isolé |
+
+Pour 679, l’hôte a compilé hors dépôt les deux SDK de la révision
+`c1e1eac1f702d38368c74a6fb93db95f35897ab6`. Le [commit fusionné](https://github.com/Gladius33/SimuMonde/commit/d2ef624ce532e5283fb40fca09a205fc620ed5c2)
+porte l’arbre identique `c551e62ca8d51df8a87953da7aa3e1da228ea4ad`. Les bibliothèques restent des feuilles
+du graphe Cargo ; seul l’hôte dépend des deux. La reprise et l’exécution
+continue donnent les mêmes octets du modèle, pas des reçus identiques
+entre parcours. Aucun test de cette ligne ne réalise une remise au destinataire.
 
 Pour 673, le checkout réellement testé est
 `57b008952c3e0b2312b2424f2cd97c81e8d4b246` et le commit fusionné

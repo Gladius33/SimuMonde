@@ -11,7 +11,8 @@ use simumonde_pulse_api_probe::{
     program::{ControlChange, ControlProgram},
     request::{RequestError, ScenarioDocument, read_request},
     respiratory_condition::{
-        RESPIRATORY_MODEL, RESPIRATORY_PARAMETERS, parse_respiratory_document,
+        RESPIRATORY_MODEL, RESPIRATORY_PARAMETERS, RespiratoryBaselineRequest,
+        parse_respiratory_document,
     },
     scenario::{
         ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
@@ -684,6 +685,9 @@ impl RequestPlan {
                 observations_body(biogears, binary, root, s.request(), s.selection())
                     .map_err(|_| "native-failure")
             }
+            ScenarioDocument::RespiratoryBaseline(request) => {
+                respiratory_baseline_body(binary, root, request).map_err(|_| "native-failure")
+            }
             ScenarioDocument::StartingCondition(s) => {
                 condition_baseline_body(biogears, binary, root, s.request())
                     .map_err(|_| "native-failure")
@@ -850,6 +854,39 @@ impl RequestPlan {
     }
 }
 
+fn respiratory_baseline_body(
+    binary: &str,
+    root: &str,
+    request: RespiratoryBaselineRequest,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let observed = provider
+        .run_respiratory_baseline(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let model = if request.condition.is_some() {
+        RESPIRATORY_MODEL
+    } else {
+        "plain"
+    };
+    let mut body = format!(
+        "simumonde-api-respiratory-baseline-v1\tpulse-4.4.0\t{}\t{model}\t{}\tclinical-use-unsupported\n",
+        observed.native_revision, request.duration_ms
+    );
+    for (label, row) in [("before", observed.before), ("after", observed.after)] {
+        writeln!(
+            body,
+            "{label}\t{}\t{}\t{}\t{}",
+            row.clock_seconds,
+            row.respiration_per_min,
+            row.tidal_volume_ml,
+            row.pulmonary_ventilation_l_per_min
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(body)
+}
+
 fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<(), String> {
     use std::io::{BufRead, Write};
     let bytes = read_scenario(path)?;
@@ -979,29 +1016,7 @@ fn main() -> Result<(), String> {
     {
         let request =
             parse_respiratory_document(&read_scenario(document)?).map_err(|e| format!("{e:?}"))?;
-        let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
-            .map_err(|e| format!("{e:?}"))?;
-        let observed = provider
-            .run_respiratory_baseline(request)
-            .map_err(|e| format!("{e:?}"))?;
-        let model = if request.condition.is_some() {
-            RESPIRATORY_MODEL
-        } else {
-            "plain"
-        };
-        println!(
-            "simumonde-api-respiratory-baseline-v1\tpulse-4.4.0\t{}\t{model}\t{}\tclinical-use-unsupported",
-            observed.native_revision, request.duration_ms
-        );
-        for (label, row) in [("before", observed.before), ("after", observed.after)] {
-            println!(
-                "{label}\t{}\t{}\t{}\t{}",
-                row.clock_seconds,
-                row.respiration_per_min,
-                row.tidal_volume_ml,
-                row.pulmonary_ventilation_l_per_min
-            );
-        }
+        print!("{}", respiratory_baseline_body(binary, root, request)?);
         return Ok(());
     }
     if let [mode, binary, root, profile] = a.as_slice()

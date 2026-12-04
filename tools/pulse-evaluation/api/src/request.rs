@@ -4,6 +4,9 @@ use std::io::Read;
 use crate::{
     ProviderCapabilities, SimulationError,
     comparison::{ComparisonError, ConditionedComparison},
+    respiratory_condition::{
+        RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
+    },
     scenario::{
         ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES,
         ObservationScenario, Scenario, ScenarioError, WarmScenario,
@@ -16,6 +19,7 @@ pub enum ScenarioDocument<'a> {
     Basic(Scenario<'a>),
     Observations(ObservationScenario<'a>),
     StartingCondition(ConditionScenario),
+    RespiratoryBaseline(RespiratoryBaselineRequest),
     ConditionedProgram(ConditionedScenario<'a>),
     ControlAudit(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
@@ -60,6 +64,14 @@ impl<'a> ScenarioDocument<'a> {
             b"simumonde-synthetic-condition-scenario-v1" => {
                 ConditionScenario::parse(bytes).map(Self::StartingCondition)
             }
+            b"simumonde-synthetic-respiratory-baseline-v1" => parse_respiratory_document(bytes)
+                .map(Self::RespiratoryBaseline)
+                .map_err(|error| match error {
+                    RespiratoryDocumentError::InvalidDocument => ScenarioError::BadSchema,
+                    RespiratoryDocumentError::UndeclaredModel
+                    | RespiratoryDocumentError::InvalidParameter
+                    | RespiratoryDocumentError::Request(_) => ScenarioError::BadValue,
+                }),
             b"simumonde-synthetic-conditioned-program-v1" => {
                 ConditionedScenario::parse(bytes).map(Self::ConditionedProgram)
             }
@@ -95,6 +107,15 @@ impl<'a> ScenarioDocument<'a> {
                     .validate(caps)
                     .map_err(RequestError::Unsupported)?;
                 "starting-condition"
+            }
+            Self::RespiratoryBaseline(s) => {
+                if caps.provider != "pulse-4.4.0" || !caps.respiratory_baseline {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedInitialCondition,
+                    ));
+                }
+                s.validate().map_err(RequestError::Unsupported)?;
+                "respiratory-baseline"
             }
             Self::ConditionedProgram(s) => {
                 s.request()
@@ -135,6 +156,27 @@ mod tests {
     const BASIC: &[u8] =
         b"simumonde-synthetic-scenario-v1\nprofile\tmale\t35\t1.78\t75\nrequest\texercise\t0\t2000\n";
     const PULSE_ONLY: &[u8] = b"simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.2\ncontrol\texercise\nevent\t0\t0.2\nsample\t2000\n";
+
+    #[test]
+    fn respiratory_baseline_preflight_is_explicitly_provider_scoped() {
+        let bytes=b"simumonde-synthetic-respiratory-baseline-v1\nprofile\tfemale\t42\t1.67\t68\nduration-ms\t2000\n";
+        let document = ScenarioDocument::parse(bytes).unwrap();
+        assert_eq!(
+            document
+                .preflight(Pulse440::declared_capabilities())
+                .unwrap(),
+            "respiratory-baseline"
+        );
+        assert!(matches!(
+            document.preflight(BioGears820::declared_capabilities()),
+            Err(RequestError::Unsupported(_))
+        ));
+        let undeclared = [bytes.as_slice(), b"condition\tunmodeled-condition\n"].concat();
+        assert!(matches!(
+            ScenarioDocument::parse(&undeclared),
+            Err(ScenarioError::BadValue)
+        ));
+    }
 
     #[test]
     fn bounded_streams_detect_excess_and_trailing_documents() {

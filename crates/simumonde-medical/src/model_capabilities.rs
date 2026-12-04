@@ -17,7 +17,7 @@ pub const MODEL_CAPABILITY_SCHEMA: u32 = 1;
 const FEATURES: &str = concat!(
     "passive-respiration,arterial-reservoir,calculated-coupling,authored-boundary,",
     "causal-sampling,authored-adjustment,authored-single-trigger,",
-    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle,parallel-respiration,synthetic-cardiorespiratory-coupling,synthetic-joint-budget,synthetic-joint-budget-restart,shared-pressure-fixture,shared-pressure-run,closed-shared-pressure,closed-shared-pressure-cycle,chest-wall-closed-fixture,chest-wall-resolution-fixture,closed-return-fixture,chest-wall-reciprocal-fixture,reciprocal-wall-run,reciprocal-wall-restart,reciprocal-wall-benchmark,reciprocal-wall-branch,reciprocal-wall-refined-run,steady-inert-circulation,transient-inert-advection,directional-inert-advection,reciprocal-volume-gate-fixture,reciprocal-gated-run,reciprocal-gated-restart,reciprocal-gated-observe,reciprocal-inert-fixture"
+    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle,parallel-respiration,synthetic-cardiorespiratory-coupling,synthetic-joint-budget,synthetic-joint-budget-restart,shared-pressure-fixture,shared-pressure-run,closed-shared-pressure,closed-shared-pressure-cycle,chest-wall-closed-fixture,chest-wall-resolution-fixture,closed-return-fixture,chest-wall-reciprocal-fixture,reciprocal-wall-run,reciprocal-wall-restart,reciprocal-wall-benchmark,reciprocal-wall-branch,reciprocal-wall-refined-run,steady-inert-circulation,transient-inert-advection,directional-inert-advection,reciprocal-volume-gate-fixture,reciprocal-gated-run,reciprocal-gated-restart,reciprocal-gated-observe,reciprocal-inert-fixture,reciprocal-inert-run,reciprocal-inert-observe"
 );
 
 /// Stable ASCII key/value lines. A new interpretation of existing fields
@@ -129,10 +129,12 @@ mod tests {
             "reciprocal-gated-restart",
             "reciprocal-gated-observe",
             "reciprocal-inert-fixture",
+            "reciprocal-inert-run",
+            "reciprocal-inert-observe",
         ] {
             assert!(implemented.contains(feature));
         }
-        assert_eq!(implemented.len(), 39);
+        assert_eq!(implemented.len(), 41);
         for id in known["unavailable_outputs"]
             .split(',')
             .chain(known["unsupported_capabilities"].split(','))

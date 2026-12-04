@@ -82,6 +82,8 @@ pub mod authored_reciprocal_refined;
 pub mod authored_reciprocal_regulated;
 /// Exact source, model and mathematical gate checkpoint.
 pub mod authored_reciprocal_regulated_checkpoint;
+/// File-backed continuation that revalidates the mathematical gate frontier.
+pub mod authored_reciprocal_regulated_restart;
 /// Save and resume an exactly verified authored prefix.
 pub mod authored_reciprocal_restart;
 /// Atomic execution of a complete reciprocal trial.

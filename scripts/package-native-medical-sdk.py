@@ -44,6 +44,7 @@ SOURCE_FILES = (
     "authored_reciprocal_refined.rs",
     "authored_reciprocal_regulated.rs",
     "authored_reciprocal_regulated_checkpoint.rs",
+    "authored_reciprocal_regulated_restart.rs",
     "authored_reciprocal_restart.rs",
     "authored_reciprocal_runner.rs",
     "authored_runner.rs",

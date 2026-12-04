@@ -35,7 +35,7 @@ def main():
         native_pulse = row([pulse, "--probe-info"], work)
         native_bio = row([bio, "--probe-info"], work)
         assert native_pulse == ["simumonde-native-probe-v1", "pulse-4.4.0", "4.4.0", "5e29e5b",
-                                "run,series,program,observe,condition-baseline"]
+                                "run,series,program,observe,condition-baseline,condition-program"]
         assert native_bio == ["simumonde-native-probe-v1", "biogears-8.2.0", "8.2.0+1", "4195c28b", "run,observe,condition-baseline"]
         assert row([rust, "probe-info", pulse, data], work) == [
             "simumonde-local-provider-v1", *native_pulse[1:], "data-layout-checked", "synthetic-technical-only"]

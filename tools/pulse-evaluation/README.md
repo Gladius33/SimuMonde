@@ -332,3 +332,18 @@ de progression clinique, ni d’évaluation de traitements.
 `verify-cross-condition.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` vérifie les valeurs de chaque fournisseur face à
 l’appel natif correspondant sur un scénario fictif.
+
+### Faire avancer une condition fictive avec un contrôle synthétique
+
+`condition-program BINAIRE_NATIF DOSSIER_LOCAL SEX AGE HEIGHT_M WEIGHT_KG
+CONDITION PARAMETRE CANAL CHANGEMENTS... -- INSTANTS...` initialise une
+condition fictive déclarée et applique ensuite un programme de
+contrôles dans **la même** instance native. Pulse annonce cette
+composition ; BioGears annonce seulement la condition initiale,
+pas le programme. Les deux capacités prises isolément ne suffisent
+pas pour déclarer leur composition disponible. Ce scénario n’évalue
+ni médicament, ni intervention thérapeutique, ni progression clinique.
+
+`verify-conditioned-program.py PULSE_PROBE PULSE_DATA RUST_PROBE`
+vérifie l’accord des mesures avec l’appel natif et la différence
+avec le même programme sans condition, sur un profil fictif.

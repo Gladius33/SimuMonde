@@ -63,6 +63,8 @@ pub mod synthetic_air_liquid_coupling;
 pub mod synthetic_cardiorespiratory;
 /// Paired installed fixture demonstrating the artificial coupling.
 pub mod synthetic_cardiorespiratory_fixture;
+/// Atomic execution of a bounded sequence of held fictional inputs.
+pub mod synthetic_joint_program;
 
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;

@@ -86,6 +86,8 @@ pub mod chest_wall_closed_system;
 pub mod chest_wall_mechanics;
 /// Bounded refinement comparison for held wall and liquid phases.
 pub mod chest_wall_phase_refinement;
+/// Sampled reciprocal occupancy and pressure coupling.
+pub mod chest_wall_reciprocal_pair;
 /// Exact reference in the restricted symmetric fictional case.
 pub mod chest_wall_reference;
 /// Native comparison of determined sample sizes for the same phase.

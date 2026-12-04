@@ -83,3 +83,9 @@ Le paquet de test se construit avec `scripts/package-native-legacy-service-queue
 à partir du binaire de profil isolé. Le vérificateur de paquet reconstruit
 l’archive à l’identique, la vérifie et lance l’exécutable réellement extrait
 pour une reprise valide et un refus tardif sans modification.
+
+Une nouvelle projection `SM-LEGACY-GAME-QUEUE-V2` ajoute le nombre exact
+de lignes d’attente au quatrième champ de la deuxième ligne. Si même une
+ligne entière manque à la fin, le programme refuse de créer le fichier.
+L’ancienne V1 reste lisible pour les projections déjà produites, mais ne
+peut pas distinguer une file plus courte d’une copie tronquée en fin de ligne.

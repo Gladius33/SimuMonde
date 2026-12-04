@@ -401,3 +401,31 @@ fn archived_backlog_case_270_matches_all_frames_and_both_native_cut_paths() {
     assert_eq!(fs::read(&script_path).unwrap(), fs::read(&direct).unwrap());
     assert_eq!(fs::read(&script_path).unwrap(), fs::read(&cut).unwrap());
 }
+
+#[test]
+fn counted_game_queue_projection_rejects_complete_row_truncation_before_creation() {
+    let scratch = Scratch::new();
+    let v2 = scratch.0.join("counted.bin");
+    let v1 = scratch.0.join("old-compatible.bin");
+    let refused = scratch.0.join("no-output.bin");
+    let counted = b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t2\n0\t0\n2\t5\n";
+    for bad in [
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t2\n0\t0\n".as_slice(),
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t1\n0\t0\n2\t5\n",
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t4\n",
+        b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\n0\t0\n2\t5\n",
+    ] {
+        let reply = cli("migrate-wait", &refused, &[], bad);
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert!(!refused.exists());
+    }
+    let old = b"SM-LEGACY-GAME-QUEUE-V1\n3\t10\t1\n0\t0\n2\t5\n";
+    assert_eq!(
+        ok(cli("migrate-wait", &v2, &[], counted)),
+        ok(cli("migrate-wait", &v1, &[], old))
+    );
+    assert_eq!(fs::read(v2).unwrap(), fs::read(v1).unwrap());
+    let empty = b"SM-LEGACY-GAME-QUEUE-V2\n3\t10\t1\t0\n";
+    let out = ok(cli("migrate-wait", &refused, &[], empty));
+    assert_eq!(out.lines().count(), 2);
+}

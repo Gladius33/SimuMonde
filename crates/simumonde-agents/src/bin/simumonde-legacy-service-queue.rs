@@ -138,32 +138,50 @@ fn projection(input: impl Read) -> Result<(ServiceWaitSnapshot, u64), String> {
         return Err("projection must be bounded newline-terminated ASCII".into());
     }
     let mut lines = buffer.lines();
-    if lines.next() != Some("SM-LEGACY-GAME-QUEUE-V1") {
-        return Err("unsupported queue projection header".into());
-    }
-    let mut header = lines.next().ok_or("missing queue frontier")?.split('\t');
-    let (Some(capacity), Some(now), Some(tick), None) =
-        (header.next(), header.next(), header.next(), header.next())
-    else {
-        return Err("invalid queue frontier fields".into());
+    let counted = match lines.next() {
+        Some("SM-LEGACY-GAME-QUEUE-V1") => false,
+        Some("SM-LEGACY-GAME-QUEUE-V2") => true,
+        _ => return Err("unsupported queue projection header".into()),
     };
-    let capacity = parse(OsStr::new(capacity), "CAPACITY")?;
-    let observed_at = parse(OsStr::new(now), "TIME")?;
-    let tick = parse(OsStr::new(tick), "TICK")?;
+    let mut header = lines.next().ok_or("missing queue frontier")?.split('\t');
+    let capacity: usize = parse(
+        OsStr::new(header.next().ok_or("missing capacity")?),
+        "CAPACITY",
+    )?;
+    let observed_at = parse(OsStr::new(header.next().ok_or("missing time")?), "TIME")?;
+    let tick = parse(OsStr::new(header.next().ok_or("missing tick")?), "TICK")?;
     if !(1..=MAX_SERVICE_SNAPSHOT_SLOTS).contains(&capacity) {
         return Err("projection capacity out of bounds".into());
+    }
+    let declared = if counted {
+        let count = parse::<usize>(
+            OsStr::new(header.next().ok_or("missing declared wait count")?),
+            "COUNT",
+        )?;
+        if count > capacity {
+            return Err("declared wait count exceeds capacity".into());
+        }
+        Some(count)
+    } else {
+        None
+    };
+    if header.next().is_some() {
+        return Err("unexpected queue frontier field".into());
     }
 
     let mut waiting = Vec::new();
     for row in lines {
-        if waiting.len() >= capacity {
-            return Err("more waiting rows than capacity".into());
+        if waiting.len() >= declared.unwrap_or(capacity) {
+            return Err("more waiting rows than declared".into());
         }
         let (slot, since) = row.split_once('\t').ok_or("invalid waiting row")?;
         waiting.push(ServiceWait {
             slot: parse(OsStr::new(slot), "SLOT")?,
             since: parse(OsStr::new(since), "SINCE")?,
         });
+    }
+    if declared.is_some_and(|count| count != waiting.len()) {
+        return Err("waiting rows incomplete".into());
     }
     Ok((
         ServiceWaitSnapshot {

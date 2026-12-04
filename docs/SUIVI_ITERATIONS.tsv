@@ -32,8 +32,8 @@ P01-02	Médical	validee	Définir un paquet Rust médical sans dépendance de dom
 P01-03	Médical	validee	Exécuter et vérifier numériquement le module cardiovasculaire de démonstration isolé.	PR #214 et #216 fusionnées ; CI 47228594066, commande arterial-reservoir et oracles analytiques d’équilibre, demi-vie et conservation sur les trois OS. Démonstration passive seulement.
 P01-04	Médical	validee	Exécuter et vérifier numériquement le module respiratoire de démonstration isolé.	PR #214 et #216 fusionnées ; CI 47228594066, commande passive-respiration et oracles analytiques d’équilibre, demi-vie et déplacement sur les trois OS. Démonstration passive seulement.
 P01-05	Médical	a_faire	Coupler volontairement les deux modules via un contrat typé ; rejeter une capacité absente sans la simuler.	-
-P01-06	Médical	a_faire	Initialiser le patient fictif et rejouer un état de référence avec les mêmes observations.	-
-P01-07	Médical	a_faire	Exécuter un scénario fictif borné ; produire des observations calculées, des événements explicables et un état reprenable.	-
+P01-06	Médical	validee	Initialiser le patient fictif et rejouer un état de référence avec les mêmes observations.	PR #218 et #220 fusionnées ; CI 47237417146 sur les trois OS. Sujet adulte fictif stable, observations identiques entre exécution continue, deux sauvegardes et reprises par processus indépendants.
+P01-07	Médical	validee	Exécuter un scénario fictif borné ; produire des observations calculées, des événements explicables et un état reprenable.	PR #218 et #220 fusionnées ; CI 47237417146 sur les trois OS. Trois pas bornés, événements d’équilibre puis transferts prescrits, observations calculées, fichier borné et reprise de l’état effectif.
 P01-08	Médical	a_faire	Qualifier les tests numériques, invariants, tolérances et erreurs du scénario de référence ; ne pas en déduire une validation clinique.	-
 P01-09	Médical	a_faire	Publier la documentation du SDK et un exemple embarqué sans serveur ni données externes obligatoires.	-
 P01-10	Médical	a_faire	Mesurer la charge CPU/RAM du module indépendant puis du scénario assemblé, avec cible et limites.	-

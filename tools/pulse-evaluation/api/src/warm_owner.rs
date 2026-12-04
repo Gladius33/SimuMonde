@@ -4,8 +4,8 @@ use std::time::{Duration, Instant};
 
 use crate::{
     Pulse440, SimulationError, SyntheticProfile,
+    reconstruction::{RecordedWarmSession, WarmPrefix},
     warm::{WarmObservation, WarmStep},
-    warm_session::WarmSession,
 };
 
 const IDLE_LIMIT: Duration = Duration::from_secs(30);
@@ -60,7 +60,7 @@ impl Lease {
 
 struct Active {
     lease: Lease,
-    native: WarmSession,
+    native: RecordedWarmSession,
     count: usize,
     clock: f64,
     last: Option<WarmObservation>,
@@ -134,11 +134,8 @@ impl WarmOwner {
             .generation
             .checked_add(1)
             .ok_or(OwnerError::Exhausted)?;
-        let native = match condition {
-            Some(condition) => configured.open_conditioned_warm_session(profile, condition),
-            None => configured.open_warm_session(profile),
-        }
-        .map_err(OwnerError::Native)?;
+        let native = RecordedWarmSession::open(configured, profile, condition)
+            .map_err(OwnerError::Native)?;
         let clock = native.starting_clock_seconds();
         let lease = Lease {
             cursor: WarmCursor {
@@ -158,6 +155,15 @@ impl WarmOwner {
         self.generation = generation;
         self.active = Some(active);
         Ok(status)
+    }
+
+    /// Return the verified prefix for this exact cursor without changing the
+    /// model or renewing the idle deadline.
+    pub fn replay_record(&mut self, cursor: WarmCursor) -> Result<WarmPrefix, OwnerError> {
+        self.expire();
+        let state = self.active.as_ref().ok_or(OwnerError::Empty)?;
+        state.lease.check(cursor)?;
+        Ok(state.native.prefix())
     }
 
     pub fn advance(

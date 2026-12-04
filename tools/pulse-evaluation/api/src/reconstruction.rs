@@ -121,6 +121,18 @@ impl RecordedWarmSession {
         Ok(Self { session, prefix })
     }
 
+    pub(crate) fn starting_clock_seconds(&self) -> f64 {
+        self.session.starting_clock_seconds()
+    }
+
+    pub(crate) fn native_revision(&self) -> &str {
+        self.session.native_revision()
+    }
+
+    pub(crate) fn initial_observation(&self) -> Option<WarmInitialObservation> {
+        self.session.initial_observation()
+    }
+
     pub fn advance(
         &mut self,
         step: crate::warm::WarmStep,

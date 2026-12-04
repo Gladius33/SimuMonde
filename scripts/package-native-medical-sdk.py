@@ -54,6 +54,7 @@ SOURCE_FILES = (
     "fixture_state.rs",
     "lib.rs",
     "loop_exchange_assembly.rs",
+    "loop_exchange_checkpoint.rs",
     "main.rs",
     "model_capabilities.rs",
     "named_exchange_fixture.rs",

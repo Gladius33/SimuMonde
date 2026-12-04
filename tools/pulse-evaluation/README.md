@@ -520,3 +520,25 @@ With the same native Linux build configuration used above, run
 `python3 verify-http-observations.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` to check the selected signal order, units and clocks and the
 byte-identical observations through file and loopback request interfaces.
+
+### Private GNU/Linux x86-64 API candidate
+
+The standalone fictional API adapter can be packaged separately from native
+providers. Run `scripts/package-p01-api-runtime.py` with the exact source
+revision, trusted installed `cargo` and `rustc` executables, and an existing
+output directory. Builds are offline and the archive records the GNU libc
+symbol floor observed at link time. Rebuild on the same host and toolchain to
+check archive reproducibility. No vendor binaries, resources or records are
+embedded; the archive is not a signed release.
+
+For an offline recipient, keep the trusted helper scripts
+`install-p01-api-runtime.py`, `verify-p01-api-runtime.py`,
+`package-p01-api-runtime.py` and `install-p01-runtime.py` together. Python is
+the only tool needed to verify, install and test the already built adapter.
+Provide `--expect-sha256` and `--expect-revision` obtained through a trusted
+channel; do not treat an adjacent sidecar file as authority. Use a new
+`--install-dir` under a directory you control. The `install` operation never
+runs the executable. The separate `smoke` operation checks the installed
+bytes again and tests the local API in a disposable directory with no native
+provider configured. It does not show that the optional providers are
+installed or that the runtime is medically qualified.

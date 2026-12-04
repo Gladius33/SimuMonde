@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -42,6 +42,71 @@ fn main() -> ExitCode {
                 Ok(view) => emit(&view.to_string()),
                 Err(error) => {
                     eprintln!("unable to execute synthetic causal trigger: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
+        Some("authored-trigger-run" | "authored-trigger-save" | "authored-trigger-resume") => {
+            use simumonde_medical::authored_trigger_restart;
+            let name = command
+                .as_deref()
+                .and_then(std::ffi::OsStr::to_str)
+                .unwrap_or_default();
+            let Some(threshold) = args
+                .next()
+                .as_deref()
+                .and_then(std::ffi::OsStr::to_str)
+                .and_then(|value| {
+                    let parsed = value.parse::<f64>().ok()?;
+                    (parsed.is_finite() && parsed > 0.0).then_some(parsed)
+                })
+            else {
+                return usage_error();
+            };
+            let completed = if name == "authored-trigger-save" {
+                let Some(count) = args
+                    .next()
+                    .as_deref()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .and_then(|value| {
+                        let count = value.parse::<usize>().ok()?;
+                        (count.to_string() == value && (1..128).contains(&count)).then_some(count)
+                    })
+                else {
+                    return usage_error();
+                };
+                Some(count)
+            } else {
+                None
+            };
+            let path = if name == "authored-trigger-run" {
+                None
+            } else {
+                let Some(path) = args.next().filter(|value| !value.is_empty()) else {
+                    return usage_error();
+                };
+                Some(path)
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let source = match read_authored_program() {
+                Ok(value) => value,
+                Err(code) => return code,
+            };
+            let result = match (path.as_deref(), completed) {
+                (Some(path), Some(count)) => {
+                    authored_trigger_restart::save(Path::new(path), &source, threshold, count)
+                }
+                (Some(path), None) => {
+                    authored_trigger_restart::resume(Path::new(path), &source, threshold)
+                }
+                (None, _) => authored_trigger_restart::run(&source, threshold),
+            };
+            return match result {
+                Ok(view) => emit(&view.to_string()),
+                Err(error) => {
+                    eprintln!("unable to execute or resume synthetic trigger program: {error:?}");
                     ExitCode::FAILURE
                 }
             };

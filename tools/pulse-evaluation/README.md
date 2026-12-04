@@ -389,3 +389,7 @@ DOSSIER_LOCAL REQUETE.tsv TEMOIN.tsv` refait le calcul depuis
 le profil d’origine. Il ne rend la suite qu’après accord bit à bit
 du préfixe et refuse tout changement de paramètre ou de calendrier.
 Il ne s’agit pas de restauration d’un état sauvegardé.
+
+`verify-conditioned-witness.py PULSE_PROBE PULSE_DATA RUST_PROBE`
+contrôle le recalcul d’un scénario fictif, le refus d’une condition
+initiale modifiée et le refus d’un bit d’observation altéré.

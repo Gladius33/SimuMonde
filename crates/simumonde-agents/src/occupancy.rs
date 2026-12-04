@@ -99,6 +99,20 @@ pub struct AdmissionDiagnostic {
     pub available: u32,
 }
 
+/// First governing reason on one crossed admission gate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryBlockReason {
+    Closed,
+    AtCapacity,
+    BehindQueue,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EntryBlock {
+    pub place: usize,
+    pub reason: EntryBlockReason,
+}
+
 pub struct Occupancy {
     buildings: Vec<Building>,
     // Sorted so overlapping building crossings keep their original evaluation order.
@@ -110,6 +124,21 @@ fn valid_points(a: [f64; 2], b: [f64; 2]) -> bool {
     a.into_iter().chain(b).all(f64::is_finite)
         && (b[0] - a[0]).is_finite()
         && (b[1] - a[1]).is_finite()
+}
+
+fn entry_blocker(b: &Building, id: u32, from: [f64; 2], to: [f64; 2]) -> Option<EntryBlockReason> {
+    use EntryBlockReason::{AtCapacity, BehindQueue, Closed};
+    if b.rectangle.contains(from) || !b.rectangle.intersects(from, to) {
+        None
+    } else if b.limit == 0 {
+        Some(Closed)
+    } else if b.count >= b.limit {
+        Some(AtCapacity)
+    } else if b.queue.first_id().is_some_and(|head| head != id) {
+        Some(BehindQueue)
+    } else {
+        None
+    }
 }
 
 impl Occupancy {
@@ -314,10 +343,7 @@ impl Occupancy {
         let mut allowed = true;
         for &j in &self.admission_gates {
             let b = &mut self.buildings[j];
-            if b.rectangle.contains(from) || !b.rectangle.intersects(from, to) {
-                continue;
-            }
-            if b.count >= b.limit || b.queue.first_id().is_some_and(|head| head != id) {
+            if entry_blocker(b, id, from, to).is_some() {
                 allowed = false;
                 if b.limit > 0 {
                     b.queue.request(id, now).map_err(OccupancyError::Queue)?;
@@ -326,6 +352,28 @@ impl Occupancy {
             }
         }
         Ok(allowed)
+    }
+
+    /// Read the same geometric, capacity and FIFO gates as `admit`, in
+    /// configured order. No request is inserted, renewed, pruned or consumed.
+    /// The ID uses the same slot convention as the existing admission queue.
+    pub fn preview_entry(
+        &self,
+        id: u32,
+        from: [f64; 2],
+        to: [f64; 2],
+    ) -> Result<Vec<EntryBlock>, OccupancyError> {
+        if !valid_points(from, to) {
+            return Err(OccupancyError::Geometry);
+        }
+        Ok(self
+            .admission_gates
+            .iter()
+            .filter_map(|&place| {
+                entry_blocker(&self.buildings[place], id, from, to)
+                    .map(|reason| EntryBlock { place, reason })
+            })
+            .collect())
     }
 
     /// Remove only requests for buildings actually crossed.
@@ -670,6 +718,51 @@ impl Occupancy {
 #[cfg(test)]
 mod occupancy_checkpoint_tests {
     use super::*;
+
+    #[test]
+    fn entry_preview_matches_authority_without_changing_slots_or_fifo() {
+        let building = Rectangle {
+            x: 10.0,
+            y: 10.0,
+            width: 10.0,
+            height: 10.0,
+        };
+        let mut occupied = Occupancy::new(&[(building, 1)]).unwrap();
+        let outside = [0.0, 15.0];
+        let inside = [15.0, 15.0];
+        occupied.moved(outside, inside).unwrap();
+        let check = |o: &Occupancy, id, start, end| o.preview_entry(id, start, end).unwrap();
+        assert_eq!(
+            check(&occupied, 2, outside, inside),
+            [EntryBlock {
+                place: 0,
+                reason: EntryBlockReason::AtCapacity
+            }]
+        );
+        assert!(check(&occupied, 2, inside, outside).is_empty());
+        assert!(occupied.queue(0).unwrap().is_empty());
+        assert!(!occupied.admit(2, outside, inside, 10.0).unwrap());
+        occupied.moved(inside, outside).unwrap();
+        assert!(check(&occupied, 2, outside, inside).is_empty());
+        assert_eq!(
+            check(&occupied, 3, outside, inside),
+            [EntryBlock {
+                place: 0,
+                reason: EntryBlockReason::BehindQueue
+            }]
+        );
+        assert_eq!(occupied.queue(0).unwrap().first_id(), Some(2));
+        assert_eq!(occupied.queue(0).unwrap().len(), 1);
+        occupied.set_limit(0, 0).unwrap();
+        assert_eq!(
+            check(&occupied, 3, outside, inside),
+            [EntryBlock {
+                place: 0,
+                reason: EntryBlockReason::Closed
+            }]
+        );
+        assert!(occupied.preview_entry(3, [f64::NAN, 0.0], inside).is_err());
+    }
 
     #[test]
     fn restores_limits_order_reverse_index_and_derived_counts() {

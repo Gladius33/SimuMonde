@@ -2,12 +2,25 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture>\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture>\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("reciprocal-wall-benchmark") => {
+            let Some(reference) = args.next().filter(|value| !value.is_empty()) else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let source = match read_authored_program() {
+                Ok(value) => value,
+                Err(code) => return code,
+            };
+            return emit_reciprocal_benchmark(&source, Path::new(&reference));
+        }
         Some("reciprocal-wall-save" | "reciprocal-wall-resume") => {
             let save = command.as_deref().and_then(std::ffi::OsStr::to_str)
                 == Some("reciprocal-wall-save");
@@ -820,21 +833,9 @@ fn emit_authored_reciprocal(source: &[u8], mode: ReciprocalOperation<'_>) -> Exi
         authored_reciprocal_program::AuthoredReciprocalProgram,
         authored_reciprocal_restart::{resume_authored_reciprocal, save_authored_reciprocal},
         authored_reciprocal_runner::run_authored_reciprocal,
-        chest_wall_mechanics::ChestWallMechanics,
-        chest_wall_reciprocal_pair::ChestWallReciprocalPair,
-        closed_compliant_pair::ClosedCompliantPair,
     };
-    use std::{f64::consts::LN_2, fmt::Write as _};
-    // These are the fixed fictional engineering parameters of this command,
-    // none of which are real patient information or clinical settings.
-    let setup = || -> Result<_, String> {
-        let air = ChestWallMechanics::new([1.0; 2], [1.0; 2], 2.0, [0.0; 2])
-            .map_err(|error| format!("{error:?}"))?;
-        let liquid = ClosedCompliantPair::new(100.0, 100.0, 1.0, 1.0, LN_2 / 2.0)
-            .map_err(|error| format!("{error:?}"))?;
-        ChestWallReciprocalPair::new(air, liquid, 100.0).map_err(|error| format!("{error:?}"))
-    };
-    let mut system = match setup() {
+    use std::fmt::Write as _;
+    let mut system = match new_cli_reciprocal_model() {
         Ok(value) => value,
         Err(error) => {
             eprintln!("unable to initialize fictional reciprocal wall: {error}");
@@ -892,6 +893,81 @@ fn emit_authored_reciprocal(source: &[u8], mode: ReciprocalOperation<'_>) -> Exi
         .expect("writing to a String is infallible");
     }
     emit(&record)
+}
+
+fn new_cli_reciprocal_model()
+-> Result<simumonde_medical::chest_wall_reciprocal_pair::ChestWallReciprocalPair, String> {
+    use simumonde_medical::{
+        chest_wall_mechanics::ChestWallMechanics,
+        chest_wall_reciprocal_pair::ChestWallReciprocalPair,
+        closed_compliant_pair::ClosedCompliantPair,
+    };
+    use std::f64::consts::LN_2;
+    // Fixed fictional engineering parameters, not a medical configuration.
+    let air = ChestWallMechanics::new([1.0; 2], [1.0; 2], 2.0, [0.0; 2])
+        .map_err(|error| format!("{error:?}"))?;
+    let liquid = ClosedCompliantPair::new(100.0, 100.0, 1.0, 1.0, LN_2 / 2.0)
+        .map_err(|error| format!("{error:?}"))?;
+    ChestWallReciprocalPair::new(air, liquid, 100.0).map_err(|error| format!("{error:?}"))
+}
+
+fn emit_reciprocal_benchmark(source: &[u8], reference_path: &Path) -> ExitCode {
+    use simumonde_medical::{
+        authored_program::MAX_AUTHORED_PROGRAM_BYTES,
+        authored_reciprocal_program::AuthoredReciprocalProgram,
+        authored_reciprocal_runner::run_authored_reciprocal,
+        reciprocal_benchmark_compare::compare_reciprocal_benchmark,
+        reciprocal_benchmark_reference::ReciprocalBenchmarkReference,
+    };
+    use std::fs::{File, symlink_metadata};
+    let compare = || -> Result<_, String> {
+        if !symlink_metadata(reference_path)
+            .map_err(|e| e.to_string())?
+            .file_type()
+            .is_file()
+        {
+            return Err("reference must be a regular file".into());
+        }
+        let file = File::open(reference_path).map_err(|e| e.to_string())?;
+        if !file.metadata().map_err(|e| e.to_string())?.is_file() {
+            return Err("reference must be a regular file".into());
+        }
+        let mut bytes = Vec::new();
+        file.take(MAX_AUTHORED_PROGRAM_BYTES as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|e| e.to_string())?;
+        let reference =
+            ReciprocalBenchmarkReference::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let program = AuthoredReciprocalProgram::parse(source).map_err(|e| format!("{e:?}"))?;
+        let trace = run_authored_reciprocal(&mut new_cli_reciprocal_model()?, &program)
+            .map_err(|e| format!("{e:?}"))?;
+        compare_reciprocal_benchmark(&trace, &reference).map_err(|e| format!("{e:?}"))
+    };
+    let report = match compare() {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to compare fictional reciprocal benchmark: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let matched = report.first_mismatch_ms.is_none();
+    let code = emit(&format!(
+        concat!(
+            "schema=1\nmodel=reciprocal-wall-benchmark\n",
+            "intended_use=fictional-simulation\nclinical_use=unsupported\n",
+            "matched={}\nrows_compared={}\nmax_air_error_l={}\nmax_liquid_a_error_ml={}\n",
+            "max_held_a_error_pa={}\nfirst_mismatch_ms={}\n"
+        ),
+        matched,
+        report.rows_compared,
+        report.max_air_error_l,
+        report.max_liquid_a_error_ml,
+        report.max_held_a_error_pa,
+        report
+            .first_mismatch_ms
+            .map_or_else(|| String::from("none"), |time| time.to_string())
+    ));
+    if matched { code } else { ExitCode::FAILURE }
 }
 
 fn usage_error() -> ExitCode {

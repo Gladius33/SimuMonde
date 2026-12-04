@@ -518,6 +518,26 @@ jobs:
                   no_clobber = operate(("reciprocal-wall-save",str(split)))
                   assert no_clobber.returncode != 0 and not no_clobber.stdout
                   assert saved.read_bytes() == original
+              assert "reciprocal-wall-benchmark" in capabilities["features"].split(",")
+              reference = pathlib.Path(temp,"independent reciprocal reference.tsv")
+              def compare_reference(last, end=2000):
+                  reference.write_text(
+                      "p01-reciprocal-benchmark-v1\ntolerances\t1e-10\t1e-10\t1e-10\n"
+                      "end_ms\tair_region_0_l\tair_region_1_l\tliquid_a_ml\theld_a_pa\n"
+                      f"1000\t{1/3}\t{1/3}\t100\t0\n"
+                      f"{end}\t{last}\t{4/9}\t{100-98.0665/12}\t{98.0665/3}\n",
+                      encoding="ascii",
+                  )
+                  return subprocess.run((executable,"reciprocal-wall-benchmark",reference), input=header,
+                                        text=True,capture_output=True,timeout=60,env=recipient_env)
+              yes, no, misaligned = compare_reference(4/9), compare_reference(4/9+0.125), compare_reference(4/9,1999)
+              assert yes.returncode == 0 and not yes.stderr
+              assert no.returncode != 0 and not no.stderr
+              assert misaligned.returncode != 0 and not misaligned.stdout and "Frontier" in misaligned.stderr
+              reports_benchmark = [dict(line.split("=",1) for line in result.stdout.splitlines()) for result in (yes,no)]
+              assert [r["matched"] for r in reports_benchmark] == ["true","false"]
+              assert [r["first_mismatch_ms"] for r in reports_benchmark] == ["none","2000"]
+              assert all(r["rows_compared"] == "2" and r["clinical_use"] == "unsupported" for r in reports_benchmark)
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -544,6 +564,7 @@ jobs:
                   "chest_wall_reciprocal_fixture": reciprocal[6:],
                   "authored_reciprocal_rows": reciprocal_program[5:],
                   "authored_reciprocal_restart_splits": [1,2],
+                  "authored_reciprocal_benchmark": reports_benchmark,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

@@ -669,3 +669,68 @@ fn an_authored_reciprocal_file_replays_exactly_and_is_bound_to_its_original_byte
     assert!(!file.exists());
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn the_benchmark_reports_an_out_of_tolerance_boundary_instead_of_skipping_it() {
+    use std::{fs, io::Write, process::Stdio};
+    let root = std::env::temp_dir().join(format!(
+        "simumonde-reciprocal-benchmark-{}",
+        std::process::id()
+    ));
+    fs::create_dir(&root).unwrap();
+    let reference = root.join("independent reference.tsv");
+    let source = concat!(
+        "p01-reciprocal-program-v1\n",
+        "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n",
+        "1000\t1\t0\t0\t0\n1000\t1\t0\t0\t0\n",
+    );
+    let run = |last_air: f64, last_ms: u64| {
+        fs::write(
+            &reference,
+            format!(
+                concat!(
+                    "p01-reciprocal-benchmark-v1\ntolerances\t1e-10\t1e-10\t1e-10\n",
+                    "end_ms\tair_region_0_l\tair_region_1_l\tliquid_a_ml\theld_a_pa\n",
+                    "1000\t{}\t{}\t100\t0\n{}\t{}\t{}\t{}\t{}\n"
+                ),
+                1.0 / 3.0,
+                1.0 / 3.0,
+                last_ms,
+                last_air,
+                4.0 / 9.0,
+                100.0 - 98.0665 / 12.0,
+                98.0665 / 3.0
+            ),
+        )
+        .unwrap();
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("reciprocal-wall-benchmark")
+            .arg(&reference)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(source.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let p = run(4.0 / 9.0, 2000);
+    assert!(p.status.success(), "{}", String::from_utf8_lossy(&p.stderr));
+    let out = String::from_utf8(p.stdout).unwrap();
+    assert!(out.contains("matched=true\nrows_compared=2\n"));
+    assert!(out.contains("first_mismatch_ms=none\n"));
+    let p = run(4.0 / 9.0 + 0.125, 2000);
+    assert!(!p.status.success());
+    let out = String::from_utf8(p.stdout).unwrap();
+    assert!(out.contains("matched=false\nrows_compared=2\n"));
+    assert!(out.contains("first_mismatch_ms=2000\n"));
+    let p = run(4.0 / 9.0, 1999);
+    assert!(!p.status.success() && p.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&p.stderr).contains("Frontier"));
+    fs::remove_dir_all(&root).unwrap();
+}

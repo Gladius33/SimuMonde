@@ -108,3 +108,17 @@ liquide, cette même pression s’ajoute à la pression produite par le stock
 de la chambre et modifie physiquement ses débits. Ce n’est ni une mesure
 de pression pleurale ni une simulation circulatoire complète. La pression
 est une entrée du scénario, pas une estimation ni une valeur clinique.
+
+Pour le parcours fixe des quatre paliers, le binaire installé peut écrire
+un point de reprise, puis poursuivre dans un nouveau processus :
+
+```text
+simumonde-medical synthetic-joint-budget
+simumonde-medical synthetic-joint-budget-save 2 point.bin
+simumonde-medical synthetic-joint-budget-resume point.bin
+```
+
+Le numéro de coupure accepté est 1, 2 ou 3. La première commande affiche
+quatre lignes de résultats ; les deux suivantes donnent le préfixe et
+le suffixe, chacun avec son en-tête. Le préfixe est vérifié sur l’état
+binaire attendu du scénario fixe. La reprise n’écrit pas dans le fichier.

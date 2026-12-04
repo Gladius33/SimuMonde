@@ -119,3 +119,57 @@ fn the_same_external_pressure_changes_both_mechanical_boundaries() {
         }
     }
 }
+
+#[test]
+fn separate_processes_reproduce_the_same_trace_from_each_interior_boundary() {
+    use std::{fs, path::Path};
+    let root = std::env::temp_dir().join(format!(
+        "simumonde-joint-operator-replay-{}",
+        std::process::id()
+    ));
+    fs::create_dir(&root).unwrap();
+    let run = |args: &[&str], path: Option<&Path>| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"));
+        cmd.args(args);
+        if let Some(path) = path {
+            cmd.arg(path);
+        }
+        cmd.output().unwrap()
+    };
+    let full = run(&["synthetic-joint-budget"], None);
+    assert!(full.status.success());
+    let full = String::from_utf8(full.stdout).unwrap();
+    let rows = |bytes: Vec<u8>| String::from_utf8(bytes).unwrap();
+    for split in ["1", "2", "3"] {
+        let path = root.join(format!("state {split}.bin"));
+        let pre = run(&["synthetic-joint-budget-save", split], Some(&path));
+        assert!(
+            pre.status.success(),
+            "{}",
+            String::from_utf8_lossy(&pre.stderr)
+        );
+        let before = fs::read(&path).unwrap();
+        let post = run(&["synthetic-joint-budget-resume"], Some(&path));
+        assert!(
+            post.status.success(),
+            "{}",
+            String::from_utf8_lossy(&post.stderr)
+        );
+        let pre = rows(pre.stdout);
+        let post = rows(post.stdout);
+        assert!(full.starts_with(&pre));
+        let exact_suffix = post.split_inclusive('\n').skip(5).collect::<String>();
+        assert_eq!(format!("{pre}{exact_suffix}"), full);
+        let refused = run(&["synthetic-joint-budget-save", split], Some(&path));
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+        assert_eq!(fs::read(&path).unwrap(), before);
+        let mut wrong = before;
+        wrong[88..96].copy_from_slice(&0.0_f64.to_le_bytes());
+        fs::write(&path, &wrong).unwrap();
+        let refused = run(&["synthetic-joint-budget-resume"], Some(&path));
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&refused.stderr).contains("PrefixMismatch"));
+        assert_eq!(fs::read(&path).unwrap(), wrong);
+    }
+    fs::remove_dir_all(&root).unwrap();
+}

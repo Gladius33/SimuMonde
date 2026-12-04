@@ -4,7 +4,7 @@
 //! may reduce a synthetic imposed inflow by a bounded amount. The paired
 //! branches do not infer intrathoracic pressure or any clinical quantity.
 
-use std::{f64::consts::LN_2, fmt};
+use std::{f64::consts::LN_2, fmt, path::Path};
 
 use crate::{
     arterial_rcr::{ArterialRcr, ArterialRcrError},
@@ -18,6 +18,7 @@ use crate::{
     synthetic_cardiorespiratory::{
         SyntheticCardiorespiratory, SyntheticCardiorespiratoryError, SyntheticCardiorespiratoryStep,
     },
+    synthetic_joint_checkpoint::JointCheckpointFileError,
     synthetic_joint_ledger::{JointLedgerError, audit_step},
     synthetic_joint_program::{HeldJointPhase, JointProgramError, run_joint_program},
     units::StepMs,
@@ -33,6 +34,9 @@ pub enum PairedCardiorespiratoryError {
     Joint(SyntheticCardiorespiratoryError),
     Program(JointProgramError),
     Ledger(JointLedgerError),
+    Checkpoint(JointCheckpointFileError),
+    InvalidSplit,
+    PrefixMismatch,
 }
 
 impl From<ReservoirError> for PairedCardiorespiratoryError {
@@ -130,10 +134,8 @@ impl fmt::Display for PairedCardiorespiratoryFixture {
     }
 }
 
-/// Audit every boundary of a deliberately fictitious four-phase program.
-pub fn run_joint_budget_fixture() -> Result<String, PairedCardiorespiratoryError> {
-    use std::fmt::Write as _;
-    let (mut model, mut state) = initial_models()?;
+fn joint_budget_inputs()
+-> Result<([HeldJointPhase; 4], SyntheticCouplingLaw), PairedCardiorespiratoryError> {
     let law = SyntheticCouplingLaw::new(1.0, FlowMlPerS::new(2.0)?)
         .map_err(PairedCardiorespiratoryError::Law)?;
     let phase = |duration, pressure, flow| -> Result<_, PairedCardiorespiratoryError> {
@@ -150,7 +152,68 @@ pub fn run_joint_budget_fixture() -> Result<String, PairedCardiorespiratoryError
         phase(2000, 0.0, 4.0 * LN_2)?,
         phase(1000, 2.0, 0.0)?,
     ];
-    let frames = run_joint_program(&mut model, &phases, law)
+    Ok((phases, law))
+}
+
+/// Audit every boundary of a deliberately fictitious four-phase program.
+pub fn run_joint_budget_fixture() -> Result<String, PairedCardiorespiratoryError> {
+    let (mut model, _) = initial_models()?;
+    let (phases, law) = joint_budget_inputs()?;
+    render_joint_budget(&mut model, &phases, law)
+}
+
+/// Save an interior frontier of the fixed fixture. The file is published
+/// only after the entire displayed prefix and its balances are accepted.
+pub fn save_joint_budget_fixture(
+    completed: usize,
+    path: &Path,
+) -> Result<String, PairedCardiorespiratoryError> {
+    let (mut model, _) = initial_models()?;
+    let (phases, law) = joint_budget_inputs()?;
+    if !(1..phases.len()).contains(&completed) {
+        return Err(PairedCardiorespiratoryError::InvalidSplit);
+    }
+    let report = render_joint_budget(&mut model, &phases[..completed], law)?;
+    model
+        .save_new_checkpoint(path)
+        .map_err(PairedCardiorespiratoryError::Checkpoint)?;
+    Ok(report)
+}
+
+/// Restore only verified prefixes of this built-in fixture. Generic SDK
+/// opens still accept other valid model states but make no provenance claim.
+pub fn resume_joint_budget_fixture(path: &Path) -> Result<String, PairedCardiorespiratoryError> {
+    use PairedCardiorespiratoryError as Error;
+    let mut loaded =
+        SyntheticCardiorespiratory::load_checkpoint(path).map_err(Error::Checkpoint)?;
+    let (mut expected, _) = initial_models()?;
+    let (phases, law) = joint_budget_inputs()?;
+    let mut elapsed = 0;
+    let split = phases
+        .iter()
+        .take(phases.len() - 1)
+        .position(|phase| {
+            elapsed += phase.duration.as_millis();
+            elapsed == loaded.elapsed_ms()
+        })
+        .map(|i| i + 1)
+        .ok_or(Error::InvalidSplit)?;
+    run_joint_program(&mut expected, &phases[..split], law).map_err(Error::Program)?;
+    if expected.encode_checkpoint() != loaded.encode_checkpoint() {
+        return Err(Error::PrefixMismatch);
+    }
+    render_joint_budget(&mut loaded, &phases[split..], law)
+}
+
+fn render_joint_budget(
+    model: &mut SyntheticCardiorespiratory,
+    phases: &[HeldJointPhase],
+    law: SyntheticCouplingLaw,
+) -> Result<String, PairedCardiorespiratoryError> {
+    use std::fmt::Write as _;
+    let mut staged = *model;
+    let mut state = model.checkpoint_parts().1.reservoir_state();
+    let frames = run_joint_program(&mut staged, phases, law)
         .map_err(PairedCardiorespiratoryError::Program)?;
     let mut report = String::from(concat!(
         "schema=1\nmodel=synthetic-joint-budget\n",
@@ -177,5 +240,56 @@ pub fn run_joint_budget_fixture() -> Result<String, PairedCardiorespiratoryError
         )
         .expect("writing to a String is infallible");
     }
+    *model = staged;
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, path::PathBuf};
+
+    struct Temp(PathBuf);
+    impl Drop for Temp {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn fixed_prefix_matches_all_three_exact_continuations() {
+        let path = Temp(std::env::temp_dir().join(format!(
+            "simumonde-joint-fixture-library-{}",
+            std::process::id()
+        )));
+        fs::create_dir(&path.0).unwrap();
+        let full = run_joint_budget_fixture().unwrap();
+        let expected = full.lines().skip(5).collect::<Vec<_>>();
+        let mut tampered = None;
+        for split in 1..=3 {
+            let file = path.0.join(format!("{split}.bin"));
+            let pre = save_joint_budget_fixture(split, &file).unwrap();
+            let post = resume_joint_budget_fixture(&file).unwrap();
+            let combined = pre
+                .lines()
+                .skip(5)
+                .chain(post.lines().skip(5))
+                .collect::<Vec<_>>();
+            assert_eq!(combined, expected);
+            if split == 2 {
+                let mut unexpected = fs::read(&file).unwrap();
+                // Change only a real, well-formed reservoir volume at the
+                // correct elapsed frontier. It is not the commanded prefix.
+                unexpected[88..96].copy_from_slice(&3.125_f64.to_le_bytes());
+                assert!(SyntheticCardiorespiratory::decode_checkpoint(&unexpected).is_ok());
+                tampered = Some(unexpected);
+            }
+        }
+        let forged = path.0.join("other-same-time.bin");
+        fs::write(&forged, tampered.unwrap()).unwrap();
+        assert!(matches!(
+            resume_joint_budget_fixture(&forged),
+            Err(PairedCardiorespiratoryError::PrefixMismatch)
+        ));
+    }
 }

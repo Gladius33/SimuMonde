@@ -333,6 +333,20 @@ jobs:
                                        (discharged, volume - (v - old_storage)), (residual, 0), (storage, v)):
                       assert abs(actual - want) <= 1e-12
                   old_storage = v
+              assert "synthetic-joint-budget-restart" in capabilities["features"].split(",")
+              for split in (1, 2, 3):
+                  saved = pathlib.Path(temp, f"joint checkpoint {split}.bin")
+                  prefix = without_tools(executable, "synthetic-joint-budget-save", str(split), saved).splitlines()
+                  before = saved.read_bytes()
+                  suffix = without_tools(executable, "synthetic-joint-budget-resume", saved).splitlines()
+                  assert len(before) == 104 and before[:8] == b"SMJCPV01"
+                  assert prefix[:5] == budget[:5] == suffix[:5]
+                  assert len(prefix) == 5 + split and len(suffix) == 9 - split
+                  assert budget[5:] == prefix[5:] + suffix[5:]
+                  assert saved.read_bytes() == before
+                  refused = subprocess.run((executable, "synthetic-joint-budget-save", str(split), saved),
+                                           capture_output=True, timeout=60, env=recipient_env)
+                  assert refused.returncode != 0 and not refused.stdout and saved.read_bytes() == before
               assert "shared-pressure-fixture" in capabilities["features"].split(",")
               pressure = without_tools(executable, "shared-pressure-fixture").splitlines()
               assert len(pressure) == 7 and pressure[1:4] == [
@@ -361,6 +375,7 @@ jobs:
                   "parallel_respiration": breathing[4:],
                   "synthetic_cardiorespiratory": joint,
                   "synthetic_joint_budget": budget[5:],
+                  "synthetic_joint_budget_restart_splits": [1, 2, 3],
                   "shared_pressure_fixture": pressure[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))

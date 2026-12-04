@@ -30,10 +30,21 @@ pub fn run_authored_reciprocal(
     model: &mut ChestWallReciprocalPair,
     program: &AuthoredReciprocalProgram,
 ) -> Result<Vec<AuthoredReciprocalFrame>, AuthoredReciprocalRunError> {
+    run_authored_reciprocal_chunk(model, program, 0..program.steps().len())
+}
+
+pub(crate) fn run_authored_reciprocal_chunk(
+    model: &mut ChestWallReciprocalPair,
+    program: &AuthoredReciprocalProgram,
+    range: std::ops::Range<usize>,
+) -> Result<Vec<AuthoredReciprocalFrame>, AuthoredReciprocalRunError> {
     use AuthoredReciprocalRunError as Error;
     let mut staged = *model;
-    let mut frames = Vec::with_capacity(program.steps().len());
-    for (index, phase) in program.steps().iter().cloned().enumerate() {
+    let Some(phases) = program.steps().get(range.clone()) else {
+        return Err(Error::Frontier { index: range.start });
+    };
+    let mut frames = Vec::with_capacity(phases.len());
+    for (index, phase) in range.zip(phases.iter().cloned()) {
         let start_ms = staged.elapsed_ms();
         let end_ms = start_ms
             .checked_add(phase.duration.as_millis())

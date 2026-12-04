@@ -593,3 +593,79 @@ fn the_authored_reciprocal_operator_preserves_causal_loads_and_atomic_rejection(
     assert!(!rejected.status.success() && rejected.stdout.is_empty());
     assert!(String::from_utf8_lossy(&rejected.stderr).contains("EquilibriumOutsideStorage"));
 }
+
+#[test]
+fn an_authored_reciprocal_file_replays_exactly_and_is_bound_to_its_original_bytes() {
+    use std::{fs, io::Write, path::Path, process::Stdio};
+    let root = std::env::temp_dir().join(format!(
+        "simumonde-authored-reciprocal-{}",
+        std::process::id()
+    ));
+    fs::create_dir(&root).unwrap();
+    let file = root.join("point one.bin");
+    let source = concat!(
+        "p01-reciprocal-program-v1\n",
+        "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n",
+        "1000\t1\t0\t0\t0\n1000\t1\t0\t0\t0\n500\t1\t0\t0\t2\n",
+    );
+    let run = |args: &[&str], path: Option<&Path>, input: &str| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"));
+        command.args(args);
+        if let Some(path) = path {
+            command.arg(path);
+        }
+        let mut child = command
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let full = run(&["reciprocal-wall-run"], None, source);
+    assert!(full.status.success());
+    let full = String::from_utf8(full.stdout).unwrap();
+    for split in ["1", "2"] {
+        let file = root.join(format!("held {split}.bin"));
+        let prefix = run(&["reciprocal-wall-save", split], Some(&file), source);
+        assert!(
+            prefix.status.success(),
+            "{}",
+            String::from_utf8_lossy(&prefix.stderr)
+        );
+        let before = fs::read(&file).unwrap();
+        assert_eq!(&before[..8], b"SMARPV01");
+        let suffix = run(&["reciprocal-wall-resume"], Some(&file), source);
+        assert!(
+            suffix.status.success(),
+            "{}",
+            String::from_utf8_lossy(&suffix.stderr)
+        );
+        let pre = String::from_utf8(prefix.stdout).unwrap();
+        let post = String::from_utf8(suffix.stdout).unwrap();
+        let rows = post.split_inclusive('\n').skip(5).collect::<String>();
+        assert_eq!(format!("{pre}{rows}"), full);
+        let same_text_crlf = source.replace('\n', "\r\n");
+        assert!(
+            run(&["reciprocal-wall-run"], None, &same_text_crlf)
+                .status
+                .success()
+        );
+        let rejected = run(&["reciprocal-wall-resume"], Some(&file), &same_text_crlf);
+        assert!(!rejected.status.success() && rejected.stdout.is_empty());
+        let not_overwritten = run(&["reciprocal-wall-save", split], Some(&file), source);
+        assert!(!not_overwritten.status.success() && not_overwritten.stdout.is_empty());
+        assert_eq!(fs::read(&file).unwrap(), before);
+    }
+    let invalid = source.replace("500\t1\t0\t0\t2", "500\t1\t0\t1000\t0");
+    let rejected = run(&["reciprocal-wall-save", "1"], Some(&file), &invalid);
+    assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    assert!(!file.exists());
+    fs::remove_dir_all(&root).unwrap();
+}

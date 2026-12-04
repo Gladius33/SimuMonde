@@ -6,7 +6,7 @@ use simumonde_agents::{
             MAX_VENUE_RESIDENTS,
             map::{
                 AdmissionMap, MAX_ADMISSION_PLACES, MapSnapshot, PlaceSnapshot,
-                clocked::ClockedAdmissionMap,
+                clocked::{ClockedAdmissionMap, ClockedAdmissionStatus},
             },
         },
     },
@@ -19,7 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -84,13 +84,39 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             let map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
             return describe_clocked(&mut output, &map);
         }
-        [operation, file, key, revision, elapsed, mode] if operation == "clock-advance" => {
+        [operation, file, key, revision, elapsed, mode]
+            if operation == "clock-advance" || operation == "clock-preview" =>
+        {
             let paused = match mode.to_str() {
                 Some("paused") => true,
                 Some("running") => false,
                 _ => return Err("select running or paused".into()),
             };
             let mut map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
+            if operation == "clock-preview" {
+                let plan = map
+                    .preview(
+                        key.to_str().ok_or("invalid key")?,
+                        os_value(revision)?,
+                        os_value(elapsed)?,
+                        paused,
+                    )
+                    .map_err(debug)?;
+                writeln!(
+                    output,
+                    "preview\t{}\t{}\t{}\t{}",
+                    if plan.would_publish {
+                        "fresh"
+                    } else {
+                        "retained"
+                    },
+                    plan.receipt.revision,
+                    plan.receipt.clock_ticks,
+                    plan.receipt.batch,
+                )
+                .map_err(debug)?;
+                return describe_clock_status(&mut output, &plan.status);
+            }
             let receipt = map
                 .submit(
                     key.to_str().ok_or("invalid key")?,
@@ -334,7 +360,13 @@ fn describe(out: &mut impl Write, map: &AdmissionMap, outcome: Outcome) -> io::R
 }
 
 fn describe_clocked(out: &mut impl Write, map: &ClockedAdmissionMap) -> Result<(), String> {
-    let status = map.status().map_err(debug)?;
+    describe_clock_status(out, &map.status().map_err(debug)?)
+}
+
+fn describe_clock_status(
+    out: &mut impl Write,
+    status: &ClockedAdmissionStatus,
+) -> Result<(), String> {
     writeln!(
         out,
         "scope\tneutral-clocked-admission-map\nclock\t{}\t{}\t{}\t{}",

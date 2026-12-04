@@ -377,3 +377,46 @@ fn waiting_report_is_read_only_on_both_published_frontiers() {
     assert!(!incompatible.status.success() && incompatible.stdout.is_empty());
     assert_eq!(fs::read(&timed).unwrap(), clocked_before);
 }
+
+#[test]
+fn clock_preview_predicts_expiry_without_reserving_an_operation() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let timed = dir.0.join("timed");
+    seed(&map, 10, "wait\t0\t1\t10\t10\nwait\t1\t2\t10\t10\n");
+    run("clock-seed", &map, &[timed.to_str().unwrap(), "1"], b"");
+    let before = fs::read(&timed).unwrap();
+    let first = ["neutral-clock-001", "0", "2000", "running"];
+    let draft = run("clock-preview", &timed, &first, b"");
+    assert!(draft.starts_with("preview\tfresh\t1\t2\t2\n"));
+    assert!(!draft.contains("wait\t"));
+    assert_eq!(fs::read(&timed).unwrap(), before);
+    assert!(run("clock-status", &timed, &[], b"").contains("wait\t0\t1\t10\t10\n"));
+    // The preview did not even reserve its key: another payload with it
+    // remains a fresh preview until the actual command commits.
+    let other = run(
+        "clock-preview",
+        &timed,
+        &["neutral-clock-001", "0", "1000", "running"],
+        b"",
+    );
+    assert!(other.starts_with("preview\tfresh\t1\t1\t1\n"));
+    assert!(other.contains("wait\t0\t1\t10\t10\n"));
+    assert_eq!(fs::read(&timed).unwrap(), before);
+    let committed = run("clock-advance", &timed, &first, b"");
+    assert_eq!(
+        committed.split_once('\n').unwrap().1,
+        draft.split_once('\n').unwrap().1
+    );
+    let after = fs::read(&timed).unwrap();
+    let retained = run("clock-preview", &timed, &first, b"");
+    assert!(retained.starts_with("preview\tretained\t1\t2\t2\n"));
+    let conflict = cli(
+        "clock-preview",
+        &timed,
+        &["neutral-clock-001", "0", "1000", "running"],
+        b"",
+    );
+    assert!(!conflict.status.success() && conflict.stdout.is_empty());
+    assert_eq!(fs::read(&timed).unwrap(), after);
+}

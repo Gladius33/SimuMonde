@@ -194,7 +194,13 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
         recovery = process([binary, "clock-recovery-check", absent, stage])
         require(recovery.endswith(b"committed\tmissing\nstaging\tvalid-state\n") and not absent.exists(),
                 "valid orphan became authoritative or was misclassified")
+        before_preview = copy.read_bytes()
+        forecast = process([binary, "clock-preview", copy, "neutral-clock-002", "1", "1000", "running"])
+        require(forecast.startswith(b"preview\tfresh\t2\t2\t1\n")
+                and copy.read_bytes() == before_preview, "extracted preview changed the publication")
         resumed = process([binary, "clock-advance", copy, "neutral-clock-002", "1", "1000", "running"])
+        require(forecast.split(b"\n", 1)[1] == resumed.split(b"\n", 1)[1],
+                "extracted prediction and actual publication disagree")
         require(b"wait\t" not in resumed and waiting_a in process([binary, "clock-status", timed]),
                 "backed-up map did not restart independently at the correct expiry")
         require(checkpoint.read_bytes() == checkpoint_bytes, "clocked map modified the migration source")
@@ -215,7 +221,7 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
                     "path_empty": True, "no_clobber": True, "waiting_rows": 2,
-                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map}
+                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map, "verified_clock_preview": admission_map}
 
 
 def main():

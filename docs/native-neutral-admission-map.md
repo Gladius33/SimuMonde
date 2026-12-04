@@ -149,3 +149,12 @@ et moyenne, une demande au seuil et zéro place disponible. Le test
 contrôle que les octets source et natifs ne changent pas en observant.
 Le kit Linux extrait vérifie aussi le rapport après une expiration
 sur le checkpoint conjoint.
+
+`clock-preview FILE KEY REV ELAPSED_MS running|paused` applique en
+mémoire les mêmes étapes que `clock-advance`. Le résultat est une
+prévision, jamais une écriture ni une réservation de clé. Le reçu
+prévu et l'état final concordent avec la commande réelle si aucun
+autre écrivain n'intervient. Pour une clé encore retenue, le reçu
+peut être plus ancien que l'état publié présenté ; un argument
+différent avec la même clé est refusé. Ne jamais traiter la prévision
+comme une confirmation de publication.

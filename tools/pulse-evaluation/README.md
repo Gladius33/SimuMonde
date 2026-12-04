@@ -347,3 +347,36 @@ ni médicament, ni intervention thérapeutique, ni progression clinique.
 `verify-conditioned-program.py PULSE_PROBE PULSE_DATA RUST_PROBE`
 vérifie l’accord des mesures avec l’appel natif et la différence
 avec le même programme sans condition, sur un profil fictif.
+
+### Décrire le scénario fictif complet dans un seul fichier
+
+`run-conditioned-scenario BINAIRE_NATIF DOSSIER_LOCAL REQUETE.tsv`
+utilise la même composition native que `condition-program`.
+La condition, le contrôle, les événements ordonnés et les horloges
+demandées sont des données. Ils ne choisissent ni le binaire ni
+le répertoire de travail. Exemple fictif (tabulations) :
+
+~~~text
+simumonde-synthetic-conditioned-program-v1
+profile	male	30	1.78	75
+condition	chronic-anemia	0.15
+control	exercise
+event	0	0
+event	1000	0.15
+event	5000	0
+sample	200
+sample	1000
+sample	5000
+sample	10000
+~~~
+
+`validate-conditioned-scenario REQUETE.tsv pulse-4.4.0` ne lance
+aucune simulation. Cette vérification déclarative refuse notamment
+un fournisseur qui possède une condition initiale, mais pas le
+contrat permettant de la composer avec le contrôle programmé.
+
+La validation seule affiche le plan déclaré (condition, contrôle,
+nombre de changements et d’échantillons, horizon en ms), sans
+observations inventées. `verify-conditioned-file.py` vérifie
+l’accord de la requête fichier avec la requête équivalente par
+arguments et le refus préalable des fournisseurs incompatibles.

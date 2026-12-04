@@ -172,10 +172,133 @@ impl ConditionScenario {
     }
 }
 
+/// A single versioned data file describing an initial native condition and
+/// a bounded fictional control timeline. No provider or executable selection
+/// is carried in this schema.
+pub struct ConditionedScenario<'a> {
+    profile: SyntheticProfile,
+    initial: crate::conditions::InitialCondition,
+    channel: &'a str,
+    changes: Vec<crate::program::ControlChange>,
+    offsets: Vec<u32>,
+}
+
+impl<'a> ConditionedScenario<'a> {
+    pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
+        use crate::{
+            conditions::{ConditionKind, InitialCondition},
+            program::{ControlChange, MAX_CONTROL_CHANGES},
+            series::MAX_SAMPLE_OFFSETS,
+        };
+        let mut lines = lines(bytes, "simumonde-synthetic-conditioned-program-v1")?;
+        let profile = profile(lines.next().ok_or(ScenarioError::BadSchema)?)?;
+        let condition = lines
+            .next()
+            .ok_or(ScenarioError::BadSchema)?
+            .split('\t')
+            .collect::<Vec<_>>();
+        let control = lines
+            .next()
+            .ok_or(ScenarioError::BadSchema)?
+            .split('\t')
+            .collect::<Vec<_>>();
+        let ["condition", kind, parameter] = condition.as_slice() else {
+            return Err(ScenarioError::BadSchema);
+        };
+        let ["control", channel] = control.as_slice() else {
+            return Err(ScenarioError::BadSchema);
+        };
+        if channel.is_empty()
+            || channel.len() > 64
+            || !channel
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+        {
+            return Err(ScenarioError::BadValue);
+        }
+        let model_parameter = real(parameter)?;
+        if !(0.0..=1.0).contains(&model_parameter) {
+            return Err(ScenarioError::BadValue);
+        }
+        let initial = InitialCondition {
+            kind: ConditionKind::from_id(kind).ok_or(ScenarioError::BadValue)?,
+            model_parameter,
+        };
+        let mut changes = Vec::new();
+        let mut offsets = Vec::new();
+        for row in lines {
+            let fields = row.split('\t').collect::<Vec<_>>();
+            match fields.as_slice() {
+                ["event", offset, level]
+                    if offsets.is_empty() && changes.len() < MAX_CONTROL_CHANGES =>
+                {
+                    let offset_ms = offset.parse::<u32>().map_err(|_| ScenarioError::BadValue)?;
+                    let normalized_level = real(level)?;
+                    if !(0.0..=1.0).contains(&normalized_level) {
+                        return Err(ScenarioError::BadValue);
+                    }
+                    changes.push(ControlChange {
+                        offset_ms,
+                        normalized_level,
+                    });
+                }
+                ["sample", offset] if offsets.len() < MAX_SAMPLE_OFFSETS => {
+                    offsets.push(duration(offset)?)
+                }
+                _ => return Err(ScenarioError::BadSchema),
+            }
+        }
+        let decoded = Self {
+            profile,
+            initial,
+            channel,
+            changes,
+            offsets,
+        };
+        decoded.request()?;
+        Ok(decoded)
+    }
+
+    pub fn request(&self) -> Result<crate::conditions::ConditionedProgram<'_>, ScenarioError> {
+        use crate::{conditions::ConditionedProgram, program::ControlProgram, series::SampleGrid};
+        let samples = SampleGrid::new(&self.offsets).map_err(|_| ScenarioError::BadValue)?;
+        let program = ControlProgram::new(self.profile, self.channel, &self.changes, samples)
+            .map_err(|_| ScenarioError::BadValue)?;
+        Ok(ConditionedProgram {
+            initial_condition: self.initial,
+            program,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     const BASIC: &[u8] = b"simumonde-synthetic-scenario-v1\nprofile\tfemale\t53\t1.70\t66\nrequest\texercise\t0.15\t10000\n";
+
+    #[test]
+    fn conditioned_timeline_file_preserves_order_and_cannot_override_the_provider() {
+        let input = "simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t30\t1.78\t75\ncondition\tchronic-anemia\t0.15\ncontrol\texercise\nevent\t0\t0\nevent\t400\t0.15\nsample\t200\nsample\t1000\n";
+        let r = ConditionedScenario::parse(input.as_bytes()).unwrap();
+        let program = r.request().unwrap();
+        assert_eq!(program.program.changes()[1].offset_ms, 400);
+        assert_eq!(program.program.samples().offsets_ms(), &[200, 1000]);
+        assert!(
+            ConditionedScenario::parse(input.replace("event\t400", "event\t1000").as_bytes())
+                .is_err()
+        );
+        assert!(
+            ConditionedScenario::parse(
+                input.replace("sample\t1000", "event\t600\t0.02").as_bytes()
+            )
+            .is_err()
+        );
+        assert!(
+            ConditionedScenario::parse(format!("{input}provider\t/tmp/override\n").as_bytes())
+                .is_err()
+        );
+        assert!(ConditionScenario::parse(input.as_bytes()).is_err());
+    }
 
     #[test]
     fn condition_scenarios_refuse_extra_payloads_and_preserve_explicit_model_input() {

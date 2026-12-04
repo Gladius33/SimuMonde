@@ -179,3 +179,12 @@ directement dans la compliance de la paroi. À chaque phase, les deux
 modèles n’utilisent que les états déjà calculés pour l’autre modèle.
 Ce couplage mécanique de banc ne garantit pas la conservation de
 l’énergie et ne fournit ni modèle d’organe ni observation clinique.
+
+`simumonde-medical reciprocal-wall-run < program.tsv` exécute un essai
+synthétique programmé. Le fichier TSV commence par
+`p01-reciprocal-program-v1`, suivi des colonnes `duration_ms`,
+`airway_cmh2o`, `muscle_cmh2o`, `external_b_pa`, `return_ml_per_s`.
+Le retour est le débit imposé d’un modèle mécanique fermé, pas le réglage
+d’un appareil. La trace distingue les paliers imposés, le volume occupé
+au départ, la pression transmise, les stocks, les flux et le transfert net.
+Un pas tardif irréalisable ne laisse apparaître aucun préfixe de trace.

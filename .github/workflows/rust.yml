@@ -473,6 +473,29 @@ jobs:
                                        (v[4][3], 98.0665*4/9), (v[5][3], 98.0665*(4/9+offset/2))):
                   assert abs(actual-expected) <= 1e-12
               assert all(len(row) == 6 and abs(row[4]+row[5]-200) <= 1e-12 for row in v)
+              assert "reciprocal-wall-run" in capabilities["features"].split(",")
+              header = (
+                  "p01-reciprocal-program-v1\n"
+                  "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                  "1000\t1\t0\t0\t0\n1000\t1\t0\t0\t0\n"
+              )
+              def authored_reciprocal(last):
+                  return subprocess.run((executable, "reciprocal-wall-run"), input=header+last, text=True,
+                                        capture_output=True, timeout=60, env=recipient_env)
+              run = authored_reciprocal("500\t1\t0\t0\t2\n")
+              assert run.returncode == 0 and not run.stderr
+              reciprocal_program = run.stdout.splitlines()
+              assert len(reciprocal_program) == 8 and reciprocal_program[3] == "clinical_use=unsupported"
+              columns = [tuple(map(float, r.split("\t"))) for r in reciprocal_program[5:]]
+              assert [r[:2] for r in columns] == [(0,1000),(1000,2000),(2000,2500)]
+              assert all(len(r) == 15 and abs(r[10]+r[11]-200) <= 1e-12 and
+                         abs(r[12]-r[13]-r[14]) <= 1e-12 for r in columns)
+              offset = (columns[1][10]-100)/1000
+              assert columns[0][6] == columns[1][6] == 0 and columns[2][13] == 1
+              assert abs(columns[2][6] - offset) <= 1e-12
+              assert abs(columns[2][7] - (4/9 + offset/2)*98.0665) <= 1e-12
+              refused = authored_reciprocal("500\t1\t0\t1000\t0\n")
+              assert refused.returncode != 0 and not refused.stdout and "EquilibriumOutsideStorage" in refused.stderr
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -497,6 +520,7 @@ jobs:
                   "chest_wall_resolution_fixture": resolution[6:],
                   "closed_return_fixture": active[5:],
                   "chest_wall_reciprocal_fixture": reciprocal[6:],
+                  "authored_reciprocal_rows": reciprocal_program[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

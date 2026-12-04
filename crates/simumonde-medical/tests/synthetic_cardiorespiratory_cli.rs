@@ -524,3 +524,72 @@ fn the_occupancy_effect_waits_for_the_next_phase_and_preserves_closed_stock() {
         near(row[4] + row[5], 200.0);
     }
 }
+
+#[test]
+fn the_authored_reciprocal_operator_preserves_causal_loads_and_atomic_rejection() {
+    use std::{io::Write, process::Stdio};
+    let run = |last: &str| {
+        let mut process = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("reciprocal-wall-run")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let input = format!(
+            concat!(
+                "p01-reciprocal-program-v1\n",
+                "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n",
+                "1000\t1\t0\t0\t0\n1000\t1\t0\t0\t0\n",
+                "{}\n"
+            ),
+            last
+        );
+        process
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
+        process.wait_with_output().unwrap()
+    };
+    let got = run("500\t1\t0\t0\t2");
+    assert!(
+        got.status.success(),
+        "{}",
+        String::from_utf8_lossy(&got.stderr)
+    );
+    assert!(got.stderr.is_empty());
+    let stdout = String::from_utf8(got.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 8);
+    assert_eq!(rows[1], "model=authored-reciprocal-wall");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let values = rows[5..]
+        .iter()
+        .map(|row| {
+            row.split('\t')
+                .map(|s| s.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        })
+        .collect::<Vec<_>>();
+    let near = |a: f64, b: f64| assert!((a - b).abs() <= 1e-12, "{a} vs {b}");
+    assert_eq!(
+        (values[0][0], values[1][0], values[2][0], values[2][1]),
+        (0.0, 1000.0, 2000.0, 2500.0)
+    );
+    let offset = (values[1][10] - 100.0) / 1000.0;
+    near(values[0][6], 0.0);
+    near(values[1][6], 0.0);
+    near(values[2][6], offset);
+    near(values[2][7], (4.0 / 9.0 + offset / 2.0) * 98.0665);
+    near(values[2][13], 1.0);
+    for row in values {
+        assert_eq!(row.len(), 15);
+        near(row[10] + row[11], 200.0);
+        near(row[12] - row[13], row[14]);
+    }
+    let rejected = run("500\t1\t0\t1000\t0");
+    assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("EquilibriumOutsideStorage"));
+}

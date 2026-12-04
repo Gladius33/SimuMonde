@@ -4,6 +4,8 @@
 //! A and B in arbitrary units, `dA/dt = q(B/Vb - A/Va)`, so A relaxes
 //! towards `T Va/(Va+Vb)` at rate `q(1/Va+1/Vb)`. Amounts share one
 //! conserved total and the transfer has a signed A-to-B convention.
+//! A separate one-path mode advects the donor's proportional tracer
+//! when an already calculated net volume transfer is supplied.
 //! No particular substance, organism, equipment, or clinical interpretation
 //! is represented.
 
@@ -22,6 +24,9 @@ pub enum SteadyInertCirculationError {
     Total,
     Volume { index: usize },
     Circulation,
+    Transfer,
+    ExcessTransfer { donor: usize },
+    TracerInEmptyStore { index: usize },
     ClockOverflow,
     NumericRange,
 }
@@ -135,6 +140,75 @@ impl SteadyInertCirculation {
             transfer_a_to_b: if transfer == 0.0 { 0.0 } else { transfer },
         })
     }
+
+    /// Advance with one signed volume transfer and no opposing path.
+    ///
+    /// The pre-step store volumes need not stay constant: they are used
+    /// solely to choose and sample the donor. A zero-volume store may
+    /// receive but must not already contain any tracer or be withdrawn
+    /// from. No additional exchange is inferred from this net movement.
+    pub fn advance_single_path(
+        &mut self,
+        step: StepMs,
+        volumes_before_ml: [f64; 2],
+        volume_a_to_b_ml: f64,
+    ) -> Result<SteadyInertCirculationStep, SteadyInertCirculationError> {
+        use SteadyInertCirculationError as Error;
+
+        let amounts = self.amounts();
+        for (index, volume) in volumes_before_ml.into_iter().enumerate() {
+            if !(0.0..=MAX_INERT_STORE_ML).contains(&volume) {
+                return Err(Error::Volume { index });
+            }
+            if volume == 0.0 && amounts[index] != 0.0 {
+                return Err(Error::TracerInEmptyStore { index });
+            }
+        }
+        if !volume_a_to_b_ml.is_finite() {
+            return Err(Error::Transfer);
+        }
+        let elapsed = self
+            .elapsed
+            .checked_advance(step)
+            .ok_or(Error::ClockOverflow)?;
+        let mut a = self.a;
+        let mut transfer = 0.0;
+        if volume_a_to_b_ml != 0.0 {
+            let donor = usize::from(volume_a_to_b_ml < 0.0);
+            let moved = volume_a_to_b_ml.abs();
+            let available = volumes_before_ml[donor];
+            if moved > available {
+                return Err(Error::ExcessTransfer { donor });
+            }
+            let full_drain = moved == available;
+            let donated = if full_drain {
+                amounts[donor]
+            } else {
+                amounts[donor] * (moved / available)
+            };
+            transfer = if donor == 0 { donated } else { -donated };
+            a = if full_drain {
+                if donor == 0 { 0.0 } else { self.total }
+            } else {
+                // Both inputs are valid and the fraction is in [0,1];
+                // constrain only the last floating-point rounding to the
+                // physical one-total domain.
+                (self.a - transfer).clamp(0.0, self.total)
+            };
+            if !transfer.is_finite() || !(0.0..=self.total).contains(&a) {
+                return Err(Error::NumericRange);
+            }
+        }
+
+        self.a = a.max(0.0);
+        self.elapsed = elapsed;
+        Ok(SteadyInertCirculationStep {
+            elapsed_ms: elapsed.as_millis(),
+            a_amount: self.a,
+            b_amount: self.total - self.a,
+            transfer_a_to_b: if transfer == 0.0 { 0.0 } else { transfer },
+        })
+    }
 }
 
 #[cfg(test)]
@@ -223,5 +297,88 @@ mod tests {
             Err(Error::ClockOverflow)
         );
         assert_eq!(state, before);
+    }
+
+    #[test]
+    fn one_path_changes_the_donor_concentration_with_the_sign() {
+        let start = SteadyInertCirculation::new(8.0, 2.0).unwrap();
+        let mut tracer = start;
+        let forward = tracer.advance_single_path(ms(10), [4.0, 2.0], 1.0).unwrap();
+        assert_eq!(
+            (
+                forward.elapsed_ms,
+                forward.a_amount,
+                forward.b_amount,
+                forward.transfer_a_to_b
+            ),
+            (10, 6.0, 4.0, 2.0)
+        );
+        // At updated volumes B contains 4 tracer units in 3 mL.
+        let reverse = tracer
+            .advance_single_path(ms(20), [3.0, 3.0], -1.5)
+            .unwrap();
+        assert_eq!(
+            (
+                reverse.elapsed_ms,
+                reverse.a_amount,
+                reverse.b_amount,
+                reverse.transfer_a_to_b
+            ),
+            (30, 8.0, 2.0, -2.0)
+        );
+        assert_eq!(tracer.amounts(), start.amounts());
+        assert_eq!(
+            tracer.total_amount().to_bits(),
+            start.total_amount().to_bits()
+        );
+    }
+
+    #[test]
+    fn full_drain_is_exact_and_empty_recipient_can_receive() {
+        let mut tracer = SteadyInertCirculation::new(8.0, 0.0).unwrap();
+        let out = tracer.advance_single_path(ms(10), [4.0, 0.0], 4.0).unwrap();
+        assert_eq!(out.a_amount.to_bits(), 0);
+        assert_eq!(out.b_amount, 8.0);
+        assert_eq!(out.transfer_a_to_b, 8.0);
+        let back = tracer
+            .advance_single_path(ms(10), [0.0, 4.0], -4.0)
+            .unwrap();
+        assert_eq!(back.a_amount, 8.0);
+        assert_eq!(back.b_amount.to_bits(), 0);
+        assert_eq!(back.transfer_a_to_b, -8.0);
+        let idle = tracer
+            .advance_single_path(ms(10), [4.0, 0.0], -0.0)
+            .unwrap();
+        assert_eq!(idle.transfer_a_to_b.to_bits(), 0);
+        assert_eq!(idle.elapsed_ms, 30);
+    }
+
+    #[test]
+    fn one_path_validates_finite_volume_donor_and_clock_before_publication() {
+        use SteadyInertCirculationError as Error;
+        let mut tracer = SteadyInertCirculation::new(8.0, 0.0).unwrap();
+        let before = tracer;
+        for (volumes, moved, error) in [
+            ([0.0, 1.0], 0.0, Error::TracerInEmptyStore { index: 0 }),
+            ([f64::INFINITY, 0.0], 0.0, Error::Volume { index: 0 }),
+            ([1.0, 0.0], f64::NAN, Error::Transfer),
+            ([1.0, 0.0], 1.125, Error::ExcessTransfer { donor: 0 }),
+            ([1.0, 0.0], -0.125, Error::ExcessTransfer { donor: 1 }),
+        ] {
+            assert_eq!(
+                tracer.advance_single_path(ms(1), volumes, moved),
+                Err(error)
+            );
+            assert_eq!(tracer, before);
+        }
+        tracer
+            .advance_single_path(ms(u64::MAX), [1.0, 0.0], 0.0)
+            .unwrap();
+        let before = tracer;
+        assert_eq!(
+            tracer.advance_single_path(ms(1), [1.0, 0.0], 1.0),
+            Err(Error::ClockOverflow)
+        );
+        assert_eq!(tracer, before);
     }
 }

@@ -28,6 +28,7 @@ def package(bin_dir, output_dir, target):
         ("REGIONAL-FISCAL.md", HERE.parent / "docs/native-regional-fiscal.md", 0o644),
         ("REGIONAL-TOWN.md", HERE.parent / "docs/native-regional-town.md", 0o644),
         ("import-legacy-economy.py", HERE / "import-legacy-economy.py", 0o644),
+        ("legacy-source-reader.py", HERE / "legacy-source-reader.py", 0o644),
         ("replay-legacy-v3-journal.mjs", HERE / "replay-legacy-v3-journal.mjs", 0o644),
         ("legacy-journal-pins.py", HERE / "legacy-journal-pins.py", 0o644),
         ("inspect-legacy-world-clock.py", HERE / "inspect-legacy-world-clock.py", 0o644),

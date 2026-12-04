@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 def inspect(path, *, base_pin=None, journal=None, capture_pins=None):
     if (journal is None) != (capture_pins is None):
         raise ValueError("frozen journal inspection requires both explicit inputs")
-    importer = runpy.run_path(str(HERE / "import-legacy-economy.py"))
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     raw, _ = importer["captured_native_source"](
         path, journal, None, None, base_pin=base_pin, capture_pins=capture_pins,
     )

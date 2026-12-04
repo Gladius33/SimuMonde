@@ -129,3 +129,10 @@ fichier. Le marqueur de verrou original et le journal complet doivent
 être conservés. Une fois le journal vidé, il manque une preuve : ce
 chemin refuse le dossier au lieu de choisir un état. Ces vérifications
 ne reprennent ni ne modifient l’ancien serveur.
+
+`python3 scripts/audit-legacy-capture.py BASE --legacy-journal BASE.journal`
+vérifie la capture sans charger l’outil d’économie. Ajoutez
+`--expect-materialized FICHIER` pour comparer une copie indépendante,
+ou `--emit-audit-pins` pour conserver des empreintes privées. Le mode
+`--classify-legacy-source` observe la forme sans rejouer. L’audit
+n’exécute aucun scénario et ne déduit aucune autorité d’un chemin.

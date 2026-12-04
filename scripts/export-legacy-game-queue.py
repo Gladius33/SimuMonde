@@ -8,7 +8,7 @@ from pathlib import Path
 import runpy
 import sys
 
-IMPORTER = Path(__file__).resolve().with_name("import-legacy-economy.py")
+IMPORTER = Path(__file__).resolve().with_name("legacy-source-reader.py")
 HEADER = "SM-LEGACY-GAME-QUEUE-V1"
 COUNTED_HEADER = "SM-LEGACY-GAME-QUEUE-V2"
 MAX_CAPACITY = 4096

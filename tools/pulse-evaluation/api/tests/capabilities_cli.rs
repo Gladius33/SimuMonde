@@ -30,6 +30,7 @@ fn capability_report_is_versioned_machine_readable_and_does_not_run_provider() {
             "selectable-observation\trespiration-rate\t1/min",
             "selectable-observation\tmean-arterial-pressure\tmmHg",
             "selectable-observation\ttidal-volume\tmL",
+            "synthetic-initial-condition\tchronic-anemia\tnative-model-parameter\t0.01\t0.2",
             "capability\texact-clock-series",
             "scheduled-channel\texercise",
             "unsupported\tdisease",

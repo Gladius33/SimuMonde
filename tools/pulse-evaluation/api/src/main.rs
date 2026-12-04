@@ -1,6 +1,7 @@
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
+    conditions::{BaselineRequest, ConditionKind, InitialCondition},
     program::{ControlChange, ControlProgram},
     scenario::{MAX_SCENARIO_BYTES, Scenario},
     series::SampleGrid,
@@ -84,6 +85,14 @@ fn describe(contract: &ProviderCapabilities) {
     }
     for signal in contract.selectable_signals {
         println!("selectable-observation\t{}\t{}", signal.id(), signal.unit());
+    }
+    for rule in contract.initial_conditions {
+        println!(
+            "synthetic-initial-condition\t{}\tnative-model-parameter\t{}\t{}",
+            rule.kind.id(),
+            rule.minimum,
+            rule.maximum
+        );
     }
     if contract.exact_clock_series {
         println!("capability\texact-clock-series");
@@ -441,6 +450,59 @@ fn main() -> Result<(), String> {
                 observed.after
             );
         }
+        return Ok(());
+    }
+    if let [
+        mode,
+        binary,
+        root,
+        sex,
+        age,
+        height,
+        weight,
+        id,
+        parameter,
+        duration,
+    ] = a
+        && mode == "condition-baseline"
+    {
+        let model_parameter = value(parameter)?;
+        let condition = if id == "none" {
+            if model_parameter != 0.0 {
+                return Err("BadConditionParameter".into());
+            }
+            None
+        } else {
+            Some(InitialCondition {
+                kind: ConditionKind::from_id(id).ok_or("UnsupportedInitialCondition")?,
+                model_parameter,
+            })
+        };
+        let request = BaselineRequest {
+            profile: profile(sex, age, height, weight)?,
+            condition,
+            duration_ms: duration.parse().map_err(|_| "invalid duration")?,
+        };
+        let provider = configure(biogears, binary, root)?;
+        request
+            .validate(provider.capabilities())
+            .map_err(|e| format!("{e:?}"))?;
+        let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let trace = provider
+            .condition_baseline(request)
+            .map_err(|e| format!("{e:?}"))?;
+        println!(
+            "simumonde-synthetic-condition-baseline-v1\t{}\t{}\t{}\t{id}\t{model_parameter}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
+            info.provider,
+            info.version,
+            info.revision,
+            trace.before.seconds,
+            trace.before.modeled_hemoglobin_mass_g,
+            trace.before.hematocrit_fraction,
+            trace.after.seconds,
+            trace.after.modeled_hemoglobin_mass_g,
+            trace.after.hematocrit_fraction
+        );
         return Ok(());
     }
     if let [mode, binary, root] = a

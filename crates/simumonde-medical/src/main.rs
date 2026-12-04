@@ -1,13 +1,19 @@
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical benchmark <passive-respiration|calculated-scenario|transfer-audit> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("authored-run") => {
+            if args.next().is_some() {
+                return usage_error();
+            }
+            return emit_authored_run();
+        }
         Some("benchmark") => {
             use simumonde_medical::passive_bench::{BenchWorkload, MAX_REPETITIONS, run};
             let workload = args.next();
@@ -131,6 +137,46 @@ fn main() -> ExitCode {
         }
     }
     usage_error()
+}
+
+fn emit_authored_run() -> ExitCode {
+    use simumonde_medical::{
+        authored_program::{AuthoredProgram, MAX_AUTHORED_PROGRAM_BYTES},
+        authored_runner::{BoundaryStep, run_authored},
+    };
+
+    let mut buffer = Vec::new();
+    if let Err(error) = io::stdin()
+        .lock()
+        .take(MAX_AUTHORED_PROGRAM_BYTES as u64 + 1)
+        .read_to_end(&mut buffer)
+    {
+        eprintln!("unable to read synthetic boundary program: {error}");
+        return ExitCode::FAILURE;
+    }
+    let program = match AuthoredProgram::parse(&buffer) {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("invalid synthetic boundary program: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let drives = program
+        .steps()
+        .iter()
+        .map(|step| BoundaryStep {
+            duration: step.duration,
+            airway: step.airway,
+            hydraulic_inflow: step.hydraulic_inflow,
+        })
+        .collect::<Vec<_>>();
+    match run_authored(&drives) {
+        Ok(observations) => emit(&observations.to_string()),
+        Err(error) => {
+            eprintln!("unable to run synthetic boundary program: {error:?}");
+            ExitCode::FAILURE
+        }
+    }
 }
 
 fn usage_error() -> ExitCode {

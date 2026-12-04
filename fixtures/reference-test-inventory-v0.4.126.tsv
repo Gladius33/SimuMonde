@@ -248,8 +248,8 @@ id	status	evidence	title
 247	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reference_trace	rattrapage borne : dette suivie, temps ecarte rendu visible
 248	verified	docs/native-clock-archived-differential.md#ce-que-couvre-le-rapprochement;crates/simumonde-core/tests/clock_absolute_cli.rs#absolute_clock_observes_bounded_backlog_and_pause_without_saving;crates/simumonde-core/tests/reference_clock.rs#reject_invalid_and_reset_without_retroactive_ticks	pause et rechargement ne provoquent pas une avance retroactive
 249	partial	crates/simumonde-core/tests/reference_clock.rs#equivalent_wakeups	parcours temporel identique donne le meme etat (independant des reveils)
-250	unassessed	-	vitesse sauvegardee et retrocompatibilite v0.1
-251	partial	crates/simumonde-core/tests/reference_telemetry.rs#legacy_window_trace	percentiles et budget correspondent a des observations mesurées
+250	verified	scripts/tests/test_import_legacy_playback_rate.py#test_archived_world_playback_defaults_are_independent;docs/legacy-v3-compatibility.md#non-default-playback-speed	vitesse sauvegardee et retrocompatibilite v0.1
+251	verified	crates/simumonde-core/tests/reference_telemetry.rs#archived_case_251_measures_one_actual_tick;docs/native-core-scenario.md#profile-a-candidate-interval-without-committing-it	percentiles et budget correspondent a des observations mesurées
 252	partial	crates/simumonde-agents/src/food_queue.rs#historical_market_rotation_and_capacity	market throughput is bounded and money conserved
 253	partial	crates/simumonde-agents/src/clinic_queue.rs#reserved_capacity_and_rotation	clinic prioritizes critical patients and never treats twice per pass
 254	partial	crates/simumonde-agents/src/mobility/scheduled/clinic.rs#clinic_serves_arrived_slots_even_when_lod_skips_them	services require actual building presence and completed route

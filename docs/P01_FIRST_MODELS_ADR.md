@@ -126,3 +126,20 @@ algébrique simple et un saut proximal vérifiable ; elles ne
 représentent pas des valeurs humaines ni des observations cliniques.
 L'équilibre et le bilan de cette fixture sont une comparaison
 analytique, pas une calibration ni une validation physiologique.
+
+## Deux compartiments respiratoires parallèles (4 décembre 2026)
+
+[Otis et al., 1956](https://pubmed.ncbi.nlm.nih.gov/13286206/) est la
+référence conceptuelle pour distinguer des temps de réponse régionaux.
+Notre représentation ne reprend aucune courbe, donnée, valeur anatomique
+ni réglage de dispositif. Elle réutilise deux solveurs RC du dépôt et
+leur applique une frontière de pression commune, idéale et imposée.
+
+`simumonde-medical parallel-respiration` démontre qu'un débit net nul
+à la fin d'un palier ne signifie pas que les deux branches ont un débit
+nul. Pour cette fixture entièrement inventée, les débits instantanés
+des branches valent respectivement −ln(2)/8 et +ln(2)/8 L/s alors que
+le bilan net vaut zéro, à la tolérance d'arrondi. Les déplacements
+intégrés restent distincts des débits de fin de pas. Ni mouvement de
+molécules, ni diffusion, anatomie, ventilation réelle, sécurité de
+dispositif ou conclusion clinique ne sont déduits.

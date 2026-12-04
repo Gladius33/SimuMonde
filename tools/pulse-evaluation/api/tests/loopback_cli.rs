@@ -51,7 +51,7 @@ fn visit(address: SocketAddr, head: &str, body: &[u8]) -> (u16, Vec<u8>) {
 fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
     let mut server = Server(
         Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
-            .args(["serve-local", "pulse-4.4.0", "0", "7"])
+            .args(["serve-local", "pulse-4.4.0", "0", "9"])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -83,6 +83,20 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         "GET /v1/synthetic/contract HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
     );
     assert_eq!(visit(address, &contract, b""), (200, caps.stdout));
+    let listing = format!(
+        "GET /v1/synthetic/providers HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+    );
+    assert_eq!(visit(address, &listing, b""), (
+        200, b"simumonde-provider-catalog-v1\tinstallation-unchecked\nprovider\tpulse-4.4.0\tnative-disabled\n".to_vec()
+    ));
+    let absent = contract.replace("/contract", "/biogears-8.2.0/contract");
+    assert_eq!(
+        visit(address, &absent, b""),
+        (
+            404,
+            b"simumonde-request-error-v1\troute-unavailable\n".to_vec()
+        )
+    );
     let post = |path, n, extra: &str| {
         format!(
             "POST /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\nContent-Type: {CONTENT}\r\nContent-Length: {n}\r\n{extra}\r\n"

@@ -78,6 +78,8 @@ pub mod authored_reciprocal_prefix;
 pub mod authored_reciprocal_program;
 /// Bounded deterministic refinement of complete authored reciprocal programs.
 pub mod authored_reciprocal_refined;
+/// Causally gates the fictional reciprocal model at committed phase boundaries.
+pub mod authored_reciprocal_regulated;
 /// Save and resume an exactly verified authored prefix.
 pub mod authored_reciprocal_restart;
 /// Atomic execution of a complete reciprocal trial.

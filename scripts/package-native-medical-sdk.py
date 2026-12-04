@@ -44,6 +44,7 @@ SOURCE_FILES = (
     "calculated_scenario.rs",
     "checkpoint_file.rs",
     "circulation_demo.rs",
+    "closed_hydraulic_loop.rs",
     "coupled_feedback.rs",
     "coupled_passive.rs",
     "exchange_contract.rs",

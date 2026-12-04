@@ -32,6 +32,9 @@ pub mod fixture_state;
 /// Isolated synthetic circulation arithmetic.
 pub mod circulation_demo;
 
+/// Conservative driven liquid exchange between two fictional reservoirs.
+pub mod closed_hydraulic_loop;
+
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;
 

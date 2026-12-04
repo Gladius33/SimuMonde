@@ -287,3 +287,67 @@ fn clock_and_two_admission_queues_expire_together_across_native_reopens() {
     );
     assert!(!refused.exists());
 }
+
+#[test]
+fn clocked_map_backup_replays_only_independent_published_state() {
+    let dir = Scratch::new();
+    let raw = dir.0.join("raw");
+    let timed = dir.0.join("timed");
+    let copy = dir.0.join("copy");
+    let stage = dir.0.join(".simumonde-stage-19-4");
+    let absent = dir.0.join("absent");
+    seed(&raw, 1, "wait\t0\t1\t1\t1\nwait\t1\t2\t1\t1\n");
+    run("clock-seed", &raw, &[timed.to_str().unwrap(), "1"], b"");
+    run(
+        "clock-advance",
+        &timed,
+        &["neutral-clock-001", "0", "1000", "running"],
+        b"",
+    );
+    let source = fs::read(&timed).unwrap();
+    let check = |file: &Path| {
+        run(
+            "clock-recovery-check",
+            file,
+            &[stage.to_str().unwrap()],
+            b"",
+        )
+    };
+    fs::write(&stage, &source).unwrap();
+    let observed = check(&absent);
+    assert!(observed.ends_with("committed\tmissing\nstaging\tvalid-state\n"));
+    assert!(!absent.exists());
+    assert_eq!(fs::read(&stage).unwrap(), source);
+    fs::copy(&raw, &stage).unwrap();
+    assert!(check(&timed).ends_with("committed\tvalid-state\nstaging\trejected-state\n"));
+    assert!(
+        !cli("clock-backup", &raw, &[copy.to_str().unwrap()], b"")
+            .status
+            .success()
+    );
+    assert!(!copy.exists());
+    assert!(run("clock-backup", &timed, &[copy.to_str().unwrap()], b"").ends_with("copied\t1\n"));
+    assert_eq!(fs::read(&copy).unwrap(), source);
+    assert!(
+        !cli("clock-backup", &timed, &[copy.to_str().unwrap()], b"")
+            .status
+            .success()
+    );
+    let old = run(
+        "clock-advance",
+        &copy,
+        &["neutral-clock-001", "0", "1000", "running"],
+        b"",
+    );
+    assert!(old.contains("receipt\treplayed\t1\t1\t1\n"));
+    assert_eq!(fs::read(&copy).unwrap(), source);
+    let next = run(
+        "clock-advance",
+        &copy,
+        &["neutral-clock-002", "1", "1000", "running"],
+        b"",
+    );
+    assert!(!next.contains("wait\t"));
+    assert!(run("clock-status", &timed, &[], b"").contains("wait\t0\t1\t1\t1\n"));
+    assert_eq!(fs::read(&timed).unwrap(), source);
+}

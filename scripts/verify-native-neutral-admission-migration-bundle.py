@@ -181,6 +181,23 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
     process(paired_handoff, success=False, tool_path=node_path)
     require(not paired_native.exists(), "stale capture pins produced a native file")
     if admission_map:
+        timed, copy, absent = [work / name for name in ("clocked.bin", "clocked-backup.bin", "missing.bin")]
+        seeded = process([binary, "clock-seed", checkpoint, timed, "1"])
+        require(waiting_a in seeded and waiting_b in seeded, "clock did not copy both admitted queues")
+        first_tick = process([binary, "clock-advance", timed, "neutral-clock-001", "0", "1000", "running"])
+        require(waiting_a in first_tick and waiting_b not in first_tick,
+                "clock did not preserve the exact TTL frontier for one venue")
+        process([binary, "clock-backup", timed, copy])
+        require(timed.read_bytes() == copy.read_bytes(), "clocked map backup changed validated bytes")
+        stage = work / ".simumonde-stage-135-1"
+        stage.write_bytes(copy.read_bytes())
+        recovery = process([binary, "clock-recovery-check", absent, stage])
+        require(recovery.endswith(b"committed\tmissing\nstaging\tvalid-state\n") and not absent.exists(),
+                "valid orphan became authoritative or was misclassified")
+        resumed = process([binary, "clock-advance", copy, "neutral-clock-002", "1", "1000", "running"])
+        require(b"wait\t" not in resumed and waiting_a in process([binary, "clock-status", timed]),
+                "backed-up map did not restart independently at the correct expiry")
+        require(checkpoint.read_bytes() == checkpoint_bytes, "clocked map modified the migration source")
         closed = process([binary, "set-limit", checkpoint, "0", "0"])
         require(waiting_a not in closed and waiting_b in closed
                 and b"load\t0\t0\t1\t1\t0\n" in closed,
@@ -191,7 +208,7 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
                     "path_empty": True, "no_clobber": True, "waiting_rows": 2,
-                    "places": 2 if admission_map else 1}
+                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map}
 
 
 def main():

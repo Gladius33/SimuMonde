@@ -19,7 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | clock-seed SOURCE DEST TTL | clock-status FILE | clock-advance FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -86,6 +86,26 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             )
             .map_err(debug)?;
             return describe_clocked(&mut output, &map);
+        }
+        [operation, file, stage] if operation == "clock-recovery-check" => {
+            let inspection =
+                ClockedAdmissionMap::inspect_recovery(Path::new(file), Path::new(stage))
+                    .map_err(debug)?;
+            return writeln!(
+                output,
+                "scope\tneutral-clocked-admission-map-recovery\ncommitted\t{}\nstaging\t{}",
+                recovery_kind(inspection.committed),
+                recovery_kind(inspection.staging)
+            )
+            .map_err(debug);
+        }
+        [operation, file, destination] if operation == "clock-backup" => {
+            ClockedAdmissionMap::backup(Path::new(file), Path::new(destination)).map_err(debug)?;
+            return writeln!(
+                output,
+                "scope\tneutral-clocked-admission-map-backup\ncopied\t1"
+            )
+            .map_err(debug);
         }
         [operation, file, stage] if operation == "recovery-check" => {
             let inspection =

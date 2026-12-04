@@ -19,8 +19,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str =
-    "Base navigation: seed FILE [projection on stdin] | status FILE | advance FILE KEY ELAPSED_MS";
+const USAGE: &str = "Base navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(5).collect();
@@ -46,6 +45,16 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
         [operation, file] if operation == "status" => {
             NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
                 .map_err(fail)?
+        }
+        [operation, file, destination] if operation == "backup" => {
+            let session =
+                NavigationSession::open_historical(Path::new(file), HistoricalLayout::Base)
+                    .map_err(fail)?;
+            let original = session.published_checkpoint_bytes().map_err(fail)?;
+            let prepared = session
+                .prepare_checkpoint_fork(original.into())
+                .map_err(fail)?;
+            prepared.create(Path::new(destination)).map_err(fail)?
         }
         [operation, file, key, elapsed] if operation == "advance" => {
             let mut session =

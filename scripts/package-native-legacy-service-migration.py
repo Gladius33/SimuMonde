@@ -69,12 +69,16 @@ def check_native(raw, target):
 
 
 def canonical_archive(files):
-    require(set(files) == set(LAYOUT), "unexpected migration kit member set")
+    return canonical_archive_for(files, LAYOUT)
+
+
+def canonical_archive_for(files, layout):
+    require(set(files) == set(layout), "unexpected migration kit member set")
     manifest = "".join(f"{digest(files[name])}  {name}\n" for name in sorted(files)).encode("ascii")
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w", format=tarfile.USTAR_FORMAT) as archive:
         for name, raw in sorted((files | {"SHA256SUMS": manifest}).items()):
-            mode, bound = LAYOUT.get(name, (0o644, 4096))
+            mode, bound = layout.get(name, (0o644, 4096))
             require(0 < len(raw) <= bound, "member outside size bounds")
             member = tarfile.TarInfo(name)
             member.size = len(raw)

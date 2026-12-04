@@ -2,7 +2,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical benchmark <passive-respiration|calculated-scenario|transfer-audit> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -122,6 +122,7 @@ fn main() -> ExitCode {
                     }
                 };
             }
+            Some("transfer-audit") => return emit_transfer_audit(),
             Some("-h" | "--help") => {
                 println!("{USAGE}");
                 return ExitCode::SUCCESS;
@@ -209,4 +210,34 @@ fn emit_physical<T: std::fmt::Display>(
             ExitCode::FAILURE
         }
     }
+}
+
+fn emit_transfer_audit() -> ExitCode {
+    use std::fmt::Write as _;
+    let rows = match simumonde_medical::transfer_audit::audit_fixed_transfer() {
+        Ok(rows) => rows,
+        Err(error) => {
+            eprintln!("unable to audit fixed synthetic transfer: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut record = String::from(concat!(
+        "schema=1\nfixture=transfer-audit\nintended_use=fictional-simulation\n",
+        "scope=fixed-volume-integer-rounding\n",
+        "partitions\tstep_ms\tfinal_air_nmol\tanalytical_air_nmol\terror_nmol\tbound_nmol\n"
+    ));
+    for row in rows {
+        writeln!(
+            &mut record,
+            "{}\t{}\t{}\t{}\t{}\t{}",
+            row.partitions,
+            row.step_ms,
+            row.final_air_nmol,
+            row.analytical_air_nmol,
+            row.error_nmol,
+            row.bound_nmol,
+        )
+        .expect("formatting into a string cannot fail");
+    }
+    emit(&record)
 }

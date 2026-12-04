@@ -95,14 +95,14 @@ pub mod authored_trigger_checkpoint;
 pub mod authored_trigger_fixture;
 /// Restart the actual effective causal scenario from its exact prefix.
 pub mod authored_trigger_restart;
-/// Versioned inventory of the actual nonclinical model capabilities.
-pub mod model_capabilities;
 /// Select a synthetic trigger on the latest committed observation only.
 pub mod authored_trigger_select;
 /// Paired nonclinical feedback exercise using the full coupled model.
 pub mod coupled_feedback;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
+/// Versioned inventory of the actual nonclinical model capabilities.
+pub mod model_capabilities;
 /// Bounded proportional correction for a fictional test compartment.
 pub mod synthetic_feedback;
 /// Numerical comparison of aligned fictional compartment traces.

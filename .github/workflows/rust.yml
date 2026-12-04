@@ -204,22 +204,36 @@ jobs:
               for key, script in {
                   "authored": "scripts/verify-p01-installed-authored.py",
                   "feedback": "scripts/verify-p01-installed-feedback.py",
+                  "trigger": "scripts/verify-p01-installed-trigger.py",
               }.items():
                   report = json.loads(without_tools(sys.executable, script, "--binary", executable))
                   assert report["binary_sha256"] == installed_result["executable_sha256"]
                   if key == "authored":
                       assert report["schema"] == "simumonde-p01-installed-authored-verification-v1"
                       assert report["status"] == "verified"
-                  else:
+                  elif key == "feedback":
                       assert report["schema"] == "simumonde-p01-installed-feedback-verification-v1"
                       assert report["verified"] is True
+                  else:
+                      assert report["schema"] == "simumonde-p01-installed-trigger-verification-v1"
+                      assert report["status"] == "verified"
                   check_reports[key] = report
+              with tempfile.TemporaryDirectory(prefix="p01-capabilities-check-") as cwd:
+                  raw = subprocess.check_output((executable, "model-capabilities"), text=True,
+                                                env=recipient_env, cwd=cwd, timeout=30)
+              rows = raw.splitlines()
+              capabilities = dict(row.split("=", 1) for row in rows)
+              assert len(rows) == len(capabilities)
+              assert capabilities.get("clinical_use") == "unsupported"
+              assert "authored-single-trigger-restart" in capabilities["features"].split(",")
+              assert "oxygen-saturation" in capabilities["unavailable_outputs"].split(",")
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
                   "archive_sha256": one["sha256"],
                   "binary_sha256": installed_result["executable_sha256"],
                   "reports": check_reports,
+                  "model_capabilities": capabilities,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

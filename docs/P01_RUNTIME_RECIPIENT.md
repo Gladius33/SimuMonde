@@ -66,3 +66,18 @@ rattache le binaire effectivement vérifié à l’empreinte de l’archive, à
 la révision source et à la cible native. La validation reste limitée aux
 cas synthétiques et versions de plateforme exercés ; elle ne vaut ni
 publication, ni obligation de compatibilité interversions, ni usage clinique.
+
+### Identifier les capacités de l’exécutable
+
+`simumonde-medical model-capabilities` émet un inventaire versionné,
+lisible sans dépendance de domaine. Le code de contrôle historique
+`capabilities` reste inchangé pour la détection du binaire. Les sorties qui
+n’existent pas, dont la saturation en oxygène, restent distinguées de
+celles calculées par les modèles passifs. Une simulation déclarée
+disponible ne constitue pas un usage médical autorisé.
+
+Le script `verify-p01-installed-trigger.py` vérifie, sur l’exécutable
+dont l’empreinte a déjà été vérifiée, la trajectoire après un déclenchement
+et ses deux reprises exactes, avant et après le seul palier modifié.
+Le contrôle natif consigne également le numéro de format, le périmètre et
+l’identité du binaire ayant réellement exécuté le test.

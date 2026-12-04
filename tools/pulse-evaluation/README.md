@@ -277,3 +277,21 @@ clinique ni interprétation n’est appliqué.
 vérifie l’ordre, les unités et l’accord des réponses entre les
 appels natifs et Rust, et le refus explicite d’une observation qui
 n’est pas déclarée par cet adaptateur.
+
+### Vérifier une condition initiale native sur un profil fictif
+
+`condition-baseline BINAIRE_NATIF DOSSIER_LOCAL SEX AGE HEIGHT_M WEIGHT_KG
+CONDITION PARAMETRE DUREE_MS` sélectionne une condition déclarée
+par le fournisseur. Ce premier essai transmet au moteur natif Pulse
+sa condition initiale `chronic-anemia`, sans recréer un modèle ni
+interpréter un bilan sanguin. Le témoin explicite `none 0` n’applique
+aucune condition. BioGears n’annonce pas ce contrat dans cet outil.
+La réponse contient le temps (s), la masse d’hémoglobine modélisée
+(g) et la fraction d’hématocrite, à deux instants calculés par Pulse.
+Le paramètre représente un réglage interne à l’essai
+(sans unité) ; il n’évalue ni un patient, ni l’évolution d’une maladie,
+ni un traitement. Il n’existe aucun diagnostic automatique.
+
+`verify-condition-baseline.py PULSE_PROBE PULSE_DATA RUST_PROBE`
+compare les deux appels au fournisseur (témoin et condition initiale),
+l’accord natif/Rust et le refus préalable d’une condition inconnue.

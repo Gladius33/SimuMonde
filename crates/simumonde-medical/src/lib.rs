@@ -65,6 +65,9 @@ pub mod scenario_restart;
 /// Analytic proposal of a conserved transfer between fictional volumes.
 pub mod passive_transfer;
 
+/// Analytic conservative transport among three fictional equal stores.
+pub mod passive_three_store;
+
 /// Fictional scenario with calculated transfers linked to both mechanics.
 pub mod calculated_scenario;
 

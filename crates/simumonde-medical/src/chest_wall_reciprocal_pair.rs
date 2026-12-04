@@ -3,7 +3,9 @@
 use crate::{
     chest_wall_closed_system::{ChestWallClosedError, HeldChestWallPhase},
     chest_wall_mechanics::{ChestWallMechanics, ChestWallStep, HeldLiquidOccupancy},
-    closed_compliant_pair::{ClosedCompliantPair, ClosedCompliantReturnStep},
+    closed_compliant_pair::{
+        ClosedCompliantPair, ClosedCompliantReturnStep, DirectionalPassiveStep,
+    },
     shared_gauge_pressure::GaugePressurePa,
     units::StepMs,
 };
@@ -12,6 +14,15 @@ use crate::{
 pub struct ChestWallReciprocalStep {
     pub air: ChestWallStep,
     pub liquid: ClosedCompliantReturnStep,
+    pub applied_external_a: GaugePressurePa,
+    pub held_liquid_displacement_l: f64,
+}
+
+/// Reciprocal phase with distinct gross directional passive liquid volumes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DirectionalReciprocalStep {
+    pub air: ChestWallStep,
+    pub liquid: DirectionalPassiveStep,
     pub applied_external_a: GaugePressurePa,
     pub held_liquid_displacement_l: f64,
 }
@@ -50,21 +61,35 @@ impl ChestWallReciprocalPair {
         (&self.air, &self.liquid, self.reference_a_ml)
     }
 
-    pub fn advance(
-        &mut self,
-        step: StepMs,
+    /// Current committed liquid chamber amounts [A, B], in mL.
+    #[must_use]
+    pub fn liquid_amounts_ml(&self) -> [f64; 2] {
+        self.liquid.amounts_ml()
+    }
+
+    fn held_occupancy_and_gauge(
+        &self,
         held: HeldChestWallPhase,
-        return_flow_ml_per_s: f64,
-    ) -> Result<ChestWallReciprocalStep, ChestWallClosedError> {
+    ) -> Result<(HeldLiquidOccupancy, GaugePressurePa), ChestWallClosedError> {
         let occupancy = HeldLiquidOccupancy::new(self.liquid.amounts_ml()[0], self.reference_a_ml)
             .map_err(ChestWallClosedError::Air)?;
-        let held_liquid_displacement_l = occupancy.displacement_l();
         let reference = self
             .air
             .pleural_airway_reference_with_occupancy(held.muscle, occupancy)
             .map_err(ChestWallClosedError::Air)?;
         let applied_external_a =
             GaugePressurePa::from_cmh2o(reference.get()).map_err(ChestWallClosedError::Gauge)?;
+        Ok((occupancy, applied_external_a))
+    }
+
+    pub fn advance(
+        &mut self,
+        step: StepMs,
+        held: HeldChestWallPhase,
+        return_flow_ml_per_s: f64,
+    ) -> Result<ChestWallReciprocalStep, ChestWallClosedError> {
+        let (occupancy, applied_external_a) = self.held_occupancy_and_gauge(held)?;
+        let held_liquid_displacement_l = occupancy.displacement_l();
         let mut staged = *self;
         let air = staged
             .air
@@ -90,6 +115,45 @@ impl ChestWallReciprocalPair {
             liquid,
             applied_external_a,
             held_liquid_displacement_l,
+        })
+    }
+
+    /// Advance the same sampled coupling with gross passive flow accounting.
+    ///
+    /// Both held cross-boundary inputs are obtained from the preceding
+    /// committed state; computing directional volumes does not change it.
+    /// No state is committed if either staged branch or the split fails.
+    pub fn advance_directional(
+        &mut self,
+        step: StepMs,
+        held: HeldChestWallPhase,
+        return_flow_ml_per_s: f64,
+    ) -> Result<DirectionalReciprocalStep, ChestWallClosedError> {
+        let (occupancy, applied_external_a) = self.held_occupancy_and_gauge(held)?;
+        let mut staged = *self;
+        let air = staged
+            .air
+            .advance_with_occupancy(step, held.airway, held.muscle, occupancy)
+            .map_err(ChestWallClosedError::Air)?;
+        let liquid = staged
+            .liquid
+            .advance_with_directional_passive(
+                step,
+                applied_external_a,
+                held.external_b,
+                return_flow_ml_per_s,
+            )
+            .map_err(ChestWallClosedError::Liquid)?;
+        let frontier = liquid.liquid.state.elapsed_ms;
+        if staged.air.elapsed_ms() != frontier || staged.liquid.elapsed_ms() != frontier {
+            return Err(ChestWallClosedError::ClockMismatch);
+        }
+        *self = staged;
+        Ok(DirectionalReciprocalStep {
+            air,
+            liquid,
+            applied_external_a,
+            held_liquid_displacement_l: occupancy.displacement_l(),
         })
     }
 }
@@ -153,5 +217,46 @@ mod tests {
         ));
         assert_eq!(a, b);
         assert_eq!(a.advance(dt, held, 8.0), b.advance(dt, held, 8.0));
+    }
+
+    #[test]
+    fn directional_passive_reversal_matches_the_exact_signed_branch() {
+        use core::f64::consts::LN_2;
+        let (air, _, mut held) = models();
+        held.airway = HeldAirwayPressure::from_cmh2o(0.0).unwrap();
+        let liquid = ClosedCompliantPair::new(99.0, 101.0, 1.0, 1.0, 0.5).unwrap();
+        let mut directional = ChestWallReciprocalPair::new(air, liquid, 99.0).unwrap();
+        let mut signed = directional;
+        assert_eq!(directional.liquid_amounts_ml(), [99.0, 101.0]);
+        let dt = StepMs::from_millis(1000).unwrap();
+        let split = directional.advance_directional(dt, held, 1.0).unwrap();
+        let plain = signed.advance(dt, held, 1.0).unwrap();
+        assert_eq!(directional, signed);
+        assert_eq!(split.air, plain.air);
+        assert_eq!(split.liquid.liquid, plain.liquid);
+        assert_eq!(split.applied_external_a, plain.applied_external_a);
+        assert_eq!(split.held_liquid_displacement_l.to_bits(), 0);
+        assert_eq!(split.applied_external_a.pascals().to_bits(), 0);
+        assert!((split.liquid.forward_a_to_b_ml - (2.0 * (-1.0_f64).exp() - LN_2)).abs() <= 1e-14);
+        assert!((split.liquid.reverse_b_to_a_ml - (1.0 - LN_2)).abs() <= 1e-14);
+        assert_eq!(
+            directional.liquid_amounts_ml(),
+            [plain.liquid.state.a_ml, plain.liquid.state.b_ml]
+        );
+    }
+
+    #[test]
+    fn directional_liquid_rejection_does_not_publish_staged_air_or_clock() {
+        let (air, liquid, mut held) = models();
+        let mut model = ChestWallReciprocalPair::new(air, liquid, 100.0).unwrap();
+        let dt = StepMs::from_millis(100).unwrap();
+        let before = model;
+        held.external_b = GaugePressurePa::from_pa(2e12).unwrap();
+        assert!(matches!(
+            model.advance_directional(dt, held, 1.0),
+            Err(ChestWallClosedError::Liquid(_))
+        ));
+        assert_eq!(model, before);
+        assert_eq!(model.elapsed_ms(), 0);
     }
 }

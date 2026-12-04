@@ -166,15 +166,15 @@ id	status	evidence	title
 165	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate	saturated building rejects swept crossing even with both endpoints outside
 166	unassessed	-	swept admission opens immediately after departure and handles overlapping full places
 167	partial	crates/simumonde-agents/tests/reference_occupancy_rebuild.rs#historical_capacity_density_and_read_only_gate;crates/simumonde-agents/src/mobility/geography.rs#archived_base_and_east_catalogues_bind_real_admission_slots	capacity depends on building use and explicit limits override defaults
-168	unassessed	-	zero capacity closes admission while existing occupants may leave; invalid limits fail closed
+168	partial	crates/simumonde-agents/tests/neutral_admission_venue_cli.rs#archived_zero_capacity_and_fifo_clear_match_scoped_native_admission;docs/native-neutral-admission.md	zero capacity closes admission while existing occupants may leave; invalid limits fail closed
 169	partial	crates/simumonde-agents/src/mobility/geography.rs#east_closure_blocks_crossing_after_restart_and_reopening_restores_its_default	dynamic capacity persists, restores defaults and leaves occupants free to exit
 170	unassessed	-	invalid dynamic capacities and duplicate saved overrides rejected
 171	verified	crates/simumonde-agents/tests/reference_admission_priority.rs#historical_admission_head_retains_priority_when_a_slot_opens	observed blocked entrants retain FIFO priority when capacity opens
-172	unassessed	-	abandoned entrance requests expire or can be cancelled; closed buildings do not queue
-173	unassessed	-	admission queues preserve insertion order across JSON restoration and capacity changes
+172	partial	crates/simumonde-agents/tests/neutral_admission_venue_cli.rs#archived_wait_cancel_and_expiry_replay_across_native_venue_publications;docs/native-neutral-admission.md	abandoned entrance requests expire or can be cancelled; closed buildings do not queue
+173	partial	crates/simumonde-agents/tests/neutral_admission_venue_cli.rs#archived_zero_capacity_and_fifo_clear_match_scoped_native_admission;docs/native-neutral-admission.md;scripts/tests/test_export_legacy_neutral_admission.py#test_actual_archived_serialization_yields_fifo_and_exact_geometry	admission queues preserve insertion order across JSON restoration and capacity changes
 174	unassessed	-	malformed admission queues fail restoration
-175	unassessed	-	sparse queue index remains consistent through expiry, admission, closure and restore
-176	unassessed	-	nonempty admission queues survive journal replay and compaction
+175	partial	crates/simumonde-agents/tests/neutral_admission_venue_cli.rs#archived_wait_cancel_and_expiry_replay_across_native_venue_publications;docs/native-neutral-admission.md	sparse queue index remains consistent through expiry, admission, closure and restore
+176	partial	scripts/tests/test_migrate_pinned_neutral_admission.py#test_archived_case_176_admission_captures_resume_native_fifo;docs/native-neutral-admission.md	nonempty admission queues survive journal replay and compaction
 177	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	unchanged hungry agent decision preserves queued goal and FIFO order
 178	partial	crates/simumonde-agents/tests/reference_decision_continuity.rs#historical_destination_continuity	changed urgent destination cancels obsolete admission request
 179	partial	crates/simumonde-agents/tests/reference_admission.rs#historical_fifo_trace	renewal preserves original arrival and expires only after last contact
@@ -199,7 +199,7 @@ id	status	evidence	title
 198	partial	crates/simumonde-agents/tests/reference_market_staff.rs#one_bounded_staffing_step_has_the_reference_cycle_worker_count;crates/simumonde-agents/tests/reference_market_staff_cycle.rs#elapsed_closed_market_staffing_matches_reference_cycle_observations	economic cycle releases one worker from closed east market
 199	partial	crates/simumonde-agents/tests/reference_market_procurement.rs#east_market_uses_only_its_own_reserve_without_touching_a_disconnected_supplier	east procurement protects payroll and retains actual cash
 200	unassessed	-	reserve includes former workers claims and survives restoration
-201	partial	scripts/tests/test_audit_legacy_journal.py#test_actual_archived_journal_synced_cut_can_be_verified_read_only;docs/legacy-v3-compatibility.md#audit-a-frozen-historical-journal-without-importing-state	SIGKILL persistance : journal-synced
+201	partial	scripts/tests/test_audit_legacy_journal.py#test_actual_archived_journal_synced_cut_can_be_verified_read_only;docs/legacy-v3-compatibility.md#audit-a-frozen-historical-journal-without-importing-state;scripts/tests/test_migrate_legacy_game_queue_pair.py#test_archived_synced_journal_game_queue_migrates_and_continues_like_bare_copy;scripts/tests/test_migrate_legacy_game_queue_compaction.py#test_archived_compaction_cuts_handoff_only_when_complete_evidence_survives	SIGKILL persistance : journal-synced
 202	unassessed	-	SIGKILL persistance : intent-synced
 203	unassessed	-	SIGKILL persistance : checkpoint-synced
 204	unassessed	-	SIGKILL persistance : journal-cleared

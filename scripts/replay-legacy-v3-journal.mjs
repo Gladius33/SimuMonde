@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 const LIMIT = 16 * 1024 * 1024;
 const MAX_RECORDS = 63;
 const MAX_RESIDENTS = 100_000;
+const RECEIPT_LIMIT = 1024;
 const HEX = /^[0-9a-f]{64}$/;
 const ARRAYS = new Set((
   'activity agentIds employer energy energyAcc goalX goalY health homeX homeY hunger hungerAcc jobs ' +
@@ -57,7 +58,7 @@ function boundedTree(value, depth = 0) {
 }
 
 function receiptEnvelope(value) {
-  assert(Array.isArray(value) && value.length <= 1024,
+  assert(Array.isArray(value) && value.length <= RECEIPT_LIMIT,
     'legacy journal has an invalid receipt envelope');
   const seen = new Set();
   for (const row of value) {
@@ -67,6 +68,35 @@ function receiptEnvelope(value) {
       object(row[2]) && row[2].ok === true, 'legacy journal has an invalid receipt envelope');
     seen.add(row[0]);
   }
+}
+
+function validateReceiptHandoff(current, next) {
+  receiptEnvelope(next);
+  // Successes append; a matching retry does not update the stored result or
+  // move its key. The server keeps this owner even across a World reset.
+  assert(next.length >= current.length, 'legacy journal replaces a shortened receipt envelope');
+  if (current.length === 0) return;
+
+  const oldKeys = new Map(current.map((row, index) => [row[0], index]));
+  // Before reaching capacity the whole old sequence must remain. Once
+  // full, any surviving prefix of next must be the exact old suffix.
+  const start = next.length < RECEIPT_LIMIT
+    ? 0
+    : (oldKeys.get(next[0][0]) ?? current.length);
+  const retained = current.length - start;
+  for (let i = 0; i < retained; i++) {
+    const [oldKey, oldDigest, oldResult] = current[start + i];
+    const [newKey, newDigest, newResult] = next[i];
+    assert(newKey === oldKey && newDigest === oldDigest &&
+      JSON.stringify(newResult) === JSON.stringify(oldResult),
+    'legacy journal rewrites or reorders a retained receipt');
+  }
+  for (let i = retained; i < next.length; i++) {
+    // Reappearance of an old key outside the matching overlap is ambiguous:
+    // this bounded snapshot alone cannot prove eviction then deliberate reuse.
+    assert(!oldKeys.has(next[i][0]), 'legacy journal reuses a key outside the retained receipt overlap');
+  }
+  // With no overlap in a full FIFO, only shape (not ancestry) was checked.
 }
 
 function columnLength(field, capacity) {
@@ -97,13 +127,7 @@ function apply(state, delta) {
       'legacy journal changes a fixed or unsupported field');
     boundedTree(value);
     if (field === 'commandReceipts') {
-      const current = state.commandReceipts ?? [];
-      receiptEnvelope(value);
-      // The historical server keeps the same receipt owner for its entire
-      // save chain, including after a World reset; the bounded FIFO can
-      // replace old rows at capacity, never truncate retained history.
-      assert(value.length >= current.length,
-        'legacy journal replaces a shortened receipt envelope');
+      validateReceiptHandoff(state.commandReceipts ?? [], value);
     }
     state[field] = value;
   }

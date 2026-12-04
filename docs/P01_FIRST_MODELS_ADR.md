@@ -44,3 +44,15 @@ Chaque PR de modèle apportera les équations effectivement implémentées,
 hypothèses, unités, valeurs de test fictives, tolérances, budget numérique
 et résultats exécutés. Aucun résultat de performance ou de fidélité
 n'est encore revendiqué dans cette proposition.
+
+## Premier contrat d’assemblage passif
+
+Le propriétaire commun publie la respiration, le réservoir artériel et les
+stocks d’échange après la réussite de toutes les étapes, sur une frontière de
+temps entière unique. Chaque composant doit être fourni explicitement. Les
+stocks en nanomoles échangent une quantité proposée par l’appelant et la
+conservent exactement. Cette interface n’infère **aucun** transfert des
+pressions, débits ou volumes : ce n’est ni une loi d’échange pulmonaire
+calibrée ni une simulation physiologique couplée complète. Les tests exercent
+en particulier un rejet tardif de l’échange, suivi d’une reprise exacte, et le
+refus d’une capacité absente.

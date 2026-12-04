@@ -40,3 +40,12 @@ pub mod respiratory_mechanics;
 
 /// Fictional passive arterial storage and outflow mechanics.
 pub mod arterial_reservoir;
+
+/// Conserved transfer contract for fictional coupled compartments.
+pub mod exchange_contract;
+
+/// Reproducible fictional fixtures for the two independent passive models.
+pub mod physical_demo;
+
+/// Transactional coordinator for explicitly supplied passive components.
+pub mod coupled_passive;

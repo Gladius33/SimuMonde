@@ -36,6 +36,10 @@ ces bornes d’implémentation ne constituent pas des plages physiologiques.
   synthétique d’entrées, pas traitement. La reprise de programme exige les
   mêmes octets d’entrée et vérifie exactement la frontière du préfixe.
   Les échanges interversions ne sont pas garantis.
+- [Comparaison d’un changement et déclencheur](P01_AUTHORED_BOUNDARIES.md#comparer-un-changement-dentrée) :
+  une seule commande d’un palier synthétique peut être remplacée. Le
+  préfixe et les stocks sont vérifiés. Le déclencheur ne se base que
+  sur un pas déjà terminé et ne choisit que le palier suivant.
 - [Comparaison de rétroaction synthétique](P01_SYNTHETIC_FEEDBACK.md) :
   même compartiment et mêmes conditions dans les deux branches, contrôle
   d’une récurrence mathématique bornée, pas de compensation humaine.

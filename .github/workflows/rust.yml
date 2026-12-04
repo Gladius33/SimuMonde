@@ -579,6 +579,15 @@ jobs:
                          and abs(v[11]-v[12]-v[13]) <= 1e-12 for v in r)
               no = refine("1","1e-12","1e-12","1e-12")
               assert no.returncode != 0 and not no.stdout and "Exhausted" in no.stderr
+              assert "steady-inert-circulation" in capabilities["features"].split(",")
+              steady = without_tools(executable, "steady-inert-circulation").splitlines()
+              assert len(steady) == 7 and steady[3] == "clinical_use=unsupported"
+              for row, expected in zip(steady[5:], (
+                  (2400,120,80,0,48*math.log(2),80,20,20),
+                  (4800,120,80,0,48*math.log(2),70,30,10),
+              ), strict=True):
+                  for actual, want in zip(map(float,row.split("\t")), expected, strict=True):
+                      assert abs(actual-want) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -608,6 +617,7 @@ jobs:
                   "authored_reciprocal_benchmark": reports_benchmark,
                   "authored_reciprocal_alternate_rows": len(changed.stdout.splitlines()[5:]),
                   "authored_reciprocal_refined_rows": refined[6:],
+                  "steady_inert_circulation_rows": steady[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

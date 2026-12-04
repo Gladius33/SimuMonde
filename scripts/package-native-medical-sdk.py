@@ -105,6 +105,7 @@ SOURCE_FILES = (
     "pressure_driven_liquid.rs",
     "scenario_restart.rs",
     "steady_circulating_tracer.rs",
+    "steady_circulating_tracer_fixture.rs",
     "steady_inert_circulation.rs",
     "subject.rs",
     "synthetic_air_liquid_coupling.rs",

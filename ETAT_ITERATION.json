@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 700,
+  "iteration": 712,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,20 +8,20 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 945,
+  "rust_tests_passed_per_platform": 967,
   "rust_tests_passed_by_platform": {
-    "Linux": 946,
-    "Windows": 945,
-    "macOS": 945
+    "Linux": 968,
+    "Windows": 967,
+    "macOS": 967
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47327318588,
-  "rust_validated_head": "ee8ef2a980971807505ceab24c7c773aa9939b04",
-  "rust_merge_commit": "dab4d0fc3f6ef557e092cbedcefbd54d00d6a81f",
+  "rust_ci_run": 47332910949,
+  "rust_validated_head": "0b39d4cc9de976f62785221657b67eeb38750159",
+  "rust_merge_commit": "4a398da1cd8e85bef65eb9436b1799222913ba96",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,

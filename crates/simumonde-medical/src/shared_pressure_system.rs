@@ -139,13 +139,11 @@ pub enum SharedPressureFixtureError {
     System(SharedPressureError),
 }
 
-/// Two branches have the same air/source/sink fixture. Only the imposed
-/// shared pressure differs. These are engineering proof values, not a
-/// parameterization or device setting.
-pub fn run_shared_pressure_fixture() -> Result<String, SharedPressureFixtureError> {
+/// Start with the fictional passive parameters shipped with the CLI.
+pub fn demo_shared_pressure_state() -> Result<SharedPressureSystem, SharedPressureFixtureError> {
     use crate::respiratory_mechanics::{PassiveCompartment, PassiveRc};
     use SharedPressureFixtureError as Error;
-    use std::{f64::consts::LN_2, fmt::Write as _};
+    use std::f64::consts::LN_2;
 
     let region = PassiveCompartment::new(
         PassiveRc::new(1.0 / LN_2, 1.0).map_err(Error::Mechanics)?,
@@ -154,8 +152,17 @@ pub fn run_shared_pressure_fixture() -> Result<String, SharedPressureFixtureErro
     .map_err(Error::Mechanics)?;
     let liquid =
         PressureDrivenLiquid::new(1.0, LN_2 / 2.0, LN_2 / 2.0, 300.0).map_err(Error::Liquid)?;
-    let start = SharedPressureSystem::new(ParallelRespiration::new([region; 2]), liquid)
-        .map_err(Error::System)?;
+    SharedPressureSystem::new(ParallelRespiration::new([region; 2]), liquid).map_err(Error::System)
+}
+
+/// Two branches have the same air/source/sink fixture. Only the imposed
+/// shared pressure differs. These are engineering proof values, not a
+/// parameterization or device setting.
+pub fn run_shared_pressure_fixture() -> Result<String, SharedPressureFixtureError> {
+    use SharedPressureFixtureError as Error;
+    use std::fmt::Write as _;
+
+    let start = demo_shared_pressure_state()?;
     let phase = HeldSharedPressure {
         external: GaugePressurePa::from_pa(0.0).map_err(Error::Gauge)?,
         airway: GaugePressurePa::from_cmh2o(4.0).map_err(Error::Gauge)?,

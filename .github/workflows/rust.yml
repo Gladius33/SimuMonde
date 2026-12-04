@@ -360,6 +360,29 @@ jobs:
                   assert branch == label
                   for actual, want in zip(map(float, values), expected, strict=True):
                       assert abs(actual - want) <= 1e-12
+              assert "shared-pressure-run" in capabilities["features"].split(",")
+              program = (
+                  "p01-shared-pressure-program-v1\n"
+                  "duration_ms\texternal_pa\tairway_pa\tliquid_source_pa\tliquid_sink_pa\n"
+                  "1000\t0\t392.266\t400\t200\n"
+                  "1000\t98.0665\t392.266\t400\t200\n"
+              )
+              def authored_pressure(last):
+                  return subprocess.run((executable, "shared-pressure-run"), input=program + last,
+                                        text=True, capture_output=True, timeout=60, env=recipient_env)
+              run = authored_pressure("2000\t0\t0\t400\t200\n")
+              assert run.returncode == 0 and not run.stderr
+              shared_rows = run.stdout.splitlines()
+              assert len(shared_rows) == 8 and shared_rows[3] == "clinical_use=unsupported"
+              for row, (a, b, region, storage) in zip(shared_rows[5:], (
+                  (0, 1000, 2, 300), (1000, 2000, 2.5, 250.96675),
+                  (2000, 4000, 0.625, 287.7416875),
+              ), strict=True):
+                  v = tuple(map(float, row.split("\t")))
+                  assert len(v) == 14 and v[:2] == (a, b)
+                  assert max(abs(v[7] - region), abs(v[9] - storage), abs(v[13])) <= 1e-12
+              rejected = authored_pressure("2000\t500\t0\t400\t200\n")
+              assert rejected.returncode != 0 and not rejected.stdout and "NegativeEquilibrium" in rejected.stderr
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -377,6 +400,7 @@ jobs:
                   "synthetic_joint_budget": budget[5:],
                   "synthetic_joint_budget_restart_splits": [1, 2, 3],
                   "shared_pressure_fixture": pressure[5:],
+                  "authored_shared_pressure_rows": shared_rows[5:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

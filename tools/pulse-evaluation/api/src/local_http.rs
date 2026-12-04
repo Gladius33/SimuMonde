@@ -178,6 +178,7 @@ fn response_problem(code: &'static str) -> Problem {
     match code {
         "unsupported-request" => Problem(422, "Unprocessable Content", code),
         "native-failure" => Problem(502, "Bad Gateway", code),
+        "witness-conflict" => Problem(409, "Conflict", code),
         _ => Problem(400, "Bad Request", code),
     }
 }

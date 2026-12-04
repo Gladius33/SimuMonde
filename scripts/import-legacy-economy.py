@@ -1286,8 +1286,8 @@ def main():
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
     if options.require_capture_pins is not None and (
-            not options.check_regional_town or options.legacy_journal is None):
-        parser.error("--require-capture-pins requires a joined Central diagnostic and explicit journal")
+            not (options.check_regional_town or options.seed_regional_town) or options.legacy_journal is None):
+        parser.error("--require-capture-pins requires a joined Central diagnostic or seed and explicit journal")
     if options.audit_legacy_journal:
         if (options.engine is not None or options.legacy_journal is None or options.browser_slot_value
                 or options.known_layout is not None or options.fresh_local_counters
@@ -1383,8 +1383,9 @@ def main():
                  str(options.at), options.route, options.east, options.central,
                  *map(str, options.close_slot)], check=False,
             ).returncode
-        data, _ = historical_source(options.save, options.legacy_journal,
-                                    options.legacy_compaction_intent, options.legacy_compaction_predecessor)
+        data, _ = captured_native_source(options.save, options.legacy_journal,
+                                         options.legacy_compaction_intent, options.legacy_compaction_predecessor,
+                                         capture_pins=options.require_capture_pins)
         document = parse_save(data)
         if (options.seed_east or options.seed_regional_town or options.seed_regional
                 or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households

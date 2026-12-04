@@ -625,3 +625,11 @@ to the exact captured journal. The data used by the native validator comes
 from the same verified in-memory buffer. A pin mismatch is incompatible
 at `capture_pins` and does not run the validator. A matching pin is
 not enough on its own; the typed native checks and their scope still apply.
+
+Use the same `--require-capture-pins` guard with the existing
+`--seed-regional-town NEW` command when applying that joined Central
+migration. It checks the exact capture again and passes those bytes to the
+typed projection; it never relies on a previous diagnostic having passed.
+On mismatch the Rust importer is not invoked and the destination is not
+touched. Passing the pin does not skip the typed checks or permit replacing
+a destination.

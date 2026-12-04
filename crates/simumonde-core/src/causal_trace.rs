@@ -86,6 +86,23 @@ pub enum TraceResumeError {
     Replay(TraceError),
 }
 
+/// The shared consumed interval actually verified, in absolute ticks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TraceWindowOverlap {
+    pub first_tick: u64,
+    pub through_tick: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TraceWindowResumeError {
+    DifferentStreamOrContract,
+    InvalidPreviousSegment,
+    InvalidCurrentSegment,
+    CursorOutsideOverlap,
+    OverlapChanged,
+    InvalidSubscriptions,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CausalTrace {
     stream: u64,
@@ -193,6 +210,73 @@ impl CausalTrace {
         }
         self.replay(after, subscriptions)
             .map_err(TraceResumeError::Replay)
+    }
+
+    /// Resume across two independently rebased linear, one-event-per-tick
+    /// windows at an absolute tick already consumed in both snapshots.
+    ///
+    /// Both whole windows must have consecutive positive ticks, increasing
+    /// simulated time and canonical local parent chains. Compare all shared
+    /// consumed observations regardless of filter. Returned IDs and parents
+    /// are local to the current window; neither earlier lineage, authenticity
+    /// nor persistence of a consumer's cursor is established.
+    pub fn replay_verified_window<'a>(
+        &'a self,
+        previous: &Self,
+        through_tick: u64,
+        subscriptions: &'a [Capability],
+    ) -> Result<
+        (
+            TraceWindowOverlap,
+            impl Iterator<Item = &'a CausalEvent> + 'a,
+        ),
+        TraceWindowResumeError,
+    > {
+        use TraceWindowResumeError as Failure;
+
+        if previous.stream != self.stream || previous.capabilities != self.capabilities {
+            return Err(Failure::DifferentStreamOrContract);
+        }
+        let (old_first, old_last) =
+            linear_window(&previous.events).ok_or(Failure::InvalidPreviousSegment)?;
+        let (new_first, new_last) =
+            linear_window(&self.events).ok_or(Failure::InvalidCurrentSegment)?;
+        let first_tick = old_first.max(new_first);
+        if !(first_tick..=old_last.min(new_last)).contains(&through_tick) {
+            return Err(Failure::CursorOutsideOverlap);
+        }
+        if subscriptions.len() > CAPABILITY_LIMIT
+            || subscriptions.is_empty()
+            || subscriptions.windows(2).any(|pair| pair[0] >= pair[1])
+            || subscriptions
+                .iter()
+                .any(|cap| self.capabilities.binary_search(cap).is_err())
+        {
+            return Err(Failure::InvalidSubscriptions);
+        }
+        // Each difference is bounded by the validated contiguous window's
+        // length (EVENT_LIMIT); no arithmetic on through_tick + 1 is needed.
+        let old_overlap = &previous.events
+            [(first_tick - old_first) as usize..=(through_tick - old_first) as usize];
+        let last_consumed = (through_tick - new_first) as usize;
+        let new_overlap = &self.events[(first_tick - new_first) as usize..=last_consumed];
+        if old_overlap.iter().zip(new_overlap).any(|(old, new)| {
+            old.at != new.at
+                || old.capability != new.capability
+                || old.subject != new.subject
+                || old.payload != new.payload
+        }) {
+            return Err(Failure::OverlapChanged);
+        }
+        Ok((
+            TraceWindowOverlap {
+                first_tick,
+                through_tick,
+            },
+            self.events[last_consumed + 1..]
+                .iter()
+                .filter(move |event| subscriptions.binary_search(&event.capability).is_ok()),
+        ))
     }
 
     /// Wire V1: little-endian magic/stream/counts, ordered capability rows,
@@ -369,6 +453,28 @@ impl TraceProducer<'_> {
             }));
         Ok(self.trace.tail())
     }
+}
+
+fn linear_window(events: &[CausalEvent]) -> Option<(u64, u64)> {
+    let first = events.first()?.at.tick;
+    if first == 0 {
+        return None;
+    }
+    let mut before = None;
+    for (index, event) in events.iter().enumerate() {
+        let local = index as u64;
+        if event.id != local + 1
+            || event.caused_by != (local > 0).then_some(local)
+            || before.is_some_and(|time: TraceTime| {
+                time.tick.checked_add(1) != Some(event.at.tick)
+                    || time.simulation_ns >= event.at.simulation_ns
+            })
+        {
+            return None;
+        }
+        before = Some(event.at);
+    }
+    Some((first, before?.tick))
 }
 
 fn check_capabilities(caps: &[Capability]) -> Result<(), TraceError> {

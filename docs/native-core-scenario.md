@@ -269,3 +269,26 @@ the consumed-prefix check. A changed consumed event, other stream,
 invalid payload or unverifiable ordinal stops the whole report. The
 consumer is responsible for retaining its trusted old export and applying
 its own state and tail together; the command never moves a saved cursor.
+
+### Inspect and select a retained causal window
+
+`simumonde-scenario inspect-causal live.trace` reads the stream, event
+count, earliest/latest absolute tick and timing scale of a typed published
+trace. It does not disclose event values, or assume completeness because
+the first recorded tick is one.
+
+`simumonde-scenario export-causal-window live.chk new.trace 56 3`
+publishes a new trace starting at an explicitly retained absolute tick.
+The source is validated before selecting the suffix. It refuses to clamp
+an unavailable requested tick or overwrite an existing trace. The new
+event IDs are local to the selected window; simulated times, absolute
+ticks, and payloads are unchanged. `verify-causal-window` checks the
+whole selected suffix against its authoritative scenario checkpoint.
+
+`resume-causal-window old.trace new.trace 4 set` supports advancing
+between renumbered one-event-per-tick windows. Both must still contain
+absolute tick 4 in the same stream and agree on every shared consumed
+event through that tick. A changed overlap or a missing anchor refuses
+the whole request. No claim is made about history before the overlap,
+and the consumer persists its own progress. Use the stricter
+`resume-causal` when the entire consumed prefix is still retained.

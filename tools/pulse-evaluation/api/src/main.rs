@@ -6,7 +6,10 @@ use simumonde_pulse_api_probe::{
         compare_starting_condition, run_condition_independently,
     },
     program::{ControlChange, ControlProgram},
-    scenario::{ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario},
+    request::{RequestError, ScenarioDocument, read_request},
+    scenario::{
+        ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
+    },
     series::SampleGrid,
     signals::{Signal, SignalSelection},
     witness::{ConditionedWitness, MAX_WITNESS_BYTES, ProgramWitness},
@@ -490,8 +493,70 @@ fn conditioned_witness(
     Ok(())
 }
 
+fn stream_error(error: RequestError) -> &'static str {
+    match error {
+        RequestError::Read => "input-read",
+        RequestError::Format(ScenarioError::TooLarge) => "input-too-large",
+        RequestError::Format(_) => "invalid-document",
+        RequestError::Unsupported(_) => "unsupported-request",
+    }
+}
+
+fn stdio_request(args: &[String]) -> Result<(), &'static str> {
+    let (provider_id, native) = match args {
+        [operation, provider] if operation == "check" => (provider, None),
+        [operation, provider, binary, root] if operation == "run" => {
+            (provider, Some((binary, root)))
+        }
+        _ => return Err("bad-invocation"),
+    };
+    let (biogears, caps) = match provider_id.as_str() {
+        "pulse-4.4.0" => (false, Pulse440::declared_capabilities()),
+        "biogears-8.2.0" => (true, BioGears820::declared_capabilities()),
+        _ => return Err("unsupported-provider"),
+    };
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    let document =
+        ScenarioDocument::parse(&bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
+    let kind = document.preflight(caps).map_err(stream_error)?;
+    let Some((binary, root)) = native else {
+        println!("simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed");
+        return Ok(());
+    };
+    match document {
+        ScenarioDocument::Basic(s) => {
+            let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
+            provider.inspect_native().map_err(|_| "native-failure")?;
+            let trace = provider
+                .simulate(s.request())
+                .map_err(|_| "native-failure")?;
+            println!("{}", row(caps.provider, trace));
+            Ok(())
+        }
+        ScenarioDocument::StartingCondition(s) => {
+            run_condition_baseline(biogears, binary, root, s.request())
+                .map_err(|_| "native-failure")
+        }
+        ScenarioDocument::ConditionedProgram(s) => {
+            let request = s
+                .request()
+                .map_err(|e| stream_error(RequestError::Format(e)))?;
+            run_conditioned(biogears, binary, root, request).map_err(|_| "native-failure")
+        }
+    }
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(55).collect();
+    if let [mode, args @ ..] = a.as_slice()
+        && mode == "request-stdin"
+    {
+        if let Err(code) = stdio_request(args) {
+            eprintln!("simumonde-request-error-v1\t{code}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {

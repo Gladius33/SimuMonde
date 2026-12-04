@@ -1,6 +1,7 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
 pub mod conditions;
 pub mod program;
+pub mod request;
 pub mod scenario;
 pub mod series;
 pub mod signals;

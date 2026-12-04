@@ -16,6 +16,7 @@ pub enum ScenarioDocument<'a> {
     Observations(ObservationScenario<'a>),
     StartingCondition(ConditionScenario),
     ConditionedProgram(ConditionedScenario<'a>),
+    ControlAudit(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
 }
 
@@ -58,6 +59,9 @@ impl<'a> ScenarioDocument<'a> {
             b"simumonde-synthetic-conditioned-program-v1" => {
                 ConditionedScenario::parse(bytes).map(Self::ConditionedProgram)
             }
+            b"simumonde-synthetic-conditioned-audit-v1" => {
+                ConditionedScenario::parse_audit(bytes).map(Self::ControlAudit)
+            }
             b"simumonde-synthetic-conditioned-comparison-v1" => {
                 ComparisonScenario::parse(bytes).map(Self::Comparison)
             }
@@ -90,6 +94,11 @@ impl<'a> ScenarioDocument<'a> {
                     .validate(caps)
                     .map_err(RequestError::Unsupported)?;
                 "conditioned-program"
+            }
+            Self::ControlAudit(s) => {
+                let request = s.request().map_err(RequestError::Format)?;
+                crate::control_audit::validate(request, caps).map_err(RequestError::Unsupported)?;
+                "conditioned-control-audit"
             }
             Self::Comparison(s) => {
                 let [r, a] = s.requests().map_err(RequestError::Format)?;

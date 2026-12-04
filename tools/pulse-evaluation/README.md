@@ -542,3 +542,18 @@ runs the executable. The separate `smoke` operation checks the installed
 bytes again and tests the local API in a disposable directory with no native
 provider configured. It does not show that the optional providers are
 installed or that the runtime is medically qualified.
+
+The opt-in `simumonde-synthetic-conditioned-audit-v1` document has the same
+body as a conditioned program, but requests an audit record from the native
+owner. Use a matching rebuilt Pulse probe, through `request-stdin` or the
+authenticated loopback API. The audit separates observed samples from control
+acknowledgments. A sample at the same offset is taken before the control, and
+an acknowledgment is written only after the native engine accepted it. The
+adapter checks the exact control values, offsets and native clock. This is
+execution evidence, not proof of clinical effects or hidden-state recovery.
+BioGears does not declare this operation.
+
+Use `python3 verify-control-audit.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` on GNU/Linux to check actual accepted controls and clock equality
+against direct local Pulse execution. The verification also checks that the
+same audit request is refused on the shared two-provider route.

@@ -156,3 +156,11 @@ celle de fin et celle réellement transmise. L’intégration est d’ordre
 un et le couplage n’a pas de retour liquide vers l’air. C’est une
 description mécanique simplifiée, sans tissu, pompe, gaz du sang,
 diagnostic, ou valeurs cliniques.
+
+`simumonde-medical chest-wall-resolution-fixture` compare 2, 10 et 50
+sous-pas pour une même phase synthétique. La solution analytique de
+référence utilise un signal mécanique continu et ne réutilise pas les pas
+de simulation. Les écarts affichés concernent seulement ce cas de banc.
+Le SDK permet également de comparer deux résolutions sous un budget fixé
+et de refuser un état dont l’écart mesuré dépasse ce budget ; ce n’est
+pas une borne générale de l’erreur ni une validation physiologique.

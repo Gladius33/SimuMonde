@@ -17,7 +17,7 @@ pub const MODEL_CAPABILITY_SCHEMA: u32 = 1;
 const FEATURES: &str = concat!(
     "passive-respiration,arterial-reservoir,calculated-coupling,authored-boundary,",
     "causal-sampling,authored-adjustment,authored-single-trigger,",
-    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle,parallel-respiration,synthetic-cardiorespiratory-coupling,synthetic-joint-budget,synthetic-joint-budget-restart,shared-pressure-fixture,shared-pressure-run,closed-shared-pressure,closed-shared-pressure-cycle,chest-wall-closed-fixture"
+    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle,parallel-respiration,synthetic-cardiorespiratory-coupling,synthetic-joint-budget,synthetic-joint-budget-restart,shared-pressure-fixture,shared-pressure-run,closed-shared-pressure,closed-shared-pressure-cycle,chest-wall-closed-fixture,chest-wall-resolution-fixture"
 );
 
 /// Stable ASCII key/value lines. A new interpretation of existing fields
@@ -113,10 +113,11 @@ mod tests {
             "closed-shared-pressure",
             "closed-shared-pressure-cycle",
             "chest-wall-closed-fixture",
+            "chest-wall-resolution-fixture",
         ] {
             assert!(implemented.contains(feature));
         }
-        assert_eq!(implemented.len(), 23);
+        assert_eq!(implemented.len(), 24);
         for id in known["unavailable_outputs"]
             .split(',')
             .chain(known["unsupported_capabilities"].split(','))

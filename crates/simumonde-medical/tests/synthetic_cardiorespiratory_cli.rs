@@ -394,3 +394,40 @@ fn the_derived_chest_wall_pressure_affects_only_the_next_liquid_phase() {
         }
     }
 }
+
+#[test]
+fn the_built_in_resolution_comparison_converges_towards_a_continuous_reference() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("chest-wall-resolution-fixture")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 9);
+    assert_eq!(rows[1], "model=chest-wall-resolution-fixture");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let mut previous = [f64::MAX; 2];
+    let exact_air = (1.0 - (-2.0_f64).exp()) / 2.0;
+    for (row, n) in rows[6..].iter().zip([2.0, 10.0, 50.0]) {
+        let v = row
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), 8);
+        assert_eq!((v[0], v[1]), (n, 1000.0));
+        assert!((v[4] - exact_air).abs() <= 1e-14);
+        assert!((v[2] - v[4]).abs() == v[6]);
+        assert!((v[3] - v[5]).abs() == v[7]);
+        assert!(v[6] > 0.0 && v[6] < previous[0]);
+        assert!(v[7] > 0.0 && v[7] < previous[1]);
+        previous = [v[6], v[7]];
+    }
+    assert!(previous[0] < 0.006);
+    assert!(previous[1] < 0.3);
+}

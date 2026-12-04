@@ -10,6 +10,7 @@ import sys
 
 IMPORTER = Path(__file__).resolve().with_name("import-legacy-economy.py")
 HEADER = "SM-LEGACY-GAME-QUEUE-V1"
+COUNTED_HEADER = "SM-LEGACY-GAME-QUEUE-V2"
 MAX_CAPACITY = 4096
 MAX_SAFE = 9_007_199_254_740_991
 MAX_CLOCK = MAX_SAFE / 4
@@ -39,7 +40,7 @@ def clock_text(value):
     return str(int(value)) if value.is_integer() else repr(value)
 
 
-def export(source, expected_sha256):
+def export(source, expected_sha256, *, include_count=False):
     tools = runpy.run_path(str(IMPORTER))
     raw, _ = tools["captured_native_source"](
         source, None, None, None, base_pin=expected_sha256,
@@ -75,7 +76,10 @@ def export(source, expected_sha256):
             raise ValueError("duplicated or future game queue entry")
         waiting[slot] = since
 
-    lines = [HEADER, f"{capacity}\t{clock_text(now)}\t{tick}"]
+    metadata = f"{capacity}\t{clock_text(now)}\t{tick}"
+    if include_count:
+        metadata += f"\t{len(waiting)}"
+    lines = [COUNTED_HEADER if include_count else HEADER, metadata]
     lines.extend(f"{slot}\t{clock_text(since)}" for slot, since in sorted(waiting.items()))
     return ("\n".join(lines) + "\n").encode("ascii")
 
@@ -84,9 +88,11 @@ def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--require-base-sha256", required=True, metavar="TRUSTED_SHA256")
+    parser.add_argument("--include-count", action="store_true",
+                        help="emit V2 with the exact number of waiting rows")
     args = parser.parse_args()
     try:
-        projection = export(args.source, args.require_base_sha256)
+        projection = export(args.source, args.require_base_sha256, include_count=args.include_count)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
         print("game queue export refused: source or trusted pin did not verify for this scope", file=sys.stderr)
         return 2

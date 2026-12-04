@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 856,
+  "iteration": 859,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47408365814,
-  "rust_validated_head": "c8d1e12280d34dd95f0de8a5859e518decf92710",
-  "rust_merge_commit": "d6438706902e26aeff2c6fbba6c0e79c83736783",
+  "rust_ci_run": 47410124483,
+  "rust_validated_head": "83ad9fc11c799117335744093720d41a101e033d",
+  "rust_merge_commit": "5d48a2f181aab0dfea42215a5e0594611dce20d4",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47408365814; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47410124483; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -429,6 +429,27 @@
     "native_provider": "Pulse 4.4.0",
     "direct_native_comparison_rows": 7,
     "invalid_model_parameter_refused": true,
+    "clinical_validated": false
+  },
+  "p01_native_conditioned_scenario_document": {
+    "scope": "Versioned data-only fixture with normalized controls and observations; actual Pulse, no clinical effect or treatment inferred.",
+    "last_merged_iteration": 859,
+    "pull_request": 366,
+    "api_ci_run": 47410124483,
+    "api_tested_checkout": "83ad9fc11c799117335744093720d41a101e033d",
+    "merge_commit": "5d48a2f181aab0dfea42215a5e0594611dce20d4",
+    "rust_adapter_ci": {
+      "Linux": 24,
+      "Windows": 24,
+      "macOS": 24
+    },
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "native_provider": "Pulse 4.4.0",
+    "matching_native_rows": 5,
+    "scenario_document_unchanged": true,
+    "unsupported_provider_refused_before_execution": true,
     "clinical_validated": false
   }
 }

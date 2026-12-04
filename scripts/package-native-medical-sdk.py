@@ -105,6 +105,7 @@ SOURCE_FILES = (
     "reciprocal_phase_refinement.rs",
     "reciprocal_regulated_fixture.rs",
     "reciprocal_volume_gate.rs",
+    "regulated_reciprocal_observation.rs",
     "respiratory_flow_balance.rs",
     "respiratory_mechanics.rs",
     "shared_gauge_pressure.rs",

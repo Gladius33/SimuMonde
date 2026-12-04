@@ -140,6 +140,8 @@ pub mod reciprocal_phase_refinement;
 pub mod reciprocal_regulated_fixture;
 /// Hysteretic policy for a fictional reciprocal bench.
 pub mod reciprocal_volume_gate;
+/// Selected public mathematical outputs of a regulated reciprocal trial.
+pub mod regulated_reciprocal_observation;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

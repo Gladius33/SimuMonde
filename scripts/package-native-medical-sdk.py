@@ -78,6 +78,8 @@ SOURCE_FILES = (
     "synthetic_air_liquid_coupling.rs",
     "synthetic_cardiorespiratory.rs",
     "synthetic_cardiorespiratory_fixture.rs",
+    "synthetic_joint_ledger.rs",
+    "synthetic_joint_program.rs",
     "synthetic_feedback.rs",
     "synthetic_feedback_score.rs",
     "synthetic_observation.rs",

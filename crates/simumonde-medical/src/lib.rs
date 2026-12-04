@@ -78,6 +78,8 @@ pub mod authored_reciprocal_prefix;
 pub mod authored_reciprocal_program;
 /// Bounded deterministic refinement of complete authored reciprocal programs.
 pub mod authored_reciprocal_refined;
+/// Causally gates the fictional reciprocal model at committed phase boundaries.
+pub mod authored_reciprocal_regulated;
 /// Save and resume an exactly verified authored prefix.
 pub mod authored_reciprocal_restart;
 /// Atomic execution of a complete reciprocal trial.
@@ -130,6 +132,10 @@ pub mod reciprocal_benchmark_compare;
 pub mod reciprocal_benchmark_reference;
 /// Compare two exact grids for a reciprocal held phase.
 pub mod reciprocal_phase_refinement;
+/// Reproducible fictional comparison of an open and gated bench.
+pub mod reciprocal_regulated_fixture;
+/// Hysteretic policy for a fictional reciprocal bench.
+pub mod reciprocal_volume_gate;
 /// Exact signed simultaneous airflow decomposition.
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.

@@ -650,6 +650,40 @@ jobs:
               assert v[3] > 0 and v[4] > 0 and v[6] < 0
               for actual, want in zip(v,(1000,liquid_a,200-liquid_a,forward_ml,reverse_ml,1,99-liquid_a,forward_ml,0,99-forward_ml,forward_ml), strict=True):
                   assert abs(actual-want) <= 1e-12
+              from decimal import Decimal as D, localcontext
+              assert "reciprocal-volume-gate-fixture" in capabilities["features"].split(",")
+              gated = without_tools(executable, "reciprocal-volume-gate-fixture").splitlines()
+              assert len(gated) == 18 and gated[3:5] == [
+                  "clinical_use=unsupported", "observation=committed-two-region-excursion-at-phase-start",
+              ]
+              def verify_gated_rows():
+                  # Independent symmetric scalar elimination and analytic half-life,
+                  # with exact decimal boundary decisions for this fictional fixture.
+                  with localcontext() as ctx:
+                      ctx.prec = 60
+                      for group, base in (("open", 6), ("regulated", 12)):
+                          v, a, active = D(0), D(100), False
+                          for i, row in enumerate(gated[base:base+6]):
+                              columns = row.split("\t")
+                              observed, was_active = 2*v, active
+                              if group == "regulated":
+                                  if observed <= D("0.24"):
+                                      active = False
+                                  elif observed >= D("0.55"):
+                                      active = True
+                              p = D("0.1") if active else D(1)
+                              displacement = (a-100)/1000
+                              pressure_pa = D("98.0665")*(v+displacement/2)
+                              v = (v+p-displacement/2)/3
+                              a = (a+100-pressure_pa/2)/2
+                              assert columns[:3] == [group, str(1000*i), str(1000*(i+1))]
+                              assert columns[4:6] == ["engaged" if x else "idle" for x in (was_active, active)]
+                              for actual, expected in zip(
+                                  (columns[k] for k in (3,6,7,8,9,10)),
+                                  (observed, D(1), p, 2*v, a, 200-a), strict=True,
+                              ):
+                                  assert abs(D(actual)-expected) <= D("0.00000000001")
+              verify_gated_rows()
               native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -682,6 +716,7 @@ jobs:
                   "steady_inert_circulation_rows": steady[5:],
                   "transient_inert_advection_rows": advection[5:],
                   "directional_inert_advection_row": directional[6],
+                  "regulated_reciprocal_rows": gated[6:],
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
               }

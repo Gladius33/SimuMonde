@@ -51,6 +51,7 @@ SOURCE_FILES = (
     "circulation_demo.rs",
     "closed_compliant_pair.rs",
     "closed_hydraulic_loop.rs",
+    "closed_shared_pressure.rs",
     "closed_loop_timeline.rs",
     "coupled_feedback.rs",
     "coupled_passive.rs",

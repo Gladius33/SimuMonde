@@ -76,6 +76,8 @@ pub mod authored_shared_pressure;
 pub mod authored_shared_pressure_run;
 /// A closed, conservative and pressure-driven liquid pair.
 pub mod closed_compliant_pair;
+/// Compose the closed liquid pair and air mechanics at a shared boundary.
+pub mod closed_shared_pressure;
 /// Held hydraulic chamber with explicitly applied external pressure.
 pub mod pressure_driven_liquid;
 /// Exact signed simultaneous airflow decomposition.

@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -70,6 +70,13 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             (projected.layout, session)
         }
         [operation, file] if operation == "status" => open_known(Path::new(file))?,
+        [operation, geometry, file, selection] if operation == "render-frame-verify" => {
+            let layout = known_layout(geometry.to_str())?;
+            let selection = render_selection(selection.to_str())?;
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            return verify_observation(input, &mut out, &owner, selection);
+        }
         [operation, geometry, file, selection] if operation == "render-frame" => {
             let layout = known_layout(geometry.to_str())?;
             let selection = render_selection(selection.to_str())?;
@@ -209,6 +216,31 @@ fn observation_frame(
     } else {
         owner.status().map(|status| status.frame).map_err(fail)
     }
+}
+
+fn verify_observation(
+    input: impl Read,
+    out: &mut impl Write,
+    owner: &NavigationSession,
+    selection: Option<usize>,
+) -> Result<(), String> {
+    let frame = observation_frame(owner, selection)?;
+    let mut expected = Vec::new();
+    frame.write_to(&mut expected).map_err(fail)?;
+    let mut presented = Vec::new();
+    input
+        .take(expected.len() as u64 + 1)
+        .read_to_end(&mut presented)
+        .map_err(fail)?;
+    if presented != expected {
+        return Err(
+            "observation does not exactly match the published frontier and selection".into(),
+        );
+    }
+    writeln!(
+        out, r#"{{"scope":"neutral-historical-render-frame-verification-v1","exact":true,"tick":{},"rows":{},"bytes":{}}}"#,
+        frame.tick, frame.agents.len(), expected.len(),
+    ).map_err(fail)
 }
 
 fn describe_admission_preview(

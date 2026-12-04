@@ -323,6 +323,36 @@ class NativeNavigationHandoff(unittest.TestCase):
             no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
             self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
 
+    def test_renderer_frame_verification_rejects_stale_truncated_and_foreign_bytes(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            source.write_text(json.dumps(fixture() | {"playerX": 832, "playerY": 853}))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            original = native.read_bytes()
+            correct = invoke(self.binary(), "render-frame", "base", native, "all").stdout
+            def verify(raw, selection="all", path=native):
+                return subprocess.run([self.binary(), "render-frame-verify", "base", path, selection], input=raw,
+                                      capture_output=True, check=False, timeout=30)
+            ok = verify(correct)
+            self.assertEqual((ok.returncode, ok.stderr), (0, b""))
+            self.assertEqual(json.loads(ok.stdout), {"scope": "neutral-historical-render-frame-verification-v1",
+                                                     "exact": True, "tick": 3, "rows": 3, "bytes": len(correct)})
+            stage = folder / ".simumonde-stage-42-0"
+            stage.write_bytes(original)
+            for refused in (verify(correct + b"\0"), verify(correct[:-1]), verify(correct, "1"),
+                            verify(correct, path=stage), verify(correct[:-1] + bytes([correct[-1] ^ 1]))):
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), original)
+            advanced = invoke(self.binary(), "advance", native, "render-frame-late-001", "100")
+            self.assertEqual(advanced.returncode, 0, advanced.stderr)
+            changed = native.read_bytes()
+            stale = verify(correct)
+            self.assertEqual((stale.returncode, stale.stdout), (1, b""))
+            fresh = invoke(self.binary(), "render-frame", "base", native, "all").stdout
+            self.assertTrue(json.loads(verify(fresh).stdout)["exact"])
+            self.assertEqual(native.read_bytes(), changed)
+
     def test_render_frame_uses_exact_published_navigation_without_browser_or_write(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

@@ -43,7 +43,24 @@ preuve 249 ne compare **que les compteurs d’horloge**, pas les états
 des populations historiques. Chaque trajectoire a sa propre empreinte.
 Aucun contenu de l’archive n’est écrit dans le dépôt ou le rapport.
 
-Les quatre cas demeurent partiels dans l’inventaire historique :
+## Ce que couvre le rapprochement
+
+Les trois tests JavaScript originaux 246, 247 et 248 de l’archive pinée
+ont aussi été exécutés directement sous Node.js 24 : trois réussites.
+Ils portent uniquement sur l’ordonnanceur et ses callbacks. Les traces
+Rust confrontées au module original couvrent exactement leurs entrées,
+les lots de pas, la cumulation des callbacks et la dette, jusqu’au
+recalage et à la réinitialisation. Ils sont donc **vérifiés dans leur
+périmètre d’horloge en mémoire**. En revanche, le cas 249 reste partiel :
+le test historique compare également deux états complets du World.
+
+La [CI 47321607519](https://github.com/Gladius33/SimuMonde/actions/runs/47321607519)
+a vérifié le binaire et les tests Rust du
+[lot fusionné 691](https://github.com/Gladius33/SimuMonde/commit/9773fe5884c2d7d2f326ff2b6758350c5ebd72b4).
+La preuve locale de comparaison est composée de 317 lignes de compteurs
+identiques et porte l’empreinte de synthèse
+`5de6adeee9e1982393775325b1ee6b2baea20502a8c6352172808f8ad0acc2e5`.
+Cette vérification ne clôt pas M07-01. En particulier,
 les traces de l’horloge ne prouvent ni l’équivalence d’un World, ni le
 portage du protocole HTTP, ni la migration d’une sauvegarde. La CI du dépôt
 teste le diagnostic Rust et le rejet d’entrées invalides sans l’archive

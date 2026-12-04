@@ -292,6 +292,13 @@ pub trait SimulationProvider {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IndependentRun {
+    /// This trace belongs to this provider and to no other engine.
+    pub provider: &'static str,
+    pub trace: Trace,
+}
+
 /// A deliberately explicit list of independently configured engines.
 /// This does not blend their states or substitute one for an unavailable one.
 pub struct ProviderCatalog<'a> {
@@ -339,6 +346,53 @@ impl<'a> ProviderCatalog<'a> {
         duration_ms: u32,
     ) -> Result<Vec<Alternative<'input>>, SimulationError> {
         compare(self.select(id)?, profile, alternatives, duration_ms)
+    }
+    /// Submit the same declared inputs to separate engines. This does not imply
+    /// that the inputs are physiologically equivalent across implementations.
+    /// No state, averages, or recommendations are combined.
+    pub fn run_independently(
+        &self,
+        ids: &[&str],
+        request: SimulationRequest<'_>,
+    ) -> Result<Vec<IndependentRun>, SimulationError> {
+        if !(2..=8).contains(&ids.len()) {
+            return Err(SimulationError::InvalidComparison);
+        }
+        let mut selected = Vec::with_capacity(ids.len());
+        for (i, id) in ids.iter().enumerate() {
+            if ids[..i].contains(id) {
+                return Err(SimulationError::DuplicateProvider);
+            }
+            let provider = self.select(id)?;
+            validate(request, provider.capabilities())?;
+            selected.push(provider);
+        }
+        let elapsed = f64::from(request.duration_ms) / 1000.0;
+        let mut rows = Vec::with_capacity(selected.len());
+        for provider in selected {
+            let trace = provider.simulate(request)?;
+            let valid = |x: Observation| {
+                x.simulation_seconds.is_finite()
+                    && x.simulation_seconds >= 0.0
+                    && x.heart_rate_per_min.is_finite()
+                    && x.heart_rate_per_min > 0.0
+                    && x.breaths_per_min.is_finite()
+                    && x.breaths_per_min > 0.0
+            };
+            let span = trace.after.simulation_seconds - trace.before.simulation_seconds;
+            if !valid(trace.before)
+                || !valid(trace.after)
+                || span <= 0.0
+                || (span - elapsed).abs() > 1e-8
+            {
+                return Err(SimulationError::InvalidProviderOutput);
+            }
+            rows.push(IndependentRun {
+                provider: provider.capabilities().provider,
+                trace,
+            });
+        }
+        Ok(rows)
     }
 }
 
@@ -1125,6 +1179,99 @@ mod tests {
         assert!(
             decode_native_info(format!("{pulse}{pulse}").as_bytes(), NativeAdapter::Pulse).is_err()
         );
+    }
+
+    #[test]
+    fn independent_providers_keep_their_own_states_and_validate_all_before_work() {
+        use std::cell::Cell;
+        struct Stub {
+            caps: &'static ProviderCapabilities,
+            count: Cell<u16>,
+            value: f64,
+            returned_span: f64,
+        }
+        impl SimulationProvider for Stub {
+            fn capabilities(&self) -> &'static ProviderCapabilities {
+                self.caps
+            }
+            fn simulate(&self, _: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+                self.count.set(self.count.get() + 1);
+                let before = Observation {
+                    simulation_seconds: 4.0,
+                    heart_rate_per_min: self.value,
+                    breaths_per_min: 12.0,
+                };
+                Ok(Trace {
+                    before,
+                    after: Observation {
+                        simulation_seconds: 4.0 + self.returned_span,
+                        ..before
+                    },
+                    restart_check: None,
+                })
+            }
+        }
+        let a = Stub {
+            caps: &PULSE_CAPABILITIES,
+            count: Cell::new(0),
+            value: 41.0,
+            returned_span: 1.0,
+        };
+        let b = Stub {
+            caps: &BIOGEARS_CAPABILITIES,
+            count: Cell::new(0),
+            value: 42.0,
+            returned_span: 1.0,
+        };
+        let both: [&dyn SimulationProvider; 2] = [&a, &b];
+        let catalog = ProviderCatalog::new(&both).unwrap();
+        let ids = ["biogears-8.2.0", "pulse-4.4.0"];
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Female,
+            age_years: 31.0,
+            height_m: 1.65,
+            weight_kg: 61.0,
+        };
+        let request = SimulationRequest {
+            profile,
+            action: Action {
+                id: "none",
+                normalized_level: 0.0,
+            },
+            duration_ms: 1000,
+        };
+        let unsupported = SimulationRequest {
+            action: Action {
+                id: "acute-stress",
+                normalized_level: 0.1,
+            },
+            ..request
+        };
+        assert!(matches!(
+            catalog.run_independently(&["pulse-4.4.0", "biogears-8.2.0"], unsupported),
+            Err(SimulationError::UnsupportedAction)
+        ));
+        assert!(matches!(
+            catalog.run_independently(&["pulse-4.4.0", "pulse-4.4.0"], request),
+            Err(SimulationError::DuplicateProvider)
+        ));
+        assert_eq!((a.count.get(), b.count.get()), (0, 0));
+        let answer = catalog.run_independently(&ids, request).unwrap();
+        assert_eq!(answer[0].provider, ids[0]);
+        assert_eq!(answer[1].provider, ids[1]);
+        assert_eq!(answer[0].trace.after.heart_rate_per_min, 42.0);
+        assert_eq!(answer[1].trace.after.heart_rate_per_min, 41.0);
+        let invalid = Stub {
+            returned_span: 0.99,
+            ..b
+        };
+        let wrong: [&dyn SimulationProvider; 2] = [&a, &invalid];
+        assert!(matches!(
+            ProviderCatalog::new(&wrong)
+                .unwrap()
+                .run_independently(&ids, request),
+            Err(SimulationError::InvalidProviderOutput)
+        ));
     }
 
     #[test]

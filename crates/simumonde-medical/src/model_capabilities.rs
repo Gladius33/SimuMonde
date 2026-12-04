@@ -17,7 +17,7 @@ pub const MODEL_CAPABILITY_SCHEMA: u32 = 1;
 const FEATURES: &str = concat!(
     "passive-respiration,arterial-reservoir,calculated-coupling,authored-boundary,",
     "causal-sampling,authored-adjustment,authored-single-trigger,",
-    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart"
+    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop,named-inert-exchange,named-inert-exchange-restart,arterial-rcr-cycle"
 );
 
 /// Stable ASCII key/value lines. A new interpretation of existing fields
@@ -103,10 +103,11 @@ mod tests {
             "closed-liquid-loop",
             "named-inert-exchange",
             "named-inert-exchange-restart",
+            "arterial-rcr-cycle",
         ] {
             assert!(implemented.contains(feature));
         }
-        assert_eq!(implemented.len(), 13);
+        assert_eq!(implemented.len(), 14);
         for id in known["unavailable_outputs"]
             .split(',')
             .chain(known["unsupported_capabilities"].split(','))

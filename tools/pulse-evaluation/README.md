@@ -684,3 +684,26 @@ BIOGEARS_PROBE RUST_PROBE` on GNU/Linux to check two initial model
 observations and three live acknowledgments against separate real Pulse
 executions. The fixture is fictional and the API refuses undeclared
 conditions before opening a native worker.
+
+The optional Rust evaluator exposes `RecordedWarmSession` with an
+in-memory `WarmPrefix` of acknowledged synthetic steps. Its reconstruction
+creates a fresh native runtime, verifies the exact native revision,
+starting clock and any initial model observations, and recomputes the
+bounded prefix. It refuses to return a usable owner if any verified
+observation differs. Host duration is intentionally not part of this
+comparison. A successfully reconstructed owner continues from the same
+acknowledged simulation frontier and still refuses stale steps.
+
+This does **not** deserialize native state, prove hidden-state equivalence,
+persist an HTTP lease, or restore a crashed caller's memory. The caller
+must retain its own typed prefix and supply trusted native assets. The
+example exercises the SDK with separate native processes and compares
+observations with an uninterrupted native calculation:
+
+```sh
+cargo run --release --locked --offline \
+  --manifest-path tools/pulse-evaluation/api/Cargo.toml \
+  --example verify_reconstruction -- PULSE_PROBE PULSE_DATA
+```
+
+The example is synthetic; it does not predict disease or treatment effects.

@@ -7,6 +7,7 @@ pub mod program;
 pub mod reconstruction;
 pub mod request;
 pub mod respiratory_condition;
+pub mod respiratory_controls;
 pub mod scenario;
 pub mod series;
 pub mod signals;

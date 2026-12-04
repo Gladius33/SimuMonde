@@ -230,3 +230,10 @@ Unités : années, mètres, kilogrammes ; action déclarée par le
 fournisseur, niveau normalisé, durée en millisecondes. Ce n’est ni
 un dossier patient ni un format clinique. Les champs ou actions
 inconnus sont refusés ; aucun domaine manquant n’est inféré.
+
+`validate-scenario REQUETE.tsv pulse-4.4.0 biogears-8.2.0` vérifie
+seulement les contrats déclarés, sans binaire et sans lancer de
+simulation. `verify-scenario.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` vérifie que le même document soumis aux deux moteurs
+donne les mêmes lignes que la commande équivalente, sans modifier
+le fichier et sans accepter d’option pour un chemin natif.

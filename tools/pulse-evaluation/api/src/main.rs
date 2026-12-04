@@ -204,6 +204,37 @@ fn read_scenario(path: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
+fn validate_scenario(args: &[String]) -> Result<(), String> {
+    let [path, ids @ ..] = args else {
+        return Err("expected FILE PROVIDER [PROVIDER]".into());
+    };
+    if ids.is_empty() || ids.len() > 2 {
+        return Err("expected one or two declared providers".into());
+    }
+    let bytes = read_scenario(path)?;
+    let document = Scenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+    let request = document.request();
+    let mut verified = Vec::with_capacity(ids.len());
+    for name in ids {
+        let caps = match name.as_str() {
+            "pulse-4.4.0" => Pulse440::declared_capabilities(),
+            "biogears-8.2.0" => BioGears820::declared_capabilities(),
+            _ => return Err("unavailable provider capability contract".into()),
+        };
+        if verified.contains(&caps.provider) {
+            return Err("duplicate declared provider".into());
+        }
+        simumonde_pulse_api_probe::validate(request, caps).map_err(|e| format!("{e:?}"))?;
+        verified.push(caps.provider);
+    }
+    for id in verified {
+        println!(
+            "simumonde-scenario-check-v1\t{id}\tcontract-only\tnative-installation-unchecked\tnot-executed"
+        );
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(52).collect();
     if let [mode, provider @ ..] = a.as_slice()
@@ -239,6 +270,11 @@ fn main() -> Result<(), String> {
             bg_work,
             scenario.request(),
         );
+    }
+    if let [mode, args @ ..] = a.as_slice()
+        && mode == "validate-scenario"
+    {
+        return validate_scenario(args);
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];

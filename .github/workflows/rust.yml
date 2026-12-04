@@ -165,9 +165,10 @@ jobs:
           done
           if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
           "$py" -B -m unittest discover -s scripts/tests -p test_unpack_p01_recipient_kit.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_evidence.py -v
           cargo +1.100.1 build --locked --offline --release -p simumonde-medical
           "$py" - <<'PYTHON'
-          import json, os, pathlib, subprocess, sys, tempfile
+          import hashlib, json, os, pathlib, subprocess, sys, tempfile
           def out(*cmd): return subprocess.check_output(cmd, text=True, timeout=600).strip()
           rev = out("git", "rev-parse", "HEAD")
           cargo = out("rustup", "which", "cargo")
@@ -649,7 +650,7 @@ jobs:
               assert v[3] > 0 and v[4] > 0 and v[6] < 0
               for actual, want in zip(v,(1000,liquid_a,200-liquid_a,forward_ml,reverse_ml,1,99-liquid_a,forward_ml,0,99-forward_ml,forward_ml), strict=True):
                   assert abs(actual-want) <= 1e-12
-              print(json.dumps({
+              native_report = {
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
                   "archive_sha256": one["sha256"],
@@ -683,7 +684,63 @@ jobs:
                   "directional_inert_advection_row": directional[6],
                   "recipient_kit_receipt": receipt,
                   "scope": "fictional-runtime-qualification",
-              }, sort_keys=True))
+              }
+              print(json.dumps(native_report, sort_keys=True))
+              report_file = pathlib.Path(temp, "native-report.json")
+              report_file.write_text(json.dumps(native_report, sort_keys=True) + "\n", encoding="ascii")
+              normalized = without_tools(
+                  sys.executable, "scripts/validate-p01-platform-evidence.py", report_file,
+                  "--expect-revision", rev, "--expect-target", installed_result["target"],
+              )
+              native_proof = json.loads(normalized)
+              assert native_proof["target"] == installed_result["target"]
+              assert native_proof["kit_sha256"] == receipt["kit_sha256"]
+              assert native_proof["binary_sha256"] == receipt["binary_sha256"]
+              # Test the matrix and recipient contract on each native runner. The other
+              # two digests here are fixtures, not a three-platform release record.
+              targets = ("aarch64-apple-darwin", "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu")
+              fixture_inputs = []
+              for i, t in enumerate(targets):
+                  evidence = dict(native_proof)
+                  if t != native_proof["target"]:
+                      evidence.update(target=t, kit_sha256="1"*64, runtime_sha256="2"*64, binary_sha256="3"*64)
+                  file = pathlib.Path(temp, f"matrix-fixture-{i}.json")
+                  file.write_bytes((json.dumps(evidence, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii"))
+                  fixture_inputs.append(file)
+              script = pathlib.Path("scripts", "assemble-p01-candidate-evidence.py")
+              candidate_tool = trusted_tools / script.name
+              candidate_tool.write_bytes(script.read_bytes())
+              assemble = (sys.executable, candidate_tool, "--expect-revision", rev)
+              case = without_tools(*assemble, *fixture_inputs)
+              assert case == without_tools(*assemble, *reversed(fixture_inputs))
+              matrix = pathlib.Path(temp, "matrix-fixture.json")
+              raw = (case + "\n").encode("ascii")
+              matrix.write_bytes(raw)
+              matrix_digest = hashlib.sha256(raw).hexdigest()
+              bound = pathlib.Path(temp, "matrix-accepted")
+              bound_receipt = json.loads(without_tools(
+                  sys.executable, trusted_tools / "receive-p01-runtime.py", kit_first, "--install-dir", bound,
+                  "--expect-revision", rev, "--candidate-evidence", matrix,
+                  "--expect-evidence-sha256", matrix_digest,
+              ))
+              assert bound_receipt == (receipt | {"candidate_evidence_sha256": matrix_digest})
+              changed_proof = json.loads(raw)
+              for entry in changed_proof["targets"]:
+                  if entry["target"] == native_proof["target"]:
+                      digest = entry["binary_sha256"]
+                      entry["binary_sha256"] = ("0" if digest[0] != "0" else "1") + digest[1:]
+              changed_raw = (json.dumps(changed_proof, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+              matrix.write_bytes(changed_raw)
+              untouched = pathlib.Path(temp, "matrix-rejected")
+              rejected = subprocess.run(
+                  [sys.executable, trusted_tools / "receive-p01-runtime.py", kit_first, "--install-dir", untouched,
+                   "--expect-revision", rev, "--candidate-evidence", matrix,
+                   "--expect-evidence-sha256", hashlib.sha256(changed_raw).hexdigest()],
+                  text=True, capture_output=True, timeout=60, env=recipient_env,
+              )
+              assert rejected.returncode and not untouched.exists()
+              assert "staged executable disagrees" in rejected.stderr
+              print(json.dumps(native_proof, sort_keys=True))
           PYTHON
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'

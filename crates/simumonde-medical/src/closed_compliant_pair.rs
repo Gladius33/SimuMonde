@@ -61,6 +61,14 @@ pub struct ClosedCompliantReturnStep {
     pub net_transferred_a_to_b_ml: f64,
 }
 
+/// Gross nonnegative passive volumes and the ordinary held return result.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DirectionalPassiveStep {
+    pub liquid: ClosedCompliantReturnStep,
+    pub forward_a_to_b_ml: f64,
+    pub reverse_b_to_a_ml: f64,
+}
+
 /// Owns the total exactly once; B is always derived from total minus A.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ClosedCompliantPair {
@@ -349,6 +357,99 @@ impl ClosedCompliantPair {
         })
     }
 
+    /// Advance the same held liquid owner and split its passive integral
+    /// into gross forward and reverse volumes. Both are nonnegative.
+    ///
+    /// The passive flow is monotone on a held phase; when a nonnegative
+    /// imposed return admits a crossing, it can only be from negative to
+    /// positive. Neither the signed result nor pressure is changed by
+    /// observing this split. No state is committed if accounting fails.
+    pub fn advance_with_directional_passive(
+        &mut self,
+        step: StepMs,
+        external_a: GaugePressurePa,
+        external_b: GaugePressurePa,
+        return_ml_per_s: f64,
+    ) -> Result<DirectionalPassiveStep, ClosedCompliantPairError> {
+        use ClosedCompliantPairError as Error;
+
+        let mut candidate = *self;
+        let liquid =
+            candidate.advance_with_return(step, external_a, external_b, return_ml_per_s)?;
+        let signed = liquid.state.transferred_a_to_b_ml;
+        let externals = Self::checked_gauges(external_a, external_b)?;
+        let offset = (externals[0] - externals[1]) - return_ml_per_s / self.conductance;
+        let equilibrium = self.equilibrium_for_offset(offset)?;
+        let h = -(self.a_ml - equilibrium) * self.rate_per_s;
+        let (forward, reverse) = if return_ml_per_s > 0.0 && h > return_ml_per_s {
+            let r = return_ml_per_s;
+            let difference = h - r;
+            let near = difference <= r * 1e-3;
+            let log_ratio = if near {
+                (difference / r).ln_1p()
+            } else {
+                let ratio = h / r;
+                if ratio.is_finite() {
+                    ratio.ln()
+                } else {
+                    h.ln() - r.ln()
+                }
+            };
+            let x = self.step_ratio(step);
+            if !log_ratio.is_finite() || log_ratio <= 0.0 {
+                return Err(Error::NumericRange);
+            }
+            if log_ratio < x {
+                let reverse = if near {
+                    r * x_minus_log1p(difference / r) / self.rate_per_s
+                } else {
+                    (-r).mul_add(log_ratio, difference) / self.rate_per_s
+                };
+                let forward_by_balance = signed + reverse;
+                // When a small forward tail is lost subtracting the
+                // potentially much larger reverse path, use the same
+                // integral evaluated from the analytic crossing. Check
+                // consistency with the signed result in either form.
+                let forward_tail = r * x_minus_relaxation(x - log_ratio) / self.rate_per_s;
+                let scale = reverse.max(signed.abs()).max(forward_tail);
+                let roundoff = scale * (32.0 * f64::EPSILON);
+                if !reverse.is_finite()
+                    || !forward_tail.is_finite()
+                    || reverse <= 0.0
+                    || forward_tail <= 0.0
+                    || (forward_by_balance - forward_tail).abs() > roundoff
+                {
+                    return Err(Error::NumericRange);
+                }
+                let forward = if forward_by_balance > roundoff {
+                    forward_by_balance
+                } else {
+                    forward_tail
+                };
+                (forward, reverse)
+            } else if signed <= 0.0 {
+                (0.0, -signed)
+            } else {
+                return Err(Error::NumericRange);
+            }
+        } else if return_ml_per_s == 0.0 && signed < 0.0 {
+            (0.0, -signed)
+        } else if signed >= 0.0 {
+            (signed, 0.0)
+        } else {
+            return Err(Error::NumericRange);
+        };
+        if !forward.is_finite() || !reverse.is_finite() || forward < 0.0 || reverse < 0.0 {
+            return Err(Error::NumericRange);
+        }
+        *self = candidate;
+        Ok(DirectionalPassiveStep {
+            liquid,
+            forward_a_to_b_ml: if forward == 0.0 { 0.0 } else { forward },
+            reverse_b_to_a_ml: if reverse == 0.0 { 0.0 } else { reverse },
+        })
+    }
+
     fn advance_from_equilibrium(
         &mut self,
         step: StepMs,
@@ -396,6 +497,19 @@ impl ClosedCompliantPair {
             transferred_a_to_b_ml: if transfer == 0.0 { 0.0 } else { transfer },
             terminal_flow_a_to_b_ml_per_s: if terminal == 0.0 { 0.0 } else { terminal },
         })
+    }
+}
+
+// Positive x <= 1e-3. The alternating expansion avoids cancellation.
+fn x_minus_log1p(x: f64) -> f64 {
+    x * x * (0.5 + x * (-1.0 / 3.0 + x * (0.25 + x * (-0.2 + x / 6.0))))
+}
+
+fn x_minus_relaxation(x: f64) -> f64 {
+    if x < 1e-3 {
+        x * x * (0.5 + x * (-1.0 / 6.0 + x * (1.0 / 24.0 + x * (-1.0 / 120.0 + x / 720.0))))
+    } else {
+        x + (-x).exp_m1()
     }
 }
 
@@ -663,5 +777,85 @@ mod tests {
             bad[n] = f64::NAN;
             assert!(ClosedCompliantPair::from_checkpoint_values(ElapsedMs::ZERO, bad).is_err());
         }
+    }
+
+    #[test]
+    fn exact_passive_crossing_keeps_both_directions_and_signed_owner_bits() {
+        let start = ClosedCompliantPair::new(99.0, 101.0, 1.0, 1.0, 0.5).unwrap();
+        let mut ordinary = start;
+        let mut split = start;
+        let zero = gauge(0.0);
+        let expected = ordinary
+            .advance_with_return(duration(), zero, zero, 1.0)
+            .unwrap();
+        let report = split
+            .advance_with_directional_passive(duration(), zero, zero, 1.0)
+            .unwrap();
+        assert_eq!(report.liquid, expected);
+        assert_eq!(split, ordinary);
+        near(report.reverse_b_to_a_ml, 1.0 - LN_2);
+        near(report.forward_a_to_b_ml, 2.0 * (-1.0_f64).exp() - LN_2);
+        near(
+            report.forward_a_to_b_ml - report.reverse_b_to_a_ml,
+            expected.state.transferred_a_to_b_ml,
+        );
+    }
+
+    #[test]
+    fn noncrossing_and_zero_return_match_the_original_signed_integral() {
+        let zero = gauge(0.0);
+        for (a, b, ms, imposed, reverse) in [
+            (99.0, 101.0, 100, 1.0, true),
+            (103.0, 97.0, 100, 1.0, false),
+            (99.0, 101.0, 100, 0.0, true),
+        ] {
+            let mut pair = ClosedCompliantPair::new(a, b, 1.0, 1.0, 0.5).unwrap();
+            let report = pair
+                .advance_with_directional_passive(
+                    StepMs::from_millis(ms).unwrap(),
+                    zero,
+                    zero,
+                    imposed,
+                )
+                .unwrap();
+            let signed = report.liquid.state.transferred_a_to_b_ml;
+            if reverse {
+                assert!(signed < 0.0);
+                assert_eq!(report.reverse_b_to_a_ml, -signed);
+                assert_eq!(report.forward_a_to_b_ml.to_bits(), 0);
+            } else {
+                assert!(signed > 0.0);
+                assert_eq!(report.forward_a_to_b_ml, signed);
+                assert_eq!(report.reverse_b_to_a_ml.to_bits(), 0);
+            }
+        }
+    }
+
+    #[test]
+    fn near_equality_and_large_ratio_keep_nonzero_gross_tails() {
+        let zero = gauge(0.0);
+        let delta = 2.0_f64.powi(-20);
+        let mut near_pair =
+            ClosedCompliantPair::new(100.0 - delta, 100.0 + delta, 1.0, 1.0, 0.5).unwrap();
+        let report = near_pair
+            .advance_with_directional_passive(duration(), zero, zero, 1.0)
+            .unwrap();
+        let leading = delta * delta / 2.0;
+        assert!((report.reverse_b_to_a_ml / leading - 1.0).abs() < 1e-6);
+        assert!(report.forward_a_to_b_ml > 0.0);
+
+        let mut extreme = ClosedCompliantPair::new(99.0, 101.0, 1.0, 1.0, 0.5).unwrap();
+        let day = StepMs::from_millis(1_000_000).unwrap();
+        let report = extreme
+            .advance_with_directional_passive(day, zero, zero, 1e-310)
+            .unwrap();
+        assert_eq!(report.reverse_b_to_a_ml, 1.0);
+        assert!(report.forward_a_to_b_ml > 0.0);
+        let before = extreme;
+        assert_eq!(
+            extreme.advance_with_directional_passive(duration(), zero, zero, f64::NAN),
+            Err(ClosedCompliantPairError::ReturnFlow)
+        );
+        assert_eq!(extreme, before);
     }
 }

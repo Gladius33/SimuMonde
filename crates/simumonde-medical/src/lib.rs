@@ -116,6 +116,10 @@ pub mod closed_shared_pressure;
 pub mod closed_shared_pressure_cycle;
 /// Standalone fixture for the closed common-pressure boundary.
 pub mod closed_shared_pressure_fixture;
+/// Combine both gross directions with a conservative old-donor update.
+pub mod directional_advective_tracer;
+/// Installed verification of crossing-sensitive gross volumes.
+pub mod directional_advective_tracer_fixture;
 /// Periodic initial states for two passively relaxing air regions.
 pub mod parallel_respiration_periodic;
 /// Held hydraulic chamber with explicitly applied external pressure.

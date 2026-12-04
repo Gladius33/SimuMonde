@@ -40,6 +40,14 @@ pub struct SteadyInertCirculationStep {
     pub transfer_a_to_b: f64,
 }
 
+/// One explicit held-phase donor update, including both gross movements.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GrossInertTransportStep {
+    pub state: SteadyInertCirculationStep,
+    pub moved_a_to_b_amount: f64,
+    pub moved_b_to_a_amount: f64,
+}
+
 /// Owns the initial total exactly once; B is derived as total minus A.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SteadyInertCirculation {
@@ -85,6 +93,64 @@ impl SteadyInertCirculation {
     #[must_use]
     pub const fn elapsed_ms(&self) -> u64 {
         self.elapsed.as_millis()
+    }
+
+    /// Advect from both pre-step donors; neither may fund its current
+    /// movement from incoming volume. This is not exact continuous mixing.
+    pub fn advance_directed_gross(
+        &mut self,
+        step: StepMs,
+        volumes_before_ml: [f64; 2],
+        moves_ml: [f64; 2],
+    ) -> Result<GrossInertTransportStep, SteadyInertCirculationError> {
+        use SteadyInertCirculationError as Error;
+        let amounts = self.amounts();
+        let mut donated = [0.0; 2];
+        for (index, (volume, moved)) in volumes_before_ml.into_iter().zip(moves_ml).enumerate() {
+            if !(0.0..=MAX_INERT_STORE_ML).contains(&volume) {
+                return Err(Error::Volume { index });
+            }
+            if volume == 0.0 && amounts[index] != 0.0 {
+                return Err(Error::TracerInEmptyStore { index });
+            }
+            if !moved.is_finite() || moved < 0.0 {
+                return Err(Error::Transfer);
+            }
+            if moved > volume {
+                return Err(Error::ExcessTransfer { donor: index });
+            }
+            if moved != 0.0 {
+                donated[index] = if moved == volume {
+                    amounts[index]
+                } else {
+                    amounts[index] * (moved / volume)
+                };
+            }
+        }
+        let elapsed = self
+            .elapsed
+            .checked_advance(step)
+            .ok_or(Error::ClockOverflow)?;
+        let [a_to_b, b_to_a] = donated;
+        let net = a_to_b - b_to_a;
+        let a = (self.a - a_to_b) + b_to_a;
+        if ![a, net, a_to_b, b_to_a].into_iter().all(f64::is_finite) {
+            return Err(Error::NumericRange);
+        }
+        // Both independently checked donations are nonnegative and may
+        // not exceed their original amount. Only roundoff can reach bounds.
+        self.a = a.clamp(0.0, self.total).max(0.0);
+        self.elapsed = elapsed;
+        Ok(GrossInertTransportStep {
+            state: SteadyInertCirculationStep {
+                elapsed_ms: elapsed.as_millis(),
+                a_amount: self.a,
+                b_amount: self.total - self.a,
+                transfer_a_to_b: if net == 0.0 { 0.0 } else { net },
+            },
+            moved_a_to_b_amount: a_to_b,
+            moved_b_to_a_amount: b_to_a,
+        })
     }
 
     /// Advance the analytic held solution; no state or clock changes on error.
@@ -380,5 +446,38 @@ mod tests {
             Err(Error::ClockOverflow)
         );
         assert_eq!(tracer, before);
+    }
+    #[test]
+    fn both_explicit_donors_use_their_initial_concentration_and_own_budget() {
+        let mut model = SteadyInertCirculation::new(8.0, 2.0).unwrap();
+        let dt = StepMs::from_millis(1000).unwrap();
+        let first = model
+            .advance_directed_gross(dt, [4.0, 2.0], [2.0, 1.0])
+            .unwrap();
+        assert_eq!(
+            (first.moved_a_to_b_amount, first.moved_b_to_a_amount),
+            (4.0, 1.0)
+        );
+        assert_eq!(
+            (
+                first.state.a_amount,
+                first.state.b_amount,
+                first.state.transfer_a_to_b
+            ),
+            (5.0, 5.0, 3.0)
+        );
+        let copy = model;
+        assert_eq!(
+            model.advance_directed_gross(dt, [3.0, 3.0], [2.0, 3.125]),
+            Err(SteadyInertCirculationError::ExcessTransfer { donor: 1 })
+        );
+        assert_eq!(model, copy);
+        let swap = model
+            .advance_directed_gross(dt, [3.0, 3.0], [3.0, 3.0])
+            .unwrap();
+        assert_eq!(
+            (swap.moved_a_to_b_amount, swap.moved_b_to_a_amount),
+            (5.0, 5.0)
+        );
     }
 }

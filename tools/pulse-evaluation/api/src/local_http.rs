@@ -1,6 +1,6 @@
 //! Finite, authenticated HTTP/1.1 diagnostic transport on IPv4 loopback.
 //! This is not a network service suitable for exposure or real patient inputs.
-use crate::RequestPlan;
+use crate::{RequestPlan, describe};
 use simumonde_pulse_api_probe::scenario::MAX_SCENARIO_BYTES;
 use std::{
     collections::BTreeMap,
@@ -79,7 +79,10 @@ pub(crate) fn run(args: &[String]) -> Result<(), &'static str> {
             continue;
         }
         let result = read_request(&mut stream, &host, &line[..32]).and_then(|request| {
-            let paths = if request.execute {
+            if matches!(request.route, Route::Contract) {
+                return Ok(describe(plan.caps));
+            }
+            let paths = if matches!(request.route, Route::Run) {
                 Some(native.ok_or(Problem(503, "Service Unavailable", "native-disabled"))?)
             } else {
                 None
@@ -113,8 +116,15 @@ struct Problem(u16, &'static str, &'static str);
 const BAD: Problem = Problem(400, "Bad Request", "bad-http-request");
 const IO: Problem = Problem(408, "Request Timeout", "bad-http-stream");
 
+#[derive(Clone, Copy)]
+enum Route {
+    Contract,
+    Check,
+    Run,
+}
+
 struct WireRequest {
-    execute: bool,
+    route: Route,
     body: Vec<u8>,
 }
 
@@ -169,9 +179,10 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
 
     let text = std::str::from_utf8(&head[..head.len() - 4]).map_err(|_| BAD)?;
     let mut lines = text.split("\r\n");
-    let execute = match lines.next() {
-        Some("POST /v1/synthetic/check HTTP/1.1") => false,
-        Some("POST /v1/synthetic/run HTTP/1.1") => true,
+    let route = match lines.next() {
+        Some("GET /v1/synthetic/contract HTTP/1.1") => Route::Contract,
+        Some("POST /v1/synthetic/check HTTP/1.1") => Route::Check,
+        Some("POST /v1/synthetic/run HTTP/1.1") => Route::Run,
         _ => return Err(Problem(404, "Not Found", "route-unavailable")),
     };
     let mut headers = BTreeMap::new();
@@ -206,6 +217,15 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
     if !authorized(token, headers.get("authorization")) {
         return Err(Problem(403, "Forbidden", "token-required"));
     }
+    if matches!(route, Route::Contract) {
+        if headers.get("content-length").is_some_and(|n| *n != "0") {
+            return Err(BAD);
+        }
+        return Ok(WireRequest {
+            route,
+            body: Vec::new(),
+        });
+    }
     if headers.get("content-type") != Some(&CONTENT) {
         return Err(Problem(
             415,
@@ -226,7 +246,7 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
     }
     let mut body = vec![0; n];
     reader.read_exact(&mut body).map_err(|_| IO)?;
-    Ok(WireRequest { execute, body })
+    Ok(WireRequest { route, body })
 }
 
 #[cfg(test)]

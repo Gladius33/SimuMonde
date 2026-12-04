@@ -640,9 +640,16 @@ impl RequestPlan {
             ScenarioDocument::parse(bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(caps).map_err(stream_error)?;
         let Some((binary, root)) = native else {
-            return Ok(format!(
+            let mut receipt = format!(
                 "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
-            ));
+            );
+            if let ScenarioDocument::Observations(s) = &document {
+                for signal in s.selection().selected() {
+                    writeln!(receipt, "selected\t{}\t{}", signal.id(), signal.unit())
+                        .expect("writing to String is infallible");
+                }
+            }
+            return Ok(receipt);
         };
         match document {
             ScenarioDocument::Basic(s) => {
@@ -652,6 +659,10 @@ impl RequestPlan {
                     .simulate(s.request())
                     .map_err(|_| "native-failure")?;
                 Ok(format!("{}\n", row(caps.provider, trace)))
+            }
+            ScenarioDocument::Observations(s) => {
+                observations_body(biogears, binary, root, s.request(), s.selection())
+                    .map_err(|_| "native-failure")
             }
             ScenarioDocument::StartingCondition(s) => {
                 condition_baseline_body(biogears, binary, root, s.request())

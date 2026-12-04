@@ -73,6 +73,8 @@ pub mod passive_bench;
 
 /// Exact versioned envelope for authored program checkpoints.
 pub mod authored_checkpoint;
+/// Causal observation view of a bounded authored synthetic program.
+pub mod authored_observe;
 /// Versioned parser for bounded authored synthetic boundary programs.
 pub mod authored_program;
 /// Save and resume an authored boundary program with exact input binding.
@@ -85,5 +87,9 @@ pub mod feedback_fixture;
 pub mod synthetic_feedback;
 /// Numerical comparison of aligned fictional compartment traces.
 pub mod synthetic_feedback_score;
+/// Typed output projection of committed synthetic model observations.
+pub mod synthetic_observation;
+/// Bounded uniform sampling of the latest available observations.
+pub mod synthetic_sampling;
 /// Analytic reference and quantization budget for a fixed synthetic transfer.
 pub mod transfer_audit;

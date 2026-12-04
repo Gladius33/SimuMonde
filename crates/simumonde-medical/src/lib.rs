@@ -76,6 +76,8 @@ pub mod authored_reciprocal_checkpoint;
 pub mod authored_reciprocal_prefix;
 /// Bounded input for reciprocal mechanical trials.
 pub mod authored_reciprocal_program;
+/// Bounded deterministic refinement of complete authored reciprocal programs.
+pub mod authored_reciprocal_refined;
 /// Save and resume an exactly verified authored prefix.
 pub mod authored_reciprocal_restart;
 /// Atomic execution of a complete reciprocal trial.

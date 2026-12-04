@@ -63,6 +63,8 @@ pub mod synthetic_air_liquid_coupling;
 pub mod synthetic_cardiorespiratory;
 /// Paired installed fixture demonstrating the artificial coupling.
 pub mod synthetic_cardiorespiratory_fixture;
+/// Strict fixed-size record for a jointly committed fictional model state.
+pub mod synthetic_joint_checkpoint;
 /// Numerical hydraulic budget audit for a held fictional interval.
 pub mod synthetic_joint_ledger;
 /// Atomic execution of a bounded sequence of held fictional inputs.

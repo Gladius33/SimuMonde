@@ -89,3 +89,14 @@ est recalculée par intégration de la loi du réservoir à partir de son état
 initial et du débit tenu, sans lire le stock final. Cette vérification
 numérique du même modèle n’est ni une mesure ni une validation physiologique.
 Le couplage n’utilise que l’observation achevée à la frontière précédente.
+
+Les composants de ce scénario exposent aussi une reprise dans le SDK Rust :
+`SyntheticCardiorespiratory::save_new_checkpoint` et `load_checkpoint`.
+Le fichier V1 (104 octets, en-tête `SMJCPV01`) conserve l’horloge commune,
+les paramètres et excursions des deux compartiments respiratoires, ainsi
+que la configuration et le stock du réservoir. Le débit tenu et la loi
+de couplage des phases futures restent à fournir par l’appelant. Le fichier
+n’est ni signé ni une preuve de l’historique ; une reprise depuis un
+fichier de confiance n’est pas une garantie de durabilité après panne.
+L’écriture n’écrase jamais un fichier existant et exige un système de
+fichiers qui accepte les liens physiques.

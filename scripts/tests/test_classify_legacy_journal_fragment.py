@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,11 @@ class JournalFragment(unittest.TestCase):
                 self.assertIn("no base or record digests verified", report["reason"])
 
     def test_invalid_late_rows_do_not_emit_partial_coverage(self):
+        # Exact byte-level parser semantics do not depend on fixture path
+        # and handle metadata being comparable on any particular host.
+        migration = runpy.run_path(str(SCRIPT))
+        fragment = migration["observed_journal_fragment"]
+        error = migration["LegacySourceClassificationError"]
         for raw, reason in (
             (encode(record(3), record(3, "b")), "noncontiguous"),
             (encode(record(3), record(5, "b")), "noncontiguous"),
@@ -79,8 +85,15 @@ class JournalFragment(unittest.TestCase):
             (encode(record(3)) + b'{"unfinished":', "incomplete line"),
         ):
             with self.subTest(reason=reason):
+                with self.assertRaisesRegex(error, reason):
+                    fragment(raw)
                 report = self.classify(raw)
                 self.assertEqual(report["disposition"], "refused")
-                self.assertIn(reason, report["reason"])
+                # The CLI may fail closed *earlier* if Windows still
+                # disagrees on the identity of this newly written file.
+                # This cannot mask a parser regression checked above.
+                if (os.name != "nt"
+                        or report["reason"] != "legacy classification input changed before reading"):
+                    self.assertIn(reason, report["reason"])
                 self.assertNotIn("records", report)
                 self.assertNotIn("coverage", report)

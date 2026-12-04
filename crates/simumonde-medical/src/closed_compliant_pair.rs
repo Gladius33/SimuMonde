@@ -120,6 +120,79 @@ impl ClosedCompliantPair {
         self.elapsed.as_millis()
     }
 
+    fn checked_gauges(
+        external_a: GaugePressurePa,
+        external_b: GaugePressurePa,
+    ) -> Result<[f64; 2], ClosedCompliantPairError> {
+        let externals = [external_a.pascals(), external_b.pascals()];
+        if externals
+            .into_iter()
+            .any(|value| value.abs() > MAX_PAIR_GAUGE_ABS_PA)
+        {
+            return Err(ClosedCompliantPairError::GaugeRange);
+        }
+        Ok(externals)
+    }
+
+    fn equilibrium_a(&self, externals: [f64; 2]) -> Result<f64, ClosedCompliantPairError> {
+        let offset = externals[0] - externals[1];
+        // At A=0 and A=T, the pressure difference must enclose zero.
+        // Check before dividing, so an out-of-range equilibrium cannot
+        // accidentally round back into the allowed interval.
+        let min_offset = -(self.total_ml * self.inverse_compliance_a);
+        let max_offset = self.total_ml * self.inverse_compliance_b;
+        if offset < min_offset || offset > max_offset {
+            return Err(ClosedCompliantPairError::EquilibriumOutsideStorage);
+        }
+        Ok(((max_offset - offset) / self.inverse_compliance_sum).clamp(0.0, self.total_ml))
+    }
+
+    fn step_ratio(&self, step: StepMs) -> f64 {
+        self.rate_per_s * (step.as_millis() as f64 / 1000.0)
+    }
+
+    /// Return the analytic periodic start of two repeating held phases.
+    ///
+    /// The receiver supplies only parameters and authoritative total; its
+    /// current amount and elapsed time are not used. Both phases must
+    /// support an equilibrium in the existing storage domain. This is the
+    /// fixed point of the two analytic maps, not a series of warm-up steps.
+    pub fn periodic_pair(
+        &self,
+        first: (StepMs, GaugePressurePa, GaugePressurePa),
+        second: (StepMs, GaugePressurePa, GaugePressurePa),
+    ) -> Result<Self, ClosedCompliantPairError> {
+        use ClosedCompliantPairError as Error;
+
+        let first_eq = self.equilibrium_a(Self::checked_gauges(first.1, first.2)?)?;
+        let second_eq = self.equilibrium_a(Self::checked_gauges(second.1, second.2)?)?;
+        let first_x = self.step_ratio(first.0);
+        let second_x = self.step_ratio(second.0);
+        let period_x = first_x + second_x;
+        // Normalized coefficients of the periodic affine fixed point:
+        // w1 = (1 - exp(-x1)) exp(-x2) / (1 - exp(-(x1+x2)))
+        // w2 = (1 - exp(-x2)) / (1 - exp(-(x1+x2))).
+        let period_release = -(-period_x).exp_m1();
+        if !period_release.is_finite() || period_release <= 0.0 {
+            return Err(Error::NumericRange);
+        }
+        let a_ml = if first_eq <= second_eq {
+            let second_weight = -(-second_x).exp_m1() / period_release;
+            (second_eq - first_eq).mul_add(second_weight, first_eq)
+        } else {
+            let first_weight = (-(-first_x).exp_m1() / period_release) * (-second_x).exp();
+            (first_eq - second_eq).mul_add(first_weight, second_eq)
+        };
+        if !(0.0..=self.total_ml).contains(&a_ml) {
+            return Err(Error::NumericRange);
+        }
+        Ok(Self {
+            a_ml: a_ml.max(0.0),
+            elapsed: ElapsedMs::ZERO,
+            ..*self
+        })
+    }
+
     /// Advance the held analytic state; neither time nor storage changes on failure.
     pub fn advance(
         &mut self,
@@ -129,29 +202,13 @@ impl ClosedCompliantPair {
     ) -> Result<ClosedCompliantPairStep, ClosedCompliantPairError> {
         use ClosedCompliantPairError as Error;
 
-        let externals = [external_a.pascals(), external_b.pascals()];
-        if externals
-            .into_iter()
-            .any(|value| value.abs() > MAX_PAIR_GAUGE_ABS_PA)
-        {
-            return Err(Error::GaugeRange);
-        }
+        let externals = Self::checked_gauges(external_a, external_b)?;
         let elapsed = self
             .elapsed
             .checked_advance(step)
             .ok_or(Error::ClockOverflow)?;
-        let offset = externals[0] - externals[1];
-        // At A=0 and A=T, the pressure difference must enclose zero.
-        // Check before dividing, so an out-of-range equilibrium cannot
-        // accidentally round back into the allowed interval.
-        let min_offset = -(self.total_ml * self.inverse_compliance_a);
-        let max_offset = self.total_ml * self.inverse_compliance_b;
-        if offset < min_offset || offset > max_offset {
-            return Err(Error::EquilibriumOutsideStorage);
-        }
-        let equilibrium =
-            ((max_offset - offset) / self.inverse_compliance_sum).clamp(0.0, self.total_ml);
-        let x = self.rate_per_s * (step.as_millis() as f64 / 1000.0);
+        let equilibrium = self.equilibrium_a(externals)?;
+        let x = self.step_ratio(step);
         let relaxation = -(-x).exp_m1();
         let displacement = self.a_ml - equilibrium;
         let next_a = if relaxation <= 0.5 {
@@ -291,5 +348,74 @@ mod tests {
             Err(Error::ClockOverflow)
         );
         assert_eq!(model, before);
+    }
+
+    #[test]
+    fn periodic_start_matches_compound_half_lives_in_both_phase_orders() {
+        let mut source = ClosedCompliantPair::new(1.0, 7.0, 1.0, 1.0, LN_2 / 2.0).unwrap();
+        source.advance(duration(), gauge(0.0), gauge(0.0)).unwrap();
+        let original = source;
+        let first = (StepMs::from_millis(2000).unwrap(), gauge(0.0), gauge(4.0));
+        let second = (duration(), gauge(4.0), gauge(0.0));
+        // Equilibria 6 and 2, retentions 1/4 and 1/2. Their fixed-point
+        // weights are (3/7,4/7) in this order, reversed maps use (1/7,6/7).
+        for (one, two, expected_a) in [(first, second, 26.0 / 7.0), (second, first, 38.0 / 7.0)] {
+            let mut periodic = source.periodic_pair(one, two).unwrap();
+            assert_eq!(periodic.elapsed_ms(), 0);
+            assert_eq!(periodic.total_ml().to_bits(), source.total_ml().to_bits());
+            near(periodic.amounts_ml()[0], expected_a);
+            periodic.advance(one.0, one.1, one.2).unwrap();
+            let final_row = periodic.advance(two.0, two.1, two.2).unwrap();
+            assert_eq!(final_row.elapsed_ms, 3000);
+            near(final_row.a_ml, expected_a);
+        }
+        assert_eq!(source, original);
+    }
+
+    #[test]
+    fn periodic_weights_retain_tiny_relaxation_and_long_phase_decay() {
+        let slow = ClosedCompliantPair::new(1.0, 3.0, 1e12, 1e12, 1e-12).unwrap();
+        let first = (StepMs::from_millis(1).unwrap(), gauge(0.0), gauge(4e-12));
+        let second = (StepMs::from_millis(3).unwrap(), gauge(4e-12), gauge(0.0));
+        let mut periodic = slow.periodic_pair(first, second).unwrap();
+        // Tiny phase loss leaves the duration-weighted limit of 1 mL.
+        near(periodic.amounts_ml()[0], 1.0);
+        periodic.advance(first.0, first.1, first.2).unwrap();
+        near(
+            periodic.advance(second.0, second.1, second.2).unwrap().a_ml,
+            1.0,
+        );
+
+        let fast = ClosedCompliantPair::new(1.0, 1.0, 1.0, 1.0, 0.5).unwrap();
+        let first = (duration(), gauge(0.0), gauge(0.0));
+        let second = (StepMs::from_millis(40_000).unwrap(), gauge(2.0), gauge(0.0));
+        let mut tail = fast.periodic_pair(first, second).unwrap();
+        let expected = -(-1.0_f64).exp_m1() * (-40.0_f64).exp();
+        assert!((tail.amounts_ml()[0] / expected - 1.0).abs() <= 2e-14);
+        tail.advance(first.0, first.1, first.2).unwrap();
+        assert!(
+            (tail.advance(second.0, second.1, second.2).unwrap().a_ml / expected - 1.0).abs()
+                <= 2e-14
+        );
+    }
+
+    #[test]
+    fn periodic_initialization_rejects_an_unsupported_either_phase() {
+        use ClosedCompliantPairError as Error;
+        let model = ClosedCompliantPair::new(1.0, 1.0, 1.0, 1.0, 1.0).unwrap();
+        let valid = (duration(), gauge(0.0), gauge(0.0));
+        let bad = (duration(), gauge(3.0), gauge(0.0));
+        assert_eq!(
+            model.periodic_pair(valid, bad),
+            Err(Error::EquilibriumOutsideStorage)
+        );
+        assert_eq!(
+            model.periodic_pair(bad, valid),
+            Err(Error::EquilibriumOutsideStorage)
+        );
+        assert_eq!(
+            model.periodic_pair(valid, (duration(), gauge(f64::MAX), gauge(0.0))),
+            Err(Error::GaugeRange)
+        );
     }
 }

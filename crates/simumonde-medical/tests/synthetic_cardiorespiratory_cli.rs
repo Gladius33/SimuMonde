@@ -289,3 +289,47 @@ fn the_closed_pressure_fixture_preserves_stock_and_reverses_real_transfer() {
         assert!((v[5] + v[6] - 200.0).abs() <= 1e-12);
     }
 }
+
+#[test]
+fn the_analytic_periodic_closed_pressure_fixture_needs_no_warmup() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("closed-shared-pressure-cycle")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 11);
+    assert_eq!(rows[1], "model=closed-shared-pressure-cycle");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    assert_eq!(rows[4], "initialization=analytic-two-phase-fixed-point");
+    let start = 100.0 - 98.0665 / 6.0;
+    let loaded = 100.0 - 98.0665 / 3.0;
+    let expected = [
+        ("initial", 0.0, 11.0 / 3.0, 3.8, start, 0.0),
+        ("load", 1000.0, 10.0 / 3.0, 3.2, loaded, start - loaded),
+        ("release", 2000.0, 11.0 / 3.0, 3.8, start, loaded - start),
+        ("load", 3000.0, 10.0 / 3.0, 3.2, loaded, start - loaded),
+        ("release", 4000.0, 11.0 / 3.0, 3.8, start, loaded - start),
+    ];
+    for (row, (phase, t, x, y, a, transfer)) in rows[6..].iter().zip(expected) {
+        let mut fields = row.split('\t');
+        assert_eq!(fields.next(), Some(phase));
+        let v = fields
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        let target = [t, x, y, a, 200.0 - a, transfer];
+        assert_eq!(v.len(), target.len());
+        for (observed, expected) in v.iter().zip(target) {
+            assert!(
+                (observed - expected).abs() <= 1e-12,
+                "{observed} vs {expected}"
+            );
+        }
+    }
+}

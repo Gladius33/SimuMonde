@@ -39,6 +39,8 @@ pub mod closed_hydraulic_loop;
 pub mod closed_loop_timeline;
 /// Stable named compartments and boundaries in the fictional exchange assembly.
 pub mod fictional_compartments;
+/// Atomic composition of a closed liquid loop with inert tracer transport.
+pub mod loop_exchange_assembly;
 
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;

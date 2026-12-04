@@ -53,6 +53,7 @@ SOURCE_FILES = (
     "fictional_compartments.rs",
     "fixture_state.rs",
     "lib.rs",
+    "loop_exchange_assembly.rs",
     "main.rs",
     "model_capabilities.rs",
     "passive_bench.rs",

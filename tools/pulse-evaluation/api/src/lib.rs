@@ -69,6 +69,8 @@ pub enum SimulationError {
     InvalidProviderOutput,
     InvalidComparison,
     IncompatibleBaseline,
+    InvalidProviderCatalog,
+    DuplicateProvider,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -82,7 +84,7 @@ pub struct Alternative<'a> {
 /// its initial observations do not match the other fresh initializations.
 /// Agreement of these observations does not prove a clinical baseline.
 pub fn compare<'a>(
-    provider: &impl SimulationProvider,
+    provider: &(impl SimulationProvider + ?Sized),
     profile: SyntheticProfile,
     alternatives: &[Action<'a>],
     duration_ms: u32,
@@ -159,6 +161,56 @@ pub trait SimulationProvider {
     fn capabilities(&self) -> &'static ProviderCapabilities;
     /// Start a fresh subject for each request and report computed values only.
     fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError>;
+}
+
+/// A deliberately explicit list of independently configured engines.
+/// This does not blend their states or substitute one for an unavailable one.
+pub struct ProviderCatalog<'a> {
+    providers: &'a [&'a dyn SimulationProvider],
+}
+
+impl<'a> ProviderCatalog<'a> {
+    pub fn new(providers: &'a [&'a dyn SimulationProvider]) -> Result<Self, SimulationError> {
+        if !(1..=16).contains(&providers.len()) {
+            return Err(SimulationError::InvalidProviderCatalog);
+        }
+        for (i, provider) in providers.iter().enumerate() {
+            let name = provider.capabilities().provider;
+            if name.is_empty()
+                || name.len() > 64
+                || !name.bytes().all(|b| {
+                    b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'.')
+                })
+            {
+                return Err(SimulationError::InvalidProviderCatalog);
+            }
+            if providers[..i]
+                .iter()
+                .any(|existing| existing.capabilities().provider == name)
+            {
+                return Err(SimulationError::DuplicateProvider);
+            }
+        }
+        Ok(Self { providers })
+    }
+
+    pub fn select(&self, id: &str) -> Result<&'a dyn SimulationProvider, SimulationError> {
+        self.providers
+            .iter()
+            .copied()
+            .find(|provider| provider.capabilities().provider == id)
+            .ok_or(SimulationError::ProviderUnavailable)
+    }
+
+    pub fn compare<'input>(
+        &self,
+        id: &str,
+        profile: SyntheticProfile,
+        alternatives: &[Action<'input>],
+        duration_ms: u32,
+    ) -> Result<Vec<Alternative<'input>>, SimulationError> {
+        compare(self.select(id)?, profile, alternatives, duration_ms)
+    }
 }
 
 static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -482,6 +534,99 @@ mod tests {
                 &other
             ),
             Err(SimulationError::BadDuration)
+        ));
+    }
+
+    #[test]
+    fn exact_provider_selection_never_falls_back_or_blends() {
+        use std::cell::Cell;
+        static FIXTURE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
+            provider: "unrelated-fixture-v1",
+            ..PULSE_CAPABILITIES
+        };
+        struct Stub {
+            capabilities: &'static ProviderCapabilities,
+            calls: Cell<u32>,
+            refuse: bool,
+        }
+        impl SimulationProvider for Stub {
+            fn capabilities(&self) -> &'static ProviderCapabilities {
+                self.capabilities
+            }
+            fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+                self.calls.set(self.calls.get() + 1);
+                if self.refuse {
+                    return Err(SimulationError::ProviderUnavailable);
+                }
+                let base = Observation {
+                    simulation_seconds: 0.0,
+                    heart_rate_per_min: 60.0,
+                    breaths_per_min: 14.0,
+                };
+                Ok(Trace {
+                    before: base,
+                    after: Observation {
+                        simulation_seconds: f64::from(request.duration_ms) / 1000.0,
+                        ..base
+                    },
+                    restart_check: RestartCheck {
+                        within_probe_tolerance: true,
+                        absolute_clock_delta_seconds: 0.0,
+                        absolute_heart_rate_delta_per_min: 0.0,
+                        absolute_breath_rate_delta_per_min: 0.0,
+                    },
+                })
+            }
+        }
+        let a = Stub {
+            capabilities: &PULSE_CAPABILITIES,
+            calls: Cell::new(0),
+            refuse: true,
+        };
+        let b = Stub {
+            capabilities: &FIXTURE_CAPABILITIES,
+            calls: Cell::new(0),
+            refuse: false,
+        };
+        let providers: [&dyn SimulationProvider; 2] = [&a, &b];
+        let catalog = ProviderCatalog::new(&providers).unwrap();
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Female,
+            age_years: 30.0,
+            height_m: 1.65,
+            weight_kg: 62.0,
+        };
+        let actions = [
+            Action {
+                id: "none",
+                normalized_level: 0.0,
+            },
+            Action {
+                id: "exercise",
+                normalized_level: 0.1,
+            },
+        ];
+        assert!(matches!(
+            catalog.compare("missing", profile, &actions, 1000),
+            Err(SimulationError::ProviderUnavailable)
+        ));
+        assert_eq!((a.calls.get(), b.calls.get()), (0, 0));
+        assert!(matches!(
+            catalog.compare("pulse-4.4.0", profile, &actions, 1000),
+            Err(SimulationError::ProviderUnavailable)
+        ));
+        assert_eq!((a.calls.get(), b.calls.get()), (1, 0));
+        assert_eq!(
+            catalog
+                .compare("unrelated-fixture-v1", profile, &actions, 1000)
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!((a.calls.get(), b.calls.get()), (1, 2));
+        assert!(matches!(
+            ProviderCatalog::new(&[&a, &a]),
+            Err(SimulationError::DuplicateProvider)
         ));
     }
 

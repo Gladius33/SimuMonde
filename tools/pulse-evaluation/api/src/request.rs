@@ -1,0 +1,133 @@
+//! Input-only byte boundary for locally configured synthetic simulations.
+use std::io::Read;
+
+use crate::{
+    ProviderCapabilities, SimulationError,
+    scenario::{
+        ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
+    },
+    validate,
+};
+
+pub enum ScenarioDocument<'a> {
+    Basic(Scenario<'a>),
+    StartingCondition(ConditionScenario),
+    ConditionedProgram(ConditionedScenario<'a>),
+}
+
+#[derive(Debug)]
+pub enum RequestError {
+    Read,
+    Format(ScenarioError),
+    Unsupported(SimulationError),
+}
+
+/// Read exactly one bounded document. The caller must close the stream before
+/// the request can be accepted; even trailing bytes are part of validation.
+pub fn read_request(input: impl Read) -> Result<Vec<u8>, RequestError> {
+    let mut bytes = Vec::new();
+    input
+        .take(MAX_SCENARIO_BYTES as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| RequestError::Read)?;
+    if bytes.len() > MAX_SCENARIO_BYTES {
+        return Err(RequestError::Format(ScenarioError::TooLarge));
+    }
+    Ok(bytes)
+}
+
+impl<'a> ScenarioDocument<'a> {
+    pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
+        if bytes.len() > MAX_SCENARIO_BYTES {
+            return Err(ScenarioError::TooLarge);
+        }
+        let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
+        match header.strip_suffix(b"\r").unwrap_or(header) {
+            b"simumonde-synthetic-scenario-v1" => Scenario::parse(bytes).map(Self::Basic),
+            b"simumonde-synthetic-condition-scenario-v1" => {
+                ConditionScenario::parse(bytes).map(Self::StartingCondition)
+            }
+            b"simumonde-synthetic-conditioned-program-v1" => {
+                ConditionedScenario::parse(bytes).map(Self::ConditionedProgram)
+            }
+            _ => Err(ScenarioError::BadSchema),
+        }
+    }
+
+    /// Check only a declared contract. This never opens an executable or data root.
+    pub fn preflight(&self, caps: &ProviderCapabilities) -> Result<&'static str, RequestError> {
+        let kind = match self {
+            Self::Basic(s) => {
+                validate(s.request(), caps).map_err(RequestError::Unsupported)?;
+                "basic"
+            }
+            Self::StartingCondition(s) => {
+                s.request()
+                    .validate(caps)
+                    .map_err(RequestError::Unsupported)?;
+                "starting-condition"
+            }
+            Self::ConditionedProgram(s) => {
+                s.request()
+                    .map_err(RequestError::Format)?
+                    .validate(caps)
+                    .map_err(RequestError::Unsupported)?;
+                "conditioned-program"
+            }
+        };
+        Ok(kind)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{BioGears820, Pulse440};
+
+    const BASIC: &[u8] =
+        b"simumonde-synthetic-scenario-v1\nprofile\tmale\t35\t1.78\t75\nrequest\texercise\t0\t2000\n";
+    const PULSE_ONLY: &[u8] = b"simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.2\ncontrol\texercise\nevent\t0\t0.2\nsample\t2000\n";
+
+    #[test]
+    fn bounded_streams_detect_excess_and_trailing_documents() {
+        let mut long = std::io::repeat(b'x');
+        assert!(matches!(
+            read_request(&mut long),
+            Err(RequestError::Format(ScenarioError::TooLarge))
+        ));
+        let twice = [BASIC, BASIC].concat();
+        assert!(matches!(
+            ScenarioDocument::parse(&twice),
+            Err(ScenarioError::BadSchema)
+        ));
+        assert_eq!(read_request(BASIC).unwrap(), BASIC);
+        assert!(matches!(
+            ScenarioDocument::parse(&BASIC[..BASIC.len() - 1]),
+            Err(ScenarioError::BadSchema)
+        ));
+    }
+
+    #[test]
+    fn preflight_uses_chosen_provider_and_never_promises_execution() {
+        let basic = ScenarioDocument::parse(BASIC).unwrap();
+        assert_eq!(
+            basic.preflight(Pulse440::declared_capabilities()).unwrap(),
+            "basic"
+        );
+        assert_eq!(
+            basic
+                .preflight(BioGears820::declared_capabilities())
+                .unwrap(),
+            "basic"
+        );
+        let p = ScenarioDocument::parse(PULSE_ONLY).unwrap();
+        assert_eq!(
+            p.preflight(Pulse440::declared_capabilities()).unwrap(),
+            "conditioned-program"
+        );
+        assert!(matches!(
+            p.preflight(BioGears820::declared_capabilities()),
+            Err(RequestError::Unsupported(_))
+        ));
+    }
+}

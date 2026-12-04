@@ -2,6 +2,7 @@
 pub mod program;
 pub mod scenario;
 pub mod series;
+pub mod witness;
 
 use std::{
     io::Read,

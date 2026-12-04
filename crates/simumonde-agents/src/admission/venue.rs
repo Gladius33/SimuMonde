@@ -2,6 +2,7 @@
 use super::Request;
 use crate::occupancy::{AdmissionCheckpoint, BuildingLoad, Occupancy, OccupancyError, Rectangle};
 
+pub mod map;
 pub mod storage;
 
 pub const MAX_VENUE_RESIDENTS: usize = 4096;

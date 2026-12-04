@@ -220,3 +220,16 @@ A valid stage does not become authoritative when the committed file is
 missing. Nothing is searched for, moved, removed or copied. This is not a
 lineage or power-loss check. Run normal `verify live.chk` on the committed
 file to validate its retained command chain as well before resuming.
+
+### Profile a candidate interval without committing it
+
+`simumonde-scenario profile-advance live.chk 125` validates a stopped
+writer's published V2 snapshot and executes the same scenario transition as
+a new command against a private copy. It returns the predicted result and
+timing summaries for the step callbacks only. Timing does not influence the
+result, does not include receipt validation or disk I/O, and is never
+recorded in a save or used as a receipt. A failure returns no partial
+prediction or timings. No new checkpoint is created. The budget reports
+`null` with an explicit status when no callback was measured or the
+percentage is not representable. Treat timings as local observations, not a
+latency promise.

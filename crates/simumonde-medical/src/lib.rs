@@ -80,6 +80,8 @@ pub mod authored_reciprocal_program;
 pub mod authored_reciprocal_refined;
 /// Causally gates the fictional reciprocal model at committed phase boundaries.
 pub mod authored_reciprocal_regulated;
+/// Exact source, model and mathematical gate checkpoint.
+pub mod authored_reciprocal_regulated_checkpoint;
 /// Save and resume an exactly verified authored prefix.
 pub mod authored_reciprocal_restart;
 /// Atomic execution of a complete reciprocal trial.

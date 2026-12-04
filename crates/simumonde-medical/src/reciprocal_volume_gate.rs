@@ -62,6 +62,12 @@ impl ReciprocalVolumeGate {
         })
     }
 
+    /// Return the exact lower, upper, and correction parameters in that order.
+    #[must_use]
+    pub const fn parameters(self) -> [f64; 3] {
+        [self.lower_l, self.upper_l, self.correction_cmh2o]
+    }
+
     /// Compute the next state and held command from an already committed reading.
     ///
     /// An idle gate engages at or above the upper threshold. An engaged

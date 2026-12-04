@@ -770,19 +770,30 @@ fn unmatched_last_resident_takes_real_park_trip_and_preserves_pair_across_proces
 }
 
 #[test]
-fn legacy_social_projection_rejects_five_residents_without_creating_a_file() {
+fn legacy_social_projection_bounds_resident_count_and_byte_size_without_overwriting() {
     let temp = Scratch::new();
     let source = temp.0.join("old.txt");
     let output = temp.0.join("new.bin");
-    let first_two = format!("{TWO_OLD_HEADER}{TWO_OLD_ROWS}");
-    let unexpected = concat!(
-        "3\t144\t100\t144\t100\t0\n",
-        "4\t184\t100\t184\t100\t0\n",
-        "5\t205\t100\t205\t100\t0\n",
-    );
-    fs::write(&source, format!("{first_two}{unexpected}")).unwrap();
-    assert!(!migrate(&source, &output).status.success());
-    assert!(!output.exists());
+    let mut population = String::from(TWO_OLD_HEADER);
+    for id in 1..=32 {
+        population.push_str(&format!("{id}\t130\t100\t130\t100\t0\n"));
+    }
+    fs::write(&source, &population).unwrap();
+    let report = ok(migrate(&source, &output));
+    assert_eq!(observed(&report).len(), 32);
+    let initial = fs::read(&output).unwrap();
+    assert_eq!(fs::read_to_string(&source).unwrap(), population);
+    let extra_resident = format!("{population}33\t130\t100\t130\t100\t0\n");
+    let oversized = format!("{population}{}", " ".repeat(4096));
+    for invalid in [extra_resident, oversized] {
+        let fresh = temp.0.join("refused.bin");
+        fs::write(&source, &invalid).unwrap();
+        assert!(!migrate(&source, &fresh).status.success());
+        assert!(!migrate(&source, &output).status.success());
+        assert!(!fresh.exists());
+        assert_eq!(fs::read(&output).unwrap(), initial);
+        assert_eq!(fs::read_to_string(&source).unwrap(), invalid);
+    }
 }
 
 fn checkpoint_command(verb: &str, left: &Path, right: &Path) -> Output {

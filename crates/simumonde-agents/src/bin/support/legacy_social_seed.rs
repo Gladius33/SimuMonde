@@ -1,13 +1,16 @@
 //! Strict seed projection of the independently representable v0.1 social defaults.
 
-use simumonde_agents::{mobility::MobilityWorld, road::RoadNetwork};
+use simumonde_agents::{
+    mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
+    road::RoadNetwork,
+};
 use std::{
     fs::{self, File},
     io::Read,
     path::Path,
 };
 
-const MAX_PROJECTION_BYTES: usize = 2048;
+const MAX_PROJECTION_BYTES: usize = 4096;
 const JS_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
 pub(super) fn read_social_seed(source: &Path) -> Result<MobilityWorld, String> {
@@ -24,7 +27,9 @@ pub(super) fn read_social_seed(source: &Path) -> Result<MobilityWorld, String> {
         .read_to_string(&mut input)
         .map_err(error)?;
     if input.len() > MAX_PROJECTION_BYTES {
-        return Err("The social projection exceeds 2048 bytes".into());
+        return Err(format!(
+            "The social projection exceeds {MAX_PROJECTION_BYTES} bytes"
+        ));
     }
 
     let mut lines = input.lines();
@@ -45,14 +50,16 @@ pub(super) fn read_social_seed(source: &Path) -> Result<MobilityWorld, String> {
     let time = number(time, JS_SAFE_INTEGER as f64)?;
     let observer = [number(observer_x, 2400.0)?, number(observer_y, 1600.0)?];
 
-    let mut motions = Vec::with_capacity(4);
+    let mut motions = Vec::new();
     for line in lines {
         let [id, x, y, goal_x, goal_y, moving] = fields(Some(line))?;
         let expected = (motions.len() + 1) as u32;
-        if expected > 4 || id.parse::<u32>().ok() != Some(expected) {
-            return Err(
-                "Expected at most four sequential stable resident IDs beginning at 1".into(),
-            );
+        if motions.len() >= MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS
+            || id.parse::<u32>().ok() != Some(expected)
+        {
+            return Err(format!(
+                "Expected at most {MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS} sequential stable resident IDs beginning at 1"
+            ));
         }
         let position = [number(x, 2400.0)? as f32, number(y, 1600.0)? as f32];
         let goal = [
@@ -66,8 +73,8 @@ pub(super) fn read_social_seed(source: &Path) -> Result<MobilityWorld, String> {
         };
         motions.push((position, goal, moving));
     }
-    if !matches!(motions.len(), 2..=4) {
-        return Err("The independent profile requires 2 to 4 residents".into());
+    if motions.len() < 2 {
+        return Err("The independent profile requires at least two residents".into());
     }
 
     // Case 51: constructor uses the saved RNG seed to supply old missing

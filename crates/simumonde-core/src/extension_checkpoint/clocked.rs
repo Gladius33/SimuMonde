@@ -46,6 +46,25 @@ pub enum ClockedExtensionReceiptCheck {
     UnknownOrEvicted,
 }
 
+/// A preview never publishes and need not be committed later. On replay
+/// its receipt may be older than the current state it describes.
+pub struct ClockedExecutionPreview {
+    pub receipt: ClockedExtensionReceipt,
+    pub would_publish: bool,
+    pub state_revision: u64,
+    pub clock: SchedulerSnapshot,
+    specs: Vec<ExtensionSpec>,
+    sections: Vec<Vec<u8>>,
+}
+
+impl ClockedExecutionPreview {
+    pub fn get(&self, schema: ExtensionSchema) -> Option<&[u8]> {
+        let index = locate(&self.specs, schema.namespace).ok()?;
+        (self.specs[index].schema.version == schema.version)
+            .then(|| self.sections[index].as_slice())
+    }
+}
+
 /// Read-only comparison of validated committed neutral execution states.
 ///
 /// Equality here is not byte identity of the checkpoint envelope, equality
@@ -541,6 +560,59 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
             .map_err(ClockedObservationError::Frame)
     }
 
+    /// Predict one command from the current published owner. An exact
+    /// retained key returns its original receipt and the current state;
+    /// otherwise this runs the same pure phase as submit, without writing
+    /// a checkpoint or claiming the key.
+    pub fn preview(
+        &self,
+        command: ClockedExtensionCommand<'_>,
+    ) -> Result<ClockedExecutionPreview, ClockedExtensionError<E>> {
+        let (duration, digest) = command_request(self.phase, command)?;
+        self.ensure_current()?;
+        if let Some(raw) = self
+            .session
+            .lookup_receipt(command.key, digest)
+            .map_err(ClockedExtensionError::Receipt)?
+        {
+            let receipt = read_reply(raw).ok_or(ClockedExtensionError::InvalidReceipt)?;
+            return Ok(ClockedExecutionPreview {
+                receipt,
+                would_publish: false,
+                state_revision: self.revision,
+                clock: self.clock_status()?,
+                specs: self.specs.clone(),
+                sections: self.sections.clone(),
+            });
+        }
+        if command.expected_revision != self.revision {
+            return Err(ClockedExtensionError::StaleRevision);
+        }
+        let revision = self
+            .revision
+            .checked_add(1)
+            .ok_or(ClockedExtensionError::RevisionExhausted)?;
+        let staged = stage_interval(
+            &self.clock,
+            &self.sections,
+            &self.specs,
+            &self.plan,
+            duration,
+            command.paused,
+            revision,
+        )?;
+        // A preview must reject the same extension envelope size as submit.
+        encode(&self.specs, &staged.sections)?;
+        Ok(ClockedExecutionPreview {
+            receipt: staged.receipt,
+            would_publish: true,
+            state_revision: revision,
+            clock: staged.clock.snapshot(),
+            specs: self.specs.clone(),
+            sections: staged.sections,
+        })
+    }
+
     /// A bounded caller-supplied interval. A pause drops the supplied
     /// interval but preserves prior debt, as the native persistent clock
     /// does. Any failed tick discards the entire interval.
@@ -562,51 +634,18 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
                     .revision
                     .checked_add(1)
                     .ok_or(Failure::RevisionExhausted)?;
-                let mut clock = scheduler_checkpoint::decode(&self.clock)?;
-                let mut sections = self.sections.clone();
-                let batch = if command.paused {
-                    let counters = Counters {
-                        last_batch: 0,
-                        ..clock.checkpoint()
-                    };
-                    clock
-                        .restore_checkpoint(counters, 0.0)
-                        .map_err(ClockError::Scheduler)?;
-                    0
-                } else {
-                    let mut tick = clock.counters().ticks;
-                    clock
-                        .advance_transactional(
-                            duration,
-                            false,
-                            &mut sections,
-                            |current, delta_seconds| {
-                                tick += 1; // scheduler preflights the full batch's counter
-                                *current = stage_processors_at(
-                                    &self.specs,
-                                    current,
-                                    &self.plan,
-                                    Some(ExtensionStep {
-                                        tick,
-                                        delta_seconds,
-                                    }),
-                                )?;
-                                Ok(())
-                            },
-                        )
-                        .map_err(|error| match error {
-                            AdvanceTransactionError::Scheduler(error) => {
-                                Failure::Clock(ClockError::Scheduler(error))
-                            }
-                            AdvanceTransactionError::Step(error) => Failure::Phase(error),
-                        })?
-                };
-                let receipt = ClockedExtensionReceipt {
+                let staged = stage_interval(
+                    &self.clock,
+                    &self.sections,
+                    &self.specs,
+                    &self.plan,
+                    duration,
+                    command.paused,
                     revision,
-                    clock_ticks: clock.counters().ticks,
-                    batch,
-                };
-                let clock = scheduler_checkpoint::encode(&clock);
+                )?;
+                let receipt = staged.receipt;
+                let clock = scheduler_checkpoint::encode(&staged.clock);
+                let sections = staged.sections;
                 *candidate = pack(
                     self.phase,
                     self.mask,
@@ -637,6 +676,68 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
             )),
         }
     }
+}
+
+struct StagedInterval {
+    receipt: ClockedExtensionReceipt,
+    clock: crate::scheduler::Scheduler,
+    sections: Vec<Vec<u8>>,
+}
+
+fn stage_interval<E>(
+    encoded_clock: &[u8],
+    prior_sections: &[Vec<u8>],
+    specs: &[ExtensionSpec],
+    plan: &[Option<&ExtensionProcessor<E>>],
+    duration: f64,
+    paused: bool,
+    revision: u64,
+) -> Result<StagedInterval, ClockedExtensionError<E>> {
+    use ClockedExtensionError as Failure;
+    let mut clock = scheduler_checkpoint::decode(encoded_clock)?;
+    let mut sections = prior_sections.to_vec();
+    let batch = if paused {
+        let counters = Counters {
+            last_batch: 0,
+            ..clock.checkpoint()
+        };
+        clock
+            .restore_checkpoint(counters, 0.0)
+            .map_err(ClockError::Scheduler)?;
+        0
+    } else {
+        let mut tick = clock.counters().ticks;
+        clock
+            .advance_transactional(duration, false, &mut sections, |current, delta_seconds| {
+                tick += 1; // scheduler preflights the full batch's counter
+                *current = stage_processors_at(
+                    specs,
+                    current,
+                    plan,
+                    Some(ExtensionStep {
+                        tick,
+                        delta_seconds,
+                    }),
+                )?;
+                Ok(())
+            })
+            .map_err(|error| match error {
+                AdvanceTransactionError::Scheduler(error) => {
+                    Failure::Clock(ClockError::Scheduler(error))
+                }
+                AdvanceTransactionError::Step(error) => Failure::Phase(error),
+            })?
+    };
+    let receipt = ClockedExtensionReceipt {
+        revision,
+        clock_ticks: clock.counters().ticks,
+        batch,
+    };
+    Ok(StagedInterval {
+        receipt,
+        clock,
+        sections,
+    })
 }
 
 struct DecodedClockedRecord<'a> {

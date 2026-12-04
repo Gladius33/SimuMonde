@@ -81,3 +81,11 @@ dont l’empreinte a déjà été vérifiée, la trajectoire après un déclench
 et ses deux reprises exactes, avant et après le seul palier modifié.
 Le contrôle natif consigne également le numéro de format, le périmètre et
 l’identité du binaire ayant réellement exécuté le test.
+
+`simumonde-medical synthetic-joint-budget` exécute quatre phases fictives de
+durées inégales. La sortie indique, en mL, l’entrée effective, la variation
+du stock, la décharge intégrée et le résidu de conservation. La décharge
+est recalculée par intégration de la loi du réservoir à partir de son état
+initial et du débit tenu, sans lire le stock final. Cette vérification
+numérique du même modèle n’est ni une mesure ni une validation physiologique.
+Le couplage n’utilise que l’observation achevée à la frontière précédente.

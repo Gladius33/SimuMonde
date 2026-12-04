@@ -10,7 +10,7 @@ use crate::{
     arterial_rcr::{ArterialRcr, ArterialRcrError},
     arterial_reservoir::{
         ArterialReservoir, ComplianceMlPerMmhg, FlowMlPerS, PressureMmhg, ReservoirError,
-        ResistanceMmhgSPerMl, VolumeMl,
+        ReservoirState, ResistanceMmhgSPerMl, VolumeMl,
     },
     parallel_respiration::ParallelRespiration,
     respiratory_mechanics::{HeldAirwayPressure, MechanicsError, PassiveCompartment, PassiveRc},
@@ -18,6 +18,8 @@ use crate::{
     synthetic_cardiorespiratory::{
         SyntheticCardiorespiratory, SyntheticCardiorespiratoryError, SyntheticCardiorespiratoryStep,
     },
+    synthetic_joint_ledger::{JointLedgerError, audit_step},
+    synthetic_joint_program::{HeldJointPhase, JointProgramError, run_joint_program},
     units::StepMs,
 };
 
@@ -29,6 +31,8 @@ pub enum PairedCardiorespiratoryError {
     Rcr(ArterialRcrError),
     Law(SyntheticCouplingError),
     Joint(SyntheticCardiorespiratoryError),
+    Program(JointProgramError),
+    Ledger(JointLedgerError),
 }
 
 impl From<ReservoirError> for PairedCardiorespiratoryError {
@@ -48,8 +52,8 @@ pub struct PairedCardiorespiratoryFixture {
     frames: [[SyntheticCardiorespiratoryStep; 2]; 2],
 }
 
-pub fn run_paired_cardiorespiratory_fixture()
--> Result<PairedCardiorespiratoryFixture, PairedCardiorespiratoryError> {
+fn initial_models()
+-> Result<(SyntheticCardiorespiratory, ReservoirState), PairedCardiorespiratoryError> {
     let resp = ParallelRespiration::new([
         PassiveCompartment::new(PassiveRc::new(0.5 / LN_2, 1.0)?, 0.0)?,
         PassiveCompartment::new(PassiveRc::new(1.0 / LN_2, 1.0)?, 0.0)?,
@@ -61,8 +65,15 @@ pub fn run_paired_cardiorespiratory_fixture()
         VolumeMl::new(8.0)?,
     )?;
     let arterial = ArterialRcr::new(arterial, 0.5).map_err(PairedCardiorespiratoryError::Rcr)?;
-    let initial = SyntheticCardiorespiratory::new(resp, arterial)
+    let state = arterial.reservoir_state();
+    let model = SyntheticCardiorespiratory::new(resp, arterial)
         .map_err(PairedCardiorespiratoryError::Joint)?;
+    Ok((model, state))
+}
+
+pub fn run_paired_cardiorespiratory_fixture()
+-> Result<PairedCardiorespiratoryFixture, PairedCardiorespiratoryError> {
+    let (initial, _) = initial_models()?;
     let duration = StepMs::from_millis(1000).ok_or(PairedCardiorespiratoryError::Duration)?;
     let command = FlowMlPerS::new(8.0 * LN_2)?;
     let run_branch = |mut model: SyntheticCardiorespiratory, gain| {
@@ -117,4 +128,54 @@ impl fmt::Display for PairedCardiorespiratoryFixture {
         }
         Ok(())
     }
+}
+
+/// Audit every boundary of a deliberately fictitious four-phase program.
+pub fn run_joint_budget_fixture() -> Result<String, PairedCardiorespiratoryError> {
+    use std::fmt::Write as _;
+    let (mut model, mut state) = initial_models()?;
+    let law = SyntheticCouplingLaw::new(1.0, FlowMlPerS::new(2.0)?)
+        .map_err(PairedCardiorespiratoryError::Law)?;
+    let phase = |duration, pressure, flow| -> Result<_, PairedCardiorespiratoryError> {
+        Ok(HeldJointPhase {
+            duration: StepMs::from_millis(duration)
+                .ok_or(PairedCardiorespiratoryError::Duration)?,
+            airway: HeldAirwayPressure::from_cmh2o(pressure)?,
+            inflow: FlowMlPerS::new(flow)?,
+        })
+    };
+    let phases = [
+        phase(1000, 2.0, 8.0 * LN_2)?,
+        phase(1000, 1.25, 0.0)?,
+        phase(2000, 0.0, 4.0 * LN_2)?,
+        phase(1000, 2.0, 0.0)?,
+    ];
+    let frames = run_joint_program(&mut model, &phases, law)
+        .map_err(PairedCardiorespiratoryError::Program)?;
+    let mut report = String::from(concat!(
+        "schema=1\nmodel=synthetic-joint-budget\n",
+        "intended_use=fictional-simulation\nclinical_use=unsupported\n",
+        "start_ms\tend_ms\tprior_excursion_l\teffective_ml_per_s\tentered_ml\tstored_delta_ml\tdischarged_ml\tresidual_ml\tstorage_ml\n"
+    ));
+    for frame in frames {
+        let o = frame.observation;
+        let ledger = audit_step(state, frame.phase.duration, 1.0 / LN_2, &o)
+            .map_err(PairedCardiorespiratoryError::Ledger)?;
+        state = o.arterial.reservoir.end;
+        writeln!(
+            report,
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            frame.start_ms,
+            frame.end_ms,
+            o.coupling.prior_total_excursion_l,
+            o.coupling.effective.get(),
+            ledger.entered_ml,
+            ledger.storage_delta_ml,
+            ledger.discharged_ml,
+            ledger.residual_ml,
+            state.excess_volume.get(),
+        )
+        .expect("writing to a String is infallible");
+    }
+    Ok(report)
 }

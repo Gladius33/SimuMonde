@@ -45,3 +45,49 @@ fn the_held_joint_model_consumes_only_the_preceding_committed_excursion() {
     near(coupled[5], 8.0 - 1.0 / LN_2);
     assert!(coupled[6] < open[6]);
 }
+
+#[test]
+fn four_fictional_phases_report_the_analytic_hydraulic_budget() {
+    let execute = || {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("synthetic-joint-budget")
+            .output()
+            .unwrap()
+    };
+    let out = execute();
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+    assert_eq!(out.stdout, execute().stdout);
+    let s = String::from_utf8(out.stdout).unwrap();
+    let rows = s.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 9);
+    assert_eq!(rows[1], "model=synthetic-joint-budget");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let last_storage = 4.0 - 1.5 / LN_2;
+    let expected = [
+        [0.0, 1000.0, 0.0, 8.0 * LN_2, 8.0],
+        [1000.0, 2000.0, 2.5, 0.0, 4.0],
+        [2000.0, 4000.0, 2.4375, 4.0 * LN_2 - 2.0, last_storage],
+        [4000.0, 5000.0, 0.36328125, 0.0, last_storage * 0.5],
+    ];
+    let mut previous_storage = 8.0;
+    for (row, want) in rows[5..].iter().zip(expected) {
+        let v = row
+            .split('\t')
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), 9);
+        let near = |observed: f64, target: f64| {
+            assert!((observed - target).abs() <= 1e-12, "{observed} vs {target}");
+        };
+        for (i, j) in [(0, 0), (1, 1), (2, 2), (3, 3), (8, 4)] {
+            near(v[i], want[j]);
+        }
+        let entered = want[3] * (want[1] - want[0]) / 1000.0;
+        near(v[4], entered);
+        near(v[5], want[4] - previous_storage);
+        near(v[6], entered - (want[4] - previous_storage));
+        near(v[7], 0.0);
+        previous_storage = want[4];
+    }
+}

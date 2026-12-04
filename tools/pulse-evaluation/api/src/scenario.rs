@@ -172,6 +172,44 @@ impl ConditionScenario {
     }
 }
 
+fn initial_control<'a>(
+    lines: &mut std::str::Lines<'a>,
+) -> Result<(crate::conditions::InitialCondition, &'a str), ScenarioError> {
+    let condition = lines
+        .next()
+        .ok_or(ScenarioError::BadSchema)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let control = lines
+        .next()
+        .ok_or(ScenarioError::BadSchema)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let ["condition", kind, parameter] = condition.as_slice() else {
+        return Err(ScenarioError::BadSchema);
+    };
+    let ["control", channel] = control.as_slice() else {
+        return Err(ScenarioError::BadSchema);
+    };
+    if channel.is_empty()
+        || channel.len() > 64
+        || !channel
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
+        return Err(ScenarioError::BadValue);
+    }
+    let model_parameter = real(parameter)?;
+    if !(0.0..=1.0).contains(&model_parameter) {
+        return Err(ScenarioError::BadValue);
+    }
+    let initial = crate::conditions::InitialCondition {
+        kind: crate::conditions::ConditionKind::from_id(kind).ok_or(ScenarioError::BadValue)?,
+        model_parameter,
+    };
+    Ok((initial, channel))
+}
+
 /// A single versioned data file describing an initial native condition and
 /// a bounded fictional control timeline. No provider or executable selection
 /// is carried in this schema.
@@ -186,44 +224,12 @@ pub struct ConditionedScenario<'a> {
 impl<'a> ConditionedScenario<'a> {
     pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
         use crate::{
-            conditions::{ConditionKind, InitialCondition},
             program::{ControlChange, MAX_CONTROL_CHANGES},
             series::MAX_SAMPLE_OFFSETS,
         };
         let mut lines = lines(bytes, "simumonde-synthetic-conditioned-program-v1")?;
         let profile = profile(lines.next().ok_or(ScenarioError::BadSchema)?)?;
-        let condition = lines
-            .next()
-            .ok_or(ScenarioError::BadSchema)?
-            .split('\t')
-            .collect::<Vec<_>>();
-        let control = lines
-            .next()
-            .ok_or(ScenarioError::BadSchema)?
-            .split('\t')
-            .collect::<Vec<_>>();
-        let ["condition", kind, parameter] = condition.as_slice() else {
-            return Err(ScenarioError::BadSchema);
-        };
-        let ["control", channel] = control.as_slice() else {
-            return Err(ScenarioError::BadSchema);
-        };
-        if channel.is_empty()
-            || channel.len() > 64
-            || !channel
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-        {
-            return Err(ScenarioError::BadValue);
-        }
-        let model_parameter = real(parameter)?;
-        if !(0.0..=1.0).contains(&model_parameter) {
-            return Err(ScenarioError::BadValue);
-        }
-        let initial = InitialCondition {
-            kind: ConditionKind::from_id(kind).ok_or(ScenarioError::BadValue)?,
-            model_parameter,
-        };
+        let (initial, channel) = initial_control(&mut lines)?;
         let mut changes = Vec::new();
         let mut offsets = Vec::new();
         for row in lines {
@@ -271,9 +277,116 @@ impl<'a> ConditionedScenario<'a> {
     }
 }
 
+/// One common initial model, two explicit control schedules and one clock grid.
+pub struct ComparisonScenario<'a> {
+    profile: SyntheticProfile,
+    initial: crate::conditions::InitialCondition,
+    channel: &'a str,
+    reference: Vec<crate::program::ControlChange>,
+    alternate: Vec<crate::program::ControlChange>,
+    offsets: Vec<u32>,
+}
+
+impl<'a> ComparisonScenario<'a> {
+    pub fn parse(bytes: &'a [u8]) -> Result<Self, ScenarioError> {
+        use crate::{
+            program::{ControlChange, MAX_CONTROL_CHANGES},
+            series::MAX_SAMPLE_OFFSETS,
+        };
+        let mut lines = lines(bytes, "simumonde-synthetic-conditioned-comparison-v1")?;
+        let profile = profile(lines.next().ok_or(ScenarioError::BadSchema)?)?;
+        let (initial, channel) = initial_control(&mut lines)?;
+        let mut reference = Vec::new();
+        let mut alternate = Vec::new();
+        let mut offsets = Vec::new();
+        let control = |offset: &str, level: &str| {
+            let offset_ms = offset.parse().map_err(|_| ScenarioError::BadValue)?;
+            let normalized_level = real(level)?;
+            if !(0.0..=1.0).contains(&normalized_level) {
+                return Err(ScenarioError::BadValue);
+            }
+            Ok(ControlChange {
+                offset_ms,
+                normalized_level,
+            })
+        };
+        for row in lines {
+            let fields = row.split('\t').collect::<Vec<_>>();
+            match fields.as_slice() {
+                ["reference", time, level]
+                    if alternate.is_empty()
+                        && offsets.is_empty()
+                        && reference.len() < MAX_CONTROL_CHANGES =>
+                {
+                    reference.push(control(time, level)?);
+                }
+                ["alternate", time, level]
+                    if !reference.is_empty()
+                        && offsets.is_empty()
+                        && alternate.len() < MAX_CONTROL_CHANGES =>
+                {
+                    alternate.push(control(time, level)?);
+                }
+                ["sample", time] if !alternate.is_empty() && offsets.len() < MAX_SAMPLE_OFFSETS => {
+                    offsets.push(duration(time)?);
+                }
+                _ => return Err(ScenarioError::BadSchema),
+            }
+        }
+        let doc = Self {
+            profile,
+            initial,
+            channel,
+            reference,
+            alternate,
+            offsets,
+        };
+        doc.requests()?;
+        Ok(doc)
+    }
+
+    pub fn requests(
+        &self,
+    ) -> Result<[crate::conditions::ConditionedProgram<'_>; 2], ScenarioError> {
+        use crate::{conditions::ConditionedProgram, program::ControlProgram, series::SampleGrid};
+        let grid = SampleGrid::new(&self.offsets).map_err(|_| ScenarioError::BadValue)?;
+        let reference = ControlProgram::new(self.profile, self.channel, &self.reference, grid)
+            .map_err(|_| ScenarioError::BadValue)?;
+        let alternate = ControlProgram::new(self.profile, self.channel, &self.alternate, grid)
+            .map_err(|_| ScenarioError::BadValue)?;
+        Ok([
+            ConditionedProgram {
+                initial_condition: self.initial,
+                program: reference,
+            },
+            ConditionedProgram {
+                initial_condition: self.initial,
+                program: alternate,
+            },
+        ])
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn bounded_comparison_schema_has_one_profile_condition_and_grid() {
+        let doc = "simumonde-synthetic-conditioned-comparison-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.15\ncontrol\texercise\nreference\t0\t0\nreference\t500\t0.1\nalternate\t0\t0\nalternate\t500\t0.2\nsample\t500\nsample\t1000\n";
+        let parsed = ComparisonScenario::parse(doc.as_bytes()).unwrap();
+        let [reference, alternate] = parsed.requests().unwrap();
+        assert_eq!(reference.program.samples().offsets_ms(), &[500, 1000]);
+        assert_eq!(alternate.program.changes()[1].normalized_level, 0.2);
+        for bad in [
+            doc.replace("alternate\t0\t0", "provider\tpulse-4.4.0"),
+            doc.replace("alternate\t500\t0.2", "reference\t800\t0"),
+            doc.replace("reference\t0\t0", "reference\t40\t0"),
+            doc.replace("sample\t1000", "sample\t500"),
+        ] {
+            assert!(ComparisonScenario::parse(bad.as_bytes()).is_err());
+        }
+    }
+
     const BASIC: &[u8] = b"simumonde-synthetic-scenario-v1\nprofile\tfemale\t53\t1.70\t66\nrequest\texercise\t0.15\t10000\n";
 
     #[test]

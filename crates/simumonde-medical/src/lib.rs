@@ -41,6 +41,8 @@ pub mod closed_loop_timeline;
 pub mod fictional_compartments;
 /// Atomic composition of a closed liquid loop with inert tracer transport.
 pub mod loop_exchange_assembly;
+/// Paired reproducible execution of the fictional exchange assembly.
+pub mod named_exchange_fixture;
 
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;

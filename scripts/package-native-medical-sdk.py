@@ -56,6 +56,7 @@ SOURCE_FILES = (
     "loop_exchange_assembly.rs",
     "main.rs",
     "model_capabilities.rs",
+    "named_exchange_fixture.rs",
     "passive_bench.rs",
     "passive_checkpoint.rs",
     "passive_scenario.rs",

@@ -47,11 +47,10 @@ fn visit(address: SocketAddr, head: &str, body: &[u8]) -> (u16, Vec<u8>) {
     (status, output)
 }
 
-#[test]
-fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
+fn start(args: &[&str]) -> (Server, SocketAddr) {
     let mut server = Server(
         Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
-            .args(["serve-local", "pulse-4.4.0", "0", "9"])
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
@@ -74,6 +73,12 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         .parse()
         .unwrap();
     assert!(address.ip().is_loopback() && address.is_ipv4());
+    (server, address)
+}
+
+#[test]
+fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
+    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", "9"]);
     let caps = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
         .args(["capabilities", "pulse-4.4.0"])
         .output()
@@ -152,5 +157,44 @@ fn two_wire_transports_return_identical_contracts_and_no_fake_execution() {
         }
         assert!(Instant::now() < until);
         thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[test]
+fn a_dual_installation_requires_an_explicit_provider_for_single_runs() {
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "4",
+        "unused-pulse",
+        ".",
+        "unused-bio",
+        ".",
+    ]);
+    let get = |path: &str| {
+        format!(
+            "GET /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+        )
+    };
+    assert_eq!(visit(address, &get("providers"), b""), (
+        200, b"simumonde-provider-catalog-v1\tinstallation-unchecked\nprovider\tpulse-4.4.0\tnative-paths-supplied\nprovider\tbiogears-8.2.0\tnative-paths-supplied\n".to_vec()
+    ));
+    assert_eq!(
+        visit(address, &get("contract"), b""),
+        (
+            409,
+            b"simumonde-request-error-v1\texplicit-provider-required\n".to_vec()
+        )
+    );
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let expected = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .args(["capabilities", provider])
+            .output()
+            .unwrap();
+        assert!(expected.status.success());
+        assert_eq!(
+            visit(address, &get(format!("{provider}/contract").as_str()), b""),
+            (200, expected.stdout)
+        );
     }
 }

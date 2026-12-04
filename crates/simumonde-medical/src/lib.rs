@@ -74,6 +74,8 @@ pub mod synthetic_joint_program;
 pub mod authored_shared_pressure;
 /// Atomic execution of an authored shared-pressure trial.
 pub mod authored_shared_pressure_run;
+/// A closed, conservative and pressure-driven liquid pair.
+pub mod closed_compliant_pair;
 /// Held hydraulic chamber with explicitly applied external pressure.
 pub mod pressure_driven_liquid;
 /// Exact signed simultaneous airflow decomposition.

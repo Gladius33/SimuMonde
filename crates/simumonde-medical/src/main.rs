@@ -2,12 +2,43 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("benchmark") => {
+            use simumonde_medical::passive_bench::{BenchWorkload, MAX_REPETITIONS, run};
+            let workload = args.next();
+            let repetitions = args.next();
+            let workload = match workload.as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("passive-respiration") => BenchWorkload::Respiration,
+                Some("calculated-scenario") => BenchWorkload::CalculatedScenario,
+                _ => return usage_error(),
+            };
+            let Some(repetitions) = repetitions
+                .as_deref()
+                .and_then(std::ffi::OsStr::to_str)
+                .and_then(|value| {
+                    let parsed = value.parse::<u32>().ok()?;
+                    (parsed.to_string() == value && (1..=MAX_REPETITIONS).contains(&parsed))
+                        .then_some(parsed)
+                })
+            else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            return match run(workload, repetitions) {
+                Ok(value) => emit(&value.to_string()),
+                Err(error) => {
+                    eprintln!("unable to benchmark fixed fixture: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
         Some("passive-save") => {
             let count = args.next();
             let path = args.next();

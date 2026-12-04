@@ -50,6 +50,9 @@ All work packages are planned, with evidence gates. Split into independent funct
 
 ### First vertical technical release
 
+The [current standalone demonstrator scope](P01_TECHNICAL_SCOPE.md) records
+what is implemented and explicitly distinguishes it from this target.
+
 Initialized/stabilized adult; coupled cardiovascular-respiratory physiology and anatomical compartments; time evolution and compensation; at least one evolving fictional clinical scenario, interventions supported by model; computed vitals; documented Rust API; standalone test interface; save/replay; functional/numerical tests, reproducible CPU/RAM benchmarks and documented limitations. No claim to cover the whole body. Technical distribution separate from clinical validity, professional suitability and regulatory compliance. Formal clinical validation and independent professional review are not prerequisites for this first technical release (owner decision 2026-12-01); they may follow according to intended use. Numerical/scientific documentary/software verification remains required.
 
 ### Optional Arma 3 adapter

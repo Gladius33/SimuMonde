@@ -59,3 +59,21 @@ indique `no-source`. Une capacité explicitement absente (par exemple
 `oxygen-saturation`) reste `unavailable`, sans valeur, même si le moteur
 possède des stocks fictifs. L’horodatage et les valeurs ne sont pas des
 lectures cliniques. Une cadence demandant plus de 128 lignes est refusée.
+
+## Comparer un changement d’entrée
+
+```sh
+simumonde-medical authored-adjust 1000 0 5.545177444479562 < program.tsv
+```
+
+Cette commande compare deux exécutions du même programme synthétique. Un
+palier est sélectionné par son **instant de début** en millisecondes ; la
+pression de voie et l’entrée hydraulique de ce seul palier sont remplacées
+dans la seconde branche. Les durées et les autres commandes ne changent
+pas. Un milieu de palier ou la fin du dernier palier est refusé.
+
+Le rapport indique la frontière choisie et la première ligne où les
+sorties du modèle divergent, ou `none` s’il n’y en a pas. Les observations
+précédentes et le bilan de quantité sont contrôlés, pas seulement la
+différence entre les commandes. Ce résultat n’est pas une intervention
+clinique ni une recommandation appliquée à une personne.

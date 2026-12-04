@@ -28,11 +28,14 @@ FILE_LIMIT = 256 * 1024
 ARCHIVE_LIMIT = 2 * 1024 * 1024
 SOURCE_FILES = (
     "arterial_reservoir.rs",
+    "authored_adjustment.rs",
+    "authored_adjustment_fixture.rs",
     "authored_checkpoint.rs",
     "authored_observe.rs",
     "authored_program.rs",
     "authored_restart.rs",
     "authored_runner.rs",
+    "authored_trace_compare.rs",
     "calculated_scenario.rs",
     "checkpoint_file.rs",
     "circulation_demo.rs",

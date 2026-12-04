@@ -71,6 +71,10 @@ pub mod calculated_scenario;
 /// Timing for fixed-count isolated and assembled fictional workloads.
 pub mod passive_bench;
 
+/// One-step synthetic boundary adjustment on an existing authored grid.
+pub mod authored_adjustment;
+/// Standalone comparison of a bounded authored scenario and one edit.
+pub mod authored_adjustment_fixture;
 /// Exact versioned envelope for authored program checkpoints.
 pub mod authored_checkpoint;
 /// Causal observation view of a bounded authored synthetic program.
@@ -81,6 +85,8 @@ pub mod authored_program;
 pub mod authored_restart;
 /// Run bounded authored boundary drives over the real passive models.
 pub mod authored_runner;
+/// Compare actual authored branch traces with exact pre-adjustment invariants.
+pub mod authored_trace_compare;
 /// Paired nonclinical feedback exercise using the full coupled model.
 pub mod coupled_feedback;
 /// Fixed nonclinical fixture comparing two real model traces.

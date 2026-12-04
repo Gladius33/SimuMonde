@@ -100,6 +100,41 @@ def test_local_runtime(program, work):
             "native_provider_disabled_without_configuration": True}
 
 
+def test_configured_provider(program, work, provider, probe, root, library_dir=None):
+    """Check selected native identity and layout, never run a model."""
+    identities = {
+        "pulse-4.4.0": ([], "4.4.0", "data-layout-checked"),
+        "biogears-8.2.0": (["biogears"], "8.2.0+1", "work-root-checked"),
+    }
+    prefix, version, layout = identities[provider]
+    probe, root = probe.resolve(strict=True), root.resolve(strict=True)
+    require(probe.is_file() and root.is_dir(), "native probe and local directory are required")
+    env = {"PATH": "/does-not-exist", "LC_ALL": "C", "HOME": str(work)}
+    if library_dir is not None:
+        library_dir = library_dir.resolve(strict=True)
+        require(library_dir.is_dir(), "the explicit native library directory does not exist")
+        env["LD_LIBRARY_PATH"] = str(library_dir)
+    item = subprocess.run([program, *prefix, "probe-info", probe, root], cwd=work, env=env,
+                          timeout=20, capture_output=True, check=True)
+    require(0 < len(item.stdout) <= 512 and not item.stderr and item.stdout.endswith(b"\n"),
+            "invalid native preflight receipt")
+    raw = item.stdout.decode("ascii").removesuffix("\n")
+    require("\n" not in raw and "\r" not in raw, "invalid native preflight receipt")
+    fields = raw.split("\t")
+    require(len(fields) == 7 and fields[:3] == ["simumonde-local-provider-v1", provider, version]
+            and fields[5:] == [layout, "synthetic-technical-only"]
+            and re.fullmatch(r"[a-f0-9]{7,40}", fields[3]),
+            "native identity or layout did not match the selected provider")
+    operations = fields[4].split(",")
+    require(0 < len(operations) <= 8 and all(re.fullmatch(r"[a-z][a-z-]{0,32}", op) for op in operations)
+            and len(operations) == len(set(operations)), "invalid declared operations")
+    return {
+        "native_provider": provider, "native_version": version, "native_revision": fields[3],
+        "native_operations": operations, "native_identity_verified": True,
+        "verified_local_layout": layout, "simulation_executed": False, "clinical_validation": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="operation", required=True)
@@ -108,7 +143,13 @@ def main():
     install.add_argument("--install-dir", type=Path, required=True)
     smoke = modes.add_parser("smoke")
     smoke.add_argument("--install-dir", type=Path, required=True)
-    for mode in (install, smoke):
+    native = modes.add_parser("native-check")
+    native.add_argument("--install-dir", type=Path, required=True)
+    native.add_argument("--provider", choices=("pulse-4.4.0", "biogears-8.2.0"), required=True)
+    native.add_argument("--probe", type=Path, required=True)
+    native.add_argument("--native-root", type=Path, required=True)
+    native.add_argument("--library-dir", type=Path)
+    for mode in (install, smoke, native):
         VERIFY.add_trust_arguments(mode)
     args = parser.parse_args()
     try:
@@ -124,7 +165,11 @@ def main():
             with tempfile.TemporaryDirectory(prefix="simumonde-api-installed-test-") as directory:
                 private = Path(directory) / "runtime"
                 FORMAT.write_members(private, files, PACKAGE.PROGRAM)
-                status = test_local_runtime(private / PACKAGE.PROGRAM, private)
+                if args.operation == "smoke":
+                    status = test_local_runtime(private / PACKAGE.PROGRAM, private)
+                else:
+                    status = test_configured_provider(private / PACKAGE.PROGRAM, private,
+                                                      args.provider, args.probe, args.native_root, args.library_dir)
             status |= {"installed": True, "executed": True}
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"local API {args.operation} refused: {error}\n")

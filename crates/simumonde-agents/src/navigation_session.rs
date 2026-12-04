@@ -6,7 +6,10 @@ mod maintenance_command;
 mod observer_command;
 mod road_command;
 mod timing;
-use crate::mobility::{MobilityWorld, NavigationFileError, ScheduleError, Weather};
+use crate::mobility::{
+    MobilityWorld, NavigationCheckpoint, NavigationFileError, ScheduleError, Weather,
+    geography::HistoricalLayout,
+};
 use crate::mobility_observation::{
     VISIBLE_FRAME_LIMIT, observe_mobility, observe_visible_mobility,
 };
@@ -84,6 +87,22 @@ pub struct NavigationSetup {
     pub places: Vec<(Rectangle, u32)>,
 }
 
+impl NavigationSetup {
+    /// Build the exact publicly catalogued geometry and admission indices.
+    /// Seed is the source identity; navigation restores actual positions.
+    pub fn historical(layout: HistoricalLayout, population: u16, seed: u32) -> Self {
+        Self {
+            population,
+            seed,
+            places: layout
+                .places()
+                .iter()
+                .filter_map(|place| place.default_capacity.map(|cap| (place.rectangle, cap)))
+                .collect(),
+        }
+    }
+}
+
 pub struct NavigationStatus {
     pub weather: Weather,
     pub paused: bool,
@@ -154,6 +173,73 @@ impl NavigationSession {
             session,
             timing: TimingWindow::default(),
         })
+    }
+
+    /// Publish an explicitly projected navigation cut in a fresh native
+    /// session. The source layout and roster must match; no archived
+    /// receipts or host-wall debt are inferred. Weather is metadata only.
+    pub fn create_from_cut(
+        path: &Path,
+        setup: NavigationSetup,
+        mut cut: NavigationCheckpoint,
+        speed: NavigationSpeed,
+        weather: Weather,
+    ) -> Result<Self, NavigationSessionError> {
+        if cut.time > 9_007_199_254_740_991.0 || cut.tick > 9_007_199_254_740_991 {
+            return Err(NavigationSessionError::InvalidState);
+        }
+        let mut world = new_world(&setup)?;
+        let paused = cut.paused;
+        cut.paused = false; // Native session pause is owned by Controls.
+        for (place, rows) in &cut.infrastructure.1.queues {
+            let rect = cut
+                .configured_places
+                .get(*place)
+                .ok_or(NavigationSessionError::InvalidState)?
+                .0;
+            if rows.iter().any(|request| {
+                cut.agents
+                    .get(request.id as usize)
+                    .is_none_or(|agent| rect.contains(agent.position.map(f64::from)))
+            }) {
+                return Err(NavigationSessionError::InvalidState);
+            }
+        }
+        world.restore_navigation_checkpoint(&cut).map_err(|error| {
+            NavigationSessionError::Navigation(NavigationFileError::World(error))
+        })?;
+        world.set_weather(weather);
+        let counters = Counters {
+            ticks: cut.tick,
+            ..Counters::default()
+        };
+        restored_scheduler(counters)?;
+        let state = encode(
+            &setup,
+            &world,
+            counters,
+            NavigationControls {
+                speed,
+                paused,
+                maintenance_restore: None,
+            },
+        )?;
+        let session = CommandSession::create_published(path, state)
+            .map_err(NavigationSessionError::Checkpoint)?;
+        Ok(Self {
+            setup,
+            session,
+            timing: TimingWindow::default(),
+        })
+    }
+
+    /// Observe the same committed navigation cut used by status. Useful for
+    /// comparing the retained topology and FIFO without opening domain state.
+    pub fn navigation_cut(&self) -> Result<NavigationCheckpoint, NavigationSessionError> {
+        let (world, _, controls) = decode(&self.setup, self.session.state())?;
+        let mut checkpoint = world.navigation_checkpoint();
+        checkpoint.paused = controls.paused;
+        Ok(checkpoint)
     }
 
     /// Reopen a matching checkpoint. Unknown or invalid state is never reset.

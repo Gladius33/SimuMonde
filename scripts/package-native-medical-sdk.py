@@ -55,6 +55,7 @@ SOURCE_FILES = (
     "passive_bench.rs",
     "passive_checkpoint.rs",
     "passive_scenario.rs",
+    "passive_three_store.rs",
     "passive_transfer.rs",
     "physical_demo.rs",
     "respiratory_mechanics.rs",

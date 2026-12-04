@@ -62,3 +62,7 @@ bytes of a validated standalone checkpoint and never replaces an existing
 file. The read-only recovery report evaluates the specified paths
 separately; even a valid staged file never replaces a missing published
 file. Use these tools only in a private, quiescent directory.
+
+`advance-at-rate FILE TICKS RATE` selects 0.25×–8× for one invocation.
+For example, 1× advances six simulated seconds per tick; the next plain
+`advance` still uses the demo’s default 8× (48 seconds per tick).

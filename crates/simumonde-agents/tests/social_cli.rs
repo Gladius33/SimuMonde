@@ -515,8 +515,8 @@ fn four_resident_profile_preserves_two_real_contact_histories_and_pair_specific_
 fn independent_social_commands_never_rewrite_a_valid_unsupported_population() {
     use simumonde_agents::{mobility::MobilityWorld, road::RoadNetwork};
     let temp = Scratch::new();
-    let path = temp.0.join("five.bin");
-    MobilityWorld::new(5, 1, RoadNetwork::default(), &[])
+    let path = temp.0.join("over-limit.bin");
+    MobilityWorld::new(33, 1, RoadNetwork::default(), &[])
         .unwrap()
         .create_household_visit_file(&path)
         .unwrap();
@@ -770,19 +770,30 @@ fn unmatched_last_resident_takes_real_park_trip_and_preserves_pair_across_proces
 }
 
 #[test]
-fn legacy_social_projection_rejects_five_residents_without_creating_a_file() {
+fn legacy_social_projection_bounds_resident_count_and_byte_size_without_overwriting() {
     let temp = Scratch::new();
     let source = temp.0.join("old.txt");
     let output = temp.0.join("new.bin");
-    let first_two = format!("{TWO_OLD_HEADER}{TWO_OLD_ROWS}");
-    let unexpected = concat!(
-        "3\t144\t100\t144\t100\t0\n",
-        "4\t184\t100\t184\t100\t0\n",
-        "5\t205\t100\t205\t100\t0\n",
-    );
-    fs::write(&source, format!("{first_two}{unexpected}")).unwrap();
-    assert!(!migrate(&source, &output).status.success());
-    assert!(!output.exists());
+    let mut population = String::from(TWO_OLD_HEADER);
+    for id in 1..=32 {
+        population.push_str(&format!("{id}\t130\t100\t130\t100\t0\n"));
+    }
+    fs::write(&source, &population).unwrap();
+    let report = ok(migrate(&source, &output));
+    assert_eq!(observed(&report).len(), 32);
+    let initial = fs::read(&output).unwrap();
+    assert_eq!(fs::read_to_string(&source).unwrap(), population);
+    let extra_resident = format!("{population}33\t130\t100\t130\t100\t0\n");
+    let oversized = format!("{population}{}", " ".repeat(4096));
+    for invalid in [extra_resident, oversized] {
+        let fresh = temp.0.join("refused.bin");
+        fs::write(&source, &invalid).unwrap();
+        assert!(!migrate(&source, &fresh).status.success());
+        assert!(!migrate(&source, &output).status.success());
+        assert!(!fresh.exists());
+        assert_eq!(fs::read(&output).unwrap(), initial);
+        assert_eq!(fs::read_to_string(&source).unwrap(), invalid);
+    }
 }
 
 fn checkpoint_command(verb: &str, left: &Path, right: &Path) -> Output {
@@ -909,4 +920,89 @@ fn independent_household_recovery_distinguishes_wrong_owner_receipts_and_checksu
     assert!(observed.contains(r#""staging":"invalid-envelope""#));
     assert_eq!(fs::read(&staged).unwrap(), invalid);
     assert_eq!(fs::read(&committed).unwrap(), original);
+}
+
+#[test]
+fn independent_social_checkpoint_reopens_many_households_and_canonicalizes_selected_ids() {
+    use simumonde_agents::{
+        mobility::{MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS, MobilityWorld},
+        road::RoadNetwork,
+    };
+    let temp = Scratch::new();
+    let direct = temp.0.join("many-direct.bin");
+    let selected = temp.0.join("many-selected.bin");
+    let count = MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS;
+    let world = MobilityWorld::new(count, 7, RoadNetwork::default(), &[]).unwrap();
+    world.create_household_visit_file(&direct).unwrap();
+    world.create_household_visit_file(&selected).unwrap();
+    let before = ok(command("status", &direct, None));
+    let residents = observed(&before);
+    assert_eq!(residents.len(), count);
+    assert!(
+        residents
+            .iter()
+            .enumerate()
+            .all(|(i, row)| row[4] == (i + 1) as f64)
+    );
+    let reverse = (1..=count)
+        .rev()
+        .map(|id| id.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    assert_eq!(
+        ok(command("advance", &direct, Some("2"))),
+        ok(scoped_advance(&selected, "2", &reverse))
+    );
+    assert_eq!(fs::read(&direct).unwrap(), fs::read(&selected).unwrap());
+    assert_eq!(
+        observed(&ok(command("status", &selected, None))).len(),
+        count
+    );
+}
+
+fn advance_at_rate(file: &Path, ticks: &str, rate: &str, selection: Option<&str>) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-social"))
+        .arg("advance-at-rate")
+        .arg(file)
+        .args([ticks, rate])
+        .args(selection)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn explicit_social_rate_controls_the_clock_but_does_not_change_default_next_run() {
+    let temp = Scratch::new();
+    let before = temp.0.join("original.bin");
+    let explicit = temp.0.join("explicit.bin");
+    let control = temp.0.join("control.bin");
+    let base_status = ok(command("init", &before, Some("singleton")));
+    let origin = observed(&base_status)[0][1];
+    let saved = fs::read(&before).unwrap();
+    assert_eq!(
+        observed(&ok(advance_at_rate(&before, "1", "0.25", Some("3,1"))))[0][1],
+        origin + 1.5
+    );
+    assert_eq!(
+        observed(&ok(advance_at_rate(&before, "1", "1", None)))[0][1],
+        origin + 7.5
+    );
+    assert_eq!(
+        observed(&ok(command("advance", &before, Some("1"))))[0][1],
+        origin + 55.5
+    );
+
+    fs::write(&explicit, &saved).unwrap();
+    fs::write(&control, &saved).unwrap();
+    assert_eq!(
+        ok(advance_at_rate(&explicit, "3", "8", None)),
+        ok(command("advance", &control, Some("3")))
+    );
+    assert_eq!(fs::read(&explicit).unwrap(), fs::read(&control).unwrap());
+    let last = fs::read(&explicit).unwrap();
+    for invalid in ["NaN", "inf", "0", "0.24", "8.001", "-1", ""] {
+        let refused = advance_at_rate(&explicit, "1", invalid, None);
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+        assert_eq!(fs::read(&explicit).unwrap(), last);
+    }
 }

@@ -30,6 +30,9 @@ scheduled runtime, not printed from a fixture.
 The output is tab-separated status with stable resident IDs, exact simulation
 time, coordinates, activity, household bond, and social progress. `status` is
 read-only. One `advance` is bounded to 1–240 ticks of 48 simulated seconds each.
+Use `advance-at-rate FILE TICKS RATE` for the same step at a finite 0.25× to
+8× (6 simulated seconds per tick at 1×). The rate belongs to that invocation,
+not to the stored preference. The next ordinary `advance` still uses 8×.
 Use one writer per checkpoint and a filesystem supporting same-directory atomic
 replacement and hard links for no-clobber creation. The file is the native
 scheduled household-visit checkpoint: it stores routes, clocks, decisions and
@@ -161,7 +164,7 @@ target/debug/simumonde-social status two-pairs.bin
 `four` starts two fixed households, resident IDs 1/2 and 3/4. The per-row
 bond in `status` comes from that resident's own household. Other commands
 use the same IDs and keep the two households separate. The CLI reopens only
-verified two-, three- and four-resident checkpoints without admission buildings; it
+verified checkpoints with 2–32 residents and without admission buildings; it
 does not infer arbitrary families or change the file format. `meeting` and
 `absent` still start two residents.
 
@@ -221,12 +224,13 @@ SM-SOCIAL-SEED-V01
 ```
 
 The second line is seed, tick, simulated seconds, and observer x/y.
-Between two and four subsequent rows contain consecutive stable resident IDs,
+Between two and 32 subsequent rows (4 KiB total maximum) contain consecutive stable resident IDs,
 position x/y, current goal x/y, and a 0/1 movement flag. The projection
 represents only saves whose social state, household trust, weather, and
 route state are absent. It does not carry economy, jobs, other needs,
 services, mods, histories, or simulation speed. No such input is accepted
-or silently consumed. The profile keeps its own fixed stepping rate.
+or silently consumed. The projection does not guess a rate preference. Select 1× explicitly when
+replaying the original archived default.
 
 The native checkpoint preserves those projected columns, initializes
 homes and social meters from the saved seed using the historical constructor
@@ -262,7 +266,7 @@ actual odd-population relationships and movement in two branches, including
 an immediate ordinary decision used to compare with the native request.
 The comparison covers only the unmatched identity aspect of historical
 case 136, not wages or other economy behavior. The native checkpoint
-keeps the existing format and allows 2–4 valid stable residents in the
+keeps the existing format and allows 2–32 valid stable residents in the
 independent profile. The v0.1 projection also accepts an odd population.
 The pinned archive’s v1 reader restored exactly one pair and one unpaired
 resident from three rows, with defaults checked before changing the trial
@@ -270,6 +274,10 @@ rate to the native profile’s fixed 8×. The native CLI and two independent
 resume processes match the nine initialization/step observations in
 `fixtures/household-v01-three-resident-v0.4.126.tsv`. This is a reduced
 ordinary social profile, not whole-World compatibility.
+The larger 25-resident archived v1 fixture also checks the initial homes,
+social defaults, stable pairing, retained seed and explicit 1× clock
+in modern standalone processes. It does not compare the next World
+decisions or claim equivalent JavaScript memory use.
 
 ## Keep an exact fallback before an experiment
 

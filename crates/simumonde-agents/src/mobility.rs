@@ -34,7 +34,7 @@ pub use scheduled::{
 #[cfg(all(feature = "social", feature = "behavior"))]
 pub use scheduled::{
     HOUSEHOLD_VISIT_CHECKPOINT_VERSION, HouseholdVisitCheckpoint, HouseholdVisitError,
-    HouseholdVisitFileError, HouseholdVisitRow,
+    HouseholdVisitFileError, HouseholdVisitRow, MAX_INDEPENDENT_HOUSEHOLD_RESIDENTS,
 };
 
 #[cfg(all(feature = "social", feature = "behavior"))]

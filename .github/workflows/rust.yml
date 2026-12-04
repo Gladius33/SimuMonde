@@ -558,6 +558,27 @@ jobs:
               illegal = alternate.replace(b"1000\t1\t0\t0\t0",b"1000\t1.0\t0\t0\t0",1)
               refused = dispatch_branch("reciprocal-wall-branch",illegal,branch_file)
               assert refused.returncode != 0 and not refused.stdout and branch_file.read_bytes() == before
+              assert "reciprocal-wall-refined-run" in capabilities["features"].split(",")
+              grid_input = (
+                  "p01-reciprocal-program-v1\n"
+                  "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+                  "1024\t0\t0\t0\t0\n512\t1\t0\t0\t2\n"
+              )
+              def refine(*limits):
+                  return subprocess.run((executable,"reciprocal-wall-refined-run",*limits), input=grid_input,
+                                        capture_output=True,text=True,timeout=60,env=recipient_env)
+              okay = refine("16","0.02","0.8","0.02")
+              assert okay.returncode == 0 and not okay.stderr
+              refined = okay.stdout.splitlines()
+              assert len(refined) == 8 and refined[3] == "clinical_use=unsupported"
+              r = [tuple(map(float,row.split("\t"))) for row in refined[6:]]
+              assert r[0][:3] == (0,1024,2) and r[1][:2] == (1024,1536) and r[1][2] > 2
+              assert abs(r[1][12] - 1.024) <= 1e-12
+              assert abs(r[0][5] - r[1][5] - r[1][13]) <= 1e-12
+              assert all(len(v) == 14 and max(v[7],v[8],v[10]) <= 0.02 and v[9] <= 0.8
+                         and abs(v[11]-v[12]-v[13]) <= 1e-12 for v in r)
+              no = refine("1","1e-12","1e-12","1e-12")
+              assert no.returncode != 0 and not no.stdout and "Exhausted" in no.stderr
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -586,6 +607,7 @@ jobs:
                   "authored_reciprocal_restart_splits": [1,2],
                   "authored_reciprocal_benchmark": reports_benchmark,
                   "authored_reciprocal_alternate_rows": len(changed.stdout.splitlines()[5:]),
+                  "authored_reciprocal_refined_rows": refined[6:],
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

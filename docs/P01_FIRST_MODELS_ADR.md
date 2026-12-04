@@ -73,3 +73,22 @@ promise. Elle ne modélise ni l’hémoglobine, ni une diffusion pulmonaire
 calibrée, ni un état patient. La fixture montre une absence d’échange à
 l’équilibre puis deux transferts de sens opposés ; les preuves couvrent
 aussi l’effet indépendant des deux volumes et la conservation des stocks.
+
+## Registre abstrait de trois compartiments
+
+Les identifiants stables `air-store`, `liquid-drive-store` et
+`liquid-return-store` décrivent le modèle, pas des organes. Les deux
+liens dirigés de circulation redistribuent le volume liquide sans perte.
+Seul le compartiment liquide côté entraînement échange le traceur
+inerte avec l'air. Aucune adresse de tissu, gaz réel, saturation ou
+rétroaction du traceur n'est déduite de ce graphe.
+
+La commande `named-inert-exchange` compare le même état initial, le
+même volume d'air et la même conductance, avec et sans redistribution
+liquide. Le volume du côté entraînement à **la fin** du palier s'élève
+de 1 à 2 L fictifs dans la branche redistribuée. La quantité calculée
+puis appliquée passe de 12 à 20 nmol, avec 123 nmol conservés dans
+chaque branche. Le temps et les deux états ne publient qu'après
+validation de toute la chaîne. C'est une approximation séquentielle à
+volumes figés pour l'échange ; elle ne prétend pas intégrer deux lois
+couplées en temps continu ni établir une anatomie humaine.

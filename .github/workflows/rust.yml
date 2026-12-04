@@ -251,6 +251,21 @@ jobs:
                   assert len(row) == 3 and row[0] == time
                   assert abs(float(row[1]) - a) <= 1e-12
                   assert abs(float(row[2]) - b) <= 1e-12
+              assert "named-inert-exchange" in capabilities["features"].split(",")
+              comparison = without_tools(executable, "named-inert-exchange").splitlines()
+              assert comparison[:4] == ["schema=1", "model=named-inert-exchange",
+                                         "intended_use=fictional-simulation", "clinical_use=unsupported"]
+              assert set(comparison[4:6]) == {"exchange_edge=air-store->liquid-drive-store",
+                                              "exchange_edge=liquid-drive-store->air-store"}
+              joined = [row.split("\t") for row in comparison[7:]]
+              assert len(joined) == 2
+              for row, (label, amounts, tracer) in zip(joined, (
+                      ("held", (0, 80, 1), ("70", "53", "12")),
+                      ("redistributed", (40, 40, 2), ("62", "61", "20"))), strict=True):
+                  assert len(row) == 9 and row[:2] == [label, "1000"] and row[7] == "air-store"
+                  assert (row[5], row[6], row[8]) == tracer
+                  assert all(abs(float(v) - n) <= 1e-12
+                             for v, n in zip(row[2:5], amounts, strict=True))
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -260,6 +275,7 @@ jobs:
                   "model_capabilities": capabilities,
                   "passive_three_store": transport,
                   "closed_liquid_loop": loop_trace,
+                  "named_inert_exchange": joined,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

@@ -29,6 +29,7 @@ def package(bin_dir, output_dir, target):
         ("REGIONAL-TOWN.md", HERE.parent / "docs/native-regional-town.md", 0o644),
         ("import-legacy-economy.py", HERE / "import-legacy-economy.py", 0o644),
         ("replay-legacy-v3-journal.mjs", HERE / "replay-legacy-v3-journal.mjs", 0o644),
+        ("legacy-journal-pins.py", HERE / "legacy-journal-pins.py", 0o644),
         ("samples/legacy-economy-v3-observation.json",
          HERE.parent / "fixtures/legacy-economy-v3-observation.json", 0o644),
         ("TOWN.md", HERE.parent / "docs/native-household-town.md", 0o644),

@@ -88,6 +88,36 @@ class PublicFrozenPairAudit(unittest.TestCase):
         self.assertEqual(refused.returncode, 2)
         self.assertNotIn("pins", json.loads(refused.stdout))
 
+    def test_trusted_pins_bind_frozen_sources_not_just_the_materialized_json(self):
+        pin_path = self.root / "private-pins.json"
+        observed = audit(self.base, self.journal, "--emit-audit-pins")
+        self.assertEqual(observed.returncode, 0)
+        pins = json.loads(observed.stdout)["pins"]
+        pin_path.write_bytes(dump(pins))
+        result = audit(self.base, self.journal, "--expect-audit-pins", pin_path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(json.loads(result.stdout)["expected_pins_matched"])
+        self.assertNotIn("pins", json.loads(result.stdout))
+
+        # Legal whitespace changes the captured journal bytes, not its
+        # replayed state. An independently supplied exact capture pin must fail.
+        before = self.journal.read_bytes()
+        modified = b" " + before
+        self.journal.write_bytes(modified)
+        self.assertEqual(audit(self.base,self.journal,"--expect-materialized",self.expected).returncode,0)
+        refused = audit(self.base, self.journal, "--expect-audit-pins", pin_path)
+        self.assertEqual(refused.returncode, 2, refused.stderr)
+        self.assertEqual(json.loads(refused.stdout)["reason"], "expected_pins")
+        self.assertNotIn(self.journal.name.encode(), refused.stdout)
+        self.assertNotIn(pins["sha256"]["journal"].encode(), refused.stdout)
+        self.assertEqual(self.journal.read_bytes(), modified)
+        self.assertEqual(pin_path.read_bytes(), dump(pins))
+
+        pin_path.write_bytes(b" " * 4097)
+        oversized = audit(self.base, self.journal, "--expect-audit-pins", pin_path)
+        self.assertEqual(oversized.returncode, 2)
+        self.assertEqual(json.loads(oversized.stdout)["reason"], "expected_pins")
+
     def test_bad_chain_or_materialized_mismatch_never_reports_a_verified_result(self):
         original = self.journal.read_bytes()
         self.expected.write_bytes(self.expected.read_bytes() + b"\n")

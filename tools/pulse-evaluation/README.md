@@ -580,3 +580,18 @@ Use the matching Linux probes and
 to compare capture and recomputation over HTTP to the separate file path.
 The check rejects a change to the future controls and a one-bit alteration of
 an observed prefix without exposing a partial suffix.
+
+`profile-native-phases BINARY ROOT FILE` (prefix `biogears` for the other
+native provider) profiles a simple fictional `none` or `exercise` request.
+Rebuild the native probe with the optional `--phase-timing` operation. It
+measures engine setup, initialization, control acceptance, the first advance
+and a second equally long advance on the **same** initialized native engine.
+Wall durations are microseconds in that order; the final three fields are
+native simulation seconds before, between and after the advances. The
+adapter rejects incorrect provider identity, malformed durations or clocks
+that do not match both requested intervals. This is a bounded diagnostic on
+one synthetic input, not a latency guarantee or medical validation.
+
+Use `python3 verify-native-phases.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` on GNU/Linux for repeated measured phase receipts. The synthetic controls use the engine's declared normalized input; a warm
+advance measurement is not a persistent-session API or a worst-case bound.

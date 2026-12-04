@@ -2,6 +2,7 @@
 pub mod comparison;
 pub mod conditions;
 pub mod control_audit;
+pub mod phases;
 pub mod program;
 pub mod request;
 pub mod scenario;
@@ -95,6 +96,7 @@ pub enum SimulationError {
     UnsupportedInitialCondition,
     UnsupportedConditionedProgram,
     UnsupportedControlAudit,
+    UnsupportedPhaseProbe,
     BadConditionParameter,
 }
 
@@ -346,6 +348,12 @@ pub trait SimulationProvider {
         _: conditions::ConditionedProgram<'_>,
     ) -> Result<control_audit::ConditionedControlAudit, SimulationError> {
         Err(SimulationError::UnsupportedControlAudit)
+    }
+    fn profile_native_phases(
+        &self,
+        _: SimulationRequest<'_>,
+    ) -> Result<phases::NativePhaseTrace, SimulationError> {
+        Err(SimulationError::UnsupportedPhaseProbe)
     }
 }
 
@@ -740,6 +748,18 @@ impl SimulationProvider for Pulse440 {
         let raw = self.conditioned_wire(request, "--audit-condition-program")?;
         control_audit::decode(&raw, request)
     }
+    fn profile_native_phases(
+        &self,
+        request: SimulationRequest<'_>,
+    ) -> Result<phases::NativePhaseTrace, SimulationError> {
+        validate(request, self.capabilities())?;
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--phase-timing")
+            .arg(&self.data_root);
+        profile_phases(command, request, NativeAdapter::Pulse)
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -903,6 +923,16 @@ impl SimulationProvider for BioGears820 {
         let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 1024)?;
         decode_condition_baseline(&raw, request, NativeAdapter::BioGears)
     }
+    fn profile_native_phases(
+        &self,
+        request: SimulationRequest<'_>,
+    ) -> Result<phases::NativePhaseTrace, SimulationError> {
+        validate(request, self.capabilities())?;
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let mut command = Command::new(&self.executable);
+        command.current_dir(&work.0).arg("--phase-timing");
+        profile_phases(command, request, NativeAdapter::BioGears)
+    }
 }
 
 fn decode_biogears(bytes: &[u8]) -> Result<Trace, SimulationError> {
@@ -1002,6 +1032,35 @@ fn decode_pulse_trajectory_with_condition(
     grid.check_observations(&actual)
         .map_err(SimulationError::InvalidSeries)?;
     Ok(actual)
+}
+
+fn profile_phases(
+    mut command: Command,
+    request: SimulationRequest<'_>,
+    adapter: NativeAdapter,
+) -> Result<phases::NativePhaseTrace, SimulationError> {
+    if !matches!(request.action.id, "exercise" | "none") {
+        return Err(SimulationError::UnsupportedAction);
+    }
+    let p = request.profile;
+    let sex = match p.sex_model {
+        SexModel::Male => "male",
+        SexModel::Female => "female",
+    };
+    command
+        .arg(sex)
+        .arg(p.age_years.to_string())
+        .arg(p.height_m.to_string())
+        .arg(p.weight_kg.to_string())
+        .arg(request.action.id)
+        .arg(request.action.normalized_level.to_string())
+        .arg((f64::from(request.duration_ms) / 1000.0).to_string())
+        .stdin(Stdio::null())
+        .stderr(Stdio::null())
+        .stdout(Stdio::piped())
+        .env("LC_ALL", "C");
+    let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 1024)?;
+    phases::decode(&raw, request.duration_ms, adapter)
 }
 
 fn observe_native(

@@ -1,6 +1,9 @@
 //! Legacy clinic service queue, independent of movement LOD and real medicine.
 use std::collections::{BTreeMap, BTreeSet};
 
+#[cfg(feature = "legacy-service-queue")]
+pub mod standalone;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClinicCandidate {
     pub slot: usize,

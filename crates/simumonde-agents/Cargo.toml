@@ -12,6 +12,7 @@ physiology = ["dep:simumonde-legacy-needs"]
 social = []
 economy = []
 behavior = []
+legacy-service-queue = []
 legacy-full = ["navigation", "physiology", "social", "economy", "behavior"]
 
 [dependencies]

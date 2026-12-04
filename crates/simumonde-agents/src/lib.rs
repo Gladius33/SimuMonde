@@ -3,7 +3,7 @@
 //! Selectable legacy-compatible population columns.
 //! No domain is enabled by default. `legacy-full` preserves the old API.
 
-#[cfg(feature = "physiology")]
+#[cfg(any(feature = "physiology", feature = "legacy-service-queue"))]
 pub mod clinic_queue;
 #[cfg(feature = "behavior")]
 pub mod decision;

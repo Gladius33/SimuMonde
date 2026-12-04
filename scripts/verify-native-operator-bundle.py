@@ -312,6 +312,61 @@ def verify_joint_central(extracted, root):
             "wages_paid": crossed["wages_paid"], "wait_seconds": crossed["effects"]["wait_seconds"]}
 
 
+def verify_legacy_recovery_tools(extracted, root):
+    """Run the actual extracted historical tools on a small public fixture."""
+    fixture = root / "operator legacy audit"
+    fixture.mkdir()
+    columns = ("activity agentIds employer energy energyAcc goalX goalY health homeX homeY "
+               "hunger hungerAcc jobs lastUpdate nextDecision routeCount routeCursor routeNodes "
+               "social socialAcc state wallet workSeconds x y").split()
+    document = {key: 0 for key in ("playerX", "playerY", "treasury", "food", "medicine",
+                                   "production", "treated", "farmYield")}
+    document.update(v=3, capacity=1, time=10, tickCount=1, arrays={
+        key: [0] * (12 if key == "routeNodes" else 1) for key in columns
+    })
+
+    def encoded(value):
+        return json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+
+    base = fixture / "base.json"
+    journal = fixture / "base.json.journal"
+    later = fixture / "later.json"
+    pins = fixture / "trusted pins.json"
+    raw = encoded(document)
+    predecessor = hashlib.sha256(raw).hexdigest()
+    delta = {"fields": {"time": 11, "tickCount": 2}, "arrays": {}}
+    entry = {"seq": 1, "prev": predecessor, "delta": delta,
+             "hash": hashlib.sha256(encoded([1, predecessor, delta])).hexdigest()}
+    base.write_bytes(raw)
+    journal.write_bytes(encoded(entry) + b"\n")
+    later.write_bytes(encoded(document | delta["fields"]))
+    originals = [p.read_bytes() for p in (base, journal, later)]
+    wrapper = extracted / "import-legacy-economy.py"
+    args = [sys.executable, wrapper, base, "--audit-legacy-journal",
+            "--legacy-journal", journal, "--expect-materialized", later]
+    observed = json.loads(subprocess.check_output([*args, "--emit-audit-pins"],
+                                                  cwd=extracted, timeout=15))
+    require(observed["status"] == "verified" and observed["records"] == 1
+            and observed["expected_bytes_matched"] and not observed["publishes_state"],
+            "extracted historical audit did not verify the frozen pair")
+    pins.write_bytes(encoded(observed["pins"]))
+    matched = json.loads(subprocess.check_output([*args, "--expect-audit-pins", pins],
+                                                 cwd=extracted, timeout=15))
+    require(matched["expected_pins_matched"] and "pins" not in matched,
+            "extracted historical verifier did not match trusted pins privately")
+    inspected = json.loads(subprocess.check_output(
+        [sys.executable, extracted / "inspect-legacy-world-clock.py", later],
+        cwd=extracted, timeout=10,
+    ))
+    require(inspected == {
+        "schema": "simumonde-legacy-world-clock-v1", "scope": "metadata-only",
+        "version": 3, "tickCount": 2, "time": 11, "speed": 1, "paused": False,
+        "defaulted": ["speed", "paused"],
+    } and [p.read_bytes() for p in (base, journal, later)] == originals,
+            "extracted clock inspector did not emit exactly unchanged snapshot metadata")
+    return {"pins_verified": True, "clock_metadata_only": True, "sources_unchanged": True}
+
+
 def verify_importer(extracted, root, legacy_town_json=None):
     wrapper = extracted / "import-legacy-economy.py"
     engine = extracted / "bin/simumonde-legacy-economy-import"
@@ -328,7 +383,8 @@ def verify_importer(extracted, root, legacy_town_json=None):
             and economy["central"]["stock"] == 22 and economy["wallets"] == [102, 88, 35, 47]
             and digest(sample) == source_hash, "extracted v3 wrapper did not reproduce public observation")
 
-    result = {"public_economy_sample": True, "historical_central": None}
+    result = {"public_economy_sample": True, "historical_central": None,
+              "historical_recovery_tools": verify_legacy_recovery_tools(extracted, root)}
     if legacy_town_json is not None:
         source = legacy_town_json.resolve()
         checksum = digest(source)

@@ -169,3 +169,17 @@ This exercises process interruption before a complete request and reopen
 after an acknowledged command. It does not simulate power loss, prove
 durability if interrupted in the middle of a filesystem write, or qualify
 packaging on Windows/macOS.
+
+## Examine a frozen historical file without starting the operator
+
+`python3 inspect-legacy-world-clock.py checkpoint.json` reads the saved
+clock metadata in a recognized v1, v2 or v3 World JSON file. It reports
+historical defaults when speed or pause is absent and refuses invalid
+explicit values and unresolved sidecars. It does not import the World.
+
+The extracted bundle also includes the journal decoder and private pin
+comparator. Use `import-legacy-economy.py --audit-legacy-journal` with the
+base and exact sibling journal explicitly identified. That operation
+requires Node.js to run the bounded data-only decoder. No Node.js is
+needed for the standalone clock inspector. Neither path publishes a
+checkpoint, authenticates the old files or declares V1 readiness.

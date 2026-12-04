@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import struct
 import subprocess
@@ -70,7 +71,7 @@ def file_identity(info):
     return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
-def regular_input(path, label):
+def regular_input(path, label, *, limit=MAX_JSON):
     before = path.lstat()
     if not stat.S_ISREG(before.st_mode):
         raise LegacyJournalError(f"{label} must be a regular, non-symlink file")
@@ -80,9 +81,10 @@ def regular_input(path, label):
         current = os.fstat(stream.fileno())
         if not stat.S_ISREG(current.st_mode) or file_identity(current) != file_identity(before):
             raise LegacyJournalError(f"{label} changed before reading")
-        data = stream.read(MAX_JSON + 1)
-        if len(data) > MAX_JSON:
-            raise LegacyJournalError(f"{label} exceeds 16 MiB")
+        data = stream.read(limit + 1)
+        if len(data) > limit:
+            bound = "16 MiB" if limit == MAX_JSON else "its declared input bound"
+            raise LegacyJournalError(f"{label} exceeds {bound}")
         if file_identity(os.fstat(stream.fileno())) != file_identity(before):
             raise LegacyJournalError(f"{label} changed during reading")
     return data, file_identity(before)
@@ -135,17 +137,17 @@ def frozen_legacy_marker(lock, require_lease=False):
         yield verify_lock
 
 
-def historical_source(source, journal=None, compaction=None, predecessor=None):
+def historical_source(source, journal=None, compaction=None, predecessor=None, *, evidence=None):
     if re.search(r"(?:\.journal|\.compact|\.lock|\.new-[0-9]+)$", source.name):
         raise LegacyJournalError("legacy base must not be a journal, lock, intent or staged file")
     if predecessor is not None and compaction is None:
         raise LegacyJournalError("legacy predecessor evidence requires explicit compaction verification")
     lock = source.with_name(source.name + ".lock")
     with frozen_legacy_marker(lock, require_lease=compaction is not None) as verify_lock:
-        return capture_legacy_pair(source, journal, compaction, predecessor, verify_lock)
+        return capture_legacy_pair(source, journal, compaction, predecessor, verify_lock, evidence=evidence)
 
 
-def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock):
+def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock, *, evidence=None):
     sidecar = source.with_name(source.name + ".journal")
     compact = source.with_name(source.name + ".compact")
 
@@ -237,6 +239,19 @@ def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock):
                 raise LegacyJournalError("legacy predecessor evidence changed during replay")
             if decoded.stdout != data:
                 raise LegacyJournalError("legacy compaction replay does not reproduce the published successor")
+    if evidence is not None:
+        # Fingerprint exactly the buffers used in the verified operation,
+        # without reopening inputs or allowing paths to become pin labels.
+        contents = {"base": data, "journal": raw, "materialized": decoded.stdout}
+        mode = "verified_frozen_pair"
+        if marker is not None:
+            contents["intent"] = marker_bytes
+            mode = "verified_predecessor_materialization"
+        if predecessor is not None:
+            contents["predecessor"] = replay_base
+            mode = "verified_published_successor"
+        evidence.update(schema="simumonde-legacy-journal-pins-v1", evidence=mode, records=records,
+                        sha256={key: hashlib.sha256(value).hexdigest() for key,value in contents.items()})
     return decoded.stdout, records
 
 
@@ -1122,7 +1137,8 @@ def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=N
     return code
 
 
-def audit_legacy_journal(source, journal, compaction=None, predecessor=None, expected=None):
+def audit_legacy_journal(source, journal, compaction=None, predecessor=None, expected=None,
+                         *, emit_pins=False, pins_path=None):
     """Report one frozen historical verification with no native import or writes."""
     report = {
         "schema": "simumonde-legacy-journal-audit-v1",
@@ -1136,7 +1152,8 @@ def audit_legacy_journal(source, journal, compaction=None, predecessor=None, exp
     try:
         # Keep the existing capture/compaction authority and bounds. The
         # replayed World is deliberately kept in memory and never emitted.
-        data, records = historical_source(source, journal, compaction, predecessor)
+        pins = {} if emit_pins or pins_path is not None else None
+        data, records = historical_source(source, journal, compaction, predecessor, evidence=pins)
         stage = "result_shape"
         document = parse_save(data)
         if type(document.get("v")) is not int or document["v"] != 3 or records is None:
@@ -1147,11 +1164,21 @@ def audit_legacy_journal(source, journal, compaction=None, predecessor=None, exp
             snapshot, identity = regular_input(expected, "expected materialized checkpoint")
             if file_identity(expected.lstat()) != identity or snapshot != data:
                 raise LegacyJournalError("expected materialized checkpoint does not match replayed bytes")
+        if pins_path is not None:
+            stage = "expected_pins"
+            helper = runpy.run_path(str(Path(__file__).resolve().with_name("legacy-journal-pins.py")))
+            raw, identity = regular_input(pins_path, "trusted journal pins", limit=helper["MAX_PIN_BYTES"])
+            if file_identity(pins_path.lstat()) != identity or not helper["match_pins"](raw, pins):
+                raise LegacyJournalError("journal pins did not agree with the verified capture")
         mode = "verified_frozen_pair"
         if compaction is not None:
             mode = "verified_published_successor" if predecessor is not None else "verified_predecessor_materialization"
         report.update(status="verified", evidence=mode, records=records,
                       retained_receipt_count=receipt_count, expected_bytes_matched=expected is not None)
+        if emit_pins:
+            report["pins"] = pins
+        if pins_path is not None:
+            report["expected_pins_matched"] = True
         code = 0
     except (OSError, subprocess.TimeoutExpired):
         report.update(status="unavailable", reason=stage)
@@ -1177,6 +1204,11 @@ def main():
                        help="classify a historical file and its local recovery disposition without replay")
     modes.add_argument("--audit-legacy-journal", action="store_true",
                        help="verify a frozen historical journal in memory; report metadata without native import")
+    pin_modes = parser.add_mutually_exclusive_group()
+    pin_modes.add_argument("--emit-audit-pins", action="store_true",
+                           help="include private content fingerprints in a successful journal audit")
+    pin_modes.add_argument("--expect-audit-pins", type=Path, metavar="TRUSTED_PINS",
+                           help="require the exact privately retained journal fingerprint record")
     parser.add_argument("--expect-materialized", type=Path, metavar="COPIED_RESULT",
                         help="require its exact bytes to match replay in --audit-legacy-journal")
     parser.add_argument("--browser-slot-value", action="store_true",
@@ -1234,9 +1266,12 @@ def main():
             parser.error("--legacy-compaction-predecessor requires --legacy-compaction-intent")
         return audit_legacy_journal(options.save, options.legacy_journal,
                                     options.legacy_compaction_intent, options.legacy_compaction_predecessor,
-                                    options.expect_materialized)
+                                    options.expect_materialized, emit_pins=options.emit_audit_pins,
+                                    pins_path=options.expect_audit_pins)
     if options.expect_materialized is not None:
         parser.error("--expect-materialized requires --audit-legacy-journal")
+    if options.emit_audit_pins or options.expect_audit_pins is not None:
+        parser.error("journal audit pins require --audit-legacy-journal")
     if options.classify_legacy_source:
         if (options.engine is not None or options.legacy_journal is not None
                 or options.legacy_compaction_intent is not None

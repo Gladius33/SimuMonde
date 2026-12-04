@@ -602,3 +602,19 @@ a historical engine. A private archived test kills an actual v0.4.126
 writer just after journal sync before compaction and confirms the frozen
 pair reproduces the expected bytes without changing either file. This is
 not automatic startup recovery or power-loss durability.
+
+Use `--emit-audit-pins` only when you want to keep private, exact
+fingerprints of the checked input buffers and materialized output. No path,
+saved value or fingerprint is returned by default. Failed audits never
+emit pins. The fingerprints describe the bytes verified at capture, not
+identity of a publisher or proof of authenticity.
+
+To verify a later copy, extract and keep only the original `pins` object
+from that audit in a trusted private file. Pass it as
+`--expect-audit-pins trusted-pins.json` with the explicitly named frozen
+base and journal. This checks exact capture bytes, including compaction
+companions when present, as well as reconstructed state. A change to
+journal whitespace can keep the same reconstructed JSON but still fail
+the exact capture check. Successful comparison prints only a match flag;
+refusal does not expose pins or state. Trust in that file is supplied by
+the caller, not established by the audit.

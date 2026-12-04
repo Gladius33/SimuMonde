@@ -85,6 +85,8 @@ pub mod authored_runner;
 pub mod coupled_feedback;
 /// One-step synthetic boundary adjustment on an existing authored grid.
 pub mod authored_adjustment;
+/// Compare actual authored branch traces with exact pre-adjustment invariants.
+pub mod authored_trace_compare;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
 /// Bounded proportional correction for a fictional test compartment.

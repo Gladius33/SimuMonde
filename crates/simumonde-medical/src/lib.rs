@@ -55,3 +55,6 @@ pub mod passive_scenario;
 
 /// Bounded versioned checkpoint for the synthetic passive model.
 pub mod passive_checkpoint;
+
+/// No-overwrite file publication for a passive checkpoint.
+pub mod checkpoint_file;

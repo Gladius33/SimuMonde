@@ -7,6 +7,7 @@ use simumonde_core::{
     scheduler::Config,
 };
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const PHASE: u32 = 6;
@@ -28,6 +29,8 @@ const PROCESSORS: [ExtensionProcessor<()>; 1] = [ExtensionProcessor {
     },
 }];
 
+static SCRATCH_ID: AtomicU64 = AtomicU64::new(0);
+
 struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Self {
@@ -35,8 +38,11 @@ impl Scratch {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir =
-            std::env::temp_dir().join(format!("neutral-recovery-{}-{nonce}", std::process::id()));
+        let serial = SCRATCH_ID.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!(
+            "neutral-recovery-{}-{nonce}-{serial}",
+            std::process::id()
+        ));
         std::fs::create_dir(&dir).unwrap();
         Self(dir)
     }

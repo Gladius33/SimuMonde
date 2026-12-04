@@ -8,7 +8,7 @@ use crate::{
     occupancy::{CapacityChange, Rectangle},
 };
 use simumonde_core::{
-    command_checkpoint::{self, CommandSession},
+    command_checkpoint::{self, CommandCheckpoint, CommandSession, TypedRecoveryInspection},
     command_receipts::CommandReceipts,
 };
 use std::path::Path;
@@ -30,10 +30,20 @@ impl AdmissionMap {
 
     pub fn open_file(path: &Path) -> Result<Self, VenueFileError> {
         let (_, record) = command_checkpoint::read_published_v2(path)?;
-        if !record.receipts.is_empty() {
-            return Err(VenueFileError::ForeignReceipts);
-        }
-        decode(&record.state)
+        validated(&record)
+    }
+
+    /// Classify one explicit stage against the map schema without
+    /// selecting or writing anything, even when a stage looks valid.
+    pub fn inspect_recovery(
+        committed: &Path,
+        staging: &Path,
+    ) -> Result<TypedRecoveryInspection, VenueFileError> {
+        Ok(command_checkpoint::inspect_validated_recovery(
+            committed,
+            staging,
+            |record| validated(record).is_ok(),
+        )?)
     }
 
     /// The caller serializes operators in a private local directory. A
@@ -67,6 +77,13 @@ impl AdmissionMap {
     ) -> Result<(Self, Vec<(usize, u32)>), VenueFileError> {
         change(path, |map| map.expire_waits(now, ttl))
     }
+}
+
+fn validated(record: &CommandCheckpoint) -> Result<AdmissionMap, VenueFileError> {
+    if !record.receipts.is_empty() {
+        return Err(VenueFileError::ForeignReceipts);
+    }
+    decode(&record.state)
 }
 
 fn change<T>(

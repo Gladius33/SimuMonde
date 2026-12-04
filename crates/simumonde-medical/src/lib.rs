@@ -81,6 +81,8 @@ pub mod authored_program;
 pub mod authored_restart;
 /// Run bounded authored boundary drives over the real passive models.
 pub mod authored_runner;
+/// Paired nonclinical feedback exercise using the full coupled model.
+pub mod coupled_feedback;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
 /// Bounded proportional correction for a fictional test compartment.

@@ -131,3 +131,38 @@ fn calculated_scenario_executes_as_a_reproducible_nonclinical_trace() {
         );
     }
 }
+
+#[test]
+fn benchmark_runs_actual_independent_and_assembled_workloads() {
+    for (name, count) in [("passive-respiration", 10), ("calculated-scenario", 15)] {
+        let out = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .args(["benchmark", name, "5"])
+            .output()
+            .unwrap();
+        assert!(out.status.success());
+        assert!(out.stderr.is_empty());
+        let output = String::from_utf8(out.stdout).unwrap();
+        assert!(output.starts_with(&format!(
+            "schema=1\nworkload={name}\nrepetitions=5\nobservations={count}\nwall_ns="
+        )));
+        assert!(
+            output
+                .lines()
+                .last()
+                .unwrap()
+                .split_once('=')
+                .unwrap()
+                .1
+                .parse::<u128>()
+                .is_ok()
+        );
+    }
+    for invalid in ["0", "05", "1000001", "+1", ""] {
+        let out = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .args(["benchmark", "calculated-scenario", invalid])
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+    }
+}

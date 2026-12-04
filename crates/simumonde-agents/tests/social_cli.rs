@@ -1006,3 +1006,41 @@ fn explicit_social_rate_controls_the_clock_but_does_not_change_default_next_run(
         assert_eq!(fs::read(&explicit).unwrap(), last);
     }
 }
+
+#[test]
+fn ordinary_social_commands_refuse_staging_and_symbolic_aliases_without_writes() {
+    fn reject_all(path: &Path) {
+        for result in [
+            command("status", path, None),
+            command("homes", path, None),
+            command("advance", path, Some("1")),
+            edit(path, "1", "74", "1"),
+        ] {
+            assert!(!result.status.success() && result.stdout.is_empty());
+        }
+    }
+
+    let root = Scratch::new();
+    let source = root.0.join("published.bin");
+    ok(command("init", &source, Some("meeting")));
+    let original = fs::read(&source).unwrap();
+    let stage = root.0.join(".SIMUMONDE-STAGE-17-1");
+    fs::write(&stage, &original).unwrap();
+    reject_all(&stage);
+    assert_eq!(fs::read(&stage).unwrap(), original);
+    assert_eq!(fs::read(&source).unwrap(), original);
+
+    #[cfg(unix)]
+    {
+        let alias = root.0.join("symbolic.bin");
+        std::os::unix::fs::symlink(&source, &alias).unwrap();
+        reject_all(&alias);
+        assert!(
+            fs::symlink_metadata(alias)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        assert_eq!(fs::read(&source).unwrap(), original);
+    }
+}

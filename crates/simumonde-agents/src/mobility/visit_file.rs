@@ -75,8 +75,8 @@ impl MobilityWorld {
     pub fn open_independent_household_visit_file(
         path: &Path,
     ) -> Result<Self, HouseholdVisitFileError> {
-        let state = load_visit_state(path)?;
-        independent_world(&state)
+        let record = command_checkpoint::load_published(path)?;
+        independent_world(without_receipts(&record)?)
     }
 
     /// Classify the exact committed file and one explicit orphan candidate

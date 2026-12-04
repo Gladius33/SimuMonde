@@ -297,3 +297,7 @@ checksum/framing errors from an intact but incompatible household
 payload (including a native checkpoint carrying receipts from another
 owner). If the committed path is missing, even a valid stage is not
 automatically promoted.
+
+Ordinary read and modification commands use the operator’s published
+checkpoint path, not a reserved staging filename or a symbolic link.
+Inspect a stage with `recovery-verify`, which never resumes it.

@@ -9,6 +9,7 @@ pub mod scenario;
 pub mod series;
 pub mod signals;
 pub mod warm;
+pub mod warm_owner;
 pub mod warm_session;
 pub mod witness;
 pub mod witness_request;

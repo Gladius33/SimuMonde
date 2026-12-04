@@ -122,7 +122,21 @@ class InstallNativeCoreScenario(unittest.TestCase):
                                "--target", self.inputs.target, "--sha256", pin or self.sha],
                               capture_output=True, timeout=30)
 
-    @unittest.skipUnless(os.name == "posix", "no-follow audit needs POSIX file descriptors")
+    def link_directory(self, path, target):
+        if os.name == "nt":
+            # Use an ordinary directory junction in our private fixture so
+            # the case does not depend on Windows Developer Mode or elevation.
+            result = subprocess.run(["cmd.exe", "/d", "/c", "mklink", "/J", path, target],
+                                    check=False, capture_output=True, timeout=12)
+            self.assertEqual(result.returncode, 0, (result.stdout, result.stderr))
+            self.assertTrue(path.lstat().st_file_attributes & 0x0400)  # FILE_ATTRIBUTE_REPARSE_POINT
+        else:
+            path.symlink_to(target, target_is_directory=True)
+
+    def removal_link_reason(self):
+        return "reparse-point-not-followed" if os.name == "nt" else "symlink-not-followed"
+
+    @unittest.skipUnless(os.name in {"posix", "nt"}, "native no-follow backend required")
     def test_installed_prefix_audit_and_divergent_dry_run_never_write(self):
         prefix = self.root.resolve() / "Read-only audit"
         install = self.install(prefix)
@@ -133,6 +147,8 @@ class InstallNativeCoreScenario(unittest.TestCase):
         intact = json.loads(valid.stdout)
         self.assertEqual(intact["status"], "intact")
         self.assertFalse(intact["writes"])
+        if os.name == "nt":
+            self.assertEqual(intact["permission_model"], "windows-no-posix-mode")
         self.assertEqual({row["path"] for row in intact["exact_files"]},
                          {"QUICKSTART.md", "SHA256SUMS", binary, "plans/smoke.plan"})
 
@@ -145,7 +161,7 @@ class InstallNativeCoreScenario(unittest.TestCase):
         external.mkdir()
         secret = external / "secret"
         secret.write_bytes(b"untouched external content")
-        (prefix / "foreign").symlink_to(external, target_is_directory=True)
+        self.link_directory(prefix / "foreign", external)
         foreign = prefix / "foreign directory"
         foreign.mkdir()
         (foreign / "never scan").write_bytes(b"untouched nested content")
@@ -164,7 +180,8 @@ class InstallNativeCoreScenario(unittest.TestCase):
         self.assertEqual(report["missing"], ["SHA256SUMS"])
         self.assertEqual(report["blocked"], [])
         self.assertEqual({row["path"]: row["reason"] for row in report["preserve"]}, {
-            "QUICKSTART.md": "content-differs", "foreign": "symlink-not-followed",
+            "QUICKSTART.md": "content-differs",
+            "foreign": ("foreign-path-not-traversed" if os.name == "nt" else self.removal_link_reason()),
             "foreign directory": "foreign-path-not-traversed", "plans/smoke.plan": "shared-hardlink",
         })
         self.assertEqual(secret.read_bytes(), b"untouched external content")
@@ -173,26 +190,47 @@ class InstallNativeCoreScenario(unittest.TestCase):
         self.assertEqual((prefix / binary).read_bytes(), binary_bytes)
         self.assertFalse((prefix / "SHA256SUMS").exists())
 
-    @unittest.skipUnless(os.name == "posix", "no-follow audit needs POSIX file descriptors")
+    @unittest.skipUnless(os.name in {"posix", "nt"}, "native no-follow backend required")
     def test_prefix_and_expected_subdirectory_symlinks_are_not_followed(self):
         prefix = self.root.resolve() / "Audit root"
         install = self.install(prefix)
         self.assertEqual(install.returncode, 0, install.stderr)
         alias = self.root.resolve() / "Prefix alias"
-        alias.symlink_to(prefix, target_is_directory=True)
+        self.link_directory(alias, prefix)
         external = self.root.resolve() / "External bin"
         (prefix / "bin").rename(external)
-        (prefix / "bin").symlink_to(external, target_is_directory=True)
+        self.link_directory(prefix / "bin", external)
         vacuum = self.audit("plan-removal", prefix)
         self.assertEqual(vacuum.returncode, 2, vacuum.stderr)
         report = json.loads(vacuum.stdout)
-        self.assertEqual(report["preserve"], [{"path": "bin", "reason": "symlink-not-followed"}])
+        self.assertEqual(report["preserve"], [{"path": "bin", "reason": self.removal_link_reason()}])
         self.assertEqual(report["blocked"], [json.loads(install.stdout)["binary"]])
         self.assertNotIn("bin", {row["path"] for row in report["removal_candidates"]})
-        self.assertTrue((prefix / "bin").is_symlink())
+        entry = prefix / "bin"
+        if os.name == "nt":
+            self.assertTrue(entry.lstat().st_file_attributes & 0x0400)
+        else:
+            self.assertTrue(entry.is_symlink())
+        self.assertTrue((external / Path(json.loads(install.stdout)["binary"]).name).is_file())
         denied = self.audit("plan-removal", alias)
         self.assertEqual(denied.returncode, 1)
         self.declined(denied, b"audit refused")
         denied_pin = self.audit("verify-prefix", prefix, pin="0" * 64)
         self.assertEqual(denied_pin.returncode, 1)
         self.declined(denied_pin, b"sidecar")
+
+
+    @unittest.skipUnless(os.name in {"posix", "nt"}, "native no-follow backend required")
+    def test_inventory_limit_fails_closed_without_writing(self):
+        prefix = self.root.resolve() / "Bounded audit inventory"
+        install = self.install(prefix)
+        self.assertEqual(install.returncode, 0, install.stderr)
+        marker = prefix / "QUICKSTART.md"
+        before = marker.read_bytes()
+        for index in range(65):
+            (prefix / f"preserve-{index:02}").write_bytes(b"keep")
+        counts = len(list(prefix.iterdir()))
+        self.declined(self.audit("plan-removal", prefix), b"inventory exceeds 64")
+        self.assertEqual(len(list(prefix.iterdir())), counts)
+        self.assertEqual(marker.read_bytes(), before)
+        self.assertEqual((prefix / "preserve-64").read_bytes(), b"keep")

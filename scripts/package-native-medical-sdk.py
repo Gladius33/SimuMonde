@@ -30,6 +30,7 @@ SOURCE_FILES = (
     "arterial_reservoir.rs",
     "authored_checkpoint.rs",
     "authored_program.rs",
+    "authored_restart.rs",
     "authored_runner.rs",
     "calculated_scenario.rs",
     "checkpoint_file.rs",

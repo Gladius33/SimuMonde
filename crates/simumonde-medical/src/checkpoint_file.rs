@@ -32,6 +32,14 @@ impl From<io::Error> for CheckpointFileError {
 
 /// Read exactly one bounded model record from a regular file.
 pub fn read_checkpoint(path: &Path) -> Result<CoupledPassive, CheckpointFileError> {
+    let bytes = read_bounded_regular(path, PASSIVE_CHECKPOINT_LEN)?;
+    CoupledPassive::decode_checkpoint(&bytes).map_err(CheckpointFileError::Invalid)
+}
+
+pub(crate) fn read_bounded_regular(
+    path: &Path,
+    max: usize,
+) -> Result<Vec<u8>, CheckpointFileError> {
     if !fs::symlink_metadata(path)?.file_type().is_file() {
         return Err(CheckpointFileError::NotRegularFile);
     }
@@ -39,10 +47,9 @@ pub fn read_checkpoint(path: &Path) -> Result<CoupledPassive, CheckpointFileErro
     if !file.metadata()?.is_file() {
         return Err(CheckpointFileError::NotRegularFile);
     }
-    let mut bytes = Vec::with_capacity(PASSIVE_CHECKPOINT_LEN + 1);
-    file.take((PASSIVE_CHECKPOINT_LEN + 1) as u64)
-        .read_to_end(&mut bytes)?;
-    CoupledPassive::decode_checkpoint(&bytes).map_err(CheckpointFileError::Invalid)
+    let mut bytes = Vec::with_capacity(max + 1);
+    file.take((max + 1) as u64).read_to_end(&mut bytes)?;
+    Ok(bytes)
 }
 
 /// Publish one complete checkpoint at a new path; no overwrite fallback.
@@ -50,6 +57,10 @@ pub fn write_new_checkpoint(
     path: &Path,
     state: &CoupledPassive,
 ) -> Result<(), CheckpointFileError> {
+    write_new_record(path, &state.encode_checkpoint())
+}
+
+pub(crate) fn write_new_record(path: &Path, raw: &[u8]) -> Result<(), CheckpointFileError> {
     let parent = path
         .parent()
         .filter(|value| !value.as_os_str().is_empty())
@@ -68,9 +79,7 @@ pub fn write_new_checkpoint(
             Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
             Err(error) => return Err(error.into()),
         };
-        let staged = file
-            .write_all(&state.encode_checkpoint())
-            .and_then(|()| file.sync_all());
+        let staged = file.write_all(raw).and_then(|()| file.sync_all());
         drop(file);
         let published = staged.and_then(|()| fs::hard_link(&temp_path, path));
         let _ = fs::remove_file(temp_path);

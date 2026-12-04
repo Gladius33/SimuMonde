@@ -86,3 +86,24 @@ publication exclusive. Une divergence refuse toute publication. La
 preuve porte sur les champs repris, pas sur les données écartées ou
 sur la provenance du fichier historique ; les empreintes des sources
 et de l’exécutable restent requises.
+
+### Observer des trajets entre plusieurs sauvegardes
+
+`bin/simumonde-historical-navigation observe-travel base < observations.tsv`
+lit des sauvegardes natives déjà publiées. Pour chaque ligne, indiquer un
+chemin, une tabulation puis des identifiants stables séparés par des virgules
+(ou `-` pour ne sélectionner personne). Une ligne correspond à un instant
+strictement postérieur au précédent. Utiliser `east` pour la géométrie Est.
+La population et la graine doivent être identiques ; cela ne prouve pas
+que les deux sauvegardes partagent une même lignée. Aucune découverte de
+fichiers, écriture, ou modification du moteur n’a lieu.
+
+Le moteur écarte les trajets impossibles ou déjà arrivés au seuil de 18
+unités sur le dernier segment. Il mesure seulement les intervalles
+d’immobilité vus dans les sauvegardes, sans déduire ce qui s’est passé entre
+les observations ni prolonger un intervalle jusqu’à une disparition.
+La sélection est à la charge de l’appelant. Ni faim, ni activité métier,
+ni économie n’est calculée par ce diagnostic. Les sorties agrégées
+ne contiennent ni chemin, ni identifiant, ni position. Les comparaisons
+locales 154–157 utilisent le diagnostic archivé avec les mêmes identifiants
+fournis en entrée, pas un portage des décisions historiques.

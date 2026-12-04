@@ -221,11 +221,19 @@ def verify(native_bin, native_sha256, target, root):
         {"index": 1, "outcome": "conflict"},
     ] and native.read_bytes() == advanced and stage.read_bytes() == east_native.read_bytes(),
         "extracted kit changed files or could not reconcile receipts")
+    travel_files = {path: path.read_bytes() for path in (native, backup)}
+    travel = json.loads(process([binary, "observe-travel", "base"], data=b"native.bin\t-\nbackup.bin\t-\n"))
+    require(travel == {"scope": "neutral-historical-travel-observation-v1", "frames": 2, "active": 0,
+                       "unchangedWithoutUpdate": 0, "unchangedWithUpdate": 0, "longestObservedSeconds": 0,
+                       "endedEpisodes": 0, "endedEpisodesAtLeast300Seconds": 0}
+            and all(path.read_bytes() == raw for path, raw in travel_files.items()),
+            "extracted navigation toolkit did not read an empty neutral travel selection exactly")
     return first | {"schema": "simumonde-historical-navigation-kit-proof-v1",
                     "bare_path_empty": True, "pair_node_only_path": True, "binaries_match": True,
                     "exact_pair_continuation": True, "receipt_and_backup_verified": True,
                     "verified_east_geometry": True, "verified_read_only_recovery": True,
-                    "verified_reviewed_publication": True, "verified_compaction_cuts": True}
+                    "verified_reviewed_publication": True, "verified_compaction_cuts": True,
+                    "verified_neutral_travel_observation": True}
 
 
 def main():

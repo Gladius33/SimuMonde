@@ -140,6 +140,8 @@ pub mod reciprocal_benchmark_compare;
 pub mod reciprocal_benchmark_reference;
 /// Two verified fictional phases with a passive scalar and shared enclosure.
 pub mod reciprocal_inert_fixture;
+/// Exact checkpoint for the fictional joint trial.
+pub mod reciprocal_inert_checkpoint;
 /// Atomic fictional mechanics and old-donor inert transport.
 pub mod reciprocal_inert_trial;
 /// Compare two exact grids for a reciprocal held phase.

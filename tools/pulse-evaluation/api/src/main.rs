@@ -1064,6 +1064,35 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
     if let [mode, binary, root, path] = a
+        && mode == "profile-native-phases"
+    {
+        let bytes = read_scenario(path)?;
+        let scenario = Scenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        let provider = configure(biogears, binary, root)?;
+        let identity = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+        let t = provider
+            .profile_native_phases(scenario.request())
+            .map_err(|e| format!("{e:?}"))?;
+        if t.revision != identity.revision {
+            return Err("UnexpectedProvider".into());
+        }
+        let [before, middle, after] = t.clocks_seconds;
+        println!(
+            "simumonde-native-phase-profile-v1\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{before}\t{middle}\t{after}",
+            t.provider,
+            t.version,
+            t.revision,
+            t.per_advance_ms,
+            t.setup_us,
+            t.initialization_us,
+            t.control_us,
+            t.first_advance_us,
+            t.second_advance_us
+        );
+        return Ok(());
+    }
+
+    if let [mode, binary, root, path] = a
         && mode == "observe-scenario"
     {
         let bytes = read_scenario(path)?;

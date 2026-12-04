@@ -58,7 +58,94 @@ def compare_file(directory, name, seen, original, mode):
     return None if data == original else "content-differs"
 
 
+def audit_windows(prefix, expected):
+    # Load the native helper only on Windows. The POSIX descriptor-relative
+    # implementation below remains unchanged.
+    win = runpy.run_path(str(HERE / "windows-core-audit-handles.py"))
+    open_root, child, names, info, contents = (win[name] for name in
+        ("open_prefix", "child", "names", "info", "contents"))
+    exact, preserved, missing, blocked = [], [], [], []
+    inspected = 0
+
+    def scan(directory, name_prefix, paths, device):
+        nonlocal inspected
+        before = info(directory)
+        try:
+            seen_names = names(directory, LIMIT - inspected)
+        except ValueError as error:
+            if str(error) == "Windows directory entry limit exceeded":
+                raise ValueError(f"installed inventory exceeds {LIMIT} entries") from error
+            raise
+        inspected += len(seen_names)
+        if inspected > LIMIT:
+            raise ValueError(f"installed inventory exceeds {LIMIT} entries")
+        first = {path.split("/", 1)[0] for path in paths}
+        for name in sorted(seen_names | first):
+            relative = name_prefix + name
+            descendants = {path.split("/", 1)[1] for path in paths if path.startswith(name + "/")}
+            if name not in seen_names:
+                missing.extend([relative] if not descendants else
+                               [f"{relative}/{entry}" for entry in sorted(descendants)])
+                continue
+            if name not in first:
+                preserved.append({"path": relative, "reason": "foreign-path-not-traversed"})
+                continue
+            reason = None
+            with child(directory, name) as held:
+                stamp = info(held)
+                if stamp.reparse:
+                    reason = "reparse-point-not-followed"
+                elif stamp.device or stamp.identity[0] != device:
+                    reason = "foreign-device-not-traversed"
+                elif descendants:
+                    if stamp.directory:
+                        scan(held, relative + "/", descendants, device)
+                    else:
+                        reason = "not-ordinary-directory"
+                elif stamp.directory:
+                    reason = "not-ordinary-file"
+                elif stamp.links != 1:
+                    reason = "shared-hardlink"
+                elif stamp.size != len(expected[relative]):
+                    reason = "size-differs"
+                elif contents(held, len(expected[relative]) + 1) != expected[relative]:
+                    reason = "content-differs"
+                if info(held) != stamp:
+                    raise ValueError("installed child changed during audit")
+                with child(directory, name) as again:
+                    if info(again) != stamp:
+                        raise ValueError("installed path changed during audit")
+            if reason is None:
+                if not descendants:
+                    exact.append({"path": relative, "sha256": hashlib.sha256(expected[relative]).hexdigest()})
+            else:
+                preserved.append({"path": relative, "reason": reason})
+                blocked.extend(f"{relative}/{entry}" for entry in sorted(descendants))
+        if info(directory) != before:
+            raise ValueError("installed directory changed during audit")
+
+    prefix = prefix.absolute()
+    with open_root(prefix) as root:
+        stamp = info(root)
+        if not stamp.directory or stamp.reparse or stamp.device:
+            raise ValueError("prefix is not an ordinary directory")
+        scan(root, "", set(expected), stamp.identity[0])
+        with open_root(prefix) as again:
+            if info(again) != stamp:
+                raise ValueError("prefix changed during audit")
+    return {
+        "intact": not (preserved or missing or blocked),
+        "exact_files": sorted(exact, key=lambda item: item["path"]),
+        "preserve": sorted(preserved, key=lambda item: item["path"]),
+        "missing": sorted(missing),
+        "blocked": sorted(blocked),
+        "permission_model": "windows-no-posix-mode",
+    }
+
+
 def audit(prefix, expected, modes):
+    if os.name == "nt":
+        return audit_windows(prefix, expected)
     files, preserved, missing, blocked = [], [], [], []
     inspected = 0
 

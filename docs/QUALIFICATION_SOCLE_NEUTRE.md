@@ -109,6 +109,24 @@ dans un répertoire modifiable en concurrence. En particulier, la
 qualification historique, les conditions de distribution et le critère
 M07-04 ne sont pas déclarés clos par cette seule note.
 
+### Audit en lecture seule du préfixe installé
+
+Sous Windows, le parcours `verify-prefix` ou `plan-removal` est limité à
+un préfixe d’installation local sur un lecteur fixe. Il ouvre le volume,
+puis inspecte chaque nom attendu depuis son descripteur de répertoire,
+sans suivre les points de réanalyse. Il ne traverse pas les entrées
+inconnues et ne prend pas les liens physiques partagés pour des fichiers
+d’origine. Il compare le contenu à l’archive de confiance, ne prétend
+pas vérifier les permissions POSIX avec le modèle Windows, et ne supprime
+jamais rien. Le plan est une liste indicative, pas une commande à exécuter.
+
+Cet audit n’est pas un instantané ni une garantie contre les modifications
+faites en parallèle par un tiers ou un administrateur. Choisir un préfixe
+privé sur un volume local, sans dossier partagé ni écrivain concurrent ;
+une impossibilité d’inspection est un refus, non un résultat « intact ».
+Sur POSIX, le parcours de descripteurs sans suivi des liens et la vérification
+des permissions archivées restent inchangés.
+
 ## Correspondance avec le registre M01–M07
 
 Source : [critères et états du registre](SUIVI_ITERATIONS.tsv),

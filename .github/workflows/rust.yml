@@ -19,6 +19,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Check bounded native audit handle policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in python3 python; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+              "$candidate" -B -m unittest discover -s scripts/tests -p test_windows_core_audit_policy.py -v
+              exit
+            fi
+          done
+          echo "Python 3.12+ is required on the native runner" >&2
+          exit 1
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
       - run: cargo +1.100.1 fmt --all -- --check
       - run: cargo +1.100.1 check --locked --workspace --all-targets --all-features

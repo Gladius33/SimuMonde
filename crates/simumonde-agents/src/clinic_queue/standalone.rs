@@ -58,6 +58,17 @@ impl LegacyServiceSchedule {
         })
     }
 
+    /// Reconstruct only the typed queue cut explicitly supplied by a caller.
+    /// No source format, inventory, routes, or candidate scores are implied.
+    pub fn from_snapshot(
+        snapshot: &ServiceWaitSnapshot,
+        tick: u64,
+    ) -> Result<Self, ServiceScheduleError> {
+        let mut schedule = Self::new(snapshot.capacity, snapshot.observed_at, tick)?;
+        schedule.queue.restore(snapshot)?;
+        Ok(schedule)
+    }
+
     pub fn snapshot(&self) -> Result<ServiceWaitSnapshot, ServiceScheduleError> {
         self.queue
             .snapshot(self.now, self.capacity)
@@ -149,8 +160,10 @@ impl LegacyServiceSchedule {
         let count = usize::from(u16::from_le_bytes(bytes[10..12].try_into().unwrap()));
         let tick = u64::from_le_bytes(bytes[12..20].try_into().unwrap());
         let now = f64::from_le_bytes(bytes[20..28].try_into().unwrap());
-        let mut schedule = Self::new(capacity, now, tick)?;
-        if count > capacity || bytes.len() != HEADER_BYTES + count * ROW_BYTES {
+        if !(1..=MAX_SERVICE_SNAPSHOT_SLOTS).contains(&capacity)
+            || count > capacity
+            || bytes.len() != HEADER_BYTES + count * ROW_BYTES
+        {
             return Err(wire);
         }
         let waiting = bytes[HEADER_BYTES..]
@@ -160,18 +173,66 @@ impl LegacyServiceSchedule {
                 since: f64::from_le_bytes(row[2..].try_into().unwrap()),
             })
             .collect();
-        schedule.queue.restore(&ServiceWaitSnapshot {
-            observed_at: now,
-            capacity,
-            waiting,
-        })?;
-        Ok(schedule)
+        Self::from_snapshot(
+            &ServiceWaitSnapshot {
+                observed_at: now,
+                capacity,
+                waiting,
+            },
+            tick,
+        )
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn supplied_service_cut_retains_exact_age_and_rejects_noncanonical_entries() {
+        let row = ServiceWait {
+            slot: 2,
+            since: 7.25,
+        };
+        let snapshot = ServiceWaitSnapshot {
+            observed_at: 11.25,
+            capacity: 3,
+            waiting: vec![row],
+        };
+        let mut restored = LegacyServiceSchedule::from_snapshot(&snapshot, 19).unwrap();
+        assert_eq!(restored.tick(), 19);
+        assert_eq!(restored.snapshot().unwrap(), snapshot);
+        for bad in [
+            ServiceWaitSnapshot {
+                observed_at: 7.0,
+                ..snapshot.clone()
+            },
+            ServiceWaitSnapshot {
+                capacity: 2,
+                ..snapshot.clone()
+            },
+            ServiceWaitSnapshot {
+                waiting: vec![row, row],
+                ..snapshot.clone()
+            },
+        ] {
+            assert!(LegacyServiceSchedule::from_snapshot(&bad, 19).is_err());
+        }
+        let continued = restored
+            .advance(
+                11.25,
+                19,
+                0,
+                &[ClinicCandidate {
+                    slot: 2,
+                    health: 40,
+                }],
+            )
+            .unwrap();
+        assert_eq!(continued, ClinicReport::default());
+        let next = restored.advance(11.5, 20, 1, &[]).unwrap();
+        assert_eq!((next.abandoned, next.abandoned_seconds), (1, 4.25));
+    }
 
     #[test]
     fn bounded_legacy_service_checkpoint_reopens_exactly_and_rejects_bad_frames() {

@@ -13,7 +13,9 @@ use crate::{
     calculated_scenario::{
         BASELINE_AIR_L, BASELINE_FLUID_L, CalculatedScenarioError, start_calculated_fixture,
     },
-    coupled_passive::{CalculatedCoupledError, CalculatedPassiveInput, CalculatedPassiveStep},
+    coupled_passive::{
+        CalculatedCoupledError, CalculatedPassiveInput, CalculatedPassiveStep, CoupledPassive,
+    },
     exchange_contract::ExchangeDirection,
     respiratory_mechanics::HeldAirwayPressure,
     subject::{BUILTIN_ADULT, SyntheticSubjectId},
@@ -57,6 +59,12 @@ pub enum AuthoredRunError {
     DurationBudget {
         index: usize,
     },
+    InvalidSplit {
+        completed: usize,
+    },
+    PrefixMismatch {
+        completed: usize,
+    },
     Fixture(CalculatedScenarioError),
     Step {
         index: usize,
@@ -65,6 +73,69 @@ pub enum AuthoredRunError {
 }
 
 pub fn run_authored(steps: &[BoundaryStep]) -> Result<AuthoredRun, AuthoredRunError> {
+    validate(steps)?;
+    let (mut model, law) = start_calculated_fixture().map_err(AuthoredRunError::Fixture)?;
+    let mut observations = Vec::with_capacity(steps.len());
+    execute(&mut model, law, steps, 0, |row| observations.push(row))?;
+    Ok(trace(observations))
+}
+
+/// Execute a nonempty proper prefix and return its owned model state. Validate
+/// the complete program and preflight the future suffix on a scratch copy so
+/// a failed later step cannot publish a checkpointable partial run.
+pub fn run_authored_prefix(
+    steps: &[BoundaryStep],
+    completed: usize,
+) -> Result<(AuthoredRun, CoupledPassive), AuthoredRunError> {
+    validate_split(steps, completed)?;
+    let (mut state, law) = start_calculated_fixture().map_err(AuthoredRunError::Fixture)?;
+    let mut observations = Vec::with_capacity(completed);
+    execute(&mut state, law, &steps[..completed], 0, |row| {
+        observations.push(row)
+    })?;
+    let mut preflight = state;
+    execute(&mut preflight, law, &steps[completed..], completed, |_| {})?;
+    Ok((trace(observations), state))
+}
+
+/// Verify the provided state against this program's exact encoded prefix,
+/// then execute the suffix using that provided state. A standalone runner
+/// matches state, not the identity or provenance of the caller's source file.
+pub fn resume_authored(
+    steps: &[BoundaryStep],
+    completed: usize,
+    mut state: CoupledPassive,
+) -> Result<AuthoredRun, AuthoredRunError> {
+    validate_split(steps, completed)?;
+    let (mut expected, law) = start_calculated_fixture().map_err(AuthoredRunError::Fixture)?;
+    execute(&mut expected, law, &steps[..completed], 0, |_| {})?;
+    if state.encode_checkpoint() != expected.encode_checkpoint() {
+        return Err(AuthoredRunError::PrefixMismatch { completed });
+    }
+    let mut observations = Vec::with_capacity(steps.len() - completed);
+    execute(&mut state, law, &steps[completed..], completed, |row| {
+        observations.push(row)
+    })?;
+    Ok(trace(observations))
+}
+
+fn trace(observations: Vec<AuthoredObservation>) -> AuthoredRun {
+    AuthoredRun {
+        schema: AUTHORED_RUN_SCHEMA,
+        subject: BUILTIN_ADULT.id(),
+        observations,
+    }
+}
+
+fn validate_split(steps: &[BoundaryStep], completed: usize) -> Result<(), AuthoredRunError> {
+    validate(steps)?;
+    if completed == 0 || completed >= steps.len() {
+        return Err(AuthoredRunError::InvalidSplit { completed });
+    }
+    Ok(())
+}
+
+fn validate(steps: &[BoundaryStep]) -> Result<(), AuthoredRunError> {
     if steps.is_empty() {
         return Err(AuthoredRunError::Empty);
     }
@@ -83,9 +154,18 @@ pub fn run_authored(steps: &[BoundaryStep]) -> Result<AuthoredRun, AuthoredRunEr
             .ok_or(AuthoredRunError::DurationBudget { index })?;
     }
 
-    let (mut model, law) = start_calculated_fixture().map_err(AuthoredRunError::Fixture)?;
-    let mut observations = Vec::with_capacity(steps.len());
-    for (index, &drive) in steps.iter().enumerate() {
+    Ok(())
+}
+
+fn execute(
+    model: &mut CoupledPassive,
+    law: crate::passive_transfer::PassiveTransferLaw,
+    steps: &[BoundaryStep],
+    offset: usize,
+    mut observe: impl FnMut(AuthoredObservation),
+) -> Result<(), AuthoredRunError> {
+    for (boundary_index, &drive) in steps.iter().enumerate() {
+        let index = offset + boundary_index;
         let result = model
             .advance_with_transfer_law(
                 CalculatedPassiveInput {
@@ -98,17 +178,13 @@ pub fn run_authored(steps: &[BoundaryStep]) -> Result<AuthoredRun, AuthoredRunEr
                 law,
             )
             .map_err(|source| AuthoredRunError::Step { index, source })?;
-        observations.push(AuthoredObservation {
+        observe(AuthoredObservation {
             index,
             drive,
             result,
         });
     }
-    Ok(AuthoredRun {
-        schema: AUTHORED_RUN_SCHEMA,
-        subject: BUILTIN_ADULT.id(),
-        observations,
-    })
+    Ok(())
 }
 
 impl fmt::Display for AuthoredRun {
@@ -253,6 +329,101 @@ mod tests {
                 Err(AuthoredRunError::StepDuration { index: 1 })
             );
         }
+    }
+
+    #[test]
+    fn exact_encoded_prefix_and_suffix_match_uninterrupted_for_both_splits() {
+        let inputs = [
+            drive(500, 0.0, 8.0 * LN_2),
+            drive(1000, -0.5, 0.0),
+            drive(2000, 0.5, 8.0 * LN_2),
+        ];
+        let whole = run_authored(&inputs).unwrap();
+        for completed in 1..=2 {
+            let (prefix, paused) = run_authored_prefix(&inputs, completed).unwrap();
+            let bytes = paused.encode_checkpoint();
+            let loaded = CoupledPassive::decode_checkpoint(&bytes).unwrap();
+            let suffix = resume_authored(&inputs, completed, loaded).unwrap();
+            assert_eq!(prefix.observations, whole.observations[..completed]);
+            assert_eq!(suffix.observations, whole.observations[completed..]);
+            assert_eq!(paused.encode_checkpoint(), bytes);
+            assert_eq!(suffix.subject, whole.subject);
+        }
+    }
+
+    #[test]
+    fn rejects_wrong_clock_and_byte_distinct_equal_float_state() {
+        use crate::respiratory_mechanics::{PassiveCompartment, PassiveRc};
+        let inputs = [drive(1000, 0.0, 8.0 * LN_2); 3];
+        let (_, first) = run_authored_prefix(&inputs, 1).unwrap();
+        assert_eq!(
+            resume_authored(&inputs, 2, first),
+            Err(AuthoredRunError::PrefixMismatch { completed: 2 })
+        );
+
+        let (reservoir, respiratory, stores) = first.checkpoint_parts();
+        let (resistance, compliance) = respiratory.checkpoint_configuration();
+        let opposite_zero =
+            PassiveCompartment::new(PassiveRc::new(resistance, compliance).unwrap(), -0.0).unwrap();
+        let mismatch = CoupledPassive::from_checkpoint_parts(reservoir, opposite_zero, stores);
+        assert_eq!(first, mismatch);
+        assert_ne!(first.encode_checkpoint(), mismatch.encode_checkpoint());
+        assert_eq!(
+            resume_authored(&inputs, 1, mismatch),
+            Err(AuthoredRunError::PrefixMismatch { completed: 1 })
+        );
+        let wrong_config =
+            PassiveCompartment::new(PassiveRc::new(resistance * 2.0, compliance).unwrap(), 0.0)
+                .unwrap();
+        let mismatch = CoupledPassive::from_checkpoint_parts(reservoir, wrong_config, stores);
+        assert_eq!(
+            resume_authored(&inputs, 1, mismatch),
+            Err(AuthoredRunError::PrefixMismatch { completed: 1 })
+        );
+    }
+
+    #[test]
+    fn rejects_invalid_splits_and_model_invalid_future_without_returning_prefix() {
+        let valid = drive(1000, 0.0, 8.0 * LN_2);
+        let invalid = drive(1000, -4.0, 0.0);
+        let inputs = [valid; 2];
+        let (_, original) = run_authored_prefix(&inputs, 1).unwrap();
+        for completed in [0, inputs.len(), usize::MAX] {
+            assert_eq!(
+                run_authored_prefix(&inputs, completed),
+                Err(AuthoredRunError::InvalidSplit { completed })
+            );
+            assert_eq!(
+                resume_authored(&inputs, completed, original),
+                Err(AuthoredRunError::InvalidSplit { completed })
+            );
+        }
+        assert_eq!(run_authored_prefix(&[], 0), Err(AuthoredRunError::Empty));
+        assert_eq!(
+            resume_authored(&[], 0, original),
+            Err(AuthoredRunError::Empty)
+        );
+        let bad = [valid, invalid];
+        let rejected = AuthoredRunError::Step {
+            index: 1,
+            source: CalculatedCoupledError::Law(TransferLawError::InvalidVolume),
+        };
+        for error in [
+            run_authored_prefix(&[valid, drive(MAX_AUTHORED_STEP_MS + 1, 0.0, 0.0)], 1)
+                .unwrap_err(),
+            resume_authored(
+                &[valid, drive(MAX_AUTHORED_STEP_MS + 1, 0.0, 0.0)],
+                1,
+                original,
+            )
+            .unwrap_err(),
+        ] {
+            assert_eq!(error, AuthoredRunError::StepDuration { index: 1 });
+        }
+        let persisted = original.encode_checkpoint();
+        assert_eq!(run_authored_prefix(&bad, 1), Err(rejected));
+        assert_eq!(resume_authored(&bad, 1, original), Err(rejected));
+        assert_eq!(original.encode_checkpoint(), persisted);
     }
 
     #[test]

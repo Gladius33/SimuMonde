@@ -229,11 +229,13 @@ pub mod authored_adjustment_fixture;
 pub mod authored_checkpoint;
 /// Check a fictional authored inert endpoint against an independent reference.
 pub mod authored_inert_reference_terminal;
+/// Transactional authored programs with explicit paired-grid refinement.
+pub mod authored_inert_refined_program;
+/// Exact checkpoint and prefix replay under an unchanged refinement plan.
+pub mod authored_inert_refined_restart;
 /// Exact integer subdivisions of a fictional held inert phase.
 /// Compare consecutive feasible grids for a fictional inert phase.
 pub mod authored_inert_refinement;
-/// Transactional authored programs with explicit paired-grid refinement.
-pub mod authored_inert_refined_program;
 pub mod authored_inert_subdivision;
 /// Causal observation view of a bounded authored synthetic program.
 pub mod authored_observe;

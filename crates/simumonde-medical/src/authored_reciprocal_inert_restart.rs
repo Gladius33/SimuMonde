@@ -8,6 +8,7 @@ use crate::{
         AuthoredReciprocalInertError, AuthoredReciprocalInertFrame,
         run_authored_reciprocal_inert_chunk,
     },
+    authored_reciprocal_prefix::{ReciprocalPrefixError, validate_reciprocal_continuation_prefix},
     authored_reciprocal_program::{AuthoredReciprocalProgram, AuthoredReciprocalProgramError},
     checkpoint_file::{CheckpointFileError, read_bounded_regular, write_new_record},
     reciprocal_inert_checkpoint::{
@@ -30,6 +31,7 @@ pub enum AuthoredReciprocalInertRestartError {
     FrontierMismatch,
     StateMismatch,
     Program(AuthoredReciprocalProgramError),
+    Prefix(ReciprocalPrefixError),
     Run(AuthoredReciprocalInertError),
     Model(ReciprocalInertCheckpointError),
     File(CheckpointFileError),
@@ -80,17 +82,13 @@ pub fn save_authored_reciprocal_inert(
     Ok(prefix)
 }
 
-/// Continue from the exact verified model record; never rewrite the saved file.
-pub fn resume_authored_reciprocal_inert(
-    mut initial: ReciprocalInertTrial,
-    source: &[u8],
-    path: &Path,
-) -> Result<Vec<AuthoredReciprocalInertFrame>, AuthoredReciprocalInertRestartError> {
-    if initial.elapsed_ms() != 0 {
-        return Err(Error::InitialFrontier);
-    }
-    let program = AuthoredReciprocalProgram::parse(source).map_err(Error::Program)?;
-    let raw = read_bounded_regular(path, MAX_RECORD).map_err(Error::File)?;
+struct SavedInertTrial<'a> {
+    source: &'a [u8],
+    completed: usize,
+    model: &'a [u8],
+}
+
+fn decode_saved(raw: &[u8]) -> Result<SavedInertTrial<'_>, Error> {
     if raw.len() < HEADER + RECIPROCAL_INERT_CHECKPOINT_LEN
         || raw.len() > MAX_RECORD
         || &raw[..8] != MAGIC
@@ -107,25 +105,116 @@ pub fn resume_authored_reciprocal_inert(
     {
         return Err(Error::Format);
     }
-    if &raw[HEADER..HEADER + length] != source {
-        return Err(Error::SourceMismatch);
-    }
-    let completed = usize::from(u16::from_le_bytes(
-        raw[12..14].try_into().map_err(|_| Error::Format)?,
-    ));
-    let expected_ms = prefix_time(&program, completed)?;
-    let mut loaded =
-        ReciprocalInertTrial::decode_checkpoint(&raw[HEADER + length..]).map_err(Error::Model)?;
+    Ok(SavedInertTrial {
+        source: &raw[HEADER..HEADER + length],
+        completed: usize::from(u16::from_le_bytes(
+            raw[12..14].try_into().map_err(|_| Error::Format)?,
+        )),
+        model: &raw[HEADER + length..],
+    })
+}
+
+fn verify_saved(
+    mut initial: ReciprocalInertTrial,
+    program: &AuthoredReciprocalProgram,
+    saved: &SavedInertTrial<'_>,
+) -> Result<ReciprocalInertTrial, Error> {
+    let expected_ms = prefix_time(program, saved.completed)?;
+    let loaded = ReciprocalInertTrial::decode_checkpoint(saved.model).map_err(Error::Model)?;
     if loaded.elapsed_ms() != expected_ms {
         return Err(Error::FrontierMismatch);
     }
-    run_authored_reciprocal_inert_chunk(&mut initial, &program, 0..completed)
+    run_authored_reciprocal_inert_chunk(&mut initial, program, 0..saved.completed)
         .map_err(Error::Run)?;
     if initial.encode_checkpoint() != loaded.encode_checkpoint() {
         return Err(Error::StateMismatch);
     }
-    run_authored_reciprocal_inert_chunk(&mut loaded, &program, completed..program.steps().len())
+    Ok(loaded)
+}
+
+fn continue_saved(
+    mut model: ReciprocalInertTrial,
+    program: &AuthoredReciprocalProgram,
+    completed: usize,
+) -> Result<Vec<AuthoredReciprocalInertFrame>, Error> {
+    run_authored_reciprocal_inert_chunk(&mut model, program, completed..program.steps().len())
         .map_err(Error::Run)
+}
+
+/// Continue from the exact verified model record; never rewrite the saved file.
+pub fn resume_authored_reciprocal_inert(
+    initial: ReciprocalInertTrial,
+    source: &[u8],
+    path: &Path,
+) -> Result<Vec<AuthoredReciprocalInertFrame>, AuthoredReciprocalInertRestartError> {
+    if initial.elapsed_ms() != 0 {
+        return Err(Error::InitialFrontier);
+    }
+    let program = AuthoredReciprocalProgram::parse(source).map_err(Error::Program)?;
+    let raw = read_bounded_regular(path, MAX_RECORD).map_err(Error::File)?;
+    let saved = decode_saved(&raw)?;
+    if saved.source != source {
+        return Err(Error::SourceMismatch);
+    }
+    let model = verify_saved(initial, &program, &saved)?;
+    continue_saved(model, &program, saved.completed)
+}
+
+/// Apply a verified alternate future from a private copy of the saved model.
+///
+/// The authored header and completed rows must match exactly. The source and
+/// saved checkpoint are not changed. Consistency does not authenticate data.
+pub fn branch_authored_reciprocal_inert(
+    initial: ReciprocalInertTrial,
+    alternate: &[u8],
+    path: &Path,
+) -> Result<Vec<AuthoredReciprocalInertFrame>, AuthoredReciprocalInertRestartError> {
+    if initial.elapsed_ms() != 0 {
+        return Err(Error::InitialFrontier);
+    }
+    let raw = read_bounded_regular(path, MAX_RECORD).map_err(Error::File)?;
+    let saved = decode_saved(&raw)?;
+    let alternate =
+        validate_reciprocal_continuation_prefix(saved.source, alternate, saved.completed)
+            .map_err(Error::Prefix)?;
+    let original = AuthoredReciprocalProgram::parse(saved.source).map_err(Error::Program)?;
+    let model = verify_saved(initial, &original, &saved)?;
+    continue_saved(model, &alternate, saved.completed)
+}
+
+/// Baseline suffix followed by alternate suffix from one verified prefix.
+pub type AuthoredReciprocalInertBranchFrames = (
+    Vec<AuthoredReciprocalInertFrame>,
+    Vec<AuthoredReciprocalInertFrame>,
+);
+
+/// Run both suffixes from the same verified checkpoint snapshot.
+///
+/// The full baseline must match the source bound to the checkpoint. The
+/// alternate must share the exact completed prefix. A failure in either
+/// suffix returns neither trace and never writes to the checkpoint.
+pub fn compare_prefix_authored_reciprocal_inert(
+    initial: ReciprocalInertTrial,
+    baseline: &[u8],
+    alternate: &[u8],
+    path: &Path,
+) -> Result<AuthoredReciprocalInertBranchFrames, AuthoredReciprocalInertRestartError> {
+    if initial.elapsed_ms() != 0 {
+        return Err(Error::InitialFrontier);
+    }
+    let raw = read_bounded_regular(path, MAX_RECORD).map_err(Error::File)?;
+    let saved = decode_saved(&raw)?;
+    if saved.source != baseline {
+        return Err(Error::SourceMismatch);
+    }
+    let alternate =
+        validate_reciprocal_continuation_prefix(saved.source, alternate, saved.completed)
+            .map_err(Error::Prefix)?;
+    let baseline = AuthoredReciprocalProgram::parse(baseline).map_err(Error::Program)?;
+    let model = verify_saved(initial, &baseline, &saved)?;
+    let original = continue_saved(model, &baseline, saved.completed)?;
+    let alternate = continue_saved(model, &alternate, saved.completed)?;
+    Ok((original, alternate))
 }
 
 #[cfg(test)]
@@ -215,5 +304,77 @@ mod tests {
             Err(Error::Run(_))
         ));
         assert!(!path.exists());
+    }
+
+    #[test]
+    fn both_causal_futures_match_full_native_runs_without_mutating_the_file() {
+        let home = Tmp::create();
+        let initial = new_reciprocal_inert_fixture_trial().unwrap();
+        let path = home.0.join("original.bin");
+        let lexical = std::str::from_utf8(SOURCE).unwrap();
+        let alternate = lexical.replace("1000\t1\t0\t0\t0", "700\t0.5\t0\t0\t0.2");
+        save_authored_reciprocal_inert(initial, SOURCE, 1, &path).unwrap();
+        let before = fs::read(&path).unwrap();
+        let (original, branch) =
+            compare_prefix_authored_reciprocal_inert(initial, SOURCE, alternate.as_bytes(), &path)
+                .unwrap();
+        assert_eq!(
+            original,
+            resume_authored_reciprocal_inert(initial, SOURCE, &path).unwrap()
+        );
+        assert_eq!(
+            branch,
+            branch_authored_reciprocal_inert(initial, alternate.as_bytes(), &path).unwrap()
+        );
+        assert_eq!(original[0].start_ms, 1000);
+        assert_eq!(branch[0].start_ms, 1000);
+        assert_ne!(original[0].end_ms, branch[0].end_ms);
+        assert_ne!(original[0].observation, branch[0].observation);
+        let mut whole = initial;
+        let alternate_program = AuthoredReciprocalProgram::parse(alternate.as_bytes()).unwrap();
+        assert_eq!(
+            branch,
+            run_authored_reciprocal_inert(&mut whole, &alternate_program).unwrap()[1..]
+        );
+        assert_eq!(fs::read(&path).unwrap(), before);
+        assert!(matches!(
+            compare_prefix_authored_reciprocal_inert(initial, alternate.as_bytes(), SOURCE, &path),
+            Err(Error::SourceMismatch)
+        ));
+    }
+
+    #[test]
+    fn altered_common_prefix_or_inconsistent_saved_model_has_no_effect() {
+        let home = Tmp::create();
+        let initial = new_reciprocal_inert_fixture_trial().unwrap();
+        let path = home.0.join("state.bin");
+        save_authored_reciprocal_inert(initial, SOURCE, 1, &path).unwrap();
+        let before = fs::read(&path).unwrap();
+        let lexical = std::str::from_utf8(SOURCE).unwrap();
+        let spelling = lexical.replacen("1000\t0\t0\t0\t1", "1000\t0.0\t0\t0\t1", 1);
+        assert!(matches!(
+            branch_authored_reciprocal_inert(initial, spelling.as_bytes(), &path),
+            Err(Error::Prefix(ReciprocalPrefixError::PrefixMismatch))
+        ));
+        assert_eq!(fs::read(&path).unwrap(), before);
+        let other = home.0.join("lookalike.bin");
+        let altered = lexical.replacen("1000\t0\t0\t0\t1", "1000\t1\t0\t0\t1", 1);
+        let mut tampered = before;
+        tampered[HEADER..HEADER + SOURCE.len()].copy_from_slice(altered.as_bytes());
+        fs::write(&other, &tampered).unwrap();
+        assert!(matches!(
+            branch_authored_reciprocal_inert(initial, altered.as_bytes(), &other),
+            Err(Error::StateMismatch)
+        ));
+        assert!(matches!(
+            compare_prefix_authored_reciprocal_inert(
+                initial,
+                altered.as_bytes(),
+                altered.as_bytes(),
+                &other
+            ),
+            Err(Error::StateMismatch)
+        ));
+        assert_eq!(fs::read(&other).unwrap(), tampered);
     }
 }

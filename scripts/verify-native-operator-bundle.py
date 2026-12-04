@@ -354,17 +354,28 @@ def verify_legacy_recovery_tools(extracted, root):
                                                  cwd=extracted, timeout=15))
     require(matched["expected_pins_matched"] and "pins" not in matched,
             "extracted historical verifier did not match trusted pins privately")
-    inspected = json.loads(subprocess.check_output(
-        [sys.executable, extracted / "inspect-legacy-world-clock.py", later],
+    tool = [sys.executable, extracted / "inspect-legacy-world-clock.py"]
+    paired = [*tool, base, "--legacy-journal", journal, "--require-capture-pins", pins]
+    inspected = subprocess.check_output(paired, cwd=extracted, timeout=30)
+    bare = subprocess.check_output(
+        [*tool, later, "--require-base-sha256", hashlib.sha256(originals[2]).hexdigest()],
         cwd=extracted, timeout=10,
-    ))
-    require(inspected == {
+    )
+    require(inspected == bare and json.loads(inspected) == {
         "schema": "simumonde-legacy-world-clock-v1", "scope": "metadata-only",
         "version": 3, "tickCount": 2, "time": 11, "speed": 1, "paused": False,
         "defaulted": ["speed", "paused"],
     } and [p.read_bytes() for p in (base, journal, later)] == originals,
-            "extracted clock inspector did not emit exactly unchanged snapshot metadata")
-    return {"pins_verified": True, "clock_metadata_only": True, "sources_unchanged": True}
+            "extracted clock inspector did not produce identical bound clock metadata")
+    journal.write_bytes(b" " + originals[1])
+    refused = subprocess.run(paired, cwd=extracted, capture_output=True, timeout=30)
+    require(refused.returncode == 2 and not refused.stdout
+            and journal.read_bytes() == b" " + originals[1]
+            and base.read_bytes() == originals[0] and later.read_bytes() == originals[2]
+            and pins.read_bytes() == encoded(observed["pins"]),
+            "extracted clock inspector accepted or modified an unapproved capture")
+    return {"pins_verified": True, "clock_metadata_only": True, "sources_unchanged": True,
+            "bound_clock_reports_identical": True, "unapproved_clock_capture_refused": True}
 
 
 def verify_importer(extracted, root, legacy_town_json=None):

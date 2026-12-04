@@ -641,3 +641,15 @@ the joined preflight and the file-creating seed can enforce this exact pin
 before typed conversion or destination access. It cannot be combined with
 a journal or its capture pin, and does not change the supported native
 layout or confer authenticity.
+
+The legacy clock inspector can use the same private trust evidence without
+starting a native importer or exposing the fingerprints. For a bare v1,
+v2 or v3 source, pass `--require-base-sha256 HEX`. For a frozen v3 pair,
+pass both `--legacy-journal BASE.journal` and
+`--require-capture-pins TRUSTED_PINS` to
+`python3 scripts/inspect-legacy-world-clock.py BASE`. The latter runs
+the bounded decoder on the exact frozen pair and reports only the
+materialized clock metadata. A superficially identical but differently
+encoded journal is refused by the exact pins. There is no unpinned journal
+mode or compaction handling in this inspector; it does not migrate state,
+trust the old clock as an authority, or establish recovery of a World.

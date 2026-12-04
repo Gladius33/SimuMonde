@@ -137,6 +137,11 @@ fn describe(contract: &ProviderCapabilities) -> String {
     } else {
         line(format_args!("unsupported\twarm-plan"));
     }
+    if contract.conditioned_warm_session {
+        line(format_args!("capability\tconditioned-warm-session"));
+    } else {
+        line(format_args!("unsupported\tconditioned-warm-session"));
+    }
     for channel in contract.scheduled_channels {
         line(format_args!("scheduled-channel\t{channel}"));
     }
@@ -845,13 +850,15 @@ impl RequestPlan {
 fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<(), String> {
     use std::io::{BufRead, Write};
     let bytes = read_scenario(path)?;
-    let profile = simumonde_pulse_api_probe::scenario::warm_session_profile(&bytes)
+    let source = simumonde_pulse_api_probe::scenario::warm_session_open(&bytes)
         .map_err(|e| format!("{e:?}"))?;
     let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
         .map_err(|e| format!("{e:?}"))?;
-    let mut session = provider
-        .open_warm_session(profile)
-        .map_err(|e| format!("{e:?}"))?;
+    let mut session = match source.condition {
+        Some(condition) => provider.open_conditioned_warm_session(source.profile, condition),
+        None => provider.open_warm_session(source.profile),
+    }
+    .map_err(|e| format!("{e:?}"))?;
     let mut input = std::io::stdin().lock();
     let mut output = std::io::stdout().lock();
     writeln!(
@@ -862,6 +869,18 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
     )
     .and_then(|_| output.flush())
     .map_err(|_| "output-failed")?;
+    if let Some(initial) = session.initial_observation() {
+        writeln!(
+            output,
+            "initial-condition\t{}\t{}\t{}\t{}",
+            initial.condition.kind.id(),
+            initial.condition.model_parameter,
+            initial.modeled_hemoglobin_mass_g,
+            initial.modeled_hematocrit_fraction
+        )
+        .and_then(|_| output.flush())
+        .map_err(|_| "output-failed")?;
+    }
     let mut count = 0;
     let mut elapsed = 0;
     loop {

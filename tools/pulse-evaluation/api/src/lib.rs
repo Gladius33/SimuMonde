@@ -194,6 +194,7 @@ pub struct ProviderCapabilities {
     pub conditioned_program: bool,
     pub conditioned_control_audit: bool,
     pub warm_plan: bool,
+    pub conditioned_warm_session: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -503,6 +504,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     conditioned_program: true,
     conditioned_control_audit: true,
     warm_plan: true,
+    conditioned_warm_session: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -592,6 +594,22 @@ impl Pulse440 {
         &self,
         profile: SyntheticProfile,
     ) -> Result<warm_session::WarmSession, SimulationError> {
+        self.open_warm_with(profile, None)
+    }
+
+    pub fn open_conditioned_warm_session(
+        &self,
+        profile: SyntheticProfile,
+        condition: conditions::InitialCondition,
+    ) -> Result<warm_session::WarmSession, SimulationError> {
+        self.open_warm_with(profile, Some(condition))
+    }
+
+    fn open_warm_with(
+        &self,
+        profile: SyntheticProfile,
+        condition: Option<conditions::InitialCondition>,
+    ) -> Result<warm_session::WarmSession, SimulationError> {
         validate(
             SimulationRequest {
                 profile,
@@ -603,15 +621,33 @@ impl Pulse440 {
             },
             self.capabilities(),
         )?;
+        if let Some(condition) = condition {
+            if !self.capabilities().conditioned_warm_session {
+                return Err(SimulationError::UnsupportedWarmPlan);
+            }
+            conditions::BaselineRequest {
+                profile,
+                condition: Some(condition),
+                duration_ms: 100,
+            }
+            .validate(self.capabilities())?;
+        }
         let info = self.inspect_native()?;
         let sex = match profile.sex_model {
             SexModel::Male => "male",
             SexModel::Female => "female",
         };
         let mut command = Command::new(&self.executable);
+        command.current_dir(&self.data_root);
+        if let Some(condition) = condition {
+            command
+                .arg("--warm-conditioned-session")
+                .arg(condition.kind.id())
+                .arg(condition.model_parameter.to_string());
+        } else {
+            command.arg("--warm-session");
+        }
         command
-            .current_dir(&self.data_root)
-            .arg("--warm-session")
             .arg(&self.data_root)
             .arg(sex)
             .arg(profile.age_years.to_string())
@@ -622,7 +658,7 @@ impl Pulse440 {
             .stderr(Stdio::null())
             .stdout(Stdio::piped())
             .env("LC_ALL", "C");
-        warm_session::WarmSession::open(&mut command, &info, RUN_TIMEOUT)
+        warm_session::WarmSession::open(&mut command, &info, condition, RUN_TIMEOUT)
     }
 
     pub fn run_warm(&self, plan: &warm::WarmPlan) -> Result<warm::WarmTrace, SimulationError> {
@@ -858,6 +894,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     conditioned_program: false,
     conditioned_control_audit: false,
     warm_plan: false,
+    conditioned_warm_session: false,
 };
 
 pub struct BioGears820 {
@@ -1551,6 +1588,7 @@ mod tests {
             conditioned_program: false,
             conditioned_control_audit: false,
             warm_plan: false,
+            conditioned_warm_session: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

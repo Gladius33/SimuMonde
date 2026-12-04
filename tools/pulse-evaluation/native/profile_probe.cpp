@@ -198,13 +198,21 @@ std::array<double,3> starting_condition_observation(PhysiologyEngine& engine) {
 }
 
 
-int warm_session(PhysiologyEngine& engine) {
+int warm_session(PhysiologyEngine& engine, std::string_view condition, double model_parameter) {
   const auto baseline = observe(engine);
   const auto engine_step = engine.GetTimeStep(TimeUnit::s);
   if (!std::isfinite(engine_step) || engine_step < 0.001 || engine_step > 1.0) return 8;
-  std::cout << std::setprecision(17) << "simumonde-native-warm-session-v1\t"
+  const auto markers = condition.empty() ? std::array<double,3>{} : starting_condition_observation(engine);
+  std::cout << std::setprecision(17)
+            << (condition.empty() ? "simumonde-native-warm-session-v1\t" :
+                                    "simumonde-native-conditioned-warm-session-v1\t")
             << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
-            << '\t' << baseline[0] << '\n' << std::flush;
+            << '\t' << baseline[0];
+  if (!condition.empty()) {
+    std::cout << '\t' << condition << '\t' << model_parameter
+              << '\t' << markers[1] << '\t' << markers[2];
+  }
+  std::cout << '\n' << std::flush;
   unsigned elapsed = 0, count = 0;
   while (true) {
     // At most one bounded record per step. No malformed or partial line is
@@ -261,12 +269,20 @@ int main(int argc, char** argv) {
       return 0;
     }
 
-    const bool warm = argc >= 2 && std::string_view(argv[1]) == "--warm-session";
-    if (warm) {
+    const bool warm_conditioned = argc >= 2 && std::string_view(argv[1]) == "--warm-conditioned-session";
+    const bool warm = warm_conditioned || (argc >= 2 && std::string_view(argv[1]) == "--warm-session");
+    if (warm_conditioned && argc != 12) return 2;
+    const std::string_view warm_condition = warm_conditioned ? argv[2] : "";
+    const auto warm_parameter = warm_conditioned ? number(argv[3], 0.01, 0.2) : 0.0;
+    if (warm_conditioned) {
+      if (warm_condition != "chronic-anemia") return 2;
+      argc -= 3;
+      argv += 3;
+    } else if (warm) {
       --argc;
       ++argv;
-      if (argc != 9) return 2;
     }
+    if (warm && argc != 9) return 2;
     const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";
     if (phase_timing) {
       --argc;
@@ -287,8 +303,10 @@ int main(int argc, char** argv) {
     const bool conditioned = !conditioned_program && argc >= 2 && std::string_view(argv[1]) == "--condition-baseline";
     if (conditioned) { --argc; ++argv; }
     if (conditioned && argc != 11) return 2;
-    const std::string_view condition = conditioned_program ? program_condition : conditioned ? argv[9] : "none";
-    const auto model_parameter = conditioned_program ? program_parameter : conditioned ? number(argv[10],0.0,0.2) : 0.0;
+    const std::string_view condition = warm_conditioned ? warm_condition :
+      conditioned_program ? program_condition : conditioned ? argv[9] : "none";
+    const auto model_parameter = warm_conditioned ? warm_parameter :
+      conditioned_program ? program_parameter : conditioned ? number(argv[10],0.0,0.2) : 0.0;
     if (conditioned && !((condition == "none" && model_parameter == 0.0) ||
                           (condition == "chronic-anemia" && model_parameter >= 0.01))) return 2;
     const bool measuring = !conditioned_program && !conditioned && argc >= 2 && std::string_view(argv[1]) == "--observe";
@@ -344,6 +362,7 @@ int main(int argc, char** argv) {
     const auto weight = number(argv[5], 30, 200), strength = number(argv[7], 0, 0.3);
     const auto seconds = samples ? 0.0 : number(argv[8], 0.1, 10.0);
     if ((conditioned && action != "none") || (action == "none" && strength != 0) || (program && (action != "exercise" || strength != 0))) return 2;
+    if (warm && (action != "none" || strength != 0 || samples)) return 2;
     const auto setup = simumonde_phases::Clock::now();
     auto engine = CreatePulseEngine();
     if (!engine) return 3;
@@ -358,15 +377,12 @@ int main(int argc, char** argv) {
     p.GetAge().SetValue(age, TimeUnit::yr);
     p.GetHeight().SetValue(height, LengthUnit::m);
     p.GetWeight().SetValue(weight, MassUnit::kg);
-    if ((conditioned || conditioned_program) && condition == "chronic-anemia")
+    if ((conditioned || conditioned_program || warm_conditioned) && condition == "chronic-anemia")
       config.GetConditions().GetChronicAnemia().GetReductionFactor().SetValue(model_parameter);
     const auto init = simumonde_phases::Clock::now();
     if (!engine->InitializeEngine(config)) return 3;
     const auto ready = simumonde_phases::Clock::now();
-    if (warm) {
-      if (action != "none" || strength != 0 || samples) return 2;
-      return warm_session(*engine);
-    }
+    if (warm) return warm_session(*engine, warm_conditioned ? condition : "", model_parameter);
     if (phase_timing) {
       const auto beginning = engine->GetSimulationTime(TimeUnit::s);
       if (!apply(*engine, action, strength)) return 5;

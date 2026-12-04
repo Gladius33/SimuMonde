@@ -167,6 +167,45 @@ pub fn warm_session_profile(bytes: &[u8]) -> Result<SyntheticProfile, ScenarioEr
     Ok(result)
 }
 
+pub struct WarmSessionOpen {
+    pub profile: SyntheticProfile,
+    pub condition: Option<crate::conditions::InitialCondition>,
+}
+
+pub fn warm_session_open(bytes: &[u8]) -> Result<WarmSessionOpen, ScenarioError> {
+    use crate::conditions::{ConditionKind, InitialCondition};
+    if bytes.starts_with(b"simumonde-synthetic-warm-session-v1\n")
+        || bytes.starts_with(b"simumonde-synthetic-warm-session-v1\r\n")
+    {
+        return Ok(WarmSessionOpen {
+            profile: warm_session_profile(bytes)?,
+            condition: None,
+        });
+    }
+    let mut rows = lines(bytes, "simumonde-synthetic-conditioned-warm-session-v1")?;
+    let profile = profile(rows.next().ok_or(ScenarioError::BadSchema)?)?;
+    let fields = rows
+        .next()
+        .ok_or(ScenarioError::BadSchema)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let ["condition", id, value] = fields.as_slice() else {
+        return Err(ScenarioError::BadSchema);
+    };
+    if rows.next().is_some() {
+        return Err(ScenarioError::BadSchema);
+    }
+    let kind = ConditionKind::from_id(id).ok_or(ScenarioError::BadValue)?;
+    let model_parameter = real(value)?;
+    Ok(WarmSessionOpen {
+        profile,
+        condition: Some(InitialCondition {
+            kind,
+            model_parameter,
+        }),
+    })
+}
+
 pub struct WarmScenario(crate::warm::WarmPlan);
 
 impl WarmScenario {
@@ -497,6 +536,26 @@ mod tests {
             ),
         ] {
             assert!(ObservationScenario::parse(bad.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
+    fn warm_open_records_the_declared_condition_but_no_executable_or_patient_metadata() {
+        let good = "simumonde-synthetic-conditioned-warm-session-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.15\n";
+        assert_eq!(
+            warm_session_open(good.as_bytes())
+                .unwrap()
+                .condition
+                .unwrap()
+                .model_parameter,
+            0.15
+        );
+        for bad in [
+            good.replace("chronic-anemia", "unspecified"),
+            good.replace("0.15", "NaN"),
+            format!("{good}provider\t./not-allowed\n"),
+        ] {
+            assert!(warm_session_open(bad.as_bytes()).is_err());
         }
     }
 

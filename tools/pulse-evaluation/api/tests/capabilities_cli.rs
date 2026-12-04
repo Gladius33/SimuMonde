@@ -35,6 +35,7 @@ fn capability_report_is_versioned_machine_readable_and_does_not_run_provider() {
             "capability\tconditioned-program",
             "capability\tconditioned-control-audit",
             "capability\twarm-plan",
+            "capability\tconditioned-warm-session",
             "scheduled-channel\texercise",
             "unsupported\tdisease",
             "unsupported\ttreatment",
@@ -58,6 +59,7 @@ fn biogears_cli_has_no_pulse_only_action_or_invented_restart() {
     assert!(rows.contains("unsupported\texact-restart"));
     assert!(rows.contains("unsupported\tconditioned-control-audit"));
     assert!(rows.contains("unsupported\twarm-plan"));
+    assert!(rows.contains("unsupported\tconditioned-warm-session"));
     assert!(!rows.contains("acute-stress"));
     assert!(rows.contains("synthetic-initial-condition\tchronic-anemia"));
     let unavailable = Command::new(binary)

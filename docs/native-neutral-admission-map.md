@@ -141,3 +141,11 @@ ordinaire. `absent` se distingue explicitement d'une demande de zéro
 seconde. Un identifiant ou un seuil hors limites est refusé. Aucune
 de ces opérations ne met à jour le temps, ne renouvelle la file et ne
 modifie le fichier, même si une attente a dépassé le seuil.
+
+Le cas historique 182 est confronté au vrai v3 piné avec une demande
+de 100 secondes et un seuil de 50 : le moteur archivé et le plan natif
+rouvert observent une demande, 100 secondes d'ancienneté maximale
+et moyenne, une demande au seuil et zéro place disponible. Le test
+contrôle que les octets source et natifs ne changent pas en observant.
+Le kit Linux extrait vérifie aussi le rapport après une expiration
+sur le checkpoint conjoint.

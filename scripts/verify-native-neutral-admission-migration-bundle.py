@@ -198,6 +198,13 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
         require(b"wait\t" not in resumed and waiting_a in process([binary, "clock-status", timed]),
                 "backed-up map did not restart independently at the correct expiry")
         require(checkpoint.read_bytes() == checkpoint_bytes, "clocked map modified the migration source")
+        before_report = timed.read_bytes()
+        waiting = process([binary, "clock-report", timed, "3"])
+        require(waiting == (b"scope\tneutral-admission-waiting-report\n"
+                            b"waiting\t0\t1\t3\t3\t1\t0\n"
+                            b"waiting\t1\t0\t0\t0\t0\t0\n")
+                and timed.read_bytes() == before_report,
+                "extracted kit waiting report did not match the saved frontier")
         closed = process([binary, "set-limit", checkpoint, "0", "0"])
         require(waiting_a not in closed and waiting_b in closed
                 and b"load\t0\t0\t1\t1\t0\n" in closed,
@@ -208,7 +215,7 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
                     "path_empty": True, "no_clobber": True, "waiting_rows": 2,
-                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map}
+                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map}
 
 
 def main():

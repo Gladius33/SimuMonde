@@ -294,10 +294,174 @@ impl ProgramWitness {
     }
 }
 
+/// A witness for re-execution from the initial profile, additionally bound to
+/// the exact native condition identifier and model input bits.
+#[derive(Clone, Debug)]
+pub struct ConditionedWitness {
+    condition: crate::conditions::InitialCondition,
+    program: ProgramWitness,
+}
+
+impl ConditionedWitness {
+    pub fn from_prefix(
+        info: &NativeProbeInfo,
+        request: crate::conditions::ConditionedProgram<'_>,
+        prefix: &[Observation],
+    ) -> Result<Self, WitnessError> {
+        Ok(Self {
+            condition: request.initial_condition,
+            program: ProgramWitness::from_prefix(info, request.program, prefix)?,
+        })
+    }
+
+    pub fn count(&self) -> usize {
+        self.program.count()
+    }
+
+    pub fn check_identity(
+        &self,
+        info: &NativeProbeInfo,
+        request: crate::conditions::ConditionedProgram<'_>,
+    ) -> Result<(), WitnessError> {
+        if self.condition.kind != request.initial_condition.kind
+            || self.condition.model_parameter.to_bits()
+                != request.initial_condition.model_parameter.to_bits()
+        {
+            return Err(WitnessError::WrongRecipe);
+        }
+        self.program.check_identity(info, request.program)
+    }
+
+    pub fn suffix_after_checked_prefix<'a>(
+        &self,
+        info: &NativeProbeInfo,
+        request: crate::conditions::ConditionedProgram<'_>,
+        complete: &'a [Observation],
+    ) -> Result<&'a [Observation], WitnessError> {
+        self.check_identity(info, request)?;
+        self.program
+            .suffix_after_checked_prefix(info, request.program, complete)
+    }
+
+    pub fn encode(&self) -> Result<String, WitnessError> {
+        if !self.condition.model_parameter.is_finite() {
+            return Err(WitnessError::BadDocument);
+        }
+        let plain = self.program.encode()?;
+        let tagged = format!(
+            "simumonde-conditioned-program-witness-v1\t{}\t{:016x}\n{plain}",
+            self.condition.kind.id(),
+            self.condition.model_parameter.to_bits()
+        );
+        if tagged.len() > MAX_WITNESS_BYTES {
+            return Err(WitnessError::BadDocument);
+        }
+        Ok(tagged)
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, WitnessError> {
+        use crate::conditions::{ConditionKind, InitialCondition};
+        if bytes.len() > MAX_WITNESS_BYTES || !bytes.is_ascii() {
+            return Err(WitnessError::BadDocument);
+        }
+        let text = std::str::from_utf8(bytes).map_err(|_| WitnessError::BadDocument)?;
+        let (heading, rest) = text.split_once('\n').ok_or(WitnessError::BadDocument)?;
+        let fields = heading
+            .strip_suffix('\r')
+            .unwrap_or(heading)
+            .split('\t')
+            .collect::<Vec<_>>();
+        let ["simumonde-conditioned-program-witness-v1", id, parameter] = fields.as_slice() else {
+            return Err(WitnessError::BadDocument);
+        };
+        let kind = ConditionKind::from_id(id).ok_or(WitnessError::BadDocument)?;
+        let model_parameter = bits(parameter)?;
+        let program = ProgramWitness::decode(rest.as_bytes())?;
+        Ok(Self {
+            condition: InitialCondition {
+                kind,
+                model_parameter,
+            },
+            program,
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{SyntheticProfile, program::ControlChange};
+
+    #[test]
+    fn conditioned_witness_preserves_model_input_bits_and_rejects_plain_substitution() {
+        use crate::conditions::{ConditionKind, ConditionedProgram, InitialCondition};
+        let info = NativeProbeInfo {
+            provider: "pulse-4.4.0",
+            version: "4.4.0",
+            revision: "5e29e5b".into(),
+            operations: &["condition-program"],
+            checked_local_layout: "data-layout-checked",
+        };
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Male,
+            age_years: 30.0,
+            height_m: 1.78,
+            weight_kg: 75.0,
+        };
+        let events = [ControlChange {
+            offset_ms: 0,
+            normalized_level: 0.0,
+        }];
+        let grid = SampleGrid::new(&[200, 400]).unwrap();
+        let program = ControlProgram::new(profile, "exercise", &events, grid).unwrap();
+        let initial_condition = InitialCondition {
+            kind: ConditionKind::ChronicAnemia,
+            model_parameter: 0.15,
+        };
+        let r = ConditionedProgram {
+            initial_condition,
+            program,
+        };
+        let init = Observation {
+            simulation_seconds: 0.0,
+            heart_rate_per_min: 66.0,
+            breaths_per_min: 14.0,
+        };
+        let rows = [
+            init,
+            Observation {
+                simulation_seconds: 0.2,
+                ..init
+            },
+            Observation {
+                simulation_seconds: 0.4,
+                ..init
+            },
+        ];
+        let w = ConditionedWitness::from_prefix(&info, r, &rows[..2]).unwrap();
+        let text = w.encode().unwrap();
+        let w = ConditionedWitness::decode(text.as_bytes()).unwrap();
+        assert_eq!(w.encode().unwrap(), text);
+        assert!(ProgramWitness::decode(text.as_bytes()).is_err());
+        assert_eq!(
+            w.suffix_after_checked_prefix(&info, r, &rows).unwrap(),
+            &rows[2..]
+        );
+        let altered = InitialCondition {
+            model_parameter: f64::from_bits(0.15f64.to_bits() + 1),
+            ..initial_condition
+        };
+        assert_eq!(
+            w.check_identity(
+                &info,
+                ConditionedProgram {
+                    initial_condition: altered,
+                    ..r
+                }
+            ),
+            Err(WitnessError::WrongRecipe)
+        );
+    }
 
     #[test]
     fn replay_prefix_uses_bit_equality_and_is_bound_to_the_complete_program() {

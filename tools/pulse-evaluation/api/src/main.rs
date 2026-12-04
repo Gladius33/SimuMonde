@@ -9,7 +9,7 @@ use simumonde_pulse_api_probe::{
     scenario::{ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario},
     series::SampleGrid,
     signals::{Signal, SignalSelection},
-    witness::{MAX_WITNESS_BYTES, ProgramWitness},
+    witness::{ConditionedWitness, MAX_WITNESS_BYTES, ProgramWitness},
 };
 use std::{fs, io::Read, path::Path};
 
@@ -417,6 +417,79 @@ fn run_conditioned(
     Ok(())
 }
 
+fn conditioned_witness(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    scenario: &str,
+    count_or_witness: &str,
+    capture: bool,
+) -> Result<(), String> {
+    let source = read_scenario(scenario)?;
+    let document = ConditionedScenario::parse(&source).map_err(|e| format!("{e:?}"))?;
+    let request = document.request().map_err(|e| format!("{e:?}"))?;
+    let provider = configure(biogears, binary, root)?;
+    request
+        .validate(provider.capabilities())
+        .map_err(|e| format!("{e:?}"))?;
+    let identity = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+    let program = request.program;
+    let grid = program.samples();
+    if capture {
+        let count = count_or_witness
+            .parse::<usize>()
+            .map_err(|_| "invalid prefix count")?;
+        if !(2..=grid.offsets_ms().len()).contains(&count) {
+            return Err("BadCount".into());
+        }
+        let prefix_grid =
+            SampleGrid::new(&grid.offsets_ms()[..count - 1]).map_err(|e| format!("{e:?}"))?;
+        let limit = program
+            .changes()
+            .partition_point(|c| c.offset_ms < prefix_grid.horizon_ms());
+        let prefix = ControlProgram::new(
+            program.profile(),
+            program.channel(),
+            &program.changes()[..limit],
+            prefix_grid,
+        )
+        .map_err(|e| format!("{e:?}"))?;
+        let trace = provider
+            .sample_conditioned_program(ConditionedProgram {
+                program: prefix,
+                ..request
+            })
+            .map_err(|e| format!("{e:?}"))?;
+        let witness = ConditionedWitness::from_prefix(&identity, request, &trace)
+            .and_then(|w| w.encode())
+            .map_err(|e| format!("{e:?}"))?;
+        print!("{witness}");
+    } else {
+        let raw = read_small_regular(count_or_witness, MAX_WITNESS_BYTES)?;
+        let witness = ConditionedWitness::decode(&raw).map_err(|e| format!("{e:?}"))?;
+        witness
+            .check_identity(&identity, request)
+            .map_err(|e| format!("{e:?}"))?;
+        let full = provider
+            .sample_conditioned_program(request)
+            .map_err(|e| format!("{e:?}"))?;
+        let suffix = witness
+            .suffix_after_checked_prefix(&identity, request, &full)
+            .map_err(|e| format!("{e:?}"))?;
+        for (elapsed, observation) in grid.offsets_ms()[witness.count() - 1..].iter().zip(suffix) {
+            println!(
+                "simumonde-conditioned-program-suffix-v1\t{}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
+                identity.provider,
+                request.initial_condition.kind.id(),
+                observation.simulation_seconds,
+                observation.heart_rate_per_min,
+                observation.breaths_per_min
+            );
+        }
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(55).collect();
     if let [mode, provider @ ..] = a.as_slice()
@@ -535,6 +608,22 @@ fn main() -> Result<(), String> {
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [mode, binary, root, scenario, extra] = a
+        && matches!(
+            mode.as_str(),
+            "capture-conditioned-witness" | "recompute-conditioned-scenario"
+        )
+    {
+        return conditioned_witness(
+            biogears,
+            binary,
+            root,
+            scenario,
+            extra,
+            mode == "capture-conditioned-witness",
+        );
+    }
+
     if let [
         mode,
         binary,

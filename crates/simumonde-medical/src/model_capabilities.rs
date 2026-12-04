@@ -8,6 +8,7 @@
 use crate::{
     authored_program::MAX_AUTHORED_PROGRAM_BYTES,
     authored_runner::{MAX_AUTHORED_DURATION_MS, MAX_AUTHORED_STEP_MS, MAX_AUTHORED_STEPS},
+    closed_loop_timeline::{MAX_LOOP_STEPS, MAX_LOOP_TIMELINE_DURATION_MS},
     synthetic_sampling::MAX_SAMPLED_ROWS,
 };
 
@@ -16,7 +17,7 @@ pub const MODEL_CAPABILITY_SCHEMA: u32 = 1;
 const FEATURES: &str = concat!(
     "passive-respiration,arterial-reservoir,calculated-coupling,authored-boundary,",
     "causal-sampling,authored-adjustment,authored-single-trigger,",
-    "authored-single-trigger-restart,coupled-feedback,passive-three-store"
+    "authored-single-trigger-restart,coupled-feedback,passive-three-store,closed-liquid-loop"
 );
 
 /// Stable ASCII key/value lines. A new interpretation of existing fields
@@ -38,6 +39,8 @@ pub fn model_capability_record() -> String {
             "max_authored_duration_ms={}\n",
             "max_sampled_rows={}\n",
             "max_triggered_adjustments=1\n",
+            "max_closed_loop_steps={}\n",
+            "max_closed_loop_duration_ms={}\n",
             "coupling_dependency_direction=mechanical-end-volumes->calculated-inventory-transfer\n",
             "coupling_uses_inventory_feedback=false\n",
             "rust_crate_dependencies=0\n"
@@ -49,6 +52,8 @@ pub fn model_capability_record() -> String {
         MAX_AUTHORED_STEP_MS,
         MAX_AUTHORED_DURATION_MS,
         MAX_SAMPLED_ROWS,
+        MAX_LOOP_STEPS,
+        MAX_LOOP_TIMELINE_DURATION_MS,
     )
 }
 
@@ -94,10 +99,11 @@ mod tests {
             "authored-single-trigger-restart",
             "coupled-feedback",
             "passive-three-store",
+            "closed-liquid-loop",
         ] {
             assert!(implemented.contains(feature));
         }
-        assert_eq!(implemented.len(), 10);
+        assert_eq!(implemented.len(), 11);
         for id in known["unavailable_outputs"]
             .split(',')
             .chain(known["unsupported_capabilities"].split(','))
@@ -127,6 +133,8 @@ mod tests {
             ("max_authored_duration_ms", MAX_AUTHORED_DURATION_MS),
             ("max_sampled_rows", MAX_SAMPLED_ROWS),
             ("max_triggered_adjustments", 1),
+            ("max_closed_loop_steps", MAX_LOOP_STEPS as u64),
+            ("max_closed_loop_duration_ms", MAX_LOOP_TIMELINE_DURATION_MS),
             ("rust_crate_dependencies", 0),
         ];
         for (key, value) in expected {

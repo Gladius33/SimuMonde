@@ -2,12 +2,73 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("closed-loop-run") => {
+            use simumonde_medical::{
+                closed_hydraulic_loop::ClosedLoop,
+                closed_loop_timeline::{HeldLoopStep, MAX_LOOP_STEPS, run_loop_timeline},
+                units::StepMs,
+            };
+            use std::fmt::Write as _;
+            fn quantity(value: Option<std::ffi::OsString>) -> Option<f64> {
+                value.as_deref()?.to_str()?.parse().ok()
+            }
+            let (Some(a), Some(b)) = (quantity(args.next()), quantity(args.next())) else {
+                return usage_error();
+            };
+            let mut steps = Vec::new();
+            while let Some(value) = args.next() {
+                if steps.len() == MAX_LOOP_STEPS {
+                    return usage_error();
+                }
+                let Some(duration) = value.to_str().and_then(|value| {
+                    let parsed = value.parse::<u64>().ok()?;
+                    (parsed.to_string() == value)
+                        .then(|| StepMs::from_millis(parsed))
+                        .flatten()
+                }) else {
+                    return usage_error();
+                };
+                let (Some(drive_per_s), Some(return_per_s)) =
+                    (quantity(args.next()), quantity(args.next()))
+                else {
+                    return usage_error();
+                };
+                steps.push(HeldLoopStep {
+                    duration,
+                    drive_per_s,
+                    return_per_s,
+                });
+            }
+            let initial = match ClosedLoop::new([a, b]) {
+                Ok(value) => value,
+                Err(error) => {
+                    eprintln!("invalid fictional liquid loop: {error:?}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            return match run_loop_timeline(initial, &steps) {
+                Ok(frames) => {
+                    let mut view = String::from(
+                        "schema=1\nmodel=closed-liquid-loop\nintended_use=fictional-simulation\nclinical_use=unsupported\nunits=arbitrary\nelapsed_ms\tamount_a\tamount_b\n",
+                    );
+                    for frame in frames {
+                        let [a, b] = frame.amounts;
+                        writeln!(view, "{}\t{a}\t{b}", frame.elapsed_ms).unwrap();
+                    }
+                    emit(&view)
+                }
+                Err(error) => {
+                    eprintln!("invalid fictional liquid loop timeline: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
         Some("passive-three-store") => {
             use simumonde_medical::{passive_three_store::ThreeStore, units::StepMs};
             let Some(duration) = args

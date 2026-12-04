@@ -553,3 +553,18 @@ puis reprend seulement le suffixe. Les lignes incluent les décisions de
 grille : raccordées, elles reproduisent la trace d’un essai intact.
 Aucun fichier existant n’est écrasé. Aucune signature, validité
 physiologique ou compatibilité entre versions n’est déduite.
+
+### Faire évoluer les coefficients du banc à une frontière explicite
+
+```sh
+simumonde-medical reciprocal-inert-retune 1 2 1 1 1 2 < essai.tsv
+```
+
+Après le palier indiqué, le programme applique deux résistances
+régionales, deux compliances régionales et une compliance de paroi.
+La trace marque la frontière et les cinq valeurs du banc. Le changement
+ne déplace pas l’heure, les excursions initiales, le liquide ou le stock
+inerte. Seules les phases suivantes suivent les nouveaux coefficients ;
+un échec tardif rejette l’essai complet. Cet exemple est un changement
+de configuration mécanique fictive, pas un réglage d’équipement, un
+traitement, une comparaison clinique ni un bilan d’énergie.

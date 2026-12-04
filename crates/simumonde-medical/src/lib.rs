@@ -236,6 +236,8 @@ pub mod authored_inert_refined_restart;
 /// Exact integer subdivisions of a fictional held inert phase.
 /// Compare consecutive feasible grids for a fictional inert phase.
 pub mod authored_inert_refinement;
+/// Apply one hypothetical configuration event at an authored boundary.
+pub mod authored_inert_retune;
 pub mod authored_inert_subdivision;
 /// Causal observation view of a bounded authored synthetic program.
 pub mod authored_observe;

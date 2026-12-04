@@ -38,6 +38,7 @@ SOURCE_FILES = (
     "authored_inert_refinement.rs",
     "authored_inert_refined_program.rs",
     "authored_inert_refined_restart.rs",
+    "authored_inert_retune.rs",
     "authored_inert_reference_terminal.rs",
     "authored_inert_subdivision.rs",
     "authored_observe.rs",

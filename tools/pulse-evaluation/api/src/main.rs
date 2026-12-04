@@ -366,6 +366,41 @@ fn validate_scenario(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+fn observations_body(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: SimulationRequest<'_>,
+    selection: SignalSelection<'_>,
+) -> Result<String, String> {
+    let provider = configure(biogears, binary, root)?;
+    selection
+        .validate(request, provider.capabilities())
+        .map_err(|e| format!("{e:?}"))?;
+    let identity = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .observe_selected(request, selection)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = String::new();
+    for observed in trace.values {
+        writeln!(
+            body,
+            "simumonde-selected-observation-v1\t{}\t{}\t{}\t{}\t{}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
+            identity.provider,
+            identity.version,
+            identity.revision,
+            observed.signal.id(),
+            observed.signal.unit(),
+            trace.before_seconds,
+            trace.after_seconds,
+            observed.before,
+            observed.after
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(body)
+}
+
 fn native_info_body(info: &simumonde_pulse_api_probe::NativeProbeInfo) -> String {
     format!(
         "simumonde-local-provider-v1\t{}\t{}\t{}\t{}\t{}\tsynthetic-technical-only\n",
@@ -605,9 +640,16 @@ impl RequestPlan {
             ScenarioDocument::parse(bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(caps).map_err(stream_error)?;
         let Some((binary, root)) = native else {
-            return Ok(format!(
+            let mut receipt = format!(
                 "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
-            ));
+            );
+            if let ScenarioDocument::Observations(s) = &document {
+                for signal in s.selection().selected() {
+                    writeln!(receipt, "selected\t{}\t{}", signal.id(), signal.unit())
+                        .expect("writing to String is infallible");
+                }
+            }
+            return Ok(receipt);
         };
         match document {
             ScenarioDocument::Basic(s) => {
@@ -617,6 +659,10 @@ impl RequestPlan {
                     .simulate(s.request())
                     .map_err(|_| "native-failure")?;
                 Ok(format!("{}\n", row(caps.provider, trace)))
+            }
+            ScenarioDocument::Observations(s) => {
+                observations_body(biogears, binary, root, s.request(), s.selection())
+                    .map_err(|_| "native-failure")
             }
             ScenarioDocument::StartingCondition(s) => {
                 condition_baseline_body(biogears, binary, root, s.request())
@@ -928,6 +974,25 @@ fn main() -> Result<(), String> {
         println!("{}", row(provider.capabilities().provider, trace));
         return Ok(());
     }
+    if let [mode, binary, root, path] = a
+        && mode == "observe-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let document = simumonde_pulse_api_probe::scenario::ObservationScenario::parse(&bytes)
+            .map_err(|e| format!("{e:?}"))?;
+        print!(
+            "{}",
+            observations_body(
+                biogears,
+                binary,
+                root,
+                document.request(),
+                document.selection()
+            )?
+        );
+        return Ok(());
+    }
+
     if let [
         mode,
         binary,
@@ -956,28 +1021,10 @@ fn main() -> Result<(), String> {
             },
             duration_ms: duration.parse().map_err(|_| "invalid duration")?,
         };
-        let provider = configure(biogears, binary, root)?;
-        selection
-            .validate(request, provider.capabilities())
-            .map_err(|e| format!("{e:?}"))?;
-        let identity = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
-        let trace = provider
-            .observe_selected(request, selection)
-            .map_err(|e| format!("{e:?}"))?;
-        for observed in trace.values {
-            println!(
-                "simumonde-selected-observation-v1\t{}\t{}\t{}\t{}\t{}\t{:.9}\t{:.9}\t{:.9}\t{:.9}",
-                identity.provider,
-                identity.version,
-                identity.revision,
-                observed.signal.id(),
-                observed.signal.unit(),
-                trace.before_seconds,
-                trace.after_seconds,
-                observed.before,
-                observed.after
-            );
-        }
+        print!(
+            "{}",
+            observations_body(biogears, binary, root, request, selection)?
+        );
         return Ok(());
     }
     if let [

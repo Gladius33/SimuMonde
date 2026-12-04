@@ -5,14 +5,15 @@ use crate::{
     ProviderCapabilities, SimulationError,
     comparison::{ComparisonError, ConditionedComparison},
     scenario::{
-        ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario,
-        ScenarioError,
+        ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES,
+        ObservationScenario, Scenario, ScenarioError,
     },
     validate,
 };
 
 pub enum ScenarioDocument<'a> {
     Basic(Scenario<'a>),
+    Observations(ObservationScenario<'a>),
     StartingCondition(ConditionScenario),
     ConditionedProgram(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
@@ -48,6 +49,9 @@ impl<'a> ScenarioDocument<'a> {
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
             b"simumonde-synthetic-scenario-v1" => Scenario::parse(bytes).map(Self::Basic),
+            b"simumonde-synthetic-observations-v1" => {
+                ObservationScenario::parse(bytes).map(Self::Observations)
+            }
             b"simumonde-synthetic-condition-scenario-v1" => {
                 ConditionScenario::parse(bytes).map(Self::StartingCondition)
             }
@@ -67,6 +71,12 @@ impl<'a> ScenarioDocument<'a> {
             Self::Basic(s) => {
                 validate(s.request(), caps).map_err(RequestError::Unsupported)?;
                 "basic"
+            }
+            Self::Observations(s) => {
+                s.selection()
+                    .validate(s.request(), caps)
+                    .map_err(RequestError::Unsupported)?;
+                "observations"
             }
             Self::StartingCondition(s) => {
                 s.request()

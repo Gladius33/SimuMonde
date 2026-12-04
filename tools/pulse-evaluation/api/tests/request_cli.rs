@@ -87,3 +87,26 @@ fn invalid_os_argument_is_rejected_without_echoing_its_bytes() {
         .unwrap();
     error(output, "bad-invocation");
 }
+
+#[test]
+fn explicit_observation_request_declares_selected_ids_and_units_without_native_execution() {
+    let source = b"simumonde-synthetic-observations-v1\nprofile\tmale\t35\t1.78\t75\nrequest\texercise\t0.15\t10000\nobserve\ttidal-volume\nobserve\tmean-arterial-pressure\n";
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let reply = request(&["check", provider], source);
+        assert!(reply.status.success() && reply.stderr.is_empty());
+        assert_eq!(
+            reply.stdout,
+            format!("simumonde-request-check-v1\t{provider}\tobservations\tcontract-only\tnot-executed\nselected\ttidal-volume\tmL\nselected\tmean-arterial-pressure\tmmHg\n").as_bytes(),
+        );
+    }
+    let unknown = std::str::from_utf8(source)
+        .unwrap()
+        .replace("tidal-volume", "oxygen-saturation");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "not-a-provider", "."],
+            unknown.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

@@ -504,3 +504,19 @@ On GNU/Linux, `python3 verify-http-readiness.py PULSE_PROBE PULSE_DATA
 BIOGEARS_PROBE RUST_PROBE` checks both identity receipts against the local
 CLI and verifies that no simulation starts when the other installation is
 unavailable.
+
+`simumonde-synthetic-observations-v1` accepts the same `profile` and
+`request` records as the simple scenario, followed by one or more
+`observe<TAB>SIGNAL_ID` rows. The caller chooses order and only declared,
+nonduplicated signals are accepted. Use `observe-scenario BINARY ROOT FILE`,
+`request-stdin`, or authenticated `/check` and `/run` in the local HTTP API.
+The check receipt lists the ordered signal IDs and units without running an
+engine. Results carry native provider version and revision, clock bounds,
+measurement units and values. The shared two-provider route returns each
+result in its own frame; it neither infers missing measurements nor combines
+the values.
+
+With the same native Linux build configuration used above, run
+`python3 verify-http-observations.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` to check the selected signal order, units and clocks and the
+byte-identical observations through file and loopback request interfaces.

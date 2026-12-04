@@ -77,6 +77,8 @@ pub mod authored_adjustment;
 pub mod authored_adjustment_fixture;
 /// Select a synthetic trigger on the latest committed observation only.
 pub mod authored_trigger_select;
+/// Audit that a triggered adjustment edits exactly the selected drive.
+pub mod authored_adjustment_audit;
 /// Exact versioned envelope for authored program checkpoints.
 pub mod authored_checkpoint;
 /// Causal observation view of a bounded authored synthetic program.

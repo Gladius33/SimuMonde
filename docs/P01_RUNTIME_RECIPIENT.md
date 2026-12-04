@@ -313,3 +313,42 @@ deux reprises exactes passent. La destination doit être neuve. Elle
 renvoie un reçu JSON avec la révision, la cible et les trois
 empreintes (kit, paquet, exécutable). Ce reçu n’est ni une signature
 ni une validation clinique.
+
+### Rapprocher les preuves des trois plateformes (sans publier)
+
+À partir de rapports **déjà vérifiés à la source**, le producteur peut
+extraire les reçus natifs, un par cible :
+
+```sh
+python3 scripts/validate-p01-platform-evidence.py rapport-linux.json \
+  --expect-revision <revision-complete> --expect-target x86_64-unknown-linux-gnu > linux.json
+```
+
+Même commande pour `x86_64-pc-windows-msvc` et `aarch64-apple-darwin`.
+Les trois rapports doivent provenir de la **même révision exacte** ; ne pas
+mélanger une pré-fusion, un test partiel ou des valeurs déduites. Le contrôle
+local vérifie la cohérence interne des rapports, pas l’identité de leur
+auteur ni leur provenance dans GitHub Actions.
+
+```sh
+python3 scripts/assemble-p01-candidate-evidence.py linux.json windows.json macos.json \
+  --expect-revision <revision-complete> > p01-preuves.json
+```
+
+Le fichier indique les empreintes des trois kits, archives natives et
+exécutables sans autoriser de diffusion. Pour employer cette matrice à la
+réception, se procurer aussi le script de confiance
+`assemble-p01-candidate-evidence.py` et l’empreinte de la matrice par un
+canal séparé :
+
+```sh
+python3 receive-p01-runtime.py <kit.zip> \
+  --candidate-evidence p01-preuves.json --expect-evidence-sha256 <empreinte-de-la-matrice> \
+  --expect-revision <revision-complete> --install-dir p01-local
+```
+
+Le destinataire sélectionne la preuve de sa cible. Une entrée absente,
+une révision ou empreinte incompatible ou un échec du scénario hors ligne
+bloque l’installation finale. Conserver l’autorisation humaine et les
+droits de remise séparément. La procédure ne produit aucune validation
+clinique ni décision sur la V1.

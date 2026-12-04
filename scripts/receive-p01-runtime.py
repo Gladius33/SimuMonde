@@ -9,9 +9,14 @@ A successful receipt is not a signature, publication or clinical qualification.
 """
 
 import argparse
+import hashlib
+import hmac
 import importlib.util
 import json
+import os
 from pathlib import Path
+import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -22,13 +27,37 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def load_unpacker():
-    spec = importlib.util.spec_from_file_location(
-        "_p01_recipient_kit", Path(__file__).with_name("unpack-p01-recipient-kit.py")
-    )
+def sibling_tool(label, name):
+    spec = importlib.util.spec_from_file_location(label, Path(__file__).with_name(name))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def load_unpacker():
+    return sibling_tool("_p01_recipient_kit", "unpack-p01-recipient-kit.py")
+
+
+def select_native_evidence(path, digest, revision):
+    require(re.fullmatch(r"[0-9a-f]{64}", digest), "expected an evidence SHA-256 in lowercase hex")
+    limit = 64 * 1024
+    require(stat.S_ISREG(path.lstat().st_mode), "candidate evidence must be a regular file")
+    flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    flags |= getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(path, flags), "rb") as f:
+        observed = os.fstat(f.fileno())
+        require(stat.S_ISREG(observed.st_mode) and 0 < observed.st_size <= limit,
+                "candidate evidence size is outside bounds")
+        raw = f.read(limit + 1)
+    require(len(raw) == observed.st_size, "candidate evidence size changed while reading")
+    require(hmac.compare_digest(hashlib.sha256(raw).hexdigest(), digest), "candidate evidence SHA-256 mismatch")
+    tool = sibling_tool("_p01_candidate_evidence", "assemble-p01-candidate-evidence.py")
+    matrix = tool.validate_matrix(raw, revision)
+    native = load_unpacker().native_target()
+    for entry in matrix["targets"]:
+        if entry["target"] == native:
+            return entry
+    raise ValueError(f"no candidate evidence for the native target {native}")
 
 
 def ensure_absent(path):
@@ -39,7 +68,7 @@ def ensure_absent(path):
     raise FileExistsError("output must be a new directory")
 
 
-def receive(archive, directory, digest, revision):
+def receive(archive, directory, digest, revision, expected=None):
     # Keep path lookup, execution and output in order. Never execute embedded
     # bytes until the complete outer archive and all member digests pass.
     directory = directory.absolute()
@@ -47,6 +76,9 @@ def receive(archive, directory, digest, revision):
     kit = load_unpacker()
     manifest, files = kit.verify_kit(archive, digest, revision)
     runtime_digest = manifest["runtime_sha256"]
+    if expected is not None:
+        require(manifest["target"] == expected["target"] and runtime_digest == expected["runtime_sha256"],
+                "native kit disagrees with pinned candidate evidence")
     trust = ("--expect-sha256", runtime_digest, "--expect-revision", revision)
 
     with tempfile.TemporaryDirectory(prefix="simumonde-p01-receive-") as root:
@@ -79,6 +111,9 @@ def receive(archive, directory, digest, revision):
         staged = run("install", runtime, "--install-dir", trial, *trust)
         require(staged.get("installed") is True and staged.get("executed") is False,
                 "disposable installation did not complete as expected")
+        if expected is not None:
+            require(staged.get("executable_sha256") == expected["binary_sha256"],
+                    "staged executable disagrees with pinned candidate evidence")
         proof = run("smoke", "--install-dir", trial, *trust)
         require(
             proof.get("executed") is True
@@ -112,11 +147,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--install-dir", type=Path, required=True)
-    parser.add_argument("--expect-sha256", required=True)
+    trust = parser.add_mutually_exclusive_group(required=True)
+    trust.add_argument("--expect-sha256", help="trusted digest of the specific native ZIP")
+    trust.add_argument("--candidate-evidence", type=Path, help="Local matrix of exact same-revision receipts")
+    parser.add_argument("--expect-evidence-sha256", help="detached digest of the matrix from a trusted source")
     parser.add_argument("--expect-revision", required=True)
     args = parser.parse_args()
+    if bool(args.candidate_evidence) != bool(args.expect_evidence_sha256):
+        parser.error("--candidate-evidence and --expect-evidence-sha256 must be used together")
     try:
-        result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision)
+        if args.candidate_evidence:
+            expected = select_native_evidence(args.candidate_evidence, args.expect_evidence_sha256,
+                                              args.expect_revision)
+            result = receive(args.archive, args.install_dir, expected["kit_sha256"], args.expect_revision, expected)
+            result["candidate_evidence_sha256"] = args.expect_evidence_sha256
+        else:
+            result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 recipient acceptance failed: {error}\n")
     print(json.dumps(result, sort_keys=True))

@@ -44,6 +44,12 @@ impl ChestWallReciprocalPair {
         self.air.elapsed_ms()
     }
 
+    pub(crate) const fn checkpoint_parts(
+        &self,
+    ) -> (&ChestWallMechanics, &ClosedCompliantPair, f64) {
+        (&self.air, &self.liquid, self.reference_a_ml)
+    }
+
     pub fn advance(
         &mut self,
         step: StepMs,

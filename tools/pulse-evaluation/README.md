@@ -601,6 +601,11 @@ record followed by up to 16 TSV rows of `step<TAB>END_MS<TAB>LEVEL`.
 Endpoints use absolute relative milliseconds, strictly advancing by
 100–10000 ms per row and no more than 60000 ms in total. The normalized
 level applies to the declared synthetic exercise control before that step.
+Run the same verifier with `--case floating-grid` to cover a second
+fictional profile and the 1100, 3900 and 12100 ms endpoints. The native
+probe checks alignment to the loaded engine's fixed tick and advances by
+the counted ticks rather than passing floating durations to the engine.
+
 A matching native Pulse probe owns one initialized simulation for the
 whole plan; it never restarts between rows. The adapter checks each native
 clock and only emits results for a complete acknowledged plan. Each result

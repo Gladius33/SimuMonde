@@ -235,7 +235,11 @@ int warm_session(PhysiologyEngine& engine) {
     const auto steps = std::lround(seconds/engine_step);
     if (steps < 1 || std::fabs(seconds-steps*engine_step) > 1e-8) return 2;
     const auto started = simumonde_phases::Clock::now();
-    if (!apply(engine,"exercise",level) || !engine.AdvanceModelTime(seconds,TimeUnit::s)) return 5;
+    // The duration overload truncates a floating quotient in fixed-step mode.
+    // Once the aligned tick count is verified, advance by exactly that count.
+    if (!apply(engine,"exercise",level)) return 5;
+    for (long tick = 0; tick < steps; ++tick)
+      if (!engine.AdvanceModelTime()) return 5;
     const auto finished = simumonde_phases::Clock::now();
     const auto sample = observe(engine);
     if (std::fabs((sample[0]-baseline[0])-end/1000.0) > 1e-8) return 6;

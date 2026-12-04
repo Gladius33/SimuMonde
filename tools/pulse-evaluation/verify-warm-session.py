@@ -11,8 +11,12 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 serve = runpy.run_path(str(Path(__file__).with_name("verify-http-readiness.py")))["serve"]
-PROFILE = ("male", "35", "1.78", "75")
-STEPS = (("1000", "0"), ("2000", "0.15"), ("10000", "0"))
+CASES = {
+    "reference": (("male", "35", "1.78", "75"),
+                  (("1000", "0"), ("2000", "0.15"), ("10000", "0"))),
+    "floating-grid": (("female", "42", "1.66", "64"),
+                      (("1100", "0"), ("3900", "0.1"), ("12100", "0.05"))),
+}
 
 
 def need(ok, problem):
@@ -28,14 +32,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pulse_probe", "pulse_data_root", "biogears_probe", "rust_probe"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--case", choices=CASES, default="reference")
     args = parser.parse_args()
-    pulse, data, bio, rust = [str(x.resolve(strict=True)) for x in vars(args).values()]
-    events = "".join(f"step\t{end}\t{level}\n" for end, level in STEPS)
-    payload = ("simumonde-synthetic-warm-plan-v1\n" + "\t".join(("profile", *PROFILE)) + "\n" +
+    pulse, data, bio, rust = (
+        str(path.resolve(strict=True))
+        for path in (args.pulse_probe, args.pulse_data_root, args.biogears_probe, args.rust_probe)
+    )
+    profile, steps = CASES[args.case]
+    events = "".join(f"step\t{end}\t{level}\n" for end, level in steps)
+    payload = ("simumonde-synthetic-warm-plan-v1\n" + "\t".join(("profile", *profile)) + "\n" +
                events).encode("ascii")
-    direct_warm = [pulse, "--warm-session", data, *PROFILE, "none", "0", "0.1"]
-    direct_program = [pulse, data, *PROFILE, "exercise", "0", "program", "0:0", "1000:0.15",
-                      "2000:0", "--", *(end for end, _ in STEPS)]
+    direct_warm = [pulse, "--warm-session", data, *profile, "none", "0", "0.1"]
+    starts = ("0", *(end for end, _ in steps[:-1]))
+    changes = [f"{start}:{level}" for start, (_, level) in zip(starts, steps)]
+    direct_program = [pulse, data, *profile, "exercise", "0", "program", *changes,
+                      "--", *(end for end, _ in steps)]
     with TemporaryDirectory() as work:
         with serve(rust, pulse, data, bio, work, 3, timeout=145) as request:
             need(request("pulse-4.4.0/check", payload) ==
@@ -58,7 +69,7 @@ def main():
         b = [line.split("\t") for line in result.decode("ascii").splitlines()]
         c = [line.split("\t") for line in reference.decode("ascii").splitlines()]
         need(a[0][:3] == ["simumonde-native-warm-session-v1", "4.4.0", "5e29e5b"]
-             and a[-1] == ["complete", "3", "10000"] and len(a) == 5, "invalid native warm transcript")
+             and a[-1] == ["complete", str(len(steps)), steps[-1][0]] and len(a) == 5, "invalid native warm transcript")
         need(b[0][:4] == ["simumonde-warm-session-result-v1", "pulse-4.4.0", "4.4.0", "5e29e5b"]
              and b[0][5:] == ["3", "session-ends-after-plan"] and len(b) == 4, "invalid API transcript")
         need(c[0] == ["pulse-program-v1", "4.4.0", "5e29e5b", "4"] and len(c) == 5,
@@ -66,7 +77,7 @@ def main():
         need(bits(a[0][3:4]) == bits(b[0][4:5]) == bits(c[1][1:2]), "initial clocks differ")
         advances = []
         matches = 0
-        for expected, direct, wrapped, independent in zip(STEPS, a[1:-1], b[1:], c[2:]):
+        for expected, direct, wrapped, independent in zip(steps, a[1:-1], b[1:], c[2:]):
             end, level = expected
             need(direct[:2] == wrapped[:2] == ["step", end] and independent[0] == end,
                  "output step mismatch")
@@ -77,10 +88,11 @@ def main():
             matches += bits(direct[3:6]) == bits(independent[1:4])
             need(int(wrapped[6]) > 0, "missing applied and advance wall-time measurement")
             advances.append(int(wrapped[6]))
-    print(json.dumps({"scope": "simumonde-warm-native-plan-local-http-v1",
-                      "one_native_session": True, "matching_warm_output_rows": 3,
+        need(matches == len(steps), "independent fixed-tick observations differ")
+    print(json.dumps({"fixture": args.case, "scope": "simumonde-warm-native-plan-local-http-v1",
+                      "one_native_session": True, "matching_warm_output_rows": len(steps),
                       "matching_independent_scheduled_rows": matches,
-                      "elapsed_simulation_ms": int(STEPS[-1][0]), "advance_microseconds": advances,
+                      "elapsed_simulation_ms": int(steps[-1][0]), "advance_microseconds": advances,
                       "init_excluded_from_advance_times": True, "retained_between_http_requests": False,
                       "clinical_validation": False}, sort_keys=True))
 

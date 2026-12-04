@@ -211,3 +211,15 @@ l’état attendu à la coupure, puis affiche seulement la suite. Ces
 deux traces, en retirant l’en-tête du suffixe, reconstituent celle de
 `reciprocal-wall-run`. Le checkpoint n’est ni signé ni modifié
 par la lecture ; la commande de sauvegarde ne l’écrase jamais.
+
+`simumonde-medical reciprocal-wall-benchmark reference.tsv < program.tsv`
+compare le résultat du même programme à une référence numérique fournie.
+Le fichier commence par `p01-reciprocal-benchmark-v1`, puis une ligne
+`tolerances` suivie des tolérances absolues d’air (L), de stock A (mL)
+et de pression tenue A (Pa). Les colonnes suivantes sont `end_ms`,
+`air_region_0_l`, `air_region_1_l`, `liquid_a_ml`, `held_a_pa`. Les
+colonnes sont séparées par une tabulation. Les frontières doivent
+coïncider exactement : pas d’interpolation ni de ligne ignorée. La
+sortie donne les écarts maximaux et la première frontière en échec.
+Un échec de tolérance rend un statut non nul. Cette comparaison mesure
+un écart de simulation, pas une validation médicale de la référence.

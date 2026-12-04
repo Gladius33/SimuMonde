@@ -242,3 +242,33 @@ fn the_independent_route_checks_both_contracts_before_attempting_native_runs() {
         )
     );
 }
+
+#[test]
+fn leased_api_requires_a_declared_provider_and_a_live_cursor() {
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "2",
+        "unused-pulse",
+        ".",
+        "unused-bio",
+        ".",
+    ]);
+    let step = b"simumonde-synthetic-warm-step-v1\ncursor\t1\t0\nstep\t1000\t0.15\n";
+    for (provider, status, code) in [
+        ("pulse-4.4.0", 409, "warm-session-absent"),
+        ("biogears-8.2.0", 422, "unsupported-request"),
+    ] {
+        let head = format!(
+            "POST /v1/synthetic/{provider}/warm/step HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {}\r\n\r\n",
+            step.len()
+        );
+        assert_eq!(
+            visit(address, &head, step),
+            (
+                status,
+                format!("simumonde-request-error-v1\t{code}\n").into_bytes()
+            )
+        );
+    }
+}

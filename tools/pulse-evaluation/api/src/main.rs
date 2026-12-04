@@ -6,7 +6,7 @@ use simumonde_pulse_api_probe::{
         compare_starting_condition, run_condition_independently,
     },
     program::{ControlChange, ControlProgram},
-    scenario::{ConditionScenario, MAX_SCENARIO_BYTES, Scenario},
+    scenario::{ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario},
     series::SampleGrid,
     signals::{Signal, SignalSelection},
     witness::{MAX_WITNESS_BYTES, ProgramWitness},
@@ -386,6 +386,37 @@ fn run_condition_baseline(
     Ok(())
 }
 
+fn run_conditioned(
+    biogears: bool,
+    binary: &str,
+    root: &str,
+    request: ConditionedProgram<'_>,
+) -> Result<(), String> {
+    let provider = configure(biogears, binary, root)?;
+    request
+        .validate(provider.capabilities())
+        .map_err(|e| format!("{e:?}"))?;
+    let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .sample_conditioned_program(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let clock = request.program.samples();
+    for (elapsed, observation) in [0].iter().chain(clock.offsets_ms()).zip(trace) {
+        println!(
+            "simumonde-conditioned-program-v1\t{}\t{}\t{}\t{}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
+            info.provider,
+            info.version,
+            info.revision,
+            request.initial_condition.kind.id(),
+            request.initial_condition.model_parameter,
+            observation.simulation_seconds,
+            observation.heart_rate_per_min,
+            observation.breaths_per_min
+        );
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(55).collect();
     if let [mode, provider @ ..] = a.as_slice()
@@ -459,6 +490,27 @@ fn main() -> Result<(), String> {
         let document = ConditionScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
         let request = document.request();
         let pulse = configure(false, pulse_bin, pulse_data)?;
+        if let [mode, path, provider] = a.as_slice()
+            && mode == "validate-conditioned-scenario"
+        {
+            let bytes = read_scenario(path)?;
+            let document = ConditionedScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+            let caps = match provider.as_str() {
+                "pulse-4.4.0" => Pulse440::declared_capabilities(),
+                "biogears-8.2.0" => BioGears820::declared_capabilities(),
+                _ => return Err("unavailable provider capability contract".into()),
+            };
+            document
+                .request()
+                .map_err(|e| format!("{e:?}"))?
+                .validate(caps)
+                .map_err(|e| format!("{e:?}"))?;
+            println!(
+                "simumonde-conditioned-scenario-check-v1\t{}\tcontract-only\tnative-installation-unchecked\tnot-executed",
+                caps.provider
+            );
+            return Ok(());
+        }
         let biogears = configure(true, bg_bin, bg_work)?;
         request
             .validate(pulse.capabilities())
@@ -501,33 +553,29 @@ fn main() -> Result<(), String> {
         let program =
             ControlProgram::new(profile(sex, age, height, weight)?, channel, &changes, grid)
                 .map_err(|e| format!("{e:?}"))?;
-        let provider = configure(biogears, binary, root)?;
-        let request = ConditionedProgram {
-            initial_condition,
-            program,
-        };
-        request
-            .validate(provider.capabilities())
-            .map_err(|e| format!("{e:?}"))?;
-        let info = provider.inspect_native().map_err(|e| format!("{e:?}"))?;
-        let trace = provider
-            .sample_conditioned_program(request)
-            .map_err(|e| format!("{e:?}"))?;
-        for (elapsed, observation) in [0].iter().chain(grid.offsets_ms()).zip(trace) {
-            println!(
-                "simumonde-conditioned-program-v1\t{}\t{}\t{}\t{condition}\t{}\t{elapsed}\t{:.9}\t{:.9}\t{:.9}",
-                info.provider,
-                info.version,
-                info.revision,
-                initial_condition.model_parameter,
-                observation.simulation_seconds,
-                observation.heart_rate_per_min,
-                observation.breaths_per_min
-            );
-        }
-        return Ok(());
+        return run_conditioned(
+            biogears,
+            binary,
+            root,
+            ConditionedProgram {
+                initial_condition,
+                program,
+            },
+        );
     }
 
+    if let [mode, binary, root, path] = a
+        && mode == "run-conditioned-scenario"
+    {
+        let bytes = read_scenario(path)?;
+        let document = ConditionedScenario::parse(&bytes).map_err(|e| format!("{e:?}"))?;
+        return run_conditioned(
+            biogears,
+            binary,
+            root,
+            document.request().map_err(|e| format!("{e:?}"))?,
+        );
+    }
     if let [mode, binary, root, path] = a
         && mode == "compare-condition-scenario"
     {

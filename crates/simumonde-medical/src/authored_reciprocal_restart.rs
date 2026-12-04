@@ -4,6 +4,7 @@ use crate::{
         AUTHORED_RECIPROCAL_CHECKPOINT_MAX_LEN, AuthoredReciprocalCheckpoint,
         AuthoredReciprocalCheckpointError,
     },
+    authored_reciprocal_prefix::{ReciprocalPrefixError, validate_reciprocal_continuation_prefix},
     authored_reciprocal_program::{AuthoredReciprocalProgram, AuthoredReciprocalProgramError},
     authored_reciprocal_runner::{
         AuthoredReciprocalFrame, AuthoredReciprocalRunError, run_authored_reciprocal_chunk,
@@ -19,6 +20,7 @@ pub enum AuthoredReciprocalRestartError {
     Split,
     SourceMismatch,
     StateMismatch,
+    Prefix(ReciprocalPrefixError),
     Program(AuthoredReciprocalProgramError),
     Run(AuthoredReciprocalRunError),
     Envelope(AuthoredReciprocalCheckpointError),
@@ -81,6 +83,32 @@ pub fn resume_authored_reciprocal(
     run_authored_reciprocal_chunk(&mut loaded, &program, completed..count).map_err(Error::Run)
 }
 
+/// Evaluate only the alternate future, once the executed prefix and actual
+/// saved state have been independently verified. Never rewrite the file.
+pub fn branch_authored_reciprocal(
+    mut initial: ChestWallReciprocalPair,
+    alternate: &[u8],
+    path: &Path,
+) -> Result<Vec<AuthoredReciprocalFrame>, AuthoredReciprocalRestartError> {
+    if initial.elapsed_ms() != 0 {
+        return Err(Error::InitialFrontier);
+    }
+    let raw =
+        read_bounded_regular(path, AUTHORED_RECIPROCAL_CHECKPOINT_MAX_LEN).map_err(Error::File)?;
+    let record = AuthoredReciprocalCheckpoint::decode(&raw).map_err(Error::Envelope)?;
+    let completed = record.completed();
+    let alternate = validate_reciprocal_continuation_prefix(record.source(), alternate, completed)
+        .map_err(Error::Prefix)?;
+    let original = AuthoredReciprocalProgram::parse(record.source()).map_err(Error::Program)?;
+    run_authored_reciprocal_chunk(&mut initial, &original, 0..completed).map_err(Error::Run)?;
+    let mut loaded = record.model();
+    if initial.encode_checkpoint() != loaded.encode_checkpoint() {
+        return Err(Error::StateMismatch);
+    }
+    run_authored_reciprocal_chunk(&mut loaded, &alternate, completed..alternate.steps().len())
+        .map_err(Error::Run)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -125,5 +153,41 @@ mod tests {
         ));
         assert_eq!(fs::read(&file).unwrap(), original);
         assert!(resume_authored_reciprocal(model(101.0), INPUT, &file).is_ok());
+    }
+    #[test]
+    fn branching_preserves_the_original_resume_and_only_uses_the_future() {
+        let scratch = Scratch(std::env::temp_dir().join(format!(
+            "simumonde-reciprocal-branch-lib-{}",
+            std::process::id()
+        )));
+        fs::create_dir(&scratch.0).unwrap();
+        let file = scratch.0.join("original.bin");
+        let initial = model(100.0);
+        let prefix = save_authored_reciprocal(initial, INPUT, 1, &file).unwrap();
+        let content = fs::read(&file).unwrap();
+        let alternate = std::str::from_utf8(INPUT)
+            .unwrap()
+            .replace("250\t1\t0\t0\t2", "500\t0\t0\t0\t3");
+        let mut observed = prefix;
+        observed.extend(branch_authored_reciprocal(initial, alternate.as_bytes(), &file).unwrap());
+        let p = AuthoredReciprocalProgram::parse(alternate.as_bytes()).unwrap();
+        let mut from_zero = initial;
+        let baseline =
+            crate::authored_reciprocal_runner::run_authored_reciprocal(&mut from_zero, &p).unwrap();
+        assert_eq!(observed, baseline);
+        assert!(matches!(
+            resume_authored_reciprocal(initial, alternate.as_bytes(), &file),
+            Err(Error::SourceMismatch)
+        ));
+        assert!(matches!(
+            branch_authored_reciprocal(model(101.0), alternate.as_bytes(), &file),
+            Err(Error::StateMismatch)
+        ));
+        let bad = alternate.replace("500\t0\t0\t0\t3", "500\t0\t0\t1000\t0");
+        assert!(matches!(
+            branch_authored_reciprocal(initial, bad.as_bytes(), &file),
+            Err(Error::Run(_))
+        ));
+        assert_eq!(fs::read(&file).unwrap(), content);
     }
 }

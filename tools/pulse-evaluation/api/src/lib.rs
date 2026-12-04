@@ -1,4 +1,5 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
+pub mod conditions;
 pub mod program;
 pub mod scenario;
 pub mod series;
@@ -87,6 +88,8 @@ pub enum SimulationError {
     UnsupportedNativeInspection,
     InvalidSignalSelection,
     UnsupportedSignal,
+    UnsupportedInitialCondition,
+    BadConditionParameter,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -174,6 +177,7 @@ pub struct ProviderCapabilities {
     pub exact_clock_series: bool,
     pub scheduled_channels: &'static [&'static str],
     pub selectable_signals: &'static [signals::Signal],
+    pub initial_conditions: &'static [conditions::ConditionCapability],
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -439,6 +443,11 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     exact_clock_series: true,
     scheduled_channels: &["exercise"],
     selectable_signals: signals::SHARED_SIGNALS,
+    initial_conditions: &[conditions::ConditionCapability {
+        kind: conditions::ConditionKind::ChronicAnemia,
+        minimum: 0.01,
+        maximum: 0.2,
+    }],
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -617,6 +626,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     exact_clock_series: false,
     scheduled_channels: &[],
     selectable_signals: signals::SHARED_SIGNALS,
+    initial_conditions: &[],
 };
 
 pub struct BioGears820 {
@@ -1117,6 +1127,7 @@ mod tests {
             exact_clock_series: false,
             scheduled_channels: &[],
             selectable_signals: signals::SHARED_SIGNALS,
+            initial_conditions: &[],
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

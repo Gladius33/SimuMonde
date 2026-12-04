@@ -52,3 +52,8 @@ et une paire de référence. Elle vérifie les routes fermées et les
 files, leur continuation identique octet pour octet, un reçu rejoué
 sans écriture et une copie de secours qui avance indépendamment.
 Aucune archive historique privée n'est dans le kit.
+
+Le même binaire accepte aussi `--known-layout v0.4.126-east` lorsque
+la source gelée contient son unique marqueur de géométrie. Ce
+marqueur ne transfère aucun compte : seules les coordonnées,
+la capacité et la file de ce rectangle sont reprises.

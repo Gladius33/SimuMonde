@@ -48,3 +48,15 @@ La copie peut reprendre seule et rejoue les anciens reçus encore
 retenus sans refaire de pas. La source ne change pas. Cela ne
 transforme pas un fichier intermédiaire en état publié et ne
 déduit aucune garantie contre une coupure d'alimentation.
+
+## Variante géographique Est
+
+La variante de référence avec extension Est est déclarée par
+`--known-layout v0.4.126-east`. Elle exige son marqueur historique
+unique et utilise uniquement le rectangle supplémentaire et sa
+file. Les valeurs de comptes, les stocks, les échanges et les
+autres règles liées au lieu ne sont ni extraits ni publiés.
+Un v3 sans ce marqueur ne peut pas être traité comme Est ; un v3
+Est n'est pas accepté comme Base. Les mods et les suspensions ne
+sont pas transposés. Le binaire rouvre l'état publié seulement
+s'il correspond exactement à l'une de ces deux géométries natives.

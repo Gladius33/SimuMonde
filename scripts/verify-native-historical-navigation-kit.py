@@ -91,10 +91,10 @@ def verify(native_bin, native_sha256, target, root):
     journal.write_bytes(wire(entry) + b"\n")
     scripts = extracted / "scripts"
     native, paired, backup = [work / label for label in ("native.bin", "paired.bin", "backup.bin")]
-    options = ["--known-layout", "v0.4.126-base", "--native-bin", binary, "--native-sha256", native_sha256]
-    def handoff(source, destination, *trust):
+    options = ["--native-bin", binary, "--native-sha256", native_sha256]
+    def handoff(source, destination, *trust, layout="v0.4.126-base"):
         return [sys.executable, scripts / "migrate-pinned-legacy-navigation.py", source,
-                "--publish", destination, *options, *trust]
+                "--publish", destination, "--known-layout", layout, *options, *trust]
 
     bare_command = handoff(bare, native, "--source-sha256", digest(recovered))
     status = process(bare_command)
@@ -144,9 +144,25 @@ def verify(native_bin, native_sha256, target, root):
     process(handoff(base, invalid, "--legacy-journal", journal, "--capture-pins", pins),
             success=False, tool_path=node_path)
     require(not invalid.exists(), "stale frozen journal evidence published a checkpoint")
+    east_source, east_native, refused_east = (work / name for name in ("east.json", "east.bin", "east-as-base.bin"))
+    east = historical | {"extraMarketAccounts": [{"id": "market-east", "cash": 100}],
+                         "capacityOverrides": [["market", 0], ["market-east", 1]],
+                         "admissionWaiting": [["market-east", [[2, 28800]]]]}
+    east_payload = wire(east)
+    east_source.write_bytes(east_payload)
+    east_pin = ("--source-sha256", digest(east_payload))
+    process(handoff(east_source, refused_east, *east_pin), success=False)
+    require(not refused_east.exists(), "east checkpoint published with a mismatched declared geometry")
+    east_status = process(handoff(east_source, east_native, *east_pin, layout="v0.4.126-east"))
+    require(b"scope\tlegacy-east-navigation-cut\n" in east_status
+            and b"limit\tmarket\t0\nlimit\tmarket-east\t1\nwait\tmarket-east\t2\t28800\t28800\n" in east_status
+            and east_status == process([binary, "status", east_native])
+            and east_source.read_bytes() == east_payload,
+            "extracted kit did not reopen the independently declared east geometry")
     return first | {"schema": "simumonde-historical-navigation-kit-proof-v1",
                     "bare_path_empty": True, "pair_node_only_path": True, "binaries_match": True,
-                    "exact_pair_continuation": True, "receipt_and_backup_verified": True}
+                    "exact_pair_continuation": True, "receipt_and_backup_verified": True,
+                    "verified_east_geometry": True}
 
 
 def main():

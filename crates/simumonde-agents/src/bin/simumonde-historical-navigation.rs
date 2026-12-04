@@ -263,7 +263,7 @@ fn describe(
     let state = session.status().map_err(fail)?;
     let cut = session.navigation_cut().map_err(fail)?;
     let (n, seed) = session.historical_identity();
-    let place_names: Vec<_> = HistoricalLayout::Base
+    let place_names: Vec<_> = layout
         .places()
         .iter()
         .filter(|p| p.default_capacity.is_some())

@@ -149,6 +149,44 @@ jobs:
               verify = (*tool, "verify", "--expect-revision", rev, first / name)
               print(out(*verify, "--cargo", cargo, "--rustc", rustc))
           PYTHON
+      - name: Verify reproducible medical runtime and independent equation oracles
+        env:
+          RUSTUP_TOOLCHAIN: '1.100.1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          py=
+          for candidate in python3 python; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+              py=$candidate
+              break
+            fi
+          done
+          if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
+          cargo +1.100.1 build --locked --offline --release -p simumonde-medical
+          "$py" - <<'PYTHON'
+          import json, os, pathlib, subprocess, sys, tempfile
+          def out(*cmd): return subprocess.check_output(cmd, text=True, timeout=600).strip()
+          rev = out("git", "rev-parse", "HEAD")
+          cargo = out("rustup", "which", "cargo")
+          rustc = out("rustup", "which", "rustc")
+          tool = (sys.executable, "scripts/package-p01-runtime.py")
+          options = ("--expect-revision", rev, "--cargo", cargo, "--rustc", rustc)
+          binary = pathlib.Path("target", "release", "simumonde-medical.exe" if os.name == "nt" else "simumonde-medical")
+          print(out(sys.executable, "scripts/verify-p01-analytic.py", "--binary", binary))
+          with tempfile.TemporaryDirectory(prefix="p01-runtime-ci-") as temp:
+              first = pathlib.Path(temp, "first")
+              second = pathlib.Path(temp, "second")
+              export = (*tool, "export", *options, "--output-dir")
+              one = json.loads(out(*export, first))
+              two = json.loads(out(*export, second))
+              name = one["archive"]
+              assert name == two["archive"] and one["sha256"] == two["sha256"]
+              for file in (name, name + ".sha256"):
+                  assert (first / file).read_bytes() == (second / file).read_bytes()
+              print(out(*tool, "verify", *options, first / name))
+          PYTHON
       - name: Verify the separately maintained Linux bundles and dependency trees
         if: matrix.os == 'ubuntu-latest'
         run: |

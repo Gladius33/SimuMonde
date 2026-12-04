@@ -71,6 +71,8 @@ SOURCE_FILES = (
     "closed_shared_pressure.rs",
     "closed_shared_pressure_cycle.rs",
     "closed_shared_pressure_fixture.rs",
+    "directional_advective_tracer.rs",
+    "directional_advective_tracer_fixture.rs",
     "closed_loop_timeline.rs",
     "coupled_feedback.rs",
     "coupled_passive.rs",

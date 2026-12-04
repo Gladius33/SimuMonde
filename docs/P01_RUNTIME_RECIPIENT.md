@@ -255,3 +255,11 @@ sens du débit s’inverse, la quantité emportée est celle du nouveau
 compartiment donneur. Les stocks totaux de liquide et de traceur
 restent distincts et conservés. Le modèle ne combine pas une
 circulation de retour et l’advection transitoire dans un même pas.
+
+`simumonde-medical directional-inert-advection` sépare les volumes
+bruts de chaque sens quand le courant passif s’inverse au milieu
+d’un même pas. Le traceur est transporté selon la concentration de
+chaque donneur au début du pas ; il n’est pas remélangé en continu
+pendant ce pas. Un retrait dépassant le volume initial du donneur
+est refusé. Ce contrôle mécanique sépare le débit net de l’effet
+sur le traceur et ne modélise pas un organisme.

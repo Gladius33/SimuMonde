@@ -944,3 +944,50 @@ fn the_transient_connection_loads_the_new_donor_after_flow_reversal() {
         }
     }
 }
+
+#[test]
+fn the_directional_trace_does_not_hide_reversed_passive_flow_in_its_net() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("directional-inert-advection")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(rows[1], "model=directional-inert-advection");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let v = rows[6]
+        .split('\t')
+        .map(|s| s.parse::<f64>().unwrap())
+        .collect::<Vec<_>>();
+    let fwd = 2.0 / std::f64::consts::E - LN_2;
+    let rev = 1.0 - LN_2;
+    let liquid_a = 101.0 - 2.0 / std::f64::consts::E;
+    let expected = [
+        1000.0,
+        liquid_a,
+        200.0 - liquid_a,
+        fwd,
+        rev,
+        1.0,
+        99.0 - liquid_a,
+        fwd,
+        0.0,
+        99.0 - fwd,
+        fwd,
+    ];
+    assert_eq!(v.len(), expected.len());
+    assert!(v[3] > 0.0 && v[4] > 0.0 && v[6] < 0.0);
+    for (observed, expected) in v.iter().zip(expected) {
+        assert!(
+            (observed - expected).abs() <= 1e-12,
+            "{observed} vs {expected}"
+        );
+    }
+}

@@ -70,3 +70,6 @@ pub mod calculated_scenario;
 
 /// Timing for fixed-count isolated and assembled fictional workloads.
 pub mod passive_bench;
+
+/// Analytic reference and quantization budget for a fixed synthetic transfer.
+pub mod transfer_audit;

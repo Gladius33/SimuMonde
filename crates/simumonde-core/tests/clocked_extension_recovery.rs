@@ -225,3 +225,62 @@ fn clocked_backup_checked_never_copies_an_application_mismatch() {
     assert_eq!(std::fs::read(source).unwrap(), original);
     assert_eq!(std::fs::read(destination).unwrap(), original);
 }
+
+#[test]
+fn clocked_preview_returns_the_same_draft_without_a_write_or_receipt_reservation() {
+    let dir = Scratch::new();
+    let live = dir.0.join("live");
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &[ExtensionSection {
+            schema: SCHEMA,
+            payload: &[3],
+        }],
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let initial = std::fs::read(&live).unwrap();
+    let first = ClockedExtensionCommand {
+        key: "preview-one-interval-001",
+        expected_revision: 0,
+        phase_id: PHASE,
+        elapsed_ms: 150.0,
+        paused: false,
+    };
+    let preview = owner.preview(first).unwrap();
+    assert!(preview.would_publish);
+    assert_eq!(preview.get(SCHEMA), Some(&[4][..]));
+    assert_eq!(preview.clock.counters.debt_ms, 50.0);
+    assert_eq!(std::fs::read(&live).unwrap(), initial);
+    assert_eq!(owner.revision(), 0);
+    use simumonde_core::command_transaction::CommandOutcome;
+    assert_eq!(
+        owner.submit(first).unwrap(),
+        CommandOutcome::Applied(preview.receipt)
+    );
+    let second = ClockedExtensionCommand {
+        key: "preview-one-interval-002",
+        expected_revision: 1,
+        elapsed_ms: 100.0,
+        ..first
+    };
+    owner.submit(second).unwrap();
+    let current = std::fs::read(&live).unwrap();
+    let replay = owner.preview(first).unwrap();
+    assert!(!replay.would_publish);
+    assert_eq!(replay.receipt, preview.receipt);
+    assert_eq!(replay.state_revision, 2);
+    assert_eq!(replay.get(SCHEMA), Some(&[5][..]));
+    assert!(
+        owner
+            .preview(ClockedExtensionCommand {
+                elapsed_ms: 151.0,
+                ..first
+            })
+            .is_err()
+    );
+    assert_eq!(std::fs::read(&live).unwrap(), current);
+}

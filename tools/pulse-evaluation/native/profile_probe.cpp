@@ -14,11 +14,14 @@
 #include "cdm/utils/Logger.h"
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <stdexcept>
+#include <string_view>
+#include <vector>
 #include <string>
 
 double number(const char* raw, double low, double high) {
@@ -56,11 +59,71 @@ bool apply(PhysiologyEngine& engine, const std::string& action, double strength)
   return false;
 }
 
+unsigned offset_ms(const char* raw) {
+  const std::string_view t(raw);
+  unsigned value = 0;
+  const auto [end, error] = std::from_chars(t.data(), t.data()+t.size(), value);
+  if (error != std::errc{} || end != t.data()+t.size() || value == 0 || value > 10000)
+    throw std::invalid_argument("out of sample range");
+  return value;
+}
+
+int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
+           const std::string& action, double strength) {
+  const auto baseline = observe(engine);
+  const double dt = engine.GetTimeStep(TimeUnit::s);
+  if (!std::isfinite(dt) || dt < 0.001 || dt > 1.0) return 8;
+  std::vector<unsigned> target_steps;
+  target_steps.reserve(offsets.size());
+  for (auto offset : offsets) {
+    const double seconds = offset / 1000.0;
+    const auto count = static_cast<unsigned>(std::lround(seconds / dt));
+    if (count == 0 || count > 10000 || std::fabs(seconds - count*dt) > 1e-8)
+      return 8;
+    if (!target_steps.empty() && count <= target_steps.back()) return 8;
+    target_steps.push_back(count);
+  }
+  if (!apply(engine, action, strength)) return 5;
+  std::vector<std::array<double,3>> samples{baseline};
+  samples.reserve(offsets.size()+1);
+  unsigned completed = 0;
+  for (std::size_t i = 0; i < offsets.size(); ++i) {
+    while (completed < target_steps[i]) {
+      if (!engine.AdvanceModelTime()) return 5;
+      ++completed;
+    }
+    const auto current = observe(engine);
+    if (current[0] <= samples.back()[0] ||
+        std::fabs((current[0]-baseline[0]) - offsets[i]/1000.0) > 1e-8)
+      return 6;
+    samples.push_back(current);
+  }
+  // No rows are emitted until every observation and its actual clock have been checked.
+  std::cout << std::setprecision(17) << "pulse-series-v1\t" << PulseBuildInformation::Version()
+            << '\t' << PulseBuildInformation::Hash() << '\t' << samples.size() << '\n';
+  for (std::size_t i = 0; i < samples.size(); ++i) {
+    std::cout << (i == 0 ? 0 : offsets[i-1]);
+    for (auto v : samples[i]) std::cout << '\t' << v;
+    std::cout << '\n';
+  }
+  return 0;
+}
+
 int main(int argc, char** argv) {
   try {
-    if (argc != 9) {
-      std::cerr << "usage: profile_probe DATA_ROOT male|female AGE_YRS HEIGHT_M WEIGHT_KG ACTION STRENGTH SECONDS\n";
+    const bool samples = argc >= 9 && std::string_view(argv[8]) == "series";
+    if ((!samples && argc != 9) || (samples && (argc < 10 || argc > 41))) {
+      std::cerr << "usage: profile_probe DATA_ROOT male|female AGE_YRS HEIGHT_M WEIGHT_KG ACTION STRENGTH (SECONDS | series OFFSET_MS...)\n";
       return 2;
+    }
+    std::vector<unsigned> offsets;
+    if (samples) {
+      for (int i = 9; i < argc; ++i) {
+        const auto next = offset_ms(argv[i]);
+        if (!offsets.empty() && next <= offsets.back()) return 2;
+        offsets.push_back(next);
+      }
+      if (offsets.back() < 100) return 2;
     }
     const auto root = std::filesystem::canonical(argv[1]);
     if (!std::filesystem::is_directory(root)) return 2;
@@ -78,16 +141,13 @@ int main(int argc, char** argv) {
         (action != "none" && action != "exercise" && action != "acute-stress")) return 2;
     const auto age = number(argv[3], 18, 65), height = number(argv[4], 1, 2.5);
     const auto weight = number(argv[5], 30, 200), strength = number(argv[7], 0, 0.3);
-    const auto seconds = number(argv[8], 0.1, 10.0);
+    const auto seconds = samples ? 0.0 : number(argv[8], 0.1, 10.0);
     if (action == "none" && strength != 0) return 2;
     auto engine = CreatePulseEngine();
     if (!engine) return 3;
     // Materialize Pulse's lazy controller on the concrete instance before
     // any early return or exception reaches the base destructor.
     engine->GetLogger()->LogToConsole(false);
-    auto restarted = CreatePulseEngine();
-    if (!restarted) return 3;
-    restarted->GetLogger()->LogToConsole(false);
     SEPatientConfiguration config(engine->GetLogger());
     config.SetDataRoot(root.string());
     auto& p = config.GetPatient();
@@ -97,6 +157,10 @@ int main(int argc, char** argv) {
     p.GetHeight().SetValue(height, LengthUnit::m);
     p.GetWeight().SetValue(weight, MassUnit::kg);
     if (!engine->InitializeEngine(config)) return 3;
+    if (samples) return series(*engine, offsets, action, strength);
+    auto restarted = CreatePulseEngine();
+    if (!restarted) return 3;
+    restarted->GetLogger()->LogToConsole(false);
     const auto baseline = observe(*engine);
     std::string snapshot;
     if (!engine->SerializeToString(snapshot, eSerializationFormat::JSON) ||

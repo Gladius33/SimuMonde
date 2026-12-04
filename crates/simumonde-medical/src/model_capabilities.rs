@@ -16,7 +16,7 @@ pub const MODEL_CAPABILITY_SCHEMA: u32 = 1;
 const FEATURES: &str = concat!(
     "passive-respiration,arterial-reservoir,calculated-coupling,authored-boundary,",
     "causal-sampling,authored-adjustment,authored-single-trigger,",
-    "authored-single-trigger-restart,coupled-feedback"
+    "authored-single-trigger-restart,coupled-feedback,passive-three-store"
 );
 
 /// Stable ASCII key/value lines. A new interpretation of existing fields
@@ -93,10 +93,11 @@ mod tests {
             "authored-single-trigger",
             "authored-single-trigger-restart",
             "coupled-feedback",
+            "passive-three-store",
         ] {
             assert!(implemented.contains(feature));
         }
-        assert_eq!(implemented.len(), 9);
+        assert_eq!(implemented.len(), 10);
         for id in known["unavailable_outputs"]
             .split(',')
             .chain(known["unsupported_capabilities"].split(','))

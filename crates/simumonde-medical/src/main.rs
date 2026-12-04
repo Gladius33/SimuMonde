@@ -2,12 +2,57 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("passive-three-store") => {
+            use simumonde_medical::{passive_three_store::ThreeStore, units::StepMs};
+            let Some(duration) = args
+                .next()
+                .as_deref()
+                .and_then(std::ffi::OsStr::to_str)
+                .and_then(|value| {
+                    let parsed = value.parse::<u64>().ok()?;
+                    (parsed.to_string() == value).then_some(parsed)
+                })
+            else {
+                return usage_error();
+            };
+            let Some(step) = StepMs::from_millis(duration) else {
+                return usage_error();
+            };
+            let mut quantity = || {
+                args.next()
+                    .as_deref()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .and_then(|value| value.parse::<f64>().ok())
+            };
+            let (Some(rate), Some(left), Some(center), Some(right)) =
+                (quantity(), quantity(), quantity(), quantity())
+            else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            return match ThreeStore::new([left, center, right])
+                .and_then(|initial| initial.advance(rate, step))
+            {
+                Ok(final_state) => {
+                    let [left, center, right] = final_state.amounts();
+                    emit(&format!(
+                        "schema=1\nmodel=passive-three-store\nintended_use=fictional-simulation\nclinical_use=unsupported\nunits=arbitrary\nduration_ms={duration}\nleft={left}\ncenter={center}\nright={right}\n"
+                    ))
+                }
+                Err(error) => {
+                    eprintln!("invalid fictional three-store scenario: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
+        }
         Some("authored-run") => {
             if args.next().is_some() {
                 return usage_error();

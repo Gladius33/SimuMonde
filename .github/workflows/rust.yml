@@ -227,6 +227,15 @@ jobs:
               assert capabilities.get("clinical_use") == "unsupported"
               assert "authored-single-trigger-restart" in capabilities["features"].split(",")
               assert "oxygen-saturation" in capabilities["unavailable_outputs"].split(",")
+              assert "passive-three-store" in capabilities["features"].split(",")
+              transport_raw = without_tools(executable, "passive-three-store", "1000",
+                                            "0.6931471805599453", "48", "0", "0")
+              transport = dict(row.split("=", 1) for row in transport_raw.splitlines())
+              assert transport["model"] == "passive-three-store"
+              assert transport["units"] == "arbitrary"
+              assert transport["clinical_use"] == "unsupported"
+              for key, expected in (("left", 29), ("center", 14), ("right", 5)):
+                  assert abs(float(transport[key]) - expected) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -234,6 +243,7 @@ jobs:
                   "binary_sha256": installed_result["executable_sha256"],
                   "reports": check_reports,
                   "model_capabilities": capabilities,
+                  "passive_three_store": transport,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

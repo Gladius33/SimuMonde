@@ -62,3 +62,15 @@ First optional graphical experimentation environment, not part of medical core o
 ## Evidence and coverage
 
 See [P01_COVERAGE.tsv](P01_COVERAGE.tsv). Planned, implemented, functionally tested, numerically verified, scientifically compared, clinically validated, technically distributable, suitable for specified professional use and regulatory status are independent evidence fields. Each change records model version, exact source and tests, CI SHA, reference dataset, applicability and limits; unknown stays unknown. No fictional benchmark, validation or completeness claim. Documentation alone does not increment the functional iteration counter. No new license without owner approval.
+
+### Three equal stores (fictional tracer)
+
+`simumonde-medical passive-three-store 1000 0.6931471805599453 48 0 0`
+advances a conservative, linear, nonreacting tracer through three equal
+well-mixed stores. From left to right, the result is 29, 14, and 5
+arbitrary units (within floating-point rounding); the total remains 48.
+Supply a positive integer duration in milliseconds, an equal nonnegative
+exchange rate per second on both adjacent connections, and three
+nonnegative initial amounts. The outer stores are not directly connected.
+The model is not connected to the coupled physiology prototype and does
+not imply oxygen saturation, drug transport, or clinical use.

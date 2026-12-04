@@ -1068,7 +1068,37 @@ def joined_frame(document, base):
     return joined_town(document, continuation(document, base, regional=True, joined=True))
 
 
-def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=None):
+class LegacyCapturePinError(ValueError):
+    """Caller-supplied evidence does not bind this capture."""
+
+
+def require_observed_pins(pins_path, captured):
+    try:
+        helper = runpy.run_path(str(Path(__file__).resolve().with_name("legacy-journal-pins.py")))
+        raw, identity = regular_input(pins_path, "trusted journal pins", limit=helper["MAX_PIN_BYTES"])
+        if file_identity(pins_path.lstat()) == identity and helper["match_pins"](raw, captured):
+            return
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        pass
+    raise LegacyCapturePinError("required capture pins did not verify")
+
+
+def captured_native_source(source, journal, compaction, predecessor, *, capture_pins=None, base_pin=None):
+    if base_pin is not None and (
+            not digest(base_pin) or any(value is not None for value in (journal, compaction, predecessor, capture_pins))):
+        raise LegacyCapturePinError("required bare checkpoint pin is invalid for this source")
+    observed = {} if capture_pins is not None else None
+    data, records = historical_source(source, journal, compaction, predecessor, evidence=observed)
+    if capture_pins is not None:
+        require_observed_pins(capture_pins, observed)
+    if base_pin is not None and hashlib.sha256(data).hexdigest() != base_pin:
+        raise LegacyCapturePinError("required bare checkpoint pin did not verify")
+    # This is the verified in-memory buffer; callers must not reopen paths.
+    return data, records
+
+
+def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=None,
+                    *, capture_pins=None, base_pin=None):
     stage = "source"
     result = {
         "schema": "simumonde-legacy-compat-v1",
@@ -1084,7 +1114,12 @@ def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=N
     try:
         if journal is not None:
             stage = "journal_validation"
-        data, records = historical_source(source, journal, compaction, predecessor)
+        data, records = captured_native_source(source, journal, compaction, predecessor,
+                                               capture_pins=capture_pins, base_pin=base_pin)
+        if capture_pins is not None:
+            result["capture_pins_matched"] = True
+        if base_pin is not None:
+            result["base_pin_matched"] = True
         if records is not None:
             result["journal_records"] = records
         if compaction is not None:
@@ -1114,6 +1149,9 @@ def diagnose_joined(source, engine, journal=None, compaction=None, predecessor=N
             if result["reason"] in ("joined town import requires legacy-full",
                                     "simumonde-legacy-economy-import requires the economy feature"):
                 result["status"] = "unavailable"
+    except LegacyCapturePinError as error:
+        stage = "capture_pins"
+        result["reason"] = str(error)
     except LegacyReceiptError as error:
         stage = "receipt_handoff"
         result["reason"] = str(error)
@@ -1166,10 +1204,7 @@ def audit_legacy_journal(source, journal, compaction=None, predecessor=None, exp
                 raise LegacyJournalError("expected materialized checkpoint does not match replayed bytes")
         if pins_path is not None:
             stage = "expected_pins"
-            helper = runpy.run_path(str(Path(__file__).resolve().with_name("legacy-journal-pins.py")))
-            raw, identity = regular_input(pins_path, "trusted journal pins", limit=helper["MAX_PIN_BYTES"])
-            if file_identity(pins_path.lstat()) != identity or not helper["match_pins"](raw, pins):
-                raise LegacyJournalError("journal pins did not agree with the verified capture")
+            require_observed_pins(pins_path, pins)
         mode = "verified_frozen_pair"
         if compaction is not None:
             mode = "verified_published_successor" if predecessor is not None else "verified_predecessor_materialization"
@@ -1211,6 +1246,11 @@ def main():
                            help="require the exact privately retained journal fingerprint record")
     parser.add_argument("--expect-materialized", type=Path, metavar="COPIED_RESULT",
                         help="require its exact bytes to match replay in --audit-legacy-journal")
+    native_pins = parser.add_mutually_exclusive_group()
+    native_pins.add_argument("--require-capture-pins", type=Path, metavar="TRUSTED_PINS",
+                             help="require the validated frozen pair to match trusted pins before native checks")
+    native_pins.add_argument("--require-base-sha256", metavar="TRUSTED_SHA256",
+                             help="require a trusted digest of the complete bare checkpoint before native checks")
     parser.add_argument("--browser-slot-value", action="store_true",
                         help="declare that the selected file is the raw historical browser slot value")
     modes.add_argument("--seed-paired-production", type=Path, metavar="NEW",
@@ -1256,6 +1296,14 @@ def main():
     parser.add_argument("--close-slot", type=int, action="append", default=[], help="selected East work slot for a closed period")
     options = parser.parse_args()
     advance_options = (options.at, options.route, options.east, options.central)
+    if options.require_capture_pins is not None and (
+            not (options.check_regional_town or options.seed_regional_town) or options.legacy_journal is None):
+        parser.error("--require-capture-pins requires a joined Central diagnostic or seed and explicit journal")
+    if options.require_base_sha256 is not None and (
+            not digest(options.require_base_sha256) or not (options.check_regional_town or options.seed_regional_town)
+            or any(value is not None for value in (options.legacy_journal, options.legacy_compaction_intent,
+                                                    options.legacy_compaction_predecessor))):
+        parser.error("--require-base-sha256 needs a lowercase SHA-256 and a bare joined Central checkpoint")
     if options.audit_legacy_journal:
         if (options.engine is not None or options.legacy_journal is None or options.browser_slot_value
                 or options.known_layout is not None or options.fresh_local_counters
@@ -1338,7 +1386,9 @@ def main():
         engine = str(options.engine.resolve())
         if options.check_regional_town:
             return diagnose_joined(options.save, engine, options.legacy_journal,
-                                   options.legacy_compaction_intent, options.legacy_compaction_predecessor)
+                                   options.legacy_compaction_intent, options.legacy_compaction_predecessor,
+                                   capture_pins=options.require_capture_pins,
+                                   base_pin=options.require_base_sha256)
         if options.advance_regional:
             return subprocess.run(
                 [engine, "advance-regional", str(options.save), str(options.advance_regional),
@@ -1350,8 +1400,10 @@ def main():
                  str(options.at), options.route, options.east, options.central,
                  *map(str, options.close_slot)], check=False,
             ).returncode
-        data, _ = historical_source(options.save, options.legacy_journal,
-                                    options.legacy_compaction_intent, options.legacy_compaction_predecessor)
+        data, _ = captured_native_source(options.save, options.legacy_journal,
+                                         options.legacy_compaction_intent, options.legacy_compaction_predecessor,
+                                         capture_pins=options.require_capture_pins,
+                                         base_pin=options.require_base_sha256)
         document = parse_save(data)
         if (options.seed_east or options.seed_regional_town or options.seed_regional
                 or options.seed_paired_cash or options.seed_paired_aid or options.seed_paired_households

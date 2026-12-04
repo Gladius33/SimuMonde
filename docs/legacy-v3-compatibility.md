@@ -618,3 +618,26 @@ journal whitespace can keep the same reconstructed JSON but still fail
 the exact capture check. Successful comparison prints only a match flag;
 refusal does not expose pins or state. Trust in that file is supplied by
 the caller, not established by the audit.
+
+For the existing `--check-regional-town` diagnostic, append
+`--require-capture-pins trusted-pins.json` to bind that native preflight
+to the exact captured journal. The data used by the native validator comes
+from the same verified in-memory buffer. A pin mismatch is incompatible
+at `capture_pins` and does not run the validator. A matching pin is
+not enough on its own; the typed native checks and their scope still apply.
+
+Use the same `--require-capture-pins` guard with the existing
+`--seed-regional-town NEW` command when applying that joined Central
+migration. It checks the exact capture again and passes those bytes to the
+typed projection; it never relies on a previous diagnostic having passed.
+On mismatch the Rust importer is not invoked and the destination is not
+touched. Passing the pin does not skip the typed checks or permit replacing
+a destination.
+
+For a bare v3 checkpoint with no unresolved companions, choose
+`--require-base-sha256 HEX` instead. A value from a trusted source binds
+the entire original file, not just parsed JSON or selected fields. Both
+the joined preflight and the file-creating seed can enforce this exact pin
+before typed conversion or destination access. It cannot be combined with
+a journal or its capture pin, and does not change the supported native
+layout or confer authenticity.

@@ -69,6 +69,8 @@ pub enum SimulationError {
     InvalidProviderOutput,
     InvalidComparison,
     IncompatibleBaseline,
+    InvalidProviderCatalog,
+    DuplicateProvider,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -82,7 +84,7 @@ pub struct Alternative<'a> {
 /// its initial observations do not match the other fresh initializations.
 /// Agreement of these observations does not prove a clinical baseline.
 pub fn compare<'a>(
-    provider: &impl SimulationProvider,
+    provider: &(impl SimulationProvider + ?Sized),
     profile: SyntheticProfile,
     alternatives: &[Action<'a>],
     duration_ms: u32,
@@ -103,7 +105,7 @@ pub fn compare<'a>(
                 action,
                 duration_ms,
             },
-            provider.supported_actions(),
+            provider.capabilities(),
         )?;
     }
 
@@ -132,13 +134,108 @@ pub fn compare<'a>(
     Ok(results)
 }
 
+/// Range of synthetic inputs accepted by a provider adapter, not eligibility
+/// criteria or a claim that the engine models everyone in this range.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ProfileBounds {
+    pub age_years: [f64; 2],
+    pub height_m: [f64; 2],
+    pub weight_kg: [f64; 2],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ActionCapability {
+    pub id: &'static str,
+    pub normalized_level: [f64; 2],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ProviderCapabilities {
+    pub provider: &'static str,
+    pub profile: ProfileBounds,
+    pub duration_ms: [u32; 2],
+    pub actions: &'static [ActionCapability],
+}
+
 pub trait SimulationProvider {
-    fn supported_actions(&self) -> &'static [&'static str];
+    fn capabilities(&self) -> &'static ProviderCapabilities;
     /// Start a fresh subject for each request and report computed values only.
     fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError>;
 }
 
-const PULSE_ACTIONS: &[&str] = &["none", "exercise", "acute-stress"];
+/// A deliberately explicit list of independently configured engines.
+/// This does not blend their states or substitute one for an unavailable one.
+pub struct ProviderCatalog<'a> {
+    providers: &'a [&'a dyn SimulationProvider],
+}
+
+impl<'a> ProviderCatalog<'a> {
+    pub fn new(providers: &'a [&'a dyn SimulationProvider]) -> Result<Self, SimulationError> {
+        if !(1..=16).contains(&providers.len()) {
+            return Err(SimulationError::InvalidProviderCatalog);
+        }
+        for (i, provider) in providers.iter().enumerate() {
+            let name = provider.capabilities().provider;
+            if name.is_empty()
+                || name.len() > 64
+                || !name.bytes().all(|b| {
+                    b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'.')
+                })
+            {
+                return Err(SimulationError::InvalidProviderCatalog);
+            }
+            if providers[..i]
+                .iter()
+                .any(|existing| existing.capabilities().provider == name)
+            {
+                return Err(SimulationError::DuplicateProvider);
+            }
+        }
+        Ok(Self { providers })
+    }
+
+    pub fn select(&self, id: &str) -> Result<&'a dyn SimulationProvider, SimulationError> {
+        self.providers
+            .iter()
+            .copied()
+            .find(|provider| provider.capabilities().provider == id)
+            .ok_or(SimulationError::ProviderUnavailable)
+    }
+
+    pub fn compare<'input>(
+        &self,
+        id: &str,
+        profile: SyntheticProfile,
+        alternatives: &[Action<'input>],
+        duration_ms: u32,
+    ) -> Result<Vec<Alternative<'input>>, SimulationError> {
+        compare(self.select(id)?, profile, alternatives, duration_ms)
+    }
+}
+
+static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
+    provider: "pulse-4.4.0",
+    profile: ProfileBounds {
+        age_years: [18.0, 65.0],
+        height_m: [1.0, 2.5],
+        weight_kg: [30.0, 200.0],
+    },
+    duration_ms: [100, 10_000],
+    actions: &[
+        ActionCapability {
+            id: "none",
+            normalized_level: [0.0, 0.0],
+        },
+        ActionCapability {
+            id: "exercise",
+            normalized_level: [0.0, 0.3],
+        },
+        ActionCapability {
+            id: "acute-stress",
+            normalized_level: [0.0, 0.3],
+        },
+    ],
+};
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
 
@@ -149,6 +246,11 @@ pub struct Pulse440 {
 }
 
 impl Pulse440 {
+    /// Describe the adapter contract without loading a model or checking its installation.
+    pub fn declared_capabilities() -> &'static ProviderCapabilities {
+        &PULSE_CAPABILITIES
+    }
+
     pub fn from_local_install(
         executable: &Path,
         data_root: &Path,
@@ -181,12 +283,12 @@ impl Pulse440 {
 }
 
 impl SimulationProvider for Pulse440 {
-    fn supported_actions(&self) -> &'static [&'static str] {
-        PULSE_ACTIONS
+    fn capabilities(&self) -> &'static ProviderCapabilities {
+        Self::declared_capabilities()
     }
 
     fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
-        validate(request, self.supported_actions())?;
+        validate(request, self.capabilities())?;
         let p = request.profile;
         let sex = match p.sex_model {
             SexModel::Male => "male",
@@ -256,32 +358,39 @@ fn run_bounded(mut command: Command, limit: Duration) -> Result<Vec<u8>, Simulat
     }
 }
 
-fn validate(request: SimulationRequest<'_>, allow: &[&str]) -> Result<(), SimulationError> {
+pub fn validate(
+    request: SimulationRequest<'_>,
+    capabilities: &ProviderCapabilities,
+) -> Result<(), SimulationError> {
     let p = request.profile;
-    // These are boundary limits of this candidate probe, not medical eligibility.
-    if !(18.0..=65.0).contains(&p.age_years)
-        || !(1.0..=2.5).contains(&p.height_m)
-        || !(30.0..=200.0).contains(&p.weight_kg)
+    let within = |x: f64, [min, max]: [f64; 2]| {
+        x.is_finite() && min.is_finite() && max.is_finite() && (min..=max).contains(&x)
+    };
+    if !within(p.age_years, capabilities.profile.age_years)
+        || !within(p.height_m, capabilities.profile.height_m)
+        || !within(p.weight_kg, capabilities.profile.weight_kg)
     {
         return Err(SimulationError::BadProfile);
     }
-    if request.action.id.is_empty()
-        || request.action.id.len() > 64
-        || !request
-            .action
-            .id
+    let id = request.action.id;
+    if id.is_empty()
+        || id.len() > 64
+        || !id
             .bytes()
             .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-        || !allow.contains(&request.action.id)
     {
         return Err(SimulationError::UnsupportedAction);
     }
-    if !(0.0..=0.3).contains(&request.action.normalized_level)
-        || (request.action.id == "none" && request.action.normalized_level != 0.0)
-    {
+    let action = capabilities
+        .actions
+        .iter()
+        .find(|action| action.id == id)
+        .ok_or(SimulationError::UnsupportedAction)?;
+    if !within(request.action.normalized_level, action.normalized_level) {
         return Err(SimulationError::BadActionLevel);
     }
-    if !(100..=10_000).contains(&request.duration_ms) {
+    let [min, max] = capabilities.duration_ms;
+    if min == 0 || !(min..=max).contains(&request.duration_ms) {
         return Err(SimulationError::BadDuration);
     }
     Ok(())
@@ -365,11 +474,173 @@ fn decode(bytes: &[u8]) -> Result<Trace, SimulationError> {
 mod tests {
     use super::*;
     #[test]
+    fn alternate_provider_owns_its_ranges_and_action_catalog() {
+        let other = ProviderCapabilities {
+            provider: "synthetic-test-provider",
+            profile: ProfileBounds {
+                age_years: [70.0, 100.0],
+                height_m: [1.0, 3.0],
+                weight_kg: [40.0, 110.0],
+            },
+            duration_ms: [20_000, 30_000],
+            actions: &[ActionCapability {
+                id: "fixture-input",
+                normalized_level: [0.5, 0.8],
+            }],
+        };
+        let request = SimulationRequest {
+            profile: SyntheticProfile {
+                sex_model: SexModel::Female,
+                age_years: 75.0,
+                height_m: 1.7,
+                weight_kg: 70.0,
+            },
+            action: Action {
+                id: "fixture-input",
+                normalized_level: 0.6,
+            },
+            duration_ms: 20_000,
+        };
+        assert!(validate(request, &other).is_ok());
+        assert!(matches!(
+            validate(request, &PULSE_CAPABILITIES),
+            Err(SimulationError::BadProfile)
+        ));
+        for level in [f64::NAN, f64::INFINITY, 0.49, 0.81] {
+            let changed = SimulationRequest {
+                action: Action {
+                    normalized_level: level,
+                    ..request.action
+                },
+                ..request
+            };
+            assert!(matches!(
+                validate(changed, &other),
+                Err(SimulationError::BadActionLevel)
+            ));
+        }
+        let changed = SimulationRequest {
+            action: Action {
+                id: "exercise",
+                ..request.action
+            },
+            ..request
+        };
+        assert!(matches!(
+            validate(changed, &other),
+            Err(SimulationError::UnsupportedAction)
+        ));
+        assert!(matches!(
+            validate(
+                SimulationRequest {
+                    duration_ms: 19_999,
+                    ..request
+                },
+                &other
+            ),
+            Err(SimulationError::BadDuration)
+        ));
+    }
+
+    #[test]
+    fn exact_provider_selection_never_falls_back_or_blends() {
+        use std::cell::Cell;
+        static FIXTURE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
+            provider: "unrelated-fixture-v1",
+            ..PULSE_CAPABILITIES
+        };
+        struct Stub {
+            capabilities: &'static ProviderCapabilities,
+            calls: Cell<u32>,
+            refuse: bool,
+        }
+        impl SimulationProvider for Stub {
+            fn capabilities(&self) -> &'static ProviderCapabilities {
+                self.capabilities
+            }
+            fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
+                self.calls.set(self.calls.get() + 1);
+                if self.refuse {
+                    return Err(SimulationError::ProviderUnavailable);
+                }
+                let base = Observation {
+                    simulation_seconds: 0.0,
+                    heart_rate_per_min: 60.0,
+                    breaths_per_min: 14.0,
+                };
+                Ok(Trace {
+                    before: base,
+                    after: Observation {
+                        simulation_seconds: f64::from(request.duration_ms) / 1000.0,
+                        ..base
+                    },
+                    restart_check: RestartCheck {
+                        within_probe_tolerance: true,
+                        absolute_clock_delta_seconds: 0.0,
+                        absolute_heart_rate_delta_per_min: 0.0,
+                        absolute_breath_rate_delta_per_min: 0.0,
+                    },
+                })
+            }
+        }
+        let a = Stub {
+            capabilities: &PULSE_CAPABILITIES,
+            calls: Cell::new(0),
+            refuse: true,
+        };
+        let b = Stub {
+            capabilities: &FIXTURE_CAPABILITIES,
+            calls: Cell::new(0),
+            refuse: false,
+        };
+        let providers: [&dyn SimulationProvider; 2] = [&a, &b];
+        let catalog = ProviderCatalog::new(&providers).unwrap();
+        let profile = SyntheticProfile {
+            sex_model: SexModel::Female,
+            age_years: 30.0,
+            height_m: 1.65,
+            weight_kg: 62.0,
+        };
+        let actions = [
+            Action {
+                id: "none",
+                normalized_level: 0.0,
+            },
+            Action {
+                id: "exercise",
+                normalized_level: 0.1,
+            },
+        ];
+        assert!(matches!(
+            catalog.compare("missing", profile, &actions, 1000),
+            Err(SimulationError::ProviderUnavailable)
+        ));
+        assert_eq!((a.calls.get(), b.calls.get()), (0, 0));
+        assert!(matches!(
+            catalog.compare("pulse-4.4.0", profile, &actions, 1000),
+            Err(SimulationError::ProviderUnavailable)
+        ));
+        assert_eq!((a.calls.get(), b.calls.get()), (1, 0));
+        assert_eq!(
+            catalog
+                .compare("unrelated-fixture-v1", profile, &actions, 1000)
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!((a.calls.get(), b.calls.get()), (1, 2));
+        assert!(matches!(
+            ProviderCatalog::new(&[&a, &a]),
+            Err(SimulationError::DuplicateProvider)
+        ));
+    }
+
+    #[test]
     fn comparison_validates_all_inputs_before_starting_any_engine() {
         struct NoStart;
         impl SimulationProvider for NoStart {
-            fn supported_actions(&self) -> &'static [&'static str] {
-                &["none"]
+            fn capabilities(&self) -> &'static ProviderCapabilities {
+                &PULSE_CAPABILITIES
             }
             fn simulate(&self, _: SimulationRequest<'_>) -> Result<Trace, SimulationError> {
                 panic!("an invalid plan started an engine")
@@ -422,7 +693,7 @@ mod tests {
             duration_ms: 1000,
         };
         assert!(matches!(
-            validate(x, PULSE_ACTIONS),
+            validate(x, &PULSE_CAPABILITIES),
             Err(SimulationError::UnsupportedAction)
         ));
         assert!(matches!(decode(b"pulse-candidate-v1\t4.4.1\t6c0843d\t0\t67\t14\t1\t68\t14\treplay-within-probe-tolerance\t0\t0\t0\n"),

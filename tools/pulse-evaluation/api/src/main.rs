@@ -1,6 +1,6 @@
 use simumonde_pulse_api_probe::{
-    Action, Pulse440, SexModel, SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
-    compare,
+    Action, ProviderCatalog, Pulse440, SexModel, SimulationProvider, SimulationRequest,
+    SyntheticProfile, Trace,
 };
 use std::path::Path;
 
@@ -46,8 +46,48 @@ fn profile(sex: &str, age: &str, height: &str, weight: &str) -> Result<Synthetic
     })
 }
 
+fn describe() {
+    let contract = Pulse440::declared_capabilities();
+    println!(
+        "simumonde-provider-capabilities-v1\t{}\tsynthetic-technical-only\tinstallation-unchecked",
+        contract.provider
+    );
+    for (id, unit, [min, max]) in [
+        ("age", "year", contract.profile.age_years),
+        ("height", "m", contract.profile.height_m),
+        ("weight", "kg", contract.profile.weight_kg),
+    ] {
+        println!("input\t{id}\t{unit}\t{min}\t{max}");
+    }
+    let [min, max] = contract.duration_ms;
+    println!("input\tduration\tms\t{min}\t{max}");
+    for action in contract.actions {
+        let [min, max] = action.normalized_level;
+        println!("action\t{}\tnormalized\t{min}\t{max}", action.id);
+    }
+    for (id, unit) in [
+        ("time", "s"),
+        ("heart-rate", "1/min"),
+        ("respiration-rate", "1/min"),
+    ] {
+        println!("observation\t{id}\t{unit}");
+    }
+    for id in [
+        "disease",
+        "treatment",
+        "clinical-validation",
+        "exact-restart",
+    ] {
+        println!("unsupported\t{id}");
+    }
+}
+
 fn main() -> Result<(), String> {
     let a: Vec<_> = std::env::args().skip(1).take(25).collect();
+    if a.as_slice() == ["capabilities"] {
+        describe();
+        return Ok(());
+    }
     if let [
         mode,
         binary,
@@ -81,7 +121,15 @@ fn main() -> Result<(), String> {
             .collect::<Result<Vec<_>, String>>()?;
         let provider = Pulse440::from_local_install(Path::new(binary), Path::new(data))
             .map_err(|e| format!("{e:?}"))?;
-        let results = compare(&provider, profile, &alternatives, duration_ms)
+        let providers: [&dyn SimulationProvider; 1] = [&provider];
+        let catalog = ProviderCatalog::new(&providers).map_err(|e| format!("{e:?}"))?;
+        let results = catalog
+            .compare(
+                Pulse440::declared_capabilities().provider,
+                profile,
+                &alternatives,
+                duration_ms,
+            )
             .map_err(|e| format!("{e:?}"))?;
         for alt in results {
             println!(

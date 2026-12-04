@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 814,
+  "iteration": 817,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -129,5 +129,27 @@
       "scripts/verify-native-speed-browser.py",
       "scripts/verify-native-pause-browser.py"
     ]
+  },
+  "p01_optional_provider_evaluation": {
+    "scope": "Isolated P01 experiment; no new V1 criterion and no clinical or exact replay claim.",
+    "last_merged_iteration": 817,
+    "pull_request": 352,
+    "api_ci_run": 47380546818,
+    "api_tested_checkout": "4948f1c3ec8f717f6902ef87d12ae16fcef426cf",
+    "merge_commit": "23316f773dcf98461921626899c6aa67271f3c98",
+    "rust_adapter_ci": {
+      "Linux": 3,
+      "Windows": 3,
+      "macOS": 3
+    },
+    "native_candidate": "Pulse Physiology Engine 4.4.0",
+    "native_source_revision": "5e29e5b13710a08cec90874be7d36ecb192ebcda",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "synthetic_profiles": 2,
+    "direct_and_rust_matching_branches": 6,
+    "restart_branches_within_tolerance": 0,
+    "clinical_validated": false
   }
 }

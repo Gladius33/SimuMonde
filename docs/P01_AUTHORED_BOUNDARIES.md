@@ -45,3 +45,17 @@ Le fichier de destination doit être neuf et placé sur un système de fichiers
 prenant en charge les liens physiques. Ne pas traiter le checkpoint comme un
 format authentifié ou une promesse de durabilité après coupure de courant.
 Aucune reprise entre binaires ou plateformes différents n’est garantie.
+
+## Vue échantillonnée
+
+```sh
+simumonde-medical authored-observe 500 air-alveolar-pressure < program.tsv
+```
+
+La commande ne montre que la dernière observation terminée avant chaque
+instant d’échantillonnage, avec son propre horodatage. Elle n’interpole pas
+de données ni n’anticipe le prochain pas. Avant le premier pas terminé, elle
+indique `no-source`. Une capacité explicitement absente (par exemple
+`oxygen-saturation`) reste `unavailable`, sans valeur, même si le moteur
+possède des stocks fictifs. L’horodatage et les valeurs ne sont pas des
+lectures cliniques. Une cadence demandant plus de 128 lignes est refusée.

@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -17,6 +17,44 @@ fn main() -> ExitCode {
                 Err(code) => return code,
             };
             return emit_authored_run(&source);
+        }
+        Some("authored-observe") => {
+            use simumonde_medical::{
+                authored_observe::observe_authored, synthetic_observation::ObservationChannel,
+            };
+            let Some(period) = args
+                .next()
+                .as_deref()
+                .and_then(std::ffi::OsStr::to_str)
+                .and_then(|value| {
+                    let parsed = value.parse::<u64>().ok()?;
+                    (parsed != 0 && parsed.to_string() == value).then_some(parsed)
+                })
+            else {
+                return usage_error();
+            };
+            let Some(channel) = args
+                .next()
+                .as_deref()
+                .and_then(std::ffi::OsStr::to_str)
+                .and_then(ObservationChannel::from_id)
+            else {
+                return usage_error();
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let source = match read_authored_program() {
+                Ok(value) => value,
+                Err(code) => return code,
+            };
+            return match observe_authored(&source, period, channel) {
+                Ok(view) => emit(&view.to_string()),
+                Err(error) => {
+                    eprintln!("unable to observe synthetic boundary program: {error:?}");
+                    ExitCode::FAILURE
+                }
+            };
         }
         Some("authored-save" | "authored-resume") => {
             use simumonde_medical::authored_restart;

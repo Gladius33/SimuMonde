@@ -25,6 +25,7 @@ pub use road_command::{RoadCommandReply, RoadObservation};
 use simumonde_core::command_checkpoint::{
     self, CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection,
 };
+use simumonde_core::command_receipts::ReceiptError;
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::render_frame::ObservationFrame;
 use simumonde_core::scheduler::{Config, Counters, Error, Scheduler};
@@ -117,6 +118,13 @@ pub struct NavigationStatus {
 pub struct AdvanceReply {
     pub ticks: u32,
     pub world_tick: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoricalAdvanceReceipt {
+    Matched { world_tick: u64, ticks: u32 },
+    Conflict,
+    UnknownOrEvicted,
 }
 
 #[derive(Debug)]
@@ -282,6 +290,32 @@ impl NavigationSession {
         .map_err(NavigationSessionError::Checkpoint)
     }
 
+    /// Reconcile an uncertain `advance` against one typed published snapshot.
+    /// No command is retried or registered; no named staging file is accepted.
+    pub fn check_historical_advance_receipt(
+        path: &Path,
+        layout: HistoricalLayout,
+        key: &str,
+        elapsed_ms: u16,
+    ) -> Result<HistoricalAdvanceReceipt, AdvanceError> {
+        let digest = elapsed_advance_digest(elapsed_ms)?;
+        let (_, candidate) =
+            command_checkpoint::read_published_v2(path).map_err(CommandError::Persist)?;
+        historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
+        match candidate.receipts.lookup(key, digest) {
+            Ok(Some(bytes)) => {
+                let reply = parse_reply(bytes)?;
+                Ok(HistoricalAdvanceReceipt::Matched {
+                    world_tick: reply.world_tick,
+                    ticks: reply.ticks,
+                })
+            }
+            Ok(None) => Ok(HistoricalAdvanceReceipt::UnknownOrEvicted),
+            Err(ReceiptError::ConflictingPayload) => Ok(HistoricalAdvanceReceipt::Conflict),
+            Err(error) => Err(CommandError::Receipt(error)),
+        }
+    }
+
     pub fn historical_identity(&self) -> (u16, u32) {
         (self.setup.population, self.setup.seed)
     }
@@ -361,12 +395,7 @@ impl NavigationSession {
         key: &str,
         elapsed_ms: u16,
     ) -> Result<CommandOutcome<AdvanceReply>, AdvanceError> {
-        if elapsed_ms > MAX_ELAPSED_MS {
-            return Err(CommandError::Apply(NavigationSessionError::InvalidElapsed));
-        }
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(MAGIC);
-        digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
+        let digest = elapsed_advance_digest(elapsed_ms)?;
         self.advance_transaction(key, digest, f64::from(elapsed_ms), None)
     }
 
@@ -563,6 +592,16 @@ impl NavigationSession {
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
         }
     }
+}
+
+fn elapsed_advance_digest(elapsed_ms: u16) -> Result<[u8; 32], AdvanceError> {
+    if elapsed_ms > MAX_ELAPSED_MS {
+        return Err(CommandError::Apply(NavigationSessionError::InvalidElapsed));
+    }
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(MAGIC);
+    digest[8..10].copy_from_slice(&elapsed_ms.to_le_bytes());
+    Ok(digest)
 }
 
 fn exact_step_digest(tick: u64, speed: NavigationSpeed) -> [u8; 32] {

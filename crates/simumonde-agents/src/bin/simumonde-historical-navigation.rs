@@ -6,7 +6,10 @@ use simumonde_agents::{
         NAVIGATION_CHECKPOINT_VERSION, NavigationCheckpoint, NavigationRow, Weather,
         geography::HistoricalLayout,
     },
-    navigation_session::{MAX_POPULATION, NavigationSession, NavigationSetup, NavigationSpeed},
+    navigation_session::{
+        HistoricalAdvanceReceipt, MAX_POPULATION, NavigationSession, NavigationSetup,
+        NavigationSpeed,
+    },
     occupancy::AdmissionCheckpoint,
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
 };
@@ -20,7 +23,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE";
+const USAGE: &str = "Known historical navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(5).collect();
@@ -76,6 +79,24 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 layout,
                 prepared.create(Path::new(destination)).map_err(fail)?,
             )
+        }
+        [operation, geometry, file, key, elapsed] if operation == "receipt-check" => {
+            let layout = known_layout(geometry.to_str())?;
+            let result = NavigationSession::check_historical_advance_receipt(
+                Path::new(file),
+                layout,
+                key.to_str().ok_or("invalid receipt")?,
+                value(elapsed.to_str().ok_or("invalid elapsed")?)?,
+            )
+            .map_err(fail)?;
+            return match result {
+                HistoricalAdvanceReceipt::Matched { world_tick, ticks } => writeln!(out,
+                    r#"{{"scope":"historical-navigation-advance-receipt-v2","outcome":"matched","world_tick":{world_tick},"ticks":{ticks}}}"#),
+                HistoricalAdvanceReceipt::Conflict => writeln!(out,
+                    r#"{{"scope":"historical-navigation-advance-receipt-v2","outcome":"conflict"}}"#),
+                HistoricalAdvanceReceipt::UnknownOrEvicted => writeln!(out,
+                    r#"{{"scope":"historical-navigation-advance-receipt-v2","outcome":"unknown-or-evicted"}}"#),
+            }.map_err(fail);
         }
         [operation, file, key, elapsed] if operation == "advance" => {
             let (layout, mut session) = open_known(Path::new(file))?;

@@ -190,6 +190,39 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(paired.read_bytes(), control.read_bytes())
             self.assertEqual(originals, {path: path.read_bytes() for path in originals})
 
+    def test_advance_receipt_recovers_without_resubmitting_the_command(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            source.write_text(json.dumps(fixture()))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            initial = native.read_bytes()
+            key = "navigation-uncertain-001"
+
+            def probe(key, elapsed, path=native, layout="base"):
+                return invoke(self.binary(), "receipt-check", layout, path, key, elapsed)
+
+            missing = probe(key, "100")
+            self.assertEqual(missing.returncode, 0, missing.stderr)
+            self.assertEqual(json.loads(missing.stdout)["outcome"], "unknown-or-evicted")
+            self.assertEqual(native.read_bytes(), initial)
+            self.assertEqual(invoke(self.binary(), "advance", native, key, "100").returncode, 0)
+            saved = native.read_bytes()
+            self.assertNotEqual(saved, initial)
+            matched = probe(key, "100")
+            self.assertEqual(json.loads(matched.stdout),
+                             {"scope": "historical-navigation-advance-receipt-v2", "outcome": "matched",
+                              "world_tick": 4, "ticks": 1})
+            self.assertNotIn(key.encode(), matched.stdout)
+            self.assertEqual(json.loads(probe(key, "101").stdout)["outcome"], "conflict")
+            for refused in (probe(key, "100", layout="east"), probe("short", "100"), probe(key, "1001")):
+                self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            staged = folder / ".simumonde-stage-42-0"
+            staged.write_bytes(saved)
+            denied = probe(key, "100", path=staged)
+            self.assertEqual((denied.returncode, denied.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), saved)
+
     def test_typed_recovery_does_not_promote_a_complete_navigation_stage(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

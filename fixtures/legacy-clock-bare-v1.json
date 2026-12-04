@@ -35,12 +35,23 @@
     ]
   },
   "capacity": 1,
+  "commandReceipts": [
+    [
+      "synthetic-retained-key",
+      "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      {
+        "ok": true,
+        "other": "synthetic-not-for-report"
+      }
+    ]
+  ],
   "farmYield": 0,
   "food": 0,
   "medicine": 0,
   "playerX": 0,
   "playerY": 0,
   "production": 0,
+  "speed": 0.25,
   "tickCount": 17,
   "time": 10.25,
   "treasury": 0,

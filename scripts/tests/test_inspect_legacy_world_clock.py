@@ -38,23 +38,25 @@ class WorldClockInspection(unittest.TestCase):
         self.assertNotIn(str(path).encode(), output.stderr)
 
     def test_public_snapshot_discloses_only_metadata(self):
-        with tempfile.TemporaryDirectory() as work:
-            source = Path(work) / "fixture.json"
-            original = json.dumps(sample() | {
-                "speed": 0.25,
-                "commandReceipts": [["private-retained-key", "f" * 64, {"ok": True, "other": "redacted"}]],
-            }).encode()
-            source.write_bytes(original)
-            output = command(source)
-            self.assertEqual(output.returncode, 0, output.stderr)
-            report = json.loads(output.stdout)
-            self.assertEqual(set(report), REPORT_KEYS)
-            self.assertEqual(report, {
-                "schema": "simumonde-legacy-world-clock-v1", "scope": "metadata-only", "version": 1,
-                "tickCount": 17, "time": 10.25, "speed": 0.25, "paused": False, "defaulted": ["paused"],
-            })
-            self.assertEqual(source.read_bytes(), original)
-            self.assertEqual(list(Path(work).iterdir()), [source])
+        # A newly written NTFS fixture may safely fail the file-identity
+        # guard; this public positive case uses already-published bytes.
+        source = SCRIPT.parents[1] / "fixtures" / "legacy-clock-bare-v1.json"
+        original = source.read_bytes()
+        before = source.stat().st_mtime_ns
+        self.assertIn(b"synthetic-not-for-report", original)
+        output = command(source)
+        self.assertEqual(output.returncode, 0, output.stderr)
+        self.assertEqual(output.stderr, b"")
+        self.assertNotIn(b"synthetic-retained-key", output.stdout)
+        self.assertNotIn(b"synthetic-not-for-report", output.stdout)
+        report = json.loads(output.stdout)
+        self.assertEqual(set(report), REPORT_KEYS)
+        self.assertEqual(report, {
+            "schema": "simumonde-legacy-world-clock-v1", "scope": "metadata-only", "version": 1,
+            "tickCount": 17, "time": 10.25, "speed": 0.25, "paused": False, "defaulted": ["paused"],
+        })
+        self.assertEqual(source.read_bytes(), original)
+        self.assertEqual(source.stat().st_mtime_ns, before)
 
     def test_trusted_bare_pin_binds_complete_buffer_without_disclosure(self):
         # The checked-in synthetic fixture is already quiescent when Python

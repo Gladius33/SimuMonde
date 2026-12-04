@@ -49,7 +49,7 @@ id	status	evidence	title
 48	partial	crates/simumonde-agents/tests/scheduled_world.rs#pause_discards_debt_and_invalid_input_does_not_consume_time;crates/simumonde-agents/src/mobility/scheduled.rs#paused_and_invalid_frames_preserve_clock_and_state;scripts/tests/test_import_legacy_paused_town.py#PausedTownImport.test_imported_pause_freezes_due_payroll_until_explicit_resume	la pause bloque le monde mais les actions restent possibles
 49	unassessed	-	plugin déclaratif validé, aucune exécution arbitraire
 50	unassessed	-	sauvegarde version 0.4 et restauration complète
-51	unassessed	-	migration de sauvegarde v0.1, valeurs sociales initialisées
+51	partial	crates/simumonde-agents/tests/social_cli.rs#legacy_social_seed_migrates_archived_defaults_then_makes_real_native_decisions;crates/simumonde-agents/tests/social_seed_singleton.rs#three_resident_v01_seed_keeps_a_real_pair_and_one_unpaired_resident;crates/simumonde-agents/tests/social_seed_historical25.rs#archived_v1_twenty_five_defaults_and_real_one_x_clock_survive_native_reopen	migration de sauvegarde v0.1, valeurs sociales initialisées
 52	unassessed	-	sauvegarde corrompue et champs non finis refusés
 53	unassessed	-	conditions extrêmes et métriques sans NaN
 54	partial	crates/simumonde-agents/tests/reference_agents.rs#population_bounds_and_payload	100000 agents : données compactes sans multiplier les objets JS
@@ -134,7 +134,7 @@ id	status	evidence	title
 133	unassessed	-	closed endpoints reject direct transactions without side effects across restoration
 134	partial	crates/simumonde-agents/src/work.rs#historical_production_limits_and_rejection	invalid production quantities cannot corrupt stock or counters
 135	unassessed	-	invalid agent indices cannot debit households or corrupt wage ledger
-136	unassessed	-	odd household population preserves singleton and valid wages after restoration
+136	partial	crates/simumonde-agents/tests/social_cli.rs#unmatched_last_resident_takes_real_park_trip_and_preserves_pair_across_processes;docs/native-social.md#keep-the-unpaired-resident-in-an-odd-population	odd household population preserves singleton and valid wages after restoration
 137	unassessed	-	restoration rejects wallet wraparound and invalid economic quantities in all supported versions
 138	partial	crates/simumonde-agents/src/work.rs#historical_production_limits_and_rejection	economic operations preserve safe integer limits for destination balances and production
 139	unassessed	-	exhausted economic counters reject transactions atomically
@@ -199,7 +199,7 @@ id	status	evidence	title
 198	partial	crates/simumonde-agents/tests/reference_market_staff.rs#one_bounded_staffing_step_has_the_reference_cycle_worker_count;crates/simumonde-agents/tests/reference_market_staff_cycle.rs#elapsed_closed_market_staffing_matches_reference_cycle_observations	economic cycle releases one worker from closed east market
 199	partial	crates/simumonde-agents/tests/reference_market_procurement.rs#east_market_uses_only_its_own_reserve_without_touching_a_disconnected_supplier	east procurement protects payroll and retains actual cash
 200	unassessed	-	reserve includes former workers claims and survives restoration
-201	unassessed	-	SIGKILL persistance : journal-synced
+201	partial	scripts/tests/test_audit_legacy_journal.py#test_actual_archived_journal_synced_cut_can_be_verified_read_only;docs/legacy-v3-compatibility.md#audit-a-frozen-historical-journal-without-importing-state	SIGKILL persistance : journal-synced
 202	unassessed	-	SIGKILL persistance : intent-synced
 203	unassessed	-	SIGKILL persistance : checkpoint-synced
 204	unassessed	-	SIGKILL persistance : journal-cleared

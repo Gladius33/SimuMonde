@@ -1,5 +1,7 @@
 //! Change fictional mechanical coefficients once at an authored boundary.
 
+use std::ops::Range;
+
 use crate::{
     authored_reciprocal_inert::{
         AuthoredReciprocalInertError, AuthoredReciprocalInertFrame,
@@ -31,15 +33,39 @@ pub fn run_authored_inert_retune(
     program: &AuthoredReciprocalProgram,
     update: AuthoredAirRetune,
 ) -> Result<Vec<AuthoredReciprocalInertFrame>, AuthoredInertRetuneError> {
+    run_authored_inert_retune_chunk(model, program, update, 0..program.steps().len())
+}
+
+/// Apply a nonempty authored range from its supplied committed model state.
+/// The event runs immediately before the phase at `after_phases`. A prefix
+/// ending exactly there has not applied the event; its suffix will do so.
+/// A caller must supply the actual state produced by the intended prefix.
+pub(crate) fn run_authored_inert_retune_chunk(
+    model: &mut ReciprocalInertTrial,
+    program: &AuthoredReciprocalProgram,
+    update: AuthoredAirRetune,
+    range: Range<usize>,
+) -> Result<Vec<AuthoredReciprocalInertFrame>, AuthoredInertRetuneError> {
     use AuthoredInertRetuneError as Error;
     let count = program.steps().len();
     let cut = update.after_phases;
     if cut == 0 || cut >= count {
         return Err(Error::Boundary);
     }
+    if range.is_empty() || range.end > count {
+        return Err(Error::Run(AuthoredReciprocalInertError::Range));
+    }
+    if !range.contains(&cut) {
+        return run_authored_reciprocal_inert_chunk(model, program, range).map_err(Error::Run);
+    }
+
     let mut trial = *model;
-    let mut rows =
-        run_authored_reciprocal_inert_chunk(&mut trial, program, 0..cut).map_err(Error::Run)?;
+    let mut rows = if range.start < cut {
+        run_authored_reciprocal_inert_chunk(&mut trial, program, range.start..cut)
+            .map_err(Error::Run)?
+    } else {
+        Vec::new()
+    };
     let saved_time = trial.elapsed_ms();
     trial
         .reconfigure_air(update.resistance, update.compliance, update.wall_compliance)
@@ -48,7 +74,8 @@ pub fn run_authored_inert_retune(
         return Err(Error::Boundary);
     }
     rows.extend(
-        run_authored_reciprocal_inert_chunk(&mut trial, program, cut..count).map_err(Error::Run)?,
+        run_authored_reciprocal_inert_chunk(&mut trial, program, cut..range.end)
+            .map_err(Error::Run)?,
     );
     *model = trial;
     Ok(rows)
@@ -136,5 +163,62 @@ mod tests {
             ),
             Err(AuthoredInertRetuneError::Boundary)
         );
+    }
+
+    #[test]
+    fn chunks_match_whole_before_at_and_after_event() {
+        let p = program();
+        let initial = new_reciprocal_inert_fixture_trial().unwrap();
+        let count = p.steps().len();
+        for (split, cut) in [(1, 2), (1, 1), (2, 1)] {
+            let update = AuthoredAirRetune {
+                after_phases: cut,
+                ..UPDATE
+            };
+            let mut whole = initial;
+            let expected = run_authored_inert_retune(&mut whole, &p, update).unwrap();
+            let mut staged = initial;
+            let mut rows =
+                run_authored_inert_retune_chunk(&mut staged, &p, update, 0..split).unwrap();
+            assert_eq!(rows, expected[..split]);
+            if split <= cut {
+                let mut control = initial;
+                run_authored_reciprocal_inert_chunk(&mut control, &p, 0..split).unwrap();
+                assert_eq!(staged.encode_checkpoint(), control.encode_checkpoint());
+            }
+            rows.extend(
+                run_authored_inert_retune_chunk(&mut staged, &p, update, split..count).unwrap(),
+            );
+            assert_eq!(rows, expected);
+            assert_eq!(staged.encode_checkpoint(), whole.encode_checkpoint());
+        }
+    }
+
+    #[test]
+    fn invalid_ranges_or_zero_event_boundary_do_not_change_model() {
+        let p = program();
+        let mut trial = new_reciprocal_inert_fixture_trial().unwrap();
+        let before = trial.encode_checkpoint();
+        for range in [1..1, 0..4] {
+            assert_eq!(
+                run_authored_inert_retune_chunk(&mut trial, &p, UPDATE, range),
+                Err(AuthoredInertRetuneError::Run(
+                    AuthoredReciprocalInertError::Range
+                )),
+            );
+        }
+        assert_eq!(
+            run_authored_inert_retune_chunk(
+                &mut trial,
+                &p,
+                AuthoredAirRetune {
+                    after_phases: 0,
+                    ..UPDATE
+                },
+                1..2,
+            ),
+            Err(AuthoredInertRetuneError::Boundary),
+        );
+        assert_eq!(trial.encode_checkpoint(), before);
     }
 }

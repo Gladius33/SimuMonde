@@ -34,11 +34,14 @@ pub struct SharedPressureStep {
     pub airway_minus_external_cmh2o: f64,
     pub respiratory: ParallelRespirationStep,
     pub liquid: LiquidGaugeStep,
+    /// Signed residual (entered − exited) − change of storage, in mL.
+    pub liquid_balance_error_ml: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SharedPressureError {
     ClockMismatch,
+    LiquidBalance,
     Gauge(GaugeError),
     Respiratory(ParallelRespirationError),
     Liquid(PressureDrivenLiquidError),
@@ -98,13 +101,33 @@ impl SharedPressureSystem {
         if respiratory.elapsed_ms != liquid.elapsed_ms {
             return Err(SharedPressureError::ClockMismatch);
         }
+        let liquid_balance_error_ml = checked_liquid_balance(self.liquid.volume_ml(), liquid)?;
         *self = staged;
         Ok(SharedPressureStep {
             airway_minus_external_cmh2o: pressure.get(),
             respiratory,
             liquid,
+            liquid_balance_error_ml,
         })
     }
+}
+
+fn checked_liquid_balance(
+    initial: f64,
+    liquid: LiquidGaugeStep,
+) -> Result<f64, SharedPressureError> {
+    let residual = (liquid.entered_ml - liquid.exited_ml) - (liquid.volume_ml - initial);
+    let scale = initial
+        .max(liquid.volume_ml)
+        .max(liquid.entered_ml.abs())
+        .max(liquid.exited_ml.abs());
+    // Bound roundoff by a relative scale of the actual quantities, not any
+    // fixed mL accuracy or an assertion about a physical apparatus.
+    let budget = 128.0 * f64::EPSILON * scale + 128.0 * f64::from_bits(1);
+    if !residual.is_finite() || residual.abs() > budget {
+        return Err(SharedPressureError::LiquidBalance);
+    }
+    Ok(residual)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -215,6 +238,14 @@ mod tests {
         close(plain.respiratory.regions[0].volume_excursion_l, 2.0);
         close(changed.respiratory.regions[0].volume_excursion_l, 1.5);
         close(plain.liquid.volume_ml, 300.0);
+        close(plain.liquid_balance_error_ml, 0.0);
+        close(changed.liquid_balance_error_ml, 0.0);
+        let mut bad = changed.liquid;
+        bad.exited_ml += 0.125;
+        assert_eq!(
+            checked_liquid_balance(300.0, bad),
+            Err(SharedPressureError::LiquidBalance)
+        );
         close(changed.liquid.volume_ml, 300.0 - 98.0665 / 2.0);
         close(changed.liquid.volume_ml, datum_shifted.liquid.volume_ml);
         close(

@@ -143,6 +143,7 @@ enum Operation {
 #[derive(Clone, Copy)]
 enum Route {
     Catalog,
+    Readiness,
     Independent,
     Provider {
         provider: Option<&'static str>,
@@ -182,6 +183,25 @@ fn response_problem(code: &'static str) -> Problem {
 }
 
 fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String, Problem> {
+    if matches!(request.route, Route::Readiness) {
+        let mut receipt = String::from("simumonde-native-readiness-v1\tno-model-executed\n");
+        for configured in providers {
+            let id = configured.plan.caps.provider;
+            match configured.native {
+                None => writeln!(receipt, "provider\t{id}\tnative-disabled\t-\t-\t-"),
+                Some(paths) => match configured.plan.inspect(paths) {
+                    Ok(info) => writeln!(
+                        receipt,
+                        "provider\t{id}\tidentity-verified\t{}\t{}\t{}",
+                        info.version, info.revision, info.checked_local_layout
+                    ),
+                    Err(_) => writeln!(receipt, "provider\t{id}\tnative-unavailable\t-\t-\t-"),
+                },
+            }
+            .expect("writing to String is infallible");
+        }
+        return Ok(receipt);
+    }
     if matches!(request.route, Route::Independent) {
         let [first, second] = providers else {
             return Err(Problem(409, "Conflict", "two-providers-required"));
@@ -276,6 +296,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     let rest = path.strip_prefix("/v1/synthetic/").ok_or(ROUTE)?;
     if method == "GET" && rest == "providers" {
         return Ok(Route::Catalog);
+    }
+    if method == "GET" && rest == "readiness" {
+        return Ok(Route::Readiness);
     }
     if method == "POST" && rest == "independent/run" {
         return Ok(Route::Independent);

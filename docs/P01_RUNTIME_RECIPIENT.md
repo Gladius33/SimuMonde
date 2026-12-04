@@ -393,3 +393,26 @@ préfixe avant de retenir l’état mécanique **et** la mémoire du relais.
 Un fichier modifié, un régime différent ou une même heure avec un état
 différent ne donnent pas droit à une reprise. La sauvegarde seule ne
 prouve ni son origine ni une compatibilité entre versions.
+
+### Séparer la vue observable de la trace d’audit
+
+```sh
+simumonde-medical reciprocal-gated-observe 0.24 0.55 0.9 250 total-air-excursion < essai.tsv
+```
+
+La commande ne sort qu’un canal à la fois, sans informations internes du
+relais, stocks ou réglages. La grille commence une période après zéro
+et s’arrête à la dernière période entière connue. Chaque valeur provient
+du dernier palier engagé à cette heure ou avant ; ni interpolation, ni
+lecture du futur. Le champ `source_ms` identifie le palier utilisé.
+
+- `total-air-excursion` (L) : somme des deux excursions fictives.
+- `wall-gauge-pressure` (cmH2O) : pression de paroi en fin de palier.
+- `net-liquid-transfer` (mL) : transfert net signé du palier, pas un débit.
+- `oxygen-saturation` (%) : canal connu mais indisponible ; aucune valeur
+  physiologique déduite d’un stock ou de la mécanique.
+
+Une valeur nulle peut être disponible. Avant le premier palier engagé,
+le statut est `no-source` ; après lui, un canal non modélisé reste
+`unavailable`. Il s’agit d’observations logicielles fictives, ni de
+capteurs, ni de données patients ou de validation clinique.

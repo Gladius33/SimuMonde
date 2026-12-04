@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import runpy
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -18,6 +19,10 @@ FIFO_WAIT = b"wait\t3\t28800\t28802\nwait\t1\t28800\t28800\n"
 RESIDENTS = b"resident\t0\t831\t851\nresident\t1\t829\t851\nresident\t2\t829\t851\nresident\t3\t829\t851\n"
 
 
+def canonical_json(value):
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+
+
 def synthetic_base():
     arrays = {name: [0] * (48 if name == "routeNodes" else 4) for name in COLUMNS}
     arrays.update(x=[831, 829, 829, 829], y=[851] * 4)
@@ -28,7 +33,7 @@ def synthetic_base():
         "capacityOverrides": [["market", 1]],
         "admissionWaiting": [["market", [[3, 28800, 28802], [1, 28800]]]],
     }
-    return json.dumps(state, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    return canonical_json(state)
 
 
 def verify(native_bin, native_sha256, target, root):
@@ -73,8 +78,8 @@ def verify(native_bin, native_sha256, target, root):
     work = root / "isolated"
     work.mkdir()
 
-    def process(argv, success=True):
-        result = subprocess.run(argv, cwd=work, env={"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"},
+    def process(argv, success=True, *, tool_path=""):
+        result = subprocess.run(argv, cwd=work, env={"PATH": tool_path, "PYTHONDONTWRITEBYTECODE": "1"},
                                 capture_output=True, check=False, timeout=30)
         if success:
             require(result.returncode == 0 and not result.stderr, "extracted neutral admission command failed")
@@ -113,8 +118,47 @@ def verify(native_bin, native_sha256, target, root):
     require(checkpoint.read_bytes() == checkpoint_bytes, "migration clobbered an existing checkpoint")
     require((base.read_bytes(), base.stat().st_mtime_ns) == (frozen, initial_mtime),
             "migration modified its source")
+    node = shutil.which("node")
+    require(node is not None, "Node is required for the frozen journal comparison")
+    tool_dir = root / "node-only-path"
+    tool_dir.mkdir()
+    (tool_dir / "node").symlink_to(Path(node).resolve())
+    node_path = str(tool_dir)
+    pair = work / "captured.json"
+    journal = work / "captured.json.journal"
+    old = json.loads(frozen)
+    del old["admissionWaiting"]
+    pair.write_bytes(canonical_json(old))
+    delta = {"fields": {"admissionWaiting": json.loads(frozen)["admissionWaiting"]}, "arrays": {}}
+    previous = digest(pair.read_bytes())
+    record = {"seq": 1, "prev": previous, "delta": delta,
+              "hash": digest(canonical_json([1, previous, delta]))}
+    journal.write_bytes(canonical_json(record) + b"\n")
+    evidence = json.loads(process([sys.executable, scripts / "audit-legacy-capture.py", pair,
+                                  "--legacy-journal", journal, "--expect-materialized", base,
+                                  "--emit-audit-pins"], tool_path=node_path))
+    require(evidence["expected_bytes_matched"], "the extracted audit did not verify the exact fixture")
+    pins = work / "trusted-fixture-pins.json"
+    pins.write_bytes(canonical_json(evidence["pins"]))
+    paired_options = ["--legacy-journal", journal]
+    require(process([sys.executable, scripts / "export-legacy-neutral-admission.py", pair, *geometry,
+                     "--require-capture-pins", pins, *paired_options], tool_path=node_path) == expected_projection,
+            "extracted paired projection differs from the frozen bare counterpart")
+    paired_native = work / "paired.bin"
+    paired_handoff = [sys.executable, scripts / "migrate-pinned-legacy-neutral-admission.py", pair,
+                      paired_native, *geometry, "--capture-pins", pins, *paired_options,
+                      "--native-bin", binary, "--native-sha256", native_sha256]
+    require(process(paired_handoff, tool_path=node_path) == expected and paired_native.read_bytes() == checkpoint_bytes,
+            "extracted paired migration differed from the bare native checkpoint")
+    paired_native.unlink()
+    process(paired_handoff, success=False)
+    require(not paired_native.exists(), "pair migration ran without the selected decoder runtime")
+    journal.write_bytes(b" " + journal.read_bytes())
+    process(paired_handoff, success=False, tool_path=node_path)
+    require(not paired_native.exists(), "stale capture pins produced a native file")
     return first | {"schema": "simumonde-native-neutral-admission-migration-proof-v1",
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
+                    "verified_pair_migrated": True, "pair_node_only_path": True,
                     "path_empty": True, "no_clobber": True, "waiting_rows": 2}
 
 

@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import runpy
 import struct
+import subprocess
 import sys
 
 READER = Path(__file__).resolve().with_name("legacy-source-reader.py")
@@ -171,7 +172,7 @@ def main():
                 compaction=args.legacy_compaction_intent,
                 predecessor=args.legacy_compaction_predecessor, **selection,
             )
-    except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("neutral admission export refused: source or trusted pin did not verify for this scope",
               file=sys.stderr)
         return 2

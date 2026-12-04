@@ -30,11 +30,13 @@ touche pas la sauvegarde suivie. Les positions et la géométrie sont une
 projection volontairement limitée ; la comparaison ne prouve pas la
 restauration du World ni d’un autre quartier.
 
-`scripts/export-legacy-neutral-admission.py` accepte seulement une copie
-v3 nue, vérifiée par une empreinte de confiance, avec géométrie
+`scripts/export-legacy-neutral-admission.py` accepte une copie v3 nue
+vérifiée par une empreinte de confiance ou une capture v3 explicitement
+vérifiée. La géométrie doit être
 explicitement déclarée `v0.4.126-base`. Les étiquettes historiques
 `market` et `clinic` ne désignent que deux rectangles fixes. Les autres
-files, surcharges de capacité, journaux et reçus sont refusés ; aucun
+files, surcharges de capacité hors du site sélectionné et les reçus
+sont refusés ; aucun
 World complet, traitement, paiement ou autre routine n’est importé.
 
 Sous Linux, la commande suivante vérifie aussi le binaire avant de
@@ -56,3 +58,21 @@ Le cas archivé 172 vérifie le parcours complet attendu (annulation,
 expiration, départ puis admission, sans file quand la capacité est
 nulle) ; la comparaison au cas 175 ne couvre que la frontière
 d’expiration, pas l’index multi-sites du World.
+
+
+Pour une capture avec journal, remplacer `--source-sha256` par
+`--legacy-journal WORLD.json.journal --capture-pins TRUSTED_PINS.json`.
+En présence d’une intention de compaction, ajouter explicitement
+`--legacy-compaction-intent WORLD.json.compact` et, si le nouveau
+checkpoint a déjà été publié, `--legacy-compaction-predecessor OLD.json`.
+Utiliser `audit-legacy-capture.py` pour contrôler en lecture seule un
+jeu d’octets gelé et comparer à une copie matérialisée de référence.
+Ne pas valider une capture inattendue en recalculant ses empreintes.
+Un journal effacé ou incomplet, une preuve changée ou une autre file
+refusent la publication native ; le dossier historique n’est pas réparé.
+
+Le cas 176 est exercé avec trois interruptions réelles de la référence :
+journal synchronisé, intention synchronisée, checkpoint synchronisé.
+Pour le rectangle sélectionné seulement, les octets natifs sont
+identiques à ceux issus de la copie nue contrôlée. La file conserve
+l’ordre, la dernière demande et la priorité après départ d’un occupant.

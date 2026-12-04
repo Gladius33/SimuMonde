@@ -1,6 +1,6 @@
 //! Finite, authenticated HTTP/1.1 diagnostic transport on IPv4 loopback.
 //! This is not a network service suitable for exposure or real patient inputs.
-use crate::{RequestPlan, describe};
+use crate::{RequestPlan, describe, native_info_body};
 use simumonde_pulse_api_probe::scenario::MAX_SCENARIO_BYTES;
 use std::{
     collections::BTreeMap,
@@ -135,6 +135,7 @@ const DISABLED: Problem = Problem(503, "Service Unavailable", "native-disabled")
 #[derive(Clone, Copy)]
 enum Operation {
     Contract,
+    Inspect,
     Check,
     Run,
 }
@@ -142,6 +143,7 @@ enum Operation {
 #[derive(Clone, Copy)]
 enum Route {
     Catalog,
+    Readiness,
     Independent,
     Provider {
         provider: Option<&'static str>,
@@ -181,6 +183,25 @@ fn response_problem(code: &'static str) -> Problem {
 }
 
 fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String, Problem> {
+    if matches!(request.route, Route::Readiness) {
+        let mut receipt = String::from("simumonde-native-readiness-v1\tno-model-executed\n");
+        for configured in providers {
+            let id = configured.plan.caps.provider;
+            match configured.native {
+                None => writeln!(receipt, "provider\t{id}\tnative-disabled\t-\t-\t-"),
+                Some(paths) => match configured.plan.inspect(paths) {
+                    Ok(info) => writeln!(
+                        receipt,
+                        "provider\t{id}\tidentity-verified\t{}\t{}\t{}",
+                        info.version, info.revision, info.checked_local_layout
+                    ),
+                    Err(_) => writeln!(receipt, "provider\t{id}\tnative-unavailable\t-\t-\t-"),
+                },
+            }
+            .expect("writing to String is infallible");
+        }
+        return Ok(receipt);
+    }
     if matches!(request.route, Route::Independent) {
         let [first, second] = providers else {
             return Err(Problem(409, "Conflict", "two-providers-required"));
@@ -198,6 +219,12 @@ fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String
             first.native.ok_or(DISABLED)?,
             second.native.ok_or(DISABLED)?,
         ];
+        // If either configured native adapter is absent or mismatched, do
+        // not simulate through the other. The execution path rechecks identity
+        // as part of its own run and never fakes a missing result.
+        for (configured, path) in configs.into_iter().zip(paths) {
+            configured.plan.inspect(path).map_err(response_problem)?;
+        }
         let mut body = String::from("simumonde-independent-local-http-v1\t2\tnot-combined\n");
         for (configured, path) in configs.into_iter().zip(paths) {
             let output = configured
@@ -249,6 +276,11 @@ fn dispatch(request: WireRequest, providers: &[Configured<'_>]) -> Result<String
     if matches!(operation, Operation::Contract) {
         return Ok(describe(chosen.plan.caps));
     }
+    if matches!(operation, Operation::Inspect) {
+        let config = chosen.native.ok_or(DISABLED)?;
+        let info = chosen.plan.inspect(config).map_err(response_problem)?;
+        return Ok(native_info_body(&info));
+    }
     let paths = if matches!(operation, Operation::Run) {
         Some(chosen.native.ok_or(DISABLED)?)
     } else {
@@ -271,6 +303,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     if method == "GET" && rest == "providers" {
         return Ok(Route::Catalog);
     }
+    if method == "GET" && rest == "readiness" {
+        return Ok(Route::Readiness);
+    }
     if method == "POST" && rest == "independent/run" {
         return Ok(Route::Independent);
     }
@@ -282,6 +317,7 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     };
     let operation = match (method, suffix) {
         ("GET", "contract") => Operation::Contract,
+        ("GET", "native-info") => Operation::Inspect,
         ("POST", "check") => Operation::Check,
         ("POST", "run") => Operation::Run,
         _ => return Err(ROUTE),

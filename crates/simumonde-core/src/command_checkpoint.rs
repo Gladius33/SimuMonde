@@ -67,12 +67,20 @@ fn publish(
     publication: Publication,
 ) -> Result<(), CheckpointError> {
     #[cfg(test)]
-    return publish_with(path, state, receipts, publication, |path, phase| {
-        if phase == StagePhase::Synced {
-            return test_sync_observer::observe(path);
+    {
+        publish_with(path, state, receipts, publication, |path, phase| {
+            if phase == StagePhase::Synced {
+                return test_sync_observer::observe(path);
+            }
+            Ok(())
+        })?;
+        // Do not return to the command caller before stopping at the
+        // explicitly armed unit-test boundary. Production has no hook.
+        if matches!(publication, Publication::Replace) {
+            recovery_tests::after_test_publish();
         }
         Ok(())
-    });
+    }
     #[cfg(not(test))]
     publish_with(path, state, receipts, publication, |_, _| Ok(()))
 }
@@ -634,6 +642,152 @@ mod recovery_tests {
 
     const CHILD_PHASE: &str = "SIMUMONDE_INTERRUPT_CHECKPOINT_TEST_PHASE";
     const CHILD_DIR: &str = "SIMUMONDE_INTERRUPT_CHECKPOINT_TEST_DIR";
+
+    const COMMITTED_CHILD_DIR: &str = "SIMUMONDE_INTERRUPT_AFTER_COMMIT_TEST_DIR";
+    const RECONCILE_CHILD_DIR: &str = "SIMUMONDE_RECONCILE_AFTER_COMMIT_TEST_DIR";
+    const LOST_ACK_KEY: &str = "lost-ack-receipt-0001";
+    const NEXT_KEY: &str = "lost-ack-receipt-0002";
+
+    thread_local! {
+        static POST_PUBLISH_TEST_DIR: std::cell::RefCell<Option<PathBuf>> = const {
+            std::cell::RefCell::new(None)
+        };
+    }
+
+    pub(super) fn after_test_publish() {
+        POST_PUBLISH_TEST_DIR.with(|slot| {
+            let dir = slot.borrow();
+            if let Some(dir) = dir.as_ref() {
+                std::fs::write(dir.join("after-publish-tmp"), b"published").unwrap();
+                std::fs::rename(dir.join("after-publish-tmp"), dir.join("after-publish")).unwrap();
+                loop {
+                    std::thread::park_timeout(Duration::from_secs(60));
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn child_commits_without_acknowledging() {
+        use crate::scheduler_checkpoint::PersistentClock;
+        let Some(dir) = std::env::var_os(COMMITTED_CHILD_DIR).map(PathBuf::from) else {
+            return;
+        };
+        let mut clock = PersistentClock::open(&dir.join("committed")).unwrap();
+        POST_PUBLISH_TEST_DIR.set(Some(dir.clone()));
+        clock.advance(LOST_ACK_KEY, 300.0).unwrap();
+        std::fs::write(dir.join("acknowledged"), b"unexpected acknowledgement").unwrap();
+    }
+
+    #[test]
+    fn child_checks_retained_receipt_and_then_submits_new_command() {
+        use crate::command_transaction::CommandOutcome;
+        use crate::scheduler_checkpoint::{ClockReceiptCheck, PersistentClock};
+        let Some(dir) = std::env::var_os(RECONCILE_CHILD_DIR).map(PathBuf::from) else {
+            return;
+        };
+        let path = dir.join("committed");
+        let before = std::fs::read(&path).unwrap();
+        assert_eq!(
+            PersistentClock::check_receipt(&path, LOST_ACK_KEY, 300.0, false).unwrap(),
+            ClockReceiptCheck::Matched { ticks: 3 }
+        );
+        assert_eq!(
+            PersistentClock::check_receipt(&path, LOST_ACK_KEY, 300.0, true).unwrap(),
+            ClockReceiptCheck::Conflict
+        );
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        let mut clock = PersistentClock::open(&path).unwrap();
+        assert_eq!(clock.counters().unwrap().ticks, 3);
+        assert_eq!(
+            clock.advance(NEXT_KEY, 100.0).unwrap(),
+            CommandOutcome::Applied(1)
+        );
+        assert_eq!(clock.counters().unwrap().ticks, 4);
+    }
+
+    #[test]
+    fn killed_after_publish_before_ack_preserves_receipt_and_allows_next_command() {
+        use crate::scheduler::Config;
+        use crate::scheduler_checkpoint::{ClockReceiptCheck, PersistentClock};
+        let dir = TempDir(std::env::temp_dir().join(format!(
+            "simumonde-kill-after-publish-{}-{}",
+            std::process::id(),
+            TEMP_ID.fetch_add(1, Ordering::Relaxed)
+        )));
+        std::fs::create_dir(&dir.0).unwrap();
+        let path = dir.0.join("committed");
+        PersistentClock::create(&path, Config::default()).unwrap();
+        assert_eq!(
+            PersistentClock::check_receipt(&path, LOST_ACK_KEY, 300.0, false).unwrap(),
+            ClockReceiptCheck::UnknownOrEvicted
+        );
+
+        let spawn = |test, key| {
+            ChildGuard(
+                Command::new(std::env::current_exe().unwrap())
+                    .args(["--exact", test])
+                    .env(key, &dir.0)
+                    .spawn()
+                    .unwrap(),
+            )
+        };
+        let mut writer = spawn(
+            "command_checkpoint::recovery_tests::child_commits_without_acknowledging",
+            COMMITTED_CHILD_DIR,
+        );
+        let until = Instant::now() + Duration::from_secs(10);
+        loop {
+            if std::fs::read(dir.0.join("after-publish")).as_deref().ok() == Some(b"published") {
+                break;
+            }
+            assert!(
+                writer.0.try_wait().unwrap().is_none(),
+                "writer exited before post-publish seam"
+            );
+            assert!(
+                Instant::now() < until,
+                "writer never reached post-publish seam"
+            );
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!dir.0.join("acknowledged").exists());
+        writer.0.kill().unwrap();
+        let wait = |child: &mut Child| {
+            let until = Instant::now() + Duration::from_secs(10);
+            loop {
+                if let Some(status) = child.try_wait().unwrap() {
+                    break status;
+                }
+                assert!(Instant::now() < until, "child did not exit");
+                std::thread::sleep(Duration::from_millis(10));
+            }
+        };
+        assert!(!wait(&mut writer.0).success());
+        assert!(!dir.0.join("acknowledged").exists());
+
+        let mut receiver = spawn(
+            "command_checkpoint::recovery_tests::child_checks_retained_receipt_and_then_submits_new_command",
+            RECONCILE_CHILD_DIR,
+        );
+        assert!(wait(&mut receiver.0).success());
+        assert_eq!(
+            PersistentClock::open(&path)
+                .unwrap()
+                .counters()
+                .unwrap()
+                .ticks,
+            4
+        );
+        assert_eq!(
+            PersistentClock::check_receipt(&path, LOST_ACK_KEY, 300.0, false).unwrap(),
+            ClockReceiptCheck::Matched { ticks: 3 }
+        );
+        assert_eq!(
+            PersistentClock::check_receipt(&path, NEXT_KEY, 100.0, false).unwrap(),
+            ClockReceiptCheck::Matched { ticks: 1 }
+        );
+    }
 
     #[test]
     fn child_write() {

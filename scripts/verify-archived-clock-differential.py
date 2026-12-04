@@ -19,6 +19,7 @@ HERE = Path(__file__).resolve().parent
 REFERENCE_SHA = "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab"
 ARCHIVE_LIMIT = 2 * 1024 * 1024
 MODULE = "SimuMonde-v0.4.126/src/scheduler.mjs"
+RECEIPT_MODULE = "SimuMonde-v0.4.126/outils/command-receipts.mjs"
 MODULE_LIMIT = 65536
 SCHEMA = "schema=simumonde-clock-absolute-v1"
 HEADER = ("op", "now_ms", "batch", "ticks", "last_batch", "debt_ms", "overdue_ms",
@@ -32,7 +33,8 @@ def require(condition, reason):
         raise ValueError(reason)
 
 
-def pinned_scheduler(path):
+def pinned_reference_module(path, name):
+    require(name in {MODULE, RECEIPT_MODULE}, "module outside the fixed historical proof inventory")
     entry = path.lstat()
     require(stat.S_ISREG(entry.st_mode) and 0 < entry.st_size <= ARCHIVE_LIMIT,
             "reference archive is not a bounded ordinary file")
@@ -45,7 +47,7 @@ def pinned_scheduler(path):
     require(len(raw) == state.st_size and hashlib.sha256(raw).hexdigest() == REFERENCE_SHA,
             "reference archive does not match the pinned v0.4.126 bytes")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        members = [x for x in archive.infolist() if x.filename == MODULE]
+        members = [x for x in archive.infolist() if x.filename == name]
         require(len(members) == 1, "pinned scheduler member unavailable")
         member = members[0]
         require(not member.is_dir() and 0 < member.file_size <= MODULE_LIMIT
@@ -55,6 +57,10 @@ def pinned_scheduler(path):
             source = module.read(MODULE_LIMIT + 1)
         require(len(source) == member.file_size, "scheduler member length mismatch")
     return source
+
+
+def pinned_scheduler(path):
+    return pinned_reference_module(path, MODULE)
 
 
 def request_cases():

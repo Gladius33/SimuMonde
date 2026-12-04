@@ -74,6 +74,8 @@ pub mod synthetic_joint_program;
 pub mod authored_reciprocal_checkpoint;
 /// Transactional authored mechanical and inert trials.
 pub mod authored_reciprocal_inert;
+/// Same-grid comparison of selected fictional inert observations.
+pub mod authored_reciprocal_inert_compare;
 /// Causal selected channels from an authored inert trial.
 pub mod authored_reciprocal_inert_observation;
 /// Verified file-backed continuation of an authored fictional joint trial.

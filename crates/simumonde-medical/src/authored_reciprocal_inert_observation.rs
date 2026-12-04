@@ -68,6 +68,46 @@ pub enum InertTrialSampleError {
     NumericRange { index: usize },
 }
 
+pub(crate) fn project_inert_frame(
+    frame: &AuthoredReciprocalInertFrame,
+    previous_end: Option<u64>,
+    index: usize,
+    channel: InertTrialChannel,
+) -> Result<InertTrialReading, InertTrialSampleError> {
+    use InertTrialSampleError as Error;
+    let observed = &frame.observation;
+    let mechanical = &observed.mechanics;
+    let end = frame.end_ms;
+    if previous_end.is_some_and(|prior| prior != frame.start_ms)
+        || frame.start_ms.checked_add(frame.phase.duration.as_millis()) != Some(end)
+        || [
+            mechanical.air.elapsed_ms,
+            mechanical.liquid.liquid.state.elapsed_ms,
+            observed.tracer.state.elapsed_ms,
+        ] != [end; 3]
+    {
+        return Err(Error::Frontier { index });
+    }
+    let value = match channel {
+        InertTrialChannel::AirExcursion => Some(mechanical.air.volumes_l.into_iter().sum::<f64>()),
+        InertTrialChannel::WallGauge => Some(mechanical.air.pleural_end_cmh2o),
+        InertTrialChannel::LiquidNetTransfer => {
+            Some(mechanical.liquid.liquid.net_transferred_a_to_b_ml)
+        }
+        InertTrialChannel::InertNetTransfer => {
+            Some(observed.tracer.moved_a_to_b_amount - observed.tracer.moved_b_to_a_amount)
+        }
+        InertTrialChannel::OxygenSaturation => None,
+    };
+    if value.is_some_and(|v| !v.is_finite()) {
+        return Err(Error::NumericRange { index });
+    }
+    Ok(InertTrialReading {
+        source_ms: end,
+        availability: value.map_or(Availability::Unavailable, Availability::Available),
+    })
+}
+
 /// Tick origin is zero. Only committed endpoints at or before each tick may
 /// supply a value. Per-phase transfers are held reports, not rates or sums.
 pub fn sample_authored_reciprocal_inert(
@@ -83,41 +123,10 @@ pub fn sample_authored_reciprocal_inert(
     let mut endpoints = Vec::with_capacity(frames.len());
     let mut readings = Vec::with_capacity(frames.len());
     for (index, frame) in frames.iter().enumerate() {
-        let observed = &frame.observation;
-        let mechanical = &observed.mechanics;
-        let end = frame.end_ms;
-        if previous_end.is_some_and(|prior| prior != frame.start_ms)
-            || frame.start_ms.checked_add(frame.phase.duration.as_millis()) != Some(end)
-            || [
-                mechanical.air.elapsed_ms,
-                mechanical.liquid.liquid.state.elapsed_ms,
-                observed.tracer.state.elapsed_ms,
-            ] != [end; 3]
-        {
-            return Err(Error::Frontier { index });
-        }
-        let value = match channel {
-            InertTrialChannel::AirExcursion => {
-                Some(mechanical.air.volumes_l.into_iter().sum::<f64>())
-            }
-            InertTrialChannel::WallGauge => Some(mechanical.air.pleural_end_cmh2o),
-            InertTrialChannel::LiquidNetTransfer => {
-                Some(mechanical.liquid.liquid.net_transferred_a_to_b_ml)
-            }
-            InertTrialChannel::InertNetTransfer => {
-                Some(observed.tracer.moved_a_to_b_amount - observed.tracer.moved_b_to_a_amount)
-            }
-            InertTrialChannel::OxygenSaturation => None,
-        };
-        if value.is_some_and(|v| !v.is_finite()) {
-            return Err(Error::NumericRange { index });
-        }
-        readings.push(InertTrialReading {
-            source_ms: end,
-            availability: value.map_or(Availability::Unavailable, Availability::Available),
-        });
-        endpoints.push(end);
-        previous_end = Some(end);
+        let reading = project_inert_frame(frame, previous_end, index, channel)?;
+        endpoints.push(reading.source_ms);
+        previous_end = Some(reading.source_ms);
+        readings.push(reading);
     }
     Ok(sample_indices(&endpoints, period_ms)
         .map_err(Error::Sampling)?

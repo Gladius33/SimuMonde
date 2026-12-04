@@ -40,6 +40,7 @@ SOURCE_FILES = (
     "authored_restart.rs",
     "authored_reciprocal_checkpoint.rs",
     "authored_reciprocal_inert.rs",
+    "authored_reciprocal_inert_compare.rs",
     "authored_reciprocal_inert_observation.rs",
     "authored_reciprocal_inert_restart.rs",
     "authored_reciprocal_prefix.rs",

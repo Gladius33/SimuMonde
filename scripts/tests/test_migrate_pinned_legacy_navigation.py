@@ -224,6 +224,33 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((denied.returncode, denied.stdout), (1, b""))
             self.assertEqual(native.read_bytes(), saved)
 
+    def test_typed_preflight_accepts_only_the_cut_the_native_engine_can_open(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            doc = fixture()
+            source.write_text(json.dumps(doc))
+            def preflight():
+                projection = project(source)
+                self.assertEqual(projection.returncode, 0, projection.stderr)
+                return subprocess.run([self.binary(), "preflight"], input=projection.stdout, cwd=folder,
+                                      capture_output=True, check=False, timeout=30)
+            before = set(folder.iterdir())
+            proof = preflight()
+            self.assertEqual((proof.returncode, proof.stderr), (0, b""))
+            self.assertEqual(json.loads(proof.stdout), {
+                "scope": "historical-navigation-native-preflight-v1", "geometry": "base", "population": 3,
+                "ticks": 3, "closed_roads": 1, "waiting_requests": 2, "published": False,
+            })
+            self.assertEqual(set(folder.iterdir()), before)
+            source.write_text(json.dumps(doc | {"admissionWaiting": [["market", [[0, 28800]]]]}))
+            # The structural Python projection is still valid, but the
+            # actual native receiver rejects a queued resident already inside.
+            refused = preflight()
+            self.assertEqual((refused.returncode, refused.stdout), (1, b""))
+            self.assertEqual(self.published(source, native).returncode, 2)
+            self.assertEqual(set(folder.iterdir()), before)
+
     def test_receipt_list_reconciles_real_writer_killed_before_complete_reply(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

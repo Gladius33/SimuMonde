@@ -23,7 +23,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(6).collect();
@@ -40,6 +40,20 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
     let (layout, session) = match args {
         [flag] if flag == "-h" || flag == "--help" => {
             return writeln!(out, "{USAGE}").map_err(fail);
+        }
+        [operation] if operation == "preflight" => {
+            let projected = parse(input)?;
+            let plan = NavigationSession::preflight_cut(
+                &projected.setup,
+                projected.cut,
+                projected.speed,
+                projected.weather,
+            )
+            .map_err(fail)?;
+            return writeln!(out,
+                r#"{{"scope":"historical-navigation-native-preflight-v1","geometry":"{}","population":{},"ticks":{},"closed_roads":{},"waiting_requests":{},"published":false}}"#,
+                layout_label(projected.layout), plan.population, plan.ticks, plan.closed_roads, plan.waiting_requests,
+            ).map_err(fail);
         }
         [operation, file] if operation == "seed" => {
             let projected = parse(input)?;

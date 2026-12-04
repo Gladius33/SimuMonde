@@ -393,3 +393,27 @@ Il ne s’agit pas de restauration d’un état sauvegardé.
 `verify-conditioned-witness.py PULSE_PROBE PULSE_DATA RUST_PROBE`
 contrôle le recalcul d’un scénario fictif, le refus d’une condition
 initiale modifiée et le refus d’un bit d’observation altéré.
+
+### Local process request interface
+
+A caller can pipe one of the documented versioned scenario formats to a fresh
+adapter process, then close stdin. Use `request-stdin check PROVIDER` for a
+contract-only check or `request-stdin run PROVIDER BINARY ROOT` for native
+execution. Provider IDs are `pulse-4.4.0` and `biogears-8.2.0`; native
+installation paths belong in trusted caller configuration, never the request.
+The 4096-byte cap applies to the whole request. Use a subprocess deadline if
+the caller might fail to close the pipe.
+
+On success stdout contains the same rows as the corresponding file command, or
+one versioned check receipt. Exit 2 produces no result on stdout and emits one
+`simumonde-request-error-v1` TSV record on stderr. Its code distinguishes
+`bad-invocation`, `unsupported-provider`, `input-read`, `input-too-large`,
+`invalid-document`, `unsupported-request` and `native-failure`. Responses do
+not echo rejected request bytes or operator paths. There is no socket listener,
+provider fallback, clinical use or treatment support.
+
+For a native Linux acceptance run with both local SDK probes installed, execute
+`python3 verify-stdio.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+with the BioGears shared libraries discoverable. This checks exact equivalence
+to the file entry points for the five supported synthetic provider/scenario
+pairs and absence of a result for an unsupported composition.

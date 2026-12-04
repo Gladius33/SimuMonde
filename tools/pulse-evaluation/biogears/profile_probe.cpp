@@ -15,6 +15,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 using namespace biogears;
 
@@ -42,6 +43,11 @@ std::array<double,3> observe(PhysiologyEngine& e) {
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
+        if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
+            std::cout << "simumonde-native-probe-v1\tbiogears-8.2.0\t"
+                      << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun\n";
+            return 0;
+        }
         if (argc != 8) return 2;
         const std::string sex(argv[1]), action(argv[5]);
         if (sex != "male" && sex != "female") return 2;

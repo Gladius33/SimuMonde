@@ -141,6 +141,13 @@ int series(PhysiologyEngine& engine, const std::vector<unsigned>& offsets,
 
 int main(int argc, char** argv) {
   try {
+    if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
+      // Report the linked build without creating a physiology instance or reading inputs.
+      std::cout << "simumonde-native-probe-v1\tpulse-4.4.0\t" << PulseBuildInformation::Version()
+                << '\t' << PulseBuildInformation::Hash() << "\trun,series,program\n";
+      return 0;
+    }
+
     const bool program = argc >= 9 && std::string_view(argv[8]) == "program";
     const bool samples = program || (argc >= 9 && std::string_view(argv[8]) == "series");
     if ((!samples && argc != 9) || (samples && (argc < 10 || argc > (program ? 50 : 41)))) {

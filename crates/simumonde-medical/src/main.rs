@@ -21,9 +21,18 @@ fn main() -> ExitCode {
             Some("arterial-reservoir") => {
                 return emit_physical(simumonde_medical::physical_demo::arterial_reservoir());
             }
+            Some("passive-scenario") => {
+                return match simumonde_medical::passive_scenario::passive_scenario() {
+                    Ok(record) => emit(&record.to_string()),
+                    Err(error) => {
+                        eprintln!("unable to run fixed passive scenario: {error:?}");
+                        ExitCode::FAILURE
+                    }
+                };
+            }
             Some("-h" | "--help") => {
                 println!(
-                    "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir>"
+                    "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>"
                 );
                 return ExitCode::SUCCESS;
             }
@@ -31,7 +40,7 @@ fn main() -> ExitCode {
         }
     }
     eprintln!(
-        "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir>"
+        "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario>"
     );
     ExitCode::from(2)
 }

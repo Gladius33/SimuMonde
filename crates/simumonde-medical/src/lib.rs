@@ -49,3 +49,9 @@ pub mod physical_demo;
 
 /// Transactional coordinator for explicitly supplied passive components.
 pub mod coupled_passive;
+
+/// Bounded, scripted synthetic passive scenario and its ordered observations.
+pub mod passive_scenario;
+
+/// Bounded versioned checkpoint for the synthetic passive model.
+pub mod passive_checkpoint;

@@ -63,3 +63,12 @@ dimensionnés : `passive-respiration` (volume, pression et débit) et
 argument dans l’une des commandes ci-dessus. Chaque trace contient deux
 observations d’un exemple construit par une solution analytique et les unités.
 Ces fixtures ne décrivent ni un patient, ni un appareil, ni un traitement.
+
+### Scénario passif borné
+
+`passive-scenario` exécute trois fronts imposés sur les modèles passifs,
+produit une trace ordonnée avec un sujet fictif et indique les quantités
+calculées avec leurs unités. Les étapes confrontent des entrées différentes et
+des échanges prescrits ; elles n’infèrent ni réponse physiologique d’un
+patient ni conduite à tenir. Deux processus indépendants reproduisent la
+même trace sur un même hôte.

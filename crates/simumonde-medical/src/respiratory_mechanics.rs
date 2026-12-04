@@ -105,6 +105,10 @@ impl PassiveCompartment {
         self.volume_l
     }
 
+    pub(crate) const fn checkpoint_configuration(self) -> (f64, f64) {
+        (self.parameters.resistance, self.parameters.compliance)
+    }
+
     pub fn alveolar_pressure_cmh2o(self) -> f64 {
         self.volume_l / self.parameters.compliance
     }

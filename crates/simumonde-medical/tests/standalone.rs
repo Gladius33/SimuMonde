@@ -79,3 +79,27 @@ fn passive_models_emit_independent_identifiable_traces() {
         assert_eq!(output.lines().count(), 6);
     }
 }
+
+#[test]
+fn bounded_passive_scenario_is_reproducible_across_processes() {
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .arg("passive-scenario")
+            .output()
+            .unwrap()
+    };
+    let (a, b) = (run(), run());
+    assert!(a.status.success() && b.status.success());
+    assert!(a.stderr.is_empty() && b.stderr.is_empty());
+    assert_eq!(a.stdout, b.stdout);
+    let output = String::from_utf8(a.stdout).unwrap();
+    assert!(output.lines().any(|line| line == "schema=1"));
+    assert!(output.lines().any(|line| line.contains("passive-scenario")));
+    for time in ["500", "1500", "3500"] {
+        assert!(
+            output
+                .lines()
+                .any(|line| line.split('\t').any(|value| value == time))
+        );
+    }
+}

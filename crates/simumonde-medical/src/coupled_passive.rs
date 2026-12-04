@@ -57,6 +57,17 @@ pub struct CoupledPassiveStep {
     pub exchange: ExchangeStores,
 }
 
+/// Maximum number of exact steps in one transaction.
+pub const MAX_PASSIVE_BATCH_STEPS: usize = 1024;
+
+/// Failure to commit an entire deterministic sequence.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PassiveBatchError {
+    Empty,
+    TooManySteps,
+    Step { index: usize, source: CoupledError },
+}
+
 /// Owns the components together; callers cannot advance one behind its back.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CoupledPassive {
@@ -92,6 +103,24 @@ impl CoupledPassive {
         })
     }
 
+    pub(crate) const fn checkpoint_parts(
+        &self,
+    ) -> (ArterialReservoir, PassiveCompartment, ExchangeStores) {
+        (self.reservoir, self.respiratory, self.exchange)
+    }
+
+    pub(crate) const fn from_checkpoint_parts(
+        reservoir: ArterialReservoir,
+        respiratory: PassiveCompartment,
+        exchange: ExchangeStores,
+    ) -> Self {
+        Self {
+            reservoir,
+            respiratory,
+            exchange,
+        }
+    }
+
     /// Return the current hydraulic state, including the shared frontier.
     #[must_use]
     pub const fn hydraulic_state(&self) -> ReservoirState {
@@ -108,6 +137,32 @@ impl CoupledPassive {
     #[must_use]
     pub const fn exchange_stores(&self) -> ExchangeStores {
         self.exchange
+    }
+
+    /// Advance a bounded sequence atomically and return its ordered observations.
+    ///
+    /// The zero-based failure position is retained for deterministic retry.
+    /// No state or partial trace is published on failure.
+    pub fn advance_batch(
+        &mut self,
+        inputs: &[PassiveInput],
+    ) -> Result<Vec<CoupledPassiveStep>, PassiveBatchError> {
+        if inputs.is_empty() {
+            return Err(PassiveBatchError::Empty);
+        }
+        if inputs.len() > MAX_PASSIVE_BATCH_STEPS {
+            return Err(PassiveBatchError::TooManySteps);
+        }
+        let mut state = *self;
+        let mut observations = Vec::with_capacity(inputs.len());
+        for (index, input) in inputs.iter().enumerate() {
+            let frame = state
+                .advance(*input)
+                .map_err(|source| PassiveBatchError::Step { index, source })?;
+            observations.push(frame);
+        }
+        *self = state;
+        Ok(observations)
     }
 
     /// Stage all three changes and publish only once every result is valid.
@@ -165,6 +220,52 @@ mod tests {
             transfer_direction: ExchangeDirection::AirToFluid,
             transfer_amount: Nanomoles::new(amount),
         }
+    }
+
+    #[test]
+    fn exact_ordered_batch_equals_sequential_progression() {
+        let inputs = [input(1), input(2), input(0)];
+        let mut sequential = start();
+        let mut batch = start();
+        let expected = inputs.map(|value| sequential.advance(value).unwrap());
+        assert_eq!(batch.advance_batch(&inputs).unwrap(), expected);
+        assert_eq!(batch, sequential);
+    }
+
+    #[test]
+    fn failed_last_batch_step_rolls_back_earlier_frontiers_and_retries() {
+        let original = start();
+        let mut system = original;
+        assert_eq!(
+            system.advance_batch(&[input(1), input(2), input(4)]),
+            Err(PassiveBatchError::Step {
+                index: 2,
+                source: CoupledError::Exchange(ExchangeError::InsufficientSource),
+            })
+        );
+        assert_eq!(system, original);
+        let trace = system
+            .advance_batch(&[input(1), input(2), input(3)])
+            .unwrap();
+        assert_eq!(trace.last().unwrap().elapsed.as_millis(), 3000);
+        assert_eq!(system.exchange_stores().air(), Nanomoles::new(0));
+    }
+
+    #[test]
+    fn batch_boundaries_are_explicit_and_never_advance_on_rejection() {
+        let original = start();
+        let mut system = original;
+        assert_eq!(system.advance_batch(&[]), Err(PassiveBatchError::Empty));
+        let maximum = vec![input(0); MAX_PASSIVE_BATCH_STEPS + 1];
+        assert_eq!(
+            system.advance_batch(&maximum),
+            Err(PassiveBatchError::TooManySteps)
+        );
+        assert_eq!(system, original);
+        let trace = system
+            .advance_batch(&maximum[..MAX_PASSIVE_BATCH_STEPS])
+            .unwrap();
+        assert_eq!(trace.len(), MAX_PASSIVE_BATCH_STEPS);
     }
 
     #[test]

@@ -94,6 +94,7 @@ pub struct ReservoirStep {
 pub struct ArterialReservoir {
     downstream: PressureMmhg,
     compliance: ComplianceMlPerMmhg,
+    resistance: ResistanceMmhgSPerMl,
     time_constant_s: f64,
     state: ReservoirState,
 }
@@ -120,6 +121,7 @@ impl ArterialReservoir {
         Ok(Self {
             downstream,
             compliance,
+            resistance,
             time_constant_s,
             state,
         })
@@ -129,6 +131,17 @@ impl ArterialReservoir {
     #[must_use]
     pub const fn state(&self) -> ReservoirState {
         self.state
+    }
+
+    pub(crate) const fn checkpoint_configuration(
+        &self,
+    ) -> (PressureMmhg, ComplianceMlPerMmhg, ResistanceMmhgSPerMl) {
+        (self.downstream, self.compliance, self.resistance)
+    }
+
+    pub(crate) const fn with_checkpoint_elapsed(mut self, elapsed: ElapsedMs) -> Self {
+        self.state.elapsed = elapsed;
+        self
     }
 
     fn observe(

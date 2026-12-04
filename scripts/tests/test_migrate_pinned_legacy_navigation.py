@@ -224,6 +224,28 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual((denied.returncode, denied.stdout), (1, b""))
             self.assertEqual(native.read_bytes(), saved)
 
+    def test_pinned_native_preflight_rejects_bad_binary_or_non_restorable_cut(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source = folder / "frozen.json"
+            doc = fixture()
+            source.write_text(json.dumps(doc))
+            positive = project(source, "--preflight", "--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            self.assertEqual((positive.returncode, positive.stderr), (0, b""))
+            body = json.loads(positive.stdout)
+            self.assertEqual(body["native_sha256"], pin(self.binary()))
+            self.assertEqual(body["projection_sha256"], hashlib.sha256(project(source).stdout).hexdigest())
+            self.assertIs(body["published"], False)
+            self.assertEqual(set(folder.iterdir()), {source})
+            for bad_native in (project(source, "--preflight", "--native-bin", self.binary(),
+                                       "--native-sha256", "0" * 64), project(source, "--preflight")):
+                self.assertEqual((bad_native.returncode, bad_native.stdout), (2, b""))
+            source.write_text(json.dumps(doc | {"admissionWaiting": [["market", [[0, 28800]]]]}))
+            self.assertEqual(project(source).returncode, 0)
+            refused = project(source, "--preflight", "--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(set(folder.iterdir()), {source})
+
     def test_typed_preflight_accepts_only_the_cut_the_native_engine_can_open(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

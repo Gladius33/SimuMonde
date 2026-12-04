@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Exclusive Linux publication through a known, exact native consumer."""
+from contextlib import contextmanager
 import hashlib
+import json
 import os
 from pathlib import Path
 import runpy
@@ -20,14 +22,10 @@ _PROFILES = {
 }
 
 
-def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None):
-    if not sys.platform.startswith("linux") or profile not in _PROFILES:
-        raise ValueError("the verified native publication expects a supported Linux profile")
-    if clock_ttl is not None and (profile != "neutral-admission-map"
-                                  or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
-        raise ValueError("the clock continuation requires a supported admission map and integer TTL")
-    seed_command = _PROFILES[profile]
-    scope_line = f"scope\t{profile}\n".encode("ascii")
+@contextmanager
+def verified_linux_runner(native_bin, native_sha):
+    if not sys.platform.startswith("linux"):
+        raise ValueError("the verified native receiver expects Linux")
     importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     if not importer["digest"](native_sha):
         raise ValueError("invalid native SHA-256 pin")
@@ -37,23 +35,69 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
     if (importer["file_identity"](native_bin.lstat()) != identity or not raw.startswith(b"\x7fELF")
             or hashlib.sha256(raw).hexdigest() != native_sha):
         raise ValueError("native executable did not match trusted pin")
+    with tempfile.TemporaryDirectory(prefix="simumonde-verified-runner-") as directory:
+        runner = Path(directory) / "verified-native-runner"
+        with runner.open("xb") as file:
+            file.write(raw)
+        runner.chmod(0o700)
 
+        def run(*options, input_bytes=None, cwd=directory):
+            return subprocess.run([runner, *options], cwd=cwd, env={"PATH": ""},
+                                  input=input_bytes, capture_output=True, check=False, timeout=30)
+
+        yield run
+
+
+def navigation_preflight_result(run, projection, profile, native_sha):
+    geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)
+    if geometry is None:
+        raise ValueError("typed navigation preflight requires an explicit historical navigation profile")
+    checked = run("preflight", input_bytes=projection)
+    if checked.returncode != 0 or checked.stderr or len(checked.stdout) > 2048:
+        raise ValueError("typed navigation preflight refused")
+    body = json.loads(checked.stdout.decode("ascii"))
+    fields = {"scope", "geometry", "population", "ticks", "closed_roads", "waiting_requests", "published"}
+    if (type(body) is not dict or set(body) != fields
+            or body["scope"] != "historical-navigation-native-preflight-v1"
+            or body["geometry"] != geometry or body["published"] is not False):
+        raise ValueError("native verifier returned an unexpected navigation preflight")
+    for field, minimum, maximum in (
+        ("population", 1, 1024), ("ticks", 0, (1 << 53) - 1),
+        ("closed_roads", 0, 15), ("waiting_requests", 0, 6144),
+    ):
+        if type(body[field]) is not int or not minimum <= body[field] <= maximum:
+            raise ValueError("unexpected navigation preflight counters")
+    if body["waiting_requests"] > body["population"] * 6:
+        raise ValueError("waiting requests exceed the roster bound")
+    body.update(projection_sha256=hashlib.sha256(projection).hexdigest(),
+                native_sha256=native_sha)
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
+def preflight_navigation(projection, native_bin, native_sha, *, profile):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        return navigation_preflight_result(run, projection, profile, native_sha)
+
+
+def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None):
+    if profile not in _PROFILES:
+        raise ValueError("the verified native publication expects a supported Linux profile")
+    if clock_ttl is not None and (profile != "neutral-admission-map"
+                                  or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
+        raise ValueError("the clock continuation requires a supported admission map and integer TTL")
+    seed_command = _PROFILES[profile]
+    scope_line = f"scope\t{profile}\n".encode("ascii")
     destination = Path(os.path.abspath(destination))
     if destination.name.lower().startswith(".simumonde-stage-"):
         raise ValueError("reserved publication path")
     # Candidate and destination are on the same filesystem so publication
     # is exclusive. A timeout/rejection has at most a private temporary file.
-    with tempfile.TemporaryDirectory(prefix="simumonde-verified-runner-") as runner_tmp, \
+    with verified_linux_runner(native_bin, native_sha) as checked_run, \
          tempfile.TemporaryDirectory(prefix=".simumonde-handoff-", dir=destination.parent) as stage_tmp:
-        runner = Path(runner_tmp) / "verified-native-runner"
-        with runner.open("xb") as file:
-            file.write(raw)
-        runner.chmod(0o700)
         stage = Path(stage_tmp) / "candidate.bin"
 
         def run(*options, input_bytes=None):
-            return subprocess.run([runner, *options], cwd=stage_tmp, env={"PATH": ""},
-                                  input=input_bytes, capture_output=True, check=False, timeout=30)
+            return checked_run(*options, input_bytes=input_bytes, cwd=stage_tmp)
 
         migrated = run(seed_command, stage, input_bytes=projection)
         if migrated.returncode != 0 or migrated.stderr or not stat.S_ISREG(stage.lstat().st_mode):

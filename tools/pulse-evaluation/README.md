@@ -785,3 +785,18 @@ Use `python3 verify-respiratory-transports.py PULSE_PROBE PULSE_DATA
 BIOGEARS_PROBE RUST_PROBE` to verify the identical calculated output
 and local refusal boundaries under GNU/Linux. This remains a fictional
 initial condition scenario, not a medical service or a therapeutic model.
+
+A separate `simumonde-synthetic-respiratory-controls-v1` document
+declares one supported respiratory starting model and contains a sequence
+of `step<TAB>END_MS<TAB>NORMALIZED_EXERCISE` rows after the profile and
+named parameters. The local process or authenticated loopback API checks
+the entire timeline before opening any native engine. The configured
+Pulse model accepts each explicit synthetic exercise boundary, advances
+its own clock, and returns complete respiratory observations after the
+step. An invalid accepted-control receipt or unmatched native clock
+invalidates the entire output. No automatic detection, model switching,
+drug, clinical intervention, or therapeutic prediction is implied.
+
+Use `python3 verify-respiratory-controls.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE` for the GNU/Linux comparison to a separate
+native program and an explicitly neutral exercise control sequence.

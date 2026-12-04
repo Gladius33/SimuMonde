@@ -59,6 +59,63 @@ impl RespiratoryControlPlan {
     }
 }
 
+/// Parse an explicit condition, then an ordered sequence of end boundaries
+/// and normalized synthetic exercise levels. No step is inferred.
+pub fn parse_respiratory_controls(
+    bytes: &[u8],
+) -> Result<RespiratoryControlPlan, crate::scenario::ScenarioError> {
+    use crate::scenario::ScenarioError::{BadSchema, BadValue, TooLarge};
+    if bytes.len() > 2048 {
+        return Err(TooLarge);
+    }
+    let text = std::str::from_utf8(bytes)
+        .ok()
+        .filter(|s| s.is_ascii())
+        .and_then(|s| s.strip_suffix('\n'))
+        .ok_or(BadSchema)?;
+    let mut lines = text.split('\n');
+    if lines.next() != Some("simumonde-synthetic-respiratory-controls-v1") {
+        return Err(BadSchema);
+    }
+    let profile = lines.next().ok_or(BadSchema)?;
+    let mut condition = String::new();
+    let mut steps = Vec::new();
+    for line in lines {
+        if line.starts_with("step\t") {
+            if steps.len() >= MAX_RESPIRATORY_STEPS {
+                return Err(BadValue);
+            }
+            let step = line.split('\t').collect::<Vec<_>>();
+            let ["step", end, level] = step.as_slice() else {
+                return Err(BadSchema);
+            };
+            if end.is_empty() || !end.bytes().all(|n| n.is_ascii_digit()) {
+                return Err(BadValue);
+            }
+            steps.push(RespiratoryStep {
+                end_ms: end.parse().map_err(|_| BadValue)?,
+                normalized_exercise: level.parse().map_err(|_| BadValue)?,
+            });
+        } else {
+            if !steps.is_empty()
+                || !(line.starts_with("condition\t") || line.starts_with("parameter\t"))
+            {
+                return Err(BadSchema);
+            }
+            condition.push_str(line);
+            condition.push('\n');
+        }
+    }
+    let duration = steps.last().ok_or(BadSchema)?.end_ms;
+    let baseline = format!(
+        "simumonde-synthetic-respiratory-baseline-v1\n{profile}\nduration-ms\t{duration}\n{condition}"
+    );
+    let baseline = crate::respiratory_condition::parse_respiratory_document(baseline.as_bytes())
+        .map_err(|_| BadValue)?;
+    let shape = baseline.condition.ok_or(BadSchema)?;
+    RespiratoryControlPlan::new(baseline.profile, shape, steps).map_err(|_| BadValue)
+}
+
 #[derive(Debug)]
 pub struct RespiratoryControlTrace {
     pub native_revision: String,
@@ -224,6 +281,26 @@ mod tests {
             normalized_exercise,
         }
     }
+    #[test]
+    fn control_document_requires_one_declared_condition_before_ordered_steps() {
+        let doc = "simumonde-synthetic-respiratory-controls-v1\nprofile\tfemale\t42\t1.67\t68\ncondition\tchronic-obstructive-pulmonary-disease\nparameter\tleft-emphysema\t0.1\nparameter\tbronchitis\t0.2\nparameter\tright-emphysema\t0.3\nstep\t1000\t0.1\nstep\t10000\t0.2\n";
+        assert_eq!(
+            parse_respiratory_controls(doc.as_bytes())
+                .unwrap()
+                .steps
+                .len(),
+            2
+        );
+        for bad in [
+            doc.replace("chronic-obstructive-pulmonary-disease", "unknown-condition"),
+            doc.replace("step\t10000", "step\t1000"),
+            doc.replace("parameter\tleft-emphysema", "action\tleft-emphysema"),
+            format!("{doc}parameter\tleft-emphysema\t0.1\n"),
+        ] {
+            assert!(parse_respiratory_controls(bad.as_bytes()).is_err());
+        }
+    }
+
     #[test]
     fn rejects_bad_timing_or_level_before_provider() {
         for steps in [

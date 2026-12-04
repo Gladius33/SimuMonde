@@ -2,13 +2,18 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
-        Some(kind @ ("reciprocal-inert-run" | "reciprocal-inert-observe")) => {
+        Some(
+            kind @ ("reciprocal-inert-run"
+            | "reciprocal-inert-observe"
+            | "reciprocal-inert-save"
+            | "reciprocal-inert-resume"),
+        ) => {
             use simumonde_medical::authored_reciprocal_inert_observation::InertTrialChannel;
             let sample = if kind == "reciprocal-inert-observe" {
                 let Some(period_ms) = args
@@ -34,6 +39,30 @@ fn main() -> ExitCode {
             } else {
                 None
             };
+            let steps = if kind == "reciprocal-inert-save" {
+                let Some(count) = args
+                    .next()
+                    .as_deref()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .and_then(|s| {
+                        let n = s.parse::<usize>().ok()?;
+                        (n > 0 && n.to_string() == s).then_some(n)
+                    })
+                else {
+                    return usage_error();
+                };
+                Some(count)
+            } else {
+                None
+            };
+            let path = if matches!(kind, "reciprocal-inert-save" | "reciprocal-inert-resume") {
+                let Some(value) = args.next().filter(|value| !value.is_empty()) else {
+                    return usage_error();
+                };
+                Some(value)
+            } else {
+                None
+            };
             if args.next().is_some() {
                 return usage_error();
             }
@@ -41,7 +70,18 @@ fn main() -> ExitCode {
                 Ok(value) => value,
                 Err(code) => return code,
             };
-            return emit_authored_reciprocal_inert(&source, sample);
+            let operation = match (path.as_deref(), steps, sample) {
+                (Some(path), Some(steps), _) => InertOperation::Save {
+                    steps,
+                    path: Path::new(path),
+                },
+                (Some(path), None, _) => InertOperation::Resume(Path::new(path)),
+                (None, _, Some((period_ms, channel))) => {
+                    InertOperation::Observe { period_ms, channel }
+                }
+                (None, _, None) => InertOperation::Run,
+            };
+            return emit_authored_reciprocal_inert(&source, operation);
         }
         Some(
             kind @ ("reciprocal-gated-run"
@@ -1547,29 +1587,55 @@ fn emit_coupled_feedback() -> ExitCode {
     emit(&buffer)
 }
 
-fn emit_authored_reciprocal_inert(
-    source: &[u8],
-    sample: Option<(
-        u64,
-        simumonde_medical::authored_reciprocal_inert_observation::InertTrialChannel,
-    )>,
-) -> ExitCode {
+#[derive(Clone, Copy)]
+enum InertOperation<'a> {
+    Run,
+    Observe {
+        period_ms: u64,
+        channel: simumonde_medical::authored_reciprocal_inert_observation::InertTrialChannel,
+    },
+    Save {
+        steps: usize,
+        path: &'a Path,
+    },
+    Resume(&'a Path),
+}
+
+fn emit_authored_reciprocal_inert(source: &[u8], operation: InertOperation<'_>) -> ExitCode {
     use simumonde_medical::{
         authored_reciprocal_inert::run_authored_reciprocal_inert,
         authored_reciprocal_inert_observation::sample_authored_reciprocal_inert,
+        authored_reciprocal_inert_restart::{
+            resume_authored_reciprocal_inert, save_authored_reciprocal_inert,
+        },
         authored_reciprocal_program::AuthoredReciprocalProgram,
         reciprocal_inert_fixture::new_reciprocal_inert_fixture_trial,
         synthetic_observation::Availability,
     };
     use std::fmt::Write as _;
-    let trace = AuthoredReciprocalProgram::parse(source)
-        .map_err(|error| format!("{error:?}"))
-        .and_then(|program| {
-            let mut trial =
-                new_reciprocal_inert_fixture_trial().map_err(|error| format!("{error:?}"))?;
-            run_authored_reciprocal_inert(&mut trial, &program)
+    let mut trial = match new_reciprocal_inert_fixture_trial() {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to initialize fictional authored inert trial: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let trace = match operation {
+        InertOperation::Run | InertOperation::Observe { .. } => {
+            AuthoredReciprocalProgram::parse(source)
                 .map_err(|error| format!("{error:?}"))
-        });
+                .and_then(|program| {
+                    run_authored_reciprocal_inert(&mut trial, &program)
+                        .map_err(|error| format!("{error:?}"))
+                })
+        }
+        InertOperation::Save { steps, path } => {
+            save_authored_reciprocal_inert(trial, source, steps, path)
+                .map_err(|error| format!("{error:?}"))
+        }
+        InertOperation::Resume(path) => resume_authored_reciprocal_inert(trial, source, path)
+            .map_err(|error| format!("{error:?}")),
+    };
     let rows = match trace {
         Ok(value) => value,
         Err(error) => {
@@ -1577,7 +1643,7 @@ fn emit_authored_reciprocal_inert(
             return ExitCode::FAILURE;
         }
     };
-    if let Some((period_ms, channel)) = sample {
+    if let InertOperation::Observe { period_ms, channel } = operation {
         let points = match sample_authored_reciprocal_inert(&rows, period_ms, channel) {
             Ok(value) => value,
             Err(error) => {

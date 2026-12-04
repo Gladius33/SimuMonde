@@ -176,6 +176,7 @@ jobs:
           binary = pathlib.Path("target", "release", "simumonde-medical.exe" if os.name == "nt" else "simumonde-medical")
           print(out(sys.executable, "scripts/verify-p01-analytic.py", "--binary", binary))
           print(out(sys.executable, "scripts/verify-p01-coupled.py", "--binary", binary))
+          print(out(sys.executable, "scripts/verify-p01-coupled-feedback.py", "--binary", binary))
           with tempfile.TemporaryDirectory(prefix="p01-runtime-ci-") as temp:
               first = pathlib.Path(temp, "first")
               second = pathlib.Path(temp, "second")

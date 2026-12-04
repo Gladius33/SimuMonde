@@ -2,7 +2,7 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
@@ -214,6 +214,7 @@ fn main() -> ExitCode {
                 };
             }
             Some("transfer-audit") => return emit_transfer_audit(),
+            Some("coupled-feedback") => return emit_coupled_feedback(),
             Some("synthetic-feedback") => {
                 return match simumonde_medical::feedback_fixture::feedback_fixture() {
                     Ok(record) => emit(&record.to_string()),
@@ -372,4 +373,53 @@ fn emit_transfer_audit() -> ExitCode {
         .expect("formatting into a string cannot fail");
     }
     emit(&record)
+}
+
+fn emit_coupled_feedback() -> ExitCode {
+    use simumonde_medical::{
+        coupled_feedback::coupled_feedback_fixture, exchange_contract::ExchangeDirection,
+    };
+    use std::fmt::Write as _;
+
+    let fixture = match coupled_feedback_fixture() {
+        Ok(value) => value,
+        Err(error) => {
+            eprintln!("unable to run coupled synthetic feedback fixture: {error:?}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let mut buffer = format!(
+        "schema={}\nfixture=coupled-feedback\nintended_use=fictional-simulation\nsubject={}\n",
+        fixture.schema, fixture.subject
+    );
+    buffer.push_str(concat!(
+        "branch\telapsed_ms\tdisturbance_cmh2o\tcommand_cmh2o\tair_excursion_l\t",
+        "transfer_direction\ttransfer_nmol\tair_nmol\tfluid_nmol\ttotal_nmol\n"
+    ));
+    for row in fixture.observations {
+        for (branch, command, report) in [
+            ("open", row.open_command.get(), row.open),
+            ("corrected", row.corrected_command.get(), row.corrected),
+        ] {
+            let frame = report.committed;
+            let amount = report.proposal.amount.get();
+            let direction = match (amount, report.proposal.direction) {
+                (0, _) => "none",
+                (_, ExchangeDirection::AirToFluid) => "air-to-fluid",
+                (_, ExchangeDirection::FluidToAir) => "fluid-to-air",
+            };
+            writeln!(
+                &mut buffer,
+                "{branch}\t{}\t{}\t{command}\t{}\t{direction}\t{amount}\t{}\t{}\t{}",
+                frame.elapsed.as_millis(),
+                row.disturbance.get(),
+                frame.respiratory.volume_excursion_l,
+                frame.exchange.air().get(),
+                frame.exchange.fluid().get(),
+                frame.exchange.total_nanomoles(),
+            )
+            .expect("writing to an owned String cannot fail");
+        }
+    }
+    emit(&buffer)
 }

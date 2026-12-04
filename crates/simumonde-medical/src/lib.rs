@@ -75,14 +75,14 @@ pub mod passive_bench;
 pub mod authored_checkpoint;
 /// Causal observation view of a bounded authored synthetic program.
 pub mod authored_observe;
-/// Paired nonclinical feedback exercise using the full coupled model.
-pub mod coupled_feedback;
 /// Versioned parser for bounded authored synthetic boundary programs.
 pub mod authored_program;
 /// Save and resume an authored boundary program with exact input binding.
 pub mod authored_restart;
 /// Run bounded authored boundary drives over the real passive models.
 pub mod authored_runner;
+/// Paired nonclinical feedback exercise using the full coupled model.
+pub mod coupled_feedback;
 /// Fixed nonclinical fixture comparing two real model traces.
 pub mod feedback_fixture;
 /// Bounded proportional correction for a fictional test compartment.

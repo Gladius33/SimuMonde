@@ -73,6 +73,7 @@ SOURCE_FILES = (
     "physical_demo.rs",
     "respiratory_flow_balance.rs",
     "respiratory_mechanics.rs",
+    "shared_gauge_pressure.rs",
     "scenario_restart.rs",
     "subject.rs",
     "synthetic_air_liquid_coupling.rs",

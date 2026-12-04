@@ -74,6 +74,8 @@ pub mod synthetic_joint_program;
 pub mod respiratory_flow_balance;
 /// Fictional passive respiratory pressure and flow mechanics.
 pub mod respiratory_mechanics;
+/// Explicit gauge reference and pressure-unit boundary for held mechanics.
+pub mod shared_gauge_pressure;
 
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;

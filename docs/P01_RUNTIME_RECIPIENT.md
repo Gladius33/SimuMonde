@@ -223,3 +223,11 @@ coïncider exactement : pas d’interpolation ni de ligne ignorée. La
 sortie donne les écarts maximaux et la première frontière en échec.
 Un échec de tolérance rend un statut non nul. Cette comparaison mesure
 un écart de simulation, pas une validation médicale de la référence.
+
+`simumonde-medical reciprocal-wall-branch point.bin < alternate.tsv`
+est une commande distincte de la reprise à l’identique. Elle permet
+de modifier les phases futures d’une expérience mécanique fictive.
+L’en-tête et toutes les phases déjà réalisées doivent avoir exactement
+les mêmes octets. L’état sauvegardé est vérifié puis le nouveau suffixe
+est évalué sans réécrire le checkpoint. Cette commande ne recommande
+ni traitement ni réglage d’un dispositif.

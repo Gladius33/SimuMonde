@@ -538,6 +538,26 @@ jobs:
               assert [r["matched"] for r in reports_benchmark] == ["true","false"]
               assert [r["first_mismatch_ms"] for r in reports_benchmark] == ["none","2000"]
               assert all(r["rows_compared"] == "2" and r["clinical_use"] == "unsupported" for r in reports_benchmark)
+              assert "reciprocal-wall-branch" in capabilities["features"].split(",")
+              branch_file = pathlib.Path(temp, "reciprocal immutable prefix.bin")
+              def dispatch_branch(command, program_bytes, *args):
+                  return subprocess.run((executable, command, *args), input=program_bytes,
+                                        capture_output=True, timeout=60, env=recipient_env)
+              started = dispatch_branch("reciprocal-wall-save",source_bytes,"1",branch_file)
+              assert started.returncode == 0
+              before = branch_file.read_bytes()
+              program_prefix = b"".join(source_bytes.splitlines(keepends=True)[:3])
+              alternate = program_prefix + b"500\t2\t0\t0\t0\n250\t1\t0\t0\t2\n"
+              changed = dispatch_branch("reciprocal-wall-branch",alternate,branch_file)
+              whole = dispatch_branch("reciprocal-wall-run",alternate)
+              assert changed.returncode == 0 and not changed.stderr and whole.returncode == 0
+              assert started.stdout.splitlines()[5:] + changed.stdout.splitlines()[5:] == whole.stdout.splitlines()[5:]
+              assert changed.stdout.splitlines()[5].startswith(b"1000\t1500\t2\t")
+              refused = dispatch_branch("reciprocal-wall-resume",alternate,branch_file)
+              assert refused.returncode != 0 and not refused.stdout
+              illegal = alternate.replace(b"1000\t1\t0\t0\t0",b"1000\t1.0\t0\t0\t0",1)
+              refused = dispatch_branch("reciprocal-wall-branch",illegal,branch_file)
+              assert refused.returncode != 0 and not refused.stdout and branch_file.read_bytes() == before
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -565,6 +585,7 @@ jobs:
                   "authored_reciprocal_rows": reciprocal_program[5:],
                   "authored_reciprocal_restart_splits": [1,2],
                   "authored_reciprocal_benchmark": reports_benchmark,
+                  "authored_reciprocal_alternate_rows": len(changed.stdout.splitlines()[5:]),
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

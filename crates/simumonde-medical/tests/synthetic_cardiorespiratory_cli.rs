@@ -734,3 +734,73 @@ fn the_benchmark_reports_an_out_of_tolerance_boundary_instead_of_skipping_it() {
     assert!(String::from_utf8_lossy(&p.stderr).contains("Frontier"));
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn the_branch_operator_changes_only_an_unfinished_authored_suffix() {
+    use std::{fs, io::Write, path::Path, process::Stdio};
+    let root = std::env::temp_dir().join(format!(
+        "simumonde-reciprocal-branch-{}",
+        std::process::id()
+    ));
+    fs::create_dir(&root).unwrap();
+    let file = root.join("fixed prefix.bin");
+    let header = concat!(
+        "p01-reciprocal-program-v1\n",
+        "duration_ms\tairway_cmh2o\tmuscle_cmh2o\texternal_b_pa\treturn_ml_per_s\n"
+    );
+    let pre_phase = "1000\t1\t0\t0\t0\n";
+    let original = format!("{header}{pre_phase}1000\t1\t0\t0\t0\n");
+    let alternate = format!("{header}{pre_phase}500\t2\t0\t0\t0\n250\t1\t0\t0\t2\n");
+    let run = |args: &[&str], path: Option<&Path>, input: &str| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"));
+        command.args(args);
+        if let Some(path) = path {
+            command.arg(path);
+        }
+        let mut child = command
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(input.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let pre = run(&["reciprocal-wall-save", "1"], Some(&file), &original);
+    assert!(
+        pre.status.success(),
+        "{}",
+        String::from_utf8_lossy(&pre.stderr)
+    );
+    let before = fs::read(&file).unwrap();
+    let suffix = run(&["reciprocal-wall-branch"], Some(&file), &alternate);
+    assert!(
+        suffix.status.success(),
+        "{}",
+        String::from_utf8_lossy(&suffix.stderr)
+    );
+    let alt = run(&["reciprocal-wall-run"], None, &alternate);
+    assert!(alt.status.success());
+    let suffix = String::from_utf8(suffix.stdout).unwrap();
+    let prefix = String::from_utf8(pre.stdout).unwrap();
+    assert_eq!(
+        format!(
+            "{prefix}{}",
+            suffix.split_inclusive('\n').skip(5).collect::<String>()
+        ),
+        String::from_utf8(alt.stdout).unwrap()
+    );
+    assert!(suffix.lines().any(|r| r.starts_with("1000\t1500\t2\t")));
+    let rejected = run(&["reciprocal-wall-resume"], Some(&file), &alternate);
+    assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    let changed_prefix = alternate.replacen(pre_phase, "1000\t1.0\t0\t0\t0\n", 1);
+    let rejected = run(&["reciprocal-wall-branch"], Some(&file), &changed_prefix);
+    assert!(!rejected.status.success() && rejected.stdout.is_empty());
+    assert_eq!(fs::read(&file).unwrap(), before);
+    fs::remove_dir_all(&root).unwrap();
+}

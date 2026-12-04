@@ -18,7 +18,25 @@ pub struct ClinicReport {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ClinicError;
 
-#[derive(Default)]
+const MAX_LEGACY_CLOCK: f64 = 9_007_199_254_740_991.0 / 4.0;
+pub const MAX_SERVICE_SNAPSHOT_SLOTS: usize = 4096;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ServiceWait {
+    pub slot: usize,
+    pub since: f64,
+}
+
+/// Clock and stable slot identity for the legacy game queue, not a World
+/// checkpoint. Eligibility, scores and inventory remain caller-owned.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ServiceWaitSnapshot {
+    pub observed_at: f64,
+    pub capacity: usize,
+    pub waiting: Vec<ServiceWait>,
+}
+
+#[derive(Clone, Default)]
 pub struct ClinicQueue {
     waiting: BTreeMap<usize, f64>,
 }
@@ -30,6 +48,40 @@ fn slots(now: f64, previous: f64, rate: f64) -> usize {
 impl ClinicQueue {
     pub fn waiting(&self) -> &BTreeMap<usize, f64> {
         &self.waiting
+    }
+
+    /// Keep a canonical slot-keyed view without consuming an arrival or
+    /// altering the timestamp used to order the next eligible candidates.
+    pub fn snapshot(
+        &self,
+        observed_at: f64,
+        capacity: usize,
+    ) -> Result<ServiceWaitSnapshot, ClinicError> {
+        if self.waiting.len() > MAX_SERVICE_SNAPSHOT_SLOTS {
+            return Err(ClinicError);
+        }
+        let snapshot = ServiceWaitSnapshot {
+            observed_at,
+            capacity,
+            waiting: self
+                .waiting
+                .iter()
+                .map(|(&slot, &since)| ServiceWait { slot, since })
+                .collect(),
+        };
+        validate_snapshot(&snapshot)?;
+        Ok(snapshot)
+    }
+
+    /// Reject ambiguous or out-of-frontier rows before replacing live state.
+    pub fn restore(&mut self, snapshot: &ServiceWaitSnapshot) -> Result<(), ClinicError> {
+        validate_snapshot(snapshot)?;
+        let entries = snapshot
+            .waiting
+            .iter()
+            .map(|row| (row.slot, row.since))
+            .collect::<Vec<_>>();
+        self.restore_waiting(snapshot.capacity, snapshot.observed_at, &entries)
     }
 
     /// The caller supplies already arrived, eligible patients and owns stock
@@ -47,7 +99,7 @@ impl ClinicQueue {
             || !previous.is_finite()
             || previous < 0.0
             || now < previous
-            || now > 9_007_199_254_740_991.0 / 4.0
+            || now > MAX_LEGACY_CLOCK
             || capacity == 0
             || self.waiting.iter().any(|(&i, &t)| i >= capacity || t > now)
         {
@@ -118,9 +170,96 @@ impl ClinicQueue {
     }
 }
 
+fn valid_observation_time(time: f64) -> bool {
+    !time.is_sign_negative() && (0.0..=MAX_LEGACY_CLOCK).contains(&time)
+}
+
+fn validate_snapshot(snapshot: &ServiceWaitSnapshot) -> Result<(), ClinicError> {
+    if !valid_observation_time(snapshot.observed_at)
+        || !(1..=MAX_SERVICE_SNAPSHOT_SLOTS).contains(&snapshot.capacity)
+        || snapshot.waiting.len() > snapshot.capacity
+        || snapshot
+            .waiting
+            .windows(2)
+            .any(|pair| pair[0].slot >= pair[1].slot)
+        || snapshot.waiting.iter().any(|entry| {
+            entry.slot >= snapshot.capacity
+                || !valid_observation_time(entry.since)
+                || entry.since > snapshot.observed_at
+        })
+    {
+        return Err(ClinicError);
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_queue_snapshot_preserves_wait_age_and_rejects_bad_rows_atomically() {
+        let candidates = [0, 1, 3].map(|slot| ClinicCandidate { slot, health: 40 });
+        let mut original = ClinicQueue::default();
+        original.serve(10.0, 10.0, 0, 4, 0, &candidates).unwrap();
+        let checkpoint = original.snapshot(15.0, 4).unwrap();
+        let mut restored = ClinicQueue::default();
+        restored.restore(&checkpoint).unwrap();
+        for bad in [
+            ServiceWaitSnapshot {
+                observed_at: 9.0,
+                ..checkpoint.clone()
+            },
+            ServiceWaitSnapshot {
+                capacity: 0,
+                ..checkpoint.clone()
+            },
+            ServiceWaitSnapshot {
+                capacity: MAX_SERVICE_SNAPSHOT_SLOTS + 1,
+                ..checkpoint.clone()
+            },
+            ServiceWaitSnapshot {
+                waiting: vec![checkpoint.waiting[1], checkpoint.waiting[0]],
+                ..checkpoint.clone()
+            },
+            ServiceWaitSnapshot {
+                waiting: vec![checkpoint.waiting[0]; 2],
+                ..checkpoint.clone()
+            },
+            ServiceWaitSnapshot {
+                waiting: vec![ServiceWait {
+                    slot: 1,
+                    since: f64::NAN,
+                }],
+                ..checkpoint.clone()
+            },
+            ServiceWaitSnapshot {
+                waiting: vec![ServiceWait {
+                    slot: 1,
+                    since: -0.0,
+                }],
+                ..checkpoint.clone()
+            },
+        ] {
+            assert_eq!(restored.restore(&bad), Err(ClinicError));
+            assert_eq!(restored.snapshot(15.0, 4).unwrap(), checkpoint);
+        }
+        let survivors = [candidates[1], candidates[2]];
+        let expected = original.serve(16.0, 15.0, 1, 4, 1, &survivors).unwrap();
+        assert_eq!(
+            restored.serve(16.0, 15.0, 1, 4, 1, &survivors).unwrap(),
+            expected
+        );
+        assert_eq!(expected.treated, [1]);
+        assert_eq!(
+            (
+                expected.wait_seconds,
+                expected.abandoned,
+                expected.abandoned_seconds
+            ),
+            (6.0, 1, 6.0)
+        );
+    }
 
     #[test]
     fn reserved_capacity_and_rotation() {
@@ -166,7 +305,7 @@ impl ClinicQueue {
         now: f64,
         entries: &[(usize, f64)],
     ) -> Result<(), ClinicError> {
-        if population == 0 || !now.is_finite() || now < 0.0 || now > 9_007_199_254_740_991.0 / 4.0 {
+        if population == 0 || !now.is_finite() || now < 0.0 || now > MAX_LEGACY_CLOCK {
             return Err(ClinicError);
         }
         let mut staged = BTreeMap::new();

@@ -99,6 +99,7 @@ jobs:
           python3 -B -m unittest scripts/tests/test_legacy_journal_receipt_handoff.py -v
           python3 -B -m unittest scripts/tests/test_legacy_pinned_preflight.py -v
           python3 -B -m unittest scripts/tests/test_legacy_pinned_seed.py -v
+          python3 -B -m unittest scripts/tests/test_legacy_pinned_bare.py -v
           python3 scripts/verify-native-operator-bundle.py --bin-dir target/release --target x86_64-unknown-linux-gnu
       - name: Exercise standalone component profiles with clean targets
         run: |

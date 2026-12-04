@@ -633,3 +633,11 @@ typed projection; it never relies on a previous diagnostic having passed.
 On mismatch the Rust importer is not invoked and the destination is not
 touched. Passing the pin does not skip the typed checks or permit replacing
 a destination.
+
+For a bare v3 checkpoint with no unresolved companions, choose
+`--require-base-sha256 HEX` instead. A value from a trusted source binds
+the entire original file, not just parsed JSON or selected fields. Both
+the joined preflight and the file-creating seed can enforce this exact pin
+before typed conversion or destination access. It cannot be combined with
+a journal or its capture pin, and does not change the supported native
+layout or confer authenticity.

@@ -37,6 +37,8 @@ pub mod closed_hydraulic_loop;
 
 /// Explicit command timeline for the fictional closed liquid loop.
 pub mod closed_loop_timeline;
+/// Stable named compartments and boundaries in the fictional exchange assembly.
+pub mod fictional_compartments;
 
 /// Isolated synthetic ventilation arithmetic.
 pub mod ventilation_demo;

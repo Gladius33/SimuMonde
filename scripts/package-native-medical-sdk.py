@@ -50,6 +50,7 @@ SOURCE_FILES = (
     "coupled_passive.rs",
     "exchange_contract.rs",
     "feedback_fixture.rs",
+    "fictional_compartments.rs",
     "fixture_state.rs",
     "lib.rs",
     "main.rs",

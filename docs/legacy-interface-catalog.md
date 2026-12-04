@@ -34,7 +34,9 @@ Do not place the reference ZIP in Git.
   The command catalog checks dispatch member names against the archived
   source and the 9-command receipt subset against live `GET /api/v1/schema`.
   `command-result` is the unexercised handler result slot, not a result type
-  guarantee. No other command is dispatched and no receipt is replayed.
+  guarantee. This *collector* dispatches no other command and replays no
+  receipt. Its schema-only evidence labels are not a claim that the
+  separately scoped archive tests below never exercised those operations.
 - The response bodies, sample values, error text and generated token are not
   serialized to the catalog or printed by verification. Verification prints
   only aggregate results or category/name drift.
@@ -88,13 +90,45 @@ rather than inferring a source.
 | World v3 JSON | Actual serializer produces bounded known column envelope. A bare source without observed sidecars is a candidate for typed validation only; the classifier does not prove a detached copy is current. |
 | Browser `simumonde-save-v1` | Actual archived Chromium Save stores v3 World JSON in a clean localStorage slot under this key, then Load restores its six-resident world after a reset to four. The key is **not** payload version 1. An outer exported key/value wrapper is not World JSON; extract only the raw selected slot value outside this tool. |
 | Backend base v3 JSON | The authoritative backend adds `commandReceipts` to World v3. Classifier recognizes bounded receipts without displaying them; native seeding refuses a nonempty or malformed receipt history and never migrates it. |
-| Legacy `.journal` | The archived writer emitted ordered sparse/full records in the separate pair-replay test. A standalone journal shows recognizable record envelopes, not a valid or authoritative chain. A known v3 base with this sibling requires explicit verified replay. |
+| Legacy `.journal` | The archived writer emitted ordered sparse/full records in the separate pair-replay test. Standalone classification checks bounded record shape, consecutive sequence and adjacent links only. It reports empty, starts-at-one, or retained suffix, not a verified hash, base, published checkpoint, or authoritative lineage. A known v3 base with this sibling requires explicit verified replay. |
 | `.compact` before or after checkpoint publication | Genuine archived interruptions just after intent sync and checkpoint sync produced a frozen pending intent. The classifier reports raw base bytes matching the intent's `previous` or `next` digest and whether the raw journal matches; these are observations, not a choice between versions or permission to repair. Noncanonical or mismatched bytes can be unknown. Default import refuses all pending intents. Explicit typed migration can materialize the [still-published predecessor](legacy-v3-compatibility.md#explicit-pending-compaction-predecessor-proof), or verify the [published successor if the exact old base was retained](legacy-v3-compatibility.md#published-successor-with-a-retained-predecessor-copy). Both need the complete original journal and lease, and neither repairs the old store. |
 | `.lock` and `.new-&lt;pid&gt;` | Separate coordination/staging names, never candidate saves. Identifying a lock file alone does not establish an active writer. Classification of an associated base uses the existing nonblocking shared lock check where supported. No orphans are promoted. |
 | Native command envelope | Native v1/v2 magic is a routing hint only. The owning native command must verify its checksum/payload; the historical classifier does not. |
 
-The archive catalog and this audit now cover the listed envelope branches, two
-compaction phase offsets, and the bounded HTTP contract matrix above.
+### Separate source and command proofs
+
+- The archive tests observe both compaction sides and a real
+  `journal-cleared` boundary. The
+  [predecessor/cleaned-journal tests](../scripts/tests/test_import_legacy_compaction_predecessor.py)
+  refuse to reconstruct an absent predecessor chain after cleanup, even
+  with a supplied predecessor copy. This does not select a startup state
+  or repair the archived directory.
+- The [frozen journal audit](legacy-v3-compatibility.md#audit-a-frozen-historical-journal-without-importing-state)
+  compares exact retained replay bytes in memory, including at a real
+  `journal-synced` interruption of a supported v3 fixture. Explicit pins
+  can bind the later scoped native preflight and seed. Neither replay nor
+  matching pins proves authenticity, general v1/v2 import, full World
+  compatibility, or automatic power-loss recovery. The
+  [clock inspector](../scripts/inspect-legacy-world-clock.py) reports only
+  clock metadata after verification of the known archived shape.
+- The [retained-hand-off test](../scripts/tests/test_import_legacy_receipt_handoff.py)
+  separately exercises the archived `settleClosedPayroll` fixture and its
+  same-process replay, then proves a retained receipt makes native handoff
+  refuse. A [distinct process restart test](../scripts/tests/test_legacy_receipt_http_catalog.py)
+  verifies the exact HTTP success response after restart, and a 409
+  response when a genuinely different valid argument is submitted with
+  the same key. The replay and conflict do not change state or the frozen
+  store. The check is historical, not an economic rule change or proof
+  of native HTTP compatibility.
+- The [archived render resynchronization test](../scripts/tests/test_legacy_render_resync_catalog.py)
+  exercises a nonempty sparse update, retains a known base until the
+  window edge, then verifies complete-frame fallback after eviction
+  and another sparse update from the recovered frame. It checks the
+  backend/decoder contract independently of a screen, not native or
+  browser parity.
+
+The archive catalog and these audits cover the listed envelope branches
+and the bounded HTTP samples described above.
 **M01-03 remains open:** unexercised command effects and exact result variants,
 receipt retry/conflict/failure behavior, populated sample arrays and deeper
 schema/option combinations, render history eviction and resynchronization

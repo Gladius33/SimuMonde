@@ -1,4 +1,4 @@
-# P01 : preuves de développement, itérations 608 à 679
+# P01 : preuves de développement, itérations 608 à 682
 
 État fusionné au 4 décembre 2026. Le registre `ETAT_ITERATION.json`
 suit les numéros fusionnés et les preuves ; `docs/SUIVI_ITERATIONS.tsv`
@@ -31,6 +31,16 @@ qualification médicale ou de la V1.
 | 671–673 | Changement ponctuel de coefficients sans saut d’état ; l’effet sur le traceur apparaît après le premier pas modifié. | [47301564874](https://github.com/Gladius33/SimuMonde/actions/runs/47301564874), 921 / 920 / 920 |
 | 674–676 | Reprise d’un changement fictif avant, à et après sa frontière ; même trace et refus des entrées différentes. | [47303191526](https://github.com/Gladius33/SimuMonde/actions/runs/47303191526), 926 / 925 / 925 |
 | 677–679 | Le banc P01 et l’horloge du socle reprennent ensemble, sans dépendance entre bibliothèques. Le dernier pas invalide annule le lot. | [47304265652](https://github.com/Gladius33/SimuMonde/actions/runs/47304265652), 926 / 925 / 925, plus deux tests de l’hôte isolé |
+| 680–682 | Scénario fictif choisi par l’utilisateur, reprise après retrait du TSV, rejet atomique en fin d’essai, export local de l’hôte. | [47307964464](https://github.com/Gladius33/SimuMonde/actions/runs/47307964464), 926 / 925 / 925, plus quatre tests de l’hôte isolé |
+
+Pour 682, le checkout réellement testé est
+`af83aaf886f56373827daad57ccbd772b813ebbb` ; le [commit fusionné](https://github.com/Gladius33/SimuMonde/commit/500906eb36139f82d162f411b3150d09d1ae8fd2)
+porte le même arbre `1e05c61b9b5a05099a42201a6244eb7e0f658f30`.
+Les six paliers fictifs documentés ont le même état après reprise,
+sur les trois systèmes. Le TSV d’origine n’est plus nécessaire après
+initialisation. La CI Linux reconstruit deux fois puis compare les octets
+avant d’exporter le kit local temporaire ; les autres systèmes vérifient
+l’exécution et la constitution d’une archive temporaire sans diffusion.
 
 Pour 679, l’hôte a compilé hors dépôt les deux SDK de la révision
 `c1e1eac1f702d38368c74a6fb93db95f35897ab6`. Le [commit fusionné](https://github.com/Gladius33/SimuMonde/commit/d2ef624ce532e5283fb40fca09a205fc620ed5c2)
@@ -55,8 +65,10 @@ Pour 652, le checkout réellement testé est
 `82e4fd14875b33febcca31bf82e59a4c7878aaa4`. Les preuves des reçus sont
 rattachées à la révision construite, pas recopiées au nom d’une autre.
 Le tableau compte les tests de l’espace Rust toutes fonctionnalités,
-sans répétitions des profils isolés. Le test de terminaison forcée de
-l’écrivain explique le test Linux supplémentaire. Les tests Python
+sans répétitions des profils isolés. Le test de terminaison forcée du **fork
+apparié historique**, limité à GNU/Linux, explique le test Linux
+supplémentaire ; le test d’arrêt de l’écrivain du socle neutre passe
+sur les trois systèmes. Les tests Python
 d’intégrité et d’installation sont distincts.
 
 Les réservoirs fictifs, le relais mathématique et les transports inertes

@@ -22,6 +22,7 @@ pub struct WarmStatus {
     pub accepted_steps: usize,
     pub native_revision: String,
     pub native_clock_seconds: f64,
+    pub last_observation: Option<WarmObservation>,
 }
 
 #[derive(Debug)]
@@ -61,6 +62,7 @@ struct Active {
     native: WarmSession,
     count: usize,
     clock: f64,
+    last: Option<WarmObservation>,
 }
 
 impl Active {
@@ -70,6 +72,7 @@ impl Active {
             accepted_steps: self.count,
             native_revision: self.native.native_revision().into(),
             native_clock_seconds: self.clock,
+            last_observation: self.last,
         }
     }
 }
@@ -127,6 +130,7 @@ impl WarmOwner {
             native,
             count: 0,
             clock,
+            last: None,
         };
         let status = active.status();
         self.generation = generation;
@@ -147,6 +151,7 @@ impl WarmOwner {
                 active.lease.renew(row.end_ms, Instant::now());
                 active.count += 1;
                 active.clock = row.observation.simulation_seconds;
+                active.last = Some(row);
                 Ok((active.status(), row))
             }
             Err(SimulationError::InvalidWarmPlan) => Err(OwnerError::InvalidStep),

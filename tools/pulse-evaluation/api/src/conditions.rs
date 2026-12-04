@@ -119,6 +119,24 @@ pub fn compare_starting_condition(
     })
 }
 
+/// Evaluate the same fictional input in two independently configured engines.
+/// The adapter never maps the model parameter to a clinical severity or combines
+/// outputs into a synthetic state.
+pub fn run_condition_independently(
+    first: &dyn crate::SimulationProvider,
+    second: &dyn crate::SimulationProvider,
+    request: BaselineRequest,
+) -> Result<[BaselineTrace; 2], SimulationError> {
+    if first.capabilities().provider == second.capabilities().provider {
+        return Err(SimulationError::DuplicateProvider);
+    }
+    request.validate(first.capabilities())?;
+    request.validate(second.capabilities())?;
+    let a = first.condition_baseline(request)?;
+    let b = second.condition_baseline(request)?;
+    Ok([a, b])
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

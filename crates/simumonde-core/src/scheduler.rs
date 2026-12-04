@@ -1,6 +1,6 @@
 //! Fixed-step scheduler port, with explicit debt and bounded catch-up.
 
-use crate::telemetry::{SampleSummary, TickSamples};
+use crate::telemetry::{SampleSummary, TelemetryObservation, TickSamples};
 use std::time::Instant;
 
 #[derive(Debug, Clone, Copy)]
@@ -91,6 +91,12 @@ impl Scheduler {
 
     pub fn telemetry(&self) -> SampleSummary {
         self.samples.summary(self.config.tick_ms)
+    }
+
+    /// Observe measured callbacks, excluding telemetry-free preview and
+    /// transactional advancement. This does not read or change the clock.
+    pub fn telemetry_observation(&self) -> TelemetryObservation {
+        self.samples.observation(self.config.tick_ms)
     }
 
     pub fn overdue_ms(&self) -> f64 {

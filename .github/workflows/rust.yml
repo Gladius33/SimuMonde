@@ -236,6 +236,21 @@ jobs:
               assert transport["clinical_use"] == "unsupported"
               for key, expected in (("left", 29), ("center", 14), ("right", 5)):
                   assert abs(float(transport[key]) - expected) <= 1e-12
+              assert "closed-liquid-loop" in capabilities["features"].split(",")
+              loop_raw = without_tools(executable, "closed-loop-run", "0", "80",
+                                       "1000", "0.6931471805599453", "0",
+                                       "1000", "0", "0.6931471805599453")
+              loop_lines = loop_raw.splitlines()
+              assert loop_lines[:6] == ["schema=1", "model=closed-liquid-loop",
+                                       "intended_use=fictional-simulation", "clinical_use=unsupported",
+                                       "units=arbitrary", "elapsed_ms\tamount_a\tamount_b"]
+              loop_trace = [row.split("\t") for row in loop_lines[6:]]
+              assert len(loop_trace) == 3
+              for row, (time, a, b) in zip(loop_trace, (("0", 0, 80), ("1000", 40, 40),
+                                                      ("2000", 20, 60)), strict=True):
+                  assert len(row) == 3 and row[0] == time
+                  assert abs(float(row[1]) - a) <= 1e-12
+                  assert abs(float(row[2]) - b) <= 1e-12
               print(json.dumps({
                   "schema": "simumonde-p01-installed-acceptance-v1",
                   "revision": rev, "target": installed_result["target"],
@@ -244,6 +259,7 @@ jobs:
                   "reports": check_reports,
                   "model_capabilities": capabilities,
                   "passive_three_store": transport,
+                  "closed_liquid_loop": loop_trace,
                   "scope": "fictional-runtime-qualification",
               }, sort_keys=True))
           PYTHON

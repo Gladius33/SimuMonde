@@ -74,3 +74,16 @@ exchange rate per second on both adjacent connections, and three
 nonnegative initial amounts. The outer stores are not directly connected.
 The model is not connected to the coupled physiology prototype and does
 not imply oxygen saturation, drug transport, or clinical use.
+
+### Closed liquid loop (fictional)
+
+`simumonde-medical closed-loop-run 0 80 1000 0.6931471805599453 0 1000 0 0.6931471805599453`
+executes two held steps. The first sends stock from B to A, the second
+from A to B. The three committed boundaries are 0/80, 40/40, and 20/60
+arbitrary units, within floating-point rounding; the total remains 80.
+Give two starting amounts followed by one to 128 triples of duration
+(milliseconds), drive rate (per second), and return rate (per second).
+The total duration is bounded at 86,400,000 simulation milliseconds.
+A late invalid command produces no partial trace. The abstract closed
+loop adds liquid redistribution to the fictional SDK but is not a heart,
+patient circulation, pressure model or therapy.

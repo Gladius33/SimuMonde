@@ -1,3 +1,4 @@
+#include "../native/phase_timing.h"
 #include "../native/observations.h"
 // Optional BioGears compatibility probe. Only fictional control/exercise inputs.
 #include <biogears/engine/BioGearsPhysiologyEngine.h>
@@ -83,6 +84,12 @@ int main(int argc, char** argv) {
                       << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe,condition-baseline\n";
             return 0;
         }
+        const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";
+        if (phase_timing) {
+            --argc;
+            ++argv;
+            if (argc != 8) return 2;
+        }
         const bool conditioned = argc >= 2 && std::string_view(argv[1]) == "--condition-baseline";
         if (conditioned) { --argc; ++argv; }
         if (conditioned && argc!=10) return 2;
@@ -100,6 +107,7 @@ int main(int argc, char** argv) {
         const auto age=input(argv[2],18,65), height=input(argv[3],1,2.5), weight=input(argv[4],30,200);
         const auto intensity=input(argv[6],0,0.3), seconds=input(argv[7],0.1,10);
         if ((conditioned && action!="none") || (action=="none" && intensity!=0)) return 2;
+        const auto setup = simumonde_phases::Clock::now();
         Logger logger("technical.log");
         logger.LogToConsole(false);
         logger.SetConsoleLogLevel(Logger::eFatal);
@@ -117,7 +125,9 @@ int main(int argc, char** argv) {
             anemia.GetReductionFactor().SetValue(model_parameter);
             initial.push_back(&anemia);
         }
+        const auto init = simumonde_phases::Clock::now();
         if (!e->InitializeEngine(patient, initial.empty() ? nullptr : &initial)) return 4;
+        const auto ready = simumonde_phases::Clock::now();
         if (conditioned) {
             const auto before=starting_condition_observation(*e);
             if (!e->AdvanceModelTime(seconds,TimeUnit::s)) return 6;
@@ -139,7 +149,18 @@ int main(int argc, char** argv) {
             SEExercise event(g);
             if (!e->ProcessAction(event)) return 5;
         }
+        const auto accepted = simumonde_phases::Clock::now();
         if (!e->AdvanceModelTime(seconds,TimeUnit::s)) return 6;
+        if (phase_timing) {
+            const auto first = simumonde_phases::Clock::now();
+            const auto middle = e->GetSimulationTime(TimeUnit::s);
+            if (!e->AdvanceModelTime(seconds,TimeUnit::s)) return 6;
+            const auto second = simumonde_phases::Clock::now();
+            const auto end = e->GetSimulationTime(TimeUnit::s);
+            return simumonde_phases::emit("biogears-8.2.0", biogears::version_string(),
+                biogears::rev_hash(), seconds, setup, init, ready, accepted, first, second,
+                before[0], middle, end) ? 0 : 7;
+        }
         if (measuring) {
             const auto selected_after = selected_observations(*e,selection);
             return simumonde_signals::emit("biogears-8.2.0",biogears::version_string(),biogears::rev_hash(),

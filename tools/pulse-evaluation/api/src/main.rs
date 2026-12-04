@@ -77,6 +77,11 @@ fn describe(contract: &ProviderCapabilities) {
     ] {
         println!("observation\t{id}\t{unit}");
     }
+    if contract.exact_clock_series {
+        println!("capability\texact-clock-series");
+    } else {
+        println!("unsupported\texact-clock-series");
+    }
     for id in [
         "disease",
         "treatment",
@@ -106,7 +111,7 @@ fn configure(
 }
 
 fn main() -> Result<(), String> {
-    let a: Vec<_> = std::env::args().skip(1).take(26).collect();
+    let a: Vec<_> = std::env::args().skip(1).take(43).collect();
     if let [mode, provider @ ..] = a.as_slice()
         && mode == "capabilities"
     {
@@ -125,6 +130,49 @@ fn main() -> Result<(), String> {
     }
     let biogears = a.first().is_some_and(|x| x == "biogears");
     let a = &a[usize::from(biogears)..];
+    if let [
+        mode,
+        binary,
+        root,
+        sex,
+        age,
+        height,
+        weight,
+        event,
+        level,
+        offsets @ ..,
+    ] = a
+        && mode == "series"
+    {
+        let offsets = offsets
+            .iter()
+            .map(|x| x.parse::<u32>().map_err(|_| "invalid sample offset"))
+            .collect::<Result<Vec<_>, _>>()?;
+        let grid = simumonde_pulse_api_probe::series::SampleGrid::new(&offsets)
+            .map_err(|e| format!("{e:?}"))?;
+        let provider = configure(biogears, binary, root)?;
+        let request = SimulationRequest {
+            profile: profile(sex, age, height, weight)?,
+            action: Action {
+                id: event,
+                normalized_level: value(level)?,
+            },
+            duration_ms: grid.horizon_ms(),
+        };
+        let data = provider
+            .sample(request, grid)
+            .map_err(|e| format!("{e:?}"))?;
+        for (offset, sample) in [0].iter().chain(grid.offsets_ms()).zip(data) {
+            println!(
+                "{}\t{offset}\t{:.9}\t{:.9}\t{:.9}",
+                provider.capabilities().provider,
+                sample.simulation_seconds,
+                sample.heart_rate_per_min,
+                sample.breaths_per_min
+            );
+        }
+        return Ok(());
+    }
     if let [
         mode,
         binary,

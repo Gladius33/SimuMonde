@@ -77,6 +77,7 @@ pub enum SimulationError {
     InvalidProviderCatalog,
     DuplicateProvider,
     InvalidSeries(series::SeriesError),
+    UnsupportedSeries,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -161,12 +162,21 @@ pub struct ProviderCapabilities {
     pub profile: ProfileBounds,
     pub duration_ms: [u32; 2],
     pub actions: &'static [ActionCapability],
+    pub exact_clock_series: bool,
 }
 
 pub trait SimulationProvider {
     fn capabilities(&self) -> &'static ProviderCapabilities;
     /// Start a fresh subject for each request and report computed values only.
     fn simulate(&self, request: SimulationRequest<'_>) -> Result<Trace, SimulationError>;
+    /// One fresh native instance must produce every sample in the run.
+    fn sample(
+        &self,
+        _: SimulationRequest<'_>,
+        _: series::SampleGrid<'_>,
+    ) -> Result<Vec<Observation>, SimulationError> {
+        Err(SimulationError::UnsupportedSeries)
+    }
 }
 
 /// A deliberately explicit list of independently configured engines.
@@ -241,6 +251,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
             normalized_level: [0.0, 0.3],
         },
     ],
+    exact_clock_series: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -318,6 +329,36 @@ impl SimulationProvider for Pulse440 {
         let raw = run_bounded(command, RUN_TIMEOUT)?;
         decode(&raw)
     }
+    fn sample(
+        &self,
+        request: SimulationRequest<'_>,
+        grid: series::SampleGrid<'_>,
+    ) -> Result<Vec<Observation>, SimulationError> {
+        grid.validate_request(request, self.capabilities())?;
+        let p = request.profile;
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(request.action.id)
+            .arg(request.action.normalized_level.to_string())
+            .arg("series")
+            .args(grid.offsets_ms().iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .stdout(Stdio::piped())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 8192)?;
+        decode_pulse_series(&raw, grid)
+    }
 }
 
 static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
@@ -334,6 +375,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
             normalized_level: [0.0, 0.3],
         },
     ],
+    exact_clock_series: false,
 };
 
 pub struct BioGears820 {
@@ -451,7 +493,69 @@ fn decode_biogears(bytes: &[u8]) -> Result<Trace, SimulationError> {
     })
 }
 
-fn run_bounded(mut command: Command, limit: Duration) -> Result<Vec<u8>, SimulationError> {
+fn decode_pulse_series(
+    bytes: &[u8],
+    grid: series::SampleGrid<'_>,
+) -> Result<Vec<Observation>, SimulationError> {
+    use SimulationError::{InvalidProviderOutput, UnexpectedProvider};
+    let text = std::str::from_utf8(bytes).map_err(|_| InvalidProviderOutput)?;
+    let mut lines = text
+        .strip_suffix('\n')
+        .ok_or(InvalidProviderOutput)?
+        .split('\n');
+    let header = lines
+        .next()
+        .ok_or(InvalidProviderOutput)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    if header.len() != 4 {
+        return Err(InvalidProviderOutput);
+    }
+    const PIN: &str = "5e29e5b13710a08cec90874be7d36ecb192ebcda";
+    if header[..2] != ["pulse-series-v1", "4.4.0"]
+        || !(7..=PIN.len()).contains(&header[2].len())
+        || !PIN.starts_with(header[2])
+    {
+        return Err(UnexpectedProvider);
+    }
+    let count = grid.offsets_ms().len() + 1;
+    if header[3].parse::<usize>() != Ok(count) {
+        return Err(InvalidProviderOutput);
+    }
+    let mut actual = Vec::with_capacity(count);
+    for expected in [0].iter().chain(grid.offsets_ms()) {
+        let line = lines
+            .next()
+            .ok_or(InvalidProviderOutput)?
+            .split('\t')
+            .collect::<Vec<_>>();
+        if line.len() != 4 || line[0].parse::<u32>() != Ok(*expected) {
+            return Err(InvalidProviderOutput);
+        }
+        let parse = |i: usize| line[i].parse::<f64>().map_err(|_| InvalidProviderOutput);
+        actual.push(Observation {
+            simulation_seconds: parse(1)?,
+            heart_rate_per_min: parse(2)?,
+            breaths_per_min: parse(3)?,
+        });
+    }
+    if lines.next().is_some() {
+        return Err(InvalidProviderOutput);
+    }
+    grid.check_observations(&actual)
+        .map_err(SimulationError::InvalidSeries)?;
+    Ok(actual)
+}
+
+fn run_bounded(command: Command, limit: Duration) -> Result<Vec<u8>, SimulationError> {
+    run_bounded_with_cap(command, limit, OUTPUT_CAP)
+}
+
+fn run_bounded_with_cap(
+    mut command: Command,
+    limit: Duration,
+    cap: u64,
+) -> Result<Vec<u8>, SimulationError> {
     let mut child = command
         .spawn()
         .map_err(|_| SimulationError::ProviderUnavailable)?;
@@ -462,10 +566,7 @@ fn run_bounded(mut command: Command, limit: Duration) -> Result<Vec<u8>, Simulat
     let (tx, rx) = mpsc::sync_channel(1);
     thread::spawn(move || {
         let mut bytes = Vec::new();
-        let r = stdout
-            .take(OUTPUT_CAP + 1)
-            .read_to_end(&mut bytes)
-            .map(|_| bytes);
+        let r = stdout.take(cap + 1).read_to_end(&mut bytes).map(|_| bytes);
         let _ = tx.send(r);
     });
     let started = Instant::now();
@@ -481,7 +582,7 @@ fn run_bounded(mut command: Command, limit: Duration) -> Result<Vec<u8>, Simulat
                 .recv_timeout(limit.saturating_sub(started.elapsed()))
                 .map_err(|_| SimulationError::Timeout)?
                 .map_err(|_| SimulationError::InvalidProviderOutput)?;
-            if bytes.len() as u64 > OUTPUT_CAP {
+            if bytes.len() as u64 > cap {
                 return Err(SimulationError::InvalidProviderOutput);
             }
             return Ok(bytes);
@@ -637,6 +738,7 @@ mod tests {
                 id: "fixture-input",
                 normalized_level: [0.5, 0.8],
             }],
+            exact_clock_series: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {
@@ -801,6 +903,18 @@ mod tests {
         );
         assert!(decode(raw).is_err());
         assert_eq!(BIOGEARS_CAPABILITIES.actions.len(), 2);
+    }
+
+    #[test]
+    fn series_decoder_checks_engine_identity_grid_and_complete_trace() {
+        let grid = series::SampleGrid::new(&[100, 400]).unwrap();
+        let data = "pulse-series-v1\t4.4.0\t5e29e5b\t3\n0\t4\t70\t14\n100\t4.1\t71\t14\n400\t4.4\t72\t15\n";
+        assert_eq!(decode_pulse_series(data.as_bytes(), grid).unwrap().len(), 3);
+        assert!(decode_pulse_series(data.replace("4.1", "4.12").as_bytes(), grid).is_err());
+        assert!(decode_pulse_series(data.replace("400", "420").as_bytes(), grid).is_err());
+        assert!(decode_pulse_series(data.replace("5e29e5b", "5e29e5c").as_bytes(), grid).is_err());
+        assert!(decode_pulse_series(&data.as_bytes()[..data.len() - 1], grid).is_err());
+        assert!(decode_pulse_series(format!("{data}0\t4\t70\t14\n").as_bytes(), grid).is_err());
     }
 
     #[test]

@@ -137,3 +137,18 @@ identifiant exact ; un échec ne provoque aucun basculement. Une
 comparaison lance toutes ses branches chez le même fournisseur.
 L’utilisation de deux moteurs ne signifie pas que leurs états
 physiologiques sont interchangeables.
+
+### Échantillonner une exécution continue
+
+Le mode optionnel `series` reçoit jusqu’à 32 offsets relatifs, en
+millisecondes, strictement croissants. Le point zéro est ajouté
+implicitement. Une seule instance fraîche réalise les pas natifs ;
+si un offset ne peut être atteint par accumulation de pas natifs, ou
+si une observation manque, l’appel échoue sans courbe partielle.
+Ni interpolation, ni redémarrage entre observations. BioGears ne
+déclare pas cette fonction dans le présent prototype.
+
+~~~sh
+simumonde-pulse-api-probe series "$PULSE_PROFILE_PROBE" "$PULSE_DATA_ROOT" female 39 1.66 63 none 0 200 1000 1400 3200 10000
+python3 tools/pulse-evaluation/verify-series.py "$PULSE_PROFILE_PROBE" "$SIMUMONDE_PULSE_API_PROBE" "$PULSE_DATA_ROOT"
+~~~

@@ -26,6 +26,7 @@ fn capability_report_is_versioned_machine_readable_and_does_not_run_provider() {
             "observation\ttime\ts",
             "observation\theart-rate\t1/min",
             "observation\trespiration-rate\t1/min",
+            "capability\texact-clock-series",
             "unsupported\tdisease",
             "unsupported\ttreatment",
             "unsupported\tclinical-validation",

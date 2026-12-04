@@ -636,11 +636,11 @@ a destination.
 
 For a bare v3 checkpoint with no unresolved companions, choose
 `--require-base-sha256 HEX` instead. A value from a trusted source binds
-the entire original file, not just parsed JSON or selected fields. Both
-the joined preflight and the file-creating seed can enforce this exact pin
-before typed conversion or destination access. It cannot be combined with
-a journal or its capture pin, and does not change the supported native
-layout or confer authenticity.
+the entire original file, not just parsed JSON or selected fields. The joined preflight and all existing native seed modes can enforce the
+exact pin before typed conversion or destination access. It cannot be
+combined with a journal or its capture pin, and it does not apply to
+advance, classification, or projection-only commands. It does not change
+supported layouts, eligibility, no-clobber behavior, or authenticity.
 
 The legacy clock inspector can use the same private trust evidence without
 starting a native importer or exposing the fingerprints. For a bare v1,

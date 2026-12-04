@@ -112,6 +112,13 @@ def verify(native_bin, native_sha256, target, root):
             "extracted source lost its clock, closure or admission order")
     require(status == process([binary, "status", native]), "independent reopen changed the state")
     initial_native = native.read_bytes()
+    load = process([binary, "admission-report", "base", native, "1"])
+    blocked = process([binary, "admission-preview", "base", native, "3", "833", "853"])
+    exit_path = process([binary, "admission-preview", "base", native, "1", "829", "853"])
+    require(b"place\tmarket\t1\t1\t0\t2\t1\t0.75\t1\n" in load
+            and b"gate\tmarket\tat-capacity\n" in blocked
+            and b"frontier\t3\tclear\n" in exit_path and native.read_bytes() == initial_native,
+            "extracted admission observations did not match the same physical published state")
     process(bare_command, success=False)
     require(native.read_bytes() == initial_native, "refused handoff changed the publication")
 
@@ -233,7 +240,7 @@ def verify(native_bin, native_sha256, target, root):
                     "exact_pair_continuation": True, "receipt_and_backup_verified": True,
                     "verified_east_geometry": True, "verified_read_only_recovery": True,
                     "verified_reviewed_publication": True, "verified_compaction_cuts": True,
-                    "verified_neutral_travel_observation": True}
+                    "verified_neutral_travel_observation": True, "verified_admission_observations": True}
 
 
 def main():

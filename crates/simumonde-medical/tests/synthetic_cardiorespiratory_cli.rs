@@ -431,3 +431,52 @@ fn the_built_in_resolution_comparison_converges_towards_a_continuous_reference()
     assert!(previous[0] < 0.006);
     assert!(previous[1] < 0.3);
 }
+
+#[test]
+fn the_active_return_is_distinct_from_passive_and_net_transfer() {
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("closed-return-fixture")
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(output.stderr.is_empty());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let rows = stdout.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 7);
+    assert_eq!(rows[1], "model=closed-return-fixture");
+    assert_eq!(rows[3], "clinical_use=unsupported");
+    let dm = 98.0665 / 12.0;
+    let returned = 20.0 * LN_2;
+    let expected = [
+        [1000.0, 0.0, 120.0, 80.0, returned, returned, 0.0, returned],
+        [
+            2000.0,
+            98.0665 / 3.0,
+            120.0 - dm,
+            80.0 + dm,
+            returned + dm,
+            returned,
+            dm,
+            returned + dm * LN_2,
+        ],
+    ];
+    for (row, want) in rows[5..].iter().zip(expected) {
+        let v = row
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), want.len());
+        assert!((v[2] + v[3] - 200.0).abs() <= 1e-12);
+        assert!((v[4] - v[5] - v[6]).abs() <= 1e-12);
+        for (observed, expected) in v.iter().zip(want) {
+            assert!(
+                (observed - expected).abs() <= 1e-12,
+                "{observed} vs {expected}"
+            );
+        }
+    }
+}

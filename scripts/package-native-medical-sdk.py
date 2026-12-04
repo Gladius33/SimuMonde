@@ -50,6 +50,8 @@ SOURCE_FILES = (
     "checkpoint_file.rs",
     "circulation_demo.rs",
     "chest_wall_closed_fixture.rs",
+    "chest_wall_closed_return.rs",
+    "chest_wall_closed_return_fixture.rs",
     "chest_wall_closed_system.rs",
     "chest_wall_mechanics.rs",
     "chest_wall_phase_refinement.rs",

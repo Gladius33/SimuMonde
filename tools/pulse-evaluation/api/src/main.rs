@@ -1,3 +1,5 @@
+mod local_http;
+
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
@@ -635,14 +637,22 @@ impl RequestPlan {
 
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
-    if raw.next().is_some_and(|mode| mode == "request-stdin") {
+    let command = raw.next();
+    if command
+        .as_deref()
+        .is_some_and(|mode| mode == "request-stdin" || mode == "serve-local")
+    {
         let args = raw
-            .take(5)
+            .take(6)
             .map(std::ffi::OsString::into_string)
             .collect::<Result<Vec<_>, _>>();
-        let result = args
-            .map_err(|_| "bad-invocation")
-            .and_then(|args| stdio_request(&args));
+        let result = args.map_err(|_| "bad-invocation").and_then(|args| {
+            if command.as_deref().is_some_and(|mode| mode == "serve-local") {
+                local_http::run(&args)
+            } else {
+                stdio_request(&args)
+            }
+        });
         if let Err(code) = result {
             eprintln!("simumonde-request-error-v1\t{code}");
             std::process::exit(2);

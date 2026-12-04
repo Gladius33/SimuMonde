@@ -190,3 +190,14 @@ l’opérateur.
 `verify-local-provider.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
 vérifie les deux branchements et le refus des deux inversions, avec
 les bibliothèques externes résolues par l’installation locale.
+
+### Comparer deux exécutions indépendantes
+
+`compare-providers PULSE_BIN PULSE_DATA BG_BIN BG_WORK SEX AGE HEIGHT_M
+WEIGHT_KG ACTION LEVEL DURATION_MS` soumet le même profil fictif aux
+deux fournisseurs. Les deux contrats sont contrôlés avant la première
+simulation. Chaque trace garde son origine et ses observations
+initiales propres. Ce n’est ni une fusion des états, ni une moyenne,
+ni une équivalence physiologique des intensités. Un résultat refusé
+empêche d’afficher un résultat partiel. L’accord ou le désaccord
+n’établit aucun effet clinique.

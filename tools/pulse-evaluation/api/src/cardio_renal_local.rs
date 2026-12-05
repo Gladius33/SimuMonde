@@ -19,10 +19,16 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
         }
-        return Ok(format!(
+        let mut receipt = format!(
             "simumonde-cardio-renal-pulmonary-preflight-v1\tpulse-4.4.0\tfictional-model-only\tnot-executed\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\nsamples\t{}\n",
             plan.grid().len()
-        ));
+        );
+        if plan.projection().is_some() {
+            for (_, id, unit) in plan.selected_signals() {
+                writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
+            }
+        }
+        return Ok(receipt);
     }
     let [probe, data] = args else {
         return Err("expected-two-operator-paths");

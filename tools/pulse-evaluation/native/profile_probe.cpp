@@ -268,6 +268,8 @@ int main(int argc, char** argv) {
       return simumonde_respiratory::contract();
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-baseline")
       return simumonde_respiratory::run(argc,argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-controls")
+      return simumonde_respiratory::run_controls(argc, argv);
     if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
       // Report the linked build without creating a physiology instance or reading inputs.
       std::cout << "simumonde-native-probe-v1\tpulse-4.4.0\t" << PulseBuildInformation::Version()

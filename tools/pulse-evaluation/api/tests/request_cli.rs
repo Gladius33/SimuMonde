@@ -582,3 +582,33 @@ fn fictional_copd_support_preflights_two_different_mechanisms_without_native_exe
         "unsupported-request",
     );
 }
+
+#[test]
+fn one_fictional_asthma_payload_checks_both_providers_without_fallback() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tasthma-grid-v1\nparameter\tonset-ms\t1000\nparameter\twithdrawal-ms\t20000\nparameter\tmodel-coefficient\t0.33\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t20000\nsample-ms\t60000\n";
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let ok = request(&["check", provider], payload);
+        assert!(ok.status.success());
+        let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+        assert!(receipt.contains(&format!(
+            "\t{provider}\tasthma-grid\tcontract-only\tnot-executed\n"
+        )));
+        assert!(receipt.contains("reference\tindependent-same-provider-no-event\n"));
+    }
+    let out = invoke("resolve-stdin", &[], payload);
+    assert!(
+        std::str::from_utf8(&out.stdout)
+            .unwrap()
+            .starts_with("simumonde-provider-resolution-v1\tambiguous\t2\t")
+    );
+    let bad = std::str::from_utf8(payload)
+        .unwrap()
+        .replace("withdrawal-ms\t20000", "withdrawal-ms\t21000");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "never-an-executable", "."],
+            bad.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

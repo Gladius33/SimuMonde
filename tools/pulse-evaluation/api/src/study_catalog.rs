@@ -63,6 +63,12 @@ pub fn study_catalog() -> String {
         crate::copd_support::SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "study\t{}\tfictional-asthma-onset-and-withdrawal\t100\t60000\t16",
+        crate::asthma_grid::SCHEMA
+    )
+    .unwrap();
     writeln!(body, "event\t{EVENT}\tmodel-normalized").unwrap();
     for state in [fluid_course::CONTROL, fluid_course::CONDITION] {
         writeln!(body, "initial-state\t{state}\tmodel-normalized").unwrap();
@@ -118,6 +124,7 @@ const NATIVE_STUDIES_NUTRITION: &str = "fluid-course,airway-support-comparison,a
 const NATIVE_STUDIES_COPD: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course";
 const NATIVE_STUDIES_RESTART: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip";
 const NATIVE_STUDIES_COPD_SUPPORT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison";
+const NATIVE_STUDIES_ASTHMA_GRID: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -152,6 +159,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_COPD => NATIVE_STUDIES_COPD,
         NATIVE_STUDIES_RESTART => NATIVE_STUDIES_RESTART,
         NATIVE_STUDIES_COPD_SUPPORT => NATIVE_STUDIES_COPD_SUPPORT,
+        NATIVE_STUDIES_ASTHMA_GRID => NATIVE_STUDIES_ASTHMA_GRID,
         _ => return Err(Invalid),
     };
     match *option {
@@ -174,7 +182,7 @@ impl Pulse440 {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .env("LC_ALL", "C");
-        let raw = run_bounded_with_cap(command, Duration::from_secs(5), 256)?;
+        let raw = run_bounded_with_cap(command, Duration::from_secs(5), 512)?;
         let (showcase, drivers) = parse_native_study_contract(&raw, &identity.revision)?;
         if showcase {
             self.check_upstream_showcase(&identity.revision)?;

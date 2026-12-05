@@ -141,6 +141,11 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
+        "asthma-grid-v1",
+        crate::asthma_grid::SCHEMA,
+        &["onset-ms", "withdrawal-ms", "model-coefficient"],
+    ),
+    (
         "fluid-balance-v1",
         crate::fluid_course::SCHEMA,
         &["initial-hydration"],
@@ -189,7 +194,16 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if matches!(
+        if *schema == crate::asthma_grid::SCHEMA {
+            writeln!(
+                out,
+                "asthma-window\t{}\t{}\t{}",
+                self.parameters["onset-ms"],
+                self.parameters["withdrawal-ms"],
+                self.parameters["model-coefficient"]
+            )
+            .unwrap();
+        } else if matches!(
             *schema,
             crate::copd_course::SCHEMA
                 | crate::copd_course::ROUNDTRIP_SCHEMA

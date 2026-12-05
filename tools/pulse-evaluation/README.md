@@ -1212,3 +1212,25 @@ its linked libraries without a sibling directory or the caller's environment.
 Byte-identical recomputation means the entire study output was reproduced
 from a fresh initialization. It does not claim that a native checkpoint
 restores exactly or that treatment effects are clinically validated.
+
+### Same fictional asthma window, two separate engine runs
+
+Use the neutral asthma-grid-v1 model with a fictional profile and the
+parameters onset-ms, withdrawal-ms and model-coefficient. Include zero,
+both boundaries, and a later sample on the declared 100 ms grid (up to 60
+simulated seconds). The local API offers either explicitly named engine or
+the authenticated independent/run route when both native builds are
+configured. The latter returns the two separately identifiable outputs
+unchanged. Each engine runs a new no-event reference and its own native
+asthma action, with observations taken before applying or withdrawing that
+action. Native saturation, heart/respiratory rates and tidal volume are
+reported with units and clocks. Nothing is averaged across engines.
+
+The shared number is a model input rather than a clinically equivalent
+severity across engines. Withdrawing the modeled action is not treatment
+or a promise of recovery. The corresponding vendor algorithms are
+documented in the [Pulse respiratory methodology](https://pulse.kitware.com/_respiratory_methodology.html)
+and the [BioGears respiratory methodology](https://www.biogearsengine.com/documentation/_respiratory_methodology.html).
+The verify-asthma-grid.py verifier compares independent C++ executions with
+the neutral API on two fictitious profiles; differences are technical
+results, not calibration or ranked model fidelity.

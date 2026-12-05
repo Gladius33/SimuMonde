@@ -157,3 +157,21 @@ fn the_warm_plan_checks_a_single_forward_clock_and_does_not_assume_an_installati
         "invalid-document",
     );
 }
+
+#[test]
+fn respiratory_preflight_exposes_only_declared_model_parameters_and_units() {
+    let source=b"simumonde-synthetic-respiratory-baseline-v1\nprofile\tfemale\t42\t1.67\t68\nduration-ms\t2000\ncondition\tchronic-obstructive-pulmonary-disease\nparameter\tright-emphysema\t0.3\nparameter\tbronchitis\t0.2\nparameter\tleft-emphysema\t0.1\n";
+    let p = request(&["check", "pulse-4.4.0"], source);
+    assert!(p.status.success());
+    assert!(p.stderr.is_empty());
+    let body = String::from_utf8(p.stdout).unwrap();
+    assert!(body.starts_with("simumonde-request-check-v1\tpulse-4.4.0\trespiratory-baseline\tcontract-only\tnot-executed\n"));
+    assert!(body.contains("selected-model\tchronic-obstructive-pulmonary-disease\tinitial-only\n"));
+    assert!(body.contains("parameter\tleft-emphysema\tmodel-normalized\t0\t0.35\n"));
+    assert!(body.contains("selected\tpulmonary-ventilation\tL/min\n"));
+    assert!(!body.contains("profile") && !body.contains("0.3\n"));
+    error(
+        request(&["run", "biogears-8.2.0", "missing", "missing"], source),
+        "unsupported-request",
+    );
+}

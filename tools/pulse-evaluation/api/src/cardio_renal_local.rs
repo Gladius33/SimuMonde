@@ -1,6 +1,6 @@
 use simumonde_pulse_api_probe::{
     Pulse440,
-    cardio_renal_pulmonary::{ARMS, BOUNDARY, Plan},
+    cardio_renal_pulmonary::{BOUNDARY, Plan},
     scenario::MAX_SCENARIO_BYTES,
 };
 use std::{ffi::OsString, fmt::Write as _, io::Read as _, path::Path};
@@ -49,18 +49,32 @@ pub(crate) fn run_study(probe: &Path, data: &Path, plan: &Plan) -> Result<String
     let study = pulse
         .run_cardio_renal_pulmonary(plan)
         .map_err(|_| "native-multi-condition-evidence-invalid")?;
+    let preset = plan.preset_at();
+    let schema = if preset.is_some() {
+        "simumonde-cardio-renal-preset-result-v1"
+    } else {
+        "simumonde-cardio-renal-pulmonary-result-v1"
+    };
+    let arms = plan.arm_names();
     let mut out = format!(
-        "simumonde-cardio-renal-pulmonary-result-v1\tpulse-4.4.0\t{}\t{BOUNDARY}\tfictional-model-only\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\n",
+        "{schema}\tpulse-4.4.0\t{}\t{BOUNDARY}\tfictional-model-only\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\n",
         study.revision
     );
-    writeln!(out, "arms\t{}", ARMS.join("\t")).unwrap();
+    if let Some(at) = preset {
+        writeln!(
+            out,
+            "virtual-preset\t{at}\tfixed-model-only-no-care-settings"
+        )
+        .unwrap();
+    }
+    writeln!(out, "arms\t{}", arms.join("\t")).unwrap();
     out.push_str("clock\tmatched-elapsed-not-identical-initial-state\n");
     out.push_str("renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function\n");
     if let Some(selected) = plan.projection() {
         writeln!(out, "projection\trequest-selected\t{}", selected.len()).unwrap();
         for (i, signal, _) in plan.selected_signals() {
             if i >= 7 {
-                for (name, arm) in ARMS.into_iter().zip(&study.arms) {
+                for (name, arm) in arms.into_iter().zip(&study.arms) {
                     let negative = arm.iter().filter(|row| row.values[i] < 0.).count();
                     writeln!(
                         out,
@@ -71,7 +85,7 @@ pub(crate) fn run_study(probe: &Path, data: &Path, plan: &Plan) -> Result<String
             }
         }
     } else {
-        for (name, arm) in ARMS.into_iter().zip(&study.arms) {
+        for (name, arm) in arms.into_iter().zip(&study.arms) {
             let filter = arm.iter().filter(|row| row.values[7] < 0.0).count();
             let ureter = arm.iter().filter(|row| row.values[8] < 0.0).count();
             writeln!(
@@ -81,11 +95,24 @@ pub(crate) fn run_study(probe: &Path, data: &Path, plan: &Plan) -> Result<String
             .unwrap();
         }
     }
-    out.push_str("columns\tms\tsignal\tunit\treference\tpulmonary-only\trenal-only\tcombined\tcombined-minus-pulmonary-minus-renal-plus-reference\n");
+    if preset.is_some() {
+        writeln!(
+            out,
+            "columns\tms\tsignal\tunit\t{}\tpreset-by-model-interaction",
+            arms.join("\t")
+        )
+        .unwrap();
+    } else {
+        out.push_str("columns\tms\tsignal\tunit\treference\tpulmonary-only\trenal-only\tcombined\tcombined-minus-pulmonary-minus-renal-plus-reference\n");
+    }
     for (sample, at) in plan.grid().iter().enumerate() {
         for (i, name, unit) in plan.selected_signals() {
             let [a, b, c, d] = std::array::from_fn(|arm| study.arms[arm][sample].values[i]);
-            let contrast = (d - b) - (c - a);
+            let contrast = if preset.is_some() {
+                (d - c) - (b - a)
+            } else {
+                (d - b) - (c - a)
+            };
             if !contrast.is_finite() {
                 return Err("native-multi-condition-evidence-invalid");
             }

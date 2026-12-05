@@ -204,8 +204,13 @@ impl Plan {
     }
 
     fn preset_flag(&self, arm: usize) -> Option<&'static str> {
-        self.preset_at
-            .map(|_| if arm % 2 == 0 { "none" } else { "fixed" })
+        self.preset_at.map(|_| {
+            if arm.is_multiple_of(2) {
+                "none"
+            } else {
+                "fixed"
+            }
+        })
     }
 
     pub const fn arm_coefficients(&self, index: usize) -> Option<[f64; 3]> {

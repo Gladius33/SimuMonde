@@ -800,6 +800,7 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         | ScenarioDocument::ShuntCourse(_)
         | ScenarioDocument::FibrosisExercise(_)
         | ScenarioDocument::WorkloadSupport(_)
+        | ScenarioDocument::FictionalTimeline(_)
         | ScenarioDocument::FibrosisSupportRestore(_)
         | ScenarioDocument::AmbientCourse(_)
         | ScenarioDocument::CopdCourse(_)
@@ -1099,6 +1100,25 @@ impl RequestPlan {
                     writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
                 }
             }
+            if let ScenarioDocument::FictionalTimeline(plan) = &document {
+                writeln!(
+                    receipt,
+                    "initial-fibrosis\t{}\tmodel-coefficient-not-clinical-stage",
+                    plan.condition()
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tfictional-native-timeline\nreference\tindependent-native-no-command\ncommand-policy\tsample-before-command\tno-dose-or-device-input\ncomparison\tmixed-program-not-isolated-effect\n");
+                for change in plan.commands() {
+                    writeln!(
+                        receipt,
+                        "scheduled-command\t{}\t{}\t{}",
+                        change.at_ms,
+                        change.control.id(),
+                        change.control.value_token()
+                    )
+                    .unwrap();
+                }
+            }
             if let ScenarioDocument::WorkloadSupport(plan) = &document {
                 let (condition, onset, support, stop, level) = plan.parameters();
                 writeln!(receipt, "workload-support-window\t{condition}\t{onset}\t{support}\t{stop}\t{level}\tsample-before-action").unwrap();
@@ -1265,6 +1285,9 @@ impl RequestPlan {
             }
             ScenarioDocument::FibrosisSupport(plan) => {
                 fibrosis_support_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::FictionalTimeline(plan) => {
+                fictional_timeline_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::WorkloadSupport(plan) => {
                 workload_support_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1775,6 +1798,64 @@ fn fibrosis_support_body(
                 write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn fictional_timeline_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::fictional_timeline::Plan,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::{
+        fibrosis_exercise::Workload,
+        fictional_timeline::{ARMS, BOUNDARY},
+    };
+    let study = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_fictional_timeline(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-fictional-native-timeline-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\t{BOUNDARY}\tclinical-use-unsupported\n",
+        study.revision,
+        plan.condition(),
+        study.step_ms,
+        plan.commands().len(),
+    );
+    body.push_str("reference\tindependent-native-no-command\ncomparison\tmixed-program-not-isolated-effect\ncolumns\toxygen-saturation:fraction\tarterial-oxygen-partial-pressure:mmHg\tvenous-oxygen-partial-pressure:mmHg\tarterial-carbon-dioxide-partial-pressure:mmHg\tcardiac-output:L/min\tpulmonary-ventilation:L/min\tcommanded-exercise:fraction\trealized-work-rate:fraction-of-model-max\tachieved-exercise:optional-fraction-of-command\tmetabolic-power:W\n");
+    for (arm, samples) in ARMS.into_iter().zip(study.arms) {
+        let status = if arm == "commanded" {
+            "accepted-by-model"
+        } else {
+            "reference-no-action"
+        };
+        for checked in samples {
+            let row = checked.native;
+            let at = row.at_ms;
+            let work = Workload::checked(&row, checked.commanded_exercise > 0.0)
+                .map_err(|e| format!("{e:?}"))?;
+            write!(body, "observation\t{arm}\t{at}\t{}", row.native_clock_s).unwrap();
+            for signal in &row.signals[..6] {
+                write!(body, "\t{signal}").unwrap();
+            }
+            let achieved = work
+                .achieved_fraction_of_command
+                .map_or_else(|| "-".into(), |v| v.to_string());
+            writeln!(
+                body,
+                "\t{}\t{}\t{achieved}\t{}",
+                checked.commanded_exercise, work.realized_normalized, work.metabolic_power_w
+            )
+            .unwrap();
+            if let Some(command) = plan.commands().iter().find(|c| c.at_ms == at) {
+                writeln!(
+                    body,
+                    "command\t{arm}\t{at}\t{}\t{}\t{status}",
+                    command.control.id(),
+                    command.control.value_token()
+                )
+                .unwrap();
+            }
         }
     }
     Ok(body)

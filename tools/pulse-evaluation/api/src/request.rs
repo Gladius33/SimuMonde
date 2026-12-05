@@ -27,6 +27,10 @@ use crate::{
         DRIVER as WORKLOAD_SUPPORT_DRIVER, Plan as WorkloadSupport,
         SCHEMA as WORKLOAD_SUPPORT_SCHEMA,
     },
+    fictional_timeline::{
+        DRIVER as FICTIONAL_TIMELINE_DRIVER, Plan as TimelinePlan,
+        SCHEMA as FICTIONAL_TIMELINE_SCHEMA,
+    },
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
     inhaled_exposure::{Plan as InhaledExposure, SCHEMA as EXPOSURE_SCHEMA},
     intake_course::{
@@ -57,6 +61,7 @@ pub enum ScenarioDocument<'a> {
     RhythmTransition(RhythmPlan),
     FibrosisExercise(FibrosisExercise),
     WorkloadSupport(WorkloadSupport),
+    FictionalTimeline(TimelinePlan),
     FibrosisSupport(FibrosisSupport),
     FibrosisSupportRestore(FibrosisSupportRestore),
     InhaledExposure(InhaledExposure),
@@ -141,6 +146,9 @@ impl<'a> ScenarioDocument<'a> {
             }
             h if h == FIBROSIS_SUPPORT_SCHEMA.as_bytes() => {
                 FibrosisSupport::parse(bytes).map(Self::FibrosisSupport)
+            }
+            h if h == FICTIONAL_TIMELINE_SCHEMA.as_bytes() => {
+                TimelinePlan::parse(bytes).map(Self::FictionalTimeline)
             }
             h if h == WORKLOAD_SUPPORT_SCHEMA.as_bytes() => {
                 WorkloadSupport::parse(bytes).map(Self::WorkloadSupport)
@@ -310,6 +318,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "fibrosis-support"
+            }
+            Self::FictionalTimeline(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                FICTIONAL_TIMELINE_DRIVER
             }
             Self::WorkloadSupport(_) => {
                 if caps.provider != "pulse-4.4.0" {

@@ -885,3 +885,29 @@ fn workload_support_preflight_refuses_device_and_preserves_a_sampled_control() {
             .success()
     );
 }
+
+#[test]
+fn fictional_timeline_api_preflight_accepts_authored_order_and_refuses_unmodeled_control() {
+    let payload = b"simumonde-fictional-native-timeline-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-fibrosis\t0.3\ncommand\t1000\texercise-level\t0.23\ncommand\t2000\tshunt-model-coefficient\t0.2\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\nsample-ms\t3000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("reference\tindependent-native-no-command\n"));
+    assert!(receipt.contains("comparison\tmixed-program-not-isolated-effect\n"));
+    assert!(receipt.contains("scheduled-command\t2000\tshunt-model-coefficient\t0.2\n"));
+    assert!(
+        !request(&["check", "biogears-8.2.0"], payload)
+            .status
+            .success()
+    );
+    let unavailable = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(unavailable.stdout.ends_with(b"\tfictional-native-timeline\tfictional-native-timeline\tnative-disabled\tno-model-executed\n"));
+    let bad = std::str::from_utf8(payload)
+        .unwrap()
+        .replace("shunt-model-coefficient", "oxygen-flow");
+    assert!(
+        !request(&["check", "pulse-4.4.0"], bad.as_bytes())
+            .status
+            .success()
+    );
+}

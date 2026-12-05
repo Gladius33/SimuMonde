@@ -1,0 +1,54 @@
+"""Synthetic receipt corruption tests; native reproductions are exercised separately."""
+import importlib.util
+from pathlib import Path
+import unittest
+
+spec = importlib.util.spec_from_file_location("study", Path(__file__).with_name("p01-study.py"))
+study = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(study)
+
+GRID = (0, 1000, 2000, 3000)
+
+
+def request(model, params):
+    return (b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\t"
+            + model + b"\n" + b"".join(b"parameter\t" + key + b"\t" + value + b"\n"
+                                      for key, value in params)
+            + b"".join(f"sample-ms\t{t}\n".encode() for t in GRID))
+
+
+def trace(header, columns, label, reference, trial):
+    lead = header + b"\ncolumns\t" + columns + b"\n"
+    return lead + b"".join(b"observation\t" + arm + f"\t{t}\t{500+i}\t".encode() + values + b"\n"
+                           for arm, rows in ((b"reference", reference), (label, trial))
+                           for i, (t, values) in enumerate(zip(GRID, rows)))
+
+
+class PairedReceipt(unittest.TestCase):
+    def assert_shape(self, req, valid, bad_pairs):
+        self.assertEqual(study.result_body(valid, req), valid)
+        for bad_request, bad_result in bad_pairs:
+            with self.subTest(request=bad_request, result=bad_result):
+                with self.assertRaises(ValueError):
+                    study.result_body(bad_result, bad_request)
+
+    def test_thermal_receipt_requires_complete_matched_grid_units_and_ambient_window(self):
+        req = request(b"ambient-temperature-course-v1", (
+            (b"onset-ms", b"1000"), (b"return-ms", b"2000"), (b"ambient-delta-degc", b"-8")))
+        columns = b"ambient-temperature:degC\tcore-temperature:degC\tskin-temperature:degC\tconvective-heat-loss:W"
+        h = b"simumonde-api-ambient-course-v1\tpulse-4.4.0\t5e29e5b\t1000\t2000\t-8\t20\trestored-ambient-only\tclinical-use-unsupported"
+        baseline = [b"22\t37\t32\t20"] * 4
+        valid = trace(h, columns, b"ambient-stimulus", baseline,
+                      [*baseline[:2], b"14\t37\t31\t30", b"22\t37\t31\t-2"])
+        self.assert_shape(req, valid, (
+            (req, valid.replace(b"heat-loss:W", b"heat-loss:J")),
+            (req, valid.replace(b"stimulus\t2000", b"stimulus\t1000")),
+            (req, valid.replace(b"stimulus\t1000\t501\t22", b"stimulus\t1000\t501\t23")),
+            (req, valid.replace(b"\t-2\n", b"\tNaN\n")),
+            (req, b"\n".join(valid.split(b"\n")[:-2]) + b"\n"),
+            (req.replace(b"-8", b"-7"), valid),
+        ))
+
+
+if __name__ == "__main__":
+    unittest.main()

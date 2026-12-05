@@ -642,6 +642,28 @@ fn resolution_receipt(resolution: &ProviderResolution) -> String {
     body
 }
 
+pub(crate) fn pulse_study_catalog(native: Option<(&str, &str)>) -> Result<String, &'static str> {
+    let Some((binary, root)) = native else {
+        return Ok(simumonde_pulse_api_probe::study_catalog::study_catalog());
+    };
+    Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|provider| provider.configured_study_catalog())
+        .map_err(|_| "native-failure")
+}
+
+fn stdio_study_catalog(args: &[String]) -> Result<(), &'static str> {
+    use std::io::Write as _;
+    let native = match args {
+        [op] if op == "declared" => None,
+        [op, binary, root] if op == "configured" => Some((binary.as_str(), root.as_str())),
+        _ => return Err("bad-invocation"),
+    };
+    let body = pulse_study_catalog(native)?;
+    std::io::stdout()
+        .write_all(body.as_bytes())
+        .map_err(|_| "write-failed")
+}
+
 fn stdio_resolve(args: &[String]) -> Result<(), &'static str> {
     if !args.is_empty() {
         return Err("bad-invocation");
@@ -1459,6 +1481,7 @@ fn main() -> Result<(), String> {
     let command = raw.next();
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
+            || mode == "study-catalog"
             || mode == "resolve-stdin"
             || mode == "resolve-configured-stdin"
             || mode == "resolve-run-stdin"
@@ -1471,6 +1494,7 @@ fn main() -> Result<(), String> {
             .collect::<Result<Vec<_>, _>>();
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
             match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("study-catalog") => stdio_study_catalog(&args),
                 Some("resolve-stdin") => stdio_resolve(&args),
                 Some("resolve-configured-stdin") => stdio_resolve_configured(&args),
                 Some("resolve-run-stdin") => stdio_resolve_run(&args),

@@ -1018,3 +1018,19 @@ put patient records, names or clinical decisions in it. The optional
 showcase still requires the matched native build. No vendor binaries
 or assets are downloaded or included. Test a real build with
 `verify-study.py RUST_PROBE PULSE_PROBE PULSE_DATA`.
+
+### Discover studies before running them
+
+Run `simumonde-pulse-api-probe study-catalog declared` for the supported
+study schemas, time grid and named input choices. It does not inspect a
+native engine. Use `study-catalog configured PULSE_PROBE PULSE_DATA` to
+check the installed native driver's contract and discover whether the
+opt-in showcase was compiled. Both only report capabilities; neither starts
+a simulation. A native probe built from older adapter source is refused
+rather than treated as having a capability based only on its Pulse version.
+
+Authenticated local HTTP clients can request
+`GET /v1/synthetic/pulse-4.4.0/study-catalog` for the same catalog; if the
+server has no configured native installation it returns declarations only.
+A configured catalog is not proof of clinical validity or of any
+specific simulation outcome.

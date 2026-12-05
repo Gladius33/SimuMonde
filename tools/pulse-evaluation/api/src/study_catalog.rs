@@ -125,10 +125,7 @@ impl Pulse440 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        Pulse440, SimulationError, SimulationProvider, request::ScenarioDocument,
-        run_bounded_with_cap,
-    };
+    use crate::request::ScenarioDocument;
 
     #[test]
     fn native_study_identity_does_not_infer_an_optional_driver_from_revision_alone() {

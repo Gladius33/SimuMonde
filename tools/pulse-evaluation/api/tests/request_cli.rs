@@ -359,3 +359,21 @@ fn airway_support_set_preflights_ordered_branches_and_declares_the_native_depend
         "unsupported-request",
     );
 }
+
+#[test]
+fn study_catalog_cli_separates_declared_from_missing_native_installation() {
+    let binary = env!("CARGO_BIN_EXE_simumonde-pulse-api-probe");
+    let declared = std::process::Command::new(binary)
+        .args(["study-catalog", "declared"])
+        .output()
+        .unwrap();
+    assert!(declared.status.success() && declared.stderr.is_empty());
+    let body = String::from_utf8(declared.stdout).unwrap();
+    assert!(body.starts_with("simumonde-p01-study-catalog-v1\tpulse-4.4.0\tdeclared-only"));
+    assert!(!body.contains("native-contract\t"));
+    let absent = std::process::Command::new(binary)
+        .args(["study-catalog", "configured", "not-a-probe", "."])
+        .output()
+        .unwrap();
+    error(absent, "native-failure");
+}

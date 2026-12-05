@@ -1,11 +1,15 @@
 use simumonde_pulse_api_probe::{
     Pulse440, SimulationError,
-    fictional_factorial::{CHANNELS, Plan},
+    fictional_factorial::{ArmExecution, CHANNELS, Plan},
     scenario::MAX_SCENARIO_BYTES,
 };
 use std::{ffi::OsString, fmt::Write as _, io::Read as _, path::Path};
 
-pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
+pub fn run(
+    args: &[OsString],
+    preflight: bool,
+    execution: ArmExecution,
+) -> Result<String, &'static str> {
     let mut raw = Vec::new();
     std::io::stdin()
         .lock()
@@ -38,13 +42,22 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
     let [probe, data] = args else {
         return Err("expected-two-operator-paths");
     };
-    run_configured(Path::new(probe), Path::new(data), &plan)
+    run_with_execution(Path::new(probe), Path::new(data), &plan, execution)
 }
 
 pub(crate) fn run_configured(
     probe: &Path,
     data: &Path,
     plan: &Plan,
+) -> Result<String, &'static str> {
+    run_with_execution(probe, data, plan, ArmExecution::Serial)
+}
+
+fn run_with_execution(
+    probe: &Path,
+    data: &Path,
+    plan: &Plan,
+    execution: ArmExecution,
 ) -> Result<String, &'static str> {
     let (primary_at, level) = plan.primary();
     let support_at = plan.support_ms();
@@ -56,7 +69,7 @@ pub(crate) fn run_configured(
     let model =
         Pulse440::from_local_install(probe, data).map_err(|_| "native-install-unavailable")?;
     let comparison = model
-        .run_fictional_factorial(plan)
+        .run_factorial_with_execution(plan, execution)
         .map_err(|error| match error {
             SimulationError::Timeout => "native-factorial-timeout",
             SimulationError::UnsupportedAction => "native-factorial-driver-unavailable",

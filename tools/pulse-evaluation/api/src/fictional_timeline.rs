@@ -6,7 +6,8 @@ use std::{
 };
 
 use crate::{
-    NativeProbeInfo, Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SyntheticProfile,
+    NativeProbeInfo, ProbeWorkDir, Pulse440, RUN_TIMEOUT, SexModel, SimulationError,
+    SyntheticProfile,
     asthma_grid::Row,
     fibrosis_exercise::Workload,
     run_bounded_with_cap,
@@ -318,12 +319,16 @@ impl Pulse440 {
         plan: &Plan,
         arm: usize,
         timeout: Duration,
+        isolated: bool,
     ) -> Result<(u32, Vec<TraceRow>), SimulationError> {
+        let work = isolated
+            .then(|| ProbeWorkDir::with_prefix(&std::env::temp_dir(), "simu-pulse-arm"))
+            .transpose()?;
         let p = plan.profile;
         let label = ARMS.get(arm).ok_or(SimulationError::InvalidComparison)?;
         let mut probe = Command::new(&self.executable);
         probe
-            .current_dir(&self.data_root)
+            .current_dir(work.as_ref().map_or(&self.data_root, |dir| &dir.0))
             .arg("--fictional-native-timeline")
             .arg(&self.data_root)
             .arg(if p.sex_model == SexModel::Male {
@@ -349,6 +354,9 @@ impl Pulse440 {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
+        if let Some(ref dir) = work {
+            probe.env("TMPDIR", &dir.0);
+        }
         let raw = run_bounded_with_cap(probe, timeout, 16384)?;
         decode(&raw, plan, identity, arm)
     }
@@ -362,7 +370,8 @@ impl Pulse440 {
         let mut arms = [Vec::new(), Vec::new()];
         let mut shared_step = None;
         for (i, slot) in arms.iter_mut().enumerate() {
-            let (step, rows) = self.run_timeline_arm(&native.identity, plan, i, RUN_TIMEOUT)?;
+            let (step, rows) =
+                self.run_timeline_arm(&native.identity, plan, i, RUN_TIMEOUT, false)?;
             if step != *shared_step.get_or_insert(step) {
                 return Err(Invalid);
             }

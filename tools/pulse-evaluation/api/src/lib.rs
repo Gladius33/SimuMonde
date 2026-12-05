@@ -961,10 +961,14 @@ struct ProbeWorkDir(PathBuf);
 
 impl ProbeWorkDir {
     fn new(root: &Path) -> Result<Self, SimulationError> {
+        Self::with_prefix(root, "simu-biogears")
+    }
+
+    fn with_prefix(root: &Path, prefix: &'static str) -> Result<Self, SimulationError> {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         for _ in 0..64 {
             let path = root.join(format!(
-                "simu-biogears-{}-{}",
+                "{prefix}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));

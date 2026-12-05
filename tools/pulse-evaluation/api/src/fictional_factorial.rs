@@ -410,13 +410,18 @@ fn for_each_native_arm<T: Send>(
     } else {
         for index in [0, 2] {
             let (left, right) = std::thread::scope(|scope| {
-                let left = scope.spawn(|| run_arm(index));
-                let right = scope.spawn(|| run_arm(index + 1));
-                (left.join(), right.join())
-            });
-            let invalid = |_| SimulationError::InvalidProviderOutput;
-            completed.push(left.map_err(invalid)??);
-            completed.push(right.map_err(invalid)??);
+                let invalid = |_| SimulationError::InvalidProviderOutput;
+                let unavailable = |_| SimulationError::ProviderUnavailable;
+                let left = std::thread::Builder::new()
+                    .spawn_scoped(scope, || run_arm(index))
+                    .map_err(unavailable)?;
+                let right = std::thread::Builder::new().spawn_scoped(scope, || run_arm(index + 1));
+                let left = left.join().map_err(invalid)?;
+                let right = right.map_err(unavailable)?.join().map_err(invalid)?;
+                Ok::<_, SimulationError>((left, right))
+            })?;
+            completed.push(left?);
+            completed.push(right?);
         }
     }
     Ok(completed)
@@ -441,7 +446,13 @@ impl Pulse440 {
         let completed = for_each_native_arm(execution, |index| {
             let (kind, input) = plan.arm(index).ok_or(Invalid)?;
             let left = remaining_arm_time(begin, Instant::now())?;
-            self.run_timeline_arm(&native.identity, &input, usize::from(kind), left)
+            self.run_timeline_arm(
+                &native.identity,
+                &input,
+                usize::from(kind),
+                left,
+                execution == ArmExecution::TwoIndependentWorkers,
+            )
         })?;
         let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
         let mut step_ms = None;

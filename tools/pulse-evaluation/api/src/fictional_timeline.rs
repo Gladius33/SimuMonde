@@ -54,11 +54,12 @@ pub struct Change {
     pub at_ms: u32,
     pub control: Control,
 }
+#[derive(Clone)]
 pub struct Plan {
-    profile: SyntheticProfile,
-    condition: f64,
-    commands: Vec<Change>,
-    grid: Vec<u32>,
+    pub(crate) profile: SyntheticProfile,
+    pub(crate) condition: f64,
+    pub(crate) commands: Vec<Change>,
+    pub(crate) grid: Vec<u32>,
 }
 impl Plan {
     pub fn parse(raw: &[u8]) -> Result<Self, ScenarioError> {

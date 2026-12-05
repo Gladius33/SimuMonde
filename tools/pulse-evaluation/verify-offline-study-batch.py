@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise two independently authored native study jobs through one installed kit."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -17,6 +18,7 @@ def main():
         parser.add_argument(name,type=Path)
     for name in ("kit-sha","runtime-sha","probe-sha","manifest-sha","revision"):
         parser.add_argument("--"+name,required=True)
+    parser.add_argument("--expect-export",action="store_true")
     arg = parser.parse_args()
     kit,probe,data = (p.resolve(strict=True) for p in (arg.kit,arg.probe,arg.data))
     extractor = Path(__file__).resolve().parents[2]/"scripts/p01-offline-kit.py"
@@ -51,11 +53,30 @@ def main():
         tampered = work/"tampered.json"
         tampered.write_text(json.dumps(forged,sort_keys=True,separators=(",",":"))+"\n",encoding="ascii")
         json_command(study,"batch-verify",tampered,expected=2,work=work)
+        export = None
+        if arg.expect_export:
+            target = work/"derived.tsv"
+            export = json_command(study,"batch-export",output,"--include-case","plain",
+                                  "--signal","cardiac-output","--output",target,work=work)
+            material = target.read_bytes()
+            rows = [line.split(b"\t") for line in material.splitlines() if line.startswith(b"value\t")]
+            need(export["status"]=="verified-batch-export" and export["solver_executed"] is False
+                 and export["rows"]==len(rows)==40
+                 and export["export_sha256"]==hashlib.sha256(material).hexdigest()
+                 and all(line[1]==b"plain" and line[4:6]==[b"cardiac-output",b"L/min"] for line in rows)
+                 and sum(line[8]==b"within-model-interaction" for line in rows)==8,
+                 "unexpected exported evidence shape or scope")
+            json_command(study,"batch-export",output,"--output",target,expected=2,work=work)
+            not_written = work/"invalid.tsv"
+            json_command(study,"batch-export",output,"--signal","oxygen-saturation",
+                         "--output",not_written,expected=2,work=work)
+            need(not not_written.exists(),"failed projection left output")
+
     print(json.dumps({"scope":"private-offline-fictional-p01-batch-acceptance","revision":arg.revision,
                       "batch_sha256":planned["batch_sha256"],"cases":captured["cases"],
                       "native_jobs_recomputed_exactly":True,"reordered_cases_refused":True,
                       "vendor_assets_in_kit":False,"clinical_validation":False,
-                      "checkpoint_equivalence_claimed":False},sort_keys=True))
+                      "checkpoint_equivalence_claimed":False,"verified_export":export},sort_keys=True))
 
 
 if __name__ == "__main__":

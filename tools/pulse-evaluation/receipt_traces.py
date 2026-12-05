@@ -434,3 +434,30 @@ VALIDATORS = {
     RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial,
     CARDIO_RESULT: multiphysiology, CARDIO_PRESET_RESULT: multiphysiology_preset,
 }
+
+
+def multiphysiology_long_rows(case_id, request, raw, selected=None):
+    """Project rows only after verifying the original model and its full result."""
+    lines = raw[:-1].split(b"\n")
+    kind = lines[0].split(b"\t",1)[0]
+    require(kind in (CARDIO_RESULT, CARDIO_PRESET_RESULT), "unsupported export result model")
+    preset = kind == CARDIO_PRESET_RESULT
+    multiphysiology(lines,request,preset=preset)
+    arms = (CARDIO_PRESET_ARMS if preset else CARDIO_ARMS) + (b"model-interaction",)
+    wanted = None if selected is None else set(selected)
+    result = []
+    actual = set()
+    for line in lines:
+        if not line.startswith(b"observed\t"):
+            continue
+        _,at,name,unit,*entries = line.split(b"\t")
+        actual.add(name)
+        if wanted is not None and name not in wanted:
+            continue
+        scope = b"signed-native-path-diagnostic" if name in CARDIO_SIGNED else b"bounded-model-observation"
+        for i,(role,value) in enumerate(zip(arms,entries,strict=True)):
+            value_type = b"within-model-interaction" if i==4 else b"native-model-output"
+            result.append(b"\t".join((b"value",case_id,kind,at,name,unit,role,value,
+                                        value_type,scope)))
+    require(wanted is None or wanted <= actual,"signal absent in selected case")
+    return result

@@ -1730,3 +1730,13 @@ published to the requested local path. `p01-study.py batch-verify` does
 not need native executables. `study-batch-recompute` uses the installed
 helper and same trusted native assets. No clinical use, cross-build
 checkpoint, or public batch service is implied.
+
+
+`p01-study.py batch-export receipt.json --include-case first --signal
+cardiac-output --output observations.tsv` exports the requested rows
+from a verified batch without starting a solver. A signal absent from
+any selected case is refused, rather than filled in. The TSV preserves
+the original numbers, units and authored order and distinguishes native
+model values, within-model arithmetic and signed circuit diagnostics.
+The `--output` destination must not exist. This is data export for the
+bounded fictional model, not an outcome report.

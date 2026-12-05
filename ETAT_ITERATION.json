@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 910,
+  "iteration": 913,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47451296760,
-  "rust_validated_head": "12bbe6dc57f1c5f7df74ea74be43d5a9e844db6c",
-  "rust_merge_commit": "8c9c98048443db7db25adff6959c51682f77f66f",
+  "rust_ci_run": 47452936013,
+  "rust_validated_head": "9532963c4568600f83e5235d2072317eaf25353d",
+  "rust_merge_commit": "d853cbc53e888d714786f227e89e63f0c6755fb5",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47451296760; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47452936013; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -797,6 +797,27 @@
     "matching_suffix_rows": 1,
     "record_bytes": 163,
     "modified_observation_rejected": true,
+    "clinical_validated": false
+  },
+  "p01_native_http_replay_record": {
+    "scope": "Authenticated locally exported synthetic observed prefix; fresh process replay before obtaining a new owner.",
+    "last_merged_iteration": 913,
+    "pull_request": 384,
+    "api_ci_run": 47452936013,
+    "api_tested_checkout": "9532963c4568600f83e5235d2072317eaf25353d",
+    "merge_commit": "d853cbc53e888d714786f227e89e63f0c6755fb5",
+    "rust_adapter_ci": {
+      "Linux": 56,
+      "Windows": 55,
+      "macOS": 56
+    },
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matching_native_rows": 3,
+    "fresh_generation": true,
+    "modified_observation_rejected": true,
+    "active_owner_not_replaced": true,
     "clinical_validated": false
   }
 }

@@ -6,7 +6,7 @@ use std::{
 };
 
 use crate::{
-    Pulse440, SimulationError, SimulationProvider,
+    BioGears820, NativeProbeInfo, ProbeWorkDir, Pulse440, SimulationError, SimulationProvider,
     airway_transition::{
         ALTERNATE_SUPPORT, EVENT, LIMIT_MS, MAX_SAMPLES, SHOWCASE_SUPPORT, SUPPORT_SCHEMA,
         SUPPORT_SET_SCHEMA, TICK_MS, VIRTUAL_SUPPORT,
@@ -177,24 +177,112 @@ fn parse_native_study_contract(
     }
 }
 
+const BIOGEARS_STUDIES: &str = "exercise-course,asthma-grid";
+
+fn parse_biogears_study_contract(
+    raw: &[u8],
+    revision: &str,
+) -> Result<&'static str, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let input = std::str::from_utf8(raw)
+        .ok()
+        .and_then(|x| x.strip_suffix('\n'))
+        .ok_or(Invalid)?;
+    let fields = input.split('\t').collect::<Vec<_>>();
+    let [
+        "simumonde-native-study-contract-v1",
+        "8.2.0+1",
+        rev,
+        BIOGEARS_STUDIES,
+        "showcase-not-compiled",
+    ] = fields.as_slice()
+    else {
+        return Err(Invalid);
+    };
+    if *rev != revision {
+        return Err(Invalid);
+    }
+    Ok(BIOGEARS_STUDIES)
+}
+
+pub struct NativeStudies {
+    pub identity: NativeProbeInfo,
+    drivers: &'static str,
+    showcase: bool,
+}
+
+impl NativeStudies {
+    pub fn advertises(&self, driver: &str) -> bool {
+        self.drivers.split(',').any(|entry| entry == driver)
+    }
+
+    pub const fn showcase_compiled(&self) -> bool {
+        self.showcase
+    }
+}
+
+fn read_inventory(mut command: Command) -> Result<Vec<u8>, SimulationError> {
+    command
+        .arg("--study-contract")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .env("LC_ALL", "C");
+    run_bounded_with_cap(command, Duration::from_secs(5), 512)
+}
+
+impl BioGears820 {
+    /// Check the installed native probe, not the declared Rust capabilities.
+    pub fn inspect_study_drivers(&self) -> Result<NativeStudies, SimulationError> {
+        let identity = self.inspect_native()?;
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let mut command = Command::new(&self.executable);
+        command.current_dir(&work.0);
+        let raw = read_inventory(command)?;
+        let drivers = parse_biogears_study_contract(&raw, &identity.revision)?;
+        Ok(NativeStudies {
+            identity,
+            drivers,
+            showcase: false,
+        })
+    }
+}
+
 impl Pulse440 {
+    /// Query the installed binary without initializing a scenario.
+    pub fn inspect_study_drivers(&self) -> Result<NativeStudies, SimulationError> {
+        let identity = self.inspect_native()?;
+        let mut command = Command::new(&self.executable);
+        command.current_dir(&self.data_root);
+        let raw = read_inventory(command)?;
+        let (showcase, drivers) = parse_native_study_contract(&raw, &identity.revision)?;
+        Ok(NativeStudies {
+            identity,
+            drivers,
+            showcase,
+        })
+    }
+
+    /// The optional action additionally depends on pinned local assets.
+    pub fn verify_study_showcase(&self, inventory: &NativeStudies) -> Result<(), SimulationError> {
+        if inventory.identity.provider != "pulse-4.4.0" || !inventory.showcase_compiled() {
+            return Err(SimulationError::UnsupportedAction);
+        }
+        self.check_upstream_showcase(&inventory.identity.revision)
+    }
+
     /// Verify the actual configured build advertises these study drivers.
     /// No scenario initialization or execution occurs.
     pub fn configured_study_catalog(&self) -> Result<String, SimulationError> {
-        let identity = self.inspect_native()?;
-        let mut command = Command::new(&self.executable);
-        command
-            .current_dir(&self.data_root)
-            .arg("--study-contract")
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .env("LC_ALL", "C");
-        let raw = run_bounded_with_cap(command, Duration::from_secs(5), 512)?;
-        let (showcase, drivers) = parse_native_study_contract(&raw, &identity.revision)?;
-        if showcase {
-            self.check_upstream_showcase(&identity.revision)?;
+        let inventory = self.inspect_study_drivers()?;
+        if inventory.showcase {
+            self.verify_study_showcase(&inventory)?;
         }
+        let NativeStudies {
+            identity,
+            drivers,
+            showcase,
+        } = inventory;
         let mut body = study_catalog();
         writeln!(
             body,
@@ -248,6 +336,40 @@ mod tests {
         assert!(parse("showcase-compiled\nextra").is_err());
     }
 
+    #[test]
+    fn native_study_inventory_rejects_mismatched_vendor_and_does_not_infer_missing_driver() {
+        let payload = b"simumonde-native-study-contract-v1\t8.2.0+1\t4195c28b\texercise-course,asthma-grid\tshowcase-not-compiled\n";
+        let drivers = parse_biogears_study_contract(payload, "4195c28b").unwrap();
+        let info = NativeStudies {
+            identity: NativeProbeInfo {
+                provider: "biogears-8.2.0",
+                version: "8.2.0+1",
+                revision: "4195c28b".into(),
+                operations: &[],
+                checked_local_layout: "test",
+            },
+            drivers,
+            showcase: false,
+        };
+        assert!(info.advertises("asthma-grid"));
+        assert!(!info.advertises("ambient-course"));
+        assert!(!info.advertises("asthma"));
+        assert!(!info.showcase_compiled());
+        for malformed in [
+            payload.to_vec().repeat(2),
+            String::from_utf8_lossy(payload)
+                .replace("showcase-not", "showcase")
+                .into_bytes(),
+            String::from_utf8_lossy(payload)
+                .replace("asthma-grid", "ambient-course")
+                .into_bytes(),
+        ] {
+            assert!(parse_biogears_study_contract(&malformed, "4195c28b").is_err());
+        }
+        assert!(parse_biogears_study_contract(payload, "5e29e5b").is_err());
+        assert!(!parse_native_study_contract(format!("simumonde-native-study-contract-v1\t4.4.0\t5e29e5b\t{NATIVE_STUDIES}\tshowcase-not-compiled\n").as_bytes(),
+                    "5e29e5b").unwrap().1.split(',').any(|driver| driver=="asthma-grid"));
+    }
     #[test]
     fn declared_study_catalog_matches_parsed_training_requests_without_a_provider() {
         let catalog = study_catalog();

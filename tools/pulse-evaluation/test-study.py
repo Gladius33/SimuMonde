@@ -67,6 +67,26 @@ class InputSnapshot(unittest.TestCase):
             with self.assertRaises(ValueError):
                 study.read_receipt(dest)
 
+    def test_offline_copd_receipt_binds_result_schema_without_implying_exact_restart(self):
+        with TemporaryDirectory() as work:
+            dest = Path(work) / "study.json"
+            request = (b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\n"
+                       b"model\tcopd-roundtrip-audit-v1\nparameter\tcheckpoint-ms\t2000\n")
+            result = (b"simumonde-api-copd-roundtrip-v1\tpulse-4.4.0\t5e29e5b\tclinical-use-unsupported\n"
+                      b"agreement\tclock:bit-exact-observed\tsignals:differs\n1\n2\n")
+            identities = {key: "1" * 64 for key in study.IDENTITIES}
+            good = study.receipt(request, result, identities)
+            study.capture_file(dest, study.canonical(good))
+            self.assertEqual(study.read_receipt(dest), (good,request,result))
+            for bad_request,bad_result in (
+                (request.replace(b"copd-roundtrip-audit-v1",b"unlisted"),result),
+                (request,result.replace(b"copd-roundtrip-v1",b"copd-support-v1")),
+                (request,result.replace(b"clinical-use-unsupported", b"clinical-use-ready")),
+            ):
+                dest.write_bytes(study.canonical(study.receipt(bad_request,bad_result,identities)))
+                with self.assertRaises(ValueError):
+                    study.read_receipt(dest)
+
     def test_untrusted_manifests_do_not_start_the_adapter(self):
         with TemporaryDirectory() as work:
             root = Path(work)

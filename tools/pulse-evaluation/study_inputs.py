@@ -44,9 +44,29 @@ def unique_object(pairs):
     return out
 
 
+NEUTRAL_SCHEMA = b"simumonde-fictional-experiment-v1"
+STUDY_MODELS = {
+    b"copd-support-comparison-v1": b"simumonde-api-copd-support-v1",
+    b"copd-roundtrip-audit-v1": b"simumonde-api-copd-roundtrip-v1",
+}
+
+
+def study_result_schema(raw):
+    require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
+            "invalid bounded study input")
+    if raw.startswith(SCHEMA):
+        return b"simumonde-api-airway-support-set-v1"
+    header, profile, model, rest = (raw.split(b"\n", 3) + [b""] * 4)[:4]
+    require(header == NEUTRAL_SCHEMA and profile.startswith(b"profile\t")
+            and model.startswith(b"model\t") and rest,
+            "study input is not a supported fictional document")
+    schema = STUDY_MODELS.get(model.removeprefix(b"model\t"))
+    require(schema is not None, "fictional model is not enabled for offline study")
+    return schema
+
+
 def request_body(raw):
-    require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.startswith(SCHEMA)
-            and raw.endswith(b"\n"), "study input is not a bounded support-set request")
+    study_result_schema(raw)
     return raw
 
 

@@ -5,7 +5,7 @@ use crate::{
     ProviderCapabilities, SimulationError,
     airway_transition::{AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
     comparison::{ComparisonError, ConditionedComparison},
-    fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA},
+    fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
@@ -67,7 +67,10 @@ impl<'a> ScenarioDocument<'a> {
         }
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
-            h if h == FLUID_SCHEMA.as_bytes() || h == RENAL_SCHEMA.as_bytes() => {
+            h if h == FLUID_SCHEMA.as_bytes()
+                || h == RENAL_SCHEMA.as_bytes()
+                || h == STENOSIS_SCHEMA.as_bytes() =>
+            {
                 Course::parse(bytes).map(Self::FluidCourse)
             }
             b"simumonde-synthetic-scenario-v1" => Scenario::parse(bytes).map(Self::Basic),
@@ -156,7 +159,9 @@ impl<'a> ScenarioDocument<'a> {
                         SimulationError::UnsupportedInitialCondition,
                     ));
                 }
-                if course.includes_renal_rates() {
+                if course.stenosis_parameters().is_some() {
+                    "renal-stenosis"
+                } else if course.includes_renal_rates() {
                     "renal-course"
                 } else {
                     "fluid-course"

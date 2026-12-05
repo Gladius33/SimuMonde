@@ -1044,3 +1044,15 @@ production, both in mL/min, from Pulse's renal system. The older fluid schema an
 its response are unchanged. The configured study catalog lists `renal-course`
 only when the native probe declares it. There are no runtime interventions or
 claims about kidney disease, treatment, or patient prognosis.
+
+### Fictional renal stenosis initialization
+
+`simumonde-synthetic-renal-stenosis-v1` uses Pulse's existing chronic renal
+stenosis model, not an internally fitted disease model. The row
+`initial-state<TAB>pulse-renal-stenosis-initial-v1<TAB>left<TAB>right`
+takes independent normalized model parameters in [0, 0.6], with at least one
+nonzero. For the matched neutral state, supply `none<TAB>0<TAB>0`.
+The output adds renal blood flow in mL/min to the renal rates and reports both
+parameters. This is post-initialization physiology, not stenosis progression,
+a care intervention, or an individualized prediction. See the upstream
+[Pulse renal methodology](https://pulse.kitware.com/_renal_methodology.html).

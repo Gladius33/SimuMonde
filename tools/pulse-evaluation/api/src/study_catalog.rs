@@ -24,6 +24,10 @@ pub fn study_catalog() -> String {
     for (schema, input) in [
         (FLUID_SCHEMA, "initial-state"),
         (fluid_course::RENAL_SCHEMA, "initial-state"),
+        (
+            fluid_course::STENOSIS_SCHEMA,
+            "initial-state-with-left-and-right",
+        ),
         (SUPPORT_SCHEMA, "one-preset"),
         (SUPPORT_SET_SCHEMA, "two-or-three-distinct-presets"),
     ] {
@@ -37,6 +41,12 @@ pub fn study_catalog() -> String {
     for state in [fluid_course::CONTROL, fluid_course::CONDITION] {
         writeln!(body, "initial-state\t{state}\tmodel-normalized").unwrap();
     }
+    writeln!(
+        body,
+        "renal-initial-state\t{}\tleft-right-model-normalized",
+        fluid_course::STENOSIS
+    )
+    .unwrap();
     for (preset, prerequisite) in [
         (VIRTUAL_SUPPORT, "matching-native-build"),
         (ALTERNATE_SUPPORT, "matching-native-build"),
@@ -57,6 +67,9 @@ const NATIVE_STUDIES: &str = "fluid-course,airway-support-comparison,airway-supp
 
 const NATIVE_STUDIES_RENAL: &str =
     "fluid-course,airway-support-comparison,airway-support-set,renal-course";
+
+const NATIVE_STUDIES_STENOSIS: &str =
+    "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -85,6 +98,7 @@ fn parse_native_study_contract(
     let drivers = match *drivers {
         NATIVE_STUDIES => NATIVE_STUDIES,
         NATIVE_STUDIES_RENAL => NATIVE_STUDIES_RENAL,
+        NATIVE_STUDIES_STENOSIS => NATIVE_STUDIES_STENOSIS,
         _ => return Err(Invalid),
     };
     match *option {

@@ -921,13 +921,16 @@ impl RequestPlan {
         let document =
             ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(self.caps).map_err(stream_error)?;
-        if matches!(document, ScenarioDocument::CardioRenal(_)) {
+        if let ScenarioDocument::CardioRenal(plan) = &document {
             let state = match native {
                 None => StudyStatus::Disabled,
                 Some((binary, root)) => {
-                    match Pulse440::from_local_install(Path::new(binary), Path::new(root))
-                        .and_then(|provider| provider.inspect_cardio_renal_contract())
-                    {
+                    match Pulse440::from_local_install(Path::new(binary), Path::new(root)).and_then(
+                        |provider| {
+                            provider
+                                .inspect_matched_cardio_renal_contract(plan.preset_at().is_some())
+                        },
+                    ) {
                         Ok(_) => StudyStatus::Verified,
                         Err(simumonde_pulse_api_probe::SimulationError::UnsupportedAction) => {
                             StudyStatus::MissingDriver
@@ -937,7 +940,7 @@ impl RequestPlan {
                 }
             };
             return Ok(format!(
-                "simumonde-native-study-readiness-v1\t{}\tcardio-renal-pulmonary\tcardio-renal-pulmonary\t{}\tno-model-executed\n",
+                "simumonde-native-study-readiness-v1\t{}\t{kind}\t{kind}\t{}\tno-model-executed\n",
                 self.caps.provider,
                 state.label(),
             ));
@@ -1208,6 +1211,13 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("clock\tmatched-elapsed-not-identical-initial-state\n");
                 receipt.push_str("renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function\n");
+                if let Some(at) = plan.preset_at() {
+                    writeln!(
+                        receipt,
+                        "virtual-preset\t{at}\tfixed-model-only-no-care-settings"
+                    )
+                    .unwrap();
+                }
                 if let Some(selected) = plan.projection() {
                     writeln!(receipt, "projection\trequest-selected\t{}", selected.len()).unwrap();
                 }

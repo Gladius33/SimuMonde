@@ -18,6 +18,13 @@ pub struct Experiment<'a> {
     pub selected_observations: Vec<&'a str>,
 }
 
+fn cardio_model(model: &str) -> bool {
+    matches!(
+        model,
+        "cardio-renal-pulmonary-v1" | "cardio-renal-preset-v1"
+    )
+}
+
 fn identifier(value: &str) -> bool {
     (1..=64).contains(&value.len())
         && value.as_bytes()[0].is_ascii_lowercase()
@@ -77,7 +84,7 @@ impl<'a> Experiment<'a> {
                     }
                 }
                 ["observe", id] if samples_ms.is_empty() => {
-                    if model != "cardio-renal-pulmonary-v1"
+                    if !cardio_model(model)
                         || selected_observations.len()
                             == crate::cardio_renal_pulmonary::SIGNALS.len()
                         || !identifier(id)
@@ -119,6 +126,19 @@ impl<'a> Experiment<'a> {
 
 /// Stable identifiers for the narrow supported routes, not a medical ontology.
 pub const MODELS: &[(&str, &str, &[&str])] = &[
+    (
+        "cardio-renal-preset-v1",
+        crate::cardio_renal_pulmonary::PRESET_SCHEMA,
+        &[
+            "pulmonary-coefficient",
+            "left-renal-coefficient",
+            "right-renal-coefficient",
+            "onset-ms",
+            "withdrawal-ms",
+            "exercise-level",
+            "virtual-preset-ms",
+        ],
+    ),
     (
         "cardio-renal-pulmonary-v1",
         crate::cardio_renal_pulmonary::SCHEMA,
@@ -314,7 +334,7 @@ fn describe_contract(model: Option<&str>) -> String {
             )
             .unwrap();
         }
-        if model == Some("cardio-renal-pulmonary-v1") && id == "cardio-renal-pulmonary-v1" {
+        if model == Some(id) && cardio_model(id) {
             writeln!(
                 out,
                 "observation-projection\t{id}\tobserve-rows-after-parameters-before-samples"
@@ -355,7 +375,7 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if *schema == crate::cardio_renal_pulmonary::SCHEMA {
+        if cardio_model(self.model) {
             writeln!(
                 out,
                 "initial-model\t{}\t{}\t{}",
@@ -372,6 +392,14 @@ impl Experiment<'_> {
                 self.parameters["exercise-level"],
             )
             .unwrap();
+            if *schema == crate::cardio_renal_pulmonary::PRESET_SCHEMA {
+                writeln!(
+                    out,
+                    "virtual-preset\t{}",
+                    self.parameters["virtual-preset-ms"]
+                )
+                .unwrap();
+            }
         } else if *schema == crate::exercise_course::MODEL_SCHEMA {
             writeln!(
                 out,
@@ -514,7 +542,7 @@ impl Experiment<'_> {
         for id in &self.selected_observations {
             writeln!(out, "observe\t{id}").unwrap();
         }
-        let marker = if *schema == crate::cardio_renal_pulmonary::SCHEMA {
+        let marker = if cardio_model(self.model) {
             "sample-ms"
         } else {
             "sample"
@@ -530,6 +558,33 @@ impl Experiment<'_> {
 mod tests {
     use super::*;
     const BASE: &str = "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tnew-model-v1\nparameter\tshape\t0.2\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+
+    #[test]
+    fn neutral_virtual_preset_demands_explicit_boundary_and_no_care_settings() {
+        let doc = concat!(
+            "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\n",
+            "model\tcardio-renal-preset-v1\nparameter\tleft-renal-coefficient\t0.2\n",
+            "parameter\twithdrawal-ms\t4000\nparameter\tright-renal-coefficient\t0.3\n",
+            "parameter\tonset-ms\t1000\nparameter\tpulmonary-coefficient\t0.17\n",
+            "parameter\texercise-level\t0.13\nparameter\tvirtual-preset-ms\t2500\n",
+            "sample-ms\t0\nsample-ms\t1000\nsample-ms\t2500\nsample-ms\t4000\nsample-ms\t4200\nsample-ms\t5500\n"
+        );
+        let typed = crate::request::lower_experiment(doc.as_bytes()).unwrap();
+        let parsed = crate::request::ScenarioDocument::parse(&typed).unwrap();
+        assert_eq!(
+            parsed
+                .preflight(crate::Pulse440::declared_capabilities())
+                .unwrap(),
+            "cardio-renal-preset"
+        );
+        assert!(
+            parsed
+                .preflight(crate::BioGears820::declared_capabilities())
+                .is_err()
+        );
+        let forbidden = doc.replace("virtual-preset-ms", "custom-device-flow");
+        assert!(crate::request::lower_experiment(forbidden.as_bytes()).is_err());
+    }
 
     #[test]
     fn neutral_projection_requires_declared_model_and_valid_signal_before_execution() {

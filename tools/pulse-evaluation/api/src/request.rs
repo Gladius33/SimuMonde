@@ -6,7 +6,9 @@ use crate::{
     airway_transition::{AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
     ambient_course::{Plan as AmbientCourse, SCHEMA as AMBIENT_SCHEMA},
     asthma_grid::{Plan as AsthmaGrid, SCHEMA as ASTHMA_GRID_SCHEMA},
-    cardio_renal_pulmonary::{Plan as CardioRenal, SCHEMA as CARDIO_RENAL_SCHEMA},
+    cardio_renal_pulmonary::{
+        PRESET_SCHEMA as CARDIO_PRESET_SCHEMA, Plan as CardioRenal, SCHEMA as CARDIO_RENAL_SCHEMA,
+    },
     comparison::{ComparisonError, ConditionedComparison},
     copd_course::{
         Course as CopdCourse, ROUNDTRIP_SCHEMA as COPD_ROUNDTRIP_SCHEMA, SCHEMA as COPD_SCHEMA,
@@ -162,7 +164,7 @@ impl<'a> ScenarioDocument<'a> {
                 RhythmPlan::parse(bytes).map(Self::RhythmTransition)
             }
             h if h == SHUNT_SCHEMA.as_bytes() => ShuntCourse::parse(bytes).map(Self::ShuntCourse),
-            h if h == CARDIO_RENAL_SCHEMA.as_bytes() => {
+            h if h == CARDIO_RENAL_SCHEMA.as_bytes() || h == CARDIO_PRESET_SCHEMA.as_bytes() => {
                 CardioRenal::parse(bytes).map(Self::CardioRenal)
             }
             h if h == ASTHMA_GRID_SCHEMA.as_bytes() => {
@@ -364,13 +366,17 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 "shunt-course"
             }
-            Self::CardioRenal(_) => {
+            Self::CardioRenal(plan) => {
                 if caps.provider != "pulse-4.4.0" {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedAction,
                     ));
                 }
-                "cardio-renal-pulmonary"
+                if plan.preset_at().is_some() {
+                    "cardio-renal-preset"
+                } else {
+                    "cardio-renal-pulmonary"
+                }
             }
             Self::AsthmaGrid(_) => {
                 if !matches!(caps.provider, "pulse-4.4.0" | "biogears-8.2.0") {

@@ -1701,3 +1701,13 @@ branches, sample times, units, signed diagnostic counts and exact contrast
 arithmetic without running any native program. A separate recomputation
 with the same trusted binaries and assets checks the full bytes. Receipt
 integrity is not proof of origin, a native checkpoint, or clinical validity.
+
+The separate neutral model `cardio-renal-preset-v1` compares a fixed
+virtual preset against no preset, both in the reference initialization
+and the combined fictional initialization. It uses the same exercise
+window in all four independent arms and one extra author field,
+`virtual-preset-ms`, at an existing interior sample distinct from exercise
+onset. The author cannot set a device, flow, dose, or treatment. The
+boundary observation is taken before the preset, and each no-preset/preset
+pair must agree up to that boundary. The result labels only the provider's
+numeric contrasts, not expected effects for patients.

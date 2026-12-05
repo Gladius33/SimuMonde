@@ -729,3 +729,21 @@ This witness writes a fictional two-step prefix in one process, verifies
 and continues it in a different process, and requires exact agreement
 with a separate uninterrupted runtime. It also checks that a one-bit
 change in a plausible decoded observation is rejected by native replay.
+
+The authenticated loopback Pulse evaluator can also export the exact
+acknowledged prefix from the currently active cursor. POST
+`warm/export` with `simumonde-synthetic-warm-export-v1` and the current
+`cursor` TSV line. The exported `simumonde-synthetic-warm-record-v1`
+document has a single lowercase hexadecimal `record` field. POST that
+same bounded document to `warm/rebuild` only when there is no active
+lease. Reconstruction starts a new native engine and replays the
+record before returning a fresh process-local generation; it refuses a
+changed observation without exposing a usable owner. Export does not
+advance, extend the lease or write files. The client must retain its
+own output under trusted provenance. Neither route transfers the old
+cursor or stores a native checkpoint. This is a local synthetic
+evaluation process, not a medical or remote service.
+
+Run `python3 verify-http-replay-record.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE` to verify the two-prefix and one-suffix rows
+against a separate native Pulse program under Linux.

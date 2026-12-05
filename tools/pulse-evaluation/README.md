@@ -1683,3 +1683,12 @@ declared provider for this model. The `check` response is declarative;
 a model; `run` is refused if the required native executable is unavailable.
 The results are the same bounded fictional measurements as the dedicated
 entry point, not a medical model of every disease or treatment.
+
+For this model, add ordered `observe<TAB>signal-id` lines after the
+model parameters and before the samples. Omit them to preserve the
+full legacy result. The authenticated preflight lists only the selected
+signals and their units; the result preserves those native numbers
+and four-arm arithmetic in the requested order. Unsupported, duplicate
+or misplaced selections are rejected before the native run. Projection
+changes the returned observations, not the numerical model, the native
+calculation, or the interpretation of a signed circuit diagnostic.

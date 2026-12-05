@@ -15,6 +15,7 @@ pub struct Experiment<'a> {
     pub model: &'a str,
     pub parameters: BTreeMap<&'a str, &'a str>,
     pub samples_ms: Vec<&'a str>,
+    pub selected_observations: Vec<&'a str>,
 }
 
 fn identifier(value: &str) -> bool {
@@ -59,11 +60,14 @@ impl<'a> Experiment<'a> {
         }
         let mut parameters = BTreeMap::new();
         let mut samples_ms = Vec::new();
+        let mut selected_observations = Vec::new();
         let mut last = None;
         for row in lines {
             let fields: Vec<_> = row.split('\t').collect();
             match fields.as_slice() {
-                ["parameter", id, value] if samples_ms.is_empty() => {
+                ["parameter", id, value]
+                    if samples_ms.is_empty() && selected_observations.is_empty() =>
+                {
                     if parameters.len() == MAX_NEUTRAL_PARAMETERS
                         || !identifier(id)
                         || !value.parse::<f64>().is_ok_and(f64::is_finite)
@@ -71,6 +75,17 @@ impl<'a> Experiment<'a> {
                     {
                         return Err(BadValue);
                     }
+                }
+                ["observe", id] if samples_ms.is_empty() => {
+                    if model != "cardio-renal-pulmonary-v1"
+                        || selected_observations.len()
+                            == crate::cardio_renal_pulmonary::SIGNALS.len()
+                        || !identifier(id)
+                        || selected_observations.contains(id)
+                    {
+                        return Err(BadValue);
+                    }
+                    selected_observations.push(*id);
                 }
                 ["sample-ms", time] => {
                     if time.is_empty() || !time.bytes().all(|b| b.is_ascii_digit()) {
@@ -97,6 +112,7 @@ impl<'a> Experiment<'a> {
             model,
             parameters,
             samples_ms,
+            selected_observations,
         })
     }
 }
@@ -298,6 +314,16 @@ fn describe_contract(model: Option<&str>) -> String {
             )
             .unwrap();
         }
+        if model == Some("cardio-renal-pulmonary-v1") && id == "cardio-renal-pulmonary-v1" {
+            writeln!(
+                out,
+                "observation-projection\t{id}\tobserve-rows-after-parameters-before-samples"
+            )
+            .unwrap();
+            for (name, unit) in crate::cardio_renal_pulmonary::SIGNALS {
+                writeln!(out, "available-observation\t{id}\t{name}\t{unit}").unwrap();
+            }
+        }
     }
     out
 }
@@ -485,6 +511,9 @@ impl Experiment<'_> {
             };
             writeln!(out, "{action}\t{}\t{amount}", self.parameters["at-ms"]).unwrap();
         }
+        for id in &self.selected_observations {
+            writeln!(out, "observe\t{id}").unwrap();
+        }
         let marker = if *schema == crate::cardio_renal_pulmonary::SCHEMA {
             "sample-ms"
         } else {
@@ -501,6 +530,33 @@ impl Experiment<'_> {
 mod tests {
     use super::*;
     const BASE: &str = "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tnew-model-v1\nparameter\tshape\t0.2\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+
+    #[test]
+    fn neutral_projection_requires_declared_model_and_valid_signal_before_execution() {
+        let raw = concat!(
+            "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\n",
+            "model\tcardio-renal-pulmonary-v1\nparameter\tleft-renal-coefficient\t0.2\n",
+            "parameter\twithdrawal-ms\t4000\nparameter\tright-renal-coefficient\t0.3\n",
+            "parameter\tonset-ms\t1000\nparameter\tpulmonary-coefficient\t0.17\n",
+            "parameter\texercise-level\t0.13\nobserve\tcardiac-output\n",
+            "sample-ms\t0\nsample-ms\t1000\nsample-ms\t2500\nsample-ms\t4000\nsample-ms\t4200\nsample-ms\t5500\n"
+        );
+        let lowered = crate::request::lower_experiment(raw.as_bytes()).unwrap();
+        let parsed = crate::request::ScenarioDocument::parse(&lowered).unwrap();
+        assert!(
+            matches!(parsed, crate::request::ScenarioDocument::CardioRenal(p) if p.projection() == Some(&[3][..]))
+        );
+        let missing = raw.replace("observe\tcardiac-output", "observe\tpatient-stage");
+        let lowered = crate::request::lower_experiment(missing.as_bytes()).unwrap();
+        assert!(crate::request::ScenarioDocument::parse(&lowered).is_err());
+        assert!(
+            Experiment::parse(
+                raw.replace("cardio-renal-pulmonary-v1", "shared-exercise-v1")
+                    .as_bytes()
+            )
+            .is_err()
+        );
+    }
 
     #[test]
     fn neutral_multi_condition_routes_only_to_the_declared_engine() {
@@ -575,6 +631,10 @@ mod tests {
             BASE.replace("sample-ms\t0", "parameter\tshape\t1\nsample-ms\t0"),
             BASE.replace("sample-ms\t1000", "parameter\tother\t1"),
         ] {
+            let wire = neutral_model_contract("cardio-renal-pulmonary-v1").unwrap();
+            assert!(wire.contains(
+                "available-observation\tcardio-renal-pulmonary-v1\tcardiac-output\tL/min"
+            ));
             assert!(Experiment::parse(invalid.as_bytes()).is_err());
         }
     }

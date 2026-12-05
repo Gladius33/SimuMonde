@@ -1,6 +1,6 @@
 use simumonde_pulse_api_probe::{
     Pulse440,
-    cardio_renal_pulmonary::{ARMS, BOUNDARY, Plan, SIGNALS},
+    cardio_renal_pulmonary::{ARMS, BOUNDARY, Plan},
     scenario::MAX_SCENARIO_BYTES,
 };
 use std::{ffi::OsString, fmt::Write as _, io::Read as _, path::Path};
@@ -19,10 +19,16 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
         }
-        return Ok(format!(
+        let mut receipt = format!(
             "simumonde-cardio-renal-pulmonary-preflight-v1\tpulse-4.4.0\tfictional-model-only\tnot-executed\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\nsamples\t{}\n",
             plan.grid().len()
-        ));
+        );
+        if plan.projection().is_some() {
+            for (_, id, unit) in plan.selected_signals() {
+                writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
+            }
+        }
+        return Ok(receipt);
     }
     let [probe, data] = args else {
         return Err("expected-two-operator-paths");
@@ -50,19 +56,34 @@ pub(crate) fn run_study(probe: &Path, data: &Path, plan: &Plan) -> Result<String
     writeln!(out, "arms\t{}", ARMS.join("\t")).unwrap();
     out.push_str("clock\tmatched-elapsed-not-identical-initial-state\n");
     out.push_str("renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function\n");
-    for (name, arm) in ARMS.into_iter().zip(&study.arms) {
-        let filter = arm.iter().filter(|row| row.values[7] < 0.0).count();
-        let ureter = arm.iter().filter(|row| row.values[8] < 0.0).count();
-        writeln!(
-            out,
-            "negative-native-renal-samples\t{name}\t{filter}\t{ureter}"
-        )
-        .unwrap();
+    if let Some(selected) = plan.projection() {
+        writeln!(out, "projection\trequest-selected\t{}", selected.len()).unwrap();
+        for (i, signal, _) in plan.selected_signals() {
+            if i >= 7 {
+                for (name, arm) in ARMS.into_iter().zip(&study.arms) {
+                    let negative = arm.iter().filter(|row| row.values[i] < 0.).count();
+                    writeln!(
+                        out,
+                        "negative-selected-native-renal-samples\t{name}\t{signal}\t{negative}"
+                    )
+                    .unwrap();
+                }
+            }
+        }
+    } else {
+        for (name, arm) in ARMS.into_iter().zip(&study.arms) {
+            let filter = arm.iter().filter(|row| row.values[7] < 0.0).count();
+            let ureter = arm.iter().filter(|row| row.values[8] < 0.0).count();
+            writeln!(
+                out,
+                "negative-native-renal-samples\t{name}\t{filter}\t{ureter}"
+            )
+            .unwrap();
+        }
     }
-
     out.push_str("columns\tms\tsignal\tunit\treference\tpulmonary-only\trenal-only\tcombined\tcombined-minus-pulmonary-minus-renal-plus-reference\n");
     for (sample, at) in plan.grid().iter().enumerate() {
-        for (i, (name, unit)) in SIGNALS.iter().enumerate() {
+        for (i, name, unit) in plan.selected_signals() {
             let [a, b, c, d] = std::array::from_fn(|arm| study.arms[arm][sample].values[i]);
             let contrast = (d - b) - (c - a);
             if !contrast.is_finite() {

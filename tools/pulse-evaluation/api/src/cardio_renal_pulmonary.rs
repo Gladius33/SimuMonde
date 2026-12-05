@@ -48,6 +48,7 @@ pub struct Plan {
     stop: u32,
     effort: f64,
     grid: Vec<u32>,
+    projection: Option<Vec<usize>>,
 }
 
 impl Plan {
@@ -95,7 +96,22 @@ impl Plan {
         let stop = time(stop)?;
         let effort = bounded(effort, 0.3)?;
         let mut grid = Vec::new();
+        let mut projection = Vec::new();
         for row in lines {
+            if let Some(id) = row.strip_prefix("observe\t") {
+                if !grid.is_empty() || projection.len() == SIGNALS.len() {
+                    return Err(BadSchema);
+                }
+                let index = SIGNALS
+                    .iter()
+                    .position(|(name, _)| *name == id)
+                    .ok_or(BadValue)?;
+                if projection.contains(&index) {
+                    return Err(BadValue);
+                }
+                projection.push(index);
+                continue;
+            }
             let at = time(row.strip_prefix("sample-ms\t").ok_or(BadSchema)?)?;
             if grid.len() == 16 || grid.last().is_some_and(|last| at <= *last) {
                 return Err(BadValue);
@@ -122,6 +138,7 @@ impl Plan {
             stop,
             effort,
             grid,
+            projection: (!projection.is_empty()).then_some(projection),
         })
     }
 
@@ -135,6 +152,21 @@ impl Plan {
 
     pub fn grid(&self) -> &[u32] {
         &self.grid
+    }
+
+    pub fn projection(&self) -> Option<&[usize]> {
+        self.projection.as_deref()
+    }
+
+    pub fn selected_signals(
+        &self,
+    ) -> impl Iterator<Item = (usize, &'static str, &'static str)> + '_ {
+        let count = self.projection.as_ref().map_or(SIGNALS.len(), Vec::len);
+        (0..count).map(|pos| {
+            let i = self.projection.as_ref().map_or(pos, |chosen| chosen[pos]);
+            let (name, unit) = SIGNALS[i];
+            (i, name, unit)
+        })
     }
 
     pub const fn arm_coefficients(&self, index: usize) -> Option<[f64; 3]> {
@@ -335,6 +367,31 @@ mod tests {
     use super::*;
     use std::fmt::Write as _;
     const DOC: &str = "simumonde-fictional-cardio-renal-pulmonary-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-model\t0.21\t0.23\t0.19\nexercise-window\t2000\t5000\t0.16\nsample-ms\t0\nsample-ms\t2000\nsample-ms\t3500\nsample-ms\t5000\nsample-ms\t5500\nsample-ms\t6000\n";
+    #[test]
+    fn native_projection_is_bounded_ordered_and_rejects_unmodeled_observations() {
+        let select = |names: &str| DOC.replace("sample-ms\t0", &format!("{names}sample-ms\t0"));
+        let valid = select("observe\tcardiac-output\nobserve\toxygen-saturation\n");
+        let p = Plan::parse(valid.as_bytes()).unwrap();
+        assert_eq!(
+            p.selected_signals().collect::<Vec<_>>(),
+            [
+                (3, "cardiac-output", "L/min"),
+                (0, "oxygen-saturation", "fraction")
+            ]
+        );
+        assert!(Plan::parse(DOC.as_bytes()).unwrap().projection().is_none());
+        for malformed in [
+            select("observe\tarrhythmia-risk-score\n"),
+            select("observe\tcardiac-output\nobserve\tcardiac-output\n"),
+            DOC.replace(
+                "sample-ms\t3500",
+                "observe\tcardiac-output\nsample-ms\t3500",
+            ),
+        ] {
+            assert!(Plan::parse(malformed.as_bytes()).is_err());
+        }
+    }
+
     #[test]
     fn cardio_renal_pulmonary_separates_named_model_coefficients_and_shared_schedule() {
         let plan = Plan::parse(DOC.as_bytes()).unwrap();

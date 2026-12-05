@@ -1,6 +1,7 @@
 """Bounded identity checks and private input snapshots for training-study replay."""
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -57,9 +58,75 @@ STUDY_MODELS = {
 }
 
 
+TIMELINE_SCHEMA = b"simumonde-fictional-native-timeline-v1"
+TIMELINE_RESULT = b"simumonde-api-fictional-native-timeline-v1"
+DECIMAL = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+UNSIGNED = re.compile(rb"[0-9]+")
+
+
+def timeline_request(raw):
+    """Independently admit the v1 fictional request for an offline receipt."""
+    require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
+            "invalid bounded timeline input")
+
+    def scalar(text, lo, hi):
+        require(DECIMAL.fullmatch(text), "nondecimal timeline value")
+        value = float(text)
+        require(math.isfinite(value) and lo <= value <= hi and math.copysign(1, value) > 0,
+                "timeline value outside fictional contract")
+        return value
+
+    def offset(text):
+        require(UNSIGNED.fullmatch(text) and len(text) <= 64, "invalid timeline offset")
+        value = int(text)
+        require(value <= 120000 and value % 100 == 0, "offset outside aligned horizon")
+        return value
+
+    lines = raw[:-1].split(b"\n")
+    require(len(lines) >= 7 and lines[0] == TIMELINE_SCHEMA, "invalid timeline declaration")
+    p = lines[1].split(b"\t")
+    require(len(p) == 5 and p[0] == b"profile" and p[1] in (b"female", b"male"),
+            "invalid fictional profile")
+    for value, (low, high) in zip(p[2:], ((18,65),(1,2.5),(30,200)), strict=True):
+        scalar(value, low, high)
+    initial = lines[2].split(b"\t")
+    require(len(initial) == 2 and initial[0] == b"initial-fibrosis", "missing model coefficient")
+    coefficient = scalar(initial[1], 0, .35)
+    commands, grid = [], []
+    support_seen = False
+    for line in lines[3:]:
+        field = line.split(b"\t")
+        if len(field) == 4 and field[0] == b"command" and not grid:
+            _, position, control, raw_value = field
+            at = offset(position)
+            require(0 < at and len(commands) < 8 and (not commands or at > commands[-1][0]),
+                    "invalid command order or count")
+            if control == b"fixed-virtual-support":
+                require(raw_value == b"-" and not support_seen, "only one fixed support preset, without settings")
+                support_seen = True
+                value = None
+            else:
+                require(control in (b"exercise-level", b"shunt-model-coefficient"), "unknown fictional control")
+                value = scalar(raw_value, 0, .3 if control == b"exercise-level" else .35)
+            commands.append((at,control,value))
+        elif len(field) == 2 and field[0] == b"sample-ms":
+            at = offset(field[1])
+            require(len(grid) < 16 and (not grid or at > grid[-1]), "invalid sample ordering")
+            grid.append(at)
+        else:
+            raise ValueError("unexpected fictional timeline field")
+    require(3 <= len(grid) <= 16 and grid[0] == 0 and commands
+            and any(value is None or value > 0 for _,_,value in commands)
+            and all(at in grid[1:-1] for at,_,_ in commands), "timeline is missing a sampled active command")
+    return coefficient, commands, grid
+
+
 def study_result_schema(raw):
     require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
             "invalid bounded study input")
+    if raw.startswith(TIMELINE_SCHEMA+b"\n"):
+        timeline_request(raw)
+        return TIMELINE_RESULT
     if raw.startswith(SCHEMA):
         return b"simumonde-api-airway-support-set-v1"
     header, profile, model, rest = (raw.split(b"\n", 3) + [b""] * 4)[:4]

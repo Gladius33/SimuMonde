@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify process and rhythm studies using only an extracted, trusted kit."""
+"""Verify fictional native studies using only an extracted, trusted kit."""
 import argparse
 import base64
 import hashlib
@@ -23,7 +23,27 @@ MODELS = {
         b"no-ecg-or-treatment",
         b"claims-treatment",
     ),
+    "authored-timeline": (
+        None,
+        (("1000", "exercise-level", "0.23"), ("20000", "shunt-model-coefficient", "0.2"),
+         ("30000", "fixed-virtual-support", "-"), ("50000", "exercise-level", "0"),
+         ("60000", "shunt-model-coefficient", "0")),
+        (0, 1000, 10000, 20000, 30000, 50000, 60000, 90000),
+        b"mixed-program-not-isolated-effect",
+        b"claims-treatment",
+    ),
 }
+
+
+def request_document(model, fields, grid):
+    profile = "profile\tfemale\t43\t1.68\t65"
+    if model is None:
+        top = ("simumonde-fictional-native-timeline-v1", profile, "initial-fibrosis\t0.3")
+        body = tuple("\t".join(("command",*command)) for command in fields)
+    else:
+        top = ("simumonde-fictional-experiment-v1", profile, f"model\t{model}")
+        body = tuple(f"parameter\t{k}\t{v}" for k,v in fields)
+    return ("\n".join((*top,*body,*(f"sample-ms\t{offset}" for offset in grid),""))).encode()
 
 
 def need(condition, reason):
@@ -43,6 +63,7 @@ def main():
         parser.add_argument(name, type=Path)
     for name in ("kit-sha", "runtime-sha", "probe-sha", "manifest-sha", "revision"):
         parser.add_argument("--" + name, required=True)
+    parser.add_argument("--study", action="append", choices=tuple(MODELS), help="test only these acceptance cases")
     arg = parser.parse_args()
     kit, probe, data = (p.resolve(strict=True) for p in (arg.kit, arg.probe, arg.data))
     extractor = Path(__file__).resolve().parents[2] / "scripts" / "p01-offline-kit.py"
@@ -59,10 +80,10 @@ def main():
         need(install["installed"] and not install["executed"], "unexpected native install")
         cases = {}
         for label, (model, fields, grid, marker, tampered) in MODELS.items():
+            if arg.study and label not in arg.study:
+                continue
             request, receipt, bad = (work / f"{label}.{ext}" for ext in ("tsv", "json", "bad.json"))
-            request.write_bytes(("\n".join(("simumonde-fictional-experiment-v1", "profile\tfemale\t43\t1.68\t65",
-                                f"model\t{model}", *(f"parameter\t{k}\t{v}" for k,v in fields),
-                                *(f"sample-ms\t{offset}" for offset in grid), ""))).encode())
+            request.write_bytes(request_document(model,fields,grid))
             native = ("--probe", probe, "--native-root", data, "--probe-sha256", arg.probe_sha,
                       "--manifest-sha256", arg.manifest_sha, "--receipt", receipt)
             captured = json_command(installer, "study-capture", "--request", request, *native, *common, work=work)

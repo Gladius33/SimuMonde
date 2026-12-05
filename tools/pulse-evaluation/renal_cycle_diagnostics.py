@@ -38,11 +38,15 @@ class Trace:
 
 
 def parse(raw):
+    return parse_layout(raw,HEADER,b"tick",2)
+
+
+def parse_layout(raw,header,record,width):
     require(0<len(raw)<=TRACE_LIMIT and raw.isascii() and raw.endswith(b"\n") and b"\r" not in raw,
             "invalid bounded cycle trace")
     first,*items=raw[:-1].split(b"\n")
     h=first.split(b"\t")
-    require(len(h)==13 and h[:4]==[HEADER,b"pulse-4.4.0",b"4.4.0",REVISION[:7].encode()]
+    require(len(h)==13 and h[:4]==[header,b"pulse-4.4.0",b"4.4.0",REVISION[:7].encode()]
             and h[10]==b"20" and h[12]==BOUNDARY and h[11].isdigit() and len(h[11])<=4,
             "invalid dense native identity or grid")
     coefficients=tuple(map(scalar,h[4:7]))
@@ -58,7 +62,7 @@ def parse(raw):
     signals=[]; edges=[]; origin=None
     for i in range(count):
         fields=next(source,b"").split(b"\t")
-        require(len(fields)==6 and fields[0]==b"tick","invalid signed diagnostic row")
+        require(len(fields)==4+width and fields[0]==record,"invalid signed diagnostic row")
         at=tick(fields[1]); clock=scalar(fields[2]); mark=fields[3]
         require(at==i*STEP_MS and clock>=0 and mark in (b"0",b"1") and (i>0 or mark==b"0"),
                 "unexpected observation time or event flag")
@@ -66,7 +70,7 @@ def parse(raw):
             origin=clock
         require(abs(clock-origin-at/1000.)<=1e-8,"native relative clock drift")
         if mark==b"1": edges.append(at)
-        signals.append((scalar(fields[4]),scalar(fields[5])))
+        signals.append(tuple(map(scalar,fields[4:])))
         if at in (onset,withdrawal):
             cmd=next(source,b"").split(b"\t")
             require(len(cmd)==4 and cmd[0]==b"exercise" and tick(cmd[1])==at

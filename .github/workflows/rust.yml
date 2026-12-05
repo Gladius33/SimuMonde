@@ -276,6 +276,7 @@ jobs:
           "$py" -B tools/pulse-evaluation/test-authored-timeline-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-upstream-sinus-archive.py -v
           "$py" -B tools/pulse-evaluation/test-native-cardiac-factor-diagnostics.py -v
+          "$py" -B tools/pulse-evaluation/test-oxygen-cycle-experiment.py -v
           "$py" -B tools/pulse-evaluation/test-native-study-metrics.py -v
           "$py" -B tools/pulse-evaluation/test-native-study-benchmark.py -v
           cargo +1.100.1 build --locked --offline --release -p simumonde-medical

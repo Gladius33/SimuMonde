@@ -1,0 +1,186 @@
+"""Private fictional engine regression; no clinical measurements or assertions."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import math
+import os
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+from study_inputs import MAX_BINARY, REVISION, SHA_RE, digest, read_regular, require, snapshot_data
+
+CASES = (
+    (("female", "43", "1.68", "65"), "0.3", 1000, 10000,
+     (0,1000,10000,10100,10200,10300,10400,10500,11000,12000,15000,20000,30000,60000)),
+    (("male", "39", "1.76", "72"), "0.25", 2000, 20000,
+     (0,2000,20000,20100,20200,20300,20500,21000,22000,25000,30000,40000,60000)),
+)
+BASE_FIELDS = ("time","oxygen-saturation","arterial-o2","venous-o2","arterial-co2",
+               "cardiac-output","pulmonary-ventilation")
+FIELDS = BASE_FIELDS + ("heart-rate","stroke-volume","baseline-rate","baroreceptor-enabled",
+                        "baroreceptor-scale","chemoreceptor-enabled","chemoreceptor-scale",
+                        "mean-cycle-arterial-o2","mean-cycle-arterial-co2","mean-cycle-arterial-o2-delta")
+BASE_WIDTH = len(BASE_FIELDS)
+PATCH_SCOPE = "fictional-pulse-oxygen-cycle-experiment-no-general-replay"
+MANIFEST_SHA = "108bf3b2db3c286db762c08da2dfdc163329fe632ff398a45332763bbe40ab52"
+
+def packed(values):
+    return struct.pack(f"!{len(values)}d", *values)
+
+def native(probe, mode, args, data=None):
+    work = probe.parent
+    env = {"PATH":os.defpath, "LC_ALL":"C", "HOME":str(work), "TMPDIR":str(work)}
+    result = subprocess.run([str(probe), mode, *args], input=data, capture_output=True,
+                            check=True, timeout=160, cwd=work, env=env)
+    require(not result.stderr and 0 < len(result.stdout) <= 8*1024*1024+32768,
+            "unexpected native output")
+    return result.stdout
+
+
+def header(raw, mode, commit):
+    first = raw.partition(b"\n")[0].split(b"\t")
+    require(first[:4] == [mode.encode("ascii"), b"pulse-4.4.0", b"4.4.0", commit.encode("ascii")],
+            "unexpected native protocol or identity")
+
+
+def frame(raw):
+    head, sep, body = raw.partition(b"\n")
+    version, trace, opaque = head.split(b"\t")
+    require(sep and version == b"simumonde-native-fibrosis-capture-frame-v1"
+            and trace.isdigit() and opaque.isdigit() and len(trace)<=5 and len(opaque)<=7,
+            "invalid private capture frame")
+    n,s = int(trace),int(opaque)
+    require(str(n).encode()==trace and str(s).encode()==opaque and 1<=n<=16384
+            and 1<=s<=8*1024*1024 and len(body)==n+s, "invalid private capture frame length")
+    return body[:n],body[n:]
+
+
+def rows(raw, kind, expected, width):
+    out = {}
+    for line in raw.decode("ascii").splitlines():
+        p = line.split("\t")
+        if p[0] != kind:
+            continue
+        t = int(p[1])
+        values = tuple(map(float, p[2:]))
+        if t in out or len(values) != width or not all(map(math.isfinite, values)):
+            raise ValueError(f"{kind}: invalid row at {t}")
+        out[t] = values
+    if tuple(out) != expected:
+        raise ValueError(f"{kind}: invalid grid {list(out)} != {expected}")
+    return out
+
+def profile(probe, other_probe, data, definition, commit):
+    attrs, severity, onset, cut, grid = definition
+    args = [str(data),*attrs,severity,"pulse-default-virtual-support-v1",*map(str,(onset,cut,*grid))]
+    suffix = tuple(t for t in grid if t >= cut)
+    audit = native(probe, "--oxygen-cycle-restore-audit", args)
+    header(audit,"simumonde-native-oxygen-cycle-restore-audit-v1",commit)
+    same_original = rows(audit, "observation", grid, len(FIELDS))
+    same_restored = rows(audit, "restored", suffix, len(FIELDS))
+    trace, state = frame(native(probe, "--fibrosis-support-capture-worker", args))
+    header(trace,"simumonde-native-fibrosis-support-v1",commit)
+    fresh_original = rows(trace, "observation", grid, BASE_WIDTH)
+    fresh = native(probe, "--fibrosis-support-resume-worker", args, state)
+    header(fresh,"simumonde-native-fibrosis-resume-v1",commit)
+    fresh_restored = rows(fresh, "restored", suffix, BASE_WIDTH)
+    for t in grid:
+        require(packed(same_original[t][:BASE_WIDTH]) == packed(fresh_original[t]), "unstable live arm")
+    report = {
+        "profile": attrs[0], "cut_ms":cut, "postcut_pairs":len(suffix),
+        "same_process": delta(same_original, same_restored, len(FIELDS)),
+        "new_process": delta(fresh_original, fresh_restored, BASE_WIDTH),
+        "factor_trace_sha256":digest(audit)
+    }
+    if other_probe:
+        # Legacy native state goes from a trusted child directly to another child.
+        legacy = native(other_probe, "--fibrosis-support-resume-worker", args, state)
+        header(legacy,"simumonde-native-fibrosis-resume-v1","")
+        report["legacy_in_candidate"] = delta(fresh_original, rows(legacy,"restored",suffix,BASE_WIDTH), BASE_WIDTH)
+    return same_original, report
+
+
+def delta(a, b, width):
+    mismatch={}
+    for i, label in enumerate(FIELDS[:width]):
+        diffs=[(t, abs(a[t][i]-b[t][i])) for t in b
+               if struct.pack("d", a[t][i]) != struct.pack("d", b[t][i])]
+        if diffs:
+            mismatch[label]={"first_ms":diffs[0][0], "count":len(diffs),
+                             "max_abs":max(d for _,d in diffs)}
+    return mismatch
+
+def stage_binary(src, expected, target):
+    require(SHA_RE.fullmatch(expected), "expected a trusted local executable digest")
+    raw = read_regular(src, MAX_BINARY)
+    require(digest(raw)==expected, "unexpected local executable digest")
+    with target.open("xb") as file:
+        file.write(raw)
+    target.chmod(0o500)
+    return target
+
+
+def verify(args):
+    require(args.pristine_sha256!=args.candidate_sha256, "use two distinct engine builds")
+    with tempfile.TemporaryDirectory(prefix="simumonde-oxygen-cycle-audit-") as work:
+        root=Path(work)
+        pristine=stage_binary(args.pristine,args.pristine_sha256,root/"pristine")
+        candidate=stage_binary(args.candidate,args.candidate_sha256,root/"candidate")
+        data=root/"assets"
+        actual,_=snapshot_data(args.data,data)
+        require(actual==MANIFEST_SHA, "unexpected native technical data manifest")
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            jobs=[(pool.submit(profile,pristine,candidate,data,case,REVISION[:7]),
+                   pool.submit(profile,candidate,None,data,case,"")) for case in CASES]
+            cases=[]
+            for first,second in jobs:
+                before, original=first.result()
+                after, patched=second.result()
+                cases.append({"pristine":original,"experimental":patched,
+                              "uninterrupted_trace_diff":delta(before,after,len(FIELDS))})
+        return {"scope":PATCH_SCOPE, "source_revision":REVISION,
+                "same_process_signals":len(FIELDS), "fresh_process_signals":BASE_WIDTH,
+                "pristine_sha256":args.pristine_sha256,"candidate_sha256":args.candidate_sha256,
+                "native_state_distributed":False,"clinical_validation":False,
+                "general_replay_guarantee":False,"cases":cases}
+
+
+def closes_sampled_gap(report):
+    if len(report["cases"])!=len(CASES):
+        return False
+    for case,(profile,_,_,cut,grid) in zip(report["cases"],CASES,strict=True):
+        expected=(profile[0],cut,sum(t>=cut for t in grid))
+        for mode in ("pristine","experimental"):
+            got=case[mode]
+            if (got["profile"],got["cut_ms"],got["postcut_pairs"])!=expected:
+                return False
+        if not (
+            case["pristine"]["new_process"].get("cardiac-output",{}).get("count",0)>0
+            and case["pristine"]["same_process"].get("mean-cycle-arterial-o2",{}).get("count",0)>0
+            and case["pristine"]["legacy_in_candidate"].get("cardiac-output",{}).get("count",0)>0
+            and not case["experimental"]["same_process"] and not case["experimental"]["new_process"]
+            and not case["uninterrupted_trace_diff"]
+        ):
+            return False
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("data","pristine","candidate"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    for name in ("pristine","candidate"):
+        parser.add_argument("--"+name+"-sha256",required=True)
+    try:
+        report=verify(parser.parse_args())
+    except (OSError,ValueError,TypeError,subprocess.SubprocessError) as error:
+        parser.exit(2, f"restore experiment refused: {error}\n")
+    report["sampled_gap_closed"]=closes_sampled_gap(report)
+    print(json.dumps(report,sort_keys=True))
+    raise SystemExit(0 if report["sampled_gap_closed"] else 1)
+
+
+if __name__ == "__main__":
+    main()

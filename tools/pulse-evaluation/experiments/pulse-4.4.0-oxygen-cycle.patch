@@ -1,0 +1,60 @@
+--- a/src/schema/pulse/engine/bind/Physiology.proto
++++ b/src/schema/pulse/engine/bind/Physiology.proto
+@@ -80,6 +80,8 @@
+   pulse.cdm.bind.RunningAverageData         CardiacCyclePulmonaryArteryPressure_mmHg             = 52;
+   pulse.cdm.bind.RunningAverageData         CardiacCycleCentralVenousPressure_mmHg               = 53;
+   pulse.cdm.bind.RunningAverageData         CardiacCycleSkinFlow_mL_Per_s                        = 54;
++  pulse.cdm.bind.RunningAverageData         CardiacCycleArterialO2PartialPressure_mmHg          = 55;
++  optional double                           LastCardiacCycleMeanArterialO2PartialPressure_mmHg  = 56;
+ 
+ }
+ 
+--- a/src/cpp/engine/io/protobuf/PBPhysiology.cpp
++++ b/src/cpp/engine/io/protobuf/PBPhysiology.cpp
+@@ -2,6 +2,7 @@
+    See accompanying NOTICE file for details.*/
+ 
+ #include "engine/CommonDefs.h"
++#include <cmath>
+ #include "engine/common/controller/CircuitManager.h"
+ #include "engine/common/controller/CompartmentManager.h"
+ PUSH_PROTO_WARNINGS
+@@ -110,6 +111,19 @@
+ 
+     PBProperty::Load(src.cardiaccyclearterialpressure_mmhg(), *dst.m_CardiacCycleArterialPressure_mmHg);
+     PBProperty::Load(src.cardiaccyclearterialco2partialpressure_mmhg(), *dst.m_CardiacCycleArterialCO2PartialPressure_mmHg);
++    if (src.has_cardiaccyclearterialo2partialpressure_mmhg() &&
++        src.has_lastcardiaccyclemeanarterialo2partialpressure_mmhg() &&
++        std::isfinite(src.lastcardiaccyclemeanarterialo2partialpressure_mmhg()))
++    {
++      PBProperty::Load(src.cardiaccyclearterialo2partialpressure_mmhg(), *dst.m_CardiacCycleArterialO2PartialPressure_mmHg);
++      dst.m_LastCardiacCycleMeanArterialO2PartialPressure_mmHg = src.lastcardiaccyclemeanarterialo2partialpressure_mmhg();
++    }
++    else
++    {
++      // Legacy snapshots do not contain the partial cycle; this is not exact replay.
++      const double previous = dst.GetMeanArterialOxygenPartialPressure(PressureUnit::mmHg);
++      dst.m_LastCardiacCycleMeanArterialO2PartialPressure_mmHg = std::isfinite(previous) ? previous : 60.0;
++    }
+     PBProperty::Load(src.cardiaccyclepulmonarycapillarieswedgepressure_mmhg(), *dst.m_CardiacCyclePulmonaryCapillariesWedgePressure_mmHg);
+     PBProperty::Load(src.cardiaccyclepulmonarycapillariesflow_ml_per_s(), *dst.m_CardiacCyclePulmonaryCapillariesFlow_mL_Per_s);
+     PBProperty::Load(src.cardiaccyclepulmonaryshuntflow_ml_per_s(), *dst.m_CardiacCyclePulmonaryShuntFlow_mL_Per_s);
+@@ -182,6 +196,8 @@
+ 
+     dst.set_allocated_cardiaccyclearterialpressure_mmhg(PBProperty::Unload(*src.m_CardiacCycleArterialPressure_mmHg));
+     dst.set_allocated_cardiaccyclearterialco2partialpressure_mmhg(PBProperty::Unload(*src.m_CardiacCycleArterialCO2PartialPressure_mmHg));
++    dst.set_allocated_cardiaccyclearterialo2partialpressure_mmhg(PBProperty::Unload(*src.m_CardiacCycleArterialO2PartialPressure_mmHg));
++    dst.set_lastcardiaccyclemeanarterialo2partialpressure_mmhg(src.m_LastCardiacCycleMeanArterialO2PartialPressure_mmHg);
+     dst.set_allocated_cardiaccyclepulmonarycapillarieswedgepressure_mmhg(PBProperty::Unload(*src.m_CardiacCyclePulmonaryCapillariesWedgePressure_mmHg));
+     dst.set_allocated_cardiaccyclepulmonarycapillariesflow_ml_per_s(PBProperty::Unload(*src.m_CardiacCyclePulmonaryCapillariesFlow_mL_Per_s));
+     dst.set_allocated_cardiaccyclepulmonaryshuntflow_ml_per_s(PBProperty::Unload(*src.m_CardiacCyclePulmonaryShuntFlow_mL_Per_s));
+--- a/src/cpp/engine/common/system/physiology/CardiovascularModel.cpp
++++ b/src/cpp/engine/common/system/physiology/CardiovascularModel.cpp
+@@ -307,6 +307,7 @@
+     GetMeanCentralVenousPressure().SetValue(5.0, PressureUnit::mmHg);
+     m_CardiacCycleArterialCO2PartialPressure_mmHg->Sample(60.0);
+     m_CardiacCycleArterialO2PartialPressure_mmHg->Sample(60.0);
++    m_LastCardiacCycleMeanArterialO2PartialPressure_mmHg = 60.0;
+     m_LastCardiacCycleMeanArterialCO2PartialPressure_mmHg = 60.0;
+     GetMeanArterialCarbonDioxidePartialPressure().SetValue(60, PressureUnit::mmHg);
+     GetMeanArterialCarbonDioxidePartialPressureDelta().SetValue(0.0, PressureUnit::mmHg);

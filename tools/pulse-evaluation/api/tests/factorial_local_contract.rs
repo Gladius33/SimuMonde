@@ -50,3 +50,22 @@ fn fictional_factorial_local_cli_refuses_unmodeled_control_before_native_access(
         b"simumonde-factorial-error-v1\tfictional-factorial-input-invalid\n"
     );
 }
+
+#[test]
+fn fictional_factorial_preflight_marks_only_exercise_withdrawal() {
+    let entered = DOC
+        .replace(
+            "sample-ms\t0",
+            "command\t6000\texercise-level\t0\nsample-ms\t0",
+        )
+        .replace(
+            "sample-ms\t6000\n",
+            "sample-ms\t6000\nsample-ms\t7000\nsample-ms\t8000\n",
+        );
+    let r = invoke("fictional-factorial-check-stdin", &[], &entered);
+    assert!(r.status.success());
+    assert!(
+        r.stdout
+            .ends_with(b"exercise-withdrawal\t6000\tsupport-command-not-withdrawn\n")
+    );
+}

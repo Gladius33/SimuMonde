@@ -229,6 +229,7 @@ fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, Simul
     }) || !matched(&arms[0], &arms[1], exercise_at)
         || !matched(&arms[0], &arms[2], support_at)
         || !matched(&arms[1], &arms[3], support_at)
+        || !matched(&arms[2], &arms[3], exercise_at)
     {
         return Err(Invalid);
     }
@@ -332,6 +333,41 @@ mod contrast_tests {
         assert_eq!(last.support_without_exercise, 3.0);
         assert_eq!(last.support_with_exercise, 2.0);
         assert_eq!(last.difference_of_differences, -1.0);
+        arm[3][2].native.signals[4] += 1.0;
+        assert!(reduce(&plan, &arm).is_err());
+    }
+
+    #[test]
+    fn native_factorial_checks_shared_support_prefix_before_later_exercise() {
+        let doc = tests::DOC.replace(
+            "command\t1000\texercise-level\t0.23\ncommand\t4000\tfixed-virtual-support\t-\n",
+            "command\t1000\tfixed-virtual-support\t-\ncommand\t4000\texercise-level\t0.23\n",
+        );
+        let plan = Plan::parse(doc.as_bytes()).unwrap();
+        let mut arm: [Vec<TraceRow>; 4] = std::array::from_fn(|mode| {
+            plan.grid()
+                .iter()
+                .map(|&at_ms| {
+                    let signal = 10.
+                        + if mode >= 2 && at_ms > 1000 { 2.0 } else { 0.0 }
+                        + if mode % 2 == 1 && at_ms > 4000 {
+                            1.0
+                        } else {
+                            0.0
+                        };
+                    TraceRow {
+                        native: Row {
+                            at_ms,
+                            native_clock_s: f64::from(at_ms) / 1000.0,
+                            signals: [signal; 10],
+                        },
+                        commanded_exercise: 0.,
+                    }
+                })
+                .collect()
+        });
+        assert!(reduce(&plan, &arm).is_ok());
+        // A combined-arm change at 2000 ms cannot come from exercise at 4000 ms.
         arm[3][2].native.signals[4] += 1.0;
         assert!(reduce(&plan, &arm).is_err());
     }

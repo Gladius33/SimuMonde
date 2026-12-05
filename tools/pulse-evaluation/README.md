@@ -1168,3 +1168,24 @@ portability across machines, or clinical validation. The verifier
 verify-copd-roundtrip.py checks that the direct native diagnostics are
 reported faithfully by both transports rather than checking that the vendor
 serialization round trip magically removes observed differences.
+
+### Two different mechanisms on one fictional COPD course
+
+Model copd-support-comparison-v1 takes the same profile and scenario
+coefficients as copd-exacerbation-v1 plus support-ms. This must be an
+interior sampled boundary strictly after the exacerbation. The same
+fictional initial state and event are run in three independent native
+Pulse instances. One is the no-support reference; the others apply the
+existing engine-default virtual oxygen action or the hash-pinned vendor
+inhaled teaching action with its associated breathing maneuver. Neither
+arm supplies settings, doses, or treatment choices for a patient.
+
+The native worker observes each boundary before applying its action. The
+adapter checks exactly matched prefixes, including native oxygen saturation.
+It verifies which action the engine acknowledged and, for the combined
+teaching maneuver, that the modeled inhaler became active. Differences can
+reflect the breathing maneuver as well as inhaled delivery, so there is no
+drug-only attribution, benefit ranking, or care recommendation. These
+fixtures exercise the simulator and do not validate clinical treatment
+response. Vendor modeling reference:
+[Pulse respiratory methodology](https://pulse.kitware.com/_respiratory_methodology.html).

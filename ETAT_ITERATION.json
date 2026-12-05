@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 985,
+  "iteration": 988,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47504671065,
-  "rust_validated_head": "2332eb3519f7b26fb2d95c0f66108f0f71264210",
-  "rust_merge_commit": "d85a3109c94e339da091f9ed9a393b052f2591fe",
+  "rust_ci_run": 47507245465,
+  "rust_validated_head": "82b3574bd1f5bdfac871c9f2ecaceceac7f63826",
+  "rust_merge_commit": "dc4919980a31877bbadcc0789256d8490d3f38ae",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1254,5 +1254,22 @@
     "unknown_model_refused": true,
     "clinical_validated": false,
     "native_witness_sha256": "fce8c7211d019794154f761bcf618a8da003728501dfc39542c0f3590804084b"
+  },
+  "p01_native_copd_exacerbation": {
+    "last_merged_iteration": 988,
+    "functional_iterations": [
+      986,
+      987,
+      988
+    ],
+    "pull_request": 409,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 24,
+    "identical_pre_event": true,
+    "respiratory_output_changed": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "5759c3b305ccdb59a7cd12d917cc64088eeee47dd11ad3c279bcf4266a7746ee"
   }
 }

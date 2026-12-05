@@ -4,6 +4,7 @@ pub mod comparison;
 pub mod conditions;
 pub mod control_audit;
 pub mod copd_course;
+pub mod copd_support;
 pub mod exercise_course;
 pub mod experiment;
 pub mod fluid_course;

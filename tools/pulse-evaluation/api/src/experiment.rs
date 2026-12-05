@@ -127,6 +127,20 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
+        "copd-support-comparison-v1",
+        crate::copd_support::SCHEMA,
+        &[
+            "initial-bronchitis",
+            "initial-left",
+            "initial-right",
+            "at-ms",
+            "event-bronchitis",
+            "event-left",
+            "event-right",
+            "support-ms",
+        ],
+    ),
+    (
         "fluid-balance-v1",
         crate::fluid_course::SCHEMA,
         &["initial-hydration"],
@@ -177,7 +191,9 @@ impl Experiment<'_> {
         };
         if matches!(
             *schema,
-            crate::copd_course::SCHEMA | crate::copd_course::ROUNDTRIP_SCHEMA
+            crate::copd_course::SCHEMA
+                | crate::copd_course::ROUNDTRIP_SCHEMA
+                | crate::copd_support::SCHEMA
         ) {
             writeln!(
                 out,
@@ -198,6 +214,9 @@ impl Experiment<'_> {
             .unwrap();
             if *schema == crate::copd_course::ROUNDTRIP_SCHEMA {
                 writeln!(out, "checkpoint\t{}", self.parameters["checkpoint-ms"]).unwrap();
+            }
+            if *schema == crate::copd_support::SCHEMA {
+                writeln!(out, "support\t{}", self.parameters["support-ms"]).unwrap();
             }
         } else if *schema == STENOSIS_SCHEMA {
             let left = self.parameters["left-shape"];

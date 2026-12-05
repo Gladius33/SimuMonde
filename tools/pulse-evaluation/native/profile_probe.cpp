@@ -270,12 +270,13 @@ int warm_session(PhysiologyEngine& engine, std::string_view condition, double mo
 int main(int argc, char** argv) {
   try {
     if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return simumonde_exercise::run(argc, argv);
-    if (argc >= 2 && std::string_view(argv[1]) == "--copd-roundtrip") return simumonde_copd::run(argc, argv, true);
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-roundtrip") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-support") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Support);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-course") return simumonde_copd::run(argc, argv);
     if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
       std::cout << "simumonde-native-study-contract-v1\t" << PulseBuildInformation::Version()
                 << '\t' << PulseBuildInformation::Hash()
-                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip\t"
+                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison\t"
                 << (simumonde_showcase::Available ? "showcase-compiled" : "showcase-not-compiled") << '\n';
       return std::cout ? 0 : 9;
     }

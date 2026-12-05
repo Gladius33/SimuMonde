@@ -8,6 +8,7 @@ use crate::{
     copd_course::{
         Course as CopdCourse, ROUNDTRIP_SCHEMA as COPD_ROUNDTRIP_SCHEMA, SCHEMA as COPD_SCHEMA,
     },
+    copd_support::{Plan as CopdSupport, SCHEMA as COPD_SUPPORT_SCHEMA},
     exercise_course::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
@@ -35,6 +36,7 @@ pub enum ScenarioDocument<'a> {
     AirwayTransition(AirwayPlan),
     FluidCourse(Course),
     CopdCourse(CopdCourse),
+    CopdSupport(CopdSupport),
     ExerciseCourse(ExerciseCourse),
     ExerciseModelCourse(ExerciseCourse),
     DigestiveIntake(Intake),
@@ -99,6 +101,9 @@ impl<'a> ScenarioDocument<'a> {
         }
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
+            h if h == COPD_SUPPORT_SCHEMA.as_bytes() => {
+                CopdSupport::parse(bytes).map(Self::CopdSupport)
+            }
             h if h == COPD_SCHEMA.as_bytes() || h == COPD_ROUNDTRIP_SCHEMA.as_bytes() => {
                 CopdCourse::parse(bytes).map(Self::CopdCourse)
             }
@@ -235,6 +240,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "exercise-course"
+            }
+            Self::CopdSupport(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "copd-support-comparison"
             }
             Self::CopdCourse(plan) => {
                 if caps.provider != "pulse-4.4.0" {

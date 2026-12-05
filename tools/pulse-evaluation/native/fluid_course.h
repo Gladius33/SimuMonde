@@ -7,6 +7,9 @@
 #include "cdm/system/physiology/SEGastrointestinalSystem.h"
 #include "cdm/patient/conditions/SEChronicRenalStenosis.h"
 #include "cdm/properties/SEScalarTemperature.h"
+#include "cdm/properties/SEScalarMassPerVolume.h"
+#include "cdm/substance/SESubstance.h"
+#include "cdm/substance/SESubstanceManager.h"
 #include "cdm/properties/SEScalarVolumePerTime.h"
 #include "cdm/system/physiology/SERenalSystem.h"
 #include "cdm/system/physiology/SEEnergySystem.h"
@@ -17,11 +20,21 @@ constexpr std::string_view Course = "pulse-hydration-initial-state-v1";
 constexpr std::string_view Stenosis = "pulse-renal-stenosis-initial-v1";
 constexpr std::string_view Control = "none";
 
-enum class Study { Fluid, Renal, Stenosis, Intake };
+enum class Study { Fluid, Renal, Stenosis, Intake, Carbohydrate };
+inline unsigned nutrition_offset(std::string_view text) {
+  unsigned offset = 0;
+  const auto parsed = std::from_chars(text.data(), text.data() + text.size(), offset);
+  if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size() ||
+      offset > 120000 || offset % 100 != 0) throw std::invalid_argument("nutrition offset");
+  return offset;
+}
 inline int run(int argc, char** argv, Study study = Study::Fluid) {
   const bool stenosis = study == Study::Stenosis;
   const bool renal_course = study != Study::Fluid;
-  const bool intake = study == Study::Intake;
+  const bool carbohydrate = study == Study::Carbohydrate;
+  const bool intake = study == Study::Intake || carbohydrate;
+  const auto parse_offset = carbohydrate ? +[](const char* text) { return nutrition_offset(text); }
+                                         : simumonde_airway::offset;
   const int first_sample = intake ? 11 : stenosis ? 10 : 9;
   if (argc < first_sample + 3 || argc > first_sample + 16) return 2;
   const std::string_view sex(argv[3]), model(argv[7]);
@@ -34,12 +47,12 @@ inline int run(int argc, char** argv, Study study = Study::Fluid) {
   const double right = stenosis ? number(argv[9], 0, 0.6) : 0;
   if (std::signbit(shape) || std::signbit(right) ||
       (model == Control) != (shape == 0 && right == 0)) return 2;
-  const unsigned boundary = intake ? simumonde_airway::offset(argv[9]) : 0U;
-  const double amount = intake ? number(argv[10], 0, 100) : 0;
+  const unsigned boundary = intake ? parse_offset(argv[9]) : 0U;
+  const double amount = intake ? number(argv[10], 0, carbohydrate ? 30 : 100) : 0;
   if (intake && (boundary == 0 || std::signbit(amount))) return 2;
   std::vector<unsigned> grid;
   for (int i = first_sample; i < argc; ++i) {
-    const unsigned t = simumonde_airway::offset(argv[i]);
+    const unsigned t = parse_offset(argv[i]);
     if (grid.empty() ? t != 0 : t <= grid.back()) return 2;
     grid.push_back(t);
   }
@@ -73,7 +86,8 @@ inline int run(int argc, char** argv, Study study = Study::Fluid) {
       !std::isfinite(origin) || origin < 0) return 5;
   std::ostringstream result;
   result << std::setprecision(17)
-         << (intake ? "simumonde-native-digestive-intake-v1" :
+         << (carbohydrate ? "simumonde-native-carbohydrate-course-v1" :
+             intake ? "simumonde-native-digestive-intake-v1" :
              stenosis ? "simumonde-native-renal-stenosis-v1" :
              renal_course ? "simumonde-native-renal-course-v1" : "simumonde-native-fluid-course-v1")
          << "\tpulse-4.4.0\t"
@@ -120,16 +134,29 @@ inline int run(int argc, char** argv, Study study = Study::Fluid) {
     if (intake) {
       const auto* gut = engine->GetGastrointestinalSystem();
       const auto* stomach = gut ? gut->GetStomachContents() : nullptr;
-      if (!stomach || !stomach->HasWater()) return 7;
-      const double water = stomach->GetWater(VolumeUnit::mL);
-      if (!std::isfinite(water) || water < 0) return 7;
-      result << '\t' << water;
+      if (!stomach) return 7;
+      if (carbohydrate) {
+        const auto* glucose = engine->GetSubstanceManager().GetSubstance("Glucose");
+        if (!stomach->HasCarbohydrate() || !glucose || !glucose->HasBloodConcentration()) return 7;
+        const double gastric = stomach->GetCarbohydrate(MassUnit::g);
+        const double blood = glucose->GetBloodConcentration(MassPerVolumeUnit::mg_Per_dL);
+        if (!std::isfinite(gastric) || gastric < 0 || !std::isfinite(blood) || blood <= 0) return 7;
+        result << '\t' << gastric << '\t' << blood;
+      } else {
+        if (!stomach->HasWater()) return 7;
+        const double water = stomach->GetWater(VolumeUnit::mL);
+        if (!std::isfinite(water) || water < 0) return 7;
+        result << '\t' << water;
+      }
     }
     result << '\n';
     if (intake && current == boundary) {
       if (amount > 0) {
         SEConsumeNutrients input;
-        input.GetNutrition().GetWater().SetValue(amount, VolumeUnit::mL);
+        if (carbohydrate)
+          input.GetNutrition().GetCarbohydrate().SetValue(amount, MassUnit::g);
+        else
+          input.GetNutrition().GetWater().SetValue(amount, VolumeUnit::mL);
         if (!engine->ProcessAction(input)) return 8;
       }
       result << "input\t" << current << '\t' << amount << '\t'

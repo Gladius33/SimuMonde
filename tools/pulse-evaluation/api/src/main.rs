@@ -869,12 +869,22 @@ impl RequestPlan {
             }
             if let ScenarioDocument::DigestiveIntake(plan) = &document {
                 let (model, time, amount) = plan.plan();
+                let (field, unit, columns) = if plan.is_carbohydrate() {
+                    (
+                        "carbohydrate-plan",
+                        "g",
+                        "selected\tgastric-carbohydrate\tg\nselected\tblood-glucose\tmg/dL\n",
+                    )
+                } else {
+                    ("intake-plan", "mL", "selected\tstomach-water\tmL\n")
+                };
                 writeln!(
                     receipt,
-                    "intake-plan\t{model}\t{time}\t{amount}\tmL\tboundary-observed-before-input"
+                    "{field}\t{model}\t{time}\t{amount}\t{unit}\tboundary-observed-before-input"
                 )
                 .unwrap();
-                receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\nselected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\nselected\tstomach-water\tmL\n");
+                receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\nselected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\n");
+                receipt.push_str(columns);
             }
             if let ScenarioDocument::ExerciseCourse(plan)
             | ScenarioDocument::ExerciseModelCourse(plan) = &document
@@ -1186,6 +1196,9 @@ fn write_intake_rows(
         for value in row.values {
             write!(body, "\t{value}").unwrap();
         }
+        if let Some(glucose) = row.blood_glucose_mg_dl {
+            write!(body, "\t{glucose}").unwrap();
+        }
         body.push('\n');
     }
 }
@@ -1201,12 +1214,17 @@ fn digestive_intake_body(
         .run_digestive_intake(plan)
         .map_err(|e| format!("{e:?}"))?;
     let (model, boundary, amount) = plan.plan();
+    let (schema, arm) = if plan.is_carbohydrate() {
+        ("simumonde-api-carbohydrate-course-v1", "carbohydrate-input")
+    } else {
+        ("simumonde-api-digestive-intake-v1", "water-input")
+    };
     let mut body = format!(
-        "simumonde-api-digestive-intake-v1\tpulse-4.4.0\t{}\t{model}\t{boundary}\t{amount}\tboundary-observed-before-input\tclinical-use-unsupported\n",
+        "{schema}\tpulse-4.4.0\t{}\t{model}\t{boundary}\t{amount}\tboundary-observed-before-input\tclinical-use-unsupported\n",
         trace.revision
     );
     write_intake_rows(&mut body, "reference", trace.reference);
-    write_intake_rows(&mut body, "water-input", trace.intake);
+    write_intake_rows(&mut body, arm, trace.intake);
     Ok(body)
 }
 

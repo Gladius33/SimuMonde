@@ -468,3 +468,19 @@ fn same_exercise_model_course_preflights_explicitly_for_each_native_provider() {
         assert!(receipt.ends_with("selected\tmean-arterial-pressure\tmmHg\n"));
     }
 }
+
+#[test]
+fn carbohydrate_course_preflight_declares_gastric_and_blood_units_separately() {
+    let doc = b"simumonde-synthetic-carbohydrate-course-v1\nprofile\tmale\t39\t1.76\t72\ninitial-state\tnone\t0\ncarbohydrate-input\t1000\t12\nsample\t0\nsample\t1000\nsample\t120000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\tcarbohydrate-course\tcontract-only\tnot-executed\n"));
+    assert!(
+        receipt.ends_with("selected\tgastric-carbohydrate\tg\nselected\tblood-glucose\tmg/dL\n")
+    );
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+}

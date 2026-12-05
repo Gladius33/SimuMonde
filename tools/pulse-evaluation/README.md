@@ -1090,3 +1090,16 @@ exercise minus the independent no-action reference *within each provider*,
 in the same units as the observed signals. Equal model inputs do not
 establish equal physical work; no model state is shared, no output
 is averaged or ranked, and numerical divergence is not clinical evidence.
+
+### Fictional carbohydrate and glucose observations
+
+`simumonde-synthetic-carbohydrate-course-v1` accepts the same profile
+and initial-state rows, then `carbohydrate-input<TAB>offset_ms<TAB>model_g`.
+It measures native gastric carbohydrate (g) and native blood glucose
+(mg/dL) in separate no-input and input courses. It uses a sampled
+interior boundary and up to 120 seconds on a 100 ms grid. The time
+bound is a software constraint, not time-to-response evidence. It
+rejects missing native glucose and does not infer a value from gastric
+contents. This is a fictional model experiment; not nutrition advice,
+a diabetes simulation, glucose prediction for patients or treatment.
+[Upstream Pulse gastrointestinal method](https://pulse.kitware.com/_gastrointestinal_methodology.html).

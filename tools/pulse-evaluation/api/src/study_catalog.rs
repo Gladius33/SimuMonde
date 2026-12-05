@@ -22,6 +22,10 @@ pub fn study_catalog() -> String {
         "{STUDY_CATALOG_SCHEMA}\tpulse-4.4.0\tdeclared-only\tno-simulation\tclinical-use-unsupported\n"
     );
     for (schema, input) in [
+        (
+            crate::intake_course::CARBOHYDRATE_SCHEMA,
+            "initial-state-and-carbohydrate-input",
+        ),
         (FLUID_SCHEMA, "initial-state"),
         (fluid_course::RENAL_SCHEMA, "initial-state"),
         (
@@ -83,6 +87,8 @@ const NATIVE_STUDIES_STENOSIS: &str =
 
 const NATIVE_STUDIES_INTAKE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair";
 
+const NATIVE_STUDIES_NUTRITION: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course";
+
 fn parse_native_study_contract(
     raw: &[u8],
     revision: &str,
@@ -112,6 +118,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_RENAL => NATIVE_STUDIES_RENAL,
         NATIVE_STUDIES_STENOSIS => NATIVE_STUDIES_STENOSIS,
         NATIVE_STUDIES_INTAKE => NATIVE_STUDIES_INTAKE,
+        NATIVE_STUDIES_NUTRITION => NATIVE_STUDIES_NUTRITION,
         _ => return Err(Invalid),
     };
     match *option {

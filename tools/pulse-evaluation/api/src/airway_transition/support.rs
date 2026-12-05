@@ -9,12 +9,14 @@ use std::process::{Command, Stdio};
 
 pub const SUPPORT_SCHEMA: &str = "simumonde-synthetic-airway-support-comparison-v1";
 pub const VIRTUAL_SUPPORT: &str = "pulse-default-virtual-support-v1";
+pub const SHOWCASE_SUPPORT: &str = "pulse-showcase-inhaled-training-v1";
 pub const ALTERNATE_SUPPORT: &str = "pulse-alternate-virtual-support-v1";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum SupportPreset {
     Default,
     Alternate,
+    UpstreamShowcase,
 }
 
 impl SupportPreset {
@@ -22,6 +24,7 @@ impl SupportPreset {
         match value {
             VIRTUAL_SUPPORT => Some(Self::Default),
             ALTERNATE_SUPPORT => Some(Self::Alternate),
+            SHOWCASE_SUPPORT => Some(Self::UpstreamShowcase),
             _ => None,
         }
     }
@@ -30,6 +33,7 @@ impl SupportPreset {
         match self {
             Self::Default => VIRTUAL_SUPPORT,
             Self::Alternate => ALTERNATE_SUPPORT,
+            Self::UpstreamShowcase => SHOWCASE_SUPPORT,
         }
     }
 }
@@ -90,6 +94,10 @@ impl AirwaySupportComparison {
 
     pub fn preset_id(&self) -> &'static str {
         self.preset.id()
+    }
+
+    pub fn requires_upstream_showcase(&self) -> bool {
+        self.preset == SupportPreset::UpstreamShowcase
     }
 
     pub fn support_ms(&self) -> u32 {
@@ -195,13 +203,12 @@ fn decode_arm(
     let ["complete", end, "event-accepted", ack] = footer.as_slice() else {
         return Err(Invalid);
     };
-    if *ack
-        != if support != "none" {
-            "support-accepted"
-        } else {
-            "no-support"
-        }
-    {
+    let expected_ack = match support {
+        "none" => "no-support",
+        SHOWCASE_SUPPORT => "inhaler-observed",
+        _ => "support-accepted",
+    };
+    if *ack != expected_ack {
         return Err(Invalid);
     }
     let wire = format!(
@@ -290,6 +297,25 @@ mod tests {
                 decode_arm(corrupt.as_bytes(), &request, "5e29e5b", request.preset_id()).is_err()
             );
         }
+    }
+
+    #[test]
+    fn pinned_showcase_requires_native_actuation_not_just_acknowledgment() {
+        let doc = DOC.replace(VIRTUAL_SUPPORT, SHOWCASE_SUPPORT);
+        let request = AirwaySupportComparison::parse(doc.as_bytes()).unwrap();
+        assert!(request.requires_upstream_showcase());
+        let observed = raw(SHOWCASE_SUPPORT, "inhaler-observed", "0.94");
+        let generic = raw(SHOWCASE_SUPPORT, "support-accepted", "0.94");
+        assert!(
+            decode_arm(
+                observed.as_bytes(),
+                &request,
+                "5e29e5b",
+                request.preset_id()
+            )
+            .is_ok()
+        );
+        assert!(decode_arm(generic.as_bytes(), &request, "5e29e5b", request.preset_id()).is_err());
     }
 
     #[test]

@@ -11,10 +11,10 @@ import sys
 import tempfile
 import time
 
-from receipt_traces import VALIDATORS, multiphysiology_long_rows
+from receipt_traces import VALIDATORS, multiphysiology_long_rows, preset_timing_difference
 from study_inputs import (
     BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT,
-    RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, compose_batch, digest, native_identity, read_regular, request_body,
+    RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, bound_preset_timing, compose_batch, digest, native_identity, read_regular, request_body,
     collect_worker, require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
 
@@ -154,6 +154,26 @@ def export_batch(spec, checked, case_names=None, fields=None):
     return raw, len(rows)
 
 
+def contrast_batch(spec, checked, first, second):
+    cases = batch_request(spec)
+    require([(name,req) for name,req,_ in checked] == cases,"contrast input identity or order differs")
+    lookup = {name:(req,data) for name,req,data in checked}
+    require(first in lookup and second in lookup and first != second,"two distinct known cases required")
+    req_a,raw_a = lookup[first]
+    req_b,raw_b = lookup[second]
+    earliest,later = bound_preset_timing(req_a,req_b)
+    rows = preset_timing_difference(raw_a,raw_b,req_a,req_b,earliest)
+    require(bool(rows),"no verified comparison")
+    out = [b"simumonde-fictional-preset-timing-contrast-v1\twithin-model-only",
+           b"batch-sha256\t" + digest(spec).encode(),
+           f"paired-cases\t{first}\t{second}\t{earliest}\t{later}".encode(),
+           b"columns\telapsed-ms\tsignal\tunit\tchannel\tearlier-value\tlater-value\tlater-minus-earlier\tmodel-scope",
+           *rows, f"complete\t{len(rows)}\tno-patient-treatment-or-outcomes-inferred".encode()]
+    raw = b"\n".join(out)+b"\n"
+    require(0 < len(raw) <= EXPORT_LIMIT, "contrast exceeds byte bound")
+    return raw, len(rows)
+
+
 def capture_file(dest, body):
     # Publish only a complete file and never replace an existing path.
     tmp = None
@@ -206,13 +226,15 @@ def run_study(rust, pulse, data, expected, request):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export"))
+    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export", "batch-contrast"))
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--request", type=Path)
     parser.add_argument("--case", action="append", nargs=2, metavar=("ID","REQUEST"))
     parser.add_argument("--include-case", action="append")
     parser.add_argument("--signal", action="append")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--earlier-case")
+    parser.add_argument("--later-case")
 
     parser.add_argument("--rust", type=Path)
     parser.add_argument("--pulse", type=Path)
@@ -222,6 +244,22 @@ def main():
     parser.add_argument("--manifest-sha")
     args = parser.parse_args()
     try:
+        if args.action == "batch-contrast":
+            require(args.earlier_case is not None and args.later_case is not None,
+                    "an earlier and a later preset case are required")
+            require(args.output is not None and not os.path.lexists(args.output), "new contrast path required")
+            require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,
+                                                    args.rust_sha, args.pulse_sha, args.manifest_sha, args.case,
+                                                    args.include_case,args.signal)),
+                    "timing contrast uses only a verified local receipt and two cases")
+            spec, _, items = read_batch_receipt(args.receipt)
+            shaped, rows = contrast_batch(spec,items,args.earlier_case,args.later_case)
+            capture_file(args.output,shaped)
+            print(canonical({"status":"verified-batch-contrast","rows":rows,
+                             "batch_sha256":digest(spec),"contrast_sha256":digest(shaped),
+                             "solver_executed":False,"scope":INTENT}).decode().strip())
+            return 0
+        require(args.earlier_case is None and args.later_case is None,"pair selectors require batch-contrast")
         if args.action == "batch-export":
             require(args.output is not None and not os.path.lexists(args.output), "new export path required")
             require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,

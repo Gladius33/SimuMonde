@@ -461,3 +461,30 @@ def multiphysiology_long_rows(case_id, request, raw, selected=None):
                                         value_type,scope)))
     require(wanted is None or wanted <= actual,"signal absent in selected case")
     return result
+
+
+def preset_timing_difference(early, late, first, second, earliest):
+    """Check comparable complete traces before exposing numerical differences."""
+    left = early[:-1].split(b"\n")
+    right = late[:-1].split(b"\n")
+    multiphysiology(left,first,preset=True)
+    multiphysiology(right,second,preset=True)
+    output = []
+    left_rows = (line.split(b"\t")[1:] for line in left if line.startswith(b"observed\t"))
+    right_rows = (line.split(b"\t")[1:] for line in right if line.startswith(b"observed\t"))
+    for source,dest in zip(left_rows,right_rows,strict=True):
+        require(source[:3]==dest[:3], "paired time, signal or unit differs")
+        when,name,unit = source[:3]
+        a,b = [list(map(numeric, row[3:])) for row in (source,dest)]
+        require(all(exact_float(a[i])==exact_float(b[i]) for i in (0,2)),
+                "no-preset controls do not reproduce the same trajectory")
+        if int(when) <= earliest:
+            require(all(exact_float(x)==exact_float(y) for x,y in zip(a,b,strict=True)),
+                    "preset timing result changes before the first authored event")
+        scope = b"signed-native-path-diagnostic" if name in CARDIO_SIGNED else b"bounded-model-observation"
+        for i,channel in enumerate(CARDIO_PRESET_ARMS+(b"model-interaction",)):
+            delta = b[i]-a[i]
+            require(math.isfinite(delta),"nonfinite difference")
+            output.append(b"\t".join((b"difference",when,name,unit,channel,source[3+i],dest[3+i],
+                                       format(delta,".17g").encode(),scope)))
+    return output

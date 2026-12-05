@@ -175,3 +175,30 @@ fn respiratory_preflight_exposes_only_declared_model_parameters_and_units() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn airway_transition_preflight_declares_event_order_and_real_provider_scope() {
+    let doc = b"simumonde-synthetic-airway-transition-v1\nprofile\tfemale\t41\t1.66\t62\nevent\tpulse-airway-obstruction-v1\t1020\t0.2\nsample\t0\nsample\t1020\nsample\t2200\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(
+        ok.stdout,
+        b"simumonde-request-check-v1\tpulse-4.4.0\tairway-transition\tcontract-only\tnot-executed\nevent-model\tpulse-airway-obstruction-v1\t1020\tmodel-normalized\tboundary-observed-before-event\nselected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n"
+    );
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+    error(
+        request(&["run", "pulse-4.4.0", "not-a-probe", "."], doc),
+        "native-failure",
+    );
+    let incompatible = String::from_utf8_lossy(doc).replace("1020\t0.2", "1021\t0.2");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "not-a-probe", "."],
+            incompatible.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

@@ -41,6 +41,7 @@ double number(const char* raw, double low, double high) {
 }
 
 #include "respiratory_condition.h"
+#include "airway_transition.h"
 
 std::array<double, 3> observe(const PhysiologyEngine& engine) {
   const auto* cv = engine.GetCardiovascularSystem();
@@ -264,6 +265,8 @@ int warm_session(PhysiologyEngine& engine, std::string_view condition, double mo
 
 int main(int argc, char** argv) {
   try {
+    if (argc >= 2 && std::string_view(argv[1]) == "--airway-transition")
+      return simumonde_airway::run(argc, argv);
     if (argc == 2 && std::string_view(argv[1]) == "--respiratory-contract")
       return simumonde_respiratory::contract();
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-baseline")

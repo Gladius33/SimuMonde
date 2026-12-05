@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1042,
+  "iteration": 1045,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47549090575,
-  "rust_validated_head": "0c220762b33f802e3fa023676d52d5930f85638a",
-  "rust_merge_commit": "3d1441ea3221a3a0869bc310f1fc17f5fcd7e598",
+  "rust_ci_run": 47550321999,
+  "rust_validated_head": "0765f35f27089454679166df988b968484c7d501",
+  "rust_merge_commit": "b0bddaa47188196067240f750a45a0f28bd727cd",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1521,5 +1521,15 @@
     "clinical_validated": false,
     "efficacy_inferred": false,
     "native_witness_sha256": "d2b963d91a7fe5db6ef3a5a2a95b27a8b85979773771be22d42e85c2248db997"
+  },
+  "p01_exact_native_benchmarks": {
+    "last_merged_iteration": 1045,
+    "functional_iterations": [1043, 1044, 1045],
+    "pull_request": 428,
+    "native_test_platforms": ["Linux"],
+    "studies": 2,
+    "samples_per_study": 2,
+    "clinical_validated": false,
+    "native_witness_sha256": "288fdd99a75692bd56b556970b39d5d2b7f98a81779d2ce361df5c3c1797b11e"
   }
 }

@@ -1440,3 +1440,19 @@ opens a native engine and never marks it installed or ready. The model
 parser checks model-specific ranges and timeline, and the separate configured
 `study-check` call verifies whether a selected local provider can execute
 the requested study. No fallback or implicit medical capability is inferred.
+
+A `simumonde-fictional-native-timeline-v1` request composes the existing
+Pulse exercise, shunt-model and fixed virtual support controls in one live
+fictional scenario. Provide the profile row, one `initial-fibrosis` model
+coefficient (zero admits no such initial condition), then a strictly ordered
+set of `command<TAB>time-ms<TAB>control<TAB>value` rows, then the
+`sample-ms` rows. The only controls are `exercise-level`,
+`shunt-model-coefficient`, and `fixed-virtual-support` (whose value must be
+a dash and which can occur at most once). The first two may be set to zero.
+All commands must be sampled before applying them and the final sample must
+follow the last command. The first state and all later states belong to the
+same provider within each arm. The independent reference executes none of the
+commands, and starts from the same fictional profile. The API reports control
+acceptance, observed output and modeled workload separately; the mixed
+comparison does not measure isolated efficacy. No arbitrary disease, drug,
+dose or device setting is accepted.

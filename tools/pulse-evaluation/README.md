@@ -1514,3 +1514,22 @@ new snapshots in the experimental build, and the two uninterrupted
 runs. Exit success in matrix mode means the observations were computed
 and bound to the input, not that every sample matched or that other
 checkpoints are safe to replay. It returns no clinical recommendation.
+
+### Four-arm fictional model comparison
+
+The local Rust probe accepts `fictional-factorial-check-stdin` and
+`fictional-factorial-run-stdin /absolute/probe /absolute/data`. Use the
+existing fictional timeline TSV shape with the header
+`simumonde-fictional-native-factorial-v1`, one nonzero exercise command,
+then one fixed virtual support command without settings. The sampling grid
+must include both command boundaries, a sample between them and at least two
+after the second boundary.
+
+The four independently initialized arms are no command, exercise only,
+fixed virtual support only, and both. Observations are compared on the
+same clock and must match bit-for-bit up to the relevant shared command
+boundaries. The result gives native observations and paired differences,
+including the difference between the support contrast with and without
+exercise. This quantifies interaction **inside one fictional model**, not
+causation in patients, treatment efficacy, or a recommendation. There is
+no HTTP route or mixing of engines in this candidate.

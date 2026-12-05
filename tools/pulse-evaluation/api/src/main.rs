@@ -1,3 +1,4 @@
+mod factorial_local;
 mod local_http;
 mod osp_local;
 
@@ -2665,6 +2666,19 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if let Some(mode @ ("fictional-factorial-check-stdin" | "fictional-factorial-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args = raw.take(3).collect::<Vec<_>>();
+        match factorial_local::run(&args, mode == "fictional-factorial-check-stdin") {
+            Ok(output) => print!("{output}"),
+            Err(code) => {
+                eprintln!("simumonde-factorial-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("inert-reference-check-stdin" | "inert-reference-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {

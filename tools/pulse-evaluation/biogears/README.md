@@ -63,3 +63,18 @@ L’exercice modifie au moins une des deux observations suivies dans
 chacun des profils de cet essai. Une action inconnue est refusée avant
 tout démarrage. Aucun écart de reprise n’est déclaré puisque la reprise
 n'a pas été essayée ; aucune comparaison clinique avec Pulse.
+
+### Trajectoire fictive d’exercice borné
+
+`simumonde-synthetic-exercise-course-v1` est une requête sélectionnant
+explicitement BioGears. Après la ligne `profile`, la ligne
+`exercise<TAB>début_ms<TAB>fin_ms<TAB>fraction_modèle` déclare une fenêtre.
+Les échantillons comprennent le temps zéro, les deux limites et au moins
+un point après l’arrêt. À chaque limite, la mesure précède la commande.
+Le témoin sans action et la branche avec exercice proviennent de deux
+exécutions du moteur, sans partage d’état. Les résultats incluent la
+fréquence cardiaque, la fréquence respiratoire et la pression artérielle
+moyenne. Arrêter la commande ne remet pas l’état à zéro et n’implique
+pas un retour à l’équilibre. C’est une expérience de simulation fictive,
+pas un conseil d’exercice ou un test validé sur patients.
+[Documentation de la physiologie d’effort de BioGears](https://biogearsengine.com/documentation/_energy_methodology.html).

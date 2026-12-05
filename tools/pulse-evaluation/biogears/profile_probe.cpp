@@ -15,10 +15,13 @@
 #include <biogears/cdm/properties/SEScalarVolume.h>
 #include <biogears/cdm/patient/conditions/SEChronicAnemia.h>
 #include <biogears/cdm/system/physiology/SEBloodChemistrySystem.h>
+#include <algorithm>
 #include <array>
+#include <charconv>
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -76,6 +79,84 @@ std::array<double,3> starting_condition_observation(PhysiologyEngine& engine) {
     return {t,g,fraction};
 }
 
+unsigned exercise_offset(std::string_view text) {
+    unsigned ms = 0;
+    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), ms);
+    if (parsed.ec != std::errc{} || parsed.ptr != text.data() + text.size() ||
+        ms > 60000 || ms % 100 != 0) throw std::invalid_argument("exercise offset");
+    return ms;
+}
+
+int exercise_course(int argc, char** argv) {
+    if (argc < 13 || argc > 25) return 2;
+    const std::string_view sex(argv[2]);
+    if (sex != "male" && sex != "female") return 2;
+    const auto age = input(argv[3], 18, 65), height = input(argv[4], 1, 2.5), weight = input(argv[5], 30, 200);
+    const auto start = exercise_offset(argv[6]), stop = exercise_offset(argv[7]);
+    const auto level = input(argv[8], 0, 0.3);
+    if (!start || stop <= start || std::signbit(level)) return 2;
+    std::vector<unsigned> grid;
+    for (int i = 9; i < argc; ++i) {
+        const auto ms = exercise_offset(argv[i]);
+        if (grid.empty() ? ms != 0 : ms <= grid.back()) return 2;
+        grid.push_back(ms);
+    }
+    if (grid.back() <= stop || std::find(grid.begin(), grid.end(), start) == grid.end() ||
+        std::find(grid.begin(), grid.end(), stop) == grid.end()) return 2;
+    Logger logger("technical.log");
+    logger.LogToConsole(false);
+    logger.SetConsoleLogLevel(Logger::eFatal);
+    auto e = CreateBioGearsEngine(&logger);
+    if (!e) return 3;
+    SEPatient patient(e->GetLogger());
+    patient.SetName("simumonde-fictional-exercise-course");
+    patient.SetSex(sex == "male" ? SESex::Male : SESex::Female);
+    patient.GetAge().SetValue(age, TimeUnit::yr);
+    patient.GetHeight().SetValue(height, LengthUnit::m);
+    patient.GetWeight().SetValue(weight, MassUnit::kg);
+    if (!e->InitializeEngine(patient)) return 4;
+    const double dt = e->GetTimeStep(TimeUnit::s);
+    if (!std::isfinite(dt) || dt < 0.001 || dt > 0.1) return 5;
+    const auto step = static_cast<unsigned>(std::lround(1000 * dt));
+    if (100 % step || std::abs(dt - step / 1000.0) > 1e-12) return 5;
+    const double origin = e->GetSimulationTime(TimeUnit::s);
+    if (!std::isfinite(origin) || origin < 0) return 5;
+    std::ostringstream result;
+    result << std::setprecision(17) << "simumonde-native-exercise-course-v1\tbiogears-8.2.0\t"
+           << biogears::version_string() << '\t' << biogears::rev_hash()
+           << '\t' << start << '\t' << stop << '\t' << level << '\t' << step << '\t' << grid.size()
+           << "\tboundary-observed-before-control\n";
+    unsigned current = 0;
+    for (const auto wanted : grid) {
+        while (current < wanted) {
+            if (!e->AdvanceModelTime()) return 6;
+            current += step;
+        }
+        const auto obs = observe(*e);
+        const auto* cv = e->GetCardiovascularSystem();
+        if (!cv || !cv->HasMeanArterialPressure()) return 7;
+        const double map = cv->GetMeanArterialPressure(PressureUnit::mmHg);
+        if (!std::isfinite(map) || map <= 0 ||
+            std::abs((obs[0] - origin) - wanted / 1000.0) > 1e-8) return 7;
+        result << "observation\t" << current << '\t' << obs[0] << '\t' << obs[1]
+               << '\t' << obs[2] << '\t' << map << '\n';
+        if (current == start || current == stop) {
+            const double command = current == start ? level : 0.0;
+            if (level > 0) {
+                SEExercise::SEGeneric g;
+                g.Intensity.SetValue(command);
+                SEExercise event(g);
+                if (!e->ProcessAction(event)) return 8;
+            }
+            result << "control\t" << current << '\t' << command << '\t'
+                   << (level > 0 ? (current == start ? "begun" : "ended") : "reference") << '\n';
+        }
+    }
+    result << "complete\t" << current << "\tboundary-observed-before-control\n";
+    std::cout << result.str();
+    return std::cout ? 0 : 9;
+}
+
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
@@ -84,6 +165,7 @@ int main(int argc, char** argv) {
                       << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe,condition-baseline\n";
             return 0;
         }
+        if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return exercise_course(argc, argv);
         const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";
         if (phase_timing) {
             --argc;

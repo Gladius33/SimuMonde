@@ -876,6 +876,11 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\nselected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\nselected\tstomach-water\tmL\n");
             }
+            if let ScenarioDocument::ExerciseCourse(plan) = &document {
+                let (start, stop, level) = plan.command();
+                writeln!(receipt, "exercise-window\t{start}\t{stop}\t{level}\tmodel-normalized\tboundary-observed-before-control").unwrap();
+                receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\tmean-arterial-pressure\tmmHg\n");
+            }
             if let ScenarioDocument::FluidCourse(plan) = &document {
                 writeln!(
                     receipt,
@@ -947,6 +952,9 @@ impl RequestPlan {
             }
             ScenarioDocument::DigestiveIntake(plan) => {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::ExerciseCourse(request) => {
+                exercise_course_body(binary, root, &request).map_err(|_| "native-failure")
             }
             ScenarioDocument::FluidCourse(request) => {
                 fluid_course_body(binary, root, &request).map_err(|_| "native-failure")
@@ -1192,6 +1200,37 @@ fn digestive_intake_body(
     );
     write_intake_rows(&mut body, "reference", trace.reference);
     write_intake_rows(&mut body, "water-input", trace.intake);
+    Ok(body)
+}
+
+fn exercise_course_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::exercise_course::Course,
+) -> Result<String, String> {
+    let provider = BioGears820::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_exercise_course(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let (start, stop, level) = plan.command();
+    let mut body = format!(
+        "simumonde-api-exercise-course-v1\tbiogears-8.2.0\t{}\t{start}\t{stop}\t{level}\t{}\t{}\tboundary-observed-before-control\tclinical-use-unsupported\n",
+        trace.revision,
+        trace.native_step_ms,
+        trace.reference.len()
+    );
+    for (arm, rows) in [("reference", trace.reference), ("exercise", trace.exercise)] {
+        for row in rows {
+            let [heart, breath, pressure] = row.values;
+            writeln!(
+                body,
+                "observation\t{arm}\t{}\t{}\t{heart}\t{breath}\t{pressure}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+        }
+    }
     Ok(body)
 }
 

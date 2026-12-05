@@ -437,3 +437,20 @@ fn digestive_set_preflight_preserves_named_order_and_requires_native_driver() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn exercise_course_preflight_declares_biogears_and_both_chronological_controls() {
+    let doc = b"simumonde-synthetic-exercise-course-v1\nprofile\tmale\t39\t1.76\t72\nexercise\t1000\t5000\t0.15\nsample\t0\nsample\t1000\nsample\t2000\nsample\t5000\nsample\t10000\n";
+    let ok = request(&["check", "biogears-8.2.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\texercise-course\tcontract-only\tnot-executed\n"));
+    assert!(receipt.contains(
+        "exercise-window\t1000\t5000\t0.15\tmodel-normalized\tboundary-observed-before-control\n"
+    ));
+    assert!(receipt.ends_with("selected\tmean-arterial-pressure\tmmHg\n"));
+    error(
+        request(&["check", "pulse-4.4.0"], doc),
+        "unsupported-request",
+    );
+}

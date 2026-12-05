@@ -71,8 +71,11 @@ int run(int argc,char** argv) {
       kidney->GetUrineProductionRate(VolumePerTimeUnit::mL_Per_min)
     };
     if(!std::isfinite(wet[0]) || std::abs((wet[0]-epoch)-t/1000.0)>1e-8
-       || !std::all_of(v.begin(),v.end(),[](double value){return std::isfinite(value) && value>=0;})
+       || !std::all_of(v.begin(),v.end(),[](double value){return std::isfinite(value);})
+       || std::any_of(v.begin(),v.begin()+7,[](double value){return std::signbit(value);})
        || v[0]>1 || v[1]<=0 || v[5]<=0) return 7;
+    // The last two native getters are signed circuit path diagnostics.
+    // Preserve their bits; do not report them as clinical filtration or urine measurements.
     out << "observation\t" << t << '\t' << wet[0];
     for(double value:v) out << '\t' << value;
     out << '\n';

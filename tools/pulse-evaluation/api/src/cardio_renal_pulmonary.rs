@@ -18,8 +18,8 @@ pub const SIGNALS: [(&str, &str); 9] = [
     ("pulmonary-ventilation", "L/min"),
     ("mean-arterial-pressure", "mmHg"),
     ("renal-blood-flow", "mL/min"),
-    ("glomerular-filtration", "mL/min"),
-    ("urine-production", "mL/min"),
+    ("native-glomerular-net-path-flow", "mL/min"),
+    ("native-averaged-ureter-path-flow", "mL/min"),
 ];
 
 fn number(v: &str) -> Option<f64> {
@@ -222,8 +222,13 @@ fn decode(
             return Err(Inv);
         }
         let mut signals = [0.; 9];
-        for (signal, raw) in signals.iter_mut().zip(values) {
-            *signal = number(raw).ok_or(Inv)?;
+        for (i, (signal, raw)) in signals.iter_mut().zip(values).enumerate() {
+            *signal = if i >= 7 {
+                raw.parse::<f64>().ok().filter(|v| v.is_finite())
+            } else {
+                number(raw)
+            }
+            .ok_or(Inv)?;
         }
         if signals[0] > 1. || signals[1] <= 0. || signals[5] <= 0. {
             return Err(Inv);
@@ -369,6 +374,10 @@ mod tests {
             0.
         );
         assert!(decode(body.as_bytes(), &plan, &identity, 2).is_err());
+        let signed = body.replace("105\t0", "-25.15\t-2.42e-17");
+        let actual = decode(signed.as_bytes(), &plan, &identity, 3).unwrap();
+        assert_eq!(actual[0].values[7..], [-25.15, -2.42e-17]);
+
         for wrong in [
             body.replace("exercise\t5000\t0", "exercise\t5000\t0.16"),
             body.replace("105\t0", "105\tNaN"),

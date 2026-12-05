@@ -1,3 +1,4 @@
+mod cardio_renal_local;
 mod factorial_local;
 mod local_http;
 mod osp_local;
@@ -2666,6 +2667,20 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if let Some(
+        mode @ ("cardio-renal-pulmonary-check-stdin" | "cardio-renal-pulmonary-run-stdin"),
+    ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args = raw.take(3).collect::<Vec<_>>();
+        match cardio_renal_local::run(&args, mode == "cardio-renal-pulmonary-check-stdin") {
+            Ok(output) => print!("{output}"),
+            Err(code) => {
+                eprintln!("simumonde-cardio-renal-pulmonary-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("fictional-factorial-check-stdin" | "fictional-factorial-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {

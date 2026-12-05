@@ -9,6 +9,7 @@ pub const MAX_NEUTRAL_PARAMETERS: usize = 12;
 pub const MIN_NEUTRAL_SAMPLES: usize = 3;
 pub const MAX_NEUTRAL_SAMPLES: usize = 16;
 pub const CONTRACT_SCHEMA: &str = "simumonde-fictional-experiment-contract-v1";
+pub const SHUNT_FACTORIAL_MODEL: &str = "pulmonary-shunt-support-factors-v1";
 
 pub struct Experiment<'a> {
     pub profile_row: &'a str,
@@ -259,6 +260,17 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["onset-ms", "reset-ms"],
     ),
     (
+        SHUNT_FACTORIAL_MODEL,
+        crate::fictional_factorial::SHUNT_SCHEMA,
+        &[
+            "initial-fibrosis",
+            "shunt-onset-ms",
+            "shunt-model-coefficient",
+            "support-ms",
+            "shunt-withdrawal-ms",
+        ],
+    ),
+    (
         "pulmonary-shunt-window-v1",
         crate::shunt_course::SCHEMA,
         &["onset-ms", "withdrawal-ms", "model-coefficient"],
@@ -333,6 +345,10 @@ fn describe_contract(model: Option<&str>) -> String {
                 "required-parameter\t{id}\t{field}\tfinite-text-number\tmodel-specific-bounds"
             )
             .unwrap();
+        }
+        if model == Some(id) && id == SHUNT_FACTORIAL_MODEL {
+            out.push_str("model-scope\tpulmonary-shunt-support-factors-v1\tauthored-pulmonary-model-perturbation-not-disease-prognosis\n");
+            out.push_str("control\tpulmonary-shunt-support-factors-v1\tfixed-virtual-support\tno-dose-or-device-parameters\n");
         }
         if model == Some(id) && cardio_model(id) {
             writeln!(
@@ -461,6 +477,34 @@ impl Experiment<'_> {
                 self.parameters["onset-ms"], self.parameters["reset-ms"],
             )
             .unwrap();
+        } else if *schema == crate::fictional_factorial::SHUNT_SCHEMA {
+            let time = |key| -> Result<u32, ModelError> {
+                let t = self.parameters[key];
+                if t.is_empty() || !t.bytes().all(|b| b.is_ascii_digit()) {
+                    return Err(ModelError::Invalid(ScenarioError::BadValue));
+                }
+                t.parse()
+                    .map_err(|_| ModelError::Invalid(ScenarioError::BadValue))
+            };
+            let mut commands = [
+                (
+                    time("shunt-onset-ms")?,
+                    "shunt-model-coefficient",
+                    self.parameters["shunt-model-coefficient"],
+                ),
+                (time("support-ms")?, "fixed-virtual-support", "-"),
+                (time("shunt-withdrawal-ms")?, "shunt-model-coefficient", "0"),
+            ];
+            commands.sort_unstable_by_key(|row| row.0);
+            writeln!(
+                out,
+                "initial-fibrosis\t{}",
+                self.parameters["initial-fibrosis"]
+            )
+            .unwrap();
+            for (at, kind, value) in commands {
+                writeln!(out, "command\t{at}\t{kind}\t{value}").unwrap();
+            }
         } else if *schema == crate::shunt_course::SCHEMA {
             writeln!(
                 out,
@@ -542,7 +586,7 @@ impl Experiment<'_> {
         for id in &self.selected_observations {
             writeln!(out, "observe\t{id}").unwrap();
         }
-        let marker = if cardio_model(self.model) {
+        let marker = if cardio_model(self.model) || self.model == SHUNT_FACTORIAL_MODEL {
             "sample-ms"
         } else {
             "sample"

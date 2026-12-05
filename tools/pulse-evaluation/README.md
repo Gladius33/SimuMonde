@@ -1294,3 +1294,22 @@ recommend treatment or validate predictions against a population. See the
 [Pulse respiratory methodology](https://pulse.kitware.com/_respiratory_methodology.html)
 for model assumptions. The independent verification compares each channel
 from direct C++ runs against results from the neutral CLI and local HTTP.
+
+### Native exposure observations for the optional inhaled teaching preset
+
+The neutral inhaled-exposure-study-v1 input takes just a fictional profile,
+a sampled fixture-ms, and its observation grid. It does not accept a
+compound, dose, route, equipment or care setting from the request. The
+existing hash-pinned upstream inhaled teaching action and its breathing
+maneuver run together in a fresh Pulse simulation. The separately
+initialized no-fixture branch observes the same grid. The API reports
+native plasma concentration and the native mass in blood and tissue as
+three distinct channels. The token "-" means unavailable, never zero.
+
+These observations characterize what the vendor's pinned simulation
+produces, not absorption or treatment efficacy in real people. There is no
+drug-versus-maneuver outcome attribution, no dosing evaluation, and no
+clinical calibration. See the [Pulse drugs methodology](https://pulse.kitware.com/_drugs_methodology.html).
+Open Systems Pharmacology PK-Sim/MoBi has a separate
+[batch and qualification workflow](https://docs.open-systems-pharmacology.org/shared-tools-and-example-workflows/qualification);
+this probe does not run or integrate it.

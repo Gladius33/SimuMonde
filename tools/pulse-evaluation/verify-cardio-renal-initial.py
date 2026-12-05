@@ -3,6 +3,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -10,7 +11,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter_ns
 
 from cardio_renal_restore_audit import LIMIT, Case, measure_fresh
-from native_snapshot_binding import SnapshotBinding
+from native_snapshot_binding import MAX_BYTES, SnapshotBinding
 from study_inputs import digest, require, snapshot_data
 
 helper = runpy.run_path(str(Path(__file__).with_name("verify-cardio-renal-restore.py")))
@@ -18,9 +19,9 @@ CASES, MANIFEST, stage, run = (helper[name] for name in ("CASES", "MANIFEST", "s
 
 
 def audit(probe, probe_sha, data, root, profile, coeff, window, grid, _):
-    def timed(mode, payload=None, limit=LIMIT):
+    def timed(mode, payload=None):
         start = perf_counter_ns()
-        raw = run([probe, mode, *argv], root, payload, limit)
+        raw = run([probe, mode, *argv], root, payload, LIMIT)
         return raw, perf_counter_ns() - start
 
     argv = [data, *profile, *coeff, *window, *grid]
@@ -29,7 +30,15 @@ def audit(probe, probe_sha, data, root, profile, coeff, window, grid, _):
     request = "\n".join(("initial-v1", *profile, *coeff, *window, *grid, "")).encode("ascii")
     with ThreadPoolExecutor(max_workers=2) as pool:
         baseline = pool.submit(timed, "--cardio-renal-pulmonary")
-        snap, capture_ns = timed("--cardio-renal-initial-capture-worker", limit=8 * 1024 * 1024)
+        start = perf_counter_ns()
+        env = {"PATH": os.defpath, "LC_ALL": "C", "HOME": str(root), "TMPDIR": str(root)}
+        capture = subprocess.run([probe, "--cardio-renal-initial-capture-worker", *argv],
+                                 cwd=root, env=env, stdin=subprocess.DEVNULL,
+                                 capture_output=True, timeout=420, check=True)
+        capture_ns = perf_counter_ns() - start
+        snap = capture.stdout
+        require(not capture.stderr and 0 < len(snap) <= MAX_BYTES,
+                "capture did not return one bounded binary snapshot")
         bound = SnapshotBinding.seal(snap, probe_sha, MANIFEST, request)
         body, resume_ns = timed("--cardio-renal-initial-resume-worker",
                                 bound.private_bytes(probe_sha, MANIFEST, request))

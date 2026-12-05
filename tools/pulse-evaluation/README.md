@@ -916,3 +916,27 @@ RUST_PROBE` for the GNU/Linux local acceptance test with both declarations
 registered. It compares a uniquely routed fictional event to the exact
 same scenario submitted directly and verifies refusal of both an
 ambiguous run and invalid input.
+
+
+### Run from a local process without opening a network listener
+
+Set the following paths for the trusted installed adapter and separately
+configured Pulse native probe and data root. The example is wholly fictional
+and is supplied as caller data, not compiled into the adapter.
+
+```sh
+DOCTSV=tools/pulse-evaluation/examples/fictional-airway.tsv
+"$SIMUMONDE_P01_ADAPTER" resolve-configured-stdin pulse-4.4.0 < "$DOCTSV"
+"$SIMUMONDE_P01_ADAPTER" resolve-run-stdin pulse-4.4.0 "$PULSE_PROBE" "$PULSE_DATA" < "$DOCTSV"
+```
+
+The first command checks declaration only; it does not inspect a native
+package or run anything. The second runs a unique configured match.
+The operator can provide two provider IDs for the check and two
+`PROVIDER PROBE ROOT` triples for the run, in either order. The run's
+receipt and scoped observation body are identical to the authenticated
+loopback run for the same configuration. A nonexistent or faulty selected
+installation does not cause a retry on another provider. A refusal
+uses exit status 2 and a versioned error on stderr, with no partial result.
+This input represents an external fictional event observed on a fixed grid,
+not a patient prediction, endogenous disease progression or a treatment.

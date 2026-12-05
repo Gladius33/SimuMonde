@@ -57,6 +57,23 @@ def main():
             need(request("resolve/run", b"malformed\n") ==
                  (400, b"simumonde-request-error-v1\tinvalid-document\n"), "invalid input admitted")
             status, received = request("resolve/run", UNIQUE)
+        selected = [rust, "resolve-configured-stdin", "pulse-4.4.0", "biogears-8.2.0"]
+        need(check_cli(selected, work, UNIQUE) == SOLE_MATCH, "scoped process declaration differed")
+        runners = [rust, "resolve-run-stdin", "pulse-4.4.0", pulse, root,
+                   "biogears-8.2.0", bio, work]
+        network_free = check_cli(runners, work, UNIQUE)
+        need(network_free == received, "stdin and HTTP unique execution differed")
+        for options, payload, failure in (
+            (runners, COMMON, b"ambiguous-provider"),
+            ([rust, "resolve-run-stdin", "biogears-8.2.0", bio, work],
+             UNIQUE, b"no-provider-match"),
+            ([*runners[:3], str(Path(work) / "missing-pulse"), *runners[4:]],
+             UNIQUE, b"native-failure"),
+        ):
+            denied = subprocess.run(options, cwd=work, input=payload, capture_output=True, timeout=165)
+            need(denied.returncode == 2 and not denied.stdout and
+                 denied.stderr == b"simumonde-request-error-v1\t" + failure + b"\n",
+                 "network-free resolver guessed a provider or emitted partial output")
         expected = native.result()
         header = (
             f"simumonde-provider-resolution-run-v1\tpulse-4.4.0\tairway-transition\t{len(expected)}"
@@ -69,6 +86,7 @@ def main():
     print(json.dumps({"scope": "simumonde-synthetic-native-unique-provider-v1",
                       "selected_provider": "pulse-4.4.0", "ambiguous_run_refused": True,
                       "invalid_document_refused": True, "matched_observation_rows": 6,
+                      "configured_stdin_equals_http": True, "native_fallback_permitted": False,
                       "explicit_native_trace_sha256": digest, "clinical_validation": False},
                      sort_keys=True))
 

@@ -1,0 +1,9 @@
+simumonde-synthetic-airway-transition-v1
+profile	male	39	1.76	72
+event	pulse-airway-obstruction-v1	1000	0.35
+sample	0
+sample	1000
+sample	2000
+sample	5000
+sample	10000
+sample	20000

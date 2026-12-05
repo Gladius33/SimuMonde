@@ -652,6 +652,78 @@ fn stdio_resolve(args: &[String]) -> Result<(), &'static str> {
     Ok(())
 }
 
+fn stdio_resolve_configured(args: &[String]) -> Result<(), &'static str> {
+    if !(1..=DeclaredProvider::KNOWN.len()).contains(&args.len()) {
+        return Err("bad-invocation");
+    }
+    let catalog = args
+        .iter()
+        .map(|id| DeclaredProvider::from_id(id).ok_or("unsupported-provider"))
+        .collect::<Result<Vec<_>, _>>()?;
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    let resolution = resolve_declarations(&catalog, &bytes)?;
+    print!("{}", resolution_receipt(&resolution));
+    Ok(())
+}
+
+struct Configured<'a> {
+    plan: RequestPlan,
+    native: Option<(&'a str, &'a str)>,
+}
+
+fn configured_catalog(providers: &[Configured<'_>]) -> Result<Vec<DeclaredProvider>, &'static str> {
+    providers
+        .iter()
+        .map(|config| DeclaredProvider::from_id(config.plan.caps.provider))
+        .collect::<Option<Vec<_>>>()
+        .ok_or("invalid-catalog")
+}
+
+fn resolved_run(
+    providers: &[Configured<'_>],
+    resolution: &ProviderResolution,
+    bytes: &[u8],
+) -> Result<String, &'static str> {
+    let candidate = match resolution.kind() {
+        ResolutionKind::Unique(candidate) => candidate,
+        ResolutionKind::NoMatch => return Err("no-provider-match"),
+        ResolutionKind::Ambiguous => return Err("ambiguous-provider"),
+    };
+    let chosen = providers
+        .iter()
+        .find(|config| config.plan.caps.provider == candidate.provider.id())
+        .ok_or("invalid-catalog")?;
+    let native = chosen.native.ok_or("native-disabled")?;
+    let result = chosen.plan.respond(Some(native), bytes)?;
+    Ok(format!(
+        "simumonde-provider-resolution-run-v1\t{}\t{}\t{}\tunique-declared-match\n{result}",
+        candidate.provider.id(),
+        candidate.operation,
+        result.len(),
+    ))
+}
+
+fn stdio_resolve_run(args: &[String]) -> Result<(), &'static str> {
+    if !matches!(args.len(), 3 | 6) {
+        return Err("bad-invocation");
+    }
+    let providers = args
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|[id, binary, root]| {
+            Ok(Configured {
+                plan: RequestPlan::new(id)?,
+                native: Some((binary.as_str(), root.as_str())),
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    let resolution = resolve_declarations(&configured_catalog(&providers)?, &bytes)?;
+    print!("{}", resolved_run(&providers, &resolution, &bytes)?);
+    Ok(())
+}
+
 fn stdio_request(args: &[String]) -> Result<(), &'static str> {
     let (provider_id, native) = match args {
         [operation, provider] if operation == "check" => (provider, None),
@@ -1252,6 +1324,8 @@ fn main() -> Result<(), String> {
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
             || mode == "resolve-stdin"
+            || mode == "resolve-configured-stdin"
+            || mode == "resolve-run-stdin"
             || mode == "serve-local"
             || mode == "serve-local-both"
     }) {
@@ -1262,6 +1336,8 @@ fn main() -> Result<(), String> {
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
             match command.as_deref().and_then(std::ffi::OsStr::to_str) {
                 Some("resolve-stdin") => stdio_resolve(&args),
+                Some("resolve-configured-stdin") => stdio_resolve_configured(&args),
+                Some("resolve-run-stdin") => stdio_resolve_run(&args),
                 Some("serve-local") => local_http::run(&args, false),
                 Some("serve-local-both") => local_http::run(&args, true),
                 _ => stdio_request(&args),

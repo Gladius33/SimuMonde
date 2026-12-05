@@ -8,8 +8,12 @@ const BASIC: &[u8] =
 const CONDITIONED: &[u8] = b"simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\ncondition\tchronic-anemia\t0.2\ncontrol\texercise\nevent\t0\t0.2\nsample\t2000\n";
 
 fn request(args: &[&str], payload: &[u8]) -> Output {
+    invoke("request-stdin", args, payload)
+}
+
+fn invoke(command: &str, args: &[&str], payload: &[u8]) -> Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
-        .arg("request-stdin")
+        .arg(command)
         .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -248,5 +252,65 @@ fn resolver_never_breaks_a_tie_or_claims_to_have_loaded_an_engine() {
     assert_eq!(
         resolved.stdout,
         b"simumonde-provider-resolution-v1\tambiguous\t2\tdeclared-only\tnot-executed\ncandidate\tpulse-4.4.0\tbasic\ncandidate\tbiogears-8.2.0\tbasic\n"
+    );
+}
+
+#[test]
+fn configured_process_preflight_only_considers_explicit_provider_ids() {
+    let run = |ids: &[&str], payload: &[u8]| invoke("resolve-configured-stdin", ids, payload);
+    let pulse = "pulse-4.4.0";
+    let bio = "biogears-8.2.0";
+    let only = run(&[pulse], BASIC);
+    assert!(only.status.success() && only.stderr.is_empty());
+    assert_eq!(only.stdout,
+        b"simumonde-provider-resolution-v1\tunique\t1\tdeclared-only\tnot-executed\ncandidate\tpulse-4.4.0\tbasic\n");
+    let both = run(&[pulse, bio], BASIC);
+    assert!(both.status.success() && both.stderr.is_empty());
+    assert_eq!(both.stdout, run(&[bio, pulse], BASIC).stdout);
+    assert!(
+        both.stdout
+            .starts_with(b"simumonde-provider-resolution-v1\tambiguous\t2\t")
+    );
+    let unavailable = run(&[bio], CONDITIONED);
+    assert!(unavailable.status.success() && unavailable.stderr.is_empty());
+    assert_eq!(
+        unavailable.stdout,
+        b"simumonde-provider-resolution-v1\tno-match\t0\tdeclared-only\tnot-executed\n"
+    );
+    error(run(&[], b""), "bad-invocation");
+    error(run(&[pulse, bio, pulse], b""), "bad-invocation");
+    error(run(&[pulse, pulse], BASIC), "invalid-catalog");
+    error(run(&["not-a-provider"], b""), "unsupported-provider");
+    error(run(&[pulse], b"unrecognized\n"), "invalid-document");
+}
+
+#[test]
+fn process_run_refuses_ambiguity_and_never_switches_after_a_native_error() {
+    let run = |entries: &[&str], payload: &[u8]| invoke("resolve-run-stdin", entries, payload);
+    let pulse = "pulse-4.4.0";
+    let bio = "biogears-8.2.0";
+    let paths = [
+        pulse,
+        "must-not-execute-a",
+        ".",
+        bio,
+        "must-not-execute-b",
+        ".",
+    ];
+    error(run(&paths, BASIC), "ambiguous-provider");
+    error(
+        run(&[bio, "must-not-execute-b", "."], CONDITIONED),
+        "no-provider-match",
+    );
+    error(run(&paths, CONDITIONED), "native-failure");
+    error(run(&paths, b"not-a-scenario\n"), "invalid-document");
+    error(
+        run(&[pulse, ".", ".", pulse, ".", "."], BASIC),
+        "invalid-catalog",
+    );
+    error(run(&[pulse, "."], b""), "bad-invocation");
+    error(
+        run(&[pulse, ".", ".", bio, ".", ".", "."], b""),
+        "bad-invocation",
     );
 }

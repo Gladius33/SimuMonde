@@ -84,4 +84,22 @@ def ambient(lines, request):
             "thermal result does not match the requested ambient window")
 
 
-VALIDATORS = {AMBIENT: ambient}
+SHUNT = b"simumonde-api-shunt-course-v1"
+SHUNT_UNITS = (b"oxygen-saturation:fraction", b"arterial-oxygen-partial-pressure:mmHg",
+               b"venous-oxygen-partial-pressure:mmHg", b"arterial-carbon-dioxide-partial-pressure:mmHg",
+               b"cardiac-output:L/min")
+
+
+def shunt(lines, request):
+    p, grid, _ = paired_trace(lines, request, b"shunt-event", SHUNT_UNITS,
+                              b"onset-ms", (b"withdrawal-ms", b"model-coefficient"))
+    h = lines[0].split(b"\t")
+    onset, finish = (time_value(p[k]) for k in (b"onset-ms", b"withdrawal-ms"))
+    require(len(h) == 9 and time_value(h[3]) == onset and time_value(h[4]) == finish
+            and onset < finish and finish in grid[1:-1]
+            and numeric(h[5]) == numeric(p[b"model-coefficient"])
+            and h[6:] == [b"20", b"model-coefficient-not-shunt-fraction", b"clinical-use-unsupported"],
+            "gas-exchange result does not match the requested model window")
+
+
+VALIDATORS = {AMBIENT: ambient, SHUNT: shunt}

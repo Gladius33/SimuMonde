@@ -128,13 +128,21 @@ def factorial_request(raw):
     require(isinstance(raw,bytes) and raw.startswith(FACTORIAL_SCHEMA+b"\n"),
             "invalid fictional factorial declaration")
     initial,commands,grid=timeline_request(TIMELINE_SCHEMA+raw[len(FACTORIAL_SCHEMA):])
-    require(len(commands)==2 and commands[0][1]==b"exercise-level"
-            and commands[0][2]>0 and commands[1][1:]==(b"fixed-virtual-support",None),
+    require(2<=len(commands)<=3,"unsupported fictional factorial controls")
+    positive=[(at,value) for at,kind,value in commands if kind==b"exercise-level" and value>0]
+    fixed=[at for at,kind,_ in commands if kind==b"fixed-virtual-support"]
+    zeros=[at for at,kind,value in commands if kind==b"exercise-level" and value==0]
+    require(len(positive)==len(fixed)==1 and len(zeros)==len(commands)-2,
             "unsupported fictional factorial controls")
-    exercise, support=commands[0][0],commands[1][0]
-    require(any(exercise<t<support for t in grid) and sum(t>support for t in grid)>=2,
-            "missing separate or joint observation window")
-    return initial,exercise,commands[0][2],support,grid
+    exercise,level=positive[0]
+    support=fixed[0]
+    earliest,latest=sorted((exercise,support))
+    withdrawal=zeros[0] if zeros else None
+    require(any(earliest<t<latest for t in grid)
+            and (withdrawal is None or any(latest<t<withdrawal for t in grid))
+            and sum(t>(latest if withdrawal is None else withdrawal) for t in grid)>=2,
+            "missing separate, joint or withdrawal observation window")
+    return initial,exercise,level,support,grid,withdrawal
 
 
 def study_result_schema(raw):

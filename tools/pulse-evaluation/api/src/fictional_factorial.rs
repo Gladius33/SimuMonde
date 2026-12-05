@@ -9,6 +9,9 @@ pub const ARMS: [&str; 4] = ["reference", "exercise-only", "virtual-support-only
 
 pub struct Plan {
     inner: fictional_timeline::Plan,
+    exercise: (u32, f64),
+    support_ms: u32,
+    withdrawal_ms: Option<u32>,
 }
 
 impl Plan {
@@ -25,20 +28,43 @@ impl Plan {
         let inner = fictional_timeline::Plan::parse(
             format!("{}\n{rest}", fictional_timeline::SCHEMA).as_bytes(),
         )?;
-        let [first, second] = inner.commands.as_slice() else {
-            return Err(BadValue);
-        };
-        if !matches!(first.control, Control::Exercise(level) if level > 0.0)
-            || second.control != Control::FixedVirtualSupport
-            || !inner
-                .grid
-                .iter()
-                .any(|t| first.at_ms < *t && *t < second.at_ms)
-            || inner.grid.iter().filter(|t| **t > second.at_ms).count() < 2
+        let mut exercise = None;
+        let mut support_ms = None;
+        let mut withdrawal_ms = None;
+        for change in &inner.commands {
+            match change.control {
+                Control::Exercise(level) if level > 0.0 && exercise.is_none() => {
+                    exercise = Some((change.at_ms, level));
+                }
+                Control::FixedVirtualSupport if support_ms.is_none() => {
+                    support_ms = Some(change.at_ms);
+                }
+                Control::Exercise(0.0)
+                    if exercise.is_some() && support_ms.is_some() && withdrawal_ms.is_none() =>
+                {
+                    withdrawal_ms = Some(change.at_ms);
+                }
+                _ => return Err(BadValue),
+            }
+        }
+        let exercise = exercise.ok_or(BadValue)?;
+        let support_ms = support_ms.ok_or(BadValue)?;
+        let early = exercise.0.min(support_ms);
+        let late = exercise.0.max(support_ms);
+        let between = |start, end| inner.grid.iter().any(|t| start < *t && *t < end);
+        let final_control = withdrawal_ms.unwrap_or(late);
+        if !between(early, late)
+            || withdrawal_ms.is_some_and(|stop| !between(late, stop))
+            || inner.grid.iter().filter(|t| **t > final_control).count() < 2
         {
             return Err(BadValue);
         }
-        Ok(Self { inner })
+        Ok(Self {
+            inner,
+            exercise,
+            support_ms,
+            withdrawal_ms,
+        })
     }
 
     pub fn condition(&self) -> f64 {
@@ -46,12 +72,15 @@ impl Plan {
     }
 
     pub fn exercise(&self) -> (u32, f64) {
-        let start = self.inner.commands[0];
-        (start.at_ms, start.control.value().unwrap_or_default())
+        self.exercise
     }
 
     pub fn support_ms(&self) -> u32 {
-        self.inner.commands[1].at_ms
+        self.support_ms
+    }
+
+    pub fn withdrawal_ms(&self) -> Option<u32> {
+        self.withdrawal_ms
     }
 
     pub fn grid(&self) -> &[u32] {
@@ -63,11 +92,13 @@ impl Plan {
         let native_kind = match index {
             0 => 0,
             1 => {
-                plan.commands.truncate(1);
+                plan.commands
+                    .retain(|c| matches!(c.control, Control::Exercise(_)));
                 1
             }
             2 => {
-                plan.commands.remove(0);
+                plan.commands
+                    .retain(|c| c.control == Control::FixedVirtualSupport);
                 1
             }
             3 => 1,
@@ -119,6 +150,37 @@ mod tests {
             assert!(Plan::parse(malformed.as_bytes()).is_err());
         }
     }
+
+    #[test]
+    fn native_factorial_preserves_reverse_order_and_explicit_exercise_withdrawal() {
+        let doc = DOC.replace(
+            "command\t1000\texercise-level\t0.23\ncommand\t4000\tfixed-virtual-support\t-\n",
+            "command\t1000\tfixed-virtual-support\t-\ncommand\t4000\texercise-level\t0.23\ncommand\t6000\texercise-level\t0\n",
+        ).replace("sample-ms\t6000\n", "sample-ms\t6000\nsample-ms\t7000\nsample-ms\t8000\n");
+        let p = Plan::parse(doc.as_bytes()).unwrap();
+        assert_eq!(p.exercise(), (4000, 0.23));
+        assert_eq!(p.support_ms(), 1000);
+        assert_eq!(p.withdrawal_ms(), Some(6000));
+        assert_eq!(
+            p.arm(1).unwrap().1.commands().last().unwrap().control,
+            Control::Exercise(0.0)
+        );
+        assert_eq!(p.arm(2).unwrap().1.commands().len(), 1);
+        assert_eq!(
+            p.arm(3).unwrap().1.commands()[0].control,
+            Control::FixedVirtualSupport
+        );
+        for bad in [
+            doc.replace("sample-ms\t5000\n", ""),
+            doc.replace("sample-ms\t7000\n", ""),
+            doc.replace(
+                "command\t6000\texercise-level\t0",
+                "command\t6000\texercise-level\t0.1",
+            ),
+        ] {
+            assert!(Plan::parse(bad.as_bytes()).is_err());
+        }
+    }
 }
 
 use crate::{
@@ -167,6 +229,7 @@ fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, Simul
     }) || !matched(&arms[0], &arms[1], exercise_at)
         || !matched(&arms[0], &arms[2], support_at)
         || !matched(&arms[1], &arms[3], support_at)
+        || !matched(&arms[2], &arms[3], exercise_at)
     {
         return Err(Invalid);
     }
@@ -270,6 +333,41 @@ mod contrast_tests {
         assert_eq!(last.support_without_exercise, 3.0);
         assert_eq!(last.support_with_exercise, 2.0);
         assert_eq!(last.difference_of_differences, -1.0);
+        arm[3][2].native.signals[4] += 1.0;
+        assert!(reduce(&plan, &arm).is_err());
+    }
+
+    #[test]
+    fn native_factorial_checks_shared_support_prefix_before_later_exercise() {
+        let doc = tests::DOC.replace(
+            "command\t1000\texercise-level\t0.23\ncommand\t4000\tfixed-virtual-support\t-\n",
+            "command\t1000\tfixed-virtual-support\t-\ncommand\t4000\texercise-level\t0.23\n",
+        );
+        let plan = Plan::parse(doc.as_bytes()).unwrap();
+        let mut arm: [Vec<TraceRow>; 4] = std::array::from_fn(|mode| {
+            plan.grid()
+                .iter()
+                .map(|&at_ms| {
+                    let signal = 10.
+                        + if mode >= 2 && at_ms > 1000 { 2.0 } else { 0.0 }
+                        + if mode % 2 == 1 && at_ms > 4000 {
+                            1.0
+                        } else {
+                            0.0
+                        };
+                    TraceRow {
+                        native: Row {
+                            at_ms,
+                            native_clock_s: f64::from(at_ms) / 1000.0,
+                            signals: [signal; 10],
+                        },
+                        commanded_exercise: 0.,
+                    }
+                })
+                .collect()
+        });
+        assert!(reduce(&plan, &arm).is_ok());
+        // A combined-arm change at 2000 ms cannot come from exercise at 4000 ms.
         arm[3][2].native.signals[4] += 1.0;
         assert!(reduce(&plan, &arm).is_err());
     }

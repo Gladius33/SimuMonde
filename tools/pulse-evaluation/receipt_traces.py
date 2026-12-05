@@ -313,8 +313,12 @@ FACTORIAL_FIELDS = (
 
 
 def fictional_factorial(lines,request):
-    initial,exercise,level,support,grid=factorial_request(request)
-    require(len(lines)==6+len(grid)*len(FACTORIAL_FIELDS),"wrong number of factorial observations")
+    initial,exercise,level,support,grid,withdrawal=factorial_request(request)
+    extra=int(withdrawal is not None)
+    require(len(lines)==6+extra+len(grid)*len(FACTORIAL_FIELDS),"wrong number of factorial observations")
+    if withdrawal is not None:
+        require(lines[2]==f"exercise-withdrawal\t{withdrawal}\tsupport-command-not-withdrawn".encode(),
+                "unexpected exercise withdrawal or unsupported virtual support change")
     header=lines[0].split(b"\t")
     controls=lines[1].split(b"\t")
     require(header==[FACTORIAL_RESULT,b"pulse-4.4.0",b"5e29e5b",b"20",
@@ -323,12 +327,12 @@ def fictional_factorial(lines,request):
             and exact_float(numeric(controls[1]))==exact_float(initial)
             and controls[2]==str(exercise).encode() and controls[4]==str(support).encode()
             and exact_float(numeric(controls[3]))==exact_float(level)
-            and lines[2]==b"arms\treference\texercise-only\tvirtual-support-only\tboth"
-            and lines[3]==b"attribution\tmatched-model-contrast-not-clinical-effect"
-            and lines[4]==FACTORIAL_COLUMNS
+            and lines[2+extra]==b"arms\treference\texercise-only\tvirtual-support-only\tboth"
+            and lines[3+extra]==b"attribution\tmatched-model-contrast-not-clinical-effect"
+            and lines[4+extra]==FACTORIAL_COLUMNS
             and lines[-1]==f"complete\t{len(grid)}\tno-patient-treatment-or-outcomes-inferred".encode(),
             "factorial receipt identity, units or scientific scope do not match")
-    for line,(t,(name,unit)) in zip(lines[5:-1],((t,ch) for t in grid for ch in FACTORIAL_FIELDS),strict=True):
+    for line,(t,(name,unit)) in zip(lines[5+extra:-1],((t,ch) for t in grid for ch in FACTORIAL_FIELDS),strict=True):
         row=line.split(b"\t")
         require(len(row)==13 and row[:4]==[b"observed",str(t).encode(),name,unit],
                 "unknown factorial observation time, identity or unit")
@@ -340,7 +344,7 @@ def fictional_factorial(lines,request):
         expected=(b-a,d-c,c-a,d-b,(d-b)-(c-a))
         require(all(exact_float(v)==exact_float(x) for v,x in zip(values[4:],expected,strict=True)),
                 "factorial contrast does not reproduce the four model observations")
-        require((t>exercise or exact_float(a)==exact_float(b))
+        require((t>exercise or (exact_float(a)==exact_float(b) and exact_float(c)==exact_float(d)))
                 and (t>support or (exact_float(a)==exact_float(c) and exact_float(b)==exact_float(d))),
                 "factorial arm changed before its first accepted control")
 

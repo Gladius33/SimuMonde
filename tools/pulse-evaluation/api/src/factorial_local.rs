@@ -19,10 +19,18 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
         }
-        return Ok(format!(
+        let mut body = format!(
             "simumonde-factorial-preflight-v1\tpulse-4.4.0\tfictional-model-only\tnot-executed\nexercise\t{exercise_at}\t{level}\nfixed-virtual-support\t{support_at}\nsamples\t{}\n",
             plan.grid().len()
-        ));
+        );
+        if let Some(stop) = plan.withdrawal_ms() {
+            writeln!(
+                body,
+                "exercise-withdrawal\t{stop}\tsupport-command-not-withdrawn"
+            )
+            .unwrap();
+        }
+        return Ok(body);
     }
     let [probe, data] = args else {
         return Err("expected-two-operator-paths");
@@ -46,6 +54,13 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         plan.condition()
     )
     .unwrap();
+    if let Some(stop) = plan.withdrawal_ms() {
+        writeln!(
+            &mut output,
+            "exercise-withdrawal\t{stop}\tsupport-command-not-withdrawn"
+        )
+        .unwrap();
+    }
     writeln!(&mut output, "arms\t{}", ARMS.join("\t")).unwrap();
     output.push_str("attribution\tmatched-model-contrast-not-clinical-effect\n");
     output.push_str("columns\tms\tsignal\tunit\treference\texercise-only\tvirtual-support-only\tboth\texercise-without-support\texercise-with-support\tsupport-without-exercise\tsupport-with-exercise\tdifference-of-differences\n");

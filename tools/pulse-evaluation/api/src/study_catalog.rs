@@ -99,6 +99,12 @@ pub fn study_catalog() -> String {
         crate::fibrosis_support::SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "study\t{}\tfictional-native-restore-deviation-audit\t100\t60000\t16",
+        crate::fibrosis_support::RESTORE_SCHEMA
+    )
+    .unwrap();
     writeln!(body, "event\t{EVENT}\tmodel-normalized").unwrap();
     for state in [fluid_course::CONTROL, fluid_course::CONDITION] {
         writeln!(body, "initial-state\t{state}\tmodel-normalized").unwrap();

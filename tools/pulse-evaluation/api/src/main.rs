@@ -785,6 +785,7 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         ScenarioDocument::AsthmaGrid(_)
         | ScenarioDocument::ShuntCourse(_)
         | ScenarioDocument::FibrosisExercise(_)
+        | ScenarioDocument::FibrosisSupportRestore(_)
         | ScenarioDocument::AmbientCourse(_)
         | ScenarioDocument::CopdCourse(_)
         | ScenarioDocument::FluidCourse(_)
@@ -1044,6 +1045,20 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("required-native-driver\tinhaled-exposure\nrequires\tmatching-native-build-with-pinned-upstream-showcase\nselected\tplasma-concentration\tug/L\nselected\tmass-in-blood\tug\nselected\tmass-in-tissue\tug\nunavailable\tnot-zero\n");
             }
+            if let ScenarioDocument::FibrosisSupportRestore(plan) = &document {
+                let (coefficient, onset, cut) = plan.parameters();
+                writeln!(
+                    receipt,
+                    "initial-fibrosis\t{coefficient}\tmodel-coefficient-not-clinical-stage"
+                )
+                .unwrap();
+                writeln!(
+                    receipt,
+                    "checkpoint-audit\t{onset}\t{cut}\tnative-memory-only\tno-state-export"
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tfibrosis-support-restore\ncomparison\tcontinuous-versus-restored\tno-tolerance-or-equivalence-assumed\n");
+            }
             if let ScenarioDocument::FibrosisSupport(plan) = &document {
                 use simumonde_pulse_api_probe::fibrosis_support::{BOUNDARY, PRESETS, SIGNALS};
                 let (coefficient, onset) = plan.parameters();
@@ -1202,6 +1217,9 @@ impl RequestPlan {
             }
             ScenarioDocument::InhaledExposure(plan) => {
                 inhaled_exposure_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::FibrosisSupportRestore(plan) => {
+                fibrosis_support_restore_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::FibrosisSupport(plan) => {
                 fibrosis_support_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1606,6 +1624,58 @@ fn inhaled_exposure_body(
                 } else {
                     body.push_str("\t-");
                 }
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn fibrosis_support_restore_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::fibrosis_support::RestorePlan,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::fibrosis_support::SIGNALS;
+    let audit = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.audit_fibrosis_support_restore(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (coefficient, onset, cut) = plan.parameters();
+    let mut body = format!(
+        "simumonde-api-fibrosis-support-restore-v1\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{cut}\t{}\tclinical-use-unsupported\n",
+        audit.revision, audit.step_ms,
+    );
+    writeln!(
+        body,
+        "checkpoint\t{cut}\t{}\tnative-memory-only",
+        audit.checkpoint_bytes
+    )
+    .unwrap();
+    body.push_str("comparison\tcontinuous-versus-restored\tno-tolerance-or-equivalence-assumed\n");
+    for ((signal, unit), difference) in std::iter::once(("native-clock", "s"))
+        .chain(SIGNALS)
+        .zip(std::iter::once(audit.clock).chain(audit.signals))
+    {
+        let first = difference
+            .first_different_ms
+            .map_or_else(|| "-".into(), |at| at.to_string());
+        writeln!(
+            body,
+            "difference\t{signal}\t{unit}\t{}\t{first}",
+            difference.max_absolute
+        )
+        .unwrap();
+    }
+    for (continuous, restored) in audit.pairs {
+        for (arm, row) in [("continuous", continuous), ("restored", restored)] {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.signals {
+                write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
         }

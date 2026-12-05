@@ -1362,3 +1362,13 @@ drug effect. Both actions are fictional engineering presets; the request
 cannot select a compound, dose or device setting. An installed probe without
 the pinned upstream fixture is refused before simulation. Compare reported
 trajectories and action receipts, not patient benefit or treatment efficacy.
+
+The separate neutral route `fibrosis-support-restore-audit-v1` runs the fixed
+fictional oxygen action and audits one later, explicitly sampled in-memory
+Pulse serialization and restore. It compares recorded observations with the
+uninterrupted original at identical requested offsets. It emits each channel's
+maximum absolute difference in that channel's unit and first bit-different
+sample, including the simulation clock. A dash means no difference was observed
+in the checked samples only. This is not a portable saved state, a tolerance
+decision, or a claim of exact replay or clinical suitability. The audit never
+accepts or returns checkpoint bytes.

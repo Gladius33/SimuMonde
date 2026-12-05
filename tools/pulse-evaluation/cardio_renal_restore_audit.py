@@ -113,6 +113,11 @@ def measure(baseline, audit, case, cut):
 
     need(bits(reference) == bits(uninterrupted),
          "capturing a checkpoint changed the reference run")
+    return measure_suffix(reference, restored, case, cut, size)
+
+
+def measure_suffix(reference, restored, case, cut, size):
+    need(tuple(restored) == tuple(t for t in case.grid if t >= cut), "wrong restored suffix")
     different = [0] * len(FIELDS)
     maximum = [0.] * len(FIELDS)
     first = [None] * len(FIELDS)
@@ -136,6 +141,41 @@ def measure(baseline, audit, case, cut):
                                     "first_mismatch_ms": t}
                                     for n, d, t in zip(different, maximum, first, strict=True)), strict=True)),
     }
+
+
+def measure_fresh(baseline, raw, case, cut, snapshot_bytes):
+    """Check a different process against the independently measured native epoch."""
+    ref, _, _ = read(baseline, case)
+    case.phase(cut)
+    need(isinstance(snapshot_bytes, int) and 0 < snapshot_bytes <= 8 * 1024 * 1024
+         and 0 < len(raw) <= LIMIT and raw.endswith(b"\n"), "invalid fresh transcript")
+    lines = iter(raw[:-1].decode("ascii").split("\n"))
+    head = next(lines).split("\t")
+    expect = baseline.split(b"\n", 1)[0].decode("ascii").split("\t")
+    numeric = (4, 5, 6, 9)
+    need(len(head) == 15
+         and head[0] == "simumonde-native-cardio-renal-fresh-resume-v1"
+         and all(same(number(head[i]), number(expect[i])) if i in numeric
+                 else head[i] == expect[i] for i in range(1, 13))
+         and head[13:] == [str(cut), str(snapshot_bytes)], "fresh identity or handoff differs")
+    restored = {}
+    epoch = ref[0][0]
+    for time in (t for t in case.grid if t >= cut):
+        row = next(lines, "").split("\t")
+        need(len(row) == 12 and row[:2] == ["restored", str(time)], "invalid fresh sample order")
+        clock, *values = map(number, row[2:])
+        need(abs(clock-epoch-time/1000.) <= 1e-8
+             and all(v >= 0 and math.copysign(1, v) > 0 for v in values[:7])
+             and values[0] <= 1 and values[1] > 0 and values[5] > 0, "invalid fresh clock or signal")
+        restored[time] = (clock, tuple(values))
+        if time in (case.onset, case.withdrawal):
+            event = next(lines, "").split("\t")
+            need(len(event) == 4 and event[:2] == ["exercise", str(time)]
+                 and same(number(event[2]), case.effort if time == case.onset else 0.)
+                 and event[3] == "accepted-by-model", "lost or repeated future command")
+    need(next(lines, "") == f"complete\t{case.grid[-1]}\t{BOUNDARY}"
+         and next(lines, None) is None, "fresh transcript has wrong completion")
+    return measure_suffix(ref, restored, case, cut, snapshot_bytes)
 
 
 def contrast_builds(pristine, candidate):

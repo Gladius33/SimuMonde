@@ -120,3 +120,157 @@ mod tests {
         }
     }
 }
+
+use crate::{
+    Pulse440, SimulationError,
+    fictional_timeline::{DRIVER, TraceRow, matched},
+};
+
+pub const CHANNELS: [(usize, &str, &str); 7] = [
+    (0, "oxygen-saturation", "fraction"),
+    (1, "arterial-oxygen-partial-pressure", "mmHg"),
+    (3, "arterial-carbon-dioxide-partial-pressure", "mmHg"),
+    (4, "cardiac-output", "L/min"),
+    (5, "pulmonary-ventilation", "L/min"),
+    (6, "realized-work-rate", "fraction-of-model-max"),
+    (7, "metabolic-power", "W"),
+];
+
+#[derive(Debug)]
+pub struct Contrast {
+    pub at_ms: u32,
+    pub signal_index: usize,
+    pub values: [f64; 4],
+    pub exercise_without_support: f64,
+    pub exercise_with_support: f64,
+    pub support_without_exercise: f64,
+    pub support_with_exercise: f64,
+    pub difference_of_differences: f64,
+}
+
+pub struct Comparison {
+    pub revision: String,
+    pub step_ms: u32,
+    pub contrasts: Vec<Contrast>,
+}
+
+fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let (exercise_at, _) = plan.exercise();
+    let support_at = plan.support_ms();
+    if arms.iter().any(|arm| {
+        arm.len() != plan.grid().len()
+            || arm
+                .iter()
+                .zip(plan.grid())
+                .any(|(row, at)| row.native.at_ms != *at)
+    }) || !matched(&arms[0], &arms[1], exercise_at)
+        || !matched(&arms[0], &arms[2], support_at)
+        || !matched(&arms[1], &arms[3], support_at)
+    {
+        return Err(Invalid);
+    }
+    let mut contrasts = Vec::new();
+    for (sample, &at_ms) in plan.grid().iter().enumerate() {
+        for (signal_index, &(signal, _, _)) in CHANNELS.iter().enumerate() {
+            let values = std::array::from_fn(|arm| arms[arm][sample].native.signals[signal]);
+            let [a, b, c, d] = values;
+            let exercise_without_support = b - a;
+            let exercise_with_support = d - c;
+            let support_without_exercise = c - a;
+            let support_with_exercise = d - b;
+            let difference_of_differences = support_with_exercise - support_without_exercise;
+            if ![
+                exercise_without_support,
+                exercise_with_support,
+                support_without_exercise,
+                support_with_exercise,
+                difference_of_differences,
+            ]
+            .into_iter()
+            .all(f64::is_finite)
+            {
+                return Err(Invalid);
+            }
+            contrasts.push(Contrast {
+                at_ms,
+                signal_index,
+                values,
+                exercise_without_support,
+                exercise_with_support,
+                support_without_exercise,
+                support_with_exercise,
+                difference_of_differences,
+            });
+        }
+    }
+    Ok(contrasts)
+}
+
+impl Pulse440 {
+    pub fn run_fictional_factorial(&self, plan: &Plan) -> Result<Comparison, SimulationError> {
+        use SimulationError::{InvalidProviderOutput as Invalid, UnsupportedAction};
+        let native = self.inspect_study_drivers()?;
+        if !native.advertises(DRIVER) {
+            return Err(UnsupportedAction);
+        }
+        let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+        let mut step_ms = None;
+        for (index, arm) in arms.iter_mut().enumerate() {
+            let (kind, input) = plan.arm(index).ok_or(Invalid)?;
+            let (step, trace) =
+                self.run_timeline_arm(&native.identity, &input, usize::from(kind))?;
+            if step != *step_ms.get_or_insert(step) {
+                return Err(Invalid);
+            }
+            *arm = trace;
+        }
+        Ok(Comparison {
+            revision: native.identity.revision,
+            step_ms: step_ms.ok_or(Invalid)?,
+            contrasts: reduce(plan, &arms)?,
+        })
+    }
+}
+
+#[cfg(test)]
+mod contrast_tests {
+    use super::*;
+    use crate::asthma_grid::Row;
+
+    #[test]
+    fn native_factorial_preserves_matched_prefix_and_signed_interaction() {
+        let plan = Plan::parse(tests::DOC.as_bytes()).unwrap();
+        let mut arm: [Vec<TraceRow>; 4] = std::array::from_fn(|n| {
+            plan.grid()
+                .iter()
+                .map(|&at_ms| {
+                    let x = if at_ms <= 1000 {
+                        0.0
+                    } else if at_ms <= 4000 {
+                        if n % 2 == 1 { 2.0 } else { 0.0 }
+                    } else {
+                        [0.0, 2.0, 3.0, 4.0][n]
+                    };
+                    let native = Row {
+                        at_ms,
+                        native_clock_s: f64::from(at_ms) / 1000.0,
+                        signals: [10.0 + x; 10],
+                    };
+                    TraceRow {
+                        native,
+                        commanded_exercise: 0.0,
+                    }
+                })
+                .collect()
+        });
+        let result = reduce(&plan, &arm).unwrap();
+        let last = result.last().unwrap();
+        assert_eq!(last.values, [10.0, 12.0, 13.0, 14.0]);
+        assert_eq!(last.support_without_exercise, 3.0);
+        assert_eq!(last.support_with_exercise, 2.0);
+        assert_eq!(last.difference_of_differences, -1.0);
+        arm[3][2].native.signals[4] += 1.0;
+        assert!(reduce(&plan, &arm).is_err());
+    }
+}

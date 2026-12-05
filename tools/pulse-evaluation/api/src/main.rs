@@ -1208,7 +1208,10 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("clock\tmatched-elapsed-not-identical-initial-state\n");
                 receipt.push_str("renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function\n");
-                for (id, unit) in simumonde_pulse_api_probe::cardio_renal_pulmonary::SIGNALS {
+                if let Some(selected) = plan.projection() {
+                    writeln!(receipt, "projection\trequest-selected\t{}", selected.len()).unwrap();
+                }
+                for (_, id, unit) in plan.selected_signals() {
                     writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
                 }
             }

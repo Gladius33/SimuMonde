@@ -104,6 +104,18 @@ impl<'a> Experiment<'a> {
 /// Stable identifiers for the narrow supported routes, not a medical ontology.
 pub const MODELS: &[(&str, &str, &[&str])] = &[
     (
+        "cardio-renal-pulmonary-v1",
+        crate::cardio_renal_pulmonary::SCHEMA,
+        &[
+            "pulmonary-coefficient",
+            "left-renal-coefficient",
+            "right-renal-coefficient",
+            "onset-ms",
+            "withdrawal-ms",
+            "exercise-level",
+        ],
+    ),
+    (
         "shared-exercise-v1",
         crate::exercise_course::MODEL_SCHEMA,
         &["onset-ms", "withdrawal-ms", "exercise-level"],
@@ -317,7 +329,24 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if *schema == crate::exercise_course::MODEL_SCHEMA {
+        if *schema == crate::cardio_renal_pulmonary::SCHEMA {
+            writeln!(
+                out,
+                "initial-model\t{}\t{}\t{}",
+                self.parameters["pulmonary-coefficient"],
+                self.parameters["left-renal-coefficient"],
+                self.parameters["right-renal-coefficient"],
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "exercise-window\t{}\t{}\t{}",
+                self.parameters["onset-ms"],
+                self.parameters["withdrawal-ms"],
+                self.parameters["exercise-level"],
+            )
+            .unwrap();
+        } else if *schema == crate::exercise_course::MODEL_SCHEMA {
             writeln!(
                 out,
                 "exercise\t{}\t{}\t{}",
@@ -456,8 +485,13 @@ impl Experiment<'_> {
             };
             writeln!(out, "{action}\t{}\t{amount}", self.parameters["at-ms"]).unwrap();
         }
+        let marker = if *schema == crate::cardio_renal_pulmonary::SCHEMA {
+            "sample-ms"
+        } else {
+            "sample"
+        };
         for offset in &self.samples_ms {
-            writeln!(out, "sample\t{offset}").unwrap();
+            writeln!(out, "{marker}\t{offset}").unwrap();
         }
         Ok(out)
     }
@@ -467,6 +501,32 @@ impl Experiment<'_> {
 mod tests {
     use super::*;
     const BASE: &str = "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tnew-model-v1\nparameter\tshape\t0.2\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+
+    #[test]
+    fn neutral_multi_condition_routes_only_to_the_declared_engine() {
+        use crate::{BioGears820, Pulse440, request::ScenarioDocument};
+        let raw = concat!(
+            "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\n",
+            "model\tcardio-renal-pulmonary-v1\nparameter\tleft-renal-coefficient\t0.2\n",
+            "parameter\twithdrawal-ms\t4000\nparameter\tright-renal-coefficient\t0.3\n",
+            "parameter\tonset-ms\t1000\nparameter\tpulmonary-coefficient\t0.17\n",
+            "parameter\texercise-level\t0.13\nsample-ms\t0\nsample-ms\t1000\n",
+            "sample-ms\t2500\nsample-ms\t4000\nsample-ms\t4200\nsample-ms\t5500\n"
+        );
+        let lowered = crate::request::lower_experiment(raw.as_bytes()).unwrap();
+        let parsed = ScenarioDocument::parse(&lowered).unwrap();
+        assert_eq!(
+            parsed.preflight(Pulse440::declared_capabilities()).unwrap(),
+            "cardio-renal-pulmonary"
+        );
+        assert!(
+            parsed
+                .preflight(BioGears820::declared_capabilities())
+                .is_err()
+        );
+        let invalid = raw.replace("pulmonary-coefficient", "patient-stage");
+        assert!(crate::request::lower_experiment(invalid.as_bytes()).is_err());
+    }
 
     #[test]
     fn neutral_shared_exercise_uses_each_provider_without_assuming_equal_physical_work() {

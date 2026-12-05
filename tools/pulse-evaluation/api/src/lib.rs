@@ -197,6 +197,7 @@ pub struct ProviderCapabilities {
     pub conditioned_control_audit: bool,
     pub warm_plan: bool,
     pub conditioned_warm_session: bool,
+    pub respiratory_baseline: bool,
 }
 
 /// A local report from the configured native adapter. This is not a
@@ -507,6 +508,7 @@ static PULSE_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     conditioned_control_audit: true,
     warm_plan: true,
     conditioned_warm_session: true,
+    respiratory_baseline: true,
 };
 const RUN_TIMEOUT: Duration = Duration::from_secs(120);
 const OUTPUT_CAP: u64 = 512;
@@ -897,6 +899,7 @@ static BIOGEARS_CAPABILITIES: ProviderCapabilities = ProviderCapabilities {
     conditioned_control_audit: false,
     warm_plan: false,
     conditioned_warm_session: false,
+    respiratory_baseline: false,
 };
 
 pub struct BioGears820 {
@@ -1591,6 +1594,7 @@ mod tests {
             conditioned_control_audit: false,
             warm_plan: false,
             conditioned_warm_session: false,
+            respiratory_baseline: false,
         };
         let request = SimulationRequest {
             profile: SyntheticProfile {

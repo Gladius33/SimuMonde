@@ -1352,3 +1352,13 @@ No fibrosis progression, treatment effect, or clinical prediction is
 calculated. Native gas pressures, saturation, cardiac flow and pulmonary
 ventilation are distinct channels. The adapter refuses missing native
 support or a different provider before simulation.
+
+The separate neutral route `fibrosis-support-study-v1` uses one fictional
+initial fibrosis coefficient and an input-defined sampled support boundary.
+It restarts the same initial model independently for no support and two fixed
+Pulse actions: the default virtual oxygen action and the pinned inhaled
+teaching clip. The latter includes a breathing maneuver and is not an isolated
+drug effect. Both actions are fictional engineering presets; the request
+cannot select a compound, dose or device setting. An installed probe without
+the pinned upstream fixture is refused before simulation. Compare reported
+trajectories and action receipts, not patient benefit or treatment efficacy.

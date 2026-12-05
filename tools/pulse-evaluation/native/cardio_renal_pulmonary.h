@@ -7,7 +7,7 @@ namespace simumonde_cardio_renal_pulmonary {
 constexpr std::string_view Boundary="sample-before-exercise-command";
 constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
 
-enum class Audit { Sparse, Cycle, PathDecomposition, Restore, Capture, Resume };
+enum class Audit { Sparse, Cycle, PathDecomposition, Restore, Capture, Resume, VirtualPreset };
 constexpr std::size_t MaxSnapshot=8U*1024U*1024U;
 struct Observation {
   double clock;
@@ -44,7 +44,8 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   const bool capture=mode==Audit::Capture, resume=mode==Audit::Resume;
   const bool checkpoint=restore || capture || resume;
   const bool dense=mode==Audit::Cycle || mode==Audit::PathDecomposition;
-  const int First=checkpoint ? 14 : 13;
+  const bool preset=mode==Audit::VirtualPreset;
+  const int First=preset ? 15 : checkpoint ? 14 : 13;
   if(argc<First+5 || argc>First+16) return 2;
   const std::string_view sex(argv[3]);
   if(sex!="female" && sex!="male") return 2;
@@ -67,6 +68,11 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   // A cut is an observation strictly between command boundaries, never at an action.
   if(checkpoint && (cut==0 || cut==onset || cut==stop || cut>=grid.back()
         || !std::binary_search(grid.begin(),grid.end(),cut))) return 2;
+  const auto preset_at=preset ? simumonde_asthma::offset(argv[13],120000) : 0U;
+  const std::string_view preset_arm(preset ? argv[14] : "none");
+  if(preset && (preset_at==0 || preset_at==onset || preset_at>=stop
+        || !std::binary_search(grid.begin(),grid.end(),preset_at)
+        || (preset_arm!="none" && preset_arm!="fixed"))) return 2;
   constexpr unsigned step=20;
   if(dense) {
     const auto horizon=grid.back();
@@ -121,13 +127,15 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
       << (mode==Audit::PathDecomposition ? "simumonde-native-renal-path-decomposition-v1"
            : dense ? "simumonde-native-cardio-renal-cycle-audit-v1"
            : restore ? "simumonde-native-cardio-renal-restore-audit-v1"
-           : resume ? "simumonde-native-cardio-renal-fresh-resume-v1" : Provider) << "\tpulse-4.4.0\t"
+           : resume ? "simumonde-native-cardio-renal-fresh-resume-v1"
+           : preset ? "simumonde-native-cardio-renal-preset-v1" : Provider) << "\tpulse-4.4.0\t"
       << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << pulmonary << '\t' << left << '\t' << right << '\t' << onset
       << '\t' << stop << '\t' << effort << '\t' << step << '\t' << grid.size()
       << '\t' << Boundary;
   if(restore || resume) out << '\t' << cut;
   if(resume) out << '\t' << snapshot_bytes;
+  if(preset) out << '\t' << preset_at << '\t' << preset_arm;
   out << '\n';
   unsigned now=resume ? cut : 0;
   bool prior_event=false;
@@ -182,6 +190,15 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
       const auto restored=observe(*copy.engine,t/1000.,epoch);
       if(!restored) return 7;
       emit(out,"restored",t,*restored);
+    }
+    if(preset && t==preset_at) {
+      if(preset_arm=="fixed") {
+        // Use the simulator's fixed virtual preset. No author device or flow settings.
+        SESupplementalOxygen virtual_preset;
+        virtual_preset.SetDevice(eSupplementalOxygen_Device::NasalCannula);
+        if(!engine->ProcessAction(virtual_preset)) return 8;
+      }
+      out << "virtual-preset\t" << t << '\t' << preset_arm << "\tfictional-model-only\n";
     }
     if(t==onset || t==stop) {
       SEExercise command;

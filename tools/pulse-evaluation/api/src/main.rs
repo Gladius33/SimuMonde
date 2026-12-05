@@ -895,6 +895,15 @@ impl RequestPlan {
                 writeln!(receipt, "exercise-window\t{start}\t{stop}\t{level}\tmodel-normalized\tboundary-observed-before-control").unwrap();
                 receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\tmean-arterial-pressure\tmmHg\n");
             }
+            if let ScenarioDocument::CopdCourse(plan) = &document {
+                writeln!(
+                    receipt,
+                    "event-boundary\t{}\tsample-before-exacerbation",
+                    plan.onset_ms()
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tcopd-course\nreference\tinitial-condition-no-exacerbation\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\nselected\texpiratory-resistance\tcmH2O.s/L\n");
+            }
             if let ScenarioDocument::FluidCourse(plan) = &document {
                 writeln!(
                     receipt,
@@ -966,6 +975,9 @@ impl RequestPlan {
             }
             ScenarioDocument::DigestiveIntake(plan) => {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::CopdCourse(plan) => {
+                copd_course_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::ExerciseCourse(request) => {
                 exercise_course_body(binary, root, &request, true, false)
@@ -1227,6 +1239,57 @@ fn digestive_intake_body(
     );
     write_intake_rows(&mut body, "reference", trace.reference);
     write_intake_rows(&mut body, arm, trace.intake);
+    Ok(body)
+}
+
+fn copd_course_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::copd_course::Course,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::copd_course::BOUNDARY;
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_copd_course(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-copd-course-v1\tpulse-4.4.0\t{}\t{}\t{}\t{BOUNDARY}\tclinical-use-unsupported\n",
+        trace.revision,
+        plan.onset_ms(),
+        trace.step_ms
+    );
+    let (a, b) = plan.shapes();
+    writeln!(
+        body,
+        "initial-shape\t{}\t{}\t{}\tmodel-normalized",
+        a[0], a[1], a[2]
+    )
+    .unwrap();
+    writeln!(
+        body,
+        "exacerbated-shape\t{}\t{}\t{}\tmodel-normalized",
+        b[0], b[1], b[2]
+    )
+    .unwrap();
+    body.push_str("columns\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\texpiratory-resistance:cmH2O.s/L\n");
+    for (arm, rows) in [
+        ("reference", trace.reference),
+        ("exacerbation", trace.exacerbation),
+    ] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+            for v in row.values {
+                write!(body, "\t{v}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
     Ok(body)
 }
 

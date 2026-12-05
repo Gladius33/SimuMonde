@@ -515,3 +515,18 @@ fn neutral_experiment_dispatches_an_explicit_model_without_implicit_fallback() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn fictional_copd_preflight_preserves_boundary_units_and_refuses_unmatched_provider() {
+    let neutral = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tcopd-exacerbation-v1\nparameter\tinitial-bronchitis\t0.1\nparameter\tinitial-left\t0.08\nparameter\tinitial-right\t0.06\nparameter\tat-ms\t1000\nparameter\tevent-bronchitis\t0.35\nparameter\tevent-left\t0.22\nparameter\tevent-right\t0.18\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+    let ok = request(&["check", "pulse-4.4.0"], neutral);
+    assert!(ok.status.success());
+    assert_eq!(ok.stdout, b"simumonde-request-check-v1\tpulse-4.4.0\tcopd-course\tcontract-only\tnot-executed\nevent-boundary\t1000\tsample-before-exacerbation\nrequired-native-driver\tcopd-course\nreference\tinitial-condition-no-exacerbation\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\nselected\texpiratory-resistance\tcmH2O.s/L\n");
+    error(
+        request(
+            &["run", "biogears-8.2.0", "never-an-executable", "."],
+            neutral,
+        ),
+        "unsupported-request",
+    );
+}

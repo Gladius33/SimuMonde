@@ -1130,3 +1130,23 @@ Preflight (or a run with a configured driver) rejects an unlisted model with
 unsupported-model (HTTP 422), without invoking a
 provider. A known model still needs the matching configured native driver.
 An accepted request is not evidence that a disease or treatment is modeled.
+
+### Scheduled noninfectious COPD experiment
+
+The fictional model copd-exacerbation-v1 accepts independent initial and
+event coefficients for bronchitis and for each lung, an interior sampled
+event time, and ordered samples. One Pulse instance is initialized for each
+branch. The reference receives no exacerbation, while the event branch
+receives the upstream COPD exacerbation action immediately after the boundary
+sample. Heart rate, respiratory rate, tidal volume and expiratory resistance
+come from Pulse, with no interpolation or missing-value substitution.
+
+The branch tests compare exact native output rather than assuming a direction
+of change. This forced event is not spontaneous disease progression, a
+specific individual's prognosis, or a treatment comparison. Coefficients
+are internal dimensionless model inputs, not clinical grades. Provenance:
+[Pulse respiratory methodology](https://pulse.kitware.com/_respiratory_methodology.html)
+and [Pulse scenario specification](https://pulse.kitware.com/_scenario_file.html).
+Run the verify-copd-course.py verifier with the native Pulse executable,
+matching data root, local BioGears executable used by the shared transport
+fixture, and the release Rust executable.

@@ -54,11 +54,12 @@ pub struct Change {
     pub at_ms: u32,
     pub control: Control,
 }
+#[derive(Clone)]
 pub struct Plan {
-    profile: SyntheticProfile,
-    condition: f64,
-    commands: Vec<Change>,
-    grid: Vec<u32>,
+    pub(crate) profile: SyntheticProfile,
+    pub(crate) condition: f64,
+    pub(crate) commands: Vec<Change>,
+    pub(crate) grid: Vec<u32>,
 }
 impl Plan {
     pub fn parse(raw: &[u8]) -> Result<Self, ScenarioError> {
@@ -297,7 +298,7 @@ fn decode(
     Ok((step, rows))
 }
 
-fn matched(reference: &[TraceRow], programmed: &[TraceRow], start: u32) -> bool {
+pub(crate) fn matched(reference: &[TraceRow], programmed: &[TraceRow], start: u32) -> bool {
     reference.len() == programmed.len()
         && reference.iter().zip(programmed).all(|(a, b)| {
             let (a, b) = (&a.native, &b.native);
@@ -308,50 +309,60 @@ fn matched(reference: &[TraceRow], programmed: &[TraceRow], start: u32) -> bool 
 }
 
 impl Pulse440 {
+    pub(crate) fn run_timeline_arm(
+        &self,
+        identity: &NativeProbeInfo,
+        plan: &Plan,
+        arm: usize,
+    ) -> Result<(u32, Vec<TraceRow>), SimulationError> {
+        let p = plan.profile;
+        let label = ARMS.get(arm).ok_or(SimulationError::InvalidComparison)?;
+        let mut probe = Command::new(&self.executable);
+        probe
+            .current_dir(&self.data_root)
+            .arg("--fictional-native-timeline")
+            .arg(&self.data_root)
+            .arg(if p.sex_model == SexModel::Male {
+                "male"
+            } else {
+                "female"
+            })
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(plan.condition.to_string())
+            .arg(label)
+            .arg(plan.commands.len().to_string());
+        for change in &plan.commands {
+            probe
+                .arg(change.at_ms.to_string())
+                .arg(change.control.id())
+                .arg(change.control.value_token());
+        }
+        probe
+            .args(plan.grid.iter().map(u32::to_string))
+            .env("LC_ALL", "C")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 16384)?;
+        decode(&raw, plan, identity, arm)
+    }
+
     pub fn run_fictional_timeline(&self, plan: &Plan) -> Result<Study, SimulationError> {
         use SimulationError::{InvalidProviderOutput as Invalid, UnsupportedAction};
         let native = self.inspect_study_drivers()?;
         if !native.advertises(DRIVER) {
             return Err(UnsupportedAction);
         }
-        let p = plan.profile;
         let mut arms = [Vec::new(), Vec::new()];
         let mut shared_step = None;
-        for (i, label) in ARMS.into_iter().enumerate() {
-            let mut probe = Command::new(&self.executable);
-            probe
-                .current_dir(&self.data_root)
-                .arg("--fictional-native-timeline")
-                .arg(&self.data_root)
-                .arg(if p.sex_model == SexModel::Male {
-                    "male"
-                } else {
-                    "female"
-                })
-                .arg(p.age_years.to_string())
-                .arg(p.height_m.to_string())
-                .arg(p.weight_kg.to_string())
-                .arg(plan.condition.to_string())
-                .arg(label)
-                .arg(plan.commands.len().to_string());
-            for change in &plan.commands {
-                probe
-                    .arg(change.at_ms.to_string())
-                    .arg(change.control.id())
-                    .arg(change.control.value_token());
-            }
-            probe
-                .args(plan.grid.iter().map(u32::to_string))
-                .env("LC_ALL", "C")
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null());
-            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 16384)?;
-            let (step, rows) = decode(&raw, plan, &native.identity, i)?;
+        for (i, slot) in arms.iter_mut().enumerate() {
+            let (step, rows) = self.run_timeline_arm(&native.identity, plan, i)?;
             if step != *shared_step.get_or_insert(step) {
                 return Err(Invalid);
             }
-            arms[i] = rows;
+            *slot = rows;
         }
         if !matched(
             &arms[0],

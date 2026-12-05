@@ -292,6 +292,7 @@ int asthma_grid(int argc,char** argv) {
 #include "fibrosis_support.h"
 #include "fibrosis_workload_support.h"
 #include "fictional_timeline.h"
+#include "cardio_renal_pulmonary.h"
 #include "inhaled_exposure.h"
 
 int main(int argc, char** argv) {
@@ -306,6 +307,12 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-restore") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::SameProcess);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support") return simumonde_fibrosis_support::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fictional-native-timeline") return simumonde_fictional_timeline::run(argc,argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-pulmonary") return simumonde_cardio_renal_pulmonary::run(argc,argv);
+    if (argc == 2 && std::string_view(argv[1]) == "--cardio-renal-pulmonary-contract") {
+      std::cout << "simumonde-native-cardio-renal-pulmonary-contract-v1\t" << PulseBuildInformation::Version()
+                << '\t' << PulseBuildInformation::Hash() << "\tfictional-model-only\n";
+      return std::cout ? 0 : 9;
+    }
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-workload-support") return simumonde_workload_support::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-workload") return simumonde_fibrosis::run(argc,argv,true);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-exercise") return simumonde_fibrosis::run(argc,argv);

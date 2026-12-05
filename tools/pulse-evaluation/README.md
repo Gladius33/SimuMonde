@@ -1551,3 +1551,34 @@ The four histories remain distinct after the command. No forced reset
 or return to a baseline is assumed. The verifier checks the shared
 prefix of support-only and combined arms up to exercise onset as well
 as the corresponding prefix for exercise-only and combined arms.
+
+### Optional multi-condition native training comparison
+
+`cardio-renal-pulmonary-check-stdin` only checks the strict fictional
+request. `cardio-renal-pulmonary-run-stdin /absolute/probe /absolute/data`
+requires a locally provisioned Pulse driver that reports this exact contract.
+The request has the header `simumonde-fictional-cardio-renal-pulmonary-v1`,
+an adult fictional `profile`, an `initial-model` line (pulmonary model
+coefficient, left renal model coefficient, right renal model coefficient),
+an `exercise-window` line (start ms, stop ms, bounded modeled effort), and a
+shared set of `sample-ms` lines. Fields are separated by tabs. Both commands
+are sampled before application, with at least one active and two later samples.
+
+The reference, pulmonary-only, renal-only and combined arms initialize
+independently, then run one identical exercise schedule. Elapsed times align;
+initial physiological outputs need not match. Observations from the heart,
+lungs and kidneys are from **one native engine**, not blended provider
+outputs. A reported numerical contrast is only a comparison inside the
+selected model. The two coefficients are not severity stages or actual
+arterial narrowing; the combination is not clinically validated. No medical
+profile calibration, dosing, therapy, prognosis or prediction is exposed.
+An unavailable required native observation causes an explicit refusal.
+
+The two renal circuit diagnostics preserve the native signed values.
+In the pinned source the filtration getter sums two signed filter-path
+flows, and the reported urinary getter uses an averaged sum of ureter
+path flows. Both are identified as native diagnostics, not observed
+kidney function. The result explicitly counts negative samples for each
+arm. Negatives are not silently clipped, replaced, or interpreted as
+clinical filtration or production. Detection of one such result does
+not establish which real physiology, if any, the engine approximates.

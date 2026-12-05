@@ -1,0 +1,78 @@
+use simumonde_pulse_api_probe::{
+    Pulse440,
+    cardio_renal_pulmonary::{ARMS, BOUNDARY, Plan, SIGNALS},
+    scenario::MAX_SCENARIO_BYTES,
+};
+use std::{ffi::OsString, fmt::Write as _, io::Read as _, path::Path};
+
+pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
+    let mut raw = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(MAX_SCENARIO_BYTES as u64 + 1)
+        .read_to_end(&mut raw)
+        .map_err(|_| "input-read-failed")?;
+    let plan = Plan::parse(&raw).map_err(|_| "fictional-multi-condition-input-invalid")?;
+    let (onset, stop, effort) = plan.window();
+    let [lung, left, right] = plan.coefficients();
+    if preflight {
+        if !args.is_empty() {
+            return Err("preflight-takes-no-native-paths");
+        }
+        return Ok(format!(
+            "simumonde-cardio-renal-pulmonary-preflight-v1\tpulse-4.4.0\tfictional-model-only\tnot-executed\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\nsamples\t{}\n",
+            plan.grid().len()
+        ));
+    }
+    let [probe, data] = args else {
+        return Err("expected-two-operator-paths");
+    };
+    let (probe, data) = (Path::new(probe), Path::new(data));
+    if !(probe.is_absolute() && data.is_absolute()) {
+        return Err("absolute-operator-path-required");
+    }
+    let pulse =
+        Pulse440::from_local_install(probe, data).map_err(|_| "native-install-unavailable")?;
+    let study = pulse
+        .run_cardio_renal_pulmonary(&plan)
+        .map_err(|_| "native-multi-condition-evidence-invalid")?;
+    let mut out = format!(
+        "simumonde-cardio-renal-pulmonary-result-v1\tpulse-4.4.0\t{}\t{BOUNDARY}\tfictional-model-only\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\n",
+        study.revision
+    );
+    writeln!(out, "arms\t{}", ARMS.join("\t")).unwrap();
+    out.push_str("clock\tmatched-elapsed-not-identical-initial-state\n");
+    out.push_str("renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function\n");
+    for (name, arm) in ARMS.into_iter().zip(&study.arms) {
+        let filter = arm.iter().filter(|row| row.values[7] < 0.0).count();
+        let ureter = arm.iter().filter(|row| row.values[8] < 0.0).count();
+        writeln!(
+            out,
+            "negative-native-renal-samples\t{name}\t{filter}\t{ureter}"
+        )
+        .unwrap();
+    }
+
+    out.push_str("columns\tms\tsignal\tunit\treference\tpulmonary-only\trenal-only\tcombined\tcombined-minus-pulmonary-minus-renal-plus-reference\n");
+    for (sample, at) in plan.grid().iter().enumerate() {
+        for (i, (name, unit)) in SIGNALS.iter().enumerate() {
+            let [a, b, c, d] = std::array::from_fn(|arm| study.arms[arm][sample].values[i]);
+            let contrast = (d - b) - (c - a);
+            if !contrast.is_finite() {
+                return Err("native-multi-condition-evidence-invalid");
+            }
+            writeln!(
+                out,
+                "observed\t{at}\t{name}\t{unit}\t{a}\t{b}\t{c}\t{d}\t{contrast}"
+            )
+            .unwrap();
+        }
+    }
+    writeln!(
+        out,
+        "complete\t{}\tno-patient-treatment-or-outcomes-inferred",
+        plan.grid().len()
+    )
+    .unwrap();
+    Ok(out)
+}

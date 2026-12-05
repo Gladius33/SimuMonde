@@ -205,7 +205,9 @@ def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEO
         for schema, request in zip(schemas,requests,strict=True):
             remaining = deadline - time.monotonic()
             require(remaining > 0, "native study deadline expired")
-            mode=(["fictional-factorial-run-stdin"] if schema in (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT)
+            direct_factorial = (schema in (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT)
+                                and not request.startswith(b"simumonde-fictional-experiment-v1\n"))
+            mode=(["fictional-factorial-run-stdin"] if direct_factorial
                   else ["request-stdin","run","pulse-4.4.0"])
             limit = 2*MAX_RESULT if schema in (FACTORIAL_RESULT,SHUNT_FACTORIAL_RESULT,CARDIO_RESULT,CARDIO_PRESET_RESULT) else MAX_RESULT
             response = collect_worker(

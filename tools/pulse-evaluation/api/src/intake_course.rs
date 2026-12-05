@@ -269,3 +269,112 @@ mod tests {
         assert!(paired(&trace, &after, plan.boundary));
     }
 }
+
+pub const SET_SCHEMA: &str = "simumonde-synthetic-digestive-intake-set-v1";
+const MIN_INPUT_ARMS: usize = 2;
+const MAX_INPUT_ARMS: usize = 3;
+
+pub struct IntakeSet {
+    arms: Vec<(String, Intake)>,
+}
+
+impl IntakeSet {
+    pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
+        if bytes.len() > MAX_SCENARIO_BYTES {
+            return Err(TooLarge);
+        }
+        let text = std::str::from_utf8(bytes)
+            .ok()
+            .filter(|x| x.is_ascii())
+            .ok_or(BadEncoding)?
+            .strip_suffix('\n')
+            .ok_or(BadSchema)?;
+        let mut lines = text.split('\n').peekable();
+        if lines.next() != Some(SET_SCHEMA) {
+            return Err(BadSchema);
+        }
+        let profile = lines.next().ok_or(BadSchema)?;
+        let initial = lines.next().ok_or(BadSchema)?;
+        let mut declarations = Vec::new();
+        while lines.peek().is_some_and(|row| row.starts_with("arm\t")) {
+            if declarations.len() == MAX_INPUT_ARMS {
+                return Err(BadValue);
+            }
+            let row = lines
+                .next()
+                .ok_or(BadSchema)?
+                .split('\t')
+                .collect::<Vec<_>>();
+            let ["arm", id, boundary, amount] = row.as_slice() else {
+                return Err(BadSchema);
+            };
+            let name = id.as_bytes();
+            if name.is_empty()
+                || name.len() > 24
+                || !name[0].is_ascii_lowercase()
+                || !name
+                    .iter()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'-')
+                || *id == "reference"
+                || declarations.iter().any(|(old, _, _)| old == id)
+            {
+                return Err(BadValue);
+            }
+            declarations.push((*id, *boundary, *amount));
+        }
+        if declarations.len() < MIN_INPUT_ARMS {
+            return Err(BadValue);
+        }
+        let grid = lines.collect::<Vec<_>>().join("\n");
+        let mut arms: Vec<(String, Intake)> = Vec::with_capacity(declarations.len());
+        for (name, boundary, amount) in declarations {
+            let doc = format!(
+                "{SCHEMA}\n{profile}\n{initial}\nwater-input\t{boundary}\t{amount}\n{grid}\n"
+            );
+            let plan = Intake::parse(doc.as_bytes())?;
+            if arms.iter().any(|(_, other)| {
+                plan.boundary == other.boundary && plan.amount.to_bits() == other.amount.to_bits()
+            }) {
+                return Err(BadValue);
+            }
+            arms.push((name.to_owned(), plan));
+        }
+        Ok(Self { arms })
+    }
+
+    pub fn declarations(&self) -> impl Iterator<Item = (&str, u32, f64)> {
+        self.arms
+            .iter()
+            .map(|(name, plan)| (name.as_str(), plan.boundary, plan.amount))
+    }
+}
+
+#[cfg(test)]
+mod set_tests {
+    use super::*;
+    const SET: &str = "simumonde-synthetic-digestive-intake-set-v1\nprofile\tmale\t39\t1.76\t72\ninitial-state\tnone\t0\narm\tearly\t1000\t30\narm\tlater\t2000\t30\nsample\t0\nsample\t1000\nsample\t2000\nsample\t10000\n";
+    #[test]
+    fn intake_set_admits_distinct_named_experiments_on_a_shared_grid() {
+        let set = IntakeSet::parse(SET.as_bytes()).unwrap();
+        assert_eq!(
+            set.declarations().collect::<Vec<_>>(),
+            [("early", 1000, 30.), ("later", 2000, 30.)]
+        );
+        for bad in [
+            SET.replace("arm\tlater\t2000\t30\n", ""),
+            SET.replace("arm\tlater", "arm\tearly"),
+            SET.replace("arm\tlater", "arm\treference"),
+            SET.replace("arm\tlater", "arm\tLate"),
+            SET.replace("2000\t30", "1000\t30.00"),
+            SET.replace("2000\t30", "10000\t30"),
+            SET.replace("2000\t30", "2000\t-0"),
+            SET.replace(
+                "sample\t0",
+                "arm\tthird\t1000\t40\narm\tfourth\t1000\t50\nsample\t0",
+            ),
+        ] {
+            assert!(IntakeSet::parse(bad.as_bytes()).is_err());
+        }
+    }
+}

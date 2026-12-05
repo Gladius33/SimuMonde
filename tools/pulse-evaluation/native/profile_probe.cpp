@@ -266,6 +266,13 @@ int warm_session(PhysiologyEngine& engine, std::string_view condition, double mo
 
 int main(int argc, char** argv) {
   try {
+    if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
+      std::cout << "simumonde-native-study-contract-v1\t" << PulseBuildInformation::Version()
+                << '\t' << PulseBuildInformation::Hash()
+                << "\tfluid-course,airway-support-comparison,airway-support-set\t"
+                << (simumonde_showcase::Available ? "showcase-compiled" : "showcase-not-compiled") << '\n';
+      return std::cout ? 0 : 9;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--inhaled-training-contract") {
       if (!simumonde_showcase::Available) return 11;
       std::cout << "simumonde-native-inhaled-training-contract-v1\t" << PulseBuildInformation::Hash()

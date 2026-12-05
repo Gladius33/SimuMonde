@@ -267,6 +267,8 @@ int main(int argc, char** argv) {
   try {
     if (argc >= 2 && std::string_view(argv[1]) == "--airway-transition")
       return simumonde_airway::run(argc, argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--airway-support-comparison-arm")
+      return simumonde_airway::run(argc, argv, true);
     if (argc == 2 && std::string_view(argv[1]) == "--respiratory-contract")
       return simumonde_respiratory::contract();
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-baseline")

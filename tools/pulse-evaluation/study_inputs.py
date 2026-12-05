@@ -60,6 +60,8 @@ STUDY_MODELS = {
 
 TIMELINE_SCHEMA = b"simumonde-fictional-native-timeline-v1"
 TIMELINE_RESULT = b"simumonde-api-fictional-native-timeline-v1"
+FACTORIAL_SCHEMA = b"simumonde-fictional-native-factorial-v1"
+FACTORIAL_RESULT = b"simumonde-factorial-result-v1"
 DECIMAL = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 UNSIGNED = re.compile(rb"[0-9]+")
 
@@ -121,12 +123,29 @@ def timeline_request(raw):
     return coefficient, commands, grid
 
 
+def factorial_request(raw):
+    """Independently admit the same two known fictional controls as the Rust CLI."""
+    require(isinstance(raw,bytes) and raw.startswith(FACTORIAL_SCHEMA+b"\n"),
+            "invalid fictional factorial declaration")
+    initial,commands,grid=timeline_request(TIMELINE_SCHEMA+raw[len(FACTORIAL_SCHEMA):])
+    require(len(commands)==2 and commands[0][1]==b"exercise-level"
+            and commands[0][2]>0 and commands[1][1:]==(b"fixed-virtual-support",None),
+            "unsupported fictional factorial controls")
+    exercise, support=commands[0][0],commands[1][0]
+    require(any(exercise<t<support for t in grid) and sum(t>support for t in grid)>=2,
+            "missing separate or joint observation window")
+    return initial,exercise,commands[0][2],support,grid
+
+
 def study_result_schema(raw):
     require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
             "invalid bounded study input")
     if raw.startswith(TIMELINE_SCHEMA+b"\n"):
         timeline_request(raw)
         return TIMELINE_RESULT
+    if raw.startswith(FACTORIAL_SCHEMA+b"\n"):
+        factorial_request(raw)
+        return FACTORIAL_RESULT
     if raw.startswith(SCHEMA):
         return b"simumonde-api-airway-support-set-v1"
     header, profile, model, rest = (raw.split(b"\n", 3) + [b""] * 4)[:4]

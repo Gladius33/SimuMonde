@@ -1,6 +1,8 @@
 """Pure parser and version-namespace tests, with no executable loaded."""
+import importlib.util
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -44,6 +46,31 @@ class NativeElf(unittest.TestCase):
         defs=("Version definition section '.gnu.version_d' contains 1 entry:\n"
               "  0x001c: Rev: 1 Flags: none Index: 2 Cnt: 1 Name: GLIBC_2.39\n")
         self.assertEqual(parse(HEADER,DYNAMIC,defs).versions_defined,{"GLIBC_2.39"})
+
+    def test_native_loader_receipt_requires_actual_private_resolution_for_every_object(self):
+        path=Path(__file__).resolve().parents[1]/"run-p01-linux-abi-smoke.py"
+        spec=importlib.util.spec_from_file_location("smoke",path)
+        smoke=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(smoke)
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work).resolve()
+            library=folder/"libraries with spaces"
+            library.mkdir()
+            for soname in ("libc.so.6",EXPECTED_LOADER):
+                (library/soname).touch()
+            out=(
+                f"\tlinux-vdso.so.1 (0x0001)\n"
+                f"\tlibc.so.6 => {library/'libc.so.6'} (0x0200)\n"
+                f"\t/lib64/{EXPECTED_LOADER} => {library/EXPECTED_LOADER} (0x0300)\n"
+            ).encode("ascii")
+            self.assertEqual(smoke.mapped_objects(out,library),[EXPECTED_LOADER,"libc.so.6"])
+            outside=folder/"libc.so.6"
+            outside.touch()
+            with self.assertRaises(ValueError):
+                smoke.mapped_objects(out.replace(str(library/"libc.so.6").encode(),
+                                                 str(outside).encode()),library)
+            with self.assertRaises(ValueError):
+                smoke.mapped_objects(out+b"\tlibother.so.6 => not found\n",library)
 
 
 if __name__=="__main__":

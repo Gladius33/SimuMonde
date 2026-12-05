@@ -1,7 +1,9 @@
 //! Exact comparison witnesses for reconstructing a bounded fictional Pulse run.
 //! Observational equality is not serialized engine state or clinical validation.
 mod codec;
+mod file;
 pub use codec::{InvalidPrefixRecord, MAX_PREFIX_RECORD_BYTES};
+pub use file::PrefixFileError;
 
 use crate::{
     warm::WarmObservation,

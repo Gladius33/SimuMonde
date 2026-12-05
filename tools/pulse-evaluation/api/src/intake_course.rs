@@ -1,0 +1,271 @@
+//! Paired training-only runs through the native gastrointestinal input model.
+use std::process::{Command, Stdio};
+
+use crate::{
+    Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SimulationProvider,
+    airway_transition::offset,
+    fluid_course::{Course, SCHEMA as FLUID_SCHEMA},
+    run_bounded_with_cap,
+    scenario::{MAX_SCENARIO_BYTES, ScenarioError},
+};
+pub const SCHEMA: &str = "simumonde-synthetic-digestive-intake-v1";
+const BOUNDARY: &str = "boundary-observed-before-input";
+const MAX_WATER_ML: f64 = 100.0;
+
+pub struct Intake {
+    course: Course,
+    boundary: u32,
+    amount: f64,
+}
+
+impl Intake {
+    pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
+        if bytes.len() > MAX_SCENARIO_BYTES {
+            return Err(TooLarge);
+        }
+        let input = std::str::from_utf8(bytes)
+            .ok()
+            .filter(|x| x.is_ascii())
+            .ok_or(BadEncoding)?;
+        let mut lines = input.splitn(5, '\n');
+        if lines.next() != Some(SCHEMA) {
+            return Err(BadSchema);
+        }
+        let profile = lines.next().ok_or(BadSchema)?;
+        let initial = lines.next().ok_or(BadSchema)?;
+        let input = lines.next().ok_or(BadSchema)?;
+        let grid = lines.next().ok_or(BadSchema)?;
+        let mut row = input.split('\t');
+        let (Some("water-input"), Some(boundary), Some(amount), None) =
+            (row.next(), row.next(), row.next(), row.next())
+        else {
+            return Err(BadSchema);
+        };
+        let boundary = offset(boundary)?;
+        let amount = amount.parse::<f64>().map_err(|_| BadValue)?;
+        let course =
+            Course::parse(format!("{FLUID_SCHEMA}\n{profile}\n{initial}\n{grid}").as_bytes())?;
+        if boundary == 0
+            || !course.grid.contains(&boundary)
+            || course.grid.last() == Some(&boundary)
+            || !(0.0..=MAX_WATER_ML).contains(&amount)
+            || amount <= 0.0
+        {
+            return Err(BadValue);
+        }
+        Ok(Self {
+            course,
+            boundary,
+            amount,
+        })
+    }
+
+    pub fn plan(&self) -> (&'static str, u32, f64) {
+        (self.course.model, self.boundary, self.amount)
+    }
+}
+
+#[derive(Debug)]
+pub struct Row {
+    pub offset_ms: u32,
+    pub native_clock_s: f64,
+    /// Core degC, body fluid L, heart per-min, GFR and urine mL/min, stomach water mL.
+    pub values: [f64; 6],
+}
+
+#[derive(Debug)]
+pub struct Trace {
+    pub revision: String,
+    pub reference: Vec<Row>,
+    pub intake: Vec<Row>,
+}
+
+fn finite(raw: &str) -> Option<f64> {
+    raw.parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
+fn decode(
+    bytes: &[u8],
+    plan: &Intake,
+    amount: f64,
+    revision: &str,
+) -> Result<Vec<Row>, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let mut lines = std::str::from_utf8(bytes)
+        .ok()
+        .and_then(|s| s.strip_suffix('\n'))
+        .ok_or(Invalid)?
+        .split('\n');
+    let header = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
+    let [
+        "simumonde-native-digestive-intake-v1",
+        "pulse-4.4.0",
+        "4.4.0",
+        rev,
+        model,
+        severity,
+        boundary,
+        input,
+        count,
+        BOUNDARY,
+    ] = header.as_slice()
+    else {
+        return Err(Invalid);
+    };
+    if *rev != revision
+        || *model != plan.course.model
+        || finite(severity).map(f64::to_bits) != Some(plan.course.shape.to_bits())
+        || boundary.parse::<u32>() != Ok(plan.boundary)
+        || finite(input).map(f64::to_bits) != Some(amount.to_bits())
+        || count.parse::<usize>() != Ok(plan.course.grid.len())
+    {
+        return Err(Invalid);
+    }
+    let mut origin = None;
+    let mut results = Vec::with_capacity(plan.course.grid.len());
+    for &offset_ms in &plan.course.grid {
+        let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+        let ["observation", stamp, clock, values @ ..] = row.as_slice() else {
+            return Err(Invalid);
+        };
+        let native_clock_s = finite(clock).filter(|x| *x >= 0.0).ok_or(Invalid)?;
+        let start = *origin.get_or_insert(native_clock_s);
+        if stamp.parse::<u32>() != Ok(offset_ms)
+            || values.len() != 6
+            || ((native_clock_s - start) - f64::from(offset_ms) / 1000.0).abs() > 1e-8
+        {
+            return Err(Invalid);
+        }
+        let mut parsed = [0.0; 6];
+        for (i, value) in values.iter().enumerate() {
+            parsed[i] = finite(value).ok_or(Invalid)?;
+            if (i > 0 && parsed[i] < 0.0) || ((i == 1 || i == 2) && parsed[i] == 0.0) {
+                return Err(Invalid);
+            }
+        }
+        results.push(Row {
+            offset_ms,
+            native_clock_s,
+            values: parsed,
+        });
+        if offset_ms == plan.boundary {
+            let item: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+            let ["input", time, value, state] = item.as_slice() else {
+                return Err(Invalid);
+            };
+            let expected = if amount > 0.0 { "applied" } else { "reference" };
+            if time.parse::<u32>() != Ok(offset_ms)
+                || *state != expected
+                || finite(value).map(f64::to_bits) != Some(amount.to_bits())
+            {
+                return Err(Invalid);
+            }
+        }
+    }
+    let last = plan.course.grid.last().ok_or(Invalid)?;
+    if lines.next() != Some(format!("complete\t{last}\t{BOUNDARY}").as_str())
+        || lines.next().is_some()
+    {
+        return Err(Invalid);
+    }
+    Ok(results)
+}
+
+fn paired(reference: &[Row], intake: &[Row], boundary: u32) -> bool {
+    reference.len() == intake.len()
+        && reference.iter().zip(intake).all(|(a, b)| {
+            a.offset_ms == b.offset_ms
+                && a.native_clock_s.to_bits() == b.native_clock_s.to_bits()
+                && (a.offset_ms > boundary
+                    || a.values.map(f64::to_bits) == b.values.map(f64::to_bits))
+        })
+}
+
+impl Pulse440 {
+    pub fn run_digestive_intake(&self, plan: &Intake) -> Result<Trace, SimulationError> {
+        let native = self.inspect_native()?;
+        let p = plan.course.profile;
+        let sex = if p.sex_model == SexModel::Male {
+            "male"
+        } else {
+            "female"
+        };
+        let execute = |amount: f64| {
+            let mut probe = Command::new(&self.executable);
+            probe
+                .current_dir(&self.data_root)
+                .arg("--digestive-intake")
+                .arg(&self.data_root)
+                .arg(sex)
+                .arg(p.age_years.to_string())
+                .arg(p.height_m.to_string())
+                .arg(p.weight_kg.to_string())
+                .arg(plan.course.model)
+                .arg(plan.course.shape.to_string())
+                .arg(plan.boundary.to_string())
+                .arg(amount.to_string())
+                .args(plan.course.grid.iter().map(u32::to_string))
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .env("LC_ALL", "C");
+            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
+            decode(&raw, plan, amount, &native.revision)
+        };
+        let reference = execute(0.0)?;
+        let intake = execute(plan.amount)?;
+        if !paired(&reference, &intake, plan.boundary) {
+            return Err(SimulationError::InvalidProviderOutput);
+        }
+        Ok(Trace {
+            revision: native.revision,
+            reference,
+            intake,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const DOC: &str = "simumonde-synthetic-digestive-intake-v1\nprofile\tmale\t39\t1.76\t72\ninitial-state\tnone\t0\nwater-input\t1000\t35\nsample\t0\nsample\t1000\nsample\t2000\n";
+    const NATIVE: &str = "simumonde-native-digestive-intake-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tnone\t0\t1000\t35\t3\tboundary-observed-before-input\nobservation\t0\t0\t37\t40\t72\t90\t0\t10\nobservation\t1000\t1\t37\t40\t72\t90\t0\t9\ninput\t1000\t35\tapplied\nobservation\t2000\t2\t37\t40\t72\t90\t0\t44\ncomplete\t2000\tboundary-observed-before-input\n";
+
+    #[test]
+    fn intake_requires_causal_boundary_and_exact_native_receipt() {
+        let plan = Intake::parse(DOC.as_bytes()).unwrap();
+        for bad in [
+            DOC.replace("\t1000\t35", "\t2000\t35"),
+            DOC.replace("\t35", "\t101"),
+            DOC.replace("\t35", "\t0"),
+        ] {
+            assert!(Intake::parse(bad.as_bytes()).is_err());
+        }
+        let trace = decode(NATIVE.as_bytes(), &plan, 35., "5e29e5b").unwrap();
+        assert_eq!(trace[2].values[5], 44.);
+        for bad in [
+            NATIVE.replace("\t35\tapplied", "\t36\tapplied"),
+            NATIVE.replace("applied", "reference"),
+            NATIVE.replace("\t44", "\tNaN"),
+        ] {
+            assert!(decode(bad.as_bytes(), &plan, 35., "5e29e5b").is_err());
+        }
+        let before = decode(
+            NATIVE.replace("\t0\t9", "\t0\t8").as_bytes(),
+            &plan,
+            35.,
+            "5e29e5b",
+        )
+        .unwrap();
+        assert!(!paired(&trace, &before, plan.boundary));
+        let after = decode(
+            NATIVE.replace("\t44", "\t45").as_bytes(),
+            &plan,
+            35.,
+            "5e29e5b",
+        )
+        .unwrap();
+        assert!(paired(&trace, &after, plan.boundary));
+    }
+}

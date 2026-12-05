@@ -855,6 +855,15 @@ impl RequestPlan {
                 .expect("writing to String is infallible");
                 receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
             }
+            if let ScenarioDocument::DigestiveIntake(plan) = &document {
+                let (model, time, amount) = plan.plan();
+                writeln!(
+                    receipt,
+                    "intake-plan\t{model}\t{time}\t{amount}\tmL\tboundary-observed-before-input"
+                )
+                .unwrap();
+                receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\nselected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\nselected\tstomach-water\tmL\n");
+            }
             if let ScenarioDocument::FluidCourse(plan) = &document {
                 writeln!(
                     receipt,
@@ -920,6 +929,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryControls(plan) => {
                 respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::DigestiveIntake(plan) => {
+                digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::FluidCourse(request) => {
                 fluid_course_body(binary, root, &request).map_err(|_| "native-failure")
@@ -1097,6 +1109,41 @@ impl RequestPlan {
             }
         }
     }
+}
+
+fn digestive_intake_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::intake_course::Intake,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_digestive_intake(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let (model, boundary, amount) = plan.plan();
+    let mut body = format!(
+        "simumonde-api-digestive-intake-v1\tpulse-4.4.0\t{}\t{model}\t{boundary}\t{amount}\tboundary-observed-before-input\tclinical-use-unsupported\n",
+        trace.revision
+    );
+    for (arm, rows) in [
+        ("reference", trace.reference),
+        ("water-input", trace.intake),
+    ] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+            for value in row.values {
+                write!(body, "\t{value}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
 }
 
 fn fluid_course_body(

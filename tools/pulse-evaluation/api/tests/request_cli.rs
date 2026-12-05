@@ -408,3 +408,18 @@ fn stenosis_preflight_preserves_laterality_and_declares_renal_flow() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn digestive_intake_preflight_declares_one_paired_causal_input() {
+    let doc = b"simumonde-synthetic-digestive-intake-v1\nprofile\tmale\t39\t1.76\t72\ninitial-state\tnone\t0\nwater-input\t1000\t35\nsample\t0\nsample\t1000\nsample\t2000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\tdigestive-intake-pair\tcontract-only\tnot-executed\n"));
+    assert!(receipt.contains("\t1000\t35\tmL\tboundary-observed-before-input\n"));
+    assert!(receipt.ends_with("selected\tstomach-water\tmL\n"));
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+}

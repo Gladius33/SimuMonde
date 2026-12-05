@@ -1056,3 +1056,14 @@ The output adds renal blood flow in mL/min to the renal rates and reports both
 parameters. This is post-initialization physiology, not stenosis progression,
 a care intervention, or an individualized prediction. See the upstream
 [Pulse renal methodology](https://pulse.kitware.com/_renal_methodology.html).
+
+### Fictional digestive intake pair
+
+Submit a `simumonde-synthetic-digestive-intake-v1` document using the fluid
+profile and initial-state rows, then `water-input<TAB>offset_ms<TAB>model_mL`
+before the sample rows. The offset must be an interior, nonzero sample.
+The two completed runs share the same starting state and observation grid.
+The model observes the boundary before applying the input. The API rejects
+unequal pre-input trajectories rather than returning a partial comparison.
+Output is a fictional simulation, not hydration, dosing, or treatment advice.
+See [Pulse gastrointestinal methodology](https://pulse.kitware.com/_gastrointestinal_methodology.html).

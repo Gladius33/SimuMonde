@@ -764,3 +764,23 @@ fn fibrosis_support_preflight_lists_fixed_arms_and_refuses_prescription_paramete
             .success()
     );
 }
+
+#[test]
+fn fibrosis_restore_preflight_exposes_only_an_in_memory_deviation_audit() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tfibrosis-support-restore-audit-v1\nparameter\tinitial-fibrosis\t0.3\nparameter\tsupport-ms\t1000\nparameter\tcheckpoint-ms\t10000\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t10000\nsample-ms\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(
+        receipt.contains("checkpoint-audit\t1000\t10000\tnative-memory-only\tno-state-export\n")
+    );
+    assert!(receipt.contains("no-tolerance-or-equivalence-assumed\n"));
+    let disabled = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(disabled.status.success());
+    assert!(disabled.stdout.ends_with(b"\tfibrosis-support-restore\tfibrosis-support-restore\tnative-disabled\tno-model-executed\n"));
+    assert!(
+        !request(&["check", "biogears-8.2.0"], payload)
+            .status
+            .success()
+    );
+}

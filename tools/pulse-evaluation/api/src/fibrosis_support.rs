@@ -294,3 +294,259 @@ mod tests {
         assert!(!matches_reference(&valid, &changed, plan.onset));
     }
 }
+pub const RESTORE_SCHEMA: &str = "simumonde-synthetic-fibrosis-support-restore-v1";
+
+pub struct RestorePlan {
+    study: Plan,
+    cut: u32,
+}
+
+impl RestorePlan {
+    pub fn parse(raw: &[u8]) -> Result<Self, ScenarioError> {
+        use ScenarioError::{BadSchema, BadValue, TooLarge};
+        if raw.len() > MAX_SCENARIO_BYTES {
+            return Err(TooLarge);
+        }
+        let mut lines = std::str::from_utf8(raw)
+            .map_err(|_| BadSchema)?
+            .splitn(6, '\n');
+        if lines.next() != Some(RESTORE_SCHEMA) {
+            return Err(BadSchema);
+        }
+        let profile = lines.next().ok_or(BadSchema)?;
+        let condition = lines.next().ok_or(BadSchema)?;
+        let start = lines.next().ok_or(BadSchema)?;
+        let cut = lines
+            .next()
+            .and_then(|row| row.strip_prefix("checkpoint\t"))
+            .and_then(time_ms)
+            .ok_or(BadValue)?;
+        let tail = lines.next().ok_or(BadSchema)?;
+        let study =
+            Plan::parse(format!("{SCHEMA}\n{profile}\n{condition}\n{start}\n{tail}").as_bytes())?;
+        if cut <= study.onset || !study.grid.contains(&cut) || study.grid.last() == Some(&cut) {
+            return Err(BadValue);
+        }
+        Ok(Self { study, cut })
+    }
+
+    pub const fn parameters(&self) -> (f64, u32, u32) {
+        (self.study.initial, self.study.onset, self.cut)
+    }
+}
+
+pub struct Difference {
+    pub max_absolute: f64,
+    pub first_different_ms: Option<u32>,
+}
+
+pub struct RestoreAudit {
+    pub revision: String,
+    pub step_ms: u32,
+    pub checkpoint_bytes: u32,
+    pub pairs: Vec<(Row, Row)>,
+    pub clock: Difference,
+    pub signals: [Difference; 6],
+}
+
+fn decode_restore(
+    raw: &[u8],
+    plan: &RestorePlan,
+    identity: &NativeProbeInfo,
+) -> Result<RestoreAudit, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let mut lines = std::str::from_utf8(raw)
+        .map_err(|_| Invalid)?
+        .strip_suffix('\n')
+        .ok_or(Invalid)?
+        .split('\n');
+    let first = lines.next().ok_or(Invalid)?;
+    let (header, cut) = first.rsplit_once('\t').ok_or(Invalid)?;
+    let base_header = header
+        .strip_prefix("simumonde-native-fibrosis-support-restore-v1")
+        .ok_or(Invalid)?;
+    if cut.parse::<u32>() != Ok(plan.cut) {
+        return Err(Invalid);
+    }
+    let mut projected = format!("simumonde-native-fibrosis-support-v1{base_header}\n");
+    let mut checkpoint_bytes = None;
+    let mut restored = Vec::new();
+    let mut epoch = None;
+    for &offset in &plan.study.grid {
+        let line = lines.next().ok_or(Invalid)?;
+        projected.push_str(line);
+        projected.push('\n');
+        let mut fields = line.split('\t');
+        if offset == 0 {
+            if fields.next() != Some("observation") || fields.next() != Some("0") {
+                return Err(Invalid);
+            }
+            epoch = fields
+                .next()
+                .and_then(|v| v.parse::<f64>().ok())
+                .filter(|v| v.is_finite() && *v >= 0.0);
+        }
+        if offset == plan.study.onset {
+            projected.push_str(lines.next().ok_or(Invalid)?);
+            projected.push('\n');
+        }
+        if offset == plan.cut {
+            let item = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
+            let ["checkpoint", at, bytes] = item.as_slice() else {
+                return Err(Invalid);
+            };
+            if at.parse::<u32>() != Ok(plan.cut) {
+                return Err(Invalid);
+            }
+            checkpoint_bytes = bytes
+                .parse::<u32>()
+                .ok()
+                .filter(|v| *v > 0 && *v <= 8 * 1024 * 1024);
+        }
+        if offset >= plan.cut {
+            let item = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
+            let ["restored", at, clock, values @ ..] = item.as_slice() else {
+                return Err(Invalid);
+            };
+            let finite = |v: &str| v.parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.0);
+            let native_clock_s = finite(clock).ok_or(Invalid)?;
+            if at.parse::<u32>() != Ok(offset)
+                || values.len() != 6
+                || ((native_clock_s - epoch.ok_or(Invalid)?) - f64::from(offset) / 1000.0).abs()
+                    > 1e-8
+            {
+                return Err(Invalid);
+            }
+            let mut signals = [0.0; 6];
+            for (dest, v) in signals.iter_mut().zip(values) {
+                *dest = finite(v).ok_or(Invalid)?;
+            }
+            if signals[0] > 1.0 || signals[1] <= 0.0 {
+                return Err(Invalid);
+            }
+            restored.push(Row {
+                offset_ms: offset,
+                native_clock_s,
+                signals,
+            });
+        }
+    }
+    projected.push_str(lines.next().ok_or(Invalid)?);
+    projected.push('\n');
+    if lines.next().is_some() {
+        return Err(Invalid);
+    }
+    let (step_ms, all) = decode(projected.as_bytes(), &plan.study, 1, identity)?;
+    let pairs: Vec<_> = all
+        .into_iter()
+        .filter(|r| r.offset_ms >= plan.cut)
+        .zip(restored)
+        .collect();
+    let compare = |read: fn(&Row) -> f64| {
+        let mut result = Difference {
+            max_absolute: 0.0,
+            first_different_ms: None,
+        };
+        for (original, resumed) in &pairs {
+            let (a, b) = (read(original), read(resumed));
+            if a.to_bits() != b.to_bits() {
+                result.first_different_ms.get_or_insert(original.offset_ms);
+                result.max_absolute = result.max_absolute.max((a - b).abs());
+            }
+        }
+        result
+    };
+    Ok(RestoreAudit {
+        revision: identity.revision.clone(),
+        step_ms,
+        checkpoint_bytes: checkpoint_bytes.ok_or(Invalid)?,
+        clock: compare(|r| r.native_clock_s),
+        signals: [
+            compare(|r| r.signals[0]),
+            compare(|r| r.signals[1]),
+            compare(|r| r.signals[2]),
+            compare(|r| r.signals[3]),
+            compare(|r| r.signals[4]),
+            compare(|r| r.signals[5]),
+        ],
+        pairs,
+    })
+}
+
+impl Pulse440 {
+    pub fn audit_fibrosis_support_restore(
+        &self,
+        plan: &RestorePlan,
+    ) -> Result<RestoreAudit, SimulationError> {
+        let native = self.inspect_study_drivers()?;
+        if !native.advertises("fibrosis-support-restore") {
+            return Err(SimulationError::UnsupportedAction);
+        }
+        let p = &plan.study;
+        let mut probe = Command::new(&self.executable);
+        probe
+            .current_dir(&self.data_root)
+            .arg("--fibrosis-support-restore")
+            .arg(&self.data_root)
+            .arg(if p.profile.sex_model == SexModel::Male {
+                "male"
+            } else {
+                "female"
+            })
+            .arg(p.profile.age_years.to_string())
+            .arg(p.profile.height_m.to_string())
+            .arg(p.profile.weight_kg.to_string())
+            .arg(p.initial.to_string())
+            .arg(VIRTUAL_SUPPORT)
+            .arg(p.onset.to_string())
+            .arg(plan.cut.to_string())
+            .args(p.grid.iter().map(u32::to_string))
+            .env("LC_ALL", "C")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 16384)?;
+        decode_restore(&raw, plan, &native.identity)
+    }
+}
+
+#[cfg(test)]
+mod restore_tests {
+    use super::*;
+    #[test]
+    fn native_fibrosis_restore_localizes_drift_by_signal_without_granting_equivalence() {
+        let source = "simumonde-synthetic-fibrosis-support-restore-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-fibrosis\t0.3\nsupport\t1000\ncheckpoint\t2000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t3000\n";
+        let plan = RestorePlan::parse(source.as_bytes()).unwrap();
+        assert!(
+            RestorePlan::parse(
+                source
+                    .replace("checkpoint\t2000", "checkpoint\t1000")
+                    .as_bytes()
+            )
+            .is_err()
+        );
+        let identity = NativeProbeInfo {
+            provider: "pulse-4.4.0",
+            version: "4.4.0",
+            revision: "5e29e5b".into(),
+            operations: &[],
+            checked_local_layout: "test",
+        };
+        let raw = format!(
+            "simumonde-native-fibrosis-support-restore-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\t0.3\t{VIRTUAL_SUPPORT}\t1000\t20\t4\tsample-before-support\t2000\nobservation\t0\t0\t0.9\t60\t40\t42\t5\t8\nobservation\t1000\t1\t0.9\t60\t40\t42\t5\t8\nsupport\t1000\t{VIRTUAL_SUPPORT}\nobservation\t2000\t2\t0.9\t60\t40\t42\t5\t8\ncheckpoint\t2000\t4096\nrestored\t2000\t2\t0.9\t60\t40\t42\t5\t8\nobservation\t3000\t3\t0.9\t60\t40\t42\t5\t8\nrestored\t3000\t3\t0.9\t60\t40\t42\t5\t8.5\ncomplete\t3000\tsample-before-support\toxygen-action-accepted\n"
+        );
+        let audit = decode_restore(raw.as_bytes(), &plan, &identity).unwrap();
+        assert_eq!(audit.clock.first_different_ms, None);
+        assert_eq!(audit.signals[0].first_different_ms, None);
+        assert_eq!(audit.signals[5].first_different_ms, Some(3000));
+        assert_eq!(audit.signals[5].max_absolute, 0.5);
+        for bad in [
+            raw.replace("checkpoint\t2000\t4096", "checkpoint\t2000\t0"),
+            raw.replace("restored\t3000", "restored\t2000"),
+            raw.replace("\t8.5\n", "\tNaN\n"),
+            raw.replace("restored\t3000\t3", "restored\t3000\t4"),
+        ] {
+            assert!(decode_restore(bad.as_bytes(), &plan, &identity).is_err());
+        }
+    }
+}

@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1018,
+  "iteration": 1021,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47533921511,
-  "rust_validated_head": "f4c6f3146f7a35524803ff942c03e04e62660e44",
-  "rust_merge_commit": "be5da9533b3bebed867f8acafea14f5b7a75330e",
+  "rust_ci_run": 47536887770,
+  "rust_validated_head": "9e421fbd85fdc6cee5b6d4c5f4482101aef041e8",
+  "rust_merge_commit": "1f551119cdc5171ca67969ddb85ec44a8d05a62c",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1438,5 +1438,20 @@
     "vendor_assets_included": false,
     "clinical_validated": false,
     "native_witness_sha256": "08d812746ec940eb3cec21d81089685f464d7d3cfdd12333b1f025c2c19bdfa1"
+  },
+  "p01_fibrosis_exercise_factors": {
+    "last_merged_iteration": 1021,
+    "functional_iterations": [
+      1019,
+      1020,
+      1021
+    ],
+    "pull_request": 420,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 48,
+    "clinical_validated": false,
+    "native_witness_sha256": "75e9d8eeec94f124fbc6413454b3c307fe18104d48ab1c32be8a44fa7089b293"
   }
 }

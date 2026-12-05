@@ -15,7 +15,10 @@ use crate::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
     fibrosis_exercise::{Plan as FibrosisExercise, SCHEMA as FIBROSIS_SCHEMA},
-    fibrosis_support::{Plan as FibrosisSupport, SCHEMA as FIBROSIS_SUPPORT_SCHEMA},
+    fibrosis_support::{
+        Plan as FibrosisSupport, RESTORE_SCHEMA as FIBROSIS_RESTORE_SCHEMA,
+        RestorePlan as FibrosisSupportRestore, SCHEMA as FIBROSIS_SUPPORT_SCHEMA,
+    },
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
     inhaled_exposure::{Plan as InhaledExposure, SCHEMA as EXPOSURE_SCHEMA},
     intake_course::{
@@ -44,6 +47,7 @@ pub enum ScenarioDocument<'a> {
     ShuntCourse(ShuntCourse),
     FibrosisExercise(FibrosisExercise),
     FibrosisSupport(FibrosisSupport),
+    FibrosisSupportRestore(FibrosisSupportRestore),
     InhaledExposure(InhaledExposure),
     AmbientCourse(AmbientCourse),
     FluidCourse(Course),
@@ -118,6 +122,9 @@ impl<'a> ScenarioDocument<'a> {
             }
             h if h == EXPOSURE_SCHEMA.as_bytes() => {
                 InhaledExposure::parse(bytes).map(Self::InhaledExposure)
+            }
+            h if h == FIBROSIS_RESTORE_SCHEMA.as_bytes() => {
+                FibrosisSupportRestore::parse(bytes).map(Self::FibrosisSupportRestore)
             }
             h if h == FIBROSIS_SUPPORT_SCHEMA.as_bytes() => {
                 FibrosisSupport::parse(bytes).map(Self::FibrosisSupport)
@@ -268,6 +275,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "inhaled-exposure"
+            }
+            Self::FibrosisSupportRestore(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "fibrosis-support-restore"
             }
             Self::FibrosisSupport(_) => {
                 if caps.provider != "pulse-4.4.0" {

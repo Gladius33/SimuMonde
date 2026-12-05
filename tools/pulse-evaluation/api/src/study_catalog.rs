@@ -61,6 +61,12 @@ pub fn study_catalog() -> String {
     ] {
         writeln!(body, "preset\t{preset}\t{prerequisite}").unwrap();
     }
+    writeln!(
+        body,
+        "dependency\t{}\tdigestive-intake-pair",
+        crate::intake_course::SET_SCHEMA
+    )
+    .unwrap();
     body.push_str(
         "scope\tfictional-profiles-only\tno-care-settings\tno-treatment-recommendation\n",
     );

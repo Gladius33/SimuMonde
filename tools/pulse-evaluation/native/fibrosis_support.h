@@ -1,4 +1,5 @@
 #pragma once
+#include "cdm/system/physiology/SENervousSystem.h"
 #ifdef _WIN32
 #include <fcntl.h>
 #include <io.h>
@@ -27,7 +28,27 @@ bool emit_cardiac_factors(std::ostream& out,const PhysiologyEngine& e) {
   return static_cast<bool>(out);
 }
 
-enum class Mode { Continuous, SameProcess, Capture, Resume, FactorAudit };
+// Raw internal model quantities, intentionally unavailable on the public API.
+bool emit_cycle_oxygen(std::ostream& out,const PhysiologyEngine& e) {
+  const auto* cv=e.GetCardiovascularSystem();
+  const auto* ns=e.GetNervousSystem();
+  if(!cv || !ns || !ns->HasBaroreceptorHeartRateScale() || !ns->HasChemoreceptorHeartRateScale())
+    return false;
+  const std::array<double,8> values{
+    e.GetPatient().GetHeartRateBaseline(FrequencyUnit::Per_min),
+    static_cast<double>(ns->GetBaroreceptorFeedback()), ns->GetBaroreceptorHeartRateScale(),
+    static_cast<double>(ns->GetChemoreceptorFeedback()), ns->GetChemoreceptorHeartRateScale(),
+    cv->GetMeanArterialOxygenPartialPressure(PressureUnit::mmHg),
+    cv->GetMeanArterialCarbonDioxidePartialPressure(PressureUnit::mmHg),
+    cv->GetMeanArterialOxygenPartialPressureDelta(PressureUnit::mmHg)
+  };
+  if(!std::all_of(values.begin(),values.end(),[](double value){ return std::isfinite(value); }))
+    return false;
+  for(double value:values) out << '\t' << value;
+  return static_cast<bool>(out);
+}
+
+enum class Mode { Continuous, SameProcess, Capture, Resume, FactorAudit, OxygenAudit };
 
 int run(int argc,char** argv,Mode mode=Mode::Continuous) {
   const bool roundtrip = mode!=Mode::Continuous;
@@ -102,9 +123,11 @@ int run(int argc,char** argv,Mode mode=Mode::Continuous) {
   std::ostringstream out;
   simumonde_copd::RestartBranch copy;
   std::string checkpoint;
-  const bool factor_audit=mode==Mode::FactorAudit;
+  const bool oxygen_audit=mode==Mode::OxygenAudit;
+  const bool factor_audit=mode==Mode::FactorAudit || oxygen_audit;
   const bool same_process=mode==Mode::SameProcess || factor_audit;
-  out << std::setprecision(17) << (factor_audit ? "simumonde-native-fibrosis-factor-audit-v1"
+  out << std::setprecision(17) << (oxygen_audit ? "simumonde-native-oxygen-cycle-restore-audit-v1"
+       : factor_audit ? "simumonde-native-fibrosis-factor-audit-v1"
        : same_process ? "simumonde-native-fibrosis-support-restore-v1" : "simumonde-native-fibrosis-support-v1")
        << "\tpulse-4.4.0\t"
        << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
@@ -123,6 +146,7 @@ int run(int argc,char** argv,Mode mode=Mode::Continuous) {
     out << "observation\t" << target;
     for(auto v:row) out << '\t' << v;
     if(factor_audit && !emit_cardiac_factors(out,*engine)) return 5;
+    if(oxygen_audit && !emit_cycle_oxygen(out,*engine)) return 5;
     out << '\n';
     if(target==start) {
       if(oxygen) {
@@ -147,6 +171,7 @@ int run(int argc,char** argv,Mode mode=Mode::Continuous) {
       out << "restored\t" << target;
       for(auto value:restored) out << '\t' << value;
       if(factor_audit && !emit_cardiac_factors(out,*copy.engine)) return 5;
+      if(oxygen_audit && !emit_cycle_oxygen(out,*copy.engine)) return 5;
       out << '\n';
     }
   }

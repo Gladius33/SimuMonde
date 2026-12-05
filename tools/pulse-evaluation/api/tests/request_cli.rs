@@ -809,3 +809,27 @@ fn fibrosis_workload_preflight_refuses_unmatched_external_comparison() {
             .success()
     );
 }
+
+#[test]
+fn fibrosis_process_restore_rejects_external_state_and_does_not_claim_equivalence() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tfibrosis-process-restore-audit-v1\nparameter\tinitial-fibrosis\t0.3\nparameter\tsupport-ms\t1000\nparameter\tcheckpoint-ms\t2000\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\nsample-ms\t3000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("required-native-driver\tfibrosis-process-restore\n"));
+    assert!(receipt.contains("private-native-process-pipe\tno-state-export\n"));
+    assert!(receipt.contains("no-tolerance-or-equivalence-assumed\n"));
+    let disabled = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(disabled.stdout.ends_with(b"\tfibrosis-process-restore\tfibrosis-process-restore\tnative-disabled\tno-model-executed\n"));
+    for field in ["checkpoint-path", "state-bytes"] {
+        let bad = std::str::from_utf8(payload).unwrap().replace(
+            "sample-ms\t0",
+            &format!("parameter\t{field}\t123\nsample-ms\t0"),
+        );
+        assert!(
+            !request(&["check", "pulse-4.4.0"], bad.as_bytes())
+                .status
+                .success()
+        );
+    }
+}

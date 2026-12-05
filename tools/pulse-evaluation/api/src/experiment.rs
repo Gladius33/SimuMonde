@@ -156,6 +156,11 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["initial-fibrosis", "support-ms", "checkpoint-ms"],
     ),
     (
+        "fibrosis-process-restore-audit-v1",
+        crate::fibrosis_support::PROCESS_SCHEMA,
+        &["initial-fibrosis", "support-ms", "checkpoint-ms"],
+    ),
+    (
         "fibrosis-support-study-v1",
         crate::fibrosis_support::SCHEMA,
         &["initial-fibrosis", "support-ms"],
@@ -242,6 +247,7 @@ impl Experiment<'_> {
         if *schema == crate::inhaled_exposure::SCHEMA {
             writeln!(out, "fixture\t{}", self.parameters["fixture-ms"]).unwrap();
         } else if *schema == crate::fibrosis_support::RESTORE_SCHEMA
+            || *schema == crate::fibrosis_support::PROCESS_SCHEMA
             || *schema == crate::fibrosis_support::SCHEMA
         {
             writeln!(
@@ -251,7 +257,7 @@ impl Experiment<'_> {
             )
             .unwrap();
             writeln!(out, "support\t{}", self.parameters["support-ms"]).unwrap();
-            if *schema == crate::fibrosis_support::RESTORE_SCHEMA {
+            if *schema != crate::fibrosis_support::SCHEMA {
                 writeln!(out, "checkpoint\t{}", self.parameters["checkpoint-ms"]).unwrap();
             }
         } else if matches!(

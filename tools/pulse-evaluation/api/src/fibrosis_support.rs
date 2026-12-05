@@ -6,7 +6,7 @@ use crate::{
     NativeProbeInfo, Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SyntheticProfile,
     airway_transition::{SHOWCASE_SUPPORT, VIRTUAL_SUPPORT},
     copd_course::time_ms,
-    run_bounded_with_cap,
+    run_bounded_with_cap, run_bounded_with_optional_input,
     scenario::{MAX_SCENARIO_BYTES, ScenarioError, profile},
 };
 
@@ -296,9 +296,15 @@ mod tests {
 }
 pub const RESTORE_SCHEMA: &str = "simumonde-synthetic-fibrosis-support-restore-v1";
 
+pub const PROCESS_SCHEMA: &str = "simumonde-synthetic-fibrosis-process-restore-v1";
+const PROCESS_DRIVER: &str = "fibrosis-process-restore";
+const MAX_CAPTURE_BYTES: usize = 8 * 1024 * 1024;
+const MAX_CAPTURE_TRANSCRIPT: usize = 16384;
+
 pub struct RestorePlan {
     study: Plan,
     cut: u32,
+    separate_processes: bool,
 }
 
 impl RestorePlan {
@@ -310,9 +316,11 @@ impl RestorePlan {
         let mut lines = std::str::from_utf8(raw)
             .map_err(|_| BadSchema)?
             .splitn(6, '\n');
-        if lines.next() != Some(RESTORE_SCHEMA) {
-            return Err(BadSchema);
-        }
+        let separate_processes = match lines.next() {
+            Some(RESTORE_SCHEMA) => false,
+            Some(PROCESS_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let profile = lines.next().ok_or(BadSchema)?;
         let condition = lines.next().ok_or(BadSchema)?;
         let start = lines.next().ok_or(BadSchema)?;
@@ -327,7 +335,23 @@ impl RestorePlan {
         if cut <= study.onset || !study.grid.contains(&cut) || study.grid.last() == Some(&cut) {
             return Err(BadValue);
         }
-        Ok(Self { study, cut })
+        Ok(Self {
+            study,
+            cut,
+            separate_processes,
+        })
+    }
+
+    pub const fn separate_processes(&self) -> bool {
+        self.separate_processes
+    }
+
+    pub const fn driver(&self) -> &'static str {
+        if self.separate_processes {
+            PROCESS_DRIVER
+        } else {
+            "fibrosis-support-restore"
+        }
     }
 
     pub const fn parameters(&self) -> (f64, u32, u32) {
@@ -473,20 +497,149 @@ fn decode_restore(
     })
 }
 
+// A single request gets a fresh capture. No client-controlled checkpoint is
+// accepted, cached, written to disk by the adapter, or emitted in its response.
+fn split_capture(raw: Vec<u8>) -> Result<(Vec<u8>, Vec<u8>), SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let end = raw
+        .iter()
+        .take(96)
+        .position(|&b| b == b'\n')
+        .ok_or(Invalid)?;
+    let fields = std::str::from_utf8(&raw[..end])
+        .map_err(|_| Invalid)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let ["simumonde-native-fibrosis-capture-frame-v1", report, size] = fields.as_slice() else {
+        return Err(Invalid);
+    };
+    let len = |text: &str, cap| {
+        text.parse::<usize>()
+            .ok()
+            .filter(|n| *n > 0 && *n <= cap && n.to_string() == text)
+    };
+    let report = len(report, MAX_CAPTURE_TRANSCRIPT).ok_or(Invalid)?;
+    let size = len(size, MAX_CAPTURE_BYTES).ok_or(Invalid)?;
+    let start = end + 1;
+    let offset = start + report;
+    if offset + size != raw.len() {
+        return Err(Invalid);
+    }
+    Ok((raw[start..offset].to_vec(), raw[offset..].to_vec()))
+}
+
+fn stitch_process_restore(
+    continuous: &[u8],
+    resumed: &[u8],
+    plan: &RestorePlan,
+    identity: &NativeProbeInfo,
+    step: u32,
+    bytes: usize,
+) -> Result<RestoreAudit, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    use std::fmt::Write;
+    let lines = |raw| -> Result<&str, SimulationError> {
+        std::str::from_utf8(raw)
+            .map_err(|_| Invalid)?
+            .strip_suffix('\n')
+            .ok_or(Invalid)
+    };
+    let mut resume = lines(resumed)?.split('\n');
+    let header = resume
+        .next()
+        .ok_or(Invalid)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let [
+        "simumonde-native-fibrosis-resume-v1",
+        provider,
+        version,
+        revision,
+        cut,
+        native_step,
+        size,
+    ] = header.as_slice()
+    else {
+        return Err(Invalid);
+    };
+    if *provider != identity.provider
+        || *version != identity.version
+        || *revision != identity.revision
+        || cut.parse::<u32>() != Ok(plan.cut)
+        || native_step.parse::<u32>() != Ok(step)
+        || size.parse::<usize>() != Ok(bytes)
+    {
+        return Err(Invalid);
+    }
+    let mut baseline = lines(continuous)?.split('\n');
+    let header = baseline
+        .next()
+        .ok_or(Invalid)?
+        .strip_prefix("simumonde-native-fibrosis-support-v1")
+        .ok_or(Invalid)?;
+    let mut joined = format!(
+        "simumonde-native-fibrosis-support-restore-v1{header}\t{}\n",
+        plan.cut
+    );
+    for &offset in &plan.study.grid {
+        writeln!(joined, "{}", baseline.next().ok_or(Invalid)?).unwrap();
+        if offset == plan.study.onset {
+            writeln!(joined, "{}", baseline.next().ok_or(Invalid)?).unwrap();
+        }
+        if offset == plan.cut {
+            writeln!(joined, "checkpoint\t{offset}\t{bytes}").unwrap();
+        }
+        if offset >= plan.cut {
+            writeln!(joined, "{}", resume.next().ok_or(Invalid)?).unwrap();
+        }
+    }
+    let end = plan.study.grid.last().ok_or(Invalid)?;
+    if resume.next() != Some(format!("complete\t{end}").as_str()) || resume.next().is_some() {
+        return Err(Invalid);
+    }
+    writeln!(joined, "{}", baseline.next().ok_or(Invalid)?).unwrap();
+    if baseline.next().is_some() {
+        return Err(Invalid);
+    }
+    decode_restore(joined.as_bytes(), plan, identity)
+}
+
 impl Pulse440 {
     pub fn audit_fibrosis_support_restore(
         &self,
         plan: &RestorePlan,
     ) -> Result<RestoreAudit, SimulationError> {
         let native = self.inspect_study_drivers()?;
-        if !native.advertises("fibrosis-support-restore") {
+        if !native.advertises(plan.driver()) {
             return Err(SimulationError::UnsupportedAction);
         }
+        if !plan.separate_processes() {
+            let probe = self.fibrosis_restore_command(plan, "--fibrosis-support-restore", false);
+            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 16384)?;
+            return decode_restore(&raw, plan, &native.identity);
+        }
+        let capture =
+            self.fibrosis_restore_command(plan, "--fibrosis-support-capture-worker", false);
+        let frame = run_bounded_with_cap(
+            capture,
+            RUN_TIMEOUT,
+            (MAX_CAPTURE_BYTES + MAX_CAPTURE_TRANSCRIPT + 96) as u64,
+        )?;
+        let (baseline, state) = split_capture(frame)?;
+        // Validate the continuous receipt before invoking the deserializer.
+        let (step, _) = decode(&baseline, &plan.study, 1, &native.identity)?;
+        let size = state.len();
+        let resume = self.fibrosis_restore_command(plan, "--fibrosis-support-resume-worker", true);
+        let receipt = run_bounded_with_optional_input(resume, RUN_TIMEOUT, 16384, Some(state))?;
+        stitch_process_restore(&baseline, &receipt, plan, &native.identity, step, size)
+    }
+
+    fn fibrosis_restore_command(&self, plan: &RestorePlan, mode: &str, has_input: bool) -> Command {
         let p = &plan.study;
         let mut probe = Command::new(&self.executable);
         probe
             .current_dir(&self.data_root)
-            .arg("--fibrosis-support-restore")
+            .arg(mode)
             .arg(&self.data_root)
             .arg(if p.profile.sex_model == SexModel::Male {
                 "male"
@@ -502,17 +655,39 @@ impl Pulse440 {
             .arg(plan.cut.to_string())
             .args(p.grid.iter().map(u32::to_string))
             .env("LC_ALL", "C")
-            .stdin(Stdio::null())
+            .stdin(if has_input {
+                Stdio::piped()
+            } else {
+                Stdio::null()
+            })
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
-        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 16384)?;
-        decode_restore(&raw, plan, &native.identity)
+        probe
     }
 }
 
 #[cfg(test)]
 mod restore_tests {
     use super::*;
+    #[test]
+    fn native_capture_frame_refuses_extra_truncated_and_oversized_state() {
+        let frame = b"simumonde-native-fibrosis-capture-frame-v1\t3\t4\nabc\x00\xff12";
+        let (transcript, state) = split_capture(frame.to_vec()).unwrap();
+        assert_eq!(transcript, b"abc");
+        assert_eq!(state, b"\x00\xff12");
+        let mut extra = frame.to_vec();
+        extra.push(0);
+        for bad in [
+            frame[..frame.len() - 1].to_vec(),
+            extra,
+            b"simumonde-native-fibrosis-capture-frame-v1\t3\t8388609\nabc1111".to_vec(),
+            b"simumonde-native-fibrosis-capture-frame-v1\t03\t4\nabc1111".to_vec(),
+            b"simumonde-native-fibrosis-capture-frame-v1\t3\t0\nabc".to_vec(),
+        ] {
+            assert!(split_capture(bad).is_err());
+        }
+    }
+
     #[test]
     fn native_fibrosis_restore_localizes_drift_by_signal_without_granting_equivalence() {
         let source = "simumonde-synthetic-fibrosis-support-restore-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-fibrosis\t0.3\nsupport\t1000\ncheckpoint\t2000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t3000\n";

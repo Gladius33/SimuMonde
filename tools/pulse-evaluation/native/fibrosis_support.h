@@ -1,4 +1,8 @@
 #pragma once
+#ifdef _WIN32
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 // Reuse existing opt-in vendor actions on independently initialized fictional
 // physiology. No user-defined medication, dose, device setting or treatment
@@ -7,7 +11,14 @@ namespace simumonde_fibrosis_support {
 constexpr std::string_view Rest="no-support";
 constexpr std::string_view Boundary="sample-before-support";
 
-int run(int argc,char** argv,bool roundtrip=false) {
+constexpr auto CheckpointMax = 8U*1024U*1024U;
+
+// Both pipe ends are private children of the local Rust audit. The public
+// transports accept a scenario, never native state bytes or a file path.
+enum class Mode { Continuous, SameProcess, Capture, Resume };
+
+int run(int argc,char** argv,Mode mode=Mode::Continuous) {
+  const bool roundtrip = mode!=Mode::Continuous;
   const int first=roundtrip ? 11 : 10;
   if(argc < first+4 || argc > first+16) return 2;
   const std::string_view sex(argv[3]), arm(argv[8]);
@@ -29,6 +40,45 @@ int run(int argc,char** argv,bool roundtrip=false) {
   if(roundtrip && (cut<=start || grid.back()<=cut || !std::binary_search(grid.begin(),grid.end(),cut))) return 2;
   const auto root=std::filesystem::canonical(argv[2]);
   if(roundtrip) std::filesystem::current_path(root);
+  if(mode==Mode::Resume) {
+#ifdef _WIN32
+    if(_setmode(_fileno(stdin),_O_BINARY)<0) return 7;
+#endif
+    // Do not stream unbounded bytes or expose native parse failures.
+    std::string bytes(CheckpointMax+1U,'\0');
+    std::cin.read(bytes.data(),static_cast<std::streamsize>(bytes.size()));
+    const auto count=std::cin.gcount();
+    if(std::cin.bad() || !std::cin.eof() || count<=0 || count>CheckpointMax) return 7;
+    bytes.resize(static_cast<std::size_t>(count));
+    auto worker=CreatePulseEngine();
+    if(!worker) return 7;
+    worker->GetLogger()->LogToConsole(false);
+    if(!worker->SerializeFromString(bytes,eSerializationFormat::BINARY)) return 7;
+    const auto dt=worker->GetTimeStep(TimeUnit::s);
+    if(!std::isfinite(dt) || dt<0.001 || dt>0.1) return 3;
+    const auto step=static_cast<unsigned>(std::lround(1000*dt));
+    if(step==0 || 100%step || std::abs(dt-step/1000.0)>1e-12) return 3;
+    const auto clock=worker->GetSimulationTime(TimeUnit::s);
+    if(!std::isfinite(clock) || clock<0) return 5;
+    std::ostringstream result;
+    result << std::setprecision(17) << "simumonde-native-fibrosis-resume-v1\tpulse-4.4.0\t"
+           << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+           << '\t' << cut << '\t' << step << '\t' << count << '\n';
+    unsigned now=cut;
+    for(auto at:grid) {
+      if(at<cut) continue;
+      for(;now<at;now+=step) if(!worker->AdvanceModelTime()) return 4;
+      const auto obs=simumonde_fibrosis::observe_native(*worker);
+      for(double value:obs) if(!std::isfinite(value) || value<0) return 5;
+      if(std::abs((obs[0]-clock)-(at-cut)/1000.0)>1e-8 || obs[1]>1 || obs[2]<=0) return 5;
+      result << "restored\t" << at;
+      for(double value:obs) result << '\t' << value;
+      result << '\n';
+    }
+    result << "complete\t" << now << '\n';
+    std::cout << result.str();
+    return std::cout ? 0 : 7;
+  }
   auto engine=simumonde_fibrosis::open_worker(root,argv,severity);
   const auto dt=engine->GetTimeStep(TimeUnit::s);
   if(!std::isfinite(dt) || dt<0.001 || dt>0.1) return 3;
@@ -39,12 +89,14 @@ int run(int argc,char** argv,bool roundtrip=false) {
   bool seen_clip=false;
   std::ostringstream out;
   simumonde_copd::RestartBranch copy;
-  out << std::setprecision(17) << (roundtrip ? "simumonde-native-fibrosis-support-restore-v1" : "simumonde-native-fibrosis-support-v1")
+  std::string checkpoint;
+  const bool same_process=mode==Mode::SameProcess;
+  out << std::setprecision(17) << (same_process ? "simumonde-native-fibrosis-support-restore-v1" : "simumonde-native-fibrosis-support-v1")
        << "\tpulse-4.4.0\t"
        << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
        << '\t' << severity << '\t' << arm << '\t' << start << '\t' << step << '\t'
        << grid.size() << '\t' << Boundary;
-  if(roundtrip) out << '\t' << cut;
+  if(same_process) out << '\t' << cut;
   out << '\n';
   for(auto target:grid) {
     for(;now<target;now+=step) {
@@ -65,10 +117,13 @@ int run(int argc,char** argv,bool roundtrip=false) {
       } else if(clip && !simumonde_showcase::act(*engine,root.string())) return 6;
       out << "support\t" << start << '\t' << arm << '\n';
     }
-    if(roundtrip && target==cut) {
+    if(same_process && target==cut) {
       copy=simumonde_copd::restart(*engine,dt);
       out << "checkpoint\t" << cut << '\t' << copy.snapshot_bytes << '\n';
     }
+    if(mode==Mode::Capture && target==cut &&
+       (!engine->SerializeToString(checkpoint,eSerializationFormat::BINARY)
+        || checkpoint.empty() || checkpoint.size()>CheckpointMax)) return 7;
     if(copy.engine) {
       const auto restored=simumonde_fibrosis::observe_native(*copy.engine);
       for(auto value:restored) if(!std::isfinite(value) || value<0) return 5;
@@ -82,7 +137,17 @@ int run(int argc,char** argv,bool roundtrip=false) {
   if(clip && !seen_clip) return 7;
   out << "complete\t" << now << '\t' << Boundary << '\t'
       << (clip ? "inhaler-observed" : oxygen ? "oxygen-action-accepted" : "no-support") << '\n';
-  std::cout << out.str();
+  const auto transcript=out.str();
+  if(mode==Mode::Capture) {
+#ifdef _WIN32
+    if(_setmode(_fileno(stdout),_O_BINARY)<0) return 7;
+#endif
+    if(transcript.size()>16384 || checkpoint.empty()) return 7;
+    std::cout << "simumonde-native-fibrosis-capture-frame-v1\t" << transcript.size()
+              << '\t' << checkpoint.size() << '\n';
+    std::cout.write(transcript.data(),static_cast<std::streamsize>(transcript.size()));
+    std::cout.write(checkpoint.data(),static_cast<std::streamsize>(checkpoint.size()));
+  } else std::cout << transcript;
   return std::cout ? 0 : 7;
 }
 }  // namespace simumonde_fibrosis_support

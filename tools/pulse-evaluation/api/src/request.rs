@@ -19,8 +19,9 @@ use crate::{
         WORKLOAD_SCHEMA as WORKLOAD_FIBROSIS_SCHEMA,
     },
     fibrosis_support::{
-        Plan as FibrosisSupport, RESTORE_SCHEMA as FIBROSIS_RESTORE_SCHEMA,
-        RestorePlan as FibrosisSupportRestore, SCHEMA as FIBROSIS_SUPPORT_SCHEMA,
+        PROCESS_SCHEMA as FIBROSIS_PROCESS_SCHEMA, Plan as FibrosisSupport,
+        RESTORE_SCHEMA as FIBROSIS_RESTORE_SCHEMA, RestorePlan as FibrosisSupportRestore,
+        SCHEMA as FIBROSIS_SUPPORT_SCHEMA,
     },
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
     inhaled_exposure::{Plan as InhaledExposure, SCHEMA as EXPOSURE_SCHEMA},
@@ -126,7 +127,9 @@ impl<'a> ScenarioDocument<'a> {
             h if h == EXPOSURE_SCHEMA.as_bytes() => {
                 InhaledExposure::parse(bytes).map(Self::InhaledExposure)
             }
-            h if h == FIBROSIS_RESTORE_SCHEMA.as_bytes() => {
+            h if h == FIBROSIS_RESTORE_SCHEMA.as_bytes()
+                || h == FIBROSIS_PROCESS_SCHEMA.as_bytes() =>
+            {
                 FibrosisSupportRestore::parse(bytes).map(Self::FibrosisSupportRestore)
             }
             h if h == FIBROSIS_SUPPORT_SCHEMA.as_bytes() => {
@@ -279,13 +282,13 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 "inhaled-exposure"
             }
-            Self::FibrosisSupportRestore(_) => {
+            Self::FibrosisSupportRestore(plan) => {
                 if caps.provider != "pulse-4.4.0" {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedAction,
                     ));
                 }
-                "fibrosis-support-restore"
+                plan.driver()
             }
             Self::FibrosisSupport(_) => {
                 if caps.provider != "pulse-4.4.0" {

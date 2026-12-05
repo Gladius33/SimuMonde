@@ -1386,3 +1386,14 @@ sample, including the simulation clock. A dash means no difference was observed
 in the checked samples only. This is not a portable saved state, a tolerance
 decision, or a claim of exact replay or clinical suitability. The audit never
 accepts or returns checkpoint bytes.
+
+
+The separate route `fibrosis-process-restore-audit-v1` runs the same fictional
+fixed-action audit with capture and resume in different local Pulse processes.
+The first worker continues the original timeline and privately returns a
+bounded capture to its Rust parent. Rust checks the original transcript before
+sending the captured bytes to the second worker, then checks the provider
+version, cut, native step and identical sample grid for the comparison. Neither
+HTTP nor stdin request documents accept state bytes or a file path; responses
+expose only the byte count and deviations. This measures a process boundary,
+not a documented interchange format, durable storage, or exact replay.

@@ -265,10 +265,12 @@ int warm_session(PhysiologyEngine& engine, std::string_view condition, double mo
 }
 
 #include "exercise_course.h"
+#include "copd_course.h"
 
 int main(int argc, char** argv) {
   try {
     if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return simumonde_exercise::run(argc, argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-course") return simumonde_copd::run(argc, argv);
     if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
       std::cout << "simumonde-native-study-contract-v1\t" << PulseBuildInformation::Version()
                 << '\t' << PulseBuildInformation::Hash()

@@ -50,3 +50,32 @@ class SnapshotBinding:
         require(not same if foreign_audit else same,
                 "cross-build restore is not authorized by the exact binding")
         return self._data
+
+
+def summarize_interchange(cases):
+    """Treat foreign completion as diagnostic evidence, never verified portability."""
+    groups = {(0, 1): {}, (1, 0): {}}
+    profiles = set()
+    for case in cases:
+        profile = case["profile"]
+        require(profile not in profiles, "duplicate native fixture")
+        profiles.add(profile)
+        seen = set()
+        for row in case["interchange"]:
+            direction = row["source"], row["destination"]
+            key = direction, row["cut_ms"]
+            require(direction in groups and key not in seen and row["foreign_exact_path_refused"] is True,
+                    "invalid interchange direction, duplicate cut, or missing refusal")
+            seen.add(key)
+            status = row["foreign_diagnostic"]
+            label = ("worker-refused-or-incomplete" if status["completed"] is False else
+                     "sampled-values-match-not-portability"
+                     if status["all_values_bit_identical"] else "observed-foreign-differences")
+            bucket = groups[direction]
+            bucket[label] = bucket.get(label, 0) + 1
+        require(all(sum(key[0] == direction for key in seen) == 3 for direction in groups),
+                "each fixture must test all three cuts in both directions")
+    require(len(profiles) == 2, "wrong fixture coverage")
+    return [{"source": src, "destination": dest, "exact_build_binding_required": True,
+             "cross_build_equivalence_claimed": False, "diagnostic_counts": stats}
+            for (src, dest), stats in groups.items()]

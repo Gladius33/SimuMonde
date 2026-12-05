@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1075,
+  "iteration": 1096,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47562247820,
-  "rust_validated_head": "d61ebdf56d030eca1b5d25d3b6038c1728a70e2c",
-  "rust_merge_commit": "ecf8e29acf1a7adc3ee4dd33fbedf3a92d80c045",
+  "rust_ci_run": 47570385155,
+  "rust_validated_head": "842c58b596c5e970494c9539d324b2b72aa4b527",
+  "rust_merge_commit": "b22c919e2a249d3e7200601a293e7804eeebfc84",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1689,5 +1689,117 @@
     ],
     "clinical_validated": false,
     "scope": "Six fictional cases and 59 matched points for the experimental build; no guarantee beyond sampled observables."
+  },
+  "p01_native_factorial_controls": {
+    "last_merged_iteration": 1078,
+    "functional_iterations": [
+      1076,
+      1077,
+      1078
+    ],
+    "pull_request": 439,
+    "rust_ci_run": 47563326915,
+    "merge_commit": "8e05d2efd2d3e9a76705c68fb2fbc241ff036bdc",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "532 matched fictional native values; no clinical efficacy."
+  },
+  "p01_offline_factorial_receipt": {
+    "last_merged_iteration": 1081,
+    "functional_iterations": [
+      1079,
+      1080,
+      1081
+    ],
+    "pull_request": 440,
+    "rust_ci_run": 47564674867,
+    "merge_commit": "0d368cfd9e6f19fc2047d8231d105357c997faae",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "Private offline receipt independently verified and recomputed; no native vendor assets distributed."
+  },
+  "p01_native_factorial_withdrawal": {
+    "last_merged_iteration": 1084,
+    "functional_iterations": [
+      1082,
+      1083,
+      1084
+    ],
+    "pull_request": 441,
+    "rust_ci_run": 47566001846,
+    "merge_commit": "b68f659631542f9cb638cefc38c7902cb16e228e",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "616 matched native values on two synthetic profiles; withdrawal is not recovery."
+  },
+  "p01_native_multi_condition_observations": {
+    "last_merged_iteration": 1087,
+    "functional_iterations": [
+      1085,
+      1086,
+      1087
+    ],
+    "pull_request": 442,
+    "rust_ci_run": 47567099893,
+    "merge_commit": "bae2092140095ebe0a13ae7fb0a045d8c8b8a123",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "612 matched native values; signed renal channels are circuit diagnostics."
+  },
+  "p01_native_signed_renal_cycle_audit": {
+    "last_merged_iteration": 1090,
+    "functional_iterations": [
+      1088,
+      1089,
+      1090
+    ],
+    "pull_request": 443,
+    "rust_ci_run": 47568662557,
+    "merge_commit": "348b01eae0d5e24ac7cb73777d8fa7aee272f8d1",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "3,002 dense ticks and 14 common sparse samples; no kidney function inferred."
+  },
+  "p01_native_signed_renal_path_decomposition": {
+    "last_merged_iteration": 1093,
+    "functional_iterations": [
+      1091,
+      1092,
+      1093
+    ],
+    "pull_request": 444,
+    "rust_ci_run": 47569543286,
+    "merge_commit": "6ae1ca20678f987eee25b62d9bf2e46408044306",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "3,002 exact native path sums before conversion; not transported solute."
+  },
+  "p01_shared_neutral_exercise": {
+    "last_merged_iteration": 1096,
+    "functional_iterations": [
+      1094,
+      1095,
+      1096
+    ],
+    "pull_request": 445,
+    "rust_ci_run": 47570385155,
+    "merge_commit": "b22c919e2a249d3e7200601a293e7804eeebfc84",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "144 matched native values and 72 within-model contrasts; two providers never merged."
   }
 }

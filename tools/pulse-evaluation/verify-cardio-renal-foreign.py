@@ -10,7 +10,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from cardio_renal_restore_audit import LIMIT, Case, measure_fresh
-from native_snapshot_binding import SnapshotBinding
+from native_snapshot_binding import SnapshotBinding, summarize_interchange
 from study_inputs import digest, require, snapshot_data
 
 helper = runpy.run_path(str(Path(__file__).with_name("verify-cardio-renal-fresh.py")))
@@ -88,7 +88,7 @@ def main():
                       "pristine_sha256": args.probe_sha256, "experimental_sha256": args.experimental_probe_sha256,
                       "manifest_sha256": actual, "snapshot_bytes_distributed": False,
                       "cross_build_equivalence_claimed": False, "clinical_validation": False,
-                      "cases": cases}, sort_keys=True))
+                      "cases": cases, "by_direction": summarize_interchange(cases)}, sort_keys=True))
 
 
 if __name__ == "__main__":

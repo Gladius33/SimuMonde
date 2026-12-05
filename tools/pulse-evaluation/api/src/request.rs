@@ -3,7 +3,7 @@ use std::io::Read;
 
 use crate::{
     ProviderCapabilities, SimulationError,
-    airway_transition::AirwayPlan,
+    airway_transition::{AirwayPlan, AirwaySupportComparison},
     comparison::{ComparisonError, ConditionedComparison},
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
@@ -22,6 +22,7 @@ pub enum ScenarioDocument<'a> {
     Basic(Scenario<'a>),
     Observations(ObservationScenario<'a>),
     AirwayTransition(AirwayPlan),
+    AirwaySupportComparison(AirwaySupportComparison),
     StartingCondition(ConditionScenario),
     RespiratoryBaseline(RespiratoryBaselineRequest),
     RespiratoryControls(RespiratoryControlPlan),
@@ -64,6 +65,9 @@ impl<'a> ScenarioDocument<'a> {
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
             b"simumonde-synthetic-scenario-v1" => Scenario::parse(bytes).map(Self::Basic),
+            b"simumonde-synthetic-airway-support-comparison-v1" => {
+                AirwaySupportComparison::parse(bytes).map(Self::AirwaySupportComparison)
+            }
             b"simumonde-synthetic-airway-transition-v1" => {
                 AirwayPlan::parse(bytes).map(Self::AirwayTransition)
             }
@@ -117,13 +121,17 @@ impl<'a> ScenarioDocument<'a> {
                     .map_err(RequestError::Unsupported)?;
                 "observations"
             }
-            Self::AirwayTransition(_) => {
+            Self::AirwayTransition(_) | Self::AirwaySupportComparison(_) => {
                 if caps.provider != "pulse-4.4.0" || !caps.airway_transition {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedAction,
                     ));
                 }
-                "airway-transition"
+                if matches!(self, Self::AirwaySupportComparison(_)) {
+                    "airway-support-comparison"
+                } else {
+                    "airway-transition"
+                }
             }
             Self::StartingCondition(s) => {
                 s.request()

@@ -3,7 +3,7 @@ mod local_http;
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
-    airway_transition::AirwayPlan,
+    airway_transition::{AirwayPlan, AirwaySupportComparison, VIRTUAL_SUPPORT},
     comparison::ConditionedComparison,
     conditions::{
         BaselineRequest, BaselineTrace, ConditionKind, ConditionedProgram, InitialCondition,
@@ -678,6 +678,11 @@ impl RequestPlan {
             let mut receipt = format!(
                 "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
             );
+            if let ScenarioDocument::AirwaySupportComparison(plan) = &document {
+                writeln!(receipt, "support-model\t{VIRTUAL_SUPPORT}\t{}\t{}\tno-care-settings\tboundary-observed-before-event",
+                         plan.onset_ms(), plan.support_ms()).expect("writing to String is infallible");
+                receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
+            }
             if let ScenarioDocument::AirwayTransition(plan) = &document {
                 writeln!(
                     receipt,
@@ -733,6 +738,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryControls(plan) => {
                 respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::AirwaySupportComparison(request) => {
+                airway_support_body(binary, root, &request).map_err(|_| "native-failure")
             }
             ScenarioDocument::AirwayTransition(request) => {
                 airway_transition_body(binary, root, &request).map_err(|_| "native-failure")
@@ -901,6 +909,49 @@ impl RequestPlan {
             }
         }
     }
+}
+
+fn airway_support_body(
+    binary: &str,
+    root: &str,
+    request: &AirwaySupportComparison,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_airway_support_comparison(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-airway-support-comparison-v1\tpulse-4.4.0\t{}\t{VIRTUAL_SUPPORT}\t{}\t{}\t{}\t{}\tboundary-observed-before-event\tclinical-use-unsupported\n",
+        trace.revision,
+        request.onset_ms(),
+        request.support_ms(),
+        trace.pairs.len(),
+        trace.shared_through_support_boundary
+    );
+    match trace.first_modeled_difference_ms {
+        Some(time) => writeln!(body, "observation-difference\t{time}"),
+        None => writeln!(body, "no-observation-difference"),
+    }
+    .expect("writing to String is infallible");
+    for [reference, support] in trace.pairs {
+        writeln!(
+            body,
+            "pair\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            reference.offset_ms,
+            reference.native_clock_s,
+            reference.modeled_blood_oxygen_saturation,
+            reference.heart_rate_per_min,
+            reference.respiration_per_min,
+            reference.tidal_volume_ml,
+            support.modeled_blood_oxygen_saturation,
+            support.heart_rate_per_min,
+            support.respiration_per_min,
+            support.tidal_volume_ml,
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(body)
 }
 
 fn airway_transition_body(binary: &str, root: &str, plan: &AirwayPlan) -> Result<String, String> {

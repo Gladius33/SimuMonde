@@ -1150,3 +1150,21 @@ and [Pulse scenario specification](https://pulse.kitware.com/_scenario_file.html
 Run the verify-copd-course.py verifier with the native Pulse executable,
 matching data root, local BioGears executable used by the shared transport
 fixture, and the release Rust executable.
+
+### Native checkpoint audit for the fictional COPD experiment
+
+Model copd-roundtrip-audit-v1 takes the same profile and scenario coefficients
+as copd-exacerbation-v1 plus checkpoint-ms, which must be a sampled boundary
+strictly after the event and before the last observation. In the native worker
+Pulse serializes its binary state in bounded memory, reloads it into a fresh
+engine, and advances both engines on the remaining sample grid. No binary
+state is imported from or exported to the caller. The API reports separate
+native clocks, measured signal agreement and maximum per-signal differences.
+The clocks are not artificially synchronized after loading.
+
+On the Linux fixtures the clock matched but some restored signals differed.
+This audit is not exact scientific replay, engine-state equivalence,
+portability across machines, or clinical validation. The verifier
+verify-copd-roundtrip.py checks that the direct native diagnostics are
+reported faithfully by both transports rather than checking that the vendor
+serialization round trip magically removes observed differences.

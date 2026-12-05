@@ -27,8 +27,47 @@ void emit_shape(std::ostream& out, const std::array<double,3>& values) {
   for (const double value : values) out << '\t' << value;
 }
 
-int run(int argc, char** argv) {
-  if (argc < 18 || argc > 31) return 2;
+std::array<double,5> observation(const PhysiologyEngine& engine) {
+  const auto resp = simumonde_respiratory::inspect(engine);
+  const auto heart = observe(engine)[1];
+  const auto* rs = engine.GetRespiratorySystem();
+  if (!rs || !rs->HasExpiratoryRespiratoryResistance())
+    throw std::runtime_error("expiratory resistance unavailable");
+  const auto resistance = rs->GetExpiratoryRespiratoryResistance(PressureTimePerVolumeUnit::cmH2O_s_Per_L);
+  if (!std::isfinite(resistance) || resistance < 0 || heart <= 0)
+    throw std::runtime_error("invalid observation");
+  return {resp[0], heart, resp[1], resp[2], resistance};
+}
+void emit_observation(std::ostream& out, std::string_view kind, unsigned ms, const std::array<double,5>& row) {
+  out << kind << '\t' << ms;
+  for (const double value : row) out << '\t' << value;
+  out << '\n';
+}
+
+struct RestartBranch {
+  std::unique_ptr<PhysiologyEngine> engine;
+  double origin_s{};
+  unsigned snapshot_bytes{};
+};
+RestartBranch restart(const PhysiologyEngine& original, double dt) {
+  std::string buffer;
+  if (!original.SerializeToString(buffer, eSerializationFormat::BINARY) ||
+      buffer.empty() || buffer.size() > 8U*1024U*1024U)
+    throw std::runtime_error("native checkpoint unavailable");
+  auto copy = CreatePulseEngine();
+  if (!copy) throw std::runtime_error("cannot create independent native engine");
+  copy->GetLogger()->LogToConsole(false);
+  if (!copy->SerializeFromString(buffer, eSerializationFormat::BINARY) ||
+      copy->GetTimeStep(TimeUnit::s) != dt)
+    throw std::runtime_error("native restore refused");
+  const auto time = copy->GetSimulationTime(TimeUnit::s);
+  if (!std::isfinite(time) || time < 0) throw std::runtime_error("invalid restored time");
+  return {std::move(copy), time, static_cast<unsigned>(buffer.size())};
+}
+
+int run(int argc, char** argv, bool roundtrip = false) {
+  const int first = roundtrip ? 16 : 15;
+  if (argc < first + 3 || argc > first + 16) return 2;
   const std::string_view sex(argv[3]), arm(argv[7]);
   if ((sex != "male" && sex != "female") || (arm != "reference" && arm != "event")) return 2;
   const bool apply_event = arm == "event";
@@ -38,15 +77,21 @@ int run(int argc, char** argv) {
   if (at == 0 || initial == exacerbated || std::all_of(initial.begin(),initial.end(),[](double x){return x==0.0;})) return 2;
   for (unsigned i=0; i!=3; ++i)
     if (initial[i] > 0.35 || exacerbated[i] < initial[i]) return 2;
+  const auto cut = roundtrip ? time_ms(argv[15]) : 0U;
   std::vector<unsigned> grid;
-  for (int i=15; i<argc; ++i) {
+  for (int i=first; i<argc; ++i) {
     const auto offset = time_ms(argv[i]);
     if (grid.empty() ? offset != 0 : offset <= grid.back()) return 2;
     grid.push_back(offset);
   }
   if (grid.back() <= at || std::find(grid.begin(),grid.end(),at) == grid.end()) return 2;
 
-  auto engine = simumonde_respiratory::open_worker(argv[2],sex=="male",age,height,weight,&initial);
+  if (roundtrip && (!apply_event || cut <= at || grid.back() <= cut ||
+                    std::find(grid.begin(),grid.end(),cut) == grid.end())) return 2;
+  const auto root = std::filesystem::canonical(argv[2]);
+  if (roundtrip) std::filesystem::current_path(root);
+  const auto root_text = root.string();
+  auto engine = simumonde_respiratory::open_worker(root_text.c_str(),sex=="male",age,height,weight,&initial);
   const auto dt = engine->GetTimeStep(TimeUnit::s);
   if (!std::isfinite(dt) || dt < 0.001 || dt > 0.1) return 3;
   const auto step = static_cast<unsigned>(std::lround(1000 * dt));
@@ -54,26 +99,32 @@ int run(int argc, char** argv) {
   const double origin = engine->GetSimulationTime(TimeUnit::s);
   if (!std::isfinite(origin) || origin < 0) return 3;
   std::ostringstream result;
-  result << std::setprecision(17) << "simumonde-native-copd-course-v1\tpulse-4.4.0\t"
-      << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+  result << std::setprecision(17) << (roundtrip ? "simumonde-native-copd-roundtrip-v1" : "simumonde-native-copd-course-v1")
+      << "\tpulse-4.4.0\t" << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << arm << '\t' << at << '\t' << step << '\t' << grid.size();
   emit_shape(result,initial);
   emit_shape(result,exacerbated);
-  result << '\t' << boundary << '\n';
-
+  result << '\t' << boundary;
+  if (roundtrip) result << '\t' << cut;
+  result << '\n';
   unsigned current = 0;
+  RestartBranch copy;
   for (unsigned wanted : grid) {
-    for (; current<wanted; current+=step)
-      if (!engine->AdvanceModelTime()) return 4;
-    const auto resp = simumonde_respiratory::inspect(*engine);
-    const auto heart = observe(*engine)[1];
-    const auto* rs = engine->GetRespiratorySystem();
-    if (!rs || !rs->HasExpiratoryRespiratoryResistance()) return 5;
-    const auto resistance = rs->GetExpiratoryRespiratoryResistance(PressureTimePerVolumeUnit::cmH2O_s_Per_L);
-    if (!std::isfinite(resistance) || resistance < 0 || heart <= 0 ||
-        std::abs((resp[0]-origin)-wanted/1000.0)>1e-8) return 5;
-    result << "observation\t" << wanted << '\t' << resp[0] << '\t' << heart << '\t'
-           << resp[1] << '\t' << resp[2] << '\t' << resistance << '\n';
+    for (; current<wanted; current+=step) {
+      if (!engine->AdvanceModelTime() || (copy.engine && !copy.engine->AdvanceModelTime())) return 4;
+    }
+    const auto row = observation(*engine);
+    if (std::abs((row[0]-origin)-wanted/1000.0)>1e-8) return 5;
+    emit_observation(result,"observation",wanted,row);
+    if (roundtrip && wanted == cut) {
+      copy = restart(*engine, dt);
+      result << "checkpoint\t" << cut << '\t' << copy.snapshot_bytes << '\n';
+    }
+    if (copy.engine) {
+      const auto restored = observation(*copy.engine);
+      if (std::abs((restored[0]-copy.origin_s)-(wanted-cut)/1000.0)>1e-8) return 5;
+      emit_observation(result,"restored",wanted,restored);
+    }
     if (wanted == at) {
       if (apply_event) {
         SEChronicObstructivePulmonaryDiseaseExacerbation event;

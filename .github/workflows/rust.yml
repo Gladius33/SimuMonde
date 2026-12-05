@@ -270,6 +270,8 @@ jobs:
           "$py" -B -m unittest discover -s tools/physiolibrary-evaluation -p test_component.py -v
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v
+          "$py" -B tools/pulse-evaluation/test-process-receipt.py -v
+          "$py" -B tools/pulse-evaluation/test-rhythm-receipt.py -v
           cargo +1.100.1 build --locked --offline --release -p simumonde-medical
           "$py" - <<'PYTHON'
           import hashlib, json, os, pathlib, subprocess, sys, tempfile

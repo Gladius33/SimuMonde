@@ -119,4 +119,127 @@ def exposure(lines, request):
             "negative fictional exposure reading")
 
 
-VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure}
+def exact_float(value):
+    return struct.pack(">d", value)
+
+
+def neutral_timeline(request, keys, horizon=60000):
+    params, grid, sampling = {}, [], False
+    for row in request.splitlines()[3:]:
+        f = row.split(b"\t")
+        if not sampling and len(f) == 3 and f[0] == b"parameter" and f[1] not in params:
+            params[f[1]] = f[2]
+        elif len(f) == 2 and f[0] == b"sample-ms":
+            grid.append(time_value(f[1]))
+            sampling = True
+        else:
+            raise ValueError("unexpected fictional study field")
+    require(set(params) == set(keys) and 4 <= len(grid) <= 16 and grid[0] == 0
+            and grid == sorted(set(grid)) and grid[-1] <= horizon
+            and all(t % 100 == 0 for t in grid), "invalid parameter set or requested timeline")
+    return params, grid
+
+
+PROCESS_RESTORE = b"simumonde-api-fibrosis-process-restore-v1"
+RESTORE_CHANNELS = (
+    (b"native-clock", b"s"),
+    (b"oxygen-saturation", b"fraction"),
+    (b"arterial-oxygen-partial-pressure", b"mmHg"),
+    (b"venous-oxygen-partial-pressure", b"mmHg"),
+    (b"arterial-carbon-dioxide-partial-pressure", b"mmHg"),
+    (b"cardiac-output", b"L/min"),
+    (b"pulmonary-ventilation", b"L/min"),
+)
+
+
+def process_restore(lines, request):
+    p, grid = neutral_timeline(request, (b"initial-fibrosis", b"support-ms", b"checkpoint-ms"))
+    start, cut = (time_value(p[k]) for k in (b"support-ms", b"checkpoint-ms"))
+    require(0 < start < cut and start in grid[1:-1] and cut in grid[1:-1],
+            "checkpoint and support must be distinct requested boundaries")
+    header = lines[0].split(b"\t")
+    require(len(header) == 8 and 0 < numeric(p[b"initial-fibrosis"]) <= .35
+            and exact_float(numeric(header[3])) == exact_float(numeric(p[b"initial-fibrosis"]))
+            and header[4:] == [str(start).encode(), str(cut).encode(), b"20", b"clinical-use-unsupported"],
+            "process audit header does not match request")
+    receipt = lines[1].split(b"\t")
+    require(len(receipt) == 4 and receipt[:2] == [b"checkpoint", str(cut).encode()]
+            and 0 < time_value(receipt[2]) <= 8388608 and receipt[3] == b"private-native-process-pipe"
+            and lines[2] == b"comparison\tcontinuous-versus-restored\tno-tolerance-or-equivalence-assumed",
+            "wrong process boundary or unsupported replay claim")
+    suffix = grid[grid.index(cut):]
+    n = len(RESTORE_CHANNELS)
+    require(len(lines) == 3 + n + 2 * len(suffix), "wrong process audit sample count")
+    pairs = []
+    first_clock = None
+    for idx, offset in enumerate(suffix):
+        pair = []
+        for j, arm in enumerate((b"continuous", b"restored")):
+            row = lines[3 + n + idx*2 + j].split(b"\t")
+            require(row[:3] == [b"observation", arm, str(offset).encode()] and len(row) == n + 3,
+                    "invalid process audit observation")
+            signals = [numeric(v) for v in row[3:]]
+            require(all(v >= 0 for v in signals) and signals[1] <= 1 and signals[2] > 0,
+                    "invalid process audit signals")
+            if first_clock is None:
+                first_clock = signals[0]
+            require(abs((signals[0] - first_clock) - (offset - cut)/1000) <= 2e-8,
+                    "native clock and expected suffix do not align")
+            pair.append(signals)
+        pairs.append(pair)
+    for i, (name, unit) in enumerate(RESTORE_CHANNELS):
+        row = lines[3 + i].split(b"\t")
+        changes = [(offset, abs(a[i]-b[i])) for offset, (a,b) in zip(suffix, pairs)
+                   if exact_float(a[i]) != exact_float(b[i])]
+        first = str(changes[0][0]).encode() if changes else b"-"
+        peak = max((value for _, value in changes), default=0.0)
+        require(len(row) == 5 and row[:3] == [b"difference", name, unit]
+                and exact_float(numeric(row[3])) == exact_float(peak) and row[4] == first,
+                "process audit summary contradicts recorded signals")
+
+
+RHYTHM = b"simumonde-api-sinus-rhythm-transition-v1"
+RHYTHM_COLUMNS = (b"oxygen-saturation:fraction", b"heart-rate:1/min",
+                  b"mean-arterial-pressure:mmHg", b"cardiac-output:L/min", b"central-venous-pressure:mmHg",
+                  b"stroke-volume:mL", b"reported-rhythm:model-category")
+RHYTHMS = (b"normal-sinus", b"sinus-bradycardia", b"sinus-tachycardia", b"other-model-category")
+
+
+def rhythm(lines, request):
+    p, grid = neutral_timeline(request, (b"onset-ms", b"reset-ms"), horizon=420000)
+    start, end = (time_value(p[k]) for k in (b"onset-ms", b"reset-ms"))
+    require(0 < start < end and start in grid[1:-1] and end in grid[1:-1],
+            "rhythm commands must lie on distinct sampled boundaries")
+    header = lines[0].split(b"\t")
+    onset, reset = str(start).encode(), str(end).encode()
+    require(header[3:] == [onset, reset, b"20", b"sample-before-action", b"clinical-use-unsupported"]
+            and lines[1].split(b"\t") == [b"commands", onset, b"sinus-tachycardia", reset,
+                                               b"normal-sinus", b"no-ecg-or-treatment"]
+            and lines[2].split(b"\t") == [b"columns", *RHYTHM_COLUMNS]
+            and len(lines) == 3 + 2 * len(grid),
+            "rhythm receipt does not match the fixed model or requested grid")
+    traces = []
+    for arm_index, arm in enumerate((b"reference", b"transition")):
+        trace = []
+        epoch = None
+        for offset, raw in zip(grid, lines[3+arm_index*len(grid):3+(arm_index+1)*len(grid)]):
+            row = raw.split(b"\t")
+            require(len(row) == 11 and row[:3] == [b"observation", arm, str(offset).encode()]
+                    and row[-1] in RHYTHMS, "invalid native rhythm observation")
+            data = [numeric(v) for v in row[3:-1]]
+            clock, saturation, rate, *_ = data
+            if epoch is None:
+                epoch = clock
+            require(all(value >= 0 for value in data) and saturation <= 1 and rate > 0
+                    and abs((clock - epoch) - offset/1000) <= 1e-8,
+                    "invalid rhythm signals or simulation clock")
+            trace.append((tuple(exact_float(v) for v in data), row[-1]))
+        traces.append(trace)
+    prefix = grid.index(start) + 1
+    require(traces[0][:prefix] == traces[1][:prefix], "the no-command reference does not match the pre-command prefix")
+    require(all(a[0][0] == b[0][0] for a,b in zip(*traces)), "native clocks do not match across the two arms")
+    # Do not impose a rhythm or classify physiology by heart rate. A fixed
+    # command or recovery window may not produce the same label on all profiles.
+
+
+VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore, RHYTHM: rhythm}

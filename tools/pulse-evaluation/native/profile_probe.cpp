@@ -281,6 +281,8 @@ int main(int argc, char** argv) {
     }
     if (argc >= 2 && std::string_view(argv[1]) == "--airway-transition")
       return simumonde_airway::run(argc, argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--digestive-intake")
+      return simumonde_fluid::run(argc, argv, simumonde_fluid::Study::Intake);
     if (argc >= 2 && std::string_view(argv[1]) == "--renal-stenosis")
       return simumonde_fluid::run(argc, argv, simumonde_fluid::Study::Stenosis);
     if (argc >= 2 && std::string_view(argv[1]) == "--renal-course")

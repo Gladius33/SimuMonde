@@ -3,6 +3,8 @@
 // Neutral and initialized hydration states in the pinned training model.
 // No command is applied after initialization; outputs are not prognoses.
 #include "cdm/patient/conditions/SEDehydration.h"
+#include "cdm/patient/actions/SEConsumeNutrients.h"
+#include "cdm/system/physiology/SEGastrointestinalSystem.h"
 #include "cdm/patient/conditions/SEChronicRenalStenosis.h"
 #include "cdm/properties/SEScalarTemperature.h"
 #include "cdm/properties/SEScalarVolumePerTime.h"
@@ -15,11 +17,12 @@ constexpr std::string_view Course = "pulse-hydration-initial-state-v1";
 constexpr std::string_view Stenosis = "pulse-renal-stenosis-initial-v1";
 constexpr std::string_view Control = "none";
 
-enum class Study { Fluid, Renal, Stenosis };
+enum class Study { Fluid, Renal, Stenosis, Intake };
 inline int run(int argc, char** argv, Study study = Study::Fluid) {
   const bool stenosis = study == Study::Stenosis;
   const bool renal_course = study != Study::Fluid;
-  const int first_sample = stenosis ? 10 : 9;
+  const bool intake = study == Study::Intake;
+  const int first_sample = intake ? 11 : stenosis ? 10 : 9;
   if (argc < first_sample + 3 || argc > first_sample + 16) return 2;
   const std::string_view sex(argv[3]), model(argv[7]);
   if ((sex != "male" && sex != "female") ||
@@ -31,12 +34,17 @@ inline int run(int argc, char** argv, Study study = Study::Fluid) {
   const double right = stenosis ? number(argv[9], 0, 0.6) : 0;
   if (std::signbit(shape) || std::signbit(right) ||
       (model == Control) != (shape == 0 && right == 0)) return 2;
+  const unsigned boundary = intake ? simumonde_airway::offset(argv[9]) : 0U;
+  const double amount = intake ? number(argv[10], 0, 100) : 0;
+  if (intake && (boundary == 0 || std::signbit(amount))) return 2;
   std::vector<unsigned> grid;
   for (int i = first_sample; i < argc; ++i) {
     const unsigned t = simumonde_airway::offset(argv[i]);
     if (grid.empty() ? t != 0 : t <= grid.back()) return 2;
     grid.push_back(t);
   }
+  if (intake && (boundary >= grid.back() ||
+      std::find(grid.begin(), grid.end(), boundary) == grid.end())) return 2;
   const auto root = std::filesystem::canonical(argv[2]);
   const auto manifest = root / "technical-data-manifest.json";
   if (!std::filesystem::is_regular_file(std::filesystem::symlink_status(manifest))) return 2;
@@ -65,13 +73,16 @@ inline int run(int argc, char** argv, Study study = Study::Fluid) {
       !std::isfinite(origin) || origin < 0) return 5;
   std::ostringstream result;
   result << std::setprecision(17)
-         << (stenosis ? "simumonde-native-renal-stenosis-v1" :
+         << (intake ? "simumonde-native-digestive-intake-v1" :
+             stenosis ? "simumonde-native-renal-stenosis-v1" :
              renal_course ? "simumonde-native-renal-course-v1" : "simumonde-native-fluid-course-v1")
          << "\tpulse-4.4.0\t"
          << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
          << '\t' << model << '\t' << shape;
   if (stenosis) result << '\t' << right;
-  result << '\t' << grid.size() << "\tno-runtime-actions\n";
+  if (intake) result << '\t' << boundary << '\t' << amount;
+  result << '\t' << grid.size()
+         << (intake ? "\tboundary-observed-before-input\n" : "\tno-runtime-actions\n");
   unsigned current = 0;
   for (auto wanted : grid) {
     while (current < wanted) {
@@ -106,9 +117,27 @@ inline int run(int argc, char** argv, Study study = Study::Fluid) {
         result << '\t' << flow;
       }
     }
+    if (intake) {
+      const auto* gut = engine->GetGastrointestinalSystem();
+      const auto* stomach = gut ? gut->GetStomachContents() : nullptr;
+      if (!stomach || !stomach->HasWater()) return 7;
+      const double water = stomach->GetWater(VolumeUnit::mL);
+      if (!std::isfinite(water) || water < 0) return 7;
+      result << '\t' << water;
+    }
     result << '\n';
+    if (intake && current == boundary) {
+      if (amount > 0) {
+        SEConsumeNutrients input;
+        input.GetNutrition().GetWater().SetValue(amount, VolumeUnit::mL);
+        if (!engine->ProcessAction(input)) return 8;
+      }
+      result << "input\t" << current << '\t' << amount << '\t'
+             << (amount > 0 ? "applied" : "reference") << '\n';
+    }
   }
-  result << "complete\t" << current << "\tno-runtime-actions\n";
+  result << "complete\t" << current
+         << (intake ? "\tboundary-observed-before-input\n" : "\tno-runtime-actions\n");
   std::cout << result.str();
   return std::cout ? 0 : 9;
 }

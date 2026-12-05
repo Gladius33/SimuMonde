@@ -4,6 +4,7 @@ use std::{borrow::Cow, io::Read};
 use crate::{
     ProviderCapabilities, SimulationError,
     airway_transition::{AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
+    ambient_course::{Plan as AmbientCourse, SCHEMA as AMBIENT_SCHEMA},
     asthma_grid::{Plan as AsthmaGrid, SCHEMA as ASTHMA_GRID_SCHEMA},
     comparison::{ComparisonError, ConditionedComparison},
     copd_course::{
@@ -36,6 +37,7 @@ pub enum ScenarioDocument<'a> {
     Observations(ObservationScenario<'a>),
     AirwayTransition(AirwayPlan),
     AsthmaGrid(AsthmaGrid),
+    AmbientCourse(AmbientCourse),
     FluidCourse(Course),
     CopdCourse(CopdCourse),
     CopdSupport(CopdSupport),
@@ -103,6 +105,9 @@ impl<'a> ScenarioDocument<'a> {
         }
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
+            h if h == AMBIENT_SCHEMA.as_bytes() => {
+                AmbientCourse::parse(bytes).map(Self::AmbientCourse)
+            }
             h if h == ASTHMA_GRID_SCHEMA.as_bytes() => {
                 AsthmaGrid::parse(bytes).map(Self::AsthmaGrid)
             }
@@ -229,6 +234,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "digestive-intake-set"
+            }
+            Self::AmbientCourse(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "ambient-course"
             }
             Self::AsthmaGrid(_) => {
                 if !matches!(caps.provider, "pulse-4.4.0" | "biogears-8.2.0") {

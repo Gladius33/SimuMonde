@@ -3,7 +3,7 @@ mod local_http;
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
-    airway_transition::{AirwayPlan, AirwaySupportComparison, VIRTUAL_SUPPORT},
+    airway_transition::{AirwayPlan, AirwaySupportComparison},
     comparison::ConditionedComparison,
     conditions::{
         BaselineRequest, BaselineTrace, ConditionKind, ConditionedProgram, InitialCondition,
@@ -789,8 +789,14 @@ impl RequestPlan {
                 "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
             );
             if let ScenarioDocument::AirwaySupportComparison(plan) = &document {
-                writeln!(receipt, "support-model\t{VIRTUAL_SUPPORT}\t{}\t{}\tno-care-settings\tboundary-observed-before-event",
-                         plan.onset_ms(), plan.support_ms()).expect("writing to String is infallible");
+                writeln!(
+                    receipt,
+                    "support-model\t{}\t{}\t{}\tno-care-settings\tboundary-observed-before-event",
+                    plan.preset_id(),
+                    plan.onset_ms(),
+                    plan.support_ms()
+                )
+                .expect("writing to String is infallible");
                 receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
             }
             if let ScenarioDocument::AirwayTransition(plan) = &document {
@@ -1032,8 +1038,9 @@ fn airway_support_body(
         .run_airway_support_comparison(request)
         .map_err(|e| format!("{e:?}"))?;
     let mut body = format!(
-        "simumonde-api-airway-support-comparison-v1\tpulse-4.4.0\t{}\t{VIRTUAL_SUPPORT}\t{}\t{}\t{}\t{}\tboundary-observed-before-event\tclinical-use-unsupported\n",
+        "simumonde-api-airway-support-comparison-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\t{}\t{}\tboundary-observed-before-event\tclinical-use-unsupported\n",
         trace.revision,
+        request.preset_id(),
         request.onset_ms(),
         request.support_ms(),
         trace.pairs.len(),

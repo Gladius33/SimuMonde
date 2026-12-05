@@ -294,7 +294,7 @@ def batch_request(raw):
                 and row[1] not in known, "invalid or duplicate batch case")
         item = base64.b64decode(row[2], validate=True)
         require(base64.b64encode(item) == row[2], "noncanonical request encoding")
-        require(study_result_schema(item) in (CARDIO_RESULT, CARDIO_PRESET_RESULT),
+        require(study_result_schema(item) in (CARDIO_RESULT, CARDIO_PRESET_RESULT, SHUNT_FACTORIAL_RESULT),
                 "case is outside the bounded offline batch contract")
         known.add(row[1])
         result.append((row[1].decode("ascii"),item))

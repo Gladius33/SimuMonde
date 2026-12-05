@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from receipt_traces import VALIDATORS, multiphysiology_long_rows, preset_timing_difference
+from receipt_traces import VALIDATORS, preset_timing_difference, verified_study_long_rows
 from study_inputs import (
     BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT,
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, bound_preset_timing, compose_batch, digest, native_identity, read_regular, request_body,
@@ -145,7 +145,7 @@ def export_batch(spec, checked, case_names=None, fields=None):
     rows = []
     for name, req, data in checked:
         if name in case_names:
-            rows.extend(multiphysiology_long_rows(name.encode(),req,data,fields))
+            rows.extend(verified_study_long_rows(name.encode(),req,data,fields))
     require(bool(rows), "no verified rows to export")
     out.extend(rows)
     out.append(f"complete\t{len(rows)}\tno-patient-treatment-or-outcomes-inferred".encode())

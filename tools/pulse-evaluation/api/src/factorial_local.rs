@@ -81,10 +81,10 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
             &mut output,
             "observed\t{}\t{name}\t{unit}\t{a}\t{b}\t{c}\t{d}\t{}\t{}\t{}\t{}\t{}",
             row.at_ms,
-            row.exercise_without_support,
-            row.exercise_with_support,
-            row.support_without_exercise,
-            row.support_with_exercise,
+            row.primary_without_support,
+            row.primary_with_support,
+            row.support_without_primary,
+            row.support_with_primary,
             row.difference_of_differences,
         )
         .unwrap();

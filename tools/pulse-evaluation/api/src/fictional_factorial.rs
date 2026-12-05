@@ -9,7 +9,7 @@ pub const ARMS: [&str; 4] = ["reference", "exercise-only", "virtual-support-only
 pub const SHUNT_SCHEMA: &str = "simumonde-fictional-native-shunt-factorial-v1";
 pub const SHUNT_ARMS: [&str; 4] = ["reference", "shunt-only", "virtual-support-only", "both"];
 
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PrimaryFactor {
     Exercise,
     PulmonaryShunt,
@@ -305,14 +305,15 @@ pub struct Contrast {
     pub at_ms: u32,
     pub signal_index: usize,
     pub values: [f64; 4],
-    pub exercise_without_support: f64,
-    pub exercise_with_support: f64,
-    pub support_without_exercise: f64,
-    pub support_with_exercise: f64,
+    pub primary_without_support: f64,
+    pub primary_with_support: f64,
+    pub support_without_primary: f64,
+    pub support_with_primary: f64,
     pub difference_of_differences: f64,
 }
 
 pub struct Comparison {
+    pub primary_factor: PrimaryFactor,
     pub revision: String,
     pub step_ms: u32,
     pub contrasts: Vec<Contrast>,
@@ -340,16 +341,16 @@ fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, Simul
         for (signal_index, &(signal, _, _)) in CHANNELS.iter().enumerate() {
             let values = std::array::from_fn(|arm| arms[arm][sample].native.signals[signal]);
             let [a, b, c, d] = values;
-            let exercise_without_support = b - a;
-            let exercise_with_support = d - c;
-            let support_without_exercise = c - a;
-            let support_with_exercise = d - b;
-            let difference_of_differences = support_with_exercise - support_without_exercise;
+            let primary_without_support = b - a;
+            let primary_with_support = d - c;
+            let support_without_primary = c - a;
+            let support_with_primary = d - b;
+            let difference_of_differences = support_with_primary - support_without_primary;
             if ![
-                exercise_without_support,
-                exercise_with_support,
-                support_without_exercise,
-                support_with_exercise,
+                primary_without_support,
+                primary_with_support,
+                support_without_primary,
+                support_with_primary,
                 difference_of_differences,
             ]
             .into_iter()
@@ -361,10 +362,10 @@ fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, Simul
                 at_ms,
                 signal_index,
                 values,
-                exercise_without_support,
-                exercise_with_support,
-                support_without_exercise,
-                support_with_exercise,
+                primary_without_support,
+                primary_with_support,
+                support_without_primary,
+                support_with_primary,
                 difference_of_differences,
             });
         }
@@ -391,6 +392,7 @@ impl Pulse440 {
             *arm = trace;
         }
         Ok(Comparison {
+            primary_factor: plan.factor(),
             revision: native.identity.revision,
             step_ms: step_ms.ok_or(Invalid)?,
             contrasts: reduce(plan, &arms)?,
@@ -432,8 +434,8 @@ mod contrast_tests {
         let result = reduce(&plan, &arm).unwrap();
         let last = result.last().unwrap();
         assert_eq!(last.values, [10.0, 12.0, 13.0, 14.0]);
-        assert_eq!(last.support_without_exercise, 3.0);
-        assert_eq!(last.support_with_exercise, 2.0);
+        assert_eq!(last.support_without_primary, 3.0);
+        assert_eq!(last.support_with_primary, 2.0);
         assert_eq!(last.difference_of_differences, -1.0);
         arm[3][2].native.signals[4] += 1.0;
         assert!(reduce(&plan, &arm).is_err());

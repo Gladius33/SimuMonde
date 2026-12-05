@@ -3,11 +3,12 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from receipt_traces import FACTORIAL_COLUMNS, FACTORIAL_FIELDS
+from receipt_traces import FACTORIAL_COLUMNS, FACTORIAL_FIELDS, factorial_roles
 spec = importlib.util.spec_from_file_location("factorial_study",Path(__file__).with_name("p01-study.py"))
 study=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(study)
-from study_inputs import FACTORIAL_RESULT, factorial_request, study_result_schema
+from study_inputs import (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT, SHUNT_FACTORIAL_SCHEMA,
+                          compose_batch, factorial_request, study_result_schema)
 
 DOC = (b"simumonde-fictional-native-factorial-v1\nprofile\tfemale\t43\t1.68\t65\n"
        b"initial-fibrosis\t0.3\ncommand\t1000\texercise-level\t0.23\n"
@@ -72,6 +73,51 @@ class FactorialReceipt(unittest.TestCase):
                     doc.replace(b"sample-ms\t7000\n",b"")):
             with self.assertRaises(ValueError):
                 factorial_request(bad)
+
+    def test_shunt_factorial_verified_export_preserves_nine_labeled_channels(self):
+        doc = DOC.replace(b"simumonde-fictional-native-factorial-v1", SHUNT_FACTORIAL_SCHEMA).replace(
+            b"exercise-level", b"shunt-model-coefficient")
+        self.assertEqual(study_result_schema(doc), SHUNT_FACTORIAL_RESULT)
+        for invalid in (
+            doc.replace(b"shunt-model-coefficient", b"exercise-level"),
+            doc.replace(b"shunt-model-coefficient\t0.23", b"shunt-model-coefficient\t0.36"),
+            doc.replace(b"fixed-virtual-support\t-", b"fixed-virtual-support\t1"),
+        ):
+            with self.assertRaises(ValueError):
+                study_result_schema(invalid)
+        initial, onset, magnitude, support, grid, _ = factorial_request(doc)
+        roles = factorial_roles(b"shunt")
+        rows = [SHUNT_FACTORIAL_RESULT+b"\tpulse-4.4.0\t5e29e5b\t20\tsample-before-command\tfictional-model-only",
+                f"controls\t{initial}\t{onset}\t{magnitude}\t{support}".encode(),
+                b"arms\t"+b"\t".join(roles[:4]), b"attribution\tmatched-model-contrast-not-clinical-effect",
+                b"columns\tms\tsignal\tunit\t"+b"\t".join(roles)]
+        for t in grid:
+            for (name, unit), v in zip(FACTORIAL_FIELDS,(.9,75.,43.,6.,8.,.1,100.),strict=True):
+                a, b, c, d = (v, v-(0.01 if t > onset else 0), v+(0.01 if t > support else 0),
+                              v+(0.006 if t > support else -0.01 if t > onset else 0))
+                row = f"{a}\t{b}\t{c}\t{d}\t{b-a}\t{d-c}\t{c-a}\t{d-b}\t{(d-b)-(c-a)}".encode()
+                rows.append(b"\t".join((b"observed",str(t).encode(),name,unit,row)))
+        native = b"\n".join([*rows, f"complete\t{len(grid)}\tno-patient-treatment-or-outcomes-inferred".encode(),b""])
+        self.assertEqual(study.result_body(native,doc),native)
+        spec = compose_batch([("sample-a",doc),("sample-b",doc.replace(b"female",b"male"))])
+        second = doc.replace(b"female",b"male")
+        checked = [("sample-a",doc,native),("sample-b",second,native)]
+        exported,n = study.export_batch(spec,checked,["sample-a"],["cardiac-output"])
+        self.assertEqual(n,len(grid)*9)
+        self.assertIn(b"shunt-with-support",exported)
+        self.assertIn(b"authored-model-shunt-not-disease-prognosis",exported)
+        self.assertNotIn(b"sample-b",exported)
+        # Recomputed hashes and arithmetically correct contrasts do not excuse anticipatory changes.
+        wrong = list(rows)
+        tokens = wrong[5].split(b"\t")
+        tokens[4:] = b"0.9\t0.91\t0.9\t0.91\t0.010000000000000009\t0.010000000000000009\t0.0\t0.0\t0.0".split(b"\t")
+        wrong[5] = b"\t".join(tokens)
+        forged = b"\n".join([*wrong,*native.splitlines()[-1:],b""])
+        ids = {key:"0"*64 for key in study.IDENTITIES}
+        with self.assertRaises(ValueError):
+            study.decode_receipt(study.canonical(study.receipt(doc,forged,ids)))
+        with self.assertRaises(ValueError):
+            study.export_batch(spec,checked,["sample-a"],["unknown-vital"])
 
 
 if __name__=="__main__":

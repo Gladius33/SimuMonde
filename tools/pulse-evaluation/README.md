@@ -1768,3 +1768,34 @@ wall time including subprocess overhead and rejects any changed
 trajectory or mismatched native step count. The two samples per case
 are only observations on the current host, not a real-time guarantee or
 a performance claim about supported platforms.
+
+
+### Authored pulmonary model perturbation and a fixed virtual control
+
+A separate local document schema,
+`simumonde-fictional-native-shunt-factorial-v1`, uses the existing
+`fictional-factorial-check-stdin` and `fictional-factorial-run-stdin`
+commands. Supply a fictional adult profile and the supported initial
+model coefficient as for the exercise factorial. With this schema use
+one positive `shunt-model-coefficient` command, one
+`fixed-virtual-support` command with the literal argument `-`, and
+optionally one later zero shunt coefficient. The sample grid must
+cover the separately active interval, any withdrawal boundary, and
+at least two later measurements. The zero command only withdraws
+the authored coefficient; it does not withdraw virtual support.
+
+One independently initialized native process runs each of the four
+branches. Only matched model differences are returned. The native
+model responds over time to the externally authored perturbation; it
+does not infer how a disease progresses in a person. The fixed control
+accepts no treatment data, adjustable equipment settings or dosing.
+Preflight does not run the model. The output has its own schema and
+separate labels from the exercise comparison.
+
+The private offline kit can save and recompute two to four such
+requests. Its `batch-export` command can extract selected signals from
+a checked local receipt, retaining the four native outputs, four
+paired contrasts, and their interaction separately. Export does not
+execute a solver or establish clinical predictions. See
+`verify-fictional-factorial.py --shunt` for two input-driven Linux
+reference checks against direct native calls.

@@ -454,3 +454,17 @@ fn exercise_course_preflight_declares_biogears_and_both_chronological_controls()
         "unsupported-request",
     );
 }
+
+#[test]
+fn same_exercise_model_course_preflights_explicitly_for_each_native_provider() {
+    let doc = b"simumonde-synthetic-exercise-model-course-v1\nprofile\tmale\t39\t1.76\t72\nexercise\t1000\t5000\t0.15\nsample\t0\nsample\t1000\nsample\t2000\nsample\t5000\nsample\t10000\n";
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let ok = request(&["check", provider], doc);
+        assert!(ok.status.success() && ok.stderr.is_empty());
+        let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+        assert!(receipt.contains(&format!(
+            "\t{provider}\texercise-model-course\tcontract-only\tnot-executed\n"
+        )));
+        assert!(receipt.ends_with("selected\tmean-arterial-pressure\tmmHg\n"));
+    }
+}

@@ -423,3 +423,17 @@ fn digestive_intake_preflight_declares_one_paired_causal_input() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn digestive_set_preflight_preserves_named_order_and_requires_native_driver() {
+    let doc = b"simumonde-synthetic-digestive-intake-set-v1\nprofile\tmale\t39\t1.76\t72\ninitial-state\tnone\t0\narm\tearly\t1000\t30\narm\tlater\t2000\t35\nsample\t0\nsample\t1000\nsample\t2000\nsample\t10000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\tdigestive-intake-set\tcontract-only\tnot-executed\n"));
+    assert!(receipt.ends_with("required-native-driver\tdigestive-intake-pair\nreference\tno-input\nintake-arm\tearly\t1000\t30\tmL\tboundary-observed-before-input\nintake-arm\tlater\t2000\t35\tmL\tboundary-observed-before-input\n"));
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+}

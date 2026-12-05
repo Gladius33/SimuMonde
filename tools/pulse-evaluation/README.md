@@ -1067,3 +1067,13 @@ The model observes the boundary before applying the input. The API rejects
 unequal pre-input trajectories rather than returning a partial comparison.
 Output is a fictional simulation, not hydration, dosing, or treatment advice.
 See [Pulse gastrointestinal methodology](https://pulse.kitware.com/_gastrointestinal_methodology.html).
+
+### Fictional digestive alternatives in one request
+
+Use `simumonde-synthetic-digestive-intake-set-v1` with the same profile,
+initial state and sample rows. Supply two or three
+`arm<TAB>id<TAB>offset_ms<TAB>model_mL` rows between the initial state and
+the grid. Each arm has exactly one model input, uses a common no-input
+reference and returns in request order. Its trajectory must match the
+reference up to and including its own boundary. A failed arm rejects the
+whole result. These are alternative model inputs, not treatment options.

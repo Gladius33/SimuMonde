@@ -855,6 +855,18 @@ impl RequestPlan {
                 .expect("writing to String is infallible");
                 receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
             }
+            if let ScenarioDocument::DigestiveIntakeSet(plan) = &document {
+                receipt.push_str(
+                    "required-native-driver\tdigestive-intake-pair\nreference\tno-input\n",
+                );
+                for (id, boundary, amount) in plan.declarations() {
+                    writeln!(
+                        receipt,
+                        "intake-arm\t{id}\t{boundary}\t{amount}\tmL\tboundary-observed-before-input"
+                    )
+                    .unwrap();
+                }
+            }
             if let ScenarioDocument::DigestiveIntake(plan) = &document {
                 let (model, time, amount) = plan.plan();
                 writeln!(
@@ -929,6 +941,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryControls(plan) => {
                 respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::DigestiveIntakeSet(plan) => {
+                digestive_intake_set_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::DigestiveIntake(plan) => {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1111,6 +1126,55 @@ impl RequestPlan {
     }
 }
 
+fn digestive_intake_set_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::intake_course::IntakeSet,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_digestive_intake_set(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-digestive-intake-set-v1\tpulse-4.4.0\t{}\t{}\t{}\tboundary-observed-before-input\tclinical-use-unsupported\n",
+        trace.revision,
+        trace.arms.len(),
+        trace.reference.len()
+    );
+    body.push_str("reference\tno-input\n");
+    write_intake_rows(&mut body, "reference", trace.reference);
+    for arm in trace.arms {
+        writeln!(
+            body,
+            "intake-arm\t{}\t{}\t{}\tmL",
+            arm.id, arm.boundary_ms, arm.amount_ml
+        )
+        .unwrap();
+        write_intake_rows(&mut body, &arm.id, arm.rows);
+    }
+    Ok(body)
+}
+
+fn write_intake_rows(
+    body: &mut String,
+    arm: &str,
+    rows: Vec<simumonde_pulse_api_probe::intake_course::Row>,
+) {
+    for row in rows {
+        write!(
+            body,
+            "observation\t{arm}\t{}\t{}",
+            row.offset_ms, row.native_clock_s
+        )
+        .unwrap();
+        for value in row.values {
+            write!(body, "\t{value}").unwrap();
+        }
+        body.push('\n');
+    }
+}
+
 fn digestive_intake_body(
     binary: &str,
     root: &str,
@@ -1126,23 +1190,8 @@ fn digestive_intake_body(
         "simumonde-api-digestive-intake-v1\tpulse-4.4.0\t{}\t{model}\t{boundary}\t{amount}\tboundary-observed-before-input\tclinical-use-unsupported\n",
         trace.revision
     );
-    for (arm, rows) in [
-        ("reference", trace.reference),
-        ("water-input", trace.intake),
-    ] {
-        for row in rows {
-            write!(
-                body,
-                "observation\t{arm}\t{}\t{}",
-                row.offset_ms, row.native_clock_s
-            )
-            .unwrap();
-            for value in row.values {
-                write!(body, "\t{value}").unwrap();
-            }
-            body.push('\n');
-        }
-    }
+    write_intake_rows(&mut body, "reference", trace.reference);
+    write_intake_rows(&mut body, "water-input", trace.intake);
     Ok(body)
 }
 

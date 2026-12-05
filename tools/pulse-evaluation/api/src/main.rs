@@ -3,7 +3,7 @@ mod local_http;
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
-    airway_transition::{AirwayPlan, AirwaySupportComparison},
+    airway_transition::{AirwayObservation, AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
     comparison::ConditionedComparison,
     conditions::{
         BaselineRequest, BaselineTrace, ConditionKind, ConditionedProgram, InitialCondition,
@@ -788,6 +788,25 @@ impl RequestPlan {
             let mut receipt = format!(
                 "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
             );
+            if let ScenarioDocument::AirwaySupportSet(plan) = &document {
+                writeln!(
+                    receipt,
+                    "shared-reference\t{}\t{}\tno-care-settings\tboundary-observed-before-event",
+                    plan.onset_ms(),
+                    plan.support_ms()
+                )
+                .expect("writing to String is infallible");
+                for id in plan.preset_ids() {
+                    writeln!(receipt, "support-model\t{id}")
+                        .expect("writing to String is infallible");
+                }
+                if plan.requires_upstream_showcase() {
+                    receipt.push_str(
+                        "requires\tmatching-native-build-with-pinned-upstream-showcase\n",
+                    );
+                }
+                receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
+            }
             if let ScenarioDocument::AirwaySupportComparison(plan) = &document {
                 writeln!(
                     receipt,
@@ -871,6 +890,9 @@ impl RequestPlan {
             }
             ScenarioDocument::FluidCourse(request) => {
                 fluid_course_body(binary, root, &request).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::AirwaySupportSet(request) => {
+                airway_support_set_body(binary, root, &request).map_err(|_| "native-failure")
             }
             ScenarioDocument::AirwaySupportComparison(request) => {
                 airway_support_body(binary, root, &request).map_err(|_| "native-failure")
@@ -1071,6 +1093,62 @@ fn fluid_course_body(
             row.heart_rate_per_min,
         )
         .expect("writing to String is infallible");
+    }
+    Ok(body)
+}
+
+fn airway_support_set_body(
+    binary: &str,
+    root: &str,
+    request: &AirwaySupportSet,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let result = provider
+        .run_airway_support_set(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-airway-support-set-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\t{}\tboundary-observed-before-event\tclinical-use-unsupported\n",
+        result.revision,
+        request.onset_ms(),
+        request.support_ms(),
+        result.reference.len(),
+        result.variants.len(),
+    );
+    let row = |body: &mut String, arm, r: &AirwayObservation| {
+        writeln!(
+            body,
+            "observation\t{arm}\t{}\t{}\t{}\t{}\t{}\t{}",
+            r.offset_ms,
+            r.native_clock_s,
+            r.modeled_blood_oxygen_saturation,
+            r.heart_rate_per_min,
+            r.respiration_per_min,
+            r.tidal_volume_ml,
+        )
+        .expect("writing to String is infallible");
+    };
+    for r in &result.reference {
+        row(&mut body, "none", r);
+    }
+    for arm in result.variants {
+        let first = arm
+            .first_modeled_difference_ms
+            .map_or("not-observed".to_owned(), |t| t.to_string());
+        let witness = if arm.preset == "pulse-showcase-inhaled-training-v1" {
+            "native-actuation-observed"
+        } else {
+            "native-action-acknowledged"
+        };
+        writeln!(
+            body,
+            "branch\t{}\t{}\t{first}\t{witness}",
+            arm.preset, arm.shared_through_support_boundary
+        )
+        .expect("writing to String is infallible");
+        for r in &arm.observations {
+            row(&mut body, arm.preset, r);
+        }
     }
     Ok(body)
 }

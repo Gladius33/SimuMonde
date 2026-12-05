@@ -981,3 +981,20 @@ can submit drug, equipment settings, or native action documents. Use
 branch; its differences do not isolate the effect of any medication since
 the branch includes a simulated breathing maneuver. No patient prediction,
 efficacy claim or clinical use is supported.
+
+### One reference and an ordered set of fictional branches
+
+Use the `simumonde-synthetic-airway-support-set-v1` header for the
+bounded batch. Replace the paired document's support row with
+`support-set<TAB>OFFSET_MS<TAB>PRESET_1<TAB>PRESET_2` and optionally a third
+distinct preset. Each native run uses the same declared fictional
+profile, event and sample grid. One no-action reference is executed and
+returned exactly once, followed by the branches in request order. No
+branch is ranked. The response distinguishes an unobserved difference
+from an actual difference; the study is rejected instead of returning
+partial rows if any native arm fails. A batch that requests the showcase
+requires the matching opt-in native build.
+
+Run `verify-airway-support-set.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` for direct native, stdin, and authenticated local HTTP
+comparisons. The results are training simulations, not clinical outcomes.

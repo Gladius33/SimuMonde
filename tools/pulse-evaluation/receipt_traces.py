@@ -7,7 +7,8 @@ import math
 import re
 import struct
 
-from study_inputs import FACTORIAL_RESULT, TIMELINE_RESULT, factorial_request, require, timeline_request
+from study_inputs import (CARDIO_FIELDS, CARDIO_RESULT, FACTORIAL_RESULT, TIMELINE_RESULT,
+                          cardio_request, factorial_request, require, timeline_request)
 
 TIME = re.compile(rb"[0-9]{1,10}")
 NUMBER = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
@@ -349,7 +350,67 @@ def fictional_factorial(lines,request):
                 "factorial arm changed before its first accepted control")
 
 
+CARDIO_ARMS = (b"reference", b"pulmonary-only", b"renal-only", b"combined")
+CARDIO_COLUMNS = (b"columns\tms\tsignal\tunit\treference\tpulmonary-only\trenal-only"
+                  b"\tcombined\tcombined-minus-pulmonary-minus-renal-plus-reference")
+CARDIO_SIGNED = dict(CARDIO_FIELDS[7:])
+
+
+def multiphysiology(lines, request):
+    coefficients, onset, withdrawal, effort, grid, selected = cardio_request(request)
+    fields = [(name, dict(CARDIO_FIELDS)[name]) for name in selected] if selected else list(CARDIO_FIELDS)
+    require(len(lines) >= 8 and lines[0].split(b"\t") ==
+            [CARDIO_RESULT, b"pulse-4.4.0", b"5e29e5b", b"sample-before-exercise-command",
+             b"fictional-model-only"], "multi-condition scope or native identity mismatch")
+    initial, window = (line.split(b"\t") for line in lines[1:3])
+    require(len(initial) == 4 and initial[0] == b"initial-model"
+            and all(exact_float(numeric(a)) == exact_float(b)
+                    for a, b in zip(initial[1:], coefficients, strict=True))
+            and len(window) == 4 and window[:3] == [b"exercise-window", str(onset).encode(), str(withdrawal).encode()]
+            and exact_float(numeric(window[3])) == exact_float(effort)
+            and lines[3] == b"arms\t" + b"\t".join(CARDIO_ARMS)
+            and lines[4] == b"clock\tmatched-elapsed-not-identical-initial-state"
+            and lines[5] == b"renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function",
+            "model input, clock or signed renal scope does not match")
+    start = 6
+    if selected:
+        require(lines[start] == f"projection\trequest-selected\t{len(selected)}".encode(),
+                "authored projection shape differs")
+        start += 1
+    signed = {name: [0]*4 for name, _ in fields if name in CARDIO_SIGNED}
+    count = 4*len(signed) if selected else 4
+    require(len(lines) == start + count + 2 + len(grid)*len(fields)
+            and lines[start+count] == CARDIO_COLUMNS
+            and lines[-1] == f"complete\t{len(grid)}\tno-patient-treatment-or-outcomes-inferred".encode(),
+            "wrong four-arm result count, fields or completion")
+    expected = ((t, name, unit) for t in grid for name, unit in fields)
+    for line, (t, name, unit) in zip(lines[start+count+1:-1], expected, strict=True):
+        row = line.split(b"\t")
+        require(len(row) == 9 and row[:4] == [b"observed",str(t).encode(),name,unit],
+                "unexpected observation time, order or unit")
+        a,b,c,d,contrast = map(numeric, row[4:])
+        arm = (a,b,c,d)
+        if name in signed:
+            for i, value in enumerate(arm):
+                signed[name][i] += value < 0
+        else:
+            require(all(math.copysign(1,v) > 0 for v in arm)
+                    and (name != b"oxygen-saturation" or max(arm) <= 1)
+                    and (name not in (b"mean-arterial-pressure", b"arterial-oxygen-partial-pressure") or min(arm) > 0),
+                    "observation outside bounded native scope")
+        require(exact_float(contrast) == exact_float((d-b)-(c-a)),
+                "native interaction contrast does not reproduce the four observations")
+    if selected:
+        rows = [b"\t".join((b"negative-selected-native-renal-samples", branch, name, str(total).encode()))
+                for name, counts in signed.items() for branch, total in zip(CARDIO_ARMS, counts, strict=True)]
+    else:
+        rows = [b"\t".join((b"negative-native-renal-samples", branch, *(str(signed[n][i]).encode() for n in CARDIO_SIGNED)))
+                for i, branch in enumerate(CARDIO_ARMS)]
+    require(lines[start:start+count] == rows, "negative signed model observations were omitted or replaced")
+
+
 VALIDATORS = {
     AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore,
     RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial,
+    CARDIO_RESULT: multiphysiology,
 }

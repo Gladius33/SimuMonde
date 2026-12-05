@@ -5,7 +5,9 @@ use crate::{
     ProviderCapabilities, SimulationError,
     airway_transition::{AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
     comparison::{ComparisonError, ConditionedComparison},
-    exercise_course::{Course as ExerciseCourse, SCHEMA as EXERCISE_SCHEMA},
+    exercise_course::{
+        Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
+    },
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
     intake_course::{Intake, IntakeSet, SCHEMA as INTAKE_SCHEMA, SET_SCHEMA as INTAKE_SET_SCHEMA},
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
@@ -27,6 +29,7 @@ pub enum ScenarioDocument<'a> {
     AirwayTransition(AirwayPlan),
     FluidCourse(Course),
     ExerciseCourse(ExerciseCourse),
+    ExerciseModelCourse(ExerciseCourse),
     DigestiveIntake(Intake),
     DigestiveIntakeSet(IntakeSet),
     AirwaySupportComparison(AirwaySupportComparison),
@@ -72,6 +75,9 @@ impl<'a> ScenarioDocument<'a> {
         }
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
+            h if h == EXERCISE_MODEL_SCHEMA.as_bytes() => {
+                ExerciseCourse::parse(bytes).map(Self::ExerciseModelCourse)
+            }
             h if h == EXERCISE_SCHEMA.as_bytes() => {
                 ExerciseCourse::parse(bytes).map(Self::ExerciseCourse)
             }
@@ -180,6 +186,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "digestive-intake-set"
+            }
+            Self::ExerciseModelCourse(_) => {
+                if !matches!(caps.provider, "pulse-4.4.0" | "biogears-8.2.0") {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedInitialCondition,
+                    ));
+                }
+                "exercise-model-course"
             }
             Self::ExerciseCourse(_) => {
                 if caps.provider != "biogears-8.2.0" {

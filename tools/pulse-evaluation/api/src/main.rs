@@ -876,7 +876,9 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\nselected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\nselected\tstomach-water\tmL\n");
             }
-            if let ScenarioDocument::ExerciseCourse(plan) = &document {
+            if let ScenarioDocument::ExerciseCourse(plan)
+            | ScenarioDocument::ExerciseModelCourse(plan) = &document
+            {
                 let (start, stop, level) = plan.command();
                 writeln!(receipt, "exercise-window\t{start}\t{stop}\t{level}\tmodel-normalized\tboundary-observed-before-control").unwrap();
                 receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\tmean-arterial-pressure\tmmHg\n");
@@ -954,7 +956,12 @@ impl RequestPlan {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::ExerciseCourse(request) => {
-                exercise_course_body(binary, root, &request).map_err(|_| "native-failure")
+                exercise_course_body(binary, root, &request, true, false)
+                    .map_err(|_| "native-failure")
+            }
+            ScenarioDocument::ExerciseModelCourse(request) => {
+                exercise_course_body(binary, root, &request, biogears, true)
+                    .map_err(|_| "native-failure")
             }
             ScenarioDocument::FluidCourse(request) => {
                 fluid_course_body(binary, root, &request).map_err(|_| "native-failure")
@@ -1207,19 +1214,42 @@ fn exercise_course_body(
     binary: &str,
     root: &str,
     plan: &simumonde_pulse_api_probe::exercise_course::Course,
+    biogears: bool,
+    model_course: bool,
 ) -> Result<String, String> {
-    let provider = BioGears820::from_local_install(Path::new(binary), Path::new(root))
-        .map_err(|e| format!("{e:?}"))?;
-    let trace = provider
-        .run_exercise_course(plan)
-        .map_err(|e| format!("{e:?}"))?;
+    let path = Path::new(binary);
+    let root = Path::new(root);
+    let provider = if biogears {
+        "biogears-8.2.0"
+    } else {
+        "pulse-4.4.0"
+    };
+    let trace = if biogears {
+        BioGears820::from_local_install(path, root).and_then(|p| p.run_exercise_course(plan))
+    } else {
+        Pulse440::from_local_install(path, root).and_then(|p| p.run_pulse_exercise_course(plan))
+    }
+    .map_err(|e| format!("{e:?}"))?;
+    let schema = if model_course {
+        "simumonde-api-exercise-model-course-v1"
+    } else {
+        "simumonde-api-exercise-course-v1"
+    };
     let (start, stop, level) = plan.command();
     let mut body = format!(
-        "simumonde-api-exercise-course-v1\tbiogears-8.2.0\t{}\t{start}\t{stop}\t{level}\t{}\t{}\tboundary-observed-before-control\tclinical-use-unsupported\n",
+        "{schema}\t{provider}\t{}\t{start}\t{stop}\t{level}\t{}\t{}\tboundary-observed-before-control\tclinical-use-unsupported\n",
         trace.revision,
         trace.native_step_ms,
         trace.reference.len()
     );
+    if model_course {
+        body.push_str("comparison\twithin-provider-reference\tno-model-state-sharing\n");
+        for (t, [heart, breath, pressure]) in
+            simumonde_pulse_api_probe::exercise_course::model_differences(&trace)
+        {
+            writeln!(body, "model-difference\t{t}\t{heart}\t{breath}\t{pressure}").unwrap();
+        }
+    }
     for (arm, rows) in [("reference", trace.reference), ("exercise", trace.exercise)] {
         for row in rows {
             let [heart, breath, pressure] = row.values;

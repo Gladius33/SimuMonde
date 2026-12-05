@@ -1077,3 +1077,16 @@ the grid. Each arm has exactly one model input, uses a common no-input
 reference and returns in request order. Its trajectory must match the
 reference up to and including its own boundary. A failed arm rejects the
 whole result. These are alternative model inputs, not treatment options.
+
+### Compare separate physiological model responses
+
+`simumonde-synthetic-exercise-model-course-v1` accepts the same profile,
+exercise window, model-normalized input and sample rows as the original
+BioGears course. It works with a specifically selected Pulse or BioGears
+adapter. The authenticated loopback `/v1/synthetic/independent/run` route
+accepts one such document and returns both complete provider-labeled
+results when both native adapters are installed. Model differences are
+exercise minus the independent no-action reference *within each provider*,
+in the same units as the observed signals. Equal model inputs do not
+establish equal physical work; no model state is shared, no output
+is averaged or ranked, and numerical divergence is not clinical evidence.

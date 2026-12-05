@@ -2,12 +2,13 @@
 use std::process::{Command, Stdio};
 
 use crate::{
-    BioGears820, ProbeWorkDir, RUN_TIMEOUT, SexModel, SimulationError, SimulationProvider,
-    SyntheticProfile, run_bounded_with_cap,
+    BioGears820, NativeProbeInfo, ProbeWorkDir, Pulse440, RUN_TIMEOUT, SexModel, SimulationError,
+    SimulationProvider, SyntheticProfile, run_bounded_with_cap,
     scenario::{MAX_SCENARIO_BYTES, ScenarioError, profile},
 };
 
 pub const SCHEMA: &str = "simumonde-synthetic-exercise-course-v1";
+pub const MODEL_SCHEMA: &str = "simumonde-synthetic-exercise-model-course-v1";
 const BOUNDARY: &str = "boundary-observed-before-control";
 
 pub struct Course {
@@ -38,7 +39,7 @@ impl Course {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = input.split('\n');
-        if lines.next() != Some(SCHEMA) {
+        if !matches!(lines.next(), Some(SCHEMA | MODEL_SCHEMA)) {
             return Err(BadSchema);
         }
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
@@ -114,7 +115,7 @@ fn decode(
     bytes: &[u8],
     plan: &Course,
     applied: bool,
-    revision: &str,
+    native: &NativeProbeInfo,
 ) -> Result<(u32, Vec<Row>), SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
     let input = std::str::from_utf8(bytes)
@@ -125,8 +126,8 @@ fn decode(
     let head = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
     let [
         "simumonde-native-exercise-course-v1",
-        "biogears-8.2.0",
-        "8.2.0+1",
+        provider,
+        version,
         rev,
         start,
         stop,
@@ -144,7 +145,9 @@ fn decode(
         .ok()
         .filter(|x| *x > 0 && 100 % x == 0)
         .ok_or(Invalid)?;
-    if *rev != revision
+    if *provider != native.provider
+        || *version != native.version
+        || *rev != native.revision
         || start.parse::<u32>() != Ok(plan.start)
         || stop.parse::<u32>() != Ok(plan.stop)
         || finite(level).map(f64::to_bits) != Some(requested.to_bits())
@@ -241,7 +244,7 @@ impl BioGears820 {
                 .stderr(Stdio::null())
                 .env("LC_ALL", "C");
             let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
-            decode(&raw, plan, applied, &native.revision)
+            decode(&raw, plan, applied, &native)
         };
         let (step, reference) = execute(false)?;
         let (other, exercise) = execute(true)?;
@@ -257,18 +260,92 @@ impl BioGears820 {
     }
 }
 
+impl Pulse440 {
+    pub fn run_pulse_exercise_course(&self, plan: &Course) -> Result<Trace, SimulationError> {
+        let native = self.inspect_native()?;
+        let p = plan.profile;
+        let sex = if p.sex_model == SexModel::Male {
+            "male"
+        } else {
+            "female"
+        };
+        let execute = |applied: bool| {
+            let mut probe = Command::new(&self.executable);
+            probe
+                .current_dir(&self.data_root)
+                .arg("--exercise-course")
+                .arg(&self.data_root)
+                .arg(sex)
+                .arg(p.age_years.to_string())
+                .arg(p.height_m.to_string())
+                .arg(p.weight_kg.to_string())
+                .arg(plan.start.to_string())
+                .arg(plan.stop.to_string())
+                .arg(if applied {
+                    plan.level.to_string()
+                } else {
+                    "0".into()
+                })
+                .args(plan.grid.iter().map(u32::to_string))
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .env("LC_ALL", "C");
+            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
+            decode(&raw, plan, applied, &native)
+        };
+        let (step, reference) = execute(false)?;
+        let (other, exercise) = execute(true)?;
+        if step != other || !matching(&reference, &exercise, plan.start) {
+            return Err(SimulationError::InvalidProviderOutput);
+        }
+        Ok(Trace {
+            revision: native.revision,
+            native_step_ms: step,
+            reference,
+            exercise,
+        })
+    }
+}
+
+/// Differences are always within the same engine and start state;
+/// a comparison never implies cross-engine physiological equivalence.
+pub fn model_differences(trace: &Trace) -> impl Iterator<Item = (u32, [f64; 3])> + '_ {
+    trace.reference.iter().zip(&trace.exercise).map(|(r, e)| {
+        (
+            r.offset_ms,
+            std::array::from_fn(|i| e.values[i] - r.values[i]),
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn witness(provider: &'static str, version: &'static str, revision: &str) -> NativeProbeInfo {
+        NativeProbeInfo {
+            provider,
+            version,
+            operations: &[],
+            checked_local_layout: "test",
+            revision: revision.into(),
+        }
+    }
+
     const DOC: &str = "simumonde-synthetic-exercise-course-v1\nprofile\tmale\t39\t1.76\t72\nexercise\t1000\t2000\t0.15\nsample\t0\nsample\t1000\nsample\t2000\nsample\t10000\n";
     const NATIVE: &str = "simumonde-native-exercise-course-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\t1000\t2000\t0.15\t20\t4\tboundary-observed-before-control\nobservation\t0\t0\t72\t12\t90\nobservation\t1000\t1\t72\t12\t90\ncontrol\t1000\t0.15\tbegun\nobservation\t2000\t2\t73\t13\t91\ncontrol\t2000\t0\tended\nobservation\t10000\t10\t73\t13\t91\ncomplete\t10000\tboundary-observed-before-control\n";
     #[test]
     fn exercise_course_rejects_unsampled_boundaries_and_forged_control_receipts() {
         let plan = Course::parse(DOC.as_bytes()).unwrap();
         assert_eq!(
-            decode(NATIVE.as_bytes(), &plan, true, "4195c28b")
-                .unwrap()
-                .0,
+            decode(
+                NATIVE.as_bytes(),
+                &plan,
+                true,
+                &witness("biogears-8.2.0", "8.2.0+1", "4195c28b")
+            )
+            .unwrap()
+            .0,
             20
         );
         for bad in [
@@ -284,7 +361,49 @@ mod tests {
             NATIVE.replace("\t20\t4", "\t21\t4"),
             NATIVE.replace("\t2\t73", "\t2.01\t73"),
         ] {
-            assert!(decode(bad.as_bytes(), &plan, true, "4195c28b").is_err());
+            assert!(
+                decode(
+                    bad.as_bytes(),
+                    &plan,
+                    true,
+                    &witness("biogears-8.2.0", "8.2.0+1", "4195c28b")
+                )
+                .is_err()
+            );
         }
+    }
+    #[test]
+    fn exercise_receipts_bind_provider_identity_and_deltas_stay_within_provider() {
+        let plan = Course::parse(DOC.replace(SCHEMA, MODEL_SCHEMA).as_bytes()).unwrap();
+        let identity = witness("pulse-4.4.0", "4.4.0", "5e29e5b");
+        assert!(decode(NATIVE.as_bytes(), &plan, true, &identity).is_err());
+        let pulse = NATIVE.replace(
+            "biogears-8.2.0\t8.2.0+1\t4195c28b",
+            "pulse-4.4.0\t4.4.0\t5e29e5b",
+        );
+        let (step, exercise) = decode(pulse.as_bytes(), &plan, true, &identity).unwrap();
+        let reference = exercise
+            .iter()
+            .map(|x| Row {
+                offset_ms: x.offset_ms,
+                native_clock_s: x.native_clock_s,
+                values: [72.0, 12.0, 90.0],
+            })
+            .collect();
+        let trace = Trace {
+            revision: identity.revision,
+            native_step_ms: step,
+            reference,
+            exercise,
+        };
+        assert_eq!(
+            model_differences(&trace).collect::<Vec<_>>(),
+            [
+                (0, [0.0; 3]),
+                (1000, [0.0; 3]),
+                (2000, [1.0; 3]),
+                (10000, [1.0; 3])
+            ]
+        );
     }
 }

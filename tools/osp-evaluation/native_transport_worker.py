@@ -3,7 +3,6 @@ import ctypes as c
 import json
 import math
 from pathlib import Path
-import resource
 import sys
 
 STATE_IDS = (3, 9, 26, 32, 38, 50, 54, 58, 77, 83, 93, 97, 101, 107, 125, 131, 137, 145)
@@ -88,6 +87,8 @@ def read_trace(runtime, model):
 
 
 def main():
+    import resource
+
     if len(sys.argv) != 3:
         raise SystemExit(2)
     resource.setrlimit(resource.RLIMIT_FSIZE, (WIRE_LIMIT, WIRE_LIMIT))

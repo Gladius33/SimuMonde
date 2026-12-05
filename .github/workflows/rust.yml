@@ -274,6 +274,7 @@ jobs:
           "$py" -B tools/pulse-evaluation/test-rhythm-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-authored-timeline-input.py -v
           "$py" -B tools/pulse-evaluation/test-authored-timeline-receipt.py -v
+          "$py" -B tools/pulse-evaluation/test-fictional-factorial-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-upstream-sinus-archive.py -v
           "$py" -B tools/pulse-evaluation/test-native-cardiac-factor-diagnostics.py -v
           "$py" -B tools/pulse-evaluation/test-oxygen-cycle-experiment.py -v

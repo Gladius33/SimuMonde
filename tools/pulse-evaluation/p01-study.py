@@ -37,9 +37,10 @@ def result_body(raw, request=None):
         study_result_schema(request) + b"\tpulse-4.4.0\t5e29e5b\t"
     )
     lines = raw.split(b"\n")
-    declared_scope = (b"\tfictional-model-only" if header.startswith(FACTORIAL_RESULT+b"\t")
-                      else b"\tclinical-use-unsupported")
-    require(0 < len(raw) <= MAX_RESULT and raw.isascii() and len(lines) >= 5
+    is_factorial=header.startswith(FACTORIAL_RESULT+b"\t")
+    declared_scope=b"\tfictional-model-only" if is_factorial else b"\tclinical-use-unsupported"
+    limit=2*MAX_RESULT if is_factorial else MAX_RESULT
+    require(0 < len(raw) <= limit and raw.isascii() and len(lines) >= 5
             and lines[0].startswith(header) and lines[0].endswith(declared_scope)
             and lines[-1] == b"", "invalid training study result")
     validator = VALIDATORS.get(header.split(b"\t", 1)[0])

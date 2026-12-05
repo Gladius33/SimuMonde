@@ -290,6 +290,7 @@ int asthma_grid(int argc,char** argv) {
 #include "rhythm_transition.h"
 #include "fibrosis_exercise.h"
 #include "fibrosis_support.h"
+#include "fibrosis_workload_support.h"
 #include "inhaled_exposure.h"
 
 int main(int argc, char** argv) {
@@ -300,6 +301,7 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-resume-worker") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::Resume);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-restore") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::SameProcess);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support") return simumonde_fibrosis_support::run(argc,argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-workload-support") return simumonde_workload_support::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-workload") return simumonde_fibrosis::run(argc,argv,true);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-exercise") return simumonde_fibrosis::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--shunt-course") return simumonde_shunt::run(argc,argv);
@@ -312,7 +314,7 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
       std::cout << "simumonde-native-study-contract-v1\t" << PulseBuildInformation::Version()
                 << '\t' << PulseBuildInformation::Hash()
-                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition\t"
+                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support\t"
                 << (simumonde_showcase::Available ? "showcase-compiled" : "showcase-not-compiled") << '\n';
       return std::cout ? 0 : 9;
     }

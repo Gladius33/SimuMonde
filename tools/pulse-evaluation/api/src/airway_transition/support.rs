@@ -1,6 +1,9 @@
 //! Two isolated runs of one declared fictional model. The adapter exposes no
 //! care settings, dosing, recommendations, or clinical interpretation.
-use super::{AirwayEvent, AirwayObservation, AirwayPlan, AirwayTrace, SCHEMA, decode, offset};
+use super::{
+    AirwayEvent, AirwayObservation, AirwayPlan, AirwayTrace, SCHEMA, decode_native_observations,
+    offset,
+};
 use crate::{
     Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SimulationProvider, run_bounded_with_cap,
     scenario::{MAX_SCENARIO_BYTES, ScenarioError},
@@ -214,7 +217,12 @@ fn decode_arm(
     let wire = format!(
         "simumonde-native-airway-transition-v1\tpulse-4.4.0\t4.4.0\t{got}\t{event}\t{onset}\t{magnitude}\t{count}\tboundary-observed-before-event\n{rows}\ncomplete\t{end}\tevent-accepted\n",
     );
-    decode(wire.as_bytes(), &request.plan, revision)
+    decode_native_observations(
+        wire.as_bytes(),
+        &request.plan,
+        revision,
+        (support == SHOWCASE_SUPPORT).then_some(request.support_ms),
+    )
 }
 
 impl Pulse440 {
@@ -316,6 +324,39 @@ mod tests {
                 decode_arm(corrupt.as_bytes(), &request, "5e29e5b", request.preset_id()).is_err()
             );
         }
+    }
+
+    #[test]
+    fn only_a_post_action_showcase_can_report_a_native_zero_breath_signal() {
+        let doc = DOC.replace(VIRTUAL_SUPPORT, SHOWCASE_SUPPORT);
+        let request = AirwaySupportComparison::parse(doc.as_bytes()).unwrap();
+        let decode_demo =
+            |body: &str| decode_arm(body.as_bytes(), &request, "5e29e5b", SHOWCASE_SUPPORT);
+        let valid = raw(SHOWCASE_SUPPORT, "inhaler-observed", "0.94");
+        let zero = valid.replace("4000\t9\t0.94\t70\t12\t492", "4000\t9\t0.94\t70\t0\t0");
+        let observations = decode_demo(&zero).unwrap().observations;
+        assert_eq!(
+            (
+                observations[3].respiration_per_min,
+                observations[3].tidal_volume_ml
+            ),
+            (0.0, 0.0)
+        );
+        for invalid in [
+            valid.replace("2000\t7\t0.96\t70\t12\t492", "2000\t7\t0.96\t70\t0\t0"),
+            zero.replace("4000\t9\t0.94\t70", "4000\t9\t0.94\t0"),
+            zero.replace(
+                "70\t0\t0
+complete",
+                "70\tNaN\t0
+complete",
+            ),
+        ] {
+            assert!(decode_demo(&invalid).is_err());
+        }
+        let plain = raw("none", "no-support", "0.95")
+            .replace("4000\t9\t0.95\t70\t12\t492", "4000\t9\t0.95\t70\t0\t0");
+        assert!(decode_arm(plain.as_bytes(), &request, "5e29e5b", "none").is_err());
     }
 
     #[test]

@@ -91,7 +91,10 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
     const auto* cv = engine->GetCardiovascularSystem();
     const auto* respiration = engine->GetRespiratorySystem();
     const auto* blood = engine->GetBloodChemistrySystem();
-    if (!cv || !respiration || !blood) return false;
+    if (!cv || !respiration || !blood || !cv->HasHeartRate() ||
+        !respiration->HasRespirationRate() || !respiration->HasTidalVolume() ||
+        !blood->HasOxygenSaturation()) return false;
+    const bool modeled_pause_can_be_observed = showcase && elapsed > support_time;
     const auto t = engine->GetSimulationTime(TimeUnit::s);
     const auto oxygen = blood->GetOxygenSaturation();
     const auto heart_rate = cv->GetHeartRate(FrequencyUnit::Per_min);
@@ -99,8 +102,9 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
     const auto tidal_volume = respiration->GetTidalVolume(VolumeUnit::mL);
     if (!std::isfinite(t) || std::abs((t-origin)-elapsed/1000.0) > 1e-8 ||
         !std::isfinite(oxygen) || oxygen < 0 || oxygen > 1 || !std::isfinite(heart_rate) || heart_rate <= 0 ||
-        !std::isfinite(respiratory_rate) || respiratory_rate <= 0 ||
-        !std::isfinite(tidal_volume) || tidal_volume <= 0) return false;
+        !std::isfinite(respiratory_rate) || std::signbit(respiratory_rate) ||
+        !std::isfinite(tidal_volume) || std::signbit(tidal_volume) ||
+        (!modeled_pause_can_be_observed && (respiratory_rate == 0 || tidal_volume == 0))) return false;
     result << "observation\t" << elapsed << '\t' << t << '\t' << oxygen << '\t'
            << heart_rate << '\t' << respiratory_rate << '\t' << tidal_volume << '\n';
     return true;

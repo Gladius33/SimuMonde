@@ -11,6 +11,7 @@ use crate::{
 use std::process::{Command, Stdio};
 
 pub const SUPPORT_SCHEMA: &str = "simumonde-synthetic-airway-support-comparison-v1";
+pub const SUPPORT_SET_SCHEMA: &str = "simumonde-synthetic-airway-support-set-v1";
 pub const VIRTUAL_SUPPORT: &str = "pulse-default-virtual-support-v1";
 pub const SHOWCASE_SUPPORT: &str = "pulse-showcase-inhaled-training-v1";
 pub const ALTERNATE_SUPPORT: &str = "pulse-alternate-virtual-support-v1";
@@ -105,6 +106,74 @@ impl AirwaySupportComparison {
 
     pub fn support_ms(&self) -> u32 {
         self.support_ms
+    }
+}
+
+/// A bounded batch with one declared fictional profile, onset, and observation grid.
+pub struct AirwaySupportSet {
+    sample: AirwaySupportComparison,
+    presets: Vec<SupportPreset>,
+}
+
+impl AirwaySupportSet {
+    pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
+        if bytes.len() > MAX_SCENARIO_BYTES {
+            return Err(TooLarge);
+        }
+        let text = std::str::from_utf8(bytes)
+            .ok()
+            .filter(|text| text.is_ascii())
+            .ok_or(BadEncoding)?
+            .strip_suffix('\n')
+            .ok_or(BadSchema)?;
+        let mut lines = text.split('\n');
+        if lines.next() != Some(SUPPORT_SET_SCHEMA) {
+            return Err(BadSchema);
+        }
+        let profile = lines.next().ok_or(BadSchema)?;
+        let event = lines.next().ok_or(BadSchema)?;
+        let mut set = lines.next().ok_or(BadSchema)?.split('\t');
+        if set.next() != Some("support-set") {
+            return Err(BadSchema);
+        }
+        let start = set.next().ok_or(BadSchema)?;
+        let mut presets = Vec::new();
+        for token in set {
+            let preset = SupportPreset::parse(token).ok_or(BadValue)?;
+            if presets.len() == 3 || presets.contains(&preset) {
+                return Err(BadValue);
+            }
+            presets.push(preset);
+        }
+        if presets.len() < 2 {
+            return Err(BadValue);
+        }
+        let first = presets[0].id();
+        let mut document =
+            format!("{SUPPORT_SCHEMA}\n{profile}\n{event}\nsupport\t{first}\t{start}\n");
+        for line in lines {
+            document.push_str(line);
+            document.push('\n');
+        }
+        let sample = AirwaySupportComparison::parse(document.as_bytes())?;
+        Ok(Self { sample, presets })
+    }
+
+    pub fn preset_ids(&self) -> impl ExactSizeIterator<Item = &'static str> + '_ {
+        self.presets.iter().map(|preset| preset.id())
+    }
+
+    pub fn onset_ms(&self) -> u32 {
+        self.sample.onset_ms()
+    }
+
+    pub fn support_ms(&self) -> u32 {
+        self.sample.support_ms()
+    }
+
+    pub fn requires_upstream_showcase(&self) -> bool {
+        self.presets.contains(&SupportPreset::UpstreamShowcase)
     }
 }
 
@@ -292,6 +361,30 @@ mod tests {
         format!(
             "simumonde-native-airway-support-arm-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tpulse-airway-obstruction-v1\t1000\t0.35\t4\t{kind}\t2000\tboundary-observed-before-event\nobservation\t0\t5\t0.97\t70\t12\t493\nobservation\t1000\t6\t0.97\t70\t12\t493\nobservation\t2000\t7\t0.96\t70\t12\t492\nobservation\t4000\t9\t{value}\t70\t12\t492\ncomplete\t4000\tevent-accepted\t{ack}\n",
         )
+    }
+
+    #[test]
+    fn support_set_accepts_distinct_ordered_presets_on_one_declared_grid() {
+        let doc = DOC.replace(SUPPORT_SCHEMA, SUPPORT_SET_SCHEMA).replace(
+            &format!("support\t{VIRTUAL_SUPPORT}\t2000"),
+            &format!("support-set\t2000\t{SHOWCASE_SUPPORT}\t{VIRTUAL_SUPPORT}"),
+        );
+        let set = AirwaySupportSet::parse(doc.as_bytes()).unwrap();
+        assert_eq!(
+            set.preset_ids().collect::<Vec<_>>(),
+            [SHOWCASE_SUPPORT, VIRTUAL_SUPPORT]
+        );
+        assert_eq!((set.onset_ms(), set.support_ms()), (1000, 2000));
+        assert!(set.requires_upstream_showcase());
+        for corrupt in [
+            doc.replace(VIRTUAL_SUPPORT, SHOWCASE_SUPPORT),
+            doc.replace(VIRTUAL_SUPPORT, "none"),
+            doc.replace(SHOWCASE_SUPPORT, "raw-model-action"),
+            doc.replace("support-set\t2000", "support-set\t4000"),
+            doc.replace(&format!("\t{VIRTUAL_SUPPORT}"), ""),
+        ] {
+            assert!(AirwaySupportSet::parse(corrupt.as_bytes()).is_err());
+        }
     }
 
     #[test]

@@ -1465,3 +1465,20 @@ no commands, and that both arms match through the first action boundary.
 It does not infer a treatment effect from the mixed program. Use
 `verify-offline-native-studies.py --study authored-timeline` with the exact
 kit and local provider to qualify that path after a fresh installation.
+
+For a vendor regression check distinct from the user-profile APIs,
+`verify-upstream-sinus-archive.py` compares the pinned Pulse synthetic
+`StandardMale` rhythm protocol to the matching archived vendor CSV at eight
+exact timestamps and six columns. Provide the original local scenario JSON,
+archive, trusted native probe digest, and technical data root. The verifier
+checks the pinned Git-origin scenario/manifest/profile digests and the
+upstream archive SHA-512 before reading it. It compares each archived cell
+at its own printed decimal precision, not at a clinical tolerance, and
+does not extract or redistribute the archive. The fixed synthetic fixture is
+available only as a developer-native verification command; it never
+supplies a default profile to the user-facing API.
+
+The upstream [Pulse verification description](https://pulse.kitware.com/_f_a_q.html)
+explains why archived vendor traces are used. Matching them is a regression
+check against the same engine, not independent evidence about patients,
+treatments, or the fidelity of combined model conditions.

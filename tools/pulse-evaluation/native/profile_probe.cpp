@@ -296,6 +296,7 @@ int asthma_grid(int argc,char** argv) {
 
 int main(int argc, char** argv) {
   try {
+    if (argc >= 2 && std::string_view(argv[1]) == "--upstream-standard-sinus-reference") return simumonde_rhythm::upstream_standard(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--sinus-rhythm-transition") return simumonde_rhythm::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--asthma-grid") return asthma_grid(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-capture-worker") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::Capture);

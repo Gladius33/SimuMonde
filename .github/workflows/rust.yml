@@ -272,6 +272,8 @@ jobs:
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-process-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-rhythm-receipt.py -v
+          "$py" -B tools/pulse-evaluation/test-native-study-metrics.py -v
+          "$py" -B tools/pulse-evaluation/test-native-study-benchmark.py -v
           cargo +1.100.1 build --locked --offline --release -p simumonde-medical
           "$py" - <<'PYTHON'
           import hashlib, json, os, pathlib, subprocess, sys, tempfile

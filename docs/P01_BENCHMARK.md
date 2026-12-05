@@ -35,3 +35,27 @@ done
 Le script exige GNU time sous Linux. Si nécessaire, indiquer son chemin avec
 `--time-binary`. La sortie JSON vérifie le nombre de répétitions et
 d’observations et rapporte les mesures individuelles et l’identité du binaire.
+
+## Études natives Pulse derrière l’API
+
+`tools/pulse-evaluation/benchmark-native-studies.py` part d’un reçu hors
+ligne de confiance et d’un environnement d’exécution local de même identité.
+Le reçu fournit les empreintes des programmes et du manifeste technique.
+Le chronomètre commence après la copie et la vérification des ressources.
+Il inclut le démarrage du programme Rust, l’initialisation et les calculs des
+processus natifs et la sortie des observations. Chaque échantillon ne compte
+que si la sortie retrouve exactement l’empreinte du reçu. Le CPU est celui
+rapporté par Linux pour les processus fils attendus. La colonne mémoire est
+le plus grand pic RSS rapporté parmi ces processus, pas leur somme simultanée.
+
+```sh
+python3 tools/pulse-evaluation/benchmark-native-studies.py RECU.json \
+  --receipt-sha256 EMPREINTE_CONNUE --api API --pulse PROBE --data DONNEES_TECHNIQUES \
+  --samples 3
+```
+
+Deux rapports issus du même environnement observé et des mêmes binaires et
+données peuvent être contrôlés ensemble par
+`tools/pulse-evaluation/verify-native-study-benchmark.py` en fournissant leurs
+deux empreintes de reçu de confiance. Les résultats ne mesurent ni un débit
+serveur, ni la fidélité du modèle, ni une reprise exacte de l’état natif.

@@ -1654,3 +1654,12 @@ under these bounds, or a remaining/new mismatch; the report still retains
 the evidence. Success applies only to the six sampled fictional cuts.
 It is not a request to change the configured provider, adopt the patch,
 qualify old snapshots, or infer a medical outcome.
+
+
+The private `verify-cardio-renal-fresh.py` additionally passes each bounded
+checkpoint in memory between independently launched processes, compares the
+restored clock and every reported sample to the uninterrupted trace, and
+requires all commands strictly after the cut to occur in order. It retains
+both pristine and experimental observations and does not qualify public
+snapshot input, snapshot interchange, or general exact recovery. Snapshot
+bytes are neither written to disk by the verifier nor published.

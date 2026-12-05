@@ -110,8 +110,12 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
     if(!engine->InitializeEngine(config)) return 4;
   }
   const auto dt=engine->GetTimeStep(TimeUnit::s);
-  const auto epoch=engine->GetSimulationTime(TimeUnit::s)-(resume ? cut/1000. : 0.);
-  if(!std::isfinite(dt) || std::abs(dt-step/1000.0)>1e-12 || !std::isfinite(epoch) || epoch<0) return 5;
+  const auto native_clock=engine->GetSimulationTime(TimeUnit::s);
+  const auto epoch=native_clock-(resume ? cut/1000. : 0.);
+  // An elapsed sum accumulated on the native clock need not equal cut/1000
+  // bit-for-bit. The verifier measures raw clock bits against an independent origin.
+  if(!std::isfinite(dt) || std::abs(dt-step/1000.0)>1e-12
+     || !std::isfinite(native_clock) || native_clock<0 || epoch < (resume ? -1e-8 : 0.)) return 5;
   std::ostringstream out;
   out << std::setprecision(17)
       << (mode==Audit::PathDecomposition ? "simumonde-native-renal-path-decomposition-v1"

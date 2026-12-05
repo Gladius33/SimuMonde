@@ -1,7 +1,7 @@
 import unittest
 
 from cardio_renal_restore_audit import (AUDIT, BOUNDARY, FIELDS, NATIVE, Case, contrast_builds,
-                                       measure, sampled_repair_gate)
+                                       measure, measure_fresh, sampled_repair_gate)
 
 
 CASE = Case((0.2, 0.1, 0.3), 1000, 4000, 0.125, (0, 500, 1000, 2000, 4000, 4500, 6000))
@@ -74,6 +74,25 @@ class NativeRestoreAuditTest(unittest.TestCase):
                 self.assertFalse(sampled_repair_gate(contrast_builds([old], [new])))
         with self.assertRaises(ValueError):
             contrast_builds([bad], [evidence("4", case="different")])
+
+
+    def test_fresh_checkpoint_matches_clock_and_exact_future_command_schedule(self):
+        rows = trace(2000).splitlines()
+        head = rows[0].replace(AUDIT.encode(), b"simumonde-native-cardio-renal-fresh-resume-v1")
+        fresh_rows = [head + b"\t82551",
+                      *(row for row in rows[3:-1] if row.startswith(b"restored\t")
+                        or row.startswith(b"exercise\t4000\t")), rows[-1]]
+        actual = b"\n".join(fresh_rows) + b"\n"
+        self.assertTrue(measure_fresh(trace(), actual, CASE, 2000, 82551)["all_values_bit_identical"])
+        invalid = (
+            actual.replace(b"restored\t2000\t102.0", b"restored\t2000\t102.00001"),
+            actual.replace(b"\t82551\n", b"\t82552\n"),
+            actual.replace(b"exercise\t4000\t0\taccepted-by-model\n", b""),
+            actual.replace(b"complete", b"completed"),
+        )
+        for data in invalid:
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                measure_fresh(trace(), data, CASE, 2000, 82551)
 
 
 if __name__ == "__main__":

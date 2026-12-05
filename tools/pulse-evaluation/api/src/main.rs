@@ -797,6 +797,11 @@ impl RequestPlan {
                     plan.support_ms()
                 )
                 .expect("writing to String is infallible");
+                if plan.requires_upstream_showcase() {
+                    receipt.push_str(
+                        "requires\tmatching-native-build-with-pinned-upstream-showcase\n",
+                    );
+                }
                 receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
             }
             if let ScenarioDocument::AirwayTransition(plan) = &document {
@@ -1094,6 +1099,9 @@ fn airway_support_body(
         None => writeln!(body, "no-observation-difference"),
     }
     .expect("writing to String is infallible");
+    if request.requires_upstream_showcase() {
+        body.push_str("native-actuation-observed\tinhaled-training\n");
+    }
     for [reference, support] in trace.pairs {
         writeln!(
             body,

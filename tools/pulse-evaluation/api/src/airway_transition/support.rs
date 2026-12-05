@@ -225,6 +225,25 @@ impl Pulse440 {
         request: &AirwaySupportComparison,
     ) -> Result<AirwaySupportTrace, SimulationError> {
         let info = self.inspect_native()?;
+        if request.requires_upstream_showcase() {
+            let mut command = Command::new(&self.executable);
+            command
+                .current_dir(&self.data_root)
+                .arg("--inhaled-training-contract")
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .env("LC_ALL", "C");
+            let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 256)?;
+            let expected = format!(
+                "simumonde-native-inhaled-training-contract-v1\t{}\t{SHOWCASE_SUPPORT}\n",
+                info.revision,
+            );
+            if raw != expected.as_bytes() {
+                return Err(SimulationError::InvalidProviderOutput);
+            }
+        }
+
         let p = request.plan.profile;
         let sex = match p.sex_model {
             SexModel::Male => "male",

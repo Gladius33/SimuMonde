@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 serve = runpy.run_path(str(Path(__file__).with_name("verify-http-readiness.py")))["serve"]
 EVENT = "pulse-airway-obstruction-v1"
 ACTIONS = ("pulse-default-virtual-support-v1", "pulse-alternate-virtual-support-v1")
+SHOWCASE = "pulse-showcase-inhaled-training-v1"
 SCHEMA = "simumonde-synthetic-airway-support-comparison-v1"
 CASES = (
     (("male", "39", "1.76", "72"), "1000", "0.35", "10000",
@@ -55,6 +56,8 @@ def exercise(pulse, root, bio, rust, case, action):
                  and f"support-model\t{action}\t".encode() in preflight
                  and b"no-care-settings\tboundary-observed-before-event\n" in preflight,
                  "invalid preflight")
+            need((b"matching-native-build-with-pinned-upstream-showcase" in preflight) == (action == SHOWCASE),
+                 "upstream optional dependency was not declared precisely")
             need(send("independent/run", request) ==
                  (422, b"simumonde-request-error-v1\tunsupported-request\n"),
                  "asymmetric model was admitted to both providers")
@@ -69,7 +72,8 @@ def exercise(pulse, root, bio, rust, case, action):
                 need(code == 200 and observed == stdio.result(), "local transports differ")
                 ref, alt = rows(direct_ref.result()), rows(direct_alt.result())
     data = rows(observed)
-    for arm, choice, ack in ((ref, "none", "no-support"), (alt, action, "support-accepted")):
+    ack = "inhaler-observed" if action == SHOWCASE else "support-accepted"
+    for arm, choice, ack in ((ref, "none", "no-support"), (alt, action, ack)):
         need(arm[0][:6] == ["simumonde-native-airway-support-arm-v1", "pulse-4.4.0",
                             "4.4.0", "5e29e5b", EVENT, onset]
              and bits(arm[0][6:7]) == bits((magnitude,))
@@ -79,9 +83,14 @@ def exercise(pulse, root, bio, rust, case, action):
     need(data[0] == ["simumonde-api-airway-support-comparison-v1", "pulse-4.4.0", "5e29e5b",
                      action, onset, when, str(len(grid)), str(shared), "boundary-observed-before-event",
                      "clinical-use-unsupported"], "invalid comparison contract")
-    need(len(data) == len(ref) == len(alt) == len(grid) + 2, "wrong sample count")
+    start = 2
+    if action == SHOWCASE:
+        need(data[2] == ["native-actuation-observed", "inhaled-training"], "no execution witness")
+        start += 1
+    need(len(ref) == len(alt) == len(grid) + 2 and len(data) == len(grid) + start,
+         "wrong sample count")
     observed_first = None
-    for boundary, actual, baseline, supported in zip(grid, data[2:], ref[1:-1], alt[1:-1]):
+    for boundary, actual, baseline, supported in zip(grid, data[start:], ref[1:-1], alt[1:-1]):
         need(actual[:2] == ["pair", boundary]
              and baseline[:2] == supported[:2] == ["observation", boundary]
              and bits(actual[2:3]) == bits(baseline[2:3]) == bits(supported[2:3]),
@@ -105,18 +114,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("pulse_probe", "pulse_data_root", "biogears_probe", "rust_probe"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--with-showcase", action="store_true")
     args = parser.parse_args()
-    base = [str(x.resolve(strict=True)) for x in vars(args).values()]
+    base = [str(x.resolve(strict=True)) for x in (args.pulse_probe, args.pulse_data_root,
+                                                 args.biogears_probe, args.rust_probe)]
     result = []
     for case in CASES:
-        left, right = pair = [exercise(*base, case, action) for action in ACTIONS]
-        need(left["baseline_sha256"] == right["baseline_sha256"], "control trajectories differ")
-        need(left["branch_sha256"] != right["branch_sha256"], "named branches are indistinguishable")
-        result.extend(pair)
+        presets = (*ACTIONS, SHOWCASE) if args.with_showcase else ACTIONS
+        branches = [exercise(*base, case, action) for action in presets]
+        need(len({b["baseline_sha256"] for b in branches}) == 1, "control trajectories differ")
+        need(len({b["branch_sha256"] for b in branches}) == len(branches),
+             "named branches are indistinguishable")
+        result.extend(branches)
     print(json.dumps({"scope": "simumonde-fictional-airway-support-comparison-v1",
                       "pulse_revision": "5e29e5b", "cases": result,
                       "matching_independent_paired_rows": sum(row["paired_rows"] for row in result),
-                      "http_equals_stdio": True, "provider_defaults_only": True, "care_settings": False,
+                      "http_equals_stdio": True, "pinned_training_presets_only": True,
+                      "provider_defaults_only": not args.with_showcase, "care_settings": False,
+                      "observed_native_showcase_actuation": args.with_showcase,
                       "efficacy_inference": False, "intrinsic_disease_progression": False,
                       "clinical_validation": False}, sort_keys=True))
 

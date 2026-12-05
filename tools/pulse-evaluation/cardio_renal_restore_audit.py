@@ -165,3 +165,13 @@ def contrast_builds(pristine, candidate):
         results.append({"input_sha256": before["input_sha256"],
                         "same_uninterrupted_observations": same_baseline, "cuts": rows})
     return results
+
+
+def sampled_repair_gate(comparison):
+    """Require demonstrated improvement and no residual at any covered point."""
+    if not comparison:
+        return False
+    rows = [cut for case in comparison for cut in case["cuts"]]
+    return (any(row["status"] == "sampled-residuals-removed" for row in rows)
+            and all(row["status"] in ("sampled-residuals-removed", "sampled-exact-in-both")
+                    for row in rows))

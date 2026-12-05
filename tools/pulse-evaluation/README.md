@@ -1644,3 +1644,13 @@ input independently verifies that the pre-existing sparse path did not
 change. The diagnostic covers only the requested times and profiles.
 It does not qualify exact native recovery, health outcomes, nor clinical
 interpretation of signed renal paths.
+
+
+An optional pair of experimental probe path and expected digest runs
+the exact same checkpoints in a second isolated build. The comparison
+cannot call a checkpoint repaired if the uninterrupted reference changed.
+With `--require-sampled-repair`, exit status 3 means no demonstrated repair
+under these bounds, or a remaining/new mismatch; the report still retains
+the evidence. Success applies only to the six sampled fictional cuts.
+It is not a request to change the configured provider, adopt the patch,
+qualify old snapshots, or infer a medical outcome.

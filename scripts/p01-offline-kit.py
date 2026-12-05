@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Build a private, reproducible P01 offline kit from exact tracked helper sources."""
+import argparse
+import hashlib
+import hmac
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+sys.dont_write_bytecode = True
+SCHEMA = "simumonde-p01-offline-kit-v1"
+ARCHIVE = "simumonde-p01-local-api-linux-x86_64-gnu.tar"
+MANIFEST = "KIT.json"
+DIGEST = re.compile(r"[0-9a-f]{64}")
+REVISION = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+RUNTIME_LIMIT = 128 * 1024 * 1024
+HELPER_LIMIT = 128 * 1024
+KIT_LIMIT = RUNTIME_LIMIT + 8 * HELPER_LIMIT + 16384
+HELPERS = (
+    "scripts/install-p01-api-runtime.py",
+    "scripts/install-p01-runtime.py",
+    "scripts/package-p01-api-runtime.py",
+    "scripts/verify-p01-api-runtime.py",
+    "tools/pulse-evaluation/p01-study.py",
+    "tools/pulse-evaluation/receipt_traces.py",
+    "tools/pulse-evaluation/study_inputs.py",
+)
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(body):
+    return hashlib.sha256(body).hexdigest()
+
+
+def read_regular(path, limit):
+    details = path.lstat()
+    require(stat.S_ISREG(details.st_mode) and 0 < details.st_size <= limit,
+            "not a bounded regular input file")
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(0 < len(raw) <= limit, "empty or oversized input file")
+    return raw
+
+
+def canonical(obj):
+    return (json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
+
+
+def metadata(files, revision):
+    return {
+        "schema": SCHEMA, "revision": revision, "target": "x86_64-unknown-linux-gnu",
+        "scope": "fictional-training-only", "includes_native_provider": False,
+        "members": {path: {"size": len(raw), "sha256": sha(raw)}
+                    for path, raw in sorted(files.items())},
+    }
+
+
+def encode(files):
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_STORED) as archive:
+        for path, raw in sorted(files.items()):
+            item = zipfile.ZipInfo(path, date_time=(1980, 1, 1, 0, 0, 0))
+            item.create_system = 3
+            item.external_attr = (stat.S_IFREG | 0o644) << 16
+            archive.writestr(item, raw)
+    return stream.getvalue()
+
+
+def tracked_helpers(repo, revision):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", repo, *args], timeout=20)
+
+    require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
+            "expected one exact source commit")
+    files = {}
+    for path in HELPERS:
+        selector = revision + ":" + path
+        require(git("cat-file", "-t", selector) == b"blob\n", "expected tracked helper blob")
+        size = int(git("cat-file", "-s", selector))
+        require(0 < size <= HELPER_LIMIT, "tracked helper size is out of bounds")
+        raw = git("cat-file", "blob", selector)
+        require(len(raw) == size, "tracked helper bytes changed")
+        files[path] = raw
+    return files
+
+
+def publish_new(path, raw):
+    require(not os.path.lexists(path), "output already exists")
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+            temp = Path(handle.name)
+            handle.write(raw)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.link(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
+def build(args):
+    require(DIGEST.fullmatch(args.runtime_sha256), "expected trusted runtime SHA-256")
+    runtime = read_regular(args.runtime, RUNTIME_LIMIT)
+    require(sha(runtime) == args.runtime_sha256, "runtime does not match the trusted digest")
+    source = Path(__file__).with_name("verify-p01-api-runtime.py")
+    spec = importlib.util.spec_from_file_location("_p01_kit_builder_verify", source)
+    verifier = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(verifier)
+    # Verify the exact bytes that will be packaged, not a second read of the input.
+    files = verifier.FORMAT.archive_members(runtime, verifier.PACKAGE.PROGRAM)
+    require(runtime == verifier.FORMAT.canonical_archive(files, verifier.PACKAGE.PROGRAM),
+            "runtime archive is not canonical")
+    verifier.verify_files(files, args.expect_revision, verifier.host_libc())
+
+    files = tracked_helpers(args.repo, args.expect_revision)
+    files[ARCHIVE] = runtime
+    manifest = metadata(files, args.expect_revision)
+    files[MANIFEST] = canonical(manifest)
+    raw = encode(files)
+    require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
+    publish_new(args.output, raw)
+    return {"kit_sha256": sha(raw), "revision": args.expect_revision, "includes_native_provider": False}
+
+
+def check_kit(path, expected, revision):
+    """Recognize only the canonical byte format without importing archive content."""
+    require(DIGEST.fullmatch(expected) and REVISION.fullmatch(revision),
+            "expected trusted kit digest and full revision")
+    raw = read_regular(path, KIT_LIMIT)
+    require(hmac.compare_digest(sha(raw), expected), "kit does not match the trusted digest")
+    limits = {path: HELPER_LIMIT for path in HELPERS}
+    limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
+    blobs = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        members = archive.infolist()
+        require([item.filename for item in members] == sorted(limits),
+                "unexpected, missing or duplicate kit members")
+        for item in members:
+            require(item.orig_filename == item.filename and item.flag_bits == 0
+                    and item.compress_type == zipfile.ZIP_STORED
+                    and item.compress_size == item.file_size
+                    and 0 < item.file_size <= limits[item.filename],
+                    "invalid or oversized kit member")
+            with archive.open(item) as stream:
+                body = stream.read(limits[item.filename] + 1)
+            require(len(body) == item.file_size, "incorrect kit member size")
+            blobs[item.filename] = body
+    require(encode(blobs) == raw, "kit is not the expected canonical archive")
+    stored = blobs.pop(MANIFEST)
+    manifest = metadata(blobs, revision)
+    require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
+    blobs[MANIFEST] = stored
+    return manifest, blobs
+
+
+def check_arguments(parser):
+    parser.add_argument("kit", type=Path)
+    parser.add_argument("--kit-sha256", required=True, help="known trusted SHA-256, not an adjacent sidecar")
+    parser.add_argument("--expect-revision", required=True)
+
+
+def report(manifest, digest, written):
+    return {"kit_sha256": digest, "revision": manifest["revision"],
+            "runtime_sha256": manifest["members"][ARCHIVE]["sha256"],
+            "includes_native_provider": False, "extracted": written, "executed": False}
+
+
+def extract_fresh(destination, blobs):
+    """Extract the checked byte map, never member-supplied paths or permissions."""
+    require(stat.S_ISDIR(destination.parent.lstat().st_mode),
+            "output parent must be an existing real directory")
+    destination.mkdir(mode=0o700)
+    try:
+        for path, data in blobs.items():
+            output = destination / path
+            output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with output.open("xb") as handle:
+                handle.write(data)
+    except BaseException:
+        shutil.rmtree(destination)
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_subparsers(dest="action", required=True)
+    pack = modes.add_parser("build")
+    pack.add_argument("--repo", type=Path, default=Path(__file__).resolve().parents[1])
+    pack.add_argument("--runtime", required=True, type=Path)
+    pack.add_argument("--runtime-sha256", required=True)
+    pack.add_argument("--expect-revision", required=True)
+    pack.add_argument("--output", required=True, type=Path)
+    check_arguments(modes.add_parser("verify"))
+    extract = modes.add_parser("extract")
+    check_arguments(extract)
+    extract.add_argument("--output-dir", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        require(REVISION.fullmatch(args.expect_revision), "expected a full source revision")
+        if args.action == "build":
+            result = build(args)
+        else:
+            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision)
+            if args.action == "extract":
+                extract_fresh(args.output_dir, blobs)
+            result = report(manifest, args.kit_sha256, args.action == "extract")
+    except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+        parser.exit(1, f"offline kit refused: {error}\n")
+    print(canonical(result).decode("ascii").strip())
+
+
+if __name__ == "__main__":
+    main()

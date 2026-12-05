@@ -653,3 +653,34 @@ fn study_readiness_does_not_promote_a_declared_driver_to_installed() {
         );
     }
 }
+
+#[test]
+fn shunt_preflight_lists_partial_pressures_separately_and_requires_pulse() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tpulmonary-shunt-window-v1\nparameter\tonset-ms\t1000\nparameter\twithdrawal-ms\t30000\nparameter\tmodel-coefficient\t0.38\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t30000\nsample-ms\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("model-coefficient-not-shunt-fraction\n"));
+    for key in [
+        "arterial-oxygen-partial-pressure",
+        "venous-oxygen-partial-pressure",
+        "arterial-carbon-dioxide-partial-pressure",
+    ] {
+        assert!(receipt.contains(&format!("selected\t{key}\tmmHg\n")));
+    }
+    assert!(receipt.contains("selected\tcardiac-output\tL/min\n"));
+    let unconfigured = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(unconfigured.status.success());
+    assert!(
+        unconfigured
+            .stdout
+            .ends_with(b"\tshunt-course\tshunt-course\tnative-disabled\tno-model-executed\n")
+    );
+    error(
+        request(
+            &["run", "biogears-8.2.0", "never-an-executable", "."],
+            payload,
+        ),
+        "unsupported-request",
+    );
+}

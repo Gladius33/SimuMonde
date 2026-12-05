@@ -783,6 +783,7 @@ impl StudyStatus {
 fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'static str, bool)> {
     match document {
         ScenarioDocument::AsthmaGrid(_)
+        | ScenarioDocument::ShuntCourse(_)
         | ScenarioDocument::AmbientCourse(_)
         | ScenarioDocument::CopdCourse(_)
         | ScenarioDocument::FluidCourse(_)
@@ -1031,6 +1032,11 @@ impl RequestPlan {
                 writeln!(receipt,"ambient-window\t{onset}\t{return_at}\t{delta}\tdegC\tsample-before-ambient-change").unwrap();
                 receipt.push_str("required-native-driver\tambient-course\nreference\tindependent-native-ambient-unchanged\nselected\tambient-temperature\tdegC\nselected\tcore-temperature\tdegC\nselected\tskin-temperature\tdegC\nselected\tconvective-heat-loss\tW\n");
             }
+            if let ScenarioDocument::ShuntCourse(plan) = &document {
+                let (onset, withdrawal, coefficient) = plan.window();
+                writeln!(receipt,"shunt-window\t{onset}\t{withdrawal}\t{coefficient}\tmodel-coefficient-not-shunt-fraction").unwrap();
+                receipt.push_str("required-native-driver\tshunt-course\nreference\tindependent-native-no-event\nselected\toxygen-saturation\tfraction\nselected\tarterial-oxygen-partial-pressure\tmmHg\nselected\tvenous-oxygen-partial-pressure\tmmHg\nselected\tarterial-carbon-dioxide-partial-pressure\tmmHg\nselected\tcardiac-output\tL/min\n");
+            }
             if let ScenarioDocument::AsthmaGrid(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
                 writeln!(
@@ -1150,6 +1156,9 @@ impl RequestPlan {
             }
             ScenarioDocument::AmbientCourse(plan) => {
                 ambient_course_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::ShuntCourse(plan) => {
+                shunt_course_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::AsthmaGrid(plan) => {
                 asthma_grid_body(binary, root, &plan, biogears).map_err(|_| "native-failure")
@@ -1496,6 +1505,40 @@ fn ambient_course_body(
     for (arm, rows) in [
         ("reference", report.reference),
         ("ambient-stimulus", report.stimulus),
+    ] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.at_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.signals {
+                write!(body, "\t{signal}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn shunt_course_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::shunt_course::Plan,
+) -> Result<String, String> {
+    let report = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_shunt_course(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (onset, withdrawal, coefficient) = plan.window();
+    let mut body = format!(
+        "simumonde-api-shunt-course-v1\tpulse-4.4.0\t{}\t{onset}\t{withdrawal}\t{coefficient}\t{}\tmodel-coefficient-not-shunt-fraction\tclinical-use-unsupported\n",
+        report.revision, report.native_step_ms
+    );
+    body.push_str("columns\toxygen-saturation:fraction\tarterial-oxygen-partial-pressure:mmHg\tvenous-oxygen-partial-pressure:mmHg\tarterial-carbon-dioxide-partial-pressure:mmHg\tcardiac-output:L/min\n");
+    for (arm, rows) in [
+        ("reference", report.reference),
+        ("shunt-event", report.asthma),
     ] {
         for row in rows {
             write!(

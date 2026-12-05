@@ -267,8 +267,27 @@ int warm_session(PhysiologyEngine& engine, std::string_view condition, double mo
 #include "exercise_course.h"
 #include "copd_course.h"
 
+#include "asthma_grid.h"
+int asthma_grid(int argc,char** argv) {
+  if(argc<14) return 2;
+  const std::string_view sex(argv[3]);
+  if(sex!="male" && sex!="female") return 2;
+  const auto plan=simumonde_asthma::plan(argc,argv,7,number);
+  auto engine=simumonde_respiratory::open_worker(argv[2],sex=="male",number(argv[4],18,65),
+    number(argv[5],1,2.5),number(argv[6],30,200),nullptr);
+  return simumonde_asthma::run(plan,engine->GetTimeStep(TimeUnit::s),"pulse-4.4.0",PulseBuildInformation::Version(),
+    PulseBuildInformation::Hash(),[&]{return engine->AdvanceModelTime();},
+    [&]{return simumonde_asthma::observation(*engine,TimeUnit::s,FrequencyUnit::Per_min,VolumeUnit::mL);},
+    [&](double coefficient) {
+      SEAsthmaAttack event;
+      event.GetSeverity().SetValue(coefficient);
+      return engine->ProcessAction(event);
+    });
+}
+
 int main(int argc, char** argv) {
   try {
+    if (argc >= 2 && std::string_view(argv[1]) == "--asthma-grid") return asthma_grid(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return simumonde_exercise::run(argc, argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-roundtrip") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-support") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Support);

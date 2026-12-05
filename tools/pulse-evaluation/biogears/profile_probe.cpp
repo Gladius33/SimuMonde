@@ -4,6 +4,9 @@
 #include <biogears/engine/BioGearsPhysiologyEngine.h>
 #include <biogears/cdm/patient/SEPatient.h>
 #include <biogears/cdm/patient/actions/SEExercise.h>
+#include <biogears/cdm/patient/actions/SEAsthmaAttack.h>
+#include <biogears/cdm/properties/SEScalar0To1.h>
+#include "../native/asthma_grid.h"
 #include <biogears/cdm/properties/SEScalarLength.h>
 #include <biogears/cdm/properties/SEScalarMass.h>
 #include <biogears/cdm/properties/SEScalarFrequency.h>
@@ -157,6 +160,33 @@ int exercise_course(int argc, char** argv) {
     return std::cout ? 0 : 9;
 }
 
+int asthma_grid(int argc,char** argv) {
+  if(argc<13) return 2;
+  const std::string_view sex(argv[2]);
+  if(sex!="male" && sex!="female") return 2;
+  const auto plan=simumonde_asthma::plan(argc,argv,6,input);
+  Logger logger("technical.log");
+  logger.LogToConsole(false);
+  logger.SetConsoleLogLevel(Logger::eFatal);
+  auto engine=CreateBioGearsEngine(&logger);
+  if(!engine) return 3;
+  SEPatient patient(engine->GetLogger());
+  patient.SetName("simumonde-fictional-asthma-grid");
+  patient.SetSex(sex=="male" ? SESex::Male : SESex::Female);
+  patient.GetAge().SetValue(input(argv[3],18,65),TimeUnit::yr);
+  patient.GetHeight().SetValue(input(argv[4],1,2.5),LengthUnit::m);
+  patient.GetWeight().SetValue(input(argv[5],30,200),MassUnit::kg);
+  if(!engine->InitializeEngine(patient)) return 4;
+  return simumonde_asthma::run(plan,engine->GetTimeStep(TimeUnit::s),"biogears-8.2.0",biogears::version_string(),
+    biogears::rev_hash(),[&]{return engine->AdvanceModelTime();},
+    [&]{return simumonde_asthma::observation(*engine,TimeUnit::s,FrequencyUnit::Per_min,VolumeUnit::mL);},
+    [&](double coefficient) {
+      SEAsthmaAttack event;
+      event.GetSeverity().SetValue(coefficient);
+      return engine->ProcessAction(event);
+    });
+}
+
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
@@ -165,6 +195,7 @@ int main(int argc, char** argv) {
                       << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe,condition-baseline\n";
             return 0;
         }
+        if (argc >= 2 && std::string_view(argv[1]) == "--asthma-grid") return asthma_grid(argc,argv);
         if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return exercise_course(argc, argv);
         const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";
         if (phase_timing) {

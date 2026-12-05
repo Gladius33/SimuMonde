@@ -158,6 +158,15 @@ fn nonnegative(token: &str) -> Result<f64, SimulationError> {
 }
 
 fn decode(bytes: &[u8], plan: &AirwayPlan, revision: &str) -> Result<AirwayTrace, SimulationError> {
+    decode_native_observations(bytes, plan, revision, None)
+}
+
+fn decode_native_observations(
+    bytes: &[u8],
+    plan: &AirwayPlan,
+    revision: &str,
+    modeled_pause_after_ms: Option<u32>,
+) -> Result<AirwayTrace, SimulationError> {
     use SimulationError::{InvalidProviderOutput as Invalid, UnexpectedProvider};
     let text = std::str::from_utf8(bytes)
         .ok()
@@ -218,7 +227,9 @@ fn decode(bytes: &[u8], plan: &AirwayPlan, revision: &str) -> Result<AirwayTrace
                 .last()
                 .is_some_and(|v| native_clock_s <= v.native_clock_s)
             || modeled_blood_oxygen_saturation > 1.0
-            || [heart_rate_per_min, respiration_per_min, tidal_volume_ml].contains(&0.0)
+            || heart_rate_per_min == 0.0
+            || (modeled_pause_after_ms.is_none_or(|t| offset_ms <= t)
+                && [respiration_per_min, tidal_volume_ml].contains(&0.0))
         {
             return Err(Invalid);
         }

@@ -1,6 +1,9 @@
 //! Two isolated runs of one declared fictional model. The adapter exposes no
 //! care settings, dosing, recommendations, or clinical interpretation.
-use super::{AirwayEvent, AirwayObservation, AirwayPlan, AirwayTrace, SCHEMA, decode, offset};
+use super::{
+    AirwayEvent, AirwayObservation, AirwayPlan, AirwayTrace, SCHEMA, decode_native_observations,
+    offset,
+};
 use crate::{
     Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SimulationProvider, run_bounded_with_cap,
     scenario::{MAX_SCENARIO_BYTES, ScenarioError},
@@ -9,12 +12,14 @@ use std::process::{Command, Stdio};
 
 pub const SUPPORT_SCHEMA: &str = "simumonde-synthetic-airway-support-comparison-v1";
 pub const VIRTUAL_SUPPORT: &str = "pulse-default-virtual-support-v1";
+pub const SHOWCASE_SUPPORT: &str = "pulse-showcase-inhaled-training-v1";
 pub const ALTERNATE_SUPPORT: &str = "pulse-alternate-virtual-support-v1";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum SupportPreset {
     Default,
     Alternate,
+    UpstreamShowcase,
 }
 
 impl SupportPreset {
@@ -22,6 +27,7 @@ impl SupportPreset {
         match value {
             VIRTUAL_SUPPORT => Some(Self::Default),
             ALTERNATE_SUPPORT => Some(Self::Alternate),
+            SHOWCASE_SUPPORT => Some(Self::UpstreamShowcase),
             _ => None,
         }
     }
@@ -30,6 +36,7 @@ impl SupportPreset {
         match self {
             Self::Default => VIRTUAL_SUPPORT,
             Self::Alternate => ALTERNATE_SUPPORT,
+            Self::UpstreamShowcase => SHOWCASE_SUPPORT,
         }
     }
 }
@@ -90,6 +97,10 @@ impl AirwaySupportComparison {
 
     pub fn preset_id(&self) -> &'static str {
         self.preset.id()
+    }
+
+    pub fn requires_upstream_showcase(&self) -> bool {
+        self.preset == SupportPreset::UpstreamShowcase
     }
 
     pub fn support_ms(&self) -> u32 {
@@ -195,19 +206,23 @@ fn decode_arm(
     let ["complete", end, "event-accepted", ack] = footer.as_slice() else {
         return Err(Invalid);
     };
-    if *ack
-        != if support != "none" {
-            "support-accepted"
-        } else {
-            "no-support"
-        }
-    {
+    let expected_ack = match support {
+        "none" => "no-support",
+        SHOWCASE_SUPPORT => "inhaler-observed",
+        _ => "support-accepted",
+    };
+    if *ack != expected_ack {
         return Err(Invalid);
     }
     let wire = format!(
         "simumonde-native-airway-transition-v1\tpulse-4.4.0\t4.4.0\t{got}\t{event}\t{onset}\t{magnitude}\t{count}\tboundary-observed-before-event\n{rows}\ncomplete\t{end}\tevent-accepted\n",
     );
-    decode(wire.as_bytes(), &request.plan, revision)
+    decode_native_observations(
+        wire.as_bytes(),
+        &request.plan,
+        revision,
+        (support == SHOWCASE_SUPPORT).then_some(request.support_ms),
+    )
 }
 
 impl Pulse440 {
@@ -218,6 +233,25 @@ impl Pulse440 {
         request: &AirwaySupportComparison,
     ) -> Result<AirwaySupportTrace, SimulationError> {
         let info = self.inspect_native()?;
+        if request.requires_upstream_showcase() {
+            let mut command = Command::new(&self.executable);
+            command
+                .current_dir(&self.data_root)
+                .arg("--inhaled-training-contract")
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .env("LC_ALL", "C");
+            let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 256)?;
+            let expected = format!(
+                "simumonde-native-inhaled-training-contract-v1\t{}\t{SHOWCASE_SUPPORT}\n",
+                info.revision,
+            );
+            if raw != expected.as_bytes() {
+                return Err(SimulationError::InvalidProviderOutput);
+            }
+        }
+
         let p = request.plan.profile;
         let sex = match p.sex_model {
             SexModel::Male => "male",
@@ -290,6 +324,58 @@ mod tests {
                 decode_arm(corrupt.as_bytes(), &request, "5e29e5b", request.preset_id()).is_err()
             );
         }
+    }
+
+    #[test]
+    fn only_a_post_action_showcase_can_report_a_native_zero_breath_signal() {
+        let doc = DOC.replace(VIRTUAL_SUPPORT, SHOWCASE_SUPPORT);
+        let request = AirwaySupportComparison::parse(doc.as_bytes()).unwrap();
+        let decode_demo =
+            |body: &str| decode_arm(body.as_bytes(), &request, "5e29e5b", SHOWCASE_SUPPORT);
+        let valid = raw(SHOWCASE_SUPPORT, "inhaler-observed", "0.94");
+        let zero = valid.replace("4000\t9\t0.94\t70\t12\t492", "4000\t9\t0.94\t70\t0\t0");
+        let observations = decode_demo(&zero).unwrap().observations;
+        assert_eq!(
+            (
+                observations[3].respiration_per_min,
+                observations[3].tidal_volume_ml
+            ),
+            (0.0, 0.0)
+        );
+        for invalid in [
+            valid.replace("2000\t7\t0.96\t70\t12\t492", "2000\t7\t0.96\t70\t0\t0"),
+            zero.replace("4000\t9\t0.94\t70", "4000\t9\t0.94\t0"),
+            zero.replace(
+                "70\t0\t0
+complete",
+                "70\tNaN\t0
+complete",
+            ),
+        ] {
+            assert!(decode_demo(&invalid).is_err());
+        }
+        let plain = raw("none", "no-support", "0.95")
+            .replace("4000\t9\t0.95\t70\t12\t492", "4000\t9\t0.95\t70\t0\t0");
+        assert!(decode_arm(plain.as_bytes(), &request, "5e29e5b", "none").is_err());
+    }
+
+    #[test]
+    fn pinned_showcase_requires_native_actuation_not_just_acknowledgment() {
+        let doc = DOC.replace(VIRTUAL_SUPPORT, SHOWCASE_SUPPORT);
+        let request = AirwaySupportComparison::parse(doc.as_bytes()).unwrap();
+        assert!(request.requires_upstream_showcase());
+        let observed = raw(SHOWCASE_SUPPORT, "inhaler-observed", "0.94");
+        let generic = raw(SHOWCASE_SUPPORT, "support-accepted", "0.94");
+        assert!(
+            decode_arm(
+                observed.as_bytes(),
+                &request,
+                "5e29e5b",
+                request.preset_id()
+            )
+            .is_ok()
+        );
+        assert!(decode_arm(generic.as_bytes(), &request, "5e29e5b", request.preset_id()).is_err());
     }
 
     #[test]

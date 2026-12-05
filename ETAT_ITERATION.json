@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 943,
+  "iteration": 946,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47469237646,
-  "rust_validated_head": "02ff3dd81ea25c543ea7788af0f612b86846dce7",
-  "rust_merge_commit": "cb7ce5e40efdf8d292e6ee0158ac1434e9740dda",
+  "rust_ci_run": 47470982819,
+  "rust_validated_head": "ca7107b13273d95ebd5d59d421ff65fa7f4e1fcd",
+  "rust_merge_commit": "3f23fa97b031629b70fbf28309dbcb7e1f436c89",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1028,6 +1028,21 @@
     "maximum_pressure_difference_pa": 0.15390297974954592,
     "maximum_flow_difference_m3_per_s": 1.2467161037798928e-09,
     "compares_same_underlying_model": true,
+    "clinical_validated": false
+  },
+  "p01_airway_two_virtual_support_presets": {
+    "last_merged_iteration": 946,
+    "functional_iterations": [
+      944,
+      945,
+      946
+    ],
+    "pull_request": 395,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "exact_paired_observations": 32,
+    "native_witness_sha256": "ba1218eb8d4958c25933122e99b0d4011768a2667c42358ab62433e7de391b80",
     "clinical_validated": false
   }
 }

@@ -1,0 +1,2 @@
+#pragma once
+inline constexpr char simumonde_showcase_wire[] = R"SM_FIXTURE(@SHOWCASE_WIRE@)SM_FIXTURE";

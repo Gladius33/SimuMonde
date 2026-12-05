@@ -963,3 +963,21 @@ is applied during stabilization, not a new disease trajectory or a
 patient prediction. Use `verify-fluid-course.py PULSE_PROBE PULSE_DATA
 BIOGEARS_PROBE RUST_PROBE` against matching rebuilt binaries to compare
 direct native output, stdin, and authenticated local HTTP.
+
+For a separate optional **inhaled training** branch, configure the native
+build with `-DSIMUMONDE_PULSE_SHOWCASE=/path/to/AsthmaAttack.json`. Use the
+unmodified showcase from the pinned Pulse source revision; the build
+checks its SHA-256. The fixture is not fetched or distributed here.
+The [vendor methodology](https://pulse.kitware.com/_system_methodology.html)
+describes the teaching scenario. The adapter only imports the two
+designated native actions, not the vendor's initial patient, clock, output
+paths, or executable scenario. It rejects the opt-in request if the
+configured probe cannot prove its showcase contract. A successful response
+requires observing modeled actuation, not merely accepting a command.
+
+Select `pulse-showcase-inhaled-training-v1` in the support row. No caller
+can submit drug, equipment settings, or native action documents. Use
+`--with-showcase` on the comparison verifier. This is a fixed teaching
+branch; its differences do not isolate the effect of any medication since
+the branch includes a simulated breathing maneuver. No patient prediction,
+efficacy claim or clinical use is supported.

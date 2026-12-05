@@ -1482,3 +1482,22 @@ The upstream [Pulse verification description](https://pulse.kitware.com/_f_a_q.h
 explains why archived vendor traces are used. Matching them is a regression
 check against the same engine, not independent evidence about patients,
 treatments, or the fidelity of combined model conditions.
+
+### Optional Pulse oxygen-cycle snapshot experiment
+
+`prepare-oxygen-cycle-experiment.py` accepts a trusted local checkout at the
+pinned Pulse revision and creates a new, separate source directory. Compile
+the overlay from scratch (the Protobuf schema changes) and compile the local
+native probe twice, once against the unchanged provider and once against the
+experimental library. The source receipt is not a build receipt or evidence of
+a repaired simulation. This does not switch the configured provider.
+
+`verify-oxygen-cycle-experiment.py` accepts the two expected local executable
+hashes and the pinned technical data. It compares uninterrupted simulation,
+same-process restoration, fresh-process restoration, and compatibility with
+the old snapshots on two fixed fictional regression profiles. Native snapshots
+are passed only between local children, not packaged, saved as artifacts, or
+accepted by the public API. Old snapshots can be readable without being
+exactly resumable. An empty set of differences is limited to the reported
+samples and signals. It is not a general determinism guarantee, a patient
+result, or evidence of clinical fidelity.

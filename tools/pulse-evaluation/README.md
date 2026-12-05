@@ -1799,3 +1799,11 @@ paired contrasts, and their interaction separately. Export does not
 execute a solver or establish clinical predictions. See
 `verify-fictional-factorial.py --shunt` for two input-driven Linux
 reference checks against direct native calls.
+
+For an optional local comparison of latency, the separately named
+`fictional-factorial-two-workers-stdin` uses at most two isolated cold
+native children at a time. It does not change standard API execution,
+share a patient state, or reuse a checkpoint. The two-worker form must
+match the regular serial receipt. Exact throughput, overhead and any
+speedup depend on the machine and experiments; this is not a real-time
+guarantee.

@@ -416,9 +416,11 @@ fn for_each_native_arm<T: Send>(
                     .spawn_scoped(scope, || run_arm(index))
                     .map_err(unavailable)?;
                 let right = std::thread::Builder::new().spawn_scoped(scope, || run_arm(index + 1));
-                let left = left.join().map_err(invalid)?;
-                let right = right.map_err(unavailable)?.join().map_err(invalid)?;
-                Ok::<_, SimulationError>((left, right))
+                let left = left.join().map_err(invalid);
+                let right = right
+                    .map_err(unavailable)
+                    .and_then(|worker| worker.join().map_err(invalid));
+                Ok::<_, SimulationError>((left?, right?))
             })?;
             completed.push(left?);
             completed.push(right?);
@@ -491,6 +493,40 @@ mod contrast_tests {
                 Err(SimulationError::Timeout)
             ));
         }
+    }
+
+    #[test]
+    fn native_factorial_workers_preserve_order_and_stop_before_the_next_failed_pair() {
+        use std::sync::atomic::{AtomicU8, Ordering};
+        let attempted = AtomicU8::new(0);
+        assert!(matches!(
+            for_each_native_arm(ArmExecution::TwoIndependentWorkers, |index| {
+                attempted.fetch_or(1 << index, Ordering::SeqCst);
+                if index == 1 {
+                    Err(SimulationError::InvalidProviderOutput)
+                } else {
+                    Ok(index)
+                }
+            }),
+            Err(SimulationError::InvalidProviderOutput)
+        ));
+        assert_eq!(attempted.load(Ordering::SeqCst), 0b0011);
+        assert_eq!(
+            for_each_native_arm(ArmExecution::TwoIndependentWorkers, |i| Ok(3 - i)).unwrap(),
+            [3, 2, 1, 0]
+        );
+        assert!(matches!(
+            for_each_native_arm(
+                ArmExecution::TwoIndependentWorkers,
+                |i| -> Result<u8, SimulationError> {
+                    if i < 2 {
+                        panic!("fictitious worker panic");
+                    }
+                    Ok(0)
+                }
+            ),
+            Err(SimulationError::InvalidProviderOutput)
+        ));
     }
 
     #[test]

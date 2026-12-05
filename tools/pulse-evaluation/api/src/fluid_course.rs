@@ -16,10 +16,10 @@ pub(crate) const CONDITION: &str = "pulse-hydration-initial-state-v1";
 pub(crate) const CONTROL: &str = "none";
 
 pub struct Course {
-    profile: SyntheticProfile,
-    model: &'static str,
-    shape: f64,
-    grid: Vec<u32>,
+    pub(crate) profile: SyntheticProfile,
+    pub(crate) model: &'static str,
+    pub(crate) shape: f64,
+    pub(crate) grid: Vec<u32>,
     renal: bool,
     right_stenosis: Option<f64>,
 }

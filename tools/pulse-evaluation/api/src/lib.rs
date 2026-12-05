@@ -4,6 +4,7 @@ pub mod comparison;
 pub mod conditions;
 pub mod control_audit;
 pub mod fluid_course;
+pub mod intake_course;
 pub mod phases;
 pub mod program;
 pub mod provider_resolution;

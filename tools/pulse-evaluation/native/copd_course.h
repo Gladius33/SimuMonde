@@ -7,6 +7,8 @@
 // parameter studies only. Inputs are model coefficients, not clinical grades.
 namespace simumonde_copd {
 constexpr std::string_view boundary = "sample-before-exacerbation";
+constexpr std::string_view Reference = "no-support";
+enum class Study { Course, Roundtrip, Support };
 
 unsigned time_ms(std::string_view text) {
   unsigned n{};
@@ -65,8 +67,10 @@ RestartBranch restart(const PhysiologyEngine& original, double dt) {
   return {std::move(copy), time, static_cast<unsigned>(buffer.size())};
 }
 
-int run(int argc, char** argv, bool roundtrip = false) {
-  const int first = roundtrip ? 16 : 15;
+int run(int argc, char** argv, Study study = Study::Course) {
+  const bool roundtrip = study == Study::Roundtrip;
+  const bool support = study == Study::Support;
+  const int first = support ? 17 : roundtrip ? 16 : 15;
   if (argc < first + 3 || argc > first + 16) return 2;
   const std::string_view sex(argv[3]), arm(argv[7]);
   if ((sex != "male" && sex != "female") || (arm != "reference" && arm != "event")) return 2;
@@ -77,7 +81,11 @@ int run(int argc, char** argv, bool roundtrip = false) {
   if (at == 0 || initial == exacerbated || std::all_of(initial.begin(),initial.end(),[](double x){return x==0.0;})) return 2;
   for (unsigned i=0; i!=3; ++i)
     if (initial[i] > 0.35 || exacerbated[i] < initial[i]) return 2;
-  const auto cut = roundtrip ? time_ms(argv[15]) : 0U;
+  const auto cut = (roundtrip || support) ? time_ms(argv[15]) : 0U;
+  const auto preset = support ? std::string_view(argv[16]) : Reference;
+  const bool showcase = preset == simumonde_showcase::Preset;
+  if (support && (preset != Reference && preset != simumonde_airway::VirtualSupport &&
+                  (!showcase || !simumonde_showcase::Available))) return 2;
   std::vector<unsigned> grid;
   for (int i=first; i<argc; ++i) {
     const auto offset = time_ms(argv[i]);
@@ -86,7 +94,7 @@ int run(int argc, char** argv, bool roundtrip = false) {
   }
   if (grid.back() <= at || std::find(grid.begin(),grid.end(),at) == grid.end()) return 2;
 
-  if (roundtrip && (!apply_event || cut <= at || grid.back() <= cut ||
+  if ((roundtrip || support) && (!apply_event || cut <= at || grid.back() <= cut ||
                     std::find(grid.begin(),grid.end(),cut) == grid.end())) return 2;
   const auto root = std::filesystem::canonical(argv[2]);
   if (roundtrip) std::filesystem::current_path(root);
@@ -99,23 +107,44 @@ int run(int argc, char** argv, bool roundtrip = false) {
   const double origin = engine->GetSimulationTime(TimeUnit::s);
   if (!std::isfinite(origin) || origin < 0) return 3;
   std::ostringstream result;
-  result << std::setprecision(17) << (roundtrip ? "simumonde-native-copd-roundtrip-v1" : "simumonde-native-copd-course-v1")
+  result << std::setprecision(17) << (support ? "simumonde-native-copd-support-v1" :
+      roundtrip ? "simumonde-native-copd-roundtrip-v1" : "simumonde-native-copd-course-v1")
       << "\tpulse-4.4.0\t" << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << arm << '\t' << at << '\t' << step << '\t' << grid.size();
   emit_shape(result,initial);
   emit_shape(result,exacerbated);
   result << '\t' << boundary;
-  if (roundtrip) result << '\t' << cut;
+  if (roundtrip || support) result << '\t' << cut;
+  if (support) result << '\t' << preset;
   result << '\n';
   unsigned current = 0;
   RestartBranch copy;
+  bool seen_showcase = false;
   for (unsigned wanted : grid) {
     for (; current<wanted; current+=step) {
       if (!engine->AdvanceModelTime() || (copy.engine && !copy.engine->AdvanceModelTime())) return 4;
+      if (showcase && current >= cut && simumonde_showcase::active(*engine)) seen_showcase = true;
     }
     const auto row = observation(*engine);
     if (std::abs((row[0]-origin)-wanted/1000.0)>1e-8) return 5;
     emit_observation(result,"observation",wanted,row);
+    if (support) {
+      const auto* blood = engine->GetBloodChemistrySystem();
+      if (!blood || !blood->HasOxygenSaturation()) return 5;
+      const auto oxygen = blood->GetOxygenSaturation();
+      if (!std::isfinite(oxygen) || oxygen < 0 || oxygen > 1) return 5;
+      result << "oxygen\t" << wanted << '\t' << oxygen << '\n';
+      if (wanted == cut) {
+        if (showcase) {
+          if (!simumonde_showcase::act(*engine,root_text)) return 8;
+        } else if (preset == simumonde_airway::VirtualSupport) {
+          SESupplementalOxygen device;
+          device.SetDevice(eSupplementalOxygen_Device::NasalCannula);
+          if (!engine->ProcessAction(device)) return 8;
+        }
+        result << "support\t" << wanted << '\t' << preset << '\n';
+      }
+    }
     if (roundtrip && wanted == cut) {
       copy = restart(*engine, dt);
       result << "checkpoint\t" << cut << '\t' << copy.snapshot_bytes << '\n';
@@ -136,7 +165,10 @@ int run(int argc, char** argv, bool roundtrip = false) {
       result << "event\t" << wanted << '\t' << (apply_event ? "applied" : "reference") << '\n';
     }
   }
-  result << "complete\t" << current << '\t' << boundary << '\n';
+  if (showcase && !seen_showcase) return 9;
+  result << "complete\t" << current << '\t' << boundary;
+  if (support) result << '\t' << (showcase ? "inhaler-observed" : preset == Reference ? "no-support" : "oxygen-action-accepted");
+  result << '\n';
   std::cout << result.str();
   return std::cout ? 0 : 7;
 }

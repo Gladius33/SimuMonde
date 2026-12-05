@@ -1,8 +1,9 @@
 //! Finite, authenticated HTTP/1.1 diagnostic transport on IPv4 loopback.
 //! This is not a network service suitable for exposure or real patient inputs.
-use crate::{RequestPlan, describe, native_info_body};
+use crate::{RequestPlan, describe, native_info_body, resolution_receipt, resolve_declarations};
 use simumonde_pulse_api_probe::{
     Pulse440,
+    provider_resolution::DeclaredProvider,
     reconstruction::{MAX_PREFIX_RECORD_BYTES, WarmPrefix},
     scenario::{MAX_SCENARIO_BYTES, warm_session_open},
     warm::WarmStep,
@@ -161,6 +162,7 @@ enum Route {
     Catalog,
     Readiness,
     Independent,
+    ResolveCheck,
     Provider {
         provider: Option<&'static str>,
         operation: Operation,
@@ -172,6 +174,7 @@ impl Route {
         matches!(
             self,
             Self::Independent
+                | Self::ResolveCheck
                 | Self::Provider {
                     operation: Operation::Check
                         | Operation::Run
@@ -387,6 +390,15 @@ fn dispatch(
         }
         return Ok(receipt);
     }
+    if matches!(request.route, Route::ResolveCheck) {
+        let catalog = providers
+            .iter()
+            .map(|config| DeclaredProvider::from_id(config.plan.caps.provider))
+            .collect::<Option<Vec<_>>>()
+            .ok_or(Problem(500, "Internal Server Error", "invalid-catalog"))?;
+        let resolution = resolve_declarations(&catalog, &request.body).map_err(response_problem)?;
+        return Ok(resolution_receipt(&resolution));
+    }
     if matches!(request.route, Route::Independent) {
         if warm.status().is_some() {
             return Err(WARM_ACTIVE);
@@ -568,6 +580,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     }
     if method == "GET" && rest == "readiness" {
         return Ok(Route::Readiness);
+    }
+    if method == "POST" && rest == "resolve/check" {
+        return Ok(Route::ResolveCheck);
     }
     if method == "POST" && rest == "independent/run" {
         return Ok(Route::Independent);

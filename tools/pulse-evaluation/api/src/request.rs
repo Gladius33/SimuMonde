@@ -6,6 +6,7 @@ use crate::{
     airway_transition::{AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
     comparison::{ComparisonError, ConditionedComparison},
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
+    intake_course::{Intake, SCHEMA as INTAKE_SCHEMA},
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
@@ -24,6 +25,7 @@ pub enum ScenarioDocument<'a> {
     Observations(ObservationScenario<'a>),
     AirwayTransition(AirwayPlan),
     FluidCourse(Course),
+    DigestiveIntake(Intake),
     AirwaySupportComparison(AirwaySupportComparison),
     AirwaySupportSet(AirwaySupportSet),
     StartingCondition(ConditionScenario),
@@ -67,6 +69,7 @@ impl<'a> ScenarioDocument<'a> {
         }
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
+            h if h == INTAKE_SCHEMA.as_bytes() => Intake::parse(bytes).map(Self::DigestiveIntake),
             h if h == FLUID_SCHEMA.as_bytes()
                 || h == RENAL_SCHEMA.as_bytes()
                 || h == STENOSIS_SCHEMA.as_bytes() =>
@@ -152,6 +155,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "airway-support-set"
+            }
+            Self::DigestiveIntake(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedInitialCondition,
+                    ));
+                }
+                "digestive-intake-pair"
             }
             Self::FluidCourse(course) => {
                 if caps.provider != "pulse-4.4.0" {

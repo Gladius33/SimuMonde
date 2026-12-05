@@ -25,6 +25,10 @@ pub fn study_catalog() -> String {
         (FLUID_SCHEMA, "initial-state"),
         (fluid_course::RENAL_SCHEMA, "initial-state"),
         (
+            crate::intake_course::SCHEMA,
+            "initial-state-and-water-input",
+        ),
+        (
             fluid_course::STENOSIS_SCHEMA,
             "initial-state-with-left-and-right",
         ),
@@ -71,6 +75,8 @@ const NATIVE_STUDIES_RENAL: &str =
 const NATIVE_STUDIES_STENOSIS: &str =
     "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis";
 
+const NATIVE_STUDIES_INTAKE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair";
+
 fn parse_native_study_contract(
     raw: &[u8],
     revision: &str,
@@ -99,6 +105,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES => NATIVE_STUDIES,
         NATIVE_STUDIES_RENAL => NATIVE_STUDIES_RENAL,
         NATIVE_STUDIES_STENOSIS => NATIVE_STUDIES_STENOSIS,
+        NATIVE_STUDIES_INTAKE => NATIVE_STUDIES_INTAKE,
         _ => return Err(Invalid),
     };
     match *option {

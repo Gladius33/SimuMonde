@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 961,
+  "iteration": 964,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47484365339,
-  "rust_validated_head": "9409590552c48c8c24b8159f2bf63ac3fc0d53b5",
-  "rust_merge_commit": "7a148eaacab8eaa531e9970468a9641278c541ea",
+  "rust_ci_run": 47486855547,
+  "rust_validated_head": "84729dfc20bfca3134fbd374a2f991a7de1fb28e",
+  "rust_merge_commit": "ceb54ffbd481d3183ba035ad7d5efd480a0c5f3e",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1123,5 +1123,21 @@
     "model_executed": false,
     "clinical_validated": false,
     "native_witness_sha256": "fb52fcaf429afa1538b288e133c3f8227acf01770baf3e31561c78b2b10ffce4"
+  },
+  "p01_renal_rate_reference": {
+    "last_merged_iteration": 964,
+    "functional_iterations": [
+      962,
+      963,
+      964
+    ],
+    "pull_request": 401,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 20,
+    "runtime_actions": 0,
+    "clinical_validated": false,
+    "native_witness_sha256": "6a93e1c5af605015e60a8a56909a1b71d77e4ad1e6223c931ade167b48a84cbc"
   }
 }

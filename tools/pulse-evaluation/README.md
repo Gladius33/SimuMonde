@@ -1419,3 +1419,14 @@ states. To exercise both from a clean extracted kit, use
 `verify-offline-native-studies.py` with the trusted kit, installed-runtime
 archive, probe and technical-manifest digests and the exact source revision.
 No vendor data or native state is bundled or distributed.
+
+Use `fibrosis-workload-support-v1` to compare two fictional simulator runs
+with the same initialized fibrosis coefficient, profile, exercise command and
+sample times. The independent reference receives no support; a fixed virtual
+preset is introduced in the second run after the onset of exercise. Sample
+both arms at each boundary before issuing that boundary's command. Withdrawal
+of exercise is not withdrawal of the support preset and does not reset the
+modeled state. Observations include realized workload and metabolic power, not
+external ergometer watts. The API accepts no drug, dosing, device setting or
+clinical treatment plan. A difference within this preset tells us about this
+paired model experiment, not treatment efficacy or patient response.

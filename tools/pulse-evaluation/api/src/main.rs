@@ -786,6 +786,7 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         | ScenarioDocument::RhythmTransition(_)
         | ScenarioDocument::ShuntCourse(_)
         | ScenarioDocument::FibrosisExercise(_)
+        | ScenarioDocument::WorkloadSupport(_)
         | ScenarioDocument::FibrosisSupportRestore(_)
         | ScenarioDocument::AmbientCourse(_)
         | ScenarioDocument::CopdCourse(_)
@@ -1085,6 +1086,11 @@ impl RequestPlan {
                     writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
                 }
             }
+            if let ScenarioDocument::WorkloadSupport(plan) = &document {
+                let (condition, onset, support, stop, level) = plan.parameters();
+                writeln!(receipt, "workload-support-window\t{condition}\t{onset}\t{support}\t{stop}\t{level}\tsample-before-action").unwrap();
+                receipt.push_str("required-native-driver\tfibrosis-workload-support\nreference\tindependent-same-exercise-no-support\nfixed-action\tvirtual-support-preset\tno-dose-or-device-input\nexercise-withdrawal\tdoes-not-withdraw-support\nexternal-cohort-comparison\tnot-qualified\texternal-mechanical-workload-not-established\n");
+            }
             if let ScenarioDocument::FibrosisExercise(plan) = &document {
                 let (coefficient, onset, withdrawal, level) = plan.parameters();
                 writeln!(
@@ -1246,6 +1252,9 @@ impl RequestPlan {
             }
             ScenarioDocument::FibrosisSupport(plan) => {
                 fibrosis_support_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::WorkloadSupport(plan) => {
+                workload_support_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::FibrosisExercise(plan) => {
                 fibrosis_exercise_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1753,6 +1762,45 @@ fn fibrosis_support_body(
                 write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn workload_support_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::fibrosis_workload_support::Plan,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::{fibrosis_exercise::Workload, fibrosis_workload_support::ARMS};
+    let study = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_fibrosis_workload_support(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (condition, onset, support, stop, level) = plan.parameters();
+    let mut body = format!(
+        "simumonde-api-fibrosis-workload-support-v1\tpulse-4.4.0\t{}\t{condition}\t{onset}\t{support}\t{stop}\t{level}\t{}\tsample-before-action\tclinical-use-unsupported\n",
+        study.revision, study.step_ms,
+    );
+    body.push_str("reference\tindependent-same-exercise-no-support\nexercise-withdrawal\tdoes-not-withdraw-support\nexternal-cohort-comparison\tnot-qualified\texternal-mechanical-workload-not-established\ncolumns\toxygen-saturation:fraction\tarterial-oxygen-partial-pressure:mmHg\tvenous-oxygen-partial-pressure:mmHg\tarterial-carbon-dioxide-partial-pressure:mmHg\tcardiac-output:L/min\tpulmonary-ventilation:L/min\tcommanded-exercise:fraction\trealized-work-rate:fraction-of-model-max\tachieved-exercise:optional-fraction-of-command\tmetabolic-power:W\n");
+    for (arm, samples) in ARMS.into_iter().zip(study.arms) {
+        for row in samples {
+            let at = row.at_ms;
+            let active = onset < at && at <= stop;
+            let work = Workload::checked(&row, active).map_err(|e| format!("{e:?}"))?;
+            write!(body, "observation\t{arm}\t{at}\t{}", row.native_clock_s).unwrap();
+            for signal in &row.signals[..6] {
+                write!(body, "\t{signal}").unwrap();
+            }
+            let command = if active { level } else { 0.0 };
+            let achieved = work
+                .achieved_fraction_of_command
+                .map_or_else(|| "-".into(), |v| v.to_string());
+            writeln!(
+                body,
+                "\t{command}\t{}\t{achieved}\t{}",
+                work.realized_normalized, work.metabolic_power_w
+            )
+            .unwrap();
         }
     }
     Ok(body)

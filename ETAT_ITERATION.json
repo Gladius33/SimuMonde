@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1033,
+  "iteration": 1036,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47545783263,
-  "rust_validated_head": "48ab0c2f59158501a6580c4737724316f8b96433",
-  "rust_merge_commit": "746a3bedb8d60b5e03656d7d926a1b6910fe3843",
+  "rust_ci_run": 47547056648,
+  "rust_validated_head": "333f84b7fd3aea314716ae32fd94f68ddede446d",
+  "rust_merge_commit": "f858385b598326a4ae3e46f19fb09723310a337c",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1491,5 +1491,15 @@
     "matched_pairs": 7,
     "exact_replay_guaranteed": false,
     "native_witness_sha256": "a6b6809d0a1dc85b59b1a18fba28bc5d59c89c68fb2227771e85f37dfd2ab3c0"
+  },
+  "p01_sinus_rhythm_transition": {
+    "last_merged_iteration": 1036,
+    "functional_iterations": [1034, 1035, 1036],
+    "pull_request": 425,
+    "native_test_platforms": ["Linux"],
+    "matched_observations": 32,
+    "clinical_validated": false,
+    "treatment_modeled": false,
+    "native_witness_sha256": "b08742eaa1c273d4542e622b407bf732d1c069579762621a370435d85f937ffc"
   }
 }

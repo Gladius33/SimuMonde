@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from receipt_traces import VALIDATORS
+from receipt_traces import VALIDATORS, multiphysiology_long_rows
 from study_inputs import (
     BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT,
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, compose_batch, digest, native_identity, read_regular, request_body,
@@ -25,6 +25,7 @@ MAX_RESULT = 16384
 RESULT_TIMEOUT = 500
 BATCH_TIMEOUT = 700
 BATCH_RECEIPT = "simumonde-p01-local-study-batch-receipt-v1"
+EXPORT_LIMIT = 1024 * 1024
 IDENTITIES = {"rust_api_sha256", "pulse_probe_sha256", "technical_manifest_sha256"}
 
 
@@ -126,6 +127,33 @@ def read_batch_receipt(path):
     return spec, identity, checked
 
 
+def export_batch(spec, checked, case_names=None, fields=None):
+    """Preserve authored ordering and validate projection against every selected case."""
+    cases = batch_request(spec)
+    require([(name,req) for name,req,_ in checked] == cases,"export input identity or order differs")
+    case_names = case_names or [name for name,_ in cases]
+    require(all(isinstance(n,str) and n.isascii() for n in case_names)
+            and len(set(case_names))==len(case_names)
+            and set(case_names)<={name for name,_ in cases}, "unknown or duplicate export case")
+    if fields is not None:
+        require(all(isinstance(n,str) and n.isascii() for n in fields)
+                and len(set(fields))==len(fields) and 1<=len(fields)<=9, "invalid export signal selection")
+        fields = [n.encode("ascii") for n in fields]
+    out = [b"simumonde-fictional-study-batch-export-v1\tfictional-training-only",
+           b"batch-sha256\t" + digest(spec).encode(),
+           b"columns\tcase-id\tmodel-schema\telapsed-ms\tsignal\tunit\tchannel\tvalue\tvalue-type\tmodel-scope"]
+    rows = []
+    for name, req, data in checked:
+        if name in case_names:
+            rows.extend(multiphysiology_long_rows(name.encode(),req,data,fields))
+    require(bool(rows), "no verified rows to export")
+    out.extend(rows)
+    out.append(f"complete\t{len(rows)}\tno-patient-treatment-or-outcomes-inferred".encode())
+    raw = b"\n".join(out)+b"\n"
+    require(0 < len(raw) <= EXPORT_LIMIT, "export exceeds byte bound")
+    return raw, len(rows)
+
+
 def capture_file(dest, body):
     # Publish only a complete file and never replace an existing path.
     tmp = None
@@ -176,10 +204,14 @@ def run_study(rust, pulse, data, expected, request):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify"))
+    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export"))
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--request", type=Path)
     parser.add_argument("--case", action="append", nargs=2, metavar=("ID","REQUEST"))
+    parser.add_argument("--include-case", action="append")
+    parser.add_argument("--signal", action="append")
+    parser.add_argument("--output", type=Path)
+
     parser.add_argument("--rust", type=Path)
     parser.add_argument("--pulse", type=Path)
     parser.add_argument("--data", type=Path)
@@ -188,6 +220,20 @@ def main():
     parser.add_argument("--manifest-sha")
     args = parser.parse_args()
     try:
+        if args.action == "batch-export":
+            require(args.output is not None and not os.path.lexists(args.output), "new export path required")
+            require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,
+                                                    args.rust_sha, args.pulse_sha, args.manifest_sha, args.case)),
+                    "an export uses only a verified local receipt")
+            spec, _, items = read_batch_receipt(args.receipt)
+            shaped, rows = export_batch(spec, items, args.include_case, args.signal)
+            capture_file(args.output,shaped)
+            print(canonical({"status":"verified-batch-export","rows":rows,
+                             "batch_sha256":digest(spec),"export_sha256":digest(shaped),
+                             "solver_executed":False,"scope":INTENT}).decode().strip())
+            return 0
+        require(all(value is None for value in (args.include_case,args.signal,args.output)),
+                "export selectors require batch-export")
         if args.action == "batch-plan":
             require(args.case is not None and 2 <= len(args.case) <= 4, "two to four --case ID REQUEST entries are required")
             require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,

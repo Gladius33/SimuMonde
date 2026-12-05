@@ -36,6 +36,7 @@ HELPERS = (
     "tools/pulse-evaluation/study_inputs.py",
 )
 OSP_HELPERS = (
+    "scripts/run-osp-offline-reference.py",
     "tools/osp-evaluation/README.md",
     "tools/osp-evaluation/bridge_inert_stdio.py",
     "tools/osp-evaluation/compare_inert_decay.py",

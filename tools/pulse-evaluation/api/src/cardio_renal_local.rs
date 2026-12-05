@@ -28,13 +28,20 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         return Err("expected-two-operator-paths");
     };
     let (probe, data) = (Path::new(probe), Path::new(data));
+    run_study(probe, data, &plan)
+}
+
+/// One formatter and native runner for dedicated and standard API entry points.
+pub(crate) fn run_study(probe: &Path, data: &Path, plan: &Plan) -> Result<String, &'static str> {
     if !(probe.is_absolute() && data.is_absolute()) {
         return Err("absolute-operator-path-required");
     }
+    let (onset, stop, effort) = plan.window();
+    let [lung, left, right] = plan.coefficients();
     let pulse =
         Pulse440::from_local_install(probe, data).map_err(|_| "native-install-unavailable")?;
     let study = pulse
-        .run_cardio_renal_pulmonary(&plan)
+        .run_cardio_renal_pulmonary(plan)
         .map_err(|_| "native-multi-condition-evidence-invalid")?;
     let mut out = format!(
         "simumonde-cardio-renal-pulmonary-result-v1\tpulse-4.4.0\t{}\t{BOUNDARY}\tfictional-model-only\ninitial-model\t{lung}\t{left}\t{right}\nexercise-window\t{onset}\t{stop}\t{effort}\n",

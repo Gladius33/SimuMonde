@@ -261,8 +261,8 @@ fn decode(
 }
 
 impl Pulse440 {
-    pub fn run_cardio_renal_pulmonary(&self, plan: &Plan) -> Result<Study, SimulationError> {
-        use SimulationError::{InvalidProviderOutput as Inv, UnsupportedAction};
+    pub fn inspect_cardio_renal_contract(&self) -> Result<NativeProbeInfo, SimulationError> {
+        use SimulationError::UnsupportedAction;
         let identity = self.inspect_native()?;
         let mut inspect = Command::new(&self.executable);
         inspect
@@ -277,6 +277,12 @@ impl Pulse440 {
                           identity.version,identity.revision).into_bytes() {
             return Err(UnsupportedAction);
         }
+        Ok(identity)
+    }
+
+    pub fn run_cardio_renal_pulmonary(&self, plan: &Plan) -> Result<Study, SimulationError> {
+        use SimulationError::InvalidProviderOutput as Inv;
+        let identity = self.inspect_cardio_renal_contract()?;
         let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
         for (index, slot) in arms.iter_mut().enumerate() {
             let p = plan.profile;

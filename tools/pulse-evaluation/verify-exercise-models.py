@@ -18,6 +18,11 @@ def check(pulse, root, bio, rust, profile, level):
     request = "\n".join(("simumonde-synthetic-exercise-model-course-v1",
                          "\t".join(("profile", *profile)), f"exercise\t{START}\t{STOP}\t{level}",
                          *(f"sample\t{t}" for t in GRID), "")).encode("ascii")
+    neutral = "\n".join(("simumonde-fictional-experiment-v1",
+                         "\t".join(("profile", *profile)), "model\tshared-exercise-v1",
+                         f"parameter\twithdrawal-ms\t{STOP}", f"parameter\tonset-ms\t{START}",
+                         f"parameter\texercise-level\t{level}",
+                         *(f"sample-ms\t{t}" for t in GRID), "")).encode("ascii")
     with TemporaryDirectory() as work, ThreadPoolExecutor(max_workers=6) as pool:
         native, cli = {}, {}
         for (engine, _, _), (binary, pref, model_root) in zip(
@@ -30,9 +35,19 @@ def check(pulse, root, bio, rust, profile, level):
                     execute, [*pref, *profile, START, STOP, level_value, *GRID], direct_dir)
             cli[engine] = pool.submit(execute, [rust, "request-stdin", "run", engine,
                                                binary, model_root], work, request)
-        with serve(rust, pulse, root, bio, work, 1, timeout=250) as send:
-            status, received = send("independent/run", request)
-            need(status == 200, "independent route refused")
+        with serve(rust, pulse, root, bio, work, 3, timeout=250) as send:
+            invalid = neutral.replace(b"exercise-level", b"physical-watts")
+            status, rejected = send("independent/check", invalid)
+            need(status == 400 and b"provider\t" not in rejected,
+                 f"unit substitution did not fail atomically: {status} {rejected!r}")
+            status, preflight = send("independent/check", neutral)
+            need(status == 200 and preflight.startswith(
+                b"simumonde-independent-local-preflight-v1\t2\tdeclared-only\tno-model-executed\n")
+                and all(f"provider\t{engine}\t".encode() in preflight
+                        for engine, _, _ in PROVIDERS),
+                "independent declarations not separately labeled")
+            status, received = send("independent/run", neutral)
+            need(status == 200, f"independent neutral run refused: {status} {received!r}")
         results = [(engine, cli[engine].result()) for engine, _, _ in PROVIDERS]
     expected = b"simumonde-independent-local-http-v1\t2\tnot-combined\n" + b"".join(
         f"provider\t{engine}\t{len(value)}\n".encode() + value for engine, value in results)
@@ -73,11 +88,26 @@ def check(pulse, root, bio, rust, profile, level):
 
 
 def main():
-    pulse, root, bio, rust = (str(Path(x).resolve(strict=True)) for x in sys.argv[1:])
+    pulse, root, bio, rust, *old = (str(Path(x).resolve(strict=True)) for x in sys.argv[1:])
+    if len(old) > 1:
+        raise SystemExit("usage: verify-exercise-models.py PULSE DATA BIOGEARS RUST [OLDER_PULSE]")
     cases = [check(pulse, root, bio, rust, ("male", "39", "1.76", "72"), "0.15"),
              check(pulse, root, bio, rust, ("female", "41", "1.66", "62"), "0.2")]
+    if old:
+        neutral = "\n".join(("simumonde-fictional-experiment-v1", "profile\tmale\t39\t1.76\t72",
+                              "model\tshared-exercise-v1", f"parameter\twithdrawal-ms\t{STOP}",
+                              f"parameter\tonset-ms\t{START}", "parameter\texercise-level\t0.15",
+                              *(f"sample-ms\t{t}" for t in GRID), "")).encode("ascii")
+        with TemporaryDirectory() as work, serve(rust, old[0], root, bio, work, 2, timeout=30) as send:
+            status, _ = send("independent/check", neutral)
+            need(status == 200, "legacy adapter should not affect declarations")
+            status, reply = send("independent/run", neutral)
+            need(status == 503 and reply == b"simumonde-request-error-v1\tnative-driver-unavailable\n",
+                 f"missing installed driver did not fail without a result: {status} {reply!r}")
     print(json.dumps({"scope": "fictional-exercise-model-divergence-only", "cases": cases,
                       "matches_native": True, "http_equals_stdio": True, "models_not_combined": True,
+                      "neutral_input": True, "explicit_preflight_no_result": True,
+                      "older_missing_driver_refused": bool(old),
                       "clinical_validation": False}, sort_keys=True))
 
 

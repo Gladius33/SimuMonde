@@ -202,6 +202,7 @@ const NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE: &str = "fluid-course,airway-suppo
 const NATIVE_STUDIES_SINUS_RHYTHM: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition";
 const NATIVE_STUDIES_WORKLOAD_SUPPORT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support";
 const NATIVE_STUDIES_FICTIONAL_TIMELINE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline";
+const NATIVE_STUDIES_SHARED_EXERCISE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,exercise-course,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -248,6 +249,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_SINUS_RHYTHM => NATIVE_STUDIES_SINUS_RHYTHM,
         NATIVE_STUDIES_WORKLOAD_SUPPORT => NATIVE_STUDIES_WORKLOAD_SUPPORT,
         NATIVE_STUDIES_FICTIONAL_TIMELINE => NATIVE_STUDIES_FICTIONAL_TIMELINE,
+        NATIVE_STUDIES_SHARED_EXERCISE => NATIVE_STUDIES_SHARED_EXERCISE,
         _ => return Err(Invalid),
     };
     match *option {
@@ -466,5 +468,31 @@ mod tests {
         assert!(catalog.contains(&format!(
             "preset\t{SHOWCASE_SUPPORT}\tnative-build-with-pinned-upstream-showcase\n"
         )));
+    }
+}
+
+#[cfg(test)]
+mod shared_exercise_tests {
+    use super::*;
+
+    #[test]
+    fn native_study_inventory_distinguishes_shared_driver_from_older_adapter() {
+        let wire = |drivers| {
+            format!(
+                "simumonde-native-study-contract-v1\t4.4.0\t5e29e5b\t{drivers}\tshowcase-not-compiled\n"
+            )
+        };
+        let (_, new) =
+            parse_native_study_contract(wire(NATIVE_STUDIES_SHARED_EXERCISE).as_bytes(), "5e29e5b")
+                .unwrap();
+        let (_, old) = parse_native_study_contract(
+            wire(NATIVE_STUDIES_FICTIONAL_TIMELINE).as_bytes(),
+            "5e29e5b",
+        )
+        .unwrap();
+        assert!(new.split(',').any(|entry| entry == "exercise-course"));
+        assert!(!old.split(',').any(|entry| entry == "exercise-course"));
+        let unknown = format!("{new},unknown-extension");
+        assert!(parse_native_study_contract(wire(&unknown).as_bytes(), "5e29e5b").is_err());
     }
 }

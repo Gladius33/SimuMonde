@@ -21,6 +21,7 @@ pub mod respiratory_condition;
 pub mod respiratory_controls;
 pub mod scenario;
 pub mod series;
+pub mod shunt_course;
 pub mod signals;
 pub mod study_catalog;
 pub mod warm;

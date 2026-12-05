@@ -1,9 +1,14 @@
+import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from study_inputs import MANIFEST, REVISION, WORKBOOK_SHA, digest, snapshot_data
+from study_inputs import MANIFEST, REVISION, SCHEMA, WORKBOOK_SHA, digest, snapshot_data
+
+spec = importlib.util.spec_from_file_location("study", Path(__file__).with_name("p01-study.py"))
+study = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(study)
 
 
 class InputSnapshot(unittest.TestCase):
@@ -36,10 +41,42 @@ class InputSnapshot(unittest.TestCase):
                     snapshot_data(root, Path(work) / f"bad{i}")
             outside = Path(work) / "outside.json"
             outside.write_text("{}")
-            (root / "link.json").symlink_to(outside)
+            try:
+                (root / "link.json").symlink_to(outside)
+            except (OSError, NotImplementedError):
+                return  # the traversal rejection above still runs on all hosts
             (root / MANIFEST).write_text(json.dumps({**base, "files": [["link.json", digest(b"{}")]]}))
             with self.assertRaises(ValueError):
                 snapshot_data(root, Path(work) / "escape")
+
+
+    def test_receipt_digest_and_no_clobber(self):
+        with TemporaryDirectory() as work:
+            dest = Path(work) / "study.json"
+            request = SCHEMA + b"profile\tfake\n"
+            output = (study.RESULT_HEADER + b"clinical-use-unsupported\n1\n2\n3\n")
+            body = study.receipt(request, output, {key: "1" * 64 for key in study.IDENTITIES})
+            raw = study.canonical(body)
+            study.capture_file(dest, raw)
+            self.assertEqual(study.read_receipt(dest), (body, request, output))
+            with self.assertRaises(FileExistsError):
+                study.capture_file(dest, b"overwrite")
+            self.assertEqual(dest.read_bytes(), raw)
+            body["result_sha256"] = "0" * 64
+            dest.write_bytes(study.canonical(body))
+            with self.assertRaises(ValueError):
+                study.read_receipt(dest)
+
+    def test_untrusted_manifests_do_not_start_the_adapter(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            rust, pulse, assets = (root / p for p in ("rust", "pulse", "data"))
+            for binary in (rust, pulse):
+                binary.write_text("not executable")
+            with self.assertRaisesRegex(ValueError, "executables do not match"):
+                study.run_study(rust, pulse, assets, {key: "1" * 64 for key in study.IDENTITIES},
+                                SCHEMA)
+
 
 
 if __name__ == "__main__":

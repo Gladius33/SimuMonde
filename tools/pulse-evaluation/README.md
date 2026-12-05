@@ -998,3 +998,23 @@ requires the matching opt-in native build.
 Run `verify-airway-support-set.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` for direct native, stdin, and authenticated local HTTP
 comparisons. The results are training simulations, not clinical outcomes.
+
+### Capture and replay a local fictional study
+
+The dependency-free Python command `p01-study.py` can record a support set
+with `capture RECEIPT --request REQUEST` and reproduce it with
+`replay RECEIPT`. Both commands require `--rust PATH --pulse PATH --data PATH`
+and independent trusted `--rust-sha SHA256 --pulse-sha SHA256 --manifest-sha SHA256`.
+Use trusted, locally built executables and the technical manifest from
+your verified Pulse dataset. A digest identifies bytes, not a publisher.
+The tool copies only the hash-verified technical data entries into a
+private temporary directory. Capture creates a new receipt without
+overwriting a file; replay reruns the exact saved request and checks the
+response byte for byte. `verify RECEIPT` checks internal integrity only:
+it neither proves authenticity nor executes a simulation.
+
+The receipt contains the complete fictional input and output. Do not
+put patient records, names or clinical decisions in it. The optional
+showcase still requires the matched native build. No vendor binaries
+or assets are downloaded or included. Test a real build with
+`verify-study.py RUST_PROBE PULSE_PROBE PULSE_DATA`.

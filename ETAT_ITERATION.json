@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 946,
+  "iteration": 952,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47470982819,
-  "rust_validated_head": "ca7107b13273d95ebd5d59d421ff65fa7f4e1fcd",
-  "rust_merge_commit": "3f23fa97b031629b70fbf28309dbcb7e1f436c89",
+  "rust_ci_run": 47476897537,
+  "rust_validated_head": "3d9239d9883385f78f17275ee8355085b3db1b7a",
+  "rust_merge_commit": "81d7519a11bf9d0402ec279e005e4fe88141b48e",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1044,5 +1044,37 @@
     "exact_paired_observations": 32,
     "native_witness_sha256": "ba1218eb8d4958c25933122e99b0d4011768a2667c42358ab62433e7de391b80",
     "clinical_validated": false
+  },
+  "p01_initialized_fluid_course": {
+    "last_merged_iteration": 949,
+    "functional_iterations": [
+      947,
+      948,
+      949
+    ],
+    "pull_request": 396,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "exact_observations": 20,
+    "clinical_validated": false,
+    "native_witness_sha256": "36ee914aac9b3de66573cdd4c47908660d2ae7a3d239e5d5c6c3922748210a5d"
+  },
+  "p01_opt_in_pulse_inhaled_training": {
+    "last_merged_iteration": 952,
+    "functional_iterations": [
+      950,
+      951,
+      952
+    ],
+    "pull_request": 397,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "exact_paired_observations": 48,
+    "clinical_validated": false,
+    "zero_preserved_when_available": true,
+    "native_executable_sha256": "69d5f0a35bf8127dd7041139a607254e409ceb275693ae76ab5e9980f34b8120",
+    "rust_executable_sha256": "f2bb9060bfc4df1f19b063d84a27a20f8217c1eafd84e28b746408c0b5acb8e4"
   }
 }

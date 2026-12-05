@@ -9,6 +9,12 @@ use crate::{
 pub const RESPIRATORY_MODEL: &str = "chronic-obstructive-pulmonary-disease";
 pub const RESPIRATORY_PARAMETERS: [&str; 3] = ["bronchitis", "left-emphysema", "right-emphysema"];
 pub const MODEL_PARAMETER_LIMITS: (f64, f64) = (0.0, 0.35);
+pub const RESPIRATORY_OUTPUTS: [(&str, &str); 4] = [
+    ("native-clock", "s"),
+    ("respiration-rate", "1/min"),
+    ("tidal-volume", "mL"),
+    ("pulmonary-ventilation", "L/min"),
+];
 
 #[derive(Clone, Copy, Debug)]
 pub struct RespiratoryShape {

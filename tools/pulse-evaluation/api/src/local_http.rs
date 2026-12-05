@@ -150,6 +150,7 @@ enum Operation {
     Inspect,
     RespiratoryContract,
     StudyCatalog,
+    StudyCheck,
     WarmOpen,
     WarmStep,
     WarmStatus,
@@ -182,6 +183,7 @@ impl Route {
                 | Self::ResolveRun
                 | Self::Provider {
                     operation: Operation::Check
+                        | Operation::StudyCheck
                         | Operation::Run
                         | Operation::WarmOpen
                         | Operation::WarmStep
@@ -208,6 +210,7 @@ fn response_problem(code: &'static str) -> Problem {
         "ambiguous-provider" => Problem(409, "Conflict", code),
         "no-provider-match" => Problem(422, "Unprocessable Content", code),
         "native-disabled" => DISABLED,
+        "native-driver-unavailable" => Problem(503, "Service Unavailable", code),
         _ => Problem(400, "Bad Request", code),
     }
 }
@@ -430,6 +433,10 @@ fn dispatch(
         // as part of its own run and never fakes a missing result.
         for (configured, path) in configs.into_iter().zip(paths) {
             configured.plan.inspect(path).map_err(response_problem)?;
+            configured
+                .plan
+                .require_shared_study_driver(path, &request.body)
+                .map_err(response_problem)?;
         }
         let mut body = String::from("simumonde-independent-local-http-v1\t2\tnot-combined\n");
         for (configured, path) in configs.into_iter().zip(paths) {
@@ -484,6 +491,12 @@ fn dispatch(
     }
     if matches!(operation, Operation::RespiratoryContract) {
         return chosen.plan.declared_respiratory().map_err(response_problem);
+    }
+    if matches!(operation, Operation::StudyCheck) {
+        return chosen
+            .plan
+            .study_check(chosen.native, &request.body)
+            .map_err(response_problem);
     }
     if matches!(operation, Operation::StudyCatalog) {
         if chosen.plan.caps.provider != "pulse-4.4.0" {
@@ -614,6 +627,7 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
         ("GET", "respiratory-contract") if provider.is_some() => Operation::RespiratoryContract,
         ("GET", "study-catalog") if provider.is_some() => Operation::StudyCatalog,
         ("POST", "check") => Operation::Check,
+        ("POST", "study-check") if provider.is_some() => Operation::StudyCheck,
         ("POST", "run") => Operation::Run,
         ("POST", "warm/open") if provider.is_some() => Operation::WarmOpen,
         ("POST", "warm/step") if provider.is_some() => Operation::WarmStep,

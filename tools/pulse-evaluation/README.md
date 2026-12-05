@@ -1254,3 +1254,25 @@ temperature, exposure, or treatment model for individual decisions.
 See the [Pulse environment methodology](https://pulse.kitware.com/_environment_methodology.html)
 and [energy methodology](https://pulse.kitware.com/_energy_methodology.html)
 for vendor scope and model assumptions.
+
+### Check the configured native study before running it
+
+The request-check command only checks the Rust declaration. To see whether
+a specific declared study also exists in the configured executable, pipe
+the same input to study-check-stdin PROVIDER [PROBE LOCAL_ROOT]. The
+authenticated local HTTP equivalent is POST provider/study-check, with
+the same input envelope as the run endpoint. For supported study schemas
+this reads the installed probe's explicit driver inventory, compares its
+revision with the probe identity and, where needed, checks the pinned
+showcase. It never initializes a simulation. An old binary can have the
+right vendor revision yet lack a particular SimuMonde bridge.
+
+A request without a configured probe reports native-disabled. A configured
+probe that cannot prove its inventory reports native-unavailable. When
+a proven inventory omits the requested driver, it reports
+native-driver-unavailable. A required optional showcase that is absent or
+does not match reports native-showcase-unavailable. Even an installed
+contract does not promise that a simulation will complete or that its
+output is scientifically or clinically valid. For the shared asthma
+comparison both configured probes must prove the driver before either is
+asked to simulate. There is no fallback to another driver or engine.

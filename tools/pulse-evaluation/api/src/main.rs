@@ -747,6 +747,56 @@ fn stdio_resolve_run(args: &[String]) -> Result<(), &'static str> {
     Ok(())
 }
 
+fn stdio_study_check(args: &[String]) -> Result<(), &'static str> {
+    let (id, native) = match args {
+        [id] => (id, None),
+        [id, binary, root] => (id, Some((binary.as_str(), root.as_str()))),
+        _ => return Err("bad-invocation"),
+    };
+    let plan = RequestPlan::new(id)?;
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    print!("{}", plan.study_check(native, &bytes)?);
+    Ok(())
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum StudyStatus {
+    Disabled,
+    Unavailable,
+    MissingDriver,
+    MissingShowcase,
+    Verified,
+}
+
+impl StudyStatus {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Disabled => "native-disabled",
+            Self::Unavailable => "native-unavailable",
+            Self::MissingDriver => "native-driver-unavailable",
+            Self::MissingShowcase => "native-showcase-unavailable",
+            Self::Verified => "native-contract-verified",
+        }
+    }
+}
+
+fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'static str, bool)> {
+    match document {
+        ScenarioDocument::AsthmaGrid(_)
+        | ScenarioDocument::AmbientCourse(_)
+        | ScenarioDocument::CopdCourse(_)
+        | ScenarioDocument::FluidCourse(_)
+        | ScenarioDocument::DigestiveIntake(_) => Some((kind, false)),
+        ScenarioDocument::CopdSupport(_) => Some((kind, true)),
+        ScenarioDocument::AirwaySupportComparison(plan) => {
+            Some((kind, plan.requires_upstream_showcase()))
+        }
+        ScenarioDocument::AirwaySupportSet(plan) => Some((kind, plan.requires_upstream_showcase())),
+        ScenarioDocument::DigestiveIntakeSet(_) => Some(("digestive-intake-pair", false)),
+        _ => None,
+    }
+}
+
 fn stdio_request(args: &[String]) -> Result<(), &'static str> {
     let (provider_id, native) = match args {
         [operation, provider] if operation == "check" => (provider, None),
@@ -799,6 +849,87 @@ impl RequestPlan {
             .map_err(|_| "native-failure")?
             .inspect_native()
             .map_err(|_| "native-failure")
+    }
+
+    fn installed_study_status(
+        &self,
+        native: Option<(&str, &str)>,
+        driver: &str,
+        showcase: bool,
+    ) -> StudyStatus {
+        let Some((binary, root)) = native else {
+            return StudyStatus::Disabled;
+        };
+        let check = || -> Result<StudyStatus, simumonde_pulse_api_probe::SimulationError> {
+            if self.biogears {
+                let info = BioGears820::from_local_install(Path::new(binary), Path::new(root))?
+                    .inspect_study_drivers()?;
+                if !info.advertises(driver) {
+                    return Ok(StudyStatus::MissingDriver);
+                }
+                if showcase {
+                    return Ok(StudyStatus::MissingShowcase);
+                }
+            } else {
+                let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))?;
+                let info = provider.inspect_study_drivers()?;
+                if !info.advertises(driver) {
+                    return Ok(StudyStatus::MissingDriver);
+                }
+                if showcase && provider.verify_study_showcase(&info).is_err() {
+                    return Ok(StudyStatus::MissingShowcase);
+                }
+            }
+            Ok(StudyStatus::Verified)
+        };
+        check().unwrap_or(StudyStatus::Unavailable)
+    }
+
+    fn study_check(
+        &self,
+        native: Option<(&str, &str)>,
+        bytes: &[u8],
+    ) -> Result<String, &'static str> {
+        let data = lower_experiment(bytes).map_err(stream_error)?;
+        let document =
+            ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
+        let kind = document.preflight(self.caps).map_err(stream_error)?;
+        let (driver, showcase) = study_need(&document, kind).ok_or("unsupported-request")?;
+        let state = self
+            .installed_study_status(native, driver, showcase)
+            .label();
+        Ok(format!(
+            "simumonde-native-study-readiness-v1\t{}\t{kind}\t{driver}\t{state}\tno-model-executed\n",
+            self.caps.provider
+        ))
+    }
+
+    // An older binary with the same engine revision may lack the shared
+    // asthma driver. Refuse before either provider initializes.
+    fn require_shared_study_driver(
+        &self,
+        native: (&str, &str),
+        bytes: &[u8],
+    ) -> Result<(), &'static str> {
+        let data = lower_experiment(bytes).map_err(stream_error)?;
+        let document =
+            ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
+        self.require_asthma_driver(native, &document)
+    }
+
+    fn require_asthma_driver(
+        &self,
+        native: (&str, &str),
+        document: &ScenarioDocument<'_>,
+    ) -> Result<(), &'static str> {
+        if matches!(document, ScenarioDocument::AsthmaGrid(_)) {
+            return match self.installed_study_status(Some(native), "asthma-grid", false) {
+                StudyStatus::Verified => Ok(()),
+                StudyStatus::MissingDriver => Err("native-driver-unavailable"),
+                _ => Err("native-failure"),
+            };
+        }
+        Ok(())
     }
 
     fn respond(&self, native: Option<(&str, &str)>, bytes: &[u8]) -> Result<String, &'static str> {
@@ -988,6 +1119,7 @@ impl RequestPlan {
             }
             return Ok(receipt);
         };
+        self.require_asthma_driver((binary, root), &document)?;
         match document {
             ScenarioDocument::Basic(s) => {
                 let provider = configure(biogears, binary, root).map_err(|_| "native-failure")?;
@@ -1981,6 +2113,7 @@ fn main() -> Result<(), String> {
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
             || mode == "study-catalog"
+            || mode == "study-check-stdin"
             || mode == "resolve-stdin"
             || mode == "resolve-configured-stdin"
             || mode == "resolve-run-stdin"
@@ -1994,6 +2127,7 @@ fn main() -> Result<(), String> {
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
             match command.as_deref().and_then(std::ffi::OsStr::to_str) {
                 Some("study-catalog") => stdio_study_catalog(&args),
+                Some("study-check-stdin") => stdio_study_check(&args),
                 Some("resolve-stdin") => stdio_resolve(&args),
                 Some("resolve-configured-stdin") => stdio_resolve_configured(&args),
                 Some("resolve-run-stdin") => stdio_resolve_run(&args),

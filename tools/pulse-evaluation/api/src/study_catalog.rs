@@ -89,6 +89,12 @@ pub fn study_catalog() -> String {
     .unwrap();
     writeln!(
         body,
+        "study\t{}\tfictional-native-sinus-rhythm-command-and-readback\t100\t420000\t16",
+        crate::rhythm_transition::SCHEMA
+    )
+    .unwrap();
+    writeln!(
+        body,
         "study\t{}\tfictional-native-four-arm-fibrosis-exercise\t100\t60000\t16",
         crate::fibrosis_exercise::SCHEMA
     )

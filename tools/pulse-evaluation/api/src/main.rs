@@ -783,6 +783,7 @@ impl StudyStatus {
 fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'static str, bool)> {
     match document {
         ScenarioDocument::AsthmaGrid(_)
+        | ScenarioDocument::RhythmTransition(_)
         | ScenarioDocument::ShuntCourse(_)
         | ScenarioDocument::FibrosisExercise(_)
         | ScenarioDocument::FibrosisSupportRestore(_)
@@ -1102,6 +1103,16 @@ impl RequestPlan {
                     receipt.push_str("selected\tcommanded-exercise\tfraction\nselected\trealized-work-rate\tfraction-of-model-max\nselected\tachieved-exercise\toptional-fraction-of-command\nselected\tmetabolic-power\tW\nexternal-cohort-comparison\tnot-qualified\texternal-mechanical-workload-not-established\n");
                 }
             }
+            if let ScenarioDocument::RhythmTransition(plan) = &document {
+                use simumonde_pulse_api_probe::rhythm_transition::{DRIVER, SIGNALS};
+                let (onset, reset) = plan.window();
+                writeln!(receipt, "required-native-driver\t{DRIVER}").unwrap();
+                writeln!(receipt, "rhythm-commands\t{onset}\tsinus-tachycardia\t{reset}\tnormal-sinus\tsample-before-action").unwrap();
+                receipt.push_str("reference\tindependent-native-no-command\ninterpretation\tcommands-are-not-observations\tno-ecg-or-treatment\n");
+                for (id, unit) in SIGNALS {
+                    writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
+                }
+            }
             if let ScenarioDocument::ShuntCourse(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
                 writeln!(receipt,"shunt-window\t{onset}\t{withdrawal}\t{coefficient}\tmodel-coefficient-not-shunt-fraction").unwrap();
@@ -1238,6 +1249,9 @@ impl RequestPlan {
             }
             ScenarioDocument::FibrosisExercise(plan) => {
                 fibrosis_exercise_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::RhythmTransition(plan) => {
+                rhythm_transition_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::ShuntCourse(plan) => {
                 shunt_course_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1826,6 +1840,52 @@ fn encode_fibrosis_exercise<const N: usize>(
                 level,
             )?;
             body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn rhythm_transition_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::rhythm_transition::Plan,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::rhythm_transition::{SIGNALS, rhythm_label};
+    let trace = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_rhythm_transition(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (onset, reset) = plan.window();
+    let mut body = format!(
+        "simumonde-api-sinus-rhythm-transition-v1\tpulse-4.4.0\t{}\t{onset}\t{reset}\t{}\tsample-before-action\tclinical-use-unsupported\n",
+        trace.revision, trace.native_step_ms,
+    );
+    writeln!(
+        body,
+        "commands\t{onset}\tsinus-tachycardia\t{reset}\tnormal-sinus\tno-ecg-or-treatment"
+    )
+    .unwrap();
+    body.push_str("columns");
+    for (id, unit) in SIGNALS {
+        write!(body, "\t{id}:{unit}").unwrap();
+    }
+    body.push('\n');
+    for (arm, samples) in [("reference", trace.reference), ("transition", trace.asthma)] {
+        for row in samples {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.at_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in &row.signals[..6] {
+                write!(body, "\t{signal}").unwrap();
+            }
+            writeln!(
+                body,
+                "\t{}",
+                rhythm_label(row.signals[6]).map_err(|e| format!("{e:?}"))?
+            )
+            .unwrap();
         }
     }
     Ok(body)

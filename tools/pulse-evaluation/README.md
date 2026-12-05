@@ -1397,3 +1397,14 @@ version, cut, native step and identical sample grid for the comparison. Neither
 HTTP nor stdin request documents accept state bytes or a file path; responses
 expose only the byte count and deviations. This measures a process boundary,
 not a documented interchange format, durable storage, or exact replay.
+
+The independent `sinus-rhythm-transition-v1` experiment uses Pulse's existing
+sinus rhythm changes, as in its pinned `NormalSinusToSinusTachycardia.json`
+vendor scenario. Configure the fictional adult profile and sampled onset and
+reset times. One Pulse worker receives the fixed model transitions and an
+independently initialized worker receives neither. Both report rate, cardiac
+output, mean arterial and central venous pressures, stroke volume, saturation
+and the rhythm category read from the engine at each sample. Commands follow
+boundary samples and do not determine the observed category; a normal-sinus
+command is neither a therapy nor a promise of immediate normal rhythm. No
+ECG, patient diagnosis, or treatment input is supported.

@@ -34,6 +34,7 @@ use crate::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
     },
     respiratory_controls::{RespiratoryControlPlan, parse_respiratory_controls},
+    rhythm_transition::{DRIVER as RHYTHM_DRIVER, Plan as RhythmPlan, SCHEMA as RHYTHM_SCHEMA},
     scenario::{
         ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES,
         ObservationScenario, Scenario, ScenarioError, WarmScenario,
@@ -49,6 +50,7 @@ pub enum ScenarioDocument<'a> {
     AirwayTransition(AirwayPlan),
     AsthmaGrid(AsthmaGrid),
     ShuntCourse(ShuntCourse),
+    RhythmTransition(RhythmPlan),
     FibrosisExercise(FibrosisExercise),
     FibrosisSupport(FibrosisSupport),
     FibrosisSupportRestore(FibrosisSupportRestore),
@@ -137,6 +139,9 @@ impl<'a> ScenarioDocument<'a> {
             }
             h if h == FIBROSIS_SCHEMA.as_bytes() || h == WORKLOAD_FIBROSIS_SCHEMA.as_bytes() => {
                 FibrosisExercise::parse(bytes).map(Self::FibrosisExercise)
+            }
+            h if h == RHYTHM_SCHEMA.as_bytes() => {
+                RhythmPlan::parse(bytes).map(Self::RhythmTransition)
             }
             h if h == SHUNT_SCHEMA.as_bytes() => ShuntCourse::parse(bytes).map(Self::ShuntCourse),
             h if h == ASTHMA_GRID_SCHEMA.as_bytes() => {
@@ -305,6 +310,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 plan.driver()
+            }
+            Self::RhythmTransition(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                RHYTHM_DRIVER
             }
             Self::ShuntCourse(_) => {
                 if caps.provider != "pulse-4.4.0" {

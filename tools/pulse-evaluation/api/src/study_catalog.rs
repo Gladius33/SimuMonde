@@ -71,6 +71,15 @@ pub fn study_catalog() -> String {
         crate::intake_course::SET_SCHEMA
     )
     .unwrap();
+    for (model, schema, fields) in crate::experiment::MODELS {
+        writeln!(
+            body,
+            "experiment-model\t{}\t{model}\t{schema}\t{}",
+            crate::experiment::SCHEMA,
+            fields.join(",")
+        )
+        .unwrap();
+    }
     body.push_str(
         "scope\tfictional-profiles-only\tno-care-settings\tno-treatment-recommendation\n",
     );

@@ -386,3 +386,27 @@ fn resolver_routes_only_a_unique_declaration_and_never_uses_an_unconfigured_engi
     );
     assert!(disabled.0.wait().unwrap().success());
 }
+
+#[test]
+fn neutral_experiment_http_reports_unknown_model_without_echoing_input() {
+    let (_server, address) = start(&["serve-local", "pulse-4.4.0", "0", "2"]);
+    let send = |body: &[u8]| {
+        let header = format!(
+            "POST /v1/synthetic/pulse-4.4.0/check HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {}\r\n\r\n",
+            body.len()
+        );
+        visit(address, &header, body)
+    };
+    let valid = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tfluid-balance-v1\nparameter\tinitial-hydration\t0\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+    assert_eq!(send(valid).0, 200);
+    let bad = std::str::from_utf8(valid)
+        .unwrap()
+        .replace("fluid-balance-v1", "unlisted-physiology-v1");
+    assert_eq!(
+        send(bad.as_bytes()),
+        (
+            422,
+            b"simumonde-request-error-v1\tunsupported-model\n".to_vec()
+        )
+    );
+}

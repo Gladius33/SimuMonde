@@ -1103,3 +1103,30 @@ rejects missing native glucose and does not infer a value from gastric
 contents. This is a fictional model experiment; not nutrition advice,
 a diabetes simulation, glucose prediction for patients or treatment.
 [Upstream Pulse gastrointestinal method](https://pulse.kitware.com/_gastrointestinal_methodology.html).
+
+### Neutral fictional experiment input
+
+Send an ASCII TSV envelope to the existing check or run endpoint, or to
+the corresponding stdin commands. This example asks for two paired native
+water-model trajectories (one control and one with simulated input):
+
+~~~
+simumonde-fictional-experiment-v1
+profile	female	43	1.68	65
+model	digestive-water-v1
+parameter	initial-hydration	0
+parameter	at-ms	1000
+parameter	water-ml	18
+sample-ms	0
+sample-ms	1000
+sample-ms	2000
+~~~
+
+Model identifiers and exact parameter keys appear as experiment-model rows
+in the declared Pulse study catalog. Fields can be ordered independently
+within the parameter block. The selected model's existing parser still owns
+its limits, units, clock and sample requirements; the response is unchanged.
+Preflight (or a run with a configured driver) rejects an unlisted model with
+unsupported-model (HTTP 422), without invoking a
+provider. A known model still needs the matching configured native driver.
+An accepted request is not evidence that a disease or treatment is modeled.

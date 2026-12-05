@@ -1,5 +1,5 @@
 //! Input-only byte boundary for locally configured synthetic simulations.
-use std::io::Read;
+use std::{borrow::Cow, io::Read};
 
 use crate::{
     ProviderCapabilities, SimulationError,
@@ -51,10 +51,27 @@ pub enum ScenarioDocument<'a> {
 #[derive(Debug)]
 pub enum RequestError {
     Read,
+    UnsupportedModel,
     Format(ScenarioError),
     Unsupported(SimulationError),
     Comparison(ComparisonError),
     Witness(crate::witness::WitnessError),
+}
+
+/// Accept legacy documents as-is and translate a known neutral experiment
+/// into its original model-specific document before capability checks.
+pub fn lower_experiment(bytes: &[u8]) -> Result<Cow<'_, [u8]>, RequestError> {
+    use crate::experiment::{Experiment, ModelError, SCHEMA};
+    let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
+    if header.strip_suffix(b"\r").unwrap_or(header) != SCHEMA.as_bytes() {
+        return Ok(Cow::Borrowed(bytes));
+    }
+    let experiment = Experiment::parse(bytes).map_err(RequestError::Format)?;
+    let document = experiment.lower().map_err(|error| match error {
+        ModelError::UnsupportedModel => RequestError::UnsupportedModel,
+        ModelError::Invalid(error) => RequestError::Format(error),
+    })?;
+    Ok(Cow::Owned(document.into_bytes()))
 }
 
 /// Read exactly one bounded document. The caller must close the stream before

@@ -1176,6 +1176,21 @@ impl RequestPlan {
                 writeln!(receipt,"shunt-window\t{onset}\t{withdrawal}\t{coefficient}\tmodel-coefficient-not-shunt-fraction").unwrap();
                 receipt.push_str("required-native-driver\tshunt-course\nreference\tindependent-native-no-event\nselected\toxygen-saturation\tfraction\nselected\tarterial-oxygen-partial-pressure\tmmHg\nselected\tvenous-oxygen-partial-pressure\tmmHg\nselected\tarterial-carbon-dioxide-partial-pressure\tmmHg\nselected\tcardiac-output\tL/min\n");
             }
+            if let ScenarioDocument::CardioRenal(plan) = &document {
+                let (onset, stop, effort) = plan.window();
+                let [lung, left, right] = plan.coefficients();
+                writeln!(receipt, "initial-model\t{lung}\t{left}\t{right}").unwrap();
+                writeln!(
+                    receipt,
+                    "exercise-window\t{onset}\t{stop}\t{effort}\tsample-before-exercise-command"
+                )
+                .unwrap();
+                receipt.push_str("clock\tmatched-elapsed-not-identical-initial-state\n");
+                receipt.push_str("renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function\n");
+                for (id, unit) in simumonde_pulse_api_probe::cardio_renal_pulmonary::SIGNALS {
+                    writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
+                }
+            }
             if let ScenarioDocument::AsthmaGrid(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
                 writeln!(
@@ -1319,6 +1334,10 @@ impl RequestPlan {
             }
             ScenarioDocument::ShuntCourse(plan) => {
                 shunt_course_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::CardioRenal(plan) => {
+                cardio_renal_local::run_study(Path::new(binary), Path::new(root), &plan)
+                    .map_err(|_| "native-failure")
             }
             ScenarioDocument::AsthmaGrid(plan) => {
                 asthma_grid_body(binary, root, &plan, biogears).map_err(|_| "native-failure")

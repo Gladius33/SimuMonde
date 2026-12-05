@@ -895,6 +895,11 @@ impl RequestPlan {
                 writeln!(receipt, "exercise-window\t{start}\t{stop}\t{level}\tmodel-normalized\tboundary-observed-before-control").unwrap();
                 receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\tmean-arterial-pressure\tmmHg\n");
             }
+            if let ScenarioDocument::AmbientCourse(plan) = &document {
+                let (onset, return_at, delta) = plan.window();
+                writeln!(receipt,"ambient-window\t{onset}\t{return_at}\t{delta}\tdegC\tsample-before-ambient-change").unwrap();
+                receipt.push_str("required-native-driver\tambient-course\nreference\tindependent-native-ambient-unchanged\nselected\tambient-temperature\tdegC\nselected\tcore-temperature\tdegC\nselected\tskin-temperature\tdegC\nselected\tconvective-heat-loss\tW\n");
+            }
             if let ScenarioDocument::AsthmaGrid(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
                 writeln!(
@@ -1010,6 +1015,9 @@ impl RequestPlan {
             }
             ScenarioDocument::DigestiveIntake(plan) => {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::AmbientCourse(plan) => {
+                ambient_course_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::AsthmaGrid(plan) => {
                 asthma_grid_body(binary, root, &plan, biogears).map_err(|_| "native-failure")
@@ -1332,6 +1340,40 @@ fn copd_course_body(
             .unwrap();
             for v in row.values {
                 write!(body, "\t{v}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn ambient_course_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::ambient_course::Plan,
+) -> Result<String, String> {
+    let report = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_ambient_course(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (onset, return_at, delta) = plan.window();
+    let mut body = format!(
+        "simumonde-api-ambient-course-v1\tpulse-4.4.0\t{}\t{onset}\t{return_at}\t{delta}\t{}\trestored-ambient-only\tclinical-use-unsupported\n",
+        report.revision, report.native_step_ms
+    );
+    body.push_str("columns\tambient-temperature:degC\tcore-temperature:degC\tskin-temperature:degC\tconvective-heat-loss:W\n");
+    for (arm, rows) in [
+        ("reference", report.reference),
+        ("ambient-stimulus", report.stimulus),
+    ] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.at_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.signals {
+                write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
         }

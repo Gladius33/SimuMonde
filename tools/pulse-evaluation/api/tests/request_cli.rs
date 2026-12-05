@@ -612,3 +612,23 @@ fn one_fictional_asthma_payload_checks_both_providers_without_fallback() {
         "invalid-document",
     );
 }
+
+#[test]
+fn ambient_course_neutral_input_preflights_only_the_matching_thermal_provider() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tambient-temperature-course-v1\nparameter\tonset-ms\t1000\nparameter\treturn-ms\t30000\nparameter\tambient-delta-degc\t-3\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t30000\nsample-ms\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\tambient-course\tcontract-only\tnot-executed\n"));
+    assert!(
+        receipt.contains("ambient-window\t1000\t30000\t-3\tdegC\tsample-before-ambient-change\n")
+    );
+    assert!(receipt.contains("selected\tconvective-heat-loss\tW\n"));
+    error(
+        request(
+            &["run", "biogears-8.2.0", "never-an-executable", "."],
+            payload,
+        ),
+        "unsupported-request",
+    );
+}

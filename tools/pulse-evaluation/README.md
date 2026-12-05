@@ -1234,3 +1234,23 @@ and the [BioGears respiratory methodology](https://www.biogearsengine.com/docume
 The verify-asthma-grid.py verifier compares independent C++ executions with
 the neutral API on two fictitious profiles; differences are technical
 results, not calibration or ranked model fidelity.
+
+### Fictional ambient-temperature course with native thermoregulation
+
+For model ambient-temperature-course-v1 send one synthetic profile, the
+sampled onset-ms and return-ms, and one nonzero signed ambient-delta-degc
+within the research fixture bounds. Pulse runs a new no-change reference
+and an independently initialized native environment stimulus. Its ambient
+temperature is measured before each action, altered through the vendor's
+environment-condition append action, and returned to the run's original
+observed ambient value. Core and skin temperature and signed convective
+heat loss are actual Pulse outputs; °C and W are not interchangeable.
+
+The verifier compares both CLI and HTTP to the native branches and checks
+the expected direction of convective response for its mild synthetic
+inputs. Returning ambient conditions does not reset body state or prove
+that a physiological trajectory has recovered. This is not a clinical
+temperature, exposure, or treatment model for individual decisions.
+See the [Pulse environment methodology](https://pulse.kitware.com/_environment_methodology.html)
+and [energy methodology](https://pulse.kitware.com/_energy_methodology.html)
+for vendor scope and model assumptions.

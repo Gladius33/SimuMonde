@@ -43,6 +43,7 @@ OSP_HELPERS = (
     "tools/osp-evaluation/native_decay_worker.py",
     "tools/osp-evaluation/private_osp_runtime.py",
     "tools/osp-evaluation/run_inert_decay.py",
+    "tools/osp-evaluation/verify_osp_offline_receipt.py",
 )
 
 

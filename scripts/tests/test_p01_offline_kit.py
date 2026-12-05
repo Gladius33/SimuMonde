@@ -72,5 +72,26 @@ class OfflineKit(unittest.TestCase):
             self.assertEqual((destination / kit.MANIFEST).read_bytes(), data[kit.MANIFEST])
 
 
+    def test_osp_kit_requires_explicit_kind_and_contains_no_vendor_members(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            path=folder/"osp.zip"
+            sources={name:b"source only" for name in kit.helper_paths(True)}
+            files=sources|{kit.ARCHIVE:b"stub runtime"}
+            files[kit.MANIFEST]=kit.canonical(kit.metadata(files,REV,True))
+            raw=kit.encode(files)
+            path.write_bytes(raw)
+            with self.assertRaises(ValueError):
+                kit.check_kit(path,kit.sha(raw),REV)
+            manifest,got=kit.check_kit(path,kit.sha(raw),REV,with_osp=True)
+            self.assertEqual(got,files)
+            self.assertFalse(manifest["includes_native_provider"])
+            self.assertEqual(manifest["osp_reference_helpers"],"source-only-no-runtime-no-fixtures")
+            unsafe=kit.encode(files|{"libOSPSuite.SimModelNative.so":b"not an allowed input"})
+            path.write_bytes(unsafe)
+            with self.assertRaises(ValueError):
+                kit.check_kit(path,kit.sha(unsafe),REV,with_osp=True)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -43,3 +43,19 @@ credentials, bounds the request, reply and process time, and independently
 checks both trajectories at all 21 grid points before returning any
 result. It does not activate a new medical provider, accept clinical
 fields, call any service, or generate treatment estimates.
+
+### Optional offline kit
+
+Build and extract the private P01 kit with `p01-offline-kit.py` and
+`--with-osp-reference`. That variant contains the Rust binary and ordinary
+Python helper sources only; it does not contain external native libraries,
+a Model, Python, or patient data. Supply a trusted kit digest and revision to
+`scripts/run-osp-offline-reference.py`. Without optional operator native
+paths it runs local preflight only. When the separate pinned runtime and
+fixture are configured explicitly, it runs the two mathematical trajectories
+twice and records a result only when the bytes match.
+
+`verify_osp_offline_receipt.py` verifies the separately supplied exact
+receipt digest, request and synthetic numerical result without executing
+a provider. Verification of integrity and arithmetic is not proof of
+native execution or permission to distribute the kit.

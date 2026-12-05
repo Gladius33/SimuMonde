@@ -9,7 +9,7 @@ import struct
 import subprocess
 import tempfile
 
-from oxygen_cycle_matrix import Case, LIMIT as MATRIX_LIMIT, parse_matrix
+from oxygen_cycle_matrix import Case, LIMIT as MATRIX_LIMIT, parse_matrix, summarize
 from study_inputs import MAX_BINARY, REVISION, SHA_RE, digest, read_regular, require, snapshot_data
 
 CASES = (
@@ -189,6 +189,8 @@ def main():
         raw=read_regular(args.matrix,MATRIX_LIMIT) if args.matrix else None
         matrix=parse_matrix(raw) if raw is not None else None
         report=verify(args,matrix,digest(raw) if raw is not None else None)
+        if matrix is not None:
+            report["observed_coverage"]=summarize(matrix,report["cases"])
     except (OSError,ValueError,TypeError,subprocess.SubprocessError) as error:
         parser.exit(2, f"restore experiment refused: {error}\n")
     if matrix is not None:

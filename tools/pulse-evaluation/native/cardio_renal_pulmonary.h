@@ -1,4 +1,5 @@
 #pragma once
+#include "cdm/engine/SEEventManager.h"
 
 // Two existing initialization coefficients in one training physiology.
 // This is neither a clinical combined-condition model nor a stage/treatment score.
@@ -6,7 +7,7 @@ namespace simumonde_cardio_renal_pulmonary {
 constexpr std::string_view Boundary="sample-before-exercise-command";
 constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
 
-int run(int argc,char** argv) {
+int run(int argc,char** argv,bool dense=false) {
   constexpr int First=13;
   if(argc<First+5 || argc>First+16) return 2;
   const std::string_view sex(argv[3]);
@@ -26,6 +27,13 @@ int run(int argc,char** argv) {
   if(!std::binary_search(grid.begin(),grid.end(),onset) || !std::binary_search(grid.begin(),grid.end(),stop)
       || grid.back()<=stop || !std::any_of(grid.begin(),grid.end(),[&](unsigned t){return onset<t && t<stop;}))
     return 2;
+  constexpr unsigned step=20;
+  if(dense) {
+    const auto horizon=grid.back();
+    if(horizon>30000) return 2;
+    grid.clear();
+    for(unsigned t=0;t<=horizon;t+=step) grid.push_back(t);
+  }
   const auto root=std::filesystem::canonical(argv[2]);
   if(!std::filesystem::is_regular_file(std::filesystem::symlink_status(root/"technical-data-manifest.json"))) return 2;
   auto engine=CreatePulseEngine();
@@ -48,15 +56,16 @@ int run(int argc,char** argv) {
   if(!engine->InitializeEngine(config)) return 4;
   const auto dt=engine->GetTimeStep(TimeUnit::s);
   const auto epoch=engine->GetSimulationTime(TimeUnit::s);
-  constexpr unsigned step=20;
   if(!std::isfinite(dt) || std::abs(dt-step/1000.0)>1e-12 || !std::isfinite(epoch) || epoch<0) return 5;
   std::ostringstream out;
-  out << std::setprecision(17) << Provider << "\tpulse-4.4.0\t"
+  out << std::setprecision(17)
+      << (dense ? "simumonde-native-cardio-renal-cycle-audit-v1" : Provider) << "\tpulse-4.4.0\t"
       << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << pulmonary << '\t' << left << '\t' << right << '\t' << onset
       << '\t' << stop << '\t' << effort << '\t' << step << '\t' << grid.size()
       << '\t' << Boundary << '\n';
   unsigned now=0;
+  bool prior_event=false;
   for(auto t:grid) {
     for(;now<t;now+=step) if(!engine->AdvanceModelTime()) return 6;
     const auto wet=simumonde_fibrosis::observe_native(*engine);
@@ -76,9 +85,17 @@ int run(int argc,char** argv) {
        || v[0]>1 || v[1]<=0 || v[5]<=0) return 7;
     // The last two native getters are signed circuit path diagnostics.
     // Preserve their bits; do not report them as clinical filtration or urine measurements.
-    out << "observation\t" << t << '\t' << wet[0];
-    for(double value:v) out << '\t' << value;
-    out << '\n';
+    if(dense) {
+      const bool active=engine->GetEventManager().IsEventActive(eEvent::StartOfCardiacCycle);
+      const bool edge=t!=0 && active && !prior_event;
+      prior_event=active;
+      out << "tick\t" << t << '\t' << wet[0] << '\t' << (edge ? "1" : "0")
+          << '\t' << v[7] << '\t' << v[8] << '\n';
+    } else {
+      out << "observation\t" << t << '\t' << wet[0];
+      for(double value:v) out << '\t' << value;
+      out << '\n';
+    }
     if(t==onset || t==stop) {
       SEExercise command;
       const double level=t==onset ? effort : 0.;

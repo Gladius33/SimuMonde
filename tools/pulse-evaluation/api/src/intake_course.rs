@@ -185,36 +185,8 @@ fn paired(reference: &[Row], intake: &[Row], boundary: u32) -> bool {
 impl Pulse440 {
     pub fn run_digestive_intake(&self, plan: &Intake) -> Result<Trace, SimulationError> {
         let native = self.inspect_native()?;
-        let p = plan.course.profile;
-        let sex = if p.sex_model == SexModel::Male {
-            "male"
-        } else {
-            "female"
-        };
-        let execute = |amount: f64| {
-            let mut probe = Command::new(&self.executable);
-            probe
-                .current_dir(&self.data_root)
-                .arg("--digestive-intake")
-                .arg(&self.data_root)
-                .arg(sex)
-                .arg(p.age_years.to_string())
-                .arg(p.height_m.to_string())
-                .arg(p.weight_kg.to_string())
-                .arg(plan.course.model)
-                .arg(plan.course.shape.to_string())
-                .arg(plan.boundary.to_string())
-                .arg(amount.to_string())
-                .args(plan.course.grid.iter().map(u32::to_string))
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .env("LC_ALL", "C");
-            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
-            decode(&raw, plan, amount, &native.revision)
-        };
-        let reference = execute(0.0)?;
-        let intake = execute(plan.amount)?;
+        let reference = self.execute_intake_arm(plan, 0.0, &native.revision)?;
+        let intake = self.execute_intake_arm(plan, plan.amount, &native.revision)?;
         if !paired(&reference, &intake, plan.boundary) {
             return Err(SimulationError::InvalidProviderOutput);
         }
@@ -224,6 +196,92 @@ impl Pulse440 {
             intake,
         })
     }
+    fn execute_intake_arm(
+        &self,
+        plan: &Intake,
+        amount: f64,
+        revision: &str,
+    ) -> Result<Vec<Row>, SimulationError> {
+        let p = plan.course.profile;
+        let sex = if p.sex_model == SexModel::Male {
+            "male"
+        } else {
+            "female"
+        };
+        let mut probe = Command::new(&self.executable);
+        probe
+            .current_dir(&self.data_root)
+            .arg("--digestive-intake")
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(plan.course.model)
+            .arg(plan.course.shape.to_string())
+            .arg(plan.boundary.to_string())
+            .arg(amount.to_string())
+            .args(plan.course.grid.iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
+        decode(&raw, plan, amount, revision)
+    }
+
+    pub fn run_digestive_intake_set(&self, plan: &IntakeSet) -> Result<SetTrace, SimulationError> {
+        let native = self.inspect_native()?;
+        let (reference, arms) = run_set(plan, |arm, amount| {
+            self.execute_intake_arm(arm, amount, &native.revision)
+        })?;
+        Ok(SetTrace {
+            revision: native.revision,
+            reference,
+            arms,
+        })
+    }
+}
+
+pub struct NamedRows {
+    pub id: String,
+    pub boundary_ms: u32,
+    pub amount_ml: f64,
+    pub rows: Vec<Row>,
+}
+
+pub struct SetTrace {
+    pub revision: String,
+    pub reference: Vec<Row>,
+    pub arms: Vec<NamedRows>,
+}
+
+fn run_set<F>(
+    set: &IntakeSet,
+    mut execute: F,
+) -> Result<(Vec<Row>, Vec<NamedRows>), SimulationError>
+where
+    F: FnMut(&Intake, f64) -> Result<Vec<Row>, SimulationError>,
+{
+    let (_, first) = set
+        .arms
+        .first()
+        .ok_or(SimulationError::InvalidProviderOutput)?;
+    let reference = execute(first, 0.0)?;
+    let mut arms = Vec::with_capacity(set.arms.len());
+    for (name, plan) in &set.arms {
+        let rows = execute(plan, plan.amount)?;
+        if !paired(&reference, &rows, plan.boundary) {
+            return Err(SimulationError::InvalidProviderOutput);
+        }
+        arms.push(NamedRows {
+            id: name.clone(),
+            boundary_ms: plan.boundary,
+            amount_ml: plan.amount,
+            rows,
+        });
+    }
+    Ok((reference, arms))
 }
 
 #[cfg(test)]
@@ -376,5 +434,31 @@ mod set_tests {
         ] {
             assert!(IntakeSet::parse(bad.as_bytes()).is_err());
         }
+    }
+    #[test]
+    fn intake_set_uses_one_reference_and_rejects_late_arm_causal_mismatch() {
+        let set = IntakeSet::parse(SET.as_bytes()).unwrap();
+        let mut calls = Vec::new();
+        let rows = |flip: bool| {
+            [0, 1000, 2000, 10000]
+                .into_iter()
+                .map(|t| Row {
+                    offset_ms: t,
+                    native_clock_s: f64::from(t) / 1000.0,
+                    values: [if flip && t == 2000 { 1. } else { 0. }; 6],
+                })
+                .collect()
+        };
+        let (_, arms) = run_set(&set, |plan, amount| {
+            calls.push((plan.boundary, amount));
+            Ok(rows(plan.boundary == 1000 && amount > 0.0))
+        })
+        .unwrap();
+        assert_eq!(calls, [(1000, 0.), (1000, 30.), (2000, 30.)]);
+        assert_eq!(
+            arms.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(),
+            ["early", "later"]
+        );
+        assert!(run_set(&set, |plan, _| Ok(rows(plan.boundary == 2000))).is_err());
     }
 }

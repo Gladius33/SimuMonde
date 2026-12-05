@@ -287,11 +287,13 @@ int asthma_grid(int argc,char** argv) {
 }
 
 #include "shunt_course.h"
+#include "inhaled_exposure.h"
 
 int main(int argc, char** argv) {
   try {
     if (argc >= 2 && std::string_view(argv[1]) == "--asthma-grid") return asthma_grid(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--shunt-course") return simumonde_shunt::run(argc,argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--inhaled-exposure") return simumonde_exposure::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--ambient-course") return simumonde_ambient::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return simumonde_exercise::run(argc, argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-roundtrip") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);

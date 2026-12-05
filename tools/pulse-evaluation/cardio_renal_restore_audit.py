@@ -136,3 +136,42 @@ def measure(baseline, audit, case, cut):
                                     "first_mismatch_ms": t}
                                     for n, d, t in zip(different, maximum, first, strict=True)), strict=True)),
     }
+
+
+def contrast_builds(pristine, candidate):
+    """Align comparable cases and count repaired, persistent and new residuals."""
+    need(len(pristine) == len(candidate) and len(pristine) > 0, "unequal case coverage")
+    need(len({c["input_sha256"] for c in pristine}) == len(pristine), "duplicate case identity")
+    results = []
+    for before, after in zip(pristine, candidate, strict=True):
+        need(before["input_sha256"] == after["input_sha256"], "case identity changed")
+        need(len(before["cuts"]) == len(after["cuts"]) and len(before["cuts"]) > 0,
+             "unequal checkpoint coverage")
+        same_baseline = before["baseline_sha256"] == after["baseline_sha256"]
+        rows = []
+        for prior, next_ in zip(before["cuts"], after["cuts"], strict=True):
+            keys = ("cut_ms", "phase", "sampled_suffix_rows")
+            need(all(prior[k] == next_[k] for k in keys), "checkpoint coverage changed")
+            def count(row):
+                return row["clock_bit_mismatches"] + sum(row["signals"][k]["bit_mismatches"] for k in FIELDS)
+
+            old, new = count(prior), count(next_)
+            status = ("uncomparable-baseline" if not same_baseline else
+                      "sampled-residuals-removed" if old and not new else
+                      "sampled-new-residuals" if not old and new else
+                      "sampled-residuals-remain" if old else "sampled-exact-in-both")
+            rows.append({**{k: prior[k] for k in keys}, "pristine_bit_mismatches": old,
+                         "experimental_bit_mismatches": new, "status": status})
+        results.append({"input_sha256": before["input_sha256"],
+                        "same_uninterrupted_observations": same_baseline, "cuts": rows})
+    return results
+
+
+def sampled_repair_gate(comparison):
+    """Require demonstrated improvement and no residual at any covered point."""
+    if not comparison:
+        return False
+    rows = [cut for case in comparison for cut in case["cuts"]]
+    return (any(row["status"] == "sampled-residuals-removed" for row in rows)
+            and all(row["status"] in ("sampled-residuals-removed", "sampled-exact-in-both")
+                    for row in rows))

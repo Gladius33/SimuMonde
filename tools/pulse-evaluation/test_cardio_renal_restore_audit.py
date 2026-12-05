@@ -1,6 +1,7 @@
 import unittest
 
-from cardio_renal_restore_audit import AUDIT, BOUNDARY, FIELDS, NATIVE, Case, measure
+from cardio_renal_restore_audit import (AUDIT, BOUNDARY, FIELDS, NATIVE, Case, contrast_builds,
+                                       measure, sampled_repair_gate)
 
 
 CASE = Case((0.2, 0.1, 0.3), 1000, 4000, 0.125, (0, 500, 1000, 2000, 4000, 4500, 6000))
@@ -57,6 +58,22 @@ class NativeRestoreAuditTest(unittest.TestCase):
         for cut in (0, 1000, 3000, 4000, 6000):
             with self.subTest(cut=cut), self.assertRaises(ValueError):
                 CASE.phase(cut)
+
+
+    def test_candidate_repair_requires_unchanged_baseline_and_real_improvement(self):
+        def evidence(value, baseline="same", case="first"):
+            return {"input_sha256": case, "baseline_sha256": baseline,
+                    "cuts": [measure(trace(), trace(2000, (2000, 3, value)), CASE, 2000)]}
+
+        good, bad = evidence("4"), evidence("4.1")
+        repaired = contrast_builds([bad], [good])
+        self.assertEqual(repaired[0]["cuts"][0]["status"], "sampled-residuals-removed")
+        self.assertTrue(sampled_repair_gate(repaired))
+        for old, new in ((good, good), (good, bad), (bad, bad), (bad, evidence("4", "changed"))):
+            with self.subTest(old=old, new=new):
+                self.assertFalse(sampled_repair_gate(contrast_builds([old], [new])))
+        with self.assertRaises(ValueError):
+            contrast_builds([bad], [evidence("4", case="different")])
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 """Build a private, reproducible P01 offline kit from exact tracked helper sources."""
 import argparse
 import hashlib
+import hmac
 import importlib.util
 import io
 import json
@@ -134,6 +135,49 @@ def build(args):
     return {"kit_sha256": sha(raw), "revision": args.expect_revision, "includes_native_provider": False}
 
 
+def check_kit(path, expected, revision):
+    """Recognize only the canonical byte format without importing archive content."""
+    require(DIGEST.fullmatch(expected) and REVISION.fullmatch(revision),
+            "expected trusted kit digest and full revision")
+    raw = read_regular(path, KIT_LIMIT)
+    require(hmac.compare_digest(sha(raw), expected), "kit does not match the trusted digest")
+    limits = {path: HELPER_LIMIT for path in HELPERS}
+    limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
+    blobs = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        members = archive.infolist()
+        require([item.filename for item in members] == sorted(limits),
+                "unexpected, missing or duplicate kit members")
+        for item in members:
+            require(item.orig_filename == item.filename and item.flag_bits == 0
+                    and item.compress_type == zipfile.ZIP_STORED
+                    and item.compress_size == item.file_size
+                    and 0 < item.file_size <= limits[item.filename],
+                    "invalid or oversized kit member")
+            with archive.open(item) as stream:
+                body = stream.read(limits[item.filename] + 1)
+            require(len(body) == item.file_size, "incorrect kit member size")
+            blobs[item.filename] = body
+    require(encode(blobs) == raw, "kit is not the expected canonical archive")
+    stored = blobs.pop(MANIFEST)
+    manifest = metadata(blobs, revision)
+    require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
+    blobs[MANIFEST] = stored
+    return manifest, blobs
+
+
+def check_arguments(parser):
+    parser.add_argument("kit", type=Path)
+    parser.add_argument("--kit-sha256", required=True, help="known trusted SHA-256, not an adjacent sidecar")
+    parser.add_argument("--expect-revision", required=True)
+
+
+def report(manifest, digest, written):
+    return {"kit_sha256": digest, "revision": manifest["revision"],
+            "runtime_sha256": manifest["members"][ARCHIVE]["sha256"],
+            "includes_native_provider": False, "extracted": written, "executed": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="action", required=True)
@@ -143,10 +187,15 @@ def main():
     pack.add_argument("--runtime-sha256", required=True)
     pack.add_argument("--expect-revision", required=True)
     pack.add_argument("--output", required=True, type=Path)
+    check_arguments(modes.add_parser("verify"))
     args = parser.parse_args()
     try:
         require(REVISION.fullmatch(args.expect_revision), "expected a full source revision")
-        result = build(args)
+        if args.action == "build":
+            result = build(args)
+        else:
+            manifest, _ = check_kit(args.kit, args.kit_sha256, args.expect_revision)
+            result = report(manifest, args.kit_sha256, False)
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(1, f"offline kit refused: {error}\n")
     print(canonical(result).decode("ascii").strip())

@@ -266,6 +266,7 @@ jobs:
           if [ -z "$py" ]; then echo "Python 3.12+ is required on the native runner" >&2; exit 1; fi
           "$py" -B -m unittest discover -s scripts/tests -p test_unpack_p01_recipient_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_evidence.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_p01_offline_kit.py -v
           "$py" -B -m unittest discover -s tools/physiolibrary-evaluation -p test_component.py -v
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v

@@ -9,7 +9,10 @@ use crate::{
 };
 
 mod support;
-pub use support::{AirwaySupportComparison, AirwaySupportTrace, SUPPORT_SCHEMA, VIRTUAL_SUPPORT};
+pub use support::{
+    AirwaySupportComparison, AirwaySupportSet, AirwaySupportTrace, SUPPORT_SCHEMA,
+    SUPPORT_SET_SCHEMA, VIRTUAL_SUPPORT,
+};
 
 pub const SCHEMA: &str = "simumonde-synthetic-airway-transition-v1";
 pub const EVENT: &str = "pulse-airway-obstruction-v1";

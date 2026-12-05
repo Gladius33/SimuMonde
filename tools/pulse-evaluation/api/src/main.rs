@@ -10,6 +10,9 @@ use simumonde_pulse_api_probe::{
     },
     program::{ControlChange, ControlProgram},
     request::{RequestError, ScenarioDocument, read_request},
+    respiratory_condition::{
+        RESPIRATORY_MODEL, RESPIRATORY_PARAMETERS, parse_respiratory_document,
+    },
     scenario::{
         ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
     },
@@ -951,6 +954,56 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
     let a: Vec<_> = std::env::args().skip(1).take(55).collect();
+    if let [mode, binary, root] = a.as_slice()
+        && mode == "respiratory-contract"
+    {
+        let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+            .map_err(|e| format!("{e:?}"))?;
+        let revision = provider
+            .inspect_respiratory_condition()
+            .map_err(|e| format!("{e:?}"))?;
+        println!(
+            "simumonde-api-respiratory-contract-v1\tpulse-4.4.0\t{revision}\t{RESPIRATORY_MODEL}\tsynthetic-technical-only"
+        );
+        println!(
+            "parameters\t{}\tmodel-normalized\t0..=0.35",
+            RESPIRATORY_PARAMETERS.join(",")
+        );
+        println!(
+            "observations\tseconds,respiration-per-min,tidal-volume-ml,pulmonary-ventilation-l-per-min"
+        );
+        return Ok(());
+    }
+    if let [mode, binary, root, document] = a.as_slice()
+        && mode == "respiratory-baseline"
+    {
+        let request =
+            parse_respiratory_document(&read_scenario(document)?).map_err(|e| format!("{e:?}"))?;
+        let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+            .map_err(|e| format!("{e:?}"))?;
+        let observed = provider
+            .run_respiratory_baseline(request)
+            .map_err(|e| format!("{e:?}"))?;
+        let model = if request.condition.is_some() {
+            RESPIRATORY_MODEL
+        } else {
+            "plain"
+        };
+        println!(
+            "simumonde-api-respiratory-baseline-v1\tpulse-4.4.0\t{}\t{model}\t{}\tclinical-use-unsupported",
+            observed.native_revision, request.duration_ms
+        );
+        for (label, row) in [("before", observed.before), ("after", observed.after)] {
+            println!(
+                "{label}\t{}\t{}\t{}\t{}",
+                row.clock_seconds,
+                row.respiration_per_min,
+                row.tidal_volume_ml,
+                row.pulmonary_ventilation_l_per_min
+            );
+        }
+        return Ok(());
+    }
     if let [mode, binary, root, profile] = a.as_slice()
         && mode == "warm-session"
     {

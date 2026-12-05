@@ -747,3 +747,29 @@ evaluation process, not a medical or remote service.
 Run `python3 verify-http-replay-record.py PULSE_PROBE PULSE_DATA
 BIOGEARS_PROBE RUST_PROBE` to verify the two-prefix and one-suffix rows
 against a separate native Pulse program under Linux.
+
+The optional local Pulse 4.4.0 respiratory baseline adapter adds a
+separate, stateless, declared initial model exposed according to the
+[upstream scenario documentation](https://pulse.kitware.com/_scenario_file.html).
+Run `simumonde-pulse-api-probe respiratory-contract PULSE_PROBE PULSE_DATA`
+to confirm the matching rebuilt probe and discover input names and
+observation units. Run `respiratory-baseline PULSE_PROBE PULSE_DATA FILE`
+with a fictional `simumonde-synthetic-respiratory-baseline-v1` document:
+one profile row, one `duration-ms` row, then optionally a declared
+`condition` row and exactly one `parameter` row per declared name. All
+values are supplied as data. Names are mapped explicitly regardless of
+row order; omitted or extra parameters, compound conditions and clinical
+interventions are refused. Provider model parameters are not clinical
+severity scores. Native status or a missing output never falls back to
+pretend values.
+
+The returned rows carry the calculated respiratory observations in
+seconds, breaths per minute, mL, and L/min, before and after the
+bounded elapsed interval. This branch is separate from the warm
+single-owner/record format and evaluates neither disease progression
+nor an intervention. No medical validity is claimed.
+
+Use `python3 verify-respiratory-model.py PULSE_PROBE PULSE_DATA RUST_PROBE`
+for the two-profile GNU/Linux native acceptance, including two separate
+native processes per fixture and refusal of unknown inputs before native
+setup.

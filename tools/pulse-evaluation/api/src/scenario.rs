@@ -49,7 +49,7 @@ fn duration(raw: &str) -> Result<u32, ScenarioError> {
     }
 }
 
-fn profile(line: &str) -> Result<SyntheticProfile, ScenarioError> {
+pub(crate) fn profile(line: &str) -> Result<SyntheticProfile, ScenarioError> {
     let fields = line.split('\t').collect::<Vec<_>>();
     let ["profile", sex, age, height, weight] = fields.as_slice() else {
         return Err(ScenarioError::BadSchema);

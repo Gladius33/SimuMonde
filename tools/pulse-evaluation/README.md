@@ -1353,6 +1353,20 @@ calculated. Native gas pressures, saturation, cardiac flow and pulmonary
 ventilation are distinct channels. The adapter refuses missing native
 support or a different provider before simulation.
 
+The opt-in `fibrosis-exercise-workload-v1` variant adds sampled workload
+evidence to the same four-arm design. It preserves the previous exercise API
+and requires a local Pulse probe advertising `fibrosis-workload`. Requested
+exercise, realized fraction of the model's maximum work rate, and achieved
+fraction of the command are separate columns; a dash marks no achieved
+fraction reported outside the active command, not a measured zero. The
+boundary samples still precede actions: onset shows the state before the
+command; withdrawal shows the state just before removal. Metabolic power is
+read directly from Pulse in watts, never substituted for external ergometer
+watts. The preflight and receipt explicitly withhold numerical comparison
+against external cohorts: matching the external mechanical protocol is not
+established. No progression, treatment effect, or clinical validation is
+inferred.
+
 The separate neutral route `fibrosis-support-study-v1` uses one fictional
 initial fibrosis coefficient and an input-defined sampled support boundary.
 It restarts the same initial model independently for no support and two fixed

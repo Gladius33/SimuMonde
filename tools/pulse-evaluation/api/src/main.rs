@@ -1088,7 +1088,11 @@ impl RequestPlan {
                     "exercise-window\t{onset}\t{withdrawal}\t{level}\tsample-before-action"
                 )
                 .unwrap();
-                receipt.push_str("required-native-driver\tfibrosis-exercise\nreference\tindependent-rest-per-condition\nselected\toxygen-saturation\tfraction\nselected\tarterial-oxygen-partial-pressure\tmmHg\nselected\tvenous-oxygen-partial-pressure\tmmHg\nselected\tarterial-carbon-dioxide-partial-pressure\tmmHg\nselected\tcardiac-output\tL/min\nselected\tpulmonary-ventilation\tL/min\n");
+                writeln!(receipt, "required-native-driver\t{}", plan.driver()).unwrap();
+                receipt.push_str("reference\tindependent-rest-per-condition\nselected\toxygen-saturation\tfraction\nselected\tarterial-oxygen-partial-pressure\tmmHg\nselected\tvenous-oxygen-partial-pressure\tmmHg\nselected\tarterial-carbon-dioxide-partial-pressure\tmmHg\nselected\tcardiac-output\tL/min\nselected\tpulmonary-ventilation\tL/min\n");
+                if plan.workload() {
+                    receipt.push_str("selected\tcommanded-exercise\tfraction\nselected\trealized-work-rate\tfraction-of-model-max\nselected\tachieved-exercise\toptional-fraction-of-command\nselected\tmetabolic-power\tW\nexternal-cohort-comparison\tnot-qualified\texternal-mechanical-workload-not-established\n");
+                }
             }
             if let ScenarioDocument::ShuntCourse(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
@@ -1726,20 +1730,65 @@ fn fibrosis_exercise_body(
     root: &str,
     plan: &simumonde_pulse_api_probe::fibrosis_exercise::Plan,
 ) -> Result<String, String> {
-    let study = Pulse440::from_local_install(Path::new(binary), Path::new(root))
-        .and_then(|native| native.run_fibrosis_exercise(plan))
+    let native = Pulse440::from_local_install(Path::new(binary), Path::new(root))
         .map_err(|e| format!("{e:?}"))?;
+    if plan.workload() {
+        let study = native
+            .run_fibrosis_workload(plan)
+            .map_err(|e| format!("{e:?}"))?;
+        return encode_fibrosis_exercise(study, plan, |line, row, active, level| {
+            let workload =
+                simumonde_pulse_api_probe::fibrosis_exercise::Workload::checked(row, active)
+                    .map_err(|e| format!("{e:?}"))?;
+            let command = if active { level } else { 0.0 };
+            let achieved = workload
+                .achieved_fraction_of_command
+                .map_or_else(|| "-".into(), |x| x.to_string());
+            write!(
+                line,
+                "\t{command}\t{}\t{achieved}\t{}",
+                workload.realized_normalized, workload.metabolic_power_w
+            )
+            .unwrap();
+            Ok(())
+        });
+    }
+    let study = native
+        .run_fibrosis_exercise(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    encode_fibrosis_exercise(study, plan, |_, _, _, _| Ok(()))
+}
+
+fn encode_fibrosis_exercise<const N: usize>(
+    study: simumonde_pulse_api_probe::fibrosis_exercise::Study<N>,
+    plan: &simumonde_pulse_api_probe::fibrosis_exercise::Plan,
+    mut extra: impl FnMut(
+        &mut String,
+        &simumonde_pulse_api_probe::asthma_grid::Row<N>,
+        bool,
+        f64,
+    ) -> Result<(), String>,
+) -> Result<String, String> {
     let (coefficient, onset, withdrawal, level) = plan.parameters();
+    let schema = if plan.workload() {
+        "simumonde-api-fibrosis-workload-v1"
+    } else {
+        "simumonde-api-fibrosis-exercise-v1"
+    };
     let mut body = format!(
-        "simumonde-api-fibrosis-exercise-v1\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{withdrawal}\t{level}\t{}\tsample-before-action\tclinical-use-unsupported\n",
+        "{schema}\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{withdrawal}\t{level}\t{}\tsample-before-action\tclinical-use-unsupported\n",
         study.plain.revision, study.plain.native_step_ms,
     );
-    body.push_str("columns\toxygen-saturation:fraction\tarterial-oxygen-partial-pressure:mmHg\tvenous-oxygen-partial-pressure:mmHg\tarterial-carbon-dioxide-partial-pressure:mmHg\tcardiac-output:L/min\tpulmonary-ventilation:L/min\n");
-    for (arm, rows) in [
-        ("plain-rest", study.plain.reference),
-        ("plain-exercise", study.plain.asthma),
-        ("fibrosis-rest", study.fibrosis.reference),
-        ("fibrosis-exercise", study.fibrosis.asthma),
+    body.push_str("columns\toxygen-saturation:fraction\tarterial-oxygen-partial-pressure:mmHg\tvenous-oxygen-partial-pressure:mmHg\tarterial-carbon-dioxide-partial-pressure:mmHg\tcardiac-output:L/min\tpulmonary-ventilation:L/min");
+    if plan.workload() {
+        body.push_str("\tcommanded-exercise:fraction\trealized-work-rate:fraction-of-model-max\tachieved-exercise:optional-fraction-of-command\tmetabolic-power:W\nexternal-cohort-comparison\tnot-qualified\texternal-mechanical-workload-not-established");
+    }
+    body.push('\n');
+    for (arm, has_action, rows) in [
+        ("plain-rest", false, study.plain.reference),
+        ("plain-exercise", true, study.plain.asthma),
+        ("fibrosis-rest", false, study.fibrosis.reference),
+        ("fibrosis-exercise", true, study.fibrosis.asthma),
     ] {
         for row in rows {
             write!(
@@ -1748,9 +1797,15 @@ fn fibrosis_exercise_body(
                 row.at_ms, row.native_clock_s
             )
             .unwrap();
-            for signal in row.signals {
+            for signal in &row.signals[..6] {
                 write!(body, "\t{signal}").unwrap();
             }
+            extra(
+                &mut body,
+                &row,
+                has_action && onset < row.at_ms && row.at_ms <= withdrawal,
+                level,
+            )?;
             body.push('\n');
         }
     }

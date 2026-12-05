@@ -171,6 +171,16 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
+        "fibrosis-exercise-workload-v1",
+        crate::fibrosis_exercise::WORKLOAD_SCHEMA,
+        &[
+            "initial-fibrosis",
+            "onset-ms",
+            "withdrawal-ms",
+            "exercise-level",
+        ],
+    ),
+    (
         "pulmonary-shunt-window-v1",
         crate::shunt_course::SCHEMA,
         &["onset-ms", "withdrawal-ms", "model-coefficient"],
@@ -244,7 +254,10 @@ impl Experiment<'_> {
             if *schema == crate::fibrosis_support::RESTORE_SCHEMA {
                 writeln!(out, "checkpoint\t{}", self.parameters["checkpoint-ms"]).unwrap();
             }
-        } else if *schema == crate::fibrosis_exercise::SCHEMA {
+        } else if matches!(
+            *schema,
+            crate::fibrosis_exercise::SCHEMA | crate::fibrosis_exercise::WORKLOAD_SCHEMA
+        ) {
             writeln!(
                 out,
                 "initial-fibrosis\t{}",

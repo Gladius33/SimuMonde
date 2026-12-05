@@ -784,3 +784,28 @@ fn fibrosis_restore_preflight_exposes_only_an_in_memory_deviation_audit() {
             .success()
     );
 }
+
+#[test]
+fn fibrosis_workload_preflight_refuses_unmatched_external_comparison() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tfibrosis-exercise-workload-v1\nparameter\tinitial-fibrosis\t0.3\nparameter\tonset-ms\t1000\nparameter\twithdrawal-ms\t30000\nparameter\texercise-level\t0.23\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t30000\nsample-ms\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("required-native-driver\tfibrosis-workload\n"));
+    assert!(receipt.contains(
+        "external-cohort-comparison\tnot-qualified\texternal-mechanical-workload-not-established\n"
+    ));
+    assert!(receipt.contains("selected\tmetabolic-power\tW\n"));
+    let disabled = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(disabled.stdout.ends_with(
+        b"\tfibrosis-workload\tfibrosis-workload\tnative-disabled\tno-model-executed\n"
+    ));
+    let bad = std::str::from_utf8(payload)
+        .unwrap()
+        .replace("sample-ms\t0", "parameter\tcohort-watts\t60\nsample-ms\t0");
+    assert!(
+        !request(&["check", "pulse-4.4.0"], bad.as_bytes())
+            .status
+            .success()
+    );
+}

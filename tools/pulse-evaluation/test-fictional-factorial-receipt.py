@@ -18,7 +18,7 @@ DOC = (b"simumonde-fictional-native-factorial-v1\nprofile\tfemale\t43\t1.68\t65\
 class FactorialReceipt(unittest.TestCase):
     def test_factorial_offline_request_requires_the_same_sampled_fictional_controls(self):
         self.assertEqual(study_result_schema(DOC),FACTORIAL_RESULT)
-        self.assertEqual(factorial_request(DOC),(.3,1000,.23,4000,[0,1000,2000,4000,5000,6000]))
+        self.assertEqual(factorial_request(DOC),(.3,1000,.23,4000,[0,1000,2000,4000,5000,6000],None))
         for bad in (
             DOC.replace(b"fixed-virtual-support\t-",b"treatment\t-"),
             DOC.replace(b"fixed-virtual-support\t-",b"fixed-virtual-support\t1"),
@@ -31,7 +31,7 @@ class FactorialReceipt(unittest.TestCase):
 
 
     def test_factorial_offline_receipt_rejects_rehashed_bad_contrast_or_scope(self):
-        initial,exercise,level,support,grid=factorial_request(DOC)
+        initial,exercise,level,support,grid,_=factorial_request(DOC)
         head=(FACTORIAL_RESULT+b"\tpulse-4.4.0\t5e29e5b\t20\tsample-before-command\tfictional-model-only")
         lines=[head,f"controls\t{initial}\t{exercise}\t{level}\t{support}".encode(),
                b"arms\treference\texercise-only\tvirtual-support-only\tboth",
@@ -61,6 +61,17 @@ class FactorialReceipt(unittest.TestCase):
                 f.write_bytes(study.canonical(study.receipt(DOC,bad,idents)))
                 with self.assertRaises(ValueError):
                     study.read_receipt(f)
+
+
+    def test_factorial_offline_inputs_keep_reversed_order_and_only_exercise_withdrawal(self):
+        doc=DOC.replace(b"command\t1000\texercise-level\t0.23\ncommand\t4000\tfixed-virtual-support\t-\n",
+                        b"command\t1000\tfixed-virtual-support\t-\ncommand\t4000\texercise-level\t0.23\ncommand\t6000\texercise-level\t0\n")
+        doc+=b"sample-ms\t7000\nsample-ms\t8000\n"
+        self.assertEqual(factorial_request(doc),(.3,4000,.23,1000,[0,1000,2000,4000,5000,6000,7000,8000],6000))
+        for bad in (doc.replace(b"command\t6000\texercise-level\t0",b"command\t6000\texercise-level\t0.1"),
+                    doc.replace(b"sample-ms\t7000\n",b"")):
+            with self.assertRaises(ValueError):
+                factorial_request(bad)
 
 
 if __name__=="__main__":

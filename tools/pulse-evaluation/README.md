@@ -1542,3 +1542,12 @@ shared prefixes, signed contrasts and scientific scope without opening
 a provider. Recompute reruns from inputs, not from a checkpoint. To test
 that installed path on a fresh unpacking, use the existing
 `verify-offline-native-studies.py --study four-arm-factorial` case.
+
+The factorial plan accepts either order of the two activations. It may
+also contain a final exercise command of zero, after both activations,
+with a sampled combined interval before withdrawal and at least two
+samples afterward. This command does **not** withdraw virtual support.
+The four histories remain distinct after the command. No forced reset
+or return to a baseline is assumed. The verifier checks the shared
+prefix of support-only and combined arms up to exercise onset as well
+as the corresponding prefix for exercise-only and combined arms.

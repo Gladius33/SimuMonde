@@ -301,6 +301,7 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--asthma-grid") return asthma_grid(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-capture-worker") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::Capture);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-resume-worker") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::Resume);
+    if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-factor-audit") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::FactorAudit);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support-restore") return simumonde_fibrosis_support::run(argc,argv,simumonde_fibrosis_support::Mode::SameProcess);
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support") return simumonde_fibrosis_support::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fictional-native-timeline") return simumonde_fictional_timeline::run(argc,argv);

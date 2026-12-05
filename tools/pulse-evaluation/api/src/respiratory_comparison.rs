@@ -1,8 +1,8 @@
 //! Paired technical comparisons on one declared respiratory model.
 use crate::{
-    SimulationError, SyntheticProfile,
-    respiratory_condition::RespiratoryShape,
-    respiratory_controls::{RespiratoryControlPlan, RespiratoryStep},
+    Pulse440, SimulationError, SyntheticProfile,
+    respiratory_condition::{RespiratorySample, RespiratoryShape},
+    respiratory_controls::{RespiratoryControlPlan, RespiratoryControlTrace, RespiratoryStep},
 };
 
 /// Both runs share the authored initialization and one output grid. This
@@ -53,6 +53,99 @@ impl RespiratoryComparison {
     }
 }
 
+#[derive(Debug)]
+pub struct RespiratoryPairedRow {
+    pub end_ms: u32,
+    pub reference_control: f64,
+    pub alternate_control: f64,
+    pub reference: RespiratorySample,
+    pub alternate: RespiratorySample,
+}
+
+#[derive(Debug)]
+pub struct RespiratoryComparisonTrace {
+    pub native_revision: String,
+    pub common_baseline: RespiratorySample,
+    pub common_control_steps: usize,
+    pub first_observed_difference_ms: Option<u32>,
+    pub rows: Vec<RespiratoryPairedRow>,
+}
+
+fn same_signals(left: RespiratorySample, right: RespiratorySample) -> bool {
+    left.respiration_per_min.to_bits() == right.respiration_per_min.to_bits()
+        && left.tidal_volume_ml.to_bits() == right.tidal_volume_ml.to_bits()
+        && left.pulmonary_ventilation_l_per_min.to_bits()
+            == right.pulmonary_ventilation_l_per_min.to_bits()
+}
+
+fn paired(
+    reference: RespiratoryControlTrace,
+    alternate: RespiratoryControlTrace,
+    common: usize,
+) -> Result<RespiratoryComparisonTrace, SimulationError> {
+    if reference.native_revision != alternate.native_revision {
+        return Err(SimulationError::UnexpectedProvider);
+    }
+    if reference.baseline.clock_seconds.to_bits() != alternate.baseline.clock_seconds.to_bits()
+        || !same_signals(reference.baseline, alternate.baseline)
+    {
+        return Err(SimulationError::IncompatibleBaseline);
+    }
+    if reference.observations.len() != alternate.observations.len()
+        || common >= reference.observations.len()
+    {
+        return Err(SimulationError::InvalidProviderOutput);
+    }
+    let mut first_observed_difference_ms = None;
+    let mut rows = Vec::with_capacity(reference.observations.len());
+    for (index, ((r, reference), (a, alternate))) in reference
+        .observations
+        .into_iter()
+        .zip(alternate.observations)
+        .enumerate()
+    {
+        if r.end_ms != a.end_ms
+            || reference.clock_seconds.to_bits() != alternate.clock_seconds.to_bits()
+        {
+            return Err(SimulationError::InvalidProviderOutput);
+        }
+        if !same_signals(reference, alternate) {
+            if index < common {
+                return Err(SimulationError::IncompatibleBaseline);
+            }
+            first_observed_difference_ms.get_or_insert(r.end_ms);
+        }
+        rows.push(RespiratoryPairedRow {
+            end_ms: r.end_ms,
+            reference_control: r.normalized_exercise,
+            alternate_control: a.normalized_exercise,
+            reference,
+            alternate,
+        });
+    }
+    Ok(RespiratoryComparisonTrace {
+        native_revision: reference.native_revision,
+        common_baseline: reference.baseline,
+        common_control_steps: common,
+        first_observed_difference_ms,
+        rows,
+    })
+}
+
+impl Pulse440 {
+    /// Fresh independent processes; no copied native snapshot, fallback,
+    /// partial response or clinical interpretation of an observed difference.
+    pub fn compare_respiratory_controls(
+        &self,
+        request: &RespiratoryComparison,
+    ) -> Result<RespiratoryComparisonTrace, SimulationError> {
+        let [reference, alternate] = request.plans();
+        let a = self.run_respiratory_controls(reference)?;
+        let b = self.run_respiratory_controls(alternate)?;
+        paired(a, b, request.common_control_steps())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -76,6 +169,58 @@ mod tests {
             end_ms,
             normalized_exercise,
         }
+    }
+
+    fn sample(clock_seconds: f64, volume: f64) -> RespiratorySample {
+        RespiratorySample {
+            clock_seconds,
+            respiration_per_min: 15.0,
+            tidal_volume_ml: volume,
+            pulmonary_ventilation_l_per_min: 6.5,
+        }
+    }
+    fn trace(final_volume: f64) -> RespiratoryControlTrace {
+        RespiratoryControlTrace {
+            native_revision: "5e29e5b".into(),
+            baseline: sample(0.0, 420.0),
+            observations: vec![
+                (s(1000, 0.0), sample(1.0, 420.0)),
+                (s(2000, 0.2), sample(2.0, final_volume)),
+            ],
+        }
+    }
+    #[test]
+    fn distinguishes_no_observed_effect_from_measured_post_boundary_difference() {
+        assert_eq!(
+            paired(trace(421.0), trace(421.0), 1)
+                .unwrap()
+                .first_observed_difference_ms,
+            None
+        );
+        assert_eq!(
+            paired(trace(421.0), trace(423.0), 1)
+                .unwrap()
+                .first_observed_difference_ms,
+            Some(2000)
+        );
+        let mut bad = trace(421.0);
+        bad.baseline.tidal_volume_ml = 420_f64.next_up();
+        assert!(matches!(
+            paired(trace(421.0), bad, 1),
+            Err(SimulationError::IncompatibleBaseline)
+        ));
+        let mut bad = trace(421.0);
+        bad.observations[0].1.tidal_volume_ml = 421.0;
+        assert!(matches!(
+            paired(trace(421.0), bad, 1),
+            Err(SimulationError::IncompatibleBaseline)
+        ));
+        let mut bad = trace(421.0);
+        bad.observations[1].1.clock_seconds = 2.1;
+        assert!(matches!(
+            paired(trace(421.0), bad, 1),
+            Err(SimulationError::InvalidProviderOutput)
+        ));
     }
 
     #[test]

@@ -10,6 +10,7 @@ pub mod copd_support;
 pub mod exercise_course;
 pub mod experiment;
 pub mod fluid_course;
+pub mod inhaled_exposure;
 pub mod intake_course;
 pub mod phases;
 pub mod program;

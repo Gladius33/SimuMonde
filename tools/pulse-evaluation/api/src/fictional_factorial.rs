@@ -6,10 +6,58 @@ use crate::{
 };
 pub const SCHEMA: &str = "simumonde-fictional-native-factorial-v1";
 pub const ARMS: [&str; 4] = ["reference", "exercise-only", "virtual-support-only", "both"];
+pub const SHUNT_SCHEMA: &str = "simumonde-fictional-native-shunt-factorial-v1";
+pub const SHUNT_ARMS: [&str; 4] = ["reference", "shunt-only", "virtual-support-only", "both"];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum PrimaryFactor {
+    Exercise,
+    PulmonaryShunt,
+}
+
+impl PrimaryFactor {
+    fn control_value(self, input: Control) -> Option<f64> {
+        match (self, input) {
+            (Self::Exercise, Control::Exercise(v)) | (Self::PulmonaryShunt, Control::Shunt(v)) => {
+                Some(v)
+            }
+            _ => None,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Exercise => "exercise",
+            Self::PulmonaryShunt => "shunt",
+        }
+    }
+
+    pub fn arms(self) -> &'static [&'static str; 4] {
+        match self {
+            Self::Exercise => &ARMS,
+            Self::PulmonaryShunt => &SHUNT_ARMS,
+        }
+    }
+
+    pub fn result_schema(self) -> &'static str {
+        match self {
+            Self::Exercise => "simumonde-factorial-result-v1",
+            Self::PulmonaryShunt => "simumonde-shunt-factorial-result-v1",
+        }
+    }
+
+    pub fn preflight_schema(self) -> &'static str {
+        match self {
+            Self::Exercise => "simumonde-factorial-preflight-v1",
+            Self::PulmonaryShunt => "simumonde-shunt-factorial-preflight-v1",
+        }
+    }
+}
 
 pub struct Plan {
     inner: fictional_timeline::Plan,
-    exercise: (u32, f64),
+    primary: (u32, f64),
+    factor: PrimaryFactor,
     support_ms: u32,
     withdrawal_ms: Option<u32>,
 }
@@ -22,35 +70,40 @@ impl Plan {
         }
         let text = std::str::from_utf8(raw).map_err(|_| BadEncoding)?;
         let (header, rest) = text.split_once('\n').ok_or(BadSchema)?;
-        if header != SCHEMA {
-            return Err(BadSchema);
-        }
+        let factor = match header {
+            SCHEMA => PrimaryFactor::Exercise,
+            SHUNT_SCHEMA => PrimaryFactor::PulmonaryShunt,
+            _ => return Err(BadSchema),
+        };
         let inner = fictional_timeline::Plan::parse(
             format!("{}\n{rest}", fictional_timeline::SCHEMA).as_bytes(),
         )?;
-        let mut exercise = None;
+        let mut primary = None;
         let mut support_ms = None;
         let mut withdrawal_ms = None;
         for change in &inner.commands {
-            match change.control {
-                Control::Exercise(level) if level > 0.0 && exercise.is_none() => {
-                    exercise = Some((change.at_ms, level));
+            if change.control == Control::FixedVirtualSupport {
+                if support_ms.replace(change.at_ms).is_some() {
+                    return Err(BadValue);
                 }
-                Control::FixedVirtualSupport if support_ms.is_none() => {
-                    support_ms = Some(change.at_ms);
+            } else {
+                match factor.control_value(change.control) {
+                    Some(value) if value > 0.0 && primary.is_none() => {
+                        primary = Some((change.at_ms, value));
+                    }
+                    Some(0.0)
+                        if primary.is_some() && support_ms.is_some() && withdrawal_ms.is_none() =>
+                    {
+                        withdrawal_ms = Some(change.at_ms);
+                    }
+                    _ => return Err(BadValue),
                 }
-                Control::Exercise(0.0)
-                    if exercise.is_some() && support_ms.is_some() && withdrawal_ms.is_none() =>
-                {
-                    withdrawal_ms = Some(change.at_ms);
-                }
-                _ => return Err(BadValue),
             }
         }
-        let exercise = exercise.ok_or(BadValue)?;
+        let primary = primary.ok_or(BadValue)?;
         let support_ms = support_ms.ok_or(BadValue)?;
-        let early = exercise.0.min(support_ms);
-        let late = exercise.0.max(support_ms);
+        let early = primary.0.min(support_ms);
+        let late = primary.0.max(support_ms);
         let between = |start, end| inner.grid.iter().any(|t| start < *t && *t < end);
         let final_control = withdrawal_ms.unwrap_or(late);
         if !between(early, late)
@@ -61,7 +114,8 @@ impl Plan {
         }
         Ok(Self {
             inner,
-            exercise,
+            primary,
+            factor,
             support_ms,
             withdrawal_ms,
         })
@@ -71,8 +125,12 @@ impl Plan {
         self.inner.condition
     }
 
-    pub fn exercise(&self) -> (u32, f64) {
-        self.exercise
+    pub fn primary(&self) -> (u32, f64) {
+        self.primary
+    }
+
+    pub fn factor(&self) -> PrimaryFactor {
+        self.factor
     }
 
     pub fn support_ms(&self) -> u32 {
@@ -93,7 +151,7 @@ impl Plan {
             0 => 0,
             1 => {
                 plan.commands
-                    .retain(|c| matches!(c.control, Control::Exercise(_)));
+                    .retain(|c| self.factor.control_value(c.control).is_some());
                 1
             }
             2 => {
@@ -114,9 +172,53 @@ mod tests {
     pub(super) const DOC: &str = "simumonde-fictional-native-factorial-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-fibrosis\t0.3\ncommand\t1000\texercise-level\t0.23\ncommand\t4000\tfixed-virtual-support\t-\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\nsample-ms\t4000\nsample-ms\t5000\nsample-ms\t6000\n";
 
     #[test]
+    fn native_shunt_factorial_is_schema_separated_and_constructs_four_ordered_arms() {
+        let doc = DOC
+            .replace(SCHEMA, SHUNT_SCHEMA)
+            .replace("exercise-level", "shunt-model-coefficient");
+        let p = Plan::parse(doc.as_bytes()).unwrap();
+        assert!(p.factor() == PrimaryFactor::PulmonaryShunt);
+        assert_eq!(p.primary(), (1000, 0.23));
+        assert_eq!(*p.factor().arms(), SHUNT_ARMS);
+        let mut kinds = Vec::new();
+        for index in 0..4 {
+            let (kind, arm) = p.arm(index).unwrap();
+            kinds.push((
+                kind,
+                arm.commands()
+                    .iter()
+                    .map(|r| r.control.id())
+                    .collect::<Vec<_>>(),
+            ));
+        }
+        assert_eq!(
+            kinds[0],
+            (0, vec!["shunt-model-coefficient", "fixed-virtual-support"])
+        );
+        assert_eq!(kinds[1], (1, vec!["shunt-model-coefficient"]));
+        assert_eq!(kinds[2], (1, vec!["fixed-virtual-support"]));
+        assert_eq!(
+            kinds[3],
+            (1, vec!["shunt-model-coefficient", "fixed-virtual-support"])
+        );
+        for bad in [
+            doc.replace(SHUNT_SCHEMA, SCHEMA),
+            doc.replace("shunt-model-coefficient", "exercise-level"),
+            doc.replace(
+                "shunt-model-coefficient\t0.23",
+                "shunt-model-coefficient\t0.7",
+            ),
+            doc.replace("fixed-virtual-support\t-", "fixed-virtual-support\t2"),
+            doc.replace("sample-ms\t2000\n", ""),
+        ] {
+            assert!(Plan::parse(bad.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
     fn native_factorial_builds_four_distinct_arms_without_clinical_inputs() {
         let p = Plan::parse(DOC.as_bytes()).unwrap();
-        assert_eq!(p.exercise(), (1000, 0.23));
+        assert_eq!(p.primary(), (1000, 0.23));
         assert_eq!(p.support_ms(), 4000);
         let commands = |idx| {
             let (kind, arm) = p.arm(idx).unwrap();
@@ -158,7 +260,7 @@ mod tests {
             "command\t1000\tfixed-virtual-support\t-\ncommand\t4000\texercise-level\t0.23\ncommand\t6000\texercise-level\t0\n",
         ).replace("sample-ms\t6000\n", "sample-ms\t6000\nsample-ms\t7000\nsample-ms\t8000\n");
         let p = Plan::parse(doc.as_bytes()).unwrap();
-        assert_eq!(p.exercise(), (4000, 0.23));
+        assert_eq!(p.primary(), (4000, 0.23));
         assert_eq!(p.support_ms(), 1000);
         assert_eq!(p.withdrawal_ms(), Some(6000));
         assert_eq!(
@@ -218,7 +320,7 @@ pub struct Comparison {
 
 fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
-    let (exercise_at, _) = plan.exercise();
+    let (primary_at, _) = plan.primary();
     let support_at = plan.support_ms();
     if arms.iter().any(|arm| {
         arm.len() != plan.grid().len()
@@ -226,10 +328,10 @@ fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, Simul
                 .iter()
                 .zip(plan.grid())
                 .any(|(row, at)| row.native.at_ms != *at)
-    }) || !matched(&arms[0], &arms[1], exercise_at)
+    }) || !matched(&arms[0], &arms[1], primary_at)
         || !matched(&arms[0], &arms[2], support_at)
         || !matched(&arms[1], &arms[3], support_at)
-        || !matched(&arms[2], &arms[3], exercise_at)
+        || !matched(&arms[2], &arms[3], primary_at)
     {
         return Err(Invalid);
     }

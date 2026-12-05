@@ -102,4 +102,21 @@ def shunt(lines, request):
             "gas-exchange result does not match the requested model window")
 
 
-VALIDATORS = {AMBIENT: ambient, SHUNT: shunt}
+EXPOSURE = b"simumonde-api-inhaled-exposure-v1"
+EXPOSURE_UNITS = (b"plasma-concentration:ug/L", b"mass-in-blood:ug", b"mass-in-tissue:ug")
+
+
+def exposure(lines, request):
+    p, grid, values = paired_trace(lines, request, b"fixture", EXPOSURE_UNITS,
+                                    b"fixture-ms", (), missing=True)
+    h = lines[0].split(b"\t")
+    require(len(h) == 9 and h[3] == b"Albuterol" and time_value(h[4]) == time_value(p[b"fixture-ms"])
+            and h[5:] == [b"20", b"sample-before-fixture", b"no-dosing-input", b"clinical-use-unsupported"]
+            and len(grid) <= 16,
+            "exposure result does not match the pinned teaching fixture")
+    require(all(v is None or struct.unpack(">d", v)[0] >= 0
+                for arm in values for _, signals in arm for v in signals),
+            "negative fictional exposure reading")
+
+
+VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure}

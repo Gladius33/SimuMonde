@@ -1408,3 +1408,14 @@ and the rhythm category read from the engine at each sample. Commands follow
 boundary samples and do not determine the observed category; a normal-sinus
 command is neither a therapy nor a promise of immediate normal rhythm. No
 ECG, patient diagnosis, or treatment input is supported.
+
+The private offline kit supports receipts for `fibrosis-process-restore-audit-v1`
+and `sinus-rhythm-transition-v1`. Receipt verification checks the timeline,
+signals and stated limitations without running the native provider.
+`study-recompute` then runs the exact fictional request again with the trusted
+local provider and technical manifest. Byte equality here means freshly
+recomputed observations, not equality of continuous and resumed native
+states. To exercise both from a clean extracted kit, use
+`verify-offline-native-studies.py` with the trusted kit, installed-runtime
+archive, probe and technical-manifest digests and the exact source revision.
+No vendor data or native state is bundled or distributed.

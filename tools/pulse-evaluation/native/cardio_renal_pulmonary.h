@@ -7,7 +7,10 @@ namespace simumonde_cardio_renal_pulmonary {
 constexpr std::string_view Boundary="sample-before-exercise-command";
 constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
 
-int run(int argc,char** argv,bool dense=false) {
+enum class Audit { Sparse, Cycle, PathDecomposition };
+
+int run(int argc,char** argv,Audit mode=Audit::Sparse) {
+  const bool dense=mode!=Audit::Sparse;
   constexpr int First=13;
   if(argc<First+5 || argc>First+16) return 2;
   const std::string_view sex(argv[3]);
@@ -59,7 +62,8 @@ int run(int argc,char** argv,bool dense=false) {
   if(!std::isfinite(dt) || std::abs(dt-step/1000.0)>1e-12 || !std::isfinite(epoch) || epoch<0) return 5;
   std::ostringstream out;
   out << std::setprecision(17)
-      << (dense ? "simumonde-native-cardio-renal-cycle-audit-v1" : Provider) << "\tpulse-4.4.0\t"
+      << (mode==Audit::PathDecomposition ? "simumonde-native-renal-path-decomposition-v1"
+           : dense ? "simumonde-native-cardio-renal-cycle-audit-v1" : Provider) << "\tpulse-4.4.0\t"
       << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << pulmonary << '\t' << left << '\t' << right << '\t' << onset
       << '\t' << stop << '\t' << effort << '\t' << step << '\t' << grid.size()
@@ -89,8 +93,22 @@ int run(int argc,char** argv,bool dense=false) {
       const bool active=engine->GetEventManager().IsEventActive(eEvent::StartOfCardiacCycle);
       const bool edge=t!=0 && active && !prior_event;
       prior_event=active;
-      out << "tick\t" << t << '\t' << wet[0] << '\t' << (edge ? "1" : "0")
-          << '\t' << v[7] << '\t' << v[8] << '\n';
+      if(mode==Audit::PathDecomposition) {
+        if(!kidney->HasLeftGlomerularFiltrationRate() || !kidney->HasRightGlomerularFiltrationRate()) return 7;
+        // The vendor forms the total from path getters in mL/s, before unit conversion.
+        const std::array<double,3> paths{
+          kidney->GetLeftGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_s),
+          kidney->GetRightGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_s),
+          kidney->GetGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_s)
+        };
+        if(!std::all_of(paths.begin(),paths.end(),[](double x){return std::isfinite(x);})) return 7;
+        out << "path-tick\t" << t << '\t' << wet[0] << '\t' << (edge ? "1" : "0");
+        for(double x:paths) out << '\t' << x;
+        out << '\n';
+      } else {
+        out << "tick\t" << t << '\t' << wet[0] << '\t' << (edge ? "1" : "0")
+            << '\t' << v[7] << '\t' << v[8] << '\n';
+      }
     } else {
       out << "observation\t" << t << '\t' << wet[0];
       for(double value:v) out << '\t' << value;

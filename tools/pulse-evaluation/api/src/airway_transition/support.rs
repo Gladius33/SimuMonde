@@ -1,0 +1,275 @@
+//! Two isolated runs of one declared fictional model. The adapter exposes no
+//! care settings, dosing, recommendations, or clinical interpretation.
+use super::{AirwayEvent, AirwayObservation, AirwayPlan, AirwayTrace, SCHEMA, decode, offset};
+use crate::{
+    Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SimulationProvider, run_bounded_with_cap,
+    scenario::{MAX_SCENARIO_BYTES, ScenarioError},
+};
+use std::process::{Command, Stdio};
+
+pub const SUPPORT_SCHEMA: &str = "simumonde-synthetic-airway-support-comparison-v1";
+pub const VIRTUAL_SUPPORT: &str = "pulse-default-virtual-support-v1";
+
+pub struct AirwaySupportComparison {
+    plan: AirwayPlan,
+    support_ms: u32,
+}
+
+impl AirwaySupportComparison {
+    pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
+        if bytes.len() > MAX_SCENARIO_BYTES {
+            return Err(TooLarge);
+        }
+        let text = std::str::from_utf8(bytes)
+            .ok()
+            .filter(|text| text.is_ascii())
+            .ok_or(BadEncoding)?
+            .strip_suffix('\n')
+            .ok_or(BadSchema)?;
+        let mut lines = text.split('\n');
+        if lines.next() != Some(SUPPORT_SCHEMA) {
+            return Err(BadSchema);
+        }
+        let profile = lines.next().ok_or(BadSchema)?;
+        let event = lines.next().ok_or(BadSchema)?;
+        let support: Vec<_> = lines.next().ok_or(BadSchema)?.split('\t').collect();
+        let ["support", VIRTUAL_SUPPORT, start] = support.as_slice() else {
+            return Err(BadSchema);
+        };
+        let support_ms = offset(start)?;
+        let mut base = format!("{SCHEMA}\n{profile}\n{event}\n");
+        for row in lines {
+            base.push_str(row);
+            base.push('\n');
+        }
+        let plan = AirwayPlan::parse(base.as_bytes())?;
+        if plan.event != AirwayEvent::Obstruction
+            || support_ms <= plan.onset_ms
+            || plan.grid.last().is_none_or(|last| support_ms >= *last)
+            || plan.grid.binary_search(&support_ms).is_err()
+        {
+            return Err(BadValue);
+        }
+        Ok(Self { plan, support_ms })
+    }
+
+    pub fn onset_ms(&self) -> u32 {
+        self.plan.onset_ms
+    }
+
+    pub fn support_ms(&self) -> u32 {
+        self.support_ms
+    }
+}
+
+#[derive(Debug)]
+pub struct AirwaySupportTrace {
+    pub revision: String,
+    pub shared_through_support_boundary: usize,
+    pub first_modeled_difference_ms: Option<u32>,
+    pub pairs: Vec<[AirwayObservation; 2]>,
+}
+
+fn signature(row: &AirwayObservation) -> [u64; 4] {
+    [
+        row.modeled_blood_oxygen_saturation.to_bits(),
+        row.heart_rate_per_min.to_bits(),
+        row.respiration_per_min.to_bits(),
+        row.tidal_volume_ml.to_bits(),
+    ]
+}
+
+fn compare(
+    request: &AirwaySupportComparison,
+    reference: AirwayTrace,
+    alternate: AirwayTrace,
+) -> Result<AirwaySupportTrace, SimulationError> {
+    use SimulationError::{IncompatibleBaseline, InvalidProviderOutput as Invalid};
+    if reference.revision != alternate.revision
+        || !reference.event_accepted
+        || !alternate.event_accepted
+        || reference.observations.len() != request.plan.grid.len()
+        || alternate.observations.len() != request.plan.grid.len()
+    {
+        return Err(Invalid);
+    }
+    let mut shared_through_support_boundary = 0;
+    let mut first_modeled_difference_ms = None;
+    let mut pairs = Vec::with_capacity(request.plan.grid.len());
+    for (a, b) in reference
+        .observations
+        .into_iter()
+        .zip(alternate.observations)
+    {
+        if a.offset_ms != b.offset_ms || a.native_clock_s.to_bits() != b.native_clock_s.to_bits() {
+            return Err(Invalid);
+        }
+        let different = signature(&a) != signature(&b);
+        if a.offset_ms <= request.support_ms {
+            if different {
+                return Err(IncompatibleBaseline);
+            }
+            shared_through_support_boundary += 1;
+        } else if different && first_modeled_difference_ms.is_none() {
+            first_modeled_difference_ms = Some(a.offset_ms);
+        }
+        pairs.push([a, b]);
+    }
+    Ok(AirwaySupportTrace {
+        revision: reference.revision,
+        shared_through_support_boundary,
+        first_modeled_difference_ms,
+        pairs,
+    })
+}
+
+fn decode_arm(
+    bytes: &[u8],
+    request: &AirwaySupportComparison,
+    revision: &str,
+    support: &str,
+) -> Result<AirwayTrace, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let (header, body) = std::str::from_utf8(bytes)
+        .ok()
+        .and_then(|text| text.strip_suffix('\n'))
+        .and_then(|text| text.split_once('\n'))
+        .ok_or(Invalid)?;
+    let fields: Vec<_> = header.split('\t').collect();
+    let [
+        "simumonde-native-airway-support-arm-v1",
+        "pulse-4.4.0",
+        "4.4.0",
+        got,
+        event,
+        onset,
+        magnitude,
+        count,
+        got_support,
+        got_start,
+        "boundary-observed-before-event",
+    ] = fields.as_slice()
+    else {
+        return Err(Invalid);
+    };
+    if *got_support != support || got_start.parse::<u32>() != Ok(request.support_ms) {
+        return Err(Invalid);
+    }
+    let (rows, footer) = body.rsplit_once('\n').ok_or(Invalid)?;
+    let footer: Vec<_> = footer.split('\t').collect();
+    let ["complete", end, "event-accepted", ack] = footer.as_slice() else {
+        return Err(Invalid);
+    };
+    if *ack
+        != if support == VIRTUAL_SUPPORT {
+            "support-accepted"
+        } else {
+            "no-support"
+        }
+    {
+        return Err(Invalid);
+    }
+    let wire = format!(
+        "simumonde-native-airway-transition-v1\tpulse-4.4.0\t4.4.0\t{got}\t{event}\t{onset}\t{magnitude}\t{count}\tboundary-observed-before-event\n{rows}\ncomplete\t{end}\tevent-accepted\n",
+    );
+    decode(wire.as_bytes(), &request.plan, revision)
+}
+
+impl Pulse440 {
+    /// Compare separate pinned native instances. A response never describes
+    /// direction, efficacy, or a recommendation about an actual patient.
+    pub fn run_airway_support_comparison(
+        &self,
+        request: &AirwaySupportComparison,
+    ) -> Result<AirwaySupportTrace, SimulationError> {
+        let info = self.inspect_native()?;
+        let p = request.plan.profile;
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let arm = |support: &str| {
+            let mut command = Command::new(&self.executable);
+            command
+                .current_dir(&self.data_root)
+                .arg("--airway-support-comparison-arm")
+                .arg(&self.data_root)
+                .arg(sex)
+                .arg(p.age_years.to_string())
+                .arg(p.height_m.to_string())
+                .arg(p.weight_kg.to_string())
+                .arg(request.plan.event.id())
+                .arg(request.plan.onset_ms.to_string())
+                .arg(request.plan.level.to_string())
+                .arg(support)
+                .arg(request.support_ms.to_string())
+                .args(request.plan.grid.iter().map(u32::to_string))
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null())
+                .env("LC_ALL", "C");
+            let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 4096)?;
+            decode_arm(&raw, request, &info.revision, support)
+        };
+        compare(request, arm("none")?, arm(VIRTUAL_SUPPORT)?)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const DOC: &str = "simumonde-synthetic-airway-support-comparison-v1\nprofile\tmale\t39\t1.76\t72\nevent\tpulse-airway-obstruction-v1\t1000\t0.35\nsupport\tpulse-default-virtual-support-v1\t2000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t4000\n";
+    fn raw(kind: &str, ack: &str, value: &str) -> String {
+        format!(
+            "simumonde-native-airway-support-arm-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tpulse-airway-obstruction-v1\t1000\t0.35\t4\t{kind}\t2000\tboundary-observed-before-event\nobservation\t0\t5\t0.97\t70\t12\t493\nobservation\t1000\t6\t0.97\t70\t12\t493\nobservation\t2000\t7\t0.96\t70\t12\t492\nobservation\t4000\t9\t{value}\t70\t12\t492\ncomplete\t4000\tevent-accepted\t{ack}\n",
+        )
+    }
+
+    #[test]
+    fn one_declared_model_action_occurs_after_onset_and_has_no_care_setting() {
+        let test = AirwaySupportComparison::parse(DOC.as_bytes()).unwrap();
+        assert_eq!(test.support_ms(), 2000);
+        for bad in [
+            DOC.replace("\t2000\nsample\t0", "\t1000\nsample\t0"),
+            DOC.replace("\t2000\nsample\t0", "\t4000\nsample\t0"),
+            DOC.replace("sample\t2000\n", ""),
+            DOC.replace(VIRTUAL_SUPPORT, "other"),
+            DOC.replace("support\t", "device-setting\t"),
+            DOC.replace("sample\t4000", "sample\t4000\tsetting"),
+        ] {
+            assert!(AirwaySupportComparison::parse(bad.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
+    fn acknowledgments_and_common_prefix_precede_any_reported_difference() {
+        let test = AirwaySupportComparison::parse(DOC.as_bytes()).unwrap();
+        let plain = raw("none", "no-support", "0.95");
+        let applied = raw(VIRTUAL_SUPPORT, "support-accepted", "0.94");
+        let evaluate = |other: &str| {
+            compare(
+                &test,
+                decode_arm(plain.as_bytes(), &test, "5e29e5b", "none")?,
+                decode_arm(other.as_bytes(), &test, "5e29e5b", VIRTUAL_SUPPORT)?,
+            )
+        };
+        let result = evaluate(&applied).unwrap();
+        assert_eq!(result.shared_through_support_boundary, 3);
+        assert_eq!(result.first_modeled_difference_ms, Some(4000));
+        assert_eq!(
+            evaluate(&applied.replace("0.94", "0.95"))
+                .unwrap()
+                .first_modeled_difference_ms,
+            None
+        );
+        for bad in [
+            applied.replace("support-accepted", "no-support"),
+            applied.replace("\t2000\tboundary", "\t1000\tboundary"),
+            applied.replace("\t6\t0.97", "\t6\t0.96"),
+            applied.replace("5e29e5b", "0000000"),
+        ] {
+            assert!(evaluate(&bad).is_err());
+        }
+    }
+}

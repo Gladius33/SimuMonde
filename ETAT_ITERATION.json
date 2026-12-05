@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 928,
+  "iteration": 931,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47461863474,
-  "rust_validated_head": "59d14c0b9d3c6955a2cda6c150c96c2b6f9267c0",
-  "rust_merge_commit": "e43c64b9adee74f15ab852dd504d3ae1c3e416e5",
+  "rust_ci_run": 47463298468,
+  "rust_validated_head": "3f963beefcff8f9db1b5afe2360b74736fb45fe5",
+  "rust_merge_commit": "e9570dbb526425e51387778c5cbfba1a52921eb6",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47461863474; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47463298468; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -921,6 +921,28 @@
       "BioGears": "4195c28b"
     },
     "simulation_executed": false,
+    "clinical_validated": false
+  },
+  "p01_external_airway_transition": {
+    "scope": "Explicit externally triggered fictional airway model event, no endogenous disease progression or treatment.",
+    "last_merged_iteration": 931,
+    "pull_request": 390,
+    "api_ci_run": 47463298468,
+    "api_tested_checkout": "3f963beefcff8f9db1b5afe2360b74736fb45fe5",
+    "merge_commit": "e9570dbb526425e51387778c5cbfba1a52921eb6",
+    "rust_adapter_ci": {
+      "Linux": 70,
+      "Windows": 69,
+      "macOS": 70
+    },
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "native_comparison_rows": 22,
+    "trace_sha256": [
+      "e0268639dcaf72395a5558708f79c41ff4f310360fcf18c498a80a634b88ef2d",
+      "e6e747cdc97aaa3e36d9d4d15d5c19c9e0588d8945ccffbeeedef4dbe12833e9"
+    ],
     "clinical_validated": false
   }
 }

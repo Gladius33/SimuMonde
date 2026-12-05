@@ -3,11 +3,13 @@
 // Optional Pulse-native proof only: one externally triggered, fictional airway
 // event. No therapy driver, clinical interpretation, or endogenous prognosis.
 #include "cdm/patient/actions/SEAsthmaAttack.h"
+#include "cdm/patient/actions/SESupplementalOxygen.h"
 #include <sstream>
 
 namespace simumonde_airway {
 constexpr std::string_view Event = "pulse-airway-obstruction-v1";
 constexpr std::string_view Null = "none";
+constexpr std::string_view VirtualSupport = "pulse-default-virtual-support-v1";
 constexpr unsigned TickMs = 20;
 constexpr unsigned LimitMs = 60000;
 
@@ -21,8 +23,9 @@ inline unsigned offset(const char* raw) {
   return value;
 }
 
-inline int run(int argc, char** argv) {
-  if (argc < 13 || argc > 26) return 2;
+inline int run(int argc, char** argv, bool with_support_comparison = false) {
+  const int first_sample = with_support_comparison ? 12 : 10;
+  if (argc < first_sample + 3 || argc > first_sample + 16) return 2;
   const std::string_view sex(argv[3]), model(argv[7]);
   if ((sex != "male" && sex != "female") || (model != Event && model != Null)) return 2;
   const auto age = number(argv[4], 18, 65);
@@ -31,13 +34,19 @@ inline int run(int argc, char** argv) {
   const auto event_time = offset(argv[8]);
   const auto magnitude = number(argv[9], 0, 0.5);
   if (event_time == 0 || std::signbit(magnitude) || (model == Null) != (magnitude == 0)) return 2;
+  const std::string_view support = with_support_comparison ? argv[10] : Null;
+  const auto support_time = with_support_comparison ? offset(argv[11]) : 0U;
+  if (with_support_comparison &&
+      (model != Event || (support != Null && support != VirtualSupport) || support_time <= event_time)) return 2;
   std::vector<unsigned> grid;
-  for (int i = 10; i < argc; ++i) {
+  for (int i = first_sample; i < argc; ++i) {
     auto t = offset(argv[i]);
     if (grid.empty() ? t != 0 : t <= grid.back()) return 2;
     grid.push_back(t);
   }
   if (grid.back() <= event_time || !std::binary_search(grid.begin(), grid.end(), event_time)) return 2;
+  if (with_support_comparison &&
+      (grid.back() <= support_time || !std::binary_search(grid.begin(), grid.end(), support_time))) return 2;
 
   const auto root = std::filesystem::canonical(argv[2]);
   if (!std::filesystem::is_directory(root)) return 2;
@@ -66,10 +75,13 @@ inline int run(int argc, char** argv) {
       !std::isfinite(origin) || origin < 0) return 5;
 
   std::ostringstream result;
-  result << std::setprecision(17) << "simumonde-native-airway-transition-v1\tpulse-4.4.0\t"
+  result << std::setprecision(17)
+         << (with_support_comparison ? "simumonde-native-airway-support-arm-v1\tpulse-4.4.0\t" :
+                                       "simumonde-native-airway-transition-v1\tpulse-4.4.0\t")
          << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
-         << '\t' << model << '\t' << event_time << '\t' << magnitude << '\t' << grid.size()
-         << "\tboundary-observed-before-event\n";
+         << '\t' << model << '\t' << event_time << '\t' << magnitude << '\t' << grid.size();
+  if (with_support_comparison) result << '\t' << support << '\t' << support_time;
+  result << "\tboundary-observed-before-event\n";
   auto observe_at = [&](unsigned elapsed) {
     const auto* cv = engine->GetCardiovascularSystem();
     const auto* respiration = engine->GetRespiratorySystem();
@@ -91,6 +103,7 @@ inline int run(int argc, char** argv) {
 
   unsigned current = 0;
   bool event_acknowledged = false;
+  bool support_acknowledged = false;
   for (auto wanted : grid) {
     while (current < wanted) {
       if (!engine->AdvanceModelTime()) return 6;
@@ -104,9 +117,21 @@ inline int run(int argc, char** argv) {
       if (!engine->ProcessAction(event)) return 8;
       event_acknowledged = true;
     }
+    if (with_support_comparison && current == support_time && support == VirtualSupport) {
+      // Only a named fictional action with pinned provider defaults is
+      // supported. This wire contract accepts no device or care settings.
+      SESupplementalOxygen device;
+      device.SetDevice(eSupplementalOxygen_Device::NasalCannula);
+      if (!engine->ProcessAction(device)) return 10;
+      support_acknowledged = true;
+    }
   }
-  if (event_acknowledged != (model == Event)) return 8;
-  result << "complete\t" << current << '\t' << (event_acknowledged ? "event-accepted" : "no-event") << '\n';
+  if (event_acknowledged != (model == Event) ||
+      support_acknowledged != (with_support_comparison && support == VirtualSupport)) return 8;
+  result << "complete\t" << current << '\t' << (event_acknowledged ? "event-accepted" : "no-event");
+  if (with_support_comparison)
+    result << '\t' << (support_acknowledged ? "support-accepted" : "no-support");
+  result << '\n';
   std::cout << result.str();
   return std::cout ? 0 : 9;
 }

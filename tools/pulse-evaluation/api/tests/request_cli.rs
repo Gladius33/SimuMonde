@@ -202,3 +202,30 @@ fn airway_transition_preflight_declares_event_order_and_real_provider_scope() {
         "invalid-document",
     );
 }
+
+#[test]
+fn airway_support_preflight_names_a_model_action_but_refuses_care_settings() {
+    let doc = b"simumonde-synthetic-airway-support-comparison-v1\nprofile\tfemale\t41\t1.66\t62\nevent\tpulse-airway-obstruction-v1\t1020\t0.2\nsupport\tpulse-default-virtual-support-v1\t2200\nsample\t0\nsample\t1020\nsample\t2200\nsample\t4000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(
+        ok.stdout,
+        b"simumonde-request-check-v1\tpulse-4.4.0\tairway-support-comparison\tcontract-only\tnot-executed\nsupport-model\tpulse-default-virtual-support-v1\t1020\t2200\tno-care-settings\tboundary-observed-before-event\nselected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n"
+    );
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+    error(
+        request(&["run", "pulse-4.4.0", "not-a-probe", "."], doc),
+        "native-failure",
+    );
+    let extra = String::from_utf8_lossy(doc).replace("2200\nsample\t0", "2200\tsetting\nsample\t0");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "not-a-probe", "."],
+            extra.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

@@ -8,6 +8,9 @@ use crate::{
     scenario::{MAX_SCENARIO_BYTES, ScenarioError, profile},
 };
 
+mod support;
+pub use support::{AirwaySupportComparison, AirwaySupportTrace, SUPPORT_SCHEMA, VIRTUAL_SUPPORT};
+
 pub const SCHEMA: &str = "simumonde-synthetic-airway-transition-v1";
 pub const EVENT: &str = "pulse-airway-obstruction-v1";
 const TICK_MS: u32 = 20;

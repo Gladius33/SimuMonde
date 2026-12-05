@@ -9,10 +9,12 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 
 from receipt_traces import VALIDATORS
 from study_inputs import (
-    CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
+    BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT,
+    RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, compose_batch, digest, native_identity, read_regular, request_body,
     require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
 
@@ -21,6 +23,8 @@ INTENT = "fictional-training-only"
 RESULT_HEADER = b"simumonde-api-airway-support-set-v1\tpulse-4.4.0\t5e29e5b\t"
 MAX_RESULT = 16384
 RESULT_TIMEOUT = 500
+BATCH_TIMEOUT = 700
+BATCH_RECEIPT = "simumonde-p01-local-study-batch-receipt-v1"
 IDENTITIES = {"rust_api_sha256", "pulse_probe_sha256", "technical_manifest_sha256"}
 
 
@@ -57,8 +61,8 @@ def receipt(request, result, identity):
     }
 
 
-def read_receipt(path):
-    raw = read_regular(path, RECEIPT_LIMIT)
+def decode_receipt(raw):
+    require(0 < len(raw) <= RECEIPT_LIMIT, "invalid individual receipt size")
     result = json.loads(raw, object_pairs_hook=unique_object)
     fields = {"schema", "scope", "identity", "request_base64", "request_sha256",
               "result_base64", "result_sha256"}
@@ -80,6 +84,48 @@ def read_receipt(path):
     return result, *blobs
 
 
+def read_receipt(path):
+    return decode_receipt(read_regular(path, RECEIPT_LIMIT))
+
+
+def batch_receipt(spec, results, identity):
+    cases = batch_request(spec)
+    require(len(cases) == len(results), "incomplete batch result")
+    return {"schema": BATCH_RECEIPT, "scope": INTENT,
+            "batch_base64": b64(spec), "batch_sha256": digest(spec),
+            "cases": [{"id": name, "study": receipt(req, result_body(res, req), identity)}
+                      for (name, req), res in zip(cases, results, strict=True)]}
+
+
+def read_batch_receipt(path):
+    raw = read_regular(path, BATCH_RECEIPT_LIMIT)
+    try:
+        bundle = json.loads(raw, object_pairs_hook=unique_object)
+        require(isinstance(bundle,dict) and set(bundle) ==
+                {"schema","scope","batch_base64","batch_sha256","cases"}
+                and bundle["schema"] == BATCH_RECEIPT and bundle["scope"] == INTENT
+                and canonical(bundle) == raw, "invalid receipt bundle")
+    except RecursionError as error:
+        raise ValueError("receipt bundle is too deeply nested") from error
+    require(isinstance(bundle["batch_base64"], str), "invalid batch encoding")
+    spec = base64.b64decode(bundle["batch_base64"], validate=True)
+    require(b64(spec) == bundle["batch_base64"] and digest(spec) == bundle["batch_sha256"],
+            "batch input digest mismatch")
+    cases = batch_request(spec)
+    objects = bundle["cases"]
+    require(isinstance(objects,list) and len(objects) == len(cases), "batch cases differ")
+    identity, checked = None, []
+    for (name, raw_req), obj in zip(cases,objects,strict=True):
+        require(isinstance(obj,dict) and set(obj) == {"id","study"} and obj["id"] == name,
+                "case identity/order mismatch")
+        rec, request, result = decode_receipt(canonical(obj["study"]))
+        if identity is None:
+            identity = rec["identity"]
+        require(rec["identity"] == identity and request == raw_req, "case request or provider identity differs")
+        checked.append((name, request, result))
+    return spec, identity, checked
+
+
 def capture_file(dest, body):
     # Publish only a complete file and never replace an existing path.
     tmp = None
@@ -95,33 +141,45 @@ def capture_file(dest, body):
             tmp.unlink(missing_ok=True)
 
 
-def run_study(rust, pulse, data, expected, request):
-    schema=study_result_schema(request)
+def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEOUT):
+    require(1 <= len(requests) <= 4, "invalid number of local studies")
+    schemas = [study_result_schema(request) for request in requests]
     rust, pulse, data = (Path(os.path.abspath(p)) for p in (rust, pulse, data))
     native = {k: v for k, v in expected.items() if k != "technical_manifest_sha256"}
+    deadline = time.monotonic() + deadline_sec
     with tempfile.TemporaryDirectory(prefix="simumonde-study-") as directory:
         work = Path(directory)
         copied_api, copied_pulse = snapshot_native(rust, pulse, work / "runtime", native)
         snapshot = work / "data"
         manifest, _ = snapshot_data(data, snapshot)
         require(manifest == expected["technical_manifest_sha256"], "data snapshot does not match trusted identity")
-        mode=(["fictional-factorial-run-stdin"] if schema==FACTORIAL_RESULT
-              else ["request-stdin","run","pulse-4.4.0"])
-        info = subprocess.run(
-            [str(copied_api), *mode, str(copied_pulse), str(snapshot)],
-            cwd=work, input=request, capture_output=True, timeout=RESULT_TIMEOUT,
-            env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
-        )
-        require(info.returncode == 0 and not info.stderr, "native study did not complete")
-        require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")
-        return result_body(info.stdout, request)
+        results = []
+        for schema, request in zip(schemas,requests,strict=True):
+            remaining = deadline - time.monotonic()
+            require(remaining > 0, "native study deadline expired")
+            mode=(["fictional-factorial-run-stdin"] if schema==FACTORIAL_RESULT
+                  else ["request-stdin","run","pulse-4.4.0"])
+            info = subprocess.run(
+                [str(copied_api), *mode, str(copied_pulse), str(snapshot)],
+                cwd=work, input=request, capture_output=True, timeout=min(RESULT_TIMEOUT, remaining),
+                env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
+            )
+            require(info.returncode == 0 and not info.stderr, "native study did not complete")
+            require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")
+            results.append(result_body(info.stdout, request))
+        return results
+
+
+def run_study(rust, pulse, data, expected, request):
+    return run_studies(rust, pulse, data, expected, [request])[0]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "replay", "verify"))
+    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify"))
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--request", type=Path)
+    parser.add_argument("--case", action="append", nargs=2, metavar=("ID","REQUEST"))
     parser.add_argument("--rust", type=Path)
     parser.add_argument("--pulse", type=Path)
     parser.add_argument("--data", type=Path)
@@ -130,10 +188,27 @@ def main():
     parser.add_argument("--manifest-sha")
     args = parser.parse_args()
     try:
-        if args.action == "verify":
+        if args.action == "batch-plan":
+            require(args.case is not None and 2 <= len(args.case) <= 4, "two to four --case ID REQUEST entries are required")
+            require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,
+                                                    args.rust_sha, args.pulse_sha, args.manifest_sha)),
+                    "planning does not accept or run configured executables")
+            spec = compose_batch([(name,read_regular(Path(source),REQUEST_LIMIT)) for name,source in args.case])
+            capture_file(args.receipt,spec)
+            print(canonical({"status":"authored-batch-planned","batch_sha256":digest(spec),
+                             "case_count":len(args.case),"scope":INTENT}).decode().strip())
+            return 0
+        require(args.case is None,"case paths are accepted only in batch-plan")
+        if args.action in ("verify", "batch-verify"):
             require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,
                                                     args.rust_sha, args.pulse_sha, args.manifest_sha)),
                     "verify does not run configured executables")
+            if args.action == "batch-verify":
+                spec, _, items = read_batch_receipt(args.receipt)
+                print(canonical({"status":"batch-receipt-integrity-only","batch_sha256":digest(spec),
+                                 "cases":{name:digest(result) for name,_,result in items},
+                                 "scope":INTENT}).decode().strip())
+                return 0
             meta, _, _ = read_receipt(args.receipt)
             print(canonical({"status": "receipt-integrity-only", "result_sha256": meta["result_sha256"],
                              "scope": INTENT}).decode().strip())

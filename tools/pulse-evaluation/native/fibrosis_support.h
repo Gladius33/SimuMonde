@@ -15,7 +15,19 @@ constexpr auto CheckpointMax = 8U*1024U*1024U;
 
 // Both pipe ends are private children of the local Rust audit. The public
 // transports accept a scenario, never native state bytes or a file path.
-enum class Mode { Continuous, SameProcess, Capture, Resume };
+// Diagnose model arithmetic, not clinical physiology: this scope is only
+// the two already modeled factors returned by the existing Pulse backend.
+bool emit_cardiac_factors(std::ostream& out,const PhysiologyEngine& e) {
+  const auto* cv=e.GetCardiovascularSystem();
+  if(!cv || !cv->HasHeartRate() || !cv->HasHeartStrokeVolume()) return false;
+  const auto rate=cv->GetHeartRate(FrequencyUnit::Per_min);
+  const auto stroke=cv->GetHeartStrokeVolume(VolumeUnit::mL);
+  if(!std::isfinite(rate) || rate<=0 || !std::isfinite(stroke) || stroke<0) return false;
+  out << '\t' << rate << '\t' << stroke;
+  return static_cast<bool>(out);
+}
+
+enum class Mode { Continuous, SameProcess, Capture, Resume, FactorAudit };
 
 int run(int argc,char** argv,Mode mode=Mode::Continuous) {
   const bool roundtrip = mode!=Mode::Continuous;
@@ -90,8 +102,10 @@ int run(int argc,char** argv,Mode mode=Mode::Continuous) {
   std::ostringstream out;
   simumonde_copd::RestartBranch copy;
   std::string checkpoint;
-  const bool same_process=mode==Mode::SameProcess;
-  out << std::setprecision(17) << (same_process ? "simumonde-native-fibrosis-support-restore-v1" : "simumonde-native-fibrosis-support-v1")
+  const bool factor_audit=mode==Mode::FactorAudit;
+  const bool same_process=mode==Mode::SameProcess || factor_audit;
+  out << std::setprecision(17) << (factor_audit ? "simumonde-native-fibrosis-factor-audit-v1"
+       : same_process ? "simumonde-native-fibrosis-support-restore-v1" : "simumonde-native-fibrosis-support-v1")
        << "\tpulse-4.4.0\t"
        << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
        << '\t' << severity << '\t' << arm << '\t' << start << '\t' << step << '\t'
@@ -108,6 +122,7 @@ int run(int argc,char** argv,Mode mode=Mode::Continuous) {
     if(std::abs((row[0]-origin)-target/1000.0)>1e-8 || row[1]>1 || row[2]<=0) return 5;
     out << "observation\t" << target;
     for(auto v:row) out << '\t' << v;
+    if(factor_audit && !emit_cardiac_factors(out,*engine)) return 5;
     out << '\n';
     if(target==start) {
       if(oxygen) {
@@ -131,6 +146,7 @@ int run(int argc,char** argv,Mode mode=Mode::Continuous) {
         return 5;
       out << "restored\t" << target;
       for(auto value:restored) out << '\t' << value;
+      if(factor_audit && !emit_cardiac_factors(out,*copy.engine)) return 5;
       out << '\n';
     }
   }

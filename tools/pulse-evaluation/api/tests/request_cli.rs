@@ -632,3 +632,24 @@ fn ambient_course_neutral_input_preflights_only_the_matching_thermal_provider() 
         "unsupported-request",
     );
 }
+
+#[test]
+fn study_readiness_does_not_promote_a_declared_driver_to_installed() {
+    let input=b"simumonde-synthetic-asthma-grid-v1\nprofile\tfemale\t43\t1.68\t65\nasthma-window\t1000\t20000\t0.3\nsample\t0\nsample\t1000\nsample\t20000\nsample\t60000\n";
+    for id in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let out = invoke("study-check-stdin", &[id], input);
+        assert!(out.status.success());
+        assert_eq!(out.stdout,format!("simumonde-native-study-readiness-v1\t{id}\tasthma-grid\tasthma-grid\tnative-disabled\tno-model-executed\n").as_bytes());
+        let missing = invoke(
+            "study-check-stdin",
+            &[id, "never-an-executable", "."],
+            input,
+        );
+        assert!(missing.status.success());
+        assert!(
+            missing
+                .stdout
+                .ends_with(b"\tnative-unavailable\tno-model-executed\n")
+        );
+    }
+}

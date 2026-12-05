@@ -190,6 +190,11 @@ int asthma_grid(int argc,char** argv) {
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
+        if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
+            std::cout << "simumonde-native-study-contract-v1\t" << biogears::version_string()
+                      << '\t' << biogears::rev_hash() << "\texercise-course,asthma-grid\tshowcase-not-compiled\n";
+            return std::cout ? 0 : 9;
+        }
         if (argc == 2 && std::string_view(argv[1]) == "--probe-info") {
             std::cout << "simumonde-native-probe-v1\tbiogears-8.2.0\t"
                       << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe,condition-baseline\n";

@@ -59,3 +59,15 @@ données peuvent être contrôlés ensemble par
 `tools/pulse-evaluation/verify-native-study-benchmark.py` en fournissant leurs
 deux empreintes de reçu de confiance. Les résultats ne mesurent ni un débit
 serveur, ni la fidélité du modèle, ni une reprise exacte de l’état natif.
+
+## Diagnostic de restauration native
+
+Le vérificateur de développement
+`tools/pulse-evaluation/verify-native-cardiac-factor-audit.py` observe le débit
+cardiaque, la fréquence et le volume d’éjection calculés, de part et d’autre
+d’une restauration en mémoire sur deux profils fictifs. Il compare le débit
+observé au produit fréquence × volume avec conversion mL → L. Le rapport
+distingue les facteurs qui changent aux points mesurés et expose le résidu
+arithmétique. Il ne diagnostique pas la cause dans le moteur, n’impose aucune
+tolérance et ne revendique ni reprise exacte ni validité clinique. Ce mode
+technique ne change pas l’API de simulation ni le format de son reçu existant.

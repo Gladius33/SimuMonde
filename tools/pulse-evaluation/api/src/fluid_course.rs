@@ -26,6 +26,13 @@ pub struct Course {
 
 impl Course {
     pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        Self::parse_on_grid(bytes, offset)
+    }
+
+    pub(crate) fn parse_on_grid(
+        bytes: &[u8],
+        parse_offset: fn(&str) -> Result<u32, ScenarioError>,
+    ) -> Result<Self, ScenarioError> {
         use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
         if bytes.len() > MAX_SCENARIO_BYTES {
             return Err(TooLarge);
@@ -86,7 +93,7 @@ impl Course {
         }
         let mut grid = Vec::new();
         for row in lines {
-            let time = offset(row.strip_prefix("sample\t").ok_or(BadSchema)?)?;
+            let time = parse_offset(row.strip_prefix("sample\t").ok_or(BadSchema)?)?;
             if grid.len() == 16 || grid.last().is_some_and(|last| time <= *last) {
                 return Err(BadValue);
             }

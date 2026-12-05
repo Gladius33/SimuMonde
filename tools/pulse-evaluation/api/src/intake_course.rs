@@ -9,13 +9,26 @@ use crate::{
     scenario::{MAX_SCENARIO_BYTES, ScenarioError},
 };
 pub const SCHEMA: &str = "simumonde-synthetic-digestive-intake-v1";
+pub const CARBOHYDRATE_SCHEMA: &str = "simumonde-synthetic-carbohydrate-course-v1";
 const BOUNDARY: &str = "boundary-observed-before-input";
 const MAX_WATER_ML: f64 = 100.0;
+const MAX_MODEL_CARBOHYDRATE_G: f64 = 30.0;
+
+fn nutrition_offset(raw: &str) -> Result<u32, ScenarioError> {
+    if raw.is_empty() || !raw.bytes().all(|x| x.is_ascii_digit()) {
+        return Err(ScenarioError::BadValue);
+    }
+    raw.parse()
+        .ok()
+        .filter(|x| *x <= 120000 && x % 100 == 0)
+        .ok_or(ScenarioError::BadValue)
+}
 
 pub struct Intake {
     course: Course,
     boundary: u32,
     amount: f64,
+    carbohydrate: bool,
 }
 
 impl Intake {
@@ -29,27 +42,49 @@ impl Intake {
             .filter(|x| x.is_ascii())
             .ok_or(BadEncoding)?;
         let mut lines = input.splitn(5, '\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let carbohydrate = match lines.next() {
+            Some(SCHEMA) => false,
+            Some(CARBOHYDRATE_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let profile = lines.next().ok_or(BadSchema)?;
         let initial = lines.next().ok_or(BadSchema)?;
         let input = lines.next().ok_or(BadSchema)?;
         let grid = lines.next().ok_or(BadSchema)?;
         let mut row = input.split('\t');
-        let (Some("water-input"), Some(boundary), Some(amount), None) =
+        let (Some(action), Some(boundary), Some(amount), None) =
             (row.next(), row.next(), row.next(), row.next())
         else {
             return Err(BadSchema);
         };
-        let boundary = offset(boundary)?;
+        let keyword = if carbohydrate {
+            "carbohydrate-input"
+        } else {
+            "water-input"
+        };
+        if action != keyword {
+            return Err(BadSchema);
+        }
+        let parse_offset = if carbohydrate {
+            nutrition_offset
+        } else {
+            offset
+        };
+        let maximum = if carbohydrate {
+            MAX_MODEL_CARBOHYDRATE_G
+        } else {
+            MAX_WATER_ML
+        };
+        let boundary = parse_offset(boundary)?;
         let amount = amount.parse::<f64>().map_err(|_| BadValue)?;
-        let course =
-            Course::parse(format!("{FLUID_SCHEMA}\n{profile}\n{initial}\n{grid}").as_bytes())?;
+        let course = Course::parse_on_grid(
+            format!("{FLUID_SCHEMA}\n{profile}\n{initial}\n{grid}").as_bytes(),
+            parse_offset,
+        )?;
         if boundary == 0
             || !course.grid.contains(&boundary)
             || course.grid.last() == Some(&boundary)
-            || !(0.0..=MAX_WATER_ML).contains(&amount)
+            || !(0.0..=maximum).contains(&amount)
             || amount <= 0.0
         {
             return Err(BadValue);
@@ -58,7 +93,12 @@ impl Intake {
             course,
             boundary,
             amount,
+            carbohydrate,
         })
+    }
+
+    pub const fn is_carbohydrate(&self) -> bool {
+        self.carbohydrate
     }
 
     pub fn plan(&self) -> (&'static str, u32, f64) {
@@ -70,8 +110,9 @@ impl Intake {
 pub struct Row {
     pub offset_ms: u32,
     pub native_clock_s: f64,
-    /// Core degC, body fluid L, heart per-min, GFR and urine mL/min, stomach water mL.
+    /// Core degC, fluid L, heart/min, GFR and urine mL/min, gastric input (g or mL).
     pub values: [f64; 6],
+    pub blood_glucose_mg_dl: Option<f64>,
 }
 
 #[derive(Debug)]
@@ -99,7 +140,7 @@ fn decode(
         .split('\n');
     let header = lines.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
     let [
-        "simumonde-native-digestive-intake-v1",
+        schema,
         "pulse-4.4.0",
         "4.4.0",
         rev,
@@ -113,7 +154,13 @@ fn decode(
     else {
         return Err(Invalid);
     };
-    if *rev != revision
+    let expected = if plan.carbohydrate {
+        "simumonde-native-carbohydrate-course-v1"
+    } else {
+        "simumonde-native-digestive-intake-v1"
+    };
+    if *schema != expected
+        || *rev != revision
         || *model != plan.course.model
         || finite(severity).map(f64::to_bits) != Some(plan.course.shape.to_bits())
         || boundary.parse::<u32>() != Ok(plan.boundary)
@@ -132,22 +179,28 @@ fn decode(
         let native_clock_s = finite(clock).filter(|x| *x >= 0.0).ok_or(Invalid)?;
         let start = *origin.get_or_insert(native_clock_s);
         if stamp.parse::<u32>() != Ok(offset_ms)
-            || values.len() != 6
+            || values.len() != (if plan.carbohydrate { 7 } else { 6 })
             || ((native_clock_s - start) - f64::from(offset_ms) / 1000.0).abs() > 1e-8
         {
             return Err(Invalid);
         }
         let mut parsed = [0.0; 6];
-        for (i, value) in values.iter().enumerate() {
+        for (i, value) in values[..6].iter().enumerate() {
             parsed[i] = finite(value).ok_or(Invalid)?;
             if (i > 0 && parsed[i] < 0.0) || ((i == 1 || i == 2) && parsed[i] == 0.0) {
                 return Err(Invalid);
             }
         }
+        let blood_glucose_mg_dl = if plan.carbohydrate {
+            Some(finite(values[6]).filter(|x| *x > 0.0).ok_or(Invalid)?)
+        } else {
+            None
+        };
         results.push(Row {
             offset_ms,
             native_clock_s,
             values: parsed,
+            blood_glucose_mg_dl,
         });
         if offset_ms == plan.boundary {
             let item: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
@@ -178,7 +231,9 @@ fn paired(reference: &[Row], intake: &[Row], boundary: u32) -> bool {
             a.offset_ms == b.offset_ms
                 && a.native_clock_s.to_bits() == b.native_clock_s.to_bits()
                 && (a.offset_ms > boundary
-                    || a.values.map(f64::to_bits) == b.values.map(f64::to_bits))
+                    || (a.values.map(f64::to_bits) == b.values.map(f64::to_bits)
+                        && a.blood_glucose_mg_dl.map(f64::to_bits)
+                            == b.blood_glucose_mg_dl.map(f64::to_bits)))
         })
 }
 
@@ -211,7 +266,11 @@ impl Pulse440 {
         let mut probe = Command::new(&self.executable);
         probe
             .current_dir(&self.data_root)
-            .arg("--digestive-intake")
+            .arg(if plan.carbohydrate {
+                "--carbohydrate-course"
+            } else {
+                "--digestive-intake"
+            })
             .arg(&self.data_root)
             .arg(sex)
             .arg(p.age_years.to_string())
@@ -325,6 +384,35 @@ mod tests {
         )
         .unwrap();
         assert!(paired(&trace, &after, plan.boundary));
+    }
+    #[test]
+    fn carbohydrate_course_requires_a_separate_grid_and_a_real_glucose_measurement() {
+        let doc = DOC
+            .replace(SCHEMA, CARBOHYDRATE_SCHEMA)
+            .replace("water-input\t1000\t35", "carbohydrate-input\t1000\t12")
+            .replace("sample\t2000", "sample\t120000");
+        let plan = Intake::parse(doc.as_bytes()).unwrap();
+        assert!(plan.is_carbohydrate());
+        assert!(Intake::parse(doc.replace("120000", "120100").as_bytes()).is_err());
+        assert!(
+            Intake::parse(doc.replace("carbohydrate-input", "water-input").as_bytes()).is_err()
+        );
+        let native = NATIVE
+            .replace("native-digestive-intake", "native-carbohydrate-course")
+            .replace("\t35", "\t12")
+            .replace("\t2000\t2", "\t120000\t120")
+            .replace("complete\t2000", "complete\t120000")
+            .replace("\t10\n", "\t10\t95\n")
+            .replace("\t9\n", "\t9\t96\n")
+            .replace("\t44\n", "\t44\t97\n");
+        let trace = decode(native.as_bytes(), &plan, 12.0, "5e29e5b").unwrap();
+        assert_eq!(trace[2].blood_glucose_mg_dl, Some(97.0));
+        for bad in [
+            native.replace("\t97\n", "\n"),
+            native.replace("\t97\n", "\tNaN\n"),
+        ] {
+            assert!(decode(bad.as_bytes(), &plan, 12.0, "5e29e5b").is_err());
+        }
     }
 }
 
@@ -445,6 +533,7 @@ mod set_tests {
                 .map(|t| Row {
                     offset_ms: t,
                     native_clock_s: f64::from(t) / 1000.0,
+                    blood_glucose_mg_dl: None,
                     values: [if flip && t == 2000 { 1. } else { 0. }; 6],
                 })
                 .collect()

@@ -863,6 +863,9 @@ impl RequestPlan {
                 )
                 .expect("writing to String is infallible");
                 receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\n");
+                if plan.includes_renal_rates() {
+                    receipt.push_str("selected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\n");
+                }
             }
             if let ScenarioDocument::Observations(s) = &document {
                 for signal in s.selection().selected() {
@@ -1098,14 +1101,19 @@ fn fluid_course_body(
     let trace = provider
         .run_fluid_course(request)
         .map_err(|e| format!("{e:?}"))?;
+    let scope = if request.includes_renal_rates() {
+        "renal"
+    } else {
+        "fluid"
+    };
     let mut body = format!(
-        "simumonde-api-fluid-course-v1\tpulse-4.4.0\t{}\t{}\t{}\tno-runtime-actions\tclinical-use-unsupported\n",
+        "simumonde-api-{scope}-course-v1\tpulse-4.4.0\t{}\t{}\t{}\tno-runtime-actions\tclinical-use-unsupported\n",
         trace.revision,
         request.model_id(),
         trace.rows.len(),
     );
     for row in trace.rows {
-        writeln!(
+        write!(
             body,
             "observation\t{}\t{}\t{}\t{}\t{}",
             row.offset_ms,
@@ -1115,6 +1123,15 @@ fn fluid_course_body(
             row.heart_rate_per_min,
         )
         .expect("writing to String is infallible");
+        if let Some(renal) = row.renal {
+            write!(
+                body,
+                "\t{}\t{}",
+                renal.glomerular_filtration_ml_per_min, renal.urine_production_ml_per_min
+            )
+            .expect("writing to String is infallible");
+        }
+        body.push('\n');
     }
     Ok(body)
 }

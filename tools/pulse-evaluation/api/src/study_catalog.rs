@@ -57,6 +57,12 @@ pub fn study_catalog() -> String {
         crate::copd_course::ROUNDTRIP_SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "study\t{}\tfictional-exacerbation-and-two-distinct-mechanisms\t100\t60000\t16",
+        crate::copd_support::SCHEMA
+    )
+    .unwrap();
     writeln!(body, "event\t{EVENT}\tmodel-normalized").unwrap();
     for state in [fluid_course::CONTROL, fluid_course::CONDITION] {
         writeln!(body, "initial-state\t{state}\tmodel-normalized").unwrap();
@@ -111,6 +117,7 @@ const NATIVE_STUDIES_INTAKE: &str = "fluid-course,airway-support-comparison,airw
 const NATIVE_STUDIES_NUTRITION: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course";
 const NATIVE_STUDIES_COPD: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course";
 const NATIVE_STUDIES_RESTART: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip";
+const NATIVE_STUDIES_COPD_SUPPORT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -144,6 +151,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_NUTRITION => NATIVE_STUDIES_NUTRITION,
         NATIVE_STUDIES_COPD => NATIVE_STUDIES_COPD,
         NATIVE_STUDIES_RESTART => NATIVE_STUDIES_RESTART,
+        NATIVE_STUDIES_COPD_SUPPORT => NATIVE_STUDIES_COPD_SUPPORT,
         _ => return Err(Invalid),
     };
     match *option {

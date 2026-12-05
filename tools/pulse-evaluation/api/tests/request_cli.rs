@@ -558,3 +558,27 @@ fn roundtrip_preflight_exposes_only_a_sampled_native_memory_checkpoint() {
         "invalid-document",
     );
 }
+
+#[test]
+fn fictional_copd_support_preflights_two_different_mechanisms_without_native_execution() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tcopd-support-comparison-v1\nparameter\tinitial-bronchitis\t0.1\nparameter\tinitial-left\t0.08\nparameter\tinitial-right\t0.06\nparameter\tat-ms\t1000\nparameter\tevent-bronchitis\t0.35\nparameter\tevent-left\t0.22\nparameter\tevent-right\t0.18\nparameter\tsupport-ms\t2000\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\nsample-ms\t30000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\tcopd-support-comparison\tcontract-only\tnot-executed\n"));
+    assert!(receipt.contains("boundaries\t1000\t2000\tobserved-before-actions\n"));
+    for preset in [
+        "no-support",
+        "pulse-default-virtual-support-v1",
+        "pulse-showcase-inhaled-training-v1",
+    ] {
+        assert!(receipt.contains(&format!("support-model\t{preset}\n")));
+    }
+    error(
+        request(
+            &["run", "biogears-8.2.0", "never-an-executable", "."],
+            payload,
+        ),
+        "unsupported-request",
+    );
+}

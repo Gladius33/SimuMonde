@@ -895,6 +895,20 @@ impl RequestPlan {
                 writeln!(receipt, "exercise-window\t{start}\t{stop}\t{level}\tmodel-normalized\tboundary-observed-before-control").unwrap();
                 receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\tmean-arterial-pressure\tmmHg\n");
             }
+            if let ScenarioDocument::CopdSupport(plan) = &document {
+                writeln!(
+                    receipt,
+                    "boundaries\t{}\t{}\tobserved-before-actions",
+                    plan.exacerbation_ms(),
+                    plan.support_ms()
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tcopd-support-comparison\nrequires\tmatching-native-build-with-pinned-upstream-showcase\n");
+                for preset in simumonde_pulse_api_probe::copd_support::PRESETS {
+                    writeln!(receipt, "support-model\t{preset}").unwrap();
+                }
+                receipt.push_str("selected\toxygen-saturation\tfraction\n");
+            }
             if let ScenarioDocument::CopdCourse(plan) = &document {
                 writeln!(
                     receipt,
@@ -987,6 +1001,9 @@ impl RequestPlan {
             }
             ScenarioDocument::DigestiveIntake(plan) => {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::CopdSupport(plan) => {
+                copd_support_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::CopdCourse(plan) => {
                 let result = if plan.checkpoint_ms().is_some() {
@@ -1305,6 +1322,43 @@ fn copd_course_body(
                 write!(body, "\t{v}").unwrap();
             }
             body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn copd_support_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::copd_support::Plan,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let result = provider
+        .run_copd_support(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-copd-support-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tno-ranking\tclinical-use-unsupported\n",
+        result.revision,
+        plan.exacerbation_ms(),
+        plan.support_ms(),
+        result.step_ms,
+    );
+    body.push_str("columns\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\texpiratory-resistance:cmH2O.s/L\toxygen-saturation:fraction\n");
+    for arm in result.arms {
+        writeln!(body, "branch\t{}\t{}", arm.preset, arm.witness).unwrap();
+        for row in arm.rows {
+            let native = row.physiology;
+            write!(
+                body,
+                "observation\t{}\t{}\t{}",
+                arm.preset, native.offset_ms, native.native_clock_s
+            )
+            .unwrap();
+            for v in native.values {
+                write!(body, "\t{v}").unwrap();
+            }
+            writeln!(body, "\t{}", row.oxygen_saturation_fraction).unwrap();
         }
     }
     Ok(body)

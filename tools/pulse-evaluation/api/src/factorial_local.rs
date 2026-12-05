@@ -1,5 +1,5 @@
 use simumonde_pulse_api_probe::{
-    Pulse440,
+    Pulse440, SimulationError,
     fictional_factorial::{CHANNELS, Plan},
     scenario::MAX_SCENARIO_BYTES,
 };
@@ -38,15 +38,30 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
     let [probe, data] = args else {
         return Err("expected-two-operator-paths");
     };
-    let (probe, data) = (Path::new(probe), Path::new(data));
+    run_configured(Path::new(probe), Path::new(data), &plan)
+}
+
+pub(crate) fn run_configured(
+    probe: &Path,
+    data: &Path,
+    plan: &Plan,
+) -> Result<String, &'static str> {
+    let (primary_at, level) = plan.primary();
+    let support_at = plan.support_ms();
+    let mode = plan.factor();
+    let label = mode.label();
     if !(probe.is_absolute() && data.is_absolute()) {
         return Err("absolute-operator-path-required");
     }
     let model =
         Pulse440::from_local_install(probe, data).map_err(|_| "native-install-unavailable")?;
     let comparison = model
-        .run_fictional_factorial(&plan)
-        .map_err(|_| "native-factorial-evidence-invalid")?;
+        .run_fictional_factorial(plan)
+        .map_err(|error| match error {
+            SimulationError::Timeout => "native-factorial-timeout",
+            SimulationError::UnsupportedAction => "native-factorial-driver-unavailable",
+            _ => "native-factorial-evidence-invalid",
+        })?;
     let mut output = format!(
         "{}\tpulse-4.4.0\t{}\t{}\tsample-before-command\tfictional-model-only\n",
         mode.result_schema(),

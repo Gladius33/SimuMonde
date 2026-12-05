@@ -1385,7 +1385,14 @@ impl RequestPlan {
             ScenarioDocument::FibrosisSupport(plan) => {
                 fibrosis_support_body(binary, root, &plan).map_err(|_| "native-failure")
             }
-            ScenarioDocument::FictionalFactorial(_) => Err("native-disabled"),
+            ScenarioDocument::FictionalFactorial(plan) => {
+                factorial_local::run_configured(Path::new(binary), Path::new(root), &plan).map_err(
+                    |error| match error {
+                        "native-factorial-driver-unavailable" => "native-driver-unavailable",
+                        _ => "native-failure",
+                    },
+                )
+            }
             ScenarioDocument::FictionalTimeline(plan) => {
                 fictional_timeline_body(binary, root, &plan).map_err(|_| "native-failure")
             }

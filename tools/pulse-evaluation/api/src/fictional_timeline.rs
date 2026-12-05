@@ -1,6 +1,9 @@
 //! Bounded provider-owned mixed command sequence with an independent control.
 //! Only known fictional model semantics, never clinical treatment inputs.
-use std::process::{Command, Stdio};
+use std::{
+    process::{Command, Stdio},
+    time::Duration,
+};
 
 use crate::{
     NativeProbeInfo, Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SyntheticProfile,
@@ -314,6 +317,7 @@ impl Pulse440 {
         identity: &NativeProbeInfo,
         plan: &Plan,
         arm: usize,
+        timeout: Duration,
     ) -> Result<(u32, Vec<TraceRow>), SimulationError> {
         let p = plan.profile;
         let label = ARMS.get(arm).ok_or(SimulationError::InvalidComparison)?;
@@ -345,7 +349,7 @@ impl Pulse440 {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
-        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 16384)?;
+        let raw = run_bounded_with_cap(probe, timeout, 16384)?;
         decode(&raw, plan, identity, arm)
     }
 
@@ -358,7 +362,7 @@ impl Pulse440 {
         let mut arms = [Vec::new(), Vec::new()];
         let mut shared_step = None;
         for (i, slot) in arms.iter_mut().enumerate() {
-            let (step, rows) = self.run_timeline_arm(&native.identity, plan, i)?;
+            let (step, rows) = self.run_timeline_arm(&native.identity, plan, i, RUN_TIMEOUT)?;
             if step != *shared_step.get_or_insert(step) {
                 return Err(Invalid);
             }

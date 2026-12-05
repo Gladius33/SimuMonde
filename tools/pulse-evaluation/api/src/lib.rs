@@ -3,6 +3,7 @@ pub mod airway_transition;
 pub mod comparison;
 pub mod conditions;
 pub mod control_audit;
+pub mod exercise_course;
 pub mod fluid_course;
 pub mod intake_course;
 pub mod phases;

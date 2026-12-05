@@ -7,7 +7,7 @@ use std::{
     fmt::Write as _,
     io::{Read, Write},
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Child, Command, Stdio},
     sync::mpsc,
     thread,
     time::{Duration, Instant},
@@ -15,7 +15,7 @@ use std::{
 
 const LIMIT: Duration = Duration::from_secs(40);
 
-fn trusted_path(raw: &OsString, directory: bool) -> Result<PathBuf, &'static str> {
+pub(crate) fn trusted_path(raw: &OsString, directory: bool) -> Result<PathBuf, &'static str> {
     let path = Path::new(raw);
     if !path.is_absolute() {
         return Err("absolute-operator-path-required");
@@ -59,7 +59,7 @@ fn read_native(args: &[OsString], pair: Pair) -> Result<Vec<Sample>, &'static st
     if script.file_name().and_then(|v| v.to_str()) != Some("bridge_inert_stdio.py") {
         return Err("unexpected-operator-helper");
     }
-    let mut helper = Command::new(python)
+    let helper = Command::new(python)
         .env_clear()
         .env("LC_ALL", "C")
         .args(["-B", "-E", "-s", "-S"])
@@ -75,18 +75,27 @@ fn read_native(args: &[OsString], pair: Pair) -> Result<Vec<Sample>, &'static st
         .spawn()
         .map_err(|_| "native-worker-unavailable")?;
 
+    let output = bounded_child(helper, canonical(pair).as_bytes(), RESPONSE_BYTES)?;
+    verify_response(&output, pair).ok_or("native-result-did-not-verify")
+}
+
+pub(crate) fn bounded_child(
+    mut helper: Child,
+    input: &[u8],
+    response_limit: u64,
+) -> Result<Vec<u8>, &'static str> {
     // Both pipes are drained independently. The operator helper never receives
     // user-chosen paths or flags and cannot inherit service credentials.
     let output = bounded(
         helper.stdout.take().ok_or("native-worker-output")?,
-        RESPONSE_BYTES,
+        response_limit,
     );
     let diagnostics = bounded(helper.stderr.take().ok_or("native-worker-output")?, 2048);
     let sent = helper
         .stdin
         .take()
         .ok_or("native-worker-input")?
-        .write_all(canonical(pair).as_bytes())
+        .write_all(input)
         .is_ok();
     let deadline = Instant::now() + LIMIT;
     if !sent {
@@ -117,7 +126,7 @@ fn read_native(args: &[OsString], pair: Pair) -> Result<Vec<Sample>, &'static st
     if !capture(diagnostics)?.is_empty() {
         return Err("native-worker-diagnostics");
     }
-    verify_response(&capture(output)?, pair).ok_or("native-result-did-not-verify")
+    capture(output)
 }
 
 pub fn serve(args: &[OsString], check_only: bool) -> Result<String, &'static str> {

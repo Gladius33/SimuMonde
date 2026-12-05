@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use crate::{
     Pulse440, SimulationError, SyntheticProfile,
-    reconstruction::{RecordedWarmSession, WarmPrefix},
+    reconstruction::{ReconstructionError, RecordedWarmSession, WarmPrefix},
     warm::{WarmObservation, WarmStep},
 };
 
@@ -33,6 +33,7 @@ pub enum OwnerError {
     StaleCursor,
     Exhausted,
     InvalidStep,
+    PrefixMismatch,
     Native(SimulationError),
 }
 
@@ -126,35 +127,62 @@ impl WarmOwner {
         profile: SyntheticProfile,
         condition: Option<crate::conditions::InitialCondition>,
     ) -> Result<WarmStatus, OwnerError> {
+        let generation = self.next_generation()?;
+        let native = RecordedWarmSession::open(configured, profile, condition)
+            .map_err(OwnerError::Native)?;
+        Ok(self.install(generation, native))
+    }
+
+    fn next_generation(&mut self) -> Result<u64, OwnerError> {
         self.expire();
         if self.active.is_some() {
             return Err(OwnerError::Occupied);
         }
-        let generation = self
-            .generation
-            .checked_add(1)
-            .ok_or(OwnerError::Exhausted)?;
-        let native = RecordedWarmSession::open(configured, profile, condition)
-            .map_err(OwnerError::Native)?;
-        let clock = native.starting_clock_seconds();
+        self.generation.checked_add(1).ok_or(OwnerError::Exhausted)
+    }
+
+    fn install(&mut self, generation: u64, native: RecordedWarmSession) -> WarmStatus {
+        let prefix = native.prefix();
+        let count = prefix.observed_steps().len();
+        let last = prefix.observed_steps().last().copied();
+        let clock = last.map_or(native.starting_clock_seconds(), |r| {
+            r.observation.simulation_seconds
+        });
         let lease = Lease {
             cursor: WarmCursor {
                 generation,
-                elapsed_ms: 0,
+                elapsed_ms: last.map_or(0, |r| r.end_ms),
             },
             expires: Instant::now() + IDLE_LIMIT,
         };
         let active = Active {
             lease,
             native,
-            count: 0,
+            count,
             clock,
-            last: None,
+            last,
         };
         let status = active.status();
         self.generation = generation;
         self.active = Some(active);
-        Ok(status)
+        status
+    }
+
+    /// Reconstruct an explicit local prefix into a new lease. No active
+    /// model is replaced, and replay differences leave no active owner.
+    pub fn rebuild(
+        &mut self,
+        configured: &Pulse440,
+        record: &WarmPrefix,
+    ) -> Result<WarmStatus, OwnerError> {
+        let generation = self.next_generation()?;
+        let fresh =
+            RecordedWarmSession::reconstruct(configured, record).map_err(|error| match error {
+                ReconstructionError::Native(error) => OwnerError::Native(error),
+                ReconstructionError::BaselineDiffers
+                | ReconstructionError::PrefixDiffers { .. } => OwnerError::PrefixMismatch,
+            })?;
+        Ok(self.install(generation, fresh))
     }
 
     /// Return the verified prefix for this exact cursor without changing the

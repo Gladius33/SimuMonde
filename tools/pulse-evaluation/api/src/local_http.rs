@@ -210,6 +210,7 @@ fn owner_problem(error: OwnerError) -> Problem {
         OwnerError::Empty => WARM_ABSENT,
         OwnerError::StaleCursor => WARM_STALE,
         OwnerError::InvalidStep => WARM_INPUT,
+        OwnerError::PrefixMismatch => Problem(409, "Conflict", "warm-prefix-mismatch"),
         OwnerError::Exhausted => Problem(503, "Service Unavailable", "warm-session-exhausted"),
         OwnerError::Native(_) => response_problem("native-failure"),
     }

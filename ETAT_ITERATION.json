@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 973,
+  "iteration": 976,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47494422509,
-  "rust_validated_head": "a15cb7922962729cae5c386d5a429f57f942f2e3",
-  "rust_merge_commit": "9db54113824b4d216d9802118ec98d60240352a7",
+  "rust_ci_run": 47496819277,
+  "rust_validated_head": "20d89dcc0bdf09061eafc9d4efdb2780996202d4",
+  "rust_merge_commit": "d28f9da9609ae3b67a8951e4c6d32262a7b04277",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1187,5 +1187,21 @@
     "exact_prefix_per_arm": true,
     "clinical_validated": false,
     "native_witness_sha256": "6cb9d1e339a403ab0750bf03fbbf677dec37b4caf1b362cd68655ddf718ed6ee"
+  },
+  "p01_biogears_exercise_reference": {
+    "last_merged_iteration": 976,
+    "functional_iterations": [
+      974,
+      975,
+      976
+    ],
+    "pull_request": 405,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 24,
+    "native_onset_and_withdrawal": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "f90f8bc1c5e5f367c7eade54e20063d67788da1cd1004a8ffb30e5c7b05ca9dc"
   }
 }

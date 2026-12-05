@@ -9,7 +9,10 @@ use crate::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
-    intake_course::{Intake, IntakeSet, SCHEMA as INTAKE_SCHEMA, SET_SCHEMA as INTAKE_SET_SCHEMA},
+    intake_course::{
+        CARBOHYDRATE_SCHEMA, Intake, IntakeSet, SCHEMA as INTAKE_SCHEMA,
+        SET_SCHEMA as INTAKE_SET_SCHEMA,
+    },
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
@@ -84,7 +87,9 @@ impl<'a> ScenarioDocument<'a> {
             h if h == INTAKE_SET_SCHEMA.as_bytes() => {
                 IntakeSet::parse(bytes).map(Self::DigestiveIntakeSet)
             }
-            h if h == INTAKE_SCHEMA.as_bytes() => Intake::parse(bytes).map(Self::DigestiveIntake),
+            h if h == INTAKE_SCHEMA.as_bytes() || h == CARBOHYDRATE_SCHEMA.as_bytes() => {
+                Intake::parse(bytes).map(Self::DigestiveIntake)
+            }
             h if h == FLUID_SCHEMA.as_bytes()
                 || h == RENAL_SCHEMA.as_bytes()
                 || h == STENOSIS_SCHEMA.as_bytes() =>
@@ -171,13 +176,17 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 "airway-support-set"
             }
-            Self::DigestiveIntake(_) => {
+            Self::DigestiveIntake(plan) => {
                 if caps.provider != "pulse-4.4.0" {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedInitialCondition,
                     ));
                 }
-                "digestive-intake-pair"
+                if plan.is_carbohydrate() {
+                    "carbohydrate-course"
+                } else {
+                    "digestive-intake-pair"
+                }
             }
             Self::DigestiveIntakeSet(_) => {
                 if caps.provider != "pulse-4.4.0" {

@@ -867,17 +867,18 @@ equality and a later observed difference are checked. The trigger is
 externally scheduled, not a model of spontaneous disease progression,
 a treatment, patient monitoring or a clinically validated simulation.
 
-### Optional comparison of one virtual support action
+### Optional comparison of named virtual support actions
 
 A `simumonde-synthetic-airway-support-comparison-v1` document has the same
 fictional profile, airway event and observation grid as the airway
 transition, with one additional
 `support<TAB>pulse-default-virtual-support-v1<TAB>OFFSET_MS` row between
-the event and the samples. The support boundary is after the event,
+the event and the samples. Substitute `pulse-alternate-virtual-support-v1`
+for a separate run against the same no-action reference.
+The support boundary is after the event,
 must appear on the grid, and must precede the final sample. No device,
-dose, or care setting is accepted. The one named action refers only to
-the pinned Pulse engine's default virtual support behavior, not a
-recommended setting. The same document works through stdin and the
+dose, or care setting is accepted. The named actions refer only to
+pinned Pulse training presets, not recommended settings. The same document works through stdin and the
 authenticated loopback API; the unconfigured check runs no model.
 
 Two separate native model instances start from the same declared profile
@@ -889,7 +890,8 @@ It does not assign benefit, model spontaneous disease progression, or
 make a recommendation or claim of clinical validity.
 Run `verify-airway-support-comparison.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` against the matching rebuilt probe on GNU/Linux to compare
-two fictional profiles with separate native runs.
+two fictional profiles with both named presets and the same no-action
+reference. The named branches must produce distinct traces in those fixtures.
 
 ### Declare compatibility before choosing a provider
 

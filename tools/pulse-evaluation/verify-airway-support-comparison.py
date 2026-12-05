@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check optional fictional support pairing against four real native arm runs."""
+"""Check optional fictional support pairing against each named native branch."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 
 serve = runpy.run_path(str(Path(__file__).with_name("verify-http-readiness.py")))["serve"]
 EVENT = "pulse-airway-obstruction-v1"
-ACTION = "pulse-default-virtual-support-v1"
+ACTIONS = ("pulse-default-virtual-support-v1", "pulse-alternate-virtual-support-v1")
 SCHEMA = "simumonde-synthetic-airway-support-comparison-v1"
 CASES = (
     (("male", "39", "1.76", "72"), "1000", "0.35", "10000",
@@ -42,16 +42,17 @@ def execute(command, cwd, payload=None):
     return process.stdout
 
 
-def exercise(pulse, root, bio, rust, case):
+def exercise(pulse, root, bio, rust, case, action):
     profile, onset, magnitude, when, grid = case
     request = "\n".join((SCHEMA, "\t".join(("profile", *profile)),
                          "\t".join(("event", EVENT, onset, magnitude)),
-                         "\t".join(("support", ACTION, when)),
+                         "\t".join(("support", action, when)),
                          *(f"sample\t{time}" for time in grid), "")).encode("ascii")
     with TemporaryDirectory() as work:
         with serve(rust, pulse, root, bio, work, 3, timeout=250) as send:
             code, preflight = send("pulse-4.4.0/check", request)
             need(code == 200 and b"contract-only\tnot-executed\n" in preflight
+                 and f"support-model\t{action}\t".encode() in preflight
                  and b"no-care-settings\tboundary-observed-before-event\n" in preflight,
                  "invalid preflight")
             need(send("independent/run", request) ==
@@ -61,14 +62,14 @@ def exercise(pulse, root, bio, rust, case):
                 base = [pulse, "--airway-support-comparison-arm", root, *profile,
                         EVENT, onset, magnitude]
                 direct_ref = pool.submit(execute, [*base, "none", when, *grid], work)
-                direct_alt = pool.submit(execute, [*base, ACTION, when, *grid], work)
+                direct_alt = pool.submit(execute, [*base, action, when, *grid], work)
                 stdio = pool.submit(execute, [rust, "request-stdin", "run", "pulse-4.4.0", pulse, root],
                                     work, request)
                 code, observed = send("pulse-4.4.0/run", request)
                 need(code == 200 and observed == stdio.result(), "local transports differ")
                 ref, alt = rows(direct_ref.result()), rows(direct_alt.result())
     data = rows(observed)
-    for arm, choice, ack in ((ref, "none", "no-support"), (alt, ACTION, "support-accepted")):
+    for arm, choice, ack in ((ref, "none", "no-support"), (alt, action, "support-accepted")):
         need(arm[0][:6] == ["simumonde-native-airway-support-arm-v1", "pulse-4.4.0",
                             "4.4.0", "5e29e5b", EVENT, onset]
              and bits(arm[0][6:7]) == bits((magnitude,))
@@ -76,7 +77,7 @@ def exercise(pulse, root, bio, rust, case):
              and arm[-1] == ["complete", grid[-1], "event-accepted", ack], "invalid native arm")
     shared = sum(int(time) <= int(when) for time in grid)
     need(data[0] == ["simumonde-api-airway-support-comparison-v1", "pulse-4.4.0", "5e29e5b",
-                     ACTION, onset, when, str(len(grid)), str(shared), "boundary-observed-before-event",
+                     action, onset, when, str(len(grid)), str(shared), "boundary-observed-before-event",
                      "clinical-use-unsupported"], "invalid comparison contract")
     need(len(data) == len(ref) == len(alt) == len(grid) + 2, "wrong sample count")
     observed_first = None
@@ -93,7 +94,9 @@ def exercise(pulse, root, bio, rust, case):
             observed_first = boundary
     need(observed_first is not None and data[1] == ["observation-difference", observed_first],
          "lack of a distinguished post-action observation")
-    return {"shared_pre_action_rows": shared, "paired_rows": len(grid),
+    return {"preset": action, "shared_pre_action_rows": shared, "paired_rows": len(grid),
+            "baseline_sha256": hashlib.sha256(repr([bits(r[3:]) for r in ref[1:-1]]).encode()).hexdigest(),
+            "branch_sha256": hashlib.sha256(repr([bits(r[3:]) for r in alt[1:-1]]).encode()).hexdigest(),
             "first_observed_difference_ms": int(observed_first),
             "trace_sha256": hashlib.sha256(observed).hexdigest()}
 
@@ -104,7 +107,12 @@ def main():
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
     base = [str(x.resolve(strict=True)) for x in vars(args).values()]
-    result = [exercise(*base, case) for case in CASES]
+    result = []
+    for case in CASES:
+        left, right = pair = [exercise(*base, case, action) for action in ACTIONS]
+        need(left["baseline_sha256"] == right["baseline_sha256"], "control trajectories differ")
+        need(left["branch_sha256"] != right["branch_sha256"], "named branches are indistinguishable")
+        result.extend(pair)
     print(json.dumps({"scope": "simumonde-fictional-airway-support-comparison-v1",
                       "pulse_revision": "5e29e5b", "cases": result,
                       "matching_independent_paired_rows": sum(row["paired_rows"] for row in result),

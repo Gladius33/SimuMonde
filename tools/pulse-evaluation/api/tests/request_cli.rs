@@ -224,6 +224,15 @@ fn airway_support_preflight_names_a_model_action_but_refuses_care_settings() {
         request(&["run", "pulse-4.4.0", "not-a-probe", "."], doc),
         "native-failure",
     );
+    let alternate = String::from_utf8_lossy(doc).replace(
+        "pulse-default-virtual-support-v1",
+        "pulse-alternate-virtual-support-v1",
+    );
+    let receipt = request(&["check", "pulse-4.4.0"], alternate.as_bytes());
+    assert!(receipt.status.success() && receipt.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&receipt.stdout).contains(
+        "support-model\tpulse-alternate-virtual-support-v1\t1020\t2200\tno-care-settings"
+    ));
     let extra = String::from_utf8_lossy(doc).replace("2200\nsample\t0", "2200\tsetting\nsample\t0");
     error(
         request(

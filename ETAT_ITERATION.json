@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 940,
+  "iteration": 943,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47468115659,
-  "rust_validated_head": "11c8a4a2bd09d4f2bbaef8df89d5610bd1283cf2",
-  "rust_merge_commit": "5bf16c86fd543a10de329c5f35496d8327de1491",
+  "rust_ci_run": 47469237646,
+  "rust_validated_head": "02ff3dd81ea25c543ea7788af0f612b86846dce7",
+  "rust_merge_commit": "cb7ce5e40efdf8d292e6ee0158ac1434e9740dda",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1011,6 +1011,23 @@
     "native_observation_rows": 6,
     "trace_sha256": "e0268639dcaf72395a5558708f79c41ff4f310360fcf18c498a80a634b88ef2d",
     "archive_sha256": "2e2a2f26ef00bb2af3309f87e3a7304d2983c21117b2ddf680b957b477daf2f4",
+    "clinical_validated": false
+  },
+  "p01_physiolibrary_optional_fmi_numeric_reference": {
+    "last_merged_iteration": 943,
+    "reference_tool_iterations": [
+      941,
+      942,
+      943
+    ],
+    "pull_request": 394,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "common_grid_points": 251,
+    "maximum_pressure_difference_pa": 0.15390297974954592,
+    "maximum_flow_difference_m3_per_s": 1.2467161037798928e-09,
+    "compares_same_underlying_model": true,
     "clinical_validated": false
   }
 }

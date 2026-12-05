@@ -9,10 +9,35 @@ use std::process::{Command, Stdio};
 
 pub const SUPPORT_SCHEMA: &str = "simumonde-synthetic-airway-support-comparison-v1";
 pub const VIRTUAL_SUPPORT: &str = "pulse-default-virtual-support-v1";
+pub const ALTERNATE_SUPPORT: &str = "pulse-alternate-virtual-support-v1";
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum SupportPreset {
+    Default,
+    Alternate,
+}
+
+impl SupportPreset {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            VIRTUAL_SUPPORT => Some(Self::Default),
+            ALTERNATE_SUPPORT => Some(Self::Alternate),
+            _ => None,
+        }
+    }
+
+    fn id(self) -> &'static str {
+        match self {
+            Self::Default => VIRTUAL_SUPPORT,
+            Self::Alternate => ALTERNATE_SUPPORT,
+        }
+    }
+}
 
 pub struct AirwaySupportComparison {
     plan: AirwayPlan,
     support_ms: u32,
+    preset: SupportPreset,
 }
 
 impl AirwaySupportComparison {
@@ -34,9 +59,10 @@ impl AirwaySupportComparison {
         let profile = lines.next().ok_or(BadSchema)?;
         let event = lines.next().ok_or(BadSchema)?;
         let support: Vec<_> = lines.next().ok_or(BadSchema)?.split('\t').collect();
-        let ["support", VIRTUAL_SUPPORT, start] = support.as_slice() else {
+        let ["support", preset, start] = support.as_slice() else {
             return Err(BadSchema);
         };
+        let preset = SupportPreset::parse(preset).ok_or(BadSchema)?;
         let support_ms = offset(start)?;
         let mut base = format!("{SCHEMA}\n{profile}\n{event}\n");
         for row in lines {
@@ -51,11 +77,19 @@ impl AirwaySupportComparison {
         {
             return Err(BadValue);
         }
-        Ok(Self { plan, support_ms })
+        Ok(Self {
+            plan,
+            support_ms,
+            preset,
+        })
     }
 
     pub fn onset_ms(&self) -> u32 {
         self.plan.onset_ms
+    }
+
+    pub fn preset_id(&self) -> &'static str {
+        self.preset.id()
     }
 
     pub fn support_ms(&self) -> u32 {
@@ -162,7 +196,7 @@ fn decode_arm(
         return Err(Invalid);
     };
     if *ack
-        != if support == VIRTUAL_SUPPORT {
+        != if support != "none" {
             "support-accepted"
         } else {
             "no-support"
@@ -212,7 +246,7 @@ impl Pulse440 {
             let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 4096)?;
             decode_arm(&raw, request, &info.revision, support)
         };
-        compare(request, arm("none")?, arm(VIRTUAL_SUPPORT)?)
+        compare(request, arm("none")?, arm(request.preset_id())?)
     }
 }
 
@@ -239,6 +273,22 @@ mod tests {
             DOC.replace("sample\t4000", "sample\t4000\tsetting"),
         ] {
             assert!(AirwaySupportComparison::parse(bad.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
+    fn alternate_preset_is_explicit_and_never_accepts_a_mislabeled_native_arm() {
+        let doc = DOC.replace(VIRTUAL_SUPPORT, ALTERNATE_SUPPORT);
+        let request = AirwaySupportComparison::parse(doc.as_bytes()).unwrap();
+        assert_eq!(request.preset_id(), ALTERNATE_SUPPORT);
+        let correct = raw(ALTERNATE_SUPPORT, "support-accepted", "0.94");
+        let wrong = raw(VIRTUAL_SUPPORT, "support-accepted", "0.94");
+        let unacknowledged = raw(ALTERNATE_SUPPORT, "no-support", "0.94");
+        assert!(decode_arm(correct.as_bytes(), &request, "5e29e5b", request.preset_id()).is_ok());
+        for corrupt in [wrong, unacknowledged] {
+            assert!(
+                decode_arm(corrupt.as_bytes(), &request, "5e29e5b", request.preset_id()).is_err()
+            );
         }
     }
 

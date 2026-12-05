@@ -50,7 +50,10 @@ def verify(probe, earlier, data, root, profile, coeff, window, grid, cuts):
         raw = run([earlier, "--cardio-renal-pulmonary", *request, *grid], root, limit=LIMIT)
         require(raw == expected, "the native sparse running path changed compared with the prior binary")
         prior = True
+    input_body = "\n".join(("\t".join(profile), "\t".join(coeff), "\t".join(window),
+                            "\t".join(grid), "\t".join(cuts), "")).encode("ascii")
     return {"profile": profile[0], "multi_condition": tuple(map(float, coeff)) != (0., 0., 0.),
+            "input_sha256": digest(input_body),
             "baseline_sha256": digest(expected), "previous_sparse_run_bit_exact": prior,
             "command_boundary_cut_refused": True, "cuts": results}
 

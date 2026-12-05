@@ -2,6 +2,7 @@ mod cardio_renal_local;
 mod factorial_local;
 mod local_http;
 mod osp_local;
+mod sbml_local;
 
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
@@ -2736,6 +2737,19 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if let Some(mode @ ("inert-sbml-check-stdin" | "inert-sbml-run-stdin")) =
+        command.as_ref().and_then(|value| value.to_str())
+    {
+        let args: Vec<_> = raw.collect();
+        match sbml_local::serve(&args, mode == "inert-sbml-check-stdin") {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-inert-sbml-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(
         mode @ ("cardio-renal-pulmonary-check-stdin" | "cardio-renal-pulmonary-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)

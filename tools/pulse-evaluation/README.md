@@ -1758,3 +1758,13 @@ controls must agree throughout, and all paired values must agree through
 the first command boundary. This exports numeric later-minus-earlier
 values for an identical fictional model, without starting a solver,
 ranking alternatives, or inferring a treatment effect.
+
+
+For a local throughput check, the optional development command
+`--cardio-renal-preset-timing` adds one steady-clock footer to the normal
+trajectory. It separates initialization, time spent advancing the engine,
+and the remaining native time up to emission. The verifier measures
+wall time including subprocess overhead and rejects any changed
+trajectory or mismatched native step count. The two samples per case
+are only observations on the current host, not a real-time guarantee or
+a performance claim about supported platforms.

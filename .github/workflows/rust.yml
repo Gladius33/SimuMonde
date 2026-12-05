@@ -286,6 +286,7 @@ jobs:
           "$py" -B tools/pulse-evaluation/test_cardio_receipt.py -v
           "$py" -B tools/pulse-evaluation/test_cardio_batch.py -v
           "$py" -B tools/pulse-evaluation/test_bounded_worker.py -v
+          "$py" -B tools/pulse-evaluation/test_native_timing_receipt.py -v
           "$py" -B tools/roadrunner-evaluation/test_inert_exchange.py -v
           "$py" -B tools/osp-evaluation/test_osp_inert_contract.py -v
           "$py" -B tools/osp-evaluation/test_osp_offline_receipt.py -v

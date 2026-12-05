@@ -15,6 +15,7 @@ pub mod respiratory_controls;
 pub mod scenario;
 pub mod series;
 pub mod signals;
+pub mod study_catalog;
 pub mod warm;
 pub mod warm_owner;
 pub mod warm_session;

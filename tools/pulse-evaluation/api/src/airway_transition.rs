@@ -10,15 +10,15 @@ use crate::{
 
 mod support;
 pub use support::{
-    AirwaySetTrace, AirwaySupportComparison, AirwaySupportSet, AirwaySupportTrace, SUPPORT_SCHEMA,
-    SUPPORT_SET_SCHEMA, VIRTUAL_SUPPORT,
+    ALTERNATE_SUPPORT, AirwaySetTrace, AirwaySupportComparison, AirwaySupportSet,
+    AirwaySupportTrace, SHOWCASE_SUPPORT, SUPPORT_SCHEMA, SUPPORT_SET_SCHEMA, VIRTUAL_SUPPORT,
 };
 
 pub const SCHEMA: &str = "simumonde-synthetic-airway-transition-v1";
 pub const EVENT: &str = "pulse-airway-obstruction-v1";
-const TICK_MS: u32 = 20;
-const LIMIT_MS: u32 = 60_000;
-const MAX_SAMPLES: usize = 16;
+pub(crate) const TICK_MS: u32 = 20;
+pub(crate) const LIMIT_MS: u32 = 60_000;
+pub(crate) const MAX_SAMPLES: usize = 16;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum AirwayEvent {

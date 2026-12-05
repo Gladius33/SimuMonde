@@ -10,6 +10,7 @@ pub mod copd_support;
 pub mod exercise_course;
 pub mod experiment;
 pub mod fibrosis_exercise;
+pub mod fibrosis_support;
 pub mod fluid_course;
 pub mod inhaled_exposure;
 pub mod intake_course;

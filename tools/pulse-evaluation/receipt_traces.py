@@ -198,4 +198,48 @@ def process_restore(lines, request):
                 "process audit summary contradicts recorded signals")
 
 
-VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore}
+RHYTHM = b"simumonde-api-sinus-rhythm-transition-v1"
+RHYTHM_COLUMNS = (b"oxygen-saturation:fraction", b"heart-rate:1/min",
+                  b"mean-arterial-pressure:mmHg", b"cardiac-output:L/min", b"central-venous-pressure:mmHg",
+                  b"stroke-volume:mL", b"reported-rhythm:model-category")
+RHYTHMS = (b"normal-sinus", b"sinus-bradycardia", b"sinus-tachycardia", b"other-model-category")
+
+
+def rhythm(lines, request):
+    p, grid = neutral_timeline(request, (b"onset-ms", b"reset-ms"), horizon=420000)
+    start, end = (time_value(p[k]) for k in (b"onset-ms", b"reset-ms"))
+    require(0 < start < end and start in grid[1:-1] and end in grid[1:-1],
+            "rhythm commands must lie on distinct sampled boundaries")
+    header = lines[0].split(b"\t")
+    onset, reset = str(start).encode(), str(end).encode()
+    require(header[3:] == [onset, reset, b"20", b"sample-before-action", b"clinical-use-unsupported"]
+            and lines[1].split(b"\t") == [b"commands", onset, b"sinus-tachycardia", reset,
+                                               b"normal-sinus", b"no-ecg-or-treatment"]
+            and lines[2].split(b"\t") == [b"columns", *RHYTHM_COLUMNS]
+            and len(lines) == 3 + 2 * len(grid),
+            "rhythm receipt does not match the fixed model or requested grid")
+    traces = []
+    for arm_index, arm in enumerate((b"reference", b"transition")):
+        trace = []
+        epoch = None
+        for offset, raw in zip(grid, lines[3+arm_index*len(grid):3+(arm_index+1)*len(grid)]):
+            row = raw.split(b"\t")
+            require(len(row) == 11 and row[:3] == [b"observation", arm, str(offset).encode()]
+                    and row[-1] in RHYTHMS, "invalid native rhythm observation")
+            data = [numeric(v) for v in row[3:-1]]
+            clock, saturation, rate, *_ = data
+            if epoch is None:
+                epoch = clock
+            require(all(value >= 0 for value in data) and saturation <= 1 and rate > 0
+                    and abs((clock - epoch) - offset/1000) <= 1e-8,
+                    "invalid rhythm signals or simulation clock")
+            trace.append((tuple(exact_float(v) for v in data), row[-1]))
+        traces.append(trace)
+    prefix = grid.index(start) + 1
+    require(traces[0][:prefix] == traces[1][:prefix], "the no-command reference does not match the pre-command prefix")
+    require(all(a[0][0] == b[0][0] for a,b in zip(*traces)), "native clocks do not match across the two arms")
+    # Do not impose a rhythm or classify physiology by heart rate. A fixed
+    # command or recovery window may not produce the same label on all profiles.
+
+
+VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore, RHYTHM: rhythm}

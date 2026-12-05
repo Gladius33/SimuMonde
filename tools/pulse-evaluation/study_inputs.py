@@ -53,6 +53,7 @@ STUDY_MODELS = {
     b"copd-support-comparison-v1": b"simumonde-api-copd-support-v1",
     b"copd-roundtrip-audit-v1": b"simumonde-api-copd-roundtrip-v1",
     b"fibrosis-process-restore-audit-v1": b"simumonde-api-fibrosis-process-restore-v1",
+    b"sinus-rhythm-transition-v1": b"simumonde-api-sinus-rhythm-transition-v1",
 }
 
 

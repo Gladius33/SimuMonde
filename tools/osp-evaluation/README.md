@@ -88,3 +88,20 @@ it checks the installed preflight only. Supplying both pinned local
 directories runs twice through the installed Rust verification boundary.
 The kit does not contain any fixture, package, native solver or
 permission to distribute them.
+
+### Independent check of the anonymous transport equations
+
+The optional `verify_independent_transport.py` checks the same two
+immutable source files but does not use OSP to interpret the independent
+equations. Its restricted arithmetic interpreter accepts just the
+operators used in those pinned fixtures; two separately implemented
+SciPy methods (Radau and LSODA) then solve the decoded equation system.
+The source event is handled at the same time and keeps the original
+pre-event sample. The comparison checks the full observation grid and
+all 18 anonymous quantities and 17 observers, without assigning clinical
+units. The required independently installed SciPy environment is
+optional and is not included in the Rust or native comparator runtime.
+
+A match is a numerical cross-check of the same upstream model,
+not independent experimental validation of that model, a pharmacology
+claim, or an inference about patients. See the [SciPy method reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html).

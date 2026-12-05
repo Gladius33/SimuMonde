@@ -39,6 +39,13 @@ impl PrimaryFactor {
         }
     }
 
+    pub fn kind(self) -> &'static str {
+        match self {
+            Self::Exercise => "fictional-exercise-factorial",
+            Self::PulmonaryShunt => "fictional-shunt-factorial",
+        }
+    }
+
     pub fn result_schema(self) -> &'static str {
         match self {
             Self::Exercise => "simumonde-factorial-result-v1",

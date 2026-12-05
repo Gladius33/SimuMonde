@@ -802,6 +802,9 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         ScenarioDocument::ExerciseModelCourse(_) | ScenarioDocument::ExerciseCourse(_) => {
             Some(("exercise-course", false))
         }
+        ScenarioDocument::FictionalFactorial(_) => {
+            Some((simumonde_pulse_api_probe::fictional_timeline::DRIVER, false))
+        }
         ScenarioDocument::AsthmaGrid(_)
         | ScenarioDocument::RhythmTransition(_)
         | ScenarioDocument::ShuntCourse(_)
@@ -1144,6 +1147,33 @@ impl RequestPlan {
                     writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
                 }
             }
+            if let ScenarioDocument::FictionalFactorial(plan) = &document {
+                let mode = plan.factor();
+                let (at, magnitude) = plan.primary();
+                writeln!(
+                    receipt,
+                    "primary-factor\t{}\t{at}\t{magnitude}\tmodel-only",
+                    mode.label()
+                )
+                .unwrap();
+                writeln!(
+                    receipt,
+                    "fixed-virtual-support\t{}\tno-dose-or-device-input",
+                    plan.support_ms()
+                )
+                .unwrap();
+                if let Some(stop) = plan.withdrawal_ms() {
+                    writeln!(
+                        receipt,
+                        "primary-withdrawal\t{stop}\tsupport-command-not-withdrawn"
+                    )
+                    .unwrap();
+                }
+                receipt.push_str("required-native-driver\tfictional-native-timeline\ncomparison\tfour-independent-arms\twithin-model-only\n");
+                for arm in mode.arms() {
+                    writeln!(receipt, "comparison-arm\t{arm}").unwrap();
+                }
+            }
             if let ScenarioDocument::FictionalTimeline(plan) = &document {
                 writeln!(
                     receipt,
@@ -1355,6 +1385,7 @@ impl RequestPlan {
             ScenarioDocument::FibrosisSupport(plan) => {
                 fibrosis_support_body(binary, root, &plan).map_err(|_| "native-failure")
             }
+            ScenarioDocument::FictionalFactorial(_) => Err("native-disabled"),
             ScenarioDocument::FictionalTimeline(plan) => {
                 fictional_timeline_body(binary, root, &plan).map_err(|_| "native-failure")
             }

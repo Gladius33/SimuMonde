@@ -46,7 +46,8 @@ Plan plan(int argc, char** argv, int base, Number number) {
 
 template<class Advance,class Observe,class Apply>
 int run(const Plan& plan, double dt, std::string_view id, std::string_view version, std::string_view revision,
-        Advance advance, Observe observe, Apply apply) {
+        Advance advance, Observe observe, Apply apply,
+        std::string_view wire="simumonde-native-asthma-grid-v1") {
   if(!std::isfinite(dt) || dt<0.001 || dt>0.1) return 3;
   const auto step=static_cast<unsigned>(std::lround(1000*dt));
   if(step==0 || 100%step || std::abs(dt-step/1000.0)>1e-12) return 3;
@@ -54,7 +55,7 @@ int run(const Plan& plan, double dt, std::string_view id, std::string_view versi
   if(!std::isfinite(origin) || origin<0) return 3;
 
   std::ostringstream result;
-  result << std::setprecision(17) << "simumonde-native-asthma-grid-v1\t" << id << '\t' << version << '\t' << revision
+  result << std::setprecision(17) << wire << '\t' << id << '\t' << version << '\t' << revision
       << '\t' << plan.start << '\t' << plan.stop << '\t' << plan.coefficient << '\t' << step
       << '\t' << plan.grid.size() << '\t' << Boundary << '\n';
   unsigned current=0;

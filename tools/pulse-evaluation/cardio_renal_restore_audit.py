@@ -1,0 +1,138 @@
+"""Audit native checkpoint samples without claiming equivalence or clinical validity."""
+import math
+import re
+import struct
+from dataclasses import dataclass
+
+LIMIT = 32768
+NATIVE = "simumonde-native-cardio-renal-pulmonary-v1"
+AUDIT = "simumonde-native-cardio-renal-restore-audit-v1"
+BOUNDARY = "sample-before-exercise-command"
+FIELDS = (
+    "oxygen-saturation:fraction", "arterial-oxygen-partial-pressure:mmHg",
+    "arterial-carbon-dioxide-partial-pressure:mmHg", "cardiac-output:L/min",
+    "pulmonary-ventilation:L/min", "mean-arterial-pressure:mmHg", "renal-blood-flow:mL/min",
+    "native-glomerular-net-path-flow:mL/min", "native-averaged-ureter-path-flow:mL/min",
+)
+DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?\Z")
+
+
+def need(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def number(value):
+    need(len(value) <= 32 and DECIMAL.fullmatch(value), "invalid observation number")
+    result = float(value)
+    need(math.isfinite(result), "nonfinite observation")
+    return result
+
+
+def same(a, b):
+    return struct.pack("!d", a) == struct.pack("!d", b)
+
+
+@dataclass(frozen=True)
+class Case:
+    coeff: tuple
+    onset: int
+    withdrawal: int
+    effort: float
+    grid: tuple
+
+    def phase(self, cut):
+        need(cut in self.grid[1:-1] and cut not in (self.onset, self.withdrawal),
+             "checkpoint must lie strictly inside a sampled phase")
+        return "before" if cut < self.onset else "active" if cut < self.withdrawal else "after"
+
+
+def read(raw, case, cut=None):
+    """Match the exact native identity, requested inputs, and ordered row transitions."""
+    need(len(raw) <= LIMIT and raw.endswith(b"\n"), "invalid audit length")
+    lines = iter(raw[:-1].decode("ascii").split("\n"))
+    head = next(lines).split("\t")
+    mode = NATIVE if cut is None else AUDIT
+    expected = [str(case.onset), str(case.withdrawal)]
+    if cut is not None:
+        case.phase(cut)
+    need(len(head) == 13 + (cut is not None)
+         and head[:4] == [mode, "pulse-4.4.0", "4.4.0", "5e29e5b"]
+         and all(same(number(x), y) for x, y in zip(head[4:7], case.coeff, strict=True))
+         and head[7:9] == expected and same(number(head[9]), case.effort)
+         and head[10:] == ["20", str(len(case.grid)), BOUNDARY] + ([] if cut is None else [str(cut)]),
+         "native identity, plan, or scope mismatch")
+
+    def get():
+        entry = next(lines, None)
+        need(entry is not None, "truncated native result")
+        return entry.split("\t")
+
+    def observation(kind, time, epoch):
+        row = get()
+        need(len(row) == 12 and row[:2] == [kind, str(time)], "unexpected native sample")
+        clock, *values = map(number, row[2:])
+        need(clock >= 0 and (epoch is None or abs(clock - epoch - time / 1000) <= 1e-8)
+             and all(v >= 0 and math.copysign(1, v) > 0 for v in values[:7])
+             and values[0] <= 1 and values[1] > 0 and values[5] > 0,
+             "invalid model clock or observation scope")
+        return clock, tuple(values)
+
+    reference, restored, epoch, snapshot = {}, {}, None, None
+    for time in case.grid:
+        clock, values = observation("observation", time, epoch)
+        if epoch is None:
+            need(time == 0, "missing time origin")
+            epoch = clock
+        reference[time] = (clock, values)
+        if time == cut:
+            row = get()
+            need(len(row) == 3 and row[:2] == ["restore-checkpoint", str(time)]
+                 and re.fullmatch(r"[1-9][0-9]{0,6}", row[2]), "invalid checkpoint marker")
+            snapshot = int(row[2])
+            need(snapshot <= 8 * 1024 * 1024, "checkpoint size exceeds bound")
+        if cut is not None and time >= cut:
+            restored[time] = observation("restored", time, epoch)
+        if time in (case.onset, case.withdrawal):
+            row = get()
+            need(len(row) == 4 and row[:2] == ["exercise", str(time)]
+                 and row[-1] == "accepted-by-model"
+                 and same(number(row[2]), case.effort if time == case.onset else 0.),
+                 "command trace does not match the sampled order")
+    need(get() == ["complete", str(case.grid[-1]), BOUNDARY]
+         and next(lines, None) is None, "unexpected final frontier or trailing output")
+    return reference, restored, snapshot
+
+
+def measure(baseline, audit, case, cut):
+    reference, _, _ = read(baseline, case)
+    uninterrupted, restored, size = read(audit, case, cut)
+
+    def bits(series):
+        return b"".join(struct.pack("!10d", clock, *v) for clock, v in series.values())
+
+    need(bits(reference) == bits(uninterrupted),
+         "capturing a checkpoint changed the reference run")
+    different = [0] * len(FIELDS)
+    maximum = [0.] * len(FIELDS)
+    first = [None] * len(FIELDS)
+    clocks = 0
+    for time, (clock, values) in restored.items():
+        refclock, ref = reference[time]
+        clocks += not same(clock, refclock)
+        for i, (a, b) in enumerate(zip(ref, values, strict=True)):
+            if not same(a, b):
+                delta = abs(a - b)
+                need(math.isfinite(delta), "comparison residual overflow")
+                different[i] += 1
+                maximum[i] = max(maximum[i], delta)
+                if first[i] is None:
+                    first[i] = time
+    return {
+        "cut_ms": cut, "phase": case.phase(cut), "checkpoint_bytes": size,
+        "sampled_suffix_rows": len(restored), "clock_bit_mismatches": clocks,
+        "all_values_bit_identical": clocks == 0 and not any(different),
+        "signals": dict(zip(FIELDS, ({"bit_mismatches": n, "max_absolute_delta": d,
+                                    "first_mismatch_ms": t}
+                                    for n, d, t in zip(different, maximum, first, strict=True)), strict=True)),
+    }

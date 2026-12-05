@@ -308,6 +308,7 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--fibrosis-support") return simumonde_fibrosis_support::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--fictional-native-timeline") return simumonde_fictional_timeline::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-pulmonary") return simumonde_cardio_renal_pulmonary::run(argc,argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-restore-audit") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::Restore);
     if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-cycle-audit") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::Cycle);
     if (argc >= 2 && std::string_view(argv[1]) == "--renal-path-decomposition") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::PathDecomposition);
     if (argc == 2 && std::string_view(argv[1]) == "--cardio-renal-pulmonary-contract") {

@@ -1622,3 +1622,25 @@ routine skips a negative path before applying its concentration,
 filterability, unbound fraction and availability logic. This audit
 does not rerun or replace that logic, change the circuit, or certify
 a patient outcome.
+
+
+### Sampled multi-condition checkpoint diagnostic
+
+The private native `--cardio-renal-restore-audit` adds a sampled interior
+checkpoint time after the exercise coefficient and before the sample grid.
+A checkpoint exactly at onset or withdrawal is refused. The control schedule
+is applied to both branches where it remains in the future; an active
+command at the checkpoint is not replayed manually. The original process
+continues while a second Pulse engine restores the serialized state.
+The audit observes both at the same elapsed clock and records the checkpoint
+size without saving or distributing any snapshot.
+
+Use `verify-cardio-renal-restore.py` with expected binary fingerprints and
+the provisioned native input assets. It compares the unaffected baseline
+against an independent fresh run and reports signed-channel or other
+residuals with their first sampled mismatch and maximum absolute magnitude.
+Numerical difference counts preserve signed zero. Optional prior binary
+input independently verifies that the pre-existing sparse path did not
+change. The diagnostic covers only the requested times and profiles.
+It does not qualify exact native recovery, health outcomes, nor clinical
+interpretation of signed renal paths.

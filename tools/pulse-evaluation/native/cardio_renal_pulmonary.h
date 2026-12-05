@@ -7,11 +7,41 @@ namespace simumonde_cardio_renal_pulmonary {
 constexpr std::string_view Boundary="sample-before-exercise-command";
 constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
 
-enum class Audit { Sparse, Cycle, PathDecomposition };
+enum class Audit { Sparse, Cycle, PathDecomposition, Restore };
+struct Observation {
+  double clock;
+  std::array<double,9> values;
+};
+std::optional<Observation> observe(PhysiologyEngine& engine,double expected,double epoch) {
+  const auto wet=simumonde_fibrosis::observe_native(engine);
+  const auto* cv=engine.GetCardiovascularSystem();
+  const auto* kidney=engine.GetRenalSystem();
+  if(!cv || !cv->HasMeanArterialPressure() || !kidney || !kidney->HasRenalBloodFlow()
+      || !kidney->HasGlomerularFiltrationRate() || !kidney->HasUrineProductionRate()) return {};
+  const std::array<double,9> values{
+    wet[1],wet[2],wet[4],wet[5],wet[6],cv->GetMeanArterialPressure(PressureUnit::mmHg),
+    kidney->GetRenalBloodFlow(VolumePerTimeUnit::mL_Per_min),
+    kidney->GetGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_min),
+    kidney->GetUrineProductionRate(VolumePerTimeUnit::mL_Per_min)
+  };
+  if(!std::isfinite(wet[0]) || std::abs((wet[0]-epoch)-expected)>1e-8
+     || !std::all_of(values.begin(),values.end(),[](double value){return std::isfinite(value);})
+     || std::any_of(values.begin(),values.begin()+7,[](double value){return std::signbit(value);})
+     || values[0]>1 || values[1]<=0 || values[5]<=0) return {};
+  // Last two entries are signed circuit path diagnostics, not clinical kidney observations.
+  return Observation{wet[0],values};
+}
+
+void emit(std::ostringstream& out,const char* tag,unsigned t,const Observation& sample) {
+  out << tag << '\t' << t << '\t' << sample.clock;
+  for(double value:sample.values) out << '\t' << value;
+  out << '\n';
+}
 
 int run(int argc,char** argv,Audit mode=Audit::Sparse) {
-  const bool dense=mode!=Audit::Sparse;
-  constexpr int First=13;
+  const bool restore=mode==Audit::Restore;
+  const bool dense=mode==Audit::Cycle || mode==Audit::PathDecomposition;
+  const int First=restore ? 14 : 13;
   if(argc<First+5 || argc>First+16) return 2;
   const std::string_view sex(argv[3]);
   if(sex!="female" && sex!="male") return 2;
@@ -30,6 +60,10 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   if(!std::binary_search(grid.begin(),grid.end(),onset) || !std::binary_search(grid.begin(),grid.end(),stop)
       || grid.back()<=stop || !std::any_of(grid.begin(),grid.end(),[&](unsigned t){return onset<t && t<stop;}))
     return 2;
+  const auto cut=restore ? simumonde_asthma::offset(argv[13],120000) : 0U;
+  // A cut is an observation strictly between command boundaries, never at an action.
+  if(restore && (cut==0 || cut==onset || cut==stop || cut>=grid.back()
+        || !std::binary_search(grid.begin(),grid.end(),cut))) return 2;
   constexpr unsigned step=20;
   if(dense) {
     const auto horizon=grid.back();
@@ -39,6 +73,7 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   }
   const auto root=std::filesystem::canonical(argv[2]);
   if(!std::filesystem::is_regular_file(std::filesystem::symlink_status(root/"technical-data-manifest.json"))) return 2;
+  if(restore) std::filesystem::current_path(root);
   auto engine=CreatePulseEngine();
   if(!engine) return 3;
   engine->GetLogger()->LogToConsole(false);
@@ -63,37 +98,29 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   std::ostringstream out;
   out << std::setprecision(17)
       << (mode==Audit::PathDecomposition ? "simumonde-native-renal-path-decomposition-v1"
-           : dense ? "simumonde-native-cardio-renal-cycle-audit-v1" : Provider) << "\tpulse-4.4.0\t"
+           : dense ? "simumonde-native-cardio-renal-cycle-audit-v1"
+           : restore ? "simumonde-native-cardio-renal-restore-audit-v1" : Provider) << "\tpulse-4.4.0\t"
       << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << pulmonary << '\t' << left << '\t' << right << '\t' << onset
       << '\t' << stop << '\t' << effort << '\t' << step << '\t' << grid.size()
-      << '\t' << Boundary << '\n';
+      << '\t' << Boundary;
+  if(restore) out << '\t' << cut;
+  out << '\n';
   unsigned now=0;
   bool prior_event=false;
+  simumonde_copd::RestartBranch copy;
   for(auto t:grid) {
-    for(;now<t;now+=step) if(!engine->AdvanceModelTime()) return 6;
-    const auto wet=simumonde_fibrosis::observe_native(*engine);
-    const auto* cv=engine->GetCardiovascularSystem();
-    const auto* kidney=engine->GetRenalSystem();
-    if(!cv || !cv->HasMeanArterialPressure() || !kidney || !kidney->HasRenalBloodFlow()
-        || !kidney->HasGlomerularFiltrationRate() || !kidney->HasUrineProductionRate()) return 7;
-    const std::array<double,9> v{
-      wet[1],wet[2],wet[4],wet[5],wet[6],cv->GetMeanArterialPressure(PressureUnit::mmHg),
-      kidney->GetRenalBloodFlow(VolumePerTimeUnit::mL_Per_min),
-      kidney->GetGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_min),
-      kidney->GetUrineProductionRate(VolumePerTimeUnit::mL_Per_min)
-    };
-    if(!std::isfinite(wet[0]) || std::abs((wet[0]-epoch)-t/1000.0)>1e-8
-       || !std::all_of(v.begin(),v.end(),[](double value){return std::isfinite(value);})
-       || std::any_of(v.begin(),v.begin()+7,[](double value){return std::signbit(value);})
-       || v[0]>1 || v[1]<=0 || v[5]<=0) return 7;
-    // The last two native getters are signed circuit path diagnostics.
-    // Preserve their bits; do not report them as clinical filtration or urine measurements.
+    for(;now<t;now+=step)
+      if(!engine->AdvanceModelTime() || (copy.engine && !copy.engine->AdvanceModelTime())) return 6;
+    const auto sample=observe(*engine,t/1000.,epoch);
+    if(!sample) return 7;
+    const auto& v=sample->values;
     if(dense) {
       const bool active=engine->GetEventManager().IsEventActive(eEvent::StartOfCardiacCycle);
       const bool edge=t!=0 && active && !prior_event;
       prior_event=active;
       if(mode==Audit::PathDecomposition) {
+        const auto* kidney=engine->GetRenalSystem();
         if(!kidney->HasLeftGlomerularFiltrationRate() || !kidney->HasRightGlomerularFiltrationRate()) return 7;
         // The vendor forms the total from path getters in mL/s, before unit conversion.
         const std::array<double,3> paths{
@@ -102,23 +129,31 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
           kidney->GetGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_s)
         };
         if(!std::all_of(paths.begin(),paths.end(),[](double x){return std::isfinite(x);})) return 7;
-        out << "path-tick\t" << t << '\t' << wet[0] << '\t' << (edge ? "1" : "0");
+        out << "path-tick\t" << t << '\t' << sample->clock << '\t' << (edge ? "1" : "0");
         for(double x:paths) out << '\t' << x;
         out << '\n';
       } else {
-        out << "tick\t" << t << '\t' << wet[0] << '\t' << (edge ? "1" : "0")
+        out << "tick\t" << t << '\t' << sample->clock << '\t' << (edge ? "1" : "0")
             << '\t' << v[7] << '\t' << v[8] << '\n';
       }
     } else {
-      out << "observation\t" << t << '\t' << wet[0];
-      for(double value:v) out << '\t' << value;
-      out << '\n';
+      emit(out,"observation",t,*sample);
+    }
+    if(restore && t==cut) {
+      copy=simumonde_copd::restart(*engine,dt);
+      if(!copy.engine || copy.snapshot_bytes==0 || copy.snapshot_bytes>8U*1024U*1024U) return 7;
+      out << "restore-checkpoint\t" << cut << '\t' << copy.snapshot_bytes << '\n';
+    }
+    if(copy.engine) {
+      const auto restored=observe(*copy.engine,t/1000.,epoch);
+      if(!restored) return 7;
+      emit(out,"restored",t,*restored);
     }
     if(t==onset || t==stop) {
       SEExercise command;
       const double level=t==onset ? effort : 0.;
       command.GetIntensity().SetValue(level);
-      if(!engine->ProcessAction(command)) return 8;
+      if(!engine->ProcessAction(command) || (copy.engine && !copy.engine->ProcessAction(command))) return 8;
       out << "exercise\t" << t << '\t' << level << "\taccepted-by-model\n";
     }
   }

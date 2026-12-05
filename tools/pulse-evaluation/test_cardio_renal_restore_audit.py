@@ -1,0 +1,63 @@
+import unittest
+
+from cardio_renal_restore_audit import AUDIT, BOUNDARY, FIELDS, NATIVE, Case, measure
+
+
+CASE = Case((0.2, 0.1, 0.3), 1000, 4000, 0.125, (0, 500, 1000, 2000, 4000, 4500, 6000))
+
+
+def trace(cut=None, change=None):
+    rows = [[NATIVE if cut is None else AUDIT, "pulse-4.4.0", "4.4.0", "5e29e5b",
+             "0.2", "0.1", "0.3", "1000", "4000", "0.125", "20", "7", BOUNDARY]]
+    values = ["0.9", "83", "45", "4", "7", "83", "330", "-0", "0"]
+    if cut is not None:
+        rows[0].append(str(cut))
+    for time in CASE.grid:
+        tick = [str(time), str(100. + time / 1000), *values]
+        rows.append(["observation", *tick])
+        if time == cut:
+            rows.append(["restore-checkpoint", str(cut), "82551"])
+        if cut is not None and time >= cut:
+            out = ["restored", *tick]
+            if change and time == change[0]:
+                out[3 + change[1]] = change[2]
+            rows.append(out)
+        if time in (1000, 4000):
+            rows.append(["exercise", str(time), "0.125" if time == 1000 else "0", "accepted-by-model"])
+    rows.append(["complete", "6000", BOUNDARY])
+    return ("\n".join(map("\t".join, rows)) + "\n").encode()
+
+
+class NativeRestoreAuditTest(unittest.TestCase):
+    def test_restore_keeps_signal_mismatches_even_when_absolute_delta_is_zero(self):
+        changed = measure(trace(), trace(2000, (2000, 7, "0")), CASE, 2000)
+        self.assertEqual(changed["phase"], "active")
+        self.assertFalse(changed["all_values_bit_identical"])
+        self.assertEqual(changed["signals"][FIELDS[7]],
+                         {"bit_mismatches": 1, "max_absolute_delta": 0.0, "first_mismatch_ms": 2000})
+        after = measure(trace(), trace(4500, (6000, 3, "4.125")), CASE, 4500)
+        self.assertEqual(after["phase"], "after")
+        self.assertEqual(after["signals"][FIELDS[3]],
+                         {"bit_mismatches": 1, "max_absolute_delta": 0.125, "first_mismatch_ms": 6000})
+        self.assertTrue(measure(trace(), trace(500), CASE, 500)["all_values_bit_identical"])
+
+    def test_restore_refuses_unmatched_reference_truncated_grid_and_unsafe_samples(self):
+        invalid = (
+            trace(2000).replace(b"observation\t0\t100.0\t0.9", b"observation\t0\t100.0\t0.8"),
+            trace(2000).replace(b"restore-checkpoint\t2000\t82551", b"restore-checkpoint\t2000\t9999999"),
+            trace(2000).replace(b"restored\t2000", b"restored\t2001"),
+            trace(2000).replace(b"accepted-by-model", b"observed-efficacy"),
+            trace(2000) + b"\n",
+            trace(2000, (2000, 0, "NaN")),
+            trace(2000, (2000, 3, "-0")),
+        )
+        for data in invalid:
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                measure(trace(), data, CASE, 2000)
+        for cut in (0, 1000, 3000, 4000, 6000):
+            with self.subTest(cut=cut), self.assertRaises(ValueError):
+                CASE.phase(cut)
+
+
+if __name__ == "__main__":
+    unittest.main()

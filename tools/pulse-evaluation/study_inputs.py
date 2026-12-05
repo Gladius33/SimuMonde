@@ -1,4 +1,5 @@
 """Bounded identity checks and private input snapshots for training-study replay."""
+import base64
 import hashlib
 import json
 import math
@@ -12,6 +13,10 @@ WORKBOOK_SHA = "a87b41c3a7cf68a597ed117c492bc3f9c46abcd91fa42c8df99597f99838c185
 MANIFEST = "technical-data-manifest.json"
 REQUEST_LIMIT = 32768
 RECEIPT_LIMIT = 131072
+BATCH_REQUEST_LIMIT = 180000
+BATCH_RECEIPT_LIMIT = 524288
+BATCH_SCHEMA = b"simumonde-fictional-study-batch-v1"
+BATCH_ID = re.compile(rb"[a-z][a-z0-9-]{0,31}")
 MAX_ASSET = 2 * 1024 * 1024
 MAX_BUNDLE = 32 * 1024 * 1024
 MAX_BINARY = 128 * 1024 * 1024
@@ -259,6 +264,38 @@ def study_result_schema(raw):
 def request_body(raw):
     study_result_schema(raw)
     return raw
+
+
+def batch_request(raw):
+    """Validate all authored cases before a single native worker may run."""
+    require(isinstance(raw,bytes) and 0 < len(raw) <= BATCH_REQUEST_LIMIT
+            and raw.isascii() and raw.endswith(b"\n"), "invalid study batch size or encoding")
+    first,*cases = raw[:-1].split(b"\n")
+    require(first == BATCH_SCHEMA and 2 <= len(cases) <= 4, "invalid study batch schema or count")
+    result, known = [], set()
+    for line in cases:
+        row = line.split(b"\t")
+        require(len(row)==3 and row[0]==b"case" and BATCH_ID.fullmatch(row[1])
+                and row[1] not in known, "invalid or duplicate batch case")
+        item = base64.b64decode(row[2], validate=True)
+        require(base64.b64encode(item) == row[2], "noncanonical request encoding")
+        require(study_result_schema(item) in (CARDIO_RESULT, CARDIO_PRESET_RESULT),
+                "case is outside the bounded offline batch contract")
+        known.add(row[1])
+        result.append((row[1].decode("ascii"),item))
+    return result
+
+
+def compose_batch(cases):
+    require(2 <= len(cases) <= 4, "provide two to four named request files")
+    parts = [BATCH_SCHEMA]
+    for name,item in cases:
+        require(isinstance(name,str) and name.isascii(),"invalid case name")
+        require(isinstance(item,bytes) and len(item)<=REQUEST_LIMIT,"invalid case request")
+        parts.append(b"\t".join((b"case",name.encode("ascii"),base64.b64encode(item))))
+    packed = b"\n".join(parts)+b"\n"
+    batch_request(packed)
+    return packed
 
 
 def safe_relative(raw):

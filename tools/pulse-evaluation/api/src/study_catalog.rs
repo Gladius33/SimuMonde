@@ -195,6 +195,7 @@ const NATIVE_STUDIES_FIBROSIS_WORKLOAD: &str = "fluid-course,airway-support-comp
 const NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore";
 const NATIVE_STUDIES_SINUS_RHYTHM: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition";
 const NATIVE_STUDIES_WORKLOAD_SUPPORT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support";
+const NATIVE_STUDIES_FICTIONAL_TIMELINE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -240,6 +241,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE => NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE,
         NATIVE_STUDIES_SINUS_RHYTHM => NATIVE_STUDIES_SINUS_RHYTHM,
         NATIVE_STUDIES_WORKLOAD_SUPPORT => NATIVE_STUDIES_WORKLOAD_SUPPORT,
+        NATIVE_STUDIES_FICTIONAL_TIMELINE => NATIVE_STUDIES_FICTIONAL_TIMELINE,
         _ => return Err(Invalid),
     };
     match *option {

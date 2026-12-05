@@ -12,6 +12,7 @@ pub mod experiment;
 pub mod fibrosis_exercise;
 pub mod fibrosis_support;
 pub mod fibrosis_workload_support;
+pub mod fictional_timeline;
 pub mod fluid_course;
 pub mod inhaled_exposure;
 pub mod intake_course;

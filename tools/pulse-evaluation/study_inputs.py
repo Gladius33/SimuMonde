@@ -334,7 +334,8 @@ def snapshot_native(rust, pulse, dest, expected):
     return tuple(tools)
 
 
-def snapshot_data(root, dest):
+def snapshot_data(root, dest=None):
+    """Copy the measured payload, or recheck the same manifest without copying."""
     require(stat.S_ISDIR(root.lstat().st_mode), "technical data root is not a directory")
     raw = read_regular(root / MANIFEST, MAX_ASSET)
     m = json.loads(raw, object_pairs_hook=unique_object)
@@ -342,7 +343,8 @@ def snapshot_data(root, dest):
             and m["source_revision"] == REVISION and m["source_workbook_sha256"] == WORKBOOK_SHA
             and isinstance(m["files"], list) and 1 <= len(m["files"]) <= 512,
             "unsupported training data manifest")
-    dest.mkdir(mode=0o700)
+    if dest is not None:
+        dest.mkdir(mode=0o700)
     seen = set()
     total = 0
     for entry in m["files"]:
@@ -359,11 +361,13 @@ def snapshot_data(root, dest):
         body = read_regular(root / path, MAX_ASSET)
         total += len(body)
         require(total <= MAX_BUNDLE and digest(body) == expected, "technical asset hash or size mismatch")
-        out = dest / path
-        out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with out.open("xb") as file:
-            file.write(body)
-    (dest / MANIFEST).write_bytes(raw)
+        if dest is not None:
+            out = dest / path
+            out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with out.open("xb") as file:
+                file.write(body)
+    if dest is not None:
+        (dest / MANIFEST).write_bytes(raw)
     return digest(raw), len(seen)
 
 

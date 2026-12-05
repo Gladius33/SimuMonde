@@ -653,11 +653,13 @@ pub(crate) fn pulse_study_catalog(native: Option<(&str, &str)>) -> Result<String
 }
 
 fn stdio_experiment_contract(args: &[String]) -> Result<(), &'static str> {
+    use simumonde_pulse_api_probe::experiment::{neutral_contract, neutral_model_contract};
     use std::io::Write as _;
-    if !args.is_empty() {
-        return Err("bad-invocation");
-    }
-    let body = simumonde_pulse_api_probe::experiment::neutral_contract();
+    let body = match args {
+        [] => neutral_contract(),
+        [name] => neutral_model_contract(name).ok_or("unsupported-model")?,
+        _ => return Err("bad-invocation"),
+    };
     std::io::stdout()
         .write_all(body.as_bytes())
         .map_err(|_| "write-failed")

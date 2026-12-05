@@ -241,6 +241,23 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
 /// This does not inspect a native provider, admit a profile for a model,
 /// or guarantee that a declared experiment can run on a given installation.
 pub fn neutral_contract() -> String {
+    describe_contract(None)
+}
+
+/// Resolve only an exact registered name. Returning a static identifier makes
+/// the HTTP route independent of external bytes after request parsing.
+pub fn declared_model_id(name: &str) -> Option<&'static str> {
+    MODELS
+        .iter()
+        .find(|entry| entry.0 == name)
+        .map(|entry| entry.0)
+}
+
+pub fn neutral_model_contract(name: &str) -> Option<String> {
+    declared_model_id(name).map(|id| describe_contract(Some(id)))
+}
+
+fn describe_contract(model: Option<&str>) -> String {
     use std::fmt::Write as _;
     let mut out = format!(
         "{CONTRACT_SCHEMA}\t{SCHEMA}\tdeclaration-only\tinstallation-unchecked\tclinical-use-unsupported\n"
@@ -253,6 +270,9 @@ pub fn neutral_contract() -> String {
         "sample-grid\tunsigned-ms\tstarts-at-zero\tstrictly-increasing\tmodel-specific-limits\n",
     );
     for &(id, lowered, fields) in MODELS {
+        if model.is_some_and(|wanted| wanted != id) {
+            continue;
+        }
         writeln!(out, "model\t{id}\t{lowered}\t{}", fields.len()).unwrap();
         for field in fields {
             writeln!(

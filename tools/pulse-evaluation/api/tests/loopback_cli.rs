@@ -436,3 +436,43 @@ fn neutral_experiment_contract_is_authenticated_and_identical_without_a_native_p
     assert_eq!(visit(address, &scoped, b"").0, 404);
     assert!(server.0.wait().unwrap().success());
 }
+
+#[test]
+fn single_experiment_contract_has_only_its_parameters_and_refuses_unknown_model() {
+    let (mut server, address) = start(&["serve-local", "biogears-8.2.0", "0", "2"]);
+    let exe = env!("CARGO_BIN_EXE_simumonde-pulse-api-probe");
+    let known = "fibrosis-workload-support-v1";
+    let cli = Command::new(exe)
+        .args(["experiment-contract", known])
+        .output()
+        .unwrap();
+    assert!(cli.status.success());
+    let doc = std::str::from_utf8(&cli.stdout).unwrap();
+    assert_eq!(
+        doc.lines()
+            .filter(|line| line.starts_with("model\t"))
+            .count(),
+        1
+    );
+    assert!(doc.contains(&format!("required-parameter\t{known}\tsupport-ms\t")));
+    assert!(!doc.contains("sinus-rhythm-transition-v1"));
+    assert!(doc.contains("installation-unchecked"));
+    let auth = format!(
+        "GET /v1/synthetic/experiment-contract/{known} HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+    );
+    assert_eq!(visit(address, &auth, b""), (200, cli.stdout));
+    let unknown = "unregistered-therapy";
+    let missing = auth.replace(known, unknown);
+    assert_eq!(visit(address, &missing, b"").0, 404);
+    assert!(server.0.wait().unwrap().success());
+    let wrong = Command::new(exe)
+        .args(["experiment-contract", unknown])
+        .output()
+        .unwrap();
+    assert_eq!(wrong.status.code(), Some(2));
+    assert!(wrong.stdout.is_empty());
+    assert_eq!(
+        wrong.stderr,
+        b"simumonde-request-error-v1\tunsupported-model\n"
+    );
+}

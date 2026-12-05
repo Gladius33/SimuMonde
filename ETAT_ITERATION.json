@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1039,
+  "iteration": 1042,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47548254766,
-  "rust_validated_head": "fae6a154d7dfa007b6252f9200e241ab0bc2ace9",
-  "rust_merge_commit": "5235b3d181e66a3f85fb2e0b62aa02314aef9868",
+  "rust_ci_run": 47549090575,
+  "rust_validated_head": "0c220762b33f802e3fa023676d52d5930f85638a",
+  "rust_merge_commit": "3d1441ea3221a3a0869bc310f1fc17f5fcd7e598",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1511,5 +1511,15 @@
     "clinical_validated": false,
     "checkpoint_equivalence_claimed": false,
     "native_witness_sha256": "35ff57deba620b4fb5168296c2c8bb8335961af773bfe55c4c08b02becb6f2d0"
+  },
+  "p01_fixed_support_during_workload": {
+    "last_merged_iteration": 1042,
+    "functional_iterations": [1040, 1041, 1042],
+    "pull_request": 427,
+    "native_test_platforms": ["Linux"],
+    "matched_observations": 32,
+    "clinical_validated": false,
+    "efficacy_inferred": false,
+    "native_witness_sha256": "d2b963d91a7fe5db6ef3a5a2a95b27a8b85979773771be22d42e85c2248db997"
   }
 }

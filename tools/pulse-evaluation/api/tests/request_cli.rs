@@ -484,3 +484,34 @@ fn carbohydrate_course_preflight_declares_gastric_and_blood_units_separately() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn neutral_experiment_dispatches_an_explicit_model_without_implicit_fallback() {
+    let neutral = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tdigestive-water-v1\nparameter\twater-ml\t18\nparameter\tat-ms\t1000\nparameter\tinitial-hydration\t0\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+    let legacy = b"simumonde-synthetic-digestive-intake-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-state\tnone\t0\nwater-input\t1000\t18\nsample\t0\nsample\t1000\nsample\t2000\n";
+    let explicit = ["check", "pulse-4.4.0"];
+    let result = request(&explicit, neutral);
+    assert!(result.status.success());
+    assert_eq!(result.stdout, request(&explicit, legacy).stdout);
+    let resolve = ["pulse-4.4.0", "biogears-8.2.0"];
+    let resolution = invoke("resolve-configured-stdin", &resolve, neutral);
+    assert!(resolution.status.success());
+    assert_eq!(
+        resolution.stdout,
+        invoke("resolve-configured-stdin", &resolve, legacy).stdout
+    );
+    let unknown = std::str::from_utf8(neutral)
+        .unwrap()
+        .replace("digestive-water-v1", "undeclared-model-v1");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "never-an-executable", "."],
+            unknown.as_bytes(),
+        ),
+        "unsupported-model",
+    );
+    error(
+        request(&["check", "biogears-8.2.0"], neutral),
+        "unsupported-request",
+    );
+}

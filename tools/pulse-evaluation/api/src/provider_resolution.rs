@@ -2,7 +2,7 @@
 //! a native package, infer a clinical use, or prefer one compatible provider.
 use crate::{
     BioGears820, ProviderCapabilities, Pulse440,
-    request::{RequestError, ScenarioDocument},
+    request::{RequestError, ScenarioDocument, lower_experiment},
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -73,7 +73,8 @@ impl ProviderResolution {
             }
             *slot = true;
         }
-        let document = ScenarioDocument::parse(bytes)
+        let input = lower_experiment(bytes).map_err(ResolutionError::Request)?;
+        let document = ScenarioDocument::parse(&input)
             .map_err(|error| ResolutionError::Request(RequestError::Format(error)))?;
         let mut compatible = Vec::new();
         for (provider, present) in DeclaredProvider::KNOWN.into_iter().zip(present) {

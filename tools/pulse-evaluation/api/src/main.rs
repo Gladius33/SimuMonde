@@ -11,7 +11,7 @@ use simumonde_pulse_api_probe::{
     },
     program::{ControlChange, ControlProgram},
     provider_resolution::{DeclaredProvider, ProviderResolution, ResolutionError, ResolutionKind},
-    request::{RequestError, ScenarioDocument, read_request},
+    request::{RequestError, ScenarioDocument, lower_experiment, read_request},
     respiratory_comparison::RespiratoryComparison,
     respiratory_condition::{
         MODEL_PARAMETER_LIMITS, RESPIRATORY_MODEL, RESPIRATORY_OUTPUTS, RESPIRATORY_PARAMETERS,
@@ -608,6 +608,7 @@ fn conditioned_witness(
 fn stream_error(error: RequestError) -> &'static str {
     match error {
         RequestError::Read => "input-read",
+        RequestError::UnsupportedModel => "unsupported-model",
         RequestError::Format(ScenarioError::TooLarge) => "input-too-large",
         RequestError::Format(_) => "invalid-document",
         RequestError::Witness(_) => "witness-conflict",
@@ -803,8 +804,9 @@ impl RequestPlan {
     fn respond(&self, native: Option<(&str, &str)>, bytes: &[u8]) -> Result<String, &'static str> {
         let Self { biogears, caps } = *self;
         let provider_id = caps.provider;
+        let input = lower_experiment(bytes).map_err(stream_error)?;
         let document =
-            ScenarioDocument::parse(bytes).map_err(|e| stream_error(RequestError::Format(e)))?;
+            ScenarioDocument::parse(&input).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(caps).map_err(stream_error)?;
         let Some((binary, root)) = native else {
             let mut receipt = format!(

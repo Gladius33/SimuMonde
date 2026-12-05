@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 937,
+  "iteration": 940,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47466273475,
-  "rust_validated_head": "e3836d39cb656f6580f172352350af5afd70c503",
-  "rust_merge_commit": "5bf1e041090b3319679c9c13a5413b698e04f222",
+  "rust_ci_run": 47468115659,
+  "rust_validated_head": "11c8a4a2bd09d4f2bbaef8df89d5610bd1283cf2",
+  "rust_merge_commit": "5bf16c86fd543a10de329c5f35496d8327de1491",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47466273475; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47468115659; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -984,6 +984,33 @@
     ],
     "native_observation_rows": 6,
     "trace_sha256": "e0268639dcaf72395a5558708f79c41ff4f310360fcf18c498a80a634b88ef2d",
+    "clinical_validated": false
+  },
+  "p01_network_free_resolution": {
+    "scope": "Configured declaration and fail-closed native execution without a listener; no inferred clinical use.",
+    "last_merged_iteration": 940,
+    "functional_iterations": [
+      938,
+      939
+    ],
+    "documentation_verification_iterations": [
+      940
+    ],
+    "pull_request": 393,
+    "api_ci_run": 47468115659,
+    "api_tested_checkout": "11c8a4a2bd09d4f2bbaef8df89d5610bd1283cf2",
+    "merge_commit": "5bf16c86fd543a10de329c5f35496d8327de1491",
+    "rust_adapter_ci": {
+      "Linux": 79,
+      "Windows": 78,
+      "macOS": 79
+    },
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "native_observation_rows": 6,
+    "trace_sha256": "e0268639dcaf72395a5558708f79c41ff4f310360fcf18c498a80a634b88ef2d",
+    "archive_sha256": "2e2a2f26ef00bb2af3309f87e3a7304d2983c21117b2ddf680b957b477daf2f4",
     "clinical_validated": false
   }
 }

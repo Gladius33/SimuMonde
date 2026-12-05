@@ -97,6 +97,86 @@ impl<'a> Experiment<'a> {
     }
 }
 
+/// Stable identifiers for the narrow supported routes, not a medical ontology.
+pub const MODELS: &[(&str, &str, &[&str])] = &[
+    (
+        "fluid-balance-v1",
+        crate::fluid_course::SCHEMA,
+        &["initial-hydration"],
+    ),
+    (
+        "renal-stenosis-v1",
+        crate::fluid_course::STENOSIS_SCHEMA,
+        &["left-shape", "right-shape"],
+    ),
+    (
+        "digestive-water-v1",
+        crate::intake_course::SCHEMA,
+        &["initial-hydration", "at-ms", "water-ml"],
+    ),
+    (
+        "digestive-carbohydrate-v1",
+        crate::intake_course::CARBOHYDRATE_SCHEMA,
+        &["initial-hydration", "at-ms", "carbohydrate-g"],
+    ),
+];
+
+#[derive(Debug)]
+pub enum ModelError {
+    UnsupportedModel,
+    Invalid(ScenarioError),
+}
+
+impl Experiment<'_> {
+    /// Lower only to a declared model with explicit required fields. Each native
+    /// request parser still enforces the model's grid, ranges and causal rules.
+    pub fn lower(&self) -> Result<String, ModelError> {
+        use crate::fluid_course::{CONDITION, CONTROL, STENOSIS, STENOSIS_SCHEMA};
+        use crate::intake_course::{CARBOHYDRATE_SCHEMA, SCHEMA as WATER_SCHEMA};
+        use std::fmt::Write as _;
+        let (_, schema, fields) = MODELS
+            .iter()
+            .find(|(id, _, _)| *id == self.model)
+            .ok_or(ModelError::UnsupportedModel)?;
+        if self.parameters.len() != fields.len()
+            || !fields.iter().all(|id| self.parameters.contains_key(id))
+        {
+            return Err(ModelError::Invalid(ScenarioError::BadSchema));
+        }
+        let mut out = format!("{schema}\n{}\n", self.profile_row);
+        let zero = |raw: &str| {
+            raw.parse::<f64>()
+                .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
+        };
+        if *schema == STENOSIS_SCHEMA {
+            let left = self.parameters["left-shape"];
+            let right = self.parameters["right-shape"];
+            let initial = if zero(left) && zero(right) {
+                CONTROL
+            } else {
+                STENOSIS
+            };
+            writeln!(out, "initial-state\t{initial}\t{left}\t{right}").unwrap();
+        } else {
+            let value = self.parameters["initial-hydration"];
+            let initial = if zero(value) { CONTROL } else { CONDITION };
+            writeln!(out, "initial-state\t{initial}\t{value}").unwrap();
+        }
+        if *schema == WATER_SCHEMA || *schema == CARBOHYDRATE_SCHEMA {
+            let (action, amount) = if *schema == WATER_SCHEMA {
+                ("water-input", self.parameters["water-ml"])
+            } else {
+                ("carbohydrate-input", self.parameters["carbohydrate-g"])
+            };
+            writeln!(out, "{action}\t{}\t{amount}", self.parameters["at-ms"]).unwrap();
+        }
+        for offset in &self.samples_ms {
+            writeln!(out, "sample\t{offset}").unwrap();
+        }
+        Ok(out)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -119,5 +199,34 @@ mod tests {
         ] {
             assert!(Experiment::parse(invalid.as_bytes()).is_err());
         }
+    }
+
+    #[test]
+    fn lowering_binds_dimensioned_fields_and_leaves_existing_model_validation_intact() {
+        let template = "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tdigestive-carbohydrate-v1\nparameter\tcarbohydrate-g\t9\nparameter\tat-ms\t1000\nparameter\tinitial-hydration\t0.1\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t60000\n";
+        let lowered = Experiment::parse(template.as_bytes())
+            .unwrap()
+            .lower()
+            .unwrap();
+        assert_eq!(
+            lowered,
+            "simumonde-synthetic-carbohydrate-course-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-state\tpulse-hydration-initial-state-v1\t0.1\ncarbohydrate-input\t1000\t9\nsample\t0\nsample\t1000\nsample\t60000\n"
+        );
+        assert!(crate::intake_course::Intake::parse(lowered.as_bytes()).is_ok());
+        let wrong_unit = template.replace("carbohydrate-g", "water-ml");
+        assert!(matches!(
+            Experiment::parse(wrong_unit.as_bytes()).unwrap().lower(),
+            Err(ModelError::Invalid(_))
+        ));
+        let unsampled = template.replace("at-ms\t1000", "at-ms\t2000");
+        let out = Experiment::parse(unsampled.as_bytes())
+            .unwrap()
+            .lower()
+            .unwrap();
+        assert!(crate::intake_course::Intake::parse(out.as_bytes()).is_err());
+        assert!(matches!(
+            Experiment::parse(BASE.as_bytes()).unwrap().lower(),
+            Err(ModelError::UnsupportedModel)
+        ));
     }
 }

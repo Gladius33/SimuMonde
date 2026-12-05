@@ -10,7 +10,7 @@ use crate::{
 
 mod support;
 pub use support::{
-    AirwaySupportComparison, AirwaySupportSet, AirwaySupportTrace, SUPPORT_SCHEMA,
+    AirwaySetTrace, AirwaySupportComparison, AirwaySupportSet, AirwaySupportTrace, SUPPORT_SCHEMA,
     SUPPORT_SET_SCHEMA, VIRTUAL_SUPPORT,
 };
 
@@ -135,7 +135,7 @@ impl AirwayPlan {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 pub struct AirwayObservation {
     pub offset_ms: u32,
     pub native_clock_s: f64,

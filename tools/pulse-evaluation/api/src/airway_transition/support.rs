@@ -196,7 +196,7 @@ fn signature(row: &AirwayObservation) -> [u64; 4] {
 
 fn compare(
     request: &AirwaySupportComparison,
-    reference: AirwayTrace,
+    reference: &AirwayTrace,
     alternate: AirwayTrace,
 ) -> Result<AirwaySupportTrace, SimulationError> {
     use SimulationError::{IncompatibleBaseline, InvalidProviderOutput as Invalid};
@@ -213,7 +213,8 @@ fn compare(
     let mut pairs = Vec::with_capacity(request.plan.grid.len());
     for (a, b) in reference
         .observations
-        .into_iter()
+        .iter()
+        .copied()
         .zip(alternate.observations)
     {
         if a.offset_ms != b.offset_ms || a.native_clock_s.to_bits() != b.native_clock_s.to_bits() {
@@ -231,7 +232,7 @@ fn compare(
         pairs.push([a, b]);
     }
     Ok(AirwaySupportTrace {
-        revision: reference.revision,
+        revision: reference.revision.clone(),
         shared_through_support_boundary,
         first_modeled_difference_ms,
         pairs,
@@ -294,62 +295,123 @@ fn decode_arm(
     )
 }
 
+#[derive(Debug)]
+pub struct AirwaySetTrace {
+    pub revision: String,
+    pub reference: Vec<AirwayObservation>,
+    pub variants: Vec<AirwaySetVariant>,
+}
+
+#[derive(Debug)]
+pub struct AirwaySetVariant {
+    pub preset: &'static str,
+    pub shared_through_support_boundary: usize,
+    pub first_modeled_difference_ms: Option<u32>,
+    pub observations: Vec<AirwayObservation>,
+}
+
+fn assemble_set(
+    request: &AirwaySupportSet,
+    mut run_arm: impl FnMut(&str) -> Result<AirwayTrace, SimulationError>,
+) -> Result<AirwaySetTrace, SimulationError> {
+    let reference = run_arm("none")?;
+    let mut variants = Vec::with_capacity(request.presets.len());
+    for id in request.preset_ids() {
+        let arc = compare(&request.sample, &reference, run_arm(id)?)?;
+        variants.push(AirwaySetVariant {
+            preset: id,
+            shared_through_support_boundary: arc.shared_through_support_boundary,
+            first_modeled_difference_ms: arc.first_modeled_difference_ms,
+            observations: arc.pairs.into_iter().map(|[_, branch]| branch).collect(),
+        });
+    }
+    Ok(AirwaySetTrace {
+        revision: reference.revision,
+        reference: reference.observations,
+        variants,
+    })
+}
+
 impl Pulse440 {
-    /// Compare separate pinned native instances. A response never describes
-    /// direction, efficacy, or a recommendation about an actual patient.
+    fn check_upstream_showcase(&self, revision: &str) -> Result<(), SimulationError> {
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--inhaled-training-contract")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 256)?;
+        let expected = format!(
+            "simumonde-native-inhaled-training-contract-v1\t{}\t{SHOWCASE_SUPPORT}\n",
+            revision,
+        );
+        if raw != expected.as_bytes() {
+            return Err(SimulationError::InvalidProviderOutput);
+        }
+        Ok(())
+    }
+
+    fn airway_support_arm(
+        &self,
+        request: &AirwaySupportComparison,
+        support: &str,
+        revision: &str,
+    ) -> Result<AirwayTrace, SimulationError> {
+        let p = request.plan.profile;
+        let sex = match p.sex_model {
+            SexModel::Male => "male",
+            SexModel::Female => "female",
+        };
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--airway-support-comparison-arm")
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(request.plan.event.id())
+            .arg(request.plan.onset_ms.to_string())
+            .arg(request.plan.level.to_string())
+            .arg(support)
+            .arg(request.support_ms.to_string())
+            .args(request.plan.grid.iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 4096)?;
+        decode_arm(&raw, request, revision, support)
+    }
+
+    /// Compare separate pinned native instances, with no efficacy inference.
     pub fn run_airway_support_comparison(
         &self,
         request: &AirwaySupportComparison,
     ) -> Result<AirwaySupportTrace, SimulationError> {
         let info = self.inspect_native()?;
         if request.requires_upstream_showcase() {
-            let mut command = Command::new(&self.executable);
-            command
-                .current_dir(&self.data_root)
-                .arg("--inhaled-training-contract")
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .env("LC_ALL", "C");
-            let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 256)?;
-            let expected = format!(
-                "simumonde-native-inhaled-training-contract-v1\t{}\t{SHOWCASE_SUPPORT}\n",
-                info.revision,
-            );
-            if raw != expected.as_bytes() {
-                return Err(SimulationError::InvalidProviderOutput);
-            }
+            self.check_upstream_showcase(&info.revision)?;
         }
+        let arm = |id| self.airway_support_arm(request, id, &info.revision);
+        compare(request, &arm("none")?, arm(request.preset_id())?)
+    }
 
-        let p = request.plan.profile;
-        let sex = match p.sex_model {
-            SexModel::Male => "male",
-            SexModel::Female => "female",
-        };
-        let arm = |support: &str| {
-            let mut command = Command::new(&self.executable);
-            command
-                .current_dir(&self.data_root)
-                .arg("--airway-support-comparison-arm")
-                .arg(&self.data_root)
-                .arg(sex)
-                .arg(p.age_years.to_string())
-                .arg(p.height_m.to_string())
-                .arg(p.weight_kg.to_string())
-                .arg(request.plan.event.id())
-                .arg(request.plan.onset_ms.to_string())
-                .arg(request.plan.level.to_string())
-                .arg(support)
-                .arg(request.support_ms.to_string())
-                .args(request.plan.grid.iter().map(u32::to_string))
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .env("LC_ALL", "C");
-            let raw = run_bounded_with_cap(command, RUN_TIMEOUT, 4096)?;
-            decode_arm(&raw, request, &info.revision, support)
-        };
-        compare(request, arm("none")?, arm(request.preset_id())?)
+    /// Run one reference and each declared arm. Any failed arm invalidates the batch.
+    pub fn run_airway_support_set(
+        &self,
+        request: &AirwaySupportSet,
+    ) -> Result<AirwaySetTrace, SimulationError> {
+        let info = self.inspect_native()?;
+        if request.requires_upstream_showcase() {
+            self.check_upstream_showcase(&info.revision)?;
+        }
+        assemble_set(request, |id| {
+            self.airway_support_arm(&request.sample, id, &info.revision)
+        })
     }
 }
 
@@ -385,6 +447,45 @@ mod tests {
         ] {
             assert!(AirwaySupportSet::parse(corrupt.as_bytes()).is_err());
         }
+    }
+
+    #[test]
+    fn one_reference_and_ordered_native_arms_are_atomic() {
+        let doc = DOC.replace(SUPPORT_SCHEMA, SUPPORT_SET_SCHEMA).replace(
+            &format!("support\t{VIRTUAL_SUPPORT}\t2000"),
+            &format!("support-set\t2000\t{ALTERNATE_SUPPORT}\t{VIRTUAL_SUPPORT}"),
+        );
+        let set = AirwaySupportSet::parse(doc.as_bytes()).unwrap();
+        let mut calls = Vec::new();
+        let stage = |id: &str| {
+            let (ack, value) = match id {
+                "none" => ("no-support", "0.95"),
+                ALTERNATE_SUPPORT => ("support-accepted", "0.94"),
+                VIRTUAL_SUPPORT => ("support-accepted", "0.96"),
+                _ => panic!("unexpected native arm"),
+            };
+            decode_arm(raw(id, ack, value).as_bytes(), &set.sample, "5e29e5b", id)
+        };
+        let success = assemble_set(&set, |id| {
+            calls.push(id.to_owned());
+            stage(id)
+        })
+        .unwrap();
+        assert_eq!(calls, ["none", ALTERNATE_SUPPORT, VIRTUAL_SUPPORT]);
+        assert_eq!(success.reference.len(), 4);
+        assert_eq!(success.variants.len(), 2);
+        for arm in success.variants {
+            assert_eq!(arm.first_modeled_difference_ms, Some(4000));
+            assert_eq!(arm.shared_through_support_boundary, 3);
+        }
+        let result = assemble_set(&set, |id| {
+            if id == VIRTUAL_SUPPORT {
+                Err(SimulationError::InvalidProviderOutput)
+            } else {
+                stage(id)
+            }
+        });
+        assert!(result.is_err());
     }
 
     #[test]
@@ -479,7 +580,7 @@ complete",
         let evaluate = |other: &str| {
             compare(
                 &test,
-                decode_arm(plain.as_bytes(), &test, "5e29e5b", "none")?,
+                &decode_arm(plain.as_bytes(), &test, "5e29e5b", "none")?,
                 decode_arm(other.as_bytes(), &test, "5e29e5b", VIRTUAL_SUPPORT)?,
             )
         };

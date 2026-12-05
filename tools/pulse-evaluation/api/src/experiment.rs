@@ -151,6 +151,16 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["onset-ms", "return-ms", "ambient-delta-degc"],
     ),
     (
+        "fibrosis-exercise-factors-v1",
+        crate::fibrosis_exercise::SCHEMA,
+        &[
+            "initial-fibrosis",
+            "onset-ms",
+            "withdrawal-ms",
+            "exercise-level",
+        ],
+    ),
+    (
         "pulmonary-shunt-window-v1",
         crate::shunt_course::SCHEMA,
         &["onset-ms", "withdrawal-ms", "model-coefficient"],
@@ -211,6 +221,21 @@ impl Experiment<'_> {
         };
         if *schema == crate::inhaled_exposure::SCHEMA {
             writeln!(out, "fixture\t{}", self.parameters["fixture-ms"]).unwrap();
+        } else if *schema == crate::fibrosis_exercise::SCHEMA {
+            writeln!(
+                out,
+                "initial-fibrosis\t{}",
+                self.parameters["initial-fibrosis"]
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "exercise-window\t{}\t{}\t{}",
+                self.parameters["onset-ms"],
+                self.parameters["withdrawal-ms"],
+                self.parameters["exercise-level"]
+            )
+            .unwrap();
         } else if *schema == crate::shunt_course::SCHEMA {
             writeln!(
                 out,

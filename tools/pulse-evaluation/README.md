@@ -1340,3 +1340,15 @@ Extracting does not install or run the API: run the verified
 runtime archive, trusted runtime hash and revision. Native studies still
 require an independently supplied trusted Pulse probe and technical data.
 The kit does not contain these vendor assets or imply clinical suitability.
+
+The opt-in `fibrosis-exercise-factors-v1` route uses Pulse's existing
+pulmonary fibrosis initialization and normalized exercise action. It runs
+four independent arms: plain/rest, plain/exercise, fibrosis/rest and
+fibrosis/exercise. The shared input specifies a fictional profile, initial
+model coefficient, sampled exercise window and normalized exercise level.
+The initial coefficient is not a clinical stage. Within each initial
+condition the exercise arm is compared to its own matched rest arm.
+No fibrosis progression, treatment effect, or clinical prediction is
+calculated. Native gas pressures, saturation, cardiac flow and pulmonary
+ventilation are distinct channels. The adapter refuses missing native
+support or a different provider before simulation.

@@ -53,6 +53,70 @@ impl RespiratoryComparison {
     }
 }
 
+/// Parse two explicit held-control columns with one shared endpoint grid.
+/// Starting model parameters are authored once, not independently per arm.
+pub fn parse_respiratory_comparison(
+    bytes: &[u8],
+) -> Result<RespiratoryComparison, crate::scenario::ScenarioError> {
+    use crate::respiratory_controls::MAX_RESPIRATORY_STEPS;
+    use crate::scenario::ScenarioError::{BadSchema, BadValue, TooLarge};
+    if bytes.len() > 2048 {
+        return Err(TooLarge);
+    }
+    let text = std::str::from_utf8(bytes)
+        .ok()
+        .filter(|s| s.is_ascii())
+        .and_then(|s| s.strip_suffix('\n'))
+        .ok_or(BadSchema)?;
+    let mut lines = text.split('\n');
+    if lines.next() != Some("simumonde-synthetic-respiratory-comparison-v1") {
+        return Err(BadSchema);
+    }
+    let profile = lines.next().ok_or(BadSchema)?;
+    let mut condition = String::new();
+    let mut reference = Vec::new();
+    let mut alternate = Vec::new();
+    for line in lines {
+        if line.starts_with("pair-step\t") {
+            if reference.len() >= MAX_RESPIRATORY_STEPS {
+                return Err(BadValue);
+            }
+            let fields = line.split('\t').collect::<Vec<_>>();
+            let ["pair-step", end, reference_level, alternate_level] = fields.as_slice() else {
+                return Err(BadSchema);
+            };
+            if end.is_empty() || !end.bytes().all(|n| n.is_ascii_digit()) {
+                return Err(BadValue);
+            }
+            let end_ms = end.parse().map_err(|_| BadValue)?;
+            reference.push(RespiratoryStep {
+                end_ms,
+                normalized_exercise: reference_level.parse().map_err(|_| BadValue)?,
+            });
+            alternate.push(RespiratoryStep {
+                end_ms,
+                normalized_exercise: alternate_level.parse().map_err(|_| BadValue)?,
+            });
+        } else {
+            if !reference.is_empty()
+                || !(line.starts_with("condition\t") || line.starts_with("parameter\t"))
+            {
+                return Err(BadSchema);
+            }
+            condition.push_str(line);
+            condition.push('\n');
+        }
+    }
+    let end = reference.last().ok_or(BadSchema)?.end_ms;
+    let baseline = format!(
+        "simumonde-synthetic-respiratory-baseline-v1\n{profile}\nduration-ms\t{end}\n{condition}"
+    );
+    let baseline = crate::respiratory_condition::parse_respiratory_document(baseline.as_bytes())
+        .map_err(|_| BadValue)?;
+    let shape = baseline.condition.ok_or(BadSchema)?;
+    RespiratoryComparison::new(baseline.profile, shape, reference, alternate).map_err(|_| BadValue)
+}
+
 #[derive(Debug)]
 pub struct RespiratoryPairedRow {
     pub end_ms: u32,
@@ -221,6 +285,24 @@ mod tests {
             paired(trace(421.0), bad, 1),
             Err(SimulationError::InvalidProviderOutput)
         ));
+    }
+
+    #[test]
+    fn one_authored_document_cannot_hide_a_second_profile_or_an_equivalent_alternate() {
+        let doc = "simumonde-synthetic-respiratory-comparison-v1\nprofile\tfemale\t42\t1.67\t68\ncondition\tchronic-obstructive-pulmonary-disease\nparameter\tbronchitis\t0.2\nparameter\tleft-emphysema\t0.1\nparameter\tright-emphysema\t0.3\npair-step\t1000\t0\t0\npair-step\t2000\t0\t0.2\n";
+        assert_eq!(
+            parse_respiratory_comparison(doc.as_bytes())
+                .unwrap()
+                .common_control_steps(),
+            1
+        );
+        for bad in [
+            doc.replace("2000\t0\t0.2", "2000\t0\t-0"),
+            doc.replace("pair-step\t2000", "profile\tother\npair-step\t2000"),
+            doc.replace("2000\t0\t0.2", "1000\t0\t0.2"),
+        ] {
+            assert!(parse_respiratory_comparison(bad.as_bytes()).is_err());
+        }
     }
 
     #[test]

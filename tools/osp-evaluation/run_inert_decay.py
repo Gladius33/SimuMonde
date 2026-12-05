@@ -42,6 +42,7 @@ def parse_request(raw):
 def write_model(fixture,out,initial,coefficient):
     with verified_file(fixture,MODEL_LIMIT,FIXTURE_SHA) as stream:
         raw=stream.read(MODEL_LIMIT+1)
+    require(hashlib.sha256(raw).hexdigest()==FIXTURE_SHA,"upstream reference changed while copying")
     replacements=((b'path="S3|Organism|A0" persistable="0" value="10"',
                    b'path="S3|Organism|A0" persistable="0" value="'+format(initial,".17g").encode()+b'"'),
                   (b'path="S3|Organism|k" persistable="0" value="0.5"',
@@ -77,8 +78,11 @@ def run(runtime,fixture,request):
     with tempfile.TemporaryDirectory(prefix="simumonde-osp-inert-") as work:
         root=Path(work)
         for name,expected in LIBRARIES.items():
-            with verified_file(runtime/name,MEMBER_LIMIT,expected) as source, (root/name).open("xb") as target:
-                target.write(source.read(MEMBER_LIMIT))
+            with verified_file(runtime/name,MEMBER_LIMIT,expected) as source:
+                copied=source.read(MEMBER_LIMIT+1)
+            require(hashlib.sha256(copied).hexdigest()==expected,"native file changed while copying")
+            with (root/name).open("xb") as target:
+                target.write(copied)
             (root/name).chmod(0o500)
         model=root/"synthetic.xml"
         write_model(fixture,model,initial,coefficient)
@@ -98,17 +102,22 @@ def run(runtime,fixture,request):
                 "clinical_validation":False,"treatment_modeled":False,**values}
 
 
+def read_request(path):
+    info=path.lstat()
+    require(stat.S_ISREG(info.st_mode) and 0<info.st_size<=2048,"invalid bounded request file")
+    with path.open("rb") as file:
+        raw=file.read(2049)
+    parse_request(raw)
+    return raw
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("runtime","upstream-fixture","request"):
         parser.add_argument("--"+name,type=Path,required=True)
     args=parser.parse_args()
     try:
-        info=args.request.lstat()
-        require(stat.S_ISREG(info.st_mode) and 0<info.st_size<=2048,"invalid bounded request file")
-        with args.request.open("rb") as file:
-            raw=file.read(2049)
-        print(json.dumps(run(args.runtime,args.upstream_fixture,raw),sort_keys=True,allow_nan=False))
+        print(json.dumps(run(args.runtime,args.upstream_fixture,read_request(args.request)),sort_keys=True,allow_nan=False))
     except (OSError,ValueError,TypeError,subprocess.SubprocessError) as error:
         parser.exit(2,f"OSP experiment refused: {error}\n")
 

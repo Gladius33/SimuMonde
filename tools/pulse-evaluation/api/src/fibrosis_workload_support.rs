@@ -216,10 +216,10 @@ fn decode(
         } else {
             None
         };
-        if let Some(tag) = tag {
-            if lines.next() != Some(format!("command\t{offset}\t{tag}").as_str()) {
-                return Err(Invalid);
-            }
+        if let Some(tag) = tag
+            && lines.next() != Some(format!("command\t{offset}\t{tag}").as_str())
+        {
+            return Err(Invalid);
         }
     }
     let end = if arm == 0 {

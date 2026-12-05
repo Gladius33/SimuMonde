@@ -95,6 +95,12 @@ pub fn study_catalog() -> String {
     .unwrap();
     writeln!(
         body,
+        "study\t{}\tfictional-paired-support-during-an-ongoing-workload\t100\t120000\t16",
+        crate::fibrosis_workload_support::SCHEMA
+    )
+    .unwrap();
+    writeln!(
+        body,
         "study\t{}\tfictional-native-four-arm-fibrosis-exercise\t100\t60000\t16",
         crate::fibrosis_exercise::SCHEMA
     )

@@ -4,6 +4,7 @@ pub mod conditions;
 pub mod control_audit;
 pub mod phases;
 pub mod program;
+pub mod reconstruction;
 pub mod request;
 pub mod scenario;
 pub mod series;

@@ -6,6 +6,7 @@ pub mod phases;
 pub mod program;
 pub mod reconstruction;
 pub mod request;
+pub mod respiratory_comparison;
 pub mod respiratory_condition;
 pub mod respiratory_controls;
 pub mod scenario;

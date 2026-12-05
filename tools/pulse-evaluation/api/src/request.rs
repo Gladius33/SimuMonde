@@ -4,6 +4,7 @@ use std::io::Read;
 use crate::{
     ProviderCapabilities, SimulationError,
     comparison::{ComparisonError, ConditionedComparison},
+    respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
     },
@@ -22,6 +23,7 @@ pub enum ScenarioDocument<'a> {
     StartingCondition(ConditionScenario),
     RespiratoryBaseline(RespiratoryBaselineRequest),
     RespiratoryControls(RespiratoryControlPlan),
+    RespiratoryComparison(RespiratoryComparison),
     ConditionedProgram(ConditionedScenario<'a>),
     ControlAudit(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
@@ -74,6 +76,9 @@ impl<'a> ScenarioDocument<'a> {
                     | RespiratoryDocumentError::InvalidParameter
                     | RespiratoryDocumentError::Request(_) => ScenarioError::BadValue,
                 }),
+            b"simumonde-synthetic-respiratory-comparison-v1" => {
+                parse_respiratory_comparison(bytes).map(Self::RespiratoryComparison)
+            }
             b"simumonde-synthetic-respiratory-controls-v1" => {
                 parse_respiratory_controls(bytes).map(Self::RespiratoryControls)
             }
@@ -122,7 +127,7 @@ impl<'a> ScenarioDocument<'a> {
                 s.validate().map_err(RequestError::Unsupported)?;
                 "respiratory-baseline"
             }
-            Self::RespiratoryControls(_) => {
+            Self::RespiratoryControls(_) | Self::RespiratoryComparison(_) => {
                 if caps.provider != "pulse-4.4.0"
                     || !caps.respiratory_baseline
                     || !caps.scheduled_channels.contains(&"exercise")
@@ -131,7 +136,11 @@ impl<'a> ScenarioDocument<'a> {
                         SimulationError::UnsupportedInitialCondition,
                     ));
                 }
-                "respiratory-controls"
+                if matches!(self, Self::RespiratoryComparison(_)) {
+                    "respiratory-comparison"
+                } else {
+                    "respiratory-controls"
+                }
             }
             Self::ConditionedProgram(s) => {
                 s.request()

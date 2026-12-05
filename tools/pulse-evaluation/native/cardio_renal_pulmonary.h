@@ -1,0 +1,91 @@
+#pragma once
+
+// Two existing initialization coefficients in one training physiology.
+// This is neither a clinical combined-condition model nor a stage/treatment score.
+namespace simumonde_cardio_renal_pulmonary {
+constexpr std::string_view Boundary="sample-before-exercise-command";
+constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
+
+int run(int argc,char** argv) {
+  constexpr int First=13;
+  if(argc<First+5 || argc>First+16) return 2;
+  const std::string_view sex(argv[3]);
+  if(sex!="female" && sex!="male") return 2;
+  const double age=number(argv[4],18,65), height=number(argv[5],1,2.5), weight=number(argv[6],30,200);
+  const double pulmonary=number(argv[7],0,.35), left=number(argv[8],0,.6), right=number(argv[9],0,.6);
+  const auto onset=simumonde_asthma::offset(argv[10],120000), stop=simumonde_asthma::offset(argv[11],120000);
+  const double effort=number(argv[12],0,.3);
+  if(std::signbit(pulmonary) || std::signbit(left) || std::signbit(right)
+    || onset==0 || stop<=onset || effort<=0) return 2;
+  std::vector<unsigned> grid;
+  for(int i=First;i<argc;++i) {
+    auto t=simumonde_asthma::offset(argv[i],120000);
+    if(grid.empty() ? t!=0 : t<=grid.back()) return 2;
+    grid.push_back(t);
+  }
+  if(!std::binary_search(grid.begin(),grid.end(),onset) || !std::binary_search(grid.begin(),grid.end(),stop)
+      || grid.back()<=stop || !std::any_of(grid.begin(),grid.end(),[&](unsigned t){return onset<t && t<stop;}))
+    return 2;
+  const auto root=std::filesystem::canonical(argv[2]);
+  if(!std::filesystem::is_regular_file(std::filesystem::symlink_status(root/"technical-data-manifest.json"))) return 2;
+  auto engine=CreatePulseEngine();
+  if(!engine) return 3;
+  engine->GetLogger()->LogToConsole(false);
+  SEPatientConfiguration config(engine->GetLogger());
+  config.SetDataRoot(root.string());
+  auto& patient=config.GetPatient();
+  patient.SetName("simumonde-fictional-cardio-renal-pulmonary");
+  patient.SetSex(sex=="female" ? ePatient_Sex::Female : ePatient_Sex::Male);
+  patient.GetAge().SetValue(age,TimeUnit::yr);
+  patient.GetHeight().SetValue(height,LengthUnit::m);
+  patient.GetWeight().SetValue(weight,MassUnit::kg);
+  if(pulmonary>0) config.GetConditions().GetPulmonaryFibrosis().GetSeverity().SetValue(pulmonary);
+  if(left>0 || right>0) {
+    auto& renal=config.GetConditions().GetChronicRenalStenosis();
+    renal.GetLeftKidneySeverity().SetValue(left);
+    renal.GetRightKidneySeverity().SetValue(right);
+  }
+  if(!engine->InitializeEngine(config)) return 4;
+  const auto dt=engine->GetTimeStep(TimeUnit::s);
+  const auto epoch=engine->GetSimulationTime(TimeUnit::s);
+  constexpr unsigned step=20;
+  if(!std::isfinite(dt) || std::abs(dt-step/1000.0)>1e-12 || !std::isfinite(epoch) || epoch<0) return 5;
+  std::ostringstream out;
+  out << std::setprecision(17) << Provider << "\tpulse-4.4.0\t"
+      << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+      << '\t' << pulmonary << '\t' << left << '\t' << right << '\t' << onset
+      << '\t' << stop << '\t' << effort << '\t' << step << '\t' << grid.size()
+      << '\t' << Boundary << '\n';
+  unsigned now=0;
+  for(auto t:grid) {
+    for(;now<t;now+=step) if(!engine->AdvanceModelTime()) return 6;
+    const auto wet=simumonde_fibrosis::observe_native(*engine);
+    const auto* cv=engine->GetCardiovascularSystem();
+    const auto* kidney=engine->GetRenalSystem();
+    if(!cv || !cv->HasMeanArterialPressure() || !kidney || !kidney->HasRenalBloodFlow()
+        || !kidney->HasGlomerularFiltrationRate() || !kidney->HasUrineProductionRate()) return 7;
+    const std::array<double,9> v{
+      wet[1],wet[2],wet[4],wet[5],wet[6],cv->GetMeanArterialPressure(PressureUnit::mmHg),
+      kidney->GetRenalBloodFlow(VolumePerTimeUnit::mL_Per_min),
+      kidney->GetGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_min),
+      kidney->GetUrineProductionRate(VolumePerTimeUnit::mL_Per_min)
+    };
+    if(!std::isfinite(wet[0]) || std::abs((wet[0]-epoch)-t/1000.0)>1e-8
+       || !std::all_of(v.begin(),v.end(),[](double value){return std::isfinite(value) && value>=0;})
+       || v[0]>1 || v[1]<=0 || v[5]<=0) return 7;
+    out << "observation\t" << t << '\t' << wet[0];
+    for(double value:v) out << '\t' << value;
+    out << '\n';
+    if(t==onset || t==stop) {
+      SEExercise command;
+      const double level=t==onset ? effort : 0.;
+      command.GetIntensity().SetValue(level);
+      if(!engine->ProcessAction(command)) return 8;
+      out << "exercise\t" << t << '\t' << level << "\taccepted-by-model\n";
+    }
+  }
+  out << "complete\t" << now << '\t' << Boundary << '\n';
+  std::cout << out.str();
+  return std::cout ? 0 : 9;
+}
+}

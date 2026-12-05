@@ -100,6 +100,19 @@ impl<'a> Experiment<'a> {
 /// Stable identifiers for the narrow supported routes, not a medical ontology.
 pub const MODELS: &[(&str, &str, &[&str])] = &[
     (
+        "copd-exacerbation-v1",
+        crate::copd_course::SCHEMA,
+        &[
+            "initial-bronchitis",
+            "initial-left",
+            "initial-right",
+            "at-ms",
+            "event-bronchitis",
+            "event-left",
+            "event-right",
+        ],
+    ),
+    (
         "fluid-balance-v1",
         crate::fluid_course::SCHEMA,
         &["initial-hydration"],
@@ -148,7 +161,25 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if *schema == STENOSIS_SCHEMA {
+        if *schema == crate::copd_course::SCHEMA {
+            writeln!(
+                out,
+                "initial-shape\t{}\t{}\t{}",
+                self.parameters["initial-bronchitis"],
+                self.parameters["initial-left"],
+                self.parameters["initial-right"]
+            )
+            .unwrap();
+            writeln!(
+                out,
+                "exacerbation\t{}\t{}\t{}\t{}",
+                self.parameters["at-ms"],
+                self.parameters["event-bronchitis"],
+                self.parameters["event-left"],
+                self.parameters["event-right"]
+            )
+            .unwrap();
+        } else if *schema == STENOSIS_SCHEMA {
             let left = self.parameters["left-shape"];
             let right = self.parameters["right-shape"];
             let initial = if zero(left) && zero(right) {

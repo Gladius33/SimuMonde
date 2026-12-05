@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 979,
+  "iteration": 982,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47499568786,
-  "rust_validated_head": "f35db458ec5d8c1ccf3cc2d7a0211644b481cdad",
-  "rust_merge_commit": "d92958a7777d6646938084f7b10dd343cfd59853",
+  "rust_ci_run": 47501993940,
+  "rust_validated_head": "e0c57a1db7b146a8193ebc58ed94972f2cee7fae",
+  "rust_merge_commit": "86f685198be6d4673f43009ff59a73fb382cb786",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1220,5 +1220,22 @@
     "physiologies_combined": false,
     "clinical_validated": false,
     "native_witness_sha256": "10dcc2d78fa0a8976ca588afc494ce8fe273f3a3964b19153831f163fb287ad5"
+  },
+  "p01_native_carbohydrate_course": {
+    "last_merged_iteration": 982,
+    "functional_iterations": [
+      980,
+      981,
+      982
+    ],
+    "pull_request": 407,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 28,
+    "identical_pre_input": true,
+    "gastric_and_glucose_outputs_observed": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "670eaf278aef7bfb52e2aa7ee8c72bdc2cfa245e2f3bdd8d3b83c49034dd9c56"
   }
 }

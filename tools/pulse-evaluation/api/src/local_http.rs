@@ -164,6 +164,7 @@ enum Operation {
 #[derive(Clone, Copy)]
 enum Route {
     Catalog,
+    ExperimentContract,
     Readiness,
     Independent,
     ResolveCheck,
@@ -378,6 +379,9 @@ fn dispatch(
     providers: &[Configured<'_>],
     warm: &mut WarmOwner,
 ) -> Result<String, Problem> {
+    if matches!(request.route, Route::ExperimentContract) {
+        return Ok(simumonde_pulse_api_probe::experiment::neutral_contract());
+    }
     if matches!(request.route, Route::Readiness) {
         let mut receipt = String::from("simumonde-native-readiness-v1\tno-model-executed\n");
         for configured in providers {
@@ -602,6 +606,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     let rest = path.strip_prefix("/v1/synthetic/").ok_or(ROUTE)?;
     if method == "GET" && rest == "providers" {
         return Ok(Route::Catalog);
+    }
+    if method == "GET" && rest == "experiment-contract" {
+        return Ok(Route::ExperimentContract);
     }
     if method == "GET" && rest == "readiness" {
         return Ok(Route::Readiness);

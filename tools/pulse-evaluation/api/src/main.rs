@@ -652,6 +652,17 @@ pub(crate) fn pulse_study_catalog(native: Option<(&str, &str)>) -> Result<String
         .map_err(|_| "native-failure")
 }
 
+fn stdio_experiment_contract(args: &[String]) -> Result<(), &'static str> {
+    use std::io::Write as _;
+    if !args.is_empty() {
+        return Err("bad-invocation");
+    }
+    let body = simumonde_pulse_api_probe::experiment::neutral_contract();
+    std::io::stdout()
+        .write_all(body.as_bytes())
+        .map_err(|_| "write-failed")
+}
+
 fn stdio_study_catalog(args: &[String]) -> Result<(), &'static str> {
     use std::io::Write as _;
     let native = match args {
@@ -2573,6 +2584,7 @@ fn main() -> Result<(), String> {
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
             || mode == "study-catalog"
+            || mode == "experiment-contract"
             || mode == "study-check-stdin"
             || mode == "resolve-stdin"
             || mode == "resolve-configured-stdin"
@@ -2587,6 +2599,7 @@ fn main() -> Result<(), String> {
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
             match command.as_deref().and_then(std::ffi::OsStr::to_str) {
                 Some("study-catalog") => stdio_study_catalog(&args),
+                Some("experiment-contract") => stdio_experiment_contract(&args),
                 Some("study-check-stdin") => stdio_study_check(&args),
                 Some("resolve-stdin") => stdio_resolve(&args),
                 Some("resolve-configured-stdin") => stdio_resolve_configured(&args),

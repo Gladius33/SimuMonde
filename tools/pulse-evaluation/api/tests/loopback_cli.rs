@@ -410,3 +410,29 @@ fn neutral_experiment_http_reports_unknown_model_without_echoing_input() {
         )
     );
 }
+
+#[test]
+fn neutral_experiment_contract_is_authenticated_and_identical_without_a_native_provider() {
+    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", "4"]);
+    let cli = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg("experiment-contract")
+        .output()
+        .unwrap();
+    assert!(cli.status.success() && cli.stderr.is_empty());
+    assert!(
+        cli.stdout
+            .starts_with(b"simumonde-fictional-experiment-contract-v1\t")
+    );
+    let plain =
+        format!("GET /v1/synthetic/experiment-contract HTTP/1.1\r\nHost: {address}\r\n\r\n");
+    assert_eq!(visit(address, &plain, b"").0, 403);
+    let secure = format!(
+        "GET /v1/synthetic/experiment-contract HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+    );
+    assert_eq!(visit(address, &secure, b""), (200, cli.stdout));
+    let native = secure.replace("experiment-contract", "pulse-4.4.0/native-info");
+    assert_eq!(visit(address, &native, b"").0, 503);
+    let scoped = secure.replace("experiment-contract", "pulse-4.4.0/experiment-contract");
+    assert_eq!(visit(address, &scoped, b"").0, 404);
+    assert!(server.0.wait().unwrap().success());
+}

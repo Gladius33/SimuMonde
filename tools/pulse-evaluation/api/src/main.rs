@@ -652,6 +652,20 @@ fn stdio_resolve(args: &[String]) -> Result<(), &'static str> {
     Ok(())
 }
 
+fn stdio_resolve_configured(args: &[String]) -> Result<(), &'static str> {
+    if !(1..=DeclaredProvider::KNOWN.len()).contains(&args.len()) {
+        return Err("bad-invocation");
+    }
+    let catalog = args
+        .iter()
+        .map(|id| DeclaredProvider::from_id(id).ok_or("unsupported-provider"))
+        .collect::<Result<Vec<_>, _>>()?;
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    let resolution = resolve_declarations(&catalog, &bytes)?;
+    print!("{}", resolution_receipt(&resolution));
+    Ok(())
+}
+
 fn stdio_request(args: &[String]) -> Result<(), &'static str> {
     let (provider_id, native) = match args {
         [operation, provider] if operation == "check" => (provider, None),
@@ -1252,6 +1266,7 @@ fn main() -> Result<(), String> {
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
             || mode == "resolve-stdin"
+            || mode == "resolve-configured-stdin"
             || mode == "serve-local"
             || mode == "serve-local-both"
     }) {
@@ -1262,6 +1277,7 @@ fn main() -> Result<(), String> {
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
             match command.as_deref().and_then(std::ffi::OsStr::to_str) {
                 Some("resolve-stdin") => stdio_resolve(&args),
+                Some("resolve-configured-stdin") => stdio_resolve_configured(&args),
                 Some("serve-local") => local_http::run(&args, false),
                 Some("serve-local-both") => local_http::run(&args, true),
                 _ => stdio_request(&args),

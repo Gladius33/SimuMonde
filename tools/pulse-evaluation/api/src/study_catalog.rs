@@ -101,6 +101,12 @@ pub fn study_catalog() -> String {
     .unwrap();
     writeln!(
         body,
+        "study\t{}\tfictional-private-process-handoff-deviation-audit\t100\t60000\t16",
+        crate::fibrosis_support::PROCESS_SCHEMA
+    )
+    .unwrap();
+    writeln!(
+        body,
         "study\t{}\tfictional-native-fixed-support-arms\t100\t60000\t16",
         crate::fibrosis_support::SCHEMA
     )

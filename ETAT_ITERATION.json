@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1024,
+  "iteration": 1030,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47539567353,
-  "rust_validated_head": "b059e23eef6e9819f7f3b63191abbcb35754ff54",
-  "rust_merge_commit": "53d605241d2811bb60b63e415e764fd42b56d160",
+  "rust_ci_run": 47543603263,
+  "rust_validated_head": "a0e24bf8dfedf9239f98d3fc7c336ad3bb270c6e",
+  "rust_merge_commit": "a54e141b86b2e1eef8a7eb9dc9c57f636a640bbe",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1463,5 +1463,24 @@
     "clinical_validated": false,
     "isolated_drug_efficacy_inferred": false,
     "native_witness_sha256": "67dc22bbe0d5b1dddf53b1017a1599db03fffbbc3deb4ac4cecf27332b96c52c"
+  },
+  "p01_fibrosis_live_restore_audit": {
+    "last_merged_iteration": 1027,
+    "functional_iterations": [1025, 1026, 1027],
+    "pull_request": 422,
+    "native_test_platforms": ["Linux"],
+    "matched_pairs": 7,
+    "exact_replay_guaranteed": false,
+    "native_witness_sha256": "ac0a7dcbfe86fb6b87ff74dd31abab63050145baeb0c275d4ff35afc10f11b50"
+  },
+  "p01_fibrosis_workload": {
+    "last_merged_iteration": 1030,
+    "functional_iterations": [1028, 1029, 1030],
+    "pull_request": 423,
+    "native_test_platforms": ["Linux"],
+    "matched_observations": 48,
+    "external_cohort_qualified": false,
+    "clinical_validated": false,
+    "native_witness_sha256": "06334ce38d58562f8fc9dc6c4d54843bda2d50bbf0b42a727607a1488d119a45"
   }
 }

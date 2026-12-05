@@ -1052,12 +1052,20 @@ impl RequestPlan {
                     "initial-fibrosis\t{coefficient}\tmodel-coefficient-not-clinical-stage"
                 )
                 .unwrap();
+                let scope = if plan.separate_processes() {
+                    "private-native-process-pipe"
+                } else {
+                    "native-memory-only"
+                };
                 writeln!(
                     receipt,
-                    "checkpoint-audit\t{onset}\t{cut}\tnative-memory-only\tno-state-export"
+                    "checkpoint-audit\t{onset}\t{cut}\t{scope}\tno-state-export"
                 )
                 .unwrap();
-                receipt.push_str("required-native-driver\tfibrosis-support-restore\ncomparison\tcontinuous-versus-restored\tno-tolerance-or-equivalence-assumed\n");
+                writeln!(receipt, "required-native-driver\t{}", plan.driver()).unwrap();
+                receipt.push_str(
+                    "comparison\tcontinuous-versus-restored\tno-tolerance-or-equivalence-assumed\n",
+                );
             }
             if let ScenarioDocument::FibrosisSupport(plan) = &document {
                 use simumonde_pulse_api_probe::fibrosis_support::{BOUNDARY, PRESETS, SIGNALS};
@@ -1645,13 +1653,24 @@ fn fibrosis_support_restore_body(
         .and_then(|native| native.audit_fibrosis_support_restore(plan))
         .map_err(|e| format!("{e:?}"))?;
     let (coefficient, onset, cut) = plan.parameters();
+    let (schema, scope) = if plan.separate_processes() {
+        (
+            "simumonde-api-fibrosis-process-restore-v1",
+            "private-native-process-pipe",
+        )
+    } else {
+        (
+            "simumonde-api-fibrosis-support-restore-v1",
+            "native-memory-only",
+        )
+    };
     let mut body = format!(
-        "simumonde-api-fibrosis-support-restore-v1\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{cut}\t{}\tclinical-use-unsupported\n",
+        "{schema}\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{cut}\t{}\tclinical-use-unsupported\n",
         audit.revision, audit.step_ms,
     );
     writeln!(
         body,
-        "checkpoint\t{cut}\t{}\tnative-memory-only",
+        "checkpoint\t{cut}\t{}\t{scope}",
         audit.checkpoint_bytes
     )
     .unwrap();

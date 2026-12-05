@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import runpy
 import struct
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
@@ -22,19 +23,66 @@ def bits(value):
     return struct.pack(">d", float(value))
 
 
-def check(native, data, bio, rust, profile, fibrosis, onset, cut):
+def split_native_workers(native, data, profile, fibrosis, onset, cut, grid, work):
+    args = [data, *profile, fibrosis, PRESET, onset, cut, *grid]
+    with subprocess.Popen([native, "--fibrosis-support-capture-worker", *args], cwd=work,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as capture:
+        raw, err = capture.communicate(timeout=140)
+        capture_pid = capture.pid
+        need(capture.returncode == 0 and not err, "native capture worker failed")
+    header, payload = raw.split(b"\n", 1)
+    label, report_bytes, state_bytes = header.split(b"\t")
+    report_bytes, state_bytes = int(report_bytes), int(state_bytes)
+    need(label == b"simumonde-native-fibrosis-capture-frame-v1"
+         and 0 < report_bytes <= 16384 and 0 < state_bytes <= 8388608
+         and len(payload) == report_bytes + state_bytes, "invalid native frame")
+    original, state = payload[:report_bytes], payload[report_bytes:]
+    with subprocess.Popen([native, "--fibrosis-support-resume-worker", *args], cwd=work,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as resume:
+        output, err = resume.communicate(input=state, timeout=140)
+        need(resume.returncode == 0 and not err and resume.pid != capture_pid,
+             "state did not cross a fresh native process")
+    baseline, continuation = rows(original), rows(output)
+    need(continuation[0] == ["simumonde-native-fibrosis-resume-v1", "pulse-4.4.0", "4.4.0", "5e29e5b",
+                              cut, "20", str(state_bytes)]
+         and continuation[-1] == ["complete", grid[-1]], "native resume timeline not bound")
+    baseline[0][0] = "simumonde-native-fibrosis-support-restore-v1"
+    baseline[0].append(cut)
+    samples = {r[1]: r for r in continuation[1:-1]}
+    need(len(samples) == len(continuation) - 2, "duplicate native resume sample")
+    combined = []
+    for line in baseline:
+        combined.append(line)
+        if line[0] != "observation":
+            continue
+        if line[1] == cut:
+            combined.append(["checkpoint", cut, str(state_bytes)])
+        if line[1] in samples:
+            combined.append(samples.pop(line[1]))
+    need(not samples and state not in original + output, "unrelated sample or leaked binary state")
+    return ("\n".join("\t".join(line) for line in combined) + "\n").encode()
+
+
+def check(native, data, bio, rust, profile, fibrosis, onset, cut, process_mode=False):
     grid = ("0", "1000", "2000", "10000", "20000", "30000", "60000")
     suffix = grid[grid.index(cut):]
+    model = "fibrosis-process-restore-audit-v1" if process_mode else "fibrosis-support-restore-audit-v1"
+    driver = "fibrosis-process-restore" if process_mode else "fibrosis-support-restore"
+    scope = "private-native-process-pipe" if process_mode else "native-memory-only"
+    schema = "simumonde-api-fibrosis-process-restore-v1" if process_mode else "simumonde-api-fibrosis-support-restore-v1"
     req = ("\n".join(("simumonde-fictional-experiment-v1","\t".join(("profile",*profile)),
-                      "model\tfibrosis-support-restore-audit-v1", f"parameter\tinitial-fibrosis\t{fibrosis}",
+                      f"model\t{model}", f"parameter\tinitial-fibrosis\t{fibrosis}",
                       f"parameter\tsupport-ms\t{onset}",f"parameter\tcheckpoint-ms\t{cut}",
                       *(f"sample-ms\t{t}" for t in grid),""))).encode()
     with TemporaryDirectory() as work, ThreadPoolExecutor(max_workers=2) as pool:
-        direct = pool.submit(execute, [native,"--fibrosis-support-restore",data,*profile,fibrosis,PRESET,onset,cut,*grid],work)
+        if process_mode:
+            direct = pool.submit(split_native_workers,native,data,profile,fibrosis,onset,cut,grid,work)
+        else:
+            direct = pool.submit(execute, [native,"--fibrosis-support-restore",data,*profile,fibrosis,PRESET,onset,cut,*grid],work)
         via_cli = pool.submit(execute, [rust,"request-stdin","run","pulse-4.4.0",native,data],work,req)
         with serve(rust,native,data,bio,work,2,timeout=240) as send:
             ready = send("pulse-4.4.0/study-check",req)
-            need(ready == (200,b"simumonde-native-study-readiness-v1\tpulse-4.4.0\tfibrosis-support-restore\tfibrosis-support-restore\tnative-contract-verified\tno-model-executed\n"),
+            need(ready == (200,f"simumonde-native-study-readiness-v1\tpulse-4.4.0\t{driver}\t{driver}\tnative-contract-verified\tno-model-executed\n".encode()),
                  "restore audit driver not verified")
             status, body = send("pulse-4.4.0/run",req)
             need(status == 200 and body == via_cli.result(),"HTTP and stdin report differ")
@@ -52,9 +100,9 @@ def check(native, data, bio, rust, profile, fibrosis, onset, cut):
     need([x[1] for x in original] == list(grid) and [x[1] for x in restored] == list(suffix),"bad restore grid")
     original = original[grid.index(cut):]
     result = rows(body)
-    need(result[0][:3] == ["simumonde-api-fibrosis-support-restore-v1","pulse-4.4.0","5e29e5b"]
+    need(result[0][:3] == [schema,"pulse-4.4.0","5e29e5b"]
          and bits(result[0][3]) == bits(fibrosis) and result[0][4:] == [onset,cut,"20","clinical-use-unsupported"]
-         and result[1] == ["checkpoint",cut,checkpoint[2],"native-memory-only"]
+         and result[1] == ["checkpoint",cut,checkpoint[2],scope]
          and result[2] == ["comparison","continuous-versus-restored","no-tolerance-or-equivalence-assumed"],
          "audit must not imply restore equivalence")
     maxima, first = {}, {}
@@ -80,10 +128,12 @@ def check(native, data, bio, rust, profile, fibrosis, onset, cut):
 
 
 def main():
-    native,data,bio,rust = (str(Path(x).resolve(strict=True)) for x in sys.argv[1:])
-    cases = [check(native,data,bio,rust,("female","43","1.68","65"),"0.3","1000","10000"),
-             check(native,data,bio,rust,("male","39","1.76","72"),"0.25","2000","20000")]
-    print(json.dumps({"scope":"fictional-fibrosis-live-restore-audit","cases":cases,
+    process_mode = len(sys.argv) > 1 and sys.argv[1] == "--separate-processes"
+    native,data,bio,rust = (str(Path(x).resolve(strict=True)) for x in sys.argv[(2 if process_mode else 1):])
+    cases = [check(native,data,bio,rust,("female","43","1.68","65"),"0.3","1000","10000",process_mode),
+             check(native,data,bio,rust,("male","39","1.76","72"),"0.25","2000","20000",process_mode)]
+    print(json.dumps({"scope": "fictional-fibrosis-process-restore-audit" if process_mode else "fictional-fibrosis-live-restore-audit",
+                      **({"independent_native_processes": True, "state_exported": False} if process_mode else {}), "cases":cases,
                       "matches_native":True,"http_equals_stdio":True,"independent_deviation_check":True,
                       "tolerance_assigned":False,"exact_replay_guaranteed":False,"clinical_validation":False},sort_keys=True))
 

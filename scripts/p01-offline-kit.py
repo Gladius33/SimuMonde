@@ -19,6 +19,7 @@ import zipfile
 sys.dont_write_bytecode = True
 SCHEMA = "simumonde-p01-offline-kit-v1"
 OSP_SCHEMA = "simumonde-p01-osp-offline-kit-v1"
+TRANSPORT_SCHEMA = "simumonde-p01-osp-transport-offline-kit-v1"
 ARCHIVE = "simumonde-p01-local-api-linux-x86_64-gnu.tar"
 MANIFEST = "KIT.json"
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -47,8 +48,21 @@ OSP_HELPERS = (
 )
 
 
-def helper_paths(with_osp):
-    return (*HELPERS,*OSP_HELPERS) if with_osp else HELPERS
+TRANSPORT_HELPERS = (
+    "scripts/run-osp-transport-kit.py",
+    "tools/osp-evaluation/README.md",
+    "tools/osp-evaluation/private_osp_runtime.py",
+    "tools/osp-evaluation/native_transport_worker.py",
+    "tools/osp-evaluation/transport_reference.py",
+    "tools/osp-evaluation/verify_transport_reference.py",
+    "tools/osp-evaluation/bridge_transport_stdio.py",
+)
+
+
+def helper_paths(with_osp, with_transport=False):
+    require(not (with_osp and with_transport), "select one optional reference kit kind")
+    optional = TRANSPORT_HELPERS if with_transport else OSP_HELPERS if with_osp else ()
+    return (*HELPERS,*optional)
 
 
 def require(ok, message):
@@ -74,15 +88,17 @@ def canonical(obj):
     return (json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
 
 
-def metadata(files, revision, with_osp=False):
+def metadata(files, revision, with_osp=False, with_transport=False):
     manifest = {
-        "schema": OSP_SCHEMA if with_osp else SCHEMA, "revision": revision, "target": "x86_64-unknown-linux-gnu",
+        "schema": TRANSPORT_SCHEMA if with_transport else OSP_SCHEMA if with_osp else SCHEMA, "revision": revision, "target": "x86_64-unknown-linux-gnu",
         "scope": "fictional-training-only", "includes_native_provider": False,
         "members": {path: {"size": len(raw), "sha256": sha(raw)}
                     for path, raw in sorted(files.items())},
     }
     if with_osp:
         manifest["osp_reference_helpers"] = "source-only-no-runtime-no-fixtures"
+    if with_transport:
+        manifest["osp_transport_helpers"] = "source-only-no-runtime-no-fixtures"
     return manifest
 
 
@@ -97,14 +113,14 @@ def encode(files):
     return stream.getvalue()
 
 
-def tracked_helpers(repo, revision, with_osp=False):
+def tracked_helpers(repo, revision, with_osp=False, with_transport=False):
     def git(*args):
         return subprocess.check_output(["git", "-C", repo, *args], timeout=20)
 
     require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
             "expected one exact source commit")
     files = {}
-    for path in helper_paths(with_osp):
+    for path in helper_paths(with_osp,with_transport):
         selector = revision + ":" + path
         require(git("cat-file", "-t", selector) == b"blob\n", "expected tracked helper blob")
         size = int(git("cat-file", "-s", selector))
@@ -145,9 +161,10 @@ def build(args):
     verifier.verify_files(files, args.expect_revision, verifier.host_libc())
 
     with_osp = getattr(args,"with_osp_reference",False)
-    files = tracked_helpers(args.repo, args.expect_revision, with_osp)
+    with_transport = getattr(args,"with_osp_transport",False)
+    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport)
     files[ARCHIVE] = runtime
-    manifest = metadata(files, args.expect_revision, with_osp)
+    manifest = metadata(files, args.expect_revision, with_osp, with_transport)
     files[MANIFEST] = canonical(manifest)
     raw = encode(files)
     require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
@@ -155,16 +172,18 @@ def build(args):
     result = {"kit_sha256": sha(raw), "revision": args.expect_revision, "includes_native_provider": False}
     if with_osp:
         result["osp_reference_helpers"] = manifest["osp_reference_helpers"]
+    if with_transport:
+        result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
     return result
 
 
-def check_kit(path, expected, revision, with_osp=False):
+def check_kit(path, expected, revision, with_osp=False, with_transport=False):
     """Recognize only the canonical byte format without importing archive content."""
     require(DIGEST.fullmatch(expected) and REVISION.fullmatch(revision),
             "expected trusted kit digest and full revision")
     raw = read_regular(path, KIT_LIMIT)
     require(hmac.compare_digest(sha(raw), expected), "kit does not match the trusted digest")
-    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp)}
+    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport)}
     limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
     blobs = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -183,7 +202,7 @@ def check_kit(path, expected, revision, with_osp=False):
             blobs[item.filename] = body
     require(encode(blobs) == raw, "kit is not the expected canonical archive")
     stored = blobs.pop(MANIFEST)
-    manifest = metadata(blobs, revision, with_osp)
+    manifest = metadata(blobs, revision, with_osp, with_transport)
     require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
     blobs[MANIFEST] = stored
     return manifest, blobs
@@ -193,7 +212,9 @@ def check_arguments(parser):
     parser.add_argument("kit", type=Path)
     parser.add_argument("--kit-sha256", required=True, help="known trusted SHA-256, not an adjacent sidecar")
     parser.add_argument("--expect-revision", required=True)
-    parser.add_argument("--with-osp-reference", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--with-osp-reference", action="store_true")
+    variants.add_argument("--with-osp-transport", action="store_true")
 
 
 def report(manifest, digest, written):
@@ -202,6 +223,8 @@ def report(manifest, digest, written):
               "includes_native_provider": False, "extracted": written, "executed": False}
     if manifest["schema"] == OSP_SCHEMA:
         result["osp_reference_helpers"] = manifest["osp_reference_helpers"]
+    if manifest["schema"] == TRANSPORT_SCHEMA:
+        result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
     return result
 
 
@@ -230,7 +253,9 @@ def main():
     pack.add_argument("--runtime-sha256", required=True)
     pack.add_argument("--expect-revision", required=True)
     pack.add_argument("--output", required=True, type=Path)
-    pack.add_argument("--with-osp-reference", action="store_true")
+    variants = pack.add_mutually_exclusive_group()
+    variants.add_argument("--with-osp-reference", action="store_true")
+    variants.add_argument("--with-osp-transport", action="store_true")
     check_arguments(modes.add_parser("verify"))
     extract = modes.add_parser("extract")
     check_arguments(extract)
@@ -241,7 +266,7 @@ def main():
         if args.action == "build":
             result = build(args)
         else:
-            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference)
+            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport)
             if args.action == "extract":
                 extract_fresh(args.output_dir, blobs)
             result = report(manifest, args.kit_sha256, args.action == "extract")

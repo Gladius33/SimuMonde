@@ -1,5 +1,6 @@
 #pragma once
 #include "cdm/engine/SEEventManager.h"
+#include <chrono>
 
 // Two existing initialization coefficients in one training physiology.
 // This is neither a clinical combined-condition model nor a stage/treatment score.
@@ -7,7 +8,7 @@ namespace simumonde_cardio_renal_pulmonary {
 constexpr std::string_view Boundary="sample-before-exercise-command";
 constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
 
-enum class Audit { Sparse, Cycle, PathDecomposition, Restore, Capture, Resume, VirtualPreset };
+enum class Audit { Sparse, Cycle, PathDecomposition, Restore, Capture, Resume, VirtualPreset, VirtualPresetTiming };
 constexpr std::size_t MaxSnapshot=8U*1024U*1024U;
 struct Observation {
   double clock;
@@ -44,7 +45,11 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   const bool capture=mode==Audit::Capture, resume=mode==Audit::Resume;
   const bool checkpoint=restore || capture || resume;
   const bool dense=mode==Audit::Cycle || mode==Audit::PathDecomposition;
-  const bool preset=mode==Audit::VirtualPreset;
+  const bool timing=mode==Audit::VirtualPresetTiming;
+  const bool preset=mode==Audit::VirtualPreset || timing;
+  using wall=std::chrono::steady_clock;
+  const auto wall_zero=wall::time_point{};
+  auto advance_wall=wall::duration::zero();
   const int First=preset ? 15 : checkpoint ? 14 : 13;
   if(argc<First+5 || argc>First+16) return 2;
   const std::string_view sex(argv[3]);
@@ -83,6 +88,7 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   const auto root=std::filesystem::canonical(argv[2]);
   if(!std::filesystem::is_regular_file(std::filesystem::symlink_status(root/"technical-data-manifest.json"))) return 2;
   if(checkpoint) std::filesystem::current_path(root);
+  const auto begin_wall=timing ? wall::now() : wall_zero;
   auto engine=CreatePulseEngine();
   if(!engine) return 3;
   engine->GetLogger()->LogToConsole(false);
@@ -115,6 +121,7 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
     }
     if(!engine->InitializeEngine(config)) return 4;
   }
+  const auto initialized_wall=timing ? wall::now() : wall_zero;
   const auto dt=engine->GetTimeStep(TimeUnit::s);
   const auto native_clock=engine->GetSimulationTime(TimeUnit::s);
   const auto epoch=native_clock-(resume ? cut/1000. : 0.);
@@ -142,8 +149,12 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   simumonde_copd::RestartBranch copy;
   for(auto t:grid) {
     if(resume && t<cut) continue;
-    for(;now<t;now+=step)
-      if(!engine->AdvanceModelTime() || (copy.engine && !copy.engine->AdvanceModelTime())) return 6;
+    if(now<t) {
+      const auto step_begin=timing ? wall::now() : wall_zero;
+      for(;now<t;now+=step)
+        if(!engine->AdvanceModelTime() || (copy.engine && !copy.engine->AdvanceModelTime())) return 6;
+      if(timing) advance_wall+=wall::now()-step_begin;
+    }
     const auto sample=observe(*engine,t/1000.,epoch);
     if(!sample) return 7;
     if(capture && t==cut) {
@@ -209,6 +220,15 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
     }
   }
   out << "complete\t" << now << '\t' << Boundary << '\n';
+  if(timing) {
+    const auto ns=[](wall::duration d){return std::chrono::duration_cast<std::chrono::nanoseconds>(d).count();};
+    const auto init=ns(initialized_wall-begin_wall);
+    const auto advance=ns(advance_wall);
+    const auto total=ns(wall::now()-begin_wall);
+    if(init<0 || advance<0 || total<init || total-init<advance) return 7;
+    out << "native-timing\tsteady-clock-ns\t" << init << '\t' << advance
+        << '\t' << total << '\t' << now << '\t' << now/step << '\n';
+  }
   std::cout << out.str();
   return std::cout ? 0 : 9;
 }

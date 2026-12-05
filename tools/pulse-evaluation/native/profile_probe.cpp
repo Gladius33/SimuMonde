@@ -312,6 +312,7 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-capture-worker") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::Capture);
     if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-resume-worker") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::Resume);
     if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-preset") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::VirtualPreset);
+    if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-preset-timing") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::VirtualPresetTiming);
     if (argc == 2 && std::string_view(argv[1]) == "--cardio-renal-preset-contract") {
       std::cout << "simumonde-native-cardio-renal-preset-contract-v1\t" << PulseBuildInformation::Version()
                 << '\t' << PulseBuildInformation::Hash() << "\tfictional-model-only\n";

@@ -5,6 +5,7 @@
 #include "cdm/patient/actions/SEAsthmaAttack.h"
 #include "cdm/patient/actions/SESupplementalOxygen.h"
 #include <sstream>
+#include "showcase_action.h"
 
 namespace simumonde_airway {
 constexpr std::string_view Event = "pulse-airway-obstruction-v1";
@@ -38,7 +39,10 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
   const std::string_view support = with_support_comparison ? argv[10] : Null;
   const auto support_time = with_support_comparison ? offset(argv[11]) : 0U;
   if (with_support_comparison &&
-      (model != Event || (support != Null && support != VirtualSupport && support != AlternateSupport) || support_time <= event_time)) return 2;
+      (model != Event || (support != Null && support != VirtualSupport && support != AlternateSupport &&
+       support != simumonde_showcase::Preset) || support_time <= event_time)) return 2;
+  const bool showcase = support == simumonde_showcase::Preset;
+  if (showcase && !simumonde_showcase::Available) return 11;
   std::vector<unsigned> grid;
   for (int i = first_sample; i < argc; ++i) {
     auto t = offset(argv[i]);
@@ -105,10 +109,13 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
   unsigned current = 0;
   bool event_acknowledged = false;
   bool support_acknowledged = false;
+  bool showcase_observed = false;
   for (auto wanted : grid) {
     while (current < wanted) {
       if (!engine->AdvanceModelTime()) return 6;
       current += TickMs;
+      if (showcase && support_acknowledged && simumonde_showcase::active(*engine))
+        showcase_observed = true;
     }
     if (!observe_at(current)) return 7;
     // Boundary observation is always captured before changing the native model.
@@ -119,20 +126,24 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
       event_acknowledged = true;
     }
     if (with_support_comparison && current == support_time && support != Null) {
-      // The two named fictional actions use pinned provider defaults.
-      // This wire contract accepts no device or care settings.
-      SESupplementalOxygen device;
-      device.SetDevice(support == VirtualSupport ? eSupplementalOxygen_Device::NasalCannula
-                                               : eSupplementalOxygen_Device::SimpleMask);
-      if (!engine->ProcessAction(device)) return 10;
+      if (showcase) {
+        if (!simumonde_showcase::act(*engine, root.string())) return 10;
+      } else {
+        SESupplementalOxygen device;
+        device.SetDevice(support == VirtualSupport ? eSupplementalOxygen_Device::NasalCannula
+                                                   : eSupplementalOxygen_Device::SimpleMask);
+        if (!engine->ProcessAction(device)) return 10;
+      }
       support_acknowledged = true;
     }
   }
   if (event_acknowledged != (model == Event) ||
       support_acknowledged != (with_support_comparison && support != Null)) return 8;
+  if (showcase && !showcase_observed) return 12;
   result << "complete\t" << current << '\t' << (event_acknowledged ? "event-accepted" : "no-event");
   if (with_support_comparison)
-    result << '\t' << (support_acknowledged ? "support-accepted" : "no-support");
+    result << '\t' << (showcase_observed ? "inhaler-observed" :
+                        support_acknowledged ? "support-accepted" : "no-support");
   result << '\n';
   std::cout << result.str();
   return std::cout ? 0 : 9;

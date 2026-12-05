@@ -9,6 +9,7 @@ import struct
 import subprocess
 import tempfile
 
+from oxygen_cycle_matrix import Case, LIMIT as MATRIX_LIMIT, parse_matrix, summarize
 from study_inputs import MAX_BINARY, REVISION, SHA_RE, digest, read_regular, require, snapshot_data
 
 CASES = (
@@ -122,7 +123,9 @@ def stage_binary(src, expected, target):
     return target
 
 
-def verify(args):
+def verify(args, matrix=None, matrix_sha=None):
+    if matrix is None:
+        matrix=tuple(Case(f"case-{i:02}",item) for i,item in enumerate(CASES,1))
     require(args.pristine_sha256!=args.candidate_sha256, "use two distinct engine builds")
     with tempfile.TemporaryDirectory(prefix="simumonde-oxygen-cycle-audit-") as work:
         root=Path(work)
@@ -132,19 +135,26 @@ def verify(args):
         actual,_=snapshot_data(args.data,data)
         require(actual==MANIFEST_SHA, "unexpected native technical data manifest")
         with ThreadPoolExecutor(max_workers=4) as pool:
-            jobs=[(pool.submit(profile,pristine,candidate,data,case,REVISION[:7]),
-                   pool.submit(profile,candidate,None,data,case,"")) for case in CASES]
+            jobs=[(case.case_id,pool.submit(profile,pristine,candidate,data,case.native,REVISION[:7]),
+                   pool.submit(profile,candidate,None,data,case.native,"")) for case in matrix]
             cases=[]
-            for first,second in jobs:
+            for case_id,first,second in jobs:
                 before, original=first.result()
                 after, patched=second.result()
-                cases.append({"pristine":original,"experimental":patched,
-                              "uninterrupted_trace_diff":delta(before,after,len(FIELDS))})
-        return {"scope":PATCH_SCOPE, "source_revision":REVISION,
+                row={"pristine":original,"experimental":patched,
+                     "uninterrupted_trace_diff":delta(before,after,len(FIELDS))}
+                if matrix_sha is not None:
+                    row["case_id"]=case_id
+                cases.append(row)
+        report={"scope":PATCH_SCOPE, "source_revision":REVISION,
                 "same_process_signals":len(FIELDS), "fresh_process_signals":BASE_WIDTH,
                 "pristine_sha256":args.pristine_sha256,"candidate_sha256":args.candidate_sha256,
                 "native_state_distributed":False,"clinical_validation":False,
                 "general_replay_guarantee":False,"cases":cases}
+        if matrix_sha is not None:
+            report["matrix_sha256"]=matrix_sha
+            report["scope"]="operator-authored-fictional-snapshot-matrix-only"
+        return report
 
 
 def closes_sampled_gap(report):
@@ -173,10 +183,20 @@ def main():
         parser.add_argument("--"+name,type=Path,required=True)
     for name in ("pristine","candidate"):
         parser.add_argument("--"+name+"-sha256",required=True)
+    parser.add_argument("--matrix",type=Path,help="bounded fictional case matrix")
+    args=parser.parse_args()
     try:
-        report=verify(parser.parse_args())
+        raw=read_regular(args.matrix,MATRIX_LIMIT) if args.matrix else None
+        matrix=parse_matrix(raw) if raw is not None else None
+        report=verify(args,matrix,digest(raw) if raw is not None else None)
+        if matrix is not None:
+            report["observed_coverage"]=summarize(matrix,report["cases"])
     except (OSError,ValueError,TypeError,subprocess.SubprocessError) as error:
         parser.exit(2, f"restore experiment refused: {error}\n")
+    if matrix is not None:
+        # The expanded report records observations, it does not certify replay.
+        print(json.dumps(report,sort_keys=True))
+        return
     report["sampled_gap_closed"]=closes_sampled_gap(report)
     print(json.dumps(report,sort_keys=True))
     raise SystemExit(0 if report["sampled_gap_closed"] else 1)

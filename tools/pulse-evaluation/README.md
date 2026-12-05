@@ -1501,3 +1501,16 @@ accepted by the public API. Old snapshots can be readable without being
 exactly resumable. An empty set of differences is limited to the reported
 samples and signals. It is not a general determinism guarantee, a patient
 result, or evidence of clinical fidelity.
+
+The optional `--matrix` mode of the oxygen-cycle verifier also accepts
+two to six operator-authored **fictional** cases. The TSV begins with
+`simumonde-fictional-oxygen-cycle-matrix-v1`; each following line uses
+`case, case-NN, sex-model, age, height-m, mass-kg, model-coefficient,
+support-ms, cut-ms, sample-ms...`, separated by tabs, with no free text.
+`fixtures/oxygen-cycle-fictional-matrix.tsv` provides six reproducible fictional cases.
+The sequence uses only the existing fixed virtual support. The report
+separately lists differences on the original engine, legacy snapshots,
+new snapshots in the experimental build, and the two uninterrupted
+runs. Exit success in matrix mode means the observations were computed
+and bound to the input, not that every sample matched or that other
+checkpoints are safe to replay. It returns no clinical recommendation.

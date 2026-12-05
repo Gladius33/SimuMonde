@@ -441,3 +441,12 @@ def collect_worker(args, *, cwd, input, env, timeout, output_limit):
     finally:
         for thread in threads:
             thread.join(timeout=.2)
+
+
+def bound_preset_timing(first, second):
+    """Admit only identical fictional model inputs with a different preset boundary."""
+    a,b = (cardio_request(req,preset=True) for req in (first,second))
+    require(first.split(b"\n",2)[1] == second.split(b"\n",2)[1]
+            and a[:6] == b[:6], "pair must use one profile, schedule, sample grid and signal selection")
+    require(a[6] < b[6], "preset timing pair must be different and ordered")
+    return a[6],b[6]

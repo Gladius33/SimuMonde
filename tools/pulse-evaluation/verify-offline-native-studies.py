@@ -10,6 +10,15 @@ import sys
 from tempfile import TemporaryDirectory
 
 MODELS = {
+    "multiphysiology-projected": (
+        "cardio-renal-pulmonary-v1",
+        (("pulmonary-coefficient", "0.21"), ("left-renal-coefficient", "0.23"),
+         ("right-renal-coefficient", "0.19"), ("onset-ms", "2000"), ("withdrawal-ms", "23000"),
+         ("exercise-level", "0.16"), ("observe", "native-glomerular-net-path-flow"), ("observe", "cardiac-output")),
+        (0, 2000, 4500, 15000, 23000, 27000, 43000, 76000),
+        b"native-signed-path-and-average-diagnostics-not-observed-kidney-function",
+        b"clinically-confirmed-kidney-function",
+    ),
     "process-audit": (
         "fibrosis-process-restore-audit-v1",
         (("initial-fibrosis", "0.3"), ("support-ms", "1000"), ("checkpoint-ms", "10000")),
@@ -49,7 +58,7 @@ def request_document(model, fields, grid):
         body = tuple("\t".join(("command",*command)) for command in fields)
     else:
         top = ("simumonde-fictional-experiment-v1", profile, f"model\t{model}")
-        body = tuple(f"parameter\t{k}\t{v}" for k,v in fields)
+        body = tuple(f"observe\t{v}" if k == "observe" else f"parameter\t{k}\t{v}" for k,v in fields)
     return ("\n".join((*top,*body,*(f"sample-ms\t{offset}" for offset in grid),""))).encode()
 
 

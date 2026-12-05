@@ -1692,3 +1692,12 @@ and four-arm arithmetic in the requested order. Unsupported, duplicate
 or misplaced selections are rejected before the native run. Projection
 changes the returned observations, not the numerical model, the native
 calculation, or the interpretation of a signed circuit diagnostic.
+
+
+The private installed P01 kit can also capture an authored
+`cardio-renal-pulmonary-v1` job. This includes the ordered observation
+projection. The offline receipt verifier checks the model input, four
+branches, sample times, units, signed diagnostic counts and exact contrast
+arithmetic without running any native program. A separate recomputation
+with the same trusted binaries and assets checks the full bytes. Receipt
+integrity is not proof of origin, a native checkpoint, or clinical validity.

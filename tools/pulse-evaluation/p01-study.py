@@ -12,7 +12,7 @@ import tempfile
 
 from receipt_traces import VALIDATORS
 from study_inputs import (
-    CARDIO_RESULT, FACTORIAL_RESULT, RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
+    CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
     require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
 
@@ -37,7 +37,7 @@ def result_body(raw, request=None):
         study_result_schema(request) + b"\tpulse-4.4.0\t5e29e5b\t"
     )
     lines = raw.split(b"\n")
-    fictional = any(header.startswith(schema+b"\t") for schema in (FACTORIAL_RESULT, CARDIO_RESULT))
+    fictional = any(header.startswith(schema+b"\t") for schema in (FACTORIAL_RESULT, CARDIO_RESULT, CARDIO_PRESET_RESULT))
     declared_scope=b"\tfictional-model-only" if fictional else b"\tclinical-use-unsupported"
     limit=2*MAX_RESULT if fictional else MAX_RESULT
     require(0 < len(raw) <= limit and raw.isascii() and len(lines) >= 5

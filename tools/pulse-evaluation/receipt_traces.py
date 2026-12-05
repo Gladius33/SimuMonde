@@ -7,7 +7,7 @@ import math
 import re
 import struct
 
-from study_inputs import (CARDIO_FIELDS, CARDIO_RESULT, FACTORIAL_RESULT, TIMELINE_RESULT,
+from study_inputs import (CARDIO_FIELDS, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, TIMELINE_RESULT,
                           cardio_request, factorial_request, require, timeline_request)
 
 TIME = re.compile(rb"[0-9]{1,10}")
@@ -353,14 +353,23 @@ def fictional_factorial(lines,request):
 CARDIO_ARMS = (b"reference", b"pulmonary-only", b"renal-only", b"combined")
 CARDIO_COLUMNS = (b"columns\tms\tsignal\tunit\treference\tpulmonary-only\trenal-only"
                   b"\tcombined\tcombined-minus-pulmonary-minus-renal-plus-reference")
+CARDIO_PRESET_ARMS = (b"reference-no-preset", b"reference-fixed-preset",
+                     b"combined-no-preset", b"combined-fixed-preset")
+CARDIO_PRESET_COLUMNS = b"columns\tms\tsignal\tunit\t" + b"\t".join(CARDIO_PRESET_ARMS) + b"\tpreset-by-model-interaction"
 CARDIO_SIGNED = dict(CARDIO_FIELDS[7:])
 
 
-def multiphysiology(lines, request):
-    coefficients, onset, withdrawal, effort, grid, selected = cardio_request(request)
+def multiphysiology(lines, request, *, preset=False):
+    parsed = cardio_request(request, preset=preset)
+    coefficients, onset, withdrawal, effort, grid, selected = parsed[:6]
+    boundary = parsed[6] if preset else None
+    kind = CARDIO_PRESET_RESULT if preset else CARDIO_RESULT
+    arms = CARDIO_PRESET_ARMS if preset else CARDIO_ARMS
+    columns = CARDIO_PRESET_COLUMNS if preset else CARDIO_COLUMNS
+    extra = int(preset)
     fields = [(name, dict(CARDIO_FIELDS)[name]) for name in selected] if selected else list(CARDIO_FIELDS)
-    require(len(lines) >= 8 and lines[0].split(b"\t") ==
-            [CARDIO_RESULT, b"pulse-4.4.0", b"5e29e5b", b"sample-before-exercise-command",
+    require(len(lines) >= 8+extra and lines[0].split(b"\t") ==
+            [kind, b"pulse-4.4.0", b"5e29e5b", b"sample-before-exercise-command",
              b"fictional-model-only"], "multi-condition scope or native identity mismatch")
     initial, window = (line.split(b"\t") for line in lines[1:3])
     require(len(initial) == 4 and initial[0] == b"initial-model"
@@ -368,11 +377,14 @@ def multiphysiology(lines, request):
                     for a, b in zip(initial[1:], coefficients, strict=True))
             and len(window) == 4 and window[:3] == [b"exercise-window", str(onset).encode(), str(withdrawal).encode()]
             and exact_float(numeric(window[3])) == exact_float(effort)
-            and lines[3] == b"arms\t" + b"\t".join(CARDIO_ARMS)
-            and lines[4] == b"clock\tmatched-elapsed-not-identical-initial-state"
-            and lines[5] == b"renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function",
+            and lines[3+extra] == b"arms\t" + b"\t".join(arms)
+            and lines[4+extra] == b"clock\tmatched-elapsed-not-identical-initial-state"
+            and lines[5+extra] == b"renal-output-scope\tnative-signed-path-and-average-diagnostics-not-observed-kidney-function",
             "model input, clock or signed renal scope does not match")
-    start = 6
+    if preset:
+        require(lines[3] == f"virtual-preset\t{boundary}\tfixed-model-only-no-care-settings".encode(),
+                "unexpected virtual preset timestamp or model scope")
+    start = 6+extra
     if selected:
         require(lines[start] == f"projection\trequest-selected\t{len(selected)}".encode(),
                 "authored projection shape differs")
@@ -380,7 +392,7 @@ def multiphysiology(lines, request):
     signed = {name: [0]*4 for name, _ in fields if name in CARDIO_SIGNED}
     count = 4*len(signed) if selected else 4
     require(len(lines) == start + count + 2 + len(grid)*len(fields)
-            and lines[start+count] == CARDIO_COLUMNS
+            and lines[start+count] == columns
             and lines[-1] == f"complete\t{len(grid)}\tno-patient-treatment-or-outcomes-inferred".encode(),
             "wrong four-arm result count, fields or completion")
     expected = ((t, name, unit) for t in grid for name, unit in fields)
@@ -398,19 +410,27 @@ def multiphysiology(lines, request):
                     and (name != b"oxygen-saturation" or max(arm) <= 1)
                     and (name not in (b"mean-arterial-pressure", b"arterial-oxygen-partial-pressure") or min(arm) > 0),
                     "observation outside bounded native scope")
-        require(exact_float(contrast) == exact_float((d-b)-(c-a)),
+        expected_contrast = (d-c)-(b-a) if preset else (d-b)-(c-a)
+        require(exact_float(contrast) == exact_float(expected_contrast),
                 "native interaction contrast does not reproduce the four observations")
+        if preset and t <= boundary:
+            require(exact_float(a) == exact_float(b) and exact_float(c) == exact_float(d),
+                    "a virtual branch changed before its boundary")
     if selected:
         rows = [b"\t".join((b"negative-selected-native-renal-samples", branch, name, str(total).encode()))
-                for name, counts in signed.items() for branch, total in zip(CARDIO_ARMS, counts, strict=True)]
+                for name, counts in signed.items() for branch, total in zip(arms, counts, strict=True)]
     else:
         rows = [b"\t".join((b"negative-native-renal-samples", branch, *(str(signed[n][i]).encode() for n in CARDIO_SIGNED)))
-                for i, branch in enumerate(CARDIO_ARMS)]
+                for i, branch in enumerate(arms)]
     require(lines[start:start+count] == rows, "negative signed model observations were omitted or replaced")
+
+
+def multiphysiology_preset(lines, request):
+    multiphysiology(lines, request, preset=True)
 
 
 VALIDATORS = {
     AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore,
     RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial,
-    CARDIO_RESULT: multiphysiology,
+    CARDIO_RESULT: multiphysiology, CARDIO_PRESET_RESULT: multiphysiology_preset,
 }

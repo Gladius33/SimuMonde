@@ -4,6 +4,8 @@
 // No command is applied after initialization; outputs are not prognoses.
 #include "cdm/patient/conditions/SEDehydration.h"
 #include "cdm/properties/SEScalarTemperature.h"
+#include "cdm/properties/SEScalarVolumePerTime.h"
+#include "cdm/system/physiology/SERenalSystem.h"
 #include "cdm/system/physiology/SEEnergySystem.h"
 #include "cdm/system/physiology/SETissueSystem.h"
 
@@ -11,7 +13,7 @@ namespace simumonde_fluid {
 constexpr std::string_view Course = "pulse-hydration-initial-state-v1";
 constexpr std::string_view Control = "none";
 
-inline int run(int argc, char** argv) {
+inline int run(int argc, char** argv, bool renal_course = false) {
   if (argc < 12 || argc > 25) return 2;
   const std::string_view sex(argv[3]), model(argv[7]);
   if ((sex != "male" && sex != "female") || (model != Course && model != Control)) return 2;
@@ -48,7 +50,9 @@ inline int run(int argc, char** argv) {
   if (!std::isfinite(dt) || std::abs(dt - tick_ms/1000.0) > 1e-12 ||
       !std::isfinite(origin) || origin < 0) return 5;
   std::ostringstream result;
-  result << std::setprecision(17) << "simumonde-native-fluid-course-v1\tpulse-4.4.0\t"
+  result << std::setprecision(17)
+         << (renal_course ? "simumonde-native-renal-course-v1" : "simumonde-native-fluid-course-v1")
+         << "\tpulse-4.4.0\t"
          << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
          << '\t' << model << '\t' << shape << '\t' << grid.size() << "\tno-runtime-actions\n";
   unsigned current = 0;
@@ -70,7 +74,16 @@ inline int run(int argc, char** argv) {
         !std::isfinite(core) || !std::isfinite(fluid) || fluid <= 0 ||
         !std::isfinite(rate) || rate <= 0) return 7;
     result << "observation\t" << current << '\t' << t << '\t' << core << '\t'
-           << fluid << '\t' << rate << '\n';
+           << fluid << '\t' << rate;
+    if (renal_course) {
+      const auto* renal = engine->GetRenalSystem();
+      if (!renal || !renal->HasGlomerularFiltrationRate() || !renal->HasUrineProductionRate()) return 7;
+      const auto filtration = renal->GetGlomerularFiltrationRate(VolumePerTimeUnit::mL_Per_min);
+      const auto urine = renal->GetUrineProductionRate(VolumePerTimeUnit::mL_Per_min);
+      if (!std::isfinite(filtration) || filtration < 0 || !std::isfinite(urine) || urine < 0) return 7;
+      result << '\t' << filtration << '\t' << urine;
+    }
+    result << '\n';
   }
   result << "complete\t" << current << "\tno-runtime-actions\n";
   std::cout << result.str();

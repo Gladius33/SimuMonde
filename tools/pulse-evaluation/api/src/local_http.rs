@@ -845,6 +845,39 @@ mod tests {
     }
 
     #[test]
+    fn multi_condition_preflight_and_installed_readiness_are_distinct() {
+        let input = concat!(
+            "simumonde-fictional-cardio-renal-pulmonary-v1\nprofile\tfemale\t43\t1.68\t65\n",
+            "initial-model\t0.17\t0.2\t0.3\nexercise-window\t1000\t4000\t0.13\n",
+            "sample-ms\t0\nsample-ms\t1000\nsample-ms\t2500\nsample-ms\t4000\nsample-ms\t4200\nsample-ms\t5500\n"
+        );
+        let providers = [Configured {
+            plan: RequestPlan::new("pulse-4.4.0").unwrap(),
+            native: None,
+        }];
+        let receive = |operation: &str| {
+            let req = format!("POST /v1/synthetic/pulse-4.4.0/{operation} HTTP/1.1");
+            dispatch(
+                WireRequest {
+                    route: parse_route(&req).map_err(|_| ()).unwrap(),
+                    body: input.as_bytes().to_vec(),
+                },
+                &providers,
+                &mut WarmOwner::default(),
+            )
+        };
+        let check = receive("check").map_err(|_| ()).unwrap();
+        assert!(check.contains("contract-only\tnot-executed"));
+        assert!(check.contains("selected\tnative-glomerular-net-path-flow\tmL/min"));
+        let readiness = receive("study-check").map_err(|_| ()).unwrap();
+        assert!(readiness.contains("native-disabled\tno-model-executed"));
+        assert!(matches!(
+            receive("run"),
+            Err(Problem(503, _, "native-disabled"))
+        ));
+    }
+
+    #[test]
     fn operator_token_is_required_for_an_exact_header() {
         let token = b"0123456789abcdef0123456789abcdef";
         assert!(authorized(

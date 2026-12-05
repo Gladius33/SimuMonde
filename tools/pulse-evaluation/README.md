@@ -1672,3 +1672,14 @@ worker can run. A separate local diagnostic explicitly crosses that
 boundary and records refusal, sampled differences, or sampled agreement.
 Even the last outcome is not declared portable and does not permit the
 same snapshot through the exact path. No binary swap or state export occurs.
+
+The same four-arm comparison also accepts the neutral model identifier
+`cardio-renal-pulmonary-v1` through the authenticated local standard API
+and `request-stdin`. The neutral coefficients are
+`pulmonary-coefficient`, `left-renal-coefficient`, `right-renal-coefficient`,
+`onset-ms`, `withdrawal-ms`, and `exercise-level`. Pulse is the only
+declared provider for this model. The `check` response is declarative;
+`study-check` checks the exact installed native contract without initializing
+a model; `run` is refused if the required native executable is unavailable.
+The results are the same bounded fictional measurements as the dedicated
+entry point, not a medical model of every disease or treatment.

@@ -921,6 +921,27 @@ impl RequestPlan {
         let document =
             ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(self.caps).map_err(stream_error)?;
+        if matches!(document, ScenarioDocument::CardioRenal(_)) {
+            let state = match native {
+                None => StudyStatus::Disabled,
+                Some((binary, root)) => {
+                    match Pulse440::from_local_install(Path::new(binary), Path::new(root))
+                        .and_then(|provider| provider.inspect_cardio_renal_contract())
+                    {
+                        Ok(_) => StudyStatus::Verified,
+                        Err(simumonde_pulse_api_probe::SimulationError::UnsupportedAction) => {
+                            StudyStatus::MissingDriver
+                        }
+                        Err(_) => StudyStatus::Unavailable,
+                    }
+                }
+            };
+            return Ok(format!(
+                "simumonde-native-study-readiness-v1\t{}\tcardio-renal-pulmonary\tcardio-renal-pulmonary\t{}\tno-model-executed\n",
+                self.caps.provider,
+                state.label(),
+            ));
+        }
         let (driver, showcase) = study_need(&document, kind).ok_or("unsupported-request")?;
         let state = self
             .installed_study_status(native, driver, showcase)

@@ -14,11 +14,11 @@ pub const BOUNDARY: &str = "sample-before-exacerbation";
 
 #[derive(Debug)]
 pub struct Course {
-    profile: SyntheticProfile,
+    pub(crate) profile: SyntheticProfile,
     onset_ms: u32,
     initial: [f64; 3],
     exacerbated: [f64; 3],
-    grid: Vec<u32>,
+    pub(crate) grid: Vec<u32>,
     cut: Option<u32>,
 }
 
@@ -26,7 +26,7 @@ fn finite(raw: &str) -> Option<f64> {
     raw.parse::<f64>().ok().filter(|x| x.is_finite())
 }
 
-fn time_ms(raw: &str) -> Option<u32> {
+pub(crate) fn time_ms(raw: &str) -> Option<u32> {
     if raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
@@ -206,7 +206,7 @@ fn read_row(
     })
 }
 
-fn decode(
+pub(crate) fn decode(
     raw: &[u8],
     plan: &Course,
     applied: bool,

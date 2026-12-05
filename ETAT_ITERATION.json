@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 982,
+  "iteration": 985,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47501993940,
-  "rust_validated_head": "e0c57a1db7b146a8193ebc58ed94972f2cee7fae",
-  "rust_merge_commit": "86f685198be6d4673f43009ff59a73fb382cb786",
+  "rust_ci_run": 47504671065,
+  "rust_validated_head": "2332eb3519f7b26fb2d95c0f66108f0f71264210",
+  "rust_merge_commit": "d85a3109c94e339da091f9ed9a393b052f2591fe",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1237,5 +1237,22 @@
     "gastric_and_glucose_outputs_observed": true,
     "clinical_validated": false,
     "native_witness_sha256": "670eaf278aef7bfb52e2aa7ee8c72bdc2cfa245e2f3bdd8d3b83c49034dd9c56"
+  },
+  "p01_neutral_experiment_envelope": {
+    "last_merged_iteration": 985,
+    "functional_iterations": [
+      983,
+      984,
+      985
+    ],
+    "pull_request": 408,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 22,
+    "native_envelopes_byte_equal": true,
+    "unknown_model_refused": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "fce8c7211d019794154f761bcf618a8da003728501dfc39542c0f3590804084b"
   }
 }

@@ -530,3 +530,31 @@ fn fictional_copd_preflight_preserves_boundary_units_and_refuses_unmatched_provi
         "unsupported-request",
     );
 }
+
+#[test]
+fn roundtrip_preflight_exposes_only_a_sampled_native_memory_checkpoint() {
+    let request_body = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tcopd-roundtrip-audit-v1\nparameter\tinitial-bronchitis\t0.1\nparameter\tinitial-left\t0.08\nparameter\tinitial-right\t0.06\nparameter\tat-ms\t1000\nparameter\tevent-bronchitis\t0.35\nparameter\tevent-left\t0.22\nparameter\tevent-right\t0.18\nparameter\tcheckpoint-ms\t2000\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\nsample-ms\t30000\n";
+    let receipt = request(&["check", "pulse-4.4.0"], request_body);
+    assert!(receipt.status.success());
+    let receipt = std::str::from_utf8(&receipt.stdout).unwrap();
+    assert!(receipt.contains("\tcopd-roundtrip\tcontract-only\tnot-executed\n"));
+    assert!(receipt.contains("\ncheckpoint-boundary\t2000\tnative-memory-only\tno-state-export\n"));
+    assert!(receipt.contains("\nreference\tcontinuous-event-arm\n"));
+    error(
+        request(
+            &["run", "biogears-8.2.0", "never-an-executable", "."],
+            request_body,
+        ),
+        "unsupported-request",
+    );
+    let bad = std::str::from_utf8(request_body)
+        .unwrap()
+        .replace("checkpoint-ms\t2000", "checkpoint-ms\t30000");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "never-an-executable", "."],
+            bad.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

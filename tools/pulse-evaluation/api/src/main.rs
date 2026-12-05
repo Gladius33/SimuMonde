@@ -902,7 +902,19 @@ impl RequestPlan {
                     plan.onset_ms()
                 )
                 .unwrap();
-                receipt.push_str("required-native-driver\tcopd-course\nreference\tinitial-condition-no-exacerbation\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\nselected\texpiratory-resistance\tcmH2O.s/L\n");
+                if let Some(at) = plan.checkpoint_ms() {
+                    writeln!(
+                        receipt,
+                        "checkpoint-boundary\t{at}\tnative-memory-only\tno-state-export"
+                    )
+                    .unwrap();
+                    receipt.push_str(
+                        "required-native-driver\tcopd-roundtrip\nreference\tcontinuous-event-arm\n",
+                    );
+                } else {
+                    receipt.push_str("required-native-driver\tcopd-course\nreference\tinitial-condition-no-exacerbation\n");
+                }
+                receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\nselected\texpiratory-resistance\tcmH2O.s/L\n");
             }
             if let ScenarioDocument::FluidCourse(plan) = &document {
                 writeln!(
@@ -977,7 +989,12 @@ impl RequestPlan {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::CopdCourse(plan) => {
-                copd_course_body(binary, root, &plan).map_err(|_| "native-failure")
+                let result = if plan.checkpoint_ms().is_some() {
+                    copd_roundtrip_body(binary, root, &plan)
+                } else {
+                    copd_course_body(binary, root, &plan)
+                };
+                result.map_err(|_| "native-failure")
             }
             ScenarioDocument::ExerciseCourse(request) => {
                 exercise_course_body(binary, root, &request, true, false)
@@ -1276,6 +1293,58 @@ fn copd_course_body(
     for (arm, rows) in [
         ("reference", trace.reference),
         ("exacerbation", trace.exacerbation),
+    ] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+            for v in row.values {
+                write!(body, "\t{v}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn copd_roundtrip_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::copd_course::Course,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let audit = provider
+        .run_copd_roundtrip(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-copd-roundtrip-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tmeasured-observations-only\tclinical-use-unsupported\n",
+        audit.revision, audit.checkpoint_ms, audit.step_ms, audit.checkpoint_bytes
+    );
+    let clock = if audit.exact_clocks {
+        "bit-exact-observed"
+    } else {
+        "differs"
+    };
+    let signals = if audit.exact_signals {
+        "bit-exact-observed"
+    } else {
+        "differs"
+    };
+    writeln!(body, "agreement\tclock:{clock}\tsignals:{signals}").unwrap();
+    let [heart, rate, volume, resistance] = audit.max_absolute_gap;
+    body.push_str("columns\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\texpiratory-resistance:cmH2O.s/L\n");
+    writeln!(
+        body,
+        "max-absolute-gap\t{heart}\t{rate}\t{volume}\t{resistance}"
+    )
+    .unwrap();
+    for (arm, rows) in [
+        ("continuous", audit.continuous),
+        ("restored", audit.restored),
     ] {
         for row in rows {
             write!(

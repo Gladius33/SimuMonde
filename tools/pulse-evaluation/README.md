@@ -1034,3 +1034,13 @@ Authenticated local HTTP clients can request
 server has no configured native installation it returns declarations only.
 A configured catalog is not proof of clinical validity or of any
 specific simulation outcome.
+
+### Fictional renal observations
+
+Use `simumonde-synthetic-renal-course-v1` in place of
+`simumonde-synthetic-fluid-course-v1` for the same profile, starting state and
+sample grid. An updated Pulse probe adds glomerular filtration and urine
+production, both in mL/min, from Pulse's renal system. The older fluid schema and
+its response are unchanged. The configured study catalog lists `renal-course`
+only when the native probe declares it. There are no runtime interventions or
+claims about kidney disease, treatment, or patient prognosis.

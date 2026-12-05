@@ -377,3 +377,19 @@ fn study_catalog_cli_separates_declared_from_missing_native_installation() {
         .unwrap();
     error(absent, "native-failure");
 }
+
+#[test]
+fn renal_course_preflight_explicitly_declares_both_units_and_requires_pulse() {
+    let doc = b"simumonde-synthetic-renal-course-v1\nprofile\tfemale\t41\t1.66\t62\ninitial-state\tnone\t0\nsample\t0\nsample\t1000\nsample\t2000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\trenal-course\tcontract-only\tnot-executed\n"));
+    assert!(receipt.ends_with(
+        "selected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\n"
+    ));
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+}

@@ -9,6 +9,7 @@ use crate::{
 };
 
 pub const SCHEMA: &str = "simumonde-synthetic-fluid-course-v1";
+pub const RENAL_SCHEMA: &str = "simumonde-synthetic-renal-course-v1";
 pub(crate) const CONDITION: &str = "pulse-hydration-initial-state-v1";
 pub(crate) const CONTROL: &str = "none";
 
@@ -17,6 +18,7 @@ pub struct Course {
     model: &'static str,
     shape: f64,
     grid: Vec<u32>,
+    renal: bool,
 }
 
 impl Course {
@@ -32,9 +34,11 @@ impl Course {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = text.split('\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let renal = match lines.next() {
+            Some(SCHEMA) => false,
+            Some(RENAL_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
         if !(18.0..=65.0).contains(&profile.age_years)
             || !(1.0..=2.5).contains(&profile.height_m)
@@ -76,12 +80,23 @@ impl Course {
             model,
             shape,
             grid,
+            renal,
         })
+    }
+
+    pub fn includes_renal_rates(&self) -> bool {
+        self.renal
     }
 
     pub fn model_id(&self) -> &'static str {
         self.model
     }
+}
+
+#[derive(Debug)]
+pub struct RenalRates {
+    pub glomerular_filtration_ml_per_min: f64,
+    pub urine_production_ml_per_min: f64,
 }
 
 #[derive(Debug)]
@@ -91,6 +106,7 @@ pub struct CourseRow {
     pub core_temperature_c: f64,
     pub total_fluid_l: f64,
     pub heart_rate_per_min: f64,
+    pub renal: Option<RenalRates>,
 }
 
 #[derive(Debug)]
@@ -112,7 +128,7 @@ fn decode(bytes: &[u8], request: &Course, revision: &str) -> Result<CourseTrace,
         .split('\n');
     let header: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
     let [
-        "simumonde-native-fluid-course-v1",
+        schema,
         "pulse-4.4.0",
         "4.4.0",
         got,
@@ -124,7 +140,13 @@ fn decode(bytes: &[u8], request: &Course, revision: &str) -> Result<CourseTrace,
     else {
         return Err(Invalid);
     };
-    if *got != revision
+    let expected_schema = if request.renal {
+        "simumonde-native-renal-course-v1"
+    } else {
+        "simumonde-native-fluid-course-v1"
+    };
+    if *schema != expected_schema
+        || *got != revision
         || *model != request.model
         || finite(shape).map(f64::to_bits) != Some(request.shape.to_bits())
         || n.parse::<usize>() != Ok(request.grid.len())
@@ -135,7 +157,15 @@ fn decode(bytes: &[u8], request: &Course, revision: &str) -> Result<CourseTrace,
     let mut rows = Vec::with_capacity(request.grid.len());
     for &offset_ms in &request.grid {
         let fields: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
-        let ["observation", stamp, clock, temperature, fluid, heart_rate] = fields.as_slice()
+        let [
+            "observation",
+            stamp,
+            clock,
+            temperature,
+            fluid,
+            heart_rate,
+            tail @ ..,
+        ] = fields.as_slice()
         else {
             return Err(Invalid);
         };
@@ -146,9 +176,20 @@ fn decode(bytes: &[u8], request: &Course, revision: &str) -> Result<CourseTrace,
         {
             return Err(Invalid);
         }
+        let renal = match (request.renal, tail) {
+            (false, []) => None,
+            (true, [filtration, urine]) => Some(RenalRates {
+                glomerular_filtration_ml_per_min: finite(filtration)
+                    .filter(|x| *x >= 0.0)
+                    .ok_or(Invalid)?,
+                urine_production_ml_per_min: finite(urine).filter(|x| *x >= 0.0).ok_or(Invalid)?,
+            }),
+            _ => return Err(Invalid),
+        };
         rows.push(CourseRow {
             offset_ms,
             native_clock_s,
+            renal,
             core_temperature_c: finite(temperature).ok_or(Invalid)?,
             total_fluid_l: finite(fluid).filter(|x| *x > 0.0).ok_or(Invalid)?,
             heart_rate_per_min: finite(heart_rate).filter(|x| *x > 0.0).ok_or(Invalid)?,
@@ -178,7 +219,11 @@ impl Pulse440 {
         let mut command = Command::new(&self.executable);
         command
             .current_dir(&self.data_root)
-            .arg("--fluid-course")
+            .arg(if request.renal {
+                "--renal-course"
+            } else {
+                "--fluid-course"
+            })
             .arg(&self.data_root)
             .arg(sex)
             .arg(p.age_years.to_string())
@@ -234,6 +279,27 @@ mod tests {
             NATIVE.replace("39.9", "NaN"),
             NATIVE.replace("complete\t2000", "complete\t1000"),
             format!("{NATIVE}unexpected\n"),
+        ] {
+            assert!(decode(bad.as_bytes(), &plan, "5e29e5b").is_err());
+        }
+    }
+    #[test]
+    fn renal_trace_requires_both_native_rates_and_accepts_observed_zero() {
+        let doc = DOC.replace(SCHEMA, RENAL_SCHEMA);
+        let plan = Course::parse(doc.as_bytes()).unwrap();
+        let native = NATIVE
+            .replace("native-fluid-course", "native-renal-course")
+            .replace("\t72\n", "\t72\t117.5\t0\n")
+            .replace("\t73\n", "\t73\t118\t1.4\n");
+        let trace = decode(native.as_bytes(), &plan, "5e29e5b").unwrap();
+        let rates = trace.rows[0].renal.as_ref().unwrap();
+        assert_eq!(rates.glomerular_filtration_ml_per_min, 117.5);
+        assert_eq!(rates.urine_production_ml_per_min, 0.0);
+        for bad in [
+            native.replace("\t117.5\t0", "\t117.5"),
+            native.replace("\t117.5\t0", "\t117.5\t-1"),
+            native.replace("\t117.5\t0", "\tNaN\t0"),
+            NATIVE.to_owned(),
         ] {
             assert!(decode(bad.as_bytes(), &plan, "5e29e5b").is_err());
         }

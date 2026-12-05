@@ -23,6 +23,7 @@ pub fn study_catalog() -> String {
     );
     for (schema, input) in [
         (FLUID_SCHEMA, "initial-state"),
+        (fluid_course::RENAL_SCHEMA, "initial-state"),
         (SUPPORT_SCHEMA, "one-preset"),
         (SUPPORT_SET_SCHEMA, "two-or-three-distinct-presets"),
     ] {
@@ -54,7 +55,13 @@ pub fn study_catalog() -> String {
 
 const NATIVE_STUDIES: &str = "fluid-course,airway-support-comparison,airway-support-set";
 
-fn parse_native_study_contract(raw: &[u8], revision: &str) -> Result<bool, SimulationError> {
+const NATIVE_STUDIES_RENAL: &str =
+    "fluid-course,airway-support-comparison,airway-support-set,renal-course";
+
+fn parse_native_study_contract(
+    raw: &[u8],
+    revision: &str,
+) -> Result<(bool, &'static str), SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
     let text = std::str::from_utf8(raw).map_err(|_| Invalid)?;
     let fields = text
@@ -66,7 +73,7 @@ fn parse_native_study_contract(raw: &[u8], revision: &str) -> Result<bool, Simul
         "simumonde-native-study-contract-v1",
         "4.4.0",
         found,
-        NATIVE_STUDIES,
+        drivers,
         option,
     ] = fields.as_slice()
     else {
@@ -75,9 +82,14 @@ fn parse_native_study_contract(raw: &[u8], revision: &str) -> Result<bool, Simul
     if *found != revision {
         return Err(Invalid);
     }
+    let drivers = match *drivers {
+        NATIVE_STUDIES => NATIVE_STUDIES,
+        NATIVE_STUDIES_RENAL => NATIVE_STUDIES_RENAL,
+        _ => return Err(Invalid),
+    };
     match *option {
-        "showcase-compiled" => Ok(true),
-        "showcase-not-compiled" => Ok(false),
+        "showcase-compiled" => Ok((true, drivers)),
+        "showcase-not-compiled" => Ok((false, drivers)),
         _ => Err(Invalid),
     }
 }
@@ -96,7 +108,7 @@ impl Pulse440 {
             .stderr(Stdio::null())
             .env("LC_ALL", "C");
         let raw = run_bounded_with_cap(command, Duration::from_secs(5), 256)?;
-        let showcase = parse_native_study_contract(&raw, &identity.revision)?;
+        let (showcase, drivers) = parse_native_study_contract(&raw, &identity.revision)?;
         if showcase {
             self.check_upstream_showcase(&identity.revision)?;
         }
@@ -107,7 +119,7 @@ impl Pulse440 {
             identity.version, identity.revision
         )
         .unwrap();
-        writeln!(body, "native-study-drivers\t{NATIVE_STUDIES}").unwrap();
+        writeln!(body, "native-study-drivers\t{drivers}").unwrap();
         writeln!(
             body,
             "native-optional-preset\t{SHOWCASE_SUPPORT}\t{}",
@@ -134,8 +146,17 @@ mod tests {
         let parse = |suffix: &str| {
             parse_native_study_contract(format!("{base}{suffix}\n").as_bytes(), "5e29e5b")
         };
-        assert!(!parse("showcase-not-compiled").unwrap());
-        assert!(parse("showcase-compiled").unwrap());
+        assert_eq!(
+            parse("showcase-not-compiled").unwrap(),
+            (false, NATIVE_STUDIES)
+        );
+        assert_eq!(parse("showcase-compiled").unwrap(), (true, NATIVE_STUDIES));
+        assert_eq!(
+            parse_native_study_contract(
+                format!("simumonde-native-study-contract-v1\t4.4.0\t5e29e5b\t{NATIVE_STUDIES_RENAL}\tshowcase-compiled\n").as_bytes(),
+                "5e29e5b"
+            ).unwrap(), (true, NATIVE_STUDIES_RENAL)
+        );
         assert!(parse("future-unknown").is_err());
         assert!(
             parse_native_study_contract(format!("{base}showcase-compiled\n").as_bytes(), "abcdef0")

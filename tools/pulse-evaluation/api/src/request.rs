@@ -5,7 +5,7 @@ use crate::{
     ProviderCapabilities, SimulationError,
     airway_transition::{AirwayPlan, AirwaySupportComparison, AirwaySupportSet},
     comparison::{ComparisonError, ConditionedComparison},
-    fluid_course::{Course, SCHEMA as FLUID_SCHEMA},
+    fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA},
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
@@ -67,7 +67,9 @@ impl<'a> ScenarioDocument<'a> {
         }
         let header = bytes.split(|&byte| byte == b'\n').next().unwrap_or(&[]);
         match header.strip_suffix(b"\r").unwrap_or(header) {
-            h if h == FLUID_SCHEMA.as_bytes() => Course::parse(bytes).map(Self::FluidCourse),
+            h if h == FLUID_SCHEMA.as_bytes() || h == RENAL_SCHEMA.as_bytes() => {
+                Course::parse(bytes).map(Self::FluidCourse)
+            }
             b"simumonde-synthetic-scenario-v1" => Scenario::parse(bytes).map(Self::Basic),
             b"simumonde-synthetic-airway-support-set-v1" => {
                 AirwaySupportSet::parse(bytes).map(Self::AirwaySupportSet)
@@ -148,13 +150,17 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 "airway-support-set"
             }
-            Self::FluidCourse(_) => {
+            Self::FluidCourse(course) => {
                 if caps.provider != "pulse-4.4.0" {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedInitialCondition,
                     ));
                 }
-                "fluid-course"
+                if course.includes_renal_rates() {
+                    "renal-course"
+                } else {
+                    "fluid-course"
+                }
             }
             Self::StartingCondition(s) => {
                 s.request()

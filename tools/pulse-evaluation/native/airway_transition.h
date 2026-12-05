@@ -10,6 +10,7 @@ namespace simumonde_airway {
 constexpr std::string_view Event = "pulse-airway-obstruction-v1";
 constexpr std::string_view Null = "none";
 constexpr std::string_view VirtualSupport = "pulse-default-virtual-support-v1";
+constexpr std::string_view AlternateSupport = "pulse-alternate-virtual-support-v1";
 constexpr unsigned TickMs = 20;
 constexpr unsigned LimitMs = 60000;
 
@@ -37,7 +38,7 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
   const std::string_view support = with_support_comparison ? argv[10] : Null;
   const auto support_time = with_support_comparison ? offset(argv[11]) : 0U;
   if (with_support_comparison &&
-      (model != Event || (support != Null && support != VirtualSupport) || support_time <= event_time)) return 2;
+      (model != Event || (support != Null && support != VirtualSupport && support != AlternateSupport) || support_time <= event_time)) return 2;
   std::vector<unsigned> grid;
   for (int i = first_sample; i < argc; ++i) {
     auto t = offset(argv[i]);
@@ -117,17 +118,18 @@ inline int run(int argc, char** argv, bool with_support_comparison = false) {
       if (!engine->ProcessAction(event)) return 8;
       event_acknowledged = true;
     }
-    if (with_support_comparison && current == support_time && support == VirtualSupport) {
-      // Only a named fictional action with pinned provider defaults is
-      // supported. This wire contract accepts no device or care settings.
+    if (with_support_comparison && current == support_time && support != Null) {
+      // The two named fictional actions use pinned provider defaults.
+      // This wire contract accepts no device or care settings.
       SESupplementalOxygen device;
-      device.SetDevice(eSupplementalOxygen_Device::NasalCannula);
+      device.SetDevice(support == VirtualSupport ? eSupplementalOxygen_Device::NasalCannula
+                                               : eSupplementalOxygen_Device::SimpleMask);
       if (!engine->ProcessAction(device)) return 10;
       support_acknowledged = true;
     }
   }
   if (event_acknowledged != (model == Event) ||
-      support_acknowledged != (with_support_comparison && support == VirtualSupport)) return 8;
+      support_acknowledged != (with_support_comparison && support != Null)) return 8;
   result << "complete\t" << current << '\t' << (event_acknowledged ? "event-accepted" : "no-event");
   if (with_support_comparison)
     result << '\t' << (support_acknowledged ? "support-accepted" : "no-support");

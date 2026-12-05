@@ -93,6 +93,12 @@ TIMELINE_SCHEMA = b"simumonde-fictional-native-timeline-v1"
 TIMELINE_RESULT = b"simumonde-api-fictional-native-timeline-v1"
 FACTORIAL_SCHEMA = b"simumonde-fictional-native-factorial-v1"
 FACTORIAL_RESULT = b"simumonde-factorial-result-v1"
+SHUNT_FACTORIAL_SCHEMA = b"simumonde-fictional-native-shunt-factorial-v1"
+SHUNT_FACTORIAL_RESULT = b"simumonde-shunt-factorial-result-v1"
+FACTORIAL_MODELS = {
+    FACTORIAL_SCHEMA: (b"exercise-level", FACTORIAL_RESULT),
+    SHUNT_FACTORIAL_SCHEMA: (b"shunt-model-coefficient", SHUNT_FACTORIAL_RESULT),
+}
 DECIMAL = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 UNSIGNED = re.compile(rb"[0-9]+")
 
@@ -155,25 +161,28 @@ def timeline_request(raw):
 
 
 def factorial_request(raw):
-    """Independently admit the same two known fictional controls as the Rust CLI."""
-    require(isinstance(raw,bytes) and raw.startswith(FACTORIAL_SCHEMA+b"\n"),
-            "invalid fictional factorial declaration")
-    initial,commands,grid=timeline_request(TIMELINE_SCHEMA+raw[len(FACTORIAL_SCHEMA):])
+    """Independently bind the explicitly selected fictional control schema."""
+    require(isinstance(raw,bytes), "invalid fictional factorial input")
+    schema, _, _ = raw.partition(b"\n")
+    model = FACTORIAL_MODELS.get(schema)
+    require(model is not None, "invalid fictional factorial declaration")
+    primary_kind, _ = model
+    initial,commands,grid=timeline_request(TIMELINE_SCHEMA+raw[len(schema):])
     require(2<=len(commands)<=3,"unsupported fictional factorial controls")
-    positive=[(at,value) for at,kind,value in commands if kind==b"exercise-level" and value>0]
+    positive=[(at,value) for at,kind,value in commands if kind==primary_kind and value>0]
     fixed=[at for at,kind,_ in commands if kind==b"fixed-virtual-support"]
-    zeros=[at for at,kind,value in commands if kind==b"exercise-level" and value==0]
+    zeros=[at for at,kind,value in commands if kind==primary_kind and value==0]
     require(len(positive)==len(fixed)==1 and len(zeros)==len(commands)-2,
             "unsupported fictional factorial controls")
-    exercise,level=positive[0]
+    primary,level=positive[0]
     support=fixed[0]
-    earliest,latest=sorted((exercise,support))
+    earliest,latest=sorted((primary,support))
     withdrawal=zeros[0] if zeros else None
     require(any(earliest<t<latest for t in grid)
             and (withdrawal is None or any(latest<t<withdrawal for t in grid))
             and sum(t>(latest if withdrawal is None else withdrawal) for t in grid)>=2,
             "missing separate, joint or withdrawal observation window")
-    return initial,exercise,level,support,grid,withdrawal
+    return initial,primary,level,support,grid,withdrawal
 
 
 
@@ -250,9 +259,10 @@ def study_result_schema(raw):
     if raw.startswith(TIMELINE_SCHEMA+b"\n"):
         timeline_request(raw)
         return TIMELINE_RESULT
-    if raw.startswith(FACTORIAL_SCHEMA+b"\n"):
+    factor_model = FACTORIAL_MODELS.get(raw.partition(b"\n")[0])
+    if factor_model is not None:
         factorial_request(raw)
-        return FACTORIAL_RESULT
+        return factor_model[1]
     if raw.startswith(SCHEMA):
         return b"simumonde-api-airway-support-set-v1"
     header, profile, model, rest = (raw.split(b"\n", 3) + [b""] * 4)[:4]

@@ -151,6 +151,11 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["onset-ms", "return-ms", "ambient-delta-degc"],
     ),
     (
+        "pulmonary-shunt-window-v1",
+        crate::shunt_course::SCHEMA,
+        &["onset-ms", "withdrawal-ms", "model-coefficient"],
+    ),
+    (
         "fluid-balance-v1",
         crate::fluid_course::SCHEMA,
         &["initial-hydration"],
@@ -199,7 +204,16 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if *schema == crate::ambient_course::SCHEMA {
+        if *schema == crate::shunt_course::SCHEMA {
+            writeln!(
+                out,
+                "shunt-window\t{}\t{}\t{}",
+                self.parameters["onset-ms"],
+                self.parameters["withdrawal-ms"],
+                self.parameters["model-coefficient"]
+            )
+            .unwrap();
+        } else if *schema == crate::ambient_course::SCHEMA {
             writeln!(
                 out,
                 "ambient-window\t{}\t{}\t{}",

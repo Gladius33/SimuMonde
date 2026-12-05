@@ -28,6 +28,7 @@ use crate::{
         ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES,
         ObservationScenario, Scenario, ScenarioError, WarmScenario,
     },
+    shunt_course::{Plan as ShuntCourse, SCHEMA as SHUNT_SCHEMA},
     validate,
     witness_request::{WitnessRequest, WitnessRequestError},
 };
@@ -37,6 +38,7 @@ pub enum ScenarioDocument<'a> {
     Observations(ObservationScenario<'a>),
     AirwayTransition(AirwayPlan),
     AsthmaGrid(AsthmaGrid),
+    ShuntCourse(ShuntCourse),
     AmbientCourse(AmbientCourse),
     FluidCourse(Course),
     CopdCourse(CopdCourse),
@@ -108,6 +110,7 @@ impl<'a> ScenarioDocument<'a> {
             h if h == AMBIENT_SCHEMA.as_bytes() => {
                 AmbientCourse::parse(bytes).map(Self::AmbientCourse)
             }
+            h if h == SHUNT_SCHEMA.as_bytes() => ShuntCourse::parse(bytes).map(Self::ShuntCourse),
             h if h == ASTHMA_GRID_SCHEMA.as_bytes() => {
                 AsthmaGrid::parse(bytes).map(Self::AsthmaGrid)
             }
@@ -242,6 +245,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "ambient-course"
+            }
+            Self::ShuntCourse(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "shunt-course"
             }
             Self::AsthmaGrid(_) => {
                 if !matches!(caps.provider, "pulse-4.4.0" | "biogears-8.2.0") {

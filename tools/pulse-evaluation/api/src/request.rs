@@ -7,6 +7,7 @@ use crate::{
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
     },
+    respiratory_controls::{RespiratoryControlPlan, parse_respiratory_controls},
     scenario::{
         ComparisonScenario, ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES,
         ObservationScenario, Scenario, ScenarioError, WarmScenario,
@@ -20,6 +21,7 @@ pub enum ScenarioDocument<'a> {
     Observations(ObservationScenario<'a>),
     StartingCondition(ConditionScenario),
     RespiratoryBaseline(RespiratoryBaselineRequest),
+    RespiratoryControls(RespiratoryControlPlan),
     ConditionedProgram(ConditionedScenario<'a>),
     ControlAudit(ConditionedScenario<'a>),
     Comparison(ComparisonScenario<'a>),
@@ -72,6 +74,9 @@ impl<'a> ScenarioDocument<'a> {
                     | RespiratoryDocumentError::InvalidParameter
                     | RespiratoryDocumentError::Request(_) => ScenarioError::BadValue,
                 }),
+            b"simumonde-synthetic-respiratory-controls-v1" => {
+                parse_respiratory_controls(bytes).map(Self::RespiratoryControls)
+            }
             b"simumonde-synthetic-conditioned-program-v1" => {
                 ConditionedScenario::parse(bytes).map(Self::ConditionedProgram)
             }
@@ -116,6 +121,17 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 s.validate().map_err(RequestError::Unsupported)?;
                 "respiratory-baseline"
+            }
+            Self::RespiratoryControls(_) => {
+                if caps.provider != "pulse-4.4.0"
+                    || !caps.respiratory_baseline
+                    || !caps.scheduled_channels.contains(&"exercise")
+                {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedInitialCondition,
+                    ));
+                }
+                "respiratory-controls"
             }
             Self::ConditionedProgram(s) => {
                 s.request()

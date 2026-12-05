@@ -5,6 +5,7 @@ pub mod conditions;
 pub mod control_audit;
 pub mod phases;
 pub mod program;
+pub mod provider_resolution;
 pub mod reconstruction;
 pub mod request;
 pub mod respiratory_comparison;

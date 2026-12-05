@@ -151,6 +151,11 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["onset-ms", "return-ms", "ambient-delta-degc"],
     ),
     (
+        "fibrosis-support-study-v1",
+        crate::fibrosis_support::SCHEMA,
+        &["initial-fibrosis", "support-ms"],
+    ),
+    (
         "fibrosis-exercise-factors-v1",
         crate::fibrosis_exercise::SCHEMA,
         &[
@@ -221,6 +226,14 @@ impl Experiment<'_> {
         };
         if *schema == crate::inhaled_exposure::SCHEMA {
             writeln!(out, "fixture\t{}", self.parameters["fixture-ms"]).unwrap();
+        } else if *schema == crate::fibrosis_support::SCHEMA {
+            writeln!(
+                out,
+                "initial-fibrosis\t{}",
+                self.parameters["initial-fibrosis"]
+            )
+            .unwrap();
+            writeln!(out, "support\t{}", self.parameters["support-ms"]).unwrap();
         } else if *schema == crate::fibrosis_exercise::SCHEMA {
             writeln!(
                 out,

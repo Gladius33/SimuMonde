@@ -734,3 +734,33 @@ fn fibrosis_preflight_requires_pulse_and_disallows_clinical_stage_as_input() {
             .success()
     );
 }
+
+#[test]
+fn fibrosis_support_preflight_lists_fixed_arms_and_refuses_prescription_parameters() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tfibrosis-support-study-v1\nparameter\tinitial-fibrosis\t0.3\nparameter\tsupport-ms\t1000\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t30000\nsample-ms\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert_eq!(receipt.matches("comparison-arm\t").count(), 3);
+    assert!(receipt.contains("requires\tmatching-native-build-with-pinned-upstream-showcase\n"));
+    let disabled = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(disabled.status.success());
+    assert!(
+        disabled.stdout.ends_with(
+            b"\tfibrosis-support\tfibrosis-support\tnative-disabled\tno-model-executed\n"
+        )
+    );
+    assert!(
+        !request(&["check", "biogears-8.2.0"], payload)
+            .status
+            .success()
+    );
+    let bad = std::str::from_utf8(payload)
+        .unwrap()
+        .replace("sample-ms\t0", "parameter\tdose\t1\nsample-ms\t0");
+    assert!(
+        !request(&["check", "pulse-4.4.0"], bad.as_bytes())
+            .status
+            .success()
+    );
+}

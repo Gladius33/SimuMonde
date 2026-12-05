@@ -15,6 +15,7 @@ use crate::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
     fibrosis_exercise::{Plan as FibrosisExercise, SCHEMA as FIBROSIS_SCHEMA},
+    fibrosis_support::{Plan as FibrosisSupport, SCHEMA as FIBROSIS_SUPPORT_SCHEMA},
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
     inhaled_exposure::{Plan as InhaledExposure, SCHEMA as EXPOSURE_SCHEMA},
     intake_course::{
@@ -42,6 +43,7 @@ pub enum ScenarioDocument<'a> {
     AsthmaGrid(AsthmaGrid),
     ShuntCourse(ShuntCourse),
     FibrosisExercise(FibrosisExercise),
+    FibrosisSupport(FibrosisSupport),
     InhaledExposure(InhaledExposure),
     AmbientCourse(AmbientCourse),
     FluidCourse(Course),
@@ -116,6 +118,9 @@ impl<'a> ScenarioDocument<'a> {
             }
             h if h == EXPOSURE_SCHEMA.as_bytes() => {
                 InhaledExposure::parse(bytes).map(Self::InhaledExposure)
+            }
+            h if h == FIBROSIS_SUPPORT_SCHEMA.as_bytes() => {
+                FibrosisSupport::parse(bytes).map(Self::FibrosisSupport)
             }
             h if h == FIBROSIS_SCHEMA.as_bytes() => {
                 FibrosisExercise::parse(bytes).map(Self::FibrosisExercise)
@@ -263,6 +268,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "inhaled-exposure"
+            }
+            Self::FibrosisSupport(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "fibrosis-support"
             }
             Self::FibrosisExercise(_) => {
                 if caps.provider != "pulse-4.4.0" {

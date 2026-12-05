@@ -789,9 +789,9 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         | ScenarioDocument::CopdCourse(_)
         | ScenarioDocument::FluidCourse(_)
         | ScenarioDocument::DigestiveIntake(_) => Some((kind, false)),
-        ScenarioDocument::CopdSupport(_) | ScenarioDocument::InhaledExposure(_) => {
-            Some((kind, true))
-        }
+        ScenarioDocument::CopdSupport(_)
+        | ScenarioDocument::InhaledExposure(_)
+        | ScenarioDocument::FibrosisSupport(_) => Some((kind, true)),
         ScenarioDocument::AirwaySupportComparison(plan) => {
             Some((kind, plan.requires_upstream_showcase()))
         }
@@ -1044,6 +1044,23 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("required-native-driver\tinhaled-exposure\nrequires\tmatching-native-build-with-pinned-upstream-showcase\nselected\tplasma-concentration\tug/L\nselected\tmass-in-blood\tug\nselected\tmass-in-tissue\tug\nunavailable\tnot-zero\n");
             }
+            if let ScenarioDocument::FibrosisSupport(plan) = &document {
+                use simumonde_pulse_api_probe::fibrosis_support::{BOUNDARY, PRESETS, SIGNALS};
+                let (coefficient, onset) = plan.parameters();
+                writeln!(
+                    receipt,
+                    "initial-fibrosis\t{coefficient}\tmodel-coefficient-not-clinical-stage"
+                )
+                .unwrap();
+                writeln!(receipt, "support-boundary\t{onset}\t{BOUNDARY}").unwrap();
+                receipt.push_str("required-native-driver\tfibrosis-support\nrequires\tmatching-native-build-with-pinned-upstream-showcase\n");
+                for arm in PRESETS {
+                    writeln!(receipt, "comparison-arm\t{arm}").unwrap();
+                }
+                for (id, unit) in SIGNALS {
+                    writeln!(receipt, "selected\t{id}\t{unit}").unwrap();
+                }
+            }
             if let ScenarioDocument::FibrosisExercise(plan) = &document {
                 let (coefficient, onset, withdrawal, level) = plan.parameters();
                 writeln!(
@@ -1185,6 +1202,9 @@ impl RequestPlan {
             }
             ScenarioDocument::InhaledExposure(plan) => {
                 inhaled_exposure_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::FibrosisSupport(plan) => {
+                fibrosis_support_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::FibrosisExercise(plan) => {
                 fibrosis_exercise_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1586,6 +1606,44 @@ fn inhaled_exposure_body(
                 } else {
                     body.push_str("\t-");
                 }
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn fibrosis_support_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::fibrosis_support::Plan,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::fibrosis_support::{BOUNDARY, PRESETS, RECEIPTS, SIGNALS};
+    let study = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_fibrosis_support(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (coefficient, onset) = plan.parameters();
+    let mut body = format!(
+        "simumonde-api-fibrosis-support-v1\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{}\t{BOUNDARY}\tclinical-use-unsupported\n",
+        study.revision, study.step_ms,
+    );
+    body.push_str("columns");
+    for (signal, unit) in SIGNALS {
+        write!(body, "\t{signal}:{unit}").unwrap();
+    }
+    body.push('\n');
+    for (i, rows) in study.arms.into_iter().enumerate() {
+        let arm = PRESETS[i];
+        writeln!(body, "arm\t{arm}\t{}", RECEIPTS[i]).unwrap();
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.signals {
+                write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
         }

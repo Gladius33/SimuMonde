@@ -1313,3 +1313,15 @@ clinical calibration. See the [Pulse drugs methodology](https://pulse.kitware.co
 Open Systems Pharmacology PK-Sim/MoBi has a separate
 [batch and qualification workflow](https://docs.open-systems-pharmacology.org/shared-tools-and-example-workflows/qualification);
 this probe does not run or integrate it.
+
+Offline evidence also accepts the neutral fictional models
+`ambient-temperature-course-v1`, `pulmonary-shunt-window-v1`, and
+`inhaled-exposure-study-v1`. Their receipts check both complete observation
+grids, the requested action boundaries, fixed units and agreed pre-action
+values. Missing exposure channels remain missing; they are not substituted by
+zero. These captures require a matching locally installed optional native probe
+and trusted artifact digests. `verify` does not run either binary and does not
+prove the origin or physical validity of a receipt. `replay` recomputes from
+initialization and compares the complete result bytes; it does not restore a
+live patient state. The exposure clip remains a pinned nonclinical fixture, not
+a configurable dosing or efficacy study.

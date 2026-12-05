@@ -25,7 +25,7 @@ def numeric(raw):
     return value
 
 
-def paired_trace(lines, request, arm, units, onset_key, extra_keys, *, missing=False):
+def paired_trace(lines, request, arm, units, onset_key, extra_keys, *, missing=False, limit=60000, stride=100):
     """Match both complete output arms to the exact requested observation grid."""
     params = {}
     grid = []
@@ -40,7 +40,8 @@ def paired_trace(lines, request, arm, units, onset_key, extra_keys, *, missing=F
             raise ValueError("unexpected fictional study field")
     require(set(params) == {onset_key, *extra_keys}, "incorrect study parameters")
     onset = time_value(params[onset_key])
-    require(4 <= len(grid) <= 32 and grid[0] == 0 and grid == sorted(set(grid))
+    require(4 <= len(grid) <= 16 and grid[0] == 0 and grid == sorted(set(grid))
+            and grid[-1] <= limit and all(t % stride == 0 for t in grid)
             and onset in grid[1:-1], "invalid paired observation grid")
     columns = b"columns\t" + b"\t".join(units) + (b"\tmissing=-" if missing else b"")
     require(lines[1] == columns and len(lines) == 2 + 2 * len(grid),
@@ -79,7 +80,7 @@ def ambient(lines, request):
     onset, finish = (time_value(p[k]) for k in (b"onset-ms", b"return-ms"))
     require(len(h) == 9 and time_value(h[3]) == onset and time_value(h[4]) == finish
             and onset < finish and finish in grid[1:-1]
-            and numeric(h[5]) == numeric(p[b"ambient-delta-degc"])
+            and 0 < abs(numeric(h[5])) <= 4 and numeric(h[5]) == numeric(p[b"ambient-delta-degc"])
             and h[6:] == [b"20", b"restored-ambient-only", b"clinical-use-unsupported"],
             "thermal result does not match the requested ambient window")
 
@@ -97,9 +98,25 @@ def shunt(lines, request):
     onset, finish = (time_value(p[k]) for k in (b"onset-ms", b"withdrawal-ms"))
     require(len(h) == 9 and time_value(h[3]) == onset and time_value(h[4]) == finish
             and onset < finish and finish in grid[1:-1]
-            and numeric(h[5]) == numeric(p[b"model-coefficient"])
+            and 0 < numeric(h[5]) <= 0.5 and numeric(h[5]) == numeric(p[b"model-coefficient"])
             and h[6:] == [b"20", b"model-coefficient-not-shunt-fraction", b"clinical-use-unsupported"],
             "gas-exchange result does not match the requested model window")
 
 
-VALIDATORS = {AMBIENT: ambient, SHUNT: shunt}
+EXPOSURE = b"simumonde-api-inhaled-exposure-v1"
+EXPOSURE_UNITS = (b"plasma-concentration:ug/L", b"mass-in-blood:ug", b"mass-in-tissue:ug")
+
+
+def exposure(lines, request):
+    p, _, values = paired_trace(lines, request, b"fixture", EXPOSURE_UNITS,
+                                    b"fixture-ms", (), missing=True, limit=180000, stride=1000)
+    h = lines[0].split(b"\t")
+    require(len(h) == 9 and h[3] == b"Albuterol" and time_value(h[4]) == time_value(p[b"fixture-ms"])
+            and h[5:] == [b"20", b"sample-before-fixture", b"no-dosing-input", b"clinical-use-unsupported"],
+            "exposure result does not match the pinned teaching fixture")
+    require(all(v is None or struct.unpack(">d", v)[0] >= 0
+                for arm in values for _, signals in arm for v in signals),
+            "negative fictional exposure reading")
+
+
+VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure}

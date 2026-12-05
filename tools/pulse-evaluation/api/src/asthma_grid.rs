@@ -7,6 +7,7 @@ use crate::{
     scenario::{MAX_SCENARIO_BYTES, ScenarioError, profile},
 };
 
+const NATIVE_SCHEMA: &str = "simumonde-native-asthma-grid-v1";
 pub const SCHEMA: &str = "simumonde-synthetic-asthma-grid-v1";
 const BOUNDARY: &str = "sample-before-action";
 
@@ -31,6 +32,14 @@ fn clock(s: &str) -> Option<u32> {
 
 impl Plan {
     pub fn parse(bytes: &[u8]) -> Result<Self, ScenarioError> {
+        Self::parse_named(bytes, SCHEMA, "asthma-window")
+    }
+
+    pub(crate) fn parse_named(
+        bytes: &[u8],
+        schema: &str,
+        window: &str,
+    ) -> Result<Self, ScenarioError> {
         use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
         if bytes.len() > MAX_SCENARIO_BYTES {
             return Err(TooLarge);
@@ -42,7 +51,7 @@ impl Plan {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = text.split('\n');
-        if lines.next() != Some(SCHEMA) {
+        if lines.next() != Some(schema) {
             return Err(BadSchema);
         }
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
@@ -53,9 +62,12 @@ impl Plan {
             return Err(BadValue);
         }
         let row: Vec<_> = lines.next().ok_or(BadSchema)?.split('\t').collect();
-        let ["asthma-window", onset, withdrawal, coefficient] = row.as_slice() else {
+        let [name, onset, withdrawal, coefficient] = row.as_slice() else {
             return Err(BadSchema);
         };
+        if *name != window {
+            return Err(BadSchema);
+        }
         let onset = clock(onset).filter(|x| *x > 0).ok_or(BadValue)?;
         let withdrawal = clock(withdrawal).filter(|x| *x > onset).ok_or(BadValue)?;
         let coefficient = finite(coefficient)
@@ -90,7 +102,7 @@ impl Plan {
         (self.onset, self.withdrawal, self.coefficient)
     }
 
-    fn args(&self, command: &mut Command, applies: bool) {
+    pub(crate) fn args(&self, command: &mut Command, applies: bool) {
         let p = self.profile;
         command
             .arg(if p.sex_model == SexModel::Male {
@@ -117,28 +129,29 @@ impl Plan {
 }
 
 #[derive(Debug)]
-pub struct Row {
+pub struct Row<const N: usize = 4> {
     pub at_ms: u32,
     pub native_clock_s: f64,
-    /// Saturation fraction, heart/min, breaths/min, tidal volume mL.
-    pub signals: [f64; 4],
+    /// Native channels in the order specified by the selected wire schema.
+    pub signals: [f64; N],
 }
 
 #[derive(Debug)]
-pub struct Trace {
+pub struct Trace<const N: usize = 4> {
     pub provider: &'static str,
     pub revision: String,
     pub native_step_ms: u32,
-    pub reference: Vec<Row>,
-    pub asthma: Vec<Row>,
+    pub reference: Vec<Row<N>>,
+    pub asthma: Vec<Row<N>>,
 }
 
-fn decode(
+pub(crate) fn decode_named<const N: usize>(
     bytes: &[u8],
     plan: &Plan,
     applied: bool,
     identity: &NativeProbeInfo,
-) -> Result<(u32, Vec<Row>), SimulationError> {
+    schema: &str,
+) -> Result<(u32, Vec<Row<N>>), SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
     let input = std::str::from_utf8(bytes)
         .ok()
@@ -147,7 +160,7 @@ fn decode(
     let mut lines = input.split('\n');
     let header: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
     let [
-        "simumonde-native-asthma-grid-v1",
+        named,
         provider,
         version,
         revision,
@@ -167,7 +180,8 @@ fn decode(
         .filter(|x| *x > 0 && 100 % x == 0)
         .ok_or(Invalid)?;
     let coefficient = if applied { plan.coefficient } else { 0.0 };
-    if *provider != identity.provider
+    if *named != schema
+        || *provider != identity.provider
         || *version != identity.version
         || *revision != identity.revision
         || start.parse::<u32>() != Ok(plan.onset)
@@ -181,7 +195,7 @@ fn decode(
     let mut rows = Vec::new();
     for &at_ms in &plan.grid {
         let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
-        let ["observation", at, t, oxy, heart, rate, tidal] = row.as_slice() else {
+        let ["observation", at, t, channels @ ..] = row.as_slice() else {
             return Err(Invalid);
         };
         let native_clock_s = finite(t).filter(|x| *x >= 0.0).ok_or(Invalid)?;
@@ -191,8 +205,11 @@ fn decode(
         {
             return Err(Invalid);
         }
-        let mut signals = [0.0; 4];
-        for (out, token) in signals.iter_mut().zip([oxy, heart, rate, tidal]) {
+        if channels.len() != N || N < 2 {
+            return Err(Invalid);
+        }
+        let mut signals = [0.0; N];
+        for (out, token) in signals.iter_mut().zip(channels) {
             *out = finite(token).filter(|v| *v >= 0.0).ok_or(Invalid)?;
         }
         if signals[0] > 1.0 || signals[1] <= 0.0 {
@@ -238,7 +255,7 @@ fn decode(
     Ok((step, rows))
 }
 
-fn matched(reference: &[Row], asthma: &[Row], onset: u32) -> bool {
+fn matched<const N: usize>(reference: &[Row<N>], asthma: &[Row<N>], onset: u32) -> bool {
     reference.len() == asthma.len()
         && reference.iter().zip(asthma).all(|(a, b)| {
             a.at_ms == b.at_ms
@@ -247,13 +264,14 @@ fn matched(reference: &[Row], asthma: &[Row], onset: u32) -> bool {
         })
 }
 
-fn run(
+pub(crate) fn run_named<const N: usize>(
     plan: &Plan,
+    schema: &str,
     identity: NativeProbeInfo,
     exec: impl Fn(bool) -> Result<Vec<u8>, SimulationError>,
-) -> Result<Trace, SimulationError> {
-    let (a, reference) = decode(&exec(false)?, plan, false, &identity)?;
-    let (b, asthma) = decode(&exec(true)?, plan, true, &identity)?;
+) -> Result<Trace<N>, SimulationError> {
+    let (a, reference) = decode_named(&exec(false)?, plan, false, &identity, schema)?;
+    let (b, asthma) = decode_named(&exec(true)?, plan, true, &identity, schema)?;
     if a != b || !matched(&reference, &asthma, plan.onset) {
         return Err(SimulationError::InvalidProviderOutput);
     }
@@ -268,7 +286,7 @@ fn run(
 
 impl Pulse440 {
     pub fn run_asthma_grid(&self, plan: &Plan) -> Result<Trace, SimulationError> {
-        run(plan, self.inspect_native()?, |applies| {
+        run_named(plan, NATIVE_SCHEMA, self.inspect_native()?, |applies| {
             let mut probe = Command::new(&self.executable);
             probe
                 .current_dir(&self.data_root)
@@ -282,7 +300,7 @@ impl Pulse440 {
 
 impl BioGears820 {
     pub fn run_asthma_grid(&self, plan: &Plan) -> Result<Trace, SimulationError> {
-        run(plan, self.inspect_native()?, |applies| {
+        run_named(plan, NATIVE_SCHEMA, self.inspect_native()?, |applies| {
             let work = ProbeWorkDir::new(&self.work_root)?;
             let mut probe = Command::new(&self.executable);
             probe.current_dir(&work.0).arg("--asthma-grid");
@@ -297,6 +315,15 @@ mod tests {
     use super::*;
     const DOCUMENT: &str = "simumonde-synthetic-asthma-grid-v1\nprofile\tfemale\t43\t1.68\t65\nasthma-window\t1000\t2000\t0.3\nsample\t0\nsample\t1000\nsample\t2000\nsample\t3000\n";
     const NATIVE: &str = "simumonde-native-asthma-grid-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\t1000\t2000\t0.3\t20\t4\tsample-before-action\nobservation\t0\t0\t0.97\t72\t12\t500\nobservation\t1000\t1\t0.97\t72\t12\t500\naction\t1000\t0.3\tapplied\nobservation\t2000\t2\t0.95\t73\t13\t499\naction\t2000\t0\twithdrawn\nobservation\t3000\t3\t0.96\t74\t13\t498\ncomplete\t3000\tsample-before-action\n";
+
+    fn decode(
+        bytes: &[u8],
+        plan: &Plan,
+        applied: bool,
+        identity: &NativeProbeInfo,
+    ) -> Result<(u32, Vec<Row>), SimulationError> {
+        decode_named(bytes, plan, applied, identity, NATIVE_SCHEMA)
+    }
 
     #[test]
     fn asthma_grid_validates_independent_provider_receipt_boundaries_and_signals() {

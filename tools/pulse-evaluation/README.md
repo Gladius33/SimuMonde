@@ -1276,3 +1276,21 @@ contract does not promise that a simulation will complete or that its
 output is scientifically or clinically valid. For the shared asthma
 comparison both configured probes must prove the driver before either is
 asked to simulate. There is no fallback to another driver or engine.
+
+### Fictional pulmonary shunt with explicit gas and circulation channels
+
+The neutral pulmonary-shunt-window-v1 model accepts one fictional profile,
+onset-ms, withdrawal-ms and model-coefficient plus the aligned sample grid.
+Pulse independently initializes one no-event reference and one native
+pulmonary shunt action. Samples at action boundaries precede the action.
+The solver returns oxygen saturation, separate arterial and venous oxygen
+partial pressures, arterial carbon-dioxide partial pressure and cardiac
+output. A model coefficient is not a measured shunt fraction, nor is a
+withdrawn action a promise that the preceding physiological state returns.
+
+This exposes only the vendor's bounded, noninfectious fictional scenario. It
+does not estimate patient oxygen delivery, diagnose the source of a shunt,
+recommend treatment or validate predictions against a population. See the
+[Pulse respiratory methodology](https://pulse.kitware.com/_respiratory_methodology.html)
+for model assumptions. The independent verification compares each channel
+from direct C++ runs against results from the neutral CLI and local HTTP.

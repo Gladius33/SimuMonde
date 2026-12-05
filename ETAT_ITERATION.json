@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1000,
+  "iteration": 1003,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47517443160,
-  "rust_validated_head": "bc99771fc99f521437176c9fc593fb0827114d4f",
-  "rust_merge_commit": "002be6280dce40e59ceea730e1c1eab670d8b09c",
+  "rust_ci_run": 47520043761,
+  "rust_validated_head": "e45bd5168d18e762c8588c0ea4e9acd0f2044c54",
+  "rust_merge_commit": "930ee5c3cb1e3601f28f7eb27659d67ba7909f77",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1339,5 +1339,22 @@
     "separate_native_models": true,
     "clinical_validated": false,
     "native_witness_sha256": "f4a3e2cc0db4b3f8758c1d357ba557c270622a31b40dcdd3160413e2a35b9073"
+  },
+  "p01_native_ambient_thermoregulation": {
+    "last_merged_iteration": 1003,
+    "functional_iterations": [
+      1001,
+      1002,
+      1003
+    ],
+    "pull_request": 414,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 24,
+    "ambient_return_verified": true,
+    "physiological_state_reset": false,
+    "clinical_validated": false,
+    "native_witness_sha256": "7e3fffe0a22228582c0a99fc7c8ee747739bcb5259a856405d00ad9ffcef1fb2"
   }
 }

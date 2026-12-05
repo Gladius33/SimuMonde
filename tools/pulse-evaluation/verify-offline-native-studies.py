@@ -23,6 +23,13 @@ MODELS = {
         b"no-ecg-or-treatment",
         b"claims-treatment",
     ),
+    "four-arm-factorial": (
+        "simumonde-fictional-native-factorial-v1",
+        (("1000", "exercise-level", "0.23"), ("4000", "fixed-virtual-support", "-")),
+        (0, 1000, 2500, 4000, 5000, 10000, 30000, 60000, 90000),
+        b"matched-model-contrast-not-clinical-effect",
+        b"claims-treatment",
+    ),
     "authored-timeline": (
         None,
         (("1000", "exercise-level", "0.23"), ("20000", "shunt-model-coefficient", "0.2"),
@@ -37,8 +44,8 @@ MODELS = {
 
 def request_document(model, fields, grid):
     profile = "profile\tfemale\t43\t1.68\t65"
-    if model is None:
-        top = ("simumonde-fictional-native-timeline-v1", profile, "initial-fibrosis\t0.3")
+    if model is None or model == "simumonde-fictional-native-factorial-v1":
+        top = (model or "simumonde-fictional-native-timeline-v1", profile, "initial-fibrosis\t0.3")
         body = tuple("\t".join(("command",*command)) for command in fields)
     else:
         top = ("simumonde-fictional-experiment-v1", profile, f"model\t{model}")

@@ -1533,3 +1533,12 @@ including the difference between the support contrast with and without
 exercise. This quantifies interaction **inside one fictional model**, not
 causation in patients, treatment efficacy, or a recommendation. There is
 no HTTP route or mixing of engines in this candidate.
+
+The four-arm request is also accepted by the existing software-only P01
+kit's `study-capture` and `study-recompute` operations with an explicitly
+trusted local Pulse provider. The receipt includes input and provider
+identities; the independent verifier checks the time grid, observations,
+shared prefixes, signed contrasts and scientific scope without opening
+a provider. Recompute reruns from inputs, not from a checkpoint. To test
+that installed path on a fresh unpacking, use the existing
+`verify-offline-native-studies.py --study four-arm-factorial` case.

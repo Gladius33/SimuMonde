@@ -12,7 +12,7 @@ import tempfile
 
 from receipt_traces import VALIDATORS
 from study_inputs import (
-    RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
+    FACTORIAL_RESULT, RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
     require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
 
@@ -37,8 +37,11 @@ def result_body(raw, request=None):
         study_result_schema(request) + b"\tpulse-4.4.0\t5e29e5b\t"
     )
     lines = raw.split(b"\n")
-    require(0 < len(raw) <= MAX_RESULT and raw.isascii() and len(lines) >= 5
-            and lines[0].startswith(header) and lines[0].endswith(b"\tclinical-use-unsupported")
+    is_factorial=header.startswith(FACTORIAL_RESULT+b"\t")
+    declared_scope=b"\tfictional-model-only" if is_factorial else b"\tclinical-use-unsupported"
+    limit=2*MAX_RESULT if is_factorial else MAX_RESULT
+    require(0 < len(raw) <= limit and raw.isascii() and len(lines) >= 5
+            and lines[0].startswith(header) and lines[0].endswith(declared_scope)
             and lines[-1] == b"", "invalid training study result")
     validator = VALIDATORS.get(header.split(b"\t", 1)[0])
     if validator is not None:
@@ -93,6 +96,7 @@ def capture_file(dest, body):
 
 
 def run_study(rust, pulse, data, expected, request):
+    schema=study_result_schema(request)
     rust, pulse, data = (Path(os.path.abspath(p)) for p in (rust, pulse, data))
     native = {k: v for k, v in expected.items() if k != "technical_manifest_sha256"}
     with tempfile.TemporaryDirectory(prefix="simumonde-study-") as directory:
@@ -101,8 +105,10 @@ def run_study(rust, pulse, data, expected, request):
         snapshot = work / "data"
         manifest, _ = snapshot_data(data, snapshot)
         require(manifest == expected["technical_manifest_sha256"], "data snapshot does not match trusted identity")
+        mode=(["fictional-factorial-run-stdin"] if schema==FACTORIAL_RESULT
+              else ["request-stdin","run","pulse-4.4.0"])
         info = subprocess.run(
-            [str(copied_api), "request-stdin", "run", "pulse-4.4.0", str(copied_pulse), str(snapshot)],
+            [str(copied_api), *mode, str(copied_pulse), str(snapshot)],
             cwd=work, input=request, capture_output=True, timeout=RESULT_TIMEOUT,
             env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
         )

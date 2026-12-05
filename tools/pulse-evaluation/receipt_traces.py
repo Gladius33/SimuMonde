@@ -7,7 +7,7 @@ import math
 import re
 import struct
 
-from study_inputs import TIMELINE_RESULT, require, timeline_request
+from study_inputs import FACTORIAL_RESULT, TIMELINE_RESULT, factorial_request, require, timeline_request
 
 TIME = re.compile(rb"[0-9]{1,10}")
 NUMBER = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
@@ -303,7 +303,49 @@ def authored_timeline(lines, request):
     require(ref[:prefix] == trial[:prefix], "independent reference differs before the first command")
 
 
+FACTORIAL_COLUMNS = b"columns\tms\tsignal\tunit\treference\texercise-only\tvirtual-support-only\tboth\texercise-without-support\texercise-with-support\tsupport-without-exercise\tsupport-with-exercise\tdifference-of-differences"
+FACTORIAL_FIELDS = (
+    (b"oxygen-saturation",b"fraction"),(b"arterial-oxygen-partial-pressure",b"mmHg"),
+    (b"arterial-carbon-dioxide-partial-pressure",b"mmHg"),(b"cardiac-output",b"L/min"),
+    (b"pulmonary-ventilation",b"L/min"),(b"realized-work-rate",b"fraction-of-model-max"),
+    (b"metabolic-power",b"W"),
+)
+
+
+def fictional_factorial(lines,request):
+    initial,exercise,level,support,grid=factorial_request(request)
+    require(len(lines)==6+len(grid)*len(FACTORIAL_FIELDS),"wrong number of factorial observations")
+    header=lines[0].split(b"\t")
+    controls=lines[1].split(b"\t")
+    require(header==[FACTORIAL_RESULT,b"pulse-4.4.0",b"5e29e5b",b"20",
+                     b"sample-before-command",b"fictional-model-only"]
+            and len(controls)==5 and controls[0]==b"controls"
+            and exact_float(numeric(controls[1]))==exact_float(initial)
+            and controls[2]==str(exercise).encode() and controls[4]==str(support).encode()
+            and exact_float(numeric(controls[3]))==exact_float(level)
+            and lines[2]==b"arms\treference\texercise-only\tvirtual-support-only\tboth"
+            and lines[3]==b"attribution\tmatched-model-contrast-not-clinical-effect"
+            and lines[4]==FACTORIAL_COLUMNS
+            and lines[-1]==f"complete\t{len(grid)}\tno-patient-treatment-or-outcomes-inferred".encode(),
+            "factorial receipt identity, units or scientific scope do not match")
+    for line,(t,(name,unit)) in zip(lines[5:-1],((t,ch) for t in grid for ch in FACTORIAL_FIELDS),strict=True):
+        row=line.split(b"\t")
+        require(len(row)==13 and row[:4]==[b"observed",str(t).encode(),name,unit],
+                "unknown factorial observation time, identity or unit")
+        values=list(map(numeric,row[4:]))
+        a,b,c,d=values[:4]
+        require(min(a,b,c,d)>=0 and (name not in (b"oxygen-saturation",b"realized-work-rate") or max(a,b,c,d)<=1)
+                and (name not in (b"arterial-oxygen-partial-pressure",b"metabolic-power") or min(a,b,c,d)>0),
+                "native factorial values outside their declared model ranges")
+        expected=(b-a,d-c,c-a,d-b,(d-b)-(c-a))
+        require(all(exact_float(v)==exact_float(x) for v,x in zip(values[4:],expected,strict=True)),
+                "factorial contrast does not reproduce the four model observations")
+        require((t>exercise or exact_float(a)==exact_float(b))
+                and (t>support or (exact_float(a)==exact_float(c) and exact_float(b)==exact_float(d))),
+                "factorial arm changed before its first accepted control")
+
+
 VALIDATORS = {
     AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore,
-    RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline,
+    RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial,
 }

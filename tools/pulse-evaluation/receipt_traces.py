@@ -446,6 +446,32 @@ VALIDATORS = {
 }
 
 
+def verified_study_long_rows(case_id, request, raw, selected=None):
+    """Emit the explicitly modeled arm or contrast, not an outcome estimate."""
+    if study_result_schema(request) != SHUNT_FACTORIAL_RESULT:
+        return multiphysiology_long_rows(case_id, request, raw, selected)
+    lines = raw[:-1].split(b"\n")
+    fictional_factorial(lines, request)
+    wanted = None if selected is None else set(selected)
+    result = []
+    actual = set()
+    roles = factorial_roles(b"shunt")
+    for line in lines:
+        if not line.startswith(b"observed\t"):
+            continue
+        _, at, name, unit, *values = line.split(b"\t")
+        actual.add(name)
+        if wanted is not None and name not in wanted:
+            continue
+        for i, (role, value) in enumerate(zip(roles, values, strict=True)):
+            value_type = (b"native-model-output" if i < 4 else
+                          b"within-model-interaction" if i == 8 else b"within-model-contrast")
+            result.append(b"\t".join((b"value", case_id, SHUNT_FACTORIAL_RESULT, at, name, unit,
+                                       role, value, value_type, b"authored-model-shunt-not-disease-prognosis")))
+    require(wanted is None or wanted <= actual, "signal absent in selected case")
+    return result
+
+
 def multiphysiology_long_rows(case_id, request, raw, selected=None):
     """Project rows only after verifying the original model and its full result."""
     lines = raw[:-1].split(b"\n")

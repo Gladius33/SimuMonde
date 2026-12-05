@@ -20,7 +20,10 @@ def main():
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--expect-export",action="store_true")
     parser.add_argument("--expect-contrast",action="store_true")
+    parser.add_argument("--shunt-factorial",action="store_true",help="verify the separately authored shunt cases")
     arg = parser.parse_args()
+    need(not (arg.shunt_factorial and (arg.expect_export or arg.expect_contrast)),
+         "use only the applicable acceptance mode")
     kit,probe,data = (p.resolve(strict=True) for p in (arg.kit,arg.probe,arg.data))
     extractor = Path(__file__).resolve().parents[2]/"scripts/p01-offline-kit.py"
     with TemporaryDirectory(prefix="simumonde-offline-batch-") as directory:
@@ -35,7 +38,13 @@ def main():
         install = json_command(installer,"install",archive,*common,work=work)
         need(install["installed"] and not install["executed"],"installation unexpectedly executed")
         plain,variant,batch,output = (work/x for x in ("plain.tsv","preset.tsv","batch.tsv","receipt.json"))
-        if arg.expect_contrast:
+        if arg.shunt_factorial:
+            native_reference = runpy.run_path(str(Path(__file__).with_name("verify-fictional-factorial.py")))
+            cases = native_reference["SHUNT_CASES"]
+            request = native_reference["controls"]
+            plain.write_bytes(request(cases[0],shunt=True)[0])
+            variant.write_bytes(request(cases[1],shunt=True)[0])
+        elif arg.expect_contrast:
             base = request_document(*MODELS["multiphysiology-fixed-preset"][:3])
             plain.write_bytes(base)
             variant.write_bytes(base.replace(b"virtual-preset-ms\t4500",b"virtual-preset-ms\t15000"))
@@ -78,6 +87,27 @@ def main():
                          "--output",not_written,expected=2,work=work)
             need(not not_written.exists(),"failed projection left output")
 
+        shunt_export = None
+        if arg.shunt_factorial:
+            target = work/"shunt-factors.tsv"
+            shunt_export = json_command(study,"batch-export",output,"--signal","cardiac-output",
+                                        "--output",target,work=work)
+            material = target.read_bytes()
+            rows = [line.split(b"\t") for line in material.splitlines() if line.startswith(b"value\t")]
+            need(shunt_export["status"]=="verified-batch-export" and shunt_export["solver_executed"] is False
+                 and shunt_export["rows"]==len(rows)==144
+                 and shunt_export["export_sha256"]==hashlib.sha256(material).hexdigest()
+                 and all(line[3] in {b"0",b"2000",b"12000",b"18000",b"30000",b"50000",b"65000",b"90000",
+                                    b"3000",b"6000",b"10000",b"28000",b"52000",b"68000",b"92000"}
+                         and line[4:6]==[b"cardiac-output",b"L/min"]
+                         and line[9]==b"authored-model-shunt-not-disease-prognosis" for line in rows)
+                 and {line[1] for line in rows}=={b"plain",b"preset"}
+                 and sum(line[8]==b"within-model-interaction" for line in rows)==16,
+                 "unexpected exported shunt factors or scope")
+            missing = work/"bad-shunt-signal.tsv"
+            json_command(study,"batch-export",output,"--signal","unknown-vital",
+                         "--output",missing,expected=2,work=work)
+            need(not missing.exists(),"failed shunt projection left output")
         contrast = None
         if arg.expect_contrast:
             target = work/"contrast.tsv"
@@ -100,7 +130,8 @@ def main():
                       "batch_sha256":planned["batch_sha256"],"cases":captured["cases"],
                       "native_jobs_recomputed_exactly":True,"reordered_cases_refused":True,
                       "vendor_assets_in_kit":False,"clinical_validation":False,
-                      "checkpoint_equivalence_claimed":False,"verified_export":export,"verified_contrast":contrast},sort_keys=True))
+                      "checkpoint_equivalence_claimed":False,"verified_export":export,"verified_contrast":contrast,
+                      "verified_shunt_export":shunt_export},sort_keys=True))
 
 
 if __name__ == "__main__":

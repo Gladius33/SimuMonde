@@ -85,3 +85,49 @@ def evaluate(case):
     require(output.shape == (len(case.grid_ms), 3) and list(output.colnames) == ["time","A","B"],
             "unexpected external solver output")
     return [tuple(map(float, row)) for row in output]
+
+
+def reference(case):
+    from decimal import Decimal, localcontext
+
+    with localcontext() as ctx:
+        ctx.prec = 70
+        a,b,k = (Decimal(format(v, ".17g")) for v in (case.amount_a,case.amount_b,case.rate_per_sec))
+        out = []
+        for ms in case.grid_ms:
+            t = Decimal(ms) / Decimal(1000)
+            left = a * (-k * t).exp()
+            right = b + (a - left)
+            out.append((float(t),float(left),float(right)))
+    return out
+
+
+def verify_rows(case, rows):
+    """Check time, bounded positivity, conserved stock and independent exponential."""
+    expected = reference(case)
+    require(isinstance(rows, list) and len(rows) == len(expected), "wrong numerical row count")
+    stock = case.amount_a + case.amount_b
+    limit = 2e-8 * max(stock,1.0)
+    maximum = [0.,0.]
+    mass_error = 0.
+    previous = None
+    negative_within_limit = 0
+    for row, (want_t,want_a,want_b) in zip(rows,expected,strict=True):
+        require(isinstance(row,(tuple,list)) and len(row) == 3
+                and all(type(v) in (float,int) and math.isfinite(v) for v in row),
+                "invalid numerical row")
+        t,a,b = row
+        require(abs(t-want_t) <= 1e-12 and min(a,b) >= -limit, "invalid clock or stock")
+        if previous is not None:
+            require(previous[0] + limit >= a and previous[1] - limit <= b, "wrong flow direction")
+        previous = (a,b)
+        negative_within_limit += int(a < 0) + int(b < 0)
+        da,db = abs(a-want_a),abs(b-want_b)
+        imbalance = abs((a+b)-stock)
+        require(max(da,db,imbalance)<=limit,"solver disagrees with the inert analytic reference")
+        maximum = [max(maximum[0],da),max(maximum[1],db)]
+        mass_error = max(mass_error,imbalance)
+    return {"reference": "independent-decimal-70-closed-form", "quantity_unit": "mol", "time_unit": "s",
+            "compared_points": len(rows), "absolute_stock_error_limit": limit,
+            "maximum_per_pool_absolute_errors": maximum, "maximum_total_stock_error": mass_error,
+            "negative_within_limit": negative_within_limit}

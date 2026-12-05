@@ -88,7 +88,7 @@ def evaluate(raw):
             and measured["tolerances_reduced"] is False, "native transport shape or tolerances changed")
 
     def scalar(value):
-        return type(value) in (int,float) and math.isfinite(value) and 0 <= value <= 1440
+        return type(value) in (int,float) and 0 <= value <= 1440 and math.isfinite(value)
 
     dates=measured["dates"]
     require(isinstance(dates,list) and len(dates)==SAMPLE_COUNT and all(map(scalar,dates)),

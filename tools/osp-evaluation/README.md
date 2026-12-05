@@ -59,3 +59,22 @@ twice and records a result only when the bytes match.
 receipt digest, request and synthetic numerical result without executing
 a provider. Verification of integrity and arithmetic is not proof of
 native execution or permission to distribute the kit.
+
+### Anonymous multi-compartment transport reference
+
+The separate `verify_transport_reference.py` command works only with two
+unchanged, version-pinned `PKModelCoreCaseStudy` solver fixtures supplied
+by the operator from the OSP SimModel repository. Nothing in this probe
+downloads, bundles or accepts arbitrary XML. Each independently run
+source contains 18 anonymous quantities and 17 observers. The verifier
+checks the entire fixed time grid, total inventory before and after the
+authored abstract event, and a known observer relation. It compares all
+sample bytes even though vendor entity IDs differ between the inputs.
+
+Use `capture` with a new receipt path and the two matching local roots
+(`--runtime`, `--fixtures`); use `verify` with an independently supplied
+`--receipt-sha256` to recheck the document without running the solver.
+`recompute` additionally runs the same exact fixtures again with both
+roots and refuses any byte difference. The files are mathematical
+reference data, not a body's drug model, treatment, clinical time or
+observation units. No model or native library is included.

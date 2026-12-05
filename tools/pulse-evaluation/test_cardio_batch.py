@@ -41,5 +41,24 @@ class BatchReceiptTest(unittest.TestCase):
                 read_batch(leaf)
 
 
+    def test_batch_export_preserves_uncut_signed_values_and_refuses_missing_projection(self):
+        spec = compose_batch([("sample-a",REQUEST),("sample-b",REQUEST)])
+        val = batch_receipt(spec,[reply(REQUEST)]*2,IDS)
+        with tempfile.TemporaryDirectory() as work:
+            leaf = Path(work)/"receipt.json"
+            leaf.write_bytes(canonical(val))
+            spec,_,items = read_batch(leaf)
+            out,n = HELPERS["export_batch"](spec,items,["sample-b"],["native-glomerular-net-path-flow"])
+            self.assertEqual(n,30)
+            rows = [line.split(b"\t") for line in out.splitlines() if line.startswith(b"value\t")]
+            self.assertTrue(all(x[1]==b"sample-b" and x[4]==b"native-glomerular-net-path-flow"
+                                and x[-1]==b"signed-native-path-diagnostic" for x in rows))
+            self.assertEqual(rows[0][7:9],[b"-1",b"native-model-output"])
+            self.assertEqual(rows[4][7:9],[b"0",b"within-model-interaction"])
+            for names,signals in ((["unknown"],None), (None,["oxygen-saturation"]), (None,["cardiac-output"]*2)):
+                with self.assertRaises(ValueError):
+                    HELPERS["export_batch"](spec,items,names,signals)
+
+
 if __name__ == "__main__":
     unittest.main()

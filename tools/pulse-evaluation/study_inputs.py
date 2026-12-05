@@ -47,6 +47,9 @@ def unique_object(pairs):
 
 NEUTRAL_SCHEMA = b"simumonde-fictional-experiment-v1"
 STUDY_MODELS = {
+    b"inhaled-exposure-study-v1": b"simumonde-api-inhaled-exposure-v1",
+    b"pulmonary-shunt-window-v1": b"simumonde-api-shunt-course-v1",
+    b"ambient-temperature-course-v1": b"simumonde-api-ambient-course-v1",
     b"copd-support-comparison-v1": b"simumonde-api-copd-support-v1",
     b"copd-roundtrip-audit-v1": b"simumonde-api-copd-roundtrip-v1",
 }

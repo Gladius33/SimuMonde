@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 
+from receipt_traces import VALIDATORS
 from study_inputs import (
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
     require, snapshot_data, snapshot_native, study_result_schema, unique_object,
@@ -39,6 +40,9 @@ def result_body(raw, request=None):
     require(0 < len(raw) <= MAX_RESULT and raw.isascii() and len(lines) >= 5
             and lines[0].startswith(header) and lines[0].endswith(b"\tclinical-use-unsupported")
             and lines[-1] == b"", "invalid training study result")
+    validator = VALIDATORS.get(header.split(b"\t", 1)[0])
+    if validator is not None:
+        validator(lines[:-1], request)
     return raw
 
 

@@ -10,6 +10,8 @@ use crate::{
 
 pub const SCHEMA: &str = "simumonde-synthetic-fluid-course-v1";
 pub const RENAL_SCHEMA: &str = "simumonde-synthetic-renal-course-v1";
+pub const STENOSIS_SCHEMA: &str = "simumonde-synthetic-renal-stenosis-v1";
+pub(crate) const STENOSIS: &str = "pulse-renal-stenosis-initial-v1";
 pub(crate) const CONDITION: &str = "pulse-hydration-initial-state-v1";
 pub(crate) const CONTROL: &str = "none";
 
@@ -19,6 +21,7 @@ pub struct Course {
     shape: f64,
     grid: Vec<u32>,
     renal: bool,
+    right_stenosis: Option<f64>,
 }
 
 impl Course {
@@ -34,9 +37,10 @@ impl Course {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = text.split('\n');
-        let renal = match lines.next() {
-            Some(SCHEMA) => false,
-            Some(RENAL_SCHEMA) => true,
+        let (renal, stenosis) = match lines.next() {
+            Some(SCHEMA) => (false, false),
+            Some(RENAL_SCHEMA) => (true, false),
+            Some(STENOSIS_SCHEMA) => (true, true),
             _ => return Err(BadSchema),
         };
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
@@ -47,20 +51,36 @@ impl Course {
             return Err(BadValue);
         }
         let mut line = lines.next().ok_or(BadSchema)?.split('\t');
-        let (Some("initial-state"), Some(model), Some(shape), None) =
-            (line.next(), line.next(), line.next(), line.next())
+        let (Some("initial-state"), Some(model), Some(shape)) =
+            (line.next(), line.next(), line.next())
         else {
             return Err(BadSchema);
         };
         let model = match model {
-            CONDITION => CONDITION,
+            CONDITION if !stenosis => CONDITION,
+            STENOSIS if stenosis => STENOSIS,
             CONTROL => CONTROL,
             _ => return Err(BadValue),
         };
         let shape: f64 = shape.parse().map_err(|_| BadValue)?;
-        if !(0.0..=0.25).contains(&shape)
+        let right_stenosis = if stenosis {
+            let right = line
+                .next()
+                .ok_or(BadSchema)?
+                .parse::<f64>()
+                .map_err(|_| BadValue)?;
+            if !(0.0..=0.6).contains(&right) || right.is_sign_negative() {
+                return Err(BadValue);
+            }
+            Some(right)
+        } else {
+            None
+        };
+        let maximum = if stenosis { 0.6 } else { 0.25 };
+        if !(0.0..=maximum).contains(&shape)
             || shape.is_sign_negative()
-            || (model == CONTROL) != (shape == 0.0)
+            || (model == CONTROL) != (shape == 0.0 && right_stenosis.unwrap_or(0.0) == 0.0)
+            || line.next().is_some()
         {
             return Err(BadValue);
         }
@@ -81,11 +101,16 @@ impl Course {
             shape,
             grid,
             renal,
+            right_stenosis,
         })
     }
 
     pub fn includes_renal_rates(&self) -> bool {
         self.renal
+    }
+
+    pub fn stenosis_parameters(&self) -> Option<(f64, f64)> {
+        self.right_stenosis.map(|right| (self.shape, right))
     }
 
     pub fn model_id(&self) -> &'static str {
@@ -97,6 +122,7 @@ impl Course {
 pub struct RenalRates {
     pub glomerular_filtration_ml_per_min: f64,
     pub urine_production_ml_per_min: f64,
+    pub renal_blood_flow_ml_per_min: Option<f64>,
 }
 
 #[derive(Debug)]
@@ -134,18 +160,24 @@ fn decode(bytes: &[u8], request: &Course, revision: &str) -> Result<CourseTrace,
         got,
         model,
         shape,
+        parameters @ ..,
         n,
         "no-runtime-actions",
     ] = header.as_slice()
     else {
         return Err(Invalid);
     };
-    let expected_schema = if request.renal {
-        "simumonde-native-renal-course-v1"
-    } else {
-        "simumonde-native-fluid-course-v1"
+    let (expected_schema, verified_parameters) = match (request.right_stenosis, parameters) {
+        (Some(right), [value]) => (
+            "simumonde-native-renal-stenosis-v1",
+            finite(value).map(f64::to_bits) == Some(right.to_bits()),
+        ),
+        (None, []) if request.renal => ("simumonde-native-renal-course-v1", true),
+        (None, []) => ("simumonde-native-fluid-course-v1", true),
+        _ => return Err(Invalid),
     };
-    if *schema != expected_schema
+    if !verified_parameters
+        || *schema != expected_schema
         || *got != revision
         || *model != request.model
         || finite(shape).map(f64::to_bits) != Some(request.shape.to_bits())
@@ -176,14 +208,20 @@ fn decode(bytes: &[u8], request: &Course, revision: &str) -> Result<CourseTrace,
         {
             return Err(Invalid);
         }
-        let renal = match (request.renal, tail) {
-            (false, []) => None,
-            (true, [filtration, urine]) => Some(RenalRates {
-                glomerular_filtration_ml_per_min: finite(filtration)
-                    .filter(|x| *x >= 0.0)
-                    .ok_or(Invalid)?,
-                urine_production_ml_per_min: finite(urine).filter(|x| *x >= 0.0).ok_or(Invalid)?,
-            }),
+        fn nonnegative(value: &str) -> Result<f64, SimulationError> {
+            finite(value).filter(|x| *x >= 0.0).ok_or(Invalid)
+        }
+        let rates = |filtration, urine, flow: Option<&str>| -> Result<_, SimulationError> {
+            Ok(Some(RenalRates {
+                glomerular_filtration_ml_per_min: nonnegative(filtration)?,
+                urine_production_ml_per_min: nonnegative(urine)?,
+                renal_blood_flow_ml_per_min: flow.map(nonnegative).transpose()?,
+            }))
+        };
+        let renal = match (request.renal, request.right_stenosis.is_some(), tail) {
+            (false, false, []) => None,
+            (true, false, [filtration, urine]) => rates(filtration, urine, None)?,
+            (true, true, [filtration, urine, flow]) => rates(filtration, urine, Some(*flow))?,
             _ => return Err(Invalid),
         };
         rows.push(CourseRow {
@@ -219,7 +257,9 @@ impl Pulse440 {
         let mut command = Command::new(&self.executable);
         command
             .current_dir(&self.data_root)
-            .arg(if request.renal {
+            .arg(if request.right_stenosis.is_some() {
+                "--renal-stenosis"
+            } else if request.renal {
                 "--renal-course"
             } else {
                 "--fluid-course"
@@ -230,7 +270,11 @@ impl Pulse440 {
             .arg(p.height_m.to_string())
             .arg(p.weight_kg.to_string())
             .arg(request.model)
-            .arg(request.shape.to_string())
+            .arg(request.shape.to_string());
+        if let Some(right) = request.right_stenosis {
+            command.arg(right.to_string());
+        }
+        command
             .args(request.grid.iter().map(u32::to_string))
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
@@ -300,6 +344,49 @@ mod tests {
             native.replace("\t117.5\t0", "\t117.5\t-1"),
             native.replace("\t117.5\t0", "\tNaN\t0"),
             NATIVE.to_owned(),
+        ] {
+            assert!(decode(bad.as_bytes(), &plan, "5e29e5b").is_err());
+        }
+    }
+    #[test]
+    fn stenosis_binds_both_laterality_parameters_and_requires_native_flow() {
+        let doc = DOC.replace(SCHEMA, STENOSIS_SCHEMA).replace(
+            "pulse-hydration-initial-state-v1\t0.1",
+            "pulse-renal-stenosis-initial-v1\t0.1\t0.2",
+        );
+        let plan = Course::parse(doc.as_bytes()).unwrap();
+        assert_eq!(plan.stenosis_parameters(), Some((0.1, 0.2)));
+        for bad in [
+            doc.replace("\t0.1\t0.2", "\t0.1"),
+            doc.replace("\t0.1\t0.2", "\t0.1\t0.8"),
+            doc.replace("\t0.1\t0.2", "\t0.1\t-0"),
+            doc.replace("\t0.1\t0.2", "\t0\t0"),
+            doc.replace(STENOSIS, CONTROL),
+        ] {
+            assert!(Course::parse(bad.as_bytes()).is_err());
+        }
+        let native = NATIVE
+            .replace("native-fluid-course", "native-renal-stenosis")
+            .replace(
+                "pulse-hydration-initial-state-v1\t0.1",
+                "pulse-renal-stenosis-initial-v1\t0.1\t0.2",
+            )
+            .replace("\t72\n", "\t72\t117.5\t0\t600\n")
+            .replace("\t73\n", "\t73\t118\t1.4\t599\n");
+        let trace = decode(native.as_bytes(), &plan, "5e29e5b").unwrap();
+        assert_eq!(
+            trace.rows[0]
+                .renal
+                .as_ref()
+                .unwrap()
+                .renal_blood_flow_ml_per_min,
+            Some(600.0)
+        );
+        for bad in [
+            native.replace("\t0.1\t0.2", "\t0.2\t0.1"),
+            native.replace("\t0.1\t0.2", "\t0.1"),
+            native.replace("\t600\n", "\tNaN\n"),
+            native.replace("\t600\n", "\n"),
         ] {
             assert!(decode(bad.as_bytes(), &plan, "5e29e5b").is_err());
         }

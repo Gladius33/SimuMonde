@@ -3,6 +3,7 @@
 // Neutral and initialized hydration states in the pinned training model.
 // No command is applied after initialization; outputs are not prognoses.
 #include "cdm/patient/conditions/SEDehydration.h"
+#include "cdm/patient/conditions/SEChronicRenalStenosis.h"
 #include "cdm/properties/SEScalarTemperature.h"
 #include "cdm/properties/SEScalarVolumePerTime.h"
 #include "cdm/system/physiology/SERenalSystem.h"
@@ -11,19 +12,27 @@
 
 namespace simumonde_fluid {
 constexpr std::string_view Course = "pulse-hydration-initial-state-v1";
+constexpr std::string_view Stenosis = "pulse-renal-stenosis-initial-v1";
 constexpr std::string_view Control = "none";
 
-inline int run(int argc, char** argv, bool renal_course = false) {
-  if (argc < 12 || argc > 25) return 2;
+enum class Study { Fluid, Renal, Stenosis };
+inline int run(int argc, char** argv, Study study = Study::Fluid) {
+  const bool stenosis = study == Study::Stenosis;
+  const bool renal_course = study != Study::Fluid;
+  const int first_sample = stenosis ? 10 : 9;
+  if (argc < first_sample + 3 || argc > first_sample + 16) return 2;
   const std::string_view sex(argv[3]), model(argv[7]);
-  if ((sex != "male" && sex != "female") || (model != Course && model != Control)) return 2;
+  if ((sex != "male" && sex != "female") ||
+      (model != (stenosis ? Stenosis : Course) && model != Control)) return 2;
   const double age = number(argv[4], 18, 65);
   const double height = number(argv[5], 1, 2.5);
   const double weight = number(argv[6], 30, 200);
-  const double shape = number(argv[8], 0, 0.25);
-  if (std::signbit(shape) || (model == Control) != (shape == 0)) return 2;
+  const double shape = number(argv[8], 0, stenosis ? 0.6 : 0.25);
+  const double right = stenosis ? number(argv[9], 0, 0.6) : 0;
+  if (std::signbit(shape) || std::signbit(right) ||
+      (model == Control) != (shape == 0 && right == 0)) return 2;
   std::vector<unsigned> grid;
-  for (int i = 9; i < argc; ++i) {
+  for (int i = first_sample; i < argc; ++i) {
     const unsigned t = simumonde_airway::offset(argv[i]);
     if (grid.empty() ? t != 0 : t <= grid.back()) return 2;
     grid.push_back(t);
@@ -43,6 +52,11 @@ inline int run(int argc, char** argv, bool renal_course = false) {
   profile.GetHeight().SetValue(height, LengthUnit::m);
   profile.GetWeight().SetValue(weight, MassUnit::kg);
   if (model == Course) config.GetConditions().GetDehydration().GetSeverity().SetValue(shape);
+  if (model == Stenosis) {
+    auto& condition = config.GetConditions().GetChronicRenalStenosis();
+    condition.GetLeftKidneySeverity().SetValue(shape);
+    condition.GetRightKidneySeverity().SetValue(right);
+  }
   if (!engine->InitializeEngine(config)) return 4;
   const double dt = engine->GetTimeStep(TimeUnit::s);
   const double origin = engine->GetSimulationTime(TimeUnit::s);
@@ -51,10 +65,13 @@ inline int run(int argc, char** argv, bool renal_course = false) {
       !std::isfinite(origin) || origin < 0) return 5;
   std::ostringstream result;
   result << std::setprecision(17)
-         << (renal_course ? "simumonde-native-renal-course-v1" : "simumonde-native-fluid-course-v1")
+         << (stenosis ? "simumonde-native-renal-stenosis-v1" :
+             renal_course ? "simumonde-native-renal-course-v1" : "simumonde-native-fluid-course-v1")
          << "\tpulse-4.4.0\t"
          << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
-         << '\t' << model << '\t' << shape << '\t' << grid.size() << "\tno-runtime-actions\n";
+         << '\t' << model << '\t' << shape;
+  if (stenosis) result << '\t' << right;
+  result << '\t' << grid.size() << "\tno-runtime-actions\n";
   unsigned current = 0;
   for (auto wanted : grid) {
     while (current < wanted) {
@@ -82,6 +99,12 @@ inline int run(int argc, char** argv, bool renal_course = false) {
       const auto urine = renal->GetUrineProductionRate(VolumePerTimeUnit::mL_Per_min);
       if (!std::isfinite(filtration) || filtration < 0 || !std::isfinite(urine) || urine < 0) return 7;
       result << '\t' << filtration << '\t' << urine;
+      if (stenosis) {
+        if (!renal->HasRenalBloodFlow()) return 7;
+        const double flow = renal->GetRenalBloodFlow(VolumePerTimeUnit::mL_Per_min);
+        if (!std::isfinite(flow) || flow < 0) return 7;
+        result << '\t' << flow;
+      }
     }
     result << '\n';
   }

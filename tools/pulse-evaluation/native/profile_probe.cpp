@@ -269,7 +269,7 @@ int main(int argc, char** argv) {
     if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
       std::cout << "simumonde-native-study-contract-v1\t" << PulseBuildInformation::Version()
                 << '\t' << PulseBuildInformation::Hash()
-                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course\t"
+                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis\t"
                 << (simumonde_showcase::Available ? "showcase-compiled" : "showcase-not-compiled") << '\n';
       return std::cout ? 0 : 9;
     }
@@ -281,8 +281,10 @@ int main(int argc, char** argv) {
     }
     if (argc >= 2 && std::string_view(argv[1]) == "--airway-transition")
       return simumonde_airway::run(argc, argv);
+    if (argc >= 2 && std::string_view(argv[1]) == "--renal-stenosis")
+      return simumonde_fluid::run(argc, argv, simumonde_fluid::Study::Stenosis);
     if (argc >= 2 && std::string_view(argv[1]) == "--renal-course")
-      return simumonde_fluid::run(argc, argv, true);
+      return simumonde_fluid::run(argc, argv, simumonde_fluid::Study::Renal);
     if (argc >= 2 && std::string_view(argv[1]) == "--fluid-course")
       return simumonde_fluid::run(argc, argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--airway-support-comparison-arm")

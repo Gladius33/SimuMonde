@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 958,
+  "iteration": 961,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47481566026,
-  "rust_validated_head": "c54392f35ce0f53cbadb6b0efbc1cf58ad0027f3",
-  "rust_merge_commit": "769957406c545ddeaac568124d80995006f8a7c2",
+  "rust_ci_run": 47484365339,
+  "rust_validated_head": "9409590552c48c8c24b8159f2bf63ac3fc0d53b5",
+  "rust_merge_commit": "7a148eaacab8eaa531e9970468a9641278c541ea",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1107,5 +1107,21 @@
     "exact_replay": true,
     "clinical_validated": false,
     "result_sha256": "cc62b6eae32dcc8eb3a66c2c8d358ca544afa7e8258d7d84f79bd394eefb9c92"
+  },
+  "p01_study_catalog_reference": {
+    "last_merged_iteration": 961,
+    "functional_iterations": [
+      959,
+      960,
+      961
+    ],
+    "pull_request": 400,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "catalog_transports_equal": true,
+    "model_executed": false,
+    "clinical_validated": false,
+    "native_witness_sha256": "fb52fcaf429afa1538b288e133c3f8227acf01770baf3e31561c78b2b10ffce4"
   }
 }

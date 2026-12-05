@@ -393,3 +393,18 @@ fn renal_course_preflight_explicitly_declares_both_units_and_requires_pulse() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn stenosis_preflight_preserves_laterality_and_declares_renal_flow() {
+    let doc = b"simumonde-synthetic-renal-stenosis-v1\nprofile\tfemale\t41\t1.66\t62\ninitial-state\tpulse-renal-stenosis-initial-v1\t0.25\t0.1\nsample\t0\nsample\t1000\nsample\t2000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("\trenal-stenosis\tcontract-only\tnot-executed\n"));
+    assert!(receipt.contains("renal-model-parameters\t0.25\t0.1\tmodel-normalized\n"));
+    assert!(receipt.ends_with("selected\trenal-blood-flow\tmL/min\n"));
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+}

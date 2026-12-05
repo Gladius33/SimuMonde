@@ -866,6 +866,14 @@ impl RequestPlan {
                 if plan.includes_renal_rates() {
                     receipt.push_str("selected\tglomerular-filtration\tmL/min\nselected\turine-production\tmL/min\n");
                 }
+                if let Some((left, right)) = plan.stenosis_parameters() {
+                    writeln!(
+                        receipt,
+                        "renal-model-parameters\t{left}\t{right}\tmodel-normalized"
+                    )
+                    .expect("writing to String is infallible");
+                    receipt.push_str("selected\trenal-blood-flow\tmL/min\n");
+                }
             }
             if let ScenarioDocument::Observations(s) = &document {
                 for signal in s.selection().selected() {
@@ -1101,17 +1109,26 @@ fn fluid_course_body(
     let trace = provider
         .run_fluid_course(request)
         .map_err(|e| format!("{e:?}"))?;
-    let scope = if request.includes_renal_rates() {
-        "renal"
+    let scope = if request.stenosis_parameters().is_some() {
+        "renal-stenosis"
+    } else if request.includes_renal_rates() {
+        "renal-course"
     } else {
-        "fluid"
+        "fluid-course"
     };
     let mut body = format!(
-        "simumonde-api-{scope}-course-v1\tpulse-4.4.0\t{}\t{}\t{}\tno-runtime-actions\tclinical-use-unsupported\n",
+        "simumonde-api-{scope}-v1\tpulse-4.4.0\t{}\t{}\t{}\tno-runtime-actions\tclinical-use-unsupported\n",
         trace.revision,
         request.model_id(),
         trace.rows.len(),
     );
+    if let Some((left, right)) = request.stenosis_parameters() {
+        writeln!(
+            body,
+            "renal-model-parameters\t{left}\t{right}\tmodel-normalized"
+        )
+        .expect("writing to String is infallible");
+    }
     for row in trace.rows {
         write!(
             body,
@@ -1130,6 +1147,9 @@ fn fluid_course_body(
                 renal.glomerular_filtration_ml_per_min, renal.urine_production_ml_per_min
             )
             .expect("writing to String is infallible");
+            if let Some(flow) = renal.renal_blood_flow_ml_per_min {
+                write!(body, "\t{flow}").expect("writing to String is infallible");
+            }
         }
         body.push('\n');
     }

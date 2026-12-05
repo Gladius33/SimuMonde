@@ -5,6 +5,10 @@ use std::collections::BTreeMap;
 use crate::scenario::{MAX_SCENARIO_BYTES, ScenarioError, profile};
 
 pub const SCHEMA: &str = "simumonde-fictional-experiment-v1";
+pub const MAX_NEUTRAL_PARAMETERS: usize = 12;
+pub const MIN_NEUTRAL_SAMPLES: usize = 3;
+pub const MAX_NEUTRAL_SAMPLES: usize = 16;
+pub const CONTRACT_SCHEMA: &str = "simumonde-fictional-experiment-contract-v1";
 
 pub struct Experiment<'a> {
     pub profile_row: &'a str,
@@ -60,7 +64,7 @@ impl<'a> Experiment<'a> {
             let fields: Vec<_> = row.split('\t').collect();
             match fields.as_slice() {
                 ["parameter", id, value] if samples_ms.is_empty() => {
-                    if parameters.len() == 12
+                    if parameters.len() == MAX_NEUTRAL_PARAMETERS
                         || !identifier(id)
                         || !value.parse::<f64>().is_ok_and(f64::is_finite)
                         || parameters.insert(*id, *value).is_some()
@@ -73,7 +77,7 @@ impl<'a> Experiment<'a> {
                         return Err(BadValue);
                     }
                     let offset: u32 = time.parse().map_err(|_| BadValue)?;
-                    if samples_ms.len() == 16
+                    if samples_ms.len() == MAX_NEUTRAL_SAMPLES
                         || last.is_some_and(|p| offset <= p)
                         || (last.is_none() && offset != 0)
                     {
@@ -85,7 +89,7 @@ impl<'a> Experiment<'a> {
                 _ => return Err(BadSchema),
             }
         }
-        if samples_ms.len() < 3 {
+        if samples_ms.len() < MIN_NEUTRAL_SAMPLES {
             return Err(BadValue);
         }
         Ok(Self {
@@ -232,6 +236,34 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["initial-hydration", "at-ms", "carbohydrate-g"],
     ),
 ];
+
+/// Static neutral-input declaration for automation or an operator client.
+/// This does not inspect a native provider, admit a profile for a model,
+/// or guarantee that a declared experiment can run on a given installation.
+pub fn neutral_contract() -> String {
+    use std::fmt::Write as _;
+    let mut out = format!(
+        "{CONTRACT_SCHEMA}\t{SCHEMA}\tdeclaration-only\tinstallation-unchecked\tclinical-use-unsupported\n"
+    );
+    writeln!(
+        out, "envelope\tascii-tsv-lf\t{MAX_SCENARIO_BYTES}\t{MAX_NEUTRAL_PARAMETERS}\t{MIN_NEUTRAL_SAMPLES}\t{MAX_NEUTRAL_SAMPLES}"
+    ).unwrap();
+    out.push_str("order\tprofile\tmodel\tparameter-rows\tsample-ms-rows\n");
+    out.push_str(
+        "sample-grid\tunsigned-ms\tstarts-at-zero\tstrictly-increasing\tmodel-specific-limits\n",
+    );
+    for &(id, lowered, fields) in MODELS {
+        writeln!(out, "model\t{id}\t{lowered}\t{}", fields.len()).unwrap();
+        for field in fields {
+            writeln!(
+                out,
+                "required-parameter\t{id}\t{field}\tfinite-text-number\tmodel-specific-bounds"
+            )
+            .unwrap();
+        }
+    }
+    out
+}
 
 #[derive(Debug)]
 pub enum ModelError {
@@ -448,5 +480,59 @@ mod tests {
             Experiment::parse(BASE.as_bytes()).unwrap().lower(),
             Err(ModelError::UnsupportedModel)
         ));
+    }
+}
+
+#[cfg(test)]
+mod contract_tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn neutral_contract_declares_required_model_arguments_but_not_availability() {
+        let wire = neutral_contract();
+        let mut lines = wire.lines();
+        assert_eq!(
+            lines.next().unwrap(),
+            format!(
+                "{CONTRACT_SCHEMA}\t{SCHEMA}\tdeclaration-only\tinstallation-unchecked\tclinical-use-unsupported"
+            )
+        );
+        assert_eq!(
+            lines.next().unwrap(),
+            format!(
+                "envelope\tascii-tsv-lf\t{MAX_SCENARIO_BYTES}\t{MAX_NEUTRAL_PARAMETERS}\t{MIN_NEUTRAL_SAMPLES}\t{MAX_NEUTRAL_SAMPLES}"
+            )
+        );
+        assert_eq!(
+            lines.next(),
+            Some("order\tprofile\tmodel\tparameter-rows\tsample-ms-rows")
+        );
+        assert_eq!(
+            lines.next(),
+            Some(
+                "sample-grid\tunsigned-ms\tstarts-at-zero\tstrictly-increasing\tmodel-specific-limits"
+            )
+        );
+        let mut known = BTreeSet::new();
+        for &(name, schema, fields) in MODELS {
+            assert!(known.insert(name));
+            assert_eq!(
+                lines.next().unwrap(),
+                format!("model\t{name}\t{schema}\t{}", fields.len())
+            );
+            for field in fields {
+                assert_eq!(
+                    lines.next().unwrap(),
+                    format!(
+                        "required-parameter\t{name}\t{field}\tfinite-text-number\tmodel-specific-bounds"
+                    )
+                );
+            }
+        }
+        assert!(lines.next().is_none());
+        assert!(known.contains("fibrosis-workload-support-v1"));
+        assert!(!known.contains("clinical-treatment-recommendation"));
+        assert!(!wire.contains("native-contract-verified"));
     }
 }

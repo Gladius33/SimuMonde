@@ -788,7 +788,9 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         | ScenarioDocument::CopdCourse(_)
         | ScenarioDocument::FluidCourse(_)
         | ScenarioDocument::DigestiveIntake(_) => Some((kind, false)),
-        ScenarioDocument::CopdSupport(_) => Some((kind, true)),
+        ScenarioDocument::CopdSupport(_) | ScenarioDocument::InhaledExposure(_) => {
+            Some((kind, true))
+        }
         ScenarioDocument::AirwaySupportComparison(plan) => {
             Some((kind, plan.requires_upstream_showcase()))
         }
@@ -1032,6 +1034,15 @@ impl RequestPlan {
                 writeln!(receipt,"ambient-window\t{onset}\t{return_at}\t{delta}\tdegC\tsample-before-ambient-change").unwrap();
                 receipt.push_str("required-native-driver\tambient-course\nreference\tindependent-native-ambient-unchanged\nselected\tambient-temperature\tdegC\nselected\tcore-temperature\tdegC\nselected\tskin-temperature\tdegC\nselected\tconvective-heat-loss\tW\n");
             }
+            if let ScenarioDocument::InhaledExposure(plan) = &document {
+                writeln!(
+                    receipt,
+                    "fixture-boundary\t{}\tsample-before-fixture",
+                    plan.onset_ms()
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tinhaled-exposure\nrequires\tmatching-native-build-with-pinned-upstream-showcase\nselected\tplasma-concentration\tug/L\nselected\tmass-in-blood\tug\nselected\tmass-in-tissue\tug\nunavailable\tnot-zero\n");
+            }
             if let ScenarioDocument::ShuntCourse(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
                 writeln!(receipt,"shunt-window\t{onset}\t{withdrawal}\t{coefficient}\tmodel-coefficient-not-shunt-fraction").unwrap();
@@ -1156,6 +1167,9 @@ impl RequestPlan {
             }
             ScenarioDocument::AmbientCourse(plan) => {
                 ambient_course_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::InhaledExposure(plan) => {
+                inhaled_exposure_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::ShuntCourse(plan) => {
                 shunt_course_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1515,6 +1529,45 @@ fn ambient_course_body(
             .unwrap();
             for signal in row.signals {
                 write!(body, "\t{signal}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn inhaled_exposure_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::inhaled_exposure::Plan,
+) -> Result<String, String> {
+    use simumonde_pulse_api_probe::inhaled_exposure::{BOUNDARY, COMPOUND};
+    let report = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_inhaled_exposure(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-inhaled-exposure-v1\tpulse-4.4.0\t{}\t{COMPOUND}\t{}\t{}\t{BOUNDARY}\tno-dosing-input\tclinical-use-unsupported\n",
+        report.revision,
+        plan.onset_ms(),
+        report.step_ms
+    );
+    body.push_str(
+        "columns\tplasma-concentration:ug/L\tmass-in-blood:ug\tmass-in-tissue:ug\tmissing=-\n",
+    );
+    for (arm, rows) in [("reference", report.reference), ("fixture", report.fixture)] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.values {
+                if let Some(value) = signal {
+                    write!(body, "\t{value}").unwrap();
+                } else {
+                    body.push_str("\t-");
+                }
             }
             body.push('\n');
         }

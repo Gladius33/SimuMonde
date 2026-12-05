@@ -15,6 +15,7 @@ use crate::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
     fluid_course::{Course, RENAL_SCHEMA, SCHEMA as FLUID_SCHEMA, STENOSIS_SCHEMA},
+    inhaled_exposure::{Plan as InhaledExposure, SCHEMA as EXPOSURE_SCHEMA},
     intake_course::{
         CARBOHYDRATE_SCHEMA, Intake, IntakeSet, SCHEMA as INTAKE_SCHEMA,
         SET_SCHEMA as INTAKE_SET_SCHEMA,
@@ -39,6 +40,7 @@ pub enum ScenarioDocument<'a> {
     AirwayTransition(AirwayPlan),
     AsthmaGrid(AsthmaGrid),
     ShuntCourse(ShuntCourse),
+    InhaledExposure(InhaledExposure),
     AmbientCourse(AmbientCourse),
     FluidCourse(Course),
     CopdCourse(CopdCourse),
@@ -109,6 +111,9 @@ impl<'a> ScenarioDocument<'a> {
         match header.strip_suffix(b"\r").unwrap_or(header) {
             h if h == AMBIENT_SCHEMA.as_bytes() => {
                 AmbientCourse::parse(bytes).map(Self::AmbientCourse)
+            }
+            h if h == EXPOSURE_SCHEMA.as_bytes() => {
+                InhaledExposure::parse(bytes).map(Self::InhaledExposure)
             }
             h if h == SHUNT_SCHEMA.as_bytes() => ShuntCourse::parse(bytes).map(Self::ShuntCourse),
             h if h == ASTHMA_GRID_SCHEMA.as_bytes() => {
@@ -245,6 +250,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "ambient-course"
+            }
+            Self::InhaledExposure(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "inhaled-exposure"
             }
             Self::ShuntCourse(_) => {
                 if caps.provider != "pulse-4.4.0" {

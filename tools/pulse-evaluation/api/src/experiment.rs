@@ -156,6 +156,11 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         &["onset-ms", "withdrawal-ms", "model-coefficient"],
     ),
     (
+        "inhaled-exposure-study-v1",
+        crate::inhaled_exposure::SCHEMA,
+        &["fixture-ms"],
+    ),
+    (
         "fluid-balance-v1",
         crate::fluid_course::SCHEMA,
         &["initial-hydration"],
@@ -204,7 +209,9 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if *schema == crate::shunt_course::SCHEMA {
+        if *schema == crate::inhaled_exposure::SCHEMA {
+            writeln!(out, "fixture\t{}", self.parameters["fixture-ms"]).unwrap();
+        } else if *schema == crate::shunt_course::SCHEMA {
             writeln!(
                 out,
                 "shunt-window\t{}\t{}\t{}",

@@ -684,3 +684,24 @@ fn shunt_preflight_lists_partial_pressures_separately_and_requires_pulse() {
         "unsupported-request",
     );
 }
+
+#[test]
+fn inhaled_exposure_preflight_requires_pinned_native_asset_and_refuses_dose_fields() {
+    let payload=b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tinhaled-exposure-study-v1\nparameter\tfixture-ms\t1000\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t10000\nsample-ms\t180000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("requires\tmatching-native-build-with-pinned-upstream-showcase\n"));
+    assert!(receipt.contains("selected\tplasma-concentration\tug/L\n"));
+    assert!(receipt.contains("unavailable\tnot-zero\n"));
+    let bad = std::str::from_utf8(payload)
+        .unwrap()
+        .replace("sample-ms\t0", "parameter\tdose\t1\nsample-ms\t0");
+    error(
+        request(
+            &["run", "pulse-4.4.0", "never-an-executable", "."],
+            bad.as_bytes(),
+        ),
+        "invalid-document",
+    );
+}

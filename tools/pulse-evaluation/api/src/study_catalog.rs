@@ -81,6 +81,12 @@ pub fn study_catalog() -> String {
         crate::shunt_course::SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "study\t{}\tpinned-inhaled-teaching-exposure-observations\t1000\t180000\t16",
+        crate::inhaled_exposure::SCHEMA
+    )
+    .unwrap();
     writeln!(body, "event\t{EVENT}\tmodel-normalized").unwrap();
     for state in [fluid_course::CONTROL, fluid_course::CONDITION] {
         writeln!(body, "initial-state\t{state}\tmodel-normalized").unwrap();
@@ -139,6 +145,7 @@ const NATIVE_STUDIES_COPD_SUPPORT: &str = "fluid-course,airway-support-compariso
 const NATIVE_STUDIES_ASTHMA_GRID: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid";
 const NATIVE_STUDIES_AMBIENT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course";
 const NATIVE_STUDIES_SHUNT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course";
+const NATIVE_STUDIES_EXPOSURE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -176,6 +183,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_ASTHMA_GRID => NATIVE_STUDIES_ASTHMA_GRID,
         NATIVE_STUDIES_AMBIENT => NATIVE_STUDIES_AMBIENT,
         NATIVE_STUDIES_SHUNT => NATIVE_STUDIES_SHUNT,
+        NATIVE_STUDIES_EXPOSURE => NATIVE_STUDIES_EXPOSURE,
         _ => return Err(Invalid),
     };
     match *option {

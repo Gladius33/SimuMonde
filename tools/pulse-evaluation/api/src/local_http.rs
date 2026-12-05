@@ -167,6 +167,7 @@ enum Route {
     ExperimentContract,
     ExperimentModelContract(&'static str),
     Readiness,
+    IndependentCheck,
     Independent,
     ResolveCheck,
     ResolveRun,
@@ -180,7 +181,8 @@ impl Route {
     fn body_required(self) -> bool {
         matches!(
             self,
-            Self::Independent
+            Self::IndependentCheck
+                | Self::Independent
                 | Self::ResolveCheck
                 | Self::ResolveRun
                 | Self::Provider {
@@ -416,8 +418,9 @@ fn dispatch(
         }
         return resolved_run(providers, &resolution, &request.body).map_err(response_problem);
     }
-    if matches!(request.route, Route::Independent) {
-        if warm.status().is_some() {
+    if matches!(request.route, Route::Independent | Route::IndependentCheck) {
+        let run = matches!(request.route, Route::Independent);
+        if run && warm.status().is_some() {
             return Err(WARM_ACTIVE);
         }
         let [first, second] = providers else {
@@ -426,11 +429,27 @@ fn dispatch(
         let configs = [first, second];
         // Entrances with incompatible declarations do no native work, not even
         // on the first provider. Do not emit results until both runs finish.
+        let mut checks = String::from(
+            "simumonde-independent-local-preflight-v1\t2\tdeclared-only\tno-model-executed\n",
+        );
         for configured in configs {
-            configured
+            let check = configured
                 .plan
                 .respond(None, &request.body)
                 .map_err(response_problem)?;
+            if !run {
+                writeln!(
+                    checks,
+                    "provider\t{}\t{}",
+                    configured.plan.caps.provider,
+                    check.len()
+                )
+                .expect("writing to String is infallible");
+                checks.push_str(&check);
+            }
+        }
+        if !run {
+            return Ok(checks);
         }
         let paths = [
             first.native.ok_or(DISABLED)?,
@@ -630,6 +649,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     if method == "POST" && rest == "resolve/run" {
         return Ok(Route::ResolveRun);
     }
+    if method == "POST" && rest == "independent/check" {
+        return Ok(Route::IndependentCheck);
+    }
     if method == "POST" && rest == "independent/run" {
         return Ok(Route::Independent);
     }
@@ -780,6 +802,48 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn independent_preflight_checks_both_declarations_before_native_access() {
+        let providers = [
+            Configured {
+                plan: RequestPlan::new("pulse-4.4.0").unwrap(),
+                native: Some(("never-access-this-path", ".")),
+            },
+            Configured {
+                plan: RequestPlan::new("biogears-8.2.0").unwrap(),
+                native: None,
+            },
+        ];
+        let preflight = |providers: &[Configured<'_>], body: &[u8]| {
+            dispatch(
+                WireRequest {
+                    route: parse_route("POST /v1/synthetic/independent/check HTTP/1.1")
+                        .map_err(|_| ())
+                        .unwrap(),
+                    body: body.to_vec(),
+                },
+                providers,
+                &mut WarmOwner::default(),
+            )
+        };
+        let body = b"simumonde-synthetic-scenario-v1\nprofile\tmale\t35\t1.78\t75\nrequest\texercise\t0.15\t10000\n";
+        let result = preflight(&providers, body).map_err(|_| ()).unwrap();
+        assert!(result.starts_with(
+            "simumonde-independent-local-preflight-v1\t2\tdeclared-only\tno-model-executed\n"
+        ));
+        assert!(result.contains("\nprovider\tpulse-4.4.0\t"));
+        assert!(result.contains("\nprovider\tbiogears-8.2.0\t"));
+        assert!(matches!(
+            preflight(&providers[..1], body),
+            Err(Problem(409, _, "two-providers-required"))
+        ));
+        let unknown = b"simumonde-fictional-experiment-v1\nprofile\tmale\t35\t1.78\t75\nmodel\tunknown-v1\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+        assert!(matches!(
+            preflight(&providers, unknown),
+            Err(Problem(422, _, "unsupported-model"))
+        ));
+    }
+
     #[test]
     fn operator_token_is_required_for_an_exact_header() {
         let token = b"0123456789abcdef0123456789abcdef";

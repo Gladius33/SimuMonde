@@ -798,6 +798,9 @@ impl StudyStatus {
 
 fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'static str, bool)> {
     match document {
+        ScenarioDocument::ExerciseModelCourse(_) | ScenarioDocument::ExerciseCourse(_) => {
+            Some(("exercise-course", false))
+        }
         ScenarioDocument::AsthmaGrid(_)
         | ScenarioDocument::RhythmTransition(_)
         | ScenarioDocument::ShuntCourse(_)
@@ -928,8 +931,8 @@ impl RequestPlan {
         ))
     }
 
-    // An older binary with the same engine revision may lack the shared
-    // asthma driver. Refuse before either provider initializes.
+    // A native binary can have the correct engine revision but lack a
+    // requested shared driver. Verify both binaries before either runs.
     fn require_shared_study_driver(
         &self,
         native: (&str, &str),
@@ -938,7 +941,24 @@ impl RequestPlan {
         let data = lower_experiment(bytes).map_err(stream_error)?;
         let document =
             ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
-        self.require_asthma_driver(native, &document)
+        let driver = match document {
+            ScenarioDocument::AsthmaGrid(_) => "asthma-grid",
+            ScenarioDocument::ExerciseModelCourse(_) => "exercise-course",
+            _ => return Ok(()),
+        };
+        self.require_installed_shared_driver(native, driver)
+    }
+
+    fn require_installed_shared_driver(
+        &self,
+        native: (&str, &str),
+        driver: &str,
+    ) -> Result<(), &'static str> {
+        match self.installed_study_status(Some(native), driver, false) {
+            StudyStatus::Verified => Ok(()),
+            StudyStatus::MissingDriver => Err("native-driver-unavailable"),
+            _ => Err("native-failure"),
+        }
     }
 
     fn require_asthma_driver(
@@ -947,11 +967,7 @@ impl RequestPlan {
         document: &ScenarioDocument<'_>,
     ) -> Result<(), &'static str> {
         if matches!(document, ScenarioDocument::AsthmaGrid(_)) {
-            return match self.installed_study_status(Some(native), "asthma-grid", false) {
-                StudyStatus::Verified => Ok(()),
-                StudyStatus::MissingDriver => Err("native-driver-unavailable"),
-                _ => Err("native-failure"),
-            };
+            return self.require_installed_shared_driver(native, "asthma-grid");
         }
         Ok(())
     }

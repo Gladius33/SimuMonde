@@ -104,6 +104,11 @@ impl<'a> Experiment<'a> {
 /// Stable identifiers for the narrow supported routes, not a medical ontology.
 pub const MODELS: &[(&str, &str, &[&str])] = &[
     (
+        "shared-exercise-v1",
+        crate::exercise_course::MODEL_SCHEMA,
+        &["onset-ms", "withdrawal-ms", "exercise-level"],
+    ),
+    (
         "copd-exacerbation-v1",
         crate::copd_course::SCHEMA,
         &[
@@ -312,7 +317,16 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if *schema == crate::inhaled_exposure::SCHEMA {
+        if *schema == crate::exercise_course::MODEL_SCHEMA {
+            writeln!(
+                out,
+                "exercise\t{}\t{}\t{}",
+                self.parameters["onset-ms"],
+                self.parameters["withdrawal-ms"],
+                self.parameters["exercise-level"]
+            )
+            .unwrap();
+        } else if *schema == crate::inhaled_exposure::SCHEMA {
             writeln!(out, "fixture\t{}", self.parameters["fixture-ms"]).unwrap();
         } else if *schema == crate::fibrosis_support::RESTORE_SCHEMA
             || *schema == crate::fibrosis_support::PROCESS_SCHEMA
@@ -453,6 +467,38 @@ impl Experiment<'_> {
 mod tests {
     use super::*;
     const BASE: &str = "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tnew-model-v1\nparameter\tshape\t0.2\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n";
+
+    #[test]
+    fn neutral_shared_exercise_uses_each_provider_without_assuming_equal_physical_work() {
+        use crate::{BioGears820, Pulse440, request::ScenarioDocument};
+        let request = concat!(
+            "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\n",
+            "model\tshared-exercise-v1\nparameter\twithdrawal-ms\t1800\n",
+            "parameter\texercise-level\t0.125\nparameter\tonset-ms\t1000\n",
+            "sample-ms\t0\nsample-ms\t1000\nsample-ms\t1800\nsample-ms\t2200\n"
+        );
+        let lowered = crate::request::lower_experiment(request.as_bytes()).unwrap();
+        assert_eq!(
+            lowered.as_ref(),
+            b"simumonde-synthetic-exercise-model-course-v1\nprofile\tfemale\t43\t1.68\t65\nexercise\t1000\t1800\t0.125\nsample\t0\nsample\t1000\nsample\t1800\nsample\t2200\n"
+        );
+        for caps in [
+            Pulse440::declared_capabilities(),
+            BioGears820::declared_capabilities(),
+        ] {
+            assert!(
+                ScenarioDocument::parse(&lowered)
+                    .unwrap()
+                    .preflight(caps)
+                    .is_ok()
+            );
+        }
+        let invalid = request.replace("exercise-level\t0.125", "mechanical-watts\t125");
+        assert!(crate::request::lower_experiment(invalid.as_bytes()).is_err());
+        let invalid = request.replace("withdrawal-ms\t1800", "withdrawal-ms\t1801");
+        let lowered = crate::request::lower_experiment(invalid.as_bytes()).unwrap();
+        assert!(ScenarioDocument::parse(&lowered).is_err());
+    }
 
     #[test]
     fn neutral_experiment_parses_named_inputs_without_claiming_model_support() {

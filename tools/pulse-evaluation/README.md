@@ -1091,6 +1091,17 @@ in the same units as the observed signals. Equal model inputs do not
 establish equal physical work; no model state is shared, no output
 is averaged or ranked, and numerical divergence is not clinical evidence.
 
+The neutral envelope can select `shared-exercise-v1`, with exactly
+`onset-ms`, `withdrawal-ms`, and `exercise-level`, a model-normalized
+coefficient rather than watts. The profile and sampled boundaries are
+submitted by the caller. Authenticated `POST /v1/synthetic/independent/check`
+returns both labeled declarations without touching the native binaries.
+It is not a readiness receipt. The run route rechecks both installed
+identities and both `exercise-course` driver declarations before either
+engine initializes. If a previously built Pulse probe does not advertise
+that driver, rebuild it from this revision; there is no fallback.
+
+
 ### Fictional carbohydrate and glucose observations
 
 `simumonde-synthetic-carbohydrate-course-v1` accepts the same profile

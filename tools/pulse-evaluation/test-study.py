@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 from study_inputs import MANIFEST, REVISION, SCHEMA, WORKBOOK_SHA, digest, snapshot_data
 
@@ -86,6 +88,35 @@ class InputSnapshot(unittest.TestCase):
                 dest.write_bytes(study.canonical(study.receipt(bad_request,bad_result,identities)))
                 with self.assertRaises(ValueError):
                     study.read_receipt(dest)
+
+    def test_offline_study_uses_only_private_snapshots_of_verified_executables(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            rust, pulse, assets = (root / p for p in ("rust", "pulse", "data"))
+            rust.write_bytes(b"rust-original")
+            pulse.write_bytes(b"pulse-original")
+            assets.mkdir()
+            (assets / "resource.json").write_bytes(b"{}")
+            manifest = json.dumps({"source_revision":REVISION,"source_workbook_sha256":WORKBOOK_SHA,
+                                   "files":[["resource.json",digest(b"{}")]]}).encode()
+            (assets / MANIFEST).write_bytes(manifest)
+            expected={"rust_api_sha256":digest(b"rust-original"),"pulse_probe_sha256":digest(b"pulse-original"),
+                      "technical_manifest_sha256":digest(manifest)}
+            request=SCHEMA+b"profile\tfake\n"
+            output=study.RESULT_HEADER+b"clinical-use-unsupported\n1\n2\n3\n"
+
+            def actual(args, **options):
+                rust.write_bytes(b"replacement")
+                pulse.write_bytes(b"replacement")
+                self.assertEqual(Path(args[0]).read_bytes(),b"rust-original")
+                self.assertEqual(Path(args[4]).read_bytes(),b"pulse-original")
+                self.assertEqual(Path(args[5],MANIFEST).read_bytes(),manifest)
+                self.assertIsNotNone(Path(args[0]).relative_to(options["cwd"]))
+                self.assertEqual(options["input"],request)
+                return SimpleNamespace(returncode=0,stderr=b"",stdout=output)
+
+            with patch.object(study.subprocess,"run",side_effect=actual):
+                self.assertEqual(study.run_study(rust,pulse,assets,expected,request),output)
 
     def test_untrusted_manifests_do_not_start_the_adapter(self):
         with TemporaryDirectory() as work:

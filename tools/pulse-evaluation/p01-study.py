@@ -12,7 +12,7 @@ import tempfile
 
 from study_inputs import (
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
-    require, snapshot_data, study_result_schema, unique_object,
+    require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
 
 SCHEMA = "simumonde-p01-local-study-v1"
@@ -91,19 +91,19 @@ def capture_file(dest, body):
 def run_study(rust, pulse, data, expected, request):
     rust, pulse, data = (Path(os.path.abspath(p)) for p in (rust, pulse, data))
     native = {k: v for k, v in expected.items() if k != "technical_manifest_sha256"}
-    require(native_identity(rust, pulse) == native, "configured executables do not match trusted identities")
     with tempfile.TemporaryDirectory(prefix="simumonde-study-") as directory:
         work = Path(directory)
+        copied_api, copied_pulse = snapshot_native(rust, pulse, work / "runtime", native)
         snapshot = work / "data"
         manifest, _ = snapshot_data(data, snapshot)
         require(manifest == expected["technical_manifest_sha256"], "data snapshot does not match trusted identity")
         info = subprocess.run(
-            [str(rust), "request-stdin", "run", "pulse-4.4.0", str(pulse), str(snapshot)],
+            [str(copied_api), "request-stdin", "run", "pulse-4.4.0", str(copied_pulse), str(snapshot)],
             cwd=work, input=request, capture_output=True, timeout=RESULT_TIMEOUT,
             env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
         )
         require(info.returncode == 0 and not info.stderr, "native study did not complete")
-        require(native_identity(rust, pulse) == native, "configured executables changed during study")
+        require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")
         return result_body(info.stdout, request)
 
 

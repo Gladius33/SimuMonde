@@ -1,6 +1,7 @@
 """Bounded identity checks and private input snapshots for training-study replay."""
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
@@ -83,6 +84,22 @@ def safe_relative(raw):
 def native_identity(rust, pulse):
     return {"rust_api_sha256": digest(read_regular(rust, MAX_BINARY)),
             "pulse_probe_sha256": digest(read_regular(pulse, MAX_BINARY))}
+
+
+def snapshot_native(rust, pulse, dest, expected):
+    """Use only the exact copied bytes measured against externally trusted digests."""
+    bodies = {"rust_api_sha256": read_regular(rust, MAX_BINARY),
+              "pulse_probe_sha256": read_regular(pulse, MAX_BINARY)}
+    require({key: digest(value) for key,value in bodies.items()} == expected,
+            "configured executables do not match trusted identities")
+    dest.mkdir(mode=0o700)
+    suffix = ".exe" if os.name == "nt" else ""
+    tools = [dest / ("simumonde-api"+suffix), dest / ("pulse-probe"+suffix)]
+    for target, body in zip(tools, bodies.values()):
+        with target.open("xb") as file:
+            file.write(body)
+        target.chmod(0o500)
+    return tuple(tools)
 
 
 def snapshot_data(root, dest):

@@ -1430,3 +1430,13 @@ modeled state. Observations include realized workload and metabolic power, not
 external ergometer watts. The API accepts no drug, dosing, device setting or
 clinical treatment plan. A difference within this preset tells us about this
 paired model experiment, not treatment efficacy or patient response.
+
+Use `simumonde-pulse-api-probe experiment-contract` to discover the neutral
+request envelope and required parameters of available *declarations*. Supply
+one registered model ID to see only that model. The same bytes are available
+via authenticated loopback at `GET /v1/synthetic/experiment-contract` and
+`GET /v1/synthetic/experiment-contract/MODEL-ID`. This operation never
+opens a native engine and never marks it installed or ready. The model
+parser checks model-specific ranges and timeline, and the separate configured
+`study-check` call verifies whether a selected local provider can execute
+the requested study. No fallback or implicit medical capability is inferred.

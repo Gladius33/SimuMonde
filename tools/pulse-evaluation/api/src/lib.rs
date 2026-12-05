@@ -4,6 +4,7 @@ pub mod comparison;
 pub mod conditions;
 pub mod control_audit;
 pub mod exercise_course;
+pub mod experiment;
 pub mod fluid_course;
 pub mod intake_course;
 pub mod phases;

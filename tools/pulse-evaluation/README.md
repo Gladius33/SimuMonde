@@ -1663,3 +1663,12 @@ requires all commands strictly after the cut to occur in order. It retains
 both pristine and experimental observations and does not qualify public
 snapshot input, snapshot interchange, or general exact recovery. Snapshot
 bytes are neither written to disk by the verifier nor published.
+
+
+`verify-cardio-renal-foreign.py` compares a pristine and experimental
+binary in both transfer directions. Exact-path transfer binds the original
+binary, local asset manifest, bytes and full authored request before any
+worker can run. A separate local diagnostic explicitly crosses that
+boundary and records refusal, sampled differences, or sampled agreement.
+Even the last outcome is not declared portable and does not permit the
+same snapshot through the exact path. No binary swap or state export occurs.

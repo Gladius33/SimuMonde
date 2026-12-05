@@ -60,5 +60,27 @@ class BatchReceiptTest(unittest.TestCase):
                     HELPERS["export_batch"](spec,items,names,signals)
 
 
+    def test_timing_contrast_rejects_mismatched_profiles_and_nonreproducing_controls(self):
+        a = REQUEST.replace(b"cardio-renal-pulmonary-v1",b"cardio-renal-preset-v1").replace(
+            b"observe\tcardiac-output",b"parameter\tvirtual-preset-ms\t2000\nobserve\tcardiac-output").replace(
+            b"sample-ms\t4000\n",b"sample-ms\t3000\nsample-ms\t4000\n")
+        b = a.replace(b"virtual-preset-ms\t2000",b"virtual-preset-ms\t3000")
+        spec = compose_batch([("early",a),("late",b)])
+        left,right = reply(a,preset=True),reply(b,preset=True)
+        out,n = HELPERS["contrast_batch"](spec,[("early",a,left),("late",b,right)],"early","late")
+        self.assertEqual(n,70)
+        self.assertIn(b"paired-cases\tearly\tlate\t2000\t3000",out)
+        with self.assertRaises(ValueError):
+            HELPERS["contrast_batch"](spec,[("early",a,left),("late",b,right)],"late","early")
+        changed = right.replace(b"observed\t4500\tcardiac-output\tL/min\t5\t5\t5\t5\t0",
+                                b"observed\t4500\tcardiac-output\tL/min\t6\t6\t5\t5\t0")
+        with self.assertRaisesRegex(ValueError,"no-preset controls"):
+            HELPERS["contrast_batch"](spec,[("early",a,left),("late",b,changed)],"early","late")
+        different = b.replace(b"profile\tfemale\t43",b"profile\tfemale\t44")
+        mixed = compose_batch([("early",a),("late",different)])
+        with self.assertRaisesRegex(ValueError,"one profile"):
+            HELPERS["contrast_batch"](mixed,[("early",a,left),("late",different,right)],"early","late")
+
+
 if __name__ == "__main__":
     unittest.main()

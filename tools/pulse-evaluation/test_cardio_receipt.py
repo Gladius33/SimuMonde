@@ -36,18 +36,19 @@ def reply(raw, *, preset=False):
     ]
     if preset:
         rows.insert(3, f"virtual-preset\t{parsed[6]}\tfixed-model-only-no-care-settings".encode())
+    size=str(len(grid)).encode()
     if selection:
         rows.append(f"projection\trequest-selected\t{len(selected)}".encode())
-        rows.extend(b"\t".join((b"negative-selected-native-renal-samples", arm, signed, b"6"))
+        rows.extend(b"\t".join((b"negative-selected-native-renal-samples", arm, signed, size))
                     for arm in arms if signed in selected)
     else:
-        rows.extend(b"\t".join((b"negative-native-renal-samples", arm, b"6", b"0")) for arm in arms)
+        rows.extend(b"\t".join((b"negative-native-renal-samples", arm, size, b"0")) for arm in arms)
     rows.append(columns)
     for time in grid:
         for name in selected:
             val = b"-1" if name == signed else b"0.99" if name == b"oxygen-saturation" else b"5"
             rows.append(b"\t".join((b"observed",str(time).encode(),name,dict(CARDIO_FIELDS)[name],val,val,val,val,b"0")))
-    rows.append(b"complete\t6\tno-patient-treatment-or-outcomes-inferred")
+    rows.append(b"complete\t" + size + b"\tno-patient-treatment-or-outcomes-inferred")
     return b"\n".join(rows) + b"\n"
 
 

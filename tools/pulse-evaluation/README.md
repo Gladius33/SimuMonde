@@ -942,3 +942,24 @@ installation does not cause a retry on another provider. A refusal
 uses exit status 2 and a versioned error on stderr, with no partial result.
 This input represents an external fictional event observed on a fixed grid,
 not a patient prediction, endogenous disease progression or a treatment.
+
+### Optional observational course from an initialized fluid model
+
+The `simumonde-synthetic-fluid-course-v1` request accepts a fictional
+profile, one named initial state and a bounded observation grid. An
+`initial-state<TAB>none<TAB>0` row selects the neutral initialization;
+`initial-state<TAB>pulse-hydration-initial-state-v1<TAB>LEVEL` selects
+the pinned Pulse technical model parameter. This is a dimensionless
+vendor parameter, not a clinical classification or a measured input.
+Use at least three ordered samples, starting at zero, no later than
+60 simulated seconds, in multiples of 20 ms. There are no runtime events,
+care settings, or therapies in this contract. The model advances on its
+own and returns core temperature, total fluid volume and heart rate.
+A difference need not mean improvement or worsening.
+
+The [upstream Energy methodology](https://pulse.kitware.com/_energy_methodology.html)
+describes the model's simplifying assumptions; the modeled initial state
+is applied during stabilization, not a new disease trajectory or a
+patient prediction. Use `verify-fluid-course.py PULSE_PROBE PULSE_DATA
+BIOGEARS_PROBE RUST_PROBE` against matching rebuilt binaries to compare
+direct native output, stdin, and authenticated local HTTP.

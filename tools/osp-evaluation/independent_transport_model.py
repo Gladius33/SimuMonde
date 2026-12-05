@@ -141,7 +141,8 @@ def load_model(fixture_root, variant):
                 require(column.tag==NS+tag and isinstance(alias,str) and alias.isascii()
                         and alias.isidentifier() and alias not in aliases,"invalid fixed formula alias")
                 aliases[alias]=(key,identifier(column.get("id")))
-        require(i not in formulae and i!=17 or (i==17 and event_expression is None),"duplicate fixed formula id")
+        require(i not in formulae and (i != 17 or event_expression is None),
+                "duplicate fixed formula id")
         if i==17:
             require(equation.strip()=="Time = StartTime" and aliases=={"Time":("parameter",0),
                     "StartTime":("parameter",16)},"unexpected fixed event condition")

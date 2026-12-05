@@ -14,6 +14,7 @@ use simumonde_pulse_api_probe::{
         MODEL_PARAMETER_LIMITS, RESPIRATORY_MODEL, RESPIRATORY_OUTPUTS, RESPIRATORY_PARAMETERS,
         RespiratoryBaselineRequest, parse_respiratory_document,
     },
+    respiratory_controls::RespiratoryControlPlan,
     scenario::{
         ConditionScenario, ConditionedScenario, MAX_SCENARIO_BYTES, Scenario, ScenarioError,
     },
@@ -689,6 +690,10 @@ impl RequestPlan {
                 };
                 append_respiratory_contract(&mut receipt, model, request.condition.is_some());
             }
+            if matches!(document, ScenarioDocument::RespiratoryControls(_)) {
+                append_respiratory_contract(&mut receipt, RESPIRATORY_MODEL, true);
+                receipt.push_str("control\texercise\tmodel-normalized\t0\t0.3\n");
+            }
             return Ok(receipt);
         };
         match document {
@@ -706,6 +711,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryBaseline(request) => {
                 respiratory_baseline_body(binary, root, request).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::RespiratoryControls(plan) => {
+                respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::StartingCondition(s) => {
                 condition_baseline_body(biogears, binary, root, s.request())
@@ -922,6 +930,45 @@ fn respiratory_baseline_body(
         .expect("writing to String is infallible");
     }
     Ok(body)
+}
+
+fn respiratory_controls_body(
+    binary: &str,
+    root: &str,
+    plan: &RespiratoryControlPlan,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_respiratory_controls(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let sample = |row: simumonde_pulse_api_probe::respiratory_condition::RespiratorySample| {
+        format!(
+            "{}\t{}\t{}\t{}",
+            row.clock_seconds,
+            row.respiration_per_min,
+            row.tidal_volume_ml,
+            row.pulmonary_ventilation_l_per_min
+        )
+    };
+    let mut out = format!(
+        "simumonde-api-respiratory-controls-v1\tpulse-4.4.0\t{}\t{}\t{}\tclinical-use-unsupported\nbaseline\t{}\n",
+        trace.native_revision,
+        RESPIRATORY_MODEL,
+        trace.observations.len(),
+        sample(trace.baseline)
+    );
+    for (step, observed) in trace.observations {
+        writeln!(
+            out,
+            "step\t{}\t{}\t{}",
+            step.end_ms,
+            step.normalized_exercise,
+            sample(observed)
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(out)
 }
 
 fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<(), String> {

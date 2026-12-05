@@ -1719,3 +1719,14 @@ same authored boundary and that each pair shares its identical prefix
 through that sample, including when a forged receipt has a correct hash
 and otherwise consistent arithmetic. Native recomputation still requires
 the same independently verified executable and data environment.
+
+
+For two to four authored multiphysiology jobs, the installed private flow
+supports `p01-study.py batch-plan batch.tsv --case first first.tsv --case
+second second.tsv`, then the installed helper's `study-batch-capture`
+with `--batch batch.tsv`, trusted paths and a new receipt path. The whole
+plan is checked before any case starts; only a complete result is
+published to the requested local path. `p01-study.py batch-verify` does
+not need native executables. `study-batch-recompute` uses the installed
+helper and same trusted native assets. No clinical use, cross-build
+checkpoint, or public batch service is implied.

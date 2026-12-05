@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Exercise two independently authored native study jobs through one installed kit."""
+import argparse
+import json
+from pathlib import Path
+import runpy
+from tempfile import TemporaryDirectory
+
+helper = runpy.run_path(str(Path(__file__).with_name("verify-offline-native-studies.py")))
+MODELS, json_command, need, request_document = (helper[name] for name in
+    ("MODELS","json_command","need","request_document"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("kit","probe","data"):
+        parser.add_argument(name,type=Path)
+    for name in ("kit-sha","runtime-sha","probe-sha","manifest-sha","revision"):
+        parser.add_argument("--"+name,required=True)
+    arg = parser.parse_args()
+    kit,probe,data = (p.resolve(strict=True) for p in (arg.kit,arg.probe,arg.data))
+    extractor = Path(__file__).resolve().parents[2]/"scripts/p01-offline-kit.py"
+    with TemporaryDirectory(prefix="simumonde-offline-batch-") as directory:
+        work = Path(directory)
+        extracted,installed = work/"kit",work/"installed"
+        json_command(extractor,"extract",kit,"--kit-sha256",arg.kit_sha,"--expect-revision",arg.revision,
+                     "--output-dir",extracted,work=work)
+        installer = extracted/"scripts/install-p01-api-runtime.py"
+        study = extracted/"tools/pulse-evaluation/p01-study.py"
+        common = ("--install-dir",installed,"--expect-revision",arg.revision,"--expect-sha256",arg.runtime_sha)
+        archive = extracted/"simumonde-p01-local-api-linux-x86_64-gnu.tar"
+        install = json_command(installer,"install",archive,*common,work=work)
+        need(install["installed"] and not install["executed"],"installation unexpectedly executed")
+        plain,variant,batch,output = (work/x for x in ("plain.tsv","preset.tsv","batch.tsv","receipt.json"))
+        plain.write_bytes(request_document(*MODELS["multiphysiology-projected"][:3]))
+        variant.write_bytes(request_document(*MODELS["multiphysiology-fixed-preset"][:3]).replace(
+            b"profile\tfemale\t43\t1.68\t65", b"profile\tmale\t39\t1.76\t72"))
+        planned = json_command(study,"batch-plan",batch,"--case","plain",plain,"--case","preset",variant,work=work)
+        native = ("--probe",probe,"--native-root",data,"--probe-sha256",arg.probe_sha,
+                  "--manifest-sha256",arg.manifest_sha,"--receipt",output)
+        captured = json_command(installer,"study-batch-capture","--batch",batch,*native,*common,work=work)
+        verified = json_command(study,"batch-verify",output,work=work)
+        replayed = json_command(installer,"study-batch-recompute",*native,*common,work=work)
+        need(captured["study_status"]=="batch-captured" and verified["status"]=="batch-receipt-integrity-only"
+             and replayed["study_status"]=="batch-exact-recomputation"
+             and not replayed["clinical_validation"] and not replayed["checkpoint_equivalence_claimed"]
+             and planned["batch_sha256"]==captured["batch_sha256"]==verified["batch_sha256"]==replayed["batch_sha256"]
+             and captured["cases"]==verified["cases"]==replayed["cases"],"batch proof differs")
+        forged = json.loads(output.read_bytes())
+        forged["cases"].reverse()
+        tampered = work/"tampered.json"
+        tampered.write_text(json.dumps(forged,sort_keys=True,separators=(",",":"))+"\n",encoding="ascii")
+        json_command(study,"batch-verify",tampered,expected=2,work=work)
+    print(json.dumps({"scope":"private-offline-fictional-p01-batch-acceptance","revision":arg.revision,
+                      "batch_sha256":planned["batch_sha256"],"cases":captured["cases"],
+                      "native_jobs_recomputed_exactly":True,"reordered_cases_refused":True,
+                      "vendor_assets_in_kit":False,"clinical_validation":False,
+                      "checkpoint_equivalence_claimed":False},sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

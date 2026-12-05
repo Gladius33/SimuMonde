@@ -150,6 +150,29 @@ def run_installed_study(program, manifest, args):
                 "technical_manifest_sha256": args.manifest_sha256}
     require(all(study.SHA_RE.fullmatch(value) for value in expected.values()),
             "trusted SHA-256 identities are required")
+    if args.operation in ("study-batch-capture", "study-batch-recompute"):
+        if args.operation == "study-batch-capture":
+            require(not os.path.lexists(args.receipt), "receipt already exists")
+            spec = study.read_regular(args.batch, study.BATCH_REQUEST_LIMIT)
+            cases = study.batch_request(spec)
+            results = study.run_studies(program, args.probe, args.native_root, expected,
+                                       [req for _,req in cases], study.BATCH_TIMEOUT)
+            payload = study.canonical(study.batch_receipt(spec, results, expected))
+            require(len(payload) <= study.BATCH_RECEIPT_LIMIT, "batch receipt exceeds bound")
+            study.capture_file(args.receipt, payload)
+            status = "batch-captured"
+        else:
+            spec, bound_identity, prior = study.read_batch_receipt(args.receipt)
+            require(bound_identity == expected, "trusted inputs do not match the saved batch")
+            cases = [(name,req) for name,req,_ in prior]
+            results = study.run_studies(program, args.probe, args.native_root, expected,
+                                       [req for _,req in cases], study.BATCH_TIMEOUT)
+            require(results == [out for _,_,out in prior], "batch did not recompute byte for byte")
+            status = "batch-exact-recomputation"
+        return {"study_status": status, "batch_sha256": study.digest(spec),
+                "cases": {name:study.digest(out) for (name,_),out in zip(cases,results,strict=True)},
+                "checkpoint_equivalence_claimed": False, "clinical_validation": False}
+
     if args.operation == "study-capture":
         require(not os.path.lexists(args.receipt), "receipt already exists")
         request = study.request_body(study.read_regular(args.request, study.REQUEST_LIMIT))
@@ -183,14 +206,17 @@ def main():
     capture = modes.add_parser("study-capture")
     capture.add_argument("--request", type=Path, required=True)
     replay = modes.add_parser("study-recompute")
-    for mode in (capture, replay):
+    capture_batch = modes.add_parser("study-batch-capture")
+    capture_batch.add_argument("--batch", type=Path, required=True)
+    replay_batch = modes.add_parser("study-batch-recompute")
+    for mode in (capture, replay, capture_batch, replay_batch):
         mode.add_argument("--install-dir", type=Path, required=True)
         mode.add_argument("--receipt", type=Path, required=True)
         mode.add_argument("--probe", type=Path, required=True)
         mode.add_argument("--native-root", type=Path, required=True)
         mode.add_argument("--probe-sha256", required=True)
         mode.add_argument("--manifest-sha256", required=True)
-    for mode in (install, smoke, native, capture, replay):
+    for mode in (install, smoke, native, capture, replay, capture_batch, replay_batch):
         VERIFY.add_trust_arguments(mode)
     args = parser.parse_args()
     try:

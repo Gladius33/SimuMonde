@@ -103,6 +103,15 @@ impl Plan {
     }
 
     pub(crate) fn args(&self, command: &mut Command, applies: bool) {
+        self.args_with_initial(command, applies, None);
+    }
+
+    pub(crate) fn args_with_initial(
+        &self,
+        command: &mut Command,
+        applies: bool,
+        initial: Option<f64>,
+    ) {
         let p = self.profile;
         command
             .arg(if p.sex_model == SexModel::Male {
@@ -112,7 +121,11 @@ impl Plan {
             })
             .arg(p.age_years.to_string())
             .arg(p.height_m.to_string())
-            .arg(p.weight_kg.to_string())
+            .arg(p.weight_kg.to_string());
+        if let Some(value) = initial {
+            command.arg(value.to_string());
+        }
+        command
             .arg(self.onset.to_string())
             .arg(self.withdrawal.to_string())
             .arg(if applies {

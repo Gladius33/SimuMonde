@@ -146,6 +146,7 @@ const NATIVE_STUDIES_ASTHMA_GRID: &str = "fluid-course,airway-support-comparison
 const NATIVE_STUDIES_AMBIENT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course";
 const NATIVE_STUDIES_SHUNT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course";
 const NATIVE_STUDIES_EXPOSURE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure";
+const NATIVE_STUDIES_FIBROSIS: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -184,6 +185,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_AMBIENT => NATIVE_STUDIES_AMBIENT,
         NATIVE_STUDIES_SHUNT => NATIVE_STUDIES_SHUNT,
         NATIVE_STUDIES_EXPOSURE => NATIVE_STUDIES_EXPOSURE,
+        NATIVE_STUDIES_FIBROSIS => NATIVE_STUDIES_FIBROSIS,
         _ => return Err(Invalid),
     };
     match *option {

@@ -1,4 +1,5 @@
 //! Technical boundary rehearsal. The adapter does not generate any physiology.
+pub mod airway_transition;
 pub mod comparison;
 pub mod conditions;
 pub mod control_audit;

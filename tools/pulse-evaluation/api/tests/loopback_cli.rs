@@ -301,3 +301,88 @@ fn explicit_status_and_close_do_not_invent_a_native_session() {
     assert_eq!(visit(address, &status, b""), absent());
     assert_eq!(visit(address, &close, payload), absent());
 }
+
+#[test]
+fn resolver_routes_only_a_unique_declaration_and_never_uses_an_unconfigured_engine() {
+    const UNIQUE: &[u8] = b"simumonde-synthetic-airway-transition-v1\nprofile\tfemale\t41\t1.66\t62\nevent\tpulse-airway-obstruction-v1\t1020\t0.2\nsample\t0\nsample\t1020\nsample\t2200\n";
+    let post = |address, path, body: &[u8], authenticated| {
+        let auth = if authenticated {
+            format!("Authorization: Bearer {TOKEN}\r\n")
+        } else {
+            String::new()
+        };
+        let wire = format!(
+            "POST /v1/synthetic/resolve/{path} HTTP/1.1\r\nHost: {address}\r\nContent-Type: {CONTENT}\r\nContent-Length: {}\r\n{auth}\r\n",
+            body.len(),
+        );
+        visit(address, &wire, body)
+    };
+    let (mut pair, address) = start(&[
+        "serve-local-both",
+        "0",
+        "4",
+        "missing-pulse",
+        ".",
+        "missing-biogears",
+        ".",
+    ]);
+    assert_eq!(
+        post(address, "run", BASIC, true),
+        (
+            409,
+            b"simumonde-request-error-v1\tambiguous-provider\n".to_vec()
+        )
+    );
+    assert_eq!(
+        post(address, "run", UNIQUE, false),
+        (
+            403,
+            b"simumonde-request-error-v1\ttoken-required\n".to_vec()
+        )
+    );
+    assert_eq!(
+        post(address, "check", UNIQUE, true),
+        (200, b"simumonde-provider-resolution-v1\tunique\t1\tdeclared-only\tnot-executed\ncandidate\tpulse-4.4.0\tairway-transition\n".to_vec())
+    );
+    assert_eq!(
+        post(address, "run", UNIQUE, true),
+        (
+            502,
+            b"simumonde-request-error-v1\tnative-failure\n".to_vec()
+        )
+    );
+    assert!(pair.0.wait().unwrap().success());
+    let (mut none, address) = start(&["serve-local", "biogears-8.2.0", "0", "2"]);
+    assert_eq!(
+        post(address, "check", UNIQUE, true),
+        (
+            200,
+            b"simumonde-provider-resolution-v1\tno-match\t0\tdeclared-only\tnot-executed\n"
+                .to_vec()
+        )
+    );
+    assert_eq!(
+        post(address, "run", UNIQUE, true),
+        (
+            422,
+            b"simumonde-request-error-v1\tno-provider-match\n".to_vec()
+        )
+    );
+    assert!(none.0.wait().unwrap().success());
+    let (mut disabled, address) = start(&["serve-local", "pulse-4.4.0", "0", "2"]);
+    assert_eq!(
+        post(address, "run", UNIQUE, true),
+        (
+            503,
+            b"simumonde-request-error-v1\tnative-disabled\n".to_vec()
+        )
+    );
+    assert_eq!(
+        post(address, "run", b"malformed\n", true),
+        (
+            400,
+            b"simumonde-request-error-v1\tinvalid-document\n".to_vec()
+        )
+    );
+    assert!(disabled.0.wait().unwrap().success());
+}

@@ -10,6 +10,7 @@ use simumonde_pulse_api_probe::{
         compare_starting_condition, run_condition_independently,
     },
     program::{ControlChange, ControlProgram},
+    provider_resolution::{DeclaredProvider, ProviderResolution, ResolutionError, ResolutionKind},
     request::{RequestError, ScenarioDocument, read_request},
     respiratory_comparison::RespiratoryComparison,
     respiratory_condition::{
@@ -614,6 +615,43 @@ fn stream_error(error: RequestError) -> &'static str {
     }
 }
 
+fn resolve_declarations(
+    catalog: &[DeclaredProvider],
+    bytes: &[u8],
+) -> Result<ProviderResolution, &'static str> {
+    ProviderResolution::using_catalog(catalog, bytes).map_err(|error| match error {
+        ResolutionError::Request(request) => stream_error(request),
+        _ => "invalid-catalog",
+    })
+}
+
+fn resolution_receipt(resolution: &ProviderResolution) -> String {
+    let kind = match resolution.kind() {
+        ResolutionKind::NoMatch => "no-match",
+        ResolutionKind::Unique(_) => "unique",
+        ResolutionKind::Ambiguous => "ambiguous",
+    };
+    let mut body = format!(
+        "simumonde-provider-resolution-v1\t{kind}\t{}\tdeclared-only\tnot-executed\n",
+        resolution.compatible().len(),
+    );
+    for row in resolution.compatible() {
+        writeln!(body, "candidate\t{}\t{}", row.provider.id(), row.operation)
+            .expect("writing to String is infallible");
+    }
+    body
+}
+
+fn stdio_resolve(args: &[String]) -> Result<(), &'static str> {
+    if !args.is_empty() {
+        return Err("bad-invocation");
+    }
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    let resolution = resolve_declarations(&DeclaredProvider::KNOWN, &bytes)?;
+    print!("{}", resolution_receipt(&resolution));
+    Ok(())
+}
+
 fn stdio_request(args: &[String]) -> Result<(), &'static str> {
     let (provider_id, native) = match args {
         [operation, provider] if operation == "check" => (provider, None),
@@ -1212,7 +1250,10 @@ fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
     if command.as_deref().is_some_and(|mode| {
-        mode == "request-stdin" || mode == "serve-local" || mode == "serve-local-both"
+        mode == "request-stdin"
+            || mode == "resolve-stdin"
+            || mode == "serve-local"
+            || mode == "serve-local-both"
     }) {
         let args = raw
             .take(7)
@@ -1220,6 +1261,7 @@ fn main() -> Result<(), String> {
             .collect::<Result<Vec<_>, _>>();
         let result = args.map_err(|_| "bad-invocation").and_then(|args| {
             match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+                Some("resolve-stdin") => stdio_resolve(&args),
                 Some("serve-local") => local_http::run(&args, false),
                 Some("serve-local-both") => local_http::run(&args, true),
                 _ => stdio_request(&args),

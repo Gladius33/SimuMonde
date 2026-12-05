@@ -229,3 +229,24 @@ fn airway_support_preflight_names_a_model_action_but_refuses_care_settings() {
         "invalid-document",
     );
 }
+
+#[test]
+fn resolver_never_breaks_a_tie_or_claims_to_have_loaded_an_engine() {
+    let doc =
+        b"simumonde-synthetic-scenario-v1\nprofile\tmale\t35\t1.78\t75\nrequest\tnone\t0\t2000\n";
+    let mut child = std::process::Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg("resolve-stdin")
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    std::io::Write::write_all(child.stdin.as_mut().unwrap(), doc).unwrap();
+    drop(child.stdin.take());
+    let resolved = child.wait_with_output().unwrap();
+    assert!(resolved.status.success() && resolved.stderr.is_empty());
+    assert_eq!(
+        resolved.stdout,
+        b"simumonde-provider-resolution-v1\tambiguous\t2\tdeclared-only\tnot-executed\ncandidate\tpulse-4.4.0\tbasic\ncandidate\tbiogears-8.2.0\tbasic\n"
+    );
+}

@@ -52,6 +52,7 @@ STUDY_MODELS = {
     b"ambient-temperature-course-v1": b"simumonde-api-ambient-course-v1",
     b"copd-support-comparison-v1": b"simumonde-api-copd-support-v1",
     b"copd-roundtrip-audit-v1": b"simumonde-api-copd-roundtrip-v1",
+    b"fibrosis-process-restore-audit-v1": b"simumonde-api-fibrosis-process-restore-v1",
 }
 
 

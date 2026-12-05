@@ -80,3 +80,85 @@ mod tests {
         }
     }
 }
+
+#[derive(Debug)]
+pub struct NumericSample {
+    pub offset_ms: u32,
+    pub native_time_sec: f64,
+    pub a: f64,
+    pub b: f64,
+}
+
+pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
+    if raw.len() > RESPONSE_LIMIT || !raw.is_ascii() {
+        return None;
+    }
+    let body = std::str::from_utf8(raw).ok()?.strip_suffix('\n')?;
+    let mut rows = body.split('\n');
+    if rows.next()? != format!("{RESULT_SCHEMA}\tlibroadrunner-cvode\t2.11.0\t{SCOPE}")
+        || rows.next()? != "units\telapsed-ms\tmodel-sec\tmol"
+    {
+        return None;
+    }
+    let total = case.a + case.b;
+    let limit = 2e-8 * total.max(1.);
+    let finite = |s: &str| {
+        if s.len() > 40 {
+            return None;
+        }
+        s.parse::<f64>().ok().filter(|x| x.is_finite())
+    };
+    let mut valid = Vec::with_capacity(case.grid.len());
+    let mut previous: Option<(f64, f64)> = None;
+    for &offset_ms in &case.grid {
+        let fields: Vec<_> = rows.next()?.split('\t').collect();
+        let ["sample", raw_ms, native, a, b] = fields.as_slice() else {
+            return None;
+        };
+        let (native_time_sec, a, b) = (finite(native)?, finite(a)?, finite(b)?);
+        let t = f64::from(offset_ms) / 1000.;
+        let expected_a = case.a * (-case.rate * t).exp();
+        let expected_b = case.b + (case.a - expected_a);
+        if time(raw_ms)? != offset_ms
+            || (native_time_sec - t).abs() > 1e-12
+            || a.min(b) < -limit
+            || ((a + b) - total).abs() > limit
+            || (a - expected_a).abs() > limit
+            || (b - expected_b).abs() > limit
+            || previous.is_some_and(|(pa, pb)| pa + limit < a || pb - limit > b)
+        {
+            return None;
+        }
+        previous = Some((a, b));
+        valid.push(NumericSample {
+            offset_ms,
+            native_time_sec,
+            a,
+            b,
+        });
+    }
+    if rows.next()? != format!("complete\t{}", case.grid.len()) || rows.next().is_some() {
+        return None;
+    }
+    Some(valid)
+}
+
+#[cfg(test)]
+mod solver_contract_tests {
+    use super::*;
+    #[test]
+    fn inert_sbml_parent_rejects_conserved_but_incorrect_trajectories() {
+        let request = b"simumonde-inert-exchange-request-v1\ninitial-inert-amount\t64\t8\nforward-rate-per-sec\t0.12\nsample-ms\t0\nsample-ms\t500\n";
+        let case = parse(request).unwrap();
+        let a = 64. * (-0.12_f64 * 0.5).exp();
+        let b = 72. - a;
+        let correct = format!(
+            "{RESULT_SCHEMA}\tlibroadrunner-cvode\t2.11.0\t{SCOPE}\nunits\telapsed-ms\tmodel-sec\tmol\nsample\t0\t0\t64\t8\nsample\t500\t0.5\t{a}\t{b}\ncomplete\t2\n"
+        );
+        assert_eq!(verify(correct.as_bytes(), &case).unwrap().len(), 2);
+        let forged = correct.replace(&format!("\t{a}\t{b}\n"), "\t63\t9\n");
+        assert!(verify(forged.as_bytes(), &case).is_none());
+        let forged = correct.replace("500\t0.5", "500\t0.50001");
+        assert!(verify(forged.as_bytes(), &case).is_none());
+    }
+}

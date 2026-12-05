@@ -47,7 +47,25 @@ def unique_object(pairs):
 
 
 NEUTRAL_SCHEMA = b"simumonde-fictional-experiment-v1"
+CARDIO_MODEL = b"cardio-renal-pulmonary-v1"
+CARDIO_RESULT = b"simumonde-cardio-renal-pulmonary-result-v1"
+CARDIO_FIELDS = (
+    (b"oxygen-saturation", b"fraction"),
+    (b"arterial-oxygen-partial-pressure", b"mmHg"),
+    (b"arterial-carbon-dioxide-partial-pressure", b"mmHg"),
+    (b"cardiac-output", b"L/min"),
+    (b"pulmonary-ventilation", b"L/min"),
+    (b"mean-arterial-pressure", b"mmHg"),
+    (b"renal-blood-flow", b"mL/min"),
+    (b"native-glomerular-net-path-flow", b"mL/min"),
+    (b"native-averaged-ureter-path-flow", b"mL/min"),
+)
+CARDIO_PARAMETERS = (
+    b"pulmonary-coefficient", b"left-renal-coefficient", b"right-renal-coefficient",
+    b"onset-ms", b"withdrawal-ms", b"exercise-level",
+)
 STUDY_MODELS = {
+    CARDIO_MODEL: CARDIO_RESULT,
     b"inhaled-exposure-study-v1": b"simumonde-api-inhaled-exposure-v1",
     b"pulmonary-shunt-window-v1": b"simumonde-api-shunt-course-v1",
     b"ambient-temperature-course-v1": b"simumonde-api-ambient-course-v1",
@@ -145,6 +163,66 @@ def factorial_request(raw):
     return initial,exercise,level,support,grid,withdrawal
 
 
+
+def cardio_request(raw):
+    """Independently verify one exact neutral fictional multiphysiology document."""
+    require(isinstance(raw, bytes) and 0 < len(raw) <= REQUEST_LIMIT
+            and raw.isascii() and raw.endswith(b"\n"), "invalid multi-condition request")
+    lines = raw[:-1].split(b"\n")
+    require(len(lines) >= 15 and lines[0] == NEUTRAL_SCHEMA
+            and lines[2] == b"model\t" + CARDIO_MODEL, "unknown multi-condition document")
+
+    def scalar(text, low, high):
+        require(len(text) <= 64 and DECIMAL.fullmatch(text), "nondecimal model value")
+        value = float(text)
+        require(math.isfinite(value) and low <= value <= high and math.copysign(1, value) > 0,
+                "model value outside fictional contract")
+        return value
+
+    def time(text):
+        require(len(text) <= 6 and UNSIGNED.fullmatch(text), "invalid bounded time")
+        n = int(text)
+        require(0 <= n <= 120000 and n % 100 == 0 and str(n).encode() == text,
+                "time outside aligned horizon")
+        return n
+
+    profile = lines[1].split(b"\t")
+    require(len(profile) == 5 and profile[0] == b"profile" and profile[1] in (b"male", b"female"),
+            "invalid fictional profile")
+    for value, (low, high) in zip(profile[2:], ((18, 65), (1, 2.5), (30, 200)), strict=True):
+        scalar(value, low, high)
+    parameters, selected, grid = {}, [], []
+    known = dict(CARDIO_FIELDS)
+    for line in lines[3:]:
+        entry = line.split(b"\t")
+        kind = entry[0]
+        if kind == b"parameter":
+            require(len(entry) == 3 and not selected and not grid
+                    and entry[1] in CARDIO_PARAMETERS and entry[1] not in parameters,
+                    "invalid model parameter")
+            parameters[entry[1]] = entry[2]
+        elif kind == b"observe":
+            require(len(entry) == 2 and not grid and entry[1] in known and entry[1] not in selected,
+                    "unknown, misplaced, or repeated observation")
+            selected.append(entry[1])
+        elif kind == b"sample-ms":
+            require(len(entry) == 2 and len(grid) < 16, "invalid sample count")
+            at = time(entry[1])
+            require(not grid or at > grid[-1], "unordered sample grid")
+            grid.append(at)
+        else:
+            raise ValueError("unexpected fictional model field")
+    require(set(parameters) == set(CARDIO_PARAMETERS), "incomplete model parameters")
+    coefficients = tuple(scalar(parameters[key], 0, cap)
+                         for key, cap in zip(CARDIO_PARAMETERS[:3], (.35, .6, .6), strict=True))
+    onset, withdrawal = (time(parameters[k]) for k in CARDIO_PARAMETERS[3:5])
+    effort = scalar(parameters[CARDIO_PARAMETERS[5]], 0, .3)
+    require(coefficients[0] > 0 and sum(coefficients[1:]) > 0 and effort > 0
+            and 0 < onset < withdrawal and bool(grid) and grid[0] == 0
+            and onset in grid and withdrawal in grid and any(onset < t < withdrawal for t in grid)
+            and sum(t > withdrawal for t in grid) >= 2, "missing matched model phase")
+    return coefficients, onset, withdrawal, effort, grid, selected
+
 def study_result_schema(raw):
     require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
             "invalid bounded study input")
@@ -162,6 +240,8 @@ def study_result_schema(raw):
             "study input is not a supported fictional document")
     schema = STUDY_MODELS.get(model.removeprefix(b"model\t"))
     require(schema is not None, "fictional model is not enabled for offline study")
+    if schema == CARDIO_RESULT:
+        cardio_request(raw)
     return schema
 
 

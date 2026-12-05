@@ -3,7 +3,7 @@
 use crate::{RequestPlan, describe, native_info_body, resolution_receipt, resolve_declarations};
 use simumonde_pulse_api_probe::{
     Pulse440,
-    provider_resolution::DeclaredProvider,
+    provider_resolution::{DeclaredProvider, ResolutionKind},
     reconstruction::{MAX_PREFIX_RECORD_BYTES, WarmPrefix},
     scenario::{MAX_SCENARIO_BYTES, warm_session_open},
     warm::WarmStep,
@@ -163,6 +163,7 @@ enum Route {
     Readiness,
     Independent,
     ResolveCheck,
+    ResolveRun,
     Provider {
         provider: Option<&'static str>,
         operation: Operation,
@@ -175,6 +176,7 @@ impl Route {
             self,
             Self::Independent
                 | Self::ResolveCheck
+                | Self::ResolveRun
                 | Self::Provider {
                     operation: Operation::Check
                         | Operation::Run
@@ -204,6 +206,7 @@ fn response_problem(code: &'static str) -> Problem {
         "unsupported-request" => Problem(422, "Unprocessable Content", code),
         "native-failure" => Problem(502, "Bad Gateway", code),
         "witness-conflict" => Problem(409, "Conflict", code),
+        "invalid-catalog" => Problem(500, "Internal Server Error", code),
         _ => Problem(400, "Bad Request", code),
     }
 }
@@ -390,14 +393,45 @@ fn dispatch(
         }
         return Ok(receipt);
     }
-    if matches!(request.route, Route::ResolveCheck) {
+    if matches!(request.route, Route::ResolveCheck | Route::ResolveRun) {
         let catalog = providers
             .iter()
             .map(|config| DeclaredProvider::from_id(config.plan.caps.provider))
             .collect::<Option<Vec<_>>>()
             .ok_or(Problem(500, "Internal Server Error", "invalid-catalog"))?;
         let resolution = resolve_declarations(&catalog, &request.body).map_err(response_problem)?;
-        return Ok(resolution_receipt(&resolution));
+        if matches!(request.route, Route::ResolveCheck) {
+            return Ok(resolution_receipt(&resolution));
+        }
+        if warm.status().is_some() {
+            return Err(WARM_ACTIVE);
+        }
+        let candidate = match resolution.kind() {
+            ResolutionKind::Unique(candidate) => candidate,
+            ResolutionKind::NoMatch => {
+                return Err(Problem(422, "Unprocessable Content", "no-provider-match"));
+            }
+            ResolutionKind::Ambiguous => {
+                return Err(Problem(409, "Conflict", "ambiguous-provider"));
+            }
+        };
+        let chosen = providers
+            .iter()
+            .find(|config| config.plan.caps.provider == candidate.provider.id())
+            .ok_or(Problem(500, "Internal Server Error", "invalid-catalog"))?;
+        let native = chosen.native.ok_or(DISABLED)?;
+        // A declared match is not a verified installation. The existing
+        // selected provider path checks native readiness; it never falls back.
+        let result = chosen
+            .plan
+            .respond(Some(native), &request.body)
+            .map_err(response_problem)?;
+        return Ok(format!(
+            "simumonde-provider-resolution-run-v1\t{}\t{}\t{}\tunique-declared-match\n{result}",
+            candidate.provider.id(),
+            candidate.operation,
+            result.len(),
+        ));
     }
     if matches!(request.route, Route::Independent) {
         if warm.status().is_some() {
@@ -583,6 +617,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     }
     if method == "POST" && rest == "resolve/check" {
         return Ok(Route::ResolveCheck);
+    }
+    if method == "POST" && rest == "resolve/run" {
+        return Ok(Route::ResolveRun);
     }
     if method == "POST" && rest == "independent/run" {
         return Ok(Route::Independent);

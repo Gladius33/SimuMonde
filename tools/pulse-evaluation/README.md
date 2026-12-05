@@ -890,3 +890,29 @@ make a recommendation or claim of clinical validity.
 Run `verify-airway-support-comparison.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
 RUST_PROBE` against the matching rebuilt probe on GNU/Linux to compare
 two fictional profiles with separate native runs.
+
+### Declare compatibility before choosing a provider
+
+`resolve-stdin` and authenticated `POST /v1/synthetic/resolve/check`
+classify the exact same bounded scenario document by declared
+compatibility only. Stdin considers both built-in declarations; HTTP
+considers the operator-registered providers. A machine-readable receipt
+lists zero, one, or multiple compatible providers, with their operation
+IDs. It inspects no installation, initializes no model and expresses no
+preference about clinically suitable settings.
+
+An operator who wants to dispatch by that rule may use authenticated
+`POST /v1/synthetic/resolve/run`. It runs only if exactly one registered
+provider declares compatibility, then uses that provider's unchanged
+native configuration and receiver. An ambiguous declaration requires
+an explicit provider choice via the existing routes; unavailable or
+unconfigured native dependencies fail without switching providers.
+Neither request carries a host pathname, nor can a run displace a live
+interactive owner. The run receipt identifies the provider and row
+format; it adds byte length and leaves the existing scoped result intact.
+
+Run `verify-provider-resolution.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE
+RUST_PROBE` for the GNU/Linux local acceptance test with both declarations
+registered. It compares a uniquely routed fictional event to the exact
+same scenario submitted directly and verifies refusal of both an
+ambiguous run and invalid input.

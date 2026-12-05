@@ -135,6 +135,37 @@ def test_configured_provider(program, work, provider, probe, root, library_dir=N
     }
 
 
+def run_installed_study(program, manifest, args):
+    tools = Path(__file__).resolve().parents[1] / "tools" / "pulse-evaluation"
+    # These are trusted helper scripts installed with this installer, not
+    # scripts supplied by a study, a checkpoint, or a provider data root.
+    if str(tools) not in sys.path:
+        sys.path.insert(0, str(tools))
+    spec = importlib.util.spec_from_file_location("_p01_installed_study", tools / "p01-study.py")
+    require(spec is not None and spec.loader is not None, "trusted study helpers unavailable")
+    study = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(study)
+    expected = {"rust_api_sha256": manifest["executable_sha256"],
+                "pulse_probe_sha256": args.probe_sha256,
+                "technical_manifest_sha256": args.manifest_sha256}
+    require(all(study.SHA_RE.fullmatch(value) for value in expected.values()),
+            "trusted SHA-256 identities are required")
+    if args.operation == "study-capture":
+        require(not os.path.lexists(args.receipt), "receipt already exists")
+        request = study.request_body(study.read_regular(args.request, study.REQUEST_LIMIT))
+        result = study.run_study(program, args.probe, args.native_root, expected, request)
+        study.capture_file(args.receipt, study.canonical(study.receipt(request, result, expected)))
+        action = "captured"
+    else:
+        saved, request, prior = study.read_receipt(args.receipt)
+        require(saved["identity"] == expected, "trusted inputs do not match the saved receipt")
+        result = study.run_study(program, args.probe, args.native_root, expected, request)
+        require(result == prior, "native study did not recompute the receipt byte for byte")
+        action = "exact-recomputation"
+    return {"study_status": action, "result_sha256": study.digest(result),
+            "checkpoint_equivalence_claimed": False, "clinical_validation": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="operation", required=True)
@@ -149,7 +180,17 @@ def main():
     native.add_argument("--probe", type=Path, required=True)
     native.add_argument("--native-root", type=Path, required=True)
     native.add_argument("--library-dir", type=Path)
-    for mode in (install, smoke, native):
+    capture = modes.add_parser("study-capture")
+    capture.add_argument("--request", type=Path, required=True)
+    replay = modes.add_parser("study-recompute")
+    for mode in (capture, replay):
+        mode.add_argument("--install-dir", type=Path, required=True)
+        mode.add_argument("--receipt", type=Path, required=True)
+        mode.add_argument("--probe", type=Path, required=True)
+        mode.add_argument("--native-root", type=Path, required=True)
+        mode.add_argument("--probe-sha256", required=True)
+        mode.add_argument("--manifest-sha256", required=True)
+    for mode in (install, smoke, native, capture, replay):
         VERIFY.add_trust_arguments(mode)
     args = parser.parse_args()
     try:
@@ -167,9 +208,11 @@ def main():
                 FORMAT.write_members(private, files, PACKAGE.PROGRAM)
                 if args.operation == "smoke":
                     status = test_local_runtime(private / PACKAGE.PROGRAM, private)
-                else:
+                elif args.operation == "native-check":
                     status = test_configured_provider(private / PACKAGE.PROGRAM, private,
                                                       args.provider, args.probe, args.native_root, args.library_dir)
+                else:
+                    status = run_installed_study(private / PACKAGE.PROGRAM, manifest, args)
             status |= {"installed": True, "executed": True}
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"local API {args.operation} refused: {error}\n")

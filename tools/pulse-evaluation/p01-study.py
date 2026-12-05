@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture or replay an offline fictional SimuMonde airway study."""
+"""Capture or recompute an offline fictional SimuMonde study."""
 import argparse
 import base64
 import binascii
@@ -12,7 +12,7 @@ import tempfile
 
 from study_inputs import (
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, digest, native_identity, read_regular, request_body,
-    require, snapshot_data, unique_object,
+    require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
 
 SCHEMA = "simumonde-p01-local-study-v1"
@@ -31,10 +31,13 @@ def b64(raw):
     return base64.b64encode(raw).decode("ascii")
 
 
-def result_body(raw):
+def result_body(raw, request=None):
+    header = RESULT_HEADER if request is None else (
+        study_result_schema(request) + b"\tpulse-4.4.0\t5e29e5b\t"
+    )
     lines = raw.split(b"\n")
     require(0 < len(raw) <= MAX_RESULT and raw.isascii() and len(lines) >= 5
-            and lines[0].startswith(RESULT_HEADER) and lines[0].endswith(b"\tclinical-use-unsupported")
+            and lines[0].startswith(header) and lines[0].endswith(b"\tclinical-use-unsupported")
             and lines[-1] == b"", "invalid training study result")
     return raw
 
@@ -59,10 +62,11 @@ def read_receipt(path):
             and all(isinstance(v, str) and SHA_RE.fullmatch(v) for v in identity.values()),
             "invalid study identities")
     blobs = []
-    for key, inspect in (("request", request_body), ("result", result_body)):
+    for key in ("request", "result"):
         encoded = result[key + "_base64"]
         require(isinstance(encoded, str), "invalid study data encoding")
-        body = inspect(base64.b64decode(encoded, validate=True))
+        raw_blob = base64.b64decode(encoded, validate=True)
+        body = request_body(raw_blob) if key == "request" else result_body(raw_blob, blobs[0])
         require(b64(body) == encoded and digest(body) == result[key + "_sha256"],
                 "study resource digest mismatch")
         blobs.append(body)
@@ -87,20 +91,20 @@ def capture_file(dest, body):
 def run_study(rust, pulse, data, expected, request):
     rust, pulse, data = (Path(os.path.abspath(p)) for p in (rust, pulse, data))
     native = {k: v for k, v in expected.items() if k != "technical_manifest_sha256"}
-    require(native_identity(rust, pulse) == native, "configured executables do not match trusted identities")
     with tempfile.TemporaryDirectory(prefix="simumonde-study-") as directory:
         work = Path(directory)
+        copied_api, copied_pulse = snapshot_native(rust, pulse, work / "runtime", native)
         snapshot = work / "data"
         manifest, _ = snapshot_data(data, snapshot)
         require(manifest == expected["technical_manifest_sha256"], "data snapshot does not match trusted identity")
         info = subprocess.run(
-            [str(rust), "request-stdin", "run", "pulse-4.4.0", str(pulse), str(snapshot)],
+            [str(copied_api), "request-stdin", "run", "pulse-4.4.0", str(copied_pulse), str(snapshot)],
             cwd=work, input=request, capture_output=True, timeout=RESULT_TIMEOUT,
             env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
         )
         require(info.returncode == 0 and not info.stderr, "native study did not complete")
-        require(native_identity(rust, pulse) == native, "configured executables changed during study")
-        return result_body(info.stdout)
+        require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")
+        return result_body(info.stdout, request)
 
 
 def main():
@@ -142,7 +146,8 @@ def main():
             require(expected == meta["identity"], "supplied identities differ from the receipt")
             result = run_study(args.rust, args.pulse, args.data, expected, request)
             require(result == prior, "native study did not replay byte-for-byte")
-            status = "exact-replay"
+            status = ("exact-replay" if study_result_schema(request) ==
+                      b"simumonde-api-airway-support-set-v1" else "exact-recomputation")
         print(canonical({"status": status, "result_sha256": digest(result), "scope": INTENT}).decode().strip())
         return 0
     except (OSError, ValueError, binascii.Error, subprocess.TimeoutExpired) as error:

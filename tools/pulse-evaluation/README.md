@@ -1189,3 +1189,26 @@ drug-only attribution, benefit ranking, or care recommendation. These
 fixtures exercise the simulator and do not validate clinical treatment
 response. Vendor modeling reference:
 [Pulse respiratory methodology](https://pulse.kitware.com/_respiratory_methodology.html).
+
+### Capture and recompute a study from an offline installed candidate
+
+The private GNU/Linux API installer also offers study-capture and
+study-recompute. Keep the helper tree alongside the trusted installer
+(scripts/ and tools/pulse-evaluation/). Use the same trusted candidate archive
+digest and source revision as for install; provide the separate, externally
+trusted SHA-256 digests of the local Pulse executable and technical data
+manifest. None of these native assets is distributed in the API archive.
+
+Both commands require --install-dir, --receipt, --probe, --native-root,
+--probe-sha256, --manifest-sha256, --expect-sha256 and --expect-revision.
+Add --request for study-capture with a new receipt path; study-recompute
+takes the exact original fictional request from the receipt, then requires
+byte-identical fresh output. Choices include the legacy airway support set,
+the neutral COPD support comparison and the neutral COPD checkpoint audit.
+Executable and data bytes are checked and copied to a fresh private
+directory before use. This requires a standalone Pulse probe that resolves
+its linked libraries without a sibling directory or the caller's environment.
+
+Byte-identical recomputation means the entire study output was reproduced
+from a fresh initialization. It does not claim that a native checkpoint
+restores exactly or that treatment effects are clinically validated.

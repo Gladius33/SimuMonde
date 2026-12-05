@@ -333,7 +333,7 @@ fn assemble_set(
 }
 
 impl Pulse440 {
-    fn check_upstream_showcase(&self, revision: &str) -> Result<(), SimulationError> {
+    pub(crate) fn check_upstream_showcase(&self, revision: &str) -> Result<(), SimulationError> {
         let mut command = Command::new(&self.executable);
         command
             .current_dir(&self.data_root)

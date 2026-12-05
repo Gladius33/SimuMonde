@@ -1,0 +1,164 @@
+//! A machine-readable list of declared fictional studies, without native execution.
+use std::{
+    fmt::Write as _,
+    process::{Command, Stdio},
+    time::Duration,
+};
+
+use crate::{
+    Pulse440, SimulationError, SimulationProvider,
+    airway_transition::{
+        ALTERNATE_SUPPORT, EVENT, LIMIT_MS, MAX_SAMPLES, SHOWCASE_SUPPORT, SUPPORT_SCHEMA,
+        SUPPORT_SET_SCHEMA, TICK_MS, VIRTUAL_SUPPORT,
+    },
+    fluid_course::{self, SCHEMA as FLUID_SCHEMA},
+    run_bounded_with_cap,
+};
+
+pub const STUDY_CATALOG_SCHEMA: &str = "simumonde-p01-study-catalog-v1";
+
+pub fn study_catalog() -> String {
+    let mut body = format!(
+        "{STUDY_CATALOG_SCHEMA}\tpulse-4.4.0\tdeclared-only\tno-simulation\tclinical-use-unsupported\n"
+    );
+    for (schema, input) in [
+        (FLUID_SCHEMA, "initial-state"),
+        (SUPPORT_SCHEMA, "one-preset"),
+        (SUPPORT_SET_SCHEMA, "two-or-three-distinct-presets"),
+    ] {
+        writeln!(
+            body,
+            "study\t{schema}\t{input}\t{TICK_MS}\t{LIMIT_MS}\t{MAX_SAMPLES}"
+        )
+        .expect("writing to String is infallible");
+    }
+    writeln!(body, "event\t{EVENT}\tmodel-normalized").unwrap();
+    for state in [fluid_course::CONTROL, fluid_course::CONDITION] {
+        writeln!(body, "initial-state\t{state}\tmodel-normalized").unwrap();
+    }
+    for (preset, prerequisite) in [
+        (VIRTUAL_SUPPORT, "matching-native-build"),
+        (ALTERNATE_SUPPORT, "matching-native-build"),
+        (
+            SHOWCASE_SUPPORT,
+            "native-build-with-pinned-upstream-showcase",
+        ),
+    ] {
+        writeln!(body, "preset\t{preset}\t{prerequisite}").unwrap();
+    }
+    body.push_str(
+        "scope\tfictional-profiles-only\tno-care-settings\tno-treatment-recommendation\n",
+    );
+    body
+}
+
+const NATIVE_STUDIES: &str = "fluid-course,airway-support-comparison,airway-support-set";
+
+fn parse_native_study_contract(raw: &[u8], revision: &str) -> Result<bool, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let text = std::str::from_utf8(raw).map_err(|_| Invalid)?;
+    let fields = text
+        .strip_suffix('\n')
+        .ok_or(Invalid)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let [
+        "simumonde-native-study-contract-v1",
+        "4.4.0",
+        found,
+        NATIVE_STUDIES,
+        option,
+    ] = fields.as_slice()
+    else {
+        return Err(Invalid);
+    };
+    if *found != revision {
+        return Err(Invalid);
+    }
+    match *option {
+        "showcase-compiled" => Ok(true),
+        "showcase-not-compiled" => Ok(false),
+        _ => Err(Invalid),
+    }
+}
+
+impl Pulse440 {
+    /// Verify the actual configured build advertises these study drivers.
+    /// No scenario initialization or execution occurs.
+    pub fn configured_study_catalog(&self) -> Result<String, SimulationError> {
+        let identity = self.inspect_native()?;
+        let mut command = Command::new(&self.executable);
+        command
+            .current_dir(&self.data_root)
+            .arg("--study-contract")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(command, Duration::from_secs(5), 256)?;
+        let showcase = parse_native_study_contract(&raw, &identity.revision)?;
+        if showcase {
+            self.check_upstream_showcase(&identity.revision)?;
+        }
+        let mut body = study_catalog();
+        writeln!(
+            body,
+            "native-contract\t{}\t{}\tno-simulation",
+            identity.version, identity.revision
+        )
+        .unwrap();
+        writeln!(body, "native-study-drivers\t{NATIVE_STUDIES}").unwrap();
+        writeln!(
+            body,
+            "native-optional-preset\t{SHOWCASE_SUPPORT}\t{}",
+            if showcase {
+                "installed-contract-verified"
+            } else {
+                "not-installed-in-probe"
+            }
+        )
+        .unwrap();
+        Ok(body)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::request::ScenarioDocument;
+
+    #[test]
+    fn native_study_identity_does_not_infer_an_optional_driver_from_revision_alone() {
+        let base =
+            format!("simumonde-native-study-contract-v1\t4.4.0\t5e29e5b\t{NATIVE_STUDIES}\t");
+        let parse = |suffix: &str| {
+            parse_native_study_contract(format!("{base}{suffix}\n").as_bytes(), "5e29e5b")
+        };
+        assert!(!parse("showcase-not-compiled").unwrap());
+        assert!(parse("showcase-compiled").unwrap());
+        assert!(parse("future-unknown").is_err());
+        assert!(
+            parse_native_study_contract(format!("{base}showcase-compiled\n").as_bytes(), "abcdef0")
+                .is_err()
+        );
+        assert!(parse("showcase-compiled\nextra").is_err());
+    }
+
+    #[test]
+    fn declared_study_catalog_matches_parsed_training_requests_without_a_provider() {
+        let catalog = study_catalog();
+        assert!(catalog.contains("declared-only\tno-simulation\tclinical-use-unsupported"));
+        let doc = format!(
+            "{SUPPORT_SET_SCHEMA}\nprofile\tmale\t39\t1.76\t72\nevent\t{EVENT}\t1000\t0.3\nsupport-set\t4000\t{SHOWCASE_SUPPORT}\t{VIRTUAL_SUPPORT}\nsample\t0\nsample\t1000\nsample\t4000\nsample\t30000\n"
+        );
+        let parsed = ScenarioDocument::parse(doc.as_bytes()).unwrap();
+        assert_eq!(
+            parsed.preflight(Pulse440::declared_capabilities()).unwrap(),
+            "airway-support-set"
+        );
+        assert!(catalog.contains(SUPPORT_SET_SCHEMA));
+        assert!(catalog.contains(&format!(
+            "preset\t{SHOWCASE_SUPPORT}\tnative-build-with-pinned-upstream-showcase\n"
+        )));
+    }
+}

@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 952,
+  "iteration": 955,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47476897537,
-  "rust_validated_head": "3d9239d9883385f78f17275ee8355085b3db1b7a",
-  "rust_merge_commit": "81d7519a11bf9d0402ec279e005e4fe88141b48e",
+  "rust_ci_run": 47479190280,
+  "rust_validated_head": "6adbfb947359da486dadd92530213283645abc4c",
+  "rust_merge_commit": "733c64b22aa6e1448a8d8df22e1841cc52376d91",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1076,5 +1076,21 @@
     "zero_preserved_when_available": true,
     "native_executable_sha256": "69d5f0a35bf8127dd7041139a607254e409ceb275693ae76ab5e9980f34b8120",
     "rust_executable_sha256": "f2bb9060bfc4df1f19b063d84a27a20f8217c1eafd84e28b746408c0b5acb8e4"
+  },
+  "p01_batched_airway_training_reference": {
+    "last_merged_iteration": 955,
+    "functional_iterations": [
+      953,
+      954,
+      955
+    ],
+    "pull_request": 398,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "exact_observations": 72,
+    "one_shared_reference": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "e4ce48aa29b7e5156e689103e02a6c6cc5a47f8262e62016ca4e857e3fedb383"
   }
 }

@@ -9,8 +9,8 @@ use crate::{
 };
 
 pub const SCHEMA: &str = "simumonde-synthetic-fluid-course-v1";
-const CONDITION: &str = "pulse-hydration-initial-state-v1";
-const CONTROL: &str = "none";
+pub(crate) const CONDITION: &str = "pulse-hydration-initial-state-v1";
+pub(crate) const CONTROL: &str = "none";
 
 pub struct Course {
     profile: SyntheticProfile,

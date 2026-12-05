@@ -149,6 +149,7 @@ enum Operation {
     Contract,
     Inspect,
     RespiratoryContract,
+    StudyCatalog,
     WarmOpen,
     WarmStep,
     WarmStatus,
@@ -484,6 +485,12 @@ fn dispatch(
     if matches!(operation, Operation::RespiratoryContract) {
         return chosen.plan.declared_respiratory().map_err(response_problem);
     }
+    if matches!(operation, Operation::StudyCatalog) {
+        if chosen.plan.caps.provider != "pulse-4.4.0" {
+            return Err(response_problem("unsupported-request"));
+        }
+        return crate::pulse_study_catalog(chosen.native).map_err(response_problem);
+    }
     if matches!(operation, Operation::Inspect) {
         let config = chosen.native.ok_or(DISABLED)?;
         let info = chosen.plan.inspect(config).map_err(response_problem)?;
@@ -605,6 +612,7 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
         ("GET", "contract") => Operation::Contract,
         ("GET", "native-info") => Operation::Inspect,
         ("GET", "respiratory-contract") if provider.is_some() => Operation::RespiratoryContract,
+        ("GET", "study-catalog") if provider.is_some() => Operation::StudyCatalog,
         ("POST", "check") => Operation::Check,
         ("POST", "run") => Operation::Run,
         ("POST", "warm/open") if provider.is_some() => Operation::WarmOpen,

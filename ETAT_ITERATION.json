@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 991,
+  "iteration": 994,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47509672622,
-  "rust_validated_head": "7a8a639ac768dac5450604deb54d0ad36e36c54a",
-  "rust_merge_commit": "e5d7657013fb599e10e1bf6b3a912865dee546f4",
+  "rust_ci_run": 47512370023,
+  "rust_validated_head": "0f2e378dd206499450c6f5e33eb8e29d9467df5f",
+  "rust_merge_commit": "5043bcbf0a9ef47e6daf636ea8f2d3034f8b4ea0",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1289,5 +1289,22 @@
     "exact_replay_verified": false,
     "clinical_validated": false,
     "native_witness_sha256": "46409026dff77de5a72e6424bcd167f9e785b6a6abf9c80ed97a615ca3b70444"
+  },
+  "p01_native_copd_two_support_mechanisms": {
+    "last_merged_iteration": 994,
+    "functional_iterations": [
+      992,
+      993,
+      994
+    ],
+    "pull_request": 411,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 42,
+    "identical_pre_support": true,
+    "separate_native_mechanisms": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "8d5b2e52d793fed947b29ac6a4e46fb295d4354bfdafbb8308df37d06411831b"
   }
 }

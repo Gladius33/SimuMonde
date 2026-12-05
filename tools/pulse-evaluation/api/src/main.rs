@@ -895,6 +895,15 @@ impl RequestPlan {
                 writeln!(receipt, "exercise-window\t{start}\t{stop}\t{level}\tmodel-normalized\tboundary-observed-before-control").unwrap();
                 receipt.push_str("selected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\tmean-arterial-pressure\tmmHg\n");
             }
+            if let ScenarioDocument::AsthmaGrid(plan) = &document {
+                let (onset, withdrawal, coefficient) = plan.window();
+                writeln!(
+                    receipt,
+                    "asthma-window\t{onset}\t{withdrawal}\t{coefficient}\tsample-before-action"
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tasthma-grid\nreference\tindependent-same-provider-no-event\nselected\toxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
+            }
             if let ScenarioDocument::CopdSupport(plan) = &document {
                 writeln!(
                     receipt,
@@ -1001,6 +1010,9 @@ impl RequestPlan {
             }
             ScenarioDocument::DigestiveIntake(plan) => {
                 digestive_intake_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::AsthmaGrid(plan) => {
+                asthma_grid_body(binary, root, &plan, biogears).map_err(|_| "native-failure")
             }
             ScenarioDocument::CopdSupport(plan) => {
                 copd_support_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1320,6 +1332,43 @@ fn copd_course_body(
             .unwrap();
             for v in row.values {
                 write!(body, "\t{v}").unwrap();
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn asthma_grid_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::asthma_grid::Plan,
+    biogears: bool,
+) -> Result<String, String> {
+    let report = if biogears {
+        BioGears820::from_local_install(Path::new(binary), Path::new(root))
+            .and_then(|native| native.run_asthma_grid(plan))
+    } else {
+        Pulse440::from_local_install(Path::new(binary), Path::new(root))
+            .and_then(|native| native.run_asthma_grid(plan))
+    }
+    .map_err(|e| format!("{e:?}"))?;
+    let (onset, withdrawal, coefficient) = plan.window();
+    let mut body = format!(
+        "simumonde-api-asthma-grid-v1\t{}\t{}\t{onset}\t{withdrawal}\t{coefficient}\t{}\tno-model-mixing\tclinical-use-unsupported\n",
+        report.provider, report.revision, report.native_step_ms
+    );
+    body.push_str("columns\toxygen-saturation:fraction\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\n");
+    for (arm, rows) in [("reference", report.reference), ("asthma", report.asthma)] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.at_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.signals {
+                write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
         }

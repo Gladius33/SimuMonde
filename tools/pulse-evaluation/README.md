@@ -1596,3 +1596,18 @@ dense verifier compares the exact same signal values on an independent
 sparse run at common timestamps. Differences or averages are not
 evidence of healthy/pathological kidney function, and are not presented
 as measured filtration or urine production.
+
+`--renal-path-decomposition` is a separate private diagnostic. At
+each native tick it emits the two signed glomerular filter paths and
+the provider's total in mL/s before any conversion. The independent
+verifier checks the exact sum, aligns the other native trace in mL/min
+and counts ticks at which opposite signs reduce the net sum. A
+nonpositive total does not imply both native sides were nonpositive.
+
+The computed forward-only and reverse magnitudes are arithmetic
+diagnostics, **not** transported amounts of a substance or measured
+kidney function. In the pinned Pulse source, the glomerular transport
+routine skips a negative path before applying its concentration,
+filterability, unbound fraction and availability logic. This audit
+does not rerun or replace that logic, change the circuit, or certify
+a patient outcome.

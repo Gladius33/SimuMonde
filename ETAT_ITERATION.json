@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1060,
+  "iteration": 1075,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47555710755,
-  "rust_validated_head": "b84c25684bcf4158f60d862987b9334c72c2282f",
-  "rust_merge_commit": "6f8d58552d8927a7d754e2c225699158bc7eb6d7",
+  "rust_ci_run": 47562247820,
+  "rust_validated_head": "d61ebdf56d030eca1b5d25d3b6038c1728a70e2c",
+  "rust_merge_commit": "ecf8e29acf1a7adc3ee4dd33fbedf3a92d80c045",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1609,5 +1609,85 @@
     ],
     "clinical_validated": false,
     "scope": "23 paired native Linux observations with 11 flow differences; rate contribution observed, no clinical or causal claim."
+  },
+  "p01_experimental_oxygen_cycle_restore": {
+    "last_merged_iteration": 1063,
+    "functional_iterations": [
+      1061,
+      1062,
+      1063
+    ],
+    "pull_request": 434,
+    "rust_ci_run": 47556994040,
+    "merge_commit": "1380e1da3ee9d94c357dcbc1fa0c68c2a6f7ad1c",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "New experimental snapshots matched on two fictional profiles; legacy residuals remain and the deployed provider is unchanged."
+  },
+  "p01_native_osp_inert_reference": {
+    "last_merged_iteration": 1066,
+    "functional_iterations": [
+      1064,
+      1065,
+      1066
+    ],
+    "pull_request": 435,
+    "rust_ci_run": 47558302080,
+    "merge_commit": "63cd8eea125bab3ca589a82f18d52ad1ecbe1fdd",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "Two privately provisioned native synthetic arithmetic trajectories; no medication or patient model."
+  },
+  "p01_osp_rust_local_reference": {
+    "last_merged_iteration": 1069,
+    "functional_iterations": [
+      1067,
+      1068,
+      1069
+    ],
+    "pull_request": 436,
+    "rust_ci_run": 47559939453,
+    "merge_commit": "8934a52b1fe127eb351278faff5db842850ccaef",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "Explicit local Rust bridge to the separately supplied native numerical provider; no public provider activation."
+  },
+  "p01_osp_private_offline_kit": {
+    "last_merged_iteration": 1072,
+    "functional_iterations": [
+      1070,
+      1071,
+      1072
+    ],
+    "pull_request": 437,
+    "rust_ci_run": 47561076820,
+    "merge_commit": "a1bca315099065032b1ac31c8b5df96da06d8183",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "Private software-only kit rebuilt identically; no native vendor assets distributed."
+  },
+  "p01_native_oxygen_cycle_matrix": {
+    "last_merged_iteration": 1075,
+    "functional_iterations": [
+      1073,
+      1074,
+      1075
+    ],
+    "pull_request": 438,
+    "rust_ci_run": 47562247820,
+    "merge_commit": "ecf8e29acf1a7adc3ee4dd33fbedf3a92d80c045",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "Six fictional cases and 59 matched points for the experimental build; no guarantee beyond sampled observables."
   }
 }

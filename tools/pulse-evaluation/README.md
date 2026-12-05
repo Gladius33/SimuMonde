@@ -1456,3 +1456,12 @@ commands, and starts from the same fictional profile. The API reports control
 acceptance, observed output and modeled workload separately; the mixed
 comparison does not measure isolated efficacy. No arbitrary disease, drug,
 dose or device setting is accepted.
+
+Authored timelines are also accepted by the private offline kit and can be
+captured, checked without loading a provider, and recomputed from matching
+trusted inputs. Offline verification checks that every command and each
+sample match the authored request, that the independent reference issued
+no commands, and that both arms match through the first action boundary.
+It does not infer a treatment effect from the mixed program. Use
+`verify-offline-native-studies.py --study authored-timeline` with the exact
+kit and local provider to qualify that path after a fresh installation.

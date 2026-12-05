@@ -1,5 +1,7 @@
 #pragma once
 #include "cdm/patient/conditions/SEPulmonaryFibrosis.h"
+#include "cdm/system/physiology/SEEnergySystem.h"
+#include "cdm/properties/SEScalarPower.h"
 
 // Existing Pulse physiology, initialized with and without a fictional model
 // coefficient. The simulated exercise action is a probe, not an intervention
@@ -32,7 +34,20 @@ std::array<double,7> observe_native(const PhysiologyEngine& engine) {
     rs->GetTotalPulmonaryVentilation(VolumePerTimeUnit::L_Per_min)};
 }
 
-int run(int argc, char** argv) {
+// Do not label metabolic power as external mechanical power. Pulse exposes
+// achieved command fraction and normalized work rate, not ergometer watts.
+std::array<double,11> observe_workload(const PhysiologyEngine& engine) {
+  const auto base = observe_native(engine);
+  const auto* energy = engine.GetEnergySystem();
+  if(!energy || !energy->HasTotalWorkRateLevel() || !energy->HasTotalMetabolicRate())
+    throw std::runtime_error("native workload unavailable");
+  const auto reported = energy->HasAchievedExerciseLevel();
+  return {base[0],base[1],base[2],base[3],base[4],base[5],base[6],
+    energy->GetTotalWorkRateLevel(), energy->GetTotalMetabolicRate(PowerUnit::W),
+    reported ? 1.0 : 0.0, reported ? energy->GetAchievedExerciseLevel() : 0.0};
+}
+
+int run(int argc, char** argv, bool with_workload=false) {
   if(argc < 15) return 2;
   const std::string_view sex(argv[3]);
   if(sex != "male" && sex != "female") return 2;
@@ -44,13 +59,20 @@ int run(int argc, char** argv) {
   std::ostringstream result;
   result << std::setprecision(17) << "initial-model\tpulmonary-fibrosis\t" << severity
          << "\tmodel-coefficient-not-clinical-stage\n";
-  const auto status = simumonde_asthma::run(plan,engine->GetTimeStep(TimeUnit::s),"pulse-4.4.0",
-    PulseBuildInformation::Version(),PulseBuildInformation::Hash(),[&]{return engine->AdvanceModelTime();},
-    [&]{return observe_native(*engine);},[&](double level) {
+  auto apply = [&](double level) {
       SEExercise event;
       event.GetIntensity().SetValue(level);
       return engine->ProcessAction(event);
-    },"simumonde-native-fibrosis-exercise-v1",result);
+  };
+  auto advance = [&]{ return engine->AdvanceModelTime(); };
+  const auto dt = engine->GetTimeStep(TimeUnit::s);
+  const auto version = PulseBuildInformation::Version();
+  const auto revision = PulseBuildInformation::Hash();
+  const auto status = with_workload
+    ? simumonde_asthma::run(plan,dt,"pulse-4.4.0",version,revision,advance,
+        [&]{return observe_workload(*engine);},apply,"simumonde-native-fibrosis-workload-v1",result)
+    : simumonde_asthma::run(plan,dt,"pulse-4.4.0",version,revision,advance,
+        [&]{return observe_native(*engine);},apply,"simumonde-native-fibrosis-exercise-v1",result);
   if(status != 0) return status;
   std::cout << result.str();
   return std::cout ? 0 : 7;

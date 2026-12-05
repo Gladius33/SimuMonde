@@ -14,7 +14,10 @@ use crate::{
     exercise_course::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
-    fibrosis_exercise::{Plan as FibrosisExercise, SCHEMA as FIBROSIS_SCHEMA},
+    fibrosis_exercise::{
+        Plan as FibrosisExercise, SCHEMA as FIBROSIS_SCHEMA,
+        WORKLOAD_SCHEMA as WORKLOAD_FIBROSIS_SCHEMA,
+    },
     fibrosis_support::{
         Plan as FibrosisSupport, RESTORE_SCHEMA as FIBROSIS_RESTORE_SCHEMA,
         RestorePlan as FibrosisSupportRestore, SCHEMA as FIBROSIS_SUPPORT_SCHEMA,
@@ -129,7 +132,7 @@ impl<'a> ScenarioDocument<'a> {
             h if h == FIBROSIS_SUPPORT_SCHEMA.as_bytes() => {
                 FibrosisSupport::parse(bytes).map(Self::FibrosisSupport)
             }
-            h if h == FIBROSIS_SCHEMA.as_bytes() => {
+            h if h == FIBROSIS_SCHEMA.as_bytes() || h == WORKLOAD_FIBROSIS_SCHEMA.as_bytes() => {
                 FibrosisExercise::parse(bytes).map(Self::FibrosisExercise)
             }
             h if h == SHUNT_SCHEMA.as_bytes() => ShuntCourse::parse(bytes).map(Self::ShuntCourse),
@@ -292,13 +295,13 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 "fibrosis-support"
             }
-            Self::FibrosisExercise(_) => {
+            Self::FibrosisExercise(plan) => {
                 if caps.provider != "pulse-4.4.0" {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedAction,
                     ));
                 }
-                "fibrosis-exercise"
+                plan.driver()
             }
             Self::ShuntCourse(_) => {
                 if caps.provider != "pulse-4.4.0" {

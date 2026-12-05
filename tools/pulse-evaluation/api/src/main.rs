@@ -784,6 +784,7 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
     match document {
         ScenarioDocument::AsthmaGrid(_)
         | ScenarioDocument::ShuntCourse(_)
+        | ScenarioDocument::FibrosisExercise(_)
         | ScenarioDocument::AmbientCourse(_)
         | ScenarioDocument::CopdCourse(_)
         | ScenarioDocument::FluidCourse(_)
@@ -1043,6 +1044,20 @@ impl RequestPlan {
                 .unwrap();
                 receipt.push_str("required-native-driver\tinhaled-exposure\nrequires\tmatching-native-build-with-pinned-upstream-showcase\nselected\tplasma-concentration\tug/L\nselected\tmass-in-blood\tug\nselected\tmass-in-tissue\tug\nunavailable\tnot-zero\n");
             }
+            if let ScenarioDocument::FibrosisExercise(plan) = &document {
+                let (coefficient, onset, withdrawal, level) = plan.parameters();
+                writeln!(
+                    receipt,
+                    "initial-fibrosis\t{coefficient}\tmodel-coefficient-not-clinical-stage"
+                )
+                .unwrap();
+                writeln!(
+                    receipt,
+                    "exercise-window\t{onset}\t{withdrawal}\t{level}\tsample-before-action"
+                )
+                .unwrap();
+                receipt.push_str("required-native-driver\tfibrosis-exercise\nreference\tindependent-rest-per-condition\nselected\toxygen-saturation\tfraction\nselected\tarterial-oxygen-partial-pressure\tmmHg\nselected\tvenous-oxygen-partial-pressure\tmmHg\nselected\tarterial-carbon-dioxide-partial-pressure\tmmHg\nselected\tcardiac-output\tL/min\nselected\tpulmonary-ventilation\tL/min\n");
+            }
             if let ScenarioDocument::ShuntCourse(plan) = &document {
                 let (onset, withdrawal, coefficient) = plan.window();
                 writeln!(receipt,"shunt-window\t{onset}\t{withdrawal}\t{coefficient}\tmodel-coefficient-not-shunt-fraction").unwrap();
@@ -1170,6 +1185,9 @@ impl RequestPlan {
             }
             ScenarioDocument::InhaledExposure(plan) => {
                 inhaled_exposure_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::FibrosisExercise(plan) => {
+                fibrosis_exercise_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::ShuntCourse(plan) => {
                 shunt_course_body(binary, root, &plan).map_err(|_| "native-failure")
@@ -1568,6 +1586,42 @@ fn inhaled_exposure_body(
                 } else {
                     body.push_str("\t-");
                 }
+            }
+            body.push('\n');
+        }
+    }
+    Ok(body)
+}
+
+fn fibrosis_exercise_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::fibrosis_exercise::Plan,
+) -> Result<String, String> {
+    let study = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .and_then(|native| native.run_fibrosis_exercise(plan))
+        .map_err(|e| format!("{e:?}"))?;
+    let (coefficient, onset, withdrawal, level) = plan.parameters();
+    let mut body = format!(
+        "simumonde-api-fibrosis-exercise-v1\tpulse-4.4.0\t{}\t{coefficient}\t{onset}\t{withdrawal}\t{level}\t{}\tsample-before-action\tclinical-use-unsupported\n",
+        study.plain.revision, study.plain.native_step_ms,
+    );
+    body.push_str("columns\toxygen-saturation:fraction\tarterial-oxygen-partial-pressure:mmHg\tvenous-oxygen-partial-pressure:mmHg\tarterial-carbon-dioxide-partial-pressure:mmHg\tcardiac-output:L/min\tpulmonary-ventilation:L/min\n");
+    for (arm, rows) in [
+        ("plain-rest", study.plain.reference),
+        ("plain-exercise", study.plain.asthma),
+        ("fibrosis-rest", study.fibrosis.reference),
+        ("fibrosis-exercise", study.fibrosis.asthma),
+    ] {
+        for row in rows {
+            write!(
+                body,
+                "observation\t{arm}\t{}\t{}",
+                row.at_ms, row.native_clock_s
+            )
+            .unwrap();
+            for signal in row.signals {
+                write!(body, "\t{signal}").unwrap();
             }
             body.push('\n');
         }

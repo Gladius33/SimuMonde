@@ -705,3 +705,32 @@ fn inhaled_exposure_preflight_requires_pinned_native_asset_and_refuses_dose_fiel
         "invalid-document",
     );
 }
+
+#[test]
+fn fibrosis_preflight_requires_pulse_and_disallows_clinical_stage_as_input() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tfibrosis-exercise-factors-v1\nparameter\tinitial-fibrosis\t0.3\nparameter\tonset-ms\t1000\nparameter\twithdrawal-ms\t30000\nparameter\texercise-level\t0.23\nsample-ms\t0\nsample-ms\t1000\nsample-ms\t30000\nsample-ms\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("reference\tindependent-rest-per-condition\n"));
+    assert!(receipt.contains("model-coefficient-not-clinical-stage\n"));
+    assert!(receipt.contains("selected\tpulmonary-ventilation\tL/min\n"));
+    let disabled = invoke("study-check-stdin", &["pulse-4.4.0"], payload);
+    assert!(disabled.status.success());
+    assert!(disabled.stdout.ends_with(
+        b"\tfibrosis-exercise\tfibrosis-exercise\tnative-disabled\tno-model-executed\n"
+    ));
+    assert!(
+        !request(&["check", "biogears-8.2.0"], payload)
+            .status
+            .success()
+    );
+    let bad = std::str::from_utf8(payload)
+        .unwrap()
+        .replace("parameter\tinitial-fibrosis", "parameter\tclinical-stage");
+    assert!(
+        !request(&["check", "pulse-4.4.0"], bad.as_bytes())
+            .status
+            .success()
+    );
+}

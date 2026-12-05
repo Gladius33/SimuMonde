@@ -47,7 +47,7 @@ Plan plan(int argc, char** argv, int base, Number number) {
 template<class Advance,class Observe,class Apply>
 int run(const Plan& plan, double dt, std::string_view id, std::string_view version, std::string_view revision,
         Advance advance, Observe observe, Apply apply,
-        std::string_view wire="simumonde-native-asthma-grid-v1") {
+        std::string_view wire="simumonde-native-asthma-grid-v1", std::ostream& output=std::cout) {
   if(!std::isfinite(dt) || dt<0.001 || dt>0.1) return 3;
   const auto step=static_cast<unsigned>(std::lround(1000*dt));
   if(step==0 || 100%step || std::abs(dt-step/1000.0)>1e-12) return 3;
@@ -75,8 +75,8 @@ int run(const Plan& plan, double dt, std::string_view id, std::string_view versi
     }
   }
   result << "complete\t" << current << '\t' << Boundary << '\n';
-  std::cout << result.str();
-  return std::cout ? 0 : 7;
+  output << result.str();
+  return output ? 0 : 7;
 }
 
 template<class Engine,class Time,class Rate,class Volume>

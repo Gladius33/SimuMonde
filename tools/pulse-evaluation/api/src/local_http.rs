@@ -145,6 +145,7 @@ const DISABLED: Problem = Problem(503, "Service Unavailable", "native-disabled")
 enum Operation {
     Contract,
     Inspect,
+    RespiratoryContract,
     WarmOpen,
     WarmStep,
     WarmStatus,
@@ -463,6 +464,9 @@ fn dispatch(
     if matches!(operation, Operation::Contract) {
         return Ok(describe(chosen.plan.caps));
     }
+    if matches!(operation, Operation::RespiratoryContract) {
+        return chosen.plan.declared_respiratory().map_err(response_problem);
+    }
     if matches!(operation, Operation::Inspect) {
         let config = chosen.native.ok_or(DISABLED)?;
         let info = chosen.plan.inspect(config).map_err(response_problem)?;
@@ -577,6 +581,7 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     let operation = match (method, suffix) {
         ("GET", "contract") => Operation::Contract,
         ("GET", "native-info") => Operation::Inspect,
+        ("GET", "respiratory-contract") if provider.is_some() => Operation::RespiratoryContract,
         ("POST", "check") => Operation::Check,
         ("POST", "run") => Operation::Run,
         ("POST", "warm/open") if provider.is_some() => Operation::WarmOpen,

@@ -951,3 +951,32 @@ fn shared_factorial_route_declares_pulse_arms_and_refuses_other_models_and_provi
         );
     }
 }
+
+#[test]
+fn neutral_shunt_factorial_preserves_explicit_case_order_and_rejects_unsupported_inputs() {
+    let source = "simumonde-fictional-experiment-v1\nprofile\tmale\t39\t1.76\t72\nmodel\tpulmonary-shunt-support-factors-v1\nparameter\tshunt-withdrawal-ms\t52000\nparameter\tshunt-onset-ms\t10000\nparameter\tshunt-model-coefficient\t0.27\nparameter\tsupport-ms\t3000\nparameter\tinitial-fibrosis\t0.24\nsample-ms\t0\nsample-ms\t3000\nsample-ms\t6000\nsample-ms\t10000\nsample-ms\t28000\nsample-ms\t52000\nsample-ms\t68000\nsample-ms\t92000\n";
+    let out = request(&["check", "pulse-4.4.0"], source.as_bytes());
+    assert!(out.status.success());
+    let text = std::str::from_utf8(&out.stdout).unwrap();
+    assert!(text.contains("fictional-shunt-factorial\tcontract-only\tnot-executed"));
+    assert!(text.contains("primary-factor\tshunt\t10000\t0.27\tmodel-only\n"));
+    assert!(text.contains("fixed-virtual-support\t3000\tno-dose-or-device-input\n"));
+    for nonmodel in [
+        source.replace("shunt-model-coefficient", "cancer-stage"),
+        source.replace("shunt-withdrawal-ms", "drug-dose"),
+        source.replace("support-ms\t3000", "support-ms\t10000"),
+        source.replace("support-ms\t3000", "support-ms\t3e3"),
+        source.replace("shunt-withdrawal-ms\t52000", "shunt-withdrawal-ms\t6000"),
+    ] {
+        let out = request(
+            &["run", "pulse-4.4.0", "/absent-binary", "/absent-assets"],
+            nonmodel.as_bytes(),
+        );
+        assert!(!out.status.success() && out.stdout.is_empty());
+        assert!(
+            !std::str::from_utf8(&out.stderr)
+                .unwrap()
+                .contains("native-failure")
+        );
+    }
+}

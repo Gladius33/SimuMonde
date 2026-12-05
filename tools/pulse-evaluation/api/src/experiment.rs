@@ -478,6 +478,9 @@ impl Experiment<'_> {
             )
             .unwrap();
         } else if *schema == crate::fictional_factorial::SHUNT_SCHEMA {
+            if self.parameters.values().any(|value| value.len() > 64) {
+                return Err(ModelError::Invalid(ScenarioError::BadValue));
+            }
             let time = |key| -> Result<u32, ModelError> {
                 let t = self.parameters[key];
                 if t.is_empty() || !t.bytes().all(|b| b.is_ascii_digit()) {

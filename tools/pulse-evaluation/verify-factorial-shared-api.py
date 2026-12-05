@@ -15,8 +15,18 @@ MANIFEST, SHUNT_CASES, stage, run, controls = (reference[k] for k in
     ("MANIFEST", "SHUNT_CASES", "stage", "run", "controls"))
 
 
-def check(case, transport, api, probe, data, root, expected):
-    request = controls(case, shunt=True)[0]
+def neutral_shunt_request(case):
+    profile, initial, onset, magnitude, support, grid, withdrawal = case
+    parameters = (("shunt-withdrawal-ms",withdrawal),("initial-fibrosis",initial),
+                  ("shunt-model-coefficient",magnitude),("support-ms",support),("shunt-onset-ms",onset))
+    return "\n".join(("simumonde-fictional-experiment-v1","profile\t"+"\t".join(profile),
+                       "model\tpulmonary-shunt-support-factors-v1",
+                       *(f"parameter\t{key}\t{value}" for key,value in parameters),
+                       *(f"sample-ms\t{t}" for t in grid),"")).encode("ascii")
+
+
+def check(case, transport, api, probe, data, root, expected, *, neutral=False):
+    request = neutral_shunt_request(case) if neutral else controls(case, shunt=True)[0]
     key = "female" if b"profile\tfemale\t" in request else "male"
     if transport == "http":
         with serve(api, probe, data, root) as send:
@@ -27,7 +37,9 @@ def check(case, transport, api, probe, data, root, expected):
             require(status == 200 and
                     ready.endswith(b"\tfictional-native-timeline\tnative-contract-verified\tno-model-executed\n"),
                     "missing installed capability")
-            status, error = send("run", request.replace(b"fixed-virtual-support\t-", b"fixed-virtual-support\t1"))
+            bad = (request.replace(b"shunt-model-coefficient", b"drug-dose") if neutral else
+                   request.replace(b"fixed-virtual-support\t-", b"fixed-virtual-support\t1"))
+            status, error = send("run", bad)
             require(status == 400 and b"observed\t" not in error, "bad control was not refused atomically")
             status, observed = send("run", request)
             require(status == 200, "native loopback calculation failed")
@@ -45,6 +57,7 @@ def main():
         parser.add_argument("--"+name, type=Path, required=True)
     for name in ("api-sha256", "probe-sha256", "female-result-sha256", "male-result-sha256"):
         parser.add_argument("--"+name, required=True)
+    parser.add_argument("--neutral",action="store_true")
     args = parser.parse_args()
     expected = {"female":args.female_result_sha256,"male":args.male_result_sha256}
     with TemporaryDirectory(prefix="simumonde-factorial-shared-") as directory:
@@ -55,11 +68,11 @@ def main():
         actual, _ = snapshot_data(args.data, data)
         require(actual == MANIFEST, "native data identity differs")
         with ThreadPoolExecutor(max_workers=2) as pool:
-            cases = [pool.submit(check, case, transport, api, probe, data, root, expected)
+            cases = [pool.submit(check, case, transport, api, probe, data, root, expected, neutral=args.neutral)
                      for case,transport in zip(SHUNT_CASES,("http","stdio"),strict=True)]
             result = [job.result() for job in cases]
     print(json.dumps({"scope":"local-fictional-factorial-provider-boundary","cases":result,
-                      "provider":"pulse-4.4.0","probe_sha256":args.probe_sha256,
+                      "neutral_experiment":args.neutral,"provider":"pulse-4.4.0","probe_sha256":args.probe_sha256,
                       "api_sha256":args.api_sha256,"clinical_validation":False,
                       "therapy_inferred":False},sort_keys=True))
 

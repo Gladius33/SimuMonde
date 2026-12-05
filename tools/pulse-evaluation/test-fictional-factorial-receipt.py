@@ -8,7 +8,7 @@ spec = importlib.util.spec_from_file_location("factorial_study",Path(__file__).w
 study=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(study)
 from study_inputs import (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT, SHUNT_FACTORIAL_SCHEMA,
-                          compose_batch, factorial_request, study_result_schema)
+                          compose_batch, factorial_request, neutral_shunt_factorial, study_result_schema)
 
 DOC = (b"simumonde-fictional-native-factorial-v1\nprofile\tfemale\t43\t1.68\t65\n"
        b"initial-fibrosis\t0.3\ncommand\t1000\texercise-level\t0.23\n"
@@ -118,6 +118,28 @@ class FactorialReceipt(unittest.TestCase):
             study.decode_receipt(study.canonical(study.receipt(doc,forged,ids)))
         with self.assertRaises(ValueError):
             study.export_batch(spec,checked,["sample-a"],["unknown-vital"])
+
+    def test_neutral_shunt_factorial_is_bound_to_the_same_authored_commands(self):
+        doc = (b"simumonde-fictional-experiment-v1\nprofile\tmale\t39\t1.76\t72\n"
+               b"model\tpulmonary-shunt-support-factors-v1\nparameter\tshunt-withdrawal-ms\t52000\n"
+               b"parameter\tshunt-onset-ms\t10000\nparameter\tshunt-model-coefficient\t0.27\n"
+               b"parameter\tsupport-ms\t3000\nparameter\tinitial-fibrosis\t0.24\n"
+               b"sample-ms\t0\nsample-ms\t3000\nsample-ms\t6000\nsample-ms\t10000\n"
+               b"sample-ms\t28000\nsample-ms\t52000\nsample-ms\t68000\nsample-ms\t92000\n")
+        authored = neutral_shunt_factorial(doc)
+        self.assertIn(b"command\t3000\tfixed-virtual-support\t-\n"
+                      b"command\t10000\tshunt-model-coefficient\t0.27\n"
+                      b"command\t52000\tshunt-model-coefficient\t0\n", authored)
+        self.assertEqual(study_result_schema(doc), SHUNT_FACTORIAL_RESULT)
+        self.assertEqual(factorial_request(doc), factorial_request(authored))
+        for bad in (
+            doc.replace(b"shunt-model-coefficient",b"cancer-stage"),
+            doc.replace(b"support-ms\t3000",b"support-ms\t3e3"),
+            doc.replace(b"support-ms\t3000",b"support-ms\t10000"),
+            doc.replace(b"shunt-withdrawal-ms\t52000",b"shunt-withdrawal-ms\t0"),
+        ):
+            with self.assertRaises(ValueError):
+                study_result_schema(bad)
 
 
 if __name__=="__main__":

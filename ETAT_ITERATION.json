@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 916,
+  "iteration": 919,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47455086451,
-  "rust_validated_head": "ff64b1839d02ca5aaa50ab0a6c66f063c346c73c",
-  "rust_merge_commit": "2e5b33288d774b9c3113f1d64654122f08cf24e6",
+  "rust_ci_run": 47456630798,
+  "rust_validated_head": "d2f44f6a813132476574f851b6878487073f4928",
+  "rust_merge_commit": "f96687579278c2f90bdb40bebd474dffec6c2865",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47455086451; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47456630798; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -838,6 +838,26 @@
     "matching_native_rows": 6,
     "tested_fictional_profiles": 2,
     "unknown_model_and_input_refused": true,
+    "clinical_validated": false
+  },
+  "p01_native_respiratory_transports": {
+    "scope": "Same declared fictional respiratory starting model across file, stdin and local HTTP; no intervention or clinical use.",
+    "last_merged_iteration": 919,
+    "pull_request": 386,
+    "api_ci_run": 47456630798,
+    "api_tested_checkout": "d2f44f6a813132476574f851b6878487073f4928",
+    "merge_commit": "f96687579278c2f90bdb40bebd474dffec6c2865",
+    "rust_adapter_ci": {
+      "Linux": 61,
+      "Windows": 60,
+      "macOS": 61
+    },
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matching_transport_count": 3,
+    "native_observation_rows": 2,
+    "receipt_sha256": "27555d4008143fc89ca95e6e6f9d0bea4de63256ed7a3e1715a301fc06272383",
     "clinical_validated": false
   }
 }

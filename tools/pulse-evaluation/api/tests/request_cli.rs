@@ -283,3 +283,34 @@ fn configured_process_preflight_only_considers_explicit_provider_ids() {
     error(run(&["not-a-provider"], b""), "unsupported-provider");
     error(run(&[pulse], b"unrecognized\n"), "invalid-document");
 }
+
+#[test]
+fn process_run_refuses_ambiguity_and_never_switches_after_a_native_error() {
+    let run = |entries: &[&str], payload: &[u8]| invoke("resolve-run-stdin", entries, payload);
+    let pulse = "pulse-4.4.0";
+    let bio = "biogears-8.2.0";
+    let paths = [
+        pulse,
+        "must-not-execute-a",
+        ".",
+        bio,
+        "must-not-execute-b",
+        ".",
+    ];
+    error(run(&paths, BASIC), "ambiguous-provider");
+    error(
+        run(&[bio, "must-not-execute-b", "."], CONDITIONED),
+        "no-provider-match",
+    );
+    error(run(&paths, CONDITIONED), "native-failure");
+    error(run(&paths, b"not-a-scenario\n"), "invalid-document");
+    error(
+        run(&[pulse, ".", ".", pulse, ".", "."], BASIC),
+        "invalid-catalog",
+    );
+    error(run(&[pulse, "."], b""), "bad-invocation");
+    error(
+        run(&[pulse, ".", ".", bio, ".", ".", "."], b""),
+        "bad-invocation",
+    );
+}

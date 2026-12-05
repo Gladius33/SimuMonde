@@ -55,5 +55,22 @@ class OfflineKit(unittest.TestCase):
                     kit.check_kit(path, kit.sha(payload), REV)
 
 
+    def test_extract_writes_only_checked_bytes_and_never_clobbers(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            path = folder / "kit.zip"
+            data = members()
+            payload = kit.encode(data)
+            path.write_bytes(payload)
+            _, checked = kit.check_kit(path, kit.sha(payload), REV)
+            destination = folder / "operator"
+            kit.extract_fresh(destination, checked)
+            self.assertEqual({p.relative_to(destination).as_posix(): p.read_bytes()
+                              for p in destination.rglob("*") if p.is_file()}, data)
+            with self.assertRaises(FileExistsError):
+                kit.extract_fresh(destination, checked)
+            self.assertEqual((destination / kit.MANIFEST).read_bytes(), data[kit.MANIFEST])
+
+
 if __name__ == "__main__":
     unittest.main()

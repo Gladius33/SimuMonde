@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -178,6 +179,22 @@ def report(manifest, digest, written):
             "includes_native_provider": False, "extracted": written, "executed": False}
 
 
+def extract_fresh(destination, blobs):
+    """Extract the checked byte map, never member-supplied paths or permissions."""
+    require(stat.S_ISDIR(destination.parent.lstat().st_mode),
+            "output parent must be an existing real directory")
+    destination.mkdir(mode=0o700)
+    try:
+        for path, data in blobs.items():
+            output = destination / path
+            output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with output.open("xb") as handle:
+                handle.write(data)
+    except BaseException:
+        shutil.rmtree(destination)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="action", required=True)
@@ -188,14 +205,19 @@ def main():
     pack.add_argument("--expect-revision", required=True)
     pack.add_argument("--output", required=True, type=Path)
     check_arguments(modes.add_parser("verify"))
+    extract = modes.add_parser("extract")
+    check_arguments(extract)
+    extract.add_argument("--output-dir", required=True, type=Path)
     args = parser.parse_args()
     try:
         require(REVISION.fullmatch(args.expect_revision), "expected a full source revision")
         if args.action == "build":
             result = build(args)
         else:
-            manifest, _ = check_kit(args.kit, args.kit_sha256, args.expect_revision)
-            result = report(manifest, args.kit_sha256, False)
+            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision)
+            if args.action == "extract":
+                extract_fresh(args.output_dir, blobs)
+            result = report(manifest, args.kit_sha256, args.action == "extract")
     except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(1, f"offline kit refused: {error}\n")
     print(canonical(result).decode("ascii").strip())

@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1006,
+  "iteration": 1012,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47522809018,
-  "rust_validated_head": "85eee563d90a5a8883f992f14c46318cff65283c",
-  "rust_merge_commit": "57b3a5669c2e54541d7bfdbaf55cfff28aff4767",
+  "rust_ci_run": 47528259443,
+  "rust_validated_head": "9d3625b9269b49ed9c2e394f4ce97ba45eb43649",
+  "rust_merge_commit": "c62a11aee332cf1f5e3eabc9b491293cb3dcd59f",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1374,5 +1374,36 @@
     "positive_regression_matched_observations": 48,
     "clinical_validated": false,
     "native_witness_sha256": "33f045e39246f645df959caa3f5686986ba1d9e90113872ee894dba1454c0ac4"
+  },
+  "p01_pulmonary_shunt_course": {
+    "last_merged_iteration": 1009,
+    "functional_iterations": [
+      1007,
+      1008,
+      1009
+    ],
+    "pull_request": 416,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 24,
+    "clinical_validated": false,
+    "native_witness_sha256": "72d378acd9319ca6c7e75a95fcc0327678402139fee9875ee5ff1231d5f4d378"
+  },
+  "p01_pinned_inhaled_exposure": {
+    "last_merged_iteration": 1012,
+    "functional_iterations": [
+      1010,
+      1011,
+      1012
+    ],
+    "pull_request": 417,
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "matched_observations": 32,
+    "missing_readings_preserved": true,
+    "clinical_validated": false,
+    "native_witness_sha256": "001ef1098a11497348b9b0c6027adec50d44b7b190ce3eb41373212cce029876"
   }
 }

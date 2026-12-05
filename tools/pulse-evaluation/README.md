@@ -1325,3 +1325,18 @@ prove the origin or physical validity of a receipt. `replay` recomputes from
 initialization and compares the complete result bytes; it does not restore a
 live patient state. The exposure clip remains a pinned nonclinical fixture, not
 a configurable dosing or efficacy study.
+
+A private recipient kit can carry the GNU/Linux x86-64 API archive and the
+exact Python helpers at the same Git revision. On the build machine, build the
+existing API runtime for the exact revision, then run
+`python3 scripts/p01-offline-kit.py build --runtime API.tar --runtime-sha256 TRUSTED_RUNTIME_SHA --expect-revision REV --output kit.zip`.
+Give the recipient the kit digest and revision separately via a trusted
+channel and the bootstrap script from a trusted source. With that script, use
+`verify kit.zip --kit-sha256 TRUSTED_KIT_SHA --expect-revision REV` or
+`extract kit.zip --kit-sha256 TRUSTED_KIT_SHA --expect-revision REV --output-dir NEW_DIR`.
+Both commands verify the exact bytes before writing or loading any included code.
+Extracting does not install or run the API: run the verified
+`scripts/install-p01-api-runtime.py` from the extracted kit with its nested
+runtime archive, trusted runtime hash and revision. Native studies still
+require an independently supplied trusted Pulse probe and technical data.
+The kit does not contain these vendor assets or imply clinical suitability.

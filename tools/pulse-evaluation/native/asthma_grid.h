@@ -13,10 +13,10 @@
 // Shared causal protocol only. Neither physiology nor state is shared.
 namespace simumonde_asthma {
 constexpr std::string_view Boundary = "sample-before-action";
-unsigned offset(std::string_view raw) {
+unsigned offset(std::string_view raw, unsigned horizon_ms=60000) {
   unsigned n{};
   const auto decoded=std::from_chars(raw.data(),raw.data()+raw.size(),n);
-  if (decoded.ec!=std::errc{} || decoded.ptr!=raw.data()+raw.size() || n>60000 || n%100)
+  if (decoded.ec!=std::errc{} || decoded.ptr!=raw.data()+raw.size() || n>horizon_ms || n%100)
     throw std::invalid_argument("invalid asthma grid");
   return n;
 }
@@ -26,14 +26,14 @@ struct Plan {
   std::vector<unsigned> grid;
 };
 template<class Number>
-Plan plan(int argc, char** argv, int base, Number number) {
+Plan plan(int argc, char** argv, int base, Number number, unsigned horizon_ms=60000) {
   const int first = base+3;
   if (argc<first+4 || argc>first+16) throw std::invalid_argument("invalid asthma length");
-  Plan plan{offset(argv[base]),offset(argv[base+1]),number(argv[base+2],0.0,0.5),{}};
+  Plan plan{offset(argv[base],horizon_ms),offset(argv[base+1],horizon_ms),number(argv[base+2],0.0,0.5),{}};
   if (plan.start==0 || plan.stop<=plan.start || std::signbit(plan.coefficient))
     throw std::invalid_argument("invalid asthma action");
   for(int i=first;i<argc;++i) {
-    const auto at=offset(argv[i]);
+    const auto at=offset(argv[i],horizon_ms);
     if(plan.grid.empty() ? at!=0 : at<=plan.grid.back()) throw std::invalid_argument("invalid sample ordering");
     plan.grid.push_back(at);
   }

@@ -186,6 +186,11 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
+        "sinus-rhythm-transition-v1",
+        crate::rhythm_transition::SCHEMA,
+        &["onset-ms", "reset-ms"],
+    ),
+    (
         "pulmonary-shunt-window-v1",
         crate::shunt_course::SCHEMA,
         &["onset-ms", "withdrawal-ms", "model-coefficient"],
@@ -276,6 +281,13 @@ impl Experiment<'_> {
                 self.parameters["onset-ms"],
                 self.parameters["withdrawal-ms"],
                 self.parameters["exercise-level"]
+            )
+            .unwrap();
+        } else if *schema == crate::rhythm_transition::SCHEMA {
+            writeln!(
+                out,
+                "rhythm-window\t{}\t{}",
+                self.parameters["onset-ms"], self.parameters["reset-ms"],
             )
             .unwrap();
         } else if *schema == crate::shunt_course::SCHEMA {

@@ -833,3 +833,30 @@ fn fibrosis_process_restore_rejects_external_state_and_does_not_claim_equivalenc
         );
     }
 }
+
+#[test]
+fn rhythm_preflight_accepts_only_fixed_simulation_commands_not_ecg_or_treatment() {
+    let payload = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\nmodel\tsinus-rhythm-transition-v1\nparameter\tonset-ms\t30000\nparameter\treset-ms\t150000\nsample-ms\t0\nsample-ms\t30000\nsample-ms\t150000\nsample-ms\t390000\n";
+    let ok = request(&["check", "pulse-4.4.0"], payload);
+    assert!(ok.status.success());
+    let receipt = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(receipt.contains("reference\tindependent-native-no-command\n"));
+    assert!(receipt.contains("selected\treported-rhythm\tmodel-category\n"));
+    assert!(receipt.contains("commands-are-not-observations\tno-ecg-or-treatment\n"));
+    assert!(
+        !request(&["check", "biogears-8.2.0"], payload)
+            .status
+            .success()
+    );
+    for name in ["shock", "drug", "ecg"] {
+        let bad = std::str::from_utf8(payload).unwrap().replace(
+            "sample-ms\t0",
+            &format!("parameter\t{name}\t123\nsample-ms\t0"),
+        );
+        assert!(
+            !request(&["check", "pulse-4.4.0"], bad.as_bytes())
+                .status
+                .success()
+        );
+    }
+}

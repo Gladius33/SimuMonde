@@ -10,6 +10,16 @@ import sys
 from tempfile import TemporaryDirectory
 
 MODELS = {
+    "multiphysiology-fixed-preset": (
+        "cardio-renal-preset-v1",
+        (("pulmonary-coefficient", "0.21"), ("left-renal-coefficient", "0.23"),
+         ("right-renal-coefficient", "0.19"), ("onset-ms", "2000"), ("withdrawal-ms", "23000"),
+         ("exercise-level", "0.16"), ("virtual-preset-ms", "4500"),
+         ("observe", "native-glomerular-net-path-flow"), ("observe", "cardiac-output")),
+        (0, 2000, 4500, 15000, 23000, 27000, 43000, 76000),
+        b"fixed-model-only-no-care-settings",
+        b"claims-treatment",
+    ),
     "multiphysiology-projected": (
         "cardio-renal-pulmonary-v1",
         (("pulmonary-coefficient", "0.21"), ("left-renal-coefficient", "0.23"),

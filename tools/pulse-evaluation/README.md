@@ -1711,3 +1711,11 @@ onset. The author cannot set a device, flow, dose, or treatment. The
 boundary observation is taken before the preset, and each no-preset/preset
 pair must agree up to that boundary. The result labels only the provider's
 numeric contrasts, not expected effects for patients.
+
+
+The installed offline job flow also admits the fixed virtual preset as
+its own model. Offline verification checks that output identifies the
+same authored boundary and that each pair shares its identical prefix
+through that sample, including when a forged receipt has a correct hash
+and otherwise consistent arithmetic. Native recomputation still requires
+the same independently verified executable and data environment.

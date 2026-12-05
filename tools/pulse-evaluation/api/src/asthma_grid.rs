@@ -23,11 +23,11 @@ fn finite(s: &str) -> Option<f64> {
     s.parse::<f64>().ok().filter(|v| v.is_finite())
 }
 
-fn clock(s: &str) -> Option<u32> {
+fn clock(s: &str, horizon_ms: u32) -> Option<u32> {
     if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    s.parse().ok().filter(|x| *x <= 60000 && x % 100 == 0)
+    s.parse().ok().filter(|x| *x <= horizon_ms && x % 100 == 0)
 }
 
 impl Plan {
@@ -39,6 +39,15 @@ impl Plan {
         bytes: &[u8],
         schema: &str,
         window: &str,
+    ) -> Result<Self, ScenarioError> {
+        Self::parse_named_with_horizon(bytes, schema, window, 60000)
+    }
+
+    pub(crate) fn parse_named_with_horizon(
+        bytes: &[u8],
+        schema: &str,
+        window: &str,
+        horizon_ms: u32,
     ) -> Result<Self, ScenarioError> {
         use ScenarioError::{BadEncoding, BadSchema, BadValue, TooLarge};
         if bytes.len() > MAX_SCENARIO_BYTES {
@@ -68,14 +77,19 @@ impl Plan {
         if *name != window {
             return Err(BadSchema);
         }
-        let onset = clock(onset).filter(|x| *x > 0).ok_or(BadValue)?;
-        let withdrawal = clock(withdrawal).filter(|x| *x > onset).ok_or(BadValue)?;
+        let onset = clock(onset, horizon_ms)
+            .filter(|x| *x > 0)
+            .ok_or(BadValue)?;
+        let withdrawal = clock(withdrawal, horizon_ms)
+            .filter(|x| *x > onset)
+            .ok_or(BadValue)?;
         let coefficient = finite(coefficient)
             .filter(|x| *x > 0.0 && *x <= 0.5)
             .ok_or(BadValue)?;
         let mut grid = Vec::new();
         for row in lines {
-            let time = clock(row.strip_prefix("sample\t").ok_or(BadSchema)?).ok_or(BadValue)?;
+            let time = clock(row.strip_prefix("sample\t").ok_or(BadSchema)?, horizon_ms)
+                .ok_or(BadValue)?;
             if grid.len() == 16 || grid.last().is_some_and(|last| time <= *last) {
                 return Err(BadValue);
             }

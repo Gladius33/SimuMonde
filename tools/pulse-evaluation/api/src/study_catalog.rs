@@ -181,6 +181,7 @@ const NATIVE_STUDIES_FIBROSIS_SUPPORT: &str = "fluid-course,airway-support-compa
 const NATIVE_STUDIES_FIBROSIS_RESTORE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore";
 const NATIVE_STUDIES_FIBROSIS_WORKLOAD: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload";
 const NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore";
+const NATIVE_STUDIES_SINUS_RHYTHM: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -224,6 +225,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_FIBROSIS_RESTORE => NATIVE_STUDIES_FIBROSIS_RESTORE,
         NATIVE_STUDIES_FIBROSIS_WORKLOAD => NATIVE_STUDIES_FIBROSIS_WORKLOAD,
         NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE => NATIVE_STUDIES_FIBROSIS_PROCESS_RESTORE,
+        NATIVE_STUDIES_SINUS_RHYTHM => NATIVE_STUDIES_SINUS_RHYTHM,
         _ => return Err(Invalid),
     };
     match *option {

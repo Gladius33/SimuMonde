@@ -392,21 +392,60 @@ fn remaining_arm_time(begin: Instant, now: Instant) -> Result<Duration, Simulati
         .ok_or(SimulationError::Timeout)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ArmExecution {
+    Serial,
+    TwoIndependentWorkers,
+}
+
+fn for_each_native_arm<T: Send>(
+    execution: ArmExecution,
+    run_arm: impl Fn(usize) -> Result<T, SimulationError> + Sync,
+) -> Result<Vec<T>, SimulationError> {
+    let mut completed = Vec::with_capacity(ARMS.len());
+    if execution == ArmExecution::Serial {
+        for index in 0..ARMS.len() {
+            completed.push(run_arm(index)?);
+        }
+    } else {
+        for index in [0, 2] {
+            let (left, right) = std::thread::scope(|scope| {
+                let left = scope.spawn(|| run_arm(index));
+                let right = scope.spawn(|| run_arm(index + 1));
+                (left.join(), right.join())
+            });
+            let invalid = |_| SimulationError::InvalidProviderOutput;
+            completed.push(left.map_err(invalid)??);
+            completed.push(right.map_err(invalid)??);
+        }
+    }
+    Ok(completed)
+}
+
 impl Pulse440 {
     pub fn run_fictional_factorial(&self, plan: &Plan) -> Result<Comparison, SimulationError> {
+        self.run_factorial_with_execution(plan, ArmExecution::Serial)
+    }
+
+    pub fn run_factorial_with_execution(
+        &self,
+        plan: &Plan,
+        execution: ArmExecution,
+    ) -> Result<Comparison, SimulationError> {
         use SimulationError::{InvalidProviderOutput as Invalid, UnsupportedAction};
         let begin = Instant::now();
         let native = self.inspect_study_drivers()?;
         if !native.advertises(DRIVER) {
             return Err(UnsupportedAction);
         }
-        let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
-        let mut step_ms = None;
-        for (index, arm) in arms.iter_mut().enumerate() {
+        let completed = for_each_native_arm(execution, |index| {
             let (kind, input) = plan.arm(index).ok_or(Invalid)?;
             let left = remaining_arm_time(begin, Instant::now())?;
-            let (step, trace) =
-                self.run_timeline_arm(&native.identity, &input, usize::from(kind), left)?;
+            self.run_timeline_arm(&native.identity, &input, usize::from(kind), left)
+        })?;
+        let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+        let mut step_ms = None;
+        for ((step, trace), arm) in completed.into_iter().zip(&mut arms) {
             if step != *step_ms.get_or_insert(step) {
                 return Err(Invalid);
             }

@@ -1582,3 +1582,17 @@ kidney function. The result explicitly counts negative samples for each
 arm. Negatives are not silently clipped, replaced, or interpreted as
 clinical filtration or production. Detection of one such result does
 not establish which real physiology, if any, the engine approximates.
+
+The optional native `--cardio-renal-cycle-audit` development probe
+samples signed renal path diagnostics at each 20 ms engine step, for a
+bounded fictional window of at most 30 seconds. It tags rising
+`StartOfCardiacCycle` events from the engine. The reducer
+`renal_cycle_diagnostics.py` excludes incomplete initial and final
+fragments, reports the signed means and a left-hold integral for each
+closed model cycle, and separates cycles crossing an exercise command.
+
+This diagnostic neither fixes nor hides negative model values. The
+dense verifier compares the exact same signal values on an independent
+sparse run at common timestamps. Differences or averages are not
+evidence of healthy/pathological kidney function, and are not presented
+as measured filtration or urine production.

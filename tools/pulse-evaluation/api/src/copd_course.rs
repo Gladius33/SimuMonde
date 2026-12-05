@@ -9,6 +9,7 @@ use crate::{
 };
 
 pub const SCHEMA: &str = "simumonde-synthetic-copd-course-v1";
+pub const ROUNDTRIP_SCHEMA: &str = "simumonde-synthetic-copd-roundtrip-v1";
 pub const BOUNDARY: &str = "sample-before-exacerbation";
 
 #[derive(Debug)]
@@ -18,6 +19,7 @@ pub struct Course {
     initial: [f64; 3],
     exacerbated: [f64; 3],
     grid: Vec<u32>,
+    cut: Option<u32>,
 }
 
 fn finite(raw: &str) -> Option<f64> {
@@ -57,9 +59,11 @@ impl Course {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = text.split('\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let roundtrip = match lines.next() {
+            Some(SCHEMA) => false,
+            Some(ROUNDTRIP_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
         if !(18.0..=65.0).contains(&profile.age_years)
             || !(1.0..=2.5).contains(&profile.height_m)
@@ -84,6 +88,15 @@ impl Course {
         {
             return Err(BadValue);
         }
+        let cut = if roundtrip {
+            let at = lines
+                .next()
+                .and_then(|line| line.strip_prefix("checkpoint\t"))
+                .ok_or(BadSchema)?;
+            Some(time_ms(at).filter(|x| *x > onset_ms).ok_or(BadValue)?)
+        } else {
+            None
+        };
         let mut grid = Vec::new();
         for row in lines {
             let time = time_ms(row.strip_prefix("sample\t").ok_or(BadSchema)?).ok_or(BadValue)?;
@@ -96,6 +109,7 @@ impl Course {
             || grid.first() != Some(&0)
             || !grid.contains(&onset_ms)
             || grid.last().is_none_or(|last| *last <= onset_ms)
+            || cut.is_some_and(|x| !grid.contains(&x) || Some(&x) == grid.last())
         {
             return Err(BadValue);
         }
@@ -105,11 +119,16 @@ impl Course {
             initial,
             exacerbated,
             grid,
+            cut,
         })
     }
 
     pub const fn onset_ms(&self) -> u32 {
         self.onset_ms
+    }
+
+    pub const fn checkpoint_ms(&self) -> Option<u32> {
+        self.cut
     }
 
     pub const fn shapes(&self) -> ([f64; 3], [f64; 3]) {
@@ -133,21 +152,94 @@ pub struct Trace {
     pub exacerbation: Vec<Row>,
 }
 
+#[derive(Debug)]
+pub struct Roundtrip {
+    pub revision: String,
+    pub step_ms: u32,
+    pub checkpoint_ms: u32,
+    pub checkpoint_bytes: u32,
+    pub continuous: Vec<Row>,
+    pub restored: Vec<Row>,
+    pub exact_clocks: bool,
+    pub exact_signals: bool,
+    pub max_absolute_gap: [f64; 4],
+}
+
+struct Decoded {
+    step: u32,
+    observed: Vec<Row>,
+    restored: Vec<Row>,
+    size: Option<u32>,
+}
+
+fn read_row(
+    line: &str,
+    kind: &str,
+    expected: u32,
+    elapsed_ms: u32,
+    origin: &mut Option<f64>,
+) -> Result<Row, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let row: Vec<_> = line.split('\t').collect();
+    let [label, offset, clock, heart, rate, volume, resistance] = row.as_slice() else {
+        return Err(Invalid);
+    };
+    let native_clock_s = finite(clock).filter(|x| *x >= 0.0).ok_or(Invalid)?;
+    let base = *origin.get_or_insert(native_clock_s);
+    if *label != kind
+        || offset.parse::<u32>() != Ok(expected)
+        || ((native_clock_s - base) - f64::from(elapsed_ms) / 1000.0).abs() > 1e-8
+    {
+        return Err(Invalid);
+    }
+    let mut values = [0.0; 4];
+    for (out, token) in values.iter_mut().zip([heart, rate, volume, resistance]) {
+        *out = finite(token).filter(|v| *v >= 0.0).ok_or(Invalid)?;
+    }
+    if values[0] <= 0.0 {
+        return Err(Invalid);
+    }
+    Ok(Row {
+        offset_ms: expected,
+        native_clock_s,
+        values,
+    })
+}
+
 fn decode(
     raw: &[u8],
     plan: &Course,
     applied: bool,
     native: &NativeProbeInfo,
 ) -> Result<(u32, Vec<Row>), SimulationError> {
+    let proof = decode_native(raw, plan, applied, native, None)?;
+    Ok((proof.step, proof.observed))
+}
+
+fn decode_native(
+    raw: &[u8],
+    plan: &Course,
+    applied: bool,
+    native: &NativeProbeInfo,
+    cut: Option<u32>,
+) -> Result<Decoded, SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
     let input = std::str::from_utf8(raw)
         .ok()
         .and_then(|s| s.strip_suffix('\n'))
         .ok_or(Invalid)?;
     let mut lines = input.split('\n');
-    let head: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+    let mut head: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+    let expected_schema = if let Some(at) = cut {
+        if head.pop().and_then(|x| x.parse().ok()) != Some(at) || !applied {
+            return Err(Invalid);
+        }
+        "simumonde-native-copd-roundtrip-v1"
+    } else {
+        "simumonde-native-copd-course-v1"
+    };
     let [
-        "simumonde-native-copd-course-v1",
+        schema,
         provider,
         version,
         revision,
@@ -172,7 +264,8 @@ fn decode(
         .ok()
         .filter(|x| *x > 0 && 100 % x == 0)
         .ok_or(Invalid)?;
-    if *provider != native.provider
+    if *schema != expected_schema
+        || *provider != native.provider
         || *version != native.version
         || *revision != native.revision
         || *arm != expected_arm
@@ -186,40 +279,45 @@ fn decode(
         return Err(Invalid);
     }
     let mut rows = Vec::with_capacity(plan.grid.len());
+    let mut restored = Vec::new();
+    let mut size = None;
     let mut origin = None;
+    let mut restore_origin = None;
     for &offset_ms in &plan.grid {
-        let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
-        let [
+        rows.push(read_row(
+            lines.next().ok_or(Invalid)?,
             "observation",
-            offset,
-            clock,
-            heart,
-            rate,
-            volume,
-            resistance,
-        ] = row.as_slice()
-        else {
-            return Err(Invalid);
-        };
-        let native_clock_s = finite(clock).filter(|x| *x >= 0.0).ok_or(Invalid)?;
-        let origin = *origin.get_or_insert(native_clock_s);
-        if offset.parse::<u32>() != Ok(offset_ms)
-            || ((native_clock_s - origin) - f64::from(offset_ms) / 1000.0).abs() > 1e-8
-        {
-            return Err(Invalid);
-        }
-        let mut values = [0.0; 4];
-        for (out, token) in values.iter_mut().zip([heart, rate, volume, resistance]) {
-            *out = finite(token).filter(|v| *v >= 0.0).ok_or(Invalid)?;
-        }
-        if values[0] <= 0.0 {
-            return Err(Invalid);
-        }
-        rows.push(Row {
             offset_ms,
-            native_clock_s,
-            values,
-        });
+            offset_ms,
+            &mut origin,
+        )?);
+        if let Some(cut) = cut {
+            if offset_ms == cut {
+                let checkpoint: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+                let ["checkpoint", at, bytes] = checkpoint.as_slice() else {
+                    return Err(Invalid);
+                };
+                if at.parse::<u32>() != Ok(offset_ms) {
+                    return Err(Invalid);
+                }
+                size = Some(
+                    bytes
+                        .parse::<u32>()
+                        .ok()
+                        .filter(|n| (1..=8 * 1024 * 1024).contains(n))
+                        .ok_or(Invalid)?,
+                );
+            }
+            if offset_ms >= cut {
+                restored.push(read_row(
+                    lines.next().ok_or(Invalid)?,
+                    "restored",
+                    offset_ms,
+                    offset_ms - cut,
+                    &mut restore_origin,
+                )?);
+            }
+        }
         if offset_ms == plan.onset_ms {
             let event: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
             let ["event", at, receipt] = event.as_slice() else {
@@ -239,7 +337,12 @@ fn decode(
     if end.parse::<u32>().ok() != plan.grid.last().copied() || lines.next().is_some() {
         return Err(Invalid);
     }
-    Ok((step, rows))
+    Ok(Decoded {
+        step,
+        observed: rows,
+        restored,
+        size,
+    })
 }
 
 fn matched(reference: &[Row], event: &[Row], onset: u32) -> bool {
@@ -253,6 +356,9 @@ fn matched(reference: &[Row], event: &[Row], onset: u32) -> bool {
 
 impl Pulse440 {
     pub fn run_copd_course(&self, plan: &Course) -> Result<Trace, SimulationError> {
+        if plan.cut.is_some() {
+            return Err(SimulationError::InvalidComparison);
+        }
         let native = self.inspect_native()?;
         let p = plan.profile;
         let sex = if p.sex_model == SexModel::Male {
@@ -300,6 +406,90 @@ impl Pulse440 {
     }
 }
 
+fn report_roundtrip(
+    proof: Decoded,
+    native: NativeProbeInfo,
+    cut: u32,
+) -> Result<Roundtrip, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let continuous: Vec<_> = proof
+        .observed
+        .into_iter()
+        .filter(|r| r.offset_ms >= cut)
+        .collect();
+    if continuous.len() != proof.restored.len() || continuous.len() < 2 {
+        return Err(Invalid);
+    }
+    let mut exact_clocks = true;
+    let mut exact_signals = true;
+    let mut max_absolute_gap = [0f64; 4];
+    for (continuous, restored) in continuous.iter().zip(&proof.restored) {
+        if continuous.offset_ms != restored.offset_ms {
+            return Err(Invalid);
+        }
+        exact_clocks &= continuous.native_clock_s.to_bits() == restored.native_clock_s.to_bits();
+        exact_signals &= continuous.values.map(f64::to_bits) == restored.values.map(f64::to_bits);
+        for (i, (a, b)) in continuous
+            .values
+            .into_iter()
+            .zip(restored.values)
+            .enumerate()
+        {
+            max_absolute_gap[i] = max_absolute_gap[i].max((a - b).abs());
+        }
+    }
+    Ok(Roundtrip {
+        revision: native.revision,
+        step_ms: proof.step,
+        checkpoint_ms: cut,
+        checkpoint_bytes: proof.size.ok_or(Invalid)?,
+        continuous,
+        restored: proof.restored,
+        exact_clocks,
+        exact_signals,
+        max_absolute_gap,
+    })
+}
+
+impl Pulse440 {
+    pub fn run_copd_roundtrip(&self, plan: &Course) -> Result<Roundtrip, SimulationError> {
+        let cut = plan.cut.ok_or(SimulationError::InvalidComparison)?;
+        let native = self.inspect_native()?;
+        let p = plan.profile;
+        let sex = if p.sex_model == SexModel::Male {
+            "male"
+        } else {
+            "female"
+        };
+        let mut probe = Command::new(&self.executable);
+        probe
+            .current_dir(&self.data_root)
+            .arg("--copd-roundtrip")
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg("event")
+            .arg(plan.onset_ms.to_string())
+            .args(
+                plan.initial
+                    .into_iter()
+                    .chain(plan.exacerbated)
+                    .map(|x| x.to_string()),
+            )
+            .arg(cut.to_string())
+            .args(plan.grid.iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 8192)?;
+        let proof = decode_native(&raw, plan, true, &native, Some(cut))?;
+        report_roundtrip(proof, native, cut)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -341,6 +531,63 @@ mod tests {
             DOCUMENT.replace("\t0.08\t", "\t-0\t"),
         ] {
             assert!(Course::parse(invalid.as_bytes()).is_err());
+        }
+    }
+
+    #[test]
+    fn copd_roundtrip_audits_real_differences_instead_of_granting_exact_restart() {
+        let doc = DOCUMENT
+            .replace(SCHEMA, ROUNDTRIP_SCHEMA)
+            .replace("sample\t0", "checkpoint\t2000\nsample\t0")
+            + "sample\t4000\n";
+        let plan = Course::parse(doc.as_bytes()).unwrap();
+        assert_eq!(plan.checkpoint_ms(), Some(2000));
+        assert!(
+            Course::parse(
+                doc.replace("checkpoint\t2000", "checkpoint\t1000")
+                    .as_bytes()
+            )
+            .is_err()
+        );
+        let target = NATIVE.replace("simumonde-native-copd-course-v1","simumonde-native-copd-roundtrip-v1")
+            .replace("\t20\t3\t0.1", "\t20\t4\t0.1")
+            .replacen("sample-before-exacerbation\n","sample-before-exacerbation\t2000\n",1)
+            .replace("complete\t2000", "checkpoint\t2000\t434989\nrestored\t2000\t2\t73\t13\t509\t2.2\nobservation\t4000\t4\t75\t13\t510\t2.3\nrestored\t4000\t4\t75.00001\t13\t510\t2.3\ncomplete\t4000");
+        let ident = || NativeProbeInfo {
+            provider: "pulse-4.4.0",
+            version: "4.4.0",
+            revision: "5e29e5b".into(),
+            operations: &[],
+            checked_local_layout: "test",
+        };
+        let report = |data: &str| {
+            let proof = decode_native(data.as_bytes(), &plan, true, &ident(), Some(2000))?;
+            report_roundtrip(proof, ident(), 2000)
+        };
+        let checked = report(&target).unwrap();
+        assert!(checked.exact_clocks);
+        assert!(!checked.exact_signals);
+        assert_eq!(checked.max_absolute_gap, [75.00001 - 75.0, 0.0, 0.0, 0.0]);
+        assert!(
+            report(&target.replace("75.00001", "75"))
+                .unwrap()
+                .exact_signals
+        );
+        assert!(
+            !report(
+                &target
+                    .replace("restored\t2000\t2", "restored\t2000\t3")
+                    .replace("restored\t4000\t4", "restored\t4000\t5")
+            )
+            .unwrap()
+            .exact_clocks
+        );
+        for bad in [
+            target.replace("checkpoint\t2000\t434989", "checkpoint\t2000\t0"),
+            target.replace("restored\t4000\t4", "restored\t4000\t4.1"),
+            target.replace("restored\t2000\t2\t73\t13\t509\t2.2\n", ""),
+        ] {
+            assert!(report(&bad).is_err());
         }
     }
 }

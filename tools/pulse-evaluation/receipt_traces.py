@@ -7,7 +7,7 @@ import math
 import re
 import struct
 
-from study_inputs import require
+from study_inputs import TIMELINE_RESULT, require, timeline_request
 
 TIME = re.compile(rb"[0-9]{1,10}")
 NUMBER = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
@@ -242,4 +242,68 @@ def rhythm(lines, request):
     # command or recovery window may not produce the same label on all profiles.
 
 
-VALIDATORS = {AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore, RHYTHM: rhythm}
+TIMELINE_COLUMNS = (
+    b"oxygen-saturation:fraction", b"arterial-oxygen-partial-pressure:mmHg",
+    b"venous-oxygen-partial-pressure:mmHg", b"arterial-carbon-dioxide-partial-pressure:mmHg",
+    b"cardiac-output:L/min", b"pulmonary-ventilation:L/min", b"commanded-exercise:fraction",
+    b"realized-work-rate:fraction-of-model-max", b"achieved-exercise:optional-fraction-of-command",
+    b"metabolic-power:W",
+)
+
+
+def authored_timeline(lines, request):
+    initial, commands, grid = timeline_request(request)
+    header = lines[0].split(b"\t")
+    require(len(header) == 8 and exact_float(numeric(header[3])) == exact_float(initial)
+            and header[4:] == [b"20",str(len(commands)).encode(),b"sample-before-command",b"clinical-use-unsupported"]
+            and lines[1] == b"reference\tindependent-native-no-command"
+            and lines[2] == b"comparison\tmixed-program-not-isolated-effect"
+            and lines[3].split(b"\t") == [b"columns",*TIMELINE_COLUMNS],
+            "authored timeline result contract does not match request or limits")
+    expected = len(commands) + len(grid)
+    require(len(lines) == 4 + 2 * expected, "wrong authored command or observation count")
+    wanted = {at: (kind, value) for at,kind,value in commands}
+    observations = []
+    for arm_i, arm in enumerate((b"reference",b"commanded")):
+        arm_lines = iter(lines[4+arm_i*expected:4+(arm_i+1)*expected])
+        kind_receipt = b"reference-no-action" if arm_i == 0 else b"accepted-by-model"
+        arm_rows = []
+        exercise = 0.0
+        epoch = None
+        for offset in grid:
+            stamp = str(offset).encode()
+            row = next(arm_lines).split(b"\t")
+            require(len(row) == 14 and row[:3] == [b"observation",arm,stamp], "invalid timeline observation row")
+            values = [numeric(v) for v in row[3:-2]] + [numeric(row[-1])]
+            clock, saturation, arterial = values[:3]
+            declared, actual, metabolic = values[-3:]
+            if epoch is None:
+                epoch = clock
+            achieved = row[-2]
+            require(all(v >= 0 for v in values) and saturation <= 1 and arterial > 0
+                    and abs((clock - epoch) - offset/1000) <= 1e-8
+                    and exact_float(declared) == exact_float(exercise) and 0 <= actual <= 1 and metabolic > 0
+                    and (0 <= numeric(achieved) <= 1 if exercise > 0 else achieved == b"-"),
+                    "invalid sampled model outputs or applied exercise accounting")
+            arm_rows.append((tuple(exact_float(v) for v in values), achieved if achieved == b"-" else exact_float(numeric(achieved))))
+            if offset in wanted:
+                kind, value = wanted[offset]
+                receipt = next(arm_lines).split(b"\t")
+                require(len(receipt) == 6 and receipt[:4] == [b"command",arm,stamp,kind]
+                        and receipt[5] == kind_receipt
+                        and (receipt[4] == b"-" if value is None else exact_float(numeric(receipt[4])) == exact_float(value)),
+                        "native acceptance does not match the ordered input command")
+                if arm_i == 1 and kind == b"exercise-level":
+                    exercise = value
+        require(next(arm_lines,None) is None,"extra timeline observation or command")
+        observations.append(arm_rows)
+    ref, trial = observations
+    require(all(a[0][0] == b[0][0] for a,b in zip(ref,trial,strict=True)), "the two native clocks differ")
+    prefix = grid.index(commands[0][0])+1
+    require(ref[:prefix] == trial[:prefix], "independent reference differs before the first command")
+
+
+VALIDATORS = {
+    AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore,
+    RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline,
+}

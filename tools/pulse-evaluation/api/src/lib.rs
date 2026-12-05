@@ -28,6 +28,7 @@ pub mod respiratory_comparison;
 pub mod respiratory_condition;
 pub mod respiratory_controls;
 pub mod rhythm_transition;
+pub mod sbml_reference;
 pub mod scenario;
 pub mod series;
 pub mod shunt_course;

@@ -49,6 +49,8 @@ def unique_object(pairs):
 NEUTRAL_SCHEMA = b"simumonde-fictional-experiment-v1"
 CARDIO_MODEL = b"cardio-renal-pulmonary-v1"
 CARDIO_RESULT = b"simumonde-cardio-renal-pulmonary-result-v1"
+CARDIO_PRESET_MODEL = b"cardio-renal-preset-v1"
+CARDIO_PRESET_RESULT = b"simumonde-cardio-renal-preset-result-v1"
 CARDIO_FIELDS = (
     (b"oxygen-saturation", b"fraction"),
     (b"arterial-oxygen-partial-pressure", b"mmHg"),
@@ -66,6 +68,7 @@ CARDIO_PARAMETERS = (
 )
 STUDY_MODELS = {
     CARDIO_MODEL: CARDIO_RESULT,
+    CARDIO_PRESET_MODEL: CARDIO_PRESET_RESULT,
     b"inhaled-exposure-study-v1": b"simumonde-api-inhaled-exposure-v1",
     b"pulmonary-shunt-window-v1": b"simumonde-api-shunt-course-v1",
     b"ambient-temperature-course-v1": b"simumonde-api-ambient-course-v1",
@@ -164,13 +167,14 @@ def factorial_request(raw):
 
 
 
-def cardio_request(raw):
+def cardio_request(raw, *, preset=False):
     """Independently verify one exact neutral fictional multiphysiology document."""
     require(isinstance(raw, bytes) and 0 < len(raw) <= REQUEST_LIMIT
             and raw.isascii() and raw.endswith(b"\n"), "invalid multi-condition request")
     lines = raw[:-1].split(b"\n")
     require(len(lines) >= 15 and lines[0] == NEUTRAL_SCHEMA
-            and lines[2] == b"model\t" + CARDIO_MODEL, "unknown multi-condition document")
+            and lines[2] == b"model\t" + (CARDIO_PRESET_MODEL if preset else CARDIO_MODEL),
+            "unknown multi-condition document")
 
     def scalar(text, low, high):
         require(len(text) <= 64 and DECIMAL.fullmatch(text), "nondecimal model value")
@@ -191,6 +195,7 @@ def cardio_request(raw):
             "invalid fictional profile")
     for value, (low, high) in zip(profile[2:], ((18, 65), (1, 2.5), (30, 200)), strict=True):
         scalar(value, low, high)
+    keys = CARDIO_PARAMETERS + ((b"virtual-preset-ms",) if preset else ())
     parameters, selected, grid = {}, [], []
     known = dict(CARDIO_FIELDS)
     for line in lines[3:]:
@@ -198,7 +203,7 @@ def cardio_request(raw):
         kind = entry[0]
         if kind == b"parameter":
             require(len(entry) == 3 and not selected and not grid
-                    and entry[1] in CARDIO_PARAMETERS and entry[1] not in parameters,
+                    and entry[1] in keys and entry[1] not in parameters,
                     "invalid model parameter")
             parameters[entry[1]] = entry[2]
         elif kind == b"observe":
@@ -212,7 +217,7 @@ def cardio_request(raw):
             grid.append(at)
         else:
             raise ValueError("unexpected fictional model field")
-    require(set(parameters) == set(CARDIO_PARAMETERS), "incomplete model parameters")
+    require(set(parameters) == set(keys), "incomplete model parameters")
     coefficients = tuple(scalar(parameters[key], 0, cap)
                          for key, cap in zip(CARDIO_PARAMETERS[:3], (.35, .6, .6), strict=True))
     onset, withdrawal = (time(parameters[k]) for k in CARDIO_PARAMETERS[3:5])
@@ -221,7 +226,13 @@ def cardio_request(raw):
             and 0 < onset < withdrawal and bool(grid) and grid[0] == 0
             and onset in grid and withdrawal in grid and any(onset < t < withdrawal for t in grid)
             and sum(t > withdrawal for t in grid) >= 2, "missing matched model phase")
-    return coefficients, onset, withdrawal, effort, grid, selected
+    parsed = coefficients, onset, withdrawal, effort, grid, selected
+    if not preset:
+        return parsed
+    activate = time(parameters[b"virtual-preset-ms"])
+    require(0 < activate < withdrawal and activate != onset and activate in grid,
+            "virtual preset is not at an aligned independent sample")
+    return (*parsed, activate)
 
 def study_result_schema(raw):
     require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
@@ -240,8 +251,8 @@ def study_result_schema(raw):
             "study input is not a supported fictional document")
     schema = STUDY_MODELS.get(model.removeprefix(b"model\t"))
     require(schema is not None, "fictional model is not enabled for offline study")
-    if schema == CARDIO_RESULT:
-        cardio_request(raw)
+    if schema in (CARDIO_RESULT, CARDIO_PRESET_RESULT):
+        cardio_request(raw, preset=schema == CARDIO_PRESET_RESULT)
     return schema
 
 

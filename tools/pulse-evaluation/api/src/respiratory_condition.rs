@@ -74,6 +74,87 @@ pub struct RespiratoryBaseline {
     pub after: RespiratorySample,
 }
 
+#[derive(Debug)]
+pub enum RespiratoryDocumentError {
+    InvalidDocument,
+    UndeclaredModel,
+    InvalidParameter,
+    Request(SimulationError),
+}
+
+/// Parse one bounded fictional profile and one explicitly named optional
+/// starting condition. No implicit defaults or multi-condition composition.
+pub fn parse_respiratory_document(
+    bytes: &[u8],
+) -> Result<RespiratoryBaselineRequest, RespiratoryDocumentError> {
+    use RespiratoryDocumentError::{InvalidDocument, InvalidParameter, UndeclaredModel};
+    if bytes.len() > 1024 || !bytes.is_ascii() {
+        return Err(InvalidDocument);
+    }
+    let text = std::str::from_utf8(bytes)
+        .ok()
+        .and_then(|s| s.strip_suffix('\n'))
+        .ok_or(InvalidDocument)?;
+    let mut rows = text.split('\n');
+    if rows.next() != Some("simumonde-synthetic-respiratory-baseline-v1") {
+        return Err(InvalidDocument);
+    }
+    let profile = crate::scenario::profile(rows.next().ok_or(InvalidDocument)?)
+        .map_err(|_| InvalidDocument)?;
+    let duration_ms = rows
+        .next()
+        .and_then(|row| row.strip_prefix("duration-ms\t"))
+        .filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|s| s.parse::<u32>().ok())
+        .ok_or(InvalidDocument)?;
+    let condition = match rows.next() {
+        None => None,
+        Some(row) => {
+            let model = row.strip_prefix("condition\t").ok_or(InvalidDocument)?;
+            if model != RESPIRATORY_MODEL {
+                return Err(UndeclaredModel);
+            }
+            let mut fields = [None; 3];
+            for row in rows {
+                let (id, value) = row
+                    .strip_prefix("parameter\t")
+                    .and_then(|s| s.split_once('\t'))
+                    .ok_or(InvalidParameter)?;
+                let idx = RESPIRATORY_PARAMETERS
+                    .iter()
+                    .position(|&n| n == id)
+                    .ok_or(InvalidParameter)?;
+                if fields[idx].is_some() {
+                    return Err(InvalidParameter);
+                }
+                fields[idx] = Some(value.parse::<f64>().map_err(|_| InvalidParameter)?);
+            }
+            let [
+                Some(bronchitis),
+                Some(left_emphysema),
+                Some(right_emphysema),
+            ] = fields
+            else {
+                return Err(InvalidParameter);
+            };
+            Some(RespiratoryShape {
+                bronchitis,
+                left_emphysema,
+                right_emphysema,
+            })
+        }
+    };
+    let request = RespiratoryBaselineRequest {
+        profile,
+        condition,
+        duration_ms,
+    };
+    request
+        .validate()
+        .map_err(RespiratoryDocumentError::Request)?;
+    Ok(request)
+}
+
 fn read_contract(payload: &[u8]) -> Result<String, SimulationError> {
     let line = std::str::from_utf8(payload)
         .ok()
@@ -277,6 +358,37 @@ mod tests {
             right_emphysema: 0.0,
         });
         assert!(r.validate().is_err());
+    }
+
+    #[test]
+    fn respiratory_parameters_are_named_and_never_merged_or_guessed() {
+        let header = "simumonde-synthetic-respiratory-baseline-v1\nprofile\tfemale\t42\t1.67\t68\nduration-ms\t2000\n";
+        let selected = format!(
+            "{header}condition\t{RESPIRATORY_MODEL}\nparameter\tright-emphysema\t0.3\nparameter\tbronchitis\t0.2\nparameter\tleft-emphysema\t0.1\n"
+        );
+        assert_eq!(
+            parse_respiratory_document(selected.as_bytes())
+                .unwrap()
+                .condition
+                .unwrap()
+                .values(),
+            [0.2, 0.1, 0.3]
+        );
+        assert!(
+            parse_respiratory_document(header.as_bytes())
+                .unwrap()
+                .condition
+                .is_none()
+        );
+        for bad in [
+            selected.replace("left-emphysema", "right-emphysema"),
+            selected.replace("left-emphysema", "unknown"),
+            selected.replace(RESPIRATORY_MODEL, "unmodeled-condition"),
+            selected.replace("parameter\tbronchitis\t0.2\n", ""),
+            format!("{selected}action\tanything\n"),
+        ] {
+            assert!(parse_respiratory_document(bad.as_bytes()).is_err());
+        }
     }
 
     #[test]

@@ -1,4 +1,5 @@
 mod local_http;
+mod osp_local;
 
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
@@ -2664,6 +2665,19 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if let Some(mode @ ("inert-reference-check-stdin" | "inert-reference-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args = raw.take(5).collect::<Vec<_>>();
+        match osp_local::serve(&args, mode == "inert-reference-check-stdin") {
+            Ok(output) => print!("{output}"),
+            Err(code) => {
+                eprintln!("simumonde-inert-reference-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
             || mode == "study-catalog"

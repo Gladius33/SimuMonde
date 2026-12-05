@@ -21,3 +21,25 @@ Both trajectories are from the same native numeric solver, but independent.
 They are compared with the analytic solution; no dose, treatment, clinical
 effect, patient data, or model portability is inferred. The source projects
 state GPLv2; this experiment makes no redistribution decision.
+
+### Optional local Rust entry point
+
+The existing probe exposes `inert-reference-check-stdin` and
+`inert-reference-run-stdin` separately from its physiology routes. The
+input is the same bounded three-line document for both:
+
+```text
+simumonde-inert-reference-v1
+reference	7	0.25
+alternative	12	1.1
+```
+
+Fields are separated by tabs. Preflight requires no files and does not
+execute anything. Run mode needs four absolute, trusted operator paths:
+the Python executable, this directory's `bridge_inert_stdio.py`, the
+private staged native runtime directory, and the original upstream
+fixture. The Rust probe starts the worker without a shell or inherited
+credentials, bounds the request, reply and process time, and independently
+checks both trajectories at all 21 grid points before returning any
+result. It does not activate a new medical provider, accept clinical
+fields, call any service, or generate treatment estimates.

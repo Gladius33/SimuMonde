@@ -428,6 +428,22 @@ mod contrast_tests {
     use crate::asthma_grid::Row;
 
     #[test]
+    fn native_factorial_caps_each_child_by_the_remaining_global_budget() {
+        let start = Instant::now();
+        assert_eq!(remaining_arm_time(start, start).unwrap(), RUN_TIMEOUT);
+        assert_eq!(
+            remaining_arm_time(start, start + Duration::from_secs(359)).unwrap(),
+            Duration::from_secs(1)
+        );
+        for elapsed in [360, 361] {
+            assert!(matches!(
+                remaining_arm_time(start, start + Duration::from_secs(elapsed)),
+                Err(SimulationError::Timeout)
+            ));
+        }
+    }
+
+    #[test]
     fn native_factorial_preserves_matched_prefix_and_signed_interaction() {
         let plan = Plan::parse(tests::DOC.as_bytes()).unwrap();
         let mut arm: [Vec<TraceRow>; 4] = std::array::from_fn(|n| {

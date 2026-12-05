@@ -911,3 +911,43 @@ fn fictional_timeline_api_preflight_accepts_authored_order_and_refuses_unmodeled
             .success()
     );
 }
+
+#[test]
+fn shared_factorial_route_declares_pulse_arms_and_refuses_other_models_and_providers() {
+    let source = "simumonde-fictional-native-shunt-factorial-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-fibrosis\t0.19\ncommand\t2000\tshunt-model-coefficient\t0.29\ncommand\t18000\tfixed-virtual-support\t-\ncommand\t50000\tshunt-model-coefficient\t0\nsample-ms\t0\nsample-ms\t2000\nsample-ms\t12000\nsample-ms\t18000\nsample-ms\t30000\nsample-ms\t50000\nsample-ms\t65000\nsample-ms\t90000\n";
+    let ok = request(&["check", "pulse-4.4.0"], source.as_bytes());
+    assert!(ok.status.success());
+    let text = std::str::from_utf8(&ok.stdout).unwrap();
+    assert!(text.contains("fictional-shunt-factorial\tcontract-only\tnot-executed"));
+    assert!(text.contains("primary-factor\tshunt\t2000\t0.29\tmodel-only\n"));
+    assert!(text.contains("primary-withdrawal\t50000\tsupport-command-not-withdrawn\n"));
+    assert!(text.contains("comparison\tfour-independent-arms\twithin-model-only\n"));
+    assert!(text.contains("comparison-arm\tshunt-only\n"));
+    assert!(!text.contains("comparison-arm\texercise-only"));
+    let disabled = invoke("study-check-stdin", &["pulse-4.4.0"], source.as_bytes());
+    assert!(disabled.status.success());
+    assert!(disabled.stdout.ends_with(b"\tfictional-shunt-factorial\tfictional-native-timeline\tnative-disabled\tno-model-executed\n"));
+    for (provider, text) in [
+        ("biogears-8.2.0", source.to_string()),
+        (
+            "pulse-4.4.0",
+            source.replace("shunt-model-coefficient", "dose-mg"),
+        ),
+        (
+            "pulse-4.4.0",
+            source.replace("fixed-virtual-support\t-", "fixed-virtual-support\t1"),
+        ),
+    ] {
+        let out = request(
+            &["run", provider, "/absent-binary", "/absent-assets"],
+            text.as_bytes(),
+        );
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+        assert!(
+            !std::str::from_utf8(&out.stderr)
+                .unwrap()
+                .contains("native-failure")
+        );
+    }
+}

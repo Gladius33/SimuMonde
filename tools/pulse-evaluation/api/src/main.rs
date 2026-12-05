@@ -809,6 +809,15 @@ impl RequestPlan {
                 .expect("writing to String is infallible");
                 receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
             }
+            if let ScenarioDocument::FluidCourse(plan) = &document {
+                writeln!(
+                    receipt,
+                    "fluid-model\t{}\tinitial-state-only\tno-runtime-actions",
+                    plan.model_id()
+                )
+                .expect("writing to String is infallible");
+                receipt.push_str("selected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\n");
+            }
             if let ScenarioDocument::Observations(s) = &document {
                 for signal in s.selection().selected() {
                     writeln!(receipt, "selected\t{}\t{}", signal.id(), signal.unit())
@@ -854,6 +863,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryControls(plan) => {
                 respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::FluidCourse(request) => {
+                fluid_course_body(binary, root, &request).map_err(|_| "native-failure")
             }
             ScenarioDocument::AirwaySupportComparison(request) => {
                 airway_support_body(binary, root, &request).map_err(|_| "native-failure")
@@ -1025,6 +1037,37 @@ impl RequestPlan {
             }
         }
     }
+}
+
+fn fluid_course_body(
+    binary: &str,
+    root: &str,
+    request: &simumonde_pulse_api_probe::fluid_course::Course,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_fluid_course(request)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-fluid-course-v1\tpulse-4.4.0\t{}\t{}\t{}\tno-runtime-actions\tclinical-use-unsupported\n",
+        trace.revision,
+        request.model_id(),
+        trace.rows.len(),
+    );
+    for row in trace.rows {
+        writeln!(
+            body,
+            "observation\t{}\t{}\t{}\t{}\t{}",
+            row.offset_ms,
+            row.native_clock_s,
+            row.core_temperature_c,
+            row.total_fluid_l,
+            row.heart_rate_per_min,
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(body)
 }
 
 fn airway_support_body(

@@ -40,7 +40,7 @@ pub struct AirwayPlan {
     grid: Vec<u32>,
 }
 
-fn offset(s: &str) -> Result<u32, ScenarioError> {
+pub(crate) fn offset(s: &str) -> Result<u32, ScenarioError> {
     if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
         return Err(ScenarioError::BadValue);
     }

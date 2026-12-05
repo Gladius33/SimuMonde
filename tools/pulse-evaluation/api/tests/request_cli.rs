@@ -323,3 +323,23 @@ fn process_run_refuses_ambiguity_and_never_switches_after_a_native_error() {
         "bad-invocation",
     );
 }
+
+#[test]
+fn fluid_course_check_declares_pulse_only_and_never_admits_an_action() {
+    let doc = b"simumonde-synthetic-fluid-course-v1\nprofile\tmale\t39\t1.76\t72\ninitial-state\tpulse-hydration-initial-state-v1\t0.1\nsample\t0\nsample\t1000\nsample\t60000\n";
+    let ok = request(&["check", "pulse-4.4.0"], doc);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(
+        ok.stdout, b"simumonde-request-check-v1\tpulse-4.4.0\tfluid-course\tcontract-only\tnot-executed\nfluid-model\tpulse-hydration-initial-state-v1\tinitial-state-only\tno-runtime-actions\nselected\tcore-temperature\tdegC\nselected\ttotal-fluid\tL\nselected\theart-rate\tper-min\n"
+    );
+    error(
+        request(&["check", "biogears-8.2.0"], doc),
+        "unsupported-request",
+    );
+    let mut action = doc.to_vec();
+    action.extend(b"action\tnone\n");
+    error(
+        request(&["check", "pulse-4.4.0"], &action),
+        "invalid-document",
+    );
+}

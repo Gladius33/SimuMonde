@@ -3,6 +3,7 @@ mod local_http;
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
+    airway_transition::AirwayPlan,
     comparison::ConditionedComparison,
     conditions::{
         BaselineRequest, BaselineTrace, ConditionKind, ConditionedProgram, InitialCondition,
@@ -677,6 +678,16 @@ impl RequestPlan {
             let mut receipt = format!(
                 "simumonde-request-check-v1\t{provider_id}\t{kind}\tcontract-only\tnot-executed\n"
             );
+            if let ScenarioDocument::AirwayTransition(plan) = &document {
+                writeln!(
+                    receipt,
+                    "event-model\t{}\t{}\tmodel-normalized\tboundary-observed-before-event",
+                    plan.event().id(),
+                    plan.onset_ms()
+                )
+                .expect("writing to String is infallible");
+                receipt.push_str("selected\tmodeled-blood-oxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
+            }
             if let ScenarioDocument::Observations(s) = &document {
                 for signal in s.selection().selected() {
                     writeln!(receipt, "selected\t{}\t{}", signal.id(), signal.unit())
@@ -722,6 +733,9 @@ impl RequestPlan {
             }
             ScenarioDocument::RespiratoryControls(plan) => {
                 respiratory_controls_body(binary, root, &plan).map_err(|_| "native-failure")
+            }
+            ScenarioDocument::AirwayTransition(request) => {
+                airway_transition_body(binary, root, &request).map_err(|_| "native-failure")
             }
             ScenarioDocument::StartingCondition(s) => {
                 condition_baseline_body(biogears, binary, root, s.request())
@@ -887,6 +901,41 @@ impl RequestPlan {
             }
         }
     }
+}
+
+fn airway_transition_body(binary: &str, root: &str, plan: &AirwayPlan) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let trace = provider
+        .run_airway_transition(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let mut body = format!(
+        "simumonde-api-airway-transition-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\t{}\t{}\tboundary-observed-before-event\tclinical-use-unsupported\n",
+        trace.revision,
+        plan.event().id(),
+        plan.onset_ms(),
+        plan.normalized_level(),
+        trace.observations.len(),
+        if trace.event_accepted {
+            "event-accepted"
+        } else {
+            "no-event"
+        }
+    );
+    for observation in trace.observations {
+        writeln!(
+            body,
+            "observation\t{}\t{}\t{}\t{}\t{}\t{}",
+            observation.offset_ms,
+            observation.native_clock_s,
+            observation.modeled_blood_oxygen_saturation,
+            observation.heart_rate_per_min,
+            observation.respiration_per_min,
+            observation.tidal_volume_ml
+        )
+        .expect("writing to String is infallible");
+    }
+    Ok(body)
 }
 
 fn append_respiratory_contract(body: &mut String, model: &str, has_condition: bool) {

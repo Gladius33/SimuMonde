@@ -133,7 +133,7 @@ impl AirwayPlan {
 pub struct AirwayObservation {
     pub offset_ms: u32,
     pub native_clock_s: f64,
-    pub modeled_oxygen_fraction: f64,
+    pub modeled_blood_oxygen_saturation: f64,
     pub heart_rate_per_min: f64,
     pub respiration_per_min: f64,
     pub tidal_volume_ml: f64,
@@ -202,7 +202,7 @@ fn decode(bytes: &[u8], plan: &AirwayPlan, revision: &str) -> Result<AirwayTrace
             return Err(Invalid);
         };
         let native_clock_s = nonnegative(clock)?;
-        let modeled_oxygen_fraction = nonnegative(oxygen)?;
+        let modeled_blood_oxygen_saturation = nonnegative(oxygen)?;
         let heart_rate_per_min = nonnegative(heart)?;
         let respiration_per_min = nonnegative(respirations)?;
         let tidal_volume_ml = nonnegative(tidal)?;
@@ -214,7 +214,7 @@ fn decode(bytes: &[u8], plan: &AirwayPlan, revision: &str) -> Result<AirwayTrace
             || observations
                 .last()
                 .is_some_and(|v| native_clock_s <= v.native_clock_s)
-            || modeled_oxygen_fraction > 1.0
+            || modeled_blood_oxygen_saturation > 1.0
             || [heart_rate_per_min, respiration_per_min, tidal_volume_ml].contains(&0.0)
         {
             return Err(Invalid);
@@ -222,7 +222,7 @@ fn decode(bytes: &[u8], plan: &AirwayPlan, revision: &str) -> Result<AirwayTrace
         observations.push(AirwayObservation {
             offset_ms,
             native_clock_s,
-            modeled_oxygen_fraction,
+            modeled_blood_oxygen_saturation,
             heart_rate_per_min,
             respiration_per_min,
             tidal_volume_ml,
@@ -318,7 +318,7 @@ mod tests {
         let t = decode(RECEIPT.as_bytes(), &plan, "5e29e5b").unwrap();
         assert!(t.event_accepted);
         assert_eq!(t.observations.len(), 3);
-        assert_eq!(t.observations[2].modeled_oxygen_fraction, 0.96);
+        assert_eq!(t.observations[2].modeled_blood_oxygen_saturation, 0.96);
         assert!(decode(RECEIPT.as_bytes(), &plan, "0000000").is_err());
         for malformed in [
             RECEIPT.replace("0.35", "0.36"),

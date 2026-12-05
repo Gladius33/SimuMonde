@@ -839,3 +839,30 @@ requires no native provider or compiler.
 The optional `scripts/verify-p01-receiver-native-check.py` witness
 performs both explicit checks with a disabled command search path,
 and confirms refusal of a mismatched provider and incorrect trust SHA.
+
+### Fictional externally triggered airway transition
+
+A separate `simumonde-synthetic-airway-transition-v1` document has a
+fictional `profile` row, then
+`event<TAB>MODEL<TAB>ONSET_MS<TAB>MODEL_LEVEL`, then 3 to 16
+`sample<TAB>OFFSET_MS` rows on the pinned Pulse 20 ms clock. The grid
+begins at zero, includes the nonzero onset boundary before the event,
+and has at least one later sample; the horizon is capped at 60 seconds.
+The single declared event `pulse-airway-obstruction-v1` maps to the
+versioned Pulse airway-obstruction action described in the
+[provider methodology](https://pulse.kitware.com/_respiratory_methodology.html).
+The level is normalized model input, not a medical severity scale.
+`none` requires zero and permits a matched unperturbed model run.
+
+The local process (`request-stdin check|run pulse-4.4.0`) and authenticated
+loopback routes accept the same document. The check declares modeled
+oxygen saturation (fraction), heart rate, respiration rate and tidal volume with
+units, and executes nothing. The run requires the matching rebuilt
+optional Pulse probe and exact event acknowledgment. It refuses an
+unsupported provider; it does not invent a BioGears equivalent.
+`verify-airway-transition.py PULSE_PROBE PULSE_DATA BIOGEARS_PROBE RUST_PROBE`
+compares two fictional profiles, positive and neutral arms against
+separately executed native processes under GNU/Linux. Earlier sample
+equality and a later observed difference are checked. The trigger is
+externally scheduled, not a model of spontaneous disease progression,
+a treatment, patient monitoring or a clinically validated simulation.

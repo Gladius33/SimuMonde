@@ -343,3 +343,19 @@ fn fluid_course_check_declares_pulse_only_and_never_admits_an_action() {
         "invalid-document",
     );
 }
+
+#[test]
+fn airway_support_set_preflights_ordered_branches_and_declares_the_native_dependency() {
+    let document = b"simumonde-synthetic-airway-support-set-v1\nprofile\tmale\t39\t1.76\t72\nevent\tpulse-airway-obstruction-v1\t1000\t0.3\nsupport-set\t4000\tpulse-showcase-inhaled-training-v1\tpulse-default-virtual-support-v1\nsample\t0\nsample\t1000\nsample\t4000\nsample\t30000\n";
+    let ok = request(&["check", "pulse-4.4.0"], document);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    let receipt = String::from_utf8(ok.stdout).unwrap();
+    assert!(receipt.contains("airway-support-set\tcontract-only\tnot-executed\n"));
+    assert!(receipt.contains(
+        "support-model\tpulse-showcase-inhaled-training-v1\nsupport-model\tpulse-default-virtual-support-v1\nrequires\tmatching-native-build-with-pinned-upstream-showcase\n"
+    ));
+    error(
+        request(&["check", "biogears-8.2.0"], document),
+        "unsupported-request",
+    );
+}

@@ -12,6 +12,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import time
 
 from quiet_pair_contract import REQUEST_CAP, RESULT_CAP, check_pair, check_ready, plan_offsets
 from study_inputs import MAX_BINARY, SHA_RE, digest, read_regular, require, snapshot_data, unique_object
@@ -87,6 +88,22 @@ def response(port, token, endpoint, request):
         return output
 
 
+
+def startup_line(stream, timeout=5):
+    raw = bytearray()
+    frontier = time.monotonic()+timeout
+    with selectors.DefaultSelector() as selector:
+        selector.register(stream, selectors.EVENT_READ)
+        while b"\n" not in raw:
+            remaining = frontier-time.monotonic()
+            require(remaining > 0 and bool(selector.select(remaining)), "paired local listener did not start")
+            chunk = os.read(stream.fileno(), 128-len(raw))
+            require(bool(chunk), "paired local listener closed during startup")
+            raw.extend(chunk)
+            require(len(raw) < 128, "unbounded listener startup line")
+    return bytes(raw)
+
+
 def run_pair(args, request, wanted):
     plan_offsets(request)
     require(sys.platform.startswith("linux"), "native paired capture is qualified on Linux only")
@@ -101,10 +118,7 @@ def run_pair(args, request, wanted):
             try:
                 server.stdin.write(token.encode("ascii")+b"\n")
                 server.stdin.close()
-                with selectors.DefaultSelector() as selector:
-                    selector.register(server.stdout, selectors.EVENT_READ)
-                    require(bool(selector.select(5)), "paired local listener did not start")
-                lead = server.stdout.readline(128)
+                lead = startup_line(server.stdout)
                 match = re.fullmatch(rb"simumonde-local-http-v1\t127\.0\.0\.1:([1-9][0-9]{0,4})\n", lead)
                 require(match is not None and 0 < int(match[1]) <= 65535, "unexpected local listener address")
                 port = int(match[1])

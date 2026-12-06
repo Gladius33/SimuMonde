@@ -99,6 +99,18 @@ pub fn study_catalog() -> String {
         crate::fictional_timeline::SCHEMA
     )
     .unwrap();
+    for (schema, input) in [
+        (
+            crate::fictional_factorial::SCHEMA,
+            "four-matched-arms-exercise-and-virtual-control",
+        ),
+        (
+            crate::fictional_factorial::SHUNT_SCHEMA,
+            "four-matched-arms-shunt-model-and-virtual-control",
+        ),
+    ] {
+        writeln!(body, "study\t{schema}\t{input}\t100\t120000\t16").unwrap();
+    }
     writeln!(
         body,
         "study\t{}\tfictional-paired-support-during-an-ongoing-workload\t100\t120000\t16",

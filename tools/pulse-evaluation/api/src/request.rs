@@ -30,6 +30,9 @@ use crate::{
         DRIVER as WORKLOAD_SUPPORT_DRIVER, Plan as WorkloadSupport,
         SCHEMA as WORKLOAD_SUPPORT_SCHEMA,
     },
+    fictional_factorial::{
+        Plan as FactorialPlan, SCHEMA as FACTORIAL_SCHEMA, SHUNT_SCHEMA as FACTORIAL_SHUNT_SCHEMA,
+    },
     fictional_timeline::{
         DRIVER as FICTIONAL_TIMELINE_DRIVER, Plan as TimelinePlan,
         SCHEMA as FICTIONAL_TIMELINE_SCHEMA,
@@ -66,6 +69,7 @@ pub enum ScenarioDocument<'a> {
     FibrosisExercise(FibrosisExercise),
     WorkloadSupport(WorkloadSupport),
     FictionalTimeline(TimelinePlan),
+    FictionalFactorial(FactorialPlan),
     FibrosisSupport(FibrosisSupport),
     FibrosisSupportRestore(FibrosisSupportRestore),
     InhaledExposure(InhaledExposure),
@@ -150,6 +154,9 @@ impl<'a> ScenarioDocument<'a> {
             }
             h if h == FIBROSIS_SUPPORT_SCHEMA.as_bytes() => {
                 FibrosisSupport::parse(bytes).map(Self::FibrosisSupport)
+            }
+            h if h == FACTORIAL_SCHEMA.as_bytes() || h == FACTORIAL_SHUNT_SCHEMA.as_bytes() => {
+                FactorialPlan::parse(bytes).map(Self::FictionalFactorial)
             }
             h if h == FICTIONAL_TIMELINE_SCHEMA.as_bytes() => {
                 TimelinePlan::parse(bytes).map(Self::FictionalTimeline)
@@ -325,6 +332,14 @@ impl<'a> ScenarioDocument<'a> {
                     ));
                 }
                 "fibrosis-support"
+            }
+            Self::FictionalFactorial(plan) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                plan.factor().kind()
             }
             Self::FictionalTimeline(_) => {
                 if caps.provider != "pulse-4.4.0" {

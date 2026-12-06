@@ -39,6 +39,13 @@ impl PrimaryFactor {
         }
     }
 
+    pub fn kind(self) -> &'static str {
+        match self {
+            Self::Exercise => "fictional-exercise-factorial",
+            Self::PulmonaryShunt => "fictional-shunt-factorial",
+        }
+    }
+
     pub fn result_schema(self) -> &'static str {
         match self {
             Self::Exercise => "simumonde-factorial-result-v1",
@@ -285,8 +292,10 @@ mod tests {
     }
 }
 
+use std::time::{Duration, Instant};
+
 use crate::{
-    Pulse440, SimulationError,
+    Pulse440, RUN_TIMEOUT, SimulationError,
     fictional_timeline::{DRIVER, TraceRow, matched},
 };
 
@@ -373,9 +382,20 @@ fn reduce(plan: &Plan, arms: &[Vec<TraceRow>; 4]) -> Result<Vec<Contrast>, Simul
     Ok(contrasts)
 }
 
+const FACTORIAL_TIMEOUT: Duration = Duration::from_secs(360);
+
+fn remaining_arm_time(begin: Instant, now: Instant) -> Result<Duration, SimulationError> {
+    FACTORIAL_TIMEOUT
+        .checked_sub(now.saturating_duration_since(begin))
+        .filter(|remaining| !remaining.is_zero())
+        .map(|remaining| remaining.min(RUN_TIMEOUT))
+        .ok_or(SimulationError::Timeout)
+}
+
 impl Pulse440 {
     pub fn run_fictional_factorial(&self, plan: &Plan) -> Result<Comparison, SimulationError> {
         use SimulationError::{InvalidProviderOutput as Invalid, UnsupportedAction};
+        let begin = Instant::now();
         let native = self.inspect_study_drivers()?;
         if !native.advertises(DRIVER) {
             return Err(UnsupportedAction);
@@ -384,13 +404,15 @@ impl Pulse440 {
         let mut step_ms = None;
         for (index, arm) in arms.iter_mut().enumerate() {
             let (kind, input) = plan.arm(index).ok_or(Invalid)?;
+            let left = remaining_arm_time(begin, Instant::now())?;
             let (step, trace) =
-                self.run_timeline_arm(&native.identity, &input, usize::from(kind))?;
+                self.run_timeline_arm(&native.identity, &input, usize::from(kind), left)?;
             if step != *step_ms.get_or_insert(step) {
                 return Err(Invalid);
             }
             *arm = trace;
         }
+        remaining_arm_time(begin, Instant::now())?;
         Ok(Comparison {
             primary_factor: plan.factor(),
             revision: native.identity.revision,
@@ -404,6 +426,22 @@ impl Pulse440 {
 mod contrast_tests {
     use super::*;
     use crate::asthma_grid::Row;
+
+    #[test]
+    fn native_factorial_caps_each_child_by_the_remaining_global_budget() {
+        let start = Instant::now();
+        assert_eq!(remaining_arm_time(start, start).unwrap(), RUN_TIMEOUT);
+        assert_eq!(
+            remaining_arm_time(start, start + Duration::from_secs(359)).unwrap(),
+            Duration::from_secs(1)
+        );
+        for elapsed in [360, 361] {
+            assert!(matches!(
+                remaining_arm_time(start, start + Duration::from_secs(elapsed)),
+                Err(SimulationError::Timeout)
+            ));
+        }
+    }
 
     #[test]
     fn native_factorial_preserves_matched_prefix_and_signed_interaction() {

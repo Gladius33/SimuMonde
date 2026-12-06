@@ -280,6 +280,7 @@ jobs:
           "$py" -B tools/physiolibrary-evaluation/test_phase_comparison.py -v
           "$py" -B tools/physiolibrary-evaluation/test_pinned_build.py -v
           "$py" -B tools/physiolibrary-evaluation/test_windkessel_worker.py -v
+          "$py" -B tools/physiolibrary-evaluation/test_windkessel_direct.py -v
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-process-receipt.py -v

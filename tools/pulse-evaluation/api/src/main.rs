@@ -2852,6 +2852,27 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+    if command
+        .as_deref()
+        .is_some_and(|mode| mode == "windkessel-reference-compare-stdin")
+    {
+        let args: Vec<_> = raw.take(9).collect();
+        match windkessel_local::compare_capture(&args) {
+            Ok((out, accepted)) => {
+                print!("{out}");
+                if !accepted {
+                    std::io::Write::flush(&mut std::io::stdout())
+                        .map_err(|error| error.to_string())?;
+                    std::process::exit(1);
+                }
+            }
+            Err(code) => {
+                eprintln!("simumonde-windkessel-reference-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("windkessel-reference-check-stdin" | "windkessel-reference-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {

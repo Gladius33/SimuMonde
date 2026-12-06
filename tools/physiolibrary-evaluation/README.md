@@ -129,3 +129,13 @@ checks the complete fixed observation grid, declared units, and the
 reference conductor relation. Refusals return no partial results.
 This is not a general Modelica runner, a new physiological provider,
 or an endorsement of this educational model for patients.
+
+Use `windkessel-reference-compare-stdin` to compare against an
+independently captured direct run of the **same approved artifact**.
+After the six native arguments, pass the private build directory and
+the trusted SHA-256 of its `private-build.json`. The bound direct
+capture is validated first. Rust separately verifies both complete
+time grids and compares both unchanged numerical tolerances. Exit
+status 1 is a completed measurement outside the bounds; 2 is a
+refused or incomplete comparison. Neither status 0 nor status 1 is
+a clinical claim or a general validation of the FMI transport.

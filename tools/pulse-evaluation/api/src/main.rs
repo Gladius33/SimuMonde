@@ -3145,6 +3145,14 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+    if command.as_deref().and_then(std::ffi::OsStr::to_str) == Some("pbpk-reference-describe") {
+        if raw.next().is_some() {
+            eprintln!("simumonde-pbpk-reference-error-v1\tdescribe-takes-no-operator-paths");
+            std::process::exit(2);
+        }
+        print!("{}", simumonde_pulse_api_probe::pbpk_reference::describe());
+        return Ok(());
+    }
     if let Some(mode @ ("pbpk-reference-check-stdin" | "pbpk-reference-run-stdin")) =
         command.as_ref().and_then(|value| value.to_str())
     {

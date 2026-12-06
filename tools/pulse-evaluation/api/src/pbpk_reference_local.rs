@@ -1,13 +1,11 @@
 use crate::osp_local::{bounded_child, trusted_path};
-use simumonde_pulse_api_probe::pbpk_reference::{MAX_REQUEST, parse};
+use simumonde_pulse_api_probe::pbpk_reference::{MAX_REQUEST, MODEL_SHA256 as MODEL, SCOPE, parse};
 use std::{
     ffi::OsString,
     io::Read as _,
     process::{Command, Stdio},
 };
 
-const SCOPE: &str = "fictional-numerical-reference-only";
-const MODEL: &str = "29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9";
 const MAX_REPLY: usize = 20 * 1024;
 const CELLS: usize = 41;
 const CHANNELS: usize = 4;

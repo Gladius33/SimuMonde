@@ -16,6 +16,7 @@ R = KIT["require"]
 SCOPE = "fictional-numerical-reference-only"
 MODEL = "29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9"
 INIT = (1., 0., 0., 0.)
+CHANNELS = ("venous-plasma", "arterial-plasma", "liver-plasma", "liver-cell")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 BASE = {"schema", "scope", "revision", "kit_sha256", "runtime_sha256", "binary_sha256",
         "request_sha256", "model_sha256", "preflight", "native_executed", "clinical_validation",
@@ -33,7 +34,7 @@ def profile_pair(request):
     return pair
 
 
-def observations(raw, pair):
+def observations(raw, pair, channel=None):
     R(0 < len(raw) <= 20 * 1024 and raw.isascii() and raw.endswith(b"\n"),
       "incorrect normalized record byte envelope")
     rows = raw.decode("ascii").split("\n")[:-1]
@@ -41,6 +42,7 @@ def observations(raw, pair):
       and rows[1] == "columns\tprofile\thalf-model-minute\tcvode-4-normalized\trk45-4-normalized"
       and rows[-1] == "complete\t82\tno-patient-treatment-or-outcomes", "incorrect record envelope")
     maximum, distinct, data = 0., False, []
+    series = []
     for arm, scale in enumerate(pair):
         changed = False
         for step in range(41):
@@ -53,23 +55,27 @@ def observations(raw, pair):
             maximum = max(maximum, *(abs(x-y) for x, y in zip(a, b)))
             R(maximum <= 2e-6 and (step != 0 or a == b == INIT), "numerical comparison differs")
             changed |= any(abs(x-y) > 2e-6 for x, y in zip(a, INIT))
+            if channel is not None:
+                series.append({"branch": ("reference", "alternate")[arm], "profile_permille": scale,
+                               "half_model_minute": step, "cvode": a[channel], "rk45": b[channel]})
             if arm == 0:
                 data.append(a)
             else:
                 distinct |= any(abs(x-y) > 2e-6 for x, y in zip(a, data[step]))
         R(changed, "missing reference dynamics")
     R(distinct, "reference branches do not differ")
-    return maximum
+    return maximum, series
 
 
-def verified(raw, pin, kit_pin, revision, request, require_run):
+def verified(raw, pin, kit_pin, revision, request, require_run, channel=None):
     R(DIGEST.fullmatch(pin) and KIT["sha"](raw) == pin, "receipt digest mismatch")
     R(DIGEST.fullmatch(kit_pin) and KIT["REVISION"].fullmatch(revision), "invalid independent build pins")
+    R(channel is None or channel in CHANNELS, "unknown numerical channel")
     pair = profile_pair(request)
     row = json.loads(raw.decode("ascii"))
     R(type(row) is dict and KIT["canonical"](row) == raw, "noncanonical receipt")
     ran = row.get("native_executed")
-    R(type(ran) is bool and (ran or not require_run), "receipt does not record a native run")
+    R(type(ran) is bool and (ran or not (require_run or channel is not None)), "receipt does not record a native run")
     R(set(row) == (BASE | (EXTRA if ran else set())), "unexpected receipt fields")
     R(row["schema"] == "simumonde-p01-published-pbpk-kit-receipt-v1" and row["scope"] == SCOPE
       and row["revision"] == revision and row["kit_sha256"] == kit_pin
@@ -89,7 +95,11 @@ def verified(raw, pin, kit_pin, revision, request, require_run):
           and KIT["sha"](wire) == row["result_sha256"]
           and type(row["exact_process_repeats"]) is int and row["exact_process_repeats"] == 2,
           "normalized result digest or repeat record mismatch")
-        result.update(compared_values=328, maximum_normalized_difference=observations(wire, pair))
+        maximum, series = observations(wire, pair, CHANNELS.index(channel) if channel is not None else None)
+        result.update(compared_values=328, maximum_normalized_difference=maximum)
+        if channel is not None:
+            result["projection"] = {"channel": channel, "unit": "normalized-ratio",
+                                    "source_clock": "half-model-minute", "samples": series}
     return result
 
 
@@ -101,11 +111,13 @@ def main():
     parser.add_argument("--expect-revision", required=True)
     parser.add_argument("--request", type=Path, required=True)
     parser.add_argument("--require-native", action="store_true")
+    parser.add_argument("--channel", choices=CHANNELS,
+                        help="include one verified normalized numerical series; requires a native record")
     args = parser.parse_args()
     try:
         result = verified(KIT["read_regular"](args.receipt, 48 * 1024), args.receipt_sha256,
                           args.kit_sha256, args.expect_revision,
-                          KIT["read_regular"](args.request, 192), args.require_native)
+                          KIT["read_regular"](args.request, 192), args.require_native, args.channel)
     except (OSError, ValueError, TypeError, RecursionError, binascii.Error) as error:
         parser.exit(2, f"PBPK receipt refused: {error}\n")
     sys.stdout.buffer.write(KIT["canonical"](result))

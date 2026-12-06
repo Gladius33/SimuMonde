@@ -56,9 +56,9 @@ class OfflineKit(unittest.TestCase):
                    includes_vendor_assets=False, release_authorized=False,
                    preflight=f"simumonde-pbpk-reference-preflight-v1\t{scope}\t{model}\t940\t1060\tnot-executed")
 
-        def verify(record, require):
+        def verify(record, require, channel=None):
             raw = kit.canonical(record)
-            return t["verified"](raw, kit.sha(raw), row["kit_sha256"], REV, request, require)
+            return t["verified"](raw, kit.sha(raw), row["kit_sha256"], REV, request, require, channel)
 
         self.assertFalse(verify(row, False)["native_execution_recorded"])
         with self.assertRaisesRegex(ValueError, "does not record"):
@@ -79,10 +79,22 @@ class OfflineKit(unittest.TestCase):
         good = verify(native(lines), True)
         self.assertEqual(good["compared_values"], 328)
         self.assertFalse(good["solver_executed_by_verifier"] or good["authentic_execution_established"])
+        first = verify(native(lines), False, "venous-plasma")["projection"]
+        self.assertEqual((first["unit"], first["source_clock"], len(first["samples"])),
+                         ("normalized-ratio", "half-model-minute", 82))
+        self.assertEqual(first["samples"][41], {"branch": "alternate", "profile_permille": 1060,
+                                              "half_model_minute": 0, "cvode": 1.0, "rk45": 1.0})
+        self.assertEqual(first["samples"][81]["cvode"], 0.4)
+        self.assertTrue(all(x["cvode"] == x["rk45"] == 0
+                            for x in verify(native(lines), True, "liver-cell")["projection"]["samples"]))
+        with self.assertRaisesRegex(ValueError, "does not record"):
+            verify(row, False, "liver-cell")
+        with self.assertRaisesRegex(ValueError, "unknown numerical channel"):
+            verify(native(lines), True, "mass")
         bumped = lines[:]
         bumped[65] = bumped[65].replace("0.4", "0.5", 1)
         with self.assertRaisesRegex(ValueError, "numerical comparison differs"):
-            verify(native(bumped), True)
+            verify(native(bumped), True, "arterial-plasma")
 
     def test_exact_kit_verification_is_nonexecuting_and_binds_expected_revision(self):
         with tempfile.TemporaryDirectory() as work:

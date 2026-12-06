@@ -30,6 +30,26 @@ def run_command(command, root, source, limit):
     return completed.stdout
 
 
+def check_contract(raw):
+    sources = ("Cve_icg", "Car_icg", "Cli_plasma_icg", "LI__icg")
+    header = (f"simumonde-pbpk-reference-contract-v1\t{SCOPE}\tnot-executed\n"
+              "request\tsimumonde-pbpk-reference-pair-v1\n"
+              "result\tsimumonde-pbpk-reference-native-v1\n"
+              f"model-sha256\t{MODEL}\n"
+              "engine\troadrunner\t2.11.0\tprovider-availability-unchecked\n"
+              "profile\treference-circulation-permille\t850\t1150\n"
+              "profile\talternate-circulation-permille\t850\t1150\n"
+              "profile-policy\tdistinct-integers\n"
+              "grid\thalf-model-minute\t0\t40\t1\n"
+              "algorithm\tCVODE\n"
+              "algorithm\tRK45\n")
+    channels = "".join(f"channel\t{i}\t{name}\t{source}\tnormalized-ratio\n"
+                       for i, (name, source) in enumerate(zip(RECEIPT["CHANNELS"], sources, strict=True)))
+    exclusions = "excludes\tpatient\tdisease\tadministration\ttreatment\toutcome\n"
+    KIT["require"](raw == (header + channels + exclusions).encode("ascii"),
+                   "installed PBPK output contract mismatch")
+
+
 def run(args):
     supplied = [getattr(args, name) is not None for name in PATHS]
     require = KIT["require"]
@@ -55,6 +75,7 @@ def run(args):
         target = root / "installed"
         INSTALL["FORMAT"].write_members(target, files, INSTALL["PACKAGE"].PROGRAM)
         binary = target / INSTALL["PACKAGE"].PROGRAM
+        check_contract(run_command([binary, "pbpk-reference-describe"], root, b"", 1024))
         header = f"simumonde-pbpk-reference-preflight-v1\t{SCOPE}\t{MODEL}\t".encode("ascii")
         preflight = run_command([binary, "pbpk-reference-check-stdin"], root, source, 256)
         engine = "roadrunner-pbpk-reference-2.11.0"

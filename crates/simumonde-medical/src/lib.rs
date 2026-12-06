@@ -100,6 +100,8 @@ pub mod authored_reciprocal_runner;
 pub mod authored_shared_pressure;
 /// Atomic execution of an authored shared-pressure trial.
 pub mod authored_shared_pressure_run;
+/// Authored discrete air-wall work verification.
+pub mod authored_wall_energy;
 /// Standalone fixture demonstrating a derived pressure and its sample timing.
 pub mod chest_wall_closed_fixture;
 /// Mechanical wall plus a separately imposed closed-loop return path.

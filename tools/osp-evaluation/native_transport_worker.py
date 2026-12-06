@@ -92,6 +92,7 @@ def main():
     if len(sys.argv) != 3:
         raise SystemExit(2)
     resource.setrlimit(resource.RLIMIT_FSIZE, (WIRE_LIMIT, WIRE_LIMIT))
+    resource.setrlimit(resource.RLIMIT_CPU, (10, 10))
     figure = read_trace(Path(sys.argv[1]), Path(sys.argv[2]))
     body = (json.dumps(figure,sort_keys=True,separators=(",",":"),allow_nan=False)+"\n").encode("ascii")
     if len(body) >= WIRE_LIMIT:

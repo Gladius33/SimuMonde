@@ -92,6 +92,29 @@ class OfflineKit(unittest.TestCase):
             with self.assertRaises(ValueError):
                 kit.check_kit(path,kit.sha(unsafe),REV,with_osp=True)
 
+    def test_osp_transport_kit_has_separate_kind_and_never_admits_native_assets(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            path=folder/"transport.zip"
+            sources={name:b"source only" for name in kit.helper_paths(False,True)}
+            files=sources|{kit.ARCHIVE:b"stub runtime"}
+            files[kit.MANIFEST]=kit.canonical(kit.metadata(files,REV,with_transport=True))
+            raw=kit.encode(files)
+            path.write_bytes(raw)
+            for args in ({},{"with_osp":True},{"with_osp":True,"with_transport":True}):
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path,kit.sha(raw),REV,**args)
+            manifest,got=kit.check_kit(path,kit.sha(raw),REV,with_transport=True)
+            self.assertEqual(got,files)
+            self.assertEqual(manifest["schema"],kit.TRANSPORT_SCHEMA)
+            self.assertFalse(manifest["includes_native_provider"])
+            self.assertEqual(manifest["osp_transport_helpers"],"source-only-no-runtime-no-fixtures")
+            for name in ("PKModelCoreCaseStudy_01.xml","libOSPSuite.SimModelNative.so"):
+                extra=kit.encode(files|{name:b"not an executable kit input"})
+                path.write_bytes(extra)
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path,kit.sha(extra),REV,with_transport=True)
+
 
 if __name__ == "__main__":
     unittest.main()

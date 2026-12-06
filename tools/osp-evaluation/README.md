@@ -78,3 +78,13 @@ Use `capture` with a new receipt path and the two matching local roots
 roots and refuses any byte difference. The files are mathematical
 reference data, not a body's drug model, treatment, clinical time or
 observation units. No model or native library is included.
+
+For the private standalone installer, there is a separate
+`p01-offline-kit.py build --with-osp-transport ...` variant. It includes
+only the exact Rust adapter and helper sources; the earlier inert-only
+kit remains separately verified. Run `scripts/run-osp-transport-kit.py`
+against the trusted ZIP digest and revision. With no native directories
+it checks the installed preflight only. Supplying both pinned local
+directories runs twice through the installed Rust verification boundary.
+The kit does not contain any fixture, package, native solver or
+permission to distribute them.

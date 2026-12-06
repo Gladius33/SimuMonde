@@ -54,8 +54,17 @@ def test(root, api, python, module, library):
                 and all(bits(tuple(map(float,row[1:]))) == bits(expected)
                         for row,expected in zip(rows,record["rows"],strict=True)),
                 "Rust transport changed the native sample values")
+        wrapped = b"simumonde-fictional-study-router-v1\nengine\troadrunner-2.11.0\n\n"+raw
+        label = b"simumonde-fictional-study-route-v1\troadrunner-2.11.0\tbounded-inert-sbml-mathematics-only"
+        planned = run(api,"local-study-check-stdin",cwd=root,payload=wrapped)
+        require(planned==label+b"\tcontract-only-not-executed\tno-fallback-no-coupling\n"+check,
+                "explicit router preflight differs")
+        routed = run(api,"local-study-run-stdin",python,worker,module,library,cwd=root,payload=wrapped,
+                     environment={"PATH":os.defpath,"LC_ALL":"C","PYTHONPATH":"/not-used-by-worker"})
+        require(routed==label+b"\tnative-result\tno-fallback-no-coupling\n"+actual,
+                "explicit router changed verified direct samples")
         result.append({"points":len(rows),"full_output_sha256":hashlib.sha256(actual).hexdigest(),
-                       "matches_independent_native_receipt":True})
+                       "matches_independent_native_receipt":True,"routed_equals_direct":True})
     rejected = run(api,"inert-sbml-run-stdin", "/nonexistent",worker,module,library,cwd=root,
                    payload=raw.replace(b"initial-inert-amount",b"patient-sensitivity"),expected=2)
     require(not rejected,"out-of-scope request produced output")

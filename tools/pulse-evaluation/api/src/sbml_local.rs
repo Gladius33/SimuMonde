@@ -15,7 +15,11 @@ pub fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
         .take(REQUEST_LIMIT as u64 + 1)
         .read_to_end(&mut raw)
         .map_err(|_| "inert-request-read-failed")?;
-    let case = parse(&raw).ok_or("invalid-inert-request")?;
+    examine(args, check, &raw)
+}
+
+pub(crate) fn examine(args: &[OsString], check: bool, raw: &[u8]) -> Result<String, &'static str> {
+    let case = parse(raw).ok_or("invalid-inert-request")?;
     if check {
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
@@ -25,7 +29,7 @@ pub fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
             case.grid.len()
         ));
     }
-    let (reply, _) = read_native(args, &raw)?;
+    let (reply, _) = read_native(args, raw)?;
     String::from_utf8(reply).map_err(|_| "native-sbml-reference-did-not-verify")
 }
 

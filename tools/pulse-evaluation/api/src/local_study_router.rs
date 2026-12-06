@@ -4,7 +4,7 @@ use crate::{
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_transport_reference,
     request::{ScenarioDocument, lower_experiment},
-    tissue_assay,
+    sbml_reference, tissue_assay,
 };
 
 pub const ROUTER_SCHEMA: &str = "simumonde-fictional-study-router-v1";
@@ -16,6 +16,7 @@ pub enum Engine {
     BioGears,
     PhysiCell,
     OspTransport,
+    RoadRunner,
 }
 
 impl Engine {
@@ -25,6 +26,7 @@ impl Engine {
             Self::BioGears => "biogears-8.2.0",
             Self::PhysiCell => "physicell-1.14.2",
             Self::OspTransport => "osp-simmodel-native",
+            Self::RoadRunner => "roadrunner-2.11.0",
         }
     }
 
@@ -33,6 +35,7 @@ impl Engine {
             Self::Pulse | Self::BioGears => "fictional-provider-owned-physiology-only",
             Self::PhysiCell => "seed-sensitivity-only-not-treatment",
             Self::OspTransport => "anonymous-multicompartment-mathematics-only",
+            Self::RoadRunner => "bounded-inert-sbml-mathematics-only",
         }
     }
 
@@ -40,7 +43,7 @@ impl Engine {
         match self {
             Self::Pulse | Self::BioGears => 2,
             Self::PhysiCell => 5,
-            Self::OspTransport => 4,
+            Self::OspTransport | Self::RoadRunner => 4,
         }
     }
 
@@ -49,15 +52,17 @@ impl Engine {
             Self::Pulse | Self::BioGears => NEUTRAL_SCHEMA,
             Self::PhysiCell => tissue_assay::SCHEMA,
             Self::OspTransport => "simumonde-osp-transport-reference-request-v1",
+            Self::RoadRunner => sbml_reference::REQUEST_SCHEMA,
         }
     }
 }
 
-pub const ENGINES: [Engine; 4] = [
+pub const ENGINES: [Engine; 5] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
     Engine::OspTransport,
+    Engine::RoadRunner,
 ];
 
 #[derive(Debug)]
@@ -139,6 +144,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                 return Err(InvalidPayload);
             }
         }
+        Engine::RoadRunner => {
+            sbml_reference::parse(bytes).ok_or(InvalidPayload)?;
+        }
     }
     Ok(Routed {
         engine,
@@ -172,8 +180,28 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            4
+            5
         );
         assert!(catalog.contains("no-input-or-state-coupling"));
+    }
+    #[test]
+    fn router_admits_only_the_declared_bounded_inert_scheduled_transfer() {
+        let request = concat!(
+            "simumonde-inert-exchange-request-v1\ninitial-inert-amount\t4\t8\n",
+            "forward-rate-per-sec\t0.27\nsample-ms\t0\nsample-ms\t700\n"
+        );
+        let doc = format!("{ROUTER_SCHEMA}\nengine\troadrunner-2.11.0\n\n{request}");
+        let got = parse(doc.as_bytes()).unwrap();
+        assert_eq!(got.engine, Engine::RoadRunner);
+        assert_eq!(got.payload, request.as_bytes());
+        assert_eq!(got.engine.operator_arguments(), 4);
+        for bad in [
+            doc.replace("roadrunner-2.11.0", "auto"),
+            doc.replace("roadrunner-2.11.0", "pulse-4.4.0"),
+            doc.replace("initial-inert-amount", "patient-mass"),
+            format!("{doc}model\thttps://example.invalid/sbml\n"),
+        ] {
+            assert!(parse(bad.as_bytes()).is_err());
+        }
     }
 }

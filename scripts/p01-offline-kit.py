@@ -73,6 +73,7 @@ ROUTER_HELPERS = (
     "scripts/audit-p01-local-replay.py",
     "scripts/reproduce-local-study-receipt.py",
     "scripts/local-experiment-json.py",
+    "scripts/topp-reference-json.py",
     "tools/osp-evaluation/private_osp_runtime.py",
     "tools/osp-evaluation/native_transport_worker.py",
     "tools/osp-evaluation/transport_reference.py",
@@ -87,6 +88,7 @@ ROUTER_HELPERS = (
     "tools/physicell-evaluation/bridge_tissue_stdio.py",
     "tools/roadrunner-evaluation/inert_exchange.py",
     "tools/roadrunner-evaluation/worker_inert_stdio.py",
+    "tools/roadrunner-evaluation/worker_topp_stdio.py",
 )
 
 

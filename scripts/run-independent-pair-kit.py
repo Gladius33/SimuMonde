@@ -112,6 +112,15 @@ def run(args):
                     argv.extend(("--"+field.replace("_","-"),value.absolute() if isinstance(value,Path) else value))
             raw = invoke(argv,root,280 if args.action in ("capture","recompute") else 15)
         result = result_scope(args,raw,request_pin)
+        if args.action != "preflight":
+            recorded=KIT.read_regular(args.receipt.absolute(),32768)
+            KIT.require(KIT.sha(recorded)==result["receipt_sha256"],
+                        "installed child receipt bytes differ from the final binding")
+            if args.action == "capture":
+                KIT.require(json.loads(recorded)["request_sha256"]==request_pin,
+                            "installed capture receipt does not bind the authored request")
+
+
         return {"schema":"simumonde-p01-independent-physiology-kit-report-v1",
                 "action":args.action,"kind":args.kind,"kit_sha256":args.kit_sha256,
                 "revision":args.expect_revision,"runtime_sha256":runtime_digest,

@@ -926,6 +926,20 @@ arms, and none is accepted before the sample-before-control boundary.
 This tool has a separate receipt schema and does not infer a treatment
 effect or compare providers as interchangeable models.
 
+For a private, reproducible handoff, the opt-in
+`p01-offline-kit.py build --with-independent-pair` flavor packages the
+exact API archive and the tracked pair scripts only. Verify and extract
+with the same flag, known kit digest and exact revision. The extracted
+`scripts/run-independent-pair-kit.py` has four explicit modes with
+`--kind quiet` or `--kind exercise`: `preflight` checks an authored
+request; `verify` binds a receipt digest without starting a model;
+`capture` and `recompute` require both separately pinned local native
+probes, BioGears libraries and Pulse data. On those modes it installs
+the checked Rust binary in a fresh private directory and invokes the
+same authenticated local pair route. The kit contains no provider,
+state, treatment estimates or authorization to distribute.
+
+
 
 
 

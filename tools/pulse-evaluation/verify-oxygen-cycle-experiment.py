@@ -267,6 +267,27 @@ def closes_sampled_gap(report):
     return True
 
 
+
+def matrix_gate(coverage):
+    """Report scoped observations without admitting any old or arbitrary checkpoint."""
+    cases = coverage["cases"]
+    passes = bool(cases) and all(
+        case["pristine_difference_observed"]
+        and case["experimental_matches_same_process_samples"]
+        and case["experimental_matches_new_process_samples"]
+        and case["uninterrupted_samples_match_between_builds"]
+        for case in cases
+    )
+    return {
+        "sampled_repair_demonstrated_for_every_case": passes,
+        "new_state_evidence_scope": "configured-fixtures-and-sampled-signals-only",
+        "observed_legacy_divergence_cases": sum(case["legacy_difference_observed"] for case in cases),
+        "legacy_exact_replay_supported": False,
+        "public_checkpoint_input_allowed": False,
+        "production_provider_changed": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("data","pristine","candidate"):
@@ -277,18 +298,25 @@ def main():
                         default="source-export",
                         help="how the SHA-pinned candidate was built; never inferred from its output")
     parser.add_argument("--matrix",type=Path,help="bounded fictional case matrix")
+    parser.add_argument("--require-sampled-repair", action="store_true",
+                        help="fail a supplied matrix if any sampled candidate arm still diverges")
     args=parser.parse_args()
+    if args.require_sampled_repair and not args.matrix:
+        parser.error("--require-sampled-repair needs --matrix; the built-in regression is already strict")
     try:
         raw=read_regular(args.matrix,MATRIX_LIMIT) if args.matrix else None
         matrix=parse_matrix(raw) if raw is not None else None
         report=verify(args,matrix,digest(raw) if raw is not None else None)
         if matrix is not None:
             report["observed_coverage"]=summarize(matrix,report["cases"])
+            report["compatibility"]=matrix_gate(report["observed_coverage"])
     except (OSError,ValueError,TypeError,subprocess.SubprocessError) as error:
         parser.exit(2, f"restore experiment refused: {error}\n")
     if matrix is not None:
         # The expanded report records observations, it does not certify replay.
         print(json.dumps(report,sort_keys=True))
+        if args.require_sampled_repair and not report["compatibility"]["sampled_repair_demonstrated_for_every_case"]:
+            raise SystemExit(3)
         return
     report["sampled_gap_closed"]=closes_sampled_gap(report)
     print(json.dumps(report,sort_keys=True))

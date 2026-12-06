@@ -58,5 +58,50 @@ class OxygenExperimentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit.rows(b"restored\t0\tNaN\n","restored",(0,),1)
 
+    def test_candidate_layout_pins_authorized_exact_identity(self):
+        for layout, revision in (("source-export", ""), ("pinned-worktree", "5e29e5b")):
+            with self.subTest(layout=layout):
+                self.assertEqual(audit.candidate_revision(layout), revision)
+                native = f"{audit.RESUME}\tpulse-4.4.0\t4.4.0\t{revision}\t700\t20\t42\n"
+                audit.header(native.encode(), audit.RESUME, revision)
+                with self.assertRaises(ValueError):
+                    audit.header(native.encode(), audit.RESUME, "unexpected")
+        for layout in ("", "auto", "5e29e5b0"):
+            with self.assertRaises(ValueError):
+                audit.candidate_revision(layout)
+
+    def test_fresh_checkpoint_trace_rejects_bad_size_clock_boundary_or_completion(self):
+        scope = dict(grid=(0, 500, 700, 1000), onset=500, cut=700, severity="0.3")
+        lead = f"{audit.RESUME}\tpulse-4.4.0\t4.4.0\t5e29e5b\t700\t20\t42\n"
+        raw = lead + "restored\t700\t0.7\nrestored\t1000\t1\ncomplete\t1000\n"
+        audit.check_trace(raw.encode(), audit.RESUME, "5e29e5b", state_size=42, **scope)
+        rows = audit.rows(raw.encode(), "restored", (700,1000), 1)
+        audit.check_clock(rows, 0.0)
+        with self.assertRaises(ValueError):
+            audit.check_clock(rows, 0.01)
+        for bad in (raw.replace("\t42\n", "\t43\n"),
+                    raw.replace("restored\t700", "restored\t680"),
+                    raw.replace("complete\t1000", "complete\t980"),
+                    raw.replace("complete", "unknown\t1000\ncomplete"),
+                    raw.rstrip("\n")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                audit.check_trace(bad.encode(), audit.RESUME, "5e29e5b", state_size=42, **scope)
+
+    def test_sampled_matrix_gate_never_promotes_legacy_or_forgives_candidate_residuals(self):
+        baseline = dict(pristine_difference_observed=True, legacy_difference_observed=True,
+                        experimental_matches_same_process_samples=True,
+                        experimental_matches_new_process_samples=True,
+                        uninterrupted_samples_match_between_builds=True)
+        passed = audit.matrix_gate({"cases":[baseline]})
+        self.assertTrue(passed["sampled_repair_demonstrated_for_every_case"])
+        self.assertEqual(passed["observed_legacy_divergence_cases"], 1)
+        self.assertFalse(passed["legacy_exact_replay_supported"])
+        self.assertFalse(passed["public_checkpoint_input_allowed"])
+        for field in ("pristine_difference_observed", "experimental_matches_new_process_samples",
+                      "experimental_matches_same_process_samples", "uninterrupted_samples_match_between_builds"):
+            with self.subTest(field=field):
+                case = {**baseline, field:False}
+                self.assertFalse(audit.matrix_gate({"cases":[case]})["sampled_repair_demonstrated_for_every_case"])
+
 if __name__=="__main__":
     unittest.main()

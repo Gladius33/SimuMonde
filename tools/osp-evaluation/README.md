@@ -105,3 +105,26 @@ optional and is not included in the Rust or native comparator runtime.
 A match is a numerical cross-check of the same upstream model,
 not independent experimental validation of that model, a pharmacology
 claim, or an inference about patients. See the [SciPy method reference](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html).
+
+### One numerical intersection shared with RoadRunner
+
+`cross_solver_decay.py capture --osp-runtime ... --osp-fixture ... REQUEST`
+also requires the separately installed optional libRoadRunner 2.11.0
+solver. The fixed, ASCII tab-separated request has three lines:
+
+```text
+simumonde-cross-solver-inert-decay-v1
+reference	7	0.25
+alternative	7	1.1
+```
+
+The two inputs vary only a numerical coefficient. In each, both native
+solvers are independently invoked and all 21 aligned points of A/A0,
+the remaining fraction in the first pool, are checked against the
+dimensionless analytic equation. Their other states are *not*
+equated: the receiving pool in SBML is checked only as an internal
+RoadRunner conservation identity. There is no physical time conversion
+for the OSP source and no compound or physiological interpretation.
+The local receipt can be rechecked with `verify RECEIPT` without
+either native solver. That checks the arithmetic, not authentic origin
+of the observations, model coupling, clinical behavior, or release rights.

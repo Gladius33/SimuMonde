@@ -44,5 +44,24 @@ class SharedEquationTests(unittest.TestCase):
             verify_case(case,osp,road)
 
 
+    def test_receipt_recomputes_all_claims_without_importing_or_invoking_native_solvers(self):
+        from unittest.mock import patch
+        from cross_solver_decay import receipt, verify
+        from cross_solver_decay_verify import canonical
+        from inert_exchange import parse as parse_road, reference
+        with patch("cross_solver_decay.run_osp",side_effect=AssertionError), patch("cross_solver_decay.run_road",side_effect=AssertionError):
+            data=[]
+            for case in parse(REQUEST):
+                grid=reference(parse_road(case.road_request()))
+                data.append({"case":case.label,"road":[list(r) for r in grid],
+                             "osp":{"times":[r[0] for r in grid],"values":[r[1] for r in grid]}})
+            body=receipt(REQUEST,data)
+            self.assertEqual(verify(canonical(body)),body)
+            for field,value in (("clinical_validation",True),("authentic_native_origin_established",True),
+                                ("state_coupling",True),("contrast",{}),("unexpected",1)):
+                with self.assertRaises(ValueError):
+                    verify(canonical({**body,field:value}))
+
+
 if __name__=="__main__":
     unittest.main()

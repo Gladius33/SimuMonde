@@ -614,7 +614,9 @@ This is not the standalone P01 runtime or the optional Pulse/BioGears
 adapter. Given an authorized ZIP from the external-host producer, use
 a trusted copy of `scripts/receive-p01-external-host.py` and obtain its
 complete source revision, target and archive SHA-256 through a separate
-trusted channel. The script does not use a digest from inside the ZIP.
+trusted channel. The script does not use a digest from inside the ZIP. On Linux, also keep
+a trusted copy of `scripts/install-p01-runtime.py` from the same verifier
+revision beside it when using `--host-abi` or `--smoke`.
 
 ```sh
 python3 receive-p01-external-host.py external-host.zip \
@@ -623,7 +625,15 @@ python3 receive-p01-external-host.py external-host.zip \
 ```
 
 This checks the ZIP and its producer evidence without extracting or running
-it. Add `--smoke` on the matching native host to run a disposable private copy.
+it. Add `--host-abi` on the authorized GNU/Linux host for a read-only check
+of the verified executable's GNU libc symbol floor. A successful inspection
+can report an older host. Add `--smoke` instead to execute a disposable
+private copy; Linux refuses a missing or unmet floor before staging it.
+Either mode accepts `--max-glibc-floor VERSION` to enforce an explicit
+deployment baseline independently of the current host's newer libc.
+This checks GNU libc version requirements only, not the kernel, CPU feature
+levels, other libraries, or general portability. On other platforms smoke
+retains its native target check.
 It needs Python, but no Git, Cargo, Rust or native physiology provider.
 The smoke check starts two schemes from the packaged six-phase fictional
 input, removes that input, and checks restart, non-mutating receipt replay

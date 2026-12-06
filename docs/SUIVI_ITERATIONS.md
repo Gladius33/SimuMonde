@@ -62,3 +62,26 @@ Le tableau ci-dessus fixe le point de départ et ne doit pas être édité
 python3 scripts/count-deliverable-iterations.py
 python3 scripts/count-deliverable-iterations.py --json
 ```
+
+### Vérifier le numéro Git d'un bilan et le retard du registre
+
+Pour le flux récent par fusions de trois commits, partir d'un bilan déjà
+vérifié (SHA du commit sur le premier parent, et numéro exact) et auditer
+la nouvelle tête de `main` après actualisation du dépôt :
+
+```sh
+git fetch origin main
+python3 scripts/audit-merged-iterations.py \
+  --base 3d1441ea3221a3a0869bc310f1fc17f5fcd7e598 --base-iteration 1042 \
+  --head "$(git rev-parse refs/remotes/origin/main)"
+```
+
+Le rapport en lecture seule distingue `integrated_iteration`,
+`registered_iteration` et leur écart. `lots` identifie les fusions du
+premier parent, jamais les branches en attente. Un correctif de registre
+sans numéro n'ajoute pas d'itération ; un numéro manquant, en double, un
+registre en avance ou une base hors de ce chemin font échouer le contrôle.
+
+Ce contrôle ne certifie ni la CI, ni le périmètre fonctionnel d'un commit,
+ni une décision de livraison. Les critères et leur total restent dans
+`SUIVI_ITERATIONS.tsv`. Ne pas remplacer un des deux décomptes par l'autre.

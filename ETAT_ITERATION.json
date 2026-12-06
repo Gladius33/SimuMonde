@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1114,
+  "iteration": 1261,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,20 +8,20 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 1002,
+  "rust_tests_passed_per_platform": 1033,
   "rust_tests_passed_by_platform": {
-    "Linux": 1003,
-    "Windows": 1002,
-    "macOS": 1002
+    "Linux": 1034,
+    "Windows": 1033,
+    "macOS": 1033
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47577014567,
-  "rust_validated_head": "a1dbb2884c16e4b3e65095a3083582aaab9cc170",
-  "rust_merge_commit": "4f3e917189f7440ac0c2c9e730db1a4186ec042a",
+  "rust_ci_run": 47627884371,
+  "rust_validated_head": "4fb18845fc71974842ed335aa126c201893afffb",
+  "rust_merge_commit": "135fca3ff4625618f1369e5bf42bc0a20172eefd",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47468115659; the scalar is the minimum across platforms. The extra GNU/Linux test exercises real forced process termination during checkpoint writing. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47627884371; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",
@@ -1456,9 +1456,15 @@
   },
   "p01_fixed_fibrosis_support": {
     "last_merged_iteration": 1024,
-    "functional_iterations": [1022, 1023, 1024],
+    "functional_iterations": [
+      1022,
+      1023,
+      1024
+    ],
     "pull_request": 421,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "matched_observations": 36,
     "clinical_validated": false,
     "isolated_drug_efficacy_inferred": false,
@@ -1466,18 +1472,30 @@
   },
   "p01_fibrosis_live_restore_audit": {
     "last_merged_iteration": 1027,
-    "functional_iterations": [1025, 1026, 1027],
+    "functional_iterations": [
+      1025,
+      1026,
+      1027
+    ],
     "pull_request": 422,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "matched_pairs": 7,
     "exact_replay_guaranteed": false,
     "native_witness_sha256": "ac0a7dcbfe86fb6b87ff74dd31abab63050145baeb0c275d4ff35afc10f11b50"
   },
   "p01_fibrosis_workload": {
     "last_merged_iteration": 1030,
-    "functional_iterations": [1028, 1029, 1030],
+    "functional_iterations": [
+      1028,
+      1029,
+      1030
+    ],
     "pull_request": 423,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "matched_observations": 48,
     "external_cohort_qualified": false,
     "clinical_validated": false,
@@ -1485,18 +1503,30 @@
   },
   "p01_fibrosis_process_restore_audit": {
     "last_merged_iteration": 1033,
-    "functional_iterations": [1031, 1032, 1033],
+    "functional_iterations": [
+      1031,
+      1032,
+      1033
+    ],
     "pull_request": 424,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "matched_pairs": 7,
     "exact_replay_guaranteed": false,
     "native_witness_sha256": "a6b6809d0a1dc85b59b1a18fba28bc5d59c89c68fb2227771e85f37dfd2ab3c0"
   },
   "p01_sinus_rhythm_transition": {
     "last_merged_iteration": 1036,
-    "functional_iterations": [1034, 1035, 1036],
+    "functional_iterations": [
+      1034,
+      1035,
+      1036
+    ],
     "pull_request": 425,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "matched_observations": 32,
     "clinical_validated": false,
     "treatment_modeled": false,
@@ -1504,9 +1534,15 @@
   },
   "p01_offline_process_and_rhythm_kit": {
     "last_merged_iteration": 1039,
-    "functional_iterations": [1037, 1038, 1039],
+    "functional_iterations": [
+      1037,
+      1038,
+      1039
+    ],
     "pull_request": 426,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "studies_recomputed_from_verified_install": 2,
     "clinical_validated": false,
     "checkpoint_equivalence_claimed": false,
@@ -1514,9 +1550,15 @@
   },
   "p01_fixed_support_during_workload": {
     "last_merged_iteration": 1042,
-    "functional_iterations": [1040, 1041, 1042],
+    "functional_iterations": [
+      1040,
+      1041,
+      1042
+    ],
     "pull_request": 427,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "matched_observations": 32,
     "clinical_validated": false,
     "efficacy_inferred": false,
@@ -1524,9 +1566,15 @@
   },
   "p01_exact_native_benchmarks": {
     "last_merged_iteration": 1045,
-    "functional_iterations": [1043, 1044, 1045],
+    "functional_iterations": [
+      1043,
+      1044,
+      1045
+    ],
     "pull_request": 428,
-    "native_test_platforms": ["Linux"],
+    "native_test_platforms": [
+      "Linux"
+    ],
     "studies": 2,
     "samples_per_study": 2,
     "clinical_validated": false,

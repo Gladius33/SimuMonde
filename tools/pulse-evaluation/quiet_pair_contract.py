@@ -51,7 +51,7 @@ def plan_offsets(body):
     return tuple(grid)
 
 
-def split_pair(body, envelope):
+def split_pair(body, envelope, frame_cap=FRAME_CAP):
     rows(body, RESULT_CAP)
     lead, _, tail = body.partition(b"\n")
     require(lead == envelope, "incorrect independent pair envelope")
@@ -62,7 +62,7 @@ def split_pair(body, envelope):
         require(sep and len(fields) == 3 and fields[:2] == [b"provider",provider]
                 and INTEGER.fullmatch(fields[2]), "invalid provider order or paired frame")
         count = int(fields[2])
-        require(0 < count <= FRAME_CAP and count <= len(remainder), "unbounded or incomplete provider frame")
+        require(0 < count <= frame_cap and count <= len(remainder), "unbounded or incomplete provider frame")
         out[provider], tail = remainder[:count], remainder[count:]
     require(not tail, "unexpected trailing paired output")
     return out
@@ -76,6 +76,14 @@ def check_ready(body):
                 "both independent optional quiet drivers must be verified")
 
 
+def expected_revision(provider, raw):
+    require(provider in PROVIDERS, "unknown native provider")
+    revision = raw.decode("ascii")
+    require((7 <= len(revision) <= 40 and REVISION.startswith(revision))
+            if provider == PROVIDERS[0] else revision == "4195c28b", "unexpected deployed probe revision")
+    return revision
+
+
 def check_trace(result, grid, provider):
     lines = rows(result, FRAME_CAP)
     head = lines[0].split(b"\t")
@@ -83,9 +91,7 @@ def check_trace(result, grid, provider):
             head[:2] == [b"simumonde-api-quiet-respiratory-grid-v1",provider] and
             head[3:] == [b"posture-unspecified",b"instantaneous-modeled-values",b"clinical-use-unsupported"],
             "invalid separate provider identity or scope")
-    revision = head[2].decode("ascii")
-    require((7 <= len(revision) <= 40 and REVISION.startswith(revision))
-            if provider == PROVIDERS[0] else revision == "4195c28b", "unexpected deployed probe revision")
+    revision = expected_revision(provider, head[2])
     require(len(lines) == len(grid)+3 and lines[1] == COLUMNS and
             lines[-1] == f"complete\t{grid[-1]}".encode(), "partial quiet result or changed units")
     origin = None

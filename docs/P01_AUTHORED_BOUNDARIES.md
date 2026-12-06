@@ -108,3 +108,37 @@ vérifier, puis avance l’état chargé, sans appliquer deux fois la commande
 de remplacement. Elle est en lecture seule et refuse les entrées modifiées.
 La sauvegarde refuse un fichier existant ; aucune authentification ni
 reprise entre différentes versions du moteur n’est promise.
+
+## Isolated held-air-wall work ledger
+
+Run `simumonde-medical wall-energy-run < program.tsv` independently of
+any native provider, renderer or liquid solver. For example (tab
+separators):
+
+```tsv
+p01-wall-energy-program-v1
+wall	1	1	1	1	2	0	0	0	0
+duration_ms	airway_cmh2o	muscle_cmh2o
+1000	3	0
+1000	0	0
+```
+
+The `wall` row contains two resistances (cmH2O·s/L), two regional
+compliances and shared wall compliance (L/cmH2O), two signed initial
+excursions (L), and fixed actual and reference material occupancy (mL).
+The pressure signs use the same common gauge as the wall solver. Limits
+on input size, phase count and duration are the standard authored limits.
+A malformed or numerically unresolved phase produces no result, not a
+partial ledger.
+
+For backward Euler and fixed additive occupancy, the held pressure
+difference times summed volume displacement equals elastic storage
+change plus two nonnegative terms: resistance loss and the implicit
+scheme's own discrete loss. The ledger reports both explicitly. Storage is
+a quadratic in the two signed air excursions and the shared occupied
+volume. Each region's end-step equation and the aggregate work balance
+are checked separately. An unsuccessful roundoff check refuses the
+audit without committing a step. Reconfiguration, changes of occupancy,
+liquid energy, and energy balance of coupled compartments are outside
+scope. These values in cmH2O·L describe the mathematical fixture only;
+they have no patient setting or clinical interpretation.

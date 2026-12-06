@@ -1845,3 +1845,28 @@ OSP bridge accepts only its anonymous fixed reference request.
 Unknown or mismatched routes fail without fallback or state coupling.
 This is a local tool, not a medical model service. The integrated
 neutral core still depends on none of these optional engines.
+
+### One installed study interface without bundling the engines
+
+The separate source-only kit flavor `--with-study-router` installs the
+exact Rust adapter but does not include any external engine, runtime,
+experimental XML, scientific data or compiled library. The earlier
+kit flavors retain their own membership and verification. Use
+`scripts/run-local-study-kit.py` with the exact source revision and
+known trusted kit digest. Without a request it returns only the
+installed catalog. With a request it declares the chosen model without
+calling it. Native execution requires `--execute` and the matching
+configured operator inputs:
+
+| Selected engine | Operator inputs |
+| --- | --- |
+| Pulse | native executable and SHA-256; technical data root and manifest SHA-256 |
+| BioGears | native executable and SHA-256; the kit creates a fresh work directory |
+| PhysiCell | local official sample executable and SHA-256; pinned upstream sample XML |
+| OSP SimModel | separately staged pinned native libraries and exact fixture directory |
+
+No vendor content is downloaded. `--receipt` optionally preserves the
+result in a new private file without replacing an earlier result.
+Physiology, tissue seed-sensitivity and anonymous mathematical
+reference results remain separate. This does not grant release rights,
+state coupling, or medical use.

@@ -115,6 +115,30 @@ class OfflineKit(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     kit.check_kit(path,kit.sha(extra),REV,with_transport=True)
 
+    def test_explicit_study_router_kind_keeps_all_vendor_models_and_runtime_files_out(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            path=folder/"router.zip"
+            sources={name:b"source only" for name in kit.helper_paths(False,False,True)}
+            files=sources|{kit.ARCHIVE:b"stub runtime"}
+            files[kit.MANIFEST]=kit.canonical(kit.metadata(files,REV,with_router=True))
+            raw=kit.encode(files)
+            path.write_bytes(raw)
+            for args in ({},{"with_osp":True},{"with_transport":True},
+                         {"with_transport":True,"with_router":True}):
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path,kit.sha(raw),REV,**args)
+            manifest,got=kit.check_kit(path,kit.sha(raw),REV,with_router=True)
+            self.assertEqual(got,files)
+            self.assertEqual(manifest["schema"],kit.ROUTER_SCHEMA)
+            self.assertFalse(manifest["includes_native_provider"])
+            self.assertEqual(manifest["study_router_helpers"],"source-only-no-runtime-no-fixtures")
+            for name in ("tools/physicell-evaluation/heterogeneity","PKModelCoreCaseStudy_01.xml"):
+                extra=kit.encode(files|{name:b"never packaged"})
+                path.write_bytes(extra)
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path,kit.sha(extra),REV,with_router=True)
+
 
 if __name__ == "__main__":
     unittest.main()

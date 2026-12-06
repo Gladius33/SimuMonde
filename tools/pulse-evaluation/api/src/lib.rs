@@ -25,6 +25,7 @@ pub mod osp_transport_reference;
 pub mod phases;
 pub mod program;
 pub mod provider_resolution;
+pub mod quiet_respiratory_grid;
 pub mod reconstruction;
 pub mod request;
 pub mod respiratory_comparison;

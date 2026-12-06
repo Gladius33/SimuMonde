@@ -300,6 +300,7 @@ jobs:
           "$py" -B tools/physicell-evaluation/test_fixture.py -v
           "$py" -B tools/physicell-evaluation/test_authored_tissue.py -v
           "$py" -B tools/physicell-evaluation/test_scalar_diffusion.py -v
+          "$py" -B tools/physicell-evaluation/test_scalar_refinement.py -v
           "$py" -B tools/pulse-evaluation/test-native-study-metrics.py -v
           "$py" -B tools/pulse-evaluation/test-native-study-benchmark.py -v
           cargo +1.100.1 build --locked --offline --release -p simumonde-medical

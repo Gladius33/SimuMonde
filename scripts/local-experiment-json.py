@@ -188,6 +188,14 @@ def load_router():
 def inspect_args(args):
     chosen=[getattr(args,key) is not None for key in OPERATORS]
     has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
+    if args.action=="describe":
+        require(not any(chosen) and all(has_kit) and args.document is None and args.document_sha256 is None,
+                "describe needs a verified kit and accepts no document or provider paths")
+        if args.model is not None:
+            ident(args.model)
+        return
+    require(getattr(args,"model",None) is None and args.document is not None,
+            "a document is required; model filter is only for describe")
     if args.action=="compile":
         require(not any(chosen) and not any(has_kit),"compile accepts no execution or kit arguments")
     else:
@@ -225,10 +233,33 @@ def dispatch(args,raw,compiled):
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 
 
+def describe_installed(args):
+    inspect_args(args)
+    router=load_router()
+    manifest,blobs=router.KIT.check_kit(args.kit,args.kit_sha256,args.expect_revision,with_router=True)
+    runtime_sha=manifest["members"][router.KIT.ARCHIVE]["sha256"]
+    with tempfile.TemporaryDirectory(prefix="simumonde-json-local-contract-") as work:
+        root=Path(work)
+        extracted=root/"kit"
+        router.KIT.extract_fresh(extracted,blobs)
+        verified,files=router.INSTALL.VERIFY.verified_archive(
+            extracted/router.KIT.ARCHIVE,runtime_sha,args.expect_revision,router.INSTALL.VERIFY.host_libc())
+        installed=root/"installed"
+        router.INSTALL.FORMAT.write_members(installed,files,router.INSTALL.PACKAGE.PROGRAM)
+        command=["experiment-contract"]
+        if args.model is not None:
+            command.append(args.model)
+        raw=router.invoke(installed/router.INSTALL.PACKAGE.PROGRAM,command,None,root)
+    contract=describe_contract(raw,args.model)
+    return router.KIT.canonical({**contract,"kit_sha256":args.kit_sha256,
+        "program_sha256":verified["executable_sha256"],"revision":manifest["revision"]})
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("compile","check","run"))
-    parser.add_argument("document",type=Path)
+    parser.add_argument("action",choices=("describe","compile","check","run"))
+    parser.add_argument("document",type=Path,nargs="?")
+    parser.add_argument("--model")
     parser.add_argument("--document-sha256")
     parser.add_argument("--kit",type=Path)
     parser.add_argument("--kit-sha256")
@@ -239,8 +270,11 @@ def main():
         parser.add_argument("--"+option)
     args=parser.parse_args()
     try:
-        raw,compiled=document(args)
-        result=compiled if args.action=="compile" else dispatch(args,raw,compiled)
+        if args.action=="describe":
+            result=describe_installed(args)
+        else:
+            raw,compiled=document(args)
+            result=compiled if args.action=="compile" else dispatch(args,raw,compiled)
     except (OSError,ValueError,TypeError,KeyError,RecursionError,subprocess.SubprocessError,zipfile.BadZipFile) as error:
         parser.exit(2,f"local structured experiment refused: {error}\n")
     sys.stdout.buffer.write(result)

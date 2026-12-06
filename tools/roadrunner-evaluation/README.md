@@ -216,3 +216,16 @@ PBPK identifier refuses inert or clinical input. The private kit now checks
 that direct and routed preflight responses, and their two independent native
 results, are identical after removing the shared transport envelope. Neither
 route activates a provider automatically or falls back to another engine.
+
+
+`pbpk-reference-describe` requires no paths or stdin. It returns the exact
+model pin, profile bounds, time grid and ordered, named normalized channels
+with their SBML source IDs. It neither looks for a native solver nor runs
+one. The installed kit refuses a binary whose declaration differs from
+the offline reader's contract. Pass `--channel` with one of
+`venous-plasma`, `arterial-plasma`, `liver-plasma` or `liver-cell` to
+the offline receipt verifier to obtain the 82 matched-grid samples for
+that series, preserving both algorithms. A preflight-only record cannot
+provide samples. The verifier still checks all four channels and both
+branches before returning the selected series. The observations are
+normalized model ratios, not patient measurements or estimates.

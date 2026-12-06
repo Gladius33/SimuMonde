@@ -179,3 +179,42 @@ fn shared_pbpk_router_refuses_wrong_family_or_missing_operator_paths() {
         assert!(String::from_utf8_lossy(&q.stderr).contains(expected));
     }
 }
+
+#[test]
+fn pbpk_describes_the_normalized_channel_order_without_a_worker_or_profile() {
+    fn describe(args: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .arg("pbpk-reference-describe")
+            .args(args)
+            .env_clear()
+            .stdin(Stdio::null())
+            .output()
+            .unwrap()
+    }
+    let out = describe(&[]);
+    assert!(out.status.success() && out.stderr.is_empty());
+    let result = String::from_utf8(out.stdout).unwrap();
+    let mut rows = result.lines();
+    assert_eq!(
+        rows.next().unwrap(),
+        "simumonde-pbpk-reference-contract-v1\tfictional-numerical-reference-only\tnot-executed"
+    );
+    let remaining: Vec<_> = rows.collect();
+    assert!(remaining.contains(&"engine\troadrunner\t2.11.0\tprovider-availability-unchecked"));
+    assert!(remaining.contains(&"grid\thalf-model-minute\t0\t40\t1"));
+    assert_eq!(
+        remaining
+            .into_iter()
+            .filter(|r| r.starts_with("channel\t"))
+            .collect::<Vec<_>>(),
+        [
+            "channel\t0\tvenous-plasma\tCve_icg\tnormalized-ratio",
+            "channel\t1\tarterial-plasma\tCar_icg\tnormalized-ratio",
+            "channel\t2\tliver-plasma\tCli_plasma_icg\tnormalized-ratio",
+            "channel\t3\tliver-cell\tLI__icg\tnormalized-ratio"
+        ]
+    );
+    let refused = describe(&["no-worker-path"]);
+    assert_eq!(refused.status.code(), Some(2));
+    assert!(refused.stdout.is_empty());
+}

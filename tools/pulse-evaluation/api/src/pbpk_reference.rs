@@ -2,8 +2,7 @@
 pub const SCHEMA: &str = "simumonde-pbpk-reference-pair-v1";
 pub const MAX_REQUEST: usize = 192;
 
-pub const MODEL_SHA256: &str =
-    "29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9";
+pub const MODEL_SHA256: &str = "29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9";
 pub const SCOPE: &str = "fictional-numerical-reference-only";
 const CHANNELS: [(&str, &str); 4] = [
     ("venous-plasma", "Cve_icg"),

@@ -8,7 +8,7 @@ namespace simumonde_cardio_renal_pulmonary {
 constexpr std::string_view Boundary="sample-before-exercise-command";
 constexpr std::string_view Provider="simumonde-native-cardio-renal-pulmonary-v1";
 
-enum class Audit { Sparse, Cycle, PathDecomposition, Restore, Capture, Resume, VirtualPreset, VirtualPresetTiming };
+enum class Audit { Sparse, Cycle, PathDecomposition, Restore, Capture, Resume, VirtualPreset, VirtualPresetTiming, InitialCapture, InitialResume };
 constexpr std::size_t MaxSnapshot=8U*1024U*1024U;
 struct Observation {
   double clock;
@@ -42,7 +42,9 @@ void emit(std::ostringstream& out,const char* tag,unsigned t,const Observation& 
 
 int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   const bool restore=mode==Audit::Restore;
-  const bool capture=mode==Audit::Capture, resume=mode==Audit::Resume;
+  const bool initial=mode==Audit::InitialCapture || mode==Audit::InitialResume;
+  const bool capture=mode==Audit::Capture || mode==Audit::InitialCapture;
+  const bool resume=mode==Audit::Resume || mode==Audit::InitialResume;
   const bool checkpoint=restore || capture || resume;
   const bool dense=mode==Audit::Cycle || mode==Audit::PathDecomposition;
   const bool timing=mode==Audit::VirtualPresetTiming;
@@ -50,7 +52,7 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   using wall=std::chrono::steady_clock;
   const auto wall_zero=wall::time_point{};
   auto advance_wall=wall::duration::zero();
-  const int First=preset ? 15 : checkpoint ? 14 : 13;
+  const int First=preset ? 15 : checkpoint && !initial ? 14 : 13;
   if(argc<First+5 || argc>First+16) return 2;
   const std::string_view sex(argv[3]);
   if(sex!="female" && sex!="male") return 2;
@@ -69,9 +71,9 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
   if(!std::binary_search(grid.begin(),grid.end(),onset) || !std::binary_search(grid.begin(),grid.end(),stop)
       || grid.back()<=stop || !std::any_of(grid.begin(),grid.end(),[&](unsigned t){return onset<t && t<stop;}))
     return 2;
-  const auto cut=checkpoint ? simumonde_asthma::offset(argv[13],120000) : 0U;
+  const auto cut=checkpoint && !initial ? simumonde_asthma::offset(argv[13],120000) : 0U;
   // A cut is an observation strictly between command boundaries, never at an action.
-  if(checkpoint && (cut==0 || cut==onset || cut==stop || cut>=grid.back()
+  if(checkpoint && !initial && (cut==0 || cut==onset || cut==stop || cut>=grid.back()
         || !std::binary_search(grid.begin(),grid.end(),cut))) return 2;
   const auto preset_at=preset ? simumonde_asthma::offset(argv[13],120000) : 0U;
   const std::string_view preset_arm(preset ? argv[14] : "none");
@@ -134,6 +136,7 @@ int run(int argc,char** argv,Audit mode=Audit::Sparse) {
       << (mode==Audit::PathDecomposition ? "simumonde-native-renal-path-decomposition-v1"
            : dense ? "simumonde-native-cardio-renal-cycle-audit-v1"
            : restore ? "simumonde-native-cardio-renal-restore-audit-v1"
+           : resume && initial ? "simumonde-native-cardio-renal-initial-resume-v1"
            : resume ? "simumonde-native-cardio-renal-fresh-resume-v1"
            : preset ? "simumonde-native-cardio-renal-preset-v1" : Provider) << "\tpulse-4.4.0\t"
       << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()

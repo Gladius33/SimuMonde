@@ -116,7 +116,7 @@ def measure(baseline, audit, case, cut):
     return measure_suffix(reference, restored, case, cut, size)
 
 
-def measure_suffix(reference, restored, case, cut, size):
+def measure_suffix(reference, restored, case, cut, size, *, initial=False):
     need(tuple(restored) == tuple(t for t in case.grid if t >= cut), "wrong restored suffix")
     different = [0] * len(FIELDS)
     maximum = [0.] * len(FIELDS)
@@ -134,7 +134,7 @@ def measure_suffix(reference, restored, case, cut, size):
                 if first[i] is None:
                     first[i] = time
     return {
-        "cut_ms": cut, "phase": case.phase(cut), "checkpoint_bytes": size,
+        "cut_ms": cut, "phase": "initial" if initial else case.phase(cut), "checkpoint_bytes": size,
         "sampled_suffix_rows": len(restored), "clock_bit_mismatches": clocks,
         "all_values_bit_identical": clocks == 0 and not any(different),
         "signals": dict(zip(FIELDS, ({"bit_mismatches": n, "max_absolute_delta": d,
@@ -143,10 +143,16 @@ def measure_suffix(reference, restored, case, cut, size):
     }
 
 
-def measure_fresh(baseline, raw, case, cut, snapshot_bytes):
+def measure_fresh(baseline, raw, case, cut, snapshot_bytes, *, initial=False):
     """Check a different process against the independently measured native epoch."""
     ref, _, _ = read(baseline, case)
-    case.phase(cut)
+    if initial:
+        need(cut == 0 and case.grid[0] == 0 and case.onset > 0,
+             "initial transfer requires a zero-time cut before the first command")
+    else:
+        case.phase(cut)
+    header = ("simumonde-native-cardio-renal-initial-resume-v1" if initial else
+              "simumonde-native-cardio-renal-fresh-resume-v1")
     need(isinstance(snapshot_bytes, int) and 0 < snapshot_bytes <= 8 * 1024 * 1024
          and 0 < len(raw) <= LIMIT and raw.endswith(b"\n"), "invalid fresh transcript")
     lines = iter(raw[:-1].decode("ascii").split("\n"))
@@ -154,7 +160,7 @@ def measure_fresh(baseline, raw, case, cut, snapshot_bytes):
     expect = baseline.split(b"\n", 1)[0].decode("ascii").split("\t")
     numeric = (4, 5, 6, 9)
     need(len(head) == 15
-         and head[0] == "simumonde-native-cardio-renal-fresh-resume-v1"
+         and head[0] == header
          and all(same(number(head[i]), number(expect[i])) if i in numeric
                  else head[i] == expect[i] for i in range(1, 13))
          and head[13:] == [str(cut), str(snapshot_bytes)], "fresh identity or handoff differs")
@@ -175,7 +181,7 @@ def measure_fresh(baseline, raw, case, cut, snapshot_bytes):
                  and event[3] == "accepted-by-model", "lost or repeated future command")
     need(next(lines, "") == f"complete\t{case.grid[-1]}\t{BOUNDARY}"
          and next(lines, None) is None, "fresh transcript has wrong completion")
-    return measure_suffix(ref, restored, case, cut, snapshot_bytes)
+    return measure_suffix(ref, restored, case, cut, snapshot_bytes, initial=initial)
 
 
 def contrast_builds(pristine, candidate):

@@ -318,6 +318,8 @@ int main(int argc, char** argv) {
                 << '\t' << PulseBuildInformation::Hash() << "\tfictional-model-only\n";
       return std::cout ? 0 : 9;
     }
+    if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-initial-capture-worker") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::InitialCapture);
+    if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-initial-resume-worker") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::InitialResume);
     if (argc >= 2 && std::string_view(argv[1]) == "--cardio-renal-cycle-audit") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::Cycle);
     if (argc >= 2 && std::string_view(argv[1]) == "--renal-path-decomposition") return simumonde_cardio_renal_pulmonary::run(argc,argv,simumonde_cardio_renal_pulmonary::Audit::PathDecomposition);
     if (argc == 2 && std::string_view(argv[1]) == "--cardio-renal-pulmonary-contract") {

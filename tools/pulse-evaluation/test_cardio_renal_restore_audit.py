@@ -95,5 +95,31 @@ class NativeRestoreAuditTest(unittest.TestCase):
                 measure_fresh(trace(), data, CASE, 2000, 82551)
 
 
+    def test_initial_handoff_refuses_legacy_headers_and_missing_first_command(self):
+        rows = trace().splitlines()
+        head = rows[0].replace(NATIVE.encode(), b"simumonde-native-cardio-renal-initial-resume-v1")
+        restored = [row.replace(b"observation", b"restored", 1) for row in rows[1:]]
+        actual = b"\n".join([head + b"\t0\t82551", *restored]) + b"\n"
+        result = measure_fresh(trace(), actual, CASE, 0, 82551, initial=True)
+        self.assertEqual(result["phase"], "initial")
+        self.assertEqual(result["sampled_suffix_rows"], len(CASE.grid))
+        self.assertTrue(result["all_values_bit_identical"])
+        changed = actual.replace(b"restored\t0\t100.0\t0.9\t83\t45\t4",
+                                 b"restored\t0\t100.0\t0.9\t83\t45\t4.125")
+        result = measure_fresh(trace(), changed, CASE, 0, 82551, initial=True)
+        self.assertEqual(result["signals"][FIELDS[3]],
+                         {"bit_mismatches": 1, "max_absolute_delta": 0.125, "first_mismatch_ms": 0})
+        for invalid in (
+            actual.replace(b"initial-resume", b"fresh-resume"),
+            actual.replace(b"exercise\t1000\t0.125\taccepted-by-model\n", b""),
+        ):
+            with self.assertRaises(ValueError):
+                measure_fresh(trace(), invalid, CASE, 0, 82551, initial=True)
+        with self.assertRaises(ValueError):
+            measure_fresh(trace(), actual, CASE, 0, 82551)
+        with self.assertRaises(ValueError):
+            measure_fresh(trace(), actual, CASE, 500, 82551, initial=True)
+
+
 if __name__ == "__main__":
     unittest.main()

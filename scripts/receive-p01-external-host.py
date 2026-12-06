@@ -7,8 +7,12 @@ import io
 import json
 import os
 from pathlib import Path
+import platform
 import re
 import stat
+import subprocess
+import sys
+import tempfile
 import zipfile
 
 
@@ -128,20 +132,92 @@ def verify(path, expect_sha256, revision, target):
     return validate_evidence(files["HOST-EVIDENCE.json"], files[binary], revision, target), files
 
 
+def native_target():
+    cpu = platform.machine().lower()
+    if sys.platform == "linux" and cpu in ("x86_64", "amd64") and platform.libc_ver()[0] == "glibc":
+        return "x86_64-unknown-linux-gnu"
+    if sys.platform == "darwin" and cpu in ("aarch64", "arm64"):
+        return "aarch64-apple-darwin"
+    if sys.platform == "win32" and cpu in ("x86_64", "amd64"):
+        return "x86_64-pc-windows-msvc"
+    return None
+
+
+def smoke(evidence, files):
+    target = evidence["target"]
+    require(native_target() == target, "host does not match the authorized native target")
+    name = TARGETS[target]
+    with tempfile.TemporaryDirectory(prefix="simumonde-external-host-recipient-") as directory:
+        work = Path(directory)
+        binary = work / name
+        binary.write_bytes(files[name])
+        binary.chmod(0o700)
+        require(sha(binary.read_bytes()) == evidence["host_binary_sha256"],
+                "staged executable does not match the verified bytes")
+        example = work / "six phases.tsv"
+        example.write_bytes(files["EXAMPLE.tsv"])
+        continuous, split = work / "continuous state.bin", work / "split state.bin"
+        sandbox_path = str(work / "no-tools")
+        env = {"PATH": sandbox_path, "LC_ALL": "C"}
+        if os.name == "nt" and "SystemRoot" in os.environ:
+            env["SystemRoot"] = os.environ["SystemRoot"]
+
+        def invoke(*args, expected_tick):
+            result = subprocess.run((binary, *map(str, args)), stdin=subprocess.DEVNULL,
+                                    capture_output=True, timeout=30, check=False,
+                                    cwd=work, env=env)
+            require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= META_LIMIT,
+                    "native authored smoke failed")
+            row = json.loads(result.stdout)
+            require(isinstance(row, dict) and row.get("schema") == "p01-core-authored-integration-v1"
+                    and type(row.get("ticks")) is int and row["ticks"] == expected_tick
+                    and row.get("model_ms") == 1000 * expected_tick and row.get("phases") == 6
+                    and hex_digest(row.get("checkpoint_hex"), r"[a-f0-9]{288}"),
+                    "unexpected native boundary or state")
+            return row
+
+        origins = [invoke("authored-init", state, example, expected_tick=0)
+                   for state in (continuous, split)]
+        require(origins[0]["checkpoint_hex"] == origins[1]["checkpoint_hex"],
+                "independent initial authored states differ")
+        example.unlink()
+        invoke("authored-advance", continuous, "receiver-full-first", 0, 4000, expected_tick=4)
+        end = invoke("authored-advance", continuous, "receiver-full-next", 1, 2000, expected_tick=6)
+        first = invoke("authored-advance", split, "receiver-split-first", 0, 2000, expected_tick=2)
+        frozen = split.read_bytes()
+        repeat = invoke("authored-advance", split, "receiver-split-first", 0, 2000, expected_tick=2)
+        require(repeat.get("replayed") is True and first.get("replayed") is False
+                and repeat["checkpoint_hex"] == first["checkpoint_hex"] and split.read_bytes() == frozen,
+                "replayed receipt changed the checkpoint")
+        invoke("authored-advance", split, "receiver-split-middle", 1, 2000, expected_tick=4)
+        restarted = invoke("authored-advance", split, "receiver-split-next", 2, 2000, expected_tick=6)
+        frozen = split.read_bytes()
+        checked = invoke("authored-status", split, expected_tick=6)
+        resumed = checked["checkpoint_hex"]
+        require(resumed == end["checkpoint_hex"] == restarted["checkpoint_hex"]
+                and sha(bytes.fromhex(resumed)) == evidence["authored"]["model_sha256"]
+                and split.read_bytes() == frozen, "receiver restart differs from producer evidence")
+    return {"executed": True, "receiver_exact_restart": True,
+            "receiver_receipt_without_mutation": True, "source_removed_before_run": True,
+            "receiver_terminal_model_sha256": evidence["authored"]["model_sha256"],
+            "clinical_validation": False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--expect-sha256", required=True)
     parser.add_argument("--expect-revision", required=True)
     parser.add_argument("--expect-target", required=True)
+    parser.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
     args = parser.parse_args()
     try:
-        evidence, _ = verify(args.archive, args.expect_sha256, args.expect_revision,
-                             args.expect_target)
-    except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile) as error:
+        evidence, files = verify(args.archive, args.expect_sha256, args.expect_revision,
+                                 args.expect_target)
+        checked = smoke(evidence, files) if args.smoke else {"executed": False}
+    except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(1, f"external P01 host refused: {error}\n")
-    print(canonical(dict(evidence, archive_sha256=args.expect_sha256, executed=False)).decode("ascii"),
-          end="")
+    sys.stdout.buffer.write(canonical(evidence | {"archive_sha256": args.expect_sha256} | checked))
 
 
 if __name__ == "__main__":

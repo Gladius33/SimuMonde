@@ -10,6 +10,7 @@ use crate::{
 
 pub const SCHEMA: &str = "simumonde-synthetic-copd-course-v1";
 pub const ROUNDTRIP_SCHEMA: &str = "simumonde-synthetic-copd-roundtrip-v1";
+pub const VERTICAL_SCHEMA: &str = "simumonde-synthetic-copd-vertical-v1";
 pub const BOUNDARY: &str = "sample-before-exacerbation";
 
 #[derive(Debug)]
@@ -20,6 +21,7 @@ pub struct Course {
     exacerbated: [f64; 3],
     pub(crate) grid: Vec<u32>,
     cut: Option<u32>,
+    vertical: bool,
 }
 
 fn finite(raw: &str) -> Option<f64> {
@@ -59,9 +61,10 @@ impl Course {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = text.split('\n');
-        let roundtrip = match lines.next() {
-            Some(SCHEMA) => false,
-            Some(ROUNDTRIP_SCHEMA) => true,
+        let (roundtrip, vertical) = match lines.next() {
+            Some(SCHEMA) => (false, false),
+            Some(ROUNDTRIP_SCHEMA) => (true, false),
+            Some(VERTICAL_SCHEMA) => (true, true),
             _ => return Err(BadSchema),
         };
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
@@ -120,6 +123,7 @@ impl Course {
             exacerbated,
             grid,
             cut,
+            vertical,
         })
     }
 
@@ -129,6 +133,10 @@ impl Course {
 
     pub const fn checkpoint_ms(&self) -> Option<u32> {
         self.cut
+    }
+
+    pub const fn is_vertical(&self) -> bool {
+        self.vertical
     }
 
     pub const fn shapes(&self) -> ([f64; 3], [f64; 3]) {

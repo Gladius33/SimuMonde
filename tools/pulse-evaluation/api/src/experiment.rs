@@ -206,6 +206,20 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
+        "copd-vertical-proof-v1",
+        crate::copd_course::VERTICAL_SCHEMA,
+        &[
+            "initial-bronchitis",
+            "initial-left",
+            "initial-right",
+            "at-ms",
+            "event-bronchitis",
+            "event-left",
+            "event-right",
+            "checkpoint-ms",
+        ],
+    ),
+    (
         "copd-support-comparison-v1",
         crate::copd_support::SCHEMA,
         &[
@@ -583,6 +597,7 @@ impl Experiment<'_> {
             *schema,
             crate::copd_course::SCHEMA
                 | crate::copd_course::ROUNDTRIP_SCHEMA
+                | crate::copd_course::VERTICAL_SCHEMA
                 | crate::copd_support::SCHEMA
         ) {
             writeln!(
@@ -602,7 +617,10 @@ impl Experiment<'_> {
                 self.parameters["event-right"]
             )
             .unwrap();
-            if *schema == crate::copd_course::ROUNDTRIP_SCHEMA {
+            if matches!(
+                *schema,
+                crate::copd_course::ROUNDTRIP_SCHEMA | crate::copd_course::VERTICAL_SCHEMA
+            ) {
                 writeln!(out, "checkpoint\t{}", self.parameters["checkpoint-ms"]).unwrap();
             }
             if *schema == crate::copd_support::SCHEMA {

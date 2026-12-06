@@ -271,6 +271,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_local_study_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_local_study_repeat.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_cross_inert_kit.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_unitless_ledger_kit.py -v
           "$py" -B -m unittest discover -s tools/physiolibrary-evaluation -p test_component.py -v
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v

@@ -52,7 +52,8 @@ def compare(output, independent, request, field_digest):
     lines=output.splitlines()
     body=json.loads(independent)
     KIT.require(type(body) is dict and body.get("schema")=="simumonde-inert-field-ledger-receipt-v1"
-                and body["request_sha256"]==KIT.sha(request) and body["expected_field_binary_sha256"]==field_digest,
+                and body["request_sha256"]==KIT.sha(request) and body["expected_field_binary_sha256"]==field_digest
+                and KIT.sha(body["field_trace"].encode("ascii"))==body["field_sha256"],
                 "independent handoff does not bind this input and engine")
     checked=body["verified"]
     columns=b"columns\tboundary\tcumulative-trillionths\tsource-remaining\tfield-total\tfield-0\tfield-1\tfield-2\tfield-3\tfield-4\tfield-5\tfield-6\tfield-7"

@@ -62,3 +62,26 @@ class RepeatReceiptTests(unittest.TestCase):
             repeat.checked(repeat.canonical(b))
         with self.assertRaisesRegex(ValueError,"noncanonical"):
             repeat.checked(repeat.canonical(a)+b"\n")
+
+    def test_repeat_binds_the_pinned_biogears_sdk_and_rejects_mixed_provenance(self):
+        a=sample()
+        a["selected_engine"]="biogears-8.2.0"
+        a["rendered_output"]=a["rendered_output"].replace("pulse-4.4.0",a["selected_engine"])
+        a["output_sha256"]=repeat.sha(a["rendered_output"].encode("ascii"))
+        a["provider_identity"]={
+            "scope":"entrypoint-and-pinned-sdk-objects-not-host-runtime",
+            "entrypoint_sha256":"b"*64,
+            "biogears_libraries_sha256":repeat.biogears_libraries_sha256(),
+        }
+        raw=repeat.canonical(a)
+        self.assertTrue(repeat.compare(raw,raw)["exact_output_match"])
+        bad=deepcopy(a)
+        bad["provider_identity"]["biogears_libraries_sha256"]="0"*64
+        with self.assertRaisesRegex(ValueError,"unknown pinned BioGears"):
+            repeat.checked(repeat.canonical(bad))
+        legacy=deepcopy(a)
+        legacy["provider_identity"]["scope"]="entrypoint-and-explicit-assets-not-transitive-runtime"
+        legacy["provider_identity"].pop("biogears_libraries_sha256")
+        self.assertEqual(repeat.checked(repeat.canonical(legacy)),legacy)
+        with self.assertRaisesRegex(ValueError,"provider_identity"):
+            repeat.compare(raw,repeat.canonical(legacy))

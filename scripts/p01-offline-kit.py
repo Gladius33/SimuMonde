@@ -22,6 +22,7 @@ OSP_SCHEMA = "simumonde-p01-osp-offline-kit-v1"
 TRANSPORT_SCHEMA = "simumonde-p01-osp-transport-offline-kit-v1"
 ROUTER_SCHEMA = "simumonde-p01-local-study-router-kit-v1"
 CROSS_INERT_SCHEMA = "simumonde-p01-cross-inert-kit-v1"
+UNIT_LEDGER_SCHEMA = "simumonde-p01-unitless-ledger-kit-v1"
 ARCHIVE = "simumonde-p01-local-api-linux-x86_64-gnu.tar"
 MANIFEST = "KIT.json"
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -95,10 +96,24 @@ CROSS_INERT_HELPERS = (
 )
 
 
-def helper_paths(with_osp, with_transport=False, with_router=False, with_cross_inert=False):
-    require(sum((bool(with_osp),bool(with_transport),bool(with_router),bool(with_cross_inert)))<=1,
+UNIT_LEDGER_HELPERS = (
+    "scripts/run-unitless-ledger-kit.py",
+    "tools/physicell-evaluation/README.md",
+    "tools/physicell-evaluation/fixture_runtime.py",
+    "tools/physicell-evaluation/inert_field_ledger_probe.cpp",
+    "tools/physicell-evaluation/inert_field_ledger_verify.py",
+    "tools/physicell-evaluation/inert_field_ledger.py",
+    "tools/physicell-evaluation/inert_field_checkpoint.py",
+    "tools/physicell-evaluation/resume_inert_field.py",
+    "tools/roadrunner-evaluation/inert_exchange.py",
+    "tools/roadrunner-evaluation/worker_inert_stdio.py",
+)
+
+
+def helper_paths(with_osp, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False):
+    require(sum((bool(with_osp),bool(with_transport),bool(with_router),bool(with_cross_inert),bool(with_unitless_ledger)))<=1,
             "select one optional reference kit kind")
-    optional = (CROSS_INERT_HELPERS if with_cross_inert else ROUTER_HELPERS if with_router else TRANSPORT_HELPERS if with_transport else
+    optional = (UNIT_LEDGER_HELPERS if with_unitless_ledger else CROSS_INERT_HELPERS if with_cross_inert else ROUTER_HELPERS if with_router else TRANSPORT_HELPERS if with_transport else
                 OSP_HELPERS if with_osp else ())
     return (*HELPERS,*optional)
 
@@ -126,9 +141,9 @@ def canonical(obj):
     return (json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
 
 
-def metadata(files, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False):
+def metadata(files, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False):
     manifest = {
-        "schema": (CROSS_INERT_SCHEMA if with_cross_inert else ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
+        "schema": (UNIT_LEDGER_SCHEMA if with_unitless_ledger else CROSS_INERT_SCHEMA if with_cross_inert else ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
                    OSP_SCHEMA if with_osp else SCHEMA), "revision": revision, "target": "x86_64-unknown-linux-gnu",
         "scope": "fictional-training-only", "includes_native_provider": False,
         "members": {path: {"size": len(raw), "sha256": sha(raw)}
@@ -142,6 +157,8 @@ def metadata(files, revision, with_osp=False, with_transport=False, with_router=
         manifest["study_router_helpers"] = "source-only-no-runtime-no-fixtures"
     if with_cross_inert:
         manifest["cross_inert_helpers"] = "source-only-no-runtime-no-fixtures"
+    if with_unitless_ledger:
+        manifest["unitless_ledger_helpers"] = "source-only-no-runtime-no-fixtures"
     return manifest
 
 
@@ -156,14 +173,14 @@ def encode(files):
     return stream.getvalue()
 
 
-def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False):
+def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False):
     def git(*args):
         return subprocess.check_output(["git", "-C", repo, *args], timeout=20)
 
     require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
             "expected one exact source commit")
     files = {}
-    for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert):
+    for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger):
         selector = revision + ":" + path
         require(git("cat-file", "-t", selector) == b"blob\n", "expected tracked helper blob")
         size = int(git("cat-file", "-s", selector))
@@ -207,9 +224,10 @@ def build(args):
     with_transport = getattr(args,"with_osp_transport",False)
     with_router = getattr(args,"with_study_router",False)
     with_cross_inert = getattr(args,"with_cross_inert",False)
-    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert)
+    with_unitless_ledger = getattr(args,"with_unitless_ledger",False)
+    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger)
     files[ARCHIVE] = runtime
-    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert)
+    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger)
     files[MANIFEST] = canonical(manifest)
     raw = encode(files)
     require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
@@ -223,16 +241,18 @@ def build(args):
         result["study_router_helpers"] = manifest["study_router_helpers"]
     if with_cross_inert:
         result["cross_inert_helpers"] = manifest["cross_inert_helpers"]
+    if with_unitless_ledger:
+        result["unitless_ledger_helpers"] = manifest["unitless_ledger_helpers"]
     return result
 
 
-def check_kit(path, expected, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False):
+def check_kit(path, expected, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False):
     """Recognize only the canonical byte format without importing archive content."""
     require(DIGEST.fullmatch(expected) and REVISION.fullmatch(revision),
             "expected trusted kit digest and full revision")
     raw = read_regular(path, KIT_LIMIT)
     require(hmac.compare_digest(sha(raw), expected), "kit does not match the trusted digest")
-    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert)}
+    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger)}
     limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
     blobs = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -251,7 +271,7 @@ def check_kit(path, expected, revision, with_osp=False, with_transport=False, wi
             blobs[item.filename] = body
     require(encode(blobs) == raw, "kit is not the expected canonical archive")
     stored = blobs.pop(MANIFEST)
-    manifest = metadata(blobs, revision, with_osp, with_transport, with_router, with_cross_inert)
+    manifest = metadata(blobs, revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger)
     require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
     blobs[MANIFEST] = stored
     return manifest, blobs
@@ -266,6 +286,7 @@ def check_arguments(parser):
     variants.add_argument("--with-osp-transport", action="store_true")
     variants.add_argument("--with-study-router", action="store_true")
     variants.add_argument("--with-cross-inert", action="store_true")
+    variants.add_argument("--with-unitless-ledger", action="store_true")
 
 
 def report(manifest, digest, written):
@@ -280,6 +301,8 @@ def report(manifest, digest, written):
         result["study_router_helpers"] = manifest["study_router_helpers"]
     if manifest["schema"] == CROSS_INERT_SCHEMA:
         result["cross_inert_helpers"] = manifest["cross_inert_helpers"]
+    if manifest["schema"] == UNIT_LEDGER_SCHEMA:
+        result["unitless_ledger_helpers"] = manifest["unitless_ledger_helpers"]
     return result
 
 
@@ -313,6 +336,7 @@ def main():
     variants.add_argument("--with-osp-transport", action="store_true")
     variants.add_argument("--with-study-router", action="store_true")
     variants.add_argument("--with-cross-inert", action="store_true")
+    variants.add_argument("--with-unitless-ledger", action="store_true")
     check_arguments(modes.add_parser("verify"))
     extract = modes.add_parser("extract")
     check_arguments(extract)
@@ -323,7 +347,7 @@ def main():
         if args.action == "build":
             result = build(args)
         else:
-            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport, args.with_study_router, args.with_cross_inert)
+            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport, args.with_study_router, args.with_cross_inert, args.with_unitless_ledger)
             if args.action == "extract":
                 extract_fresh(args.output_dir, blobs)
             result = report(manifest, args.kit_sha256, args.action == "extract")

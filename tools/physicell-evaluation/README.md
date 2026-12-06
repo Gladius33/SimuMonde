@@ -135,3 +135,16 @@ resumed row, including the boundary itself, must be identical to its
 uninterrupted counterpart. This does not resume the source solver,
 transfer a model between engines, or assert arbitrary field state or
 cross-platform equality.
+
+For a private offline check of the installed build, the separate
+`p01-offline-kit.py build --with-unitless-ledger ...` flavor includes
+Rust and ordinary source helpers only. It never bundles the optional
+native packages, models or fixtures. Run
+`scripts/run-unitless-ledger-kit.py` from the exact trusted source
+with the kit digest, revision and bounded request for non-native
+preflight. With `--execute`, pass `--field-binary`, its approved
+`--field-sha256`, `--road-module`, `--python-library`, and an
+intermediate `--boundary` (1–7). The kit repeats installed Rust,
+cross-checks separately captured numerical results, and genuinely
+reopens the field in new processes. It never restores the donor.
+This optional technology check is not a release or clinical tool.

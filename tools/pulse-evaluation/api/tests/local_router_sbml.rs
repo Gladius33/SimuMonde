@@ -125,3 +125,57 @@ fn inert_pair_router_preflights_only_matched_programs_without_runtime_paths() {
         String::from_utf8_lossy(&bad.stderr).contains("invalid-study-input-for-selected-engine")
     );
 }
+
+const PBPK: &str = concat!(
+    "simumonde-pbpk-reference-pair-v1\nreference-circulation-permille\t940\n",
+    "alternate-circulation-permille\t1060\n"
+);
+const BOUND_PBPK: &str = "roadrunner-pbpk-reference-2.11.0";
+
+fn pbpk_route(engine: &str, body: &str) -> String {
+    format!("simumonde-fictional-study-router-v1\nengine\t{engine}\n\n{body}")
+}
+
+#[test]
+fn shared_pbpk_router_preflight_matches_the_isolated_reference() {
+    let a = invoke(&["pbpk-reference-check-stdin"], PBPK.as_bytes());
+    let b = invoke(
+        &["local-study-check-stdin"],
+        pbpk_route(BOUND_PBPK, PBPK).as_bytes(),
+    );
+    let response_header = concat!(
+        "simumonde-fictional-study-route-v1\troadrunner-pbpk-reference-2.11.0\t",
+        "published-pbpk-fictional-numerical-reference-only\t",
+        "contract-only-not-executed\tno-fallback-no-coupling\n"
+    );
+    assert!(a.status.success() && b.status.success());
+    assert!(a.stderr.is_empty() && b.stderr.is_empty());
+    assert_eq!(b.stdout, [response_header.as_bytes(), &a.stdout].concat());
+}
+
+#[test]
+fn shared_pbpk_router_refuses_wrong_family_or_missing_operator_paths() {
+    for (doc, expected) in [
+        (
+            pbpk_route("roadrunner-2.11.0", PBPK),
+            "invalid-study-input-for-selected-engine",
+        ),
+        (
+            pbpk_route(BOUND_PBPK, PAYLOAD),
+            "invalid-study-input-for-selected-engine",
+        ),
+        (
+            pbpk_route(BOUND_PBPK, &PBPK.replace("1060", "940")),
+            "invalid-study-input-for-selected-engine",
+        ),
+        (
+            pbpk_route(BOUND_PBPK, PBPK),
+            "wrong-runtime-arguments-for-selected-engine",
+        ),
+    ] {
+        let q = invoke(&["local-study-run-stdin"], doc.as_bytes());
+        assert_eq!(q.status.code(), Some(2));
+        assert!(q.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&q.stderr).contains(expected));
+    }
+}

@@ -207,3 +207,12 @@ the same expected kit digest and revision. Use `--require-native` to
 refuse a preflight-only record. A checked receipt is evidence of numeric
 agreement and integrity, not proof of provenance, a clinical outcome,
 or permission to distribute the vendor model.
+
+The same payload is also available through the explicit shared study router.
+Use a `simumonde-fictional-study-router-v1` wrapper with the single engine
+`roadrunner-pbpk-reference-2.11.0`, a blank line and the unchanged payload.
+The general inert RoadRunner identifier refuses this PBPK payload, and the
+PBPK identifier refuses inert or clinical input. The private kit now checks
+that direct and routed preflight responses, and their two independent native
+results, are identical after removing the shared transport envelope. Neither
+route activates a provider automatically or falls back to another engine.

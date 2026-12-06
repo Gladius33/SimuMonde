@@ -118,3 +118,10 @@ routeur sans démarrer le fournisseur ; `run` nécessite le kit vérifié
 et les entrées natives explicitement autorisées. Le routeur garde
 l'autorité sur les modèles et les paramètres admis. Cette interface
 ne crée ni nouveau modèle ni promesse de validation clinique.
+
+La commande `describe` dresse le catalogue depuis le binaire Rust
+vérifié du kit. `describe --model ID` donne les paramètres requis et,
+lorsque le moteur les déclare, les observations et unités disponibles.
+Une déclaration n'indique ni qu'un moteur tiers est installé, ni qu'un
+profil donné est calculable : utiliser `check` sur le document concret.
+`describe` n'exécute aucun moteur tiers.

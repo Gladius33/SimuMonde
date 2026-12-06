@@ -992,6 +992,28 @@ impl RequestPlan {
         check().unwrap_or(StudyStatus::Unavailable)
     }
 
+    fn quiet_study_status(&self, native: Option<(&str, &str)>) -> StudyStatus {
+        match native {
+            None => StudyStatus::Disabled,
+            Some((binary, root)) => {
+                let binary = Path::new(binary);
+                let root = Path::new(root);
+                let inspected = if self.biogears {
+                    BioGears820::from_local_install(binary, root)
+                        .map(|w| w.inspect_quiet_respiratory_grid())
+                } else {
+                    Pulse440::from_local_install(binary, root)
+                        .map(|w| w.inspect_quiet_respiratory_grid())
+                };
+                match inspected {
+                    Ok(Ok(_)) => StudyStatus::Verified,
+                    Ok(Err(_)) => StudyStatus::MissingDriver,
+                    Err(_) => StudyStatus::Unavailable,
+                }
+            }
+        }
+    }
+
     fn study_check(
         &self,
         native: Option<(&str, &str)>,
@@ -1002,25 +1024,7 @@ impl RequestPlan {
             ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(self.caps).map_err(stream_error)?;
         if matches!(document, ScenarioDocument::QuietRespiratoryGrid(_)) {
-            let state = match native {
-                None => StudyStatus::Disabled,
-                Some((binary, root)) => {
-                    let binary = Path::new(binary);
-                    let root = Path::new(root);
-                    let inspected = if self.biogears {
-                        BioGears820::from_local_install(binary, root)
-                            .map(|w| w.inspect_quiet_respiratory_grid())
-                    } else {
-                        Pulse440::from_local_install(binary, root)
-                            .map(|w| w.inspect_quiet_respiratory_grid())
-                    };
-                    match inspected {
-                        Ok(Ok(_)) => StudyStatus::Verified,
-                        Ok(Err(_)) => StudyStatus::MissingDriver,
-                        Err(_) => StudyStatus::Unavailable,
-                    }
-                }
-            };
+            let state = self.quiet_study_status(native);
             return Ok(format!(
                 "simumonde-native-study-readiness-v1\t{}\t{kind}\t{kind}\t{}\tno-model-executed\n",
                 self.caps.provider,
@@ -1072,6 +1076,13 @@ impl RequestPlan {
         let document =
             ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
         let driver = match document {
+            ScenarioDocument::QuietRespiratoryGrid(_) => {
+                return match self.quiet_study_status(Some(native)) {
+                    StudyStatus::Verified => Ok(()),
+                    StudyStatus::MissingDriver => Err("native-driver-unavailable"),
+                    _ => Err("native-failure"),
+                };
+            }
             ScenarioDocument::AsthmaGrid(_) => "asthma-grid",
             ScenarioDocument::ExerciseModelCourse(_) => "exercise-course",
             _ => return Ok(()),

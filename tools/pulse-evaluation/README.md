@@ -840,6 +840,28 @@ The optional `scripts/verify-p01-receiver-native-check.py` witness
 performs both explicit checks with a disabled command search path,
 and confirms refusal of a mismatched provider and incorrect trust SHA.
 
+### Optional quiet modeled respiratory grid
+
+`quiet-respiratory-grid-stdin check` accepts a
+`simumonde-synthetic-quiet-respiratory-grid-v1` document followed by one
+fictional `profile` row, `posture<TAB>unspecified`, and 3–13
+`sample-ms<TAB>OFFSET` rows beginning at zero on the fixed 20 ms clock.
+The final offset is at most 120,000 ms. Preflight starts no provider.
+To execute, use `quiet-respiratory-grid-stdin run pulse-4.4.0 NATIVE DATA`
+with absolute trusted local paths and the explicitly matching optional
+native driver. No provider or modeled action is selected implicitly.
+
+Both layers refuse unsupported posture instead of pretending to match it.
+These are instantaneous outputs of one continuously advanced model, not
+breath-by-breath spirometry or a reproduced experiment. The reported
+minute ventilation is the native engine's rate–volume product.
+This route does not accept or simulate disease, interventions, clinical
+instructions, or a request to reproduce a seated cohort protocol. The
+older 10 s respiratory-baseline document and common provider routes are
+unchanged.
+For private GNU/Linux verification, run
+`verify-quiet-respiratory-grid.py NATIVE DATA RUST EMPTY_WORK_DIR`.
+
 ### Fictional externally triggered airway transition
 
 A separate `simumonde-synthetic-airway-transition-v1` document has a

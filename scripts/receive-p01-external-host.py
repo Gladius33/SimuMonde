@@ -59,7 +59,14 @@ def read_archive(path):
     flags |= getattr(os, "O_NONBLOCK", 0)
     with os.fdopen(os.open(path, flags), "rb") as source:
         after = os.fstat(source.fileno())
-        require(stat.S_ISREG(after.st_mode) and os.path.samestat(before, after)
+        same_file = os.path.samestat(before, after)
+        if os.name == "nt" and not after.st_ino:
+            # When a descriptor has no index, check the still-named entry.
+            # The separately pinned hash remains the trust decision on the bytes.
+            current = path.lstat()
+            same_file = (stat.S_ISREG(current.st_mode) and os.path.samestat(before, current)
+                         and before.st_size == current.st_size == after.st_size)
+        require(stat.S_ISREG(after.st_mode) and same_file
                 and 0 < after.st_size <= LIMIT + 4 * META_LIMIT, "archive identity or size refused")
         raw = source.read(after.st_size + 1)
     require(len(raw) == after.st_size, "archive length changed while reading")

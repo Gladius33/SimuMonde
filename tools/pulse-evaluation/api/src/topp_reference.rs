@@ -2,6 +2,7 @@
 //! These are synthetic subsystem states, not profiles, medication amounts or recommendations.
 
 pub const REQUEST_SCHEMA: &str = "simumonde-topp-reference-v1";
+pub const AUTHORED_REQUEST_SCHEMA: &str = "simumonde-topp-reference-v2";
 pub const SCOPE: &str = "fictional-metabolic-subsystem-only";
 pub const CLOCK: &str = "topp-source-model-day";
 pub const LIMIT: usize = 1024;
@@ -16,6 +17,8 @@ pub struct Case {
     sensitivity: f64,
     grid: Vec<u16>,
     frontier: u16,
+    production_ratio: f64,
+    response_ratio: f64,
 }
 
 impl Case {
@@ -30,6 +33,12 @@ impl Case {
     }
     pub fn frontier(&self) -> u16 {
         self.frontier
+    }
+    pub fn production_ratio(&self) -> f64 {
+        self.production_ratio
+    }
+    pub fn response_ratio(&self) -> f64 {
+        self.response_ratio
     }
 }
 
@@ -77,7 +86,12 @@ pub fn parse(input: &[u8]) -> Option<Case> {
     }
     let body = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut rows = body.split('\n');
-    if rows.next()? != REQUEST_SCHEMA || one(rows.next()?, "clock")? != CLOCK {
+    let authored = match rows.next()? {
+        REQUEST_SCHEMA => false,
+        AUTHORED_REQUEST_SCHEMA => true,
+        _ => return None,
+    };
+    if one(rows.next()?, "clock")? != CLOCK {
         return None;
     }
     let mut state = rows.next()?.split('\t');
@@ -94,6 +108,14 @@ pub fn parse(input: &[u8]) -> Option<Case> {
     }
     let sensitivity = bounded(one(rows.next()?, "sensitivity-factor")?, 0.1, 1.0)?;
     let frontier = day(one(rows.next()?, "compare-after")?)?;
+    let (production_ratio, response_ratio) = if authored {
+        (
+            bounded(one(rows.next()?, "production-ratio")?, 0.6, 1.2)?,
+            bounded(one(rows.next()?, "response-ratio")?, 0.7, 1.8)?,
+        )
+    } else {
+        (0.7, 1.6)
+    };
     let mut grid = Vec::new();
     for row in rows {
         let t = day(one(row, "sample-model-day")?)?;
@@ -115,6 +137,8 @@ pub fn parse(input: &[u8]) -> Option<Case> {
         sensitivity,
         grid,
         frontier,
+        production_ratio,
+        response_ratio,
     })
 }
 
@@ -158,6 +182,48 @@ mod tests {
         ];
         for corrupt in mutations {
             assert!(parse(corrupt.as_bytes()).is_none(), "{corrupt:?}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod authored_tests {
+    use super::*;
+
+    fn authored() -> String {
+        super::tests::CASE
+            .replace(REQUEST_SCHEMA, AUTHORED_REQUEST_SCHEMA)
+            .replace(
+                "compare-after\t7\n",
+                "compare-after\t7\nproduction-ratio\t0.88\nresponse-ratio\t1.22\n",
+            )
+    }
+
+    #[test]
+    fn topp_authored_v2_controls_both_abstract_ratios_with_old_defaults_unchanged() {
+        let v1 = parse(super::tests::CASE.as_bytes()).unwrap();
+        let v2 = parse(authored().as_bytes()).unwrap();
+        assert_eq!((v1.production_ratio(), v1.response_ratio()), (0.7, 1.6));
+        assert_eq!((v2.production_ratio(), v2.response_ratio()), (0.88, 1.22));
+        assert_eq!(v2.frontier(), v1.frontier());
+        assert_eq!(v2.grid(), v1.grid());
+    }
+
+    #[test]
+    fn topp_authored_v2_refuses_missing_controls_unknown_controls_and_out_of_contract_values() {
+        let contents = authored();
+        for bad in [
+            contents.replace("production-ratio\t0.88\n", ""),
+            contents.replace("response-ratio", "dose"),
+            contents.replace("0.88", "0.59"),
+            contents.replace("1.22", "1.800001"),
+            contents.replace(AUTHORED_REQUEST_SCHEMA, REQUEST_SCHEMA),
+            contents.replace(
+                "response-ratio\t1.22\n",
+                "response-ratio\t1.22\nresponse-ratio\t1\n",
+            ),
+        ] {
+            assert!(parse(bad.as_bytes()).is_none(), "{bad:?}");
         }
     }
 }

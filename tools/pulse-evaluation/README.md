@@ -872,6 +872,15 @@ command remains available and returns the same modeled samples.
 Run `verify-quiet-grid-transports.py NATIVE DATA RUST` to compare all
 three entry points with the pinned native driver on GNU/Linux.
 
+The neutral `simumonde-fictional-experiment-v1` envelope admits the model
+name `quiet-respiratory-grid-v1`. Its third line is
+`model<TAB>quiet-respiratory-grid-v1`, followed by the explicit
+`posture<TAB>unspecified` qualifier and the same `sample-ms` rows.
+It takes no numeric model parameters. It lowers to the exact typed quiet
+document before admission. `experiment-contract quiet-respiratory-grid-v1`
+shows the required qualifier without implying driver installation.
+The neutral document still requires caller-selected Pulse.
+
 ### Fictional externally triggered airway transition
 
 A separate `simumonde-synthetic-airway-transition-v1` document has a

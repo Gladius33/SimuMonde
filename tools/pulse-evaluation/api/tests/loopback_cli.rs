@@ -476,3 +476,130 @@ fn single_experiment_contract_has_only_its_parameters_and_refuses_unknown_model(
         b"simumonde-request-error-v1\tunsupported-model\n"
     );
 }
+
+const QUIET_PAIR: &[u8] = b"simumonde-fictional-experiment-v1\nprofile\tfemale\t38\t1.68\t62\nmodel\tquiet-respiratory-grid-v1\nposture\tunspecified\nsample-ms\t0\nsample-ms\t20\nsample-ms\t1000\n";
+
+fn post_quiet_pair(address: SocketAddr, mode: &str, body: &[u8]) -> (u16, Vec<u8>) {
+    visit(
+        address,
+        &format!(
+            "POST /v1/synthetic/independent/{mode} HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {}\r\n\r\n",
+            body.len()
+        ),
+        body,
+    )
+}
+
+#[test]
+fn paired_study_readiness_reports_missing_installations_without_running_models() {
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "4",
+        "unused-pulse",
+        ".",
+        "unused-bio",
+        ".",
+    ]);
+    let (status, body) = post_quiet_pair(address, "study-check", QUIET_PAIR);
+    assert_eq!(status, 200);
+    let mut expected =
+        String::from("simumonde-independent-local-study-readiness-v1\t2\tno-model-executed\n");
+    for id in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let line = format!(
+            "simumonde-native-study-readiness-v1\t{id}\tquiet-respiratory-grid\tquiet-respiratory-grid\tnative-unavailable\tno-model-executed\n"
+        );
+        expected.push_str(&format!("provider\t{id}\t{}\n{line}", line.len()));
+    }
+    assert_eq!(body, expected.as_bytes());
+    assert_eq!(
+        post_quiet_pair(address, "study-check", BASIC),
+        (
+            422,
+            b"simumonde-request-error-v1\tunsupported-request\n".to_vec()
+        )
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn independent_quiet_pair_never_starts_first_model_if_second_driver_is_missing() {
+    use std::{fs, os::unix::fs::PermissionsExt, path::PathBuf};
+    struct Work(PathBuf);
+    impl Drop for Work {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+    let work = Work(std::env::temp_dir().join(format!(
+        "simumonde-quiet-pair-no-start-{}",
+        std::process::id()
+    )));
+    fs::create_dir(&work.0).unwrap();
+    let data = work.0.join("data");
+    let bio_root = work.0.join("bio-work");
+    fs::create_dir(&bio_root).unwrap();
+    for file in [
+        "technical-data-manifest.json",
+        "patients/StandardMale.json",
+        "patients/StandardFemale.json",
+        "environments/Standard.json",
+        "substances/Oxygen.json",
+        "substances/CarbonDioxide.json",
+        "substances/Nitrogen.json",
+    ] {
+        let target = data.join(file);
+        fs::create_dir_all(target.parent().unwrap()).unwrap();
+        fs::write(target, b"{ }").unwrap();
+    }
+    let pulse = work.0.join("pulse-probe");
+    let bio = work.0.join("biogears-probe");
+    fs::write(
+        &pulse,
+        concat!(
+            "#!/bin/sh\ncase \"$1\" in\n",
+            "--probe-info) printf '%s\\n' 'simumonde-native-probe-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\trun,series,program,observe,condition-baseline,condition-program' ;;\n",
+            "--respiratory-quiet-contract) printf '%s\\n' 'simumonde-native-quiet-respiratory-contract-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tposture-unspecified\t120000\t13\t20' ;;\n",
+            "--respiratory-quiet-grid) printf 'started\\n' > model-started; exit 9 ;;\n",
+            "*) exit 2 ;;\nesac\n"
+        ),
+    )
+    .unwrap();
+    fs::write(
+        &bio,
+        concat!(
+            "#!/bin/sh\ncase \"$1\" in\n",
+            "--probe-info) printf '%s\\n' 'simumonde-native-probe-v1\tbiogears-8.2.0\t8.2.0+1\t4195c28b\trun,observe,condition-baseline' ;;\n",
+            "*) exit 2 ;;\nesac\n"
+        ),
+    )
+    .unwrap();
+    for path in [&pulse, &bio] {
+        fs::set_permissions(path, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+    let (_server, address) = start(&[
+        "serve-local-both",
+        "0",
+        "4",
+        pulse.to_str().unwrap(),
+        data.to_str().unwrap(),
+        bio.to_str().unwrap(),
+        bio_root.to_str().unwrap(),
+    ]);
+    let (status, body) = post_quiet_pair(address, "study-check", QUIET_PAIR);
+    assert_eq!(status, 200);
+    let out = String::from_utf8(body).unwrap();
+    assert!(out.contains(
+        "pulse-4.4.0\tquiet-respiratory-grid\tquiet-respiratory-grid\tnative-contract-verified"
+    ));
+    assert!(out.contains("biogears-8.2.0\tquiet-respiratory-grid\tquiet-respiratory-grid\tnative-driver-unavailable"));
+    assert_eq!(
+        post_quiet_pair(address, "run", QUIET_PAIR),
+        (
+            503,
+            b"simumonde-request-error-v1\tnative-driver-unavailable\n".to_vec()
+        )
+    );
+    assert!(!data.join("model-started").exists());
+    assert!(fs::read_dir(&bio_root).unwrap().next().is_none());
+}

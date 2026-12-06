@@ -295,6 +295,7 @@ jobs:
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-quiet-pair-receipt.py -v
+          "$py" -B tools/pulse-evaluation/test-exercise-pair-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-process-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-rhythm-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-authored-timeline-input.py -v

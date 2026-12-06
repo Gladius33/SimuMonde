@@ -61,6 +61,14 @@ CARDIO_MODEL = b"cardio-renal-pulmonary-v1"
 CARDIO_RESULT = b"simumonde-cardio-renal-pulmonary-result-v1"
 CARDIO_PRESET_MODEL = b"cardio-renal-preset-v1"
 CARDIO_PRESET_RESULT = b"simumonde-cardio-renal-preset-result-v1"
+COPD_WINDOW_MODEL = b"copd-support-window-v1"
+COPD_WINDOW_RESULT = b"simumonde-api-copd-support-window-v1"
+COPD_WINDOW_PARAMETERS = (
+    b"initial-bronchitis", b"initial-left", b"initial-right",
+    b"event-bronchitis", b"event-left", b"event-right",
+    b"at-ms", b"support-ms", b"withdrawal-ms",
+)
+
 CARDIO_FIELDS = (
     (b"oxygen-saturation", b"fraction"),
     (b"arterial-oxygen-partial-pressure", b"mmHg"),
@@ -83,6 +91,7 @@ STUDY_MODELS = {
     b"pulmonary-shunt-window-v1": b"simumonde-api-shunt-course-v1",
     b"ambient-temperature-course-v1": b"simumonde-api-ambient-course-v1",
     b"copd-support-comparison-v1": b"simumonde-api-copd-support-v1",
+    COPD_WINDOW_MODEL: COPD_WINDOW_RESULT,
     b"copd-roundtrip-audit-v1": b"simumonde-api-copd-roundtrip-v1",
     b"fibrosis-process-restore-audit-v1": b"simumonde-api-fibrosis-process-restore-v1",
     b"sinus-rhythm-transition-v1": b"simumonde-api-sinus-rhythm-transition-v1",
@@ -295,6 +304,61 @@ def cardio_request(raw, *, preset=False):
             "virtual preset is not at an aligned independent sample")
     return (*parsed, activate)
 
+def copd_window_request(raw):
+    """Admit only the authored fictional model; no device settings or state."""
+    require(isinstance(raw, bytes) and 0 < len(raw) <= REQUEST_LIMIT
+            and raw.isascii() and raw.endswith(b"\n"), "invalid support-window document")
+    lines = raw[:-1].split(b"\n")
+    require(len(lines) >= 3 and lines[0] == NEUTRAL_SCHEMA
+            and lines[2] == b"model\t"+COPD_WINDOW_MODEL, "unknown support-window model")
+
+    def scalar(text, lo, hi):
+        require(0 < len(text) <= 64 and DECIMAL.fullmatch(text),
+                "invalid support-window numeric parameter")
+        v = float(text)
+        require(lo <= v <= hi and math.copysign(1, v) > 0,
+                "support-window parameter outside fictional range")
+        return v
+
+    def offset(text):
+        require(0 < len(text) <= 64 and UNSIGNED.fullmatch(text),
+                "invalid support-window clock")
+        t = int(text)
+        require(t <= 60000 and t % 100 == 0, "support-window time outside aligned horizon")
+        return t
+
+    profile = lines[1].split(b"\t")
+    require(len(profile) == 5 and profile[0] == b"profile" and profile[1] in (b"female", b"male"),
+            "invalid fictional support-window profile")
+    for value, (lo, hi) in zip(profile[2:], ((18, 65), (1, 2.5), (30, 200)), strict=True):
+        scalar(value, lo, hi)
+
+    params, grid = {}, []
+    for line in lines[3:]:
+        fields = line.split(b"\t")
+        if not grid and len(fields) == 3 and fields[0] == b"parameter":
+            _, key, value = fields
+            require(key in COPD_WINDOW_PARAMETERS and key not in params,
+                    "unknown or duplicate support-window parameter")
+            params[key] = value
+        elif len(fields) == 2 and fields[0] == b"sample-ms":
+            t = offset(fields[1])
+            require(len(grid) < 16 and (not grid or t > grid[-1]),
+                    "invalid support-window grid order or size")
+            grid.append(t)
+        else:
+            raise ValueError("unexpected fictional support-window field")
+    require(set(params) == set(COPD_WINDOW_PARAMETERS), "incomplete support-window recipe")
+    initial = tuple(scalar(params[k], 0, .35) for k in COPD_WINDOW_PARAMETERS[:3])
+    event = tuple(scalar(params[k], 0, .6) for k in COPD_WINDOW_PARAMETERS[3:6])
+    require(any(initial) and initial != event and all(a <= b for a,b in zip(initial,event,strict=True)),
+            "invalid initial and event model coefficients")
+    at, on, off = (offset(params[k]) for k in COPD_WINDOW_PARAMETERS[6:])
+    require(len(grid) >= 5 and grid[0] == 0 and 0 < at < on < off < grid[-1]
+            and all(t in grid for t in (at,on,off)), "support-window boundaries must be observed")
+    return at, on, off, grid
+
+
 def study_result_schema(raw):
     require(0 < len(raw) <= REQUEST_LIMIT and raw.isascii() and raw.endswith(b"\n"),
             "invalid bounded study input")
@@ -318,6 +382,8 @@ def study_result_schema(raw):
     require(schema is not None, "fictional model is not enabled for offline study")
     if schema in (CARDIO_RESULT, CARDIO_PRESET_RESULT):
         cardio_request(raw, preset=schema == CARDIO_PRESET_RESULT)
+    if schema == COPD_WINDOW_RESULT:
+        copd_window_request(raw)
     return schema
 
 

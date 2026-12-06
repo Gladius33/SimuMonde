@@ -2061,3 +2061,20 @@ receipt paths if a reproduction is needed. The comparison itself cannot tell
 two actual executions from two copies of one receipt, cannot authenticate the
 source of a receipt, and does not verify equivalent in-engine checkpoint
 restoration, a complete transitive dependency inventory, or medical validity.
+
+### Recomputable fictional support-window receipts
+
+An authored neutral `copd-support-window-v1` request can be captured by
+`p01-study.py capture` with the exact installed Rust binary, native Pulse
+probe and technical-data manifest hashes. `verify` does not run either
+binary: it checks all three sampled traces, the bit-equal observations
+through support onset, and observed selection at each declared boundary.
+The withdrawal boundary is sampled before the command; later rows must not
+show the selected device. Its absence does not imply physiological recovery.
+
+`study-recompute` starts all three workers again from authored initial state.
+Success is exact result-byte equality in the pinned setup, not restoration of
+a native snapshot, proof of origin, a medical treatment ranking, or clinical
+validation. Receipts contain fictional inputs and sampled outputs, never
+native checkpoint or provider data bytes. The kit does not distribute
+provider binaries. No patient data or care settings are supported.

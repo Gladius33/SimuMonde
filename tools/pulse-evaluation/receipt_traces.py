@@ -7,8 +7,9 @@ import math
 import re
 import struct
 
-from study_inputs import (CARDIO_FIELDS, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT, TIMELINE_RESULT,
-                          cardio_request, factorial_request, require, study_result_schema, timeline_request)
+from study_inputs import (CARDIO_FIELDS, CARDIO_PRESET_RESULT, CARDIO_RESULT, COPD_WINDOW_RESULT, FACTORIAL_RESULT,
+                          SHUNT_FACTORIAL_RESULT, TIMELINE_RESULT, cardio_request, copd_window_request,
+                          factorial_request, require, study_result_schema, timeline_request)
 
 TIME = re.compile(rb"[0-9]{1,10}")
 NUMBER = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
@@ -477,8 +478,58 @@ def multiphysiology_preset(lines, request):
     multiphysiology(lines, request, preset=True)
 
 
+COPD_WINDOW_ARMS = (b"no-support", b"pulse-default-virtual-support-v1",
+                    b"pulse-alternate-virtual-support-v1")
+COPD_WINDOW_COLUMNS = (b"heart-rate:per-min", b"respiratory-rate:per-min", b"tidal-volume:mL",
+                       b"expiratory-resistance:cmH2O.s/L", b"oxygen-saturation:fraction",
+                       b"model-selection:id")
+
+
+def copd_window(lines, request):
+    """Check all three trajectories without assuming recovery or ranking."""
+    at, on, off, grid = copd_window_request(request)
+    size = 1+len(grid)
+    require(len(lines) == 2+3*size, "wrong support-window observation count")
+    header = lines[0].split(b"\t")
+    require(header == [COPD_WINDOW_RESULT, b"pulse-4.4.0", b"5e29e5b",
+                       *(str(t).encode() for t in (at,on,off)), b"20",
+                       b"observed-before-actions", b"no-ranking", b"clinical-use-unsupported"]
+            and lines[1].split(b"\t") == [b"columns", *COPD_WINDOW_COLUMNS],
+            "support-window header does not match request or limits")
+    recorded = []
+    for index, arm in enumerate(COPD_WINDOW_ARMS):
+        start = 2+index*size
+        expected = b"no-support-window" if index == 0 else b"selection-observed-start-and-withdrawal"
+        require(lines[start].split(b"\t") == [b"branch", arm, expected],
+                "unknown, misplaced or unwitnessed support-window arm")
+        trace, epoch = [], None
+        for offset, raw in zip(grid,lines[start+1:start+size],strict=True):
+            row = raw.split(b"\t")
+            require(len(row) == 10 and row[:3] == [b"observation", arm, str(offset).encode()],
+                    "support-window observation is not on the requested grid")
+            values = [numeric(v) for v in row[3:9]]
+            clock, heart, _, _, _, saturation = values
+            if epoch is None:
+                epoch = clock
+            require(all(v >= 0 for v in values) and heart > 0 and saturation <= 1
+                    and abs((clock-epoch)-offset/1000) <= 1e-8,
+                    "invalid support-window clock or sampled value")
+            selection = arm if on < offset <= off else COPD_WINDOW_ARMS[0]
+            require(row[-1] == selection, "selection not observed on the causal support window")
+            trace.append(tuple(exact_float(v) for v in values))
+        recorded.append(trace)
+    prefix = grid.index(on)+1
+    reference = recorded[0]
+    for trace in recorded[1:]:
+        require(all(a[0] == b[0] for a,b in zip(reference,trace,strict=True)),
+                "native clocks differ across support-window arms")
+        require(reference[:prefix] == trace[:prefix],
+                "independently initialized trajectories do not match through onset")
+
+
 VALIDATORS = {
     AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore,
+    COPD_WINDOW_RESULT: copd_window,
     RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial, SHUNT_FACTORIAL_RESULT: fictional_factorial,
     CARDIO_RESULT: multiphysiology, CARDIO_PRESET_RESULT: multiphysiology_preset,
 }

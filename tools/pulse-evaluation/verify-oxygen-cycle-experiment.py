@@ -73,20 +73,94 @@ def rows(raw, kind, expected, width):
         raise ValueError(f"{kind}: invalid grid {list(out)} != {expected}")
     return out
 
+
+ARM = "pulse-default-virtual-support-v1"
+BOUNDARY = "sample-before-support"
+LIVE = "simumonde-native-fibrosis-support-v1"
+AUDIT = "simumonde-native-oxygen-cycle-restore-audit-v1"
+RESUME = "simumonde-native-fibrosis-resume-v1"
+
+
+def check_trace(raw, mode, commit, *, grid, onset, cut, severity, state_size=None):
+    """Bind all frame records to the actual local request and phase sequence."""
+    header(raw, mode, commit)
+    text = raw.decode("ascii")
+    require(text.endswith("\n"), "native completion is missing")
+    first, *body = text[:-1].split("\n")
+    h = first.split("\t")
+    suffix = tuple(at for at in grid if at >= cut)
+
+    def number(token, maximum):
+        require(token.isdigit() and len(token) <= len(str(maximum)), "malformed native count")
+        value = int(token)
+        require(str(value) == token and 0 < value <= maximum, "unbounded native count")
+        return value
+
+    if mode == RESUME:
+        require(len(h) == 7 and h[4] == str(cut), "invalid restoration header")
+        step = number(h[5], 100)
+        require(state_size is not None and number(h[6], 8*1024*1024) == state_size,
+                "restored input size does not match the captured checkpoint")
+        expected = [("restored", str(at)) for at in suffix]
+        complete = ["complete", str(grid[-1])]
+    else:
+        require(mode in (LIVE, AUDIT) and len(h) == (11 if mode == AUDIT else 10),
+                "invalid native observation header")
+        require(math.isfinite(float(h[4])) and packed([float(h[4])]) == packed([float(severity)]),
+                "unbound model parameter")
+        require(h[5:7] == [ARM, str(onset)] and h[8:10] == [str(len(grid)), BOUNDARY],
+                "unbound model grid or action boundary")
+        if mode == AUDIT:
+            require(h[10] == str(cut), "unbound audited checkpoint")
+        step = number(h[7], 100)
+        expected = []
+        for at in grid:
+            expected.append(("observation", str(at)))
+            if at == onset:
+                expected.append(("support", str(at)))
+            if mode == AUDIT and at == cut:
+                expected.append(("checkpoint", str(at)))
+            if mode == AUDIT and at >= cut:
+                expected.append(("restored", str(at)))
+        complete = ["complete", str(grid[-1]), BOUNDARY, "oxygen-action-accepted"]
+    require(100 % step == 0 and all(at % step == 0 for at in grid), "native lattice changed")
+    require(len(body) == len(expected)+1 and body[-1].split("\t") == complete,
+            "unexpected native completion or frame length")
+    for line, ends in zip(body[:-1], expected, strict=True):
+        fields = line.split("\t")
+        require(tuple(fields[:2]) == ends, "native frame contains a missing or misordered event")
+        if ends[0] == "support":
+            require(fields[2:] == [ARM], "different support action")
+        if ends[0] == "checkpoint":
+            require(len(fields) == 3, "malformed native checkpoint event")
+            number(fields[2], 8*1024*1024)
+
+
+def check_clock(sequence, origin):
+    require(math.isfinite(origin) and origin >= 0.0, "invalid origin clock")
+    for at, signals in sequence.items():
+        require(signals[0] >= 0.0 and abs((signals[0]-origin) - at/1000.0) <= 1e-8,
+                "native sample clock changed")
+
+
 def profile(probe, other_probe, data, definition, commit, peer_commit=None):
     attrs, severity, onset, cut, grid = definition
-    args = [str(data),*attrs,severity,"pulse-default-virtual-support-v1",*map(str,(onset,cut,*grid))]
+    args = [str(data),*attrs,severity,ARM,*map(str,(onset,cut,*grid))]
+    scope = dict(grid=grid, onset=onset, cut=cut, severity=severity)
     suffix = tuple(t for t in grid if t >= cut)
     audit = native(probe, "--oxygen-cycle-restore-audit", args)
-    header(audit,"simumonde-native-oxygen-cycle-restore-audit-v1",commit)
+    check_trace(audit, AUDIT, commit, **scope)
     same_original = rows(audit, "observation", grid, len(FIELDS))
     same_restored = rows(audit, "restored", suffix, len(FIELDS))
     trace, state = frame(native(probe, "--fibrosis-support-capture-worker", args))
-    header(trace,"simumonde-native-fibrosis-support-v1",commit)
+    check_trace(trace, LIVE, commit, **scope)
     fresh_original = rows(trace, "observation", grid, BASE_WIDTH)
     fresh = native(probe, "--fibrosis-support-resume-worker", args, state)
-    header(fresh,"simumonde-native-fibrosis-resume-v1",commit)
+    check_trace(fresh, RESUME, commit, state_size=len(state), **scope)
     fresh_restored = rows(fresh, "restored", suffix, BASE_WIDTH)
+    origin = same_original[0][0]
+    for sequence in (same_original, same_restored, fresh_original, fresh_restored):
+        check_clock(sequence, origin)
     for t in grid:
         require(packed(same_original[t][:BASE_WIDTH]) == packed(fresh_original[t]), "unstable live arm")
     report = {
@@ -98,8 +172,10 @@ def profile(probe, other_probe, data, definition, commit, peer_commit=None):
     if other_probe:
         # Legacy native state goes from a trusted child directly to another child.
         legacy = native(other_probe, "--fibrosis-support-resume-worker", args, state)
-        header(legacy,"simumonde-native-fibrosis-resume-v1",peer_commit)
-        report["legacy_in_candidate"] = delta(fresh_original, rows(legacy,"restored",suffix,BASE_WIDTH), BASE_WIDTH)
+        check_trace(legacy, RESUME, peer_commit, state_size=len(state), **scope)
+        legacy_rows = rows(legacy, "restored", suffix, BASE_WIDTH)
+        check_clock(legacy_rows, origin)
+        report["legacy_in_candidate"] = delta(fresh_original, legacy_rows, BASE_WIDTH)
     return same_original, report
 
 

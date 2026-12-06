@@ -2,7 +2,12 @@
 //! COPD event. This cannot choose a treatment or accept care settings.
 use std::{
     fmt::Write as _,
+    fs,
+    io::Read as _,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
 };
 
 use crate::{
@@ -131,6 +136,7 @@ pub struct Study {
 pub enum WindowFailure {
     Native(SimulationError),
     UnmatchedBaseline,
+    InvalidParallelRoots,
 }
 
 impl From<SimulationError> for WindowFailure {
@@ -148,6 +154,7 @@ impl WindowFailure {
                 SimulationError::UnsupportedAction | SimulationError::ProviderUnavailable,
             ) => "native-window-unavailable",
             Self::UnmatchedBaseline => "native-window-unmatched-baseline",
+            Self::InvalidParallelRoots => "native-window-parallel-roots",
             Self::Native(_) => "native-failure",
         }
     }
@@ -156,6 +163,7 @@ impl WindowFailure {
         match self {
             Self::Native(error) => error,
             Self::UnmatchedBaseline => SimulationError::InvalidProviderOutput,
+            Self::InvalidParallelRoots => SimulationError::ProviderUnavailable,
         }
     }
 }
@@ -305,6 +313,148 @@ fn matches_reference(reference: &Arm, other: &Arm, end: u32) -> bool {
         })
 }
 
+fn run_arm(
+    executable: &Path,
+    root: &Path,
+    plan: &Plan,
+    preset: &'static str,
+    native: &NativeProbeInfo,
+    limit: Duration,
+) -> Result<(u32, Arm), SimulationError> {
+    let profile = plan.course.profile;
+    let sex = if profile.sex_model == SexModel::Male {
+        "male"
+    } else {
+        "female"
+    };
+    let (initial, event) = plan.course.shapes();
+    let mut probe = Command::new(executable);
+    probe
+        .current_dir(root)
+        .arg(if plan.withdrawal_ms.is_some() {
+            "--copd-support-window"
+        } else {
+            "--copd-support"
+        })
+        .arg(root)
+        .arg(sex)
+        .arg(profile.age_years.to_string())
+        .arg(profile.height_m.to_string())
+        .arg(profile.weight_kg.to_string())
+        .arg("event")
+        .arg(plan.course.onset_ms().to_string())
+        .args(initial.into_iter().chain(event).map(|x| x.to_string()))
+        .arg(plan.onset_ms.to_string())
+        .args(plan.withdrawal_ms.map(|x| x.to_string()))
+        .arg(preset)
+        .args(plan.course.grid.iter().map(u32::to_string))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .env("LC_ALL", "C");
+    let raw = run_bounded_with_cap(probe, limit, 8192)?;
+    decode(&raw, plan, preset, native)
+}
+
+fn finish_study(
+    plan: &Plan,
+    native: NativeProbeInfo,
+    [
+        (step_ms, reference),
+        (oxygen_step, oxygen),
+        (vendor_step, vendor),
+    ]: [(u32, Arm); 3],
+) -> Result<Study, WindowFailure> {
+    if step_ms != oxygen_step
+        || step_ms != vendor_step
+        || !matches_reference(&reference, &oxygen, plan.onset_ms)
+        || !matches_reference(&reference, &vendor, plan.onset_ms)
+    {
+        return Err(WindowFailure::UnmatchedBaseline);
+    }
+    Ok(Study {
+        revision: native.revision,
+        step_ms,
+        arms: [reference, oxygen, vendor],
+    })
+}
+
+// Python's operator wrapper verifies every asset against a pinned manifest,
+// before and after the batch. This extra guard refuses aliased/nested roots or
+// conflicting manifests before any native process can use those roots.
+fn distinct_roots(roots: &[PathBuf; 3]) -> bool {
+    (1..roots.len()).all(|i| {
+        (0..i).all(|j| !roots[i].starts_with(&roots[j]) && !roots[j].starts_with(&roots[i]))
+    })
+}
+
+fn manifest(root: &Path) -> Result<Vec<u8>, WindowFailure> {
+    const LIMIT: u64 = 2 * 1024 * 1024;
+    let path = root.join("technical-data-manifest.json");
+    let fail = |_| WindowFailure::InvalidParallelRoots;
+    let stat = fs::symlink_metadata(&path).map_err(fail)?;
+    if !stat.file_type().is_file() || stat.len() == 0 || stat.len() > LIMIT {
+        return Err(WindowFailure::InvalidParallelRoots);
+    }
+    let mut raw = Vec::new();
+    fs::File::open(path)
+        .map_err(fail)?
+        .take(LIMIT + 1)
+        .read_to_end(&mut raw)
+        .map_err(fail)?;
+    if raw.len() as u64 != stat.len() {
+        return Err(WindowFailure::InvalidParallelRoots);
+    }
+    Ok(raw)
+}
+
+fn remaining(deadline: Instant) -> Result<Duration, WindowFailure> {
+    let time = deadline.saturating_duration_since(Instant::now());
+    if time.is_zero() {
+        return Err(SimulationError::Timeout.into());
+    }
+    Ok(time)
+}
+
+fn joined_arms<T: Send>(
+    deadline: Instant,
+    run: impl Fn(usize, Duration) -> Result<T, WindowFailure> + Sync,
+) -> Result<[T; 3], WindowFailure> {
+    remaining(deadline)?;
+    thread::scope(|scope| {
+        let run = &run;
+        let mut handles = Vec::with_capacity(3);
+        for i in 0..3 {
+            let worker = thread::Builder::new()
+                .spawn_scoped(scope, move || run(i, remaining(deadline)?))
+                .map_err(|_| SimulationError::ProviderUnavailable)?;
+            handles.push(worker);
+        }
+        // Always join all three bounded workers before selecting the first
+        // error in canonical arm order. Never publish a partial result.
+        let mut output = handles
+            .into_iter()
+            .map(|worker| {
+                worker
+                    .join()
+                    .map_err(|_| WindowFailure::from(SimulationError::ProviderUnavailable))?
+            })
+            .collect::<Vec<_>>()
+            .into_iter();
+        let a = output
+            .next()
+            .ok_or(SimulationError::ProviderUnavailable)??;
+        let b = output
+            .next()
+            .ok_or(SimulationError::ProviderUnavailable)??;
+        let c = output
+            .next()
+            .ok_or(SimulationError::ProviderUnavailable)??;
+        remaining(deadline)?;
+        Ok([a, b, c])
+    })
+}
+
 impl Pulse440 {
     pub fn run_copd_support(&self, plan: &Plan) -> Result<Study, SimulationError> {
         self.run_copd_support_classified(plan)
@@ -323,60 +473,69 @@ impl Pulse440 {
             self.check_upstream_showcase(&native.revision)?;
             native
         };
-        let profile = plan.course.profile;
-        let sex = if profile.sex_model == SexModel::Male {
-            "male"
-        } else {
-            "female"
-        };
-        let (initial, event) = plan.course.shapes();
         let execute = |preset| {
-            let mut probe = Command::new(&self.executable);
-            probe
-                .current_dir(&self.data_root)
-                .arg(if plan.withdrawal_ms.is_some() {
-                    "--copd-support-window"
-                } else {
-                    "--copd-support"
-                })
-                .arg(&self.data_root)
-                .arg(sex)
-                .arg(profile.age_years.to_string())
-                .arg(profile.height_m.to_string())
-                .arg(profile.weight_kg.to_string())
-                .arg("event")
-                .arg(plan.course.onset_ms().to_string())
-                .args(initial.into_iter().chain(event).map(|x| x.to_string()))
-                .arg(plan.onset_ms.to_string())
-                .args(plan.withdrawal_ms.map(|x| x.to_string()))
-                .arg(preset)
-                .args(plan.course.grid.iter().map(u32::to_string))
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .env("LC_ALL", "C");
-            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 8192)?;
-            decode(&raw, plan, preset, &native)
+            run_arm(
+                &self.executable,
+                &self.data_root,
+                plan,
+                preset,
+                &native,
+                RUN_TIMEOUT,
+            )
         };
-        let (step_ms, reference) = execute(REFERENCE)?;
-        let (oxygen_step, oxygen) = execute(VIRTUAL_SUPPORT)?;
-        let (vendor_step, vendor) = execute(if plan.withdrawal_ms.is_some() {
+        let reference = execute(REFERENCE)?;
+        let oxygen = execute(VIRTUAL_SUPPORT)?;
+        let other = execute(if plan.withdrawal_ms.is_some() {
             ALTERNATE_SUPPORT
         } else {
             SHOWCASE_SUPPORT
         })?;
-        if step_ms != oxygen_step
-            || step_ms != vendor_step
-            || !matches_reference(&reference, &oxygen, plan.onset_ms)
-            || !matches_reference(&reference, &vendor, plan.onset_ms)
-        {
-            return Err(WindowFailure::UnmatchedBaseline);
+        finish_study(plan, native, [reference, oxygen, other])
+    }
+
+    /// Explicit operator experiment requiring three distinct preverified
+    /// technical copies. The serial and ordinary request routes never call it.
+    pub fn run_copd_support_parallel(
+        executable: &Path,
+        roots: [&Path; 3],
+        plan: &Plan,
+    ) -> Result<Study, WindowFailure> {
+        if plan.withdrawal_ms.is_none() {
+            return Err(SimulationError::UnsupportedAction.into());
         }
-        Ok(Study {
-            revision: native.revision,
-            step_ms,
-            arms: [reference, oxygen, vendor],
-        })
+        let deadline = Instant::now() + RUN_TIMEOUT;
+        let [a, b, c] = roots;
+        let [a, b, c] = [
+            Self::from_local_install(executable, a)?,
+            Self::from_local_install(executable, b)?,
+            Self::from_local_install(executable, c)?,
+        ];
+        let roots = [a.data_root.clone(), b.data_root, c.data_root];
+        if !distinct_roots(&roots) {
+            return Err(WindowFailure::InvalidParallelRoots);
+        }
+        let first = manifest(&roots[0])?;
+        if manifest(&roots[1])? != first || manifest(&roots[2])? != first {
+            return Err(WindowFailure::InvalidParallelRoots);
+        }
+        let study = a.inspect_study_drivers()?;
+        let executable = a.executable;
+        if !study.advertises(WINDOW_DRIVER) {
+            return Err(SimulationError::UnsupportedAction.into());
+        }
+        let identity = study.identity;
+        let arms = joined_arms(deadline, |i, limit| {
+            run_arm(
+                &executable,
+                &roots[i],
+                plan,
+                WINDOW_PRESETS[i],
+                &identity,
+                limit,
+            )
+            .map_err(WindowFailure::from)
+        })?;
+        finish_study(plan, identity, arms)
     }
 }
 
@@ -409,6 +568,48 @@ mod tests {
             "native-window-unmatched-baseline"
         );
     }
+    #[test]
+    fn copd_parallel_workers_join_in_canonical_order_and_reject_expired_budget() {
+        use std::sync::atomic::{AtomicU8, Ordering};
+        let started = AtomicU8::new(0);
+        let execution = |i, _| {
+            started.fetch_add(1, Ordering::SeqCst);
+            Ok(i)
+        };
+        assert!(matches!(
+            joined_arms(Instant::now(), execution),
+            Err(WindowFailure::Native(SimulationError::Timeout))
+        ));
+        assert_eq!(started.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            joined_arms(Instant::now() + Duration::from_secs(5), execution).unwrap(),
+            [0, 1, 2]
+        );
+        assert_eq!(started.load(Ordering::SeqCst), 3);
+        let failed = |i, _| {
+            started.fetch_add(1, Ordering::SeqCst);
+            if i == 1 {
+                Err(WindowFailure::UnmatchedBaseline)
+            } else {
+                Ok(i)
+            }
+        };
+        assert!(matches!(
+            joined_arms(Instant::now() + Duration::from_secs(5), failed),
+            Err(WindowFailure::UnmatchedBaseline)
+        ));
+        assert_eq!(started.load(Ordering::SeqCst), 6);
+    }
+
+    #[test]
+    fn copd_parallel_technical_roots_refuse_aliases_and_nested_directories() {
+        let paths = |a, b, c| [PathBuf::from(a), PathBuf::from(b), PathBuf::from(c)];
+        assert!(distinct_roots(&paths("data/a", "data/b", "data/c")));
+        assert!(!distinct_roots(&paths("data/a", "data/a", "data/c")));
+        assert!(!distinct_roots(&paths("data/a", "data/a/inside", "data/c")));
+        assert!(!distinct_roots(&paths("data/a/inside", "data/b", "data/a")));
+    }
+
     const DOC: &str = "simumonde-synthetic-copd-support-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-shape\t0.1\t0.08\t0.06\nexacerbation\t1000\t0.35\t0.22\t0.18\nsupport\t2000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t3000\n";
     const NATIVE: &str = "simumonde-native-copd-support-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tevent\t1000\t20\t4\t0.1\t0.08\t0.06\t0.35\t0.22\t0.18\tsample-before-exacerbation\t2000\tpulse-default-virtual-support-v1\nobservation\t0\t0\t72\t12\t500\t2\noxygen\t0\t0.97\nobservation\t1000\t1\t72\t12\t500\t2\noxygen\t1000\t0.97\nevent\t1000\tapplied\nobservation\t2000\t2\t73\t13\t509\t2.2\noxygen\t2000\t0.96\nsupport\t2000\tpulse-default-virtual-support-v1\nobservation\t3000\t3\t74\t13\t502\t2.3\noxygen\t3000\t0.98\ncomplete\t3000\tsample-before-exacerbation\toxygen-action-accepted\n";
 

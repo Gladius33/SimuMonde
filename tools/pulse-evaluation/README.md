@@ -1633,6 +1633,19 @@ runs. Exit success in matrix mode means the observations were computed
 and bound to the input, not that every sample matched or that other
 checkpoints are safe to replay. It returns no clinical recommendation.
 
+Use `--candidate-layout pinned-worktree` only for a locally rebuilt,
+SHA-pinned patched executable that retained the pinned upstream short
+revision in its headers. The default `source-export` still requires an
+empty candidate revision. This never selects or changes the runtime
+provider. The verifier checks the complete native event order, clock,
+boundary, and restored byte count before comparing numerical samples.
+When a matrix is supplied, optional `--require-sampled-repair` exits 3
+if any case does not show a pristine difference and matching candidate
+same-process, fresh-process, and uninterrupted samples. A legacy state
+may parse and still differ; the compatibility receipt never admits it
+as an exact restart or exposes a checkpoint-input API.
+
+
 ### Four-arm fictional model comparison
 
 The local Rust probe accepts `fictional-factorial-check-stdin` and

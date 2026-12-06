@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Operate a strictly local, source-only study-routing kit from a fresh private installation."""
+import argparse
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import zipfile
+
+sys.dont_write_bytecode=True
+
+
+def load_fixed(name, file):
+    spec=importlib.util.spec_from_file_location(name,Path(__file__).with_name(file))
+    code=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(code)
+    return code
+
+
+KIT=load_fixed("_local_study_kit","p01-offline-kit.py")
+INSTALL=load_fixed("_local_study_install","install-p01-api-runtime.py")
+OPERATOR_INPUTS={
+    "pulse-4.4.0": (True,True,True),
+    "biogears-8.2.0": (False,True,False),
+    "physicell-1.14.2": (True,True,False),
+    "osp-simmodel-native": (True,False,False),
+}
+
+
+def invoke(binary,args,raw,root):
+    env={"PATH":"/does-not-exist","LC_ALL":"C","HOME":str(root),"TMPDIR":str(root)}
+    process=subprocess.run([binary,*args],input=raw,capture_output=True,check=True,
+                           cwd=root,env=env,timeout=420)
+    KIT.require(not process.stderr and 0<len(process.stdout)<=524288 and process.stdout.isascii(),
+                "unexpected installed study-router outcome")
+    return process.stdout
+
+
+def executable_copy(path, expected, root):
+    KIT.require(isinstance(expected,str) and KIT.DIGEST.fullmatch(expected),"expected trusted provider digest")
+    source=path.resolve(strict=True)
+    raw=KIT.read_regular(source,96*1024*1024)
+    KIT.require(KIT.sha(raw)==expected,"configured provider bytes do not match approved SHA-256")
+    binary=root/"operator-provider"
+    with binary.open("xb") as file:
+        file.write(raw)
+    binary.chmod(0o500)
+    return binary
+
+
+def runtime_args(engine,args,extracted,root):
+    supplied=(args.provider_data is not None,args.provider_runtime_sha256 is not None,
+              args.provider_data_sha256 is not None)
+    KIT.require(engine in OPERATOR_INPUTS and supplied==OPERATOR_INPUTS[engine]
+                and args.provider_runtime is not None,"operator arguments do not match the selected engine")
+    provider=args.provider_runtime.resolve(strict=True)
+    if engine=="osp-simmodel-native":
+        helper=extracted/"tools/osp-evaluation/bridge_transport_stdio.py"
+        KIT.require(provider.is_dir() and args.provider_data.is_dir(),"expected optional native directories")
+        return [Path(sys.executable).resolve(strict=True),helper,provider,args.provider_data.resolve(strict=True)]
+    pinned=executable_copy(provider,args.provider_runtime_sha256,root)
+    if engine=="physicell-1.14.2":
+        helper=extracted/"tools/physicell-evaluation/bridge_tissue_stdio.py"
+        return [Path(sys.executable).resolve(strict=True),helper,pinned,args.provider_runtime_sha256,
+                args.provider_data.resolve(strict=True)]
+    if engine=="biogears-8.2.0":
+        local=root/"biogears-work"
+        local.mkdir(mode=0o700)
+        return [pinned,local]
+    # The Pulse payload is copied only from a named technical asset inventory.
+    toolkit=extracted/"tools/pulse-evaluation/study_inputs.py"
+    spec=importlib.util.spec_from_file_location("_kit_verified_study_inputs",toolkit)
+    data=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(data)
+    source=args.provider_data.resolve(strict=True)
+    KIT.require(isinstance(args.provider_data_sha256,str) and KIT.DIGEST.fullmatch(args.provider_data_sha256)
+                and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==args.provider_data_sha256,
+                "unexpected operator technical-data manifest")
+    local=root/"pulse-assets"
+    manifest,_=data.snapshot_data(source,local)
+    KIT.require(manifest==args.provider_data_sha256,"technical data changed during private staging")
+    return [pinned,local]
+
+
+def run(args):
+    has_native=any(getattr(args,name) is not None for name in
+                   ("provider_runtime","provider_data","provider_runtime_sha256","provider_data_sha256"))
+    KIT.require(args.execute==has_native and (not args.execute or args.request is not None),
+                "only an explicit execute operation accepts the selected native setup")
+    manifest,blobs=KIT.check_kit(args.kit,args.kit_sha256,args.expect_revision,with_router=True)
+    kit_runtime_sha=manifest["members"][KIT.ARCHIVE]["sha256"]
+    with tempfile.TemporaryDirectory(prefix="simumonde-local-study-kit-") as directory:
+        root=Path(directory)
+        extracted=root/"kit"
+        KIT.extract_fresh(extracted,blobs)
+        runtime_manifest,files=INSTALL.VERIFY.verified_archive(
+            extracted/KIT.ARCHIVE,kit_runtime_sha,args.expect_revision,INSTALL.VERIFY.host_libc())
+        installed=root/"installed"
+        INSTALL.FORMAT.write_members(installed,files,INSTALL.PACKAGE.PROGRAM)
+        binary=installed/INSTALL.PACKAGE.PROGRAM
+        request=None if args.request is None else KIT.read_regular(args.request,65536)
+        selected=None
+        if request is None:
+            output=invoke(binary,["local-study-catalog"],None,root)
+            KIT.require(output.startswith(b"simumonde-fictional-study-router-catalog-v1\t"),
+                        "unexpected installed model catalog")
+        else:
+            output=invoke(binary,["local-study-check-stdin"],request,root)
+            fields=output.split(b"\n",1)[0].decode("ascii").split("\t")
+            KIT.require(len(fields)==5 and fields[0]=="simumonde-fictional-study-route-v1"
+                        and fields[1] in OPERATOR_INPUTS and fields[3:]==["contract-only-not-executed","no-fallback-no-coupling"],
+                        "unexpected installed model declaration")
+            selected=fields[1]
+            if args.execute:
+                operator=runtime_args(selected,args,extracted,root)
+                output=invoke(binary,["local-study-run-stdin",*operator],request,root)
+                result=output.split(b"\n",1)[0].decode("ascii").split("\t")
+                KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
+                            "native model differs from its declared route")
+        return {"schema":"simumonde-local-study-kit-receipt-v1","revision":manifest["revision"],
+                "kit_sha256":args.kit_sha256,"runtime_sha256":kit_runtime_sha,
+                "program_sha256":runtime_manifest["executable_sha256"],
+                "request_sha256":None if request is None else KIT.sha(request),
+                "output_sha256":KIT.sha(output),"selected_engine":selected,
+                "native_executed":args.execute,"rendered_output":output.decode("ascii"),
+                "includes_vendor_assets":False,"state_coupling":False,
+                "clinical_validation":False,"delivery_authorized":False}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kit",type=Path,required=True)
+    parser.add_argument("--kit-sha256",required=True)
+    parser.add_argument("--expect-revision",required=True)
+    parser.add_argument("--request",type=Path)
+    parser.add_argument("--execute",action="store_true")
+    parser.add_argument("--provider-runtime",type=Path)
+    parser.add_argument("--provider-data",type=Path)
+    parser.add_argument("--provider-runtime-sha256")
+    parser.add_argument("--provider-data-sha256")
+    try:
+        print(json.dumps(run(parser.parse_args()),sort_keys=True,allow_nan=False))
+    except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as error:
+        parser.exit(2,f"private study router kit refused: {error}\n")
+
+
+if __name__=="__main__":
+    main()

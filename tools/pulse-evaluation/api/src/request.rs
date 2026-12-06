@@ -15,7 +15,9 @@ use crate::{
         ROUNDTRIP_SCHEMA as COPD_ROUNDTRIP_SCHEMA, SCHEMA as COPD_SCHEMA,
         VERTICAL_SCHEMA as COPD_VERTICAL_SCHEMA,
     },
-    copd_support::{Plan as CopdSupport, SCHEMA as COPD_SUPPORT_SCHEMA},
+    copd_support::{
+        Plan as CopdSupport, SCHEMA as COPD_SUPPORT_SCHEMA, WINDOW_SCHEMA as COPD_WINDOW_SCHEMA,
+    },
     exercise_course::{
         Course as ExerciseCourse, MODEL_SCHEMA as EXERCISE_MODEL_SCHEMA, SCHEMA as EXERCISE_SCHEMA,
     },
@@ -182,7 +184,7 @@ impl<'a> ScenarioDocument<'a> {
             h if h == ASTHMA_GRID_SCHEMA.as_bytes() => {
                 AsthmaGrid::parse(bytes).map(Self::AsthmaGrid)
             }
-            h if h == COPD_SUPPORT_SCHEMA.as_bytes() => {
+            h if h == COPD_SUPPORT_SCHEMA.as_bytes() || h == COPD_WINDOW_SCHEMA.as_bytes() => {
                 CopdSupport::parse(bytes).map(Self::CopdSupport)
             }
             h if h == COPD_SCHEMA.as_bytes()
@@ -433,13 +435,17 @@ impl<'a> ScenarioDocument<'a> {
                 }
                 "exercise-course"
             }
-            Self::CopdSupport(_) => {
+            Self::CopdSupport(plan) => {
                 if caps.provider != "pulse-4.4.0" {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedAction,
                     ));
                 }
-                "copd-support-comparison"
+                if plan.withdrawal_ms().is_some() {
+                    "copd-support-window"
+                } else {
+                    "copd-support-comparison"
+                }
             }
             Self::CopdCourse(plan) => {
                 if caps.provider != "pulse-4.4.0" {

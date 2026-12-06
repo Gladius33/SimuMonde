@@ -248,6 +248,21 @@ pub const MODELS: &[(&str, &str, &[&str])] = &[
         ],
     ),
     (
+        "copd-support-window-v1",
+        crate::copd_support::WINDOW_SCHEMA,
+        &[
+            "initial-bronchitis",
+            "initial-left",
+            "initial-right",
+            "at-ms",
+            "event-bronchitis",
+            "event-left",
+            "event-right",
+            "support-ms",
+            "withdrawal-ms",
+        ],
+    ),
+    (
         "asthma-grid-v1",
         crate::asthma_grid::SCHEMA,
         &["onset-ms", "withdrawal-ms", "model-coefficient"],
@@ -614,6 +629,7 @@ impl Experiment<'_> {
                 | crate::copd_course::VERTICAL_SCHEMA
                 | crate::copd_course::PHASED_SCHEMA
                 | crate::copd_support::SCHEMA
+                | crate::copd_support::WINDOW_SCHEMA
         ) {
             writeln!(
                 out,
@@ -642,6 +658,13 @@ impl Experiment<'_> {
             }
             if *schema == crate::copd_support::SCHEMA {
                 writeln!(out, "support\t{}", self.parameters["support-ms"]).unwrap();
+            } else if *schema == crate::copd_support::WINDOW_SCHEMA {
+                writeln!(
+                    out,
+                    "support-window\t{}\t{}",
+                    self.parameters["support-ms"], self.parameters["withdrawal-ms"]
+                )
+                .unwrap();
             }
         } else if *schema == STENOSIS_SCHEMA {
             let left = self.parameters["left-shape"];

@@ -168,6 +168,7 @@ enum Route {
     ExperimentModelContract(&'static str),
     Readiness,
     IndependentCheck,
+    IndependentStudyCheck,
     Independent,
     ResolveCheck,
     ResolveRun,
@@ -182,6 +183,7 @@ impl Route {
         matches!(
             self,
             Self::IndependentCheck
+                | Self::IndependentStudyCheck
                 | Self::Independent
                 | Self::ResolveCheck
                 | Self::ResolveRun
@@ -421,7 +423,11 @@ fn dispatch(
         }
         return resolved_run(providers, &resolution, &request.body).map_err(response_problem);
     }
-    if matches!(request.route, Route::Independent | Route::IndependentCheck) {
+    if matches!(
+        request.route,
+        Route::Independent | Route::IndependentCheck | Route::IndependentStudyCheck
+    ) {
+        let declared_only = matches!(request.route, Route::IndependentCheck);
         let run = matches!(request.route, Route::Independent);
         if run && warm.status().is_some() {
             return Err(WARM_ACTIVE);
@@ -440,7 +446,7 @@ fn dispatch(
                 .plan
                 .respond(None, &request.body)
                 .map_err(response_problem)?;
-            if !run {
+            if declared_only {
                 writeln!(
                     checks,
                     "provider\t{}\t{}",
@@ -451,8 +457,28 @@ fn dispatch(
                 checks.push_str(&check);
             }
         }
-        if !run {
+        if declared_only {
             return Ok(checks);
+        }
+        if !run {
+            let mut receipt = String::from(
+                "simumonde-independent-local-study-readiness-v1\t2\tno-model-executed\n",
+            );
+            for configured in configs {
+                let report = configured
+                    .plan
+                    .study_check(configured.native, &request.body)
+                    .map_err(response_problem)?;
+                writeln!(
+                    receipt,
+                    "provider\t{}\t{}",
+                    configured.plan.caps.provider,
+                    report.len()
+                )
+                .expect("writing to String is infallible");
+                receipt.push_str(&report);
+            }
+            return Ok(receipt);
         }
         let paths = [
             first.native.ok_or(DISABLED)?,
@@ -654,6 +680,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     }
     if method == "POST" && rest == "independent/check" {
         return Ok(Route::IndependentCheck);
+    }
+    if method == "POST" && rest == "independent/study-check" {
+        return Ok(Route::IndependentStudyCheck);
     }
     if method == "POST" && rest == "independent/run" {
         return Ok(Route::Independent);

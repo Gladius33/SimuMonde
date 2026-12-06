@@ -60,3 +60,35 @@ fn windkessel_reference_cli_preflight_is_nonexecuting_and_invalid_requests_never
         assert!(result.stdout.is_empty());
     }
 }
+
+#[test]
+fn windkessel_reference_comparison_needs_a_trusted_private_direct_capture() {
+    for paths in [
+        vec!["windkessel-reference-compare-stdin"],
+        vec![
+            "windkessel-reference-compare-stdin",
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+        ],
+        vec![
+            "windkessel-reference-compare-stdin",
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+            "h",
+        ],
+    ] {
+        let result = command(&paths, GOOD);
+        assert_eq!(result.status.code(), Some(2));
+        assert!(result.stdout.is_empty());
+    }
+}

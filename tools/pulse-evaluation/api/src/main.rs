@@ -5,6 +5,7 @@ mod local_http;
 mod local_study_route;
 mod osp_local;
 mod osp_transport_local;
+mod pbpk_reference_local;
 mod sbml_local;
 mod tissue_assay_local;
 mod topp_local;
@@ -3139,6 +3140,19 @@ fn main() -> Result<(), String> {
             Ok(reply) => print!("{reply}"),
             Err(code) => {
                 eprintln!("simumonde-topp-reference-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if let Some(mode @ ("pbpk-reference-check-stdin" | "pbpk-reference-run-stdin")) =
+        command.as_ref().and_then(|value| value.to_str())
+    {
+        let args: Vec<_> = raw.take(6).collect();
+        match pbpk_reference_local::serve(&args, mode == "pbpk-reference-check-stdin") {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-pbpk-reference-error-v1\t{code}");
                 std::process::exit(2);
             }
         }

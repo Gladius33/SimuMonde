@@ -1,6 +1,7 @@
 use crate::osp_local::{bounded_child, trusted_path};
 use simumonde_pulse_api_probe::sbml_reference::{
-    NumericSample, REQUEST_LIMIT, RESPONSE_LIMIT, SCOPE, parse, verify,
+    NumericSample, PAIR_SCHEMA, ProgramPair, REQUEST_LIMIT, RESPONSE_LIMIT, SCOPE, parse,
+    parse_program_pair, verify,
 };
 use std::{
     ffi::OsString,
@@ -19,6 +20,21 @@ pub fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
 }
 
 pub(crate) fn examine(args: &[OsString], check: bool, raw: &[u8]) -> Result<String, &'static str> {
+    if raw.split(|b| *b == b'\n').next() == Some(PAIR_SCHEMA.as_bytes()) {
+        let pair = parse_program_pair(raw).ok_or("invalid-inert-program-pair")?;
+        if check {
+            if !args.is_empty() {
+                return Err("preflight-takes-no-native-paths");
+            }
+            return Ok(format!(
+                "simumonde-inert-program-pair-preflight-v1\t{SCOPE}\tnot-executed\t{}\n",
+                pair.first_distinct_interval_start_ms
+            ));
+        }
+        let (_, control) = read_native(args, pair.control)?;
+        let (_, alternative) = read_native(args, pair.alternative)?;
+        return compare_pair(pair, control, alternative);
+    }
     let case = parse(raw).ok_or("invalid-inert-request")?;
     if check {
         if !args.is_empty() {
@@ -74,4 +90,43 @@ pub(crate) fn read_native(
     let reply = bounded_child(child, raw, RESPONSE_LIMIT as u64)?;
     let samples = verify(&reply, &case).ok_or("native-sbml-reference-did-not-verify")?;
     Ok((reply, samples))
+}
+
+fn compare_pair(
+    pair: ProgramPair<'_>,
+    control: Vec<NumericSample>,
+    alternative: Vec<NumericSample>,
+) -> Result<String, &'static str> {
+    use std::fmt::Write as _;
+    if control.len() != alternative.len() {
+        return Err("native-inert-pair-grid-differs");
+    }
+    let frontier = pair.first_distinct_interval_start_ms;
+    let mut output = format!(
+        "simumonde-inert-program-pair-result-v1\t{SCOPE}\ttwo-independent-runs\t{frontier}\n"
+    );
+    output.push_str("columns\telapsed-ms\tcontrol-a-mol\tcontrol-b-mol\talternative-a-mol\talternative-b-mol\talternative-minus-control-a-mol\talternative-minus-control-b-mol\n");
+    for (a, b) in control.into_iter().zip(alternative) {
+        if a.offset_ms != b.offset_ms {
+            return Err("native-inert-pair-grid-differs");
+        }
+        if a.offset_ms <= frontier
+            && (a.a.to_bits() != b.a.to_bits() || a.b.to_bits() != b.b.to_bits())
+        {
+            return Err("native-inert-pair-shared-prefix-differs");
+        }
+        writeln!(
+            output,
+            "compare\t{}\t{:.17e}\t{:.17e}\t{:.17e}\t{:.17e}\t{:.17e}\t{:.17e}",
+            a.offset_ms,
+            a.a,
+            a.b,
+            b.a,
+            b.b,
+            b.a - a.a,
+            b.b - a.b
+        )
+        .map_err(|_| "native-inert-pair-format-failed")?;
+    }
+    Ok(output)
 }

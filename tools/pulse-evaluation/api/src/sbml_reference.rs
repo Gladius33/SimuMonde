@@ -283,3 +283,80 @@ mod solver_contract_tests {
         }
     }
 }
+
+pub const PAIR_SCHEMA: &str = "simumonde-inert-program-pair-v1";
+pub const PAIR_LIMIT: usize = 2 * REQUEST_LIMIT + 96;
+
+pub struct ProgramPair<'a> {
+    pub control: &'a [u8],
+    pub alternative: &'a [u8],
+    pub first_distinct_interval_start_ms: u32,
+}
+
+pub fn parse_program_pair(raw: &[u8]) -> Option<ProgramPair<'_>> {
+    if raw.len() > PAIR_LIMIT || !raw.is_ascii() {
+        return None;
+    }
+    let body = std::str::from_utf8(raw)
+        .ok()?
+        .strip_prefix("simumonde-inert-program-pair-v1\ncontrol\n")?;
+    let (control, alternative) = body.split_once("\nalternative\n")?;
+    let control = &raw[raw.len() - body.len()..][..control.len() + 1];
+    let alternative = alternative.as_bytes();
+    let a = parse(control)?;
+    let b = parse(alternative)?;
+    if a.changes.is_empty() || b.changes.is_empty() || a.a != b.a || a.b != b.b || a.grid != b.grid
+    {
+        return None;
+    }
+    let mut ar = a.rate;
+    let mut br = b.rate;
+    let mut ae = a.changes.iter().peekable();
+    let mut be = b.changes.iter().peekable();
+    for &ts in &a.grid[..a.grid.len() - 1] {
+        if ae.peek().is_some_and(|(t, _)| *t == ts) {
+            ar = ae.next()?.1;
+        }
+        if be.peek().is_some_and(|(t, _)| *t == ts) {
+            br = be.next()?.1;
+        }
+        if ar != br {
+            return Some(ProgramPair {
+                control,
+                alternative,
+                first_distinct_interval_start_ms: ts,
+            });
+        }
+    }
+    None
+}
+
+#[cfg(test)]
+mod pair_tests {
+    use super::*;
+    const SIDE: &str = concat!(
+        "simumonde-inert-exchange-program-v1\ninitial-inert-amount\t4\t8\n",
+        "forward-rate-per-sec\t0.27\nchange-rate\t500\t0\nchange-rate\t1000\t1.3\n",
+        "sample-ms\t0\nsample-ms\t500\nsample-ms\t700\nsample-ms\t1000\nsample-ms\t1400\n"
+    );
+
+    #[test]
+    fn inert_pair_requires_identical_start_grid_and_effectively_distinct_timeline() {
+        let case = |b: &str| format!("{PAIR_SCHEMA}\ncontrol\n{SIDE}alternative\n{b}");
+        let other = SIDE.replace("500\t0", "500\t0.4");
+        let text = case(&other);
+        let pair = parse_program_pair(text.as_bytes()).unwrap();
+        assert_eq!(pair.control, SIDE.as_bytes());
+        assert_eq!(pair.alternative, other.as_bytes());
+        assert_eq!(pair.first_distinct_interval_start_ms, 500);
+        for invalid in [
+            case(SIDE),
+            case(&SIDE.replace("500\t0", "500\t0.0")),
+            case(&other.replace("amount\t4", "amount\t5")),
+            case(&other.replace("sample-ms\t700", "sample-ms\t701")),
+            case(&other.replace("program-v1", "request-v1")),
+        ] {
+            assert!(parse_program_pair(invalid.as_bytes()).is_none());
+        }
+    }
+}

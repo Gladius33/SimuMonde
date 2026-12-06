@@ -18,3 +18,21 @@ Au bilan, garder séparés les critères techniques suivis depuis le
 démonstrateur, les itérations de développement fusionnées, et la maturité
 du moteur médical attendu. Un essai en CI sur Windows ou macOS n'est pas
 une preuve que le fournisseur C++ natif y a été exécuté.
+
+### Comparaison de deux programmes numériques inertes
+
+Le catalogue local peut annoncer `simumonde-inert-program-pair-v1` pour
+`roadrunner-2.11.0`. L'entrée associe deux documents
+`simumonde-inert-exchange-program-v1`, introduits par une ligne `control`
+puis une ligne `alternative`. Il faut exactement les mêmes valeurs
+initiales et la même grille, puis au moins un intervalle dont les taux
+diffèrent réellement. Le précontrôle annonce le début du premier intervalle
+distinct sans lancer le moteur.
+
+L'exécution lance les deux simulations indépendamment et vérifie chacune
+contre l'oracle des quantités et de l'horloge. Elle refuse des observations
+différentes avant la première divergence effective, y compris au moment où
+les nouveaux taux sont appliqués après la mesure. Elle renvoie les deux
+séries et la différence « alternative moins contrôle » sur la grille.
+Aucun état de l'une n'alimente l'autre. Il s'agit d'exemples numériques
+sans organismes, maladies, médicaments ni conclusion clinique.

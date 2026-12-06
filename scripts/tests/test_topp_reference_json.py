@@ -38,3 +38,16 @@ class ToppJsonTests(unittest.TestCase):
                     raw.replace(b'"compare_after": 7', b'"compare_after": 7, "compare_after": 7')):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 CLIENT.compile_request(bad)
+
+    def test_topp_json_does_not_allow_implicit_solver_start_or_unpinned_model(self):
+        from types import SimpleNamespace
+
+        base = dict(kit="kit", kit_sha256="hash", expect_revision="rev", document_sha256="doc",
+                    wheel=None, wheel_sha256=None, model=None, model_sha256=None)
+        CLIENT.check_arguments(SimpleNamespace(action="check", **base))
+        for overrides in (dict(action="compile"), dict(action="check", wheel="wheel"),
+                          dict(action="check", document_sha256=None), dict(action="run"),
+                          dict(action="run", wheel="wheel", wheel_sha256="digest",
+                               model="model", model_sha256="arbitrary")):
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                CLIENT.check_arguments(SimpleNamespace(**{**base, **overrides}))

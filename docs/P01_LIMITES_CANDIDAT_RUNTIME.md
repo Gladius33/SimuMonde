@@ -96,3 +96,12 @@ processus. Le point de reprise reste en mémoire et transite uniquement
 par les flux des processus privés ; il n'entre ni dans le reçu ni dans
 le kit public de simulation. Le résultat ne valide ni des états complets,
 ni la compatibilité des anciens points de reprise, ni un usage clinique.
+
+Pour refaire une simulation locale à partir du même document et du même
+kit, `scripts/reproduce-local-study-receipt.py check` vérifie le reçu
+d'origine et l'identité de la requête sans lancer de fournisseur.
+`fresh` exige en plus les mêmes entrées d'exécution explicitement
+autorisées et vérifiées. Il repart du document initial, ne charge aucun
+point de reprise, et distingue en sortie un résultat observé identique
+d'un résultat différent. Il ne prouve pas l'authenticité du premier reçu.
+Cette fonction s'applique aux reçus Pulse et BioGears pris en charge.

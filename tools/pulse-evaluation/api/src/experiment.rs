@@ -10,6 +10,7 @@ pub const MIN_NEUTRAL_SAMPLES: usize = 3;
 pub const MAX_NEUTRAL_SAMPLES: usize = 16;
 pub const CONTRACT_SCHEMA: &str = "simumonde-fictional-experiment-contract-v1";
 pub const SHUNT_FACTORIAL_MODEL: &str = "pulmonary-shunt-support-factors-v1";
+pub const QUIET_GRID_MODEL: &str = "quiet-respiratory-grid-v1";
 
 pub struct Experiment<'a> {
     pub profile_row: &'a str,
@@ -17,6 +18,7 @@ pub struct Experiment<'a> {
     pub parameters: BTreeMap<&'a str, &'a str>,
     pub samples_ms: Vec<&'a str>,
     pub selected_observations: Vec<&'a str>,
+    pub posture: Option<&'a str>,
 }
 
 fn cardio_model(model: &str) -> bool {
@@ -69,6 +71,7 @@ impl<'a> Experiment<'a> {
         let mut parameters = BTreeMap::new();
         let mut samples_ms = Vec::new();
         let mut selected_observations = Vec::new();
+        let mut posture = None;
         let mut last = None;
         for row in lines {
             let fields: Vec<_> = row.split('\t').collect();
@@ -83,6 +86,15 @@ impl<'a> Experiment<'a> {
                     {
                         return Err(BadValue);
                     }
+                }
+                ["posture", value] if model == QUIET_GRID_MODEL && samples_ms.is_empty() => {
+                    if posture.is_some() {
+                        return Err(BadSchema);
+                    }
+                    if *value != crate::quiet_respiratory_grid::POSTURE {
+                        return Err(ScenarioError::UnsupportedPosture);
+                    }
+                    posture = Some(*value);
                 }
                 ["observe", id] if samples_ms.is_empty() => {
                     if !cardio_model(model)
@@ -115,18 +127,27 @@ impl<'a> Experiment<'a> {
         if samples_ms.len() < MIN_NEUTRAL_SAMPLES {
             return Err(BadValue);
         }
+        if model == QUIET_GRID_MODEL && posture.is_none() {
+            return Err(BadSchema);
+        }
         Ok(Self {
             profile_row,
             model,
             parameters,
             samples_ms,
             selected_observations,
+            posture,
         })
     }
 }
 
 /// Stable identifiers for the narrow supported routes, not a medical ontology.
 pub const MODELS: &[(&str, &str, &[&str])] = &[
+    (
+        QUIET_GRID_MODEL,
+        crate::quiet_respiratory_grid::QUIET_GRID_SCHEMA,
+        &[],
+    ),
     (
         "cardio-renal-preset-v1",
         crate::cardio_renal_pulmonary::PRESET_SCHEMA,
@@ -346,6 +367,17 @@ fn describe_contract(model: Option<&str>) -> String {
             )
             .unwrap();
         }
+        if id == QUIET_GRID_MODEL {
+            writeln!(
+                out,
+                "required-model-row\t{id}\tposture\tunspecified\tbefore-samples"
+            )
+            .unwrap();
+            if model == Some(id) {
+                out.push_str("requires-explicit-provider\tquiet-respiratory-grid-v1\tpulse-4.4.0\tinstalled-driver-unchecked\n");
+                out.push_str("model-scope\tquiet-respiratory-grid-v1\tquiet-samples-no-posture-model-no-runtime-actions\n");
+            }
+        }
         if model == Some(id) && id == SHUNT_FACTORIAL_MODEL {
             out.push_str("model-scope\tpulmonary-shunt-support-factors-v1\tauthored-pulmonary-model-perturbation-not-disease-prognosis\n");
             out.push_str("control\tpulmonary-shunt-support-factors-v1\tfixed-virtual-support\tno-dose-or-device-parameters\n");
@@ -381,6 +413,9 @@ impl Experiment<'_> {
             .iter()
             .find(|(id, _, _)| *id == self.model)
             .ok_or(ModelError::UnsupportedModel)?;
+        if self.model != QUIET_GRID_MODEL && self.posture.is_some() {
+            return Err(ModelError::Invalid(ScenarioError::BadSchema));
+        }
         if self.parameters.len() != fields.len()
             || !fields.iter().all(|id| self.parameters.contains_key(id))
         {
@@ -391,7 +426,15 @@ impl Experiment<'_> {
             raw.parse::<f64>()
                 .is_ok_and(|v| v == 0.0 && !v.is_sign_negative())
         };
-        if cardio_model(self.model) {
+        if self.model == QUIET_GRID_MODEL {
+            match self.posture {
+                Some(value) if value == crate::quiet_respiratory_grid::POSTURE => {
+                    writeln!(out, "posture\t{value}").unwrap();
+                }
+                Some(_) => return Err(ModelError::Invalid(ScenarioError::UnsupportedPosture)),
+                None => return Err(ModelError::Invalid(ScenarioError::BadSchema)),
+            }
+        } else if cardio_model(self.model) {
             writeln!(
                 out,
                 "initial-model\t{}\t{}\t{}",
@@ -589,7 +632,9 @@ impl Experiment<'_> {
         for id in &self.selected_observations {
             writeln!(out, "observe\t{id}").unwrap();
         }
-        let marker = if cardio_model(self.model) || self.model == SHUNT_FACTORIAL_MODEL {
+        let marker = if cardio_model(self.model)
+            || matches!(self.model, SHUNT_FACTORIAL_MODEL | QUIET_GRID_MODEL)
+        {
             "sample-ms"
         } else {
             "sample"
@@ -814,6 +859,14 @@ mod contract_tests {
                     lines.next().unwrap(),
                     format!(
                         "required-parameter\t{name}\t{field}\tfinite-text-number\tmodel-specific-bounds"
+                    )
+                );
+            }
+            if name == QUIET_GRID_MODEL {
+                assert_eq!(
+                    lines.next(),
+                    Some(
+                        "required-model-row\tquiet-respiratory-grid-v1\tposture\tunspecified\tbefore-samples"
                     )
                 );
             }

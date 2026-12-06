@@ -492,9 +492,30 @@ def snapshot_data(root, dest=None):
     return digest(raw), len(seen)
 
 
-def collect_worker(args, *, cwd, input, env, timeout, output_limit, private_checkpoint=False):
+WINDOW_FAILURE_FRAMES = {
+    b"simumonde-request-error-v1\tnative-window-deadline\n":
+        ("native-window-deadline", "native support-window deadline exceeded"),
+    b"simumonde-request-error-v1\tnative-window-invalid-output\n":
+        ("native-window-invalid-output", "invalid observation from native support-window worker"),
+    b"simumonde-request-error-v1\tnative-window-unavailable\n":
+        ("native-window-unavailable", "configured native support-window worker unavailable"),
+    b"simumonde-request-error-v1\tnative-window-unmatched-baseline\n":
+        ("native-window-unmatched-baseline", "native support-window traces do not share the required baseline"),
+}
+
+
+class NativeWindowRefusal(ValueError):
+    """A fixed code, never native stdout or stderr."""
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
+def collect_worker(args, *, cwd, input, env, timeout, output_limit,
+                   private_checkpoint=False, window_error_frame=False):
     """Bound a trusted worker's streams and process group, returning no partial output."""
-    require(type(private_checkpoint) is bool, "invalid private worker contract")
+    require(type(private_checkpoint) is bool and type(window_error_frame) is bool
+            and not (private_checkpoint and window_error_frame), "invalid private worker contract")
     limit=8*1024*1024+32768 if private_checkpoint else REQUEST_LIMIT
     out_limit=limit if private_checkpoint else 32768
     require(isinstance(input,bytes) and 0 < len(input) <= limit
@@ -546,6 +567,13 @@ def collect_worker(args, *, cwd, input, env, timeout, output_limit, private_chec
             code = proc.wait(timeout=max(0.,deadline-time.monotonic()))
         except subprocess.TimeoutExpired as error:
             raise ValueError("native worker deadline exceeded") from error
+        # Recognize a single complete error frame only for the exact adapter
+        # operation that promises it. A native program's free-form stderr,
+        # malformed frame, or partially published trajectory stays private.
+        if window_error_frame and code==2 and not result["stdout"]:
+            refused=WINDOW_FAILURE_FRAMES.get(result["stderr"])
+            if refused is not None:
+                raise NativeWindowRefusal(*refused)
         require(code==0 and not result["stderr"],"native study did not complete")
         return result["stdout"]
     except BaseException:

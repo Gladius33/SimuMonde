@@ -16,7 +16,7 @@ from receipt_traces import (
     verified_study_long_rows, verify_timeline_extension,
 )
 from study_inputs import (
-    BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT,
+    BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, COPD_WINDOW_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT,
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, bound_preset_timing, compose_batch, digest, native_identity, read_regular, request_body,
     collect_worker, require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
@@ -216,6 +216,7 @@ def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEO
             response = collect_worker(
                 [str(copied_api), *mode, str(copied_pulse), str(snapshot)],
                 cwd=work, input=request, timeout=min(RESULT_TIMEOUT, remaining), output_limit=limit,
+                **({"window_error_frame": True} if schema == COPD_WINDOW_RESULT else {}),
                 env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
             )
             require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")

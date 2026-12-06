@@ -73,7 +73,7 @@ def rows(raw, kind, expected, width):
         raise ValueError(f"{kind}: invalid grid {list(out)} != {expected}")
     return out
 
-def profile(probe, other_probe, data, definition, commit):
+def profile(probe, other_probe, data, definition, commit, peer_commit=None):
     attrs, severity, onset, cut, grid = definition
     args = [str(data),*attrs,severity,"pulse-default-virtual-support-v1",*map(str,(onset,cut,*grid))]
     suffix = tuple(t for t in grid if t >= cut)
@@ -98,7 +98,7 @@ def profile(probe, other_probe, data, definition, commit):
     if other_probe:
         # Legacy native state goes from a trusted child directly to another child.
         legacy = native(other_probe, "--fibrosis-support-resume-worker", args, state)
-        header(legacy,"simumonde-native-fibrosis-resume-v1","")
+        header(legacy,"simumonde-native-fibrosis-resume-v1",peer_commit)
         report["legacy_in_candidate"] = delta(fresh_original, rows(legacy,"restored",suffix,BASE_WIDTH), BASE_WIDTH)
     return same_original, report
 
@@ -123,10 +123,22 @@ def stage_binary(src, expected, target):
     return target
 
 
+
+def candidate_revision(layout):
+    """Only these two known compiler layouts are accepted, never a free-form hash."""
+    if layout == "source-export":
+        return ""
+    if layout == "pinned-worktree":
+        return REVISION[:7]
+    raise ValueError("unrecognized candidate source layout")
+
+
 def verify(args, matrix=None, matrix_sha=None):
     if matrix is None:
         matrix=tuple(Case(f"case-{i:02}",item) for i,item in enumerate(CASES,1))
     require(args.pristine_sha256!=args.candidate_sha256, "use two distinct engine builds")
+    pristine_commit = REVISION[:7]
+    candidate_commit = candidate_revision(args.candidate_layout)
     with tempfile.TemporaryDirectory(prefix="simumonde-oxygen-cycle-audit-") as work:
         root=Path(work)
         pristine=stage_binary(args.pristine,args.pristine_sha256,root/"pristine")
@@ -135,8 +147,8 @@ def verify(args, matrix=None, matrix_sha=None):
         actual,_=snapshot_data(args.data,data)
         require(actual==MANIFEST_SHA, "unexpected native technical data manifest")
         with ThreadPoolExecutor(max_workers=4) as pool:
-            jobs=[(case.case_id,pool.submit(profile,pristine,candidate,data,case.native,REVISION[:7]),
-                   pool.submit(profile,candidate,None,data,case.native,"")) for case in matrix]
+            jobs=[(case.case_id,pool.submit(profile,pristine,candidate,data,case.native,pristine_commit,candidate_commit),
+                   pool.submit(profile,candidate,None,data,case.native,candidate_commit)) for case in matrix]
             cases=[]
             for case_id,first,second in jobs:
                 before, original=first.result()
@@ -149,6 +161,8 @@ def verify(args, matrix=None, matrix_sha=None):
         report={"scope":PATCH_SCOPE, "source_revision":REVISION,
                 "same_process_signals":len(FIELDS), "fresh_process_signals":BASE_WIDTH,
                 "pristine_sha256":args.pristine_sha256,"candidate_sha256":args.candidate_sha256,
+                "candidate_source_layout":args.candidate_layout,
+                "candidate_native_revision":candidate_commit if candidate_commit else None,
                 "native_state_distributed":False,"clinical_validation":False,
                 "general_replay_guarantee":False,"cases":cases}
         if matrix_sha is not None:
@@ -183,6 +197,9 @@ def main():
         parser.add_argument("--"+name,type=Path,required=True)
     for name in ("pristine","candidate"):
         parser.add_argument("--"+name+"-sha256",required=True)
+    parser.add_argument("--candidate-layout", choices=("source-export", "pinned-worktree"),
+                        default="source-export",
+                        help="how the SHA-pinned candidate was built; never inferred from its output")
     parser.add_argument("--matrix",type=Path,help="bounded fictional case matrix")
     args=parser.parse_args()
     try:

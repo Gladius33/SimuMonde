@@ -95,6 +95,7 @@ FACTORIAL_SCHEMA = b"simumonde-fictional-native-factorial-v1"
 FACTORIAL_RESULT = b"simumonde-factorial-result-v1"
 SHUNT_FACTORIAL_SCHEMA = b"simumonde-fictional-native-shunt-factorial-v1"
 SHUNT_FACTORIAL_RESULT = b"simumonde-shunt-factorial-result-v1"
+NEUTRAL_SHUNT_FACTORIAL = b"pulmonary-shunt-support-factors-v1"
 FACTORIAL_MODELS = {
     FACTORIAL_SCHEMA: (b"exercise-level", FACTORIAL_RESULT),
     SHUNT_FACTORIAL_SCHEMA: (b"shunt-model-coefficient", SHUNT_FACTORIAL_RESULT),
@@ -160,9 +161,50 @@ def timeline_request(raw):
     return coefficient, commands, grid
 
 
+
+def neutral_shunt_factorial(raw):
+    """Independently lower the named fictional model without granting its validity."""
+    require(isinstance(raw,bytes) and 0 < len(raw) <= REQUEST_LIMIT
+            and raw.isascii() and raw.endswith(b"\n"), "invalid neutral factorial envelope")
+    lines = raw[:-1].split(b"\n")
+    require(len(lines) >= 11 and lines[0] == NEUTRAL_SCHEMA
+            and lines[2] == b"model\t"+NEUTRAL_SHUNT_FACTORIAL, "unknown neutral factorial model")
+    fields = {b"initial-fibrosis",b"shunt-onset-ms",b"shunt-model-coefficient",
+              b"support-ms",b"shunt-withdrawal-ms"}
+    params, samples = {}, []
+    for line in lines[3:]:
+        cols = line.split(b"\t")
+        if len(cols)==3 and cols[0]==b"parameter" and not samples:
+            _, field, text = cols
+            require(field in fields and field not in params
+                    and 0 < len(text) <= 64 and DECIMAL.fullmatch(text),
+                    "unknown, duplicate or invalid model parameter")
+            params[field] = text
+        elif len(cols)==2 and cols[0]==b"sample-ms":
+            samples.append(line)
+        else:
+            raise ValueError("unexpected neutral factorial row")
+    require(set(params)==fields,"missing neutral factorial parameter")
+    def time(field):
+        token = params[field]
+        require(UNSIGNED.fullmatch(token) and int(token) <= 120000, "invalid neutral factorial offset")
+        return int(token)
+    commands = [
+        (time(b"shunt-onset-ms"),b"shunt-model-coefficient",params[b"shunt-model-coefficient"]),
+        (time(b"support-ms"),b"fixed-virtual-support",b"-"),
+        (time(b"shunt-withdrawal-ms"),b"shunt-model-coefficient",b"0"),
+    ]
+    commands.sort(key=lambda row:row[0])
+    authored = [SHUNT_FACTORIAL_SCHEMA,lines[1],b"initial-fibrosis\t"+params[b"initial-fibrosis"],
+                *(b"\t".join((b"command",str(at).encode(),kind,value)) for at,kind,value in commands),
+                *samples,b""]
+    return b"\n".join(authored)
+
 def factorial_request(raw):
     """Independently bind the explicitly selected fictional control schema."""
     require(isinstance(raw,bytes), "invalid fictional factorial input")
+    if raw.startswith(NEUTRAL_SCHEMA+b"\n"):
+        raw = neutral_shunt_factorial(raw)
     schema, _, _ = raw.partition(b"\n")
     model = FACTORIAL_MODELS.get(schema)
     require(model is not None, "invalid fictional factorial declaration")
@@ -269,6 +311,9 @@ def study_result_schema(raw):
     require(header == NEUTRAL_SCHEMA and profile.startswith(b"profile\t")
             and model.startswith(b"model\t") and rest,
             "study input is not a supported fictional document")
+    if model == b"model\t"+NEUTRAL_SHUNT_FACTORIAL:
+        factorial_request(raw)
+        return SHUNT_FACTORIAL_RESULT
     schema = STUDY_MODELS.get(model.removeprefix(b"model\t"))
     require(schema is not None, "fictional model is not enabled for offline study")
     if schema in (CARDIO_RESULT, CARDIO_PRESET_RESULT):

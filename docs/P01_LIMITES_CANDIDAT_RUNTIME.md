@@ -165,3 +165,27 @@ writing an installation or invoking the runtime. Windows and macOS do not
 use this Linux-specific guard. This check is not a full dependency closure,
 operating-system compatibility guarantee, proof of cross-host reproducibility,
 or medical validation. Local and CI build identities remain separate.
+
+### Audit de deux constructions du même candidat
+
+Sur la cible native des deux kits, comparer des ZIP dont l'opérateur a reçu
+séparément les deux SHA-256 et la même révision Git de référence :
+
+```sh
+python3 scripts/compare-p01-builds.py gauche.zip droite.zip \
+  --left-sha256 "$GAUCHE" --right-sha256 "$DROITE" --expect-revision "$REV"
+```
+
+Le contrôle lit les deux archives canoniques, leurs manifestes et leurs
+empreintes, sans extraction ni exécution. Il distingue les membres différents
+d'un changement du binaire lui-même et, sous Linux GNU, d'un changement du
+seuil GNU libc. Le libellé identique du compilateur ne prouve pas l'égalité
+des environnements de construction. Le rapport n'attribue pas la cause d'un
+écart et n'établit pas à lui seul la portabilité.
+
+Ajouter `--left-receipt reçu-gauche.json SHA256` et
+`--right-receipt reçu-droite.json SHA256` (tous deux ou aucun) pour vérifier
+les reçus indépendants d'une installation déjà exécutée. Le contrôle lie
+chaque reçu à son ZIP, son archive et son exécutable. Les deux tests fictifs
+peuvent réussir sur des binaires différents : ce n'est ni une preuve
+d'équivalence générale ni une validation clinique.

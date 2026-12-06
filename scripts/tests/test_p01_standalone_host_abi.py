@@ -93,5 +93,83 @@ class StandaloneHostAbi(unittest.TestCase):
                 execute.assert_not_called()
 
 
+
+class StandaloneBuildComparison(unittest.TestCase):
+    def setUp(self):
+        work = TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name)
+        self.tool = runpy.run_path(str(Path(__file__).resolve().parents[1] / "compare-p01-builds.py"))
+        self.digest = self.tool["UNPACK"]["digest"]
+        verified_target = patch.dict(self.tool["UNPACK"]["native_target"].__globals__,
+                                     {"native_target": lambda: TARGET})
+        verified_target.start()
+        self.addCleanup(verified_target.stop)
+
+    def kit(self, name, binary, installer=b"not Python; must not be executed"):
+        archive, files = runtime(binary)
+        tool = self.tool["UNPACK"]
+        bundle = {"INSTALL.txt": b"fictional proof only\n", "install-p01-runtime.py": installer,
+                  "runtime.tar": archive}
+        manifest = {"schema": tool["SCHEMA"], "revision": REV, "target": TARGET,
+                    **{field: self.digest(bundle[key]) for key, field in tool["DIGESTS"].items()}}
+        bundle["KIT.json"] = (json.dumps(manifest, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        raw = tool["canonical_zip"](bundle)
+        path = self.work / name
+        path.write_bytes(raw)
+        return path, self.digest(raw)
+
+    def test_p01_compare_distinguishes_identical_kits_and_executable_only_drift(self):
+        native = bytes(linked_object())
+        left = self.kit("a.zip", native)
+        same = self.kit("same.zip", native)
+        modified = self.kit("b.zip", native[:-1] + b"X")
+        exact = self.tool["compare"](*left, *same, REV)
+        diff = self.tool["compare"](*left, *modified, REV)
+        self.assertTrue(exact["kit_byte_identical"] and exact["executable_byte_identical"])
+        self.assertEqual(exact["changed_runtime_members"], [])
+        self.assertFalse(diff["kit_byte_identical"] or diff["executable_byte_identical"])
+        self.assertEqual(diff["changed_kit_members"], ["KIT.json", "runtime.tar"])
+        self.assertEqual(diff["changed_runtime_members"], ["RUNTIME.json", "SHA256SUMS", PROGRAM])
+        self.assertFalse(diff["executables_run"] or diff["build_environment_attributed"])
+        self.assertEqual(diff["linux_abi"], {"left_floor": "2.34", "right_floor": "2.34", "same_floor": True,
+                                            "scope": "gnu-libc-version-requirements-only"})
+        with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
+            self.tool["compare"](*left, modified[0], left[1], REV)
+
+    def test_p01_compare_reports_distinct_gnu_symbol_floors(self):
+        native = bytes(linked_object())
+        a = self.kit("a.zip", native)
+        b = self.kit("b.zip", native.replace(b"GLIBC_2.34", b"GLIBC_2.41"))
+        result = self.tool["compare"](*a, *b, REV)
+        self.assertEqual(result["linux_abi"]["left_floor"], "2.34")
+        self.assertEqual(result["linux_abi"]["right_floor"], "2.41")
+        self.assertFalse(result["linux_abi"]["same_floor"])
+
+    def test_p01_compare_binds_receipts_to_distinct_exact_kits(self):
+        native = bytes(linked_object())
+        a = self.kit("a.zip", native)
+        b = self.kit("b.zip", native[:-1] + b"X")
+
+        def receipt(name, kit):
+            identity = self.tool["inspect"](*kit, REV)[2]
+            raw = json.dumps({**identity, "schema": "simumonde-p01-recipient-receipt-v1",
+                              "scope": "fictional-runtime-qualification", "target": TARGET,
+                              "revision": REV, "accepted": True, "installed": True,
+                              "calculated_signed_nmol": [0, 4, -4], "exact_restart_suffix_steps": [1, 2]}).encode()
+            path = self.work / name
+            path.write_bytes(raw)
+            return path, self.digest(raw)
+
+        l, r = receipt("left.json", a), receipt("right.json", b)
+        report = self.tool["compare"](*a, *b, REV, (l, r))
+        self.assertTrue(report["prior_recipient_receipts"]["both_show_same_bounded_fictional_acceptance"])
+        self.assertFalse(report["executables_run"])
+        with self.assertRaisesRegex(ValueError, "does not bind"):
+            self.tool["compare"](*a, *b, REV, (r, l))
+        with self.assertRaisesRegex(ValueError, "receipt digest mismatch"):
+            self.tool["compare"](*a, *b, REV, (l, (r[0], l[1])))
+
+
 if __name__ == "__main__":
     unittest.main()

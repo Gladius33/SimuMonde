@@ -166,7 +166,7 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
         let expected_a = if case.changes.is_empty() {
             case.a * (-case.rate * t).exp()
         } else {
-            exposure += rate * f64::from(offset_ms - previous_ms) / 1000.;
+            exposure += rate * f64::from(offset_ms.checked_sub(previous_ms)?) / 1000.;
             case.a * (-exposure).exp()
         };
         let expected_b = case.b + (case.a - expected_a);

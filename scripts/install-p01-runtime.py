@@ -16,6 +16,7 @@ from pathlib import Path
 import platform
 import re
 import stat
+import struct
 import subprocess
 import tarfile
 import tempfile
@@ -61,6 +62,133 @@ def native():
             "unsupported native OS or architecture")
     executable = BIN + (".exe" if os_name == "Windows" else "")
     return f"{machine}-{TARGETS[os_name]}", executable
+
+
+def gnu_libc_floor(binary, target):
+    """Read the ELF loader's bounded version-need table without executing it."""
+    machines = {"x86_64-unknown-linux-gnu": (62, b"/lib64/ld-linux-x86-64.so.2"),
+                "aarch64-unknown-linux-gnu": (183, b"/lib/ld-linux-aarch64.so.1")}
+    require(target in machines and isinstance(binary, bytes) and 64 <= len(binary) <= LIMIT,
+            "unsupported GNU ELF runtime")
+    machine, interpreter = machines[target]
+    ident, kind, arch, version, _, ph_at, _, _, eh_size, ph_size, ph_count, *_ = struct.unpack_from(
+        "<16sHHIQQQIHHHHHH", binary)
+    require(ident[:7] == b"\x7fELF\x02\x01\x01" and kind in (2, 3) and arch == machine
+            and version == 1 and eh_size == 64 and ph_size == 56 and 0 < ph_count <= 128
+            and eh_size <= ph_at and ph_at + ph_size * ph_count <= len(binary),
+            "invalid native GNU ELF header")
+    loads, dynamic, loader = [], None, None
+    for i in range(ph_count):
+        tag, _, offset, addr, _, size, mem, _ = struct.unpack_from("<IIQQQQQQ", binary, ph_at + 56*i)
+        if tag in (1, 2, 3):
+            require(offset <= len(binary) and size <= len(binary)-offset and size <= mem,
+                    "invalid GNU ELF segment")
+        if tag == 1 and size:
+            loads.append((addr, offset, size))
+        elif tag == 2:
+            require(dynamic is None and 16 <= size <= 65536 and size % 16 == 0,
+                    "invalid GNU ELF dynamic segment")
+            dynamic = (offset, size, addr)
+        elif tag == 3:
+            require(loader is None and size == len(interpreter)+1,
+                    "unexpected GNU ELF interpreter")
+            loader = binary[offset:offset+size]
+    require(loader == interpreter+b"\0" and dynamic is not None, "missing native GNU ELF loader")
+
+    def mapped(address, length):
+        matches = [(offset + address-start, offset+size) for start,offset,size in loads
+                   if start <= address and address-start+length <= size]
+        require(len(matches) == 1, "invalid or ambiguous GNU ELF dynamic address")
+        return matches[0]
+
+    values = {}
+    start, size, address = dynamic
+    require(mapped(address,size)[0] == start, "GNU ELF dynamic bytes are not bound to a load segment")
+    terminated = False
+    for offset in range(start, start+size, 16):
+        tag,val = struct.unpack_from("<qQ", binary, offset)
+        if tag == 0:
+            terminated = True
+            break
+        if tag in (5, 10, 0x6ffffffe, 0x6fffffff):  # STRTAB, STRSZ, VERNEED, VERNEEDNUM
+            require(tag not in values, "duplicate GNU ELF version table field")
+            values[tag] = val
+    require(terminated and set(values) == {5,10,0x6ffffffe,0x6fffffff}
+            and 0 < values[10] <= 1024*1024 and 0 < values[0x6fffffff] <= 64,
+            "missing bounded GNU ELF version requirements")
+    names_at,_ = mapped(values[5],values[10])
+    names = binary[names_at:names_at+values[10]]
+
+    def name(index):
+        require(index < len(names), "GNU ELF version name is out of bounds")
+        end = names.find(b"\0", index, min(len(names),index+129))
+        require(end > index and re.fullmatch(rb"[A-Za-z0-9_.+-]+", names[index:end]),
+                "invalid GNU ELF version name")
+        return names[index:end]
+
+    at, end = mapped(values[0x6ffffffe],16)
+    origin = at
+    end = min(end,at+1024*1024)
+    libraries, occupied, requirements = set(), set(), []
+    wanted = set()
+    entries = 0
+
+    def claim(offset):
+        key = offset-origin
+        require(0 <= key and key % 4 == 0 and offset+16 <= end, "unbounded GNU ELF version record")
+        cells = set(range(key,key+16,4))
+        require(not (cells & occupied), "overlapping GNU ELF version records")
+        occupied.update(cells)
+
+    count = values[0x6fffffff]
+    for i in range(count):
+        claim(at)
+        ver, n, lib, aux, onward = struct.unpack_from("<HHIII",binary,at)
+        entries += n
+        file = name(lib)
+        require(ver==1 and 0<n<=1024 and entries<=4096 and file not in libraries and aux>=16,
+                "invalid GNU ELF library requirements")
+        libraries.add(file)
+        if i+1 == count:
+            require(onward==0, "unexpected final GNU ELF version link")
+        else:
+            require(onward>=16 and at+onward+16<=end, "invalid GNU ELF version link")
+        requirements.append((at+aux,n))
+        at+=onward
+    # Some linkers put library records side by side and the auxiliaries in
+    # another part of the same table. Reject overlap, not that legal layout.
+    for cursor,n in requirements:
+        for j in range(n):
+            claim(cursor)
+            _,_,_,ref,jump=struct.unpack_from("<IHHII",binary,cursor)
+            label=name(ref)
+            if label.startswith(b"GLIBC_"):
+                label=label[6:].decode("ascii")
+                require(re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){1,3}", label),
+                        "unsupported nonnumeric GNU libc version requirement")
+                wanted.add(label)
+            if j+1==n:
+                require(jump==0, "unexpected final GNU ELF requirement link")
+            else:
+                require(jump>=16, "invalid GNU ELF requirement link")
+                cursor+=jump
+    require(wanted, "GNU libc symbol floor could not be established")
+    return max(wanted,key=lambda value: (libc_version_key(value),value))
+
+
+def libc_version_key(version):
+    require(isinstance(version,str) and re.fullmatch(r"[0-9]{1,5}(?:\.[0-9]{1,5}){1,3}",version),
+            "invalid GNU libc version")
+    parts=tuple(map(int,version.split(".")))
+    return parts+(0,)*(4-len(parts))
+
+
+def check_linux_host(binary,target):
+    floor=gnu_libc_floor(binary,target)
+    host=os.confstr("CS_GNU_LIBC_VERSION")
+    require(isinstance(host,str) and host.startswith("glibc "), "GNU libc version unavailable on the host")
+    actual=host[6:]
+    return floor,actual,libc_version_key(actual)>=libc_version_key(floor)
 
 
 def expected_members(program):
@@ -165,12 +293,24 @@ def write_members(directory, files, program):
         raise
 
 
-def install(archive, directory, trust_sha, revision, target, program):
+def verified_archive(archive, trust_sha, revision, target, program):
     raw = read_regular(archive, LIMIT)
     require(hmac.compare_digest(sha256(raw), trust_sha), "archive does not match the trusted SHA-256")
     files = archive_members(raw, program)
     manifest = validate(files, revision, target, program)
     require(raw == canonical_archive(files, program), "archive is not in canonical runtime format")
+    return manifest, files
+
+
+def require_linux_host(files, program, target):
+    if target.endswith("-unknown-linux-gnu"):
+        floor,host,met=check_linux_host(files[program],target)
+        require(met,f"GNU libc {host} is older than the runtime symbol floor {floor}")
+
+
+def install(archive, directory, trust_sha, revision, target, program):
+    manifest,files = verified_archive(archive, trust_sha, revision, target, program)
+    require_linux_host(files, program, target)
     write_members(directory, files, program)
     return manifest
 
@@ -187,6 +327,7 @@ def smoke(directory, trust_sha, revision, target, program):
     require(hmac.compare_digest(sha256(canonical_archive(files, program)), trust_sha),
             "installed files do not reproduce the trusted archive")
     manifest = validate(files, revision, target, program)
+    require_linux_host(files, program, target)
     with tempfile.TemporaryDirectory(prefix="simumonde-runtime-smoke-") as root:
         work = Path(root) / "runtime"
         write_members(work, files, program)
@@ -216,6 +357,21 @@ def smoke(directory, trust_sha, revision, target, program):
                        "exact_restart_suffix_steps": [1, 2]}
 
 
+def host_abi(archive, trust_sha, revision, target, program):
+    require(target.endswith("-unknown-linux-gnu"), "standalone host ABI inspection requires Linux GNU")
+    manifest,files = verified_archive(archive, trust_sha, revision, target, program)
+    minimum,host,met=check_linux_host(files[program],target)
+    return {
+        "schema": "simumonde-p01-standalone-linux-host-abi-v1",
+        "scope": "gnu-libc-version-requirements-only",
+        "revision": revision, "target": target,
+        "executable_sha256": manifest["executable_sha256"],
+        "gnu_libc_symbol_floor": minimum, "host_gnu_libc": host,
+        "host_has_declared_glibc_floor": met,
+        "installed": False, "executed": False, "clinical_validation": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="operation", required=True)
@@ -224,7 +380,9 @@ def main():
     pack.add_argument("--install-dir", type=Path, required=True)
     accept = modes.add_parser("smoke")
     accept.add_argument("--install-dir", type=Path, required=True)
-    for mode in (pack, accept):
+    abi = modes.add_parser("host-abi", help="inspect GNU libc version requirements without extracting or running a trusted archive")
+    abi.add_argument("archive", type=Path)
+    for mode in (pack, accept, abi):
         mode.add_argument("--expect-sha256", required=True)
         mode.add_argument("--expect-revision", required=True)
     args = parser.parse_args()
@@ -237,8 +395,10 @@ def main():
             result = install(
                 args.archive, args.install_dir, args.expect_sha256, args.expect_revision, target, program
             ) | {"installed": True, "executed": False}
-        else:
+        elif args.operation == "smoke":
             result = smoke(args.install_dir, args.expect_sha256, args.expect_revision, target, program)
+        else:
+            result = host_abi(args.archive, args.expect_sha256, args.expect_revision, target, program)
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 runtime {args.operation} failed: {error}\n")
     print(json.dumps(result | {"archive_sha256": args.expect_sha256}, sort_keys=True))

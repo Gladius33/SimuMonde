@@ -40,6 +40,7 @@ pub mod signals;
 pub mod study_catalog;
 pub mod tissue_assay;
 pub mod topp_checkpoint;
+pub mod topp_contrast;
 pub mod topp_numerics;
 pub mod topp_reference;
 pub mod unitless_field_ledger;

@@ -3046,6 +3046,7 @@ fn main() -> Result<(), String> {
         mode @ ("topp-reference-describe"
         | "topp-reference-check-stdin"
         | "topp-reference-run-stdin"
+        | "topp-reference-contrast-stdin"
         | "topp-reference-save-observations-stdin"
         | "topp-reference-resume-stdin"),
     ) = command.as_ref().and_then(|value| value.to_str())

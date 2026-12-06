@@ -15,6 +15,8 @@ use crate::{
     run_bounded_with_cap,
 };
 
+const NATIVE_INVENTORY_BYTES: u64 = 1024;
+
 pub const STUDY_CATALOG_SCHEMA: &str = "simumonde-p01-study-catalog-v1";
 
 pub fn study_catalog() -> String {
@@ -231,6 +233,9 @@ fn parse_native_study_contract(
     revision: &str,
 ) -> Result<(bool, &'static str), SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
+    if raw.len() as u64 > NATIVE_INVENTORY_BYTES {
+        return Err(Invalid);
+    }
     let text = std::str::from_utf8(raw).map_err(|_| Invalid)?;
     let fields = text
         .strip_suffix('\n')
@@ -333,7 +338,7 @@ fn read_inventory(mut command: Command) -> Result<Vec<u8>, SimulationError> {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .env("LC_ALL", "C");
-    run_bounded_with_cap(command, Duration::from_secs(5), 512)
+    run_bounded_with_cap(command, Duration::from_secs(5), NATIVE_INVENTORY_BYTES)
 }
 
 impl BioGears820 {
@@ -506,6 +511,21 @@ mod tests {
 #[cfg(test)]
 mod shared_exercise_tests {
     use super::*;
+
+    #[test]
+    fn native_study_inventory_binds_phased_driver_above_the_old_read_limit() {
+        let wire = format!(
+            "simumonde-native-study-contract-v1\t4.4.0\t5e29e5b\t{NATIVE_STUDIES_COPD_PHASED}\tshowcase-not-compiled\n"
+        );
+        assert!(wire.len() > 512 && (wire.len() as u64) < NATIVE_INVENTORY_BYTES);
+        let (_, drivers) = parse_native_study_contract(wire.as_bytes(), "5e29e5b").unwrap();
+        assert!(
+            drivers
+                .split(',')
+                .any(|driver| driver == crate::copd_course::PHASED_DRIVER)
+        );
+        assert!(parse_native_study_contract(wire.repeat(5).as_bytes(), "5e29e5b").is_err());
+    }
 
     #[test]
     fn native_study_inventory_distinguishes_shared_driver_from_older_adapter() {

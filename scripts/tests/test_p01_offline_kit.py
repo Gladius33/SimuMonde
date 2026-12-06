@@ -21,6 +21,69 @@ def members():
 
 
 class OfflineKit(unittest.TestCase):
+    def test_pbpk_kit_is_source_only_and_rejects_all_unlisted_vendor_assets(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "optional.zip"
+            files = {name: b"not imported" for name in kit.helper_paths(False, with_pbpk=True)}
+            files[kit.ARCHIVE] = b"stub runtime"
+            files[kit.MANIFEST] = kit.canonical(kit.metadata(files, REV, with_pbpk=True))
+            raw = kit.encode(files)
+            path.write_bytes(raw)
+            for args in ({}, {"with_router": True}, {"with_pbpk": True, "with_osp": True}):
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path, kit.sha(raw), REV, **args)
+            meta, parsed = kit.check_kit(path, kit.sha(raw), REV, with_pbpk=True)
+            self.assertEqual(parsed, files)
+            self.assertEqual(meta["schema"], kit.PBPK_REFERENCE_SCHEMA)
+            self.assertFalse(meta["includes_native_provider"])
+            self.assertEqual(meta["pbpk_reference_helpers"], "source-only-no-runtime-no-models")
+            for name in ("icg_body_flat.xml", "roadrunner.so", "vendor.whl"):
+                bad = kit.encode(files | {name: b"forbidden"})
+                path.write_bytes(bad)
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path, kit.sha(bad), REV, with_pbpk=True)
+
+    def test_pbpk_receipt_offline_distinguishes_preflight_and_rechecks_all_native_cells(self):
+        import base64
+        import runpy
+        t = runpy.run_path(str(Path(__file__).resolve().parents[1] / "verify-pbpk-reference-receipt.py"))
+        model, scope = t["MODEL"], t["SCOPE"]
+        request = b"simumonde-pbpk-reference-pair-v1\nreference-circulation-permille\t940\nalternate-circulation-permille\t1060\n"
+        row = dict(schema="simumonde-p01-published-pbpk-kit-receipt-v1", scope=scope, revision=REV,
+                   kit_sha256="b" * 64, runtime_sha256="c" * 64, binary_sha256="d" * 64,
+                   request_sha256=kit.sha(request), model_sha256=model,
+                   native_executed=False, administration_simulated=False, clinical_validation=False,
+                   includes_vendor_assets=False, release_authorized=False,
+                   preflight=f"simumonde-pbpk-reference-preflight-v1\t{scope}\t{model}\t940\t1060\tnot-executed")
+
+        def verify(record, require):
+            raw = kit.canonical(record)
+            return t["verified"](raw, kit.sha(raw), row["kit_sha256"], REV, request, require)
+
+        self.assertFalse(verify(row, False)["native_execution_recorded"])
+        with self.assertRaisesRegex(ValueError, "does not record"):
+            verify(row, True)
+        lines = [f"simumonde-pbpk-reference-native-v1\t2.11.0\t{model}\t{scope}",
+                 "columns\tprofile\thalf-model-minute\tcvode-4-normalized\trk45-4-normalized"]
+        for arm, level in ((940, 0.3), (1060, 0.4)):
+            for step in range(41):
+                v = level if step else 1
+                lines.append(f"row\t{arm}\t{step}\t{v}\t0\t0\t0\t{v}\t0\t0\t0")
+        lines.append("complete\t82\tno-patient-treatment-or-outcomes")
+
+        def native(result):
+            raw = ("\n".join(result) + "\n").encode()
+            return row | {"native_executed": True, "exact_process_repeats": 2,
+                          "result_sha256": kit.sha(raw), "result_base64": base64.b64encode(raw).decode()}
+
+        good = verify(native(lines), True)
+        self.assertEqual(good["compared_values"], 328)
+        self.assertFalse(good["solver_executed_by_verifier"] or good["authentic_execution_established"])
+        bumped = lines[:]
+        bumped[65] = bumped[65].replace("0.4", "0.5", 1)
+        with self.assertRaisesRegex(ValueError, "numerical comparison differs"):
+            verify(native(bumped), True)
+
     def test_exact_kit_verification_is_nonexecuting_and_binds_expected_revision(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "kit.zip"

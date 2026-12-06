@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 KIT = runpy.run_path(str(HERE / "p01-offline-kit.py"))
 INSTALL = runpy.run_path(str(HERE / "install-p01-api-runtime.py"))
+RECEIPT = runpy.run_path(str(HERE / "verify-pbpk-reference-receipt.py"))
 MODEL = "29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9"
 SCOPE = "fictional-numerical-reference-only"
 PATHS = ("model", "road_module", "python_library")
@@ -76,6 +77,8 @@ def run(args):
             require(first == second, "two installed native executions disagree")
             report.update(result_sha256=KIT["sha"](first), exact_process_repeats=2,
                           result_base64=base64.b64encode(first).decode("ascii"))
+        raw = KIT["canonical"](report)
+        RECEIPT["verified"](raw, KIT["sha"](raw), args.kit_sha256, args.expect_revision, source, args.execute)
         return report
 
 
@@ -97,7 +100,7 @@ def main():
         if args.receipt is not None:
             KIT["publish_new"](args.receipt, report)
         sys.stdout.buffer.write(report)
-    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(2, f"private PBPK kit refused: {error}\n")
 
 

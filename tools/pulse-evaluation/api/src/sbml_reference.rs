@@ -229,4 +229,57 @@ mod solver_contract_tests {
         let forged = correct.replace("500\t0.5", "500\t0.50001");
         assert!(verify(forged.as_bytes(), &case).is_none());
     }
+    #[test]
+    fn inert_sbml_program_binds_pause_restart_and_observe_before_change() {
+        let request = concat!(
+            "simumonde-inert-exchange-program-v1\ninitial-inert-amount\t4\t8\n",
+            "forward-rate-per-sec\t0.27\nchange-rate\t500\t0\nchange-rate\t1000\t1.3\n",
+            "sample-ms\t0\nsample-ms\t500\nsample-ms\t700\nsample-ms\t1000\nsample-ms\t1400\n"
+        );
+        let case = parse(request.as_bytes()).unwrap();
+        assert_eq!(case.changes, [(500, 0.), (1000, 1.3)]);
+        for wrong in [
+            request.replace("change-rate\t500", "change-rate\t499"),
+            request.replace("change-rate\t1000\t1.3", "change-rate\t1400\t1.3"),
+            request.replace("change-rate\t1000\t1.3", "change-rate\t500\t1.3"),
+            request.replace("change-rate\t500\t0", "change-rate\t500\t-0.1"),
+        ] {
+            assert!(parse(wrong.as_bytes()).is_none());
+        }
+        let held = 4. * (-0.135_f64).exp();
+        let resumed = 4. * (-0.655_f64).exp();
+        let mut valid = format!(
+            "{PROGRAM_RESULT}\tlibroadrunner-cvode\t2.11.0\t{SCOPE}\t{PROGRAM_BOUNDARY}\nunits\telapsed-ms\tmodel-sec\tmol\n"
+        );
+        for (t, a, change) in [
+            (0, 4., None),
+            (500, held, Some(0.)),
+            (700, held, None),
+            (1000, held, Some(1.3)),
+            (1400, resumed, None),
+        ] {
+            valid.push_str(&format!(
+                "sample\t{t}\t{}\t{a}\t{}\n",
+                f64::from(t) / 1000.,
+                12. - a
+            ));
+            if let Some(rate) = change {
+                valid.push_str(&format!("rate-applied\t{t}\t{rate}\t{PROGRAM_BOUNDARY}\n"));
+            }
+        }
+        valid.push_str("complete\t5\n");
+        assert_eq!(verify(valid.as_bytes(), &case).unwrap().len(), 5);
+        for bad in [
+            valid.replace("rate-applied\t500\t0", "rate-applied\t500\t1"),
+            valid.replace("sample\t700\t0.7", "sample\t700\t0.71"),
+            valid.replace(
+                &format!("sample\t700\t0.7\t{held}"),
+                "sample\t700\t0.7\t4.0",
+            ),
+            valid.replace(&format!("rate-applied\t500\t0\t{PROGRAM_BOUNDARY}\n"), ""),
+            valid.replace(PROGRAM_BOUNDARY, "change-before-sample"),
+        ] {
+            assert!(verify(bad.as_bytes(), &case).is_none());
+        }
+    }
 }

@@ -31,5 +31,22 @@ class InertSolverTest(unittest.TestCase):
                 parse(raw)
 
 
+    def test_inert_reference_program_preserves_stock_during_pause_and_resumes(self):
+        from inert_exchange import reference
+        request = (b"simumonde-inert-exchange-program-v1\ninitial-inert-amount\t4\t8\n"
+                   b"forward-rate-per-sec\t0.27\nchange-rate\t500\t0\nchange-rate\t1000\t1.3\n"
+                   b"sample-ms\t0\nsample-ms\t500\nsample-ms\t700\nsample-ms\t1000\nsample-ms\t1400\n")
+        case = parse(request)
+        points = reference(case)
+        self.assertEqual(points[1][1:],points[2][1:])
+        self.assertEqual(points[2][1:],points[3][1:])
+        self.assertLess(points[-1][1],points[3][1])
+        self.assertTrue(all(abs(a+b-12)<1e-12 for _,a,b in points))
+        for bad in (request.replace(b"change-rate\t500",b"change-rate\t499"),
+                    request.replace(b"change-rate\t1000",b"change-rate\t1400"),
+                    request.replace(b"change-rate\t500\t0",b"change-rate\t500\tNaN")):
+            with self.assertRaises(ValueError):
+                parse(bad)
+
 if __name__ == "__main__":
     unittest.main()

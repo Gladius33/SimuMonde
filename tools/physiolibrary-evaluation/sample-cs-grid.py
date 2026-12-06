@@ -2,10 +2,13 @@
 """Sample one trusted fixed, nonclinical FMI reference on exact output times."""
 import argparse
 import csv
+from hashlib import sha256
+import json
 import math
 from pathlib import Path
 import runpy
 import tempfile
+from time import perf_counter_ns
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -13,7 +16,8 @@ from project_trace import MODEL, SIGNALS, require
 
 HERE=Path(__file__).resolve().parent
 inspect=runpy.run_path(str(HERE/"run-component.py"))["copy_and_inspect"]
-FACTORS=(1,4,20,80,400,2000)
+FACTORS=(1,4,20,80,400,2000,4000)
+AUDIT_SCHEMA="simumonde-windkessel-cs-fixed-observations-v1"
 
 
 def grid(factor):
@@ -77,14 +81,26 @@ def main():
     parser.add_argument("--expect-sha256",required=True)
     parser.add_argument("--factor",required=True,type=int,choices=FACTORS)
     parser.add_argument("--csv",required=True,type=Path)
+    parser.add_argument("--audit",type=Path)
     a=parser.parse_args()
     try:
-        require(not a.csv.exists() and not a.csv.is_symlink(),"output path already exists")
+        require(not a.csv.exists() and not a.csv.is_symlink()
+                and (a.audit is None or (not a.audit.exists() and not a.audit.is_symlink()
+                                         and a.audit.absolute()!=a.csv.absolute())),"output path already exists or aliases")
+        started=perf_counter_ns()
         rows=sample(a.fmu,a.expect_sha256,a.factor)
+        elapsed=perf_counter_ns()-started
         with a.csv.open("x",encoding="ascii",newline="") as stream:
             writer=csv.writer(stream,lineterminator="\n")
             writer.writerow(("time",*SIGNALS))
             writer.writerows(rows)
+        if a.audit is not None:
+            evidence={"schema":AUDIT_SCHEMA,"factor":a.factor,"native_do_step_calls":250*a.factor,
+                      "output_rows":len(rows),"fmu_sha256":a.expect_sha256,"observations_sha256":sha256(a.csv.read_bytes()).hexdigest(),
+                      "execution_ns":elapsed,"timing_scope":"one-local-call-not-a-throughput-promise","clinical_validation":False}
+            with a.audit.open("x",encoding="ascii") as stream:
+                json.dump(evidence,stream,sort_keys=True,separators=(",",":"),allow_nan=False)
+                stream.write("\n")
     except (OSError,ValueError,TypeError,KeyError,ImportError,RuntimeError,zipfile.BadZipFile,ET.ParseError) as error:
         parser.exit(2,f"fixed FMI grid refused: {error}\n")
 

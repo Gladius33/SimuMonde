@@ -12,6 +12,7 @@ use crate::{
     comparison::{ComparisonError, ConditionedComparison},
     copd_course::{
         Course as CopdCourse, ROUNDTRIP_SCHEMA as COPD_ROUNDTRIP_SCHEMA, SCHEMA as COPD_SCHEMA,
+        VERTICAL_SCHEMA as COPD_VERTICAL_SCHEMA,
     },
     copd_support::{Plan as CopdSupport, SCHEMA as COPD_SUPPORT_SCHEMA},
     exercise_course::{
@@ -183,7 +184,10 @@ impl<'a> ScenarioDocument<'a> {
             h if h == COPD_SUPPORT_SCHEMA.as_bytes() => {
                 CopdSupport::parse(bytes).map(Self::CopdSupport)
             }
-            h if h == COPD_SCHEMA.as_bytes() || h == COPD_ROUNDTRIP_SCHEMA.as_bytes() => {
+            h if h == COPD_SCHEMA.as_bytes()
+                || h == COPD_ROUNDTRIP_SCHEMA.as_bytes()
+                || h == COPD_VERTICAL_SCHEMA.as_bytes() =>
+            {
                 CopdCourse::parse(bytes).map(Self::CopdCourse)
             }
             h if h == EXERCISE_MODEL_SCHEMA.as_bytes() => {
@@ -441,7 +445,9 @@ impl<'a> ScenarioDocument<'a> {
                         SimulationError::UnsupportedInitialCondition,
                     ));
                 }
-                if plan.checkpoint_ms().is_some() {
+                if plan.is_vertical() {
+                    "copd-vertical-proof"
+                } else if plan.checkpoint_ms().is_some() {
                     "copd-roundtrip"
                 } else {
                     "copd-course"

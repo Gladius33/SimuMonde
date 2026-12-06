@@ -108,3 +108,52 @@ fn starting_condition_router_validates_pair_before_any_native_run() {
         assert!(!String::from_utf8_lossy(&q.stderr).contains("absolute-operator-path-required"));
     }
 }
+
+#[test]
+fn fictional_respiratory_vertical_claims_only_observations_and_requires_one_native_owner() {
+    let request = concat!(
+        "simumonde-fictional-experiment-v1\nprofile\tfemale\t43\t1.68\t65\n",
+        "model\tcopd-vertical-proof-v1\n",
+        "parameter\tinitial-bronchitis\t0.1\nparameter\tinitial-left\t0.08\n",
+        "parameter\tinitial-right\t0.06\nparameter\tat-ms\t1000\n",
+        "parameter\tevent-bronchitis\t0.35\nparameter\tevent-left\t0.22\n",
+        "parameter\tevent-right\t0.18\nparameter\tcheckpoint-ms\t10000\n",
+        "sample-ms\t0\nsample-ms\t1000\nsample-ms\t2000\n",
+        "sample-ms\t10000\nsample-ms\t20000\nsample-ms\t30000\n"
+    );
+    let q = invoke(
+        &["local-study-check-stdin"],
+        route("pulse-4.4.0", request).as_bytes(),
+    );
+    assert!(q.status.success() && q.stderr.is_empty());
+    let text = String::from_utf8(q.stdout).unwrap();
+    for line in [
+        "copd-vertical-proof\tcontract-only\tnot-executed",
+        "checkpoint-boundary\t10000\tnative-memory-only\tno-state-export",
+        "required-native-driver\tcopd-course\nrequired-native-driver\tcopd-roundtrip",
+        "checkpoint-claim\tobservations-only",
+    ] {
+        assert!(text.contains(line));
+    }
+    let declared = invoke(&["study-check-stdin", "pulse-4.4.0"], request.as_bytes());
+    assert!(declared.status.success());
+    assert!(
+        String::from_utf8_lossy(&declared.stdout)
+            .contains("copd-course+copd-roundtrip\tnative-disabled\tno-model-executed")
+    );
+    for (provider, text) in [
+        ("biogears-8.2.0", request.to_owned()),
+        (
+            "pulse-4.4.0",
+            request.replace("checkpoint-ms\t10000", "checkpoint-ms\t1000"),
+        ),
+    ] {
+        let q = invoke(
+            &["local-study-run-stdin", "unresolved", "unresolved"],
+            route(provider, &text).as_bytes(),
+        );
+        assert_eq!(q.status.code(), Some(2));
+        assert!(q.stdout.is_empty());
+        assert!(!String::from_utf8_lossy(&q.stderr).contains("absolute-operator-path-required"));
+    }
+}

@@ -8,7 +8,24 @@ pub const BRANCHES: [&str; 3] = ["control", "production-factor", "response-facto
 const COLUMNS: &str =
     "columns\tbranch\tsource-model-day\tglucose-mg-per-dl\tinsulin-uu-per-ml\tbeta-cell-mass-mg";
 const ABSOLUTE: f64 = 0.000_03;
-const DT: f64 = 0.002;
+// Integer substeps land exactly on each caller-authored model-day boundary.
+const STANDARD_STEPS_PER_DAY: u16 = 500;
+const REFINED_STEPS_PER_DAY: u16 = 1000;
+
+#[derive(Clone, Copy)]
+enum Resolution {
+    Standard,
+    Refined,
+}
+
+impl Resolution {
+    fn steps_per_day(self) -> u16 {
+        match self {
+            Self::Standard => STANDARD_STEPS_PER_DAY,
+            Self::Refined => REFINED_STEPS_PER_DAY,
+        }
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Sample {
@@ -28,14 +45,22 @@ fn shifted(x: [f64; 3], y: [f64; 3], step: f64) -> [f64; 3] {
     std::array::from_fn(|i| x[i] + step * y[i])
 }
 
-fn integrate(x: &mut [f64; 3], production: f64, sensitivity: f64, days: u16) -> Option<()> {
-    for _ in 0..usize::from(days) * 500 {
+fn integrate(
+    x: &mut [f64; 3],
+    production: f64,
+    sensitivity: f64,
+    days: u16,
+    resolution: Resolution,
+) -> Option<()> {
+    let count = resolution.steps_per_day();
+    let dt = 1.0 / f64::from(count);
+    for _ in 0..usize::from(days) * usize::from(count) {
         let q = rhs(*x, production, sensitivity);
-        let r = rhs(shifted(*x, q, DT / 2.0), production, sensitivity);
-        let s = rhs(shifted(*x, r, DT / 2.0), production, sensitivity);
-        let t = rhs(shifted(*x, s, DT), production, sensitivity);
+        let r = rhs(shifted(*x, q, dt / 2.0), production, sensitivity);
+        let s = rhs(shifted(*x, r, dt / 2.0), production, sensitivity);
+        let t = rhs(shifted(*x, s, dt), production, sensitivity);
         for i in 0..3 {
-            x[i] += (DT / 6.0) * (q[i] + 2.0 * r[i] + 2.0 * s[i] + t[i]);
+            x[i] += (dt / 6.0) * (q[i] + 2.0 * r[i] + 2.0 * s[i] + t[i]);
             if !(-1.0e-8..=1.0e6).contains(&x[i]) {
                 return None;
             }
@@ -44,7 +69,7 @@ fn integrate(x: &mut [f64; 3], production: f64, sensitivity: f64, days: u16) -> 
     Some(())
 }
 
-fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
+fn solve(case: &Case, arm: usize, resolution: Resolution) -> Option<Vec<Sample>> {
     let (mut prior, mut x) = (0, case.initial().0);
     let mut samples = Vec::new();
     for &day in case.grid() {
@@ -58,7 +83,13 @@ fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
         } else {
             case.sensitivity()
         };
-        integrate(&mut x, production, sensitivity, day.checked_sub(prior)?)?;
+        integrate(
+            &mut x,
+            production,
+            sensitivity,
+            day.checked_sub(prior)?,
+            resolution,
+        )?;
         samples.push(Sample {
             day,
             state: State(x),
@@ -66,6 +97,54 @@ fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
         prior = day;
     }
     Some(samples)
+}
+
+fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
+    solve(case, arm, Resolution::Standard)
+}
+
+/// A convergence observation, not an error bound or a biological uncertainty estimate.
+#[derive(Debug)]
+pub struct Refinement {
+    pub traces: [Vec<Sample>; 3],
+    pub maximum_sample_gap: [[f64; 3]; 3],
+}
+
+const REFINEMENT_LIMIT: f64 = 0.000_01;
+
+fn sampled_gap(coarse: &[Sample], fine: &[Sample]) -> Option<[f64; 3]> {
+    if coarse.len() != fine.len() || coarse.is_empty() {
+        return None;
+    }
+    let mut peaks = [0.0_f64; 3];
+    for (a, b) in coarse.iter().zip(fine) {
+        if a.day != b.day {
+            return None;
+        }
+        for (i, peak) in peaks.iter_mut().enumerate() {
+            let gap = (a.state.0[i] - b.state.0[i]).abs();
+            if !gap.is_finite() || gap > REFINEMENT_LIMIT {
+                return None;
+            }
+            *peak = peak.max(gap);
+        }
+    }
+    Some(peaks)
+}
+
+/// Computes all arms with two bounded resolutions and refuses nonconvergent samples.
+pub fn solve_refined(case: &Case) -> Option<Refinement> {
+    let mut traces = std::array::from_fn(|_| Vec::new());
+    let mut maximum_sample_gap = [[0.0; 3]; 3];
+    for (i, trace) in traces.iter_mut().enumerate() {
+        let coarse = solve(case, i, Resolution::Standard)?;
+        *trace = solve(case, i, Resolution::Refined)?;
+        maximum_sample_gap[i] = sampled_gap(&coarse, trace)?;
+    }
+    Some(Refinement {
+        traces,
+        maximum_sample_gap,
+    })
 }
 
 fn samples(
@@ -174,6 +253,48 @@ mod tests {
                 assert!((p[3].state.0[0] - value).abs() < 1e-6);
             }
         }
+    }
+
+    #[test]
+    fn refined_solver_preserves_boundary_samples_and_does_not_need_a_provider() {
+        let c = parse(REQUEST.as_bytes()).unwrap();
+        let a = solve(&c, 1, Resolution::Refined).unwrap();
+        let b = solve(&c, 2, Resolution::Refined).unwrap();
+        let standard = solve(&c, 1, Resolution::Standard).unwrap();
+        assert_eq!(&a[..2], &b[..2]);
+        assert_eq!(a[1].day, 7);
+        assert!(a[2].day == 8 && a[2].state != b[2].state);
+        assert!(a.iter().zip(standard).all(|(a, b)| {
+            a.state
+                .0
+                .into_iter()
+                .zip(b.state.0)
+                .all(|(x, y)| (x - y).abs() < ABSOLUTE)
+        }));
+    }
+
+    #[test]
+    fn topp_bounded_refinement_rejects_bad_grid_nan_and_excess_drift() {
+        let c = parse(REQUEST.as_bytes()).unwrap();
+        let evidence = solve_refined(&c).unwrap();
+        assert_eq!(evidence.traces[0].len(), 4);
+        assert!(
+            evidence
+                .maximum_sample_gap
+                .into_iter()
+                .flatten()
+                .all(|n| n <= REFINEMENT_LIMIT)
+        );
+        let a = &evidence.traces[0];
+        let mut b = a.clone();
+        b[1].day += 1;
+        assert!(sampled_gap(a, &b).is_none());
+        b[1] = a[1];
+        b[1].state.0[1] = f64::NAN;
+        assert!(sampled_gap(a, &b).is_none());
+        b[1].state.0[1] = a[1].state.0[1] + 2.0 * REFINEMENT_LIMIT;
+        assert!(sampled_gap(a, &b).is_none());
+        assert!(sampled_gap(a, &b[..1]).is_none());
     }
 
     fn result(c: &Case, changed: bool) -> String {

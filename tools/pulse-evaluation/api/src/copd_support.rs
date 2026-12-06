@@ -500,7 +500,7 @@ impl Pulse440 {
         roots: [&Path; 3],
         plan: &Plan,
     ) -> Result<Study, WindowFailure> {
-        if plan.withdrawal_ms.is_none() {
+        if !cfg!(target_os = "linux") || plan.withdrawal_ms.is_none() {
             return Err(SimulationError::UnsupportedAction.into());
         }
         let deadline = Instant::now() + RUN_TIMEOUT;

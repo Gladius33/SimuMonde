@@ -2099,3 +2099,14 @@ native observations, or unmatched baseline. The loopback server and offline
 capture use the same classification. No partial numerical trajectory, native
 stderr, or receipt is published on failure, and no retry, fallback, relaxed
 matching, or clinical interpretation is inferred from a refusal.
+
+On Linux the installed operator commands `study-capture` and
+`study-recompute` accept `--parallel-window` for one authored fictional
+support window. The operator verifies and copies the same pinned technical
+assets to three distinct private roots, then rechecks each copy and both
+executables. The three independent model processes share one 120-second
+budget and return the same canonically ordered output with the same matched
+reference checks. No serial fallback, engine mixing, checkpoint restoration
+or partial receipt is permitted on failure. Serial execution remains the
+default, batch mode is unchanged, and the optional schedule is marked only
+in the operation summary, not in the authored inputs or result bytes.

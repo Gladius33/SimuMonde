@@ -192,9 +192,20 @@ def capture_file(dest, body):
             tmp.unlink(missing_ok=True)
 
 
-def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEOUT):
+def parallel_window_supported():
+    # The opt-in mode relies on POSIX process-group cleanup and has native
+    # reproduction evidence only on Linux.
+    return sys.platform.startswith("linux")
+
+
+def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEOUT, *, parallel_window=False):
     require(1 <= len(requests) <= 4, "invalid number of local studies")
+    require(type(parallel_window) is bool, "invalid native study scheduling option")
     schemas = [study_result_schema(request) for request in requests]
+    require(not parallel_window or schemas == [COPD_WINDOW_RESULT],
+            "parallel scheduling is only available for one fictional support window")
+    require(not parallel_window or parallel_window_supported(),
+            "parallel native support windows are only enabled on Linux")
     rust, pulse, data = (Path(os.path.abspath(p)) for p in (rust, pulse, data))
     native = {k: v for k, v in expected.items() if k != "technical_manifest_sha256"}
     deadline = time.monotonic() + deadline_sec
@@ -204,6 +215,20 @@ def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEO
         snapshot = work / "data"
         manifest, _ = snapshot_data(data, snapshot)
         require(manifest == expected["technical_manifest_sha256"], "data snapshot does not match trusted identity")
+        roots = [snapshot]
+        if parallel_window:
+            for i in (1, 2):
+                branch = work / f"data-{i}"
+                completed, _ = snapshot_data(snapshot, branch)
+                require(completed == manifest, "private technical copies disagree")
+                roots.append(branch)
+
+        def recheck_inputs():
+            require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")
+            for root in roots:
+                observed_assets, _ = snapshot_data(root)
+                require(observed_assets == manifest, "technical asset manifest changed during execution")
+
         results = []
         for schema, request in zip(schemas,requests,strict=True):
             remaining = deadline - time.monotonic()
@@ -213,21 +238,26 @@ def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEO
             mode=(["fictional-factorial-run-stdin"] if direct_factorial
                   else ["request-stdin","run","pulse-4.4.0"])
             limit = 2*MAX_RESULT if schema in (FACTORIAL_RESULT,SHUNT_FACTORIAL_RESULT,CARDIO_RESULT,CARDIO_PRESET_RESULT) else MAX_RESULT
-            response = collect_worker(
-                [str(copied_api), *mode, str(copied_pulse), str(snapshot)],
-                cwd=work, input=request, timeout=min(RESULT_TIMEOUT, remaining), output_limit=limit,
-                **({"window_error_frame": True} if schema == COPD_WINDOW_RESULT else {}),
-                env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
-            )
-            require(native_identity(copied_api, copied_pulse) == native, "study images changed during execution")
-            observed_assets, _ = snapshot_data(snapshot)
-            require(observed_assets == manifest, "technical asset manifest changed during execution")
+            if parallel_window:
+                mode = ["request-window-parallel-stdin"]
+            try:
+                response = collect_worker(
+                    [str(copied_api), *mode, str(copied_pulse), *map(str, roots)],
+                    cwd=work, input=request, timeout=min(RESULT_TIMEOUT, remaining), output_limit=limit,
+                    **({"window_error_frame": True} if schema == COPD_WINDOW_RESULT else {}),
+                    env={"PATH": os.defpath, "LC_ALL": "C", "HOME": str(work), "TMPDIR": str(work)},
+                )
+            except Exception:
+                if parallel_window:
+                    recheck_inputs()
+                raise
+            recheck_inputs()
             results.append(result_body(response, request))
         return results
 
 
-def run_study(rust, pulse, data, expected, request):
-    return run_studies(rust, pulse, data, expected, [request])[0]
+def run_study(rust, pulse, data, expected, request, *, parallel_window=False):
+    return run_studies(rust, pulse, data, expected, [request], parallel_window=parallel_window)[0]
 
 
 def compare_timeline_receipts(short_raw, short_pin, long_raw, long_pin):

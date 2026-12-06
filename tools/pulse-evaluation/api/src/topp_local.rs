@@ -1,5 +1,6 @@
 use crate::osp_local::{bounded_child, trusted_path};
 use simumonde_pulse_api_probe::{
+    topp_checkpoint::{self, MAX_RECORD},
     topp_numerics::{self, MAX_REPLY},
     topp_reference::{CLOCK, LIMIT, SCOPE, parse},
 };
@@ -9,24 +10,62 @@ use std::{
     process::{Command, Stdio},
 };
 
-pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
+fn input(limit: usize) -> Result<Vec<u8>, &'static str> {
     let mut raw = Vec::new();
     std::io::stdin()
         .lock()
-        .take(LIMIT as u64 + 1)
+        .take(limit as u64 + 1)
         .read_to_end(&mut raw)
         .map_err(|_| "metabolic-reference-input-unavailable")?;
-    let case = parse(&raw).ok_or("invalid-metabolic-reference-request")?;
-    if check {
-        if !args.is_empty() {
-            return Err("preflight-takes-no-native-paths");
-        }
-        return Ok(format!(
-            "simumonde-topp-reference-preflight-v1\t{SCOPE}\t{CLOCK}\tnot-executed\t{}\t{}\n",
-            case.frontier(),
-            case.grid().len()
-        ));
+    if raw.len() > limit {
+        return Err("metabolic-reference-input-too-large");
     }
+    Ok(raw)
+}
+
+pub(crate) fn serve(args: &[OsString], mode: &str) -> Result<String, &'static str> {
+    let raw = input(match mode {
+        "topp-reference-save-observations-stdin" | "topp-reference-resume-stdin" => MAX_RECORD,
+        _ => LIMIT,
+    })?;
+    match mode {
+        "topp-reference-save-observations-stdin" => {
+            if !args.is_empty() {
+                return Err("save-takes-no-native-paths");
+            }
+            let bytes = topp_checkpoint::save(&raw).ok_or("invalid-metabolic-observation-save")?;
+            String::from_utf8(bytes).map_err(|_| "invalid-metabolic-observation-save")
+        }
+        "topp-reference-resume-stdin" => {
+            let record =
+                topp_checkpoint::read(&raw).ok_or("invalid-metabolic-observation-checkpoint")?;
+            let reply = run_native(args, &record.worker_input(), true)?;
+            if record.expected_suffix().as_deref() != Some(reply.as_slice()) {
+                return Err("metabolic-observation-suffix-differs");
+            }
+            String::from_utf8(reply).map_err(|_| "metabolic-observation-suffix-differs")
+        }
+        "topp-reference-check-stdin" | "topp-reference-run-stdin" => {
+            let case = parse(&raw).ok_or("invalid-metabolic-reference-request")?;
+            if mode == "topp-reference-check-stdin" {
+                if !args.is_empty() {
+                    return Err("preflight-takes-no-native-paths");
+                }
+                return Ok(format!(
+                    "simumonde-topp-reference-preflight-v1\t{SCOPE}\t{CLOCK}\tnot-executed\t{}\t{}\n",
+                    case.frontier(),
+                    case.grid().len()
+                ));
+            }
+            let reply = run_native(args, &raw, false)?;
+            topp_numerics::verify(&reply, &case).ok_or("metabolic-reference-did-not-verify")?;
+            String::from_utf8(reply).map_err(|_| "metabolic-reference-did-not-verify")
+        }
+        _ => Err("unknown-metabolic-reference-mode"),
+    }
+}
+
+fn run_native(args: &[OsString], raw: &[u8], reconstruct: bool) -> Result<Vec<u8>, &'static str> {
     let [python, script, installed_module, python_lib, external_model] = args else {
         return Err("expected-five-local-operator-paths");
     };
@@ -41,21 +80,24 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
     if script.file_name().and_then(|v| v.to_str()) != Some("worker_topp_stdio.py") {
         return Err("unexpected-operator-helper");
     }
-    let child = Command::new(python)
+    let mut command = Command::new(python);
+    command
         .env_clear()
         .env("LC_ALL", "C")
         .env("PYTHONPATH", installed_module)
         .env("LD_LIBRARY_PATH", python_lib)
         .args(["-B", "-s"])
         .arg(&script)
-        .arg(external_model)
+        .arg(external_model);
+    if reconstruct {
+        command.arg("--reconstruct");
+    }
+    let child = command
         .current_dir(script.parent().ok_or("operator-path-invalid")?)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "metabolic-reference-worker-unavailable")?;
-    let reply = bounded_child(child, &raw, MAX_REPLY as u64)?;
-    topp_numerics::verify(&reply, &case).ok_or("metabolic-reference-did-not-verify")?;
-    String::from_utf8(reply).map_err(|_| "metabolic-reference-did-not-verify")
+    bounded_child(child, raw, MAX_REPLY as u64)
 }

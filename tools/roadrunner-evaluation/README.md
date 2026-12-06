@@ -99,3 +99,24 @@ explicit and additionally accepts solely the separately supplied trusted
 RoadRunner wheel and original SBML file. It returns a receipt binding the
 JSON, compiled document, native asset pins, executable and verified result.
 No model or vendor asset is included or automatically downloaded.
+
+For exact fixture-scale reconstruction, the same optional Rust probe
+accepts a source-bound observation record through
+`topp-reference-save-observations-stdin`. Its input starts with
+`simumonde-topp-save-observations-v1<TAB>DAY<TAB>REQUEST_BYTES<TAB>TRACE_BYTES<LF>`
+and then the unmodified previously verified request and complete result.
+Rust verifies the whole trace against the independent numerical reference and
+requires a noninitial, nonfinal point on its existing grid. The record
+retains the input, reference output, pinned model identity, source day and
+the boundary's precise relation to the parameter change.
+
+`topp-reference-resume-stdin` takes the record as input and the same five
+trusted local paths as run. A new native worker reconstructs only the
+three observed variables and deterministic branch controls. It does not get
+the saved suffix. Rust returns the new observations only if their full
+suffix is exactly equal to the original verified trace and refuses a
+divergence without output. This is not a native solver-state archive,
+cross-version guarantee, or ordinary patient-state feature. The operator
+should verify a trusted record digest before reuse; this structure is not an
+authenticity mechanism. The normal JSON client does not yet expose these
+developer-only save and resume commands.

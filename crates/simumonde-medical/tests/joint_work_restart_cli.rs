@@ -161,3 +161,126 @@ fn mismatched_prefix_grid_and_late_error_emit_no_comparison_stdout() {
         assert!(String::from_utf8(p.stderr).unwrap().contains(error));
     }
 }
+
+const CONFIG: &[u8] = b"simumonde-joint-setup-v1\nwall-cmH2O-L\t1\t1.5\t2\t3\t2\t-0\t0.25\nliquid-Pa-mL\t600\t400\t3\t4\t0.5\t650\n";
+
+#[test]
+fn explicit_installed_setup_is_bound_into_recovery_and_paired_comparison() {
+    let dir = Scratch::new();
+    let setup = dir.0.join("setup.tsv");
+    let other = dir.0.join("alternate.tsv");
+    let checkpoint = dir.0.join("state");
+    let setup = setup.to_str().unwrap();
+    let other = other.to_str().unwrap();
+    let checkpoint = checkpoint.to_str().unwrap();
+    fs::write(setup, CONFIG).unwrap();
+    fs::write(
+        other,
+        String::from_utf8_lossy(INPUT).replace("500\t0.75\t", "500\t0.55\t"),
+    )
+    .unwrap();
+    let full = run(INPUT, &["joint-passive-work-run", "--setup", setup]);
+    let default = run(INPUT, &["joint-passive-work-run"]);
+    assert!(full.status.success(), "{:?}", full.stderr);
+    assert!(default.status.success() && default.stdout != full.stdout);
+    assert!(
+        run(
+            INPUT,
+            &["joint-passive-work-save", "1", checkpoint, "--setup", setup]
+        )
+        .status
+        .success()
+    );
+    let saved = fs::read(checkpoint).unwrap();
+    let resume = run(
+        INPUT,
+        &["joint-passive-work-resume", checkpoint, "--setup", setup],
+    );
+    assert!(resume.status.success());
+    let rows = String::from_utf8(full.stdout).unwrap();
+    let got = String::from_utf8(resume.stdout).unwrap();
+    let original = rows.lines().collect::<Vec<_>>();
+    let continued = got.lines().collect::<Vec<_>>();
+    assert_eq!(&continued[..2], &original[..2]);
+    assert_eq!(&continued[2..], &original[3..]);
+    assert!(
+        run(
+            INPUT,
+            &[
+                "joint-passive-work-compare",
+                checkpoint,
+                other,
+                "--setup",
+                setup
+            ]
+        )
+        .status
+        .success()
+    );
+    let wrong = run(INPUT, &["joint-passive-work-resume", checkpoint]);
+    assert!(!wrong.status.success() && wrong.stdout.is_empty());
+    assert!(
+        String::from_utf8(wrong.stderr)
+            .unwrap()
+            .contains("InitialMismatch")
+    );
+    fs::write(
+        setup,
+        String::from_utf8_lossy(CONFIG).replace("\t600\t400", "\t590\t410"),
+    )
+    .unwrap();
+    let wrong = run(
+        INPUT,
+        &[
+            "joint-passive-work-compare",
+            checkpoint,
+            other,
+            "--setup",
+            setup,
+        ],
+    );
+    assert!(!wrong.status.success() && wrong.stdout.is_empty());
+    assert!(
+        String::from_utf8(wrong.stderr)
+            .unwrap()
+            .contains("InitialMismatch")
+    );
+    assert_eq!(fs::read(checkpoint).unwrap(), saved);
+}
+
+#[test]
+fn unavailable_or_invalid_explicit_setup_does_not_fall_back_or_create_a_record() {
+    let dir = Scratch::new();
+    let bad = dir.0.join("bad.tsv");
+    let missing = dir.0.join("missing.tsv");
+    let checkpoint = dir.0.join("state");
+    let program = dir.0.join("program.tsv");
+    fs::write(&program, INPUT).unwrap();
+    fs::write(
+        &bad,
+        String::from_utf8_lossy(CONFIG).replace("liquid-Pa-mL", "liquid-cmH2O-L"),
+    )
+    .unwrap();
+    for path in [&bad, &missing] {
+        // Setup preflight can exit without reading stdin. A regular file
+        // supplies valid input without racing a write to a closed pipe.
+        let p = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+            .args([
+                "joint-passive-work-save",
+                "1",
+                checkpoint.to_str().unwrap(),
+                "--setup",
+                path.to_str().unwrap(),
+            ])
+            .stdin(Stdio::from(fs::File::open(&program).unwrap()))
+            .output()
+            .unwrap();
+        assert!(!p.status.success() && p.stdout.is_empty());
+        assert!(
+            String::from_utf8(p.stderr)
+                .unwrap()
+                .contains("invalid mechanical joint setup")
+        );
+        assert!(!checkpoint.exists());
+    }
+}

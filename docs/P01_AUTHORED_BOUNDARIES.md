@@ -210,3 +210,27 @@ physical loss as **alternate minus baseline**. There is no interpolation,
 ranking, or interpretation of the sign. A failure on either side emits
 no result, and neither input file is written. This is a mechanical
 experiment, not a medical comparison.
+
+### Supply a mechanical starting configuration
+
+The four authored joint commands accept a trailing `--setup SETUP.tsv`
+option. This optional, bounded file supplies a **mechanical model** at
+time zero, not a medical profile. The exact version and unit labels follow
+this three-line grammar (tabs):
+
+```tsv
+simumonde-joint-setup-v1
+wall-cmH2O-L	1	1.5	2	3	2	-0	0.25
+liquid-Pa-mL	600	400	3	4	0.5	650
+```
+
+The wall row has two resistances (cmH2O·s/L), two regional and one shared
+compliance (L/cmH2O), then two signed air excursions (L). The liquid row has
+two stored volumes (mL), two compliances (mL/Pa), one passive conductance
+(mL/(s·Pa)), and a fixed reference occupancy (mL). No return path or
+patient parameters are accepted. Use the same validated initial state on
+save, resume and comparison; the checkpoint binds the initial model
+bits, not the setup file's spelling. The separate authored timeline still
+binds its exact original bytes. Omitting `--setup` explicitly chooses the
+built-in demonstration. An unreadable, malformed or conflicting supplied
+setup never falls back to it.

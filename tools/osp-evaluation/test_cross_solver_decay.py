@@ -20,5 +20,29 @@ class SharedEquationTests(unittest.TestCase):
                 parse(bad)
 
 
+    def test_normalized_decay_verifier_checks_both_oracles_without_equating_receivers(self):
+        import math
+        from cross_solver_decay_verify import contrasts, verify_case
+        def witnesses(case):
+            A,k=float(case.amount),float(case.coefficient)
+            t=[i/1000 for i in COORDINATES_MS]
+            a=[A*math.exp(-k*x) for x in t]
+            return {"times":t,"values":a}, [[x,y,A-y] for x,y in zip(t,a)]
+        case,alt=parse(REQUEST)
+        osp,road=witnesses(case)
+        first=verify_case(case,osp,road)
+        second=verify_case(alt,*witnesses(alt))
+        self.assertEqual(first["compared_points"],21)
+        self.assertFalse(first["receiver_mapping_established"])
+        self.assertEqual(len(contrasts(first,second)["rows"]),21)
+        road[-1][-1]+=0.01
+        with self.assertRaises(ValueError):
+            verify_case(case,osp,road)
+        osp,road=witnesses(case)
+        osp["times"][4]+=0.001
+        with self.assertRaises(ValueError):
+            verify_case(case,osp,road)
+
+
 if __name__=="__main__":
     unittest.main()

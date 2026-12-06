@@ -11,7 +11,10 @@ import sys
 import tempfile
 import time
 
-from receipt_traces import VALIDATORS, preset_timing_difference, verified_study_long_rows, verify_timeline_extension
+from receipt_traces import (
+    VALIDATORS, preset_timing_difference, validate_timeline_extension_requests,
+    verified_study_long_rows, verify_timeline_extension,
+)
 from study_inputs import (
     BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT,
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, bound_preset_timing, compose_batch, digest, native_identity, read_regular, request_body,
@@ -251,9 +254,29 @@ def compare_timeline_receipts(short_raw, short_pin, long_raw, long_pin):
     }
 
 
+def recompute_timeline_extension(short_raw, short_pin, long_request, expected, rust, pulse, data):
+    """Recompute a longer fictional trajectory, not a restored native checkpoint."""
+    require(isinstance(short_pin, str) and SHA_RE.fullmatch(short_pin)
+            and digest(short_raw) == short_pin, "prefix receipt does not match the operator-supplied digest")
+    short, short_request, short_result = decode_receipt(short_raw)
+    require(expected == short["identity"], "different native execution identity")
+    long_request = request_body(long_request)
+    validate_timeline_extension_requests(short_request, long_request)
+    new_result = run_study(rust, pulse, data, expected, long_request)
+    fields = verify_timeline_extension(short_request, short_result, long_request, new_result)
+    record = canonical(receipt(long_request, new_result, expected))
+    return record, {
+        "schema": "simumonde-p01-recomputed-timeline-extension-v1", "scope": INTENT,
+        "short_receipt_sha256": short_pin, "extended_receipt_sha256": digest(record),
+        **fields,
+        "solver_executed": True, "recomputed_from_start": True, "native_state_restored": False,
+        "authenticity_established": False, "clinical_validation": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export", "batch-contrast", "timeline-extension"))
+    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export", "batch-contrast", "timeline-extension", "timeline-extend"))
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--request", type=Path)
     parser.add_argument("--case", action="append", nargs=2, metavar=("ID","REQUEST"))
@@ -288,7 +311,25 @@ def main():
             )
             print(canonical(result).decode().strip())
             return 0
-        require(all(value is None for value in timeline_args), "extension options require timeline-extension")
+        if args.action == "timeline-extend":
+            require(args.receipt_sha is not None and args.request is not None and args.output is not None
+                    and not os.path.lexists(args.output), "provide pinned prefix, longer request and a new output path")
+            require(all(value is None for value in (args.extended_receipt, args.extended_receipt_sha, args.case,
+                                                    args.include_case, args.signal, args.earlier_case, args.later_case)),
+                    "recomputation accepts one explicitly extended timeline")
+            expected = {"rust_api_sha256": args.rust_sha, "pulse_probe_sha256": args.pulse_sha,
+                        "technical_manifest_sha256": args.manifest_sha}
+            require(all(p is not None for p in (args.rust, args.pulse, args.data))
+                    and all(v is not None and SHA_RE.fullmatch(v) for v in expected.values()),
+                    "recomputation requires the original explicitly trusted build and data digests")
+            raw, report = recompute_timeline_extension(
+                read_regular(args.receipt, RECEIPT_LIMIT), args.receipt_sha,
+                read_regular(args.request, REQUEST_LIMIT), expected, args.rust, args.pulse, args.data,
+            )
+            capture_file(args.output, raw)
+            print(canonical(report).decode().strip())
+            return 0
+        require(all(value is None for value in timeline_args), "extension options require timeline-extension or timeline-extend")
         if args.action == "batch-contrast":
             require(args.earlier_case is not None and args.later_case is not None,
                     "an earlier and a later preset case are required")

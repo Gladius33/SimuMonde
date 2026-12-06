@@ -1537,6 +1537,20 @@ not whether a live engine independently ran either record, whether hidden
 state was equal, or whether a native checkpoint can be restored. It
 never estimates efficacy or adds any supported clinical scenario.
 
+To **recompute** an extended trajectory and obtain a new receipt in one
+operation, use `timeline-extend PREFIX_RECEIPT.json --receipt-sha
+TRUSTED_PREFIX_SHA256 --request LONGER.tsv --output UNUSED.json` plus the
+same explicit `--rust`, `--pulse`, `--data` paths and exact
+`--rust-sha`, `--pulse-sha`, `--manifest-sha` digests used for capture.
+The longer request must keep all earlier sample boundaries and controls
+through the prior final observation. A missing qualifier is not inferred.
+The original pinned inputs and operator-supplied longer plan are checked
+before starting the selected native process. The model starts from its
+original input, not a loaded snapshot. The new receipt is created only
+after both full sampled prefixes agree; mismatches and occupied output
+paths leave existing files intact. Outputs are fictional, not evidence
+of treatment efficacy or restoration of native hidden state.
+
 For a vendor regression check distinct from the user-profile APIs,
 `verify-upstream-sinus-archive.py` compares the pinned Pulse synthetic
 `StandardMale` rhythm protocol to the matching archived vendor CSV at eight

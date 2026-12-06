@@ -305,14 +305,8 @@ def authored_timeline(lines, request):
     return observations
 
 
-def verify_timeline_extension(short_request, short_result, long_request, long_result):
-    """Match a completed authored Pulse prefix to a strictly extended request.
-
-    Compare both recorded arms' sampled fields, in fallback-free authored
-    order, after independently validating each complete recipe and result.
-    This checks observations, not the native internal state or the origin of
-    either receipt.
-    """
+def validate_timeline_extension_requests(short_request, long_request):
+    """Check the exact sample prefix and causal plan before starting a solver."""
     _, short_commands, short_grid = timeline_request(short_request)
     _, long_commands, long_grid = timeline_request(long_request)
     cut = short_grid[-1]
@@ -322,6 +316,19 @@ def verify_timeline_extension(short_request, short_result, long_request, long_re
             "extended request changes the prefix observation grid")
     require([c for c in long_commands if c[0] <= cut] == short_commands,
             "extended request changes a control at or before the prefix boundary")
+    return short_grid, short_commands
+
+
+def verify_timeline_extension(short_request, short_result, long_request, long_result):
+    """Match a completed authored Pulse prefix to a strictly extended request.
+
+    Compare both recorded arms' sampled fields, in fallback-free authored
+    order, after independently validating each complete recipe and result.
+    This checks observations, not the native internal state or the origin of
+    either receipt.
+    """
+    short_grid, short_commands = validate_timeline_extension_requests(short_request, long_request)
+    cut = short_grid[-1]
     a, b = [result.splitlines() for result in (short_result, long_result)]
     require(all(lines and lines[0].split(b"\t")[:3]
                 == [TIMELINE_RESULT, b"pulse-4.4.0", b"5e29e5b"] for lines in (a, b)),

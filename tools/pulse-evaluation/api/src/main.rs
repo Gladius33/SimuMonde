@@ -68,20 +68,26 @@ fn quiet_grid_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str>
             request.sample_offsets().len()
         ));
     };
-    quiet_grid_body(Path::new(probe), Path::new(data), &request)
+    quiet_grid_body(false, Path::new(probe), Path::new(data), &request)
 }
 
 fn quiet_grid_body(
+    biogears: bool,
     probe: &Path,
     data: &Path,
     request: &QuietRequest,
 ) -> Result<String, &'static str> {
-    let worker = Pulse440::from_local_install(probe, data).map_err(|_| "native-unavailable")?;
-    let observed = worker
-        .run_quiet_respiratory_grid(request)
-        .map_err(|_| "native-grid-failed")?;
+    let (provider, observed) = if biogears {
+        let worker =
+            BioGears820::from_local_install(probe, data).map_err(|_| "native-unavailable")?;
+        ("biogears-8.2.0", worker.run_quiet_respiratory_grid(request))
+    } else {
+        let worker = Pulse440::from_local_install(probe, data).map_err(|_| "native-unavailable")?;
+        ("pulse-4.4.0", worker.run_quiet_respiratory_grid(request))
+    };
+    let observed = observed.map_err(|_| "native-grid-failed")?;
     let mut report = format!(
-        "simumonde-api-quiet-respiratory-grid-v1\tpulse-4.4.0\t{}\tposture-unspecified\tinstantaneous-modeled-values\tclinical-use-unsupported\n",
+        "simumonde-api-quiet-respiratory-grid-v1\t{provider}\t{}\tposture-unspecified\tinstantaneous-modeled-values\tclinical-use-unsupported\n",
         observed.native_revision
     );
     report.push_str(
@@ -999,11 +1005,18 @@ impl RequestPlan {
             let state = match native {
                 None => StudyStatus::Disabled,
                 Some((binary, root)) => {
-                    match Pulse440::from_local_install(Path::new(binary), Path::new(root)) {
-                        Ok(pulse) if pulse.inspect_quiet_respiratory_grid().is_ok() => {
-                            StudyStatus::Verified
-                        }
-                        Ok(_) => StudyStatus::MissingDriver,
+                    let binary = Path::new(binary);
+                    let root = Path::new(root);
+                    let inspected = if self.biogears {
+                        BioGears820::from_local_install(binary, root)
+                            .map(|w| w.inspect_quiet_respiratory_grid())
+                    } else {
+                        Pulse440::from_local_install(binary, root)
+                            .map(|w| w.inspect_quiet_respiratory_grid())
+                    };
+                    match inspected {
+                        Ok(Ok(_)) => StudyStatus::Verified,
+                        Ok(Err(_)) => StudyStatus::MissingDriver,
                         Err(_) => StudyStatus::Unavailable,
                     }
                 }
@@ -1461,7 +1474,7 @@ impl RequestPlan {
                     .map_err(|_| "native-failure")
             }
             ScenarioDocument::QuietRespiratoryGrid(request) => {
-                quiet_grid_body(Path::new(binary), Path::new(root), &request)
+                quiet_grid_body(biogears, Path::new(binary), Path::new(root), &request)
                     .map_err(|_| "native-failure")
             }
             ScenarioDocument::RespiratoryBaseline(request) => {

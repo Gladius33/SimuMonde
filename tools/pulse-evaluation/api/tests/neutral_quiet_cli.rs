@@ -36,12 +36,14 @@ fn refused(out: Output, reason: &str) {
 fn neutral_quiet_grid_lowers_to_identical_typed_bytes_and_declared_preflight() {
     let lowered = simumonde_pulse_api_probe::request::lower_experiment(NEUTRAL.as_bytes()).unwrap();
     assert_eq!(lowered.as_ref(), TYPED.as_bytes());
-    let args = ["request-stdin", "check", "pulse-4.4.0"];
-    let neutral = invoke(&args, NEUTRAL);
-    let native = invoke(&args, TYPED);
-    assert!(neutral.status.success() && native.status.success());
-    assert!(neutral.stderr.is_empty() && native.stderr.is_empty());
-    assert_eq!(neutral.stdout, native.stdout);
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        let args = ["request-stdin", "check", provider];
+        let neutral = invoke(&args, NEUTRAL);
+        let native = invoke(&args, TYPED);
+        assert!(neutral.status.success() && native.status.success());
+        assert!(neutral.stderr.is_empty() && native.stderr.is_empty());
+        assert_eq!(neutral.stdout, native.stdout);
+    }
 }
 
 #[test]
@@ -66,8 +68,17 @@ fn neutral_quiet_grid_rejects_missing_or_unsupported_qualifiers_without_touching
         refused(invoke(&args, &variant), "invalid-document");
     }
     refused(
-        invoke(&["request-stdin", "check", "biogears-8.2.0"], NEUTRAL),
-        "unsupported-request",
+        invoke(
+            &[
+                "request-stdin",
+                "run",
+                "biogears-8.2.0",
+                "no-probe",
+                "no-root",
+            ],
+            &NEUTRAL.replace("unspecified", "seated"),
+        ),
+        "unsupported-posture",
     );
     refused(
         invoke(&["resolve-stdin"], NEUTRAL),
@@ -84,5 +95,6 @@ fn neutral_quiet_grid_named_contract_does_not_claim_installed_support() {
         "required-model-row\tquiet-respiratory-grid-v1\tposture\tunspecified\tbefore-samples\n"
     ));
     assert!(wire.contains("requires-explicit-provider\tquiet-respiratory-grid-v1\tpulse-4.4.0\tinstalled-driver-unchecked\n"));
+    assert!(wire.contains("requires-explicit-provider\tquiet-respiratory-grid-v1\tbiogears-8.2.0\tinstalled-driver-unchecked\n"));
     assert!(!wire.contains("native-contract-verified"));
 }

@@ -187,6 +187,8 @@ int asthma_grid(int argc,char** argv) {
     });
 }
 
+#include "quiet_respiratory_grid.h"
+
 int main(int argc, char** argv) {
     try {
         if (biogears::version_string() != "8.2.0+1" || biogears::rev_hash() != "4195c28b") return 3;
@@ -200,6 +202,14 @@ int main(int argc, char** argv) {
                       << biogears::version_string() << '\t' << biogears::rev_hash() << "\trun,observe,condition-baseline\n";
             return 0;
         }
+        if (argc == 2 && std::string_view(argv[1]) == "--respiratory-quiet-contract") {
+            std::cout << "simumonde-native-quiet-respiratory-contract-v1\tbiogears-8.2.0\t"
+                      << biogears::version_string() << '\t' << biogears::rev_hash()
+                      << "\tposture-unspecified\t120000\t13\t20\n";
+            return std::cout ? 0 : 9;
+        }
+        if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-quiet-grid")
+            return simumonde_biogears_quiet::run(argc, argv);
         if (argc >= 2 && std::string_view(argv[1]) == "--asthma-grid") return asthma_grid(argc,argv);
         if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return exercise_course(argc, argv);
         const bool phase_timing = argc >= 2 && std::string_view(argv[1]) == "--phase-timing";

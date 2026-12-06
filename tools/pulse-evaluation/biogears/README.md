@@ -78,3 +78,25 @@ moyenne. Arrêter la commande ne remet pas l’état à zéro et n’implique
 pas un retour à l’équilibre. C’est une expérience de simulation fictive,
 pas un conseil d’exercice ou un test validé sur patients.
 [Documentation de la physiologie d’effort de BioGears](https://biogearsengine.com/documentation/_energy_methodology.html).
+
+
+### Grille respiratoire fictive au repos
+
+Avec `request-stdin run biogears-8.2.0 NATIVE WORK_ROOT`, le même
+document `simumonde-synthetic-quiet-respiratory-grid-v1` (ou son
+enveloppe neutre) peut être exécuté par BioGears ou par Pulse, choisi
+explicitement. La posture doit rester `unspecified`, et la grille va
+de 0 à 120 s par multiples de 20 ms, avec 3 à 13 observations.
+La fréquence, le volume courant et leur produit calculé sont des
+sorties instantanées du modèle, pas des mesures de spirométrie ni des
+résultats cliniques. Aucun état de patient ni aucune action n'est partagé.
+BioGears utilise un sous-répertoire privé par exécution. Le contrôle
+`study-check-stdin biogears-8.2.0 NATIVE WORK_ROOT` vérifie l'identité
+du pilote installé et ses limites sans démarrer de simulation.
+
+Sur Linux, utiliser `biogears/verify-quiet-grid.py --help` pour comparer
+les lignes Rust aux lignes natives exactes pour deux profils fictifs,
+avec les trois binaires locaux vérifiés par leur empreinte. Les sorties
+ne sont comparées bit à bit qu'à l'intérieur d'un même fournisseur ;
+d'éventuels écarts entre modèles n'établissent ni supériorité ni
+validation clinique. Les moteurs et leurs données ne sont pas inclus.

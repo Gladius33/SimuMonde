@@ -98,3 +98,76 @@ def compile_request(raw):
     lines.extend("observe\t"+name for name in sorted(known))
     lines.extend(f"sample-ms\t{offset}" for offset in offsets)
     return ("\n".join(lines)+"\n").encode("ascii")
+
+
+def load_router():
+    path=Path(__file__).with_name("run-local-study-kit.py")
+    spec=importlib.util.spec_from_file_location("_p01_json_local_router",path)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def inspect_args(args):
+    chosen=[getattr(args,key) is not None for key in OPERATORS]
+    has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
+    if args.action=="compile":
+        require(not any(chosen) and not any(has_kit),"compile accepts no execution or kit arguments")
+    else:
+        require(all(has_kit) and args.document_sha256 is not None,
+                "check or run requires exact kit and document digests")
+        require(any(chosen)==(args.action=="run"),"check cannot accept native inputs; run needs an explicit provider setup")
+
+
+def document(args):
+    inspect_args(args)
+    require(args.document.is_file(),"expected one local JSON document")
+    with args.document.open("rb") as source:
+        raw=source.read(LIMIT+1)
+    if args.document_sha256 is not None:
+        require(DIGEST.fullmatch(args.document_sha256) and digest(raw)==args.document_sha256,
+                "JSON document does not match the caller's expected digest")
+    return raw,compile_request(raw)
+
+
+def dispatch(args,raw,compiled):
+    router=load_router()
+    with tempfile.TemporaryDirectory(prefix="simumonde-json-local-experiment-") as work:
+        request=Path(work)/"authored.tsv"
+        with request.open("xb") as file:
+            file.write(compiled)
+        inner=SimpleNamespace(kit=args.kit,kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,
+            request=request,execute=args.action=="run",**{key:getattr(args,key) for key in OPERATORS})
+        receipt=router.run(inner)
+    engine=compiled.split(b"\n",2)[1].split(b"\t",1)[1].decode("ascii")
+    require(receipt["selected_engine"]==engine and receipt["request_sha256"]==digest(compiled)
+            and receipt["native_executed"] is (args.action=="run") and receipt["clinical_validation"] is False
+            and receipt["delivery_authorized"] is False and receipt["state_coupling"] is False,
+            "verified local router result did not match the compiled experiment")
+    return router.KIT.canonical({"schema":"simumonde-fictional-experiment-json-result-v1","action":args.action,
+        "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action",choices=("compile","check","run"))
+    parser.add_argument("document",type=Path)
+    parser.add_argument("--document-sha256")
+    parser.add_argument("--kit",type=Path)
+    parser.add_argument("--kit-sha256")
+    parser.add_argument("--expect-revision")
+    for option in ("provider-runtime","provider-data","biogears-libdir"):
+        parser.add_argument("--"+option,type=Path)
+    for option in ("provider-runtime-sha256","provider-data-sha256"):
+        parser.add_argument("--"+option)
+    args=parser.parse_args()
+    try:
+        raw,compiled=document(args)
+        result=compiled if args.action=="compile" else dispatch(args,raw,compiled)
+    except (OSError,ValueError,TypeError,KeyError,RecursionError,subprocess.SubprocessError,zipfile.BadZipFile) as error:
+        parser.exit(2,f"local structured experiment refused: {error}\n")
+    sys.stdout.buffer.write(result)
+
+
+if __name__=="__main__":
+    main()

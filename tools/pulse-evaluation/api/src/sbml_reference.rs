@@ -2,6 +2,10 @@
 pub const REQUEST_LIMIT: usize = 4096;
 pub const RESPONSE_LIMIT: usize = 8192;
 pub const REQUEST_SCHEMA: &str = "simumonde-inert-exchange-request-v1";
+pub const PROGRAM_SCHEMA: &str = "simumonde-inert-exchange-program-v1";
+pub const PROGRAM_RESULT: &str = "simumonde-native-inert-exchange-program-v1";
+pub const PROGRAM_BOUNDARY: &str = "sample-before-rate-change";
+const MAX_CHANGES: usize = 5;
 pub const RESULT_SCHEMA: &str = "simumonde-native-inert-exchange-v1";
 pub const SCOPE: &str = "inert-mathematical-reference-only";
 
@@ -11,6 +15,7 @@ pub struct Case {
     pub b: f64,
     pub rate: f64,
     pub grid: Vec<u32>,
+    pub changes: Vec<(u32, f64)>,
 }
 
 fn decimal(s: &str) -> Option<f64> {
@@ -39,27 +44,61 @@ pub fn parse(raw: &[u8]) -> Option<Case> {
     }
     let body = std::str::from_utf8(raw).ok()?.strip_suffix('\n')?;
     let mut rows = body.split('\n');
-    if rows.next()? != REQUEST_SCHEMA {
-        return None;
-    }
+    let programmed = match rows.next()? {
+        REQUEST_SCHEMA => false,
+        PROGRAM_SCHEMA => true,
+        _ => return None,
+    };
     let initial: Vec<_> = rows.next()?.split('\t').collect();
     let ["initial-inert-amount", a, b] = initial.as_slice() else {
         return None;
     };
     let (a, b) = (decimal(a)?, decimal(b)?);
     let rate = decimal(rows.next()?.strip_prefix("forward-rate-per-sec\t")?)?;
-    if !(0. < a + b && a + b <= 1e6 && 0. < rate && rate <= 3.) {
+    if !(0. < a + b && a + b <= 1e6 && (0. ..=3.).contains(&rate) && (programmed || rate > 0.)) {
         return None;
     }
     let mut grid = Vec::new();
+    let mut changes = Vec::<(u32, f64)>::new();
     for row in rows {
-        let t = time(row.strip_prefix("sample-ms\t")?)?;
-        if grid.len() == 24 || grid.last().map_or_else(|| t != 0, |p| *p >= t) {
-            return None;
+        if let Some(command) = row.strip_prefix("change-rate\t") {
+            if !programmed || !grid.is_empty() || changes.len() == MAX_CHANGES {
+                return None;
+            }
+            let (at, level) = command.split_once('\t')?;
+            let at = time(at)?;
+            let level = decimal(level)?;
+            if at == 0
+                || !(0. ..=3.).contains(&level)
+                || changes.last().is_some_and(|(previous, _)| at <= *previous)
+            {
+                return None;
+            }
+            changes.push((at, level));
+        } else {
+            let at = time(row.strip_prefix("sample-ms\t")?)?;
+            if grid.len() == 24 || grid.last().map_or_else(|| at != 0, |p| *p >= at) {
+                return None;
+            }
+            grid.push(at);
         }
-        grid.push(t);
     }
-    (grid.len() >= 2).then_some(Case { a, b, rate, grid })
+    if grid.len() < 2
+        || (programmed
+            && (changes.is_empty()
+                || changes
+                    .iter()
+                    .any(|(at, _)| !grid.contains(at) || Some(at) == grid.last())))
+    {
+        return None;
+    }
+    Some(Case {
+        a,
+        b,
+        rate,
+        grid,
+        changes,
+    })
 }
 
 #[cfg(test)]
@@ -95,9 +134,12 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
     }
     let body = std::str::from_utf8(raw).ok()?.strip_suffix('\n')?;
     let mut rows = body.split('\n');
-    if rows.next()? != format!("{RESULT_SCHEMA}\tlibroadrunner-cvode\t2.11.0\t{SCOPE}")
-        || rows.next()? != "units\telapsed-ms\tmodel-sec\tmol"
-    {
+    let model_header = if case.changes.is_empty() {
+        format!("{RESULT_SCHEMA}\tlibroadrunner-cvode\t2.11.0\t{SCOPE}")
+    } else {
+        format!("{PROGRAM_RESULT}\tlibroadrunner-cvode\t2.11.0\t{SCOPE}\t{PROGRAM_BOUNDARY}")
+    };
+    if rows.next()? != model_header || rows.next()? != "units\telapsed-ms\tmodel-sec\tmol" {
         return None;
     }
     let total = case.a + case.b;
@@ -110,6 +152,10 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
     };
     let mut valid = Vec::with_capacity(case.grid.len());
     let mut previous: Option<(f64, f64)> = None;
+    let mut exposure = 0.0;
+    let mut previous_ms = 0u32;
+    let mut rate = case.rate;
+    let mut events = case.changes.iter().peekable();
     for &offset_ms in &case.grid {
         let fields: Vec<_> = rows.next()?.split('\t').collect();
         let ["sample", raw_ms, native, a, b] = fields.as_slice() else {
@@ -117,7 +163,12 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
         };
         let (native_time_sec, a, b) = (finite(native)?, finite(a)?, finite(b)?);
         let t = f64::from(offset_ms) / 1000.;
-        let expected_a = case.a * (-case.rate * t).exp();
+        let expected_a = if case.changes.is_empty() {
+            case.a * (-case.rate * t).exp()
+        } else {
+            exposure += rate * f64::from(offset_ms - previous_ms) / 1000.;
+            case.a * (-exposure).exp()
+        };
         let expected_b = case.b + (case.a - expected_a);
         if time(raw_ms)? != offset_ms
             || (native_time_sec - t).abs() > 1e-12
@@ -130,6 +181,20 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
             return None;
         }
         previous = Some((a, b));
+        previous_ms = offset_ms;
+        if events.peek().is_some_and(|(at, _)| *at == offset_ms) {
+            let (expected_at, expected_rate) = events.next()?;
+            let fields: Vec<_> = rows.next()?.split('\t').collect();
+            let ["rate-applied", raw_ms, raw_rate, PROGRAM_BOUNDARY] = fields.as_slice() else {
+                return None;
+            };
+            if time(raw_ms)? != *expected_at
+                || finite(raw_rate)?.to_bits() != expected_rate.to_bits()
+            {
+                return None;
+            }
+            rate = *expected_rate;
+        }
         valid.push(NumericSample {
             offset_ms,
             native_time_sec,
@@ -137,7 +202,10 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<Vec<NumericSample>> {
             b,
         });
     }
-    if rows.next()? != format!("complete\t{}", case.grid.len()) || rows.next().is_some() {
+    if events.next().is_some()
+        || rows.next()? != format!("complete\t{}", case.grid.len())
+        || rows.next().is_some()
+    {
         return None;
     }
     Some(valid)

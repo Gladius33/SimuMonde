@@ -24,6 +24,13 @@ pub(crate) fn examine(args: &[OsString], check: bool, raw: &[u8]) -> Result<Stri
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
         }
+        if !case.changes.is_empty() {
+            return Ok(format!(
+                "simumonde-inert-sbml-program-preflight-v1\t{SCOPE}\tnot-executed\t{}\t{}\tsample-before-rate-change\n",
+                case.grid.len(),
+                case.changes.len()
+            ));
+        }
         return Ok(format!(
             "simumonde-inert-sbml-preflight-v1\t{SCOPE}\tnot-executed\t{}\n",
             case.grid.len()

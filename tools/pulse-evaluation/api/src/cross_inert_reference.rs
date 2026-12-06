@@ -116,3 +116,113 @@ mod tests {
         }
     }
 }
+
+#[derive(Clone, Copy, Debug)]
+pub struct SharedSample {
+    pub coordinate_milli: u32,
+    pub osp: [f64; 2],
+    pub road: [f64; 2],
+    pub analytic: [f64; 2],
+}
+
+pub fn reconcile(
+    case: CrossCase<'_>,
+    osp: &[osp_reference::Sample],
+    roads: [&[sbml_reference::NumericSample]; 2],
+) -> Option<Vec<SharedSample>> {
+    let count = osp_reference::SAMPLE_COUNT;
+    if osp.len() != count || roads.iter().any(|rows| rows.len() != count) {
+        return None;
+    }
+    let initial = case.pair.reference.initial;
+    let bound = osp_reference::MAX_ABSOLUTE_ERROR / initial + 2e-8;
+    let mut samples = Vec::with_capacity(count);
+    for (i, source) in osp.iter().enumerate() {
+        let ms = u32::try_from(i).ok()? * 200;
+        let tau = f64::from(ms) / 1000.0;
+        if source.time_milli != ms {
+            return None;
+        }
+        let mut sample = SharedSample {
+            coordinate_milli: ms,
+            osp: [source.reference / initial, source.alternative / initial],
+            road: [0.; 2],
+            analytic: [0.; 2],
+        };
+        let rates = [
+            case.pair.reference.coefficient,
+            case.pair.alternative.coefficient,
+        ];
+        for (arm, rows) in roads.into_iter().enumerate() {
+            let item = &rows[i];
+            if item.offset_ms != ms
+                || !item.native_time_sec.is_finite()
+                || (item.native_time_sec - tau).abs() > 1e-12
+            {
+                return None;
+            }
+            let a = sample.osp[arm];
+            let b = item.a / initial;
+            let oracle = (-rates[arm] * tau).exp();
+            if !a.is_finite()
+                || !b.is_finite()
+                || a < 0.
+                || b < -bound
+                || (a - b).abs() > bound
+                || (a - oracle).abs() > bound
+                || (b - oracle).abs() > bound
+            {
+                return None;
+            }
+            sample.road[arm] = b;
+            sample.analytic[arm] = oracle;
+        }
+        samples.push(sample);
+    }
+    Some(samples)
+}
+
+#[cfg(test)]
+mod reconciliation_tests {
+    use super::*;
+    #[test]
+    fn inert_cross_solver_reconciles_every_shared_coordinate_and_never_uses_receiver_state() {
+        let case = parse(
+            b"simumonde-cross-solver-inert-decay-v1\nreference\t7\t0.25\nalternative\t7\t1.1\n",
+        )
+        .unwrap();
+        let road = |coefficient: f64| {
+            (0..21)
+                .map(|i| {
+                    let t = f64::from(i) / 5.;
+                    sbml_reference::NumericSample {
+                        offset_ms: i * 200,
+                        native_time_sec: t,
+                        a: 7. * (-coefficient * t).exp(),
+                        b: f64::NAN,
+                    }
+                })
+                .collect::<Vec<_>>()
+        };
+        let first = road(0.25);
+        let mut second = road(1.1);
+        let source = first
+            .iter()
+            .zip(&second)
+            .map(|(a, b)| osp_reference::Sample {
+                time_milli: a.offset_ms,
+                reference: a.a,
+                alternative: b.a,
+            })
+            .collect::<Vec<_>>();
+        let output = reconcile(case, &source, [&first, &second]).unwrap();
+        assert_eq!(output.len(), 21);
+        assert!(output[20].osp[1] < output[20].osp[0]);
+        second[20].a += 0.01;
+        assert!(reconcile(case, &source, [&first, &second]).is_none());
+        let mut second = road(1.1);
+        second[20].native_time_sec = f64::NAN;
+        assert!(reconcile(case, &source, [&first, &second]).is_none());
+        assert!(reconcile(case, &source, [&first, &second[..20]]).is_none());
+    }
+}

@@ -142,6 +142,8 @@ REPLAY_HELPERS = (
 
 PAIR_HELPERS = (
     "scripts/p01-offline-kit.py",
+    "scripts/run-independent-pair-kit.py",
+    "tools/pulse-evaluation/pair_preflight.py",
     "tools/pulse-evaluation/p01-quiet-pair.py",
     "tools/pulse-evaluation/p01-exercise-pair.py",
     "tools/pulse-evaluation/quiet_pair_contract.py",

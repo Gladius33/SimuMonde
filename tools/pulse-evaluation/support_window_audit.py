@@ -1,6 +1,5 @@
 """Private in-process snapshot evidence for one fictional respiratory window."""
 from dataclasses import dataclass
-import math
 import struct
 
 from oxygen_cycle_matrix import offset

@@ -11,6 +11,7 @@ import tempfile
 
 from oxygen_cycle_matrix import Case, LIMIT as MATRIX_LIMIT, parse_matrix, summarize
 from study_inputs import MAX_BINARY, REVISION, SHA_RE, digest, read_regular, require, snapshot_data
+from support_window_audit import ARMS as WINDOW_ARMS, SIGNALS as WINDOW_SIGNALS, measured_differences, prepare, read_trace
 
 CASES = (
     (("female", "43", "1.68", "65"), "0.3", 1000, 10000,
@@ -288,6 +289,64 @@ def matrix_gate(coverage):
     }
 
 
+def verify_support_windows(args):
+    """Compare separately SHA-pinned native workers, never exchanging snapshots."""
+    specs = args.support_window
+    require(2 <= len(specs) <= 4 and args.pristine_sha256 != args.candidate_sha256,
+            "supply two to four fictional requests and two different trusted builds")
+    plans = []
+    for path, cut in specs:
+        raw = read_regular(Path(path), 4096)
+        plan = prepare(raw, cut.encode("ascii"))
+        plans.append((digest(raw), plan))
+    require(len({plan.profile for _,plan in plans}) == len(plans),
+            "each fictional comparison must have a distinct profile")
+    candidate_commit = candidate_revision(args.candidate_layout)
+    with tempfile.TemporaryDirectory(prefix="simumonde-oxygen-window-audit-") as work:
+        root = Path(work)
+        pristine = stage_binary(args.pristine,args.pristine_sha256,root/"pristine")
+        candidate = stage_binary(args.candidate,args.candidate_sha256,root/"candidate")
+        assets = root/"assets"
+        actual,_ = snapshot_data(args.data,assets)
+        require(actual == MANIFEST_SHA, "unexpected native technical data manifest")
+        def compare(plan, arm):
+            wire = [str(assets),*plan.native_arguments(arm)]
+            a, resumed_a = read_trace(native(pristine,"--copd-private-support-replay",wire),
+                                      plan,arm,REVISION[:7])
+            b, resumed_b = read_trace(native(candidate,"--copd-private-support-replay",wire),
+                                      plan,arm,candidate_commit)
+            i = plan.grid.index(plan.cut)
+            suffix = plan.grid[i:]
+            record = {
+                "arm":arm, "postcut_pairs":len(suffix),
+                "pristine_restore_difference":measured_differences(a[i:],resumed_a,suffix),
+                "experimental_restore_difference":measured_differences(b[i:],resumed_b,suffix),
+                "continuous_cross_build_difference":measured_differences(a,b,plan.grid),
+            }
+            return a,b,record
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            cases=[]
+            for request_sha,plan in plans:
+                executions=list(pool.map(lambda arm: compare(plan,arm),WINDOW_ARMS))
+                stop=plan.grid.index(plan.on)+1
+                for build in (0,1):
+                    reference=executions[0][build]
+                    require(all(not measured_differences(reference[:stop],result[build][:stop],plan.grid[:stop])
+                                for result in executions[1:]),"the no-support reference does not match the pre-support prefix")
+                cases.append({"request_sha256":request_sha,"event_ms":plan.event,"support_ms":plan.on,
+                              "cut_ms":plan.cut,"withdrawal_ms":plan.off,
+                              "arms":[x[2] for x in executions]})
+    records=[arm for case in cases for arm in case["arms"]]
+    return {"scope":"private-in-process-fictional-support-window-audit-v1","cases":cases,
+            "sampled_signal_pairs":sum(a["postcut_pairs"] for a in records)*len(WINDOW_SIGNALS),
+            "sampled_repair_demonstrated_for_every_arm":all(a["pristine_restore_difference"]
+                and not (a["experimental_restore_difference"] or a["continuous_cross_build_difference"])
+                for a in records),
+            "trusted_pristine_sha256":args.pristine_sha256,"trusted_candidate_sha256":args.candidate_sha256,
+            "native_provider_changed":False,"checkpoint_input_allowed":False,
+            "native_state_distributed":False,"general_replay_guarantee":False,"clinical_validation":False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("data","pristine","candidate"):
@@ -297,13 +356,22 @@ def main():
     parser.add_argument("--candidate-layout", choices=("source-export", "pinned-worktree"),
                         default="source-export",
                         help="how the SHA-pinned candidate was built; never inferred from its output")
-    parser.add_argument("--matrix",type=Path,help="bounded fictional case matrix")
+    studies=parser.add_mutually_exclusive_group()
+    studies.add_argument("--matrix",type=Path,help="bounded fictional case matrix")
+    studies.add_argument("--support-window",action="append",nargs=2,metavar=("RECIPE","CUT_MS"),
+                         help="audit a fictional support-window recipe at an interior sample; supply for two to four cases")
     parser.add_argument("--require-sampled-repair", action="store_true",
                         help="fail a supplied matrix if any sampled candidate arm still diverges")
     args=parser.parse_args()
-    if args.require_sampled_repair and not args.matrix:
-        parser.error("--require-sampled-repair needs --matrix; the built-in regression is already strict")
+    if args.require_sampled_repair and not (args.matrix or args.support_window):
+        parser.error("--require-sampled-repair needs --matrix or --support-window")
     try:
+        if args.support_window:
+            report=verify_support_windows(args)
+            print(json.dumps(report,sort_keys=True))
+            if args.require_sampled_repair and not report["sampled_repair_demonstrated_for_every_arm"]:
+                raise SystemExit(3)
+            return
         raw=read_regular(args.matrix,MATRIX_LIMIT) if args.matrix else None
         matrix=parse_matrix(raw) if raw is not None else None
         report=verify(args,matrix,digest(raw) if raw is not None else None)

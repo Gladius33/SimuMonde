@@ -3,7 +3,7 @@
 //! semantics must match up to the exact fork. No interpolation is applied.
 use crate::{
     authored_joint_passive::AuthoredJointPassive,
-    authored_reciprocal_program::{AuthoredReciprocalPhase, AuthoredReciprocalProgram},
+    authored_reciprocal_program::AuthoredReciprocalPhase,
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -12,7 +12,6 @@ pub enum JointForkAlignmentError {
     Shape,
     ChangedPrefix { phase: usize },
     ChangedGrid { phase: usize },
-    InternalSourceInconsistency,
 }
 
 fn signature(phase: &AuthoredReciprocalPhase) -> [u64; 4] {
@@ -40,11 +39,12 @@ pub(crate) fn validate_alignment(
     if baseline.phases() != alternate.phases() {
         return Err(E::Shape);
     }
-    let a = AuthoredReciprocalProgram::parse(baseline.source())
-        .map_err(|_| E::InternalSourceInconsistency)?;
-    let b = AuthoredReciprocalProgram::parse(alternate.source())
-        .map_err(|_| E::InternalSourceInconsistency)?;
-    for (i, (x, y)) in a.steps().iter().zip(b.steps()).enumerate() {
+    for (i, (x, y)) in baseline
+        .typed_phases()
+        .iter()
+        .zip(alternate.typed_phases())
+        .enumerate()
+    {
         if i < count && signature(x) != signature(y) {
             return Err(E::ChangedPrefix { phase: i + 1 });
         }

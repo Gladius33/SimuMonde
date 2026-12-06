@@ -56,6 +56,12 @@ impl AuthoredJointPassive {
         &self.source
     }
 
+    pub(crate) fn typed_phases(
+        &self,
+    ) -> &[crate::authored_reciprocal_program::AuthoredReciprocalPhase] {
+        self.program.steps()
+    }
+
     pub fn phases(&self) -> usize {
         self.program.steps().len()
     }

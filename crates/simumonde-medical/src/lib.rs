@@ -80,6 +80,8 @@ pub mod synthetic_joint_program;
 
 /// Policy-bound snapshot and checked continuation for the joint reference.
 pub mod authored_joint_checkpoint;
+/// Compare two validated passive joint suffixes at the same measured times.
+pub mod authored_joint_comparison;
 /// Versioned, zero-return schedules for the separate joint solver.
 pub mod authored_joint_passive;
 /// Authored reciprocal snapshot with exact program bytes.

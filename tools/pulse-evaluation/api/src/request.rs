@@ -43,6 +43,7 @@ use crate::{
         CARBOHYDRATE_SCHEMA, Intake, IntakeSet, SCHEMA as INTAKE_SCHEMA,
         SET_SCHEMA as INTAKE_SET_SCHEMA,
     },
+    quiet_respiratory_grid::{QUIET_GRID_SCHEMA, QuietInputError, QuietRequest},
     respiratory_comparison::{RespiratoryComparison, parse_respiratory_comparison},
     respiratory_condition::{
         RespiratoryBaselineRequest, RespiratoryDocumentError, parse_respiratory_document,
@@ -84,6 +85,7 @@ pub enum ScenarioDocument<'a> {
     AirwaySupportComparison(AirwaySupportComparison),
     AirwaySupportSet(AirwaySupportSet),
     StartingCondition(ConditionScenario),
+    QuietRespiratoryGrid(QuietRequest),
     RespiratoryBaseline(RespiratoryBaselineRequest),
     RespiratoryControls(RespiratoryControlPlan),
     RespiratoryComparison(RespiratoryComparison),
@@ -98,6 +100,7 @@ pub enum ScenarioDocument<'a> {
 pub enum RequestError {
     Read,
     UnsupportedModel,
+    ExplicitProviderRequired,
     Format(ScenarioError),
     Unsupported(SimulationError),
     Comparison(ComparisonError),
@@ -217,6 +220,13 @@ impl<'a> ScenarioDocument<'a> {
             b"simumonde-synthetic-condition-scenario-v1" => {
                 ConditionScenario::parse(bytes).map(Self::StartingCondition)
             }
+            h if h == QUIET_GRID_SCHEMA.as_bytes() => QuietRequest::parse(bytes)
+                .map(Self::QuietRespiratoryGrid)
+                .map_err(|error| match error {
+                    QuietInputError::UnsupportedPosture => ScenarioError::UnsupportedPosture,
+                    QuietInputError::Document => ScenarioError::BadSchema,
+                    QuietInputError::Profile | QuietInputError::Grid => ScenarioError::BadValue,
+                }),
             b"simumonde-synthetic-respiratory-baseline-v1" => parse_respiratory_document(bytes)
                 .map(Self::RespiratoryBaseline)
                 .map_err(|error| match error {
@@ -456,6 +466,14 @@ impl<'a> ScenarioDocument<'a> {
                     .validate(caps)
                     .map_err(RequestError::Unsupported)?;
                 "starting-condition"
+            }
+            Self::QuietRespiratoryGrid(_) => {
+                if caps.provider != "pulse-4.4.0" {
+                    return Err(RequestError::Unsupported(
+                        SimulationError::UnsupportedAction,
+                    ));
+                }
+                "quiet-respiratory-grid"
             }
             Self::RespiratoryBaseline(s) => {
                 if caps.provider != "pulse-4.4.0" || !caps.respiratory_baseline {

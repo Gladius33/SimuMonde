@@ -34,6 +34,8 @@ def plan(profile, grid, posture):
 
 def exercise(pulse,data,rust,p,g):
     payload=plan(p,g,"unspecified")
+    neutral=b"\n".join((b"simumonde-fictional-experiment-v1",payload.split(b"\n")[1],
+                        b"model\tquiet-respiratory-grid-v1",*payload.split(b"\n")[2:]))
     with TemporaryDirectory(prefix="simumonde-shared-quiet-") as work:
         root=Path(work)
         journal=root/"native-calls"
@@ -53,7 +55,7 @@ def exercise(pulse,data,rust,p,g):
             b"simumonde-native-study-readiness-v1\tpulse-4.4.0\tquiet-respiratory-grid\t"
             b"quiet-respiratory-grid\tnative-contract-verified\tno-model-executed\n"
         )
-        with subprocess.Popen([rust,"serve-local","pulse-4.4.0","0","5",tracked,data],
+        with subprocess.Popen([rust,"serve-local","pulse-4.4.0","0","7",tracked,data],
                               cwd=work,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE) as server:
             try:
                 server.stdin.write(token.encode("ascii")+b"\n")
@@ -81,6 +83,8 @@ def exercise(pulse,data,rust,p,g):
                 need(http("check",authenticate=False)==(403,b"simumonde-request-error-v1\ttoken-required\n"),"loopback authentication missing")
                 direct_check=pipe([rust,"request-stdin","check","pulse-4.4.0"],work,payload)
                 need(http("check")== (200,direct_check) and not journal.exists(),"declared check ran a provider")
+                need(http("check",neutral)==(200,direct_check) and not journal.exists(),
+                     "neutral preflight differs or entered provider")
                 bad=plan(p,g,"seated")
                 need(http("run",bad)==(422,b"simumonde-request-error-v1\tunsupported-posture\n")
                      and not journal.exists(),"unmodeled posture reached provider")
@@ -94,7 +98,12 @@ def exercise(pulse,data,rust,p,g):
                     code,result=http("run")
                     need(code==200 and result==stdio.result()==legacy.result(),"explicit transports differ")
                     source=rows(native.result())
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    neutral_stdio=pool.submit(pipe,[rust,"request-stdin","run","pulse-4.4.0",pulse,data],work,neutral)
+                    need(http("run",neutral)==(200,result) and neutral_stdio.result()==result,
+                         "neutral transport does not match the typed run")
                 need(journal.read_text().splitlines()==["--respiratory-quiet-contract","--respiratory-quiet-contract",
+                                                         "--respiratory-quiet-grid","--respiratory-quiet-contract",
                                                          "--respiratory-quiet-grid"],"unexpected provider execution")
                 need(server.wait(timeout=5)==0 and not server.stderr.read(),"unclean loopback shutdown")
             finally:
@@ -117,6 +126,7 @@ if __name__=="__main__":
         exercise(pulse,data,rust,("male","23","1.75","79"),("0","10000","20000","30000","60000","90000","120000"))]
     print(json.dumps({"schema":"simumonde-shared-quiet-grid-installed-v1","cases":of,
         "authenticated_loopback_equals_stdio_and_direct":True,"seated_posture_refused_before_native":True,
+        "neutral_equals_typed_and_requires_explicit_pulse":True,
         "readiness_checks_only_native_contract":True,"clinical_validation":False,
         "native_binary_sha256":hashlib.sha256(Path(pulse).read_bytes()).hexdigest(),
         "rust_binary_sha256":hashlib.sha256(Path(rust).read_bytes()).hexdigest()},sort_keys=True))

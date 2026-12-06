@@ -149,6 +149,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_import_legacy_playback_rate.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_classify_legacy_journal_fragment.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_journal_pins.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_audit_merged_iterations.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_inspect_legacy_world_clock.py -v
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v

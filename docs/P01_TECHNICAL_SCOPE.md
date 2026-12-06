@@ -94,3 +94,18 @@ reproductibilité du logiciel, les contrôles numériques, la pertinence
 physiologique et l’autorisation de remise sont quatre éléments séparés.
 Ce document ne ferme pas la porte P01-12, ne change pas la feuille de route et
 ne constitue pas une décision de remise.
+
+### Vérification numérique locale du sous-système métabolique fictif
+
+Le kit d’étude facultatif propose la commande `topp-reference-json.py solve`
+pour une entrée JSON déclarée, avec ses empreintes de kit, révision et
+document, sans module Python natif, modèle XML ou moteur RoadRunner externe.
+Deux intégrations RK4 à 1 000 et 2 000 sous-pas par jour du modèle observent
+la grille demandée. Si elles ne concordent pas à 0,00001 sur chaque grandeur
+échantillonnée, une seule nouvelle comparaison à 2 000 et 4 000 sous-pas
+est permise. Sans accord, la trace est refusée. La sortie indique les
+résolutions retenues et l’écart maximal constaté par grandeur et par branche ;
+ce n’est ni une borne d’erreur globale, ni une incertitude clinique. Les
+résultats du moteur externe doivent désormais respecter les deux
+comparaisons numériques. Il n’y a jamais de repli implicite de `run` vers
+`solve` et la trace locale n’est pas un reçu d’exécution native.

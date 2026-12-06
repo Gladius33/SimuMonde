@@ -21,6 +21,7 @@ DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?")
 MODEL_SHA256 = "e86507d1dc05cbc37d5145eaaafb0ac627ba6f71d69652b3c72a9d129e15851a"
 SCOPE = "fictional-metabolic-subsystem-only"
 RECEIPT = "simumonde-topp-reference-json-receipt-v1"
+LOCAL_RECEIPT = "simumonde-topp-local-refinement-json-receipt-v1"
 HASH = re.compile(r"[a-f0-9]{64}")
 
 
@@ -114,8 +115,8 @@ def check_arguments(args):
     else:
         require(all(has_kit) and args.document_sha256 is not None,
                 "check or run requires exact kit, revision, and document digests")
-        if args.action == "check":
-            require(not any(native), "check does not accept a native setup")
+        if args.action in ("check", "solve"):
+            require(not any(native), "offline modes do not accept native setup")
         else:
             require(all(native) and args.model_sha256 == MODEL_SHA256, "run needs both trusted native inputs")
 
@@ -200,6 +201,11 @@ def dispatch(args, raw, request):
                 "verified Rust program reported a different source-day contract")
         output = preflight
         identity = None
+        if args.action == "solve":
+            output = router.invoke(binary, ["topp-reference-solve-stdin"], request, root)
+            local_header = f"simumonde-topp-local-refinement-v1\t{SCOPE}\t{CLOCK}\t{cut}\tno-native-provider\n".encode("ascii")
+            require(output.startswith(local_header) and output.endswith(f"complete\t{3 * size}\n".encode("ascii")),
+                    "verified Rust program did not return the checked local trace")
         if args.action == "run":
             # Validate the external model before staging the native wheel.
             data = kit.read_regular(args.model, 128 * 1024)
@@ -219,7 +225,8 @@ def dispatch(args, raw, request):
                     "verified Rust program did not return the checked native trace")
             identity["model_sha256"] = args.model_sha256
             identity["worker_sha256"] = sha(worker.read_bytes())
-        return kit.canonical({"schema": RECEIPT, "scope": SCOPE, "clock": CLOCK,
+        return kit.canonical({"schema": LOCAL_RECEIPT if args.action == "solve" else RECEIPT,
+                              "scope": SCOPE, "clock": CLOCK,
                               "action": args.action, "revision": manifest["revision"],
                               "kit_sha256": args.kit_sha256, "runtime_sha256": kit_runtime_sha,
                               "binary_sha256": runtime_manifest["executable_sha256"],
@@ -232,7 +239,7 @@ def dispatch(args, raw, request):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("compile", "check", "run", "describe"))
+    parser.add_argument("action", choices=("compile", "check", "run", "describe", "solve"))
     parser.add_argument("document", type=Path, nargs="?")
     parser.add_argument("--document-sha256")
     for option in ("kit", "wheel", "model"):

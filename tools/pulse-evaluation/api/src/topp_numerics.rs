@@ -9,13 +9,15 @@ const COLUMNS: &str =
     "columns\tbranch\tsource-model-day\tglucose-mg-per-dl\tinsulin-uu-per-ml\tbeta-cell-mass-mg";
 const ABSOLUTE: f64 = 0.000_03;
 // Integer substeps land exactly on each caller-authored model-day boundary.
-const STANDARD_STEPS_PER_DAY: u16 = 500;
-const REFINED_STEPS_PER_DAY: u16 = 1000;
+const STANDARD_STEPS_PER_DAY: u16 = 1000;
+const REFINED_STEPS_PER_DAY: u16 = 2000;
+const EXTRA_FINE_STEPS_PER_DAY: u16 = 4000;
 
 #[derive(Clone, Copy)]
 enum Resolution {
     Standard,
     Refined,
+    ExtraFine,
 }
 
 impl Resolution {
@@ -23,6 +25,7 @@ impl Resolution {
         match self {
             Self::Standard => STANDARD_STEPS_PER_DAY,
             Self::Refined => REFINED_STEPS_PER_DAY,
+            Self::ExtraFine => EXTRA_FINE_STEPS_PER_DAY,
         }
     }
 }
@@ -109,6 +112,8 @@ fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
 pub struct Refinement {
     pub traces: [Vec<Sample>; 3],
     pub maximum_sample_gap: [[f64; 3]; 3],
+    pub accepted_steps_per_day: [u16; 2],
+    coarse: [Vec<Sample>; 3],
 }
 
 const REFINEMENT_LIMIT: f64 = 0.000_01;
@@ -134,31 +139,87 @@ fn sampled_gap(coarse: &[Sample], fine: &[Sample]) -> Option<[f64; 3]> {
 }
 
 /// Computes all arms with two bounded resolutions and refuses nonconvergent samples.
-struct ArmRefinement {
-    coarse: Vec<Sample>,
-    fine: Vec<Sample>,
-    gap: [f64; 3],
+fn solve_all(case: &Case, resolution: Resolution) -> Option<[Vec<Sample>; 3]> {
+    Some([
+        solve(case, 0, resolution)?,
+        solve(case, 1, resolution)?,
+        solve(case, 2, resolution)?,
+    ])
 }
 
-fn refine_arm(case: &Case, arm: usize) -> Option<ArmRefinement> {
-    let coarse = solve(case, arm, Resolution::Standard)?;
-    let fine = solve(case, arm, Resolution::Refined)?;
-    let gap = sampled_gap(&coarse, &fine)?;
-    Some(ArmRefinement { coarse, fine, gap })
+fn all_sampled_gaps(coarse: &[Vec<Sample>; 3], fine: &[Vec<Sample>; 3]) -> Option<[[f64; 3]; 3]> {
+    Some([
+        sampled_gap(&coarse[0], &fine[0])?,
+        sampled_gap(&coarse[1], &fine[1])?,
+        sampled_gap(&coarse[2], &fine[2])?,
+    ])
 }
 
+/// Computes all arms with two bounded resolutions and refuses nonconvergent samples.
 pub fn solve_refined(case: &Case) -> Option<Refinement> {
-    let mut traces = std::array::from_fn(|_| Vec::new());
-    let mut maximum_sample_gap = [[0.0; 3]; 3];
-    for (i, trace) in traces.iter_mut().enumerate() {
-        let arm = refine_arm(case, i)?;
-        *trace = arm.fine;
-        maximum_sample_gap[i] = arm.gap;
+    let refined = solve_all(case, Resolution::Refined)?;
+    if let Some((coarse, gap)) = solve_all(case, Resolution::Standard)
+        .and_then(|coarse| all_sampled_gaps(&coarse, &refined).map(|gap| (coarse, gap)))
+    {
+        return Some(Refinement {
+            traces: refined,
+            maximum_sample_gap: gap,
+            accepted_steps_per_day: [STANDARD_STEPS_PER_DAY, REFINED_STEPS_PER_DAY],
+            coarse,
+        });
     }
+    // Refine all arms together once. This preserves identical observations
+    // through the shared event boundary even if just one arm needed refinement.
+    let fine = solve_all(case, Resolution::ExtraFine)?;
+    let gap = all_sampled_gaps(&refined, &fine)?;
     Some(Refinement {
-        traces,
-        maximum_sample_gap,
+        traces: fine,
+        maximum_sample_gap: gap,
+        accepted_steps_per_day: [REFINED_STEPS_PER_DAY, EXTRA_FINE_STEPS_PER_DAY],
+        coarse: refined,
     })
+}
+
+/// A distinct local numerical trace: never a native result or a fallback.
+pub fn render_refined(case: &Case) -> Option<String> {
+    use crate::topp_reference::CLOCK;
+    use std::fmt::Write as _;
+    let evidence = solve_refined(case)?;
+    let mut output = format!(
+        "simumonde-topp-local-refinement-v1\t{SCOPE}\t{CLOCK}\t{}\tno-native-provider\n",
+        case.frontier()
+    );
+    writeln!(
+        output,
+        "method\tfixed-rk4\t{STANDARD_STEPS_PER_DAY}\t{REFINED_STEPS_PER_DAY}\t{EXTRA_FINE_STEPS_PER_DAY}\tmaximum-sampled-gap-not-error-bound"
+    )
+    .ok()?;
+    writeln!(output, "{COLUMNS}").ok()?;
+    let [coarse, fine] = evidence.accepted_steps_per_day;
+    writeln!(
+        output,
+        "accepted-steps-per-day\tall-branches\t{coarse}\t{fine}"
+    )
+    .ok()?;
+    for (i, branch) in BRANCHES.into_iter().enumerate() {
+        let [g, i_gap, b] = evidence.maximum_sample_gap[i];
+        writeln!(
+            output,
+            "max-gap\t{branch}\t{g:.16e}\t{i_gap:.16e}\t{b:.16e}"
+        )
+        .ok()?;
+        for sample in &evidence.traces[i] {
+            let [g, insulin, b] = sample.state.0;
+            writeln!(
+                output,
+                "sample\t{branch}\t{}\t{g:.16e}\t{insulin:.16e}\t{b:.16e}",
+                sample.day
+            )
+            .ok()?;
+        }
+    }
+    writeln!(output, "complete\t{}", case.grid().len() * BRANCHES.len()).ok()?;
+    (output.len() <= MAX_REPLY).then_some(output)
 }
 
 fn samples(
@@ -215,12 +276,12 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<[Vec<Sample>; 3]> {
         return None;
     }
     let mut actual = [Vec::new(), Vec::new(), Vec::new()];
+    let reference = solve_refined(case)?;
     for (arm, value) in actual.iter_mut().enumerate() {
-        let refinement = refine_arm(case, arm)?;
         *value = samples(
             &mut lines,
-            &refinement.coarse,
-            &refinement.fine,
+            &reference.coarse[arm],
+            &reference.traces[arm],
             BRANCHES[arm],
         )?;
     }
@@ -319,6 +380,17 @@ mod tests {
         b[1].state.0[1] = a[1].state.0[1] + 2.0 * REFINEMENT_LIMIT;
         assert!(sampled_gap(a, &b).is_none());
         assert!(sampled_gap(a, &b[..1]).is_none());
+        let stiff = REQUEST
+            .replace("250\t2.8\t37", "1000\t100\t1000")
+            .replace("factor\t0.45", "factor\t1");
+        let stiff = parse(stiff.as_bytes()).unwrap();
+        let evidence = solve_refined(&stiff).unwrap();
+        assert_eq!(
+            evidence.accepted_steps_per_day,
+            [REFINED_STEPS_PER_DAY, EXTRA_FINE_STEPS_PER_DAY]
+        );
+        assert_eq!(&evidence.traces[0][..2], &evidence.traces[1][..2]);
+        assert_eq!(&evidence.traces[0][..2], &evidence.traces[2][..2]);
     }
 
     #[test]

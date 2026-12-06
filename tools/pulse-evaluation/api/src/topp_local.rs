@@ -37,6 +37,13 @@ pub(crate) fn serve(args: &[OsString], mode: &str) -> Result<String, &'static st
         _ => LIMIT,
     })?;
     match mode {
+        "topp-reference-solve-stdin" => {
+            if !args.is_empty() {
+                return Err("local-refinement-takes-no-native-paths");
+            }
+            let case = parse(&raw).ok_or("invalid-metabolic-reference-request")?;
+            topp_numerics::render_refined(&case).ok_or("metabolic-local-refinement-not-established")
+        }
         "topp-reference-contrast-stdin" => {
             if !args.is_empty() {
                 return Err("contrast-takes-no-native-paths");

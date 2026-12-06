@@ -140,3 +140,33 @@ class ToppJsonTests(unittest.TestCase):
         for bad in (dict(document="scenario"),dict(wheel="solver"),dict(kit=None)):
             with self.assertRaises(ValueError):
                 CLIENT.check_arguments(SimpleNamespace(**{**good,**bad}))
+
+    def test_topp_json_solve_never_stages_a_native_provider(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        raw = json.dumps(request()).encode()
+        wire = CLIENT.compile_request(raw)
+        fixed = SimpleNamespace(action="solve", kit_sha256="hash")
+        package_meta = ({"revision": "rev"}, "runtime", {"executable_sha256": "bin"}, None, "binary")
+        preflight = b"simumonde-topp-reference-preflight-v1\tfictional-metabolic-subsystem-only\ttopp-source-model-day\tnot-executed\t7\t3\n"
+        local = b"simumonde-topp-local-refinement-v1\tfictional-metabolic-subsystem-only\ttopp-source-model-day\t7\tno-native-provider\ncomplete\t9\n"
+        router = Mock()
+        router.KIT.canonical.side_effect = lambda value: json.dumps(value).encode()
+        with patch.object(CLIENT, "route_module", return_value=router), patch.object(CLIENT, "install_scope", return_value=package_meta):
+            router.invoke.side_effect = [preflight, local]
+            result = json.loads(CLIENT.dispatch(fixed, raw, wire))
+            self.assertEqual(result["schema"], CLIENT.LOCAL_RECEIPT)
+            self.assertFalse(result["native_executed"])
+            self.assertIsNone(result["provider_identity"])
+            self.assertEqual(router.invoke.call_args.args[1:3], (["topp-reference-solve-stdin"], wire))
+            router.runtime_args.assert_not_called()
+            router.invoke.side_effect = [preflight, local.replace(b"no-native-provider", b"native")]
+            with self.assertRaises(ValueError):
+                CLIENT.dispatch(fixed, raw, wire)
+
+        args = dict(action="solve", kit="kit", kit_sha256="hash", expect_revision="rev",
+                    document_sha256="doc", wheel=None, wheel_sha256=None, model=None, model_sha256=None)
+        CLIENT.check_arguments(SimpleNamespace(**args))
+        with self.assertRaises(ValueError):
+            CLIENT.check_arguments(SimpleNamespace(**{**args, "model": "unexpected"}))

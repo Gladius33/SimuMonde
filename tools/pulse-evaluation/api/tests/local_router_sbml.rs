@@ -92,3 +92,36 @@ fn inert_roadrunner_router_checks_program_without_launching_an_engine() {
     assert!(q.status.success() && q.stderr.is_empty());
     assert!(q.stdout.ends_with(b"simumonde-inert-sbml-program-preflight-v1\tinert-mathematical-reference-only\tnot-executed\t5\t2\tsample-before-rate-change\n"));
 }
+
+#[test]
+fn inert_pair_router_preflights_only_matched_programs_without_runtime_paths() {
+    let source = concat!(
+        "simumonde-inert-exchange-program-v1\ninitial-inert-amount\t4\t8\n",
+        "forward-rate-per-sec\t0.27\nchange-rate\t500\t0\n",
+        "sample-ms\t0\nsample-ms\t500\nsample-ms\t700\n"
+    );
+    let pair = |alternative: &str| {
+        format!(
+            "simumonde-fictional-study-router-v1\nengine\troadrunner-2.11.0\n\nsimumonde-inert-program-pair-v1\ncontrol\n{source}alternative\n{alternative}"
+        )
+    };
+    let alternate = source.replace("500\t0", "500\t0.4");
+    let ready = invoke(&["local-study-check-stdin"], pair(&alternate).as_bytes());
+    assert!(ready.status.success() && ready.stderr.is_empty());
+    assert!(ready.stdout.ends_with(b"simumonde-inert-program-pair-preflight-v1\tinert-mathematical-reference-only\tnot-executed\t500\n"));
+    let bad = invoke(
+        &[
+            "local-study-run-stdin",
+            "unresolved",
+            "unresolved",
+            "unresolved",
+            "unresolved",
+        ],
+        pair(&alternate.replace("amount\t4", "amount\t5")).as_bytes(),
+    );
+    assert_eq!(bad.status.code(), Some(2));
+    assert!(bad.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&bad.stderr).contains("invalid-study-input-for-selected-engine")
+    );
+}

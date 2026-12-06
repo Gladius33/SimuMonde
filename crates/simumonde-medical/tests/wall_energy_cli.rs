@@ -136,3 +136,46 @@ fn reciprocal_passive_fixture_discloses_the_nonzero_sampled_interface_defect() {
         .unwrap();
     assert!(!unexpected.status.success() && unexpected.stdout.is_empty());
 }
+
+#[test]
+fn joint_reference_fixture_discloses_distinct_trajectories_and_uncorrected_work_closure() {
+    let binary = env!("CARGO_BIN_EXE_simumonde-medical");
+    let run = || {
+        Command::new(binary)
+            .arg("joint-passive-reference-fixture")
+            .output()
+            .unwrap()
+    };
+    let result = run();
+    assert!(result.status.success(), "{:?}", result.stderr);
+    assert!(result.stderr.is_empty());
+    assert_eq!(result.stdout, run().stdout);
+    let text = String::from_utf8(result.stdout).unwrap();
+    let rows = text.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 6);
+    assert_eq!(
+        rows[0],
+        "simumonde-joint-passive-reference-v1\tdiscrete-closure-only\tmedical-use-unsupported"
+    );
+    assert_eq!(rows[5], "complete\t3");
+    for (line, clock) in rows[2..5].iter().zip([1000.0, 1500.0, 2750.0]) {
+        let v = line
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(v.len(), 13);
+        assert!(v.iter().all(|v| v.is_finite()));
+        assert_eq!(v[0], clock);
+        assert!((v[3] + v[4] - 200.0).abs() <= 1e-12);
+        assert!((v[3] - v[5]).abs() > 0.01);
+        assert!(v[8] >= 0.0 && v[9] >= 0.0);
+        assert!((v[6] - v[7] - v[8] - v[9]).abs() <= v[11]);
+        assert!(v[10].abs() <= v[11]);
+        assert!(v[12].abs() > 1e-8);
+    }
+    let unexpected = Command::new(binary)
+        .args(["joint-passive-reference-fixture", "unexpected"])
+        .output()
+        .unwrap();
+    assert!(!unexpected.status.success() && unexpected.stdout.is_empty());
+}

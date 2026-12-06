@@ -45,7 +45,7 @@ fn bounded(pipe: impl Read + Send + 'static, limit: u64) -> mpsc::Receiver<Optio
     reader
 }
 
-fn read_native(args: &[OsString], pair: Pair) -> Result<Vec<Sample>, &'static str> {
+pub(crate) fn read_native(args: &[OsString], pair: Pair) -> Result<Vec<Sample>, &'static str> {
     let [python, script, runtime, fixture] = args else {
         return Err("expected-four-operator-paths");
     };

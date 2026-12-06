@@ -1,4 +1,5 @@
 mod cardio_renal_local;
+mod cross_inert_local;
 mod factorial_local;
 mod local_http;
 mod local_study_route;
@@ -2818,6 +2819,19 @@ fn main() -> Result<(), String> {
             Ok(out) => print!("{out}"),
             Err(code) => {
                 eprintln!("simumonde-osp-transport-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if let Some(mode @ ("cross-inert-check-stdin" | "cross-inert-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args: Vec<_> = raw.take(9).collect();
+        match cross_inert_local::serve(&args, mode == "cross-inert-check-stdin") {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-cross-inert-error-v1\t{code}");
                 std::process::exit(2);
             }
         }

@@ -980,3 +980,32 @@ fn neutral_shunt_factorial_preserves_explicit_case_order_and_rejects_unsupported
         );
     }
 }
+
+#[test]
+fn shared_local_router_refuses_cross_family_and_wrong_engine_before_opening_paths() {
+    let source = b"simumonde-fictional-study-router-v1\nengine\tphysicell-1.14.2\n\nsimumonde-fictional-tissue-assay-v1\nseed-left\t17\nseed-right\t29\nhorizon-min\t120\n";
+    let ok = invoke("local-study-check-stdin", &[], source);
+    assert!(ok.status.success());
+    assert!(ok.stdout.starts_with(b"simumonde-fictional-study-route-v1\tphysicell-1.14.2\tseed-sensitivity-only-not-treatment\tcontract-only-not-executed\tno-fallback-no-coupling\n"));
+    let text = std::str::from_utf8(source).unwrap();
+    for bad in [
+        text.replace("physicell-1.14.2", "pulse-4.4.0"),
+        text.replace("physicell-1.14.2", "automatic"),
+        text.replace("seed-right", "treatment-mg"),
+    ] {
+        let out = invoke("local-study-run-stdin", &["/absent"], bad.as_bytes());
+        assert!(!out.status.success() && out.stdout.is_empty());
+        assert!(
+            !std::str::from_utf8(&out.stderr)
+                .unwrap()
+                .contains("operator-path")
+        );
+    }
+    let missing = invoke("local-study-run-stdin", &[], source);
+    assert!(!missing.status.success() && missing.stdout.is_empty());
+    assert!(
+        std::str::from_utf8(&missing.stderr)
+            .unwrap()
+            .contains("wrong-runtime-arguments-for-selected-engine")
+    );
+}

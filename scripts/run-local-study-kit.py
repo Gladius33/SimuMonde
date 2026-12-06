@@ -3,6 +3,7 @@
 import argparse
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -140,8 +141,16 @@ def main():
     parser.add_argument("--provider-data",type=Path)
     parser.add_argument("--provider-runtime-sha256")
     parser.add_argument("--provider-data-sha256")
+    parser.add_argument("--receipt",type=Path,help="new private receipt path")
     try:
-        print(json.dumps(run(parser.parse_args()),sort_keys=True,allow_nan=False))
+        args=parser.parse_args()
+        KIT.require(args.receipt is None or not os.path.lexists(args.receipt),
+                    "private study receipt path already exists")
+        report=run(args)
+        body=KIT.canonical(report)
+        if args.receipt is not None:
+            KIT.publish_new(args.receipt,body)
+        print(body.decode("ascii").strip())
     except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile,subprocess.SubprocessError) as error:
         parser.exit(2,f"private study router kit refused: {error}\n")
 

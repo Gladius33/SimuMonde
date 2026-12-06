@@ -13,6 +13,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Callable, NamedTuple
 
 from quiet_pair_contract import REQUEST_CAP, RESULT_CAP, check_pair, check_ready, plan_offsets
 from study_inputs import MAX_BINARY, SHA_RE, digest, read_regular, require, snapshot_data, unique_object
@@ -29,6 +30,18 @@ FIXED_LIBS = {
     "libbiogears_cdm.so.8.2": "fecac82c17eab1e2c37e4e20c48522fd89ab4c66ef5cb8c7df326aaf2a59c318",
     "libbiogears_io.so.8.2": "119045e227f71d3dd94e405289b667e29414dabe7b1d98ddee1d038ce17c3194",
 }
+
+
+
+class Contract(NamedTuple):
+    schema: str
+    scope: str
+    request: Callable
+    ready: Callable
+    result: Callable
+
+
+QUIET = Contract(SCHEMA,INTENT,plan_offsets,check_ready,check_pair)
 
 
 def canonical(value):
@@ -107,8 +120,8 @@ def startup_line(stream, timeout=5):
     return bytes(raw)
 
 
-def run_pair(args, request, wanted):
-    plan_offsets(request)
+def run_pair(args, request, wanted, contract=QUIET):
+    contract.request(request)
     require(sys.platform.startswith("linux"), "native paired capture is qualified on Linux only")
     token = secrets.token_hex(16)
     with tempfile.TemporaryDirectory(prefix="simumonde-quiet-pair-") as directory:
@@ -125,9 +138,9 @@ def run_pair(args, request, wanted):
                 match = re.fullmatch(rb"simumonde-local-http-v1\t127\.0\.0\.1:([1-9][0-9]{0,4})\n", lead)
                 require(match is not None and 0 < int(match[1]) <= 65535, "unexpected local listener address")
                 port = int(match[1])
-                check_ready(response(port, token, "study-check", request))
+                contract.ready(response(port, token, "study-check", request))
                 output = response(port, token, "run", request)
-                check_pair(request, output)
+                contract.result(request, output)
                 require(server.wait(timeout=10) == 0, "paired local listener did not close cleanly")
                 require(not any((root/"biogears-work").iterdir()), "unexpected native work artifacts")
                 return output
@@ -139,14 +152,14 @@ def run_pair(args, request, wanted):
                         pass
 
 
-def record(request, output, wanted):
-    evidence = check_pair(request, output)
-    return canonical({"schema":SCHEMA, "scope":INTENT, "request":request.decode("ascii"),
+def record(request, output, wanted, contract=QUIET):
+    evidence = contract.result(request, output)
+    return canonical({"schema":contract.schema, "scope":contract.scope, "request":request.decode("ascii"),
                       "request_sha256":digest(request), "paired_api":output.decode("ascii"),
                       "paired_api_sha256":digest(output), "inputs":wanted, **evidence})
 
 
-def verified(raw, expected):
+def verified(raw, expected, contract=QUIET):
     require(SHA_RE.fullmatch(expected) and digest(raw) == expected, "wrong trusted receipt digest")
     item = json.loads(raw, object_pairs_hook=unique_object)
     request = item["request"].encode("ascii")
@@ -156,7 +169,7 @@ def verified(raw, expected):
                     "manifest_sha256", "biogears_libraries_sha256"} and
             all(type(value) is str and SHA_RE.fullmatch(value) for value in wanted.values()) and
             wanted["biogears_libraries_sha256"] == digest(canonical(FIXED_LIBS)), "unknown receipt provenance")
-    require(raw == record(request, output, wanted), "receipt bytes or derived evidence do not match")
+    require(raw == record(request, output, wanted, contract), "receipt bytes or derived evidence do not match")
     return request, output, wanted
 
 
@@ -174,30 +187,30 @@ def publish(dest, body):
             tmp.unlink(missing_ok=True)
 
 
-def run(args):
+def run(args, contract=QUIET):
     wanted = pins(args)
     if args.action == "capture":
         require(args.request is not None and args.receipt_sha256 is None,
                 "capture requires a request and a fresh receipt path only")
         require(not os.path.lexists(args.receipt), "receipt output already exists")
         request = read_regular(args.request, REQUEST_CAP)
-        output = run_pair(args, request, wanted)
-        raw = record(request, output, wanted)
+        output = run_pair(args, request, wanted, contract)
+        raw = record(request, output, wanted, contract)
         publish(args.receipt, raw)
     else:
         require(args.request is None and args.receipt_sha256, "verification requires a known receipt digest")
         raw = read_regular(args.receipt, LIMIT)
-        request, output, expected = verified(raw, args.receipt_sha256)
+        request, output, expected = verified(raw, args.receipt_sha256, contract)
         if args.action == "recompute":
             require(wanted == expected, "operator inputs do not match receipt provenance")
-            require(run_pair(args, request, wanted) == output, "fresh independent observations differ")
-    return canonical({"status":args.action, "receipt_sha256":digest(raw), **check_pair(request, output),
+            require(run_pair(args, request, wanted, contract) == output, "fresh independent observations differ")
+    return canonical({"status":args.action, "receipt_sha256":digest(raw), **contract.result(request, output),
                       "native_executed":args.action != "verify",
                       "providers_combined":False, "clinical_validation":False})
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(contract=QUIET, description=None):
+    parser = argparse.ArgumentParser(description=description or __doc__)
     parser.add_argument("action", choices=("capture","verify","recompute"))
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--request", type=Path)
@@ -208,9 +221,9 @@ def main():
         parser.add_argument(f"--{option}-sha256")
     args = parser.parse_args()
     try:
-        output = run(args)
+        output = run(args, contract)
     except (OSError, ValueError, TypeError, AttributeError, KeyError, subprocess.SubprocessError) as error:
-        parser.exit(2, f"quiet pair refused: {error}\n")
+        parser.exit(2, f"paired study refused: {error}\n")
     sys.stdout.buffer.write(output)
 
 

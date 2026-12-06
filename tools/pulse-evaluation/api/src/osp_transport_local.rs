@@ -11,7 +11,15 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
         .take(REQUEST.len() as u64 + 1)
         .read_to_end(&mut request)
         .map_err(|_| "transport-request-read-failed")?;
-    if !accepts(&request) {
+    examine(args, check, &request)
+}
+
+pub(crate) fn examine(
+    args: &[OsString],
+    check: bool,
+    request: &[u8],
+) -> Result<String, &'static str> {
+    if !accepts(request) {
         return Err("unsupported-transport-reference");
     }
     if check {
@@ -50,7 +58,7 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "native-worker-unavailable")?;
-    let response = bounded_child(child, &request, LIMIT as u64)?;
+    let response = bounded_child(child, request, LIMIT as u64)?;
     let proof = verify(&response).ok_or("native-transport-reference-did-not-verify")?;
     Ok(format!(
         concat!(

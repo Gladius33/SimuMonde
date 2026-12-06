@@ -139,3 +139,26 @@ time grids and compares both unchanged numerical tolerances. Exit
 status 1 is a completed measurement outside the bounds; 2 is a
 refused or incomplete comparison. Neither status 0 nor status 1 is
 a clinical claim or a general validation of the FMI transport.
+
+### Recheck the installed Linux Rust package
+
+Build the standard private Linux API runtime from the exact selected revision
+using `scripts/package-p01-api-runtime.py`. Then build
+`scripts/p01-offline-kit.py build --with-windkessel` using that runtime, its
+approved SHA-256, and the same revision. The optional helper set is tracked
+source only. The private kit includes the standard Rust executable archive;
+it does not contain any FMU, vendor bindings/libraries, or direct captures.
+
+On the Linux test host, run the trusted checkout's
+`scripts/run-windkessel-kit.py --kit ... --kit-sha256 ... --expect-revision ...
+--request ...`. The no-execution preflight takes no vendor paths and checks
+the installed Rust command. For native comparison, add `--execute --fmu ...
+--fmu-sha256 ... --bindings ... --native-libraries ... --direct ...
+--direct-sha256 ...`, using separately approved local inputs and digests.
+`--direct-sha256` is the independently known digest of the private build
+manifest, not the CSV. These operator-selected native modules run as local
+code; do not use untrusted inputs. Each independent Rust process compares 251
+observations of the exact fixed fixture. The command accepts only identical
+comparison summaries from two runs, with unchanged numeric bounds. It is not
+a solver checkpoint, patient model, or clinical validation. An optional
+`--receipt ...` creates a new local file only; it is not publication.

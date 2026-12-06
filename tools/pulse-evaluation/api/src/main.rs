@@ -2802,11 +2802,20 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
-    if let Some(mode @ ("fictional-factorial-check-stdin" | "fictional-factorial-run-stdin")) =
-        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    if let Some(
+        mode @ ("fictional-factorial-check-stdin"
+        | "fictional-factorial-run-stdin"
+        | "fictional-factorial-two-workers-stdin"),
+    ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
+        use simumonde_pulse_api_probe::fictional_factorial::ArmExecution;
         let args = raw.take(3).collect::<Vec<_>>();
-        match factorial_local::run(&args, mode == "fictional-factorial-check-stdin") {
+        let execution = if mode == "fictional-factorial-two-workers-stdin" {
+            ArmExecution::TwoIndependentWorkers
+        } else {
+            ArmExecution::Serial
+        };
+        match factorial_local::run(&args, mode == "fictional-factorial-check-stdin", execution) {
             Ok(output) => print!("{output}"),
             Err(code) => {
                 eprintln!("simumonde-factorial-error-v1\t{code}");

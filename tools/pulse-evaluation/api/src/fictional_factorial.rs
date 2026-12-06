@@ -392,21 +392,73 @@ fn remaining_arm_time(begin: Instant, now: Instant) -> Result<Duration, Simulati
         .ok_or(SimulationError::Timeout)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ArmExecution {
+    Serial,
+    TwoIndependentWorkers,
+}
+
+fn for_each_native_arm<T: Send>(
+    execution: ArmExecution,
+    run_arm: impl Fn(usize) -> Result<T, SimulationError> + Sync,
+) -> Result<Vec<T>, SimulationError> {
+    let mut completed = Vec::with_capacity(ARMS.len());
+    if execution == ArmExecution::Serial {
+        for index in 0..ARMS.len() {
+            completed.push(run_arm(index)?);
+        }
+    } else {
+        for index in [0, 2] {
+            let (left, right) = std::thread::scope(|scope| {
+                let invalid = |_| SimulationError::InvalidProviderOutput;
+                let unavailable = |_| SimulationError::ProviderUnavailable;
+                let left = std::thread::Builder::new()
+                    .spawn_scoped(scope, || run_arm(index))
+                    .map_err(unavailable)?;
+                let right = std::thread::Builder::new().spawn_scoped(scope, || run_arm(index + 1));
+                let left = left.join().map_err(invalid);
+                let right = right
+                    .map_err(unavailable)
+                    .and_then(|worker| worker.join().map_err(invalid));
+                Ok::<_, SimulationError>((left?, right?))
+            })?;
+            completed.push(left?);
+            completed.push(right?);
+        }
+    }
+    Ok(completed)
+}
+
 impl Pulse440 {
     pub fn run_fictional_factorial(&self, plan: &Plan) -> Result<Comparison, SimulationError> {
+        self.run_factorial_with_execution(plan, ArmExecution::Serial)
+    }
+
+    pub fn run_factorial_with_execution(
+        &self,
+        plan: &Plan,
+        execution: ArmExecution,
+    ) -> Result<Comparison, SimulationError> {
         use SimulationError::{InvalidProviderOutput as Invalid, UnsupportedAction};
         let begin = Instant::now();
         let native = self.inspect_study_drivers()?;
         if !native.advertises(DRIVER) {
             return Err(UnsupportedAction);
         }
-        let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
-        let mut step_ms = None;
-        for (index, arm) in arms.iter_mut().enumerate() {
+        let completed = for_each_native_arm(execution, |index| {
             let (kind, input) = plan.arm(index).ok_or(Invalid)?;
             let left = remaining_arm_time(begin, Instant::now())?;
-            let (step, trace) =
-                self.run_timeline_arm(&native.identity, &input, usize::from(kind), left)?;
+            self.run_timeline_arm(
+                &native.identity,
+                &input,
+                usize::from(kind),
+                left,
+                execution == ArmExecution::TwoIndependentWorkers,
+            )
+        })?;
+        let mut arms = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+        let mut step_ms = None;
+        for ((step, trace), arm) in completed.into_iter().zip(&mut arms) {
             if step != *step_ms.get_or_insert(step) {
                 return Err(Invalid);
             }
@@ -441,6 +493,40 @@ mod contrast_tests {
                 Err(SimulationError::Timeout)
             ));
         }
+    }
+
+    #[test]
+    fn native_factorial_workers_preserve_order_and_stop_before_the_next_failed_pair() {
+        use std::sync::atomic::{AtomicU8, Ordering};
+        let attempted = AtomicU8::new(0);
+        assert!(matches!(
+            for_each_native_arm(ArmExecution::TwoIndependentWorkers, |index| {
+                attempted.fetch_or(1 << index, Ordering::SeqCst);
+                if index == 1 {
+                    Err(SimulationError::InvalidProviderOutput)
+                } else {
+                    Ok(index)
+                }
+            }),
+            Err(SimulationError::InvalidProviderOutput)
+        ));
+        assert_eq!(attempted.load(Ordering::SeqCst), 0b0011);
+        assert_eq!(
+            for_each_native_arm(ArmExecution::TwoIndependentWorkers, |i| Ok(3 - i)).unwrap(),
+            [3, 2, 1, 0]
+        );
+        assert!(matches!(
+            for_each_native_arm(
+                ArmExecution::TwoIndependentWorkers,
+                |i| -> Result<u8, SimulationError> {
+                    if i < 2 {
+                        panic!("fictitious worker panic");
+                    }
+                    Ok(0)
+                }
+            ),
+            Err(SimulationError::InvalidProviderOutput)
+        ));
     }
 
     #[test]

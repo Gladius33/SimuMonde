@@ -879,7 +879,16 @@ name `quiet-respiratory-grid-v1`. Its third line is
 It takes no numeric model parameters. It lowers to the exact typed quiet
 document before admission. `experiment-contract quiet-respiratory-grid-v1`
 shows the required qualifier without implying driver installation.
-The neutral document still requires caller-selected Pulse.
+The neutral document still requires an explicit provider. With the optional
+BioGears driver installed, `request-stdin check|run biogears-8.2.0` accepts
+the same typed or neutral document. Its last two run arguments are the
+BioGears executable and a private writable work root, not Pulse assets.
+`study-check-stdin biogears-8.2.0` checks the driver without advancing
+the model. The older standalone Pulse command is unchanged. For the
+same fictional inputs the two providers generate separate results;
+they do not share patient state, calibrations, or clocks. Only the
+independently measured elapsed offsets line up. No fallback or averaging.
+See `biogears/README.md` for the optional cross-provider transport test.
 
 For a separate private, nonclinical replay audit use
 `verify-quiet-replay-audit.py --probe NATIVE --probe-sha256 TRUSTED_SHA

@@ -59,10 +59,12 @@ fn shared_quiet_grid_contract_exports_units_and_no_model_execution() {
 }
 
 #[test]
-fn shared_quiet_grid_requires_explicit_pulse_and_refuses_unsupported_posture() {
-    refused(
-        invoke(&["request-stdin", "check", "biogears-8.2.0"], REQUEST),
-        "unsupported-request",
+fn shared_quiet_grid_requires_explicit_provider_and_refuses_unsupported_posture() {
+    let r = invoke(&["request-stdin", "check", "biogears-8.2.0"], REQUEST);
+    assert!(r.status.success() && r.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&r.stdout),
+        String::from_utf8_lossy(&check_declared().stdout).replace("pulse-4.4.0", "biogears-8.2.0")
     );
     refused(
         invoke(&["resolve-stdin"], REQUEST),
@@ -86,20 +88,22 @@ fn shared_quiet_grid_requires_explicit_pulse_and_refuses_unsupported_posture() {
 
 #[test]
 fn shared_quiet_grid_readiness_distinguishes_declared_disabled_from_unavailable() {
-    for (args, status) in [
-        (&["study-check-stdin", "pulse-4.4.0"][..], "native-disabled"),
-        (
-            &["study-check-stdin", "pulse-4.4.0", "no-probe", "no-root"][..],
-            "native-unavailable",
-        ),
-    ] {
-        let r = invoke(args, REQUEST);
-        assert!(r.status.success() && r.stderr.is_empty());
-        assert_eq!(
-            String::from_utf8_lossy(&r.stdout),
-            format!(
-                "simumonde-native-study-readiness-v1\tpulse-4.4.0\tquiet-respiratory-grid\tquiet-respiratory-grid\t{status}\tno-model-executed\n"
-            )
-        );
+    for provider in ["pulse-4.4.0", "biogears-8.2.0"] {
+        for (args, status) in [
+            (&["study-check-stdin", provider][..], "native-disabled"),
+            (
+                &["study-check-stdin", provider, "no-probe", "no-root"][..],
+                "native-unavailable",
+            ),
+        ] {
+            let r = invoke(args, REQUEST);
+            assert!(r.status.success() && r.stderr.is_empty());
+            assert_eq!(
+                String::from_utf8_lossy(&r.stdout),
+                format!(
+                    "simumonde-native-study-readiness-v1\t{provider}\tquiet-respiratory-grid\tquiet-respiratory-grid\t{status}\tno-model-executed\n"
+                )
+            );
+        }
     }
 }

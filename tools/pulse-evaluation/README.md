@@ -1807,3 +1807,22 @@ share a patient state, or reuse a checkpoint. The two-worker form must
 match the regular serial receipt. Exact throughput, overhead and any
 speedup depend on the machine and experiments; this is not a real-time
 guarantee.
+
+### Checking a private GNU Linux compatibility target
+
+The optional source tool `scripts/check-p01-linux-abi.py` inspects
+pinned local Rust and native Pulse binaries with GNU `readelf`. It
+checks that the separately supplied loader and four GNU shared
+objects provide every required version namespace throughout their
+dependency graph. It does not load either executable, certify every
+symbol, install libraries, or qualify an operating system.
+
+For an actual fixed fictional reference run,
+`scripts/run-p01-linux-abi-smoke.py` loads those exact operator-supplied
+objects in a temporary directory, independently checks the runtime
+lookup paths, and executes the Rust and Pulse pair on one approved
+fixture. Supply the trusted input-manifest and known result digests.
+No system file changes. This only tests the compatibility of the
+selected GNU userspace libraries on the actual host kernel; it does not
+test a complete Ubuntu/Pop installation or a different computer. No
+vendor libraries or assets are included in these scripts.

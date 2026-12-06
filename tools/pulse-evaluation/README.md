@@ -890,6 +890,16 @@ they do not share patient state, calibrations, or clocks. Only the
 independently measured elapsed offsets line up. No fallback or averaging.
 See `biogears/README.md` for the optional cross-provider transport test.
 
+With both providers configured on the local listener, authenticated
+`POST /v1/synthetic/independent/study-check` returns both installed
+study-contract statuses as length-prefixed per-provider frames without
+running a model. This differs from `independent/check`, which only
+checks declarations and uses no native paths. The subsequent
+`independent/run` verifies both quiet drivers before either engine
+starts: missing one returns 503 and no partial result. When both run,
+the receipt contains two independent traces, not a joined physiology.
+
+
 For a separate private, nonclinical replay audit use
 `verify-quiet-replay-audit.py --probe NATIVE --probe-sha256 TRUSTED_SHA
 --data DATA --manifest-sha256 TRUSTED_MANIFEST_SHA`.

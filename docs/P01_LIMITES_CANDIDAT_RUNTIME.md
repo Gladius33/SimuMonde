@@ -105,3 +105,16 @@ autorisées et vérifiées. Il repart du document initial, ne charge aucun
 point de reprise, et distingue en sortie un résultat observé identique
 d'un résultat différent. Il ne prouve pas l'authenticité du premier reçu.
 Cette fonction s'applique aux reçus Pulse et BioGears pris en charge.
+
+### Entrée JSON pour un modèle fictif existant
+
+Le kit extrait propose le client local `scripts/local-experiment-json.py`.
+Le document versionné `simumonde-fictional-experiment-json-v1` donne un
+moteur explicite, le modèle, un profil fictif, les paramètres et la grille
+`sample_ms`. Les valeurs décimales sont des chaînes pour conserver leur
+écriture ; l'ordre des clés du JSON n'a pas d'effet sur la requête.
+`compile` ne démarre rien ; `check` vérifie la requête auprès du
+routeur sans démarrer le fournisseur ; `run` nécessite le kit vérifié
+et les entrées natives explicitement autorisées. Le routeur garde
+l'autorité sur les modèles et les paramètres admis. Cette interface
+ne crée ni nouveau modèle ni promesse de validation clinique.

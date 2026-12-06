@@ -94,6 +94,13 @@ pub fn declared_catalog() -> String {
         sbml_reference::PROGRAM_SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "input-family\t{}\t{}\tindependent-matched-start-comparison",
+        Engine::RoadRunner.id(),
+        sbml_reference::PAIR_SCHEMA
+    )
+    .unwrap();
     body.push_str("policy\texplicit-provider-only\tno-fallback\tno-input-or-state-coupling\n");
     body
 }
@@ -130,7 +137,11 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         .ok_or(UnsupportedEngine)?;
     let declared = payload.split('\n').next();
     if declared != Some(engine.wire_model())
-        && !(engine == Engine::RoadRunner && declared == Some(sbml_reference::PROGRAM_SCHEMA))
+        && !(engine == Engine::RoadRunner
+            && matches!(
+                declared,
+                Some(sbml_reference::PROGRAM_SCHEMA | sbml_reference::PAIR_SCHEMA)
+            ))
     {
         return Err(InvalidPayload);
     }
@@ -155,7 +166,11 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
             }
         }
         Engine::RoadRunner => {
-            sbml_reference::parse(bytes).ok_or(InvalidPayload)?;
+            if declared == Some(sbml_reference::PAIR_SCHEMA) {
+                sbml_reference::parse_program_pair(bytes).ok_or(InvalidPayload)?;
+            } else {
+                sbml_reference::parse(bytes).ok_or(InvalidPayload)?;
+            }
         }
     }
     Ok(Routed {

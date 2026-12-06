@@ -3043,7 +3043,8 @@ fn main() -> Result<(), String> {
         return Ok(());
     }
     if let Some(
-        mode @ ("topp-reference-check-stdin"
+        mode @ ("topp-reference-describe"
+        | "topp-reference-check-stdin"
         | "topp-reference-run-stdin"
         | "topp-reference-save-observations-stdin"
         | "topp-reference-resume-stdin"),

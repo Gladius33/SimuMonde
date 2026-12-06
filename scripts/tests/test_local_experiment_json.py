@@ -78,3 +78,46 @@ class LocalJsonContract(unittest.TestCase):
             f.write_bytes(authored+b" ")
             with self.assertRaisesRegex(ValueError,"expected digest"):
                 client.document(args)
+
+
+def declaration():
+    return (b"simumonde-fictional-experiment-contract-v1\tsimumonde-fictional-experiment-v1\t"
+       b"declaration-only\tinstallation-unchecked\tclinical-use-unsupported\n"
+       b"envelope\tascii-tsv-lf\t4096\t12\t3\t16\n"
+       b"order\tprofile\tmodel\tparameter-rows\tsample-ms-rows\n"
+       b"sample-grid\tunsigned-ms\tstarts-at-zero\tstrictly-increasing\tmodel-specific-limits\n"
+       b"model\tcardio-renal-pulmonary-v1\tsimumonde-synthetic-cardio-renal-pulmonary-v1\t1\n"
+       b"required-parameter\tcardio-renal-pulmonary-v1\tsome-shape\tfinite-text-number\tmodel-specific-bounds\n"
+       b"observation-projection\tcardio-renal-pulmonary-v1\tobserve-rows-after-parameters-before-samples\n"
+       b"available-observation\tcardio-renal-pulmonary-v1\tcardiac-output\tL/min\n")
+
+
+class LocalJsonDiscovery(unittest.TestCase):
+    def test_local_json_catalog_reads_model_contract_without_inferring_provider_availability(self):
+        raw=declaration()
+        result=client.describe_contract(raw,"cardio-renal-pulmonary-v1")
+        self.assertIsNone(result["provider_installed"])
+        self.assertFalse(result["native_executed"])
+        self.assertFalse(result["clinical_validation"])
+        self.assertEqual(result["source_wire_sha256"],client.digest(raw))
+        entry=result["models"][0]
+        self.assertEqual(entry["required_parameters"],["some-shape"])
+        self.assertEqual(entry["observable_units"],{"cardiac-output":"L/min"})
+        self.assertEqual(entry["provider_declarations"],[])
+
+    def test_local_json_catalog_refuses_malformed_declarations_and_operator_paths(self):
+        raw=declaration()
+        for bad in (raw.replace(b"pulmonary-v1\t1\n",b"pulmonary-v1\t2\n"),
+                    raw+b"unknown\tcardio-renal-pulmonary-v1\tno\n",
+                    raw.replace(b"declaration-only",b"native-executed"),
+                    raw.replace(b"cardiac-output\tL/min",b"cardiac-output\t../untrusted")):
+            with self.assertRaises(ValueError):
+                client.describe_contract(bad,"cardio-renal-pulmonary-v1")
+        opts=dict(action="describe",document=None,document_sha256=None,model=None,
+                  kit=Path("unused"),kit_sha256="b"*64,expect_revision="a"*40)
+        opts.update({item:None for item in client.OPERATORS})
+        a=SimpleNamespace(**opts)
+        client.inspect_args(a)
+        a.provider_runtime=Path("unused")
+        with self.assertRaisesRegex(ValueError,"no document or provider paths"):
+            client.inspect_args(a)

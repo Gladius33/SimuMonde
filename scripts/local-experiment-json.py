@@ -158,7 +158,8 @@ def describe_contract(raw, requested=None):
             current["observation_projection"]=True
         elif tag=="available-observation":
             require(len(body)==2 and current.get("observation_projection") and
-                    re.fullmatch(r"[a-zA-Z0-9._%/^+-]{1,30}",body[1]),"invalid observation declaration")
+                    re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._%/^+-]{0,29}",body[1]) and ".." not in body[1],
+                    "invalid observation declaration")
             key=ident(body[0])
             require(key not in current["observable_units"] and len(current["observable_units"])<24,
                     "duplicate or excessive observation")

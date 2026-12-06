@@ -59,5 +59,41 @@ class StudyKitOperator(unittest.TestCase):
             self.assertNotIn(str(folder),str(identity))
 
 
+
+class BioGearsStage(unittest.TestCase):
+    def test_biogears_sdk_stage_requires_all_objects_to_match_before_writing(self):
+        from unittest.mock import patch
+        assets=runner.load_fixed("_test_biogears_assets",
+                                 HERE.parent/"tools/pulse-evaluation/biogears_assets.py")
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            source=folder/"sdk"
+            source.mkdir()
+            staged=folder/"staged"
+            cases={name: name.encode() for name in assets.FIXED_LIBS}
+            pins={name: sha256(value).hexdigest() for name,value in cases.items()}
+            for name,value in cases.items():
+                (source/name).write_bytes(value)
+            (source/"ignored.so").write_bytes(b"untouched test bytes")
+            with patch.object(assets,"FIXED_LIBS",pins):
+                bad,=tuple(name for name in cases if "_cdm" in name)
+                (source/bad).write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError,"pinned bytes"):
+                    assets.stage(source,staged)
+                self.assertFalse(staged.exists())
+                (source/bad).write_bytes(cases[bad])
+                self.assertEqual(assets.stage(source,staged),assets.fingerprint())
+                self.assertEqual({p.name:p.read_bytes() for p in staged.iterdir()},cases)
+
+    def test_biogears_sdk_argument_is_never_used_for_another_engine_or_dry_run(self):
+        args=SimpleNamespace(provider_runtime=Path("/not-present"),provider_data=None,
+                            provider_runtime_sha256="0"*64,provider_data_sha256=None,
+                            biogears_libdir=Path("/unavailable"),execute=False)
+        with self.assertRaisesRegex(ValueError,"only be used"):
+            runner.runtime_args("roadrunner-2.11.0",args,Path("/not-present"),Path("/not-present"))
+        with self.assertRaisesRegex(ValueError,"explicit execute"):
+            runner.run(args)
+
+
 if __name__=="__main__":
     unittest.main()

@@ -18,7 +18,7 @@ sys.dont_write_bytecode=True
 
 
 def load_fixed(name, file):
-    spec=importlib.util.spec_from_file_location(name,Path(__file__).with_name(file))
+    spec=importlib.util.spec_from_file_location(name,Path(__file__).parent/file)
     code=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(code)
     return code
@@ -35,8 +35,10 @@ OPERATOR_INPUTS={
 }
 
 
-def invoke(binary,args,raw,root):
+def invoke(binary,args,raw,root,with_biogears=False):
     env={"PATH":"/does-not-exist","LC_ALL":"C","HOME":str(root),"TMPDIR":str(root)}
+    if with_biogears:
+        env["LD_LIBRARY_PATH"]=str(root/"biogears-libs")
     process=subprocess.run([binary,*args],input=raw,capture_output=True,check=True,
                            cwd=root,env=env,timeout=420)
     KIT.require(not process.stderr and 0<len(process.stdout)<=524288 and process.stdout.isascii(),
@@ -99,6 +101,9 @@ def runtime_args(engine,args,extracted,root):
               args.provider_data_sha256 is not None)
     KIT.require(engine in OPERATOR_INPUTS and supplied==OPERATOR_INPUTS[engine]
                 and args.provider_runtime is not None,"operator arguments do not match the selected engine")
+    biogears_libdir=getattr(args,"biogears_libdir",None)
+    KIT.require(biogears_libdir is None or engine=="biogears-8.2.0",
+                "BioGears SDK objects can only be used by the selected BioGears engine")
     provider=args.provider_runtime.resolve(strict=True)
     if engine=="osp-simmodel-native":
         helper=extracted/"tools/osp-evaluation/bridge_transport_stdio.py"
@@ -142,6 +147,13 @@ def runtime_args(engine,args,extracted,root):
     if engine=="biogears-8.2.0":
         local=root/"biogears-work"
         local.mkdir(mode=0o700)
+        if biogears_libdir is not None:
+            KIT.require(sys.platform.startswith("linux") and platform.machine()=="x86_64",
+                        "BioGears SDK staging requires Linux x86-64")
+            toolkit=extracted/"tools/pulse-evaluation/biogears_assets.py"
+            assets=load_fixed("_kit_verified_biogears_assets",toolkit)
+            identity["biogears_libraries_sha256"]=assets.stage(biogears_libdir,root/"biogears-libs")
+            identity["scope"]="entrypoint-and-pinned-sdk-objects-not-host-runtime"
         return [pinned,local],identity
     # The Pulse payload is copied only from a named technical asset inventory.
     toolkit=extracted/"tools/pulse-evaluation/study_inputs.py"
@@ -161,7 +173,7 @@ def runtime_args(engine,args,extracted,root):
 
 def run(args):
     has_native=any(getattr(args,name) is not None for name in
-                   ("provider_runtime","provider_data","provider_runtime_sha256","provider_data_sha256"))
+                   ("provider_runtime","provider_data","provider_runtime_sha256","provider_data_sha256")) or getattr(args,"biogears_libdir",None) is not None
     KIT.require(args.execute==has_native and (not args.execute or args.request is not None),
                 "only an explicit execute operation accepts the selected native setup")
     manifest,blobs=KIT.check_kit(args.kit,args.kit_sha256,args.expect_revision,with_router=True)
@@ -191,7 +203,8 @@ def run(args):
             selected=fields[1]
             if args.execute:
                 operator,provider_identity=runtime_args(selected,args,extracted,root)
-                output=invoke(binary,["local-study-run-stdin",*operator],request,root)
+                output=invoke(binary,["local-study-run-stdin",*operator],request,root,
+                              with_biogears="biogears_libraries_sha256" in provider_identity)
                 result=output.split(b"\n",1)[0].decode("ascii").split("\t")
                 KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
                             "native model differs from its declared route")
@@ -214,6 +227,7 @@ def main():
     parser.add_argument("--execute",action="store_true")
     parser.add_argument("--provider-runtime",type=Path)
     parser.add_argument("--provider-data",type=Path)
+    parser.add_argument("--biogears-libdir",type=Path,help="local Linux SDK containing the three exact BioGears objects")
     parser.add_argument("--provider-runtime-sha256")
     parser.add_argument("--provider-data-sha256")
     parser.add_argument("--receipt",type=Path,help="new private receipt path")

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check bounded fictional replay observations without starting a provider."""
+import argparse
 import importlib.util
+import json
 import math
 from pathlib import Path
 import re
@@ -136,3 +138,52 @@ def read_trace(raw, expected_sha):
         "channels":metrics,"observer_executed_provider":False,"native_state_identity_attested":False,
         "authenticity_established":False,"clinical_validation":False,
     }
+
+
+def apply_budget(result, raw, expected_sha):
+    require(type(expected_sha) is str and bool(RECEIPT.DIGEST.fullmatch(expected_sha)),
+            "expected the pinned numerical budget digest")
+    require(0<len(raw)<=8192 and raw.isascii() and RECEIPT.sha(raw)==expected_sha,
+            "budget bytes differ from the expected digest")
+    spec=json.loads(raw)
+    require(isinstance(spec,dict) and set(spec)=={"schema","limits"} and RECEIPT.canonical(spec)==raw
+            and spec["schema"]=="simumonde-operator-numerical-replay-budget-v1",
+            "expected canonical numerical-only budget")
+    limits=spec["limits"]
+    require(isinstance(limits,dict) and set(limits)==set(CHANNELS),
+            "all five exact channel identifiers require a budget")
+    verdict={}
+    for name in CHANNELS:
+        limit=limits[name]
+        require(type(limit) in (float,int) and math.isfinite(limit) and 0<=limit<=1,
+                "numerical budget outside the bounded domain [0,1]")
+        verdict[name]=result["channels"][name]["max_absolute_gap"]<=limit
+    return {
+        **result,
+        "numerical_budget_sha256":expected_sha,
+        "numerical_limits_met_by_channel":verdict,
+        "operator_observation_limits_met":all(verdict.values()),
+    }
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("receipt",type=Path)
+    parser.add_argument("--receipt-sha256",required=True)
+    parser.add_argument("--budget",type=Path)
+    parser.add_argument("--budget-sha256")
+    args=parser.parse_args()
+    try:
+        require((args.budget is None)==(args.budget_sha256 is None),
+                "budget and trusted digest must be supplied together")
+        result=read_trace(RECEIPT.read(args.receipt),args.receipt_sha256)
+        if args.budget is not None:
+            result=apply_budget(result,RECEIPT.read(args.budget),args.budget_sha256)
+    except (OSError,ValueError,TypeError,OverflowError,RecursionError) as error:
+        parser.exit(2,f"local replay audit refused: {error}\n")
+    sys.stdout.buffer.write(RECEIPT.canonical(result))
+    return 1 if result.get("operator_observation_limits_met") is False else 0
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

@@ -1056,18 +1056,22 @@ impl RequestPlan {
                 state.label(),
             ));
         }
-        if matches!(&document, ScenarioDocument::CopdCourse(plan) if plan.is_vertical()) {
-            let driver = "copd-course+copd-roundtrip";
+        if let ScenarioDocument::CopdCourse(plan) = &document
+            && plan.is_vertical()
+        {
+            use simumonde_pulse_api_probe::copd_course::PHASED_DRIVER;
+            let (driver, required) = if plan.checkpoint_phase().is_some() {
+                ("copd-course+copd-phased-roundtrip", PHASED_DRIVER)
+            } else {
+                ("copd-course+copd-roundtrip", "copd-roundtrip")
+            };
             let state = match native {
                 None => StudyStatus::Disabled,
                 Some((binary, root)) => {
                     match Pulse440::from_local_install(Path::new(binary), Path::new(root))
                         .and_then(|provider| provider.inspect_study_drivers())
                     {
-                        Ok(info)
-                            if info.advertises("copd-course")
-                                && info.advertises("copd-roundtrip") =>
-                        {
+                        Ok(info) if info.advertises("copd-course") && info.advertises(required) => {
                             StudyStatus::Verified
                         }
                         Ok(_) => StudyStatus::MissingDriver,
@@ -1432,7 +1436,13 @@ impl RequestPlan {
                     )
                     .unwrap();
                     if plan.is_vertical() {
-                        receipt.push_str("required-native-driver\tcopd-course\nrequired-native-driver\tcopd-roundtrip\nreference\tindependent-same-provider-no-event\ncheckpoint-claim\tobservations-only\n");
+                        let required = if let Some(phase) = plan.checkpoint_phase() {
+                            writeln!(receipt, "checkpoint-phase\t{phase}").unwrap();
+                            simumonde_pulse_api_probe::copd_course::PHASED_DRIVER
+                        } else {
+                            "copd-roundtrip"
+                        };
+                        writeln!(receipt, "required-native-driver\tcopd-course\nrequired-native-driver\t{required}\nreference\tindependent-same-provider-no-event\ncheckpoint-claim\tobservations-only").unwrap();
                     } else {
                         receipt.push_str(
                             "required-native-driver\tcopd-roundtrip\nreference\tcontinuous-event-arm\n",
@@ -3736,13 +3746,23 @@ fn copd_vertical_body(
         .run_copd_vertical(plan)
         .map_err(|e| format!("{e:?}"))?;
     let audit = proof.audit;
-    let mut body = format!(
-        "simumonde-api-copd-vertical-proof-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tclinical-use-unsupported\n",
-        audit.revision,
-        plan.onset_ms(),
-        audit.checkpoint_ms,
-        audit.step_ms
-    );
+    let mut body = if let Some(phase) = plan.checkpoint_phase() {
+        format!(
+            "simumonde-api-copd-phased-vertical-proof-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\t{phase}\tclinical-use-unsupported\n",
+            audit.revision,
+            plan.onset_ms(),
+            audit.checkpoint_ms,
+            audit.step_ms,
+        )
+    } else {
+        format!(
+            "simumonde-api-copd-vertical-proof-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tclinical-use-unsupported\n",
+            audit.revision,
+            plan.onset_ms(),
+            audit.checkpoint_ms,
+            audit.step_ms,
+        )
+    };
     let [a, b, c, d] = audit.max_absolute_gap;
     writeln!(
         body,

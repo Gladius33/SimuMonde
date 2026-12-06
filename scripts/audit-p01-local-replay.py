@@ -69,14 +69,21 @@ def read_trace(raw, expected_sha):
     head,*body=receipt["rendered_output"].splitlines()
     require(head.split("\t")[2]=="fictional-provider-owned-physiology-only", "wrong provider scope")
     rows=[line.split("\t") for line in body]
-    require(14<=len(rows)<=54 and len(rows[0])==7, "unexpected replay response size")
-    model,provider,revision,onset,checkpoint,step,scope=rows[0]
-    require((model,provider,revision,scope)==
-            ("simumonde-api-copd-vertical-proof-v1","pulse-4.4.0","5e29e5b","clinical-use-unsupported"),
+    require(14<=len(rows)<=54 and len(rows[0]) in (7,8), "unexpected replay response size")
+    model,provider,revision,onset,checkpoint,step,*extra,scope=rows[0]
+    legacy=model=="simumonde-api-copd-vertical-proof-v1"
+    phased=model=="simumonde-api-copd-phased-vertical-proof-v1"
+    require((legacy and not extra or phased and len(extra)==1)
+            and (provider,revision,scope)==("pulse-4.4.0","5e29e5b","clinical-use-unsupported"),
             "unexpected replay response identity")
     onset,checkpoint,step=uint(onset,60000),uint(checkpoint,60000),uint(step,100)
-    require(0<onset<checkpoint and onset%100==checkpoint%100==0 and step>0 and 100%step==0,
-            "invalid replay boundaries")
+    require(onset>0 and checkpoint>0 and onset%100==checkpoint%100==0 and step>0 and 100%step==0
+            and (phased or onset<checkpoint),"invalid replay boundaries")
+    phase=None
+    if phased:
+        phase=("before-event" if checkpoint<onset else
+               "at-event-before-action" if checkpoint==onset else "after-event")
+        require(extra==[phase],"unexpected checkpoint phase")
     require(len(rows[1])==4 and rows[1][0]=="checkpoint"
             and rows[1][2:]==["native-memory-only","no-state-export"]
             and uint(rows[1][1],8*1024*1024)>0, "unexpected checkpoint scope")
@@ -104,9 +111,12 @@ def read_trace(raw, expected_sha):
         series[ms]=parsed
     ref,event,replay=groups.values()
     require(3<=len(ref)<=16 and list(ref)==list(event) and next(iter(ref))==0
-            and onset in ref and checkpoint in ref and checkpoint!=next(reversed(ref)),
+            and onset in ref and checkpoint in ref and max(onset,checkpoint)<next(reversed(ref)),
             "incomparable control and event grids")
     require(list(replay)==[t for t in event if t>=checkpoint], "incomparable replay suffix grid")
+    if phased:
+        require(all(abs(row[0]-event[ms][0])<=1e-8 for ms,row in replay.items()),
+                "restored observations use a shifted scenario clock")
     for series in (ref,event,replay):
         first=next(iter(series))
         origin=series[first][0]
@@ -132,7 +142,8 @@ def read_trace(raw, expected_sha):
         "scope":"observed-numerical-grid-only",
         "receipt_sha256":expected_sha,"source_revision":receipt["revision"],
         "kit_sha256":receipt["kit_sha256"],"scenario_sha256":receipt["request_sha256"],
-        "model":"copd-vertical-proof-v1","provider":provider,
+        "model":"copd-phased-vertical-proof-v1" if phased else "copd-vertical-proof-v1","provider":provider,
+        **({"checkpoint_phase":phase} if phased else {}),
         "event_ms":onset,"checkpoint_ms":checkpoint,"provider_step_ms":step,
         "comparison_grid_ms":list(replay),"post_event_differences":contrasts,
         "channels":metrics,"observer_executed_provider":False,"native_state_identity_attested":False,

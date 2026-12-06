@@ -75,3 +75,23 @@ class LocalReplayAudit(unittest.TestCase):
             self.assertEqual((q.returncode,q.stdout),(2,b""))
             passed=audit.apply_budget(audit.read_trace(raw,rec.sha(raw)),budget,rec.sha(budget))
             self.assertFalse(passed["operator_observation_limits_met"])
+
+    def test_p01_phased_replay_audits_event_boundary_and_refuses_shifted_clock(self):
+        def phased(text, phase="at-event-before-action"):
+            return text.replace("simumonde-api-copd-vertical-proof-v1",
+                                "simumonde-api-copd-phased-vertical-proof-v1").replace(
+               "\t1000\t2000\t20\tclinical-use-unsupported",
+               f"\t1000\t1000\t20\t{phase}\tclinical-use-unsupported").replace(
+               "observation\tevent-restored\t2000",
+               "observation\tevent-restored\t1000\t1\t70\t12\t500\t9\n"
+               "observation\tevent-restored\t2000")
+        raw=record(phased)
+        report=audit.read_trace(raw,rec.sha(raw))
+        self.assertEqual(report["checkpoint_phase"],"at-event-before-action")
+        self.assertEqual(report["comparison_grid_ms"],[1000,2000,3000])
+        self.assertFalse(report["native_state_identity_attested"])
+        for bad in (record(lambda x: phased(x,"after-event")),
+                    record(lambda x: phased(x).replace("event-restored\t2000\t2",
+                                                       "event-restored\t2000\t2.0001"))):
+            with self.assertRaises(ValueError):
+                audit.read_trace(bad,rec.sha(bad))

@@ -125,3 +125,18 @@ lorsque le moteur les déclare, les observations et unités disponibles.
 Une déclaration n'indique ni qu'un moteur tiers est installé, ni qu'un
 profil donné est calculable : utiliser `check` sur le document concret.
 `describe` n'exécute aucun moteur tiers.
+
+### Reprise de part et d’autre d’un événement fictif
+
+Le modèle `copd-phased-vertical-proof-v1` accepte un point échantillonné
+avant, exactement à, ou après l’événement. À l’instant de l’événement,
+la mesure et le point de reprise précèdent l’action. Celle-ci est appliquée
+séparément à la trajectoire continue et à sa copie si cette copie existe
+déjà. Après l’événement, la reprise ne l’applique pas une seconde fois.
+Un ancien exécutable qui ne déclare pas ce contrat n’est pas utilisé.
+
+Le reçu et l’audit hors ligne vérifient la phase, l’origine de l’horloge et
+les écarts observés. L’état reste interne au processus et peut encore
+diverger après restauration. Les coefficients sont exclusivement fictifs ;
+aucun réglage de soins, résultat clinique ou équivalence d’état complet
+n’est fourni.

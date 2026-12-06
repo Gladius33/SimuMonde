@@ -11,6 +11,8 @@ use crate::{
 pub const SCHEMA: &str = "simumonde-synthetic-copd-course-v1";
 pub const ROUNDTRIP_SCHEMA: &str = "simumonde-synthetic-copd-roundtrip-v1";
 pub const VERTICAL_SCHEMA: &str = "simumonde-synthetic-copd-vertical-v1";
+pub const PHASED_SCHEMA: &str = "simumonde-synthetic-copd-phased-vertical-v1";
+pub const PHASED_DRIVER: &str = "copd-phased-roundtrip";
 pub const BOUNDARY: &str = "sample-before-exacerbation";
 
 #[derive(Debug)]
@@ -22,6 +24,7 @@ pub struct Course {
     pub(crate) grid: Vec<u32>,
     cut: Option<u32>,
     vertical: bool,
+    phased: bool,
 }
 
 fn finite(raw: &str) -> Option<f64> {
@@ -61,10 +64,11 @@ impl Course {
             .strip_suffix('\n')
             .ok_or(BadSchema)?;
         let mut lines = text.split('\n');
-        let (roundtrip, vertical) = match lines.next() {
-            Some(SCHEMA) => (false, false),
-            Some(ROUNDTRIP_SCHEMA) => (true, false),
-            Some(VERTICAL_SCHEMA) => (true, true),
+        let (roundtrip, vertical, phased) = match lines.next() {
+            Some(SCHEMA) => (false, false, false),
+            Some(ROUNDTRIP_SCHEMA) => (true, false, false),
+            Some(VERTICAL_SCHEMA) => (true, true, false),
+            Some(PHASED_SCHEMA) => (true, true, true),
             _ => return Err(BadSchema),
         };
         let profile = profile(lines.next().ok_or(BadSchema)?)?;
@@ -96,7 +100,11 @@ impl Course {
                 .next()
                 .and_then(|line| line.strip_prefix("checkpoint\t"))
                 .ok_or(BadSchema)?;
-            Some(time_ms(at).filter(|x| *x > onset_ms).ok_or(BadValue)?)
+            Some(
+                time_ms(at)
+                    .filter(|x| *x > 0 && (phased || *x > onset_ms))
+                    .ok_or(BadValue)?,
+            )
         } else {
             None
         };
@@ -124,6 +132,7 @@ impl Course {
             grid,
             cut,
             vertical,
+            phased,
         })
     }
 
@@ -137,6 +146,15 @@ impl Course {
 
     pub const fn is_vertical(&self) -> bool {
         self.vertical
+    }
+
+    pub const fn checkpoint_phase(&self) -> Option<&'static str> {
+        match self.cut {
+            Some(cut) if self.phased && cut < self.onset_ms => Some("before-event"),
+            Some(cut) if self.phased && cut == self.onset_ms => Some("at-event-before-action"),
+            Some(_) if self.phased => Some("after-event"),
+            _ => None,
+        }
     }
 
     pub const fn shapes(&self) -> ([f64; 3], [f64; 3]) {
@@ -247,10 +265,19 @@ fn decode_native(
     let mut lines = input.split('\n');
     let mut head: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
     let expected_schema = if let Some(at) = cut {
+        if let Some(phase) = plan.checkpoint_phase()
+            && head.pop() != Some(phase)
+        {
+            return Err(Invalid);
+        }
         if head.pop().and_then(|x| x.parse().ok()) != Some(at) || !applied {
             return Err(Invalid);
         }
-        "simumonde-native-copd-roundtrip-v1"
+        if plan.phased {
+            "simumonde-native-copd-phased-roundtrip-v1"
+        } else {
+            "simumonde-native-copd-roundtrip-v1"
+        }
     } else {
         "simumonde-native-copd-course-v1"
     };
@@ -325,17 +352,34 @@ fn decode_native(
                 );
             }
             if offset_ms >= cut {
-                restored.push(read_row(
+                let row = read_row(
                     lines.next().ok_or(Invalid)?,
                     "restored",
                     offset_ms,
                     offset_ms - cut,
                     &mut restore_origin,
-                )?);
+                )?;
+                if plan.phased
+                    && (row.native_clock_s - rows.last().ok_or(Invalid)?.native_clock_s).abs()
+                        > 1e-8
+                {
+                    return Err(Invalid);
+                }
+                restored.push(row);
             }
         }
         if offset_ms == plan.onset_ms {
-            let event: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+            let mut event: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+            if let Some(cut) = cut.filter(|_| plan.phased) {
+                let action_receipt = if cut <= offset_ms {
+                    "reapplied-to-restored"
+                } else {
+                    "before-checkpoint"
+                };
+                if event.pop() != Some(action_receipt) {
+                    return Err(Invalid);
+                }
+            }
             let ["event", at, receipt] = event.as_slice() else {
                 return Err(Invalid);
             };
@@ -495,7 +539,11 @@ impl Pulse440 {
         let mut probe = Command::new(&self.executable);
         probe
             .current_dir(&self.data_root)
-            .arg("--copd-roundtrip")
+            .arg(if plan.phased {
+                "--copd-phased-roundtrip"
+            } else {
+                "--copd-roundtrip"
+            })
             .arg(&self.data_root)
             .arg(sex)
             .arg(p.age_years.to_string())
@@ -524,7 +572,15 @@ impl Pulse440 {
             return Err(SimulationError::InvalidComparison);
         }
         let cut = plan.cut.ok_or(SimulationError::InvalidComparison)?;
-        let native = self.inspect_native()?;
+        let native = if plan.phased {
+            let study = self.inspect_study_drivers()?;
+            if !study.advertises("copd-course") || !study.advertises(PHASED_DRIVER) {
+                return Err(SimulationError::UnsupportedAction);
+            }
+            study.identity
+        } else {
+            self.inspect_native()?
+        };
         let (step, reference) = self.run_copd_branch(plan, &native, false)?;
         let event = self.copd_roundtrip_decoded(plan, &native, cut)?;
         make_vertical(plan, native, cut, step, reference, event)
@@ -657,6 +713,57 @@ mod tests {
             target.replace("restored\t2000\t2\t73\t13\t509\t2.2\n", ""),
         ] {
             assert!(report(&bad).is_err());
+        }
+    }
+
+    #[test]
+    fn copd_phased_decoder_binds_before_at_after_and_event_receipts() {
+        let ident = NativeProbeInfo {
+            provider: "pulse-4.4.0",
+            version: "4.4.0",
+            revision: "5e29e5b".into(),
+            operations: &[],
+            checked_local_layout: "test",
+        };
+        let request = DOCUMENT
+            .replace(SCHEMA, PHASED_SCHEMA)
+            .replace("sample\t0", "checkpoint\t1000\nsample\t0\nsample\t500")
+            + "sample\t3000\n";
+        let plan = Course::parse(request.as_bytes()).unwrap();
+        assert_eq!(plan.checkpoint_phase(), Some("at-event-before-action"));
+        for (t, phase) in [
+            (500, "before-event"),
+            (1000, "at-event-before-action"),
+            (2000, "after-event"),
+        ] {
+            let r = request.replace("checkpoint\t1000", &format!("checkpoint\t{t}"));
+            assert_eq!(
+                Course::parse(r.as_bytes()).unwrap().checkpoint_phase(),
+                Some(phase)
+            );
+        }
+        for at in [0, 100, 3000] {
+            let bad = request.replace("checkpoint\t1000", &format!("checkpoint\t{at}"));
+            assert!(Course::parse(bad.as_bytes()).is_err());
+        }
+        let trace = NATIVE
+            .replace("simumonde-native-copd-course-v1","simumonde-native-copd-phased-roundtrip-v1")
+            .replace("\t20\t3\t0.1", "\t20\t5\t0.1")
+            .replacen("sample-before-exacerbation\n", "sample-before-exacerbation\t1000\tat-event-before-action\n", 1)
+            .replace("observation\t1000", "observation\t500\t0.5\t72\t12\t500\t2\nobservation\t1000")
+            .replace("event\t1000\tapplied\n", "checkpoint\t1000\t423456\nrestored\t1000\t1\t72\t12\t500\t2\nevent\t1000\tapplied\treapplied-to-restored\n")
+            .replace("complete\t2000", "restored\t2000\t2\t73\t13\t509\t2.2\nobservation\t3000\t3\t75\t13\t512\t2.3\nrestored\t3000\t3\t74\t13\t512\t2.3\ncomplete\t3000");
+        let verify =
+            |native: &str| decode_native(native.as_bytes(), &plan, true, &ident, Some(1000));
+        assert_eq!(verify(&trace).unwrap().restored.len(), 3);
+        for bad in [
+            trace.replace("at-event-before-action", "after-event"),
+            trace.replace("reapplied-to-restored", "before-checkpoint"),
+            trace.replace("restored\t1000\t1\t", "restored\t1000\t1.0001\t"),
+            trace.replace("checkpoint\t1000\t423456\nrestored\t1000\t1\t72\t12\t500\t2\nevent\t1000\tapplied\treapplied-to-restored\n",
+                 "event\t1000\tapplied\treapplied-to-restored\ncheckpoint\t1000\t423456\nrestored\t1000\t1\t72\t12\t500\t2\n"),
+        ] {
+            assert!(verify(&bad).is_err());
         }
     }
 }

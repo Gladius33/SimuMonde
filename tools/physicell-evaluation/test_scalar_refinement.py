@@ -42,5 +42,18 @@ class ScalarRefinement(unittest.TestCase):
             verify(REQUEST,b"\n".join(rows))
 
 
+    def test_refinement_receipt_keeps_native_and_scope_limits_while_rechecking_orders(self):
+        from unittest.mock import patch
+        from scalar_diffusion import RECEIPT, REFINEMENT_RECEIPT, canonical, check, receipt
+        body=receipt(REQUEST,wire(250),"a"*64)
+        self.assertEqual(body["schema"],REFINEMENT_RECEIPT)
+        with patch("scalar_diffusion.subprocess.run",side_effect=AssertionError):
+            self.assertEqual(check(canonical(body)),body)
+            for edited in ({"schema":RECEIPT},{"authentic_native_origin_established":True},
+                           {"numeric_comparison":{"contains_cells":True}}):
+                with self.assertRaises(ValueError):
+                    check(canonical({**body,**edited}))
+
+
 if __name__=="__main__":
     unittest.main()

@@ -76,3 +76,14 @@ eigenmode, the closed inventory and the first-step reflecting residual.
 does not authenticate the provenance of the recorded native values.
 The benchmark verifies this numerical coordinate only; it does not
 qualify a tissue model.
+
+Use the same binary and receipt workflow with the distinct two-line
+refinement request `simumonde-biofvm-scalar-refinement-v1` followed by
+`coefficient-milli<TAB>250` (125 and 500 are also permitted).
+It checks 104 cell-free values across six numerical grids at final
+dimensionless coordinate 1. The joint sequence halves grid spacing and
+quarters the time step together, and checks the continuum cosine
+reference. An independent time-only sequence holds the 16-point grid
+fixed and compares with the exact semidiscrete time solution. The two
+ratios are not claims of pure spatial convergence or general-purpose
+accuracy. The result remains strictly numerical and non-clinical.

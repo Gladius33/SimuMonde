@@ -36,3 +36,20 @@ def compare_observed_prefix(old_request, old_result, extended_request, extended_
     return {"frontier_ms":short[-1],"extended_frontier_ms":long[-1],"matched_arms":arms,
             "matched_rows":arms*len(short),"matched_signal_values":6*arms*len(short),
             "matched_mode_labels":arms*len(short),"appended_rows":arms*(len(long)-len(short))}
+
+
+def compare_pinned_receipts(prior_raw, prior_pin, later_raw, later_pin, decode_receipt):
+    """Compare two independently pinned receipts without invoking either solver."""
+    from study_inputs import SHA_RE, digest
+
+    require(all(isinstance(pin,str) and SHA_RE.fullmatch(pin) and digest(raw)==pin
+                for raw,pin in ((prior_raw,prior_pin),(later_raw,later_pin))),
+            "support-window receipt does not match the operator-supplied digest")
+    prior,first_request,first_trace=decode_receipt(prior_raw)
+    later,later_request,later_trace=decode_receipt(later_raw)
+    require(prior["identity"]==later["identity"],"different native execution identity")
+    fields=compare_observed_prefix(first_request,first_trace,later_request,later_trace)
+    return {"schema":"simumonde-p01-support-window-prefix-v1","scope":"fictional-training-only",
+            "prior_receipt_sha256":prior_pin,"extended_receipt_sha256":later_pin,
+            **fields,"solver_executed":False,"native_state_restored":False,
+            "authenticity_established":False,"clinical_validation":False}

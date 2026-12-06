@@ -118,5 +118,17 @@ suffix is exactly equal to the original verified trace and refuses a
 divergence without output. This is not a native solver-state archive,
 cross-version guarantee, or ordinary patient-state feature. The operator
 should verify a trusted record digest before reuse; this structure is not an
-authenticity mechanism. The normal JSON client does not yet expose these
-developer-only save and resume commands.
+authenticity mechanism. The original JSON run/check client does not perform save or resume.
+
+The optional kit's `scripts/topp-reconstruction-json.py` is the package
+entry point for this boundary. `save` binds a previous native JSON receipt,
+its original document, an interior source day and the verified kit. It
+creates a canonical checkpoint on stdout, and takes no solver or model
+arguments. `resume` takes the original JSON and the expected digest of that
+checkpoint, the same verified kit, and the same explicitly pinned external
+model and wheel. It returns an exact checked suffix receipt, not a second
+copy of the full trace; a divergence produces no result. This wrapper
+provides no trust service for caller-provided hashes and does not bundle the
+model or solver. Save and resume apply only to this fictional metabolic
+subsystem; observed-variable reconstruction is not a full native integrator
+snapshot or clinical evidence.

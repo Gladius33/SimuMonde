@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """A complete three-arm support window can only gain observations."""
+import contextlib
+import io
+import json
 from pathlib import Path
 import runpy
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock, patch
 
 from study_inputs import digest
 from window_prefix import compare_observed_prefix, compare_pinned_receipts, prepare_extension
@@ -59,6 +65,50 @@ class WindowPrefix(unittest.TestCase):
             compare(first,digest(first),other,digest(other))
         with self.assertRaisesRegex(ValueError,"operator-supplied digest"):
             compare(first,"0"*64,second,digest(second))
+
+    def test_support_prefix_recompute_checks_every_prior_row_before_publish(self):
+        command=runpy.run_path(str(P/"extend-p01-window-study.py"))
+        first=case["pack"](SHORT,BASE)
+        approved=SimpleNamespace(**STUDY)
+        approved.run_study=Mock(return_value=longer_trace())
+        with TemporaryDirectory() as work:
+            folder=Path(work)
+            prior,recipe,output=(folder/x for x in ("prior.json","long.dat","new.json"))
+            prior.write_bytes(first)
+            recipe.write_bytes(LONG)
+            argv=["extend",str(prior),"--prior-sha256",digest(first),"--request",str(recipe),
+                  "--output",str(output),"--rust","rust","--pulse","pulse","--data","data",
+                  "--rust-sha256",IDENTITY["rust_api_sha256"],"--pulse-sha256",IDENTITY["pulse_probe_sha256"],
+                  "--technical-manifest-sha256",IDENTITY["technical_manifest_sha256"],"--parallel-window"]
+            invoke=command["main"]
+            with patch.dict(invoke.__globals__,study_helpers=lambda:approved):
+                changed=LONG.replace(b"profile\tfemale\t43",b"profile\tfemale\t40")
+                recipe.write_bytes(changed)
+                with contextlib.redirect_stderr(io.StringIO()),contextlib.redirect_stdout(io.StringIO()),self.assertRaises(SystemExit):
+                    invoke(argv)
+                approved.run_study.assert_not_called()
+                self.assertFalse(output.exists())
+                recipe.write_bytes(LONG)
+                later=longer_trace()
+                approved.run_study.return_value=later.replace(b"\t6000\t6.0\t82\t",b"\t6000\t6.0\t81\t")
+                stdout=io.StringIO()
+                with contextlib.redirect_stderr(io.StringIO()),contextlib.redirect_stdout(stdout),self.assertRaises(SystemExit):
+                    invoke(argv)
+                self.assertEqual(stdout.getvalue(),"")
+                self.assertFalse(output.exists())
+                approved.run_study.return_value=later
+                stdout=io.StringIO()
+                with contextlib.redirect_stdout(stdout):
+                    self.assertEqual(invoke(argv),0)
+                report=json.loads(stdout.getvalue())
+                self.assertEqual((report["matched_rows"],report["appended_rows"]),(21,3))
+                self.assertTrue(report["recomputed_from_start"])
+                self.assertFalse(report["native_state_restored"])
+                self.assertTrue(approved.run_study.call_args.kwargs["parallel_window"])
+                _, request, value=STUDY["read_receipt"](output)
+                self.assertEqual((request,value),(LONG,later))
+                self.assertEqual(prior.read_bytes(),first)
+
 
 
 if __name__=="__main__":

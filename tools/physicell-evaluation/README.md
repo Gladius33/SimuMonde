@@ -42,3 +42,37 @@ configuration. It independently checks the ordered sample rows and
 difference arithmetic. This route is not an HTTP service or a feature
 of the integrated patient model, and accepts no medical input data,
 model parameters or arbitrary simulation files.
+
+### Cell-free reflecting scalar benchmark
+
+This optional reference does not use a tissue sample, cells, physical
+units, a compound, or biological input. It uses the official 1.14.2
+BioFVM source exactly at `dbd3499250141b27600e91e501c54c46f68f2763`;
+do not bundle that source or its compiled objects. On Linux x86-64,
+compile the small wrapper with a trusted C++17 compiler and the exact
+separately obtained BioFVM source:
+
+```sh
+c++ -std=c++17 -O2 -fopenmp -I"$PHYSICELL_SRC" \
+  tools/physicell-evaluation/scalar_diffusion_probe.cpp \
+  "$PHYSICELL_SRC"/BioFVM/*.cpp -o "$PRIVATE_WORK/scalar-probe"
+```
+
+The request takes the literal schema below, mode 1 or 2, and an inert
+numerical coefficient encoded as 125, 250, or 500. Fields are separated
+by tabs. The grid, time discretization and all other controls are fixed.
+
+```text
+simumonde-biofvm-scalar-diffusion-v1
+mode	1
+coefficient-milli	250
+```
+
+Use `scalar_diffusion.py capture --binary BINARY --expect-binary-sha256
+APPROVED_SHA REQUEST`. It runs that bounded input twice in a fresh private
+directory. All 32 values are verified against a 70-digit discrete cosine
+eigenmode, the closed inventory and the first-step reflecting residual.
+`scalar_diffusion.py verify RECEIPT` does not run the executable and
+does not authenticate the provenance of the recorded native values.
+The benchmark verifies this numerical coordinate only; it does not
+qualify a tissue model.

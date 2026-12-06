@@ -1477,6 +1477,25 @@ It does not infer a treatment effect from the mixed program. Use
 `verify-offline-native-studies.py --study authored-timeline` with the exact
 kit and local provider to qualify that path after a fresh installation.
 
+To compare a completed shorter authored study with a new longer study
+captured using the same offline binaries and technical inputs, run:
+
+```sh
+python3 p01-study.py timeline-extension PREFIX_RECEIPT.json \
+  --extended-receipt LONGER_RECEIPT.json \
+  --receipt-sha TRUSTED_PREFIX_SHA256 \
+  --extended-receipt-sha TRUSTED_LONGER_SHA256
+```
+
+Supply the expected hashes through a separate trusted channel. The check
+does not execute either engine. It refuses a changed profile, initial
+state, already sampled grid, or command at or before the old frontier.
+It then compares the recorded observations on both arms bit-for-bit up to
+that frontier. Matching values support a bounded check of the records,
+not whether a live engine independently ran either record, whether hidden
+state was equal, or whether a native checkpoint can be restored. It
+never estimates efficacy or adds any supported clinical scenario.
+
 For a vendor regression check distinct from the user-profile APIs,
 `verify-upstream-sinus-archive.py` compares the pinned Pulse synthetic
 `StandardMale` rhythm protocol to the matching archived vendor CSV at eight

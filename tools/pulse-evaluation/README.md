@@ -1645,6 +1645,21 @@ same-process, fresh-process, and uninterrupted samples. A legacy state
 may parse and still differ; the compatibility receipt never admits it
 as an exact restart or exposes a checkpoint-input API.
 
+The private `p01-offline-kit.py build --with-sampled-replay` variant
+contains the exact Rust API archive, trusted verifier sources and the
+repository-authored fictional regression matrix. It contains no Pulse
+executable, data, checkpoint or patched vendor source. The corresponding
+`verify` and `extract` commands require the same flag, a trusted kit SHA
+and exact revision. With no native arguments, the extracted
+`scripts/run-sampled-replay-kit.py KIT --kit-sha256 SHA --expect-revision REV`
+only installs the checked local API in a disposable directory and checks
+its declared contract. With `--execute`, provide both native executable
+paths and their trusted SHA-256 digests, the pinned data directory, and
+an explicit `--candidate-layout`. The output is a bounded qualification
+of the included fictional matrix only, not a checkpoint or distribution
+authorization. To run it with local assets, use GNU/Linux x86-64.
+
+
 
 ### Four-arm fictional model comparison
 

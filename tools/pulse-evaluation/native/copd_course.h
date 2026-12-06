@@ -1,5 +1,7 @@
 #pragma once
 #include "cdm/patient/actions/SEChronicObstructivePulmonaryDiseaseExacerbation.h"
+#include "cdm/engine/SEActionManager.h"
+#include "cdm/engine/SEPatientActionCollection.h"
 #include "cdm/properties/SEScalarPressureTimePerVolume.h"
 #include <sstream>
 #if defined(_WIN32) && defined(SIMUMONDE_PRIVATE_COPD_REPLAY)
@@ -13,7 +15,7 @@
 namespace simumonde_copd {
 constexpr std::string_view boundary = "sample-before-exacerbation";
 constexpr std::string_view Reference = "no-support";
-enum class Study { Course, Roundtrip, Support, PhasedRoundtrip };
+enum class Study { Course, Roundtrip, Support, PhasedRoundtrip, SupportWindow };
 
 std::string_view checkpoint_phase(unsigned cut, unsigned at) {
   return cut < at ? "before-event" : cut == at ? "at-event-before-action" : "after-event";
@@ -168,8 +170,9 @@ int run(int argc, char** argv, Study study = Study::Course) {
 #endif
   const bool phased = study == Study::PhasedRoundtrip;
   const bool roundtrip = study == Study::Roundtrip || phased;
-  const bool support = study == Study::Support;
-  const int first = support ? 17 : roundtrip ? 16 : 15;
+  const bool window = study == Study::SupportWindow;
+  const bool support = study == Study::Support || window;
+  const int first = window ? 18 : support ? 17 : roundtrip ? 16 : 15;
   if (argc < first + 3 || argc > first + 16) return 2;
   const std::string_view sex(argv[3]), arm(argv[7]);
   if ((sex != "male" && sex != "female") || (arm != "reference" && arm != "event")) return 2;
@@ -181,9 +184,14 @@ int run(int argc, char** argv, Study study = Study::Course) {
   for (unsigned i=0; i!=3; ++i)
     if (initial[i] > 0.35 || exacerbated[i] < initial[i]) return 2;
   const auto cut = (roundtrip || support) ? time_ms(argv[15]) : 0U;
-  const auto preset = support ? std::string_view(argv[16]) : Reference;
+  const auto off = window ? time_ms(argv[16]) : 0U;
+  const auto preset = support ? std::string_view(argv[window ? 17 : 16]) : Reference;
+  if (window && (off <= cut || (preset != Reference &&
+      preset != simumonde_airway::VirtualSupport && preset != simumonde_airway::AlternateSupport))) return 2;
+  const auto device_id = preset == simumonde_airway::VirtualSupport ?
+      eSupplementalOxygen_Device::NasalCannula : eSupplementalOxygen_Device::SimpleMask;
   const bool showcase = preset == simumonde_showcase::Preset;
-  if (support && (preset != Reference && preset != simumonde_airway::VirtualSupport &&
+  if (support && !window && (preset != Reference && preset != simumonde_airway::VirtualSupport &&
                   (!showcase || !simumonde_showcase::Available))) return 2;
   std::vector<unsigned> grid;
   for (int i=first; i<argc; ++i) {
@@ -195,6 +203,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
 
   if ((roundtrip || support) && (!apply_event || cut == 0 || (!phased && cut <= at) ||
                     grid.back() <= cut || std::find(grid.begin(),grid.end(),cut) == grid.end())) return 2;
+  if (window && (grid.back() <= off || std::find(grid.begin(),grid.end(),off) == grid.end())) return 2;
   const auto root = std::filesystem::canonical(argv[2]);
   if (roundtrip) std::filesystem::current_path(root);
   const auto root_text = root.string();
@@ -206,7 +215,8 @@ int run(int argc, char** argv, Study study = Study::Course) {
   const double origin = engine->GetSimulationTime(TimeUnit::s);
   if (!std::isfinite(origin) || origin < 0) return 3;
   std::ostringstream result;
-  result << std::setprecision(17) << (support ? "simumonde-native-copd-support-v1" :
+  result << std::setprecision(17) << (window ? "simumonde-native-copd-support-window-v1" :
+      support ? "simumonde-native-copd-support-v1" :
       phased ? "simumonde-native-copd-phased-roundtrip-v1" :
       roundtrip ? "simumonde-native-copd-roundtrip-v1" : "simumonde-native-copd-course-v1")
       << "\tpulse-4.4.0\t" << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
@@ -216,6 +226,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
   result << '\t' << boundary;
   if (roundtrip || support) result << '\t' << cut;
   if (phased) result << '\t' << checkpoint_phase(cut, at);
+  if (window) result << '\t' << off;
   if (support) result << '\t' << preset;
   result << '\n';
   unsigned current = 0;
@@ -235,15 +246,32 @@ int run(int argc, char** argv, Study study = Study::Course) {
       const auto oxygen = blood->GetOxygenSaturation();
       if (!std::isfinite(oxygen) || oxygen < 0 || oxygen > 1) return 5;
       result << "oxygen\t" << wanted << '\t' << oxygen << '\n';
+      if (window) {
+        const auto& actions = engine->GetActionManager().GetPatientActions();
+        const auto* installed = actions.GetSupplementalOxygen();
+        const bool selected = installed && actions.HasSupplementalOxygen() &&
+            installed->GetDevice() != eSupplementalOxygen_Device::None;
+        const bool expected = preset != Reference && wanted > cut && wanted <= off;
+        if (selected != expected || (selected && installed->GetDevice() != device_id)) return 8;
+        result << "selection\t" << wanted << '\t' << (selected ? preset : Reference) << '\n';
+      }
       if (wanted == cut) {
         if (showcase) {
           if (!simumonde_showcase::act(*engine,root_text)) return 8;
-        } else if (preset == simumonde_airway::VirtualSupport) {
+        } else if (preset == simumonde_airway::VirtualSupport || (window && preset == simumonde_airway::AlternateSupport)) {
           SESupplementalOxygen device;
-          device.SetDevice(eSupplementalOxygen_Device::NasalCannula);
+          device.SetDevice(device_id);
           if (!engine->ProcessAction(device)) return 8;
         }
         result << "support\t" << wanted << '\t' << preset << '\n';
+      }
+      if (window && wanted == off) {
+        if (preset != Reference) {
+          SESupplementalOxygen device;
+          device.SetDevice(eSupplementalOxygen_Device::None);
+          if (!engine->ProcessAction(device)) return 8;
+        }
+        result << "withdraw\t" << wanted << '\t' << preset << '\n';
       }
     }
     if (roundtrip && wanted == cut) {
@@ -276,7 +304,8 @@ int run(int argc, char** argv, Study study = Study::Course) {
   }
   if (showcase && !seen_showcase) return 9;
   result << "complete\t" << current << '\t' << boundary;
-  if (support) result << '\t' << (showcase ? "inhaler-observed" : preset == Reference ? "no-support" : "oxygen-action-accepted");
+  if (window) result << '\t' << (preset == Reference ? "no-support-window" : "selection-observed-start-and-withdrawal");
+  else if (support) result << '\t' << (showcase ? "inhaler-observed" : preset == Reference ? "no-support" : "oxygen-action-accepted");
   result << '\n';
 #ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
   if(capture) {

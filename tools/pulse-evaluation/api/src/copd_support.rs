@@ -7,19 +7,23 @@ use std::{
 
 use crate::{
     NativeProbeInfo, Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SimulationProvider,
-    airway_transition::{SHOWCASE_SUPPORT, VIRTUAL_SUPPORT},
+    airway_transition::{ALTERNATE_SUPPORT, SHOWCASE_SUPPORT, VIRTUAL_SUPPORT},
     copd_course::{self, BOUNDARY, Course, Row},
     run_bounded_with_cap,
     scenario::{MAX_SCENARIO_BYTES, ScenarioError},
 };
 
 pub const SCHEMA: &str = "simumonde-synthetic-copd-support-v1";
+pub const WINDOW_SCHEMA: &str = "simumonde-synthetic-copd-support-window-v1";
+pub const WINDOW_DRIVER: &str = "copd-support-window";
+pub const WINDOW_PRESETS: [&str; 3] = [REFERENCE, VIRTUAL_SUPPORT, ALTERNATE_SUPPORT];
 pub const REFERENCE: &str = "no-support";
 pub const PRESETS: [&str; 3] = [REFERENCE, VIRTUAL_SUPPORT, SHOWCASE_SUPPORT];
 
 pub struct Plan {
     course: Course,
     onset_ms: u32,
+    withdrawal_ms: Option<u32>,
 }
 
 impl Plan {
@@ -33,17 +37,36 @@ impl Plan {
             .filter(|x| x.is_ascii())
             .ok_or(BadEncoding)?;
         let mut lines = doc.splitn(6, '\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let window = match lines.next() {
+            Some(SCHEMA) => false,
+            Some(WINDOW_SCHEMA) => true,
+            _ => return Err(BadSchema),
+        };
         let profile = lines.next().ok_or(BadSchema)?;
         let initial = lines.next().ok_or(BadSchema)?;
         let event = lines.next().ok_or(BadSchema)?;
-        let onset_ms = lines
+        let interval = lines.next().ok_or(BadSchema)?;
+        let mut fields = interval.split('\t');
+        if fields.next() != Some(if window { "support-window" } else { "support" }) {
+            return Err(BadSchema);
+        }
+        let onset_ms = fields
             .next()
-            .and_then(|row| row.strip_prefix("support\t"))
             .and_then(copd_course::time_ms)
             .ok_or(BadSchema)?;
+        let withdrawal_ms = if window {
+            Some(
+                fields
+                    .next()
+                    .and_then(copd_course::time_ms)
+                    .ok_or(BadSchema)?,
+            )
+        } else {
+            None
+        };
+        if fields.next().is_some() {
+            return Err(BadSchema);
+        }
         let tail = lines.next().ok_or(BadSchema)?;
         let course = Course::parse(
             format!(
@@ -55,14 +78,25 @@ impl Plan {
         if onset_ms <= course.onset_ms()
             || !course.grid.contains(&onset_ms)
             || course.grid.last() == Some(&onset_ms)
+            || withdrawal_ms.is_some_and(|off| {
+                off <= onset_ms || !course.grid.contains(&off) || course.grid.last() == Some(&off)
+            })
         {
             return Err(BadValue);
         }
-        Ok(Self { course, onset_ms })
+        Ok(Self {
+            course,
+            onset_ms,
+            withdrawal_ms,
+        })
     }
 
     pub const fn support_ms(&self) -> u32 {
         self.onset_ms
+    }
+
+    pub const fn withdrawal_ms(&self) -> Option<u32> {
+        self.withdrawal_ms
     }
 
     pub const fn exacerbation_ms(&self) -> u32 {
@@ -74,6 +108,7 @@ impl Plan {
 pub struct SupportedRow {
     pub physiology: Row,
     pub oxygen_saturation_fraction: f64,
+    pub modeled_selection: Option<&'static str>,
 }
 
 #[derive(Debug)]
@@ -102,15 +137,29 @@ fn decode(
         .and_then(|s| s.strip_suffix('\n'))
         .ok_or(Invalid)?;
     let mut lines = input.split('\n');
-    let header: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
-    let ["simumonde-native-copd-support-v1", rest @ .., time, found] = header.as_slice() else {
-        return Err(Invalid);
+    let mut header = lines.next().ok_or(Invalid)?.split('\t');
+    let expected_schema = if plan.withdrawal_ms.is_some() {
+        "simumonde-native-copd-support-window-v1"
+    } else {
+        "simumonde-native-copd-support-v1"
     };
-    if time.parse::<u32>() != Ok(plan.onset_ms) || *found != preset {
+    if header.next() != Some(expected_schema) || header.next_back() != Some(preset) {
         return Err(Invalid);
     }
-    let mut course_trace = format!("simumonde-native-copd-course-v1\t{}\n", rest.join("\t"));
+    if let Some(off) = plan.withdrawal_ms
+        && header.next_back().and_then(|v| v.parse().ok()) != Some(off)
+    {
+        return Err(Invalid);
+    }
+    if header.next_back().and_then(|v| v.parse().ok()) != Some(plan.onset_ms) {
+        return Err(Invalid);
+    }
+    let mut course_trace = format!(
+        "simumonde-native-copd-course-v1\t{}\n",
+        header.collect::<Vec<_>>().join("\t")
+    );
     let mut oxygen = Vec::new();
+    let mut selections = Vec::new();
     for &offset in &plan.course.grid {
         writeln!(course_trace, "{}", lines.next().ok_or(Invalid)?).unwrap();
         let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
@@ -127,9 +176,36 @@ fn decode(
                 .filter(|v| (0.0..=1.0).contains(v))
                 .ok_or(Invalid)?,
         );
+        let selection = if let Some(off) = plan.withdrawal_ms {
+            let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+            let ["selection", time, mode] = row.as_slice() else {
+                return Err(Invalid);
+            };
+            let expected = if offset > plan.onset_ms && offset <= off {
+                preset
+            } else {
+                REFERENCE
+            };
+            if time.parse::<u32>() != Ok(offset) || *mode != expected {
+                return Err(Invalid);
+            }
+            Some(expected)
+        } else {
+            None
+        };
+        selections.push(selection);
         if offset == plan.onset_ms {
             let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
             let ["support", time, id] = row.as_slice() else {
+                return Err(Invalid);
+            };
+            if time.parse::<u32>() != Ok(offset) || *id != preset {
+                return Err(Invalid);
+            }
+        }
+        if plan.withdrawal_ms == Some(offset) {
+            let row: Vec<_> = lines.next().ok_or(Invalid)?.split('\t').collect();
+            let ["withdraw", time, id] = row.as_slice() else {
                 return Err(Invalid);
             };
             if time.parse::<u32>() != Ok(offset) || *id != preset {
@@ -144,10 +220,12 @@ fn decode(
     let ["complete", end, BOUNDARY, proof] = row.as_slice() else {
         return Err(Invalid);
     };
-    let witness = match preset {
-        REFERENCE => "no-support",
-        VIRTUAL_SUPPORT => "oxygen-action-accepted",
-        SHOWCASE_SUPPORT => "inhaler-observed",
+    let witness = match (plan.withdrawal_ms, preset) {
+        (Some(_), REFERENCE) => "no-support-window",
+        (Some(_), VIRTUAL_SUPPORT | ALTERNATE_SUPPORT) => "selection-observed-start-and-withdrawal",
+        (None, REFERENCE) => "no-support",
+        (None, VIRTUAL_SUPPORT) => "oxygen-action-accepted",
+        (None, SHOWCASE_SUPPORT) => "inhaler-observed",
         _ => return Err(Invalid),
     };
     if lines.next().is_some() || *proof != witness {
@@ -166,10 +244,14 @@ fn decode(
             rows: rows
                 .into_iter()
                 .zip(oxygen)
-                .map(|(physiology, oxygen_saturation_fraction)| SupportedRow {
-                    physiology,
-                    oxygen_saturation_fraction,
-                })
+                .zip(selections)
+                .map(
+                    |((physiology, oxygen_saturation_fraction), modeled_selection)| SupportedRow {
+                        physiology,
+                        oxygen_saturation_fraction,
+                        modeled_selection,
+                    },
+                )
                 .collect(),
         },
     ))
@@ -190,8 +272,17 @@ fn matches_reference(reference: &Arm, other: &Arm, end: u32) -> bool {
 
 impl Pulse440 {
     pub fn run_copd_support(&self, plan: &Plan) -> Result<Study, SimulationError> {
-        let native = self.inspect_native()?;
-        self.check_upstream_showcase(&native.revision)?;
+        let native = if plan.withdrawal_ms.is_some() {
+            let study = self.inspect_study_drivers()?;
+            if !study.advertises(WINDOW_DRIVER) {
+                return Err(SimulationError::UnsupportedAction);
+            }
+            study.identity
+        } else {
+            let native = self.inspect_native()?;
+            self.check_upstream_showcase(&native.revision)?;
+            native
+        };
         let profile = plan.course.profile;
         let sex = if profile.sex_model == SexModel::Male {
             "male"
@@ -203,7 +294,11 @@ impl Pulse440 {
             let mut probe = Command::new(&self.executable);
             probe
                 .current_dir(&self.data_root)
-                .arg("--copd-support")
+                .arg(if plan.withdrawal_ms.is_some() {
+                    "--copd-support-window"
+                } else {
+                    "--copd-support"
+                })
                 .arg(&self.data_root)
                 .arg(sex)
                 .arg(profile.age_years.to_string())
@@ -213,6 +308,7 @@ impl Pulse440 {
                 .arg(plan.course.onset_ms().to_string())
                 .args(initial.into_iter().chain(event).map(|x| x.to_string()))
                 .arg(plan.onset_ms.to_string())
+                .args(plan.withdrawal_ms.map(|x| x.to_string()))
                 .arg(preset)
                 .args(plan.course.grid.iter().map(u32::to_string))
                 .stdin(Stdio::null())
@@ -224,7 +320,11 @@ impl Pulse440 {
         };
         let (step_ms, reference) = execute(REFERENCE)?;
         let (oxygen_step, oxygen) = execute(VIRTUAL_SUPPORT)?;
-        let (vendor_step, vendor) = execute(SHOWCASE_SUPPORT)?;
+        let (vendor_step, vendor) = execute(if plan.withdrawal_ms.is_some() {
+            ALTERNATE_SUPPORT
+        } else {
+            SHOWCASE_SUPPORT
+        })?;
         if step_ms != oxygen_step
             || step_ms != vendor_step
             || !matches_reference(&reference, &oxygen, plan.onset_ms)
@@ -270,5 +370,77 @@ mod tests {
             assert!(parse(&bad).is_err());
         }
         assert!(Plan::parse(DOC.replace("support\t2000", "support\t3000").as_bytes()).is_err());
+    }
+
+    #[test]
+    fn copd_support_window_requires_selection_on_each_sample_and_then_withdrawal() {
+        let doc = DOC
+            .replace(SCHEMA, WINDOW_SCHEMA)
+            .replace("support\t2000\n", "support-window\t2000\t4000\n")
+            + "sample\t4000\nsample\t5000\n";
+        let plan = Plan::parse(doc.as_bytes()).unwrap();
+        assert_eq!(plan.withdrawal_ms(), Some(4000));
+        for candidate in [2000, 2500, 5000] {
+            assert!(
+                Plan::parse(
+                    doc.replace("2000\t4000", &format!("2000\t{candidate}"))
+                        .as_bytes()
+                )
+                .is_err()
+            );
+        }
+        let info = NativeProbeInfo {
+            provider: "pulse-4.4.0",
+            version: "4.4.0",
+            revision: "5e29e5b".into(),
+            operations: &[],
+            checked_local_layout: "test",
+        };
+        let build = |preset| {
+            let mut trace = format!(
+                "simumonde-native-copd-support-window-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tevent\t1000\t20\t6\t0.1\t0.08\t0.06\t0.35\t0.22\t0.18\tsample-before-exacerbation\t2000\t4000\t{preset}\n"
+            );
+            for t in (0..=5000).step_by(1000) {
+                let mode = if (3000..=4000).contains(&t) {
+                    preset
+                } else {
+                    REFERENCE
+                };
+                writeln!(trace, "observation\t{t}\t{}\t72\t12\t500\t2\noxygen\t{t}\t0.9\nselection\t{t}\t{mode}", t/1000).unwrap();
+                match t {
+                    1000 => trace.push_str("event\t1000\tapplied\n"),
+                    2000 => writeln!(trace, "support\t2000\t{preset}").unwrap(),
+                    4000 => writeln!(trace, "withdraw\t4000\t{preset}").unwrap(),
+                    _ => {}
+                }
+            }
+            writeln!(
+                trace,
+                "complete\t5000\t{BOUNDARY}\t{}",
+                if preset == REFERENCE {
+                    "no-support-window"
+                } else {
+                    "selection-observed-start-and-withdrawal"
+                }
+            )
+            .unwrap();
+            trace
+        };
+        let alt = build(ALTERNATE_SUPPORT);
+        let parse = |raw: &str| decode(raw.as_bytes(), &plan, ALTERNATE_SUPPORT, &info);
+        assert!(parse(&alt).is_ok());
+        let (_, control) = decode(build(REFERENCE).as_bytes(), &plan, REFERENCE, &info).unwrap();
+        assert!(matches_reference(&control, &parse(&alt).unwrap().1, 2000));
+        for bad in [
+            alt.replace(
+                "selection\t5000\tno-support",
+                &format!("selection\t5000\t{ALTERNATE_SUPPORT}"),
+            ),
+            alt.replace("selection\t3000", "selection\t2000"),
+            alt.replace("withdraw\t4000", "withdraw\t3000"),
+            alt.replace("oxygen\t5000\t0.9", "oxygen\t5000\t1.2"),
+        ] {
+            assert!(parse(&bad).is_err());
+        }
     }
 }

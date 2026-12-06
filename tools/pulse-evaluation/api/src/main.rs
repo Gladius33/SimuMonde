@@ -893,9 +893,10 @@ fn study_need(document: &ScenarioDocument<'_>, kind: &'static str) -> Option<(&'
         | ScenarioDocument::CopdCourse(_)
         | ScenarioDocument::FluidCourse(_)
         | ScenarioDocument::DigestiveIntake(_) => Some((kind, false)),
-        ScenarioDocument::CopdSupport(_)
-        | ScenarioDocument::InhaledExposure(_)
-        | ScenarioDocument::FibrosisSupport(_) => Some((kind, true)),
+        ScenarioDocument::CopdSupport(plan) => Some((kind, plan.withdrawal_ms().is_none())),
+        ScenarioDocument::InhaledExposure(_) | ScenarioDocument::FibrosisSupport(_) => {
+            Some((kind, true))
+        }
         ScenarioDocument::AirwaySupportComparison(plan) => {
             Some((kind, plan.requires_upstream_showcase()))
         }
@@ -1409,15 +1410,31 @@ impl RequestPlan {
                 receipt.push_str("required-native-driver\tasthma-grid\nreference\tindependent-same-provider-no-event\nselected\toxygen-saturation\tfraction\nselected\theart-rate\tper-min\nselected\trespiratory-rate\tper-min\nselected\ttidal-volume\tmL\n");
             }
             if let ScenarioDocument::CopdSupport(plan) = &document {
-                writeln!(
-                    receipt,
-                    "boundaries\t{}\t{}\tobserved-before-actions",
-                    plan.exacerbation_ms(),
-                    plan.support_ms()
-                )
-                .unwrap();
-                receipt.push_str("required-native-driver\tcopd-support-comparison\nrequires\tmatching-native-build-with-pinned-upstream-showcase\n");
-                for preset in simumonde_pulse_api_probe::copd_support::PRESETS {
+                use simumonde_pulse_api_probe::copd_support::{
+                    PRESETS, WINDOW_DRIVER, WINDOW_PRESETS,
+                };
+                let presets = if let Some(off) = plan.withdrawal_ms() {
+                    writeln!(
+                        receipt,
+                        "boundaries\t{}\t{}\t{off}\tobserved-before-actions",
+                        plan.exacerbation_ms(),
+                        plan.support_ms()
+                    )
+                    .unwrap();
+                    writeln!(receipt, "required-native-driver\t{WINDOW_DRIVER}\nrequires\tmatching-native-build-no-showcase").unwrap();
+                    WINDOW_PRESETS
+                } else {
+                    writeln!(
+                        receipt,
+                        "boundaries\t{}\t{}\tobserved-before-actions",
+                        plan.exacerbation_ms(),
+                        plan.support_ms()
+                    )
+                    .unwrap();
+                    receipt.push_str("required-native-driver\tcopd-support-comparison\nrequires\tmatching-native-build-with-pinned-upstream-showcase\n");
+                    PRESETS
+                };
+                for preset in presets {
                     writeln!(receipt, "support-model\t{preset}").unwrap();
                 }
                 receipt.push_str("selected\toxygen-saturation\tfraction\n");
@@ -2397,14 +2414,28 @@ fn copd_support_body(
     let result = provider
         .run_copd_support(plan)
         .map_err(|e| format!("{e:?}"))?;
-    let mut body = format!(
-        "simumonde-api-copd-support-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tno-ranking\tclinical-use-unsupported\n",
-        result.revision,
-        plan.exacerbation_ms(),
-        plan.support_ms(),
-        result.step_ms,
-    );
-    body.push_str("columns\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\texpiratory-resistance:cmH2O.s/L\toxygen-saturation:fraction\n");
+    let mut body = if let Some(off) = plan.withdrawal_ms() {
+        format!(
+            "simumonde-api-copd-support-window-v1\tpulse-4.4.0\t{}\t{}\t{}\t{off}\t{}\tobserved-before-actions\tno-ranking\tclinical-use-unsupported\n",
+            result.revision,
+            plan.exacerbation_ms(),
+            plan.support_ms(),
+            result.step_ms,
+        )
+    } else {
+        format!(
+            "simumonde-api-copd-support-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tno-ranking\tclinical-use-unsupported\n",
+            result.revision,
+            plan.exacerbation_ms(),
+            plan.support_ms(),
+            result.step_ms,
+        )
+    };
+    body.push_str("columns\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\texpiratory-resistance:cmH2O.s/L\toxygen-saturation:fraction");
+    if plan.withdrawal_ms().is_some() {
+        body.push_str("\tmodel-selection:id");
+    }
+    body.push('\n');
     for arm in result.arms {
         writeln!(body, "branch\t{}\t{}", arm.preset, arm.witness).unwrap();
         for row in arm.rows {
@@ -2418,7 +2449,11 @@ fn copd_support_body(
             for v in native.values {
                 write!(body, "\t{v}").unwrap();
             }
-            writeln!(body, "\t{}", row.oxygen_saturation_fraction).unwrap();
+            write!(body, "\t{}", row.oxygen_saturation_fraction).unwrap();
+            if let Some(mode) = row.modeled_selection {
+                write!(body, "\t{mode}").unwrap();
+            }
+            body.push('\n');
         }
     }
     Ok(body)

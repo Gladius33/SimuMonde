@@ -140,3 +140,16 @@ les écarts observés. L’état reste interne au processus et peut encore
 diverger après restauration. Les coefficients sont exclusivement fictifs ;
 aucun réglage de soins, résultat clinique ou équivalence d’état complet
 n’est fourni.
+
+### Comparaison de fenêtres de soutien virtuel
+
+Le document `copd-support-window-v1` fixe trois instants observés et
+strictement ordonnés : événement fictif, sélection et retrait du soutien.
+Chaque exécution conserve une référence sans soutien et deux choix virtuels
+intégrés au moteur. Les trois branches utilisent le même profil et la même
+grille. Le choix n’intervient qu’après la mesure de début ; le retrait
+qu’après la mesure de fin. Les branches doivent concorder jusqu’à la mesure
+de début. Après le retrait, l’absence de sélection est vérifiée par le
+moteur ; un retour instantané des observations à la référence n’est pas supposé.
+Les instants ne sont pas des réglages de soins. Le code n’accepte ni réglage
+de dose ni débit, et n’émet aucun classement ni recommandation clinique.

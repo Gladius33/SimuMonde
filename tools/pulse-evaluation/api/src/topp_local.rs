@@ -24,6 +24,12 @@ fn input(limit: usize) -> Result<Vec<u8>, &'static str> {
 }
 
 pub(crate) fn serve(args: &[OsString], mode: &str) -> Result<String, &'static str> {
+    if mode == "topp-reference-describe" {
+        if !args.is_empty() {
+            return Err("declaration-takes-no-native-paths");
+        }
+        return Ok(simumonde_pulse_api_probe::topp_reference::describe());
+    }
     let raw = input(match mode {
         "topp-reference-save-observations-stdin" | "topp-reference-resume-stdin" => MAX_RECORD,
         _ => LIMIT,

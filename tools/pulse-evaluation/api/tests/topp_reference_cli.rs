@@ -137,3 +137,18 @@ fn topp_resume_requires_explicit_runtime_after_checkpoint_verification() {
     assert!(q.stdout.is_empty());
     assert!(String::from_utf8_lossy(&q.stderr).contains("expected-five-local-operator-paths"));
 }
+
+#[test]
+fn topp_describe_uses_shared_parser_bounds_without_native_setup() {
+    let out = invoke(&["topp-reference-describe"], b"");
+    assert!(out.status.success() && out.stderr.is_empty());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("provider-not-inspected\n"));
+    assert!(text.contains("input\tproduction_ratio\tdimensionless\t0.6\t1.2\tv2-only\n"));
+    assert!(text.contains("input\tresponse_ratio\tdimensionless\t0.7\t1.8\tv2-only\n"));
+    assert!(text.contains("legacy-defaults\t0.7\t1.6\n"));
+    assert_eq!(text.lines().filter(|x| x.starts_with("input\t")).count(), 6);
+    let rejected = invoke(&["topp-reference-describe", "untrusted"], b"");
+    assert_eq!(rejected.status.code(), Some(2));
+    assert!(rejected.stdout.is_empty());
+}

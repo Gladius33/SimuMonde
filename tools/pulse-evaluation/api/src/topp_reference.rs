@@ -8,6 +8,55 @@ pub const CLOCK: &str = "topp-source-model-day";
 pub const LIMIT: usize = 1024;
 pub const HORIZON: u16 = 365;
 
+/// Operator-readable values in the declared v1 and v2 fictional contracts.
+pub const GRID_MIN: usize = 3;
+pub const GRID_MAX: usize = 16;
+pub const FIELDS: [(&str, &str, f64, f64); 6] = [
+    ("glucose_mg_dl", "mg-per-dl", 1.0, 1000.0),
+    ("insulin_uu_ml", "uu-per-ml", 0.0, 100.0),
+    ("beta_cell_mass_mg", "mg", 1.0, 1000.0),
+    ("sensitivity_factor", "dimensionless", 0.1, 1.0),
+    ("production_ratio", "dimensionless", 0.6, 1.2),
+    ("response_ratio", "dimensionless", 0.7, 1.8),
+];
+pub const LEGACY_RATIOS: [f64; 2] = [0.7, 1.6];
+
+fn named(raw: &str, field: usize) -> Option<f64> {
+    let (_, _, low, high) = FIELDS[field];
+    bounded(raw, low, high)
+}
+
+pub fn describe() -> String {
+    use std::fmt::Write as _;
+    let mut result = format!(
+        "simumonde-topp-reference-declaration-v1\t{SCOPE}\t{CLOCK}\tprovider-not-inspected\n"
+    );
+    let _ = writeln!(
+        result,
+        "request\t{REQUEST_SCHEMA}\tlegacy-default-alternatives"
+    );
+    let _ = writeln!(
+        result,
+        "request\t{AUTHORED_REQUEST_SCHEMA}\tauthored-alternatives"
+    );
+    for (i, (name, unit, low, high)) in FIELDS.into_iter().enumerate() {
+        let version = if i < 4 { "v1-v2" } else { "v2-only" };
+        let _ = writeln!(result, "input\t{name}\t{unit}\t{low}\t{high}\t{version}");
+    }
+    let _ = writeln!(
+        result,
+        "sample-grid\t{GRID_MIN}\t{GRID_MAX}\t{HORIZON}\tstarts-zero-increasing"
+    );
+    let _ = writeln!(
+        result,
+        "legacy-defaults\t{}\t{}",
+        LEGACY_RATIOS[0], LEGACY_RATIOS[1]
+    );
+    result.push_str("boundary\tinterior-committed-sample\tapply-after-observation\n");
+    result.push_str("scope\tnon-clinical\tno-patient-profiles\tno-treatment-doses\n");
+    result
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct State(pub [f64; 3]);
 
@@ -99,32 +148,32 @@ pub fn parse(input: &[u8]) -> Option<Case> {
         return None;
     }
     let initial = State([
-        bounded(state.next()?, 1.0, 1000.0)?,
-        bounded(state.next()?, 0.0, 100.0)?,
-        bounded(state.next()?, 1.0, 1000.0)?,
+        named(state.next()?, 0)?,
+        named(state.next()?, 1)?,
+        named(state.next()?, 2)?,
     ]);
     if state.next().is_some() {
         return None;
     }
-    let sensitivity = bounded(one(rows.next()?, "sensitivity-factor")?, 0.1, 1.0)?;
+    let sensitivity = named(one(rows.next()?, "sensitivity-factor")?, 3)?;
     let frontier = day(one(rows.next()?, "compare-after")?)?;
     let (production_ratio, response_ratio) = if authored {
         (
-            bounded(one(rows.next()?, "production-ratio")?, 0.6, 1.2)?,
-            bounded(one(rows.next()?, "response-ratio")?, 0.7, 1.8)?,
+            named(one(rows.next()?, "production-ratio")?, 4)?,
+            named(one(rows.next()?, "response-ratio")?, 5)?,
         )
     } else {
-        (0.7, 1.6)
+        (LEGACY_RATIOS[0], LEGACY_RATIOS[1])
     };
     let mut grid = Vec::new();
     for row in rows {
         let t = day(one(row, "sample-model-day")?)?;
-        if grid.len() == 16 || grid.last().is_some_and(|p| t <= *p) {
+        if grid.len() == GRID_MAX || grid.last().is_some_and(|p| t <= *p) {
             return None;
         }
         grid.push(t);
     }
-    if grid.len() < 3
+    if grid.len() < GRID_MIN
         || grid.first() != Some(&0)
         || frontier == 0
         || grid.last().is_none_or(|t| frontier >= *t)

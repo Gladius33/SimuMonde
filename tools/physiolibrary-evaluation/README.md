@@ -109,3 +109,23 @@ model. An FMI build can include a different GUID and timestamp even
 when independent rebuilds yield identical numerical observations.
 This workflow does not adopt a license or authorize redistribution,
 and does not qualify medical use.
+
+### Optional fixed reference through the Rust backend
+
+The local adapter accepts `windkessel-reference-check-stdin` and
+`windkessel-reference-run-stdin` with this literal request (tab-separated
+setting). The only other setting is `uniform-fine`.
+
+```text
+simumonde-windkessel-reference-stdin-v1
+setting	known-phase
+```
+
+Preflight opens no native files. Native run mode takes six explicit
+operator values: Python, the trusted `windkessel-local-worker.py`,
+the approved local FMI artifact, its trusted digest, the optional
+FMPy directory and the local library directory. Rust independently
+checks the complete fixed observation grid, declared units, and the
+reference conductor relation. Refusals return no partial results.
+This is not a general Modelica runner, a new physiological provider,
+or an endorsement of this educational model for patients.

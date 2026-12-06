@@ -8,6 +8,7 @@ mod osp_transport_local;
 mod sbml_local;
 mod tissue_assay_local;
 mod unitless_field_local;
+mod windkessel_local;
 
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
@@ -2846,6 +2847,19 @@ fn main() -> Result<(), String> {
             Ok(out) => print!("{out}"),
             Err(code) => {
                 eprintln!("simumonde-unitless-ledger-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if let Some(mode @ ("windkessel-reference-check-stdin" | "windkessel-reference-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args: Vec<_> = raw.take(7).collect();
+        match windkessel_local::run(&args, mode == "windkessel-reference-check-stdin") {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-windkessel-reference-error-v1\t{code}");
                 std::process::exit(2);
             }
         }

@@ -34,3 +34,24 @@ La preuve de remise doit identifier la révision, la cible, le paquet
 effectivement reçu et l'essai exécuté. Tant que la décision et la remise
 autorisée n'ont pas eu lieu, **P01-12 reste ouvert**. Les critères
 historiques du socle et le total V1 restent séparés.
+
+### Inventaire logiciel du kit autonome
+
+Vérifier le ZIP à partir d'une source de confiance séparée, puis générer
+un relevé CycloneDX 1.6 sans exécuter le contenu du kit :
+
+```sh
+python3 -B scripts/p01-standalone-sbom.py KIT.zip \
+  --kit-sha256 SHA_ZIP --expect-revision COMMIT --expect-target CIBLE > runtime.cdx.json
+```
+
+Répéter la commande avec `--verify-bom runtime.cdx.json` pour faire
+comparer l'inventaire existant aux octets du ZIP et du TAR intérieur.
+La cible est explicite et peut différer de celle de l'ordinateur qui fait
+le contrôle ; cela ne vérifie pas l'exécution sur cette cible. Le relevé
+comprend les huit entrées des deux archives, avec taille et empreinte de
+chaque fichier. La [composition CycloneDX](https://cyclonedx.org/docs/1.6/json/)
+est déclarée incomplète : ni les bibliothèques système, ni l'ensemble de
+la chaîne de compilation, ni les fournisseurs médicaux optionnels ne
+sont inventoriés. Pas d'affirmation de licence, d'approbation de remise,
+de signature ou de qualification clinique.

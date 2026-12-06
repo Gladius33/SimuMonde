@@ -74,3 +74,37 @@ fn starting_condition_router_never_infers_control_capability_from_baseline() {
             .contains("study-input-not-supported-by-selected-engine")
     );
 }
+
+#[test]
+fn starting_condition_router_validates_pair_before_any_native_run() {
+    let source = concat!(
+        "simumonde-synthetic-conditioned-comparison-v1\nprofile\tmale\t35\t1.78\t75\n",
+        "condition\tchronic-anemia\t0.15\ncontrol\texercise\n",
+        "reference\t0\t0\nalternate\t0\t0\nalternate\t1000\t0.15\n",
+        "sample\t200\nsample\t1000\nsample\t5000\nsample\t10000\n"
+    );
+    let ready = invoke(
+        &["local-study-check-stdin"],
+        route("pulse-4.4.0", source).as_bytes(),
+    );
+    assert!(ready.status.success() && ready.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&ready.stdout).contains(
+        "simumonde-request-check-v1\tpulse-4.4.0\tconditioned-comparison\tcontract-only\tnot-executed"
+    ));
+    for (provider, source) in [
+        ("biogears-8.2.0", source.into()),
+        (
+            "pulse-4.4.0",
+            source.replace("chronic-anemia", "unspecified"),
+        ),
+        ("pulse-4.4.0", source.replace("alternate\t1000\t0.15\n", "")),
+    ] {
+        let q = invoke(
+            &["local-study-run-stdin", "unresolved", "unresolved"],
+            route(provider, &source).as_bytes(),
+        );
+        assert_eq!(q.status.code(), Some(2));
+        assert!(q.stdout.is_empty());
+        assert!(!String::from_utf8_lossy(&q.stderr).contains("absolute-operator-path-required"));
+    }
+}

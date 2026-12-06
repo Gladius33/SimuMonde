@@ -70,6 +70,8 @@ def validate_receipt(raw, args, expected_matrix):
                 and observed["guarantees_other_checkpoints"] is False,
                 "native receipt promotes the qualification beyond its sampled scope")
     KIT.require([item["case_id"] for item in cases] == [f"case-{i:02}" for i in range(1,7)]
+                and [item["postcut_pairs"] for item in cases] == [12, 11, 9, 9, 9, 9]
+                and [item["cut_ms"] for item in cases] == [10000, 20000, 3700, 12300, 19200, 21600]
                 and sum(item["postcut_pairs"] for item in cases) == observed["pair_count"] == 59
                 and all(item["pristine_difference_observed"] is True
                         and item["experimental_matches_same_process_samples"] is True

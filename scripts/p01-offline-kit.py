@@ -131,6 +131,8 @@ WINDKESSEL_HELPERS = (
 
 
 REPLAY_HELPERS = (
+    "scripts/p01-offline-kit.py",
+    "scripts/run-sampled-replay-kit.py",
     "tools/pulse-evaluation/verify-oxygen-cycle-experiment.py",
     "tools/pulse-evaluation/oxygen_cycle_matrix.py",
     "tools/pulse-evaluation/fixtures/oxygen-cycle-fictional-matrix.tsv",

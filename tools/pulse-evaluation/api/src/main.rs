@@ -7,6 +7,7 @@ mod osp_local;
 mod osp_transport_local;
 mod sbml_local;
 mod tissue_assay_local;
+mod topp_local;
 mod unitless_field_local;
 mod windkessel_local;
 
@@ -3036,6 +3037,19 @@ fn main() -> Result<(), String> {
             Ok(out) => print!("{out}"),
             Err(code) => {
                 eprintln!("simumonde-windkessel-reference-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if let Some(mode @ ("topp-reference-check-stdin" | "topp-reference-run-stdin")) =
+        command.as_ref().and_then(|value| value.to_str())
+    {
+        let args: Vec<_> = raw.take(6).collect();
+        match topp_local::serve(&args, mode == "topp-reference-check-stdin") {
+            Ok(reply) => print!("{reply}"),
+            Err(code) => {
+                eprintln!("simumonde-topp-reference-error-v1\t{code}");
                 std::process::exit(2);
             }
         }

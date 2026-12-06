@@ -54,3 +54,34 @@ its matching sample, and Rust rechecks the full time grid, event order,
 conservation and independently integrated exponential. The constant-rate
 v1 document and output are unchanged. No compounds, dosing, patients or
 arbitrary SBML models are represented.
+
+## Optional Topp reference, separate from the inert router
+
+`topp-reference-check-stdin` and `topp-reference-run-stdin` are dedicated
+local commands in the optional Rust API probe, not the general study router
+or a network endpoint. They accept bounded authored synthetic subsystem
+states for the three equations in [Topp et al. (2000)](https://pubmed.ncbi.nlm.nih.gov/11013117/),
+not patient data, medicine doses, or arbitrary models. The reference checks
+a control and two fixed abstract parameter changes after the same sample.
+Each arm uses a fresh solver, and Rust verifies all rows against an independent
+integrator plus the bit-exact common observed prefix. A small negative result
+near zero can be a signed residual within the declared numerical bound;
+it is not a physiological negative concentration or a missing measurement.
+
+The clock is explicitly `topp-source-model-day`: the [dimensioned CellML
+description](https://models.physiomeproject.org/workspace/topp_promislow_devries_miura_finegood_2000/file/0b82d5ca266a6748c3fbab3018862b111484811d/topp_promislow_devries_miura_finegood_2000.cellml)
+declares days. The evaluated SBML file uses raw numerical time and the pinned
+DisMech export ambiguously labels those numbers hours. The command therefore
+does not reuse or convert the generic router's millisecond clock.
+
+Check reads only the document on stdin and takes no operator paths. Run also
+takes five explicit absolute local paths: CPython 3.12, the repository's
+`worker_topp_stdio.py`, the known RoadRunner 2.11.0 Python module directory,
+the Python shared-library directory, and the original `model.xml` from
+[the pinned DisMech revision](https://github.com/monarch-initiative/dismech/tree/0870f49b952f6834a98acf37fc7612db4de4caf1/models/BIOMD0000000341).
+The worker rejects any SBML bytes outside its pinned SHA-256 before importing
+the operator-supplied solver. This path trusts the operator's installed
+Python and modules; it is not a sandbox or authorization to trust unknown
+code. The existing kit does not bundle this model or provider. The result
+does not represent a whole organism, drug exposure, treatment effect in a
+person, or clinical validation.

@@ -607,3 +607,26 @@ de créer des liens physiques ; le document existant n'est jamais écrasé.
 Le contrôle du préfixe n'est ni une signature ni une protection contre un
 répertoire modifié par des tiers. N'utiliser que pour le banc fictif ;
 aucune garantie de compatibilité interversions ou de durabilité après panne.
+
+### Optional host that composes the neutral core with P01
+
+This is not the standalone P01 runtime or the optional Pulse/BioGears
+adapter. Given an authorized ZIP from the external-host producer, use
+a trusted copy of `scripts/receive-p01-external-host.py` and obtain its
+complete source revision, target and archive SHA-256 through a separate
+trusted channel. The script does not use a digest from inside the ZIP.
+
+```sh
+python3 receive-p01-external-host.py external-host.zip \
+  --expect-revision "$TRUSTED_REVISION" --expect-sha256 "$TRUSTED_ARCHIVE_SHA" \
+  --expect-target "$TRUSTED_TARGET"
+```
+
+This checks the ZIP and its producer evidence without extracting or running
+it. Add `--smoke` on the matching native host to run a disposable private copy.
+It needs Python, but no Git, Cargo, Rust or native physiology provider.
+The smoke check starts two schemes from the packaged six-phase fictional
+input, removes that input, and checks restart, non-mutating receipt replay
+and the final model hash against the producer evidence. It does not install
+the host permanently, verify a signature, authorize distribution, validate
+a medical model or demonstrate compatibility with every OS/library version.

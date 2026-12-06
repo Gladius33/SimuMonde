@@ -154,13 +154,20 @@ jobs:
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py
+          "$py" -B -m unittest discover -s scripts/tests -p test_receive_p01_external_host.py -v
           host_proof=("$py" scripts/verify-external-core-p01.py --revision "$(git rev-parse HEAD)" \
             --cargo "$(rustup which cargo)" --rustc "$(rustup which rustc)")
           if [ "$RUNNER_OS" = "Linux" ]; then
             (
               case_dir=$(mktemp -d)
               trap 'rm -rf -- "$case_dir"' EXIT
-              "${host_proof[@]}" --export-host "$case_dir/external-host.zip"
+              "${host_proof[@]}" --export-host "$case_dir/external-host.zip" > "$case_dir/producer.json"
+              cat "$case_dir/producer.json"
+              host_digest=$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["host_archive_sha256"])' "$case_dir/producer.json")
+              host_target=$("$py" -c 'import json,sys; print(json.load(open(sys.argv[1]))["target"])' "$case_dir/producer.json")
+              "$py" -B scripts/receive-p01-external-host.py "$case_dir/external-host.zip" \
+                --expect-sha256 "$host_digest" --expect-revision "$(git rev-parse HEAD)" \
+                --expect-target "$host_target" --smoke
             )
           else
             "${host_proof[@]}"

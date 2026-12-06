@@ -357,6 +357,21 @@ def smoke(directory, trust_sha, revision, target, program):
                        "exact_restart_suffix_steps": [1, 2]}
 
 
+def host_abi(archive, trust_sha, revision, target, program):
+    require(target.endswith("-unknown-linux-gnu"), "standalone host ABI inspection requires Linux GNU")
+    manifest,files = verified_archive(archive, trust_sha, revision, target, program)
+    minimum,host,met=check_linux_host(files[program],target)
+    return {
+        "schema": "simumonde-p01-standalone-linux-host-abi-v1",
+        "scope": "gnu-libc-version-requirements-only",
+        "revision": revision, "target": target,
+        "executable_sha256": manifest["executable_sha256"],
+        "gnu_libc_symbol_floor": minimum, "host_gnu_libc": host,
+        "host_has_declared_glibc_floor": met,
+        "installed": False, "executed": False, "clinical_validation": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_subparsers(dest="operation", required=True)
@@ -365,7 +380,9 @@ def main():
     pack.add_argument("--install-dir", type=Path, required=True)
     accept = modes.add_parser("smoke")
     accept.add_argument("--install-dir", type=Path, required=True)
-    for mode in (pack, accept):
+    abi = modes.add_parser("host-abi", help="inspect GNU libc version requirements without extracting or running a trusted archive")
+    abi.add_argument("archive", type=Path)
+    for mode in (pack, accept, abi):
         mode.add_argument("--expect-sha256", required=True)
         mode.add_argument("--expect-revision", required=True)
     args = parser.parse_args()
@@ -378,8 +395,10 @@ def main():
             result = install(
                 args.archive, args.install_dir, args.expect_sha256, args.expect_revision, target, program
             ) | {"installed": True, "executed": False}
-        else:
+        elif args.operation == "smoke":
             result = smoke(args.install_dir, args.expect_sha256, args.expect_revision, target, program)
+        else:
+            result = host_abi(args.archive, args.expect_sha256, args.expect_revision, target, program)
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 runtime {args.operation} failed: {error}\n")
     print(json.dumps(result | {"archive_sha256": args.expect_sha256}, sort_keys=True))

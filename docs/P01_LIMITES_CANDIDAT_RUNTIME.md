@@ -153,3 +153,15 @@ de début. Après le retrait, l’absence de sélection est vérifiée par le
 moteur ; un retour instantané des observations à la référence n’est pas supposé.
 Les instants ne sont pas des réglages de soins. Le code n’accepte ni réglage
 de dose ni débit, et n’émet aucun classement ni recommandation clinique.
+
+### GNU libc check for a standalone Linux technical kit
+
+The standalone installer now reads bounded ELF loader-version requirements
+from its independently pinned runtime archive without starting the payload.
+`python3 install-p01-runtime.py host-abi ARCHIVE --expect-sha256 DIGEST
+--expect-revision REVISION` reports the GNU libc symbol floor and whether the
+current host meets it. Install and smoke refuse an older GNU libc before
+writing an installation or invoking the runtime. Windows and macOS do not
+use this Linux-specific guard. This check is not a full dependency closure,
+operating-system compatibility guarantee, proof of cross-host reproducibility,
+or medical validation. Local and CI build identities remain separate.

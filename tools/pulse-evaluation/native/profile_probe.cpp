@@ -366,6 +366,10 @@ int main(int argc, char** argv) {
       return simumonde_airway::run(argc, argv, true);
     if (argc == 2 && std::string_view(argv[1]) == "--respiratory-contract")
       return simumonde_respiratory::contract();
+    if (argc == 2 && std::string_view(argv[1]) == "--respiratory-quiet-contract")
+      return simumonde_respiratory::quiet_contract();
+    if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-quiet-grid")
+      return simumonde_respiratory::run_quiet_grid(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-baseline")
       return simumonde_respiratory::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-controls")

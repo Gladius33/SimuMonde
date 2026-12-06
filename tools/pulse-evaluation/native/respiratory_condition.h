@@ -136,4 +136,54 @@ inline int run_controls(int argc, char** argv) {
   return std::cout ? 0 : 7;
 }
 
+
+inline int quiet_contract() {
+  std::cout << "simumonde-native-quiet-respiratory-contract-v1\tpulse-4.4.0\t"
+            << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+            << "\tposture-unspecified\t120000\t13\t20\n";
+  return std::cout ? 0 : 7;
+}
+
+// Bounded quiet observations with no positional or clinical claim.
+inline int run_quiet_grid(int argc, char** argv) {
+  constexpr int first = 8;
+  constexpr unsigned max_offset = 120000;
+  constexpr unsigned step_ms = 20;
+  if (argc < first + 3 || argc > first + 13) return 2;
+  const std::string_view sex(argv[3]), posture(argv[7]);
+  if ((sex != "male" && sex != "female") || posture != "unspecified") return 2;
+  const auto age = number(argv[4], 18, 65);
+  const auto length = number(argv[5], 1, 2.5);
+  const auto mass = number(argv[6], 30, 200);
+  std::vector<unsigned> grid;
+  for (int i = first; i < argc; ++i) {
+    const std::string_view raw(argv[i]);
+    unsigned at = 0;
+    const auto parsed = std::from_chars(raw.data(), raw.data()+raw.size(), at);
+    if (parsed.ec != std::errc{} || parsed.ptr != raw.data()+raw.size()
+        || (raw.size() > 1 && raw.front() == '0') || at > max_offset || at % step_ms
+        || (grid.empty() ? at != 0 : at <= grid.back())) return 2;
+    grid.push_back(at);
+  }
+  auto engine = open_worker(argv[2], sex == "male", age, length, mass, nullptr);
+  const auto dt = engine->GetTimeStep(TimeUnit::s);
+  if (!std::isfinite(dt) || std::abs(dt - 0.02) > 1e-12) return 3;
+  const auto start = engine->GetSimulationTime(TimeUnit::s);
+  std::ostringstream result;
+  result << std::setprecision(17) << "simumonde-native-quiet-respiratory-grid-v1\tpulse-4.4.0\t"
+         << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+         << "\tposture-unspecified\tnative-derived-ventilation\t" << grid.size() << '\n';
+  unsigned elapsed = 0;
+  for (unsigned at : grid) {
+    for (; elapsed < at; elapsed += step_ms) if (!engine->AdvanceModelTime()) return 4;
+    const auto row = inspect(*engine);
+    if (!std::isfinite(start) || std::abs((row[0]-start)-at/1000.0) > 1e-8) return 3;
+    result << "observation\t" << at;
+    for (double value : row) result << '\t' << value;
+    result << '\n';
+  }
+  result << "complete\t" << elapsed << '\n';
+  std::cout << result.str();
+  return std::cout ? 0 : 7;
+}
 }

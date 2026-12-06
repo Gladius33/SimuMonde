@@ -191,3 +191,19 @@ is a numerical cross-check of one model inside the same solver product,
 not independent experimental validation or a patient prediction. The
 fixed initial-state perturbation is not an administration event. The
 standard simulation API and its default providers are unchanged.
+
+Build the private `p01-offline-kit.py --with-pbpk-reference` variant to
+transfer only the checked Rust runtime and Python helper sources. The
+model and native runtime are still supplied separately by the operator.
+`scripts/run-pbpk-reference-kit.py` accepts the expected revision, full
+kit digest and authored input; with no native paths it runs preflight only.
+Explicit `--execute --model PATH --road-module PATH --python-library PATH`
+runs the installed API twice in disposable directories. The two results
+must match exactly and the receipt uses a new file, not an overwrite.
+
+On another machine, the trusted `scripts/verify-pbpk-reference-receipt.py`
+can check the separately pinned receipt and input without a solver, using
+the same expected kit digest and revision. Use `--require-native` to
+refuse a preflight-only record. A checked receipt is evidence of numeric
+agreement and integrity, not proof of provenance, a clinical outcome,
+or permission to distribute the vendor model.

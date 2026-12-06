@@ -84,6 +84,7 @@ SOURCE_FILES = (
     "chest_wall_resolution_fixture.rs",
     "closed_compliant_pair.rs",
     "closed_hydraulic_loop.rs",
+    "closed_passive_work.rs",
     "closed_shared_pressure.rs",
     "closed_shared_pressure_cycle.rs",
     "closed_shared_pressure_fixture.rs",

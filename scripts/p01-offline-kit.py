@@ -147,6 +147,7 @@ REPLAY_HELPERS = (
     "scripts/run-sampled-replay-kit.py",
     "tools/pulse-evaluation/verify-oxygen-cycle-experiment.py",
     "tools/pulse-evaluation/oxygen_cycle_matrix.py",
+    "tools/pulse-evaluation/support_window_audit.py",
     "tools/pulse-evaluation/fixtures/oxygen-cycle-fictional-matrix.tsv",
 )
 

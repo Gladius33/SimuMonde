@@ -15,7 +15,12 @@
 namespace simumonde_copd {
 constexpr std::string_view boundary = "sample-before-exacerbation";
 constexpr std::string_view Reference = "no-support";
-enum class Study { Course, Roundtrip, Support, PhasedRoundtrip, SupportWindow };
+enum class Study {
+  Course, Roundtrip, Support, PhasedRoundtrip, SupportWindow,
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+  PrivateSupportReplay,
+#endif
+};
 
 std::string_view checkpoint_phase(unsigned cut, unsigned at) {
   return cut < at ? "before-event" : cut == at ? "at-event-before-action" : "after-event";
@@ -168,11 +173,16 @@ int run(int argc, char** argv, Study study = Study::Course) {
     if(!replay_token(token)) return 2;
   }
 #endif
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+  const bool window_replay = study == Study::PrivateSupportReplay;
+#else
+  constexpr bool window_replay = false;
+#endif
   const bool phased = study == Study::PhasedRoundtrip;
-  const bool roundtrip = study == Study::Roundtrip || phased;
-  const bool window = study == Study::SupportWindow;
+  const bool roundtrip = study == Study::Roundtrip || phased || window_replay;
+  const bool window = study == Study::SupportWindow || window_replay;
   const bool support = study == Study::Support || window;
-  const int first = window ? 18 : support ? 17 : roundtrip ? 16 : 15;
+  const int first = window_replay ? 19 : window ? 18 : support ? 17 : roundtrip ? 16 : 15;
   if (argc < first + 3 || argc > first + 16) return 2;
   const std::string_view sex(argv[3]), arm(argv[7]);
   if ((sex != "male" && sex != "female") || (arm != "reference" && arm != "event")) return 2;
@@ -185,6 +195,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
     if (initial[i] > 0.35 || exacerbated[i] < initial[i]) return 2;
   const auto cut = (roundtrip || support) ? time_ms(argv[15]) : 0U;
   const auto off = window ? time_ms(argv[16]) : 0U;
+  const auto restart_at = window_replay ? time_ms(argv[18]) : cut;
   const auto preset = support ? std::string_view(argv[window ? 17 : 16]) : Reference;
   if (window && (off <= cut || (preset != Reference &&
       preset != simumonde_airway::VirtualSupport && preset != simumonde_airway::AlternateSupport))) return 2;
@@ -204,6 +215,8 @@ int run(int argc, char** argv, Study study = Study::Course) {
   if ((roundtrip || support) && (!apply_event || cut == 0 || (!phased && cut <= at) ||
                     grid.back() <= cut || std::find(grid.begin(),grid.end(),cut) == grid.end())) return 2;
   if (window && (grid.back() <= off || std::find(grid.begin(),grid.end(),off) == grid.end())) return 2;
+  if (window_replay && (restart_at == 0 || grid.back() <= restart_at ||
+      std::find(grid.begin(),grid.end(),restart_at) == grid.end())) return 2;
   const auto root = std::filesystem::canonical(argv[2]);
   if (roundtrip) std::filesystem::current_path(root);
   const auto root_text = root.string();
@@ -215,7 +228,8 @@ int run(int argc, char** argv, Study study = Study::Course) {
   const double origin = engine->GetSimulationTime(TimeUnit::s);
   if (!std::isfinite(origin) || origin < 0) return 3;
   std::ostringstream result;
-  result << std::setprecision(17) << (window ? "simumonde-native-copd-support-window-v1" :
+  result << std::setprecision(17) << (window_replay ? "simumonde-native-copd-private-support-replay-v1" :
+      window ? "simumonde-native-copd-support-window-v1" :
       support ? "simumonde-native-copd-support-v1" :
       phased ? "simumonde-native-copd-phased-roundtrip-v1" :
       roundtrip ? "simumonde-native-copd-roundtrip-v1" : "simumonde-native-copd-course-v1")
@@ -228,6 +242,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
   if (phased) result << '\t' << checkpoint_phase(cut, at);
   if (window) result << '\t' << off;
   if (support) result << '\t' << preset;
+  if (window_replay) result << '\t' << restart_at;
   result << '\n';
   unsigned current = 0;
   RestartBranch copy;
@@ -255,13 +270,43 @@ int run(int argc, char** argv, Study study = Study::Course) {
         if (selected != expected || (selected && installed->GetDevice() != device_id)) return 8;
         result << "selection\t" << wanted << '\t' << (selected ? preset : Reference) << '\n';
       }
+    }
+    if (roundtrip && wanted == restart_at) {
+      const auto bytes=snapshot(*engine);
+      copy = restore_snapshot(bytes, dt);
+      if ((phased || window_replay) && std::abs(copy.origin_s - row[0]) > 1e-8) return 5;
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+      if(capture) checkpoint=bytes;
+#endif
+      result << "checkpoint\t" << restart_at << '\t' << copy.snapshot_bytes << '\n';
+    }
+    if (copy.engine) {
+      const auto restored = observation(*copy.engine);
+      if (std::abs((restored[0]-copy.origin_s)-(wanted-restart_at)/1000.0)>1e-8) return 5;
+      emit_observation(result,"restored",wanted,restored);
+      if (window_replay) {
+        const auto* blood = copy.engine->GetBloodChemistrySystem();
+        if (!blood || !blood->HasOxygenSaturation()) return 5;
+        const auto oxygen = blood->GetOxygenSaturation();
+        if (!std::isfinite(oxygen) || oxygen < 0 || oxygen > 1) return 5;
+        const auto& actions = copy.engine->GetActionManager().GetPatientActions();
+        const auto* installed = actions.GetSupplementalOxygen();
+        const bool selected = installed && actions.HasSupplementalOxygen() &&
+            installed->GetDevice() != eSupplementalOxygen_Device::None;
+        const bool expected = preset != Reference && wanted > cut && wanted <= off;
+        if (selected != expected || (selected && installed->GetDevice() != device_id)) return 8;
+        result << "restored-oxygen\t" << wanted << '\t' << oxygen << '\n';
+        result << "restored-selection\t" << wanted << '\t' << (selected ? preset : Reference) << '\n';
+      }
+    }
+    if (support) {
       if (wanted == cut) {
         if (showcase) {
           if (!simumonde_showcase::act(*engine,root_text)) return 8;
         } else if (preset == simumonde_airway::VirtualSupport || (window && preset == simumonde_airway::AlternateSupport)) {
           SESupplementalOxygen device;
           device.SetDevice(device_id);
-          if (!engine->ProcessAction(device)) return 8;
+          if (!engine->ProcessAction(device) || (window_replay && copy.engine && !copy.engine->ProcessAction(device))) return 8;
         }
         result << "support\t" << wanted << '\t' << preset << '\n';
       }
@@ -269,24 +314,10 @@ int run(int argc, char** argv, Study study = Study::Course) {
         if (preset != Reference) {
           SESupplementalOxygen device;
           device.SetDevice(eSupplementalOxygen_Device::None);
-          if (!engine->ProcessAction(device)) return 8;
+          if (!engine->ProcessAction(device) || (window_replay && copy.engine && !copy.engine->ProcessAction(device))) return 8;
         }
         result << "withdraw\t" << wanted << '\t' << preset << '\n';
       }
-    }
-    if (roundtrip && wanted == cut) {
-      const auto bytes=snapshot(*engine);
-      copy = restore_snapshot(bytes, dt);
-      if (phased && std::abs(copy.origin_s - row[0]) > 1e-8) return 5;
-#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
-      if(capture) checkpoint=bytes;
-#endif
-      result << "checkpoint\t" << cut << '\t' << copy.snapshot_bytes << '\n';
-    }
-    if (copy.engine) {
-      const auto restored = observation(*copy.engine);
-      if (std::abs((restored[0]-copy.origin_s)-(wanted-cut)/1000.0)>1e-8) return 5;
-      emit_observation(result,"restored",wanted,restored);
     }
     if (wanted == at) {
       if (apply_event) {
@@ -295,7 +326,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
         event.GetEmphysemaSeverity(eLungCompartment::LeftLung).SetValue(exacerbated[1]);
         event.GetEmphysemaSeverity(eLungCompartment::RightLung).SetValue(exacerbated[2]);
         if (!engine->ProcessAction(event)) return 6;
-        if (phased && copy.engine && !copy.engine->ProcessAction(event)) return 6;
+        if ((phased || window_replay) && copy.engine && !copy.engine->ProcessAction(event)) return 6;
       }
       result << "event\t" << wanted << '\t' << (apply_event ? "applied" : "reference");
       if (phased) result << '\t' << (copy.engine ? "reapplied-to-restored" : "before-checkpoint");

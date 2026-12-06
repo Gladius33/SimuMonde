@@ -2078,3 +2078,17 @@ a native snapshot, proof of origin, a medical treatment ranking, or clinical
 validation. Receipts contain fictional inputs and sampled outputs, never
 native checkpoint or provider data bytes. The kit does not distribute
 provider binaries. No patient data or care settings are supported.
+
+The optional local oxygen-cycle verifier also accepts two to four
+`--support-window RECIPE CUT_MS` arguments instead of its fibrosis matrix.
+Each authored fictional respiratory window supplies distinct observed event,
+onset, interior checkpoint, and withdrawal boundaries. Each explicitly
+SHA-pinned stock and patched probe is run independently on the untouched
+reference and both fixed virtual selections. Compile both probes with
+`SIMUMONDE_PRIVATE_COPD_REPLAY=ON`; the normal probe does not expose
+this command. The experiment keeps native states entirely in one process
+and reports only sampled differences. `--require-sampled-repair` refuses
+missing stock divergence, remaining experimental differences, or changed
+continuous observations between builds in any of the checked arms.
+This does not switch the production engine, certify another checkpoint,
+accept patient data, or validate treatment effects.

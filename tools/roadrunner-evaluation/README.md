@@ -151,3 +151,13 @@ versions, required input units, each supported numeric bound and the
 source-day sampling rule. The receipt pins the declaration bytes, kit and
 executable. Provider availability stays unknown and no vendor process is
 opened. Use the same pinned kit for checking a separately authored document.
+
+The separate `topp-contrast-json.py` client rechecks a previously issued
+fictional result against the same authored document and installed Rust
+package. It takes the trusted hashes of the document, result receipt and
+kit. It starts no solver and emits only signed per-channel numerical
+differences from the matched control at the original sample times and the
+first **sampled** nonzero difference, or no difference when the samples
+remain equal. This is not interpolation, a clinical threshold or a ranking.
+The receipt does not independently authenticate the origin of the previous
+result, even if its numerical contents pass comparison.

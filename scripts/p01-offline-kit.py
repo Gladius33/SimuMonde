@@ -75,6 +75,7 @@ ROUTER_HELPERS = (
     "scripts/local-experiment-json.py",
     "scripts/topp-reference-json.py",
     "scripts/topp-reconstruction-json.py",
+    "scripts/topp-contrast-json.py",
     "tools/osp-evaluation/private_osp_runtime.py",
     "tools/osp-evaluation/native_transport_worker.py",
     "tools/osp-evaluation/transport_reference.py",

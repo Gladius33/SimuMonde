@@ -125,6 +125,41 @@ pub struct Study {
     pub arms: [Arm; 3],
 }
 
+/// Only these fixed labels leave the worker boundary. Neither solver stderr
+/// nor a partially completed trajectory is exposed after an error.
+#[derive(Debug)]
+pub enum WindowFailure {
+    Native(SimulationError),
+    UnmatchedBaseline,
+}
+
+impl From<SimulationError> for WindowFailure {
+    fn from(error: SimulationError) -> Self {
+        Self::Native(error)
+    }
+}
+
+impl WindowFailure {
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Native(SimulationError::Timeout) => "native-window-deadline",
+            Self::Native(SimulationError::InvalidProviderOutput) => "native-window-invalid-output",
+            Self::Native(
+                SimulationError::UnsupportedAction | SimulationError::ProviderUnavailable,
+            ) => "native-window-unavailable",
+            Self::UnmatchedBaseline => "native-window-unmatched-baseline",
+            Self::Native(_) => "native-failure",
+        }
+    }
+
+    fn legacy(self) -> SimulationError {
+        match self {
+            Self::Native(error) => error,
+            Self::UnmatchedBaseline => SimulationError::InvalidProviderOutput,
+        }
+    }
+}
+
 fn decode(
     raw: &[u8],
     plan: &Plan,
@@ -272,10 +307,15 @@ fn matches_reference(reference: &Arm, other: &Arm, end: u32) -> bool {
 
 impl Pulse440 {
     pub fn run_copd_support(&self, plan: &Plan) -> Result<Study, SimulationError> {
+        self.run_copd_support_classified(plan)
+            .map_err(WindowFailure::legacy)
+    }
+
+    pub fn run_copd_support_classified(&self, plan: &Plan) -> Result<Study, WindowFailure> {
         let native = if plan.withdrawal_ms.is_some() {
             let study = self.inspect_study_drivers()?;
             if !study.advertises(WINDOW_DRIVER) {
-                return Err(SimulationError::UnsupportedAction);
+                return Err(SimulationError::UnsupportedAction.into());
             }
             study.identity
         } else {
@@ -330,7 +370,7 @@ impl Pulse440 {
             || !matches_reference(&reference, &oxygen, plan.onset_ms)
             || !matches_reference(&reference, &vendor, plan.onset_ms)
         {
-            return Err(SimulationError::InvalidProviderOutput);
+            return Err(WindowFailure::UnmatchedBaseline);
         }
         Ok(Study {
             revision: native.revision,
@@ -343,6 +383,32 @@ impl Pulse440 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn copd_window_failure_classes_do_not_echo_native_data() {
+        for (error, code) in [
+            (SimulationError::Timeout, "native-window-deadline"),
+            (
+                SimulationError::InvalidProviderOutput,
+                "native-window-invalid-output",
+            ),
+            (
+                SimulationError::ProviderUnavailable,
+                "native-window-unavailable",
+            ),
+            (
+                SimulationError::UnsupportedAction,
+                "native-window-unavailable",
+            ),
+            (SimulationError::UnexpectedProvider, "native-failure"),
+        ] {
+            assert_eq!(WindowFailure::from(error).code(), code);
+        }
+        assert_eq!(
+            WindowFailure::UnmatchedBaseline.code(),
+            "native-window-unmatched-baseline"
+        );
+    }
     const DOC: &str = "simumonde-synthetic-copd-support-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-shape\t0.1\t0.08\t0.06\nexacerbation\t1000\t0.35\t0.22\t0.18\nsupport\t2000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t3000\n";
     const NATIVE: &str = "simumonde-native-copd-support-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\tevent\t1000\t20\t4\t0.1\t0.08\t0.06\t0.35\t0.22\t0.18\tsample-before-exacerbation\t2000\tpulse-default-virtual-support-v1\nobservation\t0\t0\t72\t12\t500\t2\noxygen\t0\t0.97\nobservation\t1000\t1\t72\t12\t500\t2\noxygen\t1000\t0.97\nevent\t1000\tapplied\nobservation\t2000\t2\t73\t13\t509\t2.2\noxygen\t2000\t0.96\nsupport\t2000\tpulse-default-virtual-support-v1\nobservation\t3000\t3\t74\t13\t502\t2.3\noxygen\t3000\t0.98\ncomplete\t3000\tsample-before-exacerbation\toxygen-action-accepted\n";
 

@@ -1603,7 +1603,13 @@ impl RequestPlan {
                 asthma_grid_body(binary, root, &plan, biogears).map_err(|_| "native-failure")
             }
             ScenarioDocument::CopdSupport(plan) => {
-                copd_support_body(binary, root, &plan).map_err(|_| "native-failure")
+                copd_support_body(binary, root, &plan).map_err(|error| {
+                    if plan.withdrawal_ms().is_some() {
+                        error.code()
+                    } else {
+                        "native-failure"
+                    }
+                })
             }
             ScenarioDocument::CopdCourse(plan) => {
                 let result = if plan.is_vertical() {
@@ -2408,12 +2414,9 @@ fn copd_support_body(
     binary: &str,
     root: &str,
     plan: &simumonde_pulse_api_probe::copd_support::Plan,
-) -> Result<String, String> {
-    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
-        .map_err(|e| format!("{e:?}"))?;
-    let result = provider
-        .run_copd_support(plan)
-        .map_err(|e| format!("{e:?}"))?;
+) -> Result<String, simumonde_pulse_api_probe::copd_support::WindowFailure> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))?;
+    let result = provider.run_copd_support_classified(plan)?;
     let mut body = if let Some(off) = plan.withdrawal_ms() {
         format!(
             "simumonde-api-copd-support-window-v1\tpulse-4.4.0\t{}\t{}\t{}\t{off}\t{}\tobserved-before-actions\tno-ranking\tclinical-use-unsupported\n",

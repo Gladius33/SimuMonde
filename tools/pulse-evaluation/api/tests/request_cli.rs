@@ -61,7 +61,9 @@ fn support_window_stdio_declares_unavailable_without_partial_trajectory() {
 fn parallel_window_stdio_requires_operator_roots_and_refuses_other_models_first() {
     let command = "request-window-parallel-stdin";
     let args = ["never-an-executable", "root-a", "root-b", "root-c"];
-    error(invoke(command, &args[..3], BASIC), "bad-invocation");
+    // Bad argument count is rejected without waiting for stdin. Supplying a
+    // body here races the child closing its pipe; test the argument error alone.
+    error(invoke(command, &args[..3], b""), "bad-invocation");
     error(invoke(command, &args, BASIC), "unsupported-request");
     error(
         invoke(command, &args, b"private-unknown-data\n"),

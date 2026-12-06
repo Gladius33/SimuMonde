@@ -197,5 +197,12 @@ class InputSnapshot(unittest.TestCase):
             check.assert_not_called()
 
 
+def load_tests(loader, tests, pattern):
+    # The window extension is part of the installed study workflow.
+    from test_window_prefix import WindowPrefix
+    tests.addTests(loader.loadTestsFromTestCase(WindowPrefix))
+    return tests
+
+
 if __name__ == "__main__":
     unittest.main()

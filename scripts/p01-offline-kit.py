@@ -66,6 +66,9 @@ TRANSPORT_HELPERS = (
 
 
 ROUTER_HELPERS = (
+    "tools/pulse-evaluation/extend-p01-window-study.py",
+    "tools/pulse-evaluation/window_prefix.py",
+    "tools/pulse-evaluation/WINDOW_EXTENSION.md",
     "scripts/p01-offline-kit.py",
     "tools/pulse-evaluation/biogears_assets.py",
     "scripts/run-local-study-kit.py",

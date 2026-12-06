@@ -45,3 +45,32 @@ fn starting_condition_router_admits_only_declared_fictional_providers() {
     assert_eq!(q.status.code(), Some(2));
     assert!(q.stdout.is_empty());
 }
+
+const PROGRAM: &str = concat!(
+    "simumonde-synthetic-conditioned-program-v1\nprofile\tmale\t35\t1.78\t75\n",
+    "condition\tchronic-anemia\t0.15\ncontrol\texercise\n",
+    "event\t0\t0\nevent\t1000\t0.15\nevent\t5000\t0\n",
+    "sample\t200\nsample\t1000\nsample\t5000\nsample\t10000\n"
+);
+
+#[test]
+fn starting_condition_router_never_infers_control_capability_from_baseline() {
+    let dry = invoke(
+        &["local-study-check-stdin"],
+        route("pulse-4.4.0", PROGRAM).as_bytes(),
+    );
+    assert!(dry.status.success() && dry.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&dry.stdout).contains(
+        "simumonde-request-check-v1\tpulse-4.4.0\tconditioned-program\tcontract-only\tnot-executed"
+    ));
+    let missing = invoke(
+        &["local-study-run-stdin", "unresolved", "unresolved"],
+        route("biogears-8.2.0", PROGRAM).as_bytes(),
+    );
+    assert_eq!(missing.status.code(), Some(2));
+    assert!(missing.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&missing.stderr)
+            .contains("study-input-not-supported-by-selected-engine")
+    );
+}

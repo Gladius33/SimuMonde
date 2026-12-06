@@ -20,13 +20,14 @@ sys.dont_write_bytecode = True
 SCHEMA = "simumonde-p01-offline-kit-v1"
 OSP_SCHEMA = "simumonde-p01-osp-offline-kit-v1"
 TRANSPORT_SCHEMA = "simumonde-p01-osp-transport-offline-kit-v1"
+ROUTER_SCHEMA = "simumonde-p01-local-study-router-kit-v1"
 ARCHIVE = "simumonde-p01-local-api-linux-x86_64-gnu.tar"
 MANIFEST = "KIT.json"
 DIGEST = re.compile(r"[0-9a-f]{64}")
 REVISION = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 RUNTIME_LIMIT = 128 * 1024 * 1024
 HELPER_LIMIT = 128 * 1024
-KIT_LIMIT = RUNTIME_LIMIT + 15 * HELPER_LIMIT + 16384
+KIT_LIMIT = RUNTIME_LIMIT + 24 * HELPER_LIMIT + 16384
 HELPERS = (
     "scripts/install-p01-api-runtime.py",
     "scripts/install-p01-runtime.py",
@@ -59,9 +60,28 @@ TRANSPORT_HELPERS = (
 )
 
 
-def helper_paths(with_osp, with_transport=False):
-    require(not (with_osp and with_transport), "select one optional reference kit kind")
-    optional = TRANSPORT_HELPERS if with_transport else OSP_HELPERS if with_osp else ()
+ROUTER_HELPERS = (
+    "scripts/run-local-study-kit.py",
+    "tools/osp-evaluation/private_osp_runtime.py",
+    "tools/osp-evaluation/native_transport_worker.py",
+    "tools/osp-evaluation/transport_reference.py",
+    "tools/osp-evaluation/verify_transport_reference.py",
+    "tools/osp-evaluation/bridge_transport_stdio.py",
+    "tools/physicell-evaluation/README.md",
+    "tools/physicell-evaluation/fixture_runtime.py",
+    "tools/physicell-evaluation/sample_observations.py",
+    "tools/physicell-evaluation/authored_tissue.py",
+    "tools/physicell-evaluation/verify_fixture.py",
+    "tools/physicell-evaluation/verify_authored_tissue.py",
+    "tools/physicell-evaluation/bridge_tissue_stdio.py",
+)
+
+
+def helper_paths(with_osp, with_transport=False, with_router=False):
+    require(sum((bool(with_osp),bool(with_transport),bool(with_router)))<=1,
+            "select one optional reference kit kind")
+    optional = (ROUTER_HELPERS if with_router else TRANSPORT_HELPERS if with_transport else
+                OSP_HELPERS if with_osp else ())
     return (*HELPERS,*optional)
 
 
@@ -88,9 +108,10 @@ def canonical(obj):
     return (json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
 
 
-def metadata(files, revision, with_osp=False, with_transport=False):
+def metadata(files, revision, with_osp=False, with_transport=False, with_router=False):
     manifest = {
-        "schema": TRANSPORT_SCHEMA if with_transport else OSP_SCHEMA if with_osp else SCHEMA, "revision": revision, "target": "x86_64-unknown-linux-gnu",
+        "schema": (ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
+                   OSP_SCHEMA if with_osp else SCHEMA), "revision": revision, "target": "x86_64-unknown-linux-gnu",
         "scope": "fictional-training-only", "includes_native_provider": False,
         "members": {path: {"size": len(raw), "sha256": sha(raw)}
                     for path, raw in sorted(files.items())},
@@ -99,6 +120,8 @@ def metadata(files, revision, with_osp=False, with_transport=False):
         manifest["osp_reference_helpers"] = "source-only-no-runtime-no-fixtures"
     if with_transport:
         manifest["osp_transport_helpers"] = "source-only-no-runtime-no-fixtures"
+    if with_router:
+        manifest["study_router_helpers"] = "source-only-no-runtime-no-fixtures"
     return manifest
 
 
@@ -113,14 +136,14 @@ def encode(files):
     return stream.getvalue()
 
 
-def tracked_helpers(repo, revision, with_osp=False, with_transport=False):
+def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False):
     def git(*args):
         return subprocess.check_output(["git", "-C", repo, *args], timeout=20)
 
     require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
             "expected one exact source commit")
     files = {}
-    for path in helper_paths(with_osp,with_transport):
+    for path in helper_paths(with_osp,with_transport,with_router):
         selector = revision + ":" + path
         require(git("cat-file", "-t", selector) == b"blob\n", "expected tracked helper blob")
         size = int(git("cat-file", "-s", selector))
@@ -162,9 +185,10 @@ def build(args):
 
     with_osp = getattr(args,"with_osp_reference",False)
     with_transport = getattr(args,"with_osp_transport",False)
-    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport)
+    with_router = getattr(args,"with_study_router",False)
+    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router)
     files[ARCHIVE] = runtime
-    manifest = metadata(files, args.expect_revision, with_osp, with_transport)
+    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router)
     files[MANIFEST] = canonical(manifest)
     raw = encode(files)
     require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
@@ -174,16 +198,18 @@ def build(args):
         result["osp_reference_helpers"] = manifest["osp_reference_helpers"]
     if with_transport:
         result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
+    if with_router:
+        result["study_router_helpers"] = manifest["study_router_helpers"]
     return result
 
 
-def check_kit(path, expected, revision, with_osp=False, with_transport=False):
+def check_kit(path, expected, revision, with_osp=False, with_transport=False, with_router=False):
     """Recognize only the canonical byte format without importing archive content."""
     require(DIGEST.fullmatch(expected) and REVISION.fullmatch(revision),
             "expected trusted kit digest and full revision")
     raw = read_regular(path, KIT_LIMIT)
     require(hmac.compare_digest(sha(raw), expected), "kit does not match the trusted digest")
-    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport)}
+    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport,with_router)}
     limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
     blobs = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -202,7 +228,7 @@ def check_kit(path, expected, revision, with_osp=False, with_transport=False):
             blobs[item.filename] = body
     require(encode(blobs) == raw, "kit is not the expected canonical archive")
     stored = blobs.pop(MANIFEST)
-    manifest = metadata(blobs, revision, with_osp, with_transport)
+    manifest = metadata(blobs, revision, with_osp, with_transport, with_router)
     require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
     blobs[MANIFEST] = stored
     return manifest, blobs
@@ -215,6 +241,7 @@ def check_arguments(parser):
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument("--with-osp-reference", action="store_true")
     variants.add_argument("--with-osp-transport", action="store_true")
+    variants.add_argument("--with-study-router", action="store_true")
 
 
 def report(manifest, digest, written):
@@ -225,6 +252,8 @@ def report(manifest, digest, written):
         result["osp_reference_helpers"] = manifest["osp_reference_helpers"]
     if manifest["schema"] == TRANSPORT_SCHEMA:
         result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
+    if manifest["schema"] == ROUTER_SCHEMA:
+        result["study_router_helpers"] = manifest["study_router_helpers"]
     return result
 
 
@@ -256,6 +285,7 @@ def main():
     variants = pack.add_mutually_exclusive_group()
     variants.add_argument("--with-osp-reference", action="store_true")
     variants.add_argument("--with-osp-transport", action="store_true")
+    variants.add_argument("--with-study-router", action="store_true")
     check_arguments(modes.add_parser("verify"))
     extract = modes.add_parser("extract")
     check_arguments(extract)
@@ -266,7 +296,7 @@ def main():
         if args.action == "build":
             result = build(args)
         else:
-            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport)
+            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport, args.with_study_router)
             if args.action == "extract":
                 extract_fresh(args.output_dir, blobs)
             result = report(manifest, args.kit_sha256, args.action == "extract")

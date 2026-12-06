@@ -36,3 +36,19 @@ les nouveaux taux sont appliqués après la mesure. Elle renvoie les deux
 séries et la différence « alternative moins contrôle » sur la grille.
 Aucun état de l'une n'alimente l'autre. Il s'agit d'exemples numériques
 sans organismes, maladies, médicaments ni conclusion clinique.
+
+### Profils fictifs avec un état initial déclaré
+
+Le même routeur local accepte un document de référence
+(`simumonde-synthetic-condition-scenario-v1`) pour Pulse ou BioGears.
+Il ne transpose pas un profil ou un paramètre d'un moteur à l'autre :
+le moteur est choisi explicitement, puis ses capacités sont vérifiées.
+
+Le programme et la comparaison conditionnés
+(`simumonde-synthetic-conditioned-program-v1` et
+`simumonde-synthetic-conditioned-comparison-v1`) sont déclarés pour Pulse.
+BioGears ne reçoit pas une capacité de pilotage parce qu'il sait calculer
+l'état initial. Dans une comparaison, le profil fictif et la grille sont
+communs, l'état reste séparé et les observations précédant la bifurcation
+doivent concorder. Il ne s'agit pas d'une simulation validée d'évolution
+d'une maladie, d'une posologie ou d'une recommandation de traitement.

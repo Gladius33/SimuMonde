@@ -185,3 +185,33 @@ fn topp_contrast_is_provider_free_and_reports_only_signed_numerical_deltas() {
         assert!(q.stdout.is_empty());
     }
 }
+
+#[test]
+fn topp_local_refined_trace_is_computed_without_native_inputs_or_receipt_impersonation() {
+    let a = invoke(&["topp-reference-solve-stdin"], FULL_REQUEST.as_bytes());
+    assert!(a.status.success() && a.stderr.is_empty());
+    let body = String::from_utf8(a.stdout).unwrap();
+    assert!(body.starts_with("simumonde-topp-local-refinement-v1\t"));
+    assert!(body.contains(
+        "no-native-provider\nmethod\tfixed-rk4\t1000\t2000\t4000\tmaximum-sampled-gap-not-error-bound\n"
+    ));
+    assert_eq!(
+        body.lines().filter(|x| x.starts_with("max-gap\t")).count(),
+        3
+    );
+    assert_eq!(
+        body.lines().filter(|x| x.starts_with("sample\t")).count(),
+        21
+    );
+    assert!(body.ends_with("complete\t21\n"));
+    let bad = invoke(
+        &["topp-reference-solve-stdin", "untrusted"],
+        FULL_REQUEST.as_bytes(),
+    );
+    assert_eq!(bad.status.code(), Some(2));
+    assert!(bad.stdout.is_empty());
+    let counterfeit = draft(7, &body);
+    let refused = invoke(&["topp-reference-save-observations-stdin"], &counterfeit);
+    assert_eq!(refused.status.code(), Some(2));
+    assert!(refused.stdout.is_empty());
+}

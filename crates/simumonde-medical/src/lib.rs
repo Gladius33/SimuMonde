@@ -108,6 +108,8 @@ pub mod chest_wall_closed_return;
 pub mod chest_wall_closed_return_fixture;
 /// Atomic sealed liquid dynamics driven by a committed chest boundary.
 pub mod chest_wall_closed_system;
+/// Discrete work audit for an isolated held wall phase.
+pub mod chest_wall_energy;
 /// Two passive regions coupled by a shared compliant boundary.
 pub mod chest_wall_mechanics;
 /// Bounded refinement comparison for held wall and liquid phases.

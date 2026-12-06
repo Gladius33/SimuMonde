@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from receipt_traces import VALIDATORS, preset_timing_difference, verified_study_long_rows
+from receipt_traces import VALIDATORS, preset_timing_difference, verified_study_long_rows, verify_timeline_extension
 from study_inputs import (
     BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT,
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, bound_preset_timing, compose_batch, digest, native_identity, read_regular, request_body,
@@ -226,9 +226,34 @@ def run_study(rust, pulse, data, expected, request):
     return run_studies(rust, pulse, data, expected, [request])[0]
 
 
+def compare_timeline_receipts(short_raw, short_pin, long_raw, long_pin):
+    """Offline comparison; caller-supplied pins bind bytes, not provenance."""
+    require(isinstance(short_pin, str) and isinstance(long_pin, str)
+            and SHA_RE.fullmatch(short_pin) and SHA_RE.fullmatch(long_pin),
+            "both receipts require exact expected SHA-256 digests")
+    require(digest(short_raw) == short_pin and digest(long_raw) == long_pin,
+            "receipt does not match the operator-supplied digest")
+    short, short_request, short_result = decode_receipt(short_raw)
+    long, long_request, long_result = decode_receipt(long_raw)
+    require(short["identity"] == long["identity"], "different native execution identity")
+    found = verify_timeline_extension(short_request, short_result, long_request, long_result)
+    return {
+        "schema": "simumonde-p01-authored-prefix-extension-v1",
+        "scope": INTENT,
+        "short_receipt_sha256": short_pin,
+        "extended_receipt_sha256": long_pin,
+        **found,
+        "solver_executed": False,
+        "native_state_restored": False,
+        "independent_execution_established": False,
+        "authenticity_established": False,
+        "clinical_validation": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export", "batch-contrast"))
+    parser.add_argument("action", choices=("capture", "replay", "verify", "batch-plan", "batch-verify", "batch-export", "batch-contrast", "timeline-extension"))
     parser.add_argument("receipt", type=Path)
     parser.add_argument("--request", type=Path)
     parser.add_argument("--case", action="append", nargs=2, metavar=("ID","REQUEST"))
@@ -237,6 +262,9 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--earlier-case")
     parser.add_argument("--later-case")
+    parser.add_argument("--extended-receipt", type=Path)
+    parser.add_argument("--receipt-sha")
+    parser.add_argument("--extended-receipt-sha")
 
     parser.add_argument("--rust", type=Path)
     parser.add_argument("--pulse", type=Path)
@@ -246,6 +274,21 @@ def main():
     parser.add_argument("--manifest-sha")
     args = parser.parse_args()
     try:
+        timeline_args = (args.extended_receipt, args.receipt_sha, args.extended_receipt_sha)
+        if args.action == "timeline-extension":
+            require(all(value is not None for value in timeline_args),
+                    "provide the extended receipt and both expected digests")
+            require(all(value is None for value in (args.request, args.rust, args.pulse, args.data,
+                                                    args.rust_sha, args.pulse_sha, args.manifest_sha, args.case,
+                                                    args.include_case, args.signal, args.output, args.earlier_case,
+                                                    args.later_case)), "extension checking needs only two receipts")
+            result = compare_timeline_receipts(
+                read_regular(args.receipt, RECEIPT_LIMIT), args.receipt_sha,
+                read_regular(args.extended_receipt, RECEIPT_LIMIT), args.extended_receipt_sha,
+            )
+            print(canonical(result).decode().strip())
+            return 0
+        require(all(value is None for value in timeline_args), "extension options require timeline-extension")
         if args.action == "batch-contrast":
             require(args.earlier_case is not None and args.later_case is not None,
                     "an earlier and a later preset case are required")
@@ -323,7 +366,7 @@ def main():
                       b"simumonde-api-airway-support-set-v1" else "exact-recomputation")
         print(canonical({"status": status, "result_sha256": digest(result), "scope": INTENT}).decode().strip())
         return 0
-    except (OSError, ValueError, binascii.Error, subprocess.TimeoutExpired) as error:
+    except (OSError, ValueError, binascii.Error, RecursionError, subprocess.TimeoutExpired) as error:
         print(f"study refused: {error}", file=sys.stderr)
         return 2
 

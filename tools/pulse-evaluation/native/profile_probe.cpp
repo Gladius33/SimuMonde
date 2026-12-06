@@ -336,6 +336,8 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--ambient-course") return simumonde_ambient::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return simumonde_exercise::run(argc, argv);
 #ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-private-support-replay")
+      return simumonde_copd::run(argc, argv, simumonde_copd::Study::PrivateSupportReplay);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-private-capture")
       return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-private-resume")

@@ -2,12 +2,88 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 
-const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-retune <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> < program.tsv\n       simumonde-medical reciprocal-inert-retune-save <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-retune-resume <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <path> < program.tsv\n       simumonde-medical reciprocal-inert-reference <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-inert-refined-run <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> < program.tsv\n       simumonde-medical reciprocal-inert-refined-save <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-refined-resume <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <path> < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-branch <path> < alternate.tsv\n       simumonde-medical reciprocal-inert-compare <channel> <path> <alternate.tsv> < baseline.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical wall-energy-run < program.tsv\n       simumonde-medical reciprocal-passive-work-fixture\n       simumonde-medical joint-passive-reference-fixture\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
+const USAGE: &str = "Usage: simumonde-medical <capabilities|model-capabilities|fixture|demo-circulation|demo-ventilation|passive-respiration|arterial-reservoir|passive-scenario|calculated-scenario|transfer-audit|synthetic-feedback|coupled-feedback|named-inert-exchange|arterial-rcr-cycle|parallel-respiration|synthetic-cardiorespiratory|synthetic-joint-budget|shared-pressure-fixture|closed-shared-pressure|closed-shared-pressure-cycle|chest-wall-closed-fixture|chest-wall-resolution-fixture|closed-return-fixture|chest-wall-reciprocal-fixture|steady-inert-circulation|transient-inert-advection|directional-inert-advection|reciprocal-volume-gate-fixture|reciprocal-inert-fixture>\n       simumonde-medical reciprocal-inert-run < program.tsv\n       simumonde-medical reciprocal-inert-retune <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> < program.tsv\n       simumonde-medical reciprocal-inert-retune-save <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-retune-resume <after-phases> <r0> <r1> <c0> <c1> <wall-compliance> <path> < program.tsv\n       simumonde-medical reciprocal-inert-reference <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-inert-refined-run <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> < program.tsv\n       simumonde-medical reciprocal-inert-refined-save <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-refined-resume <max-substeps> <air-tol-l> <liquid-a-tol-ml> <tracer-a-tol> <path> < program.tsv\n       simumonde-medical reciprocal-inert-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-inert-resume <path> < program.tsv\n       simumonde-medical reciprocal-inert-branch <path> < alternate.tsv\n       simumonde-medical reciprocal-inert-compare <channel> <path> <alternate.tsv> < baseline.tsv\n       simumonde-medical reciprocal-inert-observe <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-run <lower-l> <upper-l> <correction-cmh2o> < program.tsv\n       simumonde-medical reciprocal-gated-observe <lower-l> <upper-l> <correction-cmh2o> <period-ms> <channel> < program.tsv\n       simumonde-medical reciprocal-gated-save <lower-l> <upper-l> <correction-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical reciprocal-gated-resume <lower-l> <upper-l> <correction-cmh2o> <path> < program.tsv\n       simumonde-medical reciprocal-wall-run < program.tsv\n       simumonde-medical reciprocal-wall-refined-run <max-coarse> <air-tol-l> <liquid-a-tol-ml> <wall-tol-cmh2o> < program.tsv\n       simumonde-medical reciprocal-wall-benchmark <reference.tsv> < program.tsv\n       simumonde-medical reciprocal-wall-save <steps> <path> < program.tsv\n       simumonde-medical reciprocal-wall-resume <path> < program.tsv\n       simumonde-medical reciprocal-wall-branch <path> < alternate.tsv\n       simumonde-medical shared-pressure-run < program.tsv\n       simumonde-medical wall-energy-run < program.tsv\n       simumonde-medical reciprocal-passive-work-fixture\n       simumonde-medical joint-passive-reference-fixture\n       simumonde-medical joint-passive-work-run < program.tsv\n       simumonde-medical joint-passive-work-save <phases> <new-path> < program.tsv\n       simumonde-medical joint-passive-work-resume <path> < program.tsv\n       simumonde-medical synthetic-joint-budget-save <1|2|3> <path>\n       simumonde-medical synthetic-joint-budget-resume <path>\n       simumonde-medical named-exchange-run\n       simumonde-medical named-exchange-save <1|2> <path>\n       simumonde-medical named-exchange-resume <path>\n       simumonde-medical closed-loop-run <initial-a> <initial-b> <duration-ms> <drive-per-s> <return-per-s> [...]\n       simumonde-medical passive-three-store <duration-ms> <rate-per-s> <left> <center> <right>\n       simumonde-medical passive-save <1|2> <path>\n       simumonde-medical passive-resume <path>\n       simumonde-medical passive-prefix <path>\n       simumonde-medical authored-run < program.tsv\n       simumonde-medical authored-trigger <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-run <synthetic-threshold-cmh2o> < program.tsv\n       simumonde-medical authored-trigger-save <synthetic-threshold-cmh2o> <steps> <path> < program.tsv\n       simumonde-medical authored-trigger-resume <synthetic-threshold-cmh2o> <path> < program.tsv\n       simumonde-medical authored-adjust <start-ms> <airway-cmh2o> <inflow-ml-per-s> < program.tsv\n       simumonde-medical authored-observe <period-ms> <channel> < program.tsv\n       simumonde-medical authored-save <steps> <path> < program.tsv\n       simumonde-medical authored-resume <path> < program.tsv\n       simumonde-medical benchmark <passive-respiration|calculated-scenario> <repetitions>";
 
 fn main() -> ExitCode {
     let mut args = std::env::args_os().skip(1);
     let command = args.next();
     match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some(
+            kind @ ("joint-passive-work-run"
+            | "joint-passive-work-save"
+            | "joint-passive-work-resume"),
+        ) => {
+            use simumonde_medical::{
+                authored_joint_checkpoint::{
+                    resume_joint_checkpoint_file, save_new_joint_checkpoint,
+                },
+                authored_joint_passive::{AuthoredJointPassive, demonstration_initial},
+            };
+            let count = if kind == "joint-passive-work-save" {
+                let Some(count) = args
+                    .next()
+                    .as_deref()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .and_then(|s| s.parse::<usize>().ok().filter(|n| n.to_string() == s))
+                else {
+                    return usage_error();
+                };
+                count
+            } else {
+                0
+            };
+            let path = if kind == "joint-passive-work-run" {
+                None
+            } else {
+                let Some(path) = args.next().filter(|p| !p.is_empty()) else {
+                    return usage_error();
+                };
+                Some(path)
+            };
+            if args.next().is_some() {
+                return usage_error();
+            }
+            let source = match read_authored_program() {
+                Ok(source) => source,
+                Err(code) => return code,
+            };
+            let program = match AuthoredJointPassive::parse(&source) {
+                Ok(p) => p,
+                Err(error) => {
+                    eprintln!("invalid authored joint work: {error:?}");
+                    return ExitCode::FAILURE;
+                }
+            };
+            let initial = demonstration_initial();
+            return match (kind, path.as_deref()) {
+                ("joint-passive-work-save", Some(path)) => {
+                    match save_new_joint_checkpoint(Path::new(path), &program, initial, count) {
+                        Ok(()) => emit(&format!("saved\tjoint-passive-work-be-v1\t{count}\n")),
+                        Err(error) => {
+                            eprintln!("joint checkpoint not written: {error:?}");
+                            ExitCode::FAILURE
+                        }
+                    }
+                }
+                ("joint-passive-work-resume", Some(path)) => {
+                    match resume_joint_checkpoint_file(Path::new(path), &program, initial) {
+                        Ok(run) => emit_joint_work_rows(run),
+                        Err(error) => {
+                            eprintln!("joint checkpoint not resumed: {error:?}");
+                            ExitCode::FAILURE
+                        }
+                    }
+                }
+                ("joint-passive-work-run", None) => match program.run(initial) {
+                    Ok(run) => emit_joint_work_rows(run),
+                    Err(error) => {
+                        eprintln!("joint work run unverified: {error:?}");
+                        ExitCode::FAILURE
+                    }
+                },
+                _ => usage_error(),
+            };
+        }
         Some("joint-passive-reference-fixture") => {
             if args.next().is_some() {
                 return usage_error();
@@ -1255,6 +1331,34 @@ fn emit_authored_run(source: &[u8]) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn emit_joint_work_rows(run: simumonde_medical::authored_joint_passive::JointRun) -> ExitCode {
+    use simumonde_medical::authored_joint_passive::JOINT_EXECUTION_POLICY;
+    use std::fmt::Write as _;
+    let mut out =
+        format!("simumonde-authored-joint-work-v1\t{JOINT_EXECUTION_POLICY}\tnot-clinical\n");
+    out.push_str("elapsed_ms\tair0_L\tair1_L\tliquid_a_ml\tliquid_b_ml\texternal_J\tstored_J\tphysical_loss_J\timplicit_loss_J\tuncorrected_residual_J\tbound_J\n");
+    for r in run.rows {
+        write!(out, "{}", r.frame.elapsed_ms).unwrap();
+        for v in [
+            r.frame.air_excursion_l[0],
+            r.frame.air_excursion_l[1],
+            r.frame.liquid_ml[0],
+            r.frame.liquid_ml[1],
+            r.external_work_j,
+            r.stored_change_j,
+            r.physical_loss_j,
+            r.implicit_loss_j,
+            r.uncorrected_residual_j,
+            r.bound_j,
+        ] {
+            write!(out, "\t{v:.17e}").unwrap();
+        }
+        out.push('\n');
+    }
+    out.push_str("complete\n");
+    emit(&out)
 }
 
 fn emit_joint_passive_reference() -> ExitCode {

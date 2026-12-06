@@ -76,6 +76,10 @@ pub mod synthetic_joint_ledger;
 /// Atomic execution of a bounded sequence of held fictional inputs.
 pub mod synthetic_joint_program;
 
+/// Policy-bound snapshot and checked continuation for the joint reference.
+pub mod authored_joint_checkpoint;
+/// Versioned, zero-return schedules for the separate joint solver.
+pub mod authored_joint_passive;
 /// Authored reciprocal snapshot with exact program bytes.
 pub mod authored_reciprocal_checkpoint;
 /// Transactional authored mechanical and inert trials.

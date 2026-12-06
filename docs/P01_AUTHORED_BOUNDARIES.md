@@ -180,3 +180,21 @@ Out-of-storage held equilibrium or unresolved arithmetic refuses the
 whole step. The example verifies a restricted discrete model; it does not
 establish clinical usefulness, superiority for an actual organism,
 continuous energy conservation, or equivalence of the two trajectories.
+
+Use `joint-passive-work-run < program.tsv` for an authored joint-reference
+timeline with the demonstrated mechanical initial setup. The accepted
+source is the original five-column reciprocal TSV documented above, with
+**zero imposed return in every row**. A Rust caller can supply a different
+validated zero-time initial setup. Unsupported or failing phases return
+no partial output, whether requested directly or after a restart.
+
+`joint-passive-work-save N NEW_PATH < program.tsv` writes one bounded new
+checkpoint for an interior prefix. `joint-passive-work-resume FILE <
+program.tsv` returns the suffix only, using the same mode, exact source
+bytes and expected initial boundary. The reader independently replays the
+prefix, comparing the recorded state byte for byte; it never uses an
+unverified saved state or a different solver policy. Semantically similar
+but lexically different inputs are rejected. The file write needs
+same-directory hard links, does not overwrite a file and is neither an
+authentication mechanism nor a power-loss durability guarantee. No
+clinical or pump modeling claim follows from successful replay.

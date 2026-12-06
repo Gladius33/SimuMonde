@@ -100,6 +100,8 @@ SOURCE_FILES = (
     "lib.rs",
     "loop_exchange_assembly.rs",
     "loop_exchange_checkpoint.rs",
+    "joint_passive_reference.rs",
+    "joint_passive_work.rs",
     "main.rs",
     "model_capabilities.rs",
     "named_exchange_fixture.rs",

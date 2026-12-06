@@ -160,3 +160,23 @@ is the interface mismatch: even with locally balanced models it need not
 be zero. The accounting residual *after including that mismatch* is not a
 claim of energy conservation for a continuous model. No driven return,
 active pump or patient model is represented by this audit.
+
+### Optional simultaneous passive mathematical reference
+
+`simumonde-medical joint-passive-reference-fixture` compares the same
+synthetic initial stocks and three held phases with the ordinary sampled
+reference. It does not replace the ordinary solver. The optional update
+solves three simultaneous increments on a common pressure / volume basis:
+two air excursions and liquid chamber A in litres, with chamber B derived
+from the unchanged total. One quadratic wall potential depends on all
+three coordinates. The liquid driving term includes exterior B and the
+prescribed muscle gauge; no active return is available.
+
+The joint backward-Euler work equation separately reports its physical
+resistance loss, numerical implicit dissipation and uncorrected residual.
+The sampled interface mismatch is printed only as a comparison term of
+the **other** trajectory, never as compensation for the joint reference.
+Out-of-storage held equilibrium or unresolved arithmetic refuses the
+whole step. The example verifies a restricted discrete model; it does not
+establish clinical usefulness, superiority for an actual organism,
+continuous energy conservation, or equivalence of the two trajectories.

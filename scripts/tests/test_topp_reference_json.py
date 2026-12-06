@@ -82,3 +82,14 @@ class ToppJsonTests(unittest.TestCase):
             router.invoke.return_value = router.invoke.return_value.replace(b"\t7", b"\t8")
             with self.assertRaises(ValueError):
                 CLIENT.dispatch(args, raw, wire)
+
+    def test_topp_json_v2_compiles_explicit_alternatives_and_preserves_old_contract(self):
+        v1 = request()
+        v2 = {**v1, "schema": CLIENT.AUTHORED_SCHEMA, "production_ratio": "0.88", "response_ratio": "1.22"}
+        a, b = [CLIENT.compile_request(json.dumps(x).encode()) for x in (v1,v2)]
+        self.assertIn(b"production-ratio\t0.88\nresponse-ratio\t1.22\n", b)
+        self.assertNotIn(b"production-ratio", a)
+        for bad in ({**v2, "response_ratio": "1.81"}, {**v2, "production_ratio": 0.88},
+                    {**v1, "production_ratio": "0.88", "response_ratio": "1.22"}):
+            with self.assertRaises(ValueError):
+                CLIENT.compile_request(json.dumps(bad).encode())

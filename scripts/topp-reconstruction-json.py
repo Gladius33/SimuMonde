@@ -59,7 +59,7 @@ def request_parts(request, day):
     lines = request.decode("ascii").splitlines()
     need(len(lines) >= 8 and type(day) is int and 0 < day <= 365,
          "expected a noninitial source-day checkpoint")
-    grid = [int(x.split("\t")[1]) for x in lines[5:]]
+    grid = [int(x.split("\t")[1]) for x in lines[5:] if x.startswith("sample-model-day\t")]
     cut = int(lines[4].split("\t")[1])
     need(day in grid[1:-1], "reconstruction day must be a noninitial, nonfinal sample")
     return cut, ("parameter-change-not-applied" if day <= cut else "parameter-change-applied")

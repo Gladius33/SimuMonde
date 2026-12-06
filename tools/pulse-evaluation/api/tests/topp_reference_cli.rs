@@ -152,3 +152,36 @@ fn topp_describe_uses_shared_parser_bounds_without_native_setup() {
     assert_eq!(rejected.status.code(), Some(2));
     assert!(rejected.stdout.is_empty());
 }
+
+#[test]
+fn topp_contrast_is_provider_free_and_reports_only_signed_numerical_deltas() {
+    use simumonde_pulse_api_probe::topp_contrast::REQUEST;
+    let input = |trace: &str| {
+        format!(
+            "{REQUEST}\t{}\t{}\n{FULL_REQUEST}{trace}",
+            FULL_REQUEST.len(),
+            trace.len()
+        )
+    };
+    let out = invoke(&["topp-reference-contrast-stdin"], input(TRACE).as_bytes());
+    assert!(out.status.success() && out.stderr.is_empty());
+    let text = String::from_utf8(out.stdout).unwrap();
+    assert!(text.contains("delta\tproduction-factor\t7\t0.0000000000000000e0\t0.0000000000000000e0\t0.0000000000000000e0"));
+    assert!(text.contains("first-nonzero-sampled-delta\tproduction-factor\t8\n"));
+    assert!(text.contains("first-nonzero-sampled-delta\tresponse-factor\t8\n"));
+    assert!(text.ends_with("complete\t14\n"));
+    for (argv, case) in [
+        (
+            vec!["topp-reference-contrast-stdin"],
+            input(&TRACE.replace("337.01501498729101", "777.01501498729101")),
+        ),
+        (
+            vec!["topp-reference-contrast-stdin", "untrusted"],
+            input(TRACE),
+        ),
+    ] {
+        let q = invoke(&argv, case.as_bytes());
+        assert_eq!(q.status.code(), Some(2));
+        assert!(q.stdout.is_empty());
+    }
+}

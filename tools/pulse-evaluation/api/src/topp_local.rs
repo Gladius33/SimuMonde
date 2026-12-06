@@ -1,6 +1,7 @@
 use crate::osp_local::{bounded_child, trusted_path};
 use simumonde_pulse_api_probe::{
     topp_checkpoint::{self, MAX_RECORD},
+    topp_contrast,
     topp_numerics::{self, MAX_REPLY},
     topp_reference::{CLOCK, LIMIT, SCOPE, parse},
 };
@@ -32,9 +33,16 @@ pub(crate) fn serve(args: &[OsString], mode: &str) -> Result<String, &'static st
     }
     let raw = input(match mode {
         "topp-reference-save-observations-stdin" | "topp-reference-resume-stdin" => MAX_RECORD,
+        "topp-reference-contrast-stdin" => topp_contrast::MAX_INPUT,
         _ => LIMIT,
     })?;
     match mode {
+        "topp-reference-contrast-stdin" => {
+            if !args.is_empty() {
+                return Err("contrast-takes-no-native-paths");
+            }
+            topp_contrast::compare(&raw).ok_or("invalid-metabolic-contrast-evidence")
+        }
         "topp-reference-save-observations-stdin" => {
             if !args.is_empty() {
                 return Err("save-takes-no-native-paths");

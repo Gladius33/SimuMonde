@@ -78,3 +78,15 @@ direct artifacts specified above. The original accuracy bounds are
 unchanged. A passing result means only that a measured step met the
 bounds for that fixture and pinned build; it is not a general
 accuracy, elapsed-time, clinical, or native portability guarantee.
+
+For this published **fixed** model only, the sampler optionally accepts
+`--policy known-periodic-boundaries`. It rechecks the exact constant
+source parameters before injecting short communication guards at the
+five known period reset boundaries. The same 251 output points are
+retained. This is not arbitrary model event discovery and does not
+use the example trajectory to infer the reset times.
+Use `diagnose-phase-cs.py` with uniform and phase-aware audited pairs,
+including at least one matched base factor. It preserves the same
+two regression bounds and reports observed call counts separately
+from execution times. No passing case implies an accuracy or clinical
+claim beyond this exact bounded calculation.

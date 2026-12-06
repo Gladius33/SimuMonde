@@ -32,5 +32,21 @@ class PhaseEvidence(unittest.TestCase):
             case(trace(0),obs,packet(audit|{"fixture_timing_parameters_checked":False}),fmu,with_phase=True)
 
 
+    def test_phase_summary_matches_base_factor_and_keeps_cost_separate_from_elapsed_time(self):
+        import runpy
+        from pathlib import Path
+        summary=runpy.run_path(str(Path(__file__).with_name("diagnose-phase-cs.py")))["paired_progression"]
+        base={"policy":"uniform","factor":20,"numerical_regression_accepted":False,"reported_native_calls":5000}
+        fine={"policy":"uniform","factor":4000,"numerical_regression_accepted":True,"reported_native_calls":1000000}
+        phase={"policy":"known-periodic-boundaries","factor":20,"numerical_regression_accepted":True,"reported_native_calls":5034}
+        out=summary([base,fine,phase])
+        self.assertEqual(out["matched_base_factors"],[20])
+        self.assertEqual(out["ratio_of_observed_passing_call_counts"],1000000/5034)
+        self.assertTrue(out["timing_and_call_counts_are_not_general_throughput_guarantees"])
+        self.assertFalse(out["clinical_validation"])
+        with self.assertRaisesRegex(ValueError,"matched"):
+            summary([fine,phase])
+
+
 if __name__=="__main__":
     unittest.main()

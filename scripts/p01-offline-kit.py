@@ -62,6 +62,7 @@ TRANSPORT_HELPERS = (
 
 ROUTER_HELPERS = (
     "scripts/run-local-study-kit.py",
+    "scripts/compare-local-study-receipts.py",
     "tools/osp-evaluation/private_osp_runtime.py",
     "tools/osp-evaluation/native_transport_worker.py",
     "tools/osp-evaluation/transport_reference.py",

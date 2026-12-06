@@ -60,16 +60,28 @@ def runtime_args(engine,args,extracted,root):
     if engine=="osp-simmodel-native":
         helper=extracted/"tools/osp-evaluation/bridge_transport_stdio.py"
         KIT.require(provider.is_dir() and args.provider_data.is_dir(),"expected optional native directories")
-        return [Path(sys.executable).resolve(strict=True),helper,provider,args.provider_data.resolve(strict=True)]
+        fixtures=args.provider_data.resolve(strict=True)
+        # The installed transport bridge pins the actual staged bytes independently.
+        manifest={"scope":"bridge-pinned-inputs-not-transitive-runtime",
+                  "runtime_binding":"osp-pinned-three-objects-and-two-immutable-cases-v1"}
+        return [Path(sys.executable).resolve(strict=True),helper,provider,fixtures],manifest
     pinned=executable_copy(provider,args.provider_runtime_sha256,root)
+    identity={"scope":"entrypoint-and-explicit-assets-not-transitive-runtime",
+              "entrypoint_sha256":args.provider_runtime_sha256}
     if engine=="physicell-1.14.2":
         helper=extracted/"tools/physicell-evaluation/bridge_tissue_stdio.py"
+        source=args.provider_data.resolve(strict=True)
+        model=KIT.read_regular(source,128*1024)
+        local=root/"tissue-settings.xml"
+        with local.open("xb") as file:
+            file.write(model)
+        identity["fixture_settings_sha256"]=KIT.sha(model)
         return [Path(sys.executable).resolve(strict=True),helper,pinned,args.provider_runtime_sha256,
-                args.provider_data.resolve(strict=True)]
+                local],identity
     if engine=="biogears-8.2.0":
         local=root/"biogears-work"
         local.mkdir(mode=0o700)
-        return [pinned,local]
+        return [pinned,local],identity
     # The Pulse payload is copied only from a named technical asset inventory.
     toolkit=extracted/"tools/pulse-evaluation/study_inputs.py"
     spec=importlib.util.spec_from_file_location("_kit_verified_study_inputs",toolkit)
@@ -82,7 +94,8 @@ def runtime_args(engine,args,extracted,root):
     local=root/"pulse-assets"
     manifest,_=data.snapshot_data(source,local)
     KIT.require(manifest==args.provider_data_sha256,"technical data changed during private staging")
-    return [pinned,local]
+    identity["technical_asset_manifest_sha256"]=manifest
+    return [pinned,local],identity
 
 
 def run(args):
@@ -103,6 +116,7 @@ def run(args):
         binary=installed/INSTALL.PACKAGE.PROGRAM
         request=None if args.request is None else KIT.read_regular(args.request,65536)
         selected=None
+        provider_identity=None
         if request is None:
             output=invoke(binary,["local-study-catalog"],None,root)
             KIT.require(output.startswith(b"simumonde-fictional-study-router-catalog-v1\t"),
@@ -115,17 +129,17 @@ def run(args):
                         "unexpected installed model declaration")
             selected=fields[1]
             if args.execute:
-                operator=runtime_args(selected,args,extracted,root)
+                operator,provider_identity=runtime_args(selected,args,extracted,root)
                 output=invoke(binary,["local-study-run-stdin",*operator],request,root)
                 result=output.split(b"\n",1)[0].decode("ascii").split("\t")
                 KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
                             "native model differs from its declared route")
-        return {"schema":"simumonde-local-study-kit-receipt-v1","revision":manifest["revision"],
+        return {"schema":"simumonde-local-study-kit-receipt-v2","revision":manifest["revision"],
                 "kit_sha256":args.kit_sha256,"runtime_sha256":kit_runtime_sha,
                 "program_sha256":runtime_manifest["executable_sha256"],
                 "request_sha256":None if request is None else KIT.sha(request),
                 "output_sha256":KIT.sha(output),"selected_engine":selected,
-                "native_executed":args.execute,"rendered_output":output.decode("ascii"),
+                "native_executed":args.execute,"provider_identity":provider_identity,"rendered_output":output.decode("ascii"),
                 "includes_vendor_assets":False,"state_coupling":False,
                 "clinical_validation":False,"delivery_authorized":False}
 

@@ -86,3 +86,45 @@ class HostRecipientTests(unittest.TestCase):
                 mock.patch.object(host.subprocess, "run", side_effect=AssertionError):
             with self.assertRaisesRegex(ValueError, "authorized native target"):
                 host.smoke(self.evidence, self.files)
+
+    def test_external_host_linux_abi_reports_old_glibc_before_staging_or_execution(self):
+        class Checker:
+            @staticmethod
+            def check_linux_host(binary, target):
+                if binary != b"not executable; evidence-format test only" or target != TARGET:
+                    raise AssertionError("checker did not receive the verified executable")
+                return "2.34", "2.33", False
+
+        with mock.patch.object(host, "native_target", return_value=TARGET), \
+                mock.patch.object(host.importlib.util, "module_from_spec", return_value=Checker()), \
+                mock.patch.object(host.importlib.machinery.SourceFileLoader, "get_source", return_value=""), \
+                mock.patch.object(host.tempfile, "TemporaryDirectory", side_effect=AssertionError), \
+                mock.patch.object(host.subprocess, "run", side_effect=AssertionError):
+            self.assertEqual(host.external_linux_abi(self.evidence, self.files), {
+                "gnu_libc_symbol_floor": "2.34", "host_gnu_libc": "2.33",
+                "host_has_declared_glibc_floor": False,
+                "scope": "gnu-libc-version-requirements-only",
+            })
+            with self.assertRaisesRegex(ValueError, "older than the external executable symbol floor"):
+                host.smoke(self.evidence, self.files)
+
+    def test_external_host_linux_refuses_bad_elf_before_any_disposable_write(self):
+        with mock.patch.object(host, "native_target", return_value=TARGET), \
+                mock.patch.object(host.tempfile, "TemporaryDirectory", side_effect=AssertionError), \
+                mock.patch.object(host.subprocess, "run", side_effect=AssertionError):
+            with self.assertRaisesRegex(ValueError, "unsupported GNU ELF runtime"):
+                host.smoke(self.evidence, self.files)
+
+    def test_external_host_linux_deployment_baseline_is_separate_from_running_host(self):
+        checker = mock.Mock()
+        checker.check_linux_host.return_value = ("2.34", "2.41", True)
+        checker.libc_version_key.side_effect = lambda value: tuple(map(int, value.split(".")))
+        with mock.patch.object(host, "native_target", return_value=TARGET), \
+                mock.patch.object(host.importlib.util, "module_from_spec", return_value=checker), \
+                mock.patch.object(host.importlib.machinery.SourceFileLoader, "get_source", return_value=""), \
+                mock.patch.object(host.tempfile, "TemporaryDirectory", side_effect=AssertionError), \
+                mock.patch.object(host.subprocess, "run", side_effect=AssertionError):
+            self.assertEqual(host.external_linux_abi(self.evidence, self.files, "2.34")
+                             ["maximum_allowed_floor"], "2.34")
+            with self.assertRaisesRegex(ValueError, "exceeds the authorized deployment baseline"):
+                host.smoke(self.evidence, self.files, "2.9")

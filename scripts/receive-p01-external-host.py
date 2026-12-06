@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -150,9 +151,39 @@ def native_target():
     return None
 
 
-def smoke(evidence, files):
+def external_linux_abi(evidence, files, max_floor=None):
+    """Reuse the trusted recipient parser without loading a member of the ZIP."""
+    target = evidence["target"]
+    require(target == "x86_64-unknown-linux-gnu" and native_target() == target,
+            "GNU libc preflight requires the authorized native Linux target")
+    trusted = Path(__file__).resolve().with_name("install-p01-runtime.py")
+    require(trusted.is_file(), "trusted sibling install-p01-runtime.py is required for Linux preflight")
+    spec = importlib.util.spec_from_file_location("_p01_trusted_runtime_installer", trusted)
+    require(spec is not None and spec.loader is not None, "trusted GNU libc checker is unavailable")
+    checker = importlib.util.module_from_spec(spec)
+    # Do not let the importer create a __pycache__ in a read-only preflight.
+    source = spec.loader.get_source(spec.name)
+    require(source is not None, "trusted GNU libc checker source is unavailable")
+    exec(compile(source, str(trusted), "exec"), checker.__dict__)
+    floor, host, sufficient = checker.check_linux_host(files[TARGETS[target]], target)
+    result = {"gnu_libc_symbol_floor": floor, "host_gnu_libc": host,
+              "host_has_declared_glibc_floor": sufficient, "scope": "gnu-libc-version-requirements-only"}
+    if max_floor is not None:
+        require(checker.libc_version_key(floor) <= checker.libc_version_key(max_floor),
+                "external executable GNU libc floor exceeds the authorized deployment baseline")
+        result["maximum_allowed_floor"] = max_floor
+    return result
+
+
+def smoke(evidence, files, max_floor=None):
     target = evidence["target"]
     require(native_target() == target, "host does not match the authorized native target")
+    require(max_floor is None or target == "x86_64-unknown-linux-gnu",
+            "GNU libc baseline is Linux-only")
+    abi = external_linux_abi(evidence, files, max_floor) if target == "x86_64-unknown-linux-gnu" else None
+    if abi is not None:
+        require(abi["host_has_declared_glibc_floor"],
+                "host GNU libc is older than the external executable symbol floor")
     name = TARGETS[target]
     with tempfile.TemporaryDirectory(prefix="simumonde-external-host-recipient-") as directory:
         work = Path(directory)
@@ -207,7 +238,7 @@ def smoke(evidence, files):
     return {"executed": True, "receiver_exact_restart": True,
             "receiver_receipt_without_mutation": True, "source_removed_before_run": True,
             "receiver_terminal_model_sha256": evidence["authored"]["model_sha256"],
-            "clinical_validation": False}
+            "clinical_validation": False} | ({"linux_host_abi": abi} if abi is not None else {})
 
 
 def main():
@@ -216,12 +247,19 @@ def main():
     parser.add_argument("--expect-sha256", required=True)
     parser.add_argument("--expect-revision", required=True)
     parser.add_argument("--expect-target", required=True)
-    parser.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
+    operation.add_argument("--host-abi", action="store_true", help="inspect GNU libc requirements without executing the archive")
+    parser.add_argument("--max-glibc-floor", help="reject a binary requiring GNU libc newer than this deployment baseline")
     args = parser.parse_args()
+    if args.max_glibc_floor is not None and not (args.host_abi or args.smoke):
+        parser.error("--max-glibc-floor requires --host-abi or --smoke")
     try:
         evidence, files = verify(args.archive, args.expect_sha256, args.expect_revision,
                                  args.expect_target)
-        checked = smoke(evidence, files) if args.smoke else {"executed": False}
+        checked = smoke(evidence, files, args.max_glibc_floor) if args.smoke else {"executed": False}
+        if args.host_abi:
+            checked["linux_host_abi"] = external_linux_abi(evidence, files, args.max_glibc_floor)
     except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(1, f"external P01 host refused: {error}\n")
     sys.stdout.buffer.write(canonical(evidence | {"archive_sha256": args.expect_sha256} | checked))

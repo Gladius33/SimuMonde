@@ -100,6 +100,83 @@ def compile_request(raw):
     return ("\n".join(lines)+"\n").encode("ascii")
 
 
+def describe_contract(raw, requested=None):
+    require(type(raw) is bytes and 0<len(raw)<=32768 and raw.isascii() and raw.endswith(b"\n"),
+            "invalid bounded provider declaration")
+    rows=[row.split("\t") for row in raw[:-1].decode("ascii").split("\n")]
+    require(len(rows)>=5 and rows[0]==["simumonde-fictional-experiment-contract-v1",
+            "simumonde-fictional-experiment-v1","declaration-only","installation-unchecked",
+            "clinical-use-unsupported"],"unexpected provider contract identity")
+    envelope=rows[1]
+    require(len(envelope)==6 and envelope[:2]==["envelope","ascii-tsv-lf"]
+            and all(x.isdecimal() and len(x)<=5 for x in envelope[2:]),"invalid declared bounds")
+    byte_limit,params_limit,min_samples,max_samples=map(int,envelope[2:])
+    require(0<byte_limit<=65536 and 0<params_limit<=24 and 0<min_samples<=max_samples<=64,
+            "unsupported declared bounds")
+    require(rows[2]==["order","profile","model","parameter-rows","sample-ms-rows"] and
+            rows[3]==["sample-grid","unsigned-ms","starts-at-zero","strictly-increasing","model-specific-limits"],
+            "unexpected provider declaration order or clock")
+    models={}
+    current=None
+    for row in rows[4:]:
+        require(len(row)>=3,"invalid model declaration row")
+        tag,name,*body=row
+        ident(name)
+        if tag=="model":
+            require(len(body)==2 and body[1].isdecimal() and len(body[1])<=2
+                    and int(body[1])<=params_limit and name not in models and len(models)<64,
+                    "invalid model declaration")
+            current={"model":name,"wire_schema":ident(body[0]),"required_parameters":[],
+                     "required_rows":{},"provider_declarations":[],"observable_units":{}}
+            models[name]=(int(body[1]),current)
+            continue
+        require(current and name==current["model"],"model declaration metadata out of order")
+        if tag=="required-parameter":
+            require(len(body)==3 and body[1:]==["finite-text-number","model-specific-bounds"],
+                    "invalid parameter declaration")
+            key=ident(body[0])
+            require(key not in current["required_parameters"] and
+                    len(current["required_parameters"])<params_limit,"duplicate or excessive parameter")
+            current["required_parameters"].append(key)
+        elif tag=="required-model-row":
+            require(body==["posture","unspecified","before-samples"] and not current["required_rows"],
+                    "unknown required model row")
+            current["required_rows"]["posture"]="unspecified"
+        elif tag=="requires-explicit-provider":
+            require(len(body)==2 and body[0] in ENGINES and body[1]=="installed-driver-unchecked"
+                    and body[0] not in current["provider_declarations"],"invalid provider declaration")
+            current["provider_declarations"].append(body[0])
+        elif tag=="model-scope":
+            require(len(body)==1 and "model_scope" not in current,"duplicate model scope")
+            current["model_scope"]=ident(body[0])
+        elif tag=="control":
+            require(len(body)==2 and "control" not in current,"duplicate control scope")
+            current["control"]=[ident(x) for x in body]
+        elif tag=="observation-projection":
+            require(body==["observe-rows-after-parameters-before-samples"] and
+                    "observation_projection" not in current,"invalid observation projection")
+            current["observation_projection"]=True
+        elif tag=="available-observation":
+            require(len(body)==2 and current.get("observation_projection") and
+                    re.fullmatch(r"[a-zA-Z0-9._%/^+-]{1,30}",body[1]),"invalid observation declaration")
+            key=ident(body[0])
+            require(key not in current["observable_units"] and len(current["observable_units"])<24,
+                    "duplicate or excessive observation")
+            current["observable_units"][key]=body[1]
+        else:
+            raise ValueError("unrecognized model declaration row")
+    require(models and all(n==len(model["required_parameters"]) for n,model in models.values()),
+            "incomplete model parameters")
+    require(requested is None or list(models)==[requested],"wrong model declaration")
+    return {"schema":"simumonde-fictional-experiment-json-contract-v1",
+            "source_wire_sha256":digest(raw),"declaration_only":True,"provider_installed":None,
+            "native_executed":False,"clinical_validation":False,
+            "syntax":{"wire_bytes":byte_limit,"maximum_parameters":params_limit,
+                      "minimum_samples":min_samples,"maximum_samples":max_samples,
+                      "clock":"increasing millisecond offsets starting at zero"},
+            "models":[model for _,model in models.values()]}
+
+
 def load_router():
     path=Path(__file__).with_name("run-local-study-kit.py")
     spec=importlib.util.spec_from_file_location("_p01_json_local_router",path)

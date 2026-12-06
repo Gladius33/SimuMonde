@@ -161,3 +161,33 @@ first **sampled** nonzero difference, or no difference when the samples
 remain equal. This is not interpolation, a clinical threshold or a ranking.
 The receipt does not independently authenticate the origin of the previous
 result, even if its numerical contents pass comparison.
+
+### Local published PBPK reference fixture
+
+The separate `pbpk-reference-check-stdin` and Linux x86-64
+`pbpk-reference-run-stdin` commands compare two fictional numerical profile
+scalings for one published ICG SBML reference, outside all physiology routes.
+The input has a version line `simumonde-pbpk-reference-pair-v1` and two
+tab-separated rows, `reference-circulation-permille` and
+`alternate-circulation-permille`, with distinct integers in 850–1150.
+No patient, disease, compound, administration, treatment or efficacy input
+is accepted. Check takes no operator paths and does not run a solver.
+
+Run requires, in order, trusted absolute paths to Python, the sibling
+`worker_pbpk_reference_stdio.py`, installed RoadRunner 2.11.0 module root,
+Python shared-library directory, and the original `icg_body_flat.xml`.
+Obtain the model from the [authors' repository](https://github.com/matthiaskoenig/icg-model/tree/3be43e8d259864d56df9e34e0f19a7dd1a3e5248/models).
+The fixed SHA-256 is
+`29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9`.
+Do not bundle the model (authors' model license: CC BY-SA 4.0) or vendor runtime.
+
+The four source channels in order are venous plasma, arterial plasma, liver
+plasma, and the model's liver-cell concentration. Values are normalized by
+the numerical initial-state scale, not reported in physical units. Each
+fixture has 41 observations on the source model minute clock, with indices
+counting half-minutes. CVODE and RK45 agree under the declared numeric
+tolerance; exact fresh CVODE repeat and distinct traces are required. This
+is a numerical cross-check of one model inside the same solver product,
+not independent experimental validation or a patient prediction. The
+fixed initial-state perturbation is not an administration event. The
+standard simulation API and its default providers are unchanged.

@@ -38,5 +38,19 @@ class ScalarDiffusion(unittest.TestCase):
                 verify(REQUEST,broken)
 
 
+    def test_scalar_receipt_recomputes_bounds_without_claiming_native_authenticity(self):
+        from unittest.mock import patch
+        from scalar_diffusion import canonical, check, receipt
+        out=wire(exact(Case(1,250)))
+        with patch("scalar_diffusion.subprocess.run",side_effect=AssertionError):
+            body=receipt(REQUEST,out,"a"*64)
+            self.assertEqual(check(canonical(body)),body)
+            self.assertFalse(body["authentic_native_origin_established"])
+            for edit in ({"authentic_native_origin_established":True},{"trace_sha256":"0"*64},
+                         {"numeric_comparison":{}},{"upstream_reference_revision":"wrong"}):
+                with self.assertRaises(ValueError):
+                    check(canonical({**body,**edit}))
+
+
 if __name__=="__main__":
     unittest.main()

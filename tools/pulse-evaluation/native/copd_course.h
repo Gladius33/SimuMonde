@@ -2,6 +2,11 @@
 #include "cdm/patient/actions/SEChronicObstructivePulmonaryDiseaseExacerbation.h"
 #include "cdm/properties/SEScalarPressureTimePerVolume.h"
 #include <sstream>
+#if defined(_WIN32) && defined(SIMUMONDE_PRIVATE_COPD_REPLAY)
+#include <cstdio>
+#include <fcntl.h>
+#include <io.h>
+#endif
 
 // Pulse's own noninfectious exacerbation action, exposed for fictional
 // parameter studies only. Inputs are model coefficients, not clinical grades.
@@ -51,11 +56,17 @@ struct RestartBranch {
   double origin_s{};
   unsigned snapshot_bytes{};
 };
-RestartBranch restart(const PhysiologyEngine& original, double dt) {
+constexpr std::size_t checkpoint_limit=8U*1024U*1024U;
+
+std::string snapshot(const PhysiologyEngine& original) {
   std::string buffer;
   if (!original.SerializeToString(buffer, eSerializationFormat::BINARY) ||
-      buffer.empty() || buffer.size() > 8U*1024U*1024U)
+      buffer.empty() || buffer.size() > checkpoint_limit)
     throw std::runtime_error("native checkpoint unavailable");
+  return buffer;
+}
+
+RestartBranch restore_snapshot(const std::string& buffer, double dt) {
   auto copy = CreatePulseEngine();
   if (!copy) throw std::runtime_error("cannot create independent native engine");
   copy->GetLogger()->LogToConsole(false);
@@ -67,7 +78,90 @@ RestartBranch restart(const PhysiologyEngine& original, double dt) {
   return {std::move(copy), time, static_cast<unsigned>(buffer.size())};
 }
 
+RestartBranch restart(const PhysiologyEngine& original, double dt) {
+  return restore_snapshot(snapshot(original),dt);
+}
+
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+constexpr std::string_view capture_frame="simumonde-native-copd-private-frame-v1";
+constexpr std::string_view resume_frame="simumonde-native-copd-private-resume-input-v1";
+
+bool replay_token(std::string_view token) {
+  return token.size()==64 && std::all_of(token.begin(),token.end(),[](char c) {
+    return (c>='0' && c<='9') || (c>='a' && c<='f');
+  });
+}
+
+std::string read_private_snapshot(std::string_view token) {
+#ifdef _WIN32
+  if (_setmode(_fileno(stdin),_O_BINARY)<0) throw std::runtime_error("local binary pipe unavailable");
+#endif
+  const auto prefix=std::string(resume_frame)+'\t'+std::string(token)+'\t';
+  std::string header;
+  for (int c; (c=std::cin.get())!='\n';) {
+    if(c==EOF || header.size()>=160) throw std::runtime_error("private checkpoint frame header");
+    header.push_back(static_cast<char>(c));
+  }
+  std::size_t n{};
+  if(header.compare(0,prefix.size(),prefix)!=0) throw std::runtime_error("private checkpoint binding");
+  const auto rest=std::string_view(header).substr(prefix.size());
+  const auto parsed=std::from_chars(rest.data(),rest.data()+rest.size(),n);
+  if(rest.empty() || rest[0]=='0' || parsed.ec!=std::errc{} || parsed.ptr!=rest.data()+rest.size() ||
+     n==0 || n>checkpoint_limit) throw std::runtime_error("private checkpoint length");
+  std::string bytes(n,'\0');
+  if(!std::cin.read(bytes.data(),static_cast<std::streamsize>(n)) || std::cin.get()!=EOF)
+    throw std::runtime_error("private checkpoint frame not exact");
+  return bytes;
+}
+
+int private_resume(int argc,char** argv) {
+  if(argc<9 || argc>23) return 2;
+  const auto cut=time_ms(argv[3]);
+  const auto step=number(argv[4],1,100);
+  if(step!=std::floor(step) || 100U%static_cast<unsigned>(step) || cut==0) return 2;
+  const auto source_clock=number(argv[5],0,1000000000.0);
+  const std::string_view token(argv[6]);
+  if(!replay_token(token)) return 2;
+  std::vector<unsigned> grid;
+  for(int i=7;i<argc;++i) {
+    const auto at=time_ms(argv[i]);
+    if(grid.empty() ? at!=cut : at<=grid.back()) return 2;
+    grid.push_back(at);
+  }
+  const auto root=std::filesystem::canonical(argv[2]);
+  std::filesystem::current_path(root);
+  const auto snapshot=read_private_snapshot(token);
+  auto branch=restore_snapshot(snapshot,step/1000.0);
+  if(std::abs(branch.origin_s-source_clock)>1e-8) return 5;
+  std::ostringstream result;
+  result << std::setprecision(17) << "simumonde-native-copd-private-resume-v1\tpulse-4.4.0\t"
+         << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
+         << '\t' << cut << '\t' << static_cast<unsigned>(step) << '\t' << grid.size() << '\t' << token << '\n';
+  unsigned current=cut;
+  for(const auto wanted:grid) {
+    for(;current<wanted;current+=static_cast<unsigned>(step))
+      if(!branch.engine->AdvanceModelTime()) return 4;
+    const auto row=observation(*branch.engine);
+    if(std::abs((row[0]-branch.origin_s)-(wanted-cut)/1000.0)>1e-8) return 5;
+    emit_observation(result,"fresh",wanted,row);
+  }
+  result << "complete\t" << current << '\t' << boundary << '\n';
+  std::cout << result.str();
+  return std::cout ? 0 : 7;
+}
+#endif
+
 int run(int argc, char** argv, Study study = Study::Course) {
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+  const bool capture=std::string_view(argv[1])=="--copd-private-capture";
+  std::string_view token;
+  std::string checkpoint;
+  if(capture) {
+    if(argc<20) return 2;
+    token=argv[--argc];
+    if(!replay_token(token)) return 2;
+  }
+#endif
   const bool roundtrip = study == Study::Roundtrip;
   const bool support = study == Study::Support;
   const int first = support ? 17 : roundtrip ? 16 : 15;
@@ -146,7 +240,11 @@ int run(int argc, char** argv, Study study = Study::Course) {
       }
     }
     if (roundtrip && wanted == cut) {
-      copy = restart(*engine, dt);
+      const auto bytes=snapshot(*engine);
+      copy = restore_snapshot(bytes, dt);
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+      if(capture) checkpoint=bytes;
+#endif
       result << "checkpoint\t" << cut << '\t' << copy.snapshot_bytes << '\n';
     }
     if (copy.engine) {
@@ -169,6 +267,19 @@ int run(int argc, char** argv, Study study = Study::Course) {
   result << "complete\t" << current << '\t' << boundary;
   if (support) result << '\t' << (showcase ? "inhaler-observed" : preset == Reference ? "no-support" : "oxygen-action-accepted");
   result << '\n';
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+  if(capture) {
+#ifdef _WIN32
+    if(_setmode(_fileno(stdout),_O_BINARY)<0) return 7;
+#endif
+    const auto trace=result.str();
+    if(trace.empty() || trace.size()>16384 || checkpoint.empty()) return 7;
+    std::cout << capture_frame << '\t' << token << '\t' << trace.size() << '\t' << checkpoint.size() << '\n';
+    std::cout.write(trace.data(),static_cast<std::streamsize>(trace.size()));
+    std::cout.write(checkpoint.data(),static_cast<std::streamsize>(checkpoint.size()));
+    return std::cout ? 0 : 7;
+  }
+#endif
   std::cout << result.str();
   return std::cout ? 0 : 7;
 }

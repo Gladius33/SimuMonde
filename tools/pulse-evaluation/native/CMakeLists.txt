@@ -19,3 +19,9 @@ if(SIMUMONDE_PULSE_SHOWCASE)
   target_include_directories(pulse-profile-probe PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
   target_compile_definitions(pulse-profile-probe PRIVATE SIMUMONDE_HAS_PULSE_SHOWCASE)
 endif()
+
+# Private software experiments are not part of the production probe or router.
+option(SIMUMONDE_PRIVATE_COPD_REPLAY "Enable private local COPD replay worker" OFF)
+if(SIMUMONDE_PRIVATE_COPD_REPLAY)
+  target_compile_definitions(pulse-profile-probe PRIVATE SIMUMONDE_PRIVATE_COPD_REPLAY)
+endif()

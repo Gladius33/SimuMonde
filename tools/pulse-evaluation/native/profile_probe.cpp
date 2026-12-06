@@ -335,6 +335,12 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--inhaled-exposure") return simumonde_exposure::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--ambient-course") return simumonde_ambient::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--exercise-course") return simumonde_exercise::run(argc, argv);
+#ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-private-capture")
+      return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-private-resume")
+      return simumonde_copd::private_resume(argc, argv);
+#endif
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-roundtrip") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-support") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Support);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-course") return simumonde_copd::run(argc, argv);

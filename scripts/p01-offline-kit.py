@@ -66,6 +66,7 @@ TRANSPORT_HELPERS = (
 
 
 ROUTER_HELPERS = (
+    "tools/pulse-evaluation/biogears_assets.py",
     "scripts/run-local-study-kit.py",
     "scripts/compare-local-study-receipts.py",
     "tools/osp-evaluation/private_osp_runtime.py",
@@ -143,6 +144,7 @@ REPLAY_HELPERS = (
 
 
 PAIR_HELPERS = (
+    "tools/pulse-evaluation/biogears_assets.py",
     "scripts/p01-offline-kit.py",
     "scripts/run-independent-pair-kit.py",
     "tools/pulse-evaluation/pair_preflight.py",

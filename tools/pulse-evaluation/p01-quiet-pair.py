@@ -15,6 +15,7 @@ import tempfile
 import time
 from typing import Callable, NamedTuple
 
+import biogears_assets
 from quiet_pair_contract import REQUEST_CAP, RESULT_CAP, check_pair, check_ready, plan_offsets
 from study_inputs import MAX_BINARY, SHA_RE, digest, read_regular, require, snapshot_data, unique_object
 
@@ -25,12 +26,6 @@ CONTENT = "application/vnd.simumonde.scenario+tsv"
 PREFIX = "/v1/synthetic/independent/"
 NATIVE = ("rust", "pulse", "biogears", "data", "biogears_libdir",
           "rust_sha256", "pulse_sha256", "biogears_sha256", "manifest_sha256")
-FIXED_LIBS = {
-    "libbiogears.so.8.2": "7eed601dcc64335b030c7d1f0681ce062f969cdbe3a5d7c1f826ff8fce5cb836",
-    "libbiogears_cdm.so.8.2": "fecac82c17eab1e2c37e4e20c48522fd89ab4c66ef5cb8c7df326aaf2a59c318",
-    "libbiogears_io.so.8.2": "119045e227f71d3dd94e405289b667e29414dabe7b1d98ddee1d038ce17c3194",
-}
-
 
 
 class Contract(NamedTuple):
@@ -58,7 +53,7 @@ def pins(args):
     result = {key: getattr(args, key) for key in ("rust_sha256", "pulse_sha256",
                                                 "biogears_sha256", "manifest_sha256")}
     require(all(SHA_RE.fullmatch(value) for value in result.values()), "invalid trusted native digest")
-    result["biogears_libraries_sha256"] = digest(canonical(FIXED_LIBS))
+    result["biogears_libraries_sha256"] = biogears_assets.fingerprint()
     return result
 
 
@@ -77,9 +72,8 @@ def snapshot(args, root, wanted):
         frozen_copy(getattr(args, key), target, wanted[f"{key}_sha256"], MAX_BINARY, 0o500)
         paths[key] = target
     libs = root / "biogears-libs"
-    libs.mkdir(mode=0o700)
-    for name, known in FIXED_LIBS.items():
-        frozen_copy(args.biogears_libdir / name, libs / name, known, 16*1024*1024, 0o400)
+    require(biogears_assets.stage(args.biogears_libdir, libs) == wanted["biogears_libraries_sha256"],
+            "BioGears SDK identity changed during staging")
     manifest, _ = snapshot_data(args.data, root / "pulse-data")
     require(manifest == wanted["manifest_sha256"], "wrong trusted Pulse data manifest")
     work = root / "biogears-work"
@@ -168,7 +162,7 @@ def verified(raw, expected, contract=QUIET):
     require(type(wanted) is dict and set(wanted) == {"rust_sha256", "pulse_sha256", "biogears_sha256",
                     "manifest_sha256", "biogears_libraries_sha256"} and
             all(type(value) is str and SHA_RE.fullmatch(value) for value in wanted.values()) and
-            wanted["biogears_libraries_sha256"] == digest(canonical(FIXED_LIBS)), "unknown receipt provenance")
+            wanted["biogears_libraries_sha256"] == biogears_assets.fingerprint(), "unknown receipt provenance")
     require(raw == record(request, output, wanted, contract), "receipt bytes or derived evidence do not match")
     return request, output, wanted
 

@@ -302,6 +302,37 @@ def authored_timeline(lines, request):
     require(all(a[0][0] == b[0][0] for a,b in zip(ref,trial,strict=True)), "the two native clocks differ")
     prefix = grid.index(commands[0][0])+1
     require(ref[:prefix] == trial[:prefix], "independent reference differs before the first command")
+    return observations
+
+
+def verify_timeline_extension(short_request, short_result, long_request, long_result):
+    """Match a completed authored Pulse prefix to a strictly extended request.
+
+    Compare both recorded arms' sampled fields, in fallback-free authored
+    order, after independently validating each complete recipe and result.
+    This checks observations, not the native internal state or the origin of
+    either receipt.
+    """
+    _, short_commands, short_grid = timeline_request(short_request)
+    _, long_commands, long_grid = timeline_request(long_request)
+    cut = short_grid[-1]
+    require(short_request.splitlines()[1:3] == long_request.splitlines()[1:3],
+            "extended request changes the authored profile or initial state")
+    require(len(short_grid) < len(long_grid) and long_grid[:len(short_grid)] == short_grid,
+            "extended request changes the prefix observation grid")
+    require([c for c in long_commands if c[0] <= cut] == short_commands,
+            "extended request changes a control at or before the prefix boundary")
+    a, b = [result.splitlines() for result in (short_result, long_result)]
+    require(all(lines and lines[0].split(b"\t")[:3]
+                == [TIMELINE_RESULT, b"pulse-4.4.0", b"5e29e5b"] for lines in (a, b)),
+            "extension comparison requires the exact authored Pulse result schema")
+    short_arms = authored_timeline(a, short_request)
+    long_arms = authored_timeline(b, long_request)
+    for arm, prior, extended in zip(("reference", "commanded"), short_arms, long_arms, strict=True):
+        for stamp, first, second in zip(short_grid, prior, extended[:len(short_grid)], strict=True):
+            require(first == second, f"sampled {arm} prefix differs at {stamp} ms")
+    return {"frontier_ms": cut, "matched_rows": 2 * len(short_grid),
+            "matched_command_receipts": 2 * len(short_commands)}
 
 
 def factorial_roles(factor):

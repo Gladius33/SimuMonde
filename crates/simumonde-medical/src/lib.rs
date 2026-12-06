@@ -34,6 +34,8 @@ pub mod circulation_demo;
 
 /// Conservative driven liquid exchange between two fictional reservoirs.
 pub mod closed_hydraulic_loop;
+/// Pressure-volume accounting for one isolated held passive link.
+pub mod closed_passive_work;
 
 /// Explicit command timeline for the fictional closed liquid loop.
 pub mod closed_loop_timeline;

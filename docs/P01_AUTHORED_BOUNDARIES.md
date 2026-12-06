@@ -142,3 +142,21 @@ audit without committing a step. Reconfiguration, changes of occupancy,
 liquid energy, and energy balance of coupled compartments are outside
 scope. These values in cmH2O·L describe the mathematical fixture only;
 they have no patient setting or clinical interpretation.
+
+### Work mismatch at the sampled passive wall-liquid interface
+
+`simumonde-medical reciprocal-passive-work-fixture` is a fixed three-phase
+example. The passive liquid pressure drop decays exponentially with held
+external gauges, so its resistance loss is the independent time integral
+of conductance times pressure drop squared. The air wall uses the
+discrete ledger above. The two budgets convert to joules before summing.
+
+Updating the held occupancy changes the wall's stored energy while holding
+the final air volumes fixed. The output shows that boundary reset and the
+elastic work done on liquid by the start-held A gauge separately. Prescribed
+muscle work on the liquid is exterior, not part of the mismatch. The signed
+sum of the reset and elastic contribution
+is the interface mismatch: even with locally balanced models it need not
+be zero. The accounting residual *after including that mismatch* is not a
+claim of energy conservation for a continuous model. No driven return,
+active pump or patient model is represented by this audit.

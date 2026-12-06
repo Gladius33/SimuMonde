@@ -88,7 +88,7 @@ def gnu_libc_floor(binary, target):
         elif tag == 2:
             require(dynamic is None and 16 <= size <= 65536 and size % 16 == 0,
                     "invalid GNU ELF dynamic segment")
-            dynamic = (offset, size)
+            dynamic = (offset, size, addr)
         elif tag == 3:
             require(loader is None and size == len(interpreter)+1,
                     "unexpected GNU ELF interpreter")
@@ -102,7 +102,8 @@ def gnu_libc_floor(binary, target):
         return matches[0]
 
     values = {}
-    start, size = dynamic
+    start, size, address = dynamic
+    require(mapped(address,size)[0] == start, "GNU ELF dynamic bytes are not bound to a load segment")
     terminated = False
     for offset in range(start, start+size, 16):
         tag,val = struct.unpack_from("<qQ", binary, offset)
@@ -172,7 +173,7 @@ def gnu_libc_floor(binary, target):
                 require(jump>=16, "invalid GNU ELF requirement link")
                 cursor+=jump
     require(wanted, "GNU libc symbol floor could not be established")
-    return max(wanted,key=libc_version_key)
+    return max(wanted,key=lambda value: (libc_version_key(value),value))
 
 
 def libc_version_key(version):
@@ -292,12 +293,24 @@ def write_members(directory, files, program):
         raise
 
 
-def install(archive, directory, trust_sha, revision, target, program):
+def verified_archive(archive, trust_sha, revision, target, program):
     raw = read_regular(archive, LIMIT)
     require(hmac.compare_digest(sha256(raw), trust_sha), "archive does not match the trusted SHA-256")
     files = archive_members(raw, program)
     manifest = validate(files, revision, target, program)
     require(raw == canonical_archive(files, program), "archive is not in canonical runtime format")
+    return manifest, files
+
+
+def require_linux_host(files, program, target):
+    if target.endswith("-unknown-linux-gnu"):
+        floor,host,met=check_linux_host(files[program],target)
+        require(met,f"GNU libc {host} is older than the runtime symbol floor {floor}")
+
+
+def install(archive, directory, trust_sha, revision, target, program):
+    manifest,files = verified_archive(archive, trust_sha, revision, target, program)
+    require_linux_host(files, program, target)
     write_members(directory, files, program)
     return manifest
 
@@ -314,6 +327,7 @@ def smoke(directory, trust_sha, revision, target, program):
     require(hmac.compare_digest(sha256(canonical_archive(files, program)), trust_sha),
             "installed files do not reproduce the trusted archive")
     manifest = validate(files, revision, target, program)
+    require_linux_host(files, program, target)
     with tempfile.TemporaryDirectory(prefix="simumonde-runtime-smoke-") as root:
         work = Path(root) / "runtime"
         write_members(work, files, program)

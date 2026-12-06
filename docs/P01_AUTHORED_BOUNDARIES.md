@@ -198,3 +198,15 @@ but lexically different inputs are rejected. The file write needs
 same-directory hard links, does not overwrite a file and is neither an
 authentication mechanism nor a power-loss durability guarantee. No
 clinical or pump modeling claim follows from successful replay.
+
+`simumonde-medical joint-passive-work-compare CHECKPOINT ALTERNATE.tsv <
+BASELINE.tsv` reads a regular bounded alternate schedule and revalidates
+the baseline checkpoint. It runs both complete suffixes from the same
+verified mechanical state. Inputs before the fork must denote exactly the
+same held commands; the baseline additionally must match the checkpoint's
+raw bytes. The two suffixes must have the same measured time grid.
+Changes after the fork compare liquid A volume, external work, and
+physical loss as **alternate minus baseline**. There is no interpolation,
+ranking, or interpretation of the sign. A failure on either side emits
+no result, and neither input file is written. This is a mechanical
+experiment, not a medical comparison.

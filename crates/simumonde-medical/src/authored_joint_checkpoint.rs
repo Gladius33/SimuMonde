@@ -65,6 +65,17 @@ pub fn resume_joint_checkpoint(
     program: &AuthoredJointPassive,
     expected_initial: ChestWallReciprocalPair,
 ) -> Result<JointRun, JointCheckpointError> {
+    let (count, authoritative) = verified_joint_boundary(bytes, program, expected_initial)?;
+    program
+        .span(authoritative, count, program.phases())
+        .map_err(JointCheckpointError::Run)
+}
+
+pub(crate) fn verified_joint_boundary(
+    bytes: &[u8],
+    program: &AuthoredJointPassive,
+    expected_initial: ChestWallReciprocalPair,
+) -> Result<(usize, ChestWallReciprocalPair), JointCheckpointError> {
     use JointCheckpointError as E;
     if !(HEADER + 1 + 2 * RECIPROCAL_CHECKPOINT_LEN..=JOINT_CHECKPOINT_LIMIT).contains(&bytes.len())
     {
@@ -101,9 +112,7 @@ pub fn resume_joint_checkpoint(
     if enclosed != authoritative.encode_checkpoint() {
         return Err(E::PrefixMismatch);
     }
-    program
-        .span(authoritative, count, program.phases())
-        .map_err(E::Run)
+    Ok((count, authoritative))
 }
 
 pub fn save_new_joint_checkpoint(

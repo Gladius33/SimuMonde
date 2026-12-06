@@ -8,6 +8,7 @@ pub mod conditions;
 pub mod control_audit;
 pub mod copd_course;
 pub mod copd_support;
+pub mod cross_inert_reference;
 pub mod exercise_course;
 pub mod experiment;
 pub mod fibrosis_exercise;

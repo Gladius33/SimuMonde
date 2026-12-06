@@ -61,3 +61,20 @@ qualification. A status of 2 means the input could not be verified.
 This diagnostic does not run either compiled artifact or establish the
 origins of supplied observations. No vendor model or compiled artifact
 is distributed.
+
+### Keep the observations fixed when refining co-simulation communication
+
+The optional `sample-cs-grid.py` uses locally approved FMPy 0.3.27
+and the exact trusted FMI 2.0 CS artifact. Specify the artifact digest,
+an explicit numerical refinement factor, a new `--csv` file and
+optionally a new `--audit` file. It uses exactly 250×factor native
+communication calls while reading four named outputs at the same
+251 times. The sampler neither produces a dense curve between
+observations nor infers all of the calls from their sparse output.
+
+Supply at least two `--case CSV AUDIT` pairs to
+`diagnose-refined-cs.py`, together with the trusted FMI digest and
+direct artifacts specified above. The original accuracy bounds are
+unchanged. A passing result means only that a measured step met the
+bounds for that fixture and pinned build; it is not a general
+accuracy, elapsed-time, clinical, or native portability guarantee.

@@ -46,5 +46,17 @@ class CsClock(unittest.TestCase):
         self.assertTrue(case(direct,content(0.5),record(content(0.5)),fmu)["numerical_regression_accepted"])
 
 
+    def test_refinement_summary_reports_first_observed_passing_factor_only(self):
+        diagnose=runpy.run_path(str(Path(__file__).with_name("diagnose-refined-cs.py")))["progression"]
+        bad={"factor":2000,"numerical_regression_accepted":False}
+        good={"factor":4000,"numerical_regression_accepted":True}
+        report=diagnose([good,bad])
+        self.assertEqual(report["smallest_passing_observed_factor"],4000)
+        self.assertTrue(report["tested_cost_is_not_a_throughput_promise"])
+        self.assertFalse(report["clinical_validation"])
+        with self.assertRaisesRegex(ValueError,"duplicate"):
+            diagnose([bad,bad])
+
+
 if __name__=="__main__":
     unittest.main()

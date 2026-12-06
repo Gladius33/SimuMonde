@@ -84,6 +84,8 @@ pub mod authored_joint_checkpoint;
 pub mod authored_joint_comparison;
 /// Versioned, zero-return schedules for the separate joint solver.
 pub mod authored_joint_passive;
+/// Mechanical, caller-provided zero-time setup for the joint reference.
+pub mod authored_joint_setup;
 /// Authored reciprocal snapshot with exact program bytes.
 pub mod authored_reciprocal_checkpoint;
 /// Transactional authored mechanical and inert trials.

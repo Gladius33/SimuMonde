@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import runpy
 import stat
 import subprocess
 import sys
@@ -175,13 +176,43 @@ def external_linux_abi(evidence, files, max_floor=None):
     return result
 
 
-def smoke(evidence, files, max_floor=None):
+def alternate_runner(binary, env, work, alternate, floor):
+    # This helper is part of the trusted receiver, never taken from the ZIP.
+    helper = runpy.run_path(str(Path(__file__).with_name("p01-alternate-gnu-userspace.py")))
+    source, manifest, expected_sha = alternate
+    private = work / "gnu-userspace"
+    data = helper["prepare"](source, manifest, expected_sha, private)
+    loader = private / helper["NAMES"][0]
+
+    def query(*args):
+        result = subprocess.run((loader, *args), cwd=work, env=env, stdin=subprocess.DEVNULL,
+                                capture_output=True, timeout=10, check=False)
+        require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= META_LIMIT,
+                "pinned GNU loader failed preflight")
+        return result.stdout
+
+    banner = query("--version").splitlines()[0].decode("ascii")
+    version = data["glibc"]
+    require(re.search(r" release version " + re.escape(version) + r"\.$", banner),
+            "executed loader did not report the pinned GNU libc version")
+    require(tuple(map(int, floor.split("."))) <= tuple(map(int, version.split("."))),
+            "pinned GNU libc userspace is older than the executable requirement")
+    options = ("--inhibit-cache", "--library-path", private)
+    members = helper["verified_dependencies"](query(*options, "--list", binary), private)
+    evidence = {"glibc": version, "userspace_manifest_sha256": expected_sha,
+                "pinned_dependency_names": members, "same_host_kernel": True,
+                "full_alternate_operating_system_tested": False, "scope": "verified-gnu-loader-and-fixture-only"}
+    return (loader, *options, binary), evidence
+
+
+def smoke(evidence, files, max_floor=None, alternate=None):
     target = evidence["target"]
     require(native_target() == target, "host does not match the authorized native target")
     require(max_floor is None or target == "x86_64-unknown-linux-gnu",
             "GNU libc baseline is Linux-only")
     abi = external_linux_abi(evidence, files, max_floor) if target == "x86_64-unknown-linux-gnu" else None
-    if abi is not None:
+    require(alternate is None or abi is not None, "alternate GNU userspace is Linux x86-64 only")
+    if abi is not None and alternate is None:
         require(abi["host_has_declared_glibc_floor"],
                 "host GNU libc is older than the external executable symbol floor")
     name = TARGETS[target]
@@ -200,8 +231,11 @@ def smoke(evidence, files, max_floor=None):
         if os.name == "nt" and "SystemRoot" in os.environ:
             env["SystemRoot"] = os.environ["SystemRoot"]
 
+        prefix, alternate_evidence = ((binary,), None) if alternate is None else alternate_runner(
+            binary, env, work, alternate, abi["gnu_libc_symbol_floor"])
+
         def invoke(*args, expected_tick):
-            result = subprocess.run((binary, *map(str, args)), stdin=subprocess.DEVNULL,
+            result = subprocess.run((*prefix, *map(str, args)), stdin=subprocess.DEVNULL,
                                     capture_output=True, timeout=30, check=False,
                                     cwd=work, env=env)
             require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= META_LIMIT,
@@ -238,7 +272,8 @@ def smoke(evidence, files, max_floor=None):
     return {"executed": True, "receiver_exact_restart": True,
             "receiver_receipt_without_mutation": True, "source_removed_before_run": True,
             "receiver_terminal_model_sha256": evidence["authored"]["model_sha256"],
-            "clinical_validation": False} | ({"linux_host_abi": abi} if abi is not None else {})
+            "clinical_validation": False} | ({"linux_host_abi": abi} if abi is not None else {}) | (
+                {"alternate_gnu_userspace": alternate_evidence} if alternate_evidence is not None else {})
 
 
 def main():
@@ -251,13 +286,24 @@ def main():
     operation.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
     operation.add_argument("--host-abi", action="store_true", help="inspect GNU libc requirements without executing the archive")
     parser.add_argument("--max-glibc-floor", help="reject a binary requiring GNU libc newer than this deployment baseline")
+    parser.add_argument("--alternate-gnu-userspace", type=Path,
+                        help="local directory of four independently pinned GNU libraries, Linux x86-64 only")
+    parser.add_argument("--userspace-manifest", type=Path)
+    parser.add_argument("--userspace-manifest-sha256")
     args = parser.parse_args()
     if args.max_glibc_floor is not None and not (args.host_abi or args.smoke):
         parser.error("--max-glibc-floor requires --host-abi or --smoke")
+    alternate = (args.alternate_gnu_userspace, args.userspace_manifest, args.userspace_manifest_sha256)
+    if any(item is not None for item in alternate):
+        if not (all(item is not None for item in alternate) and args.smoke
+                and args.expect_target == "x86_64-unknown-linux-gnu"):
+            parser.error("alternate GNU userspace requires --smoke, native Linux target and all three pins")
+    else:
+        alternate = None
     try:
         evidence, files = verify(args.archive, args.expect_sha256, args.expect_revision,
                                  args.expect_target)
-        checked = smoke(evidence, files, args.max_glibc_floor) if args.smoke else {"executed": False}
+        checked = smoke(evidence, files, args.max_glibc_floor, alternate) if args.smoke else {"executed": False}
         if args.host_abi:
             checked["linux_host_abi"] = external_linux_abi(evidence, files, args.max_glibc_floor)
     except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:

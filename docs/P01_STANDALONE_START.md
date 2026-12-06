@@ -116,3 +116,35 @@ sa bibliothèque par chemin. La commande `verify` exige la révision Git
 complète et les exécutables Rust de confiance, recompile l’archive extraite
 hors ligne, compare les reprises du binaire et construit un consommateur Rust
 séparé. Le paquet n’inclut aucun autre domaine ni ne confère une licence.
+
+### Vérifier le client composé avec un autre jeu de bibliothèques GNU
+
+Sous Linux x86-64, le destinataire peut demander le même test du client
+composé Core + P01, depuis un ZIP dont il a reçu l'empreinte, en chargeant
+des bibliothèques de son choix déjà vérifiées indépendamment :
+
+```sh
+python3 -B scripts/receive-p01-external-host.py HOST.zip \
+  --expect-sha256 SHA_ZIP --expect-revision COMMIT \
+  --expect-target x86_64-unknown-linux-gnu --smoke \
+  --alternate-gnu-userspace DOSSIER_LOCAL \
+  --userspace-manifest MANIFESTE.json --userspace-manifest-sha256 SHA_MANIFESTE
+```
+
+Le manifeste ASCII JSON canonique (clés triées, séparateurs `,` et `:` sans
+espaces, retour LF final) contient `schema: simumonde-alternate-gnu-userspace-v1`,
+`glibc` (par exemple `2.36`) et `members`, dictionnaire des quatre noms
+exacts `ld-linux-x86-64.so.2`, `libc.so.6`, `libm.so.6`, `libgcc_s.so.1`
+auxquels sont associées leurs empreintes SHA-256. Voici une procédure
+facultative de vérification, pas un format de paquet fournisseur. N'exécutez
+un chargeur que si sa provenance et celle de ses bibliothèques sont
+fiables (par exemple à partir de métadonnées de paquets signées). Le kit
+ne fournit, n'installe et ne redistribue aucune de ces bibliothèques.
+
+Le programme copie les seuls fichiers vérifiés dans un espace temporaire,
+contrôle la version annoncée et refuse si le chargeur résout ne serait-ce
+qu'une des quatre bibliothèques ailleurs. Puis il rejoue le même scénario
+fictif à six phases et vérifie l'égalité de l'état terminal après reprise.
+Le noyau, le matériel et le processus Python restent ceux de la machine
+hôte. Cette preuve ne qualifie ni une distribution complète, ni les
+fournisseurs natifs Pulse ou BioGears, ni un usage clinique.

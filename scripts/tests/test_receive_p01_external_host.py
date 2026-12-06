@@ -1,6 +1,7 @@
 """Recipient validation does not execute fixture bytes."""
 import copy
 import importlib.util
+import runpy
 from pathlib import Path
 import tempfile
 import unittest
@@ -40,6 +41,38 @@ class HostRecipientTests(unittest.TestCase):
     def verify_bytes(self, data, revision=REVISION, target=TARGET):
         self.archive.write_bytes(data)
         return host.verify(self.archive, host.sha(data), revision, target)
+
+    def test_alternate_gnu_userspace_pins_manifest_members_and_exact_resolution(self):
+        helper = runpy.run_path(str(FILE.with_name("p01-alternate-gnu-userspace.py")))
+        names = helper["NAMES"]
+        outer = self.archive.parent
+        source = outer / "provided"
+        source.mkdir()
+        for name in names:
+            (source / name).write_bytes(name.encode())
+        data = {"schema": helper["SCHEMA"], "glibc": "2.36",
+                "members": {name: host.sha(name.encode()) for name in names}}
+        manifest = outer / "manifest.json"
+        raw = host.canonical(data)
+        manifest.write_bytes(raw)
+        output = outer / "new private"
+        self.assertEqual(helper["prepare"](source, manifest, host.sha(raw), output), data)
+        with self.assertRaisesRegex(ValueError, "manifest digest mismatch"):
+            helper["prepare"](source, manifest, "a" * 64, outer / "wrong manifest")
+        (source / "libm.so.6").write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "member digest mismatch"):
+            helper["prepare"](source, manifest, host.sha(raw), outer / "wrong library")
+        expected = [f"\t{name} => {output / name} (0x123)" for name in names]
+        listing = lambda rows: ("\n".join(rows) + "\n").encode()
+        check = helper["verified_dependencies"]
+        self.assertEqual(check(listing(["linux-vdso.so.1 (0x22)", *expected]), output), sorted(names))
+        for changed in (
+            expected[:-1] + ["libm.so.6 => /usr/lib/libm.so.6 (0x12)"],
+            expected[:-1], expected + [expected[-1]],
+            expected[:-1] + ["libm.so.6 => not found"],
+        ):
+            with self.assertRaises(ValueError):
+                check(listing(changed), output)
 
     def test_external_host_pin_and_canonical_bytes_checked_without_execution(self):
         data = host.zip_bytes(self.files, NAME)

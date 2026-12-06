@@ -13,7 +13,11 @@
 namespace simumonde_copd {
 constexpr std::string_view boundary = "sample-before-exacerbation";
 constexpr std::string_view Reference = "no-support";
-enum class Study { Course, Roundtrip, Support };
+enum class Study { Course, Roundtrip, Support, PhasedRoundtrip };
+
+std::string_view checkpoint_phase(unsigned cut, unsigned at) {
+  return cut < at ? "before-event" : cut == at ? "at-event-before-action" : "after-event";
+}
 
 unsigned time_ms(std::string_view text) {
   unsigned n{};
@@ -162,7 +166,8 @@ int run(int argc, char** argv, Study study = Study::Course) {
     if(!replay_token(token)) return 2;
   }
 #endif
-  const bool roundtrip = study == Study::Roundtrip;
+  const bool phased = study == Study::PhasedRoundtrip;
+  const bool roundtrip = study == Study::Roundtrip || phased;
   const bool support = study == Study::Support;
   const int first = support ? 17 : roundtrip ? 16 : 15;
   if (argc < first + 3 || argc > first + 16) return 2;
@@ -188,8 +193,8 @@ int run(int argc, char** argv, Study study = Study::Course) {
   }
   if (grid.back() <= at || std::find(grid.begin(),grid.end(),at) == grid.end()) return 2;
 
-  if ((roundtrip || support) && (!apply_event || cut <= at || grid.back() <= cut ||
-                    std::find(grid.begin(),grid.end(),cut) == grid.end())) return 2;
+  if ((roundtrip || support) && (!apply_event || cut == 0 || (!phased && cut <= at) ||
+                    grid.back() <= cut || std::find(grid.begin(),grid.end(),cut) == grid.end())) return 2;
   const auto root = std::filesystem::canonical(argv[2]);
   if (roundtrip) std::filesystem::current_path(root);
   const auto root_text = root.string();
@@ -202,6 +207,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
   if (!std::isfinite(origin) || origin < 0) return 3;
   std::ostringstream result;
   result << std::setprecision(17) << (support ? "simumonde-native-copd-support-v1" :
+      phased ? "simumonde-native-copd-phased-roundtrip-v1" :
       roundtrip ? "simumonde-native-copd-roundtrip-v1" : "simumonde-native-copd-course-v1")
       << "\tpulse-4.4.0\t" << PulseBuildInformation::Version() << '\t' << PulseBuildInformation::Hash()
       << '\t' << arm << '\t' << at << '\t' << step << '\t' << grid.size();
@@ -209,6 +215,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
   emit_shape(result,exacerbated);
   result << '\t' << boundary;
   if (roundtrip || support) result << '\t' << cut;
+  if (phased) result << '\t' << checkpoint_phase(cut, at);
   if (support) result << '\t' << preset;
   result << '\n';
   unsigned current = 0;
@@ -242,6 +249,7 @@ int run(int argc, char** argv, Study study = Study::Course) {
     if (roundtrip && wanted == cut) {
       const auto bytes=snapshot(*engine);
       copy = restore_snapshot(bytes, dt);
+      if (phased && std::abs(copy.origin_s - row[0]) > 1e-8) return 5;
 #ifdef SIMUMONDE_PRIVATE_COPD_REPLAY
       if(capture) checkpoint=bytes;
 #endif
@@ -259,8 +267,11 @@ int run(int argc, char** argv, Study study = Study::Course) {
         event.GetEmphysemaSeverity(eLungCompartment::LeftLung).SetValue(exacerbated[1]);
         event.GetEmphysemaSeverity(eLungCompartment::RightLung).SetValue(exacerbated[2]);
         if (!engine->ProcessAction(event)) return 6;
+        if (phased && copy.engine && !copy.engine->ProcessAction(event)) return 6;
       }
-      result << "event\t" << wanted << '\t' << (apply_event ? "applied" : "reference") << '\n';
+      result << "event\t" << wanted << '\t' << (apply_event ? "applied" : "reference");
+      if (phased) result << '\t' << (copy.engine ? "reapplied-to-restored" : "before-checkpoint");
+      result << '\n';
     }
   }
   if (showcase && !seen_showcase) return 9;

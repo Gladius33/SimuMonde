@@ -341,13 +341,14 @@ int main(int argc, char** argv) {
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-private-resume")
       return simumonde_copd::private_resume(argc, argv);
 #endif
+    if (argc >= 2 && std::string_view(argv[1]) == "--copd-phased-roundtrip") return simumonde_copd::run(argc, argv, simumonde_copd::Study::PhasedRoundtrip);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-roundtrip") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Roundtrip);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-support") return simumonde_copd::run(argc, argv, simumonde_copd::Study::Support);
     if (argc >= 2 && std::string_view(argv[1]) == "--copd-course") return simumonde_copd::run(argc, argv);
     if (argc == 2 && std::string_view(argv[1]) == "--study-contract") {
       std::cout << "simumonde-native-study-contract-v1\t" << PulseBuildInformation::Version()
                 << '\t' << PulseBuildInformation::Hash()
-                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,exercise-course,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline\t"
+                << "\tfluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-phased-roundtrip,copd-support-comparison,asthma-grid,exercise-course,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline\t"
                 << (simumonde_showcase::Available ? "showcase-compiled" : "showcase-not-compiled") << '\n';
       return std::cout ? 0 : 9;
     }

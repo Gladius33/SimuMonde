@@ -1,0 +1,85 @@
+use std::{
+    io::Write as _,
+    process::{Command, Output, Stdio},
+};
+
+const REQUEST: &str = concat!(
+    "p01-wall-energy-program-v1\n",
+    "wall\t1\t1\t1\t1\t2\t0\t0\t0\t0\n",
+    "duration_ms\tairway_cmh2o\tmuscle_cmh2o\n",
+    "1000\t3\t0\n",
+    "1000\t0\t0\n",
+);
+
+fn run(input: &str, extra: &[&str]) -> Output {
+    let mut p = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
+        .arg("wall-energy-run")
+        .args(extra)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut handle = p.stdin.take().unwrap();
+    let write = handle.write_all(input.as_bytes());
+    drop(handle);
+    if extra.is_empty() {
+        write.unwrap();
+    }
+    p.wait_with_output().unwrap()
+}
+
+#[test]
+fn authored_wall_work_is_rendered_separately_and_repeats_byte_for_byte() {
+    let r = run(REQUEST, &[]);
+    assert!(r.status.success(), "{:?}", r.stderr);
+    assert!(r.stderr.is_empty());
+    assert_eq!(r.stdout, run(REQUEST, &[]).stdout);
+    let s = String::from_utf8(r.stdout).unwrap();
+    let lines = s.lines().collect::<Vec<_>>();
+    assert_eq!(lines.len(), 5);
+    assert_eq!(
+        lines[0],
+        "simumonde-wall-energy-ledger-v1\theld-air-wall-only\tcmH2O*L\tnot-clinical"
+    );
+    assert_eq!(lines[4], "complete\t2");
+    let phase_values = |line: &str| {
+        line.split('\t')
+            .map(|w| w.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+    };
+    for (got, expected) in lines[2..4].iter().map(|x| phase_values(x)).zip([
+        [1000., 1., 1., 0., 2., 2., 6., 2., 2.],
+        [
+            2000.,
+            1. / 3.,
+            1. / 3.,
+            2.,
+            2. / 9.,
+            -16. / 9.,
+            0.,
+            8. / 9.,
+            8. / 9.,
+        ],
+    ]) {
+        assert_eq!(got.len(), 11);
+        for (&x, y) in got.iter().zip(expected) {
+            assert!((x - y).abs() <= 2e-14, "{x} vs {y}");
+        }
+        assert!(got[9].abs() <= got[10]);
+    }
+}
+
+#[test]
+fn no_stdout_on_late_unverified_or_invalid_wall_phase() {
+    for input in [
+        format!("{REQUEST}1000\t1e13\t0\n"),
+        format!("{REQUEST}1000\tNaN\t0\n"),
+    ] {
+        let r = run(&input, &[]);
+        assert!(!r.status.success() && r.stdout.is_empty());
+        assert!(String::from_utf8(r.stderr).unwrap().contains("line: 6"));
+    }
+    let r = run("", &["unexpected"]);
+    assert!(!r.status.success() && r.stdout.is_empty());
+}

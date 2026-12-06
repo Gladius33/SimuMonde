@@ -38,6 +38,26 @@ class StudyKitOperator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"explicit execute"):
                 runner.run(bad)
 
+    def test_receipt_identity_binds_only_explicitly_checked_operator_bytes(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            probe=folder/"probe"
+            settings=folder/"settings"
+            probe.write_bytes(b"approved mock probe, never executed")
+            settings.write_bytes(b"mock immutable settings, never parsed")
+            args=SimpleNamespace(provider_runtime=probe,provider_data=settings,
+                                 provider_runtime_sha256=sha256(probe.read_bytes()).hexdigest(),
+                                 provider_data_sha256=None)
+            argv,identity=runner.runtime_args("physicell-1.14.2",args,folder,folder)
+            self.assertEqual(identity,{
+                "scope":"entrypoint-and-explicit-assets-not-transitive-runtime",
+                "entrypoint_sha256":args.provider_runtime_sha256,
+                "fixture_settings_sha256":sha256(settings.read_bytes()).hexdigest()})
+            staged=argv[-1]
+            settings.write_bytes(b"changed")
+            self.assertNotEqual(staged.read_bytes(),settings.read_bytes())
+            self.assertNotIn(str(folder),str(identity))
+
 
 if __name__=="__main__":
     unittest.main()

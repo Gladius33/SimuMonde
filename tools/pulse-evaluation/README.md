@@ -862,6 +862,16 @@ unchanged.
 For private GNU/Linux verification, run
 `verify-quiet-respiratory-grid.py NATIVE DATA RUST EMPTY_WORK_DIR`.
 
+The same document is accepted on the common `request-stdin check|run
+pulse-4.4.0` interface and on the authenticated, loopback-only
+`/v1/synthetic/pulse-4.4.0/{check,study-check,run}` routes. Check describes the
+wire contract; study-check verifies the optional installed driver without
+running a model. The generic resolver refuses this document: explicitly
+select Pulse and its configured native paths. The original standalone
+command remains available and returns the same modeled samples.
+Run `verify-quiet-grid-transports.py NATIVE DATA RUST` to compare all
+three entry points with the pinned native driver on GNU/Linux.
+
 ### Fictional externally triggered airway transition
 
 A separate `simumonde-synthetic-airway-transition-v1` document has a

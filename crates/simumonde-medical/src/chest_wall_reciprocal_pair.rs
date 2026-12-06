@@ -40,6 +40,7 @@ pub struct PassiveReciprocalWork {
     pub next_displacement_l: f64,
     pub air_wall_rebase_j: f64,
     pub sampled_internal_liquid_work_j: f64,
+    pub liquid_muscle_work_j: f64,
     pub sampled_interface_defect_j: f64,
     pub external_work_j: f64,
     pub stored_change_j: f64,
@@ -211,10 +212,19 @@ impl ChestWallReciprocalPair {
             * (2.0 * air_sum + held_displacement_l + next_displacement_l)
             / cw
             * AIR_TO_J;
-        let sampled_internal_liquid_work_j = liquid.exterior_work[0] * LIQUID_TO_J;
+        // A's imposed gauge includes both an elastic interface action and a
+        // separately prescribed muscle gauge. Only the elastic part is
+        // internal and should be compared to the wall's occupancy reset.
+        let muscle_a = GaugePressurePa::from_cmh2o(held.muscle.get())
+            .map_err(|error| E::Model(ChestWallClosedError::Gauge(error)))?;
+        let amount = self.liquid.amounts_ml()[0] - liquid.step.a_ml;
+        let liquid_muscle_work_j = muscle_a.pascals() * amount * LIQUID_TO_J;
+        let sampled_internal_liquid_work_j =
+            liquid.exterior_work[0] * LIQUID_TO_J - liquid_muscle_work_j;
         let sampled_interface_defect_j = sampled_internal_liquid_work_j + air_wall_rebase_j;
-        let external_work_j =
-            air.energy.held_drive_work * AIR_TO_J + liquid.exterior_work[1] * LIQUID_TO_J;
+        let external_work_j = air.energy.held_drive_work * AIR_TO_J
+            + liquid.exterior_work[1] * LIQUID_TO_J
+            + liquid_muscle_work_j;
         let stored_change_j = air.energy.stored_change * AIR_TO_J
             + liquid.stored_change * LIQUID_TO_J
             + air_wall_rebase_j;
@@ -225,6 +235,7 @@ impl ChestWallReciprocalPair {
         let magnitudes = [
             air_wall_rebase_j,
             sampled_internal_liquid_work_j,
+            liquid_muscle_work_j,
             sampled_interface_defect_j,
             external_work_j,
             stored_change_j,
@@ -254,6 +265,7 @@ impl ChestWallReciprocalPair {
             next_displacement_l,
             air_wall_rebase_j,
             sampled_internal_liquid_work_j,
+            liquid_muscle_work_j,
             sampled_interface_defect_j,
             external_work_j,
             stored_change_j,
@@ -337,11 +349,15 @@ mod tests {
         assert!(first.air_wall_rebase_j < 0.0);
         assert!(first.sampled_interface_defect_j < 0.0);
         held.external_b = GaugePressurePa::from_pa(1.0).unwrap();
+        held.muscle = HeldAirwayPressure::from_cmh2o(0.25).unwrap();
+        let prior_a = audited.liquid_amounts_ml()[0];
         let second = audited.advance_passive_work(dt, held).unwrap();
         plain.advance(dt, held, 0.0).unwrap();
         assert_eq!(audited, plain);
         assert_eq!(first.next_displacement_l, second.held_displacement_l);
-        assert!(second.external_work_j.is_finite());
+        let expected = 0.25 * 98.0665 * (prior_a - second.liquid.step.a_ml) * 1e-6;
+        assert!((second.liquid_muscle_work_j - expected).abs() <= 1e-18);
+        assert!(expected.abs() > 0.0 && second.external_work_j.is_finite());
         assert!(second.residual_after_defect_j.abs() <= second.residual_bound_j);
     }
 

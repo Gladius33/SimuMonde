@@ -170,6 +170,10 @@ def external_linux_abi(evidence, files):
 def smoke(evidence, files):
     target = evidence["target"]
     require(native_target() == target, "host does not match the authorized native target")
+    abi = external_linux_abi(evidence, files) if target == "x86_64-unknown-linux-gnu" else None
+    if abi is not None:
+        require(abi["host_has_declared_glibc_floor"],
+                "host GNU libc is older than the external executable symbol floor")
     name = TARGETS[target]
     with tempfile.TemporaryDirectory(prefix="simumonde-external-host-recipient-") as directory:
         work = Path(directory)
@@ -224,7 +228,7 @@ def smoke(evidence, files):
     return {"executed": True, "receiver_exact_restart": True,
             "receiver_receipt_without_mutation": True, "source_removed_before_run": True,
             "receiver_terminal_model_sha256": evidence["authored"]["model_sha256"],
-            "clinical_validation": False}
+            "clinical_validation": False} | ({"linux_host_abi": abi} if abi is not None else {})
 
 
 def main():
@@ -233,12 +237,16 @@ def main():
     parser.add_argument("--expect-sha256", required=True)
     parser.add_argument("--expect-revision", required=True)
     parser.add_argument("--expect-target", required=True)
-    parser.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
+    operation = parser.add_mutually_exclusive_group()
+    operation.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
+    operation.add_argument("--host-abi", action="store_true", help="inspect GNU libc requirements without executing the archive")
     args = parser.parse_args()
     try:
         evidence, files = verify(args.archive, args.expect_sha256, args.expect_revision,
                                  args.expect_target)
         checked = smoke(evidence, files) if args.smoke else {"executed": False}
+        if args.host_abi:
+            checked["linux_host_abi"] = external_linux_abi(evidence, files)
     except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(1, f"external P01 host refused: {error}\n")
     sys.stdout.buffer.write(canonical(evidence | {"archive_sha256": args.expect_sha256} | checked))

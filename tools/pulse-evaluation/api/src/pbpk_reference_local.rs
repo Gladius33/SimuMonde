@@ -20,7 +20,11 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
         .take((MAX_REQUEST + 1) as u64)
         .read_to_end(&mut raw)
         .map_err(|_| "invalid-document")?;
-    let pair = parse(&raw).ok_or("invalid-document")?;
+    examine(args, check, &raw)
+}
+
+pub(crate) fn examine(args: &[OsString], check: bool, raw: &[u8]) -> Result<String, &'static str> {
+    let pair = parse(raw).ok_or("invalid-document")?;
     if check && args.is_empty() {
         return Ok(format!(
             "simumonde-pbpk-reference-preflight-v1\t{SCOPE}\t{MODEL}\t{}\t{}\tnot-executed\n",
@@ -58,7 +62,7 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "native-worker-unavailable")?;
-    let reply = bounded_child(child, &raw, MAX_REPLY as u64)?;
+    let reply = bounded_child(child, raw, MAX_REPLY as u64)?;
     if !verify(&reply, pair) {
         return Err("native-reference-did-not-verify");
     }

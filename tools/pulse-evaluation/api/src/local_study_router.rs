@@ -2,7 +2,7 @@
 use crate::{
     BioGears820, Pulse440,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
-    osp_transport_reference,
+    osp_transport_reference, pbpk_reference,
     request::{ScenarioDocument, lower_experiment},
     sbml_reference, tissue_assay,
 };
@@ -20,6 +20,7 @@ pub enum Engine {
     PhysiCell,
     OspTransport,
     RoadRunner,
+    RoadRunnerPbpk,
 }
 
 impl Engine {
@@ -30,6 +31,7 @@ impl Engine {
             Self::PhysiCell => "physicell-1.14.2",
             Self::OspTransport => "osp-simmodel-native",
             Self::RoadRunner => "roadrunner-2.11.0",
+            Self::RoadRunnerPbpk => "roadrunner-pbpk-reference-2.11.0",
         }
     }
 
@@ -39,13 +41,14 @@ impl Engine {
             Self::PhysiCell => "seed-sensitivity-only-not-treatment",
             Self::OspTransport => "anonymous-multicompartment-mathematics-only",
             Self::RoadRunner => "bounded-inert-sbml-mathematics-only",
+            Self::RoadRunnerPbpk => "published-pbpk-fictional-numerical-reference-only",
         }
     }
 
     pub fn operator_arguments(self) -> usize {
         match self {
             Self::Pulse | Self::BioGears => 2,
-            Self::PhysiCell => 5,
+            Self::PhysiCell | Self::RoadRunnerPbpk => 5,
             Self::OspTransport | Self::RoadRunner => 4,
         }
     }
@@ -56,16 +59,18 @@ impl Engine {
             Self::PhysiCell => tissue_assay::SCHEMA,
             Self::OspTransport => "simumonde-osp-transport-reference-request-v1",
             Self::RoadRunner => sbml_reference::REQUEST_SCHEMA,
+            Self::RoadRunnerPbpk => pbpk_reference::SCHEMA,
         }
     }
 }
 
-pub const ENGINES: [Engine; 5] = [
+pub const ENGINES: [Engine; 6] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
     Engine::OspTransport,
     Engine::RoadRunner,
+    Engine::RoadRunnerPbpk,
 ];
 
 #[derive(Debug)]
@@ -196,6 +201,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                 return Err(InvalidPayload);
             }
         }
+        Engine::RoadRunnerPbpk => {
+            pbpk_reference::parse(bytes).ok_or(InvalidPayload)?;
+        }
         Engine::RoadRunner => {
             if declared == Some(sbml_reference::PAIR_SCHEMA) {
                 sbml_reference::parse_program_pair(bytes).ok_or(InvalidPayload)?;
@@ -236,7 +244,7 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            5
+            6
         );
         assert!(catalog.contains("no-input-or-state-coupling"));
     }

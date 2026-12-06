@@ -38,6 +38,60 @@ use simumonde_pulse_api_probe::{
 };
 use std::{fmt::Write as _, fs, io::Read, path::Path};
 
+/// Experimental separate stdio entry point, so the existing 10 s
+/// respiratory-baseline and common provider routes do not change.
+fn quiet_grid_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::quiet_respiratory_grid::{
+        MAX_DOCUMENT, QuietInputError, QuietRequest,
+    };
+    let launch = match args {
+        [mode] if mode == "check" => None,
+        [mode, provider, probe, data] if mode == "run" && provider == "pulse-4.4.0" => {
+            Some((probe, data))
+        }
+        _ => return Err("unsupported-provider-or-invocation"),
+    };
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take((MAX_DOCUMENT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "bad-request")?;
+    let request = QuietRequest::parse(&bytes).map_err(|reason| match reason {
+        QuietInputError::UnsupportedPosture => "unsupported-posture",
+        _ => "invalid-quiet-grid",
+    })?;
+    let Some((probe, data)) = launch else {
+        return Ok(format!(
+            "simumonde-quiet-respiratory-preflight-v1\tpulse-4.4.0\tposture-unspecified\tnative-derived-ventilation\t{}\tno-model-executed\n",
+            request.sample_offsets().len()
+        ));
+    };
+    let worker = Pulse440::from_local_install(Path::new(probe), Path::new(data))
+        .map_err(|_| "native-unavailable")?;
+    let observed = worker
+        .run_quiet_respiratory_grid(&request)
+        .map_err(|_| "native-grid-failed")?;
+    let mut report = format!(
+        "simumonde-api-quiet-respiratory-grid-v1\tpulse-4.4.0\t{}\tposture-unspecified\tinstantaneous-modeled-values\tclinical-use-unsupported\n",
+        observed.native_revision
+    );
+    report.push_str(
+        "sample_ms\tnative_s\trate_per_min\ttidal_ml\tnative_derived_ventilation_l_per_min\n",
+    );
+    for (&at, row) in request.sample_offsets().iter().zip(observed.samples) {
+        let [time, rate, volume, ventilation] = row;
+        writeln!(report, "{at}\t{time}\t{rate}\t{volume}\t{ventilation}").unwrap();
+    }
+    writeln!(
+        report,
+        "complete\t{}",
+        request.sample_offsets().last().unwrap()
+    )
+    .unwrap();
+    Ok(report)
+}
+
 fn value(raw: &str) -> Result<f64, String> {
     raw.parse().map_err(|_| "invalid numeric input".into())
 }
@@ -2943,6 +2997,20 @@ fn main() -> Result<(), String> {
             Ok(output) => print!("{output}"),
             Err(code) => {
                 eprintln!("simumonde-inert-reference-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if command
+        .as_deref()
+        .is_some_and(|mode| mode == "quiet-respiratory-grid-stdin")
+    {
+        let args = raw.take(5).collect::<Vec<_>>();
+        match quiet_grid_stdio(&args) {
+            Ok(output) => print!("{output}"),
+            Err(code) => {
+                eprintln!("simumonde-quiet-grid-error-v1\t{code}");
                 std::process::exit(2);
             }
         }

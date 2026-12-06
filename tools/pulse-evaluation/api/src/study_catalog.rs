@@ -99,6 +99,15 @@ pub fn study_catalog() -> String {
         crate::fictional_timeline::SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "study\t{}\tfictional-quiet-grid-posture-unspecified\t{}\t{}\t{}",
+        crate::quiet_respiratory_grid::QUIET_GRID_SCHEMA,
+        crate::quiet_respiratory_grid::STEP_MS,
+        crate::quiet_respiratory_grid::MAX_OFFSET_MS,
+        crate::quiet_respiratory_grid::MAX_SAMPLES,
+    )
+    .unwrap();
     for (schema, input) in [
         (
             crate::fictional_factorial::SCHEMA,
@@ -393,6 +402,15 @@ impl Pulse440 {
             } else {
                 "not-installed-in-probe"
             }
+        )
+        .unwrap();
+        let quiet_driver = match self.inspect_quiet_respiratory_grid() {
+            Ok(revision) if revision == identity.revision => "installed-contract-verified",
+            _ => "not-installed-in-probe",
+        };
+        writeln!(
+            body,
+            "native-optional-driver\tquiet-respiratory-grid\t{quiet_driver}"
         )
         .unwrap();
         Ok(body)

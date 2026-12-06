@@ -84,3 +84,9 @@ class ToppReconstructionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             CLIENT.save(args, context, DOCUMENT+b" ", CONTRACT)
         router.invoke.assert_not_called()
+
+    def test_topp_reconstruction_keeps_the_v2_alternatives_in_the_exact_bound_request(self):
+        original = CONTRACT.replace(b"reference-v1",b"reference-v2").replace(b"compare-after\t7\n",
+            b"compare-after\t7\nproduction-ratio\t0.88\nresponse-ratio\t1.22\n")
+        self.assertEqual(CLIENT.request_parts(original,7),(7,"parameter-change-not-applied"))
+        self.assertEqual(CLIENT.request_parts(original,30),(7,"parameter-change-applied"))

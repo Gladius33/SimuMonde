@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1312,
+  "iteration": 1321,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47655447413,
-  "rust_validated_head": "6132769dd283f776baa546cc56a2a4ae90940ce1",
-  "rust_merge_commit": "3084a37f9ed3c333ff965cad2dbbfe5caa8788b4",
+  "rust_ci_run": 47661854383,
+  "rust_validated_head": "4ecb08b26a445e1754d8771dda79d72b53b50537",
+  "rust_merge_commit": "7f1a69a84a1118f6295be361b0e4d8b4019dcefb",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47655447413; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 47661854383; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",

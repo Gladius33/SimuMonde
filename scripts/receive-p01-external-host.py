@@ -151,7 +151,7 @@ def native_target():
     return None
 
 
-def external_linux_abi(evidence, files):
+def external_linux_abi(evidence, files, max_floor=None):
     """Reuse the trusted recipient parser without loading a member of the ZIP."""
     target = evidence["target"]
     require(target == "x86_64-unknown-linux-gnu" and native_target() == target,
@@ -163,14 +163,21 @@ def external_linux_abi(evidence, files):
     checker = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(checker)
     floor, host, sufficient = checker.check_linux_host(files[TARGETS[target]], target)
-    return {"gnu_libc_symbol_floor": floor, "host_gnu_libc": host,
-            "host_has_declared_glibc_floor": sufficient, "scope": "gnu-libc-version-requirements-only"}
+    result = {"gnu_libc_symbol_floor": floor, "host_gnu_libc": host,
+              "host_has_declared_glibc_floor": sufficient, "scope": "gnu-libc-version-requirements-only"}
+    if max_floor is not None:
+        require(checker.libc_version_key(floor) <= checker.libc_version_key(max_floor),
+                "external executable GNU libc floor exceeds the authorized deployment baseline")
+        result["maximum_allowed_floor"] = max_floor
+    return result
 
 
-def smoke(evidence, files):
+def smoke(evidence, files, max_floor=None):
     target = evidence["target"]
     require(native_target() == target, "host does not match the authorized native target")
-    abi = external_linux_abi(evidence, files) if target == "x86_64-unknown-linux-gnu" else None
+    require(max_floor is None or target == "x86_64-unknown-linux-gnu",
+            "GNU libc baseline is Linux-only")
+    abi = external_linux_abi(evidence, files, max_floor) if target == "x86_64-unknown-linux-gnu" else None
     if abi is not None:
         require(abi["host_has_declared_glibc_floor"],
                 "host GNU libc is older than the external executable symbol floor")
@@ -240,13 +247,16 @@ def main():
     operation = parser.add_mutually_exclusive_group()
     operation.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
     operation.add_argument("--host-abi", action="store_true", help="inspect GNU libc requirements without executing the archive")
+    parser.add_argument("--max-glibc-floor", help="reject a binary requiring GNU libc newer than this deployment baseline")
     args = parser.parse_args()
+    if args.max_glibc_floor is not None and not (args.host_abi or args.smoke):
+        parser.error("--max-glibc-floor requires --host-abi or --smoke")
     try:
         evidence, files = verify(args.archive, args.expect_sha256, args.expect_revision,
                                  args.expect_target)
-        checked = smoke(evidence, files) if args.smoke else {"executed": False}
+        checked = smoke(evidence, files, args.max_glibc_floor) if args.smoke else {"executed": False}
         if args.host_abi:
-            checked["linux_host_abi"] = external_linux_abi(evidence, files)
+            checked["linux_host_abi"] = external_linux_abi(evidence, files, args.max_glibc_floor)
     except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:
         parser.exit(1, f"external P01 host refused: {error}\n")
     sys.stdout.buffer.write(canonical(evidence | {"archive_sha256": args.expect_sha256} | checked))

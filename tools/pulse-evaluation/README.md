@@ -915,6 +915,18 @@ observations. This is recomputation, not saved-state restoration.
 All profiles and observations must be fictional; this is not a
 validated medical model, a model average or a prognosis.
 
+`p01-exercise-pair.py` provides the same private capture, offline
+verification and fresh recomputation for the existing author-supplied
+`shared-exercise-v1` document. Use the same explicit executable and
+library identities. Supply `onset-ms`, `withdrawal-ms` and the
+normalized `exercise-level`, not a physical workload or a prescription.
+Each provider's computed reference and exercise observations are
+separately preserved; reported differences are checked against those two
+arms, and none is accepted before the sample-before-control boundary.
+This tool has a separate receipt schema and does not infer a treatment
+effect or compare providers as interchangeable models.
+
+
 
 
 For a separate private, nonclinical replay audit use

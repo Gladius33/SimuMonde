@@ -144,7 +144,7 @@ impl Course {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Row {
     pub offset_ms: u32,
     pub native_clock_s: f64,
@@ -171,6 +171,14 @@ pub struct Roundtrip {
     pub exact_clocks: bool,
     pub exact_signals: bool,
     pub max_absolute_gap: [f64; 4],
+}
+
+#[derive(Debug)]
+pub struct VerticalProof {
+    pub reference: Vec<Row>,
+    pub event: Vec<Row>,
+    pub audit: Roundtrip,
+    pub post_event_differences: usize,
 }
 
 struct Decoded {
@@ -368,40 +376,8 @@ impl Pulse440 {
             return Err(SimulationError::InvalidComparison);
         }
         let native = self.inspect_native()?;
-        let p = plan.profile;
-        let sex = if p.sex_model == SexModel::Male {
-            "male"
-        } else {
-            "female"
-        };
-        let execute = |applied: bool| {
-            let mut probe = Command::new(&self.executable);
-            probe
-                .current_dir(&self.data_root)
-                .arg("--copd-course")
-                .arg(&self.data_root)
-                .arg(sex)
-                .arg(p.age_years.to_string())
-                .arg(p.height_m.to_string())
-                .arg(p.weight_kg.to_string())
-                .arg(if applied { "event" } else { "reference" })
-                .arg(plan.onset_ms.to_string())
-                .args(
-                    plan.initial
-                        .into_iter()
-                        .chain(plan.exacerbated)
-                        .map(|x| x.to_string()),
-                )
-                .args(plan.grid.iter().map(u32::to_string))
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::null())
-                .env("LC_ALL", "C");
-            let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
-            decode(&raw, plan, applied, &native)
-        };
-        let (step_ms, reference) = execute(false)?;
-        let (other, exacerbation) = execute(true)?;
+        let (step_ms, reference) = self.run_copd_branch(plan, &native, false)?;
+        let (other, exacerbation) = self.run_copd_branch(plan, &native, true)?;
         if step_ms != other || !matched(&reference, &exacerbation, plan.onset_ms) {
             return Err(SimulationError::InvalidProviderOutput);
         }
@@ -411,6 +387,43 @@ impl Pulse440 {
             reference,
             exacerbation,
         })
+    }
+    fn run_copd_branch(
+        &self,
+        plan: &Course,
+        native: &NativeProbeInfo,
+        applied: bool,
+    ) -> Result<(u32, Vec<Row>), SimulationError> {
+        let p = plan.profile;
+        let sex = if p.sex_model == SexModel::Male {
+            "male"
+        } else {
+            "female"
+        };
+        let mut probe = Command::new(&self.executable);
+        probe
+            .current_dir(&self.data_root)
+            .arg("--copd-course")
+            .arg(&self.data_root)
+            .arg(sex)
+            .arg(p.age_years.to_string())
+            .arg(p.height_m.to_string())
+            .arg(p.weight_kg.to_string())
+            .arg(if applied { "event" } else { "reference" })
+            .arg(plan.onset_ms.to_string())
+            .args(
+                plan.initial
+                    .into_iter()
+                    .chain(plan.exacerbated)
+                    .map(|x| x.to_string()),
+            )
+            .args(plan.grid.iter().map(u32::to_string))
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .env("LC_ALL", "C");
+        let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 4096)?;
+        decode(&raw, plan, applied, native)
     }
 }
 
@@ -463,6 +476,16 @@ impl Pulse440 {
     pub fn run_copd_roundtrip(&self, plan: &Course) -> Result<Roundtrip, SimulationError> {
         let cut = plan.cut.ok_or(SimulationError::InvalidComparison)?;
         let native = self.inspect_native()?;
+        let proof = self.copd_roundtrip_decoded(plan, &native, cut)?;
+        report_roundtrip(proof, native, cut)
+    }
+
+    fn copd_roundtrip_decoded(
+        &self,
+        plan: &Course,
+        native: &NativeProbeInfo,
+        cut: u32,
+    ) -> Result<Decoded, SimulationError> {
         let p = plan.profile;
         let sex = if p.sex_model == SexModel::Male {
             "male"
@@ -493,9 +516,47 @@ impl Pulse440 {
             .stderr(Stdio::null())
             .env("LC_ALL", "C");
         let raw = run_bounded_with_cap(probe, RUN_TIMEOUT, 8192)?;
-        let proof = decode_native(&raw, plan, true, &native, Some(cut))?;
-        report_roundtrip(proof, native, cut)
+        decode_native(&raw, plan, true, native, Some(cut))
     }
+
+    pub fn run_copd_vertical(&self, plan: &Course) -> Result<VerticalProof, SimulationError> {
+        if !plan.vertical {
+            return Err(SimulationError::InvalidComparison);
+        }
+        let cut = plan.cut.ok_or(SimulationError::InvalidComparison)?;
+        let native = self.inspect_native()?;
+        let (step, reference) = self.run_copd_branch(plan, &native, false)?;
+        let event = self.copd_roundtrip_decoded(plan, &native, cut)?;
+        make_vertical(plan, native, cut, step, reference, event)
+    }
+}
+
+fn make_vertical(
+    plan: &Course,
+    native: NativeProbeInfo,
+    cut: u32,
+    reference_step: u32,
+    reference: Vec<Row>,
+    proof: Decoded,
+) -> Result<VerticalProof, SimulationError> {
+    if reference_step != proof.step || !matched(&reference, &proof.observed, plan.onset_ms) {
+        return Err(SimulationError::InvalidProviderOutput);
+    }
+    let post_event_differences = reference
+        .iter()
+        .zip(&proof.observed)
+        .filter(|(a, b)| {
+            a.offset_ms > plan.onset_ms && a.values.map(f64::to_bits) != b.values.map(f64::to_bits)
+        })
+        .count();
+    let event = proof.observed.clone();
+    let audit = report_roundtrip(proof, native, cut)?;
+    Ok(VerticalProof {
+        reference,
+        event,
+        audit,
+        post_event_differences,
+    })
 }
 
 #[cfg(test)]

@@ -76,9 +76,11 @@ def summarize(raw_xml,cells,mesh,stem,elapsed):
             "cell_matrix_sha256":sha(cells),"field_matrix_sha256":sha(mesh)}
 
 
-def observe_directory(path):
+def observe_directory(path, dates=DATES):
+    require(isinstance(dates,tuple) and 2<=len(dates)<=4 and dates==tuple(range(0,len(dates)*60,60)),
+            "unsupported native snapshot horizon")
     result=[]
-    for index,elapsed in enumerate(DATES):
+    for index,elapsed in enumerate(dates):
         stem=f"output{index:08d}"
         result.append(summarize(read_regular(path/(stem+".xml"),XML_LIMIT),
                                 read_regular(path/(stem+"_cells.mat"),FILE_LIMIT),

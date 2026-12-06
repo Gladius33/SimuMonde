@@ -4,6 +4,7 @@ mod local_http;
 mod osp_local;
 mod osp_transport_local;
 mod sbml_local;
+mod tissue_assay_local;
 
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
@@ -2776,6 +2777,19 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if let Some(mode @ ("tissue-assay-check-stdin" | "tissue-assay-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args: Vec<_> = raw.take(6).collect();
+        match tissue_assay_local::serve(&args, mode == "tissue-assay-check-stdin") {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-tissue-assay-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("osp-transport-check-stdin" | "osp-transport-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {

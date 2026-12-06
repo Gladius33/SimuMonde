@@ -80,9 +80,18 @@ fn read_native(args: &[OsString], pair: Pair) -> Result<Vec<Sample>, &'static st
 }
 
 pub(crate) fn bounded_child(
+    helper: Child,
+    input: &[u8],
+    response_limit: u64,
+) -> Result<Vec<u8>, &'static str> {
+    bounded_child_for(helper, input, response_limit, LIMIT)
+}
+
+pub(crate) fn bounded_child_for(
     mut helper: Child,
     input: &[u8],
     response_limit: u64,
+    time_limit: Duration,
 ) -> Result<Vec<u8>, &'static str> {
     // Both pipes are drained independently. The operator helper never receives
     // user-chosen paths or flags and cannot inherit service credentials.
@@ -97,7 +106,7 @@ pub(crate) fn bounded_child(
         .ok_or("native-worker-input")?
         .write_all(input)
         .is_ok();
-    let deadline = Instant::now() + LIMIT;
+    let deadline = Instant::now() + time_limit;
     if !sent {
         let _ = helper.kill();
         let _ = helper.wait();

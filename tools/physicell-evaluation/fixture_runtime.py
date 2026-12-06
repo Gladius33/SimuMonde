@@ -46,12 +46,19 @@ def read_regular(path, maximum, expected=None):
 
 
 def fixed_settings(raw):
+    return settings_for_case(raw,SEED,DATES[-1])
+
+
+def settings_for_case(raw, seed, horizon):
+    from authored_tissue import HORIZONS,SEED_MAX
+    require(type(seed) is int and 1<=seed<=SEED_MAX and type(horizon) is int and horizon in HORIZONS,
+            "unsupported fixed-fixture numerical controls")
     require(0<len(raw)<=CONFIG_MAX and sha(raw)==CONFIG_SHA and b"<!DOCTYPE" not in raw
             and b"<!ENTITY" not in raw,"unsupported vendor configuration")
     root=ET.fromstring(raw)
     require(root.tag=="PhysiCell_settings","wrong vendor configuration root")
-    knobs={"overall/max_time":str(DATES[-1]),"parallel/omp_num_threads":"1",
-           "save/full_data/interval":str(DATES[1]),"save/SVG/enable":"false","options/random_seed":str(SEED)}
+    knobs={"overall/max_time":str(horizon),"parallel/omp_num_threads":"1",
+           "save/full_data/interval":str(DATES[1]),"save/SVG/enable":"false","options/random_seed":str(seed)}
     for path,text in knobs.items():
         fields=root.findall(path)
         require(len(fields)==1,"missing fixed execution setting")

@@ -501,6 +501,8 @@ WINDOW_FAILURE_FRAMES = {
         ("native-window-unavailable", "configured native support-window worker unavailable"),
     b"simumonde-request-error-v1\tnative-window-unmatched-baseline\n":
         ("native-window-unmatched-baseline", "native support-window traces do not share the required baseline"),
+    b"simumonde-request-error-v1\tnative-window-parallel-roots\n":
+        ("native-window-parallel-roots", "private native support-window technical copies are not independent and matching"),
 }
 
 

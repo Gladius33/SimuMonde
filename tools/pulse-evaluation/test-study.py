@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import runpy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -139,6 +140,61 @@ class InputSnapshot(unittest.TestCase):
                 study.run_study(rust, pulse, assets, {key: "1" * 64 for key in study.IDENTITIES},
                                 SCHEMA)
 
+
+
+    def test_parallel_window_uses_three_private_verified_roots(self):
+        examples = runpy.run_path(str(Path(__file__).with_name("test-copd-window-receipt.py")))
+        request, expected_output = examples["REQUEST"], examples["result"]()
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            rust, pulse, assets = (folder / p for p in ("rust", "pulse", "data"))
+            rust.write_bytes(b"private-rust")
+            pulse.write_bytes(b"private-pulse")
+            assets.mkdir()
+            (assets / "resource.json").write_bytes(b"{}")
+            raw = json.dumps({"source_revision":REVISION,"source_workbook_sha256":WORKBOOK_SHA,
+                              "files":[["resource.json",digest(b"{}")]]}).encode()
+            (assets / MANIFEST).write_bytes(raw)
+            pins={"rust_api_sha256":digest(b"private-rust"),"pulse_probe_sha256":digest(b"private-pulse"),
+                  "technical_manifest_sha256":digest(raw)}
+            def run(args, **op):
+                self.assertEqual(args[1], "request-window-parallel-stdin")
+                self.assertEqual(op["input"], request)
+                self.assertIs(op["window_error_frame"], True)
+                roots = list(map(Path, args[3:]))
+                self.assertEqual(len(set(roots)), 3)
+                for root in roots:
+                    self.assertEqual(root.parent, op["cwd"])
+                    self.assertEqual(snapshot_data(root), (digest(raw), 1))
+                return expected_output
+
+            with patch.object(study,"parallel_window_supported",return_value=True):
+                with patch.object(study,"collect_worker",side_effect=run) as worker:
+                    result = study.run_study(rust,pulse,assets,pins,request,parallel_window=True)
+                    self.assertEqual(result, expected_output)
+                    self.assertEqual(worker.call_count,1)
+                def modified(args, **options):
+                    result = run(args,**options)
+                    (Path(args[-1])/"resource.json").write_bytes(b"changed")
+                    return result
+                with patch.object(study,"collect_worker",side_effect=modified) as worker:
+                    with self.assertRaisesRegex(ValueError,"technical asset hash or size mismatch"):
+                        study.run_study(rust,pulse,assets,pins,request,parallel_window=True)
+                    self.assertEqual(worker.call_count,1)
+                with patch.object(study,"collect_worker",side_effect=ValueError("native refusal")) as worker:
+                    with self.assertRaisesRegex(ValueError,"native refusal"):
+                        study.run_study(rust,pulse,assets,pins,request,parallel_window=True)
+                    self.assertEqual(worker.call_count,1)
+
+    def test_parallel_window_preflight_does_not_fall_back_or_open_another_model(self):
+        with patch.object(study,"snapshot_native") as check:
+            with self.assertRaisesRegex(ValueError,"one fictional support window"):
+                study.run_study(None,None,None,{},SCHEMA,parallel_window=True)
+            window = runpy.run_path(str(Path(__file__).with_name("test-copd-window-receipt.py")))["REQUEST"]
+            with patch.object(study,"parallel_window_supported",return_value=False):
+                with self.assertRaisesRegex(ValueError,"only enabled on Linux"):
+                    study.run_study(None,None,None,{},window,parallel_window=True)
+            check.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -58,6 +58,20 @@ fn support_window_stdio_declares_unavailable_without_partial_trajectory() {
 }
 
 #[test]
+fn parallel_window_stdio_requires_operator_roots_and_refuses_other_models_first() {
+    let command = "request-window-parallel-stdin";
+    let args = ["never-an-executable", "root-a", "root-b", "root-c"];
+    error(invoke(command, &args[..3], BASIC), "bad-invocation");
+    error(invoke(command, &args, BASIC), "unsupported-request");
+    error(
+        invoke(command, &args, b"private-unknown-data\n"),
+        "invalid-document",
+    );
+    let source = b"simumonde-synthetic-copd-support-window-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-shape\t0.10\t0.08\t0.06\nexacerbation\t1000\t0.35\t0.22\t0.18\nsupport-window\t2000\t4000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t4000\nsample\t8000\n";
+    error(invoke(command, &args, source), "native-window-unavailable");
+}
+
+#[test]
 fn rejected_input_is_not_echoed_and_precedes_native_configuration() {
     let bio = ["run", "biogears-8.2.0", "never-an-executable", "."];
     error(request(&bio, CONDITIONED), "unsupported-request");

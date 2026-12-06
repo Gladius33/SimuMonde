@@ -173,20 +173,23 @@ def run_installed_study(program, manifest, args):
                 "cases": {name:study.digest(out) for (name,_),out in zip(cases,results,strict=True)},
                 "checkpoint_equivalence_claimed": False, "clinical_validation": False}
 
+    parallel_window = getattr(args, "parallel_window", False)
+    scheduling = {"parallel_window": True} if parallel_window else {}
     if args.operation == "study-capture":
         require(not os.path.lexists(args.receipt), "receipt already exists")
         request = study.request_body(study.read_regular(args.request, study.REQUEST_LIMIT))
-        result = study.run_study(program, args.probe, args.native_root, expected, request)
+        result = study.run_study(program, args.probe, args.native_root, expected, request, **scheduling)
         study.capture_file(args.receipt, study.canonical(study.receipt(request, result, expected)))
         action = "captured"
     else:
         saved, request, prior = study.read_receipt(args.receipt)
         require(saved["identity"] == expected, "trusted inputs do not match the saved receipt")
-        result = study.run_study(program, args.probe, args.native_root, expected, request)
+        result = study.run_study(program, args.probe, args.native_root, expected, request, **scheduling)
         require(result == prior, "native study did not recompute the receipt byte for byte")
         action = "exact-recomputation"
     return {"study_status": action, "result_sha256": study.digest(result),
-            "checkpoint_equivalence_claimed": False, "clinical_validation": False}
+            "checkpoint_equivalence_claimed": False, "clinical_validation": False,
+            **({"study_schedule": "parallel-independent-windows"} if parallel_window else {})}
 
 
 def main():
@@ -206,6 +209,9 @@ def main():
     capture = modes.add_parser("study-capture")
     capture.add_argument("--request", type=Path, required=True)
     replay = modes.add_parser("study-recompute")
+    for mode in (capture, replay):
+        mode.add_argument("--parallel-window", action="store_true",
+                          help="opt in to three isolated native workers for one fictional support-window study")
     capture_batch = modes.add_parser("study-batch-capture")
     capture_batch.add_argument("--batch", type=Path, required=True)
     replay_batch = modes.add_parser("study-batch-recompute")

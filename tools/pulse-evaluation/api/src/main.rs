@@ -2417,6 +2417,13 @@ fn copd_support_body(
 ) -> Result<String, simumonde_pulse_api_probe::copd_support::WindowFailure> {
     let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))?;
     let result = provider.run_copd_support_classified(plan)?;
+    Ok(render_copd_support_body(plan, result))
+}
+
+fn render_copd_support_body(
+    plan: &simumonde_pulse_api_probe::copd_support::Plan,
+    result: simumonde_pulse_api_probe::copd_support::Study,
+) -> String {
     let mut body = if let Some(off) = plan.withdrawal_ms() {
         format!(
             "simumonde-api-copd-support-window-v1\tpulse-4.4.0\t{}\t{}\t{}\t{off}\t{}\tobserved-before-actions\tno-ranking\tclinical-use-unsupported\n",
@@ -2459,7 +2466,34 @@ fn copd_support_body(
             body.push('\n');
         }
     }
-    Ok(body)
+    body
+}
+
+fn stdio_parallel_window(args: Vec<std::ffi::OsString>) -> Result<(), &'static str> {
+    let [binary, control, first, second] = args.as_slice() else {
+        return Err("bad-invocation");
+    };
+    let bytes = read_request(std::io::stdin().lock()).map_err(stream_error)?;
+    let input = lower_experiment(&bytes).map_err(stream_error)?;
+    let document =
+        ScenarioDocument::parse(&input).map_err(|e| stream_error(RequestError::Format(e)))?;
+    document
+        .preflight(Pulse440::declared_capabilities())
+        .map_err(stream_error)?;
+    let ScenarioDocument::CopdSupport(plan) = document else {
+        return Err("unsupported-request");
+    };
+    if plan.withdrawal_ms().is_none() {
+        return Err("unsupported-request");
+    }
+    let result = Pulse440::run_copd_support_parallel(
+        Path::new(binary),
+        [Path::new(control), Path::new(first), Path::new(second)],
+        &plan,
+    )
+    .map_err(|error| error.code())?;
+    print!("{}", render_copd_support_body(&plan, result));
+    Ok(())
 }
 
 fn copd_roundtrip_body(
@@ -3183,6 +3217,13 @@ fn main() -> Result<(), String> {
                 eprintln!("simumonde-quiet-grid-error-v1\t{code}");
                 std::process::exit(2);
             }
+        }
+        return Ok(());
+    }
+    if command.as_deref() == Some(std::ffi::OsStr::new("request-window-parallel-stdin")) {
+        if let Err(code) = stdio_parallel_window(raw.take(5).collect()) {
+            eprintln!("simumonde-request-error-v1\t{code}");
+            std::process::exit(2);
         }
         return Ok(());
     }

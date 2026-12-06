@@ -162,3 +162,28 @@ observations of the exact fixed fixture. The command accepts only identical
 comparison summaries from two runs, with unchanged numeric bounds. It is not
 a solver checkpoint, patient model, or clinical validation. An optional
 `--receipt ...` creates a new local file only; it is not publication.
+
+### Independent formula for the measured fixed component
+
+Agreement between OpenModelica and the exported FMI model can miss shared
+error. The fixture uses constant-density water, a linear storage and an
+ambient pressure sink. Its ideal prescribed inlet is split between two
+upstream parallel branches. At the observed storage their two flows sum
+to the prescribed inlet. For gauge pressure `p`, the observed dynamics
+are therefore `C * dp/dt = q_in - G * p`; outlet flow is `G * p`.
+The analytic checker divides the authored inflow mass rate by density,
+integrates each fixed sine segment analytically, and independently checks
+both direct and FMI wires on the full observation grid. It does not derive
+initial values or any parameters from those wires. It does not check the
+internal flow split, inertial branch, or any clinical quantity.
+
+Use `verify_windkessel_oracle.py --direct ... --fmi ... --direct-wire-sha256
+... --fmi-wire-sha256 ... --fmu-sha256 ... --direct-manifest-sha256 ... --mode
+known-phase` with independently approved wire digests and the trusted fixed
+artifact identity. The direct wire is prepared by `windkessel-direct-wire.py`;
+the FMI wire is from `windkessel-reference-run-stdin`. The two modeled
+outputs remain subject to the original FMI error bounds. The stricter
+comparison for direct output is local to this fixed reference. This check
+loads no native code: trusted digests link supplied files, not authenticated
+laboratory observations. Its success is neither a vendor runtime receipt
+nor a patient model or clinical validation.

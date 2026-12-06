@@ -42,44 +42,93 @@ def parse(raw):
     return (g, i, b), si, cut, grid
 
 
-def execute(model, case):
+BRANCHES = ("control", "production-factor", "response-factor")
+WORKER_SCHEMA = "simumonde-topp-observed-worker-v1"
+RESUME = "simumonde-topp-observed-resume-v1"
+SCOPE = "fictional-metabolic-subsystem-only"
+CLOCK = "topp-source-model-day"
+
+
+def parse_reconstruction(raw):
+    require(len(raw) <= LIMIT + 512 and raw.isascii())
+    lines = raw.split(b"\n", 4)
+    require(len(lines) == 5)
+    schema, scope, units, day, phase = lines[0].decode("ascii").split("\t")
+    require((schema, scope, units) == (WORKER_SCHEMA, SCOPE, CLOCK)
+            and re.fullmatch(r"[1-9][0-9]{0,2}", day))
+    _, si, cut, grid = parse(lines[-1])
+    first = int(day)
+    require(first in grid[1:-1] and phase ==
+            ("parameter-change-not-applied" if first <= cut else "parameter-change-applied"))
+    state = {}
+    for branch, row in zip(BRANCHES, lines[1:4], strict=True):
+        tag, name, *values = row.decode("ascii").split("\t")
+        require(tag == "boundary" and name == branch and len(values) == 3)
+        require(all(re.fullmatch(r"-?[0-9]\.[0-9]{16}e-?[0-9]{1,3}", v) for v in values))
+        point = tuple(map(float, values))
+        require(all(math.isfinite(x) and -1e-8 <= x <= 1e6 for x in point))
+        state[branch] = point
+    return state, si, cut, grid, first, phase
+
+
+def execute(model, case, reconstruction=None):
     import roadrunner
     require(roadrunner.__version__ == "2.11.0")
-    initial, si, cut, grid = case
     vm = ("[G]", "[I]", "[B]")
-    rows = [f"simumonde-topp-reference-result-v1\tfictional-metabolic-subsystem-only\ttopp-source-model-day\t{cut}",
-            COLUMNS]
-    for arm in ("control", "production-factor", "response-factor"):
+    if reconstruction is None:
+        initial, si, cut, grid = case
+        start = 0
+        states = dict.fromkeys(BRANCHES, initial)
+        rows = [f"simumonde-topp-reference-result-v1\t{SCOPE}\t{CLOCK}\t{cut}", COLUMNS]
+        days = grid
+    else:
+        states, si, cut, grid, start, phase = reconstruction
+        rows = [f"{RESUME}\t{SCOPE}\t{CLOCK}\t{start}\t{phase}", COLUMNS]
+        days = grid[grid.index(start) + 1:]
+    for arm in BRANCHES:
         solver = roadrunner.RoadRunner(model)
         solver.integrator.setValue("relative_tolerance", 1e-12)
         solver.integrator.setValue("absolute_tolerance", 1e-13)
         solver.integrator.setValue("maximum_num_steps", 100000)
-        for key, value in zip(vm, initial, strict=True):
+
+        def apply_change():
+            if arm == "production-factor":
+                solver["R0"] = solver["R0"] * 0.7
+            elif arm == "response-factor":
+                solver["si"] = solver["si"] * 1.6
+
+        for key, value in zip(vm, states[arm], strict=True):
             solver[key] = value
         solver["si"] = si
-        prior = 0
-        for day in grid:
+        if start > cut:
+            apply_change()
+        if start > 0:
+            solver.model.setTime(float(start))
+            require(solver["time"] == start)
+        prior = start
+        for day in days:
             if day > 0:
-                if prior == cut and arm == "production-factor":
-                    solver["R0"] = solver["R0"] * 0.7
-                elif prior == cut and arm == "response-factor":
-                    solver["si"] = solver["si"] * 1.6
+                if prior == cut:
+                    apply_change()
                 require(solver.oneStep(float(prior), float(day - prior)) == day and solver["time"] == day)
             values = [float(solver[key]) for key in vm]
             require(all(math.isfinite(x) and -1e-8 <= x <= 1e6 for x in values))
             rows.append("\t".join(["sample", arm, str(day), *(format(x, ".17g") for x in values)]))
             prior = day
-    return "\n".join([*rows, f"complete\t{3 * len(grid)}", ""])
+    return "\n".join([*rows, f"complete\t{3 * len(days)}", ""])
 
 
 def main():
     try:
-        require(len(sys.argv) == 2)
-        case = parse(sys.stdin.buffer.read(LIMIT + 1))
+        require(len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[2] == "--reconstruct"))
+        resume = len(sys.argv) == 3
+        request = sys.stdin.buffer.read(LIMIT + (513 if resume else 1))
+        case = None if resume else parse(request)
+        reconstructed = parse_reconstruction(request) if resume else None
         with Path(sys.argv[1]).open("rb") as source:
             raw = source.read(MODEL_LIMIT + 1)
         require(len(raw) <= MODEL_LIMIT and hashlib.sha256(raw).hexdigest() == MODEL_SHA256)
-        output = execute(raw.decode("utf-8"), case)
+        output = execute(raw.decode("utf-8"), case, reconstructed)
     except (OSError, ImportError, ValueError, RuntimeError):
         print("metabolic reference worker refused", file=sys.stderr)
         return 2

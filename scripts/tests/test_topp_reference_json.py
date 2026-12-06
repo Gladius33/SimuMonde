@@ -51,3 +51,34 @@ class ToppJsonTests(unittest.TestCase):
                                model="model", model_sha256="arbitrary")):
             with self.subTest(overrides=overrides), self.assertRaises(ValueError):
                 CLIENT.check_arguments(SimpleNamespace(**{**base, **overrides}))
+
+    def test_topp_json_preflight_binds_output_without_touching_a_wheel_or_model(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        raw = json.dumps(request()).encode()
+        wire = CLIENT.compile_request(raw)
+        kit = Mock()
+        kit.ARCHIVE = "runtime.tar"
+        kit.check_kit.return_value = ({"revision": "rev", "members": {"runtime.tar": {"sha256": "archive"}}}, {})
+        kit.canonical.side_effect = lambda value: json.dumps(value).encode()
+        installer = Mock()
+        installer.VERIFY.verified_archive.return_value = ({"executable_sha256": "bin"}, {})
+        installer.PACKAGE.PROGRAM = "binary"
+        router = Mock(KIT=kit, INSTALL=installer)
+        router.invoke.return_value = (b"simumonde-topp-reference-preflight-v1\tfictional-metabolic-subsystem-only"
+                                      b"\ttopp-source-model-day\tnot-executed\t7\t3\n")
+        args = SimpleNamespace(action="check", kit="kit", kit_sha256="hash", expect_revision="rev")
+        with patch.object(CLIENT, "route_module", return_value=router):
+            result = json.loads(CLIENT.dispatch(args, raw, wire))
+            self.assertEqual(result["compiled_request_sha256"], CLIENT.sha(wire))
+            self.assertEqual(result["document_sha256"], CLIENT.sha(raw))
+            self.assertFalse(result["native_executed"])
+            self.assertFalse(result["clinical_validation"])
+            self.assertIsNone(result["provider_identity"])
+            self.assertEqual(router.invoke.call_args.args[1:3], (["topp-reference-check-stdin"], wire))
+            router.runtime_args.assert_not_called()
+            kit.read_regular.assert_not_called()
+            router.invoke.return_value = router.invoke.return_value.replace(b"\t7", b"\t8")
+            with self.assertRaises(ValueError):
+                CLIENT.dispatch(args, raw, wire)

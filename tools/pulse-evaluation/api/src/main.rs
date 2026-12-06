@@ -7,6 +7,7 @@ mod osp_local;
 mod osp_transport_local;
 mod sbml_local;
 mod tissue_assay_local;
+mod unitless_field_local;
 
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
@@ -2832,6 +2833,19 @@ fn main() -> Result<(), String> {
             Ok(out) => print!("{out}"),
             Err(code) => {
                 eprintln!("simumonde-cross-inert-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if let Some(mode @ ("unitless-ledger-check-stdin" | "unitless-ledger-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args: Vec<_> = raw.take(6).collect();
+        match unitless_field_local::run(&args, mode == "unitless-ledger-check-stdin") {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-unitless-ledger-error-v1\t{code}");
                 std::process::exit(2);
             }
         }

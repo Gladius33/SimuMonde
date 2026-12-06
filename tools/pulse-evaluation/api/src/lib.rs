@@ -38,6 +38,7 @@ pub mod shunt_course;
 pub mod signals;
 pub mod study_catalog;
 pub mod tissue_assay;
+pub mod unitless_field_ledger;
 pub mod warm;
 pub mod warm_owner;
 pub mod warm_session;

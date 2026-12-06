@@ -115,3 +115,12 @@ calculation checks all 72 field values, every inventory boundary, and
 the meaning of end-credit ordering. Use `verify RECEIPT` without
 either native solver to recheck the numbers. This reference does not
 map physiology, physical units, a compound, or any clinical quantity.
+
+Rust exposes the same strictly mathematical request through
+`unitless-ledger-check-stdin` and `unitless-ledger-run-stdin`. Native run
+mode accepts only the existing four RoadRunner operator paths followed
+by one separately trusted local field executable. The combined output
+is emitted only after Rust has rechecked all nine boundaries, including
+the pre-credit reflecting equation, and both stock balances. This is
+an opt-in numerical witness, not a medical provider or a change to the
+standalone Rust socle.

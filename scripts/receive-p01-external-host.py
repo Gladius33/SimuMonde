@@ -286,13 +286,24 @@ def main():
     operation.add_argument("--smoke", action="store_true", help="execute a verified disposable local copy")
     operation.add_argument("--host-abi", action="store_true", help="inspect GNU libc requirements without executing the archive")
     parser.add_argument("--max-glibc-floor", help="reject a binary requiring GNU libc newer than this deployment baseline")
+    parser.add_argument("--alternate-gnu-userspace", type=Path,
+                        help="local directory of four independently pinned GNU libraries, Linux x86-64 only")
+    parser.add_argument("--userspace-manifest", type=Path)
+    parser.add_argument("--userspace-manifest-sha256")
     args = parser.parse_args()
     if args.max_glibc_floor is not None and not (args.host_abi or args.smoke):
         parser.error("--max-glibc-floor requires --host-abi or --smoke")
+    alternate = (args.alternate_gnu_userspace, args.userspace_manifest, args.userspace_manifest_sha256)
+    if any(item is not None for item in alternate):
+        if not (all(item is not None for item in alternate) and args.smoke
+                and args.expect_target == "x86_64-unknown-linux-gnu"):
+            parser.error("alternate GNU userspace requires --smoke, native Linux target and all three pins")
+    else:
+        alternate = None
     try:
         evidence, files = verify(args.archive, args.expect_sha256, args.expect_revision,
                                  args.expect_target)
-        checked = smoke(evidence, files, args.max_glibc_floor) if args.smoke else {"executed": False}
+        checked = smoke(evidence, files, args.max_glibc_floor, alternate) if args.smoke else {"executed": False}
         if args.host_abi:
             checked["linux_host_abi"] = external_linux_abi(evidence, files, args.max_glibc_floor)
     except (OSError, ValueError, RecursionError, RuntimeError, zipfile.BadZipFile, subprocess.SubprocessError) as error:

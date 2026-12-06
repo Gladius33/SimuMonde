@@ -43,6 +43,8 @@ pub mod closed_loop_timeline;
 pub mod fictional_compartments;
 /// Optional jointly held mathematical reference, separate from the sampled model.
 pub mod joint_passive_reference;
+/// Joule ledger for the opt-in simultaneous passive reference.
+pub mod joint_passive_work;
 /// Atomic composition of a closed liquid loop with inert tracer transport.
 pub mod loop_exchange_assembly;
 /// Exact fixed-size snapshot of the fictional liquid and tracer frontiers.

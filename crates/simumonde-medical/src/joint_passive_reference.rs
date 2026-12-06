@@ -154,7 +154,7 @@ pub fn advance_joint_passive_reference(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{
         respiratory_mechanics::HeldAirwayPressure, shared_gauge_pressure::GaugePressurePa,

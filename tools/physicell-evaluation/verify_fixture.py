@@ -40,9 +40,13 @@ def verify(body):
             and raw["source_xml_sha256"]==CONFIG_SHA and raw["seed"]==SEED and type(raw["threads"]) is int and raw["threads"]==1
             and all(isinstance(raw[k],str) and SHA.fullmatch(raw[k]) for k in ("prepared_xml_sha256","binary_sha256"))
             and canonical(raw)==body,"private receipt identity or scope differs")
-    rows=raw["observations"]
-    require(isinstance(rows,list) and len(rows)==len(DATES),"missing fictional snapshots")
-    for row,t in zip(rows,DATES,strict=True):
+    checked_observations(raw["observations"],DATES)
+    return raw
+
+
+def checked_observations(rows,dates):
+    require(isinstance(rows,list) and len(rows)==len(dates),"missing fictional snapshots")
+    for row,t in zip(rows,dates,strict=True):
         require(isinstance(row,dict) and set(row)==FIELDS and type(row["elapsed_simulation_minutes"]) is int
                 and row["elapsed_simulation_minutes"]==t and row["mesh_columns"]==MESH
                 and row["oxygen_scalar_unit"]=="fixture-native-no-medical-interpretation",
@@ -55,7 +59,7 @@ def verify(body):
                 and values[0]<=values[1],"inconsistent fixture scalar bounds")
         require(all(isinstance(row[k],str) and SHA.fullmatch(row[k])
                     for k in ("cell_matrix_sha256","field_matrix_sha256")),"unrecognized private observation digest")
-    return raw
+    return rows
 
 
 def capture(program,binary_sha,upstream_config):

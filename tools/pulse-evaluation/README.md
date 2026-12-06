@@ -2092,3 +2092,10 @@ missing stock divergence, remaining experimental differences, or changed
 continuous observations between builds in any of the checked arms.
 This does not switch the production engine, certify another checkpoint,
 accept patient data, or validate treatment effects.
+
+For the fictional support-window operation only, a refused native execution
+may return one fixed code: deadline exceeded, unavailable worker, invalid
+native observations, or unmatched baseline. The loopback server and offline
+capture use the same classification. No partial numerical trajectory, native
+stderr, or receipt is published on failure, and no retry, fallback, relaxed
+matching, or clinical interpretation is inferred from a refusal.

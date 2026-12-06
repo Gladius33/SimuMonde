@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """The three-arm fictional window receipt must be complete and causal."""
+import contextlib
+import io
 import runpy
 from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from receipt_traces import COPD_WINDOW_ARMS, COPD_WINDOW_COLUMNS
-from study_inputs import COPD_WINDOW_RESULT, study_result_schema
+from study_inputs import COPD_WINDOW_RESULT, NativeWindowRefusal, study_result_schema
 
 STUDY = runpy.run_path(str(Path(__file__).with_name("p01-study.py")))
 IDENTITY = {"rust_api_sha256": "1"*64, "pulse_probe_sha256": "2"*64,
@@ -82,6 +87,36 @@ class CopdWindowReceipt(unittest.TestCase):
             self.assertNotEqual(altered,raw)
             with self.subTest(new=new), self.assertRaises(ValueError):
                 STUDY["decode_receipt"](pack(REQUEST,altered))
+
+    def test_support_window_refusal_neither_creates_nor_replaces_a_receipt(self):
+        def run(action, target, recipe):
+            cmd = ["p01-study", action, str(target),
+                   "--rust","rust","--pulse","pulse","--data","data",
+                   "--rust-sha",IDENTITY["rust_api_sha256"],
+                   "--pulse-sha",IDENTITY["pulse_probe_sha256"],
+                   "--manifest-sha",IDENTITY["technical_manifest_sha256"]]
+            if action=="capture":
+                cmd.extend(("--request",str(recipe)))
+            out,err=io.StringIO(),io.StringIO()
+            refused=NativeWindowRefusal("native-window-deadline", "native support-window deadline exceeded")
+            def fail(*args):
+                raise refused
+            with patch.object(sys,"argv",cmd), patch.dict(STUDY["main"].__globals__,run_study=fail), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.assertEqual(STUDY["main"](),2)
+            self.assertEqual(out.getvalue(),"")
+            self.assertEqual(err.getvalue(),"study refused: native support-window deadline exceeded\n")
+
+        with TemporaryDirectory() as work:
+            folder=Path(work)
+            request,target=folder/"recipe.tsv",folder/"receipt.json"
+            request.write_bytes(REQUEST)
+            run("capture",target,request)
+            self.assertFalse(target.exists())
+            stored=pack(REQUEST,result())
+            target.write_bytes(stored)
+            run("replay",target,request)
+            self.assertEqual(target.read_bytes(),stored)
 
 
 if __name__ == "__main__":

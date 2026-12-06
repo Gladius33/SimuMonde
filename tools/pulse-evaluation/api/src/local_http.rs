@@ -213,7 +213,11 @@ fn response_problem(code: &'static str) -> Problem {
         | "unsupported-model"
         | "explicit-provider-required"
         | "unsupported-posture" => Problem(422, "Unprocessable Content", code),
-        "native-failure" => Problem(502, "Bad Gateway", code),
+        "native-failure" | "native-window-invalid-output" | "native-window-unmatched-baseline" => {
+            Problem(502, "Bad Gateway", code)
+        }
+        "native-window-deadline" => Problem(504, "Gateway Timeout", code),
+        "native-window-unavailable" => Problem(503, "Service Unavailable", code),
         "witness-conflict" => Problem(409, "Conflict", code),
         "invalid-catalog" => Problem(500, "Internal Server Error", code),
         "ambiguous-provider" => Problem(409, "Conflict", code),
@@ -834,6 +838,20 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn loopback_window_failures_use_gateway_status_without_partial_results() {
+        for (code, status) in [
+            ("native-window-unavailable", 503),
+            ("native-window-deadline", 504),
+            ("native-window-invalid-output", 502),
+            ("native-window-unmatched-baseline", 502),
+        ] {
+            let problem = response_problem(code);
+            assert_eq!(problem.0, status);
+            assert_eq!(problem.2, code);
+        }
+    }
     #[test]
     fn independent_preflight_checks_both_declarations_before_native_access() {
         let providers = [

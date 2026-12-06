@@ -138,3 +138,17 @@ both providers have returned and all samples agree within the fixed
 numeric bounds. A provider failure never produces a partial result.
 This optional comparison is not a normal physiology route or a way to
 transfer state between engines.
+
+For an offline technical package, build the separate private flavor
+`p01-offline-kit.py build --with-cross-inert ...`, and run
+`scripts/run-cross-inert-kit.py` from the exact trusted source. Supply
+the kit digest, revision and request. Without `--execute` there are
+no native paths accepted and only the installed preflight runs.
+With `--execute`, pass the four explicit local operator paths
+(`--osp-runtime`, `--osp-fixture`, `--road-module`, `--python-library`).
+The kit has only the Rust adapter and helper source, not a vendor model,
+runtime, solver, Python, or its packages. It compares two installed
+native repeats, independently recaptures results via both provider
+interfaces, and returns a local receipt only for a complete match.
+A successful receipt does not authorize distribution or use with
+patients. Use a new `--receipt` name to save a private record.

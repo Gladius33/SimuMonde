@@ -10,6 +10,7 @@ mod tissue_assay_local;
 mod unitless_field_local;
 mod windkessel_local;
 
+use simumonde_pulse_api_probe::quiet_respiratory_grid::QuietRequest;
 use simumonde_pulse_api_probe::{
     Action, BioGears820, ProviderCapabilities, ProviderCatalog, Pulse440, SexModel,
     SimulationProvider, SimulationRequest, SyntheticProfile, Trace,
@@ -67,10 +68,17 @@ fn quiet_grid_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str>
             request.sample_offsets().len()
         ));
     };
-    let worker = Pulse440::from_local_install(Path::new(probe), Path::new(data))
-        .map_err(|_| "native-unavailable")?;
+    quiet_grid_body(Path::new(probe), Path::new(data), &request)
+}
+
+fn quiet_grid_body(
+    probe: &Path,
+    data: &Path,
+    request: &QuietRequest,
+) -> Result<String, &'static str> {
+    let worker = Pulse440::from_local_install(probe, data).map_err(|_| "native-unavailable")?;
     let observed = worker
-        .run_quiet_respiratory_grid(&request)
+        .run_quiet_respiratory_grid(request)
         .map_err(|_| "native-grid-failed")?;
     let mut report = format!(
         "simumonde-api-quiet-respiratory-grid-v1\tpulse-4.4.0\t{}\tposture-unspecified\tinstantaneous-modeled-values\tclinical-use-unsupported\n",
@@ -673,6 +681,8 @@ fn stream_error(error: RequestError) -> &'static str {
     match error {
         RequestError::Read => "input-read",
         RequestError::UnsupportedModel => "unsupported-model",
+        RequestError::ExplicitProviderRequired => "explicit-provider-required",
+        RequestError::Format(ScenarioError::UnsupportedPosture) => "unsupported-posture",
         RequestError::Format(ScenarioError::TooLarge) => "input-too-large",
         RequestError::Format(_) => "invalid-document",
         RequestError::Witness(_) => "witness-conflict",
@@ -985,6 +995,25 @@ impl RequestPlan {
         let document =
             ScenarioDocument::parse(&data).map_err(|e| stream_error(RequestError::Format(e)))?;
         let kind = document.preflight(self.caps).map_err(stream_error)?;
+        if matches!(document, ScenarioDocument::QuietRespiratoryGrid(_)) {
+            let state = match native {
+                None => StudyStatus::Disabled,
+                Some((binary, root)) => {
+                    match Pulse440::from_local_install(Path::new(binary), Path::new(root)) {
+                        Ok(pulse) if pulse.inspect_quiet_respiratory_grid().is_ok() => {
+                            StudyStatus::Verified
+                        }
+                        Ok(_) => StudyStatus::MissingDriver,
+                        Err(_) => StudyStatus::Unavailable,
+                    }
+                }
+            };
+            return Ok(format!(
+                "simumonde-native-study-readiness-v1\t{}\t{kind}\t{kind}\t{}\tno-model-executed\n",
+                self.caps.provider,
+                state.label(),
+            ));
+        }
         if let ScenarioDocument::CardioRenal(plan) = &document {
             let state = match native {
                 None => StudyStatus::Disabled,
@@ -1386,6 +1415,19 @@ impl RequestPlan {
                         .expect("writing to String is infallible");
                 }
             }
+            if let ScenarioDocument::QuietRespiratoryGrid(plan) = &document {
+                writeln!(
+                    receipt,
+                    "quiet-grid\t{}\tposture-unspecified\tno-runtime-actions",
+                    plan.sample_offsets().len()
+                )
+                .expect("writing to String is infallible");
+                receipt.push_str(concat!(
+                    "requires\tmatching-native-quiet-grid-driver\n",
+                    "selected\tnative-clock\ts\nselected\trespiratory-rate\tper-min\n",
+                    "selected\ttidal-volume\tmL\nselected\tnative-derived-ventilation\tL/min\n",
+                ));
+            }
             if let ScenarioDocument::RespiratoryBaseline(request) = &document {
                 let model = if request.condition.is_some() {
                     RESPIRATORY_MODEL
@@ -1416,6 +1458,10 @@ impl RequestPlan {
             }
             ScenarioDocument::Observations(s) => {
                 observations_body(biogears, binary, root, s.request(), s.selection())
+                    .map_err(|_| "native-failure")
+            }
+            ScenarioDocument::QuietRespiratoryGrid(request) => {
+                quiet_grid_body(Path::new(binary), Path::new(root), &request)
                     .map_err(|_| "native-failure")
             }
             ScenarioDocument::RespiratoryBaseline(request) => {

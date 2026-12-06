@@ -207,7 +207,10 @@ struct WireRequest {
 
 fn response_problem(code: &'static str) -> Problem {
     match code {
-        "unsupported-request" | "unsupported-model" => Problem(422, "Unprocessable Content", code),
+        "unsupported-request"
+        | "unsupported-model"
+        | "explicit-provider-required"
+        | "unsupported-posture" => Problem(422, "Unprocessable Content", code),
         "native-failure" => Problem(502, "Bad Gateway", code),
         "witness-conflict" => Problem(409, "Conflict", code),
         "invalid-catalog" => Problem(500, "Internal Server Error", code),

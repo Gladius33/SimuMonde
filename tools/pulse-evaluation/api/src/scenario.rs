@@ -11,6 +11,7 @@ pub enum ScenarioError {
     BadEncoding,
     BadSchema,
     BadValue,
+    UnsupportedPosture,
 }
 
 fn lines<'a>(bytes: &'a [u8], header: &str) -> Result<std::str::Lines<'a>, ScenarioError> {

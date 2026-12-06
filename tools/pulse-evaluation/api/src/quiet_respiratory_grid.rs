@@ -10,7 +10,7 @@ pub const MAX_OFFSET_MS: u32 = 120_000;
 pub const MAX_SAMPLES: usize = 13;
 pub const STEP_MS: u32 = 20;
 pub const MAX_DOCUMENT: usize = 1024;
-const INPUT: &str = "simumonde-synthetic-quiet-respiratory-grid-v1";
+pub const QUIET_GRID_SCHEMA: &str = "simumonde-synthetic-quiet-respiratory-grid-v1";
 const DRIVER: &str = "--respiratory-quiet-grid";
 
 #[derive(Debug, Eq, PartialEq)]
@@ -38,7 +38,7 @@ impl QuietRequest {
             .and_then(|s| s.strip_suffix('\n'))
             .ok_or(E::Document)?;
         let mut lines = text.split('\n');
-        if lines.next() != Some(INPUT) {
+        if lines.next() != Some(QUIET_GRID_SCHEMA) {
             return Err(E::Document);
         }
         let profile =

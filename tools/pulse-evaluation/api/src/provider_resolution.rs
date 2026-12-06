@@ -76,6 +76,12 @@ impl ProviderResolution {
         let input = lower_experiment(bytes).map_err(ResolutionError::Request)?;
         let document = ScenarioDocument::parse(&input)
             .map_err(|error| ResolutionError::Request(RequestError::Format(error)))?;
+        // A quiet-grid caller must choose the optional native driver explicitly.
+        if matches!(document, ScenarioDocument::QuietRespiratoryGrid(_)) {
+            return Err(ResolutionError::Request(
+                RequestError::ExplicitProviderRequired,
+            ));
+        }
         let mut compatible = Vec::new();
         for (provider, present) in DeclaredProvider::KNOWN.into_iter().zip(present) {
             if !present {

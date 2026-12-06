@@ -57,6 +57,13 @@ def run(args):
         binary = target / INSTALL["PACKAGE"].PROGRAM
         header = f"simumonde-pbpk-reference-preflight-v1\t{SCOPE}\t{MODEL}\t".encode("ascii")
         preflight = run_command([binary, "pbpk-reference-check-stdin"], root, source, 256)
+        engine = "roadrunner-pbpk-reference-2.11.0"
+        routed_request = f"simumonde-fictional-study-router-v1\nengine\t{engine}\n\n".encode() + source
+        routed_prefix = (f"simumonde-fictional-study-route-v1\t{engine}\t"
+                         "published-pbpk-fictional-numerical-reference-only\t").encode()
+        check_envelope = routed_prefix + b"contract-only-not-executed\tno-fallback-no-coupling\n"
+        routed_check = run_command([binary, "local-study-check-stdin"], root, routed_request, 512)
+        require(routed_check == check_envelope + preflight, "direct and routed preflight differ")
         require(preflight.startswith(header) and preflight.endswith(b"\tnot-executed\n"),
                 "installed reference preflight does not match the model")
         report = {"schema": "simumonde-p01-published-pbpk-kit-receipt-v1", "scope": SCOPE,
@@ -73,8 +80,10 @@ def run(args):
             native = [binary, "pbpk-reference-run-stdin", Path(sys.executable).resolve(strict=True),
                       worker, module, library, model]
             first = run_command(native, root, source, 20 * 1024)
-            second = run_command(native, root, source, 20 * 1024)
-            require(first == second, "two installed native executions disagree")
+            shared = [binary, "local-study-run-stdin", *native[2:]]
+            second = run_command(shared, root, routed_request, 21 * 1024)
+            run_envelope = routed_prefix + b"native-result\tno-fallback-no-coupling\n"
+            require(second == run_envelope + first, "direct and routed installed native executions disagree")
             report.update(result_sha256=KIT["sha"](first), exact_process_repeats=2,
                           result_base64=base64.b64encode(first).decode("ascii"))
         raw = KIT["canonical"](report)

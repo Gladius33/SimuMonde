@@ -22,6 +22,7 @@ pub mod intake_course;
 pub mod local_study_router;
 pub mod osp_reference;
 pub mod osp_transport_reference;
+pub mod pbpk_reference;
 pub mod phases;
 pub mod program;
 pub mod provider_resolution;

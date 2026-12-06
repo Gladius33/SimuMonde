@@ -1,48 +1,17 @@
 use crate::osp_local::{bounded_child, trusted_path};
+use simumonde_pulse_api_probe::pbpk_reference::{MAX_REQUEST, parse};
 use std::{
     ffi::OsString,
     io::Read as _,
     process::{Command, Stdio},
 };
 
-const SCHEMA: &str = "simumonde-pbpk-reference-pair-v1";
 const SCOPE: &str = "fictional-numerical-reference-only";
 const MODEL: &str = "29f3feccb710c0c4c9e832da89c63b68d8c356809dd12fdc6f1d585d679a0fe9";
-const MAX_REQUEST: usize = 192;
 const MAX_REPLY: usize = 20 * 1024;
 const CELLS: usize = 41;
 const CHANNELS: usize = 4;
 const INIT: [f64; CHANNELS] = [1., 0., 0., 0.];
-
-fn parse(raw: &[u8]) -> Option<[u16; 2]> {
-    if !raw.is_ascii() || raw.len() > MAX_REQUEST {
-        return None;
-    }
-    let body = std::str::from_utf8(raw).ok()?.strip_suffix('\n')?;
-    let mut rows = body.split('\n');
-    if rows.next()? != SCHEMA {
-        return None;
-    }
-    let mut scale = |name| {
-        let (key, value) = rows.next()?.split_once('\t')?;
-        if key != name
-            || value.len() > 4
-            || value.starts_with('0')
-            || !value.bytes().all(|b| b.is_ascii_digit())
-        {
-            return None;
-        }
-        value
-            .parse::<u16>()
-            .ok()
-            .filter(|n| (850..=1150).contains(n))
-    };
-    let pair = [
-        scale("reference-circulation-permille")?,
-        scale("alternate-circulation-permille")?,
-    ];
-    (pair[0] != pair[1] && rows.next().is_none()).then_some(pair)
-}
 
 pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
     let mut raw = Vec::new();
@@ -51,7 +20,11 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
         .take((MAX_REQUEST + 1) as u64)
         .read_to_end(&mut raw)
         .map_err(|_| "invalid-document")?;
-    let pair = parse(&raw).ok_or("invalid-document")?;
+    examine(args, check, &raw)
+}
+
+pub(crate) fn examine(args: &[OsString], check: bool, raw: &[u8]) -> Result<String, &'static str> {
+    let pair = parse(raw).ok_or("invalid-document")?;
     if check && args.is_empty() {
         return Ok(format!(
             "simumonde-pbpk-reference-preflight-v1\t{SCOPE}\t{MODEL}\t{}\t{}\tnot-executed\n",
@@ -89,7 +62,7 @@ pub(crate) fn serve(args: &[OsString], check: bool) -> Result<String, &'static s
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "native-worker-unavailable")?;
-    let reply = bounded_child(child, &raw, MAX_REPLY as u64)?;
+    let reply = bounded_child(child, raw, MAX_REPLY as u64)?;
     if !verify(&reply, pair) {
         return Err("native-reference-did-not-verify");
     }
@@ -165,6 +138,7 @@ fn verify(raw: &[u8], pair: [u16; 2]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use simumonde_pulse_api_probe::pbpk_reference::SCHEMA;
     #[test]
     fn published_pbpk_reference_checks_every_pair_row_before_returning_bytes() {
         use std::fmt::Write as _;

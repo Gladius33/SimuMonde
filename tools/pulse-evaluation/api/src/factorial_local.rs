@@ -1,6 +1,6 @@
 use simumonde_pulse_api_probe::{
     Pulse440,
-    fictional_factorial::{ARMS, CHANNELS, Plan},
+    fictional_factorial::{CHANNELS, Plan},
     scenario::MAX_SCENARIO_BYTES,
 };
 use std::{ffi::OsString, fmt::Write as _, io::Read as _, path::Path};
@@ -13,20 +13,23 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         .read_to_end(&mut raw)
         .map_err(|_| "input-read-failed")?;
     let plan = Plan::parse(&raw).map_err(|_| "fictional-factorial-input-invalid")?;
-    let (exercise_at, level) = plan.exercise();
+    let (primary_at, level) = plan.primary();
+    let mode = plan.factor();
+    let label = mode.label();
     let support_at = plan.support_ms();
     if preflight {
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
         }
         let mut body = format!(
-            "simumonde-factorial-preflight-v1\tpulse-4.4.0\tfictional-model-only\tnot-executed\nexercise\t{exercise_at}\t{level}\nfixed-virtual-support\t{support_at}\nsamples\t{}\n",
+            "{}\tpulse-4.4.0\tfictional-model-only\tnot-executed\n{label}\t{primary_at}\t{level}\nfixed-virtual-support\t{support_at}\nsamples\t{}\n",
+            mode.preflight_schema(),
             plan.grid().len()
         );
         if let Some(stop) = plan.withdrawal_ms() {
             writeln!(
                 body,
-                "exercise-withdrawal\t{stop}\tsupport-command-not-withdrawn"
+                "{label}-withdrawal\t{stop}\tsupport-command-not-withdrawn"
             )
             .unwrap();
         }
@@ -45,25 +48,32 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
         .run_fictional_factorial(&plan)
         .map_err(|_| "native-factorial-evidence-invalid")?;
     let mut output = format!(
-        "simumonde-factorial-result-v1\tpulse-4.4.0\t{}\t{}\tsample-before-command\tfictional-model-only\n",
-        comparison.revision, comparison.step_ms,
+        "{}\tpulse-4.4.0\t{}\t{}\tsample-before-command\tfictional-model-only\n",
+        mode.result_schema(),
+        comparison.revision,
+        comparison.step_ms,
     );
     writeln!(
         &mut output,
-        "controls\t{}\t{exercise_at}\t{level}\t{support_at}",
+        "controls\t{}\t{primary_at}\t{level}\t{support_at}",
         plan.condition()
     )
     .unwrap();
     if let Some(stop) = plan.withdrawal_ms() {
         writeln!(
             &mut output,
-            "exercise-withdrawal\t{stop}\tsupport-command-not-withdrawn"
+            "{label}-withdrawal\t{stop}\tsupport-command-not-withdrawn"
         )
         .unwrap();
     }
-    writeln!(&mut output, "arms\t{}", ARMS.join("\t")).unwrap();
+    writeln!(&mut output, "arms\t{}", mode.arms().join("\t")).unwrap();
     output.push_str("attribution\tmatched-model-contrast-not-clinical-effect\n");
-    output.push_str("columns\tms\tsignal\tunit\treference\texercise-only\tvirtual-support-only\tboth\texercise-without-support\texercise-with-support\tsupport-without-exercise\tsupport-with-exercise\tdifference-of-differences\n");
+    writeln!(
+        output,
+        "columns\tms\tsignal\tunit\t{}\t{label}-without-support\t{label}-with-support\tsupport-without-{label}\tsupport-with-{label}\tdifference-of-differences",
+        mode.arms().join("\t"),
+    )
+    .unwrap();
     for row in comparison.contrasts {
         let (_, name, unit) = CHANNELS[row.signal_index];
         let [a, b, c, d] = row.values;
@@ -71,10 +81,10 @@ pub fn run(args: &[OsString], preflight: bool) -> Result<String, &'static str> {
             &mut output,
             "observed\t{}\t{name}\t{unit}\t{a}\t{b}\t{c}\t{d}\t{}\t{}\t{}\t{}\t{}",
             row.at_ms,
-            row.exercise_without_support,
-            row.exercise_with_support,
-            row.support_without_exercise,
-            row.support_with_exercise,
+            row.primary_without_support,
+            row.primary_with_support,
+            row.support_without_primary,
+            row.support_with_primary,
             row.difference_of_differences,
         )
         .unwrap();

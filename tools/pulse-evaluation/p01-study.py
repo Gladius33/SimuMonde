@@ -11,9 +11,9 @@ import sys
 import tempfile
 import time
 
-from receipt_traces import VALIDATORS, multiphysiology_long_rows, preset_timing_difference
+from receipt_traces import VALIDATORS, preset_timing_difference, verified_study_long_rows
 from study_inputs import (
-    BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT,
+    BATCH_RECEIPT_LIMIT, BATCH_REQUEST_LIMIT, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT,
     RECEIPT_LIMIT, REQUEST_LIMIT, SHA_RE, batch_request, bound_preset_timing, compose_batch, digest, native_identity, read_regular, request_body,
     collect_worker, require, snapshot_data, snapshot_native, study_result_schema, unique_object,
 )
@@ -42,7 +42,7 @@ def result_body(raw, request=None):
         study_result_schema(request) + b"\tpulse-4.4.0\t5e29e5b\t"
     )
     lines = raw.split(b"\n")
-    fictional = any(header.startswith(schema+b"\t") for schema in (FACTORIAL_RESULT, CARDIO_RESULT, CARDIO_PRESET_RESULT))
+    fictional = any(header.startswith(schema+b"\t") for schema in (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT, CARDIO_RESULT, CARDIO_PRESET_RESULT))
     declared_scope=b"\tfictional-model-only" if fictional else b"\tclinical-use-unsupported"
     limit=2*MAX_RESULT if fictional else MAX_RESULT
     require(0 < len(raw) <= limit and raw.isascii() and len(lines) >= 5
@@ -145,7 +145,7 @@ def export_batch(spec, checked, case_names=None, fields=None):
     rows = []
     for name, req, data in checked:
         if name in case_names:
-            rows.extend(multiphysiology_long_rows(name.encode(),req,data,fields))
+            rows.extend(verified_study_long_rows(name.encode(),req,data,fields))
     require(bool(rows), "no verified rows to export")
     out.extend(rows)
     out.append(f"complete\t{len(rows)}\tno-patient-treatment-or-outcomes-inferred".encode())
@@ -205,9 +205,9 @@ def run_studies(rust, pulse, data, expected, requests, deadline_sec=RESULT_TIMEO
         for schema, request in zip(schemas,requests,strict=True):
             remaining = deadline - time.monotonic()
             require(remaining > 0, "native study deadline expired")
-            mode=(["fictional-factorial-run-stdin"] if schema==FACTORIAL_RESULT
+            mode=(["fictional-factorial-run-stdin"] if schema in (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT)
                   else ["request-stdin","run","pulse-4.4.0"])
-            limit = 2*MAX_RESULT if schema in (FACTORIAL_RESULT,CARDIO_RESULT,CARDIO_PRESET_RESULT) else MAX_RESULT
+            limit = 2*MAX_RESULT if schema in (FACTORIAL_RESULT,SHUNT_FACTORIAL_RESULT,CARDIO_RESULT,CARDIO_PRESET_RESULT) else MAX_RESULT
             response = collect_worker(
                 [str(copied_api), *mode, str(copied_pulse), str(snapshot)],
                 cwd=work, input=request, timeout=min(RESULT_TIMEOUT, remaining), output_limit=limit,

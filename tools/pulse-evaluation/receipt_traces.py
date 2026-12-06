@@ -7,8 +7,8 @@ import math
 import re
 import struct
 
-from study_inputs import (CARDIO_FIELDS, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, TIMELINE_RESULT,
-                          cardio_request, factorial_request, require, timeline_request)
+from study_inputs import (CARDIO_FIELDS, CARDIO_PRESET_RESULT, CARDIO_RESULT, FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT, TIMELINE_RESULT,
+                          cardio_request, factorial_request, require, study_result_schema, timeline_request)
 
 TIME = re.compile(rb"[0-9]{1,10}")
 NUMBER = re.compile(rb"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
@@ -304,7 +304,13 @@ def authored_timeline(lines, request):
     require(ref[:prefix] == trial[:prefix], "independent reference differs before the first command")
 
 
-FACTORIAL_COLUMNS = b"columns\tms\tsignal\tunit\treference\texercise-only\tvirtual-support-only\tboth\texercise-without-support\texercise-with-support\tsupport-without-exercise\tsupport-with-exercise\tdifference-of-differences"
+def factorial_roles(factor):
+    return (b"reference", factor+b"-only", b"virtual-support-only", b"both",
+            factor+b"-without-support", factor+b"-with-support",
+            b"support-without-"+factor, b"support-with-"+factor, b"difference-of-differences")
+
+
+FACTORIAL_COLUMNS = b"columns\tms\tsignal\tunit\t" + b"\t".join(factorial_roles(b"exercise"))
 FACTORIAL_FIELDS = (
     (b"oxygen-saturation",b"fraction"),(b"arterial-oxygen-partial-pressure",b"mmHg"),
     (b"arterial-carbon-dioxide-partial-pressure",b"mmHg"),(b"cardiac-output",b"L/min"),
@@ -314,23 +320,27 @@ FACTORIAL_FIELDS = (
 
 
 def fictional_factorial(lines,request):
-    initial,exercise,level,support,grid,withdrawal=factorial_request(request)
+    initial,primary,level,support,grid,withdrawal=factorial_request(request)
+    result = study_result_schema(request)
+    require(result in (FACTORIAL_RESULT, SHUNT_FACTORIAL_RESULT), "unknown factorial result schema")
+    factor = b"shunt" if result == SHUNT_FACTORIAL_RESULT else b"exercise"
+    roles = factorial_roles(factor)
     extra=int(withdrawal is not None)
     require(len(lines)==6+extra+len(grid)*len(FACTORIAL_FIELDS),"wrong number of factorial observations")
     if withdrawal is not None:
-        require(lines[2]==f"exercise-withdrawal\t{withdrawal}\tsupport-command-not-withdrawn".encode(),
+        require(lines[2]==factor+f"-withdrawal\t{withdrawal}\tsupport-command-not-withdrawn".encode(),
                 "unexpected exercise withdrawal or unsupported virtual support change")
     header=lines[0].split(b"\t")
     controls=lines[1].split(b"\t")
-    require(header==[FACTORIAL_RESULT,b"pulse-4.4.0",b"5e29e5b",b"20",
+    require(header==[result,b"pulse-4.4.0",b"5e29e5b",b"20",
                      b"sample-before-command",b"fictional-model-only"]
             and len(controls)==5 and controls[0]==b"controls"
             and exact_float(numeric(controls[1]))==exact_float(initial)
-            and controls[2]==str(exercise).encode() and controls[4]==str(support).encode()
+            and controls[2]==str(primary).encode() and controls[4]==str(support).encode()
             and exact_float(numeric(controls[3]))==exact_float(level)
-            and lines[2+extra]==b"arms\treference\texercise-only\tvirtual-support-only\tboth"
+            and lines[2+extra]==b"arms\t"+b"\t".join(roles[:4])
             and lines[3+extra]==b"attribution\tmatched-model-contrast-not-clinical-effect"
-            and lines[4+extra]==FACTORIAL_COLUMNS
+            and lines[4+extra]==b"columns\tms\tsignal\tunit\t"+b"\t".join(roles)
             and lines[-1]==f"complete\t{len(grid)}\tno-patient-treatment-or-outcomes-inferred".encode(),
             "factorial receipt identity, units or scientific scope do not match")
     for line,(t,(name,unit)) in zip(lines[5+extra:-1],((t,ch) for t in grid for ch in FACTORIAL_FIELDS),strict=True):
@@ -345,7 +355,7 @@ def fictional_factorial(lines,request):
         expected=(b-a,d-c,c-a,d-b,(d-b)-(c-a))
         require(all(exact_float(v)==exact_float(x) for v,x in zip(values[4:],expected,strict=True)),
                 "factorial contrast does not reproduce the four model observations")
-        require((t>exercise or (exact_float(a)==exact_float(b) and exact_float(c)==exact_float(d)))
+        require((t>primary or (exact_float(a)==exact_float(b) and exact_float(c)==exact_float(d)))
                 and (t>support or (exact_float(a)==exact_float(c) and exact_float(b)==exact_float(d))),
                 "factorial arm changed before its first accepted control")
 
@@ -431,9 +441,35 @@ def multiphysiology_preset(lines, request):
 
 VALIDATORS = {
     AMBIENT: ambient, SHUNT: shunt, EXPOSURE: exposure, PROCESS_RESTORE: process_restore,
-    RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial,
+    RHYTHM: rhythm, TIMELINE_RESULT: authored_timeline, FACTORIAL_RESULT: fictional_factorial, SHUNT_FACTORIAL_RESULT: fictional_factorial,
     CARDIO_RESULT: multiphysiology, CARDIO_PRESET_RESULT: multiphysiology_preset,
 }
+
+
+def verified_study_long_rows(case_id, request, raw, selected=None):
+    """Emit the explicitly modeled arm or contrast, not an outcome estimate."""
+    if study_result_schema(request) != SHUNT_FACTORIAL_RESULT:
+        return multiphysiology_long_rows(case_id, request, raw, selected)
+    lines = raw[:-1].split(b"\n")
+    fictional_factorial(lines, request)
+    wanted = None if selected is None else set(selected)
+    result = []
+    actual = set()
+    roles = factorial_roles(b"shunt")
+    for line in lines:
+        if not line.startswith(b"observed\t"):
+            continue
+        _, at, name, unit, *values = line.split(b"\t")
+        actual.add(name)
+        if wanted is not None and name not in wanted:
+            continue
+        for i, (role, value) in enumerate(zip(roles, values, strict=True)):
+            value_type = (b"native-model-output" if i < 4 else
+                          b"within-model-interaction" if i == 8 else b"within-model-contrast")
+            result.append(b"\t".join((b"value", case_id, SHUNT_FACTORIAL_RESULT, at, name, unit,
+                                       role, value, value_type, b"authored-model-shunt-not-disease-prognosis")))
+    require(wanted is None or wanted <= actual, "signal absent in selected case")
+    return result
 
 
 def multiphysiology_long_rows(case_id, request, raw, selected=None):

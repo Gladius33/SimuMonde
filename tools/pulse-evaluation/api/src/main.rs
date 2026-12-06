@@ -1055,6 +1055,31 @@ impl RequestPlan {
                 state.label(),
             ));
         }
+        if matches!(&document, ScenarioDocument::CopdCourse(plan) if plan.is_vertical()) {
+            let driver = "copd-course+copd-roundtrip";
+            let state = match native {
+                None => StudyStatus::Disabled,
+                Some((binary, root)) => {
+                    match Pulse440::from_local_install(Path::new(binary), Path::new(root))
+                        .and_then(|provider| provider.inspect_study_drivers())
+                    {
+                        Ok(info)
+                            if info.advertises("copd-course")
+                                && info.advertises("copd-roundtrip") =>
+                        {
+                            StudyStatus::Verified
+                        }
+                        Ok(_) => StudyStatus::MissingDriver,
+                        Err(_) => StudyStatus::Unavailable,
+                    }
+                }
+            };
+            return Ok(format!(
+                "simumonde-native-study-readiness-v1\t{}\t{kind}\t{driver}\t{}\tno-model-executed\n",
+                self.caps.provider,
+                state.label()
+            ));
+        }
         let (driver, showcase) = study_need(&document, kind).ok_or("unsupported-request")?;
         let state = self
             .installed_study_status(native, driver, showcase)
@@ -1405,9 +1430,13 @@ impl RequestPlan {
                         "checkpoint-boundary\t{at}\tnative-memory-only\tno-state-export"
                     )
                     .unwrap();
-                    receipt.push_str(
-                        "required-native-driver\tcopd-roundtrip\nreference\tcontinuous-event-arm\n",
-                    );
+                    if plan.is_vertical() {
+                        receipt.push_str("required-native-driver\tcopd-course\nrequired-native-driver\tcopd-roundtrip\nreference\tindependent-same-provider-no-event\ncheckpoint-claim\tobservations-only\n");
+                    } else {
+                        receipt.push_str(
+                            "required-native-driver\tcopd-roundtrip\nreference\tcontinuous-event-arm\n",
+                        );
+                    }
                 } else {
                     receipt.push_str("required-native-driver\tcopd-course\nreference\tinitial-condition-no-exacerbation\n");
                 }
@@ -1549,7 +1578,9 @@ impl RequestPlan {
                 copd_support_body(binary, root, &plan).map_err(|_| "native-failure")
             }
             ScenarioDocument::CopdCourse(plan) => {
-                let result = if plan.checkpoint_ms().is_some() {
+                let result = if plan.is_vertical() {
+                    copd_vertical_body(binary, root, &plan)
+                } else if plan.checkpoint_ms().is_some() {
                     copd_roundtrip_body(binary, root, &plan)
                 } else {
                     copd_course_body(binary, root, &plan)
@@ -3671,4 +3702,48 @@ fn main() -> Result<(), String> {
     let actual = provider.simulate(request).map_err(|e| format!("{e:?}"))?;
     println!("{}", row(provider.capabilities().provider, actual));
     Ok(())
+}
+
+fn copd_vertical_body(
+    binary: &str,
+    root: &str,
+    plan: &simumonde_pulse_api_probe::copd_course::Course,
+) -> Result<String, String> {
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|e| format!("{e:?}"))?;
+    let proof = provider
+        .run_copd_vertical(plan)
+        .map_err(|e| format!("{e:?}"))?;
+    let audit = proof.audit;
+    let mut body = format!(
+        "simumonde-api-copd-vertical-proof-v1\tpulse-4.4.0\t{}\t{}\t{}\t{}\tclinical-use-unsupported\n",
+        audit.revision,
+        plan.onset_ms(),
+        audit.checkpoint_ms,
+        audit.step_ms
+    );
+    let [a, b, c, d] = audit.max_absolute_gap;
+    writeln!(
+        body,
+        "checkpoint\t{}\tnative-memory-only\tno-state-export\ncomparison\t{}\tsame-provider-separated\nreplay-observed\t{}\t{}\nmax-absolute-gap\t{a}\t{b}\t{c}\t{d}",
+        audit.checkpoint_bytes, proof.post_event_differences, audit.exact_clocks, audit.exact_signals
+    )
+    .unwrap();
+    body.push_str("columns\theart-rate:per-min\trespiratory-rate:per-min\ttidal-volume:mL\texpiratory-resistance:cmH2O.s/L\n");
+    for (arm, series) in [
+        ("reference", proof.reference),
+        ("event-continuous", proof.event),
+        ("event-restored", audit.restored),
+    ] {
+        for row in series {
+            let [h, r, v, s] = row.values;
+            writeln!(
+                body,
+                "observation\t{arm}\t{}\t{}\t{h}\t{r}\t{v}\t{s}",
+                row.offset_ms, row.native_clock_s
+            )
+            .unwrap();
+        }
+    }
+    Ok(body)
 }

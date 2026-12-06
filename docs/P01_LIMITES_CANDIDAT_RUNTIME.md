@@ -61,3 +61,13 @@ privé de l'essai. Ils ne sont jamais incorporés au ZIP. Le reçu distingue
 leur inventaire vérifié d'une exécution qui ne déclare qu'un exécutable.
 Il ne vérifie pas les bibliothèques système et n'atteste pas que deux reçus
 proviennent de deux exécutions. Le précontrôle ne charge aucun SDK.
+
+Le modèle neutre `copd-vertical-proof-v1` lie en une seule demande un
+profil fictif, deux états respiratoires normalisés, l'instant d'une
+perturbation du modèle et un point de reprise en mémoire chez Pulse.
+Le résultat sépare la référence sans perturbation, la trajectoire
+perturbée en continu et les observations après reprise. Une différence
+observée est conservée et mesurée ; même des observations égales ne
+prouvent pas l'identité de l'état complet. Aucun état natif n'est
+exporté, aucun réglage de soins n'est accepté, et aucun résultat ne
+constitue une prévision clinique.

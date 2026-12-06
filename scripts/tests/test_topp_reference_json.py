@@ -93,3 +93,50 @@ class ToppJsonTests(unittest.TestCase):
                     {**v1, "production_ratio": "0.88", "response_ratio": "1.22"}):
             with self.assertRaises(ValueError):
                 CLIENT.compile_request(json.dumps(bad).encode())
+
+    def test_topp_json_declaration_preserves_units_limits_and_unknown_availability(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock, patch
+
+        wire = (b"simumonde-topp-reference-declaration-v1\tfictional-metabolic-subsystem-only\t"
+                b"topp-source-model-day\tprovider-not-inspected\n"
+                b"request\tsimumonde-topp-reference-v1\tlegacy-default-alternatives\n"
+                b"request\tsimumonde-topp-reference-v2\tauthored-alternatives\n"
+                b"input\tglucose_mg_dl\tmg-per-dl\t1\t1000\tv1-v2\n"
+                b"input\tinsulin_uu_ml\tuu-per-ml\t0\t100\tv1-v2\n"
+                b"input\tbeta_cell_mass_mg\tmg\t1\t1000\tv1-v2\n"
+                b"input\tsensitivity_factor\tdimensionless\t0.1\t1\tv1-v2\n"
+                b"input\tproduction_ratio\tdimensionless\t0.6\t1.2\tv2-only\n"
+                b"input\tresponse_ratio\tdimensionless\t0.7\t1.8\tv2-only\n"
+                b"sample-grid\t3\t16\t365\tstarts-zero-increasing\n"
+                b"legacy-defaults\t0.7\t1.6\n"
+                b"boundary\tinterior-committed-sample\tapply-after-observation\n"
+                b"scope\tnon-clinical\tno-patient-profiles\tno-treatment-doses\n")
+        router = Mock()
+        router.KIT.canonical.side_effect = lambda value: json.dumps(value).encode()
+        router.invoke.return_value = wire
+        fixed = SimpleNamespace(kit_sha256="hash", expect_revision="rev")
+        package_meta = ({"revision":"rev"}, "runtime", {"executable_sha256":"bin"}, None, "binary")
+        with patch.object(CLIENT,"route_module",return_value=router), patch.object(CLIENT,"install_scope",return_value=package_meta):
+            result = json.loads(CLIENT.describe(fixed))
+            self.assertEqual(result["declaration"]["fields"]["production_ratio"]["minimum"],"0.6")
+            self.assertEqual(result["declaration"]["fields"]["insulin_uu_ml"]["unit"],"uu-per-ml")
+            self.assertEqual(result["provider_availability"],"unknown")
+            self.assertFalse(result["native_executed"])
+            self.assertEqual(router.invoke.call_args.args[1:3], (["topp-reference-describe"], None))
+            router.runtime_args.assert_not_called()
+        for bad in (wire.replace(b"provider-not-inspected",b"provider-available"),
+                    wire.replace(b"0.6\t1.2",b"1.2\t0.6"),
+                    wire.replace(b"production_ratio",b"drug_amount"),
+                    wire + b"extra\n"):
+            with self.assertRaises(ValueError):
+                CLIENT.read_declaration(bad)
+
+    def test_topp_json_declaration_refuses_document_or_solver_arguments(self):
+        from types import SimpleNamespace
+        good = dict(action="describe", kit="kit", kit_sha256="hash", expect_revision="rev",
+                    document=None, document_sha256=None, wheel=None, wheel_sha256=None,model=None,model_sha256=None)
+        CLIENT.check_arguments(SimpleNamespace(**good))
+        for bad in (dict(document="scenario"),dict(wheel="solver"),dict(kit=None)):
+            with self.assertRaises(ValueError):
+                CLIENT.check_arguments(SimpleNamespace(**{**good,**bad}))

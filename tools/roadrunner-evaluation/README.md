@@ -142,3 +142,12 @@ the reconstruction record. Version 1 keeps the two original fixed
 comparison curves. These settings are numerical inputs for the selected
 published equations, not medicines, dosage, recommendations, or validated
 effects in people.
+
+To discover the authored input contract without a solution engine, use
+`topp-reference-json.py describe --kit KIT --kit-sha256 TRUSTED_SHA256
+--expect-revision COMMIT` from the extracted kit. The output is read from the
+verified Rust executable, not from an attempted solver run. It enumerates
+versions, required input units, each supported numeric bound and the
+source-day sampling rule. The receipt pins the declaration bytes, kit and
+executable. Provider availability stays unknown and no vendor process is
+opened. Use the same pinned kit for checking a separately authored document.

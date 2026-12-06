@@ -50,3 +50,90 @@ fn topp_cli_refuses_unsupported_clock_and_implicit_native_execution() {
         assert!(q.stderr.starts_with(b"simumonde-topp-reference-error-v1\t"));
     }
 }
+
+const FULL_REQUEST: &str = concat!(
+    "simumonde-topp-reference-v1\nclock\ttopp-source-model-day\n",
+    "synthetic-initial\t250\t2.8\t37\nsensitivity-factor\t0.45\n",
+    "compare-after\t7\nsample-model-day\t0\nsample-model-day\t1\n",
+    "sample-model-day\t7\nsample-model-day\t8\nsample-model-day\t30\n",
+    "sample-model-day\t100\nsample-model-day\t365\n",
+);
+const TRACE: &str = include_str!("data/topp-validated-fictional-observations.tsv");
+
+fn draft(day: u16, trace: &str) -> Vec<u8> {
+    format!(
+        "simumonde-topp-save-observations-v1\t{day}\t{}\t{}\n{FULL_REQUEST}{trace}",
+        FULL_REQUEST.len(),
+        trace.len()
+    )
+    .into_bytes()
+}
+
+#[test]
+fn topp_save_validates_the_full_observed_trace_and_preserves_exact_source_bytes() {
+    use simumonde_pulse_api_probe::topp_checkpoint;
+    for (day, phase, rows) in [
+        (7, "parameter-change-not-applied", 12),
+        (30, "parameter-change-applied", 6),
+    ] {
+        let checkpoint = invoke(
+            &["topp-reference-save-observations-stdin"],
+            &draft(day, TRACE),
+        );
+        assert!(checkpoint.status.success() && checkpoint.stderr.is_empty());
+        let c = topp_checkpoint::read(&checkpoint.stdout).unwrap();
+        assert_eq!(c.day(), day);
+        assert_eq!(c.phase(), phase);
+        assert_eq!(c.original_request, FULL_REQUEST.as_bytes());
+        assert_eq!(c.prior_result, TRACE.as_bytes());
+        let suffix = String::from_utf8(c.expected_suffix().unwrap()).unwrap();
+        assert_eq!(
+            suffix.lines().filter(|x| x.starts_with("sample\t")).count(),
+            rows
+        );
+        assert!(suffix.ends_with(&format!("complete\t{rows}\n")));
+    }
+}
+
+#[test]
+fn topp_checkpoint_refuses_inconsistent_phase_forged_result_and_nonboundary() {
+    for case in [
+        draft(0, TRACE),
+        draft(31, TRACE),
+        draft(365, TRACE),
+        draft(
+            7,
+            &TRACE.replace("337.01501498729101", "777.01501498729101"),
+        ),
+        draft(7, &TRACE.replace("complete\t21", "complete\t22")),
+    ] {
+        let q = invoke(&["topp-reference-save-observations-stdin"], &case);
+        assert_eq!(q.status.code(), Some(2));
+        assert!(q.stdout.is_empty());
+    }
+    let saved = invoke(
+        &["topp-reference-save-observations-stdin"],
+        &draft(7, TRACE),
+    );
+    let text = String::from_utf8(saved.stdout).unwrap();
+    let corrupted = text.replace("parameter-change-not-applied", "parameter-change-applied");
+    let q = invoke(&["topp-reference-resume-stdin"], corrupted.as_bytes());
+    assert_eq!(q.status.code(), Some(2));
+    assert!(q.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&q.stderr).contains("invalid-metabolic-observation-checkpoint")
+    );
+}
+
+#[test]
+fn topp_resume_requires_explicit_runtime_after_checkpoint_verification() {
+    let saved = invoke(
+        &["topp-reference-save-observations-stdin"],
+        &draft(30, TRACE),
+    );
+    assert!(saved.status.success());
+    let q = invoke(&["topp-reference-resume-stdin"], &saved.stdout);
+    assert_eq!(q.status.code(), Some(2));
+    assert!(q.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&q.stderr).contains("expected-five-local-operator-paths"));
+}

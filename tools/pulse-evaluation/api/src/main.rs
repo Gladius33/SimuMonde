@@ -3042,11 +3042,15 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
-    if let Some(mode @ ("topp-reference-check-stdin" | "topp-reference-run-stdin")) =
-        command.as_ref().and_then(|value| value.to_str())
+    if let Some(
+        mode @ ("topp-reference-check-stdin"
+        | "topp-reference-run-stdin"
+        | "topp-reference-save-observations-stdin"
+        | "topp-reference-resume-stdin"),
+    ) = command.as_ref().and_then(|value| value.to_str())
     {
         let args: Vec<_> = raw.take(6).collect();
-        match topp_local::serve(&args, mode == "topp-reference-check-stdin") {
+        match topp_local::serve(&args, mode) {
             Ok(reply) => print!("{reply}"),
             Err(code) => {
                 eprintln!("simumonde-topp-reference-error-v1\t{code}");

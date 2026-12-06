@@ -85,3 +85,17 @@ Python and modules; it is not a sandbox or authorization to trust unknown
 code. The existing kit does not bundle this model or provider. The result
 does not represent a whole organism, drug exposure, treatment effect in a
 person, or clinical validation.
+
+The private `--with-study-router` offline kit also contains the dedicated
+`scripts/topp-reference-json.py` adapter and worker. The separate JSON schema
+`simumonde-topp-reference-json-v1` accepts only a `topp-source-model-day`
+clock, three authored synthetic state values, one bounded sensitivity factor,
+an ordered sample grid, and the shared observed sample after which the
+abstract changes take effect. It does not accept a generic patient profile or
+a named treatment. `compile` emits the Rust request without launching any
+program. `check` pins the document and kit and asks the installed Rust
+program to verify the contract without importing native libraries. `run` is
+explicit and additionally accepts solely the separately supplied trusted
+RoadRunner wheel and original SBML file. It returns a receipt binding the
+JSON, compiled document, native asset pins, executable and verified result.
+No model or vendor asset is included or automatically downloaded.

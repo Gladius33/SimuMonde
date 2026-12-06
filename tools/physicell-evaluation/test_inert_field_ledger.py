@@ -40,5 +40,19 @@ class InertLedger(unittest.TestCase):
             verify(REQ,make_source(),wire(expected).replace(b"sample\t3\t",b"sample\t3\0\t"))
 
 
+    def test_inert_field_receipt_rechecks_derived_ledger_and_never_authenticates_native_origin(self):
+        from unittest.mock import patch
+        from inert_field_ledger import canonical, check, receipt
+        src=make_source()
+        expected=schedule(REQ,src)
+        body=receipt(REQ,src,wire(expected),"a"*64)
+        with patch("inert_field_ledger.evaluate",side_effect=AssertionError), patch("inert_field_ledger.field_capture",side_effect=AssertionError):
+            self.assertEqual(check(canonical(body)),body)
+            for edit in ({"authentic_native_origin_established":True},{"transfer_sha256":"0"*64},
+                         {"verified":{}},{"source":"unapproved"}):
+                with self.assertRaises(ValueError):
+                    check(canonical({**body,**edit}))
+
+
 if __name__=="__main__":
     unittest.main()

@@ -87,3 +87,31 @@ reference. An independent time-only sequence holds the 16-point grid
 fixed and compares with the exact semidiscrete time solution. The two
 ratios are not claims of pure spatial convergence or general-purpose
 accuracy. The result remains strictly numerical and non-clinical.
+
+### One-way unitless stock ledger between two numerical engines
+
+`inert_field_ledger.py capture` optionally uses the separately installed
+RoadRunner inert reference build. It credits the **rounded cumulative
+fraction of one numerical unit** to the first cell of a fixed BioFVM
+grid. These are grid cells only, not biological cells. It advances the
+existing field before crediting new stock at each grid boundary. The
+donor trajectory remains independent and there is no feedback or
+state transfer other than the explicit scalar credit.
+
+Use the same pinned upstream/compiler as above to build
+`inert_field_ledger_probe.cpp` rather than the scalar probe. Pass the
+resulting trusted binary and approved SHA-256 with `--field-binary`
+and `--expect-binary-sha256`, respectively. The request is two
+literal lines with a tab separating the coefficient key and value:
+
+```text
+simumonde-unitless-field-ledger-study-v1
+source-coefficient-milli	250
+```
+
+The optional coefficients are 125, 250 and 500. Two actual native
+repetitions are compared. Independently, a rational reflecting grid
+calculation checks all 72 field values, every inventory boundary, and
+the meaning of end-credit ordering. Use `verify RECEIPT` without
+either native solver to recheck the numbers. This reference does not
+map physiology, physical units, a compound, or any clinical quantity.

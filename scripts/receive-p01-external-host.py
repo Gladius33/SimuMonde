@@ -3,6 +3,7 @@
 
 import argparse
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -148,6 +149,22 @@ def native_target():
     if sys.platform == "win32" and cpu in ("x86_64", "amd64"):
         return "x86_64-pc-windows-msvc"
     return None
+
+
+def external_linux_abi(evidence, files):
+    """Reuse the trusted recipient parser without loading a member of the ZIP."""
+    target = evidence["target"]
+    require(target == "x86_64-unknown-linux-gnu" and native_target() == target,
+            "GNU libc preflight requires the authorized native Linux target")
+    trusted = Path(__file__).resolve().with_name("install-p01-runtime.py")
+    require(trusted.is_file(), "trusted sibling install-p01-runtime.py is required for Linux preflight")
+    spec = importlib.util.spec_from_file_location("_p01_trusted_runtime_installer", trusted)
+    require(spec is not None and spec.loader is not None, "trusted GNU libc checker is unavailable")
+    checker = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checker)
+    floor, host, sufficient = checker.check_linux_host(files[TARGETS[target]], target)
+    return {"gnu_libc_symbol_floor": floor, "host_gnu_libc": host,
+            "host_has_declared_glibc_floor": sufficient, "scope": "gnu-libc-version-requirements-only"}
 
 
 def smoke(evidence, files):

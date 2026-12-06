@@ -41,6 +41,7 @@ double number(const char* raw, double low, double high) {
 }
 
 #include "respiratory_condition.h"
+#include "quiet_replay_audit.h"
 #include "airway_transition.h"
 #include "fluid_course.h"
 
@@ -368,6 +369,8 @@ int main(int argc, char** argv) {
       return simumonde_respiratory::contract();
     if (argc == 2 && std::string_view(argv[1]) == "--respiratory-quiet-contract")
       return simumonde_respiratory::quiet_contract();
+    if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-quiet-replay-audit")
+      return simumonde_quiet_replay::run(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-quiet-grid")
       return simumonde_respiratory::run_quiet_grid(argc,argv);
     if (argc >= 2 && std::string_view(argv[1]) == "--respiratory-baseline")

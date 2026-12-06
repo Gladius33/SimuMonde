@@ -899,6 +899,23 @@ checks declarations and uses no native paths. The subsequent
 starts: missing one returns 503 and no partial result. When both run,
 the receipt contains two independent traces, not a joined physiology.
 
+`p01-quiet-pair.py capture NEW_RECEIPT --request REQUEST ...` runs the
+authenticated paired endpoint from two pinned local native providers in a
+private Linux work directory. Its request is the neutral quiet-grid
+document above. It needs the local Rust executable, the two provider
+executables and their trusted digests, the pinned Pulse assets and the
+known BioGears library directory (`--help` lists the exact arguments).
+No opaque state, local filesystem paths, or listener token is recorded.
+The receipt stores separate validated traces and binds them to the
+exact original request and execution identities without overwriting an
+existing file. Supply the trusted receipt digest to `verify` to recheck
+the receipt without running either provider; `recompute` with the same
+operator inputs starts two new instances and requires identical receipt
+observations. This is recomputation, not saved-state restoration.
+All profiles and observations must be fictional; this is not a
+validated medical model, a model average or a prognosis.
+
+
 
 For a separate private, nonclinical replay audit use
 `verify-quiet-replay-audit.py --probe NATIVE --probe-sha256 TRUSTED_SHA

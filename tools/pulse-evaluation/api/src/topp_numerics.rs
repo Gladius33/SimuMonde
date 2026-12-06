@@ -99,11 +99,12 @@ fn solve(case: &Case, arm: usize, resolution: Resolution) -> Option<Vec<Sample>>
     Some(samples)
 }
 
+#[cfg(test)]
 fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
     solve(case, arm, Resolution::Standard)
 }
 
-/// A convergence observation, not an error bound or a biological uncertainty estimate.
+/// Sampled refinement evidence, not an error bound or biological uncertainty.
 #[derive(Debug)]
 pub struct Refinement {
     pub traces: [Vec<Sample>; 3],
@@ -133,13 +134,26 @@ fn sampled_gap(coarse: &[Sample], fine: &[Sample]) -> Option<[f64; 3]> {
 }
 
 /// Computes all arms with two bounded resolutions and refuses nonconvergent samples.
+struct ArmRefinement {
+    coarse: Vec<Sample>,
+    fine: Vec<Sample>,
+    gap: [f64; 3],
+}
+
+fn refine_arm(case: &Case, arm: usize) -> Option<ArmRefinement> {
+    let coarse = solve(case, arm, Resolution::Standard)?;
+    let fine = solve(case, arm, Resolution::Refined)?;
+    let gap = sampled_gap(&coarse, &fine)?;
+    Some(ArmRefinement { coarse, fine, gap })
+}
+
 pub fn solve_refined(case: &Case) -> Option<Refinement> {
     let mut traces = std::array::from_fn(|_| Vec::new());
     let mut maximum_sample_gap = [[0.0; 3]; 3];
     for (i, trace) in traces.iter_mut().enumerate() {
-        let coarse = solve(case, i, Resolution::Standard)?;
-        *trace = solve(case, i, Resolution::Refined)?;
-        maximum_sample_gap[i] = sampled_gap(&coarse, trace)?;
+        let arm = refine_arm(case, i)?;
+        *trace = arm.fine;
+        maximum_sample_gap[i] = arm.gap;
     }
     Some(Refinement {
         traces,
@@ -149,11 +163,12 @@ pub fn solve_refined(case: &Case) -> Option<Refinement> {
 
 fn samples(
     lines: &mut std::str::Split<'_, char>,
-    expected: &[Sample],
+    coarse: &[Sample],
+    fine: &[Sample],
     arm: &str,
 ) -> Option<Vec<Sample>> {
     let mut actual = Vec::new();
-    for want in expected {
+    for (a, want) in coarse.iter().zip(fine) {
         let mut row = lines.next()?.split('\t');
         if row.next()? != "sample" || row.next()? != arm || row.next()? != want.day.to_string() {
             return None;
@@ -169,7 +184,10 @@ fn samples(
                 return None;
             }
             *v = item.parse::<f64>().ok()?;
-            if !(-1.0e-8..=1.0e6).contains(v) || (*v - want.state.0[i]).abs() > ABSOLUTE {
+            if !(-1.0e-8..=1.0e6).contains(v)
+                || (*v - a.state.0[i]).abs() > ABSOLUTE
+                || (*v - want.state.0[i]).abs() > ABSOLUTE
+            {
                 return None;
             }
         }
@@ -184,7 +202,7 @@ fn samples(
     Some(actual)
 }
 
-/// Checks ordered branch and event semantics against independent RK4, not a trusted-worker flag.
+/// Checks ordered branch and event semantics against both RK4 resolutions, not a worker flag.
 pub fn verify(raw: &[u8], case: &Case) -> Option<[Vec<Sample>; 3]> {
     if !raw.is_ascii() || raw.len() > MAX_REPLY {
         return None;
@@ -198,7 +216,13 @@ pub fn verify(raw: &[u8], case: &Case) -> Option<[Vec<Sample>; 3]> {
     }
     let mut actual = [Vec::new(), Vec::new(), Vec::new()];
     for (arm, value) in actual.iter_mut().enumerate() {
-        *value = samples(&mut lines, &oracle(case, arm)?, BRANCHES[arm])?;
+        let refinement = refine_arm(case, arm)?;
+        *value = samples(
+            &mut lines,
+            &refinement.coarse,
+            &refinement.fine,
+            BRANCHES[arm],
+        )?;
     }
     if lines.next()? != format!("complete\t{}", case.grid().len() * BRANCHES.len())
         || lines.next().is_some()
@@ -295,6 +319,21 @@ mod tests {
         b[1].state.0[1] = a[1].state.0[1] + 2.0 * REFINEMENT_LIMIT;
         assert!(sampled_gap(a, &b).is_none());
         assert!(sampled_gap(a, &b[..1]).is_none());
+    }
+
+    #[test]
+    fn topp_reply_point_must_agree_with_both_resolution_traces() {
+        let coarse = [Sample {
+            day: 1,
+            state: State([1.0, 2.0, 3.0]),
+        }];
+        let mut fine = coarse;
+        fine[0].state.0[0] += 0.000_008;
+        let a = "sample\tcontrol\t1\t1.000012\t2\t3";
+        assert!(samples(&mut a.split('\n'), &coarse, &fine, "control").is_some());
+        // This would pass the former coarse-only check.
+        let b = "sample\tcontrol\t1\t0.999975\t2\t3";
+        assert!(samples(&mut b.split('\n'), &coarse, &fine, "control").is_none());
     }
 
     fn result(c: &Case, changed: bool) -> String {

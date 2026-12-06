@@ -83,3 +83,48 @@ fn no_stdout_on_late_unverified_or_invalid_wall_phase() {
     let r = run("", &["unexpected"]);
     assert!(!r.status.success() && r.stdout.is_empty());
 }
+
+#[test]
+fn reciprocal_passive_fixture_discloses_the_nonzero_sampled_interface_defect() {
+    let binary = env!("CARGO_BIN_EXE_simumonde-medical");
+    let fixture = || {
+        Command::new(binary)
+            .arg("reciprocal-passive-work-fixture")
+            .output()
+            .unwrap()
+    };
+    let result = fixture();
+    assert!(result.status.success(), "{:?}", result.stderr);
+    assert!(result.stderr.is_empty());
+    assert_eq!(result.stdout, fixture().stdout);
+    let text = String::from_utf8(result.stdout).unwrap();
+    let rows = text.lines().collect::<Vec<_>>();
+    assert_eq!(rows.len(), 6);
+    assert_eq!(
+        rows[0],
+        "simumonde-sampled-passive-work-v1\tmedical-use-unsupported\tnot-conservation"
+    );
+    assert_eq!(rows[5], "complete\t3");
+    let mut last_occupancy = 0.0;
+    for (line, clock) in rows[2..5].iter().zip([1000.0, 1500.0, 2750.0]) {
+        let cols = line
+            .split('\t')
+            .map(|s| s.parse::<f64>().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(cols.len(), 14);
+        assert!(cols.iter().all(|v| v.is_finite()));
+        assert_eq!(cols[0], clock);
+        assert!((cols[1] + cols[2] - 200.0).abs() <= 1e-12);
+        assert_eq!(cols[3], last_occupancy);
+        last_occupancy = cols[4];
+        assert!((cols[6] + cols[7] - cols[8]).abs() <= 1e-14);
+        assert!(cols[8].abs() > 1e-8);
+        assert!((cols[9] + cols[8] - cols[10] - cols[11]).abs() <= cols[13]);
+        assert!(cols[12].abs() <= cols[13]);
+    }
+    let unexpected = Command::new(binary)
+        .args(["reciprocal-passive-work-fixture", "unexpected"])
+        .output()
+        .unwrap();
+    assert!(!unexpected.status.success() && unexpected.stdout.is_empty());
+}

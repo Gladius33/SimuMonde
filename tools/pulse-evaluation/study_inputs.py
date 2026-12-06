@@ -426,11 +426,14 @@ def snapshot_data(root, dest=None):
     return digest(raw), len(seen)
 
 
-def collect_worker(args, *, cwd, input, env, timeout, output_limit):
-    """Bound a trusted worker's streams and Linux process group, returning no partial output."""
-    require(isinstance(input,bytes) and 0 < len(input) <= REQUEST_LIMIT
+def collect_worker(args, *, cwd, input, env, timeout, output_limit, private_checkpoint=False):
+    """Bound a trusted worker's streams and process group, returning no partial output."""
+    require(type(private_checkpoint) is bool, "invalid private worker contract")
+    limit=8*1024*1024+32768 if private_checkpoint else REQUEST_LIMIT
+    out_limit=limit if private_checkpoint else 32768
+    require(isinstance(input,bytes) and 0 < len(input) <= limit
             and math.isfinite(timeout) and 0 < timeout <= 700
-            and type(output_limit) is int and 0 < output_limit <= 32768,
+            and type(output_limit) is int and 0 < output_limit <= out_limit,
             "invalid worker resource bound")
     grouped = os.name == "posix"
     proc = subprocess.Popen(args,cwd=cwd,env=env,stdin=subprocess.PIPE,

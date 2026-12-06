@@ -104,6 +104,7 @@ SOURCE_FILES = (
     "loop_exchange_checkpoint.rs",
     "joint_passive_reference.rs",
     "joint_passive_work.rs",
+    "joint_fork_alignment.rs",
     "main.rs",
     "model_capabilities.rs",
     "named_exchange_fixture.rs",

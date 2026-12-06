@@ -41,6 +41,8 @@ pub mod closed_passive_work;
 pub mod closed_loop_timeline;
 /// Stable named compartments and boundaries in the fictional exchange assembly.
 pub mod fictional_compartments;
+/// Boundary and grid alignment for a verified paired joint trial.
+pub mod joint_fork_alignment;
 /// Optional jointly held mathematical reference, separate from the sampled model.
 pub mod joint_passive_reference;
 /// Joule ledger for the opt-in simultaneous passive reference.

@@ -77,6 +77,32 @@ pub fn verify(raw: &[u8], setting: Setting, expected_sha: &str) -> Option<Vec<Sa
     {
         return None;
     }
+    samples(lines)
+}
+
+pub fn verify_direct(raw: &[u8], manifest_sha: &str, artifact_sha: &str) -> Option<Vec<Sample>> {
+    if raw.len() > MAX_NATIVE
+        || !raw.is_ascii()
+        || !valid_sha256(manifest_sha)
+        || !valid_sha256(artifact_sha)
+    {
+        return None;
+    }
+    let body = std::str::from_utf8(raw).ok()?.strip_suffix('\n')?;
+    let mut lines = body.split('\n');
+    if lines.next()?
+        != format!(
+            "simumonde-windkessel-direct-wire-v1\t{manifest_sha}\t{artifact_sha}\tfixed-educational-component-only"
+        )
+        || lines.next()? != UNIT_DECLARATION
+    {
+        return None;
+    }
+    samples(lines)
+}
+
+fn samples<'a>(lines: impl Iterator<Item = &'a str>) -> Option<Vec<Sample>> {
+    let mut lines = lines;
     let number = |v: &str| {
         if v.len() > 30
             || !v
@@ -117,6 +143,53 @@ pub fn verify(raw: &[u8], setting: Setting, expected_sha: &str) -> Option<Vec<Sa
         .then_some(output)
 }
 
+pub const PRESSURE_BOUND_PA: f64 = 1.0;
+pub const FLOW_BOUND_M3S: f64 = 1e-8;
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct FixedComparison {
+    pub max_pressure_error_pa: f64,
+    pub max_flow_error_m3s: f64,
+    pub pressure_error_time_ms: u32,
+    pub flow_error_time_ms: u32,
+    pub accepts_numeric_fixture: bool,
+}
+
+pub fn compare(direct: &[Sample], fmi: &[Sample]) -> Option<FixedComparison> {
+    if direct.len() != SAMPLES || fmi.len() != SAMPLES {
+        return None;
+    }
+    let mut result = FixedComparison {
+        max_pressure_error_pa: 0.,
+        max_flow_error_m3s: 0.,
+        pressure_error_time_ms: 0,
+        flow_error_time_ms: 0,
+        accepts_numeric_fixture: false,
+    };
+    for (i, (a, b)) in direct.iter().zip(fmi).enumerate() {
+        let t = u32::try_from(i).ok()? * 20;
+        if a.elapsed_ms != t || b.elapsed_ms != t {
+            return None;
+        }
+        let p = (a.pressure_pa - b.pressure_pa).abs();
+        let q = (a.flow_m3s - b.flow_m3s).abs();
+        if !p.is_finite() || !q.is_finite() {
+            return None;
+        }
+        if p > result.max_pressure_error_pa {
+            result.max_pressure_error_pa = p;
+            result.pressure_error_time_ms = t;
+        }
+        if q > result.max_flow_error_m3s {
+            result.max_flow_error_m3s = q;
+            result.flow_error_time_ms = t;
+        }
+    }
+    result.accepts_numeric_fixture = result.max_pressure_error_pa <= PRESSURE_BOUND_PA
+        && result.max_flow_error_m3s <= FLOW_BOUND_M3S;
+    Some(result)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -143,5 +216,30 @@ mod tests {
         ] {
             assert!(verify(wrong.as_bytes(), selected, &h).is_none());
         }
+    }
+
+    #[test]
+    fn windkessel_comparison_keeps_fixed_numeric_thresholds_even_for_well_formed_traces() {
+        let mut baseline = format!(
+            "simumonde-windkessel-direct-wire-v1\t{}\t{}\tfixed-educational-component-only\n{UNIT_DECLARATION}\n",
+            "a".repeat(64),
+            "b".repeat(64)
+        );
+        for i in 0..SAMPLES {
+            writeln!(&mut baseline, "sample\t{}\t1234\t0\t101325\t101325", i * 20).unwrap();
+        }
+        baseline.push_str("complete\t251\tno-patient-treatment-or-outcomes\n");
+        let a = verify_direct(baseline.as_bytes(), &"a".repeat(64), &"b".repeat(64)).unwrap();
+        assert!(verify_direct(baseline.as_bytes(), &"a".repeat(64), &"c".repeat(64)).is_none());
+        let mut b = a.clone();
+        b[80].pressure_pa += 2.;
+        let diff = compare(&a, &b).unwrap();
+        assert!(!diff.accepts_numeric_fixture);
+        assert_eq!(diff.max_pressure_error_pa, 2.);
+        assert_eq!(diff.pressure_error_time_ms, 1600);
+        b[80].pressure_pa -= 1.5;
+        assert!(compare(&a, &b).unwrap().accepts_numeric_fixture);
+        b[80].elapsed_ms += 1;
+        assert!(compare(&a, &b).is_none());
     }
 }

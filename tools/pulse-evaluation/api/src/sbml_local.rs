@@ -1,6 +1,6 @@
 use crate::osp_local::{bounded_child, trusted_path};
 use simumonde_pulse_api_probe::sbml_reference::{
-    REQUEST_LIMIT, RESPONSE_LIMIT, SCOPE, parse, verify,
+    NumericSample, REQUEST_LIMIT, RESPONSE_LIMIT, SCOPE, parse, verify,
 };
 use std::{
     ffi::OsString,
@@ -25,6 +25,15 @@ pub fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
             case.grid.len()
         ));
     }
+    let (reply, _) = read_native(args, &raw)?;
+    String::from_utf8(reply).map_err(|_| "native-sbml-reference-did-not-verify")
+}
+
+pub(crate) fn read_native(
+    args: &[OsString],
+    raw: &[u8],
+) -> Result<(Vec<u8>, Vec<NumericSample>), &'static str> {
+    let case = parse(raw).ok_or("invalid-inert-request")?;
     let [python, script, installed_module, python_lib] = args else {
         return Err("expected-four-operator-paths");
     };
@@ -51,7 +60,7 @@ pub fn serve(args: &[OsString], check: bool) -> Result<String, &'static str> {
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "native-worker-unavailable")?;
-    let reply = bounded_child(child, &raw, RESPONSE_LIMIT as u64)?;
-    verify(&reply, &case).ok_or("native-sbml-reference-did-not-verify")?;
-    String::from_utf8(reply).map_err(|_| "native-sbml-reference-did-not-verify")
+    let reply = bounded_child(child, raw, RESPONSE_LIMIT as u64)?;
+    let samples = verify(&reply, &case).ok_or("native-sbml-reference-did-not-verify")?;
+    Ok((reply, samples))
 }

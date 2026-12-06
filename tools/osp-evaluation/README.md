@@ -128,3 +128,13 @@ for the OSP source and no compound or physiological interpretation.
 The local receipt can be rechecked with `verify RECEIPT` without
 either native solver. That checks the arithmetic, not authentic origin
 of the observations, model coupling, clinical behavior, or release rights.
+
+Rust exposes the same bounded input through `cross-inert-check-stdin`
+(with no native environment or arguments) and `cross-inert-run-stdin`.
+Run mode receives the existing four OSP operator paths, followed by
+the existing four RoadRunner operator paths. Both references are
+independently rechecked. Rust returns normalized samples only after
+both providers have returned and all samples agree within the fixed
+numeric bounds. A provider failure never produces a partial result.
+This optional comparison is not a normal physiology route or a way to
+transfer state between engines.

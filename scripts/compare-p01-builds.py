@@ -31,7 +31,7 @@ def compare(left, left_pin, right, right_pin, revision):
     tl, pl, il, ol, al = inspect(left, left_pin, revision)
     tr, pr, ir, ro, ar = inspect(right, right_pin, revision)
     UNPACK["require"]((tl, pl) == (tr, pr), "builds must have the same native target")
-    return {"schema": "simumonde-p01-build-comparison-v1", "revision": revision, "target": tl,
+    result = {"schema": "simumonde-p01-build-comparison-v1", "revision": revision, "target": tl,
             "left": il, "right": ir, "kit_byte_identical": left_pin == right_pin,
             "executable_byte_identical": al[pl] == ar[pr],
             "compiler_label_equal": il["compiler"] == ir["compiler"],
@@ -39,6 +39,14 @@ def compare(left, left_pin, right, right_pin, revision):
             "changed_runtime_members": sorted(key for key in al if al[key] != ar[key]),
             "executables_run": False, "build_environment_attributed": False,
             "clinical_validation": False}
+    if tl.endswith("-unknown-linux-gnu"):
+        left_floor = INSTALL["gnu_libc_floor"](al[pl], tl)
+        right_floor = INSTALL["gnu_libc_floor"](ar[pr], tr)
+        result["linux_abi"] = {"scope": "gnu-libc-version-requirements-only",
+                               "left_floor": left_floor, "right_floor": right_floor,
+                               "same_floor": INSTALL["libc_version_key"](left_floor)
+                               == INSTALL["libc_version_key"](right_floor)}
+    return result
 
 
 def main():

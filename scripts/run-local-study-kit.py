@@ -115,8 +115,13 @@ def runtime_args(engine,args,extracted,root):
         body=KIT.read_regular(provider,ROAD_WHEEL_LIMIT)
         local=root/"road-module"
         stage_roadrunner(body,local)
-        libs=Path(sysconfig.get_config_var("LIBDIR")).resolve(strict=True)
-        KIT.require(libs.is_dir(), "local Python library directory missing")
+        configured=sysconfig.get_config_var("LIBDIR")
+        candidates=[Path(sys.base_prefix)/"lib"]
+        if configured and Path(configured).is_absolute():
+            candidates.insert(0,Path(configured))
+        libs=next((x.resolve(strict=True) for x in candidates
+                   if (x/"libpython3.12.so.1.0").is_file()),None)
+        KIT.require(libs is not None, "local Python library directory missing")
         helper=extracted/"tools/roadrunner-evaluation/worker_inert_stdio.py"
         identity={"scope":"wheel-bytes-only-not-transitive-host-python",
                   "wheel_sha256":ROAD_WHEEL_SHA256,"wheel_abi":ROAD_WHEEL_ABI}

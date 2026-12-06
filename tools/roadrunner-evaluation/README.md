@@ -23,3 +23,21 @@ public HTTP route. The Rust subprocess has an explicit local environment,
 a bounded request/reply and deadline, and a separate numerical reference.
 No library is imported in Rust or selected automatically. This check is
 experimental on Linux x86-64.
+
+
+The local study router accepts the same bounded inert-exchange document
+under explicit engine `roadrunner-2.11.0`. Use the usual router envelope
+and four trusted operator paths: Python, the checked worker source,
+the installed Python module directory, and the Python shared-library
+directory. It reuses the same Rust conservation, equation, and time-grid
+checks and preserves the verified observations without coupling state.
+
+The private `--with-study-router` kit additionally accepts the separately
+downloaded, trusted CPython 3.12 Linux x86-64 wheel as
+`--provider-runtime`; supply its expected SHA-256 via
+`--provider-runtime-sha256`, and no provider-data argument. The exact
+supported wheel is listed by [the upstream PyPI release files](https://pypi.org/project/libroadrunner/2.11.0/#files).
+It is verified before bounded private extraction. A compatible local
+Python 3.12 host and its NumPy and shared libraries are still required
+and are not all pinned in the receipt. Preflight starts no native
+engine and uses no wheel. No vendor library or model is bundled.

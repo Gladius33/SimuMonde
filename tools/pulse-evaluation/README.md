@@ -2019,7 +2019,9 @@ It retains the existing checked payload below a versioned outer receipt.
 
 The physiological providers accept the fictional-experiment envelope,
 PhysiCell accepts only its bounded tissue seed assay request, and the
-OSP bridge accepts only its anonymous fixed reference request.
+OSP bridge accepts only its anonymous fixed reference request. The optional
+RoadRunner route accepts only the bounded inert-exchange numerical
+document; it never loads arbitrary SBML or combines provider outputs.
 Unknown or mismatched routes fail without fallback or state coupling.
 This is a local tool, not a medical model service. The integrated
 neutral core still depends on none of these optional engines.

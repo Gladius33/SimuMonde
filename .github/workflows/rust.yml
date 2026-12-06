@@ -276,6 +276,8 @@ jobs:
           "$py" -B tools/physiolibrary-evaluation/test_project_trace.py -v
           "$py" -B tools/physiolibrary-evaluation/test_diagnose_projection.py -v
           "$py" -B tools/physiolibrary-evaluation/test_cs_grid.py -v
+          "$py" -B tools/physiolibrary-evaluation/test_phase_schedule.py -v
+          "$py" -B tools/physiolibrary-evaluation/test_phase_comparison.py -v
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-process-receipt.py -v

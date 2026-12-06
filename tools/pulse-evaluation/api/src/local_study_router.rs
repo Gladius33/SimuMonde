@@ -8,6 +8,7 @@ use crate::{
 };
 
 pub const ROUTER_SCHEMA: &str = "simumonde-fictional-study-router-v1";
+const STARTING_CONDITION: &str = "simumonde-synthetic-condition-scenario-v1";
 pub const MAX_DOCUMENT: usize = crate::scenario::MAX_SCENARIO_BYTES + 128;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -87,6 +88,14 @@ pub fn declared_catalog() -> String {
         )
         .unwrap();
     }
+    for engine in [Engine::Pulse, Engine::BioGears] {
+        writeln!(
+            body,
+            "input-family\t{}\t{STARTING_CONDITION}\tfictional-starting-condition-only",
+            engine.id()
+        )
+        .unwrap();
+    }
     writeln!(
         body,
         "input-family\t{}\t{}\tsample-before-rate-change",
@@ -136,7 +145,10 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         .find(|e| e.id() == name)
         .ok_or(UnsupportedEngine)?;
     let declared = payload.split('\n').next();
+    let native_condition =
+        matches!(engine, Engine::Pulse | Engine::BioGears) && declared == Some(STARTING_CONDITION);
     if declared != Some(engine.wire_model())
+        && !native_condition
         && !(engine == Engine::RoadRunner
             && matches!(
                 declared,

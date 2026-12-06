@@ -375,6 +375,7 @@ fn describe_contract(model: Option<&str>) -> String {
             .unwrap();
             if model == Some(id) {
                 out.push_str("requires-explicit-provider\tquiet-respiratory-grid-v1\tpulse-4.4.0\tinstalled-driver-unchecked\n");
+                out.push_str("requires-explicit-provider\tquiet-respiratory-grid-v1\tbiogears-8.2.0\tinstalled-driver-unchecked\n");
                 out.push_str("model-scope\tquiet-respiratory-grid-v1\tquiet-samples-no-posture-model-no-runtime-actions\n");
             }
         }

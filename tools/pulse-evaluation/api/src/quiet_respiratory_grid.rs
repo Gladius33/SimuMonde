@@ -1,7 +1,7 @@
-//! Quiet Pulse model snapshots, not a reproducible experimental protocol.
+//! Quiet provider model snapshots, not a reproducible experimental protocol.
 use crate::{
-    Action, NativeAdapter, Pulse440, RUN_TIMEOUT, SexModel, SimulationError, SimulationRequest,
-    SyntheticProfile, run_bounded_with_cap, validate,
+    Action, BioGears820, NativeAdapter, ProbeWorkDir, Pulse440, RUN_TIMEOUT, SexModel,
+    SimulationError, SimulationRequest, SyntheticProfile, run_bounded_with_cap, validate,
 };
 use std::process::{Command, Stdio};
 
@@ -101,6 +101,7 @@ fn read_native(
     raw: &[u8],
     plan: &QuietRequest,
     revision: &str,
+    adapter: NativeAdapter,
 ) -> Result<QuietTrace, SimulationError> {
     use SimulationError::InvalidProviderOutput as Invalid;
     let mut rows = std::str::from_utf8(raw)
@@ -111,8 +112,8 @@ fn read_native(
     let header = rows.next().ok_or(Invalid)?.split('\t').collect::<Vec<_>>();
     let [
         "simumonde-native-quiet-respiratory-grid-v1",
-        "pulse-4.4.0",
-        "4.4.0",
+        provider,
+        version,
         observed,
         "posture-unspecified",
         "native-derived-ventilation",
@@ -121,7 +122,12 @@ fn read_native(
     else {
         return Err(Invalid);
     };
-    if *observed != revision || count.parse::<usize>() != Ok(plan.samples.len()) {
+    let (expected, expected_version, _, _) = adapter.identity();
+    if *provider != expected
+        || *version != expected_version
+        || *observed != revision
+        || count.parse::<usize>() != Ok(plan.samples.len())
+    {
         return Err(Invalid);
     }
     let mut samples = Vec::<[f64; 4]>::with_capacity(plan.samples.len());
@@ -160,41 +166,81 @@ fn read_native(
     })
 }
 
+fn inspect_driver(mut command: Command, adapter: NativeAdapter) -> Result<String, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    command
+        .arg("--respiratory-quiet-contract")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .env("LC_ALL", "C");
+    let bytes = run_bounded_with_cap(command, std::time::Duration::from_secs(5), 512)?;
+    let fields = std::str::from_utf8(&bytes)
+        .ok()
+        .and_then(|s| s.strip_suffix('\n'))
+        .ok_or(Invalid)?
+        .split('\t')
+        .collect::<Vec<_>>();
+    let [
+        "simumonde-native-quiet-respiratory-contract-v1",
+        provider,
+        version,
+        revision,
+        "posture-unspecified",
+        "120000",
+        "13",
+        "20",
+    ] = fields.as_slice()
+    else {
+        return Err(Invalid);
+    };
+    let (expected, expected_version, _, _) = adapter.identity();
+    if *provider != expected || *version != expected_version || !adapter.accepts_revision(revision)
+    {
+        return Err(SimulationError::UnexpectedProvider);
+    }
+    Ok((*revision).into())
+}
+
+fn run_driver(
+    mut command: Command,
+    plan: &QuietRequest,
+    revision: &str,
+    adapter: NativeAdapter,
+) -> Result<QuietTrace, SimulationError> {
+    let p = plan.profile;
+    let sex = if matches!(p.sex_model, SexModel::Male) {
+        "male"
+    } else {
+        "female"
+    };
+    command
+        .arg(sex)
+        .args([
+            p.age_years.to_string(),
+            p.height_m.to_string(),
+            p.weight_kg.to_string(),
+        ])
+        .arg(POSTURE)
+        .args(plan.samples.iter().map(u32::to_string))
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .env("LC_ALL", "C");
+    read_native(
+        &run_bounded_with_cap(command, RUN_TIMEOUT, 4096)?,
+        plan,
+        revision,
+        adapter,
+    )
+}
+
 impl Pulse440 {
     /// Confirm only the available native driver and declared bounds.
     pub fn inspect_quiet_respiratory_grid(&self) -> Result<String, SimulationError> {
-        use SimulationError::InvalidProviderOutput as Invalid;
         let mut command = Command::new(&self.executable);
-        command
-            .arg("--respiratory-quiet-contract")
-            .current_dir(&self.data_root)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .env("LC_ALL", "C");
-        let bytes = run_bounded_with_cap(command, std::time::Duration::from_secs(5), 512)?;
-        let text = std::str::from_utf8(&bytes)
-            .ok()
-            .and_then(|s| s.strip_suffix('\n'))
-            .ok_or(Invalid)?;
-        let fields = text.split('\t').collect::<Vec<_>>();
-        let [
-            "simumonde-native-quiet-respiratory-contract-v1",
-            "pulse-4.4.0",
-            "4.4.0",
-            revision,
-            "posture-unspecified",
-            "120000",
-            "13",
-            "20",
-        ] = fields.as_slice()
-        else {
-            return Err(Invalid);
-        };
-        if !NativeAdapter::Pulse.accepts_revision(revision) {
-            return Err(SimulationError::UnexpectedProvider);
-        }
-        Ok((*revision).into())
+        command.current_dir(&self.data_root);
+        inspect_driver(command, NativeAdapter::Pulse)
     }
 
     pub fn run_quiet_respiratory_grid(
@@ -202,34 +248,33 @@ impl Pulse440 {
         plan: &QuietRequest,
     ) -> Result<QuietTrace, SimulationError> {
         let revision = self.inspect_quiet_respiratory_grid()?;
-        let p = plan.profile;
-        let sex = if matches!(p.sex_model, SexModel::Male) {
-            "male"
-        } else {
-            "female"
-        };
         let mut command = Command::new(&self.executable);
         command
             .arg(DRIVER)
             .arg(&self.data_root)
-            .arg(sex)
-            .args([
-                p.age_years.to_string(),
-                p.height_m.to_string(),
-                p.weight_kg.to_string(),
-            ])
-            .arg(POSTURE)
-            .args(plan.samples.iter().map(u32::to_string))
-            .current_dir(&self.data_root)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .env("LC_ALL", "C");
-        read_native(
-            &run_bounded_with_cap(command, RUN_TIMEOUT, 4096)?,
-            plan,
-            &revision,
-        )
+            .current_dir(&self.data_root);
+        run_driver(command, plan, &revision, NativeAdapter::Pulse)
+    }
+}
+
+impl BioGears820 {
+    /// Known optional driver; absence does not select a different provider.
+    pub fn inspect_quiet_respiratory_grid(&self) -> Result<String, SimulationError> {
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let mut command = Command::new(&self.executable);
+        command.current_dir(&work.0);
+        inspect_driver(command, NativeAdapter::BioGears)
+    }
+
+    pub fn run_quiet_respiratory_grid(
+        &self,
+        plan: &QuietRequest,
+    ) -> Result<QuietTrace, SimulationError> {
+        let revision = self.inspect_quiet_respiratory_grid()?;
+        let work = ProbeWorkDir::new(&self.work_root)?;
+        let mut command = Command::new(&self.executable);
+        command.arg(DRIVER).current_dir(&work.0);
+        run_driver(command, plan, &revision, NativeAdapter::BioGears)
     }
 }
 
@@ -263,7 +308,7 @@ mod tests {
     fn quiet_grid_refuses_incomplete_native_rows_changing_derived_values_or_clock() {
         let req = QuietRequest::parse(CASE.as_bytes()).unwrap();
         assert_eq!(
-            read_native(TRACE.as_bytes(), &req, "5e29e5b")
+            read_native(TRACE.as_bytes(), &req, "5e29e5b", NativeAdapter::Pulse)
                 .unwrap()
                 .samples
                 .len(),
@@ -277,7 +322,19 @@ mod tests {
             TRACE.replace("posture-unspecified", "seated-verified"),
             TRACE.replace("observation\t10000", "observation\t10500"),
         ] {
-            assert!(read_native(bad.as_bytes(), &req, "5e29e5b").is_err());
+            assert!(read_native(bad.as_bytes(), &req, "5e29e5b", NativeAdapter::Pulse).is_err());
         }
+    }
+    #[test]
+    fn quiet_grid_binds_actual_rows_to_selected_native_provider_and_revision() {
+        let req = QuietRequest::parse(CASE.as_bytes()).unwrap();
+        let bio = TRACE.replace(
+            "pulse-4.4.0\t4.4.0\t5e29e5b",
+            "biogears-8.2.0\t8.2.0+1\t4195c28b",
+        );
+        assert!(read_native(bio.as_bytes(), &req, "4195c28b", NativeAdapter::BioGears).is_ok());
+        assert!(read_native(bio.as_bytes(), &req, "4195c28b", NativeAdapter::Pulse).is_err());
+        assert!(read_native(TRACE.as_bytes(), &req, "5e29e5b", NativeAdapter::BioGears).is_err());
+        assert!(read_native(bio.as_bytes(), &req, "4195c28c", NativeAdapter::BioGears).is_err());
     }
 }

@@ -468,7 +468,7 @@ impl<'a> ScenarioDocument<'a> {
                 "starting-condition"
             }
             Self::QuietRespiratoryGrid(_) => {
-                if caps.provider != "pulse-4.4.0" {
+                if !matches!(caps.provider, "pulse-4.4.0" | "biogears-8.2.0") {
                     return Err(RequestError::Unsupported(
                         SimulationError::UnsupportedAction,
                     ));

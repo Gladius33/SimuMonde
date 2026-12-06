@@ -224,6 +224,7 @@ const NATIVE_STUDIES_SINUS_RHYTHM: &str = "fluid-course,airway-support-compariso
 const NATIVE_STUDIES_WORKLOAD_SUPPORT: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support";
 const NATIVE_STUDIES_FICTIONAL_TIMELINE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline";
 const NATIVE_STUDIES_SHARED_EXERCISE: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-support-comparison,asthma-grid,exercise-course,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline";
+const NATIVE_STUDIES_COPD_PHASED: &str = "fluid-course,airway-support-comparison,airway-support-set,renal-course,renal-stenosis,digestive-intake-pair,carbohydrate-course,copd-course,copd-roundtrip,copd-phased-roundtrip,copd-support-comparison,asthma-grid,exercise-course,ambient-course,shunt-course,inhaled-exposure,fibrosis-exercise,fibrosis-support,fibrosis-support-restore,fibrosis-workload,fibrosis-process-restore,sinus-rhythm-transition,fibrosis-workload-support,fictional-native-timeline";
 
 fn parse_native_study_contract(
     raw: &[u8],
@@ -271,6 +272,7 @@ fn parse_native_study_contract(
         NATIVE_STUDIES_WORKLOAD_SUPPORT => NATIVE_STUDIES_WORKLOAD_SUPPORT,
         NATIVE_STUDIES_FICTIONAL_TIMELINE => NATIVE_STUDIES_FICTIONAL_TIMELINE,
         NATIVE_STUDIES_SHARED_EXERCISE => NATIVE_STUDIES_SHARED_EXERCISE,
+        NATIVE_STUDIES_COPD_PHASED => NATIVE_STUDIES_COPD_PHASED,
         _ => return Err(Invalid),
     };
     match *option {

@@ -49,12 +49,12 @@ fn oracle(case: &Case, arm: usize) -> Option<Vec<Sample>> {
     let mut samples = Vec::new();
     for &day in case.grid() {
         let production = if arm == 1 && prior >= case.frontier() {
-            864.0 * 0.7
+            864.0 * case.production_ratio()
         } else {
             864.0
         };
         let sensitivity = if arm == 2 && prior >= case.frontier() {
-            case.sensitivity() * 1.6
+            case.sensitivity() * case.response_ratio()
         } else {
             case.sensitivity()
         };

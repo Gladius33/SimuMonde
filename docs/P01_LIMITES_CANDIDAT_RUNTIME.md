@@ -82,3 +82,17 @@ Sans budget, aucun verdict n'est émis. Avec budget, 0 signifie que les
 limites numériques sont respectées, 1 qu'une limite est dépassée et 2
 que les entrées ne sont pas valides. Une empreinte lie des octets, pas
 leur auteur ; ce contrôle n'atteste ni l'état complet ni l'usage clinique.
+
+Pour l'expérience locale de reprise dans un **nouveau processus**, compiler
+deux exécutables de test avec `-DSIMUMONDE_PRIVATE_COPD_REPLAY=ON`, l'un
+avec le SDK de référence et l'autre avec le SDK expérimental séparé. Ce
+mode n'existe pas dans le binaire construit par défaut ni dans le routeur.
+`tools/pulse-evaluation/verify-private-copd-replay.py` accepte une matrice
+TSV fictive de deux à six cas (exemple dans `fixtures/copd-private-replay-fictional.tsv`),
+des chemins locaux et des empreintes approuvées pour les deux exécutables,
+la matrice et les données techniques. Le script compare le scénario sans
+interruption, la reprise dans le même processus et dans un nouveau
+processus. Le point de reprise reste en mémoire et transite uniquement
+par les flux des processus privés ; il n'entre ni dans le reçu ni dans
+le kit public de simulation. Le résultat ne valide ni des états complets,
+ni la compatibilité des anciens points de reprise, ni un usage clinique.

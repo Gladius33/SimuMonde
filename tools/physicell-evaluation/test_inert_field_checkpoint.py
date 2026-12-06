@@ -44,5 +44,22 @@ class InertCheckpointTests(unittest.TestCase):
                 exact_suffix(full,saved,example_suffix(split).replace(b"end-credit",b"different"))
 
 
+    def test_inert_checkpoint_checks_identity_before_any_native_resume(self):
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
+        from resume_inert_field import reopen
+        original=example()
+        c=checkpoint(original,3)
+        with tempfile.TemporaryDirectory() as work:
+            binary=Path(work)/"not-a-native-executable"
+            binary.write_bytes(b"not the approved bytes")
+            with patch("resume_inert_field.platform.machine",return_value="x86_64"), patch("resume_inert_field.sys.platform","linux"), patch("resume_inert_field.field_capture",side_effect=AssertionError):
+                with self.assertRaisesRegex(ValueError,"approved identity"):
+                    reopen(original,canonical(c),binary)
+                with self.assertRaisesRegex(ValueError,"does not match"):
+                    reopen(original,canonical({**c,"boundary":5}),binary)
+
+
 if __name__=="__main__":
     unittest.main()

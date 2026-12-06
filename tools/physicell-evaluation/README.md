@@ -124,3 +124,14 @@ is emitted only after Rust has rechecked all nine boundaries, including
 the pre-credit reflecting equation, and both stock balances. This is
 an opt-in numerical witness, not a medical provider or a change to the
 standalone Rust socle.
+
+For the same cell-free ledger, `resume_inert_field.py checkpoint
+RECEIPT BOUNDARY` extracts exact binary64 state at an intermediate
+boundary from a verified uninterrupted receipt. Use
+`resume_inert_field.py resume RECEIPT CHECKPOINT --field-binary PATH`
+to reopen **only the field** in two fresh native processes.
+The executable digest and input ledger must match the receipt. Every
+resumed row, including the boundary itself, must be identical to its
+uninterrupted counterpart. This does not resume the source solver,
+transfer a model between engines, or assert arbitrary field state or
+cross-platform equality.

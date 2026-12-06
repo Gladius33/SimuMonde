@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1096,
+  "iteration": 1114,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -19,9 +19,9 @@
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 47570385155,
-  "rust_validated_head": "842c58b596c5e970494c9539d324b2b72aa4b527",
-  "rust_merge_commit": "b22c919e2a249d3e7200601a293e7804eeebfc84",
+  "rust_ci_run": 47577014567,
+  "rust_validated_head": "a1dbb2884c16e4b3e65095a3083582aaab9cc170",
+  "rust_merge_commit": "4f3e917189f7440ac0c2c9e730db1a4186ec042a",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -1801,5 +1801,101 @@
     ],
     "clinical_validated": false,
     "scope": "144 matched native values and 72 within-model contrasts; two providers never merged."
+  },
+  "p01_native_multiphysiology_restore_diagnostics": {
+    "last_merged_iteration": 1099,
+    "functional_iterations": [
+      1097,
+      1098,
+      1099
+    ],
+    "pull_request": 446,
+    "rust_ci_run": 47571735043,
+    "merge_commit": "30816f90b7b55e39c2ba936614636d31f7e35cdd",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "25 cardiac-output mismatches at sampled cuts in the unchanged vendor build."
+  },
+  "p01_native_multiphysiology_experimental_repair_gate": {
+    "last_merged_iteration": 1102,
+    "functional_iterations": [
+      1100,
+      1101,
+      1102
+    ],
+    "pull_request": 447,
+    "rust_ci_run": 47572968173,
+    "merge_commit": "4e10bf0bd35e55b6dcecf5080cb8950f463e46a4",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "An isolated experimental build removes sampled residuals; no provider deployment."
+  },
+  "p01_native_multiphysiology_fresh_restore": {
+    "last_merged_iteration": 1105,
+    "functional_iterations": [
+      1103,
+      1104,
+      1105
+    ],
+    "pull_request": 448,
+    "rust_ci_run": 47574007681,
+    "merge_commit": "c1924dfb59573e9c86b296962ef21e8c283a275e",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "32 sampled times and 288 observed values match in independent experimental processes."
+  },
+  "p01_native_multiphysiology_interchange_guard": {
+    "last_merged_iteration": 1108,
+    "functional_iterations": [
+      1106,
+      1107,
+      1108
+    ],
+    "pull_request": 449,
+    "rust_ci_run": 47574847017,
+    "merge_commit": "24c6e0bef548e2c74bb575f4eaad74bbc368a812",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "12 cross-build loads expose discrepancies; strict transfer refuses mismatched builds."
+  },
+  "p01_standard_multiphysiology_api": {
+    "last_merged_iteration": 1111,
+    "functional_iterations": [
+      1109,
+      1110,
+      1111
+    ],
+    "pull_request": 450,
+    "rust_ci_run": 47575867248,
+    "merge_commit": "49013b15547e3fe15234aa76049d9f4c415f52f0",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "612 matched native observations from neutral input; a different provider is refused."
+  },
+  "p01_standard_multiphysiology_projection": {
+    "last_merged_iteration": 1114,
+    "functional_iterations": [
+      1112,
+      1113,
+      1114
+    ],
+    "pull_request": 451,
+    "rust_ci_run": 47577014567,
+    "merge_commit": "4f3e917189f7440ac0c2c9e730db1a4186ec042a",
+    "native_test_platforms": [
+      "Linux"
+    ],
+    "clinical_validated": false,
+    "scope": "168 matched projected values and 42 contrasts; the mathematical model is unchanged."
   }
 }

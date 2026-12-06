@@ -4,7 +4,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
-from types import SimpleNamespace
 
 from study_inputs import MANIFEST, REVISION, SCHEMA, WORKBOOK_SHA, digest, snapshot_data
 
@@ -113,10 +112,22 @@ class InputSnapshot(unittest.TestCase):
                 self.assertEqual(Path(args[5],MANIFEST).read_bytes(),manifest)
                 self.assertIsNotNone(Path(args[0]).relative_to(options["cwd"]))
                 self.assertEqual(options["input"],request)
-                return SimpleNamespace(returncode=0,stderr=b"",stdout=output)
+                return output
 
-            with patch.object(study.subprocess,"run",side_effect=actual):
+            with patch.object(study,"collect_worker",side_effect=actual):
                 self.assertEqual(study.run_study(rust,pulse,assets,expected,request),output)
+
+            rust.write_bytes(b"rust-original")
+            pulse.write_bytes(b"pulse-original")
+
+            def changed_copy(args, **options):
+                (Path(args[5])/"resource.json").write_bytes(b"unexpected change")
+                return output
+
+            with patch.object(study,"collect_worker",side_effect=changed_copy):
+                with self.assertRaisesRegex(ValueError, "technical asset hash or size mismatch"):
+                    study.run_study(rust,pulse,assets,expected,request)
+
 
     def test_untrusted_manifests_do_not_start_the_adapter(self):
         with TemporaryDirectory() as work:

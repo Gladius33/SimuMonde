@@ -1740,3 +1740,11 @@ the original numbers, units and authored order and distinguishes native
 model values, within-model arithmetic and signed circuit diagnostics.
 The `--output` destination must not exist. This is data export for the
 bounded fictional model, not an outcome report.
+
+
+Installed jobs cap worker output and diagnostics and have bounded
+execution deadlines. On Linux, timeout stops the private worker
+process group as well as preventing any receipt from being written.
+The runner rechecks the verified images and manifested assets after
+each case; partial results, changed inputs and unexpected diagnostics
+do not produce a valid receipt.

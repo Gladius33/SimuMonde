@@ -6,7 +6,12 @@ import math
 import os
 from pathlib import Path, PurePosixPath
 import re
+import signal
 import stat
+import subprocess
+import threading
+import time
+from queue import Empty, Queue
 
 REVISION = "5e29e5b13710a08cec90874be7d36ecb192ebcda"
 WORKBOOK_SHA = "a87b41c3a7cf68a597ed117c492bc3f9c46abcd91fa42c8df99597f99838c185"
@@ -329,7 +334,8 @@ def snapshot_native(rust, pulse, dest, expected):
     return tuple(tools)
 
 
-def snapshot_data(root, dest):
+def snapshot_data(root, dest=None):
+    """Copy the measured payload, or recheck the same manifest without copying."""
     require(stat.S_ISDIR(root.lstat().st_mode), "technical data root is not a directory")
     raw = read_regular(root / MANIFEST, MAX_ASSET)
     m = json.loads(raw, object_pairs_hook=unique_object)
@@ -337,7 +343,8 @@ def snapshot_data(root, dest):
             and m["source_revision"] == REVISION and m["source_workbook_sha256"] == WORKBOOK_SHA
             and isinstance(m["files"], list) and 1 <= len(m["files"]) <= 512,
             "unsupported training data manifest")
-    dest.mkdir(mode=0o700)
+    if dest is not None:
+        dest.mkdir(mode=0o700)
     seen = set()
     total = 0
     for entry in m["files"]:
@@ -354,9 +361,83 @@ def snapshot_data(root, dest):
         body = read_regular(root / path, MAX_ASSET)
         total += len(body)
         require(total <= MAX_BUNDLE and digest(body) == expected, "technical asset hash or size mismatch")
-        out = dest / path
-        out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with out.open("xb") as file:
-            file.write(body)
-    (dest / MANIFEST).write_bytes(raw)
+        if dest is not None:
+            out = dest / path
+            out.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with out.open("xb") as file:
+                file.write(body)
+    if dest is not None:
+        (dest / MANIFEST).write_bytes(raw)
     return digest(raw), len(seen)
+
+
+def collect_worker(args, *, cwd, input, env, timeout, output_limit):
+    """Bound a trusted worker's streams and Linux process group, returning no partial output."""
+    require(isinstance(input,bytes) and 0 < len(input) <= REQUEST_LIMIT
+            and math.isfinite(timeout) and 0 < timeout <= 700
+            and type(output_limit) is int and 0 < output_limit <= 32768,
+            "invalid worker resource bound")
+    grouped = os.name == "posix"
+    proc = subprocess.Popen(args,cwd=cwd,env=env,stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                            start_new_session=grouped)
+    outcome = Queue()
+    threads = []
+
+    def send():
+        try:
+            with proc.stdin:
+                proc.stdin.write(input)
+            outcome.put(("stdin",True))
+        except OSError:
+            outcome.put(("stdin",None))
+
+    def receive(label,reader,limit):
+        try:
+            with reader:
+                raw = reader.read(limit+1)
+            outcome.put((label,raw if len(raw)<=limit else None))
+        except OSError:
+            outcome.put((label,None))
+
+    specs = [(send,()), (receive,("stdout",proc.stdout,output_limit)),
+             (receive,("stderr",proc.stderr,4096))]
+    deadline = time.monotonic()+timeout
+    try:
+        for target,args_ in specs:
+            thread = threading.Thread(target=target,args=args_,daemon=True)
+            thread.start()
+            threads.append(thread)
+        result = {}
+        for _ in specs:
+            remaining = deadline-time.monotonic()
+            require(remaining>0,"native worker deadline exceeded")
+            try:
+                label,value = outcome.get(timeout=remaining)
+            except Empty as error:
+                raise ValueError("native worker deadline exceeded") from error
+            require(value is not None, f"native worker {label} failed or exceeded its bound")
+            result[label] = value
+        try:
+            code = proc.wait(timeout=max(0.,deadline-time.monotonic()))
+        except subprocess.TimeoutExpired as error:
+            raise ValueError("native worker deadline exceeded") from error
+        require(code==0 and not result["stderr"],"native study did not complete")
+        return result["stdout"]
+    except BaseException:
+        try:
+            if grouped:
+                # The worker is launched as the leader of a fresh session.
+                os.killpg(proc.pid,signal.SIGKILL)
+            elif proc.poll() is None:
+                proc.kill()
+        except ProcessLookupError:
+            pass
+        try:
+            proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        raise
+    finally:
+        for thread in threads:
+            thread.join(timeout=.2)

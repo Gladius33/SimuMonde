@@ -12,7 +12,15 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         .take(LIMIT as u64 + 1)
         .read_to_end(&mut request)
         .map_err(|_| "tissue-assay-request-read-failed")?;
-    let assay = parse(&request).ok_or("unsupported-fictional-tissue-assay")?;
+    examine(args, checking, &request)
+}
+
+pub(crate) fn examine(
+    args: &[OsString],
+    checking: bool,
+    request: &[u8],
+) -> Result<String, &'static str> {
+    let assay = parse(request).ok_or("unsupported-fictional-tissue-assay")?;
     if checking {
         if !args.is_empty() {
             return Err("preflight-takes-no-native-paths");
@@ -61,7 +69,7 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         .spawn()
         .map_err(|_| "native-tissue-worker-unavailable")?;
     // The operator helper runs four children, each with a separate lower budget.
-    let response = bounded_child_for(child, &request, WIRE_LIMIT as u64, Duration::from_secs(200))?;
+    let response = bounded_child_for(child, request, WIRE_LIMIT as u64, Duration::from_secs(200))?;
     if !verify(&response, &assay) {
         return Err("native-tissue-matrix-did-not-verify");
     }

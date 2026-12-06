@@ -1,6 +1,7 @@
 mod cardio_renal_local;
 mod factorial_local;
 mod local_http;
+mod local_study_route;
 mod osp_local;
 mod osp_transport_local;
 mod sbml_local;
@@ -2777,6 +2778,25 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if let Some(
+        mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
+    ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args: Vec<_> = raw.take(6).collect();
+        let reply = if mode == "local-study-catalog" {
+            local_study_route::show_catalog(&args)
+        } else {
+            local_study_route::serve(&args, mode == "local-study-check-stdin")
+        };
+        match reply {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-fictional-study-router-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("tissue-assay-check-stdin" | "tissue-assay-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {

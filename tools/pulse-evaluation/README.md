@@ -1826,3 +1826,22 @@ No system file changes. This only tests the compatibility of the
 selected GNU userspace libraries on the actual host kernel; it does not
 test a complete Ubuntu/Pop installation or a different computer. No
 vendor libraries or assets are included in these scripts.
+
+### One local request envelope, distinct model scopes
+
+Use `local-study-catalog` to see the explicit engine IDs, input family,
+and number of operator runtime arguments. The catalog is only a declaration;
+it does not assert an installation works. To check a request without
+starting a native engine, use `local-study-check-stdin`. The first
+two lines are `simumonde-fictional-study-router-v1` and
+`engine<TAB>ENGINE-ID`. A blank line separates them from the complete,
+existing payload for that engine. The run command uses the same bytes,
+with the exact local runtime arguments for the selected engine family.
+It retains the existing checked payload below a versioned outer receipt.
+
+The physiological providers accept the fictional-experiment envelope,
+PhysiCell accepts only its bounded tissue seed assay request, and the
+OSP bridge accepts only its anonymous fixed reference request.
+Unknown or mismatched routes fail without fallback or state coupling.
+This is a local tool, not a medical model service. The integrated
+neutral core still depends on none of these optional engines.

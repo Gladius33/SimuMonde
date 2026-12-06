@@ -1,0 +1,73 @@
+use crate::{RequestPlan, osp_local::trusted_path, osp_transport_local, tissue_assay_local};
+use simumonde_pulse_api_probe::local_study_router::{
+    Engine, MAX_DOCUMENT, RouteError, declared_catalog, parse,
+};
+use std::ffi::OsString;
+use std::io::Read as _;
+
+const RESPONSE_LIMIT: usize = 512 * 1024;
+
+pub(crate) fn show_catalog(args: &[OsString]) -> Result<String, &'static str> {
+    if !args.is_empty() {
+        return Err("catalog-takes-no-native-paths");
+    }
+    Ok(declared_catalog())
+}
+
+pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'static str> {
+    let mut body = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(MAX_DOCUMENT as u64 + 1)
+        .read_to_end(&mut body)
+        .map_err(|_| "study-router-input-unavailable")?;
+    let request = parse(&body).map_err(|error| match error {
+        RouteError::InvalidEnvelope => "invalid-study-router-envelope",
+        RouteError::UnsupportedEngine => "unknown-explicit-study-engine",
+        RouteError::InvalidPayload => "invalid-study-input-for-selected-engine",
+        RouteError::UnsupportedPayload => "study-input-not-supported-by-selected-engine",
+    })?;
+    if checking && !args.is_empty() {
+        return Err("preflight-takes-no-native-paths");
+    }
+    if !checking && args.len() != request.engine.operator_arguments() {
+        return Err("wrong-runtime-arguments-for-selected-engine");
+    }
+    let engine = request.engine;
+    let result = match engine {
+        Engine::PhysiCell => tissue_assay_local::examine(args, checking, request.payload),
+        Engine::OspTransport => osp_transport_local::examine(args, checking, request.payload),
+        Engine::Pulse | Engine::BioGears => {
+            let plan = RequestPlan::new(engine.id())?;
+            if checking {
+                plan.respond(None, request.payload)
+            } else {
+                let [binary, root] = args else {
+                    return Err("expected-two-operator-paths");
+                };
+                let binary = trusted_path(binary, false)?;
+                let root = trusted_path(root, true)?;
+                plan.respond(
+                    Some((
+                        binary.to_str().ok_or("operator-path-invalid")?,
+                        root.to_str().ok_or("operator-path-invalid")?,
+                    )),
+                    request.payload,
+                )
+            }
+        }
+    }?;
+    if result.len() > RESPONSE_LIMIT || !result.ends_with('\n') {
+        return Err("invalid-study-router-response");
+    }
+    let phase = if checking {
+        "contract-only-not-executed"
+    } else {
+        "native-result"
+    };
+    Ok(format!(
+        "simumonde-fictional-study-route-v1\t{}\t{}\t{phase}\tno-fallback-no-coupling\n{result}",
+        engine.id(),
+        engine.scope()
+    ))
+}

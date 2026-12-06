@@ -2,6 +2,7 @@
 """Compare two local execution records; neither provenance authenticity nor state restoration is attested."""
 import argparse
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -34,6 +35,14 @@ def canonical(body):
     return (json.dumps(body, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
 
 
+def biogears_libraries_sha256():
+    source=Path(__file__).parent.parent/"tools/pulse-evaluation/biogears_assets.py"
+    spec=importlib.util.spec_from_file_location("_repeat_verified_biogears_assets",source)
+    assets=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(assets)
+    return assets.fingerprint()
+
+
 def checked(raw):
     require(type(raw) is bytes and 0 < len(raw) <= MAX_RECEIPT and raw.isascii(), "invalid local receipt bytes")
     result = json.loads(raw)
@@ -51,6 +60,12 @@ def checked(raw):
         require(provenance == {"scope": "bridge-pinned-inputs-not-transitive-runtime",
                                "runtime_binding": "osp-pinned-three-objects-and-two-immutable-cases-v1"},
                 "unknown transport binding")
+    elif engine == "biogears-8.2.0" and "biogears_libraries_sha256" in provenance:
+        require(set(provenance)=={"scope","entrypoint_sha256","biogears_libraries_sha256"}
+                and provenance["scope"]=="entrypoint-and-pinned-sdk-objects-not-host-runtime"
+                and type(provenance["entrypoint_sha256"]) is str and DIGEST.fullmatch(provenance["entrypoint_sha256"])
+                and provenance["biogears_libraries_sha256"]==biogears_libraries_sha256(),
+                "unknown pinned BioGears SDK binding")
     else:
         identity_fields = IDENTITY_FIELDS.get(engine)
         require(identity_fields is not None and set(provenance) == {"scope", *identity_fields}

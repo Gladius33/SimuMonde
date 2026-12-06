@@ -52,3 +52,12 @@ l'état initial. Dans une comparaison, le profil fictif et la grille sont
 communs, l'état reste séparé et les observations précédant la bifurcation
 doivent concorder. Il ne s'agit pas d'une simulation validée d'évolution
 d'une maladie, d'une posologie ou d'une recommandation de traitement.
+
+Sous Linux x86-64, un exécutable BioGears lié dynamiquement peut aussi être
+fourni avec `--biogears-libdir` au kit de route local. Ce dossier de SDK,
+fourni séparément par l'opérateur, doit comporter les trois objets exacts
+reconnus par le kit. Seuls ces trois objets sont copiés vers le répertoire
+privé de l'essai. Ils ne sont jamais incorporés au ZIP. Le reçu distingue
+leur inventaire vérifié d'une exécution qui ne déclare qu'un exécutable.
+Il ne vérifie pas les bibliothèques système et n'atteste pas que deux reçus
+proviennent de deux exécutions. Le précontrôle ne charge aucun SDK.

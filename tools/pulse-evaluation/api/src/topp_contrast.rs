@@ -40,7 +40,7 @@ pub fn compare(raw: &[u8]) -> Option<String> {
     let case = topp_reference::parse(request)?;
     let [control, production, response] = topp_numerics::verify(trace, &case)?;
     let mut out = format!(
-        "{RESULT}\t{SCOPE}\t{CLOCK}\t{}\tverified-native-trace-only\n",
+        "{RESULT}\t{SCOPE}\t{CLOCK}\t{}\tnumeric-recheck-only\n",
         case.frontier()
     );
     out.push_str("columns\tbranch\tsource-model-day\tdelta-glucose-mg-per-dl\tdelta-insulin-uu-per-ml\tdelta-beta-cell-mass-mg\n");

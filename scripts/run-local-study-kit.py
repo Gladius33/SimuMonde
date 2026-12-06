@@ -4,9 +4,13 @@ import argparse
 import importlib.util
 import json
 import os
-from pathlib import Path
+import platform
+from pathlib import Path, PurePosixPath
+import re
+import stat
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import zipfile
 
@@ -27,6 +31,7 @@ OPERATOR_INPUTS={
     "biogears-8.2.0": (False,True,False),
     "physicell-1.14.2": (True,True,False),
     "osp-simmodel-native": (True,False,False),
+    "roadrunner-2.11.0": (False,True,False),
 }
 
 
@@ -51,6 +56,44 @@ def executable_copy(path, expected, root):
     return binary
 
 
+
+ROAD_WHEEL_SHA256 = "bc8736c90bdfaa98d52311bdda6a133aaaa919085473e0b6d4ae59984dd236be"
+ROAD_WHEEL_ABI = "cp312-manylinux-2.28-x86_64"
+ROAD_WHEEL_LIMIT = 60 * 1024 * 1024
+ROAD_EXTRACT_LIMIT = 160 * 1024 * 1024
+ROAD_WHEEL_ROOTS = {"roadrunner", "libroadrunner-2.11.0.dist-info"}
+ROAD_PATH_COMPONENT = re.compile(r"[A-Za-z0-9._+-]{1,120}")
+
+
+def stage_roadrunner(payload, destination):
+    KIT.require(KIT.sha(payload)==ROAD_WHEEL_SHA256, "unsupported trusted RoadRunner wheel")
+    destination.mkdir(mode=0o700)
+    import io
+    with zipfile.ZipFile(io.BytesIO(payload)) as wheel:
+        members=wheel.infolist()
+        KIT.require(0<len(members)<=128 and not wheel.comment, "unexpected wheel contents")
+        seen=set()
+        total=0
+        for member in members:
+            path=PurePosixPath(member.filename)
+            KIT.require(member.orig_filename==member.filename and not path.is_absolute()
+                        and member.filename==str(path) and len(path.parts)>1
+                        and path.parts[0] in ROAD_WHEEL_ROOTS and member.filename.casefold() not in seen
+                        and all(x not in (".","..") and ROAD_PATH_COMPONENT.fullmatch(x) for x in path.parts)
+                        and not member.is_dir() and not stat.S_ISLNK(member.external_attr>>16),
+                        "wheel member leaves the bounded native package")
+            seen.add(member.filename.casefold())
+            total+=member.file_size
+            KIT.require(0<=total<=ROAD_EXTRACT_LIMIT, "RoadRunner extraction exceeds its bound")
+            target=destination.joinpath(*path.parts)
+            target.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            with wheel.open(member) as src,target.open("xb") as dst:
+                value=src.read(member.file_size+1)
+                KIT.require(len(value)==member.file_size, "wheel member length differs")
+                dst.write(value)
+        KIT.require((destination/"roadrunner/__init__.py").is_file(), "native Python module missing")
+
+
 def runtime_args(engine,args,extracted,root):
     supplied=(args.provider_data is not None,args.provider_runtime_sha256 is not None,
               args.provider_data_sha256 is not None)
@@ -65,6 +108,19 @@ def runtime_args(engine,args,extracted,root):
         manifest={"scope":"bridge-pinned-inputs-not-transitive-runtime",
                   "runtime_binding":"osp-pinned-three-objects-and-two-immutable-cases-v1"}
         return [Path(sys.executable).resolve(strict=True),helper,provider,fixtures],manifest
+    if engine=="roadrunner-2.11.0":
+        KIT.require(sys.platform.startswith("linux") and platform.machine()=="x86_64"
+                    and sys.version_info[:2]==(3,12), "RoadRunner kit requires Linux x86-64 on Python 3.12")
+        KIT.require(args.provider_runtime_sha256==ROAD_WHEEL_SHA256, "expected the pinned portable RoadRunner wheel digest")
+        body=KIT.read_regular(provider,ROAD_WHEEL_LIMIT)
+        local=root/"road-module"
+        stage_roadrunner(body,local)
+        libs=Path(sysconfig.get_config_var("LIBDIR")).resolve(strict=True)
+        KIT.require(libs.is_dir(), "local Python library directory missing")
+        helper=extracted/"tools/roadrunner-evaluation/worker_inert_stdio.py"
+        identity={"scope":"wheel-bytes-only-not-transitive-host-python",
+                  "wheel_sha256":ROAD_WHEEL_SHA256,"wheel_abi":ROAD_WHEEL_ABI}
+        return [Path(sys.executable).resolve(strict=True),helper,local,libs],identity
     pinned=executable_copy(provider,args.provider_runtime_sha256,root)
     identity={"scope":"entrypoint-and-explicit-assets-not-transitive-runtime",
               "entrypoint_sha256":args.provider_runtime_sha256}

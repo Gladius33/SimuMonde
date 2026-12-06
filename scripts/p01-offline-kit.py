@@ -80,6 +80,8 @@ ROUTER_HELPERS = (
     "tools/physicell-evaluation/verify_fixture.py",
     "tools/physicell-evaluation/verify_authored_tissue.py",
     "tools/physicell-evaluation/bridge_tissue_stdio.py",
+    "tools/roadrunner-evaluation/inert_exchange.py",
+    "tools/roadrunner-evaluation/worker_inert_stdio.py",
 )
 
 

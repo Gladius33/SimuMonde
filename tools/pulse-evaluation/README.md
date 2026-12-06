@@ -1870,3 +1870,14 @@ result in a new private file without replacing an earlier result.
 Physiology, tissue seed-sensitivity and anonymous mathematical
 reference results remain separate. This does not grant release rights,
 state coupling, or medical use.
+
+The study-router kit can compare **two recorded executions of the same
+synthetic request** with `scripts/compare-local-study-receipts.py FIRST SECOND`.
+The v2 execution receipts bind the source revision, kit, Rust runtime,
+request, selected provider and explicit operator inputs. The command returns
+0 for identical output, 1 for a recorded difference, and 2 for incompatible
+or malformed receipts. Run the installed workflow twice with distinct private
+receipt paths if a reproduction is needed. The comparison itself cannot tell
+two actual executions from two copies of one receipt, cannot authenticate the
+source of a receipt, and does not verify equivalent in-engine checkpoint
+restoration, a complete transitive dependency inventory, or medical validity.

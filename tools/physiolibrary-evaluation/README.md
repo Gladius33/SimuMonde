@@ -90,3 +90,22 @@ including at least one matched base factor. It preserves the same
 two regression bounds and reports observed call counts separately
 from execution times. No passing case implies an accuracy or clinical
 claim beyond this exact bounded calculation.
+
+### Rebuild the private reference from exact library commits
+
+`build_native_component.py` accepts local Git directories for the
+pinned Modelica Standard Library, Physiolibrary and its required
+companion dependency. Provide a locally trusted OpenModelica 1.27.2
+executable, its approved SHA-256 and tool home. The private command
+uses exact committed objects rather than dirty worktrees, repeats
+the generated direct program, and exports the fixed FMI 2.0 CS
+component into a new private directory. It does not fetch models,
+install software or publish the directory.
+
+`verify_native_build.py DIR --expect-manifest-sha256 SHA` checks the
+trusted capture, compiler metadata, units, artifact identities and
+direct numerical trace without executing the compiler or either native
+model. An FMI build can include a different GUID and timestamp even
+when independent rebuilds yield identical numerical observations.
+This workflow does not adopt a license or authorize redistribution,
+and does not qualify medical use.

@@ -281,6 +281,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_local_study_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_local_study_repeat.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_local_replay_audit.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_reproduce_local_study_receipt.py -v
           "$py" -B tools/pulse-evaluation/test-private-copd-replay.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_cross_inert_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_unitless_ledger_kit.py -v

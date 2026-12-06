@@ -1,0 +1,107 @@
+"""Contract checks use synthetic local records and never start a provider."""
+from copy import deepcopy
+import importlib.util
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+
+SCRIPT=Path(__file__).resolve().parents[1]/"reproduce-local-study-receipt.py"
+spec=importlib.util.spec_from_file_location("_p01_reproduce_test",SCRIPT)
+repro=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(repro)
+MATCH=repro.MATCH
+REQUEST=b"simumonde-fictional-study-router-v1\nengine\tpulse-4.4.0\n\nfixture\n"
+
+
+def record():
+    out="simumonde-fictional-study-route-v1\tpulse-4.4.0\tfictional-provider-owned-physiology-only\tnative-result\tno-fallback-no-coupling\nobservation\tfixture\n"
+    return {"schema":"simumonde-local-study-kit-receipt-v2","revision":"a"*40,"selected_engine":"pulse-4.4.0",
+      "native_executed":True,
+      "provider_identity":{"scope":"entrypoint-and-explicit-assets-not-transitive-runtime",
+                           "entrypoint_sha256":"b"*64,"technical_asset_manifest_sha256":"c"*64},
+      "rendered_output":out,"output_sha256":MATCH.sha(out.encode("ascii")),
+      "kit_sha256":"d"*64,"runtime_sha256":"d"*64,"program_sha256":"d"*64,
+      "request_sha256":MATCH.sha(REQUEST),**{flag:False for flag in MATCH.FLAGS}}
+
+
+def arguments(folder, action):
+    receipt=folder/"receipt.json"
+    rq=folder/"authored.tsv"
+    raw=MATCH.canonical(record())
+    receipt.write_bytes(raw)
+    rq.write_bytes(REQUEST)
+    return SimpleNamespace(action=action,receipt=receipt,receipt_sha256=MATCH.sha(raw),
+        request=rq,kit=folder/"private.zip",kit_sha256="d"*64,expect_revision="a"*40,
+        provider_runtime=None,provider_data=None,provider_runtime_sha256=None,
+        provider_data_sha256=None,biogears_libdir=None)
+
+
+class LocalReproduce(unittest.TestCase):
+    def test_local_reproduction_kit_contains_the_extracted_runner_dependencies(self):
+        names=set(repro.RUN.KIT.helper_paths(False,with_router=True))
+        self.assertTrue({"scripts/p01-offline-kit.py","scripts/install-p01-api-runtime.py",
+                         "scripts/reproduce-local-study-receipt.py","scripts/run-local-study-kit.py",
+                         "scripts/compare-local-study-receipts.py"} <= names)
+
+    def test_local_reproduction_binds_previous_receipt_and_source_request(self):
+        r=record()
+        raw=MATCH.canonical(r)
+        self.assertEqual(repro.checked_recipe(raw,MATCH.sha(raw),REQUEST,r["kit_sha256"],r["revision"]),r)
+        for args in ((raw,"0"*64,REQUEST,r["kit_sha256"],r["revision"]),
+                     (raw,MATCH.sha(raw),REQUEST+b"wrong",r["kit_sha256"],r["revision"]),
+                     (raw,MATCH.sha(raw),REQUEST,"0"*64,r["revision"]),
+                     (raw,MATCH.sha(raw),REQUEST,r["kit_sha256"],"b"*40)):
+            with self.assertRaises(ValueError):
+                repro.checked_recipe(*args)
+
+    def test_local_reproduction_refuses_data_and_preflight_mismatches_before_native(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            a=arguments(folder,"fresh")
+            a.provider_runtime=folder/"probe"
+            a.provider_runtime_sha256="b"*64
+            a.provider_data=folder/"data"
+            a.provider_data_sha256="e"*64
+            with patch.object(repro.RUN,"run") as worker:
+                with self.assertRaisesRegex(ValueError,"data manifest"):
+                    repro.reproduce(a)
+                worker.assert_not_called()
+            a.provider_data_sha256="c"*64
+            dry={**record(),"native_executed":False,"provider_identity":None,"program_sha256":"f"*64}
+            with patch.object(repro.RUN,"run",return_value=dry) as worker:
+                with self.assertRaisesRegex(ValueError,"installed preflight"):
+                    repro.reproduce(a)
+                worker.assert_called_once()
+                self.assertFalse(worker.call_args.args[0].execute)
+
+    def test_local_reproduction_distinguishes_check_fresh_and_changed_observations(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            a=arguments(folder,"check")
+            dry={**record(),"native_executed":False,"provider_identity":None}
+            emitted=deepcopy(record())
+            emitted["rendered_output"]=emitted["rendered_output"].replace("fixture","different")
+            emitted["output_sha256"]=MATCH.sha(emitted["rendered_output"].encode("ascii"))
+            with patch.object(repro.RUN,"run",return_value=dry) as worker:
+                r=repro.reproduce(a)
+                self.assertFalse(r["fresh_provider_executed"])
+                self.assertNotIn("exact_observation_match",r)
+                self.assertIsNone(worker.call_args.args[0].provider_runtime)
+            a.action="fresh"
+            a.provider_runtime=folder/"probe"
+            a.provider_runtime_sha256="b"*64
+            a.provider_data=folder/"data"
+            a.provider_data_sha256="c"*64
+            with patch.object(repro.RUN,"run",side_effect=[dry,emitted]) as worker:
+                r=repro.reproduce(a)
+                self.assertTrue(r["fresh_provider_executed"])
+                self.assertFalse(r["exact_observation_match"])
+                self.assertFalse(r["native_state_restored"])
+                self.assertFalse(r["prior_execution_authenticated"])
+                a,b=(call.args[0] for call in worker.call_args_list)
+                self.assertEqual(a.request,b.request)
+                self.assertNotEqual(a.request,folder/"authored.tsv")
+                self.assertTrue(b.execute)

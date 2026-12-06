@@ -22,3 +22,23 @@ the exact same receipt. No host-independent bit-equivalence guarantee
 is asserted. Oxygen numbers are raw simulator scalars, not medical
 measurements. This is a technical tissue-scale evaluation, not a
 validated model of a cancer or response to a treatment.
+
+## Authored numerical assay
+
+An optional local operation admits two distinct, positive RNG seeds and
+a uniform 60-minute fixture observation grid ending at 60, 120 or
+180 simulated minutes. A seed changes numerical initialization as well
+as subsequent draws; matched experimental or treatment conditions are
+not inferred from it. Results express only descriptive differences in
+the simulated counts, not measured population statistics.
+
+Use `verify_authored_tissue.py preflight` on a canonical TSV document;
+`capture`, `verify` and `recompute` separately preserve the exact
+authored request, its lineage and measured snapshot digests. The Rust
+CLI also has `tissue-assay-check-stdin` and `tissue-assay-run-stdin`
+with `bridge_tissue_stdio.py`. The latter requires an explicitly
+trusted local executable, known digest, and the unchanged upstream XML
+configuration. It independently checks the ordered sample rows and
+difference arithmetic. This route is not an HTTP service or a feature
+of the integrated patient model, and accepts no medical input data,
+model parameters or arbitrary simulation files.

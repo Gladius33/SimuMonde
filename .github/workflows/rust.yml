@@ -273,6 +273,8 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_cross_inert_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_unitless_ledger_kit.py -v
           "$py" -B -m unittest discover -s tools/physiolibrary-evaluation -p test_component.py -v
+          "$py" -B tools/physiolibrary-evaluation/test_project_trace.py -v
+          "$py" -B tools/physiolibrary-evaluation/test_diagnose_projection.py -v
           "$py" -B tools/pulse-evaluation/test-study.py -v
           "$py" -B tools/pulse-evaluation/test-paired-receipt.py -v
           "$py" -B tools/pulse-evaluation/test-process-receipt.py -v

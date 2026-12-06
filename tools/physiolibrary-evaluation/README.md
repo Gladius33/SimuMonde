@@ -38,3 +38,26 @@ values and mechanical equation mismatches. The comparison separately
 rejects missing grid points and excess actual differences. The reduced
 vascular example is a candidate reference, not a fully calibrated or
 validated model of a person.
+
+### Diagnose the native exports without relaxing the acceptance bounds
+
+`diagnose-native.py` projects only the unmodified reference above.
+OpenModelica's direct CSV may omit the fixed outlet. Supply the actual
+compiler initialization XML and a native log produced by the separately
+trusted direct executable with `-output=veins.pressure_start`. The
+diagnostic checks the compiler alias and the recorded calculated value;
+it does not infer a constant outlet from the same flow equation that
+it is supposed to verify. It accepts coherent bare or component-prefixed
+FMI names, not an ambiguous mixture. The last observed row is used at
+a duplicate time; mechanical consistency is checked on all rows.
+
+For a compiler-pinned private experiment, pass `--fmu`,
+`--expect-fmu-sha256`, `--direct-csv`, `--direct-init`,
+`--direct-log` and `--communication-csv STEP CSV` (0.02 and/or 0.005).
+The tool reports the maximum differences and original 1 Pa and
+1e-8 m³/s bounds on the same 251-point grid. Exit status 1 reports a
+valid comparison that failed those bounds, not a component
+qualification. A status of 2 means the input could not be verified.
+This diagnostic does not run either compiled artifact or establish the
+origins of supplied observations. No vendor model or compiled artifact
+is distributed.

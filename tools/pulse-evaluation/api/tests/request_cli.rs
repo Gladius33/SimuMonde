@@ -48,6 +48,16 @@ fn public_process_contract_distinguishes_preflight_and_native_failure() {
 }
 
 #[test]
+fn support_window_stdio_declares_unavailable_without_partial_trajectory() {
+    let source = b"simumonde-synthetic-copd-support-window-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-shape\t0.10\t0.08\t0.06\nexacerbation\t1000\t0.35\t0.22\t0.18\nsupport-window\t2000\t4000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t4000\nsample\t8000\n";
+    assert!(request(&["check", "pulse-4.4.0"], source).status.success());
+    error(
+        request(&["run", "pulse-4.4.0", "never-an-executable", "."], source),
+        "native-window-unavailable",
+    );
+}
+
+#[test]
 fn rejected_input_is_not_echoed_and_precedes_native_configuration() {
     let bio = ["run", "biogears-8.2.0", "never-an-executable", "."];
     error(request(&bio, CONDITIONED), "unsupported-request");

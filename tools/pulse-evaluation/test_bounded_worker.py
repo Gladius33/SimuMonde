@@ -5,13 +5,14 @@ import tempfile
 import time
 import unittest
 
-from study_inputs import collect_worker
+from study_inputs import NativeWindowRefusal, WINDOW_FAILURE_FRAMES, collect_worker
 
 
 class BoundedNativeWorkerTest(unittest.TestCase):
-    def invoke(self, script, cwd, timeout=5., output_limit=1024):
+    def invoke(self, script, cwd, timeout=5., output_limit=1024, window_error_frame=False):
         return collect_worker([sys.executable,"-B","-c",script],cwd=cwd,input=b"request",
-                              env=os.environ.copy(),timeout=timeout,output_limit=output_limit)
+                              env=os.environ.copy(),timeout=timeout,output_limit=output_limit,
+                              window_error_frame=window_error_frame)
 
     def test_native_worker_keeps_unambiguous_complete_output_and_rejects_oversize(self):
         with tempfile.TemporaryDirectory() as work:
@@ -23,6 +24,27 @@ class BoundedNativeWorkerTest(unittest.TestCase):
                     self.invoke(code,work)
             with self.assertRaisesRegex(ValueError,"native study did not complete"):
                 self.invoke("import sys; sys.stdin.buffer.read(); print('partial'); sys.exit(7)",work)
+
+    def test_native_window_failure_requires_single_allowlisted_frame_and_no_output(self):
+        def script(frame, code=2, stdout=b""):
+            return ("import sys; sys.stdin.buffer.read(); "
+                    f"sys.stdout.buffer.write({stdout!r}); sys.stderr.buffer.write({frame!r}); sys.exit({code})")
+
+        with tempfile.TemporaryDirectory() as work:
+            for frame,(known,message) in WINDOW_FAILURE_FRAMES.items():
+                with self.assertRaises(NativeWindowRefusal) as failure:
+                    self.invoke(script(frame),work,window_error_frame=True)
+                self.assertEqual((failure.exception.code,str(failure.exception)), (known,message))
+            good=next(iter(WINDOW_FAILURE_FRAMES))
+            for bad, enabled in ((script(good),False), (script(good,7),True),
+                                 (script(good,stdout=b"secret-partial"),True),
+                                 (script(good+b"secret-path\n"),True),
+                                 (script(good.replace(b"deadline",b"unknown")),True),
+                                 (script(good+good),True)):
+                with self.assertRaisesRegex(ValueError,"^native study did not complete$") as failure:
+                    self.invoke(bad,work,window_error_frame=enabled)
+                self.assertNotIsInstance(failure.exception,NativeWindowRefusal)
+                self.assertNotIn("secret",str(failure.exception))
 
     @unittest.skipUnless(sys.platform.startswith("linux") and Path("/proc").is_dir(),"Linux process group")
     def test_native_deadline_stops_descendants_holding_the_output_pipe(self):

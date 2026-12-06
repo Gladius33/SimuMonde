@@ -62,6 +62,7 @@ SOURCE_FILES = (
     "authored_shared_pressure.rs",
     "authored_shared_pressure_run.rs",
     "authored_wall_energy.rs",
+    "authored_joint_passive.rs",
     "authored_trace_compare.rs",
     "authored_trigger_checkpoint.rs",
     "authored_trigger_fixture.rs",

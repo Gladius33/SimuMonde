@@ -21,6 +21,7 @@ SCHEMA = "simumonde-p01-offline-kit-v1"
 OSP_SCHEMA = "simumonde-p01-osp-offline-kit-v1"
 TRANSPORT_SCHEMA = "simumonde-p01-osp-transport-offline-kit-v1"
 ROUTER_SCHEMA = "simumonde-p01-local-study-router-kit-v1"
+PBPK_REFERENCE_SCHEMA = "simumonde-p01-published-pbpk-kit-v1"
 CROSS_INERT_SCHEMA = "simumonde-p01-cross-inert-kit-v1"
 UNIT_LEDGER_SCHEMA = "simumonde-p01-unitless-ledger-kit-v1"
 WINDKESSEL_SCHEMA = "simumonde-p01-windkessel-kit-v1"
@@ -167,10 +168,18 @@ PAIR_HELPERS = (
 )
 
 
-def helper_paths(with_osp, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False):
-    require(sum((bool(with_osp),bool(with_transport),bool(with_router),bool(with_cross_inert),bool(with_unitless_ledger),bool(with_windkessel),bool(with_replay),bool(with_pair)))<=1,
+PBPK_REFERENCE_HELPERS = (
+    "scripts/p01-offline-kit.py",
+    "scripts/run-pbpk-reference-kit.py",
+    "scripts/verify-pbpk-reference-receipt.py",
+    "tools/roadrunner-evaluation/worker_pbpk_reference_stdio.py",
+)
+
+
+def helper_paths(with_osp, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
+    require(sum((bool(with_osp),bool(with_transport),bool(with_router),bool(with_cross_inert),bool(with_unitless_ledger),bool(with_windkessel),bool(with_replay),bool(with_pair),bool(with_pbpk)))<=1,
             "select one optional reference kit kind")
-    optional = (PAIR_HELPERS if with_pair else REPLAY_HELPERS if with_replay else WINDKESSEL_HELPERS if with_windkessel else UNIT_LEDGER_HELPERS if with_unitless_ledger else CROSS_INERT_HELPERS if with_cross_inert else ROUTER_HELPERS if with_router else TRANSPORT_HELPERS if with_transport else
+    optional = (PBPK_REFERENCE_HELPERS if with_pbpk else PAIR_HELPERS if with_pair else REPLAY_HELPERS if with_replay else WINDKESSEL_HELPERS if with_windkessel else UNIT_LEDGER_HELPERS if with_unitless_ledger else CROSS_INERT_HELPERS if with_cross_inert else ROUTER_HELPERS if with_router else TRANSPORT_HELPERS if with_transport else
                 OSP_HELPERS if with_osp else ())
     return (*HELPERS,*optional)
 
@@ -198,9 +207,9 @@ def canonical(obj):
     return (json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
 
 
-def metadata(files, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False):
+def metadata(files, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
     manifest = {
-        "schema": (PAIR_SCHEMA if with_pair else REPLAY_SCHEMA if with_replay else WINDKESSEL_SCHEMA if with_windkessel else UNIT_LEDGER_SCHEMA if with_unitless_ledger else CROSS_INERT_SCHEMA if with_cross_inert else ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
+        "schema": (PBPK_REFERENCE_SCHEMA if with_pbpk else PAIR_SCHEMA if with_pair else REPLAY_SCHEMA if with_replay else WINDKESSEL_SCHEMA if with_windkessel else UNIT_LEDGER_SCHEMA if with_unitless_ledger else CROSS_INERT_SCHEMA if with_cross_inert else ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
                    OSP_SCHEMA if with_osp else SCHEMA), "revision": revision, "target": "x86_64-unknown-linux-gnu",
         "scope": "fictional-training-only", "includes_native_provider": False,
         "members": {path: {"size": len(raw), "sha256": sha(raw)}
@@ -220,6 +229,8 @@ def metadata(files, revision, with_osp=False, with_transport=False, with_router=
         manifest["windkessel_helpers"] = "source-only-no-runtime-no-fixtures"
     if with_replay:
         manifest["sampled_replay_helpers"] = "source-and-fictional-matrix-only-no-native-binaries-or-state"
+    if with_pbpk:
+        manifest["pbpk_reference_helpers"] = "source-only-no-runtime-no-models"
     if with_pair:
         manifest["independent_study_helpers"] = "source-only-no-provider-state-no-clinical-data"
     return manifest
@@ -236,14 +247,14 @@ def encode(files):
     return stream.getvalue()
 
 
-def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False):
+def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
     def git(*args):
         return subprocess.check_output(["git", "-C", repo, *args], timeout=20)
 
     require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
             "expected one exact source commit")
     files = {}
-    for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger,with_windkessel,with_replay,with_pair):
+    for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger,with_windkessel,with_replay,with_pair,with_pbpk):
         selector = revision + ":" + path
         require(git("cat-file", "-t", selector) == b"blob\n", "expected tracked helper blob")
         size = int(git("cat-file", "-s", selector))
@@ -291,9 +302,10 @@ def build(args):
     with_windkessel = getattr(args,"with_windkessel",False)
     with_replay = getattr(args,"with_sampled_replay",False)
     with_pair = getattr(args,"with_independent_pair",False)
-    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair)
+    with_pbpk = getattr(args,"with_pbpk_reference",False)
+    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
     files[ARCHIVE] = runtime
-    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair)
+    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
     files[MANIFEST] = canonical(manifest)
     raw = encode(files)
     require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
@@ -313,18 +325,20 @@ def build(args):
         result["windkessel_helpers"] = manifest["windkessel_helpers"]
     if with_replay:
         result["sampled_replay_helpers"] = manifest["sampled_replay_helpers"]
+    if with_pbpk:
+        result["pbpk_reference_helpers"] = manifest["pbpk_reference_helpers"]
     if with_pair:
         result["independent_study_helpers"] = manifest["independent_study_helpers"]
     return result
 
 
-def check_kit(path, expected, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False):
+def check_kit(path, expected, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
     """Recognize only the canonical byte format without importing archive content."""
     require(DIGEST.fullmatch(expected) and REVISION.fullmatch(revision),
             "expected trusted kit digest and full revision")
     raw = read_regular(path, KIT_LIMIT)
     require(hmac.compare_digest(sha(raw), expected), "kit does not match the trusted digest")
-    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger, with_windkessel, with_replay, with_pair)}
+    limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)}
     limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
     blobs = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
@@ -343,7 +357,7 @@ def check_kit(path, expected, revision, with_osp=False, with_transport=False, wi
             blobs[item.filename] = body
     require(encode(blobs) == raw, "kit is not the expected canonical archive")
     stored = blobs.pop(MANIFEST)
-    manifest = metadata(blobs, revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair)
+    manifest = metadata(blobs, revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
     require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
     blobs[MANIFEST] = stored
     return manifest, blobs
@@ -362,6 +376,7 @@ def check_arguments(parser):
     variants.add_argument("--with-windkessel", action="store_true")
     variants.add_argument("--with-sampled-replay", action="store_true")
     variants.add_argument("--with-independent-pair", action="store_true")
+    variants.add_argument("--with-pbpk-reference", action="store_true")
 
 
 def report(manifest, digest, written):
@@ -382,6 +397,8 @@ def report(manifest, digest, written):
         result["windkessel_helpers"] = manifest["windkessel_helpers"]
     if manifest["schema"] == REPLAY_SCHEMA:
         result["sampled_replay_helpers"] = manifest["sampled_replay_helpers"]
+    if manifest["schema"] == PBPK_REFERENCE_SCHEMA:
+        result["pbpk_reference_helpers"] = manifest["pbpk_reference_helpers"]
     if manifest["schema"] == PAIR_SCHEMA:
         result["independent_study_helpers"] = manifest["independent_study_helpers"]
     return result
@@ -421,6 +438,7 @@ def main():
     variants.add_argument("--with-windkessel", action="store_true")
     variants.add_argument("--with-sampled-replay", action="store_true")
     variants.add_argument("--with-independent-pair", action="store_true")
+    variants.add_argument("--with-pbpk-reference", action="store_true")
     check_arguments(modes.add_parser("verify"))
     extract = modes.add_parser("extract")
     check_arguments(extract)
@@ -431,7 +449,7 @@ def main():
         if args.action == "build":
             result = build(args)
         else:
-            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport, args.with_study_router, args.with_cross_inert, args.with_unitless_ledger, args.with_windkessel, args.with_sampled_replay, args.with_independent_pair)
+            manifest, blobs = check_kit(args.kit, args.kit_sha256, args.expect_revision, args.with_osp_reference, args.with_osp_transport, args.with_study_router, args.with_cross_inert, args.with_unitless_ledger, args.with_windkessel, args.with_sampled_replay, args.with_independent_pair, args.with_pbpk_reference)
             if args.action == "extract":
                 extract_fresh(args.output_dir, blobs)
             result = report(manifest, args.kit_sha256, args.action == "extract")

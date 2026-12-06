@@ -71,3 +71,14 @@ observée est conservée et mesurée ; même des observations égales ne
 prouvent pas l'identité de l'état complet. Aucun état natif n'est
 exporté, aucun réglage de soins n'est accepté, et aucun résultat ne
 constitue une prévision clinique.
+
+Pour auditer une reprise fictive hors ligne, utiliser
+`scripts/audit-p01-local-replay.py REÇU --receipt-sha256 EMPREINTE` depuis
+le kit extrait. Le script ne charge aucun moteur et recalcule les écarts
+et le premier point observé qui diffère, sur la grille du reçu.
+L'option `--budget` accompagnée de `--budget-sha256` accepte seulement un
+budget numérique explicite et borné sur les cinq canaux documentés.
+Sans budget, aucun verdict n'est émis. Avec budget, 0 signifie que les
+limites numériques sont respectées, 1 qu'une limite est dépassée et 2
+que les entrées ne sont pas valides. Une empreinte lie des octets, pas
+leur auteur ; ce contrôle n'atteste ni l'état complet ni l'usage clinique.

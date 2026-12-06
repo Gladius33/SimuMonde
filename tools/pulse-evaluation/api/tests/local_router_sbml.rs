@@ -79,3 +79,16 @@ fn inert_roadrunner_router_refuses_mismatched_selection_before_native_startup() 
         assert!(String::from_utf8_lossy(&q.stderr).contains(failure));
     }
 }
+
+#[test]
+fn inert_roadrunner_router_checks_program_without_launching_an_engine() {
+    let request = concat!(
+        "simumonde-fictional-study-router-v1\nengine\troadrunner-2.11.0\n\n",
+        "simumonde-inert-exchange-program-v1\ninitial-inert-amount\t4\t8\nforward-rate-per-sec\t0.27\n",
+        "change-rate\t500\t0\nchange-rate\t1000\t1.3\n",
+        "sample-ms\t0\nsample-ms\t500\nsample-ms\t700\nsample-ms\t1000\nsample-ms\t1400\n"
+    );
+    let q = invoke(&["local-study-check-stdin"], request.as_bytes());
+    assert!(q.status.success() && q.stderr.is_empty());
+    assert!(q.stdout.ends_with(b"simumonde-inert-sbml-program-preflight-v1\tinert-mathematical-reference-only\tnot-executed\t5\t2\tsample-before-rate-change\n"));
+}

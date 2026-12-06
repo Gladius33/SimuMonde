@@ -87,6 +87,13 @@ pub fn declared_catalog() -> String {
         )
         .unwrap();
     }
+    writeln!(
+        body,
+        "input-family\t{}\t{}\tsample-before-rate-change",
+        Engine::RoadRunner.id(),
+        sbml_reference::PROGRAM_SCHEMA
+    )
+    .unwrap();
     body.push_str("policy\texplicit-provider-only\tno-fallback\tno-input-or-state-coupling\n");
     body
 }
@@ -121,7 +128,10 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         .into_iter()
         .find(|e| e.id() == name)
         .ok_or(UnsupportedEngine)?;
-    if payload.split('\n').next() != Some(engine.wire_model()) {
+    let declared = payload.split('\n').next();
+    if declared != Some(engine.wire_model())
+        && !(engine == Engine::RoadRunner && declared == Some(sbml_reference::PROGRAM_SCHEMA))
+    {
         return Err(InvalidPayload);
     }
     let bytes = payload.as_bytes();

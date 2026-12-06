@@ -41,3 +41,16 @@ It is verified before bounded private extraction. A compatible local
 Python 3.12 host and its NumPy and shared libraries are still required
 and are not all pinned in the receipt. Preflight starts no native
 engine and uses no wheel. No vendor library or model is bundled.
+
+
+A second explicit numerical document, `simumonde-inert-exchange-program-v1`,
+adds one to five ordered `change-rate<TAB>ELAPSED_MS<TAB>RATE_PER_SEC` rows
+after the initial rate and before the sample grid. Each change must be on
+a non-final sample boundary and a rate of zero pauses transfer. The
+boundary observation is taken before applying the new rate. Continuation
+keeps the existing native model state; it does not reset or restore a
+checkpoint. The worker emits a separate bounded rate acknowledgement after
+its matching sample, and Rust rechecks the full time grid, event order,
+conservation and independently integrated exponential. The constant-rate
+v1 document and output are unchanged. No compounds, dosing, patients or
+arbitrary SBML models are represented.

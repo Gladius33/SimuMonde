@@ -21,7 +21,17 @@ def require(ok):
 def parse(raw):
     require(0 < len(raw) <= LIMIT and raw.isascii() and raw.endswith(b"\n"))
     head, clock, initial, sensitivity, event, *sample = raw[:-1].decode("ascii").split("\n")
-    require(head == "simumonde-topp-reference-v1" and clock == "clock\ttopp-source-model-day")
+    require(head in ("simumonde-topp-reference-v1", "simumonde-topp-reference-v2")
+            and clock == "clock\ttopp-source-model-day")
+    factors = (0.7, 1.6)
+    if head == "simumonde-topp-reference-v2":
+        production, response, *sample = sample
+        pp, pv = production.split("\t")
+        rp, rv = response.split("\t")
+        require((pp, rp) == ("production-ratio", "response-ratio")
+                and all(re.fullmatch(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?", x) for x in (pv, rv)))
+        factors = tuple(map(float, (pv, rv)))
+        require(0.6 <= factors[0] <= 1.2 and 0.7 <= factors[1] <= 1.8)
     key, *state = initial.split("\t")
     require(key == "synthetic-initial" and len(state) == 3)
     sid, value = sensitivity.split("\t")
@@ -39,7 +49,7 @@ def parse(raw):
     grid = list(map(int, times))
     require(grid[0] == 0 and grid[-1] <= 365 and cut in grid[1:-1]
             and all(a < b for a, b in zip(grid, grid[1:])))
-    return (g, i, b), si, cut, grid
+    return (g, i, b), si, cut, grid, factors
 
 
 BRANCHES = ("control", "production-factor", "response-factor")
@@ -56,7 +66,7 @@ def parse_reconstruction(raw):
     schema, scope, units, day, phase = lines[0].decode("ascii").split("\t")
     require((schema, scope, units) == (WORKER_SCHEMA, SCOPE, CLOCK)
             and re.fullmatch(r"[1-9][0-9]{0,2}", day))
-    _, si, cut, grid = parse(lines[-1])
+    _, si, cut, grid, factors = parse(lines[-1])
     first = int(day)
     require(first in grid[1:-1] and phase ==
             ("parameter-change-not-applied" if first <= cut else "parameter-change-applied"))
@@ -68,7 +78,7 @@ def parse_reconstruction(raw):
         point = tuple(map(float, values))
         require(all(math.isfinite(x) and -1e-8 <= x <= 1e6 for x in point))
         state[branch] = point
-    return state, si, cut, grid, first, phase
+    return state, si, cut, grid, factors, first, phase
 
 
 def execute(model, case, reconstruction=None):
@@ -76,13 +86,13 @@ def execute(model, case, reconstruction=None):
     require(roadrunner.__version__ == "2.11.0")
     vm = ("[G]", "[I]", "[B]")
     if reconstruction is None:
-        initial, si, cut, grid = case
+        initial, si, cut, grid, factors = case
         start = 0
         states = dict.fromkeys(BRANCHES, initial)
         rows = [f"simumonde-topp-reference-result-v1\t{SCOPE}\t{CLOCK}\t{cut}", COLUMNS]
         days = grid
     else:
-        states, si, cut, grid, start, phase = reconstruction
+        states, si, cut, grid, factors, start, phase = reconstruction
         rows = [f"{RESUME}\t{SCOPE}\t{CLOCK}\t{start}\t{phase}", COLUMNS]
         days = grid[grid.index(start) + 1:]
     for arm in BRANCHES:
@@ -93,9 +103,9 @@ def execute(model, case, reconstruction=None):
 
         def apply_change():
             if arm == "production-factor":
-                solver["R0"] = solver["R0"] * 0.7
+                solver["R0"] = solver["R0"] * factors[0]
             elif arm == "response-factor":
-                solver["si"] = solver["si"] * 1.6
+                solver["si"] = solver["si"] * factors[1]
 
         for key, value in zip(vm, states[arm], strict=True):
             solver[key] = value

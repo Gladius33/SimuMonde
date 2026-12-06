@@ -15,6 +15,7 @@ import zipfile
 
 LIMIT = 8192
 SCHEMA = "simumonde-topp-reference-json-v1"
+AUTHORED_SCHEMA = "simumonde-topp-reference-json-v2"
 CLOCK = "topp-source-model-day"
 DECIMAL = re.compile(r"(?:0|[1-9][0-9]{0,3})(?:\.[0-9]{1,6})?")
 MODEL_SHA256 = "e86507d1dc05cbc37d5145eaaafb0ac627ba6f71d69652b3c72a9d129e15851a"
@@ -53,9 +54,14 @@ def bounded(value, low, high):
 def compile_request(raw):
     require(type(raw) is bytes and 0 < len(raw) <= LIMIT, "invalid document size")
     record = json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=nonstandard)
-    require(type(record) is dict and set(record) == {"schema", "clock", "synthetic_initial",
-            "sensitivity_factor", "compare_after", "sample_model_day"}, "unexpected request fields")
-    require(record["schema"] == SCHEMA and record["clock"] == CLOCK, "expected the dedicated source-day contract")
+    require(type(record) is dict and record.get("schema") in (SCHEMA, AUTHORED_SCHEMA),
+            "unsupported structured reference version")
+    authored = record["schema"] == AUTHORED_SCHEMA
+    keys = {"schema", "clock", "synthetic_initial", "sensitivity_factor", "compare_after", "sample_model_day"}
+    if authored:
+        keys.update(("production_ratio", "response_ratio"))
+    require(set(record) == keys, "unexpected request fields")
+    require(record["clock"] == CLOCK, "expected the dedicated source-day contract")
     state = record["synthetic_initial"]
     require(type(state) is dict and set(state) == {"glucose_mg_dl", "insulin_uu_ml", "beta_cell_mass_mg"},
             "expected three synthetic subsystem values")
@@ -69,8 +75,13 @@ def compile_request(raw):
             all(type(t) is int and 0 <= t <= 365 for t in grid) and grid[0] == 0 and
             all(a < b for a, b in zip(grid, grid[1:])) and type(cut) is int and cut in grid[1:-1],
             "event must follow a noninitial, nonfinal source-day sample")
-    lines = ["simumonde-topp-reference-v1", f"clock\t{CLOCK}", f"synthetic-initial\t{g}\t{i}\t{b}",
+    wire = "simumonde-topp-reference-v2" if authored else "simumonde-topp-reference-v1"
+    lines = [wire, f"clock\t{CLOCK}", f"synthetic-initial\t{g}\t{i}\t{b}",
              f"sensitivity-factor\t{si}", f"compare-after\t{cut}"]
+    if authored:
+        prod = bounded(record["production_ratio"], Decimal(".6"), Decimal("1.2"))
+        response = bounded(record["response_ratio"], Decimal(".7"), Decimal("1.8"))
+        lines.extend((f"production-ratio\t{prod}", f"response-ratio\t{response}"))
     lines.extend(f"sample-model-day\t{day}" for day in grid)
     return ("\n".join(lines) + "\n").encode("ascii")
 
@@ -125,7 +136,7 @@ def dispatch(args, raw, request):
         prefix = f"simumonde-topp-reference-preflight-v1\t{SCOPE}\t{CLOCK}\tnot-executed\t".encode("ascii")
         expected_preflight = request.decode("ascii").splitlines()
         cut = expected_preflight[4].split("\t")[1]
-        size = len(expected_preflight) - 5
+        size = sum(line.startswith("sample-model-day\t") for line in expected_preflight)
         require(preflight == prefix + f"{cut}\t{size}\n".encode("ascii"),
                 "verified Rust program reported a different source-day contract")
         output = preflight

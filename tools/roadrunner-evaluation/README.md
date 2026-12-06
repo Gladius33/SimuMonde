@@ -132,3 +132,13 @@ provides no trust service for caller-provided hashes and does not bundle the
 model or solver. Save and resume apply only to this fictional metabolic
 subsystem; observed-variable reconstruction is not a full native integrator
 snapshot or clinical evidence.
+
+Version 2 of the structured request can instead carry two explicit
+dimensionless decimal strings: the production ratio and the response ratio.
+Exactly one approved mathematical coefficient changes in each independent
+alternative, after the common observed comparison sample. The reference
+checks both new trajectories and retains the exact authored settings in
+the reconstruction record. Version 1 keeps the two original fixed
+comparison curves. These settings are numerical inputs for the selected
+published equations, not medicines, dosage, recommendations, or validated
+effects in people.

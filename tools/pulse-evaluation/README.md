@@ -881,6 +881,20 @@ document before admission. `experiment-contract quiet-respiratory-grid-v1`
 shows the required qualifier without implying driver installation.
 The neutral document still requires caller-selected Pulse.
 
+For a separate private, nonclinical replay audit use
+`verify-quiet-replay-audit.py --probe NATIVE --probe-sha256 TRUSTED_SHA
+--data DATA --manifest-sha256 TRUSTED_MANIFEST_SHA`.
+It compares the uninterrupted reference with JSON and binary checkpoint
+round trips into a fresh engine in the **same process**, at two explicit
+cuts. The full snapshots never leave that process. The independent
+verifier checks native clock alignment and confirms that the
+uninterrupted samples agree with a separate nonserializing run.
+The optional `--require-sampled-exact` exits 3 when any observed
+value differs, including signed-zero differences; a diagnostic still
+explains the sampled drift. No general native replay claim, experimental
+protocol equivalence, patient applicability or clinical interpretation.
+
+
 ### Fictional externally triggered airway transition
 
 A separate `simumonde-synthetic-airway-transition-v1` document has a

@@ -19,6 +19,7 @@ def main():
     for name in ("kit-sha","runtime-sha","probe-sha","manifest-sha","revision"):
         parser.add_argument("--"+name,required=True)
     parser.add_argument("--expect-export",action="store_true")
+    parser.add_argument("--expect-contrast",action="store_true")
     arg = parser.parse_args()
     kit,probe,data = (p.resolve(strict=True) for p in (arg.kit,arg.probe,arg.data))
     extractor = Path(__file__).resolve().parents[2]/"scripts/p01-offline-kit.py"
@@ -34,9 +35,14 @@ def main():
         install = json_command(installer,"install",archive,*common,work=work)
         need(install["installed"] and not install["executed"],"installation unexpectedly executed")
         plain,variant,batch,output = (work/x for x in ("plain.tsv","preset.tsv","batch.tsv","receipt.json"))
-        plain.write_bytes(request_document(*MODELS["multiphysiology-projected"][:3]))
-        variant.write_bytes(request_document(*MODELS["multiphysiology-fixed-preset"][:3]).replace(
-            b"profile\tfemale\t43\t1.68\t65", b"profile\tmale\t39\t1.76\t72"))
+        if arg.expect_contrast:
+            base = request_document(*MODELS["multiphysiology-fixed-preset"][:3])
+            plain.write_bytes(base)
+            variant.write_bytes(base.replace(b"virtual-preset-ms\t4500",b"virtual-preset-ms\t15000"))
+        else:
+            plain.write_bytes(request_document(*MODELS["multiphysiology-projected"][:3]))
+            variant.write_bytes(request_document(*MODELS["multiphysiology-fixed-preset"][:3]).replace(
+                b"profile\tfemale\t43\t1.68\t65", b"profile\tmale\t39\t1.76\t72"))
         planned = json_command(study,"batch-plan",batch,"--case","plain",plain,"--case","preset",variant,work=work)
         native = ("--probe",probe,"--native-root",data,"--probe-sha256",arg.probe_sha,
                   "--manifest-sha256",arg.manifest_sha,"--receipt",output)
@@ -72,11 +78,29 @@ def main():
                          "--output",not_written,expected=2,work=work)
             need(not not_written.exists(),"failed projection left output")
 
+        contrast = None
+        if arg.expect_contrast:
+            target = work/"contrast.tsv"
+            contrast = json_command(study,"batch-contrast",output,"--earlier-case","plain",
+                                    "--later-case","preset","--output",target,work=work)
+            material = target.read_bytes()
+            rows = [line.split(b"\t") for line in material.splitlines() if line.startswith(b"difference\t")]
+            need(contrast["status"]=="verified-batch-contrast" and not contrast["solver_executed"]
+                 and contrast["rows"]==len(rows)==80
+                 and contrast["contrast_sha256"]==hashlib.sha256(material).hexdigest()
+                 and b"paired-cases\tplain\tpreset\t4500\t15000" in material
+                 and all(float(r[7])==0 for r in rows if int(r[1])<=4500 or b"no-preset" in r[4])
+                 and any(float(r[7])!=0 for r in rows if int(r[1])>4500),
+                 "unmatched or empty timing comparison")
+            never = work/"reversed.tsv"
+            json_command(study,"batch-contrast",output,"--earlier-case","preset",
+                         "--later-case","plain","--output",never,expected=2,work=work)
+            need(not never.exists(),"failed pair comparison left an artifact")
     print(json.dumps({"scope":"private-offline-fictional-p01-batch-acceptance","revision":arg.revision,
                       "batch_sha256":planned["batch_sha256"],"cases":captured["cases"],
                       "native_jobs_recomputed_exactly":True,"reordered_cases_refused":True,
                       "vendor_assets_in_kit":False,"clinical_validation":False,
-                      "checkpoint_equivalence_claimed":False,"verified_export":export},sort_keys=True))
+                      "checkpoint_equivalence_claimed":False,"verified_export":export,"verified_contrast":contrast},sort_keys=True))
 
 
 if __name__ == "__main__":

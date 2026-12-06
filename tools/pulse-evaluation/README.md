@@ -1748,3 +1748,13 @@ process group as well as preventing any receipt from being written.
 The runner rechecks the verified images and manifested assets after
 each case; partial results, changed inputs and unexpected diagnostics
 do not produce a valid receipt.
+
+
+For two installed-study cases that differ only by a virtual preset time,
+`p01-study.py batch-contrast receipt.json --earlier-case first
+--later-case second --output contrast.tsv` checks matching profile,
+model coefficients, exercise input, times and selected signals. Unchanged
+controls must agree throughout, and all paired values must agree through
+the first command boundary. This exports numeric later-minus-earlier
+values for an identical fictional model, without starting a solver,
+ranking alternatives, or inferring a treatment effect.

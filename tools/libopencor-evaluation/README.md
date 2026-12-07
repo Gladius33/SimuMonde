@@ -310,3 +310,31 @@ physical instant. The offline audit checks each model's clock and ratio
 against the request and its existing model digest. The seconds-only
 route remains separate. These clocks and volumes are numerical model
 inputs, not evidence of physiological state sharing or treatment effect.
+
+For local files with independent digests, the helper
+`verify_cross_provider_volume_replay.py` runs the offline Rust audit
+with a temporary copy of the exact host and pinned request, receipt and
+target bundle identity. In this mode it needs neither provider's
+installation, does not contact a service, and verifies integrity and
+arithmetic rather than authentic source or clinical validity.
+
+With `--fresh`, an independent
+`simumonde-two-provider-volume-native-inventory-v1` JSON digest and all
+nine native paths are required. The exact inventory contains `schema`,
+`pulse_binary`, `pulse_manifest`, the four `cellml_bundle`,
+`cellml_capture_pins`, `cellml_profile`, and `cellml_wheel` digests,
+`cellml_python`, and the six `cellml_worker_files` digests. The CLI
+paths separately specify local inputs, never paths taken from a saved
+result. It first verifies the offline audit, then stages the exact
+ordinary assets and only the pinned Pulse manifest members. It reruns
+both providers from the initial request and requires an unchanged
+result. This is not a native state restore, authentication, or an audit
+of operating-system and interpreter dependencies.
+
+Use `--output` to retain the exact compact JSON as a new private report.
+The tool refuses to replace an existing report, even one containing the
+same bytes. It writes nothing on a rejected audit or mismatched replay.
+Publication requires a local directory with hard-link support. The
+result records equality of these specific byte snapshots on rerunning
+a fresh technical experiment; it does not publish vendor data, recover
+hidden state, or make a clinical or power-loss durability claim.

@@ -1,6 +1,6 @@
 use crate::{
-    RequestPlan, osp_local::trusted_path, osp_transport_local, pbpk_reference_local, sbml_local,
-    tissue_assay_local,
+    RequestPlan, cellml_passive_local, osp_local::trusted_path, osp_transport_local,
+    pbpk_reference_local, sbml_local, tissue_assay_local,
 };
 use simumonde_pulse_api_probe::local_study_router::{
     Engine, MAX_DOCUMENT, RouteError, declared_catalog, parse,
@@ -42,6 +42,7 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         Engine::OspTransport => osp_transport_local::examine(args, checking, request.payload),
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
         Engine::RoadRunnerPbpk => pbpk_reference_local::examine(args, checking, request.payload),
+        Engine::LibOpenCor => cellml_passive_local::examine(args, checking, request.payload),
         Engine::Pulse | Engine::BioGears => {
             let plan = RequestPlan::new(engine.id())?;
             if checking {

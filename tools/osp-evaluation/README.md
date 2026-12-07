@@ -362,3 +362,17 @@ publication, and a different later oral-glucose or arginine protocol
 cannot validate this frozen fixture. No individual data are needed or used.
 A timing match on an unrelated future fixture would not by itself establish
 the endpoint, assay, population, or clinical validity.
+
+A distinct `run_incretins_figure_check.py` reference derives a GLP-1-only
+scenario with the article's relative clock. It does not repair or relabel the
+archived export. Two event literals are changed explicitly; the original
+source, original contrast command, concentration observer and remaining
+protocol attributes are unchanged. The three numerical input configurations
+are fixed research references; arbitrary intervention inputs are unsupported.
+
+The check prespecifies a closed stimulus window, conversion from µmol/L to
+pmol/L and a 10% band around three approximate **model-predicted** peaks
+reported by the authors. Disagreement is retained if present. It is not a
+comparison against independent measurements, a claim of treatment effect
+in an individual, or a supported clinical API. The three aggregate model
+peaks and the fresh-run receipt are reported, not trajectories.

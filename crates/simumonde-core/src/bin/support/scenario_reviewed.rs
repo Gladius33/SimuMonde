@@ -3,7 +3,7 @@ use super::{command_checkpoint, fail, read_workload, stage_workload, validate_fo
 use simumonde_core::command_checkpoint::{CommandCheckpoint, CommandSession};
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -70,6 +70,35 @@ pub(super) fn verify(
         concat!(
             r#"{{"scope":"neutral-reviewed-workload-v1","candidate_exact":true,"#,
             r#""source_state":{},"predicted_state":{}}}"#
+        ),
+        candidate.source_state, candidate.predicted_state,
+    ))
+}
+
+pub(super) fn publish(
+    source: &Path,
+    reference: &Path,
+    workload: &Path,
+    candidate: &Path,
+    branch: &Path,
+) -> Result<String, String> {
+    let (observed, _) = command_checkpoint::read_published_v2(source).map_err(fail)?;
+    let (expected, original) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
+    if observed != expected {
+        return Err("published source no longer matches the reviewed reference".into());
+    }
+    let candidate = checked_candidate(original, workload, candidate)?;
+    // Re-check the stopped source before the independent no-clobber publication.
+    // This is not a two-file lock or a promise to handle a concurrent writer.
+    let (observed, _) = command_checkpoint::read_published_v2(source).map_err(fail)?;
+    if observed != expected {
+        return Err("published source changed during workload review".into());
+    }
+    CommandSession::create_from_v2(branch, &candidate.bytes).map_err(fail)?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-reviewed-workload-v1","candidate_exact":true,"#,
+            r#""new_branch_published":true,"source_state":{},"predicted_state":{}}}"#
         ),
         candidate.source_state, candidate.predicted_state,
     ))

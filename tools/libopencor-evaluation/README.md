@@ -204,3 +204,11 @@ without imports and with a scale of exactly one. This follows the
 not an inferred alias or conversion. The numerical bounds are reviewed,
 nonnegative, and limited to 2,000 L. This is a mathematical observation,
 not an organ model.
+
+For a separately reviewed initial setting, the literal wire unit `l`
+admits a nonnegative integer count of micro-litres. The selected variable
+must be declared with the unmodified built-in `litre` unit, with the
+source default and request inside the operator's reviewed range.
+The two solvers must read back the initial value. Any accompanying litre
+observations are checked for direct unscaled declarations too. Alternate
+spellings and units derived from millilitres are not substituted.

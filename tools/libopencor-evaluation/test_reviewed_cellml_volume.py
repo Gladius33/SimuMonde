@@ -25,3 +25,17 @@ class DirectLitre(unittest.TestCase):
                 volume.verify_observables(cap,{"tank.cellml":other},[channel])
         with self.assertRaises(ValueError):
             volume.verify_observables(cap,{"tank.cellml":model(),"extra.cellml":model()},[channel])
+
+    def test_strict_volume_initial_setting_checks_exact_builtin_unit_and_nonnegative_bounds(self):
+        import reviewed_cellml_initial as initial
+        profile={"initial":{"starting":{"component":"reservoir","variable":"v","unit":"l",
+                                       "cellml_units":"litre","min_micros":0,"max_micros":1_000_000}}}
+        acceptable=initial.prepare(profile,{"starting":("l",900000)},{"entry":"tank.cellml"},
+                                   {"tank.cellml":model()})
+        self.assertEqual(acceptable,[("starting","l",900000,"reservoir","v","0.900000")])
+        for bad in (model("liter"),model("millilitre"),model("dimensionless")):
+            with self.assertRaises(ValueError):
+                initial.prepare(profile,{"starting":("l",900000)},{"entry":"tank.cellml"},{"tank.cellml":bad})
+        for raw in ("starting\tl\t-1","starting\tl\t2000000001","starting\tml\t900000"):
+            with self.assertRaises(ValueError):
+                initial.setting(raw,{})

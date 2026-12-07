@@ -234,6 +234,10 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     reviewed=[profile["channels"][alias] for alias,_ in selectors]
     if req[6]:
         volume.verify_observables(observed,files,reviewed)
+    elif any(unit=="l" for unit,_ in req[4].values()):
+        physical_outputs=[v for v in reviewed if v["unit"]=="l"]
+        if physical_outputs:
+            volume.verify_observables(observed,files,physical_outputs)
     with tempfile.TemporaryDirectory(prefix="simumonde-cellml-reviewed-series-") as directory:
         root=Path(directory)
         model_dir,wheel_dir=root/"models",root/"wheel"

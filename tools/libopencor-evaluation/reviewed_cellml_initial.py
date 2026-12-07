@@ -13,7 +13,7 @@ LABEL = re.compile(r"[a-z][a-z0-9_-]{0,35}")
 C_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,47}")
 LOCAL_INITIAL = re.compile(r"-?(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,6})?")
 INPUT_MICROS = re.compile(r"(?:0|-?[1-9][0-9]{0,9})")
-UNITS = {"dimensionless", "per-sec"}
+UNITS = {"dimensionless", "per-sec", "l"}
 LIMIT = 2_000_000_000
 require = audit.require
 
@@ -27,7 +27,8 @@ def setting(raw, existing):
     require(len(existing) < 4 and pattern(LABEL, key) and key not in existing
             and unit in UNITS and pattern(INPUT_MICROS,value), "invalid time-zero setting")
     micros = int(value)
-    require(-LIMIT <= micros <= LIMIT, "time-zero setting exceeds syntax bound")
+    require(-LIMIT <= micros <= LIMIT and (unit!="l" or micros>=0),
+            "initial setting exceeds syntax or nonnegative volume bound")
     return key, unit, micros
 
 
@@ -45,7 +46,8 @@ def validate_profile(profile, requested):
         require(target not in targets, "overlapping reviewed setting targets")
         targets.add(target)
         a,b=item["min_micros"],item["max_micros"]
-        require(type(a) is int and type(b) is int and -LIMIT <= a <= b <= LIMIT, "wrong reviewed fixed-point range")
+        require(type(a) is int and type(b) is int and -LIMIT <= a <= b <= LIMIT
+                and (item["unit"]!="l" or a>=0), "wrong reviewed fixed-point range")
     for alias,(unit,micros) in requested.items():
         require(alias in entries, "unreviewed initial setting")
         item=entries[alias]
@@ -63,6 +65,10 @@ def verify_declared_unit(model, item):
     decl=item["cellml_units"]
     if item["unit"]=="dimensionless":
         require(decl=="dimensionless","expected built-in dimensionless units")
+    elif item["unit"]=="l":
+        require(decl=="litre" and not any(
+            elm.tag==NS+"units" and elm.attrib.get("name")=="litre" for elm in model
+        ),"expected built-in litre units for the reviewed initial volume")
     else:
         require(decl!="dimensionless","expected inverse-second model units")
         unit=matching_element(model,"units",decl)

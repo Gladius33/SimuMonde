@@ -128,7 +128,8 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
             let (unit, raw) = tail.split_once('\t')?;
             let micros = signed_micros(raw)?;
             if !label(id)
-                || !matches!(unit, "dimensionless" | "per-sec")
+                || !matches!(unit, "dimensionless" | "per-sec" | "l")
+                || (unit == "l" && micros < 0)
                 || initial.iter().any(|entry| entry.id == id)
             {
                 return None;
@@ -247,6 +248,7 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
                 return None;
             }
         }
+        let direct_volumes = req.strict_volume || req.initial.iter().any(|entry| entry.unit == "l");
         for i in 0..=req.steps {
             let mut fields = lines.next()?.split('\t');
             if fields.next()? != "row"
@@ -254,14 +256,18 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
             {
                 return None;
             }
-            for _ in 0..2 * req.channels.len() {
-                let v = fields.next()?;
-                let value = v.parse::<f64>().ok()?;
-                if v.len() > 32
-                    || !value.is_finite()
-                    || (req.strict_volume && !(0. ..=2000.).contains(&value))
-                {
-                    return None;
+            for channel in &req.channels {
+                for _ in 0..2 {
+                    let v = fields.next()?;
+                    let value = v.parse::<f64>().ok()?;
+                    if v.len() > 32
+                        || !value.is_finite()
+                        || (direct_volumes
+                            && channel.unit == "l"
+                            && !(0. ..=2000.).contains(&value))
+                    {
+                        return None;
+                    }
                 }
             }
             if fields.next().is_some() {

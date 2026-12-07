@@ -187,3 +187,25 @@ trajectoires ni le modèle, figurent sur stdout. Aucune modification de
 profil, de protocole ou de dose, aucune donnée personnelle, aucune
 validation clinique et aucun droit de redistribution présumé. Ce contrôle
 hors ligne n'active pas le routeur Rust.
+
+La façade Rust expérimentale expose le même contrôle avec un moteur
+distinct, `osp-pkml-reference-12.4.5`. Aucun lien n'est fait avec Pulse
+ou BioGears. L'entrée ne peut pas contenir un profil, une dose, un chemin
+ou une URL. En préflight, aucun fichier n'est ouvert :
+
+```text
+simumonde-fictional-study-router-v1
+engine	osp-pkml-reference-12.4.5
+
+simumonde-known-pkml-reference-request-v1
+fixture	osp-r-aciclovir-export-570728bf
+```
+
+`local-study-run-stdin PYTHON HELPER ARCHIVE PKML SDK_ROOT < request.tsv`
+utilise cinq chemins absolus configurés par l'opérateur. Le `HELPER`
+est `run_pkml_reference.py`. Le résultat contient uniquement le reçu
+numérique attendu, pas les concentrations. La présence d'un reçu produit
+par un outil contrôlé localement ne vaut pas attestation authentifiée
+d'une provenance tierce. Un résultat incompatible est refusé, sans
+automatisme de repli ni approximation. Le service n'est pas ouvert à
+des chemins clients et ne simule aucun traitement de patient.

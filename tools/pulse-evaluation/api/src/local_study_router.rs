@@ -3,7 +3,7 @@ use crate::{
     BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
     cross_provider_volume, exercise_panel,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
-    osp_transport_reference, pbpk_reference,
+    osp_pkml_reference, osp_transport_reference, pbpk_reference,
     request::{ScenarioDocument, lower_experiment},
     sbml_reference, tissue_assay,
 };
@@ -20,6 +20,7 @@ pub enum Engine {
     BioGears,
     PhysiCell,
     OspTransport,
+    OspKnownPkml,
     RoadRunner,
     RoadRunnerPbpk,
     LibOpenCor,
@@ -35,6 +36,7 @@ impl Engine {
             Self::BioGears => "biogears-8.2.0",
             Self::PhysiCell => "physicell-1.14.2",
             Self::OspTransport => "osp-simmodel-native",
+            Self::OspKnownPkml => osp_pkml_reference::ENGINE,
             Self::RoadRunner => "roadrunner-2.11.0",
             Self::RoadRunnerPbpk => "roadrunner-pbpk-reference-2.11.0",
             Self::LibOpenCor => "libopencor-1.20261113.0",
@@ -49,6 +51,7 @@ impl Engine {
             Self::Pulse | Self::BioGears => "fictional-provider-owned-physiology-only",
             Self::PhysiCell => "seed-sensitivity-only-not-treatment",
             Self::OspTransport => "anonymous-multicompartment-mathematics-only",
+            Self::OspKnownPkml => osp_pkml_reference::SCOPE,
             Self::RoadRunner => "bounded-inert-sbml-mathematics-only",
             Self::RoadRunnerPbpk => "published-pbpk-fictional-numerical-reference-only",
             Self::LibOpenCor => cellml_passive::SCOPE,
@@ -61,7 +64,7 @@ impl Engine {
     pub fn operator_arguments(self) -> usize {
         match self {
             Self::Pulse | Self::BioGears => 2,
-            Self::PhysiCell | Self::RoadRunnerPbpk => 5,
+            Self::PhysiCell | Self::RoadRunnerPbpk | Self::OspKnownPkml => 5,
             Self::OspTransport | Self::RoadRunner => 4,
             Self::LibOpenCor => 3,
             Self::LibOpenCorReviewed => 7,
@@ -75,6 +78,7 @@ impl Engine {
             Self::Pulse | Self::BioGears => NEUTRAL_SCHEMA,
             Self::PhysiCell => tissue_assay::SCHEMA,
             Self::OspTransport => "simumonde-osp-transport-reference-request-v1",
+            Self::OspKnownPkml => osp_pkml_reference::SCHEMA,
             Self::RoadRunner => sbml_reference::REQUEST_SCHEMA,
             Self::RoadRunnerPbpk => pbpk_reference::SCHEMA,
             Self::LibOpenCor => cellml_passive::SCHEMA,
@@ -85,11 +89,12 @@ impl Engine {
     }
 }
 
-pub const ENGINES: [Engine; 10] = [
+pub const ENGINES: [Engine; 11] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
     Engine::OspTransport,
+    Engine::OspKnownPkml,
     Engine::RoadRunner,
     Engine::RoadRunnerPbpk,
     Engine::LibOpenCor,
@@ -326,6 +331,11 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                 return Err(InvalidPayload);
             }
         }
+        Engine::OspKnownPkml => {
+            if !osp_pkml_reference::accepts(bytes) {
+                return Err(InvalidPayload);
+            }
+        }
         Engine::RoadRunnerPbpk => {
             pbpk_reference::parse(bytes).ok_or(InvalidPayload)?;
         }
@@ -381,7 +391,7 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            10
+            11
         );
         assert!(catalog.contains("no-implicit-input-or-state-coupling"));
     }

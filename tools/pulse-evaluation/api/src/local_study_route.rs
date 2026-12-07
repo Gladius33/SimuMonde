@@ -42,6 +42,7 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
     let result = match engine {
         Engine::PhysiCell => tissue_assay_local::examine(args, checking, request.payload),
         Engine::OspTransport => osp_transport_local::examine(args, checking, request.payload),
+        Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
         Engine::RoadRunnerPbpk => pbpk_reference_local::examine(args, checking, request.payload),
         Engine::LibOpenCor => cellml_passive_local::examine(args, checking, request.payload),

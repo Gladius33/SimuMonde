@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import time
@@ -40,6 +41,30 @@ class BoundedNativeWorkerTest(unittest.TestCase):
             self.assertEqual(signal_group.call_args.args[0], pid)
             with self.assertRaises(ProcessLookupError):
                 os.kill(pid, 0)
+
+    def test_worker_teardown_wait_error_does_not_replace_primary_refusal(self):
+        real_wait = subprocess.Popen.wait
+        stopped = []
+
+        def wait(proc, timeout=None):
+            if timeout == 2:
+                stopped.append(proc)
+                raise ChildProcessError("worker wait became unavailable")
+            return real_wait(proc, timeout=timeout)
+
+        # Cause a local output-limit refusal. Injection affects only the
+        # cleanup phase; always reap the actual test worker afterward.
+        script = ("import sys,time; sys.stdin.buffer.read(); "
+                  "sys.stdout.buffer.write(b'x'*8193); sys.stdout.flush(); time.sleep(20)")
+        with tempfile.TemporaryDirectory() as work:
+            try:
+                with patch.object(subprocess.Popen, "wait", wait):
+                    with self.assertRaisesRegex(ValueError, "worker stdout failed or exceeded"):
+                        self.invoke(script, work)
+                self.assertEqual(len(stopped), 1)
+            finally:
+                for proc in stopped:
+                    real_wait(proc, timeout=5)
 
     def test_native_window_failure_requires_single_allowlisted_frame_and_no_output(self):
         def script(frame, code=2, stdout=b""):

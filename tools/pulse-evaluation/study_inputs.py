@@ -598,7 +598,9 @@ def collect_worker(args, *, cwd, input, env, timeout, output_limit,
             pass
         try:
             proc.wait(timeout=2)
-        except subprocess.TimeoutExpired:
+        except (subprocess.TimeoutExpired, OSError):
+            # Cleanup is bounded and best effort. A changed process state
+            # must not replace the error that rejected this worker's result.
             pass
         raise
     finally:

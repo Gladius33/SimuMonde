@@ -69,6 +69,22 @@ overwriting a destination. The last advance moves only the branch to tick 5;
 the batch and trial remain at tick 4 and will no longer match the branch.
 Verification of retained history is not authentication.
 
+## Preview alternatives before committing
+
+```sh
+printf '%s\n' 'core-split-first-001 50' 'core-split-second-01 150' > split.workload
+printf '%s\n' 'core-combined-one-01 200' > combined.workload
+bin/simumonde-scenario preview-alternatives batch.bin split.workload combined.workload
+```
+
+The two predictions start from the same exact saved state without writing
+anything. The report compares samples at equal cumulative elapsed inputs;
+only observed frontiers are compared, and duplicate times from zero-ms
+steps are kept. To compare two separate validated native checkpoints at
+the same initial clock, run
+`bin/simumonde-scenario preview-paired-checkpoints left.bin right.bin split.workload`.
+All receipt keys must be fresh in each evaluated scenario. None are consumed.
+
 ## Cooperating writers
 
 Use `advance-guarded` and `advance-workload-guarded` instead of the

@@ -292,3 +292,37 @@ event through that tick. A changed overlap or a missing anchor refuses
 the whole request. No claim is made about history before the overlap,
 and the consumer persists its own progress. Use the stricter
 `resume-causal` when the entire consumed prefix is still retained.
+
+## Compare two proposed timings without changing the source
+
+`preview-alternatives checkpoint left.plan right.plan` verifies one
+published V2 scenario, then evaluates two independent workloads from
+that exact state. Each workload uses fresh receipt keys and the same
+bounded timing format as `advance-workload`. The output contains the
+predicted state and exact workload responses for each side. The
+`same_final_execution_frontier` flag compares the instruction plan,
+clock tick and debt, registers and random stream, not the receipt
+window or scheduler diagnostics.
+
+Neither side is published. A refusal on either side produces no report;
+fresh keys are neither consumed nor reserved. This is a local neutral
+workload comparison, not a simultaneous read of changing publications
+or an evaluation of any medical or economic rule.
+
+The `aligned_samples` array compares actual post-interval frontiers only
+at shared cumulative input times. It reports interval positions for
+the two sides, and no dummy or interpolated readings. Duplicate elapsed
+times are matched in occurrence order: a zero-ms interval can run a
+previously owed tick, so two snapshots at the same time need not be the
+same. The sampled comparison covers clock, registers and random stream.
+An empty array means no comparable sampled boundaries, not equivalence.
+
+Use `preview-paired-checkpoints left.bin right.bin same-timing.plan`
+to compare two stopped scenarios under the same workload. They must
+start with the same tick size, tick index and exact accumulated debt.
+Plans, registers and random streams may differ. The report distinguishes
+realized frontier equality from equality that also requires the same
+plan for subsequent steps. Two runs may therefore converge at the final
+sample without either their trajectories or their plans being equivalent.
+Each input must be an independently valid published checkpoint. No
+receipt, rule or clock is transferred between the two files.

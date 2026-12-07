@@ -25,7 +25,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario preview-paired-checkpoints <left-checkpoint> <right-checkpoint> <workload>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -428,6 +428,14 @@ fn stage_workload(
     checkpoint: &mut command_checkpoint::CommandCheckpoint,
     rows: &[(String, u16)],
 ) -> Result<StagedWorkload, String> {
+    stage_workload_with(checkpoint, rows, |_, _| Ok(()))
+}
+
+fn stage_workload_with(
+    checkpoint: &mut command_checkpoint::CommandCheckpoint,
+    rows: &[(String, u16)],
+    mut on_interval: impl FnMut(&[u8], u16) -> Result<(), String>,
+) -> Result<StagedWorkload, String> {
     // Check the whole retained window before advancing even one interval.
     // Refuse ambiguous partially applied workloads rather than reapplying a
     // potentially evicted step or skipping part of a fresh transaction.
@@ -469,6 +477,7 @@ fn stage_workload(
             output.push(',');
         }
         write!(output, r#"{{"key":"{key}","result":{response}}}"#).map_err(fail)?;
+        on_interval(&checkpoint.state, *elapsed)?;
     }
     output.push_str("]}");
     Ok(StagedWorkload {
@@ -568,6 +577,190 @@ fn preview_workload(path: &Path, workload: &Path) -> Result<String, String> {
             r#""retained_receipts_evicted":{},"source_state":{},"predicted_state":{},"workload":{}}}"#
         ),
         staged.would_publish, before, after, evicted, source, predicted, staged.response,
+    ))
+}
+
+#[derive(PartialEq, Eq)]
+struct ObservedFrontier {
+    tick_ms: u16,
+    tick: u64,
+    debt_bits: u64,
+    registers: [i64; REGISTERS],
+    rng: u32,
+}
+
+impl From<&Scenario> for ObservedFrontier {
+    fn from(state: &Scenario) -> Self {
+        Self {
+            tick_ms: state.tick_ms,
+            tick: state.counters.ticks,
+            debt_bits: state.counters.debt_ms.to_bits(),
+            registers: state.registers.values,
+            rng: state.registers.rng.state(),
+        }
+    }
+}
+
+struct SampledFrontier {
+    key: (u32, u32),
+    observation: ObservedFrontier,
+}
+
+struct Alternative {
+    end: Scenario,
+    staged: StagedWorkload,
+    sampled: Vec<SampledFrontier>,
+}
+
+fn stage_fresh_alternative(
+    mut checkpoint: command_checkpoint::CommandCheckpoint,
+    rows: &[(String, u16)],
+) -> Result<Alternative, String> {
+    let mut sampled: Vec<SampledFrontier> = Vec::with_capacity(rows.len());
+    let mut total = 0;
+    let staged = stage_workload_with(&mut checkpoint, rows, |state, elapsed| {
+        total += u32::from(elapsed);
+        let occurrence = sampled
+            .last()
+            .filter(|previous| previous.key.0 == total)
+            .map_or(1, |previous| previous.key.1 + 1);
+        sampled.push(SampledFrontier {
+            key: (total, occurrence),
+            observation: ObservedFrontier::from(&Scenario::decode(state)?),
+        });
+        Ok(())
+    })?;
+    if !staged.would_publish {
+        return Err("alternatives require fresh receipt keys".into());
+    }
+    Ok(Alternative {
+        end: Scenario::decode(&checkpoint.state)?,
+        staged,
+        sampled,
+    })
+}
+
+fn same_execution_frontier(left: &Scenario, right: &Scenario) -> bool {
+    left.plan == right.plan && ObservedFrontier::from(left) == ObservedFrontier::from(right)
+}
+
+// Match only actual, causal post-interval samples. In particular a zero-ms
+// interval may repay debt, so repeated offsets are kept in occurrence order.
+fn aligned_workload_samples(
+    left: &[SampledFrontier],
+    right: &[SampledFrontier],
+) -> Result<String, String> {
+    use std::cmp::Ordering;
+
+    let mut output = String::from("[");
+    let (mut li, mut ri) = (0, 0);
+    while let (Some(a), Some(b)) = (left.get(li), right.get(ri)) {
+        match a.key.cmp(&b.key) {
+            Ordering::Less => li += 1,
+            Ordering::Greater => ri += 1,
+            Ordering::Equal => {
+                if output.len() != 1 {
+                    output.push(',');
+                }
+                write!(
+                    output,
+                    r#"{{"elapsed_ms":{},"occurrence":{},"left_interval":{},"right_interval":{},"same_observed_frontier":{}}}"#,
+                    a.key.0,
+                    a.key.1,
+                    li + 1,
+                    ri + 1,
+                    a.observation == b.observation,
+                )
+                .map_err(fail)?;
+                li += 1;
+                ri += 1;
+            }
+        }
+    }
+    output.push(']');
+    Ok(output)
+}
+
+fn preview_alternatives(path: &Path, left: &Path, right: &Path) -> Result<String, String> {
+    let left_rows = read_workload(left).map_err(|error| format!("left workload: {error}"))?;
+    let right_rows = read_workload(right).map_err(|error| format!("right workload: {error}"))?;
+    let (_, checkpoint) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+    let source = validate_fork_source(&checkpoint)?;
+    let shadow = command_checkpoint::CommandCheckpoint {
+        state: checkpoint.state.clone(),
+        receipts: checkpoint.receipts.clone(),
+    };
+    let first = stage_fresh_alternative(shadow, &left_rows)
+        .map_err(|error| format!("left alternative: {error}"))?;
+    let second = stage_fresh_alternative(checkpoint, &right_rows)
+        .map_err(|error| format!("right alternative: {error}"))?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-paired-preview-v1","published":false,"same_final_execution_frontier":{},"#,
+            r#""source_state":{},"aligned_samples":{},"left":{{"predicted_state":{},"workload":{}}},"#,
+            r#""right":{{"predicted_state":{},"workload":{}}}}}"#
+        ),
+        same_execution_frontier(&first.end, &second.end),
+        source,
+        aligned_workload_samples(&first.sampled, &second.sampled)?,
+        first.end.state_json(),
+        first.staged.response,
+        second.end.state_json(),
+        second.staged.response,
+    ))
+}
+
+fn preview_paired_checkpoints(
+    left: &Path,
+    right: &Path,
+    workload: &Path,
+) -> Result<String, String> {
+    fn load(
+        path: &Path,
+        role: &str,
+    ) -> Result<(command_checkpoint::CommandCheckpoint, Scenario, String), String> {
+        let (_, cached) = command_checkpoint::read_published_v2(path)
+            .map_err(|error| format!("{role} checkpoint: {error:?}"))?;
+        let source =
+            validate_fork_source(&cached).map_err(|error| format!("{role} checkpoint: {error}"))?;
+        let state = Scenario::decode(&cached.state)
+            .map_err(|error| format!("{role} checkpoint: {error}"))?;
+        Ok((cached, state, source))
+    }
+
+    let rows = read_workload(workload)?;
+    let (a, a_initial, a_source) = load(left, "left")?;
+    let (b, b_initial, b_source) = load(right, "right")?;
+    let a_start = ObservedFrontier::from(&a_initial);
+    let b_start = ObservedFrontier::from(&b_initial);
+    if (a_start.tick_ms, a_start.tick, a_start.debt_bits)
+        != (b_start.tick_ms, b_start.tick, b_start.debt_bits)
+    {
+        return Err(
+            "paired checkpoints require the same initial tick interval, tick and exact debt".into(),
+        );
+    }
+    let first =
+        stage_fresh_alternative(a, &rows).map_err(|error| format!("left alternative: {error}"))?;
+    let second =
+        stage_fresh_alternative(b, &rows).map_err(|error| format!("right alternative: {error}"))?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-paired-checkpoints-v1","published":false,"same_initial_observed_frontier":{},"#,
+            r#""same_final_observed_frontier":{},"same_final_execution_frontier":{},"aligned_samples":{},"#,
+            r#""left":{{"source_state":{},"predicted_state":{},"workload":{}}},"#,
+            r#""right":{{"source_state":{},"predicted_state":{},"workload":{}}}}}"#
+        ),
+        a_start == b_start,
+        ObservedFrontier::from(&first.end) == ObservedFrontier::from(&second.end),
+        same_execution_frontier(&first.end, &second.end),
+        aligned_workload_samples(&first.sampled, &second.sampled)?,
+        a_source,
+        first.end.state_json(),
+        first.staged.response,
+        b_source,
+        second.end.state_json(),
+        second.staged.response,
     ))
 }
 
@@ -1001,6 +1194,12 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         }
         [op, path, workload] if op == "preview-workload" => {
             preview_workload(Path::new(path), Path::new(workload))
+        }
+        [op, path, left, right] if op == "preview-alternatives" => {
+            preview_alternatives(Path::new(path), Path::new(left), Path::new(right))
+        }
+        [op, left, right, workload] if op == "preview-paired-checkpoints" => {
+            preview_paired_checkpoints(Path::new(left), Path::new(right), Path::new(workload))
         }
         [op, source, destination] if op == "fork" => {
             fork_scenario(Path::new(source), Path::new(destination))

@@ -516,3 +516,12 @@ runs twice in fresh processes and compares numerical receipts, not patient
 data. The receipt contains no raw states or curves. This is not a continuous
 solver restore, a reproduction with the original MATLAB runtime, a treatment
 simulation, or clinical validation. No external files are redistributed.
+
+The optional `--paired-reference` uses that same captured literal frontier
+for a matched no-input control, disabling only the oral and gastric
+activation switches in the comparison arm. The two derived model files
+must become byte-identical when those switches are restored. The receipt
+counts sampled differences after a matching origin; it keeps only control
+and scenario hashes, not the numerical curves. This is a joint contrast
+of two switches in one fixed virtual model, not an estimate of an effect
+of either switch in isolation, efficacy, or a clinical comparator.

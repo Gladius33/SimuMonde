@@ -1,6 +1,7 @@
 """Frozen lineage and output tests with generated content only."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -148,3 +149,59 @@ class FrozenClockLineage(unittest.TestCase):
             self.assertEqual(refused.returncode, 2, refused.stderr)
             self.assertEqual(refused.stdout, b"")
             self.assertFalse(checkpoint.exists())
+
+    def test_paired_lineage_rechecks_exact_receiving_copy_without_changing_it(self):
+        package, original = self.make_handoff()
+        checkpoint = self.root / "received checkpoint"
+        pin = "--handoff-sha256", hashlib.sha256(original).hexdigest()
+        created = lineage(package, self.pins, *pin, "--materialize-clock", checkpoint)
+        self.assertEqual(created.returncode, 0, created.stderr)
+        verify = "--verify-clock", checkpoint
+        before = checkpoint.read_bytes(), checkpoint.stat().st_mtime_ns
+        checked = lineage(package, self.pins, *pin, *verify)
+        self.assertEqual(checked.returncode, 0, checked.stderr)
+        report = json.loads(checked.stdout)
+        self.assertTrue(report["receiving_clock_checked"])
+        self.assertFalse(report["new_clock_published"])
+        self.assertFalse(report["native_clock_started_or_advanced"])
+        self.assertEqual((checkpoint.read_bytes(), checkpoint.stat().st_mtime_ns), before)
+        for different in [b"", before[0][:-1], before[0] + b"\x00", before[0][::-1]]:
+            checkpoint.write_bytes(different)
+            response = lineage(package, self.pins, *pin, *verify)
+            self.assertEqual(response.returncode, 2, response.stderr)
+            self.assertEqual(response.stdout, b"")
+            self.assertEqual(checkpoint.read_bytes(), different)
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_LINEAGE_CLOCK_BIN"), "native clock binary not configured")
+    def test_received_lineage_starts_the_same_fresh_native_clock_after_process_restart(self):
+        binary = Path(os.environ["SIMUMONDE_LINEAGE_CLOCK_BIN"]).resolve()
+        package, original = self.make_handoff()
+        checkpoint, reference = self.root / "native", self.root / "native reference"
+        pin = "--handoff-sha256", hashlib.sha256(original).hexdigest()
+        created = lineage(package, self.pins, *pin, "--materialize-clock", checkpoint)
+        self.assertEqual(created.returncode, 0, created.stderr)
+
+        def clock(*args):
+            result = subprocess.run([binary, *args], cwd=self.root, capture_output=True,
+                                    check=False, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+        fresh = clock("init", reference)
+        self.assertEqual(checkpoint.read_bytes(), reference.read_bytes())
+        self.assertEqual(clock("status", checkpoint), fresh)
+        self.assertEqual(fresh["counters"]["ticks"], 0)
+        self.assertNotEqual(json.loads(lineage(package, self.pins, *pin).stdout)
+                            ["lineage"]["origin"]["world_tick"], 0)
+        receipt_key = "fresh_lineage_receipt_01"
+        self.assertEqual(clock("advance", checkpoint, receipt_key, "100"),
+                         clock("advance", reference, receipt_key, "100"))
+        self.assertEqual(checkpoint.read_bytes(), reference.read_bytes())
+        self.assertEqual(clock("status", checkpoint)["counters"]["ticks"], 1)
+        committed = checkpoint.read_bytes()
+        clock("advance", checkpoint, receipt_key, "100")
+        self.assertEqual(checkpoint.read_bytes(), committed)
+        self.assertEqual(clock("status", checkpoint)["counters"]["ticks"], 1)
+        after_use = lineage(package, self.pins, *pin, "--verify-clock", checkpoint)
+        self.assertEqual(after_use.returncode, 2, after_use.stderr)
+        self.assertEqual(after_use.stdout, b"")

@@ -84,6 +84,7 @@ def main():
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--output-handoff", type=Path)
     outputs.add_argument("--materialize-clock", type=Path)
+    outputs.add_argument("--verify-clock", type=Path, help="check the receiving copy without opening a native clock")
     args = parser.parse_args()
     try:
         origin = runpy.run_path(str(HERE / "legacy-clock-origin.py"))
@@ -99,14 +100,21 @@ def main():
             require(reader["file_identity"](args.capture_pins.lstat()) == identity,
                     "capture pins changed during input")
             lineage, clock = verify(raw, args.handoff_sha256, pins, origin, helper)
+            if args.verify_clock is not None:
+                received, identity = reader["regular_input"](args.verify_clock, "received neutral clock",
+                                                              limit=len(clock))
+                require(reader["file_identity"](args.verify_clock.lstat()) == identity and received == clock,
+                        "the receiving copy is not the exact fresh checkpoint")
             if args.materialize_clock is not None:
                 publish(args.materialize_clock, clock)
             result = canon({"lineage": lineage, "handoff_sha256": args.handoff_sha256,
                             "native_checkpoint_sha256": hashlib.sha256(clock).hexdigest(),
                             "new_clock_published": args.materialize_clock is not None,
+                            "receiving_clock_checked": args.verify_clock is not None,
                             "native_clock_started_or_advanced": False})
         else:
-            require(args.legacy_journal is not None and args.materialize_clock is None,
+            require(args.legacy_journal is not None and args.materialize_clock is None
+                    and args.verify_clock is None,
                     "a fresh lineage requires the exact frozen journal sibling")
             lineage = project(args.source, args.legacy_journal, args.capture_pins)
             if args.output_handoff is None:

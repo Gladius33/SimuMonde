@@ -600,7 +600,7 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            16
+            ENGINES.len()
         );
         assert!(catalog.contains(osp_paired_reference::SCHEMA));
         assert!(catalog.contains("no-implicit-input-or-state-coupling"));

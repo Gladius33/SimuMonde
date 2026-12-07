@@ -20,3 +20,18 @@ pub fn accepts(raw: &[u8]) -> bool {
 pub fn verify(raw: &[u8]) -> bool {
     raw == PROOF.as_bytes()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn authored_pair_proof_requires_the_exact_native_receipt_and_scope() {
+        assert!(accepts(REQUEST) && verify(PROOF.as_bytes()));
+        let mut changed = PROOF.as_bytes().to_vec();
+        let loc = PROOF.find("af4b").unwrap();
+        changed[loc] = b'b';
+        assert!(!verify(&changed));
+        assert!(!verify(format!("{PROOF}patient\tunknown\n").as_bytes()));
+    }
+}

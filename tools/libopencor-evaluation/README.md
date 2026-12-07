@@ -122,3 +122,50 @@ recover solver internals, stitch runs automatically, or prove that model
 hidden state matches another trajectory. A time-dependent authored model
 is used to distinguish true absolute time from a reset, numerically; no
 clinical pathway, intervention, or patient semantics are inferred.
+
+### Preflight one explicit mathematical hand-off
+
+`cellml-feedforward-check-stdin` is a distinct, experimental local contract.
+It verifies a bounded two-model plan without opening an engine or accepting
+runtime paths in the document. The first model must finish exactly at the
+specified hand-off, and the second must start at that same absolute time.
+This version admits only an explicitly named dimensionless output to an
+explicitly named dimensionless initial value. Each model needs a different
+reviewed-profile digest. It does not infer a unit conversion, compare
+treatments, perform feedback or bypass either model's operator approval.
+
+The schema tag is `simumonde-cellml-feedforward-request-v1`, followed by
+these tab-delimited lines in order:
+
+```text
+source-profile-sha256   SOURCE_PROFILE_HASH
+target-profile-sha256   TARGET_PROFILE_HASH
+source-grid-ms   STEP   COUNT
+handoff-ms   SOURCE_STEP_TIMES_COUNT
+target-grid-ms   STEP   COUNT
+source-observe   CHANNEL   dimensionless
+target-initial   SETTING   dimensionless
+target-observe   CHANNEL   dimensionless
+```
+
+The separate `cellml-feedforward-run-stdin` entry accepts exactly two sets
+of seven operator arguments, source followed by target, in the same order
+as the reviewed runner. The caller cannot supply a path inside the request.
+The two solvers must agree on one signed micro-unit bin at the actual
+terminal source sample. A value within 0.00001 micro-unit of a rounding tie
+is refused. There is no clamping. The target starts a fresh model solve at
+the explicit absolute time, with its approved initial setting populated by
+that transferred value. It is not a native checkpoint or feedback. The
+validated source stays private to the operation until the second trace
+also verifies, with a different snapshot digest. Either failure emits no
+trace.
+
+Use the explicit `simumonde-cellml-feedforward-contrast-request-v1`
+schema, with one final `unlinked-initial-micro` line and a signed fixed
+integer, for a control without the transferred value. The control must
+use a different fixed value accepted by the same reviewed target model.
+It starts at the same time and uses the same grid and observed output.
+Both target traces are included, and the reported start/end differences
+are the signed transferred-minus-control values, per solver. The output
+contains no ranking, recommendation or medical interpretation. Control
+failure or an unauthorized initial value suppresses the entire report.

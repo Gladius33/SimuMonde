@@ -96,6 +96,12 @@ pub enum AtomicClockScriptError {
     Storage(CheckpointError),
 }
 
+pub struct AtomicClockPreview {
+    pub would_publish: bool,
+    pub outcomes: Vec<CommandOutcome<u32>>,
+    pub predicted: SchedulerSnapshot,
+}
+
 pub struct PersistentClock(CommandSession);
 
 impl PersistentClock {
@@ -265,72 +271,34 @@ impl PersistentClock {
         rows: &[ClockReceiptQuery<'_>],
     ) -> Result<Vec<CommandOutcome<u32>>, AtomicClockScriptError> {
         use AtomicClockScriptError as Failure;
-        if rows.is_empty() || rows.len() > CLOCK_ATOMIC_SCRIPT_MAX {
-            return Err(Failure::RowCount);
-        }
-        let mut keys = BTreeSet::new();
-        let mut requests = Vec::with_capacity(rows.len());
-        let empty = CommandReceipts::<Vec<u8>>::default();
-        for (index, row) in rows.iter().enumerate() {
-            let at = |source| Failure::InvalidRow { index, source };
-            let (elapsed, digest) = interval_request(row.elapsed_ms, row.paused)
-                .map_err(|error| at(CommandError::Apply(error)))?;
-            empty
-                .lookup(row.key, digest)
-                .map_err(|error| at(CommandError::Receipt(error)))?;
-            if !keys.insert(row.key) {
-                return Err(Failure::DuplicateKey { index });
-            }
-            requests.push((elapsed, digest));
-        }
+        let requests = atomic_requests(rows)?;
         let mut writer = CheckpointWriter::acquire(path).map_err(Failure::Storage)?;
         writer
             .update(|checkpoint| {
-                validate_backup_clock(checkpoint).map_err(Failure::Clock)?;
-                let mut retained = 0;
-                for (index, (row, (_, digest))) in rows.iter().zip(&requests).enumerate() {
-                    retained += usize::from(
-                        checkpoint
-                            .receipts
-                            .lookup(row.key, *digest)
-                            .map_err(|error| Failure::InvalidRow {
-                                index,
-                                source: CommandError::Receipt(error),
-                            })?
-                            .is_some(),
-                    );
-                }
-                if retained != 0 && retained != rows.len() {
-                    return Err(Failure::MixedReceiptHistory);
-                }
-                let mut result = Vec::with_capacity(rows.len());
-                for (index, (row, (elapsed, digest))) in rows.iter().zip(requests).enumerate() {
-                    let outcome = command_transaction::execute(
-                        &mut checkpoint.state,
-                        &mut checkpoint.receipts,
-                        row.key,
-                        digest,
-                        |state| stage_interval(state, elapsed, row.paused),
-                        // The lease owns the one publication for the complete batch.
-                        |_, _| Ok::<(), Infallible>(()),
-                    )
-                    .map_err(|source| Failure::InvalidRow { index, source })?;
-                    let outcome = decode_receipt(outcome).map_err(|error| Failure::InvalidRow {
-                        index,
-                        source: CommandError::Apply(error),
-                    })?;
-                    result.push(outcome);
-                }
-                if retained == 0 {
-                    Ok(CheckpointChange::Replace(result))
+                let prediction = stage_atomic_script(checkpoint, rows, requests)?;
+                if prediction.would_publish {
+                    Ok(CheckpointChange::Replace(prediction.outcomes))
                 } else {
-                    Ok(CheckpointChange::Keep(result))
+                    Ok(CheckpointChange::Keep(prediction.outcomes))
                 }
             })
             .map_err(|error| match error {
                 CheckpointUpdateError::Checkpoint(error) => Failure::Storage(error),
                 CheckpointUpdateError::Apply(error) => error,
             })
+    }
+
+    /// Predict the same script from one published V2 snapshot. This never
+    /// opens a writer lease or claims a key, and the checkpoint can change
+    /// before a subsequent apply. The snapshot is not a reservation.
+    pub fn preview_atomic_script(
+        path: &Path,
+        rows: &[ClockReceiptQuery<'_>],
+    ) -> Result<AtomicClockPreview, AtomicClockScriptError> {
+        let requests = atomic_requests(rows)?;
+        let (_, mut checkpoint) =
+            read_published_v2(path).map_err(AtomicClockScriptError::Storage)?;
+        stage_atomic_script(&mut checkpoint, rows, requests)
     }
 
     /// Advance the scheduling model by a caller-supplied duration only, not
@@ -370,6 +338,82 @@ impl PersistentClock {
         })?;
         decode_receipt(reply).map_err(CommandError::Apply)
     }
+}
+
+fn atomic_requests(
+    rows: &[ClockReceiptQuery<'_>],
+) -> Result<Vec<(f64, CommandDigest)>, AtomicClockScriptError> {
+    use AtomicClockScriptError as Failure;
+    if rows.is_empty() || rows.len() > CLOCK_ATOMIC_SCRIPT_MAX {
+        return Err(Failure::RowCount);
+    }
+    let mut keys = BTreeSet::new();
+    let mut requests = Vec::with_capacity(rows.len());
+    let empty = CommandReceipts::<Vec<u8>>::default();
+    for (index, row) in rows.iter().enumerate() {
+        let at = |source| Failure::InvalidRow { index, source };
+        let (elapsed, digest) = interval_request(row.elapsed_ms, row.paused)
+            .map_err(|error| at(CommandError::Apply(error)))?;
+        empty
+            .lookup(row.key, digest)
+            .map_err(|error| at(CommandError::Receipt(error)))?;
+        if !keys.insert(row.key) {
+            return Err(Failure::DuplicateKey { index });
+        }
+        requests.push((elapsed, digest));
+    }
+    Ok(requests)
+}
+
+fn stage_atomic_script(
+    checkpoint: &mut CommandCheckpoint,
+    rows: &[ClockReceiptQuery<'_>],
+    requests: Vec<(f64, CommandDigest)>,
+) -> Result<AtomicClockPreview, AtomicClockScriptError> {
+    use AtomicClockScriptError as Failure;
+    validate_backup_clock(checkpoint).map_err(Failure::Clock)?;
+    let mut retained = 0;
+    for (index, (row, (_, digest))) in rows.iter().zip(&requests).enumerate() {
+        retained += usize::from(
+            checkpoint
+                .receipts
+                .lookup(row.key, *digest)
+                .map_err(|error| Failure::InvalidRow {
+                    index,
+                    source: CommandError::Receipt(error),
+                })?
+                .is_some(),
+        );
+    }
+    if retained != 0 && retained != rows.len() {
+        return Err(Failure::MixedReceiptHistory);
+    }
+    let mut result = Vec::with_capacity(rows.len());
+    for (index, (row, (elapsed, digest))) in rows.iter().zip(requests).enumerate() {
+        let outcome = command_transaction::execute(
+            &mut checkpoint.state,
+            &mut checkpoint.receipts,
+            row.key,
+            digest,
+            |state| stage_interval(state, elapsed, row.paused),
+            // The lease owns the one publication for the complete batch.
+            |_, _| Ok::<(), Infallible>(()),
+        )
+        .map_err(|source| Failure::InvalidRow { index, source })?;
+        let outcome = decode_receipt(outcome).map_err(|error| Failure::InvalidRow {
+            index,
+            source: CommandError::Apply(error),
+        })?;
+        result.push(outcome);
+    }
+    let predicted = decode(&checkpoint.state)
+        .map_err(Failure::Clock)?
+        .snapshot();
+    Ok(AtomicClockPreview {
+        would_publish: retained == 0,
+        outcomes: result,
+        predicted,
+    })
 }
 
 fn stage_interval(

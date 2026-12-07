@@ -192,3 +192,10 @@ that the older commands were originally submitted in one batch.
 All writers must cooperate in the same private local directory. Leave the
 empty `.simumonde-writer-lock` in place. The older `script` command still
 commits successful prefixes and does not participate in this lock.
+
+Use `simumonde-clock script-atomic-preview clock.chk < intervals.txt`
+to see the predicted counters and receipts before committing. Preview
+reads one published checkpoint and does not create the lock file or
+claim a key. Its `published` field is always false and
+`would_publish` indicates whether this snapshot needs a write.
+The checkpoint can change between preview and apply.

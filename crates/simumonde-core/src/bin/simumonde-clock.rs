@@ -15,7 +15,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic|script-atomic-preview <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -148,11 +148,21 @@ fn run(args: &[OsString]) -> Result<String, String> {
         [command, path] if command == "receipt-check-list" => {
             run_receipt_check_list(Path::new(path), io::stdin().lock())
         }
-        [command, path] if command == "script" || command == "script-atomic" => run_script(
-            Path::new(path),
-            io::stdin().lock(),
-            command == "script-atomic",
-        ),
+        [command, path]
+            if matches!(
+                command.to_str(),
+                Some("script" | "script-atomic" | "script-atomic-preview")
+            ) =>
+        {
+            let policy = if command == "script" {
+                ScriptPolicy::Sequential
+            } else if command == "script-atomic" {
+                ScriptPolicy::Atomic
+            } else {
+                ScriptPolicy::Preview
+            };
+            run_script(Path::new(path), io::stdin().lock(), policy)
+        }
         _ => Err(USAGE.to_owned()),
     }
 }
@@ -282,7 +292,14 @@ fn run_receipt_check_list(path: &Path, input: impl Read) -> Result<String, Strin
 // successful prefix remains committed: this is not a batch transaction.
 // The bounded row count fits in the receipt window when no other commands
 // interleave, so retrying the same prefix can use the original results.
-fn run_script(path: &Path, input: impl Read, atomic: bool) -> Result<String, String> {
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum ScriptPolicy {
+    Sequential,
+    Atomic,
+    Preview,
+}
+
+fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy) -> Result<String, String> {
     let mut bytes = Vec::new();
     input
         .take((SCRIPT_BYTE_LIMIT + 1) as u64)
@@ -293,7 +310,7 @@ fn run_script(path: &Path, input: impl Read, atomic: bool) -> Result<String, Str
     }
     let input = std::str::from_utf8(&bytes).map_err(|_| "script must be UTF-8")?;
     let mut rows = Vec::new();
-    let maximum = if atomic {
+    let maximum = if policy != ScriptPolicy::Sequential {
         CLOCK_ATOMIC_SCRIPT_MAX
     } else {
         RECEIPT_LIMIT
@@ -309,7 +326,7 @@ fn run_script(path: &Path, input: impl Read, atomic: bool) -> Result<String, Str
     if rows.is_empty() {
         return Err("script has no commands".to_owned());
     }
-    if atomic {
+    if policy != ScriptPolicy::Sequential {
         let commands = rows
             .iter()
             .map(|row| ClockReceiptQuery {
@@ -318,19 +335,29 @@ fn run_script(path: &Path, input: impl Read, atomic: bool) -> Result<String, Str
                 paused: matches!(row.mode, Mode::Pause),
             })
             .collect::<Vec<_>>();
-        let output =
-            PersistentClock::apply_atomic_script(path, &commands).map_err(
-                |error| match &error {
-                    AtomicClockScriptError::InvalidRow { index, .. }
-                    | AtomicClockScriptError::DuplicateKey { index } => {
-                        format!(
-                            "line {}: {error:?}; no atomic script rows published",
-                            rows[*index].line
-                        )
-                    }
-                    _ => format!("atomic clock script refused: {error:?}; no rows published"),
-                },
-            )?;
+        let describe_error = |error: AtomicClockScriptError| match &error {
+            AtomicClockScriptError::InvalidRow { index, .. }
+            | AtomicClockScriptError::DuplicateKey { index } => {
+                format!(
+                    "line {}: {error:?}; no atomic script rows published",
+                    rows[*index].line
+                )
+            }
+            _ => format!("atomic clock script refused: {error:?}; no rows published"),
+        };
+        let (output, preview) = if policy == ScriptPolicy::Preview {
+            let preview =
+                PersistentClock::preview_atomic_script(path, &commands).map_err(describe_error)?;
+            (
+                preview.outcomes,
+                Some((preview.would_publish, preview.predicted)),
+            )
+        } else {
+            (
+                PersistentClock::apply_atomic_script(path, &commands).map_err(describe_error)?,
+                None,
+            )
+        };
         let results = rows
             .iter()
             .zip(output)
@@ -343,6 +370,13 @@ fn run_script(path: &Path, input: impl Read, atomic: bool) -> Result<String, Str
                 script_row_json(row.line, mode, outcome)
             })
             .collect::<Vec<_>>();
+        if let Some((would_publish, predicted)) = preview {
+            return Ok(format!(
+                r#"{{"scope":"clock-atomic-script-preview-v1","published":false,"would_publish":{would_publish},"predicted":{},"results":[{}]}}"#,
+                status_json(predicted),
+                results.join(",")
+            ));
+        }
         return Ok(results.join("\n"));
     }
 

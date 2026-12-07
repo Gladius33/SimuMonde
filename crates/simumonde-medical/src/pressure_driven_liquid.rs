@@ -10,6 +10,7 @@
 //! collapse, anatomical interpretation or clinical calibration. Integrals
 //! are for the held step; they are not instantaneous terminal fluxes.
 
+use crate::units::positive_part;
 use crate::{
     shared_gauge_pressure::GaugePressurePa,
     units::{ElapsedMs, StepMs},
@@ -98,7 +99,7 @@ impl PressureDrivenLiquid {
             outlet,
             rate,
             inlet_weight: inlet / conductance_sum,
-            volume_ml: volume_ml.max(0.0),
+            volume_ml: positive_part(volume_ml),
             elapsed: ElapsedMs::ZERO,
         })
     }
@@ -202,7 +203,7 @@ impl PressureDrivenLiquid {
             return Err(Error::NumericRange);
         }
         self.elapsed = elapsed;
-        self.volume_ml = volume_ml.max(0.0);
+        self.volume_ml = positive_part(volume_ml);
         Ok(LiquidGaugeStep {
             elapsed_ms: elapsed.as_millis(),
             volume_ml: self.volume_ml,

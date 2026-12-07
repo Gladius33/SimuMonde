@@ -8,6 +8,7 @@
 //! Quantities are dimensionless model units: no physiological interpretation,
 //! clinical use, or guarantees of bit-identical floating-point on all targets.
 
+use crate::units::positive_part;
 use crate::units::{ElapsedMs, StepMs};
 
 /// Invalid configuration or an unrepresentable transition.
@@ -76,8 +77,8 @@ impl RedistributionDemo {
         }
         Ok(Self {
             rates,
-            total: total.max(0.0),
-            quantity_a: quantity_a.max(0.0),
+            total: positive_part(total),
+            quantity_a: positive_part(quantity_a),
             elapsed: ElapsedMs::ZERO,
         })
     }

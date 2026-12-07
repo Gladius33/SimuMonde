@@ -5,6 +5,7 @@
 use crate::authored_program::{
     MAX_AUTHORED_PROGRAM_BYTES, MAX_AUTHORED_PROGRAM_MS, MAX_AUTHORED_PROGRAM_ROWS,
 };
+use crate::units::positive_part;
 
 const VERSION: &str = "p01-reciprocal-benchmark-v1";
 const COLUMNS: &str = "end_ms\tair_region_0_l\tair_region_1_l\tliquid_a_ml\theld_a_pa";
@@ -116,7 +117,7 @@ impl ReciprocalBenchmarkReference {
             rows.push(ReciprocalBenchmarkRow {
                 end_ms,
                 air_l,
-                liquid_a_ml: liquid_a_ml.max(0.0),
+                liquid_a_ml: positive_part(liquid_a_ml),
                 held_a_pa,
             });
             previous = end_ms;

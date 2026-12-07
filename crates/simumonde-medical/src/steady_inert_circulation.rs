@@ -9,6 +9,7 @@
 //! No particular substance, organism, equipment, or clinical interpretation
 //! is represented.
 
+use crate::units::positive_part;
 use crate::units::{ElapsedMs, StepMs};
 
 /// Numerical bounds only, not real system parameters.
@@ -71,8 +72,8 @@ impl SteadyInertCirculation {
             return Err(Error::Total);
         }
         Ok(Self {
-            total: total.max(0.0),
-            a: a.max(0.0),
+            total: positive_part(total),
+            a: positive_part(a),
             elapsed: ElapsedMs::ZERO,
         })
     }
@@ -91,8 +92,8 @@ impl SteadyInertCirculation {
             return Err(Error::Amount { index: 0 });
         }
         Ok(Self {
-            total: total.max(0.0),
-            a: a.max(0.0),
+            total: positive_part(total),
+            a: positive_part(a),
             elapsed,
         })
     }
@@ -159,7 +160,7 @@ impl SteadyInertCirculation {
         }
         // Both independently checked donations are nonnegative and may
         // not exceed their original amount. Only roundoff can reach bounds.
-        self.a = a.clamp(0.0, self.total).max(0.0);
+        self.a = positive_part(a.clamp(0.0, self.total));
         self.elapsed = elapsed;
         Ok(GrossInertTransportStep {
             state: SteadyInertCirculationStep {
@@ -217,7 +218,7 @@ impl SteadyInertCirculation {
                 return Err(Error::NumericRange);
             }
         }
-        self.a = a.max(0.0);
+        self.a = positive_part(a);
         self.elapsed = elapsed;
         Ok(SteadyInertCirculationStep {
             elapsed_ms: elapsed.as_millis(),
@@ -286,7 +287,7 @@ impl SteadyInertCirculation {
             }
         }
 
-        self.a = a.max(0.0);
+        self.a = positive_part(a);
         self.elapsed = elapsed;
         Ok(SteadyInertCirculationStep {
             elapsed_ms: elapsed.as_millis(),

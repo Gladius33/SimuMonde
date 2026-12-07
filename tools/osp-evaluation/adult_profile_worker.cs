@@ -1,0 +1,149 @@
+// An input-authored fictional adult physiology generator. No patient
+// records, disease, treatment, clinical model file, or study predictions.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using PKSim.Core.Snapshots;
+using PKSim.R.Domain;
+
+static class Program
+{
+    const string DatabasePin = "aec61433ddddf39ec5c832bda90a6977a25ea5427e77edc08f2d97a751fe1469";
+    const string Schema = "simumonde-osp-fictional-adult-profile-v1";
+
+    record Profile(string Sex, int Age, int HeightCm, int WeightKg, int Seed);
+    static int ReadInt(string row, string label, int min, int max)
+    {
+        if (!row.StartsWith(label + "\t", StringComparison.Ordinal))
+            throw new InvalidDataException();
+        var input = row.AsSpan(label.Length + 1);
+        if (input.Length is < 1 or > 9 || input[0] == '0' ||
+            !int.TryParse(input, NumberStyles.None, CultureInfo.InvariantCulture, out int x) ||
+            x < min || x > max || !input.SequenceEqual(x.ToString(CultureInfo.InvariantCulture)))
+            throw new InvalidDataException();
+        return x;
+    }
+
+    static Profile Input()
+    {
+        using var stdin = Console.OpenStandardInput();
+        var bytes = new byte[257];
+        int n = 0;
+        while (n < bytes.Length)
+        {
+            int read = stdin.Read(bytes, n, bytes.Length - n);
+            if (read == 0) break;
+            n += read;
+        }
+        if (n is 0 or > 256 || bytes.Take(n).Any(b => b > 127 || (b < 32 && b != 9 && b != 10)))
+            throw new InvalidDataException();
+        string[] rows = Encoding.ASCII.GetString(bytes, 0, n).Split('\n');
+        if (rows.Length != 7 || rows[0] != Schema || rows[^1] != "")
+            throw new InvalidDataException();
+        var sex = rows[1] switch { "sex-model\tmale" => "MALE", "sex-model\tfemale" => "FEMALE", _ => "" };
+        if (sex.Length == 0) throw new InvalidDataException();
+        return new Profile(sex, ReadInt(rows[2],"age-years",18,65), ReadInt(rows[3],"height-cm",145,205),
+            ReadInt(rows[4],"weight-kg",45,125), ReadInt(rows[5],"seed",1,999999999));
+    }
+
+    static int Main(string[] args)
+    {
+        if (args.Length != 0 || Environment.Version.Major != 8) return 2;
+        try
+        {
+            var profile = Input();
+            var lib = AppContext.BaseDirectory;
+            using (var file = File.OpenRead(Path.Combine(lib,"PKSimDB.sqlite")))
+                if (file.Length != 30658560 ||
+                    Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant() != DatabasePin)
+                    return 2;
+            AssemblyLoadContext.Default.Resolving += (ctx, name) =>
+            {
+                var location = Path.Combine(lib,name.Name+".dll");
+                return File.Exists(location) ? ctx.LoadFromAssemblyPath(location) : null;
+            };
+            var standard = Console.Out;
+            using var diagnostics = new StringWriter(CultureInfo.InvariantCulture);
+            Console.SetOut(diagnostics);
+            string result;
+            try { result = Generate(lib, profile); }
+            finally { Console.SetOut(standard); }
+            if (!diagnostics.ToString().Contains("Initializing PK-Sim 12.3.173", StringComparison.Ordinal)
+                || result.Length > 8192) return 2;
+            Console.WriteLine(result);
+            return 0;
+        }
+        catch (Exception)
+        {
+            Console.Error.WriteLine("fictional-adult-physiology-refused");
+            return 2;
+        }
+    }
+
+    sealed record Row(string path, double value, string unit);
+
+    static Row[] Inventory(IEnumerable<ParameterValueWithUnit> rows, int count)
+    {
+        var result = rows.Select(x => new Row(x.ParameterPath, x.Value, x.Unit ?? ""))
+            .OrderBy(x => x.path, StringComparer.Ordinal).ToArray();
+        if (result.Length != count || result.Select(x=>x.path).Distinct(StringComparer.Ordinal).Count() != count
+            || result.Any(x => !double.IsFinite(x.value) || string.IsNullOrEmpty(x.path)))
+            throw new InvalidDataException();
+        return result;
+    }
+
+    static string Hash<T>(T manifest) => Convert.ToHexString(
+        SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(manifest))).ToLowerInvariant();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    static string Generate(string lib, Profile profile)
+    {
+        OSPSuite.R.Api.InitializeOnce(new OSPSuite.R.ApiConfig {
+            DimensionFilePath = Path.Combine(lib, "OSPSuite.Dimensions.xml"),
+            PKParametersFilePath = Path.Combine(lib, "OSPSuite.PKParameters.xml"),
+        });
+        PKSim.R.Api.InitializeOnce();
+        var values = PKSim.R.Api.GetIndividualFactory().CreateIndividual(new IndividualCharacteristics {
+            Species = "Human", Population = "European_ICRP_2002", Gender = profile.Sex, Seed = profile.Seed,
+            Age = new Parameter { Value = profile.Age, Unit = "year(s)" },
+            Height = new Parameter { Value = profile.HeightCm, Unit = "cm" },
+            Weight = new Parameter { Value = profile.WeightKg, Unit = "kg" },
+            GestationalAge = new Parameter { Value = 40, Unit = "week(s)" },
+        });
+        if (values.Seed != profile.Seed) throw new InvalidDataException();
+        var distributed = Inventory(values.DistributedParameters, 96);
+        var derived = Inventory(values.DerivedParameters, 53);
+        if (distributed.Select(x => x.path).Intersect(derived.Select(x => x.path), StringComparer.Ordinal).Any())
+            throw new InvalidDataException();
+        object observe(string path, string unit)
+        {
+            var fromDistributed = distributed.SingleOrDefault(x => x.path == path);
+            Row record = fromDistributed ?? derived.Single(x => x.path == path);
+            if (record.unit != unit || record.value <= 0.0) throw new InvalidDataException();
+            return new { value = record.value, unit, category = fromDistributed != null ? "distributed" : "derived" };
+        }
+        return JsonSerializer.Serialize(new {
+            schema = Schema,
+            database_sha256 = DatabasePin, vendor = "PK-Sim-12.3.173",
+            distributed_count = distributed.Length, derived_count = derived.Length,
+            distributed_topology = Hash(distributed.Select(x => new{x.path,x.unit})),
+            derived_topology = Hash(derived.Select(x => new{x.path,x.unit})),
+            distributed_values = Hash(distributed),
+            derived_values = Hash(derived),
+            seed = values.Seed,
+            age = observe("Organism|Age", "year(s)"),
+            height = observe("Organism|Height", "dm"),
+            weight = observe("Organism|Weight", "kg"),
+            liver_volume = observe("Organism|Liver|Volume", "l"),
+            models_run = 0, treatment = false, disease = false,
+        });
+    }
+}

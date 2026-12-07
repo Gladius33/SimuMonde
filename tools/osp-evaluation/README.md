@@ -376,3 +376,20 @@ reported by the authors. Disagreement is retained if present. It is not a
 comparison against independent measurements, a claim of treatment effect
 in an individual, or a supported clinical API. The three aggregate model
 peaks and the fresh-run receipt are reported, not trajectories.
+
+### Optional GIM whole-body model numerical comparison
+
+The [authors' separately supplied GIM export](https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model/tree/17a7f8eaac8d6c3e3f49d0a6e0fe6101e4bc3e18)
+implements a published [glucose–insulin–glucagon mechanism](https://doi.org/10.1038/psp.2013.40).
+For the approved exact export, `run_gim_meal_reference.py` compares the unchanged
+stock state to a fresh run enabling only the model's existing oral-glucose
+event. It reports whether the three selected venous-plasma observations
+change on their shared clock, with a matching initial observation, and exact
+repeatability. The common native worker still runs the original two model
+references. It does not expose raw values or choose a drug or regimen.
+
+This is not a reproduction of the authors' clinical comparison: their
+example additionally imports a parameter table and computes a steady-state
+history before starting the intervention. This smoke comparison deliberately
+does neither. The original source and runtime remain operator-provided; the
+GLP-1 model and GIM are not coupled just because they share a solver.

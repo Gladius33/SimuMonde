@@ -173,3 +173,22 @@ frame bytes are identical; a frame from the older frontier is refused
 when verified against the later one. Neither the frame nor the equality
 test authenticates history, or qualifies browser parity or power loss.
 See [the native kit procedure](native-historical-navigation-kit.md).
+
+## Commit a portable clock script as one transaction
+
+```sh
+simumonde-clock script-atomic clock.chk < intervals.txt
+```
+
+A script accepts up to 128 distinct `advance KEY ELAPSED_MS` or
+`pause KEY ELAPSED_MS` rows. The command opens a published V2 clock, owns
+one cooperative lease through validation and writes the new checkpoint and
+receipts once only if all rows are new and succeed. A mixed history,
+conflict, invalid row or unavailable lease publishes no prefix and emits
+no result rows. If every receipt is already retained and matches exactly,
+the results are replayed without rewriting. Such a reread does not prove
+that the older commands were originally submitted in one batch.
+
+All writers must cooperate in the same private local directory. Leave the
+empty `.simumonde-writer-lock` in place. The older `script` command still
+commits successful prefixes and does not participate in this lock.

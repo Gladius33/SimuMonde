@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import xml.etree.ElementTree as ET
 
-from gim_protocol_provenance import AUTHOR_OGTT, BORGHI, STOCK, bind_author_readouts, compare, identify_author_script, literal
+from gim_protocol_provenance import AUTHOR_OGTT, BORGHI, STOCK, bind_author_readouts, compare, identify_author_script, literal, readout_contract
 
 
 class ProtocolAudit(unittest.TestCase):
@@ -53,6 +53,14 @@ class ProtocolAudit(unittest.TestCase):
             bind_author_readouts(fixture.replace("|PeripheralVenousBlood|", "|ArterialBlood|"))
         with self.assertRaises(ValueError):
             bind_author_readouts(fixture * 2)
+
+    def test_readout_contract_keeps_absence_distinct_from_unknown_sampling_site(self):
+        declared = readout_contract(AUTHOR_OGTT)
+        self.assertEqual(set(declared), {"glucose", "insulin"})
+        self.assertEqual(declared["glucose"], {"matrix": "plasma", "sampling_site": "peripheral-venous"})
+        self.assertEqual(readout_contract(BORGHI)["glucose"],
+                         {"matrix": "blood-unspecified-matrix", "sampling_site": None})
+        self.assertIn("glucagon", readout_contract(STOCK))
 
     def test_tampered_source_and_ambiguous_literal_are_refused(self):
         with TemporaryDirectory() as d:

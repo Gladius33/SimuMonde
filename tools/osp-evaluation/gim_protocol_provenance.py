@@ -109,6 +109,13 @@ def identify_author_script(path: Path):
     return AUTHOR_OGTT
 
 
+def readout_contract(protocol):
+    require(type(protocol) is Protocol)
+    sites = dict(protocol.sampling_sites)
+    return {name: {"matrix": matrix, "sampling_site": sites.get(name)}
+            for name, matrix in protocol.observations}
+
+
 def compare(reference, candidate):
     require(type(reference) is Protocol and type(candidate) is Protocol)
     reasons = []

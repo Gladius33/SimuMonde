@@ -375,3 +375,64 @@ fn workload_review_refuses_valid_but_different_receipts_even_when_states_match()
     assert_eq!(fs::read(&candidate).unwrap(), predicted);
     assert_eq!(fs::read(&decoy).unwrap(), other);
 }
+
+fn publish(
+    source: &Path,
+    reference: &Path,
+    work: &Path,
+    candidate: &Path,
+    branch: &Path,
+) -> Output {
+    invoke(&[
+        word("publish-reviewed-workload"),
+        source.as_os_str(),
+        reference.as_os_str(),
+        work.as_os_str(),
+        candidate.as_os_str(),
+        branch.as_os_str(),
+    ])
+}
+
+#[test]
+fn guarded_reviewed_branch_is_separate_exact_and_refuses_a_stale_receipt_frontier() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let reference = dir.0.join("reference");
+    let source = dir.0.join("source");
+    let candidate = dir.0.join("candidate");
+    let branch = dir.0.join("branch");
+    let stale = dir.0.join("stale");
+    fs::write(&plan, "add 0 2\ndraw 1 101\n").unwrap();
+    fs::write(&work, "reviewed-workload-07 125\nreviewed-workload-08 75\n").unwrap();
+    init(&source, &plan);
+    let initial = fs::read(&source).unwrap();
+    fs::copy(&source, &reference).unwrap();
+    success(prepare(&source, &work, &candidate));
+    let expected = fs::read(&candidate).unwrap();
+    let confirmed = success(publish(&source, &reference, &work, &candidate, &branch));
+    assert!(confirmed.contains(r#""new_branch_published":true"#));
+    assert_eq!(fs::read(&branch).unwrap(), expected);
+    assert_eq!(fs::read(&source).unwrap(), initial);
+    assert_eq!(fs::read(&reference).unwrap(), initial);
+    assert_eq!(fs::read(&candidate).unwrap(), expected);
+    refusal(publish(&source, &reference, &work, &candidate, &source), "");
+    refusal(publish(&source, &reference, &work, &candidate, &branch), "");
+    assert_eq!(fs::read(&branch).unwrap(), expected);
+    let replayed = success(workload(&branch, &work));
+    assert!(replayed.contains(r#""applied":0,"replayed":2"#));
+    assert_eq!(fs::read(&branch).unwrap(), expected);
+
+    let original_status = observe(&source, "status");
+    success(advance(&source, "reviewed-stale-zero-01", "0"));
+    assert_eq!(observe(&source, "status"), original_status);
+    let updated = fs::read(&source).unwrap();
+    assert_ne!(updated, initial);
+    refusal(
+        publish(&source, &reference, &work, &candidate, &stale),
+        "no longer matches",
+    );
+    assert!(!stale.exists());
+    assert_eq!(fs::read(&source).unwrap(), updated);
+    assert_eq!(fs::read(&branch).unwrap(), expected);
+}

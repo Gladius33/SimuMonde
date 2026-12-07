@@ -1049,6 +1049,17 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 Path::new(candidate),
             )
         }
+        [op, source, reference, workload, candidate, branch]
+            if op == "publish-reviewed-workload" =>
+        {
+            reviewed::publish(
+                Path::new(source),
+                Path::new(reference),
+                Path::new(workload),
+                Path::new(candidate),
+                Path::new(branch),
+            )
+        }
         [op, path] if op == "inspect-causal" => causal::inspect(Path::new(path)),
         [op, checkpoint, new_trace, stream, from] if op == "export-causal-window" => {
             let stream = unsigned::<u64>(stream)

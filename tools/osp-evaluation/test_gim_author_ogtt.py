@@ -4,6 +4,7 @@ import unittest
 
 from gim_author_ogtt import SCENARIO_END, SETTLING_END, _horizon, _mark_for_capture
 from gim_warm_state import Plan, seed, set_literal
+from run_gim_author_ogtt import READOUTS, contrast
 
 FRAME = (b"<X><S><StartTime>0</StartTime><EndTime>300</EndTime>"
          b"<NumberOfTimePoints>301</NumberOfTimePoints></S></X>")
@@ -44,6 +45,31 @@ class AuthorOgttFraming(unittest.TestCase):
             seed(plan, {10: -4.5, 11: 4.5})
         with self.assertRaises(ValueError):
             set_literal(model, replace(plan, literal={11: states[10]}).literal, _mark_for_capture)
+
+
+class PairedContrast(unittest.TestCase):
+    def setUp(self):
+        self.base = {k: [2.0] * (SCENARIO_END + 1) for k in READOUTS}
+        self.event = {k: list(v) for k, v in self.base.items()}
+        for name in READOUTS:
+            self.event[name][-1] += 0.125
+
+    def test_matched_arms_measure_only_post_origin_differences(self):
+        result = contrast(self.base, self.event)
+        self.assertEqual(set(result), set(READOUTS))
+        for value in result.values():
+            self.assertTrue(value["origin_matched"])
+            self.assertEqual(value["samples_with_numeric_difference"], 1)
+            self.assertEqual(len(value["control_sha256"]), 64)
+
+    def test_paired_contrast_refuses_wrong_origin_inert_branch_and_nonfinite_data(self):
+        with self.assertRaises(ValueError):
+            contrast(self.base, self.base)
+        for index, wrong in ((0, 3.0), (-1, float("nan")), (-2, -1.0)):
+            copy = {k: list(v) for k, v in self.event.items()}
+            copy["glucose"][index] = wrong
+            with self.subTest(index=index, wrong=wrong), self.assertRaises(ValueError):
+                contrast(self.base, copy)
 
 
 if __name__ == "__main__":

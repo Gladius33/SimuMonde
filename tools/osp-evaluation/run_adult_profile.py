@@ -10,7 +10,7 @@ import tarfile
 import tempfile
 
 from adult_profile_verify import DATABASE_PIN, MAX_INPUT, plan, require, verify, wire
-from adult_projection_verify import REFERENCE_PIN, verify_native
+from adult_projection_verify import REFERENCE_PIN, verify_native, wire as projection_wire
 from private_osp_runtime import PACKAGE_LIMIT, PACKAGE_SHA256, verified_file
 from run_pkml_reference import COMPILER_SHA, CONFIG, DOTNET_SHA, SDK_VERSION, attempt, digest, stage_managed
 
@@ -76,7 +76,7 @@ def run(package, sdk, raw, *, projection=None, approved_reference=None):
             result = subprocess.run(invocation, input=raw, cwd=work, env=isolated,
                                     capture_output=True, timeout=30, check=False)
             require(result.returncode == 0 and not result.stderr)
-            report = (verify_native(result.stdout, projection) if local_reference is not None
+            report = (verify_native(result.stdout, projection, request) if local_reference is not None
                       else verify(request, result.stdout))
             require(prior is None or prior == result.stdout)
             prior = result.stdout
@@ -92,14 +92,18 @@ def main():
     parser.add_argument("--profile-wire", action="store_true")
     parser.add_argument("--projection", choices=("check","run"))
     parser.add_argument("--approved-reference", type=Path)
+    parser.add_argument("--projection-wire", action="store_true")
     args = parser.parse_args()
     try:
         require(not (args.profile_wire and args.projection))
+        require(not args.projection_wire or args.projection == "run")
         profile = run(args.operator_archive, args.verified_dotnet_sdk.resolve(strict=True),
                       sys.stdin.buffer.read(MAX_INPUT + 1), projection=args.projection,
                       approved_reference=args.approved_reference)
         if args.profile_wire:
             sys.stdout.write(wire(profile))
+        elif args.projection_wire:
+            sys.stdout.write(projection_wire(profile))
         else:
             print(json.dumps({**profile,"separate_generations_byte_identical":True}, sort_keys=True))
     except (OSError, ValueError, OverflowError, TypeError, KeyError, tarfile.TarError,

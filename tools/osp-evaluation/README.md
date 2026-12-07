@@ -393,3 +393,17 @@ example additionally imports a parameter table and computes a steady-state
 history before starting the intervention. This smoke comparison deliberately
 does neither. The original source and runtime remain operator-provided; the
 GLP-1 model and GIM are not coupled just because they share a solver.
+
+`run_gim_warm_start.py` is a separate numerical restart check on the pinned
+closed stock model. It captures the literal state at minute 1000, verifies
+whether each native quantity requires a full series or is explicitly
+constant, and reapplies finite values to a fresh copy without changing any
+formula-bound initial value. Signed internal states allowed by the model are
+counted and carried exactly rather than silently clamped. Their numerical
+propagation says nothing about whether they are physiologically meaningful.
+
+The comparison uses three selected observations for the next 301 modeled
+minutes and an unmodified continuous control. The 0.1% comparison band is an
+engineering test for these observables only, not a full-solver continuation
+claim. The authors' study parameter table, observed data, patient inputs and
+interventions are not used; the state bytes remain in transient private work.

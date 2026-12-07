@@ -140,3 +140,40 @@ class MergedIterationAudit(unittest.TestCase):
         wrong = integrated("wrong", 80, "Merge pull request #22 from Project/oscar/p01-77-79-example")
         with self.assertRaisesRegex(audit.AuditError, "declared module range"):
             audit.audit(self.repo, self.base, 70, wrong, with_scopes=True)
+
+    def test_exact_plan_criteria_are_reported_separately_and_malformed_sets_refused(self):
+        plan = self.repo / "docs" / "SUIVI_ITERATIONS.tsv"
+        plan.parent.mkdir()
+        text = ["id\tchantier\tetat\tcritere\tdemonstration"]
+        for module, identities in audit.PLAN_MODULES.items():
+            for i, identity in enumerate(identities):
+                state = ("validee" if i < 2 else "a_faire") if module == "p01" else "en_cours"
+                text.append(f"{identity}\t{module}\t{state}\ta criterion\tproof.rs")
+        indexed = "\n".join(text) + "\n"
+        plan.write_bytes(indexed.encode())
+        register = self.repo / "ETAT_ITERATION.json"
+        register.write_text('{"iteration":70,"mvp_ready":false,"full_rust_parity":false}', encoding="ascii")
+        self.git("add", "docs", "ETAT_ITERATION.json")
+        self.git("commit", "-qm", "Write fixed criterion plan")
+        head = self.git("rev-parse", "HEAD")
+        # A dirty working copy must never be treated as published evidence.
+        plan.write_text("invalid", encoding="ascii")
+        result = audit.audit(self.repo, self.base, 70, head, with_plan=True)
+        proof = result["qualification_plan"]
+        self.assertEqual(result["integrated_numbered_iterations"], 0)
+        self.assertEqual(proof["criteria_total"]["total"], 89)
+        self.assertEqual(proof["criteria_total"]["validee"], 2)
+        self.assertEqual(proof["criteria_by_module"]["p01"]["total"], 12)
+        self.assertEqual(proof["criteria_by_module"]["socle"]["total"], 28)
+        self.assertFalse(proof["static_register_flags"]["mvp_ready"])
+        for bad in (indexed.replace("M01-01", "M01-02", 1),
+                    "\n".join(text[:-1]) + "\n",
+                    indexed.replace("validee", "done", 1),
+                    indexed.replace("p01\tvalidee\ta criterion\tproof.rs", "p01\tvalidee\ta criterion\t-", 1)):
+            with self.subTest(bad=bad[:100]):
+                plan.write_bytes(bad.encode())
+                self.git("add", "docs")
+                broken = self.git("commit", "-qm", "Malformed plan")
+                self.assertEqual(broken, "")
+                with self.assertRaises(audit.AuditError):
+                    audit.audit(self.repo, self.base, 70, self.git("rev-parse", "HEAD"), with_plan=True)

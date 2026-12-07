@@ -2,6 +2,7 @@
 """Compare numbered Git integrations with the static iteration register."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -77,7 +78,57 @@ def lot_scope(subject, first, last):
     return scope, int(pr)
 
 
-def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False):
+PLAN_PATH = "docs/SUIVI_ITERATIONS.tsv"
+PLAN_STATES = ("validee", "en_cours", "a_faire")
+PLAN_MODULES = {
+    "socle": tuple(f"M{module:02}-{number:02}" for module in range(1, 8) for number in range(1, 5)),
+    **{f"p{module:02}": tuple(f"P{module:02}-{number:02}"
+                               for number in range(1, 1 + (12 if module == 1 else 7 if module == 9 else 6)))
+       for module in range(1, 10)},
+}
+
+
+def plan_summary(repo, head, register):
+    source = git(repo, "show", f"{head}:{PLAN_PATH}")
+    raw = source.encode("utf-8")
+    if len(raw) > 1024 * 1024 or "\ufffd" in source or not source.endswith("\n"):
+        raise AuditError("invalid indexed plan size or encoding")
+    lines = source.splitlines()
+    if not lines or lines[0] != "id\tchantier\tetat\tcritere\tdemonstration":
+        raise AuditError("invalid indexed plan header")
+    catalogue = {identity: module for module, identities in PLAN_MODULES.items() for identity in identities}
+    groups = {module: dict.fromkeys(PLAN_STATES, 0) | {"total": len(identities)}
+              for module, identities in PLAN_MODULES.items()}
+    for line in lines[1:]:
+        fields = line.split("\t")
+        if len(fields) != 5:
+            raise AuditError("invalid indexed plan row")
+        identity, work, state, criterion, evidence = fields
+        module = catalogue.pop(identity, None)
+        if module is None or state not in PLAN_STATES or not all(v.strip() for v in (work, criterion, evidence)):
+            raise AuditError("unknown or duplicate plan criterion or status")
+        if state == "validee" and evidence.strip() == "-":
+            raise AuditError("validated plan criterion lacks an evidence reference")
+        groups[module][state] += 1
+    if catalogue:
+        raise AuditError("indexed plan is incomplete for its declared criterion set")
+    flags = {name: register.get(name) for name in ("mvp_ready", "full_rust_parity")}
+    if any(type(value) is not bool for value in flags.values()):
+        raise AuditError("missing release or parity declaration in the static register")
+    total = {field: sum(row[field] for row in groups.values()) for field in (*PLAN_STATES, "total")}
+    return {
+        "schema": "simumonde-declared-qualification-plan-v1",
+        "source": PLAN_PATH,
+        "source_sha256": hashlib.sha256(raw).hexdigest(),
+        "scope": "indexed-criteria-not-numbered-iterations-or-independent-release-proof",
+        "p01_scope": "technical-demonstrator-not-clinical",
+        "criteria_by_module": groups,
+        "criteria_total": total,
+        "static_register_flags": flags,
+    }
+
+
+def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False, with_plan=False):
     base, head = revision(repo, base), revision(repo, head)
     if base_iteration <= 0 or base_iteration > 999999999:
         raise AuditError("base iteration outside supported bounds")
@@ -85,6 +136,7 @@ def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False)
                 "-n", str(MAX_INTEGRATIONS + 1), base + ".." + head).splitlines()
     if len(first) > MAX_INTEGRATIONS:
         raise AuditError("integration window too long")
+    with_scopes = with_scopes or with_plan
     unused = companion_pins(repo, companions)
     previous, expected, lots = base, base_iteration + 1, []
     scopes = dict.fromkeys(SCOPES, 0)
@@ -149,6 +201,8 @@ def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False)
             module_attribution="declared-merge-branch-range-not-qualification",
             numbered_iterations_by_module=scopes,
         )
+    if with_plan:
+        result["qualification_plan"] = plan_summary(repo, head, register)
     return result
 
 
@@ -162,9 +216,12 @@ def main():
                         help="exclude one explicitly pinned unnumbered commit from a numbered lot")
     parser.add_argument("--with-scopes", action="store_true",
                         help="count audited intervals by declared module; unknown labels stay unclassified")
+    parser.add_argument("--with-plan", action="store_true",
+                        help="include the pinned criteria counts separately from numbered iteration counts")
     args = parser.parse_args()
     try:
-        answer = audit(args.repo, args.base, args.base_iteration, args.head, companions=args.companion, with_scopes=args.with_scopes)
+        answer = audit(args.repo, args.base, args.base_iteration, args.head, companions=args.companion,
+                       with_scopes=args.with_scopes, with_plan=args.with_plan)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Iteration audit refused: {error}\n")
     print(json.dumps(answer, sort_keys=True, separators=(",", ":"), allow_nan=False))

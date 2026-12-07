@@ -1,4 +1,5 @@
 mod cardio_renal_local;
+mod cellml_passive_local;
 mod cross_inert_local;
 mod factorial_local;
 mod local_http;

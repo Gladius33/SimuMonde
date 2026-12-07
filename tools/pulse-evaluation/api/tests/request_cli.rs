@@ -1035,3 +1035,43 @@ fn shared_local_router_refuses_cross_family_and_wrong_engine_before_opening_path
             .contains("wrong-runtime-arguments-for-selected-engine")
     );
 }
+
+#[test]
+fn shared_cellml_router_preflights_without_a_vendor_or_implicit_fallback() {
+    let request = concat!(
+        "simumonde-fictional-study-router-v1\nengine\tlibopencor-1.20261113.0\n\n",
+        "simumonde-cellml-passive-request-v1\nexchange\treversible\n",
+        "initial-permille\t940\t60\nrate-permille-per-second\t400\t325\ngrid\t500\t8\n"
+    );
+    let ok = invoke("local-study-check-stdin", &[], request.as_bytes());
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert_eq!(
+        ok.stdout,
+        concat!(
+            "simumonde-fictional-study-route-v1\tlibopencor-1.20261113.0\t",
+            "dimensionless-conservative-mathematics-only\tcontract-only-not-executed\tno-fallback-no-coupling\n",
+            "simumonde-cellml-passive-preflight-v1\t1.20261113.0\t",
+            "dimensionless-conservative-mathematics-only\treversible\t500\t8\tnot-executed\n"
+        ).as_bytes()
+    );
+    for malformed in [
+        request.replace("libopencor-1.20261113.0", "auto"),
+        request.replace("libopencor-1.20261113.0", "pulse-4.4.0"),
+        request.replace("initial-permille", "patient-mass"),
+        format!("{request}source\tmodel.cellml\n"),
+    ] {
+        let decline = invoke(
+            "local-study-run-stdin",
+            &["/absent", "/absent", "/absent"],
+            malformed.as_bytes(),
+        );
+        assert!(!decline.status.success() && decline.stdout.is_empty());
+        assert!(!String::from_utf8_lossy(&decline.stderr).contains("operator-path"));
+    }
+    let missing = invoke("local-study-run-stdin", &[], request.as_bytes());
+    assert!(!missing.status.success() && missing.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&missing.stderr)
+            .contains("wrong-runtime-arguments-for-selected-engine")
+    );
+}

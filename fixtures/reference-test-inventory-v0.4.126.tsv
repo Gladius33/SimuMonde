@@ -36,7 +36,7 @@ id	status	evidence	title
 35	unassessed	-	central suspension defaults false and rejects malformed state
 36	partial	crates/simumonde-core/tests/command_checkpoint.rs#distinct_processes_replay_the_persisted_result	receipt survives restart and returns original positive result; conflicting payload rejected
 37	verified	docs/native-receipts-historical-case37.md;crates/simumonde-core/tests/reference_receipts_case37.rs#archive_case_37_retention_projection	receipt retention bounded and malformed persisted receipts rejected
-38	unassessed	-	partial kernel mutation is rolled back before persistence; key remains reusable
+38	partial	docs/native-receipts-historical-case38.md;crates/simumonde-core/tests/reference_receipts_case38.rs#archive_case_38_rollback_projection	partial kernel mutation is rolled back before persistence; key remains reusable
 39	unassessed	-	compaction: normal
 40	partial	scripts/tests/test_classify_legacy_source.py#ArchivedSourceClassification.test_real_archived_legacy_readers_and_pending_compaction	compaction: intent
 41	partial	scripts/tests/test_classify_legacy_source.py#ArchivedSourceClassification.test_real_archived_legacy_readers_and_pending_compaction	compaction: checkpoint

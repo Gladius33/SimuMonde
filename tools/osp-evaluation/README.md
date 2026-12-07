@@ -314,3 +314,13 @@ This local operator route does not expose a Rust API, arbitrary interventions,
 pharmacodynamic effect, disease progression, or clinical predictions. It runs
 separately from the experimental animal-data audits, neither of which uses
 this fixture.
+
+The optional Rust study router also exposes this exact local operation as
+`osp-paired-known-pkml-12.3.173` with request family
+`simumonde-osp-fictional-paired-pkml-input-v1`. Its payload names the
+existing fixture, then `input-a-permille` and `input-b-permille` in that
+order, followed by the versioned fictional adult profile. The native
+runtime arguments remain operator-owned and outside any request. Preflight
+loads no engine; unsupported fields or file requests are refused and never
+routed to another model. A successful native result exposes only the sealed
+comparison envelope.

@@ -37,7 +37,12 @@ pub(crate) fn examine(
         .env("LC_ALL", "C")
         .args(["-B", "-E", "-s", "-S"])
         .arg(&script)
-        .args(["--paired-wire", "--projection", "compare", "--fixture-inputs"])
+        .args([
+            "--paired-wire",
+            "--projection",
+            "compare",
+            "--fixture-inputs",
+        ])
         .arg(plan.first.to_string())
         .arg(plan.second.to_string())
         .arg("--operator-archive")

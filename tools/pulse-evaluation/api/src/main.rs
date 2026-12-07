@@ -9,6 +9,7 @@ mod local_http;
 mod local_study_route;
 mod osp_adult_profile_local;
 mod osp_local;
+mod osp_paired_reference_local;
 mod osp_pkml_local;
 mod osp_profile_projection_local;
 mod osp_transport_local;

@@ -3,8 +3,8 @@ use crate::{
     BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
     cross_provider_volume, exercise_panel,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
-    osp_adult_profile, osp_pkml_reference, osp_profile_projection, osp_transport_reference,
-    pbpk_reference, physipkpd_handoff,
+    osp_adult_profile, osp_paired_reference, osp_pkml_reference, osp_profile_projection,
+    osp_transport_reference, pbpk_reference, physipkpd_handoff,
     request::{ScenarioDocument, lower_experiment},
     sbml_reference, tissue_assay,
 };
@@ -25,6 +25,7 @@ pub enum Engine {
     OspKnownPkml,
     OspAdultProfile,
     OspProfileToKnownPkml,
+    OspPairedKnownPkml,
     RoadRunner,
     RoadRunnerPbpk,
     LibOpenCor,
@@ -44,6 +45,7 @@ impl Engine {
             Self::OspKnownPkml => osp_pkml_reference::ENGINE,
             Self::OspAdultProfile => osp_adult_profile::ENGINE,
             Self::OspProfileToKnownPkml => osp_profile_projection::ENGINE,
+            Self::OspPairedKnownPkml => osp_paired_reference::ENGINE,
             Self::RoadRunner => "roadrunner-2.11.0",
             Self::RoadRunnerPbpk => "roadrunner-pbpk-reference-2.11.0",
             Self::LibOpenCor => "libopencor-1.20261113.0",
@@ -62,6 +64,7 @@ impl Engine {
             Self::OspKnownPkml => osp_pkml_reference::SCOPE,
             Self::OspAdultProfile => osp_adult_profile::SCOPE,
             Self::OspProfileToKnownPkml => osp_profile_projection::SCOPE,
+            Self::OspPairedKnownPkml => osp_paired_reference::SCOPE,
             Self::RoadRunner => "bounded-inert-sbml-mathematics-only",
             Self::RoadRunnerPbpk => "published-pbpk-fictional-numerical-reference-only",
             Self::LibOpenCor => cellml_passive::SCOPE,
@@ -77,7 +80,8 @@ impl Engine {
             Self::PhysiCell
             | Self::RoadRunnerPbpk
             | Self::OspKnownPkml
-            | Self::OspProfileToKnownPkml => 5,
+            | Self::OspProfileToKnownPkml
+            | Self::OspPairedKnownPkml => 5,
             Self::OspTransport
             | Self::RoadRunner
             | Self::PhysiPkpdField
@@ -98,6 +102,7 @@ impl Engine {
             Self::OspKnownPkml => osp_pkml_reference::SCHEMA,
             Self::OspAdultProfile => osp_adult_profile::SCHEMA,
             Self::OspProfileToKnownPkml => osp_profile_projection::SCHEMA,
+            Self::OspPairedKnownPkml => osp_paired_reference::SCHEMA,
             Self::RoadRunner => sbml_reference::REQUEST_SCHEMA,
             Self::RoadRunnerPbpk => pbpk_reference::SCHEMA,
             Self::LibOpenCor => cellml_passive::SCHEMA,
@@ -108,7 +113,7 @@ impl Engine {
     }
 }
 
-pub const ENGINES: [Engine; 14] = [
+pub const ENGINES: [Engine; 15] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
@@ -117,6 +122,7 @@ pub const ENGINES: [Engine; 14] = [
     Engine::OspKnownPkml,
     Engine::OspAdultProfile,
     Engine::OspProfileToKnownPkml,
+    Engine::OspPairedKnownPkml,
     Engine::RoadRunner,
     Engine::RoadRunnerPbpk,
     Engine::LibOpenCor,
@@ -367,6 +373,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         Engine::OspProfileToKnownPkml => {
             osp_profile_projection::parse(bytes).ok_or(InvalidPayload)?;
         }
+        Engine::OspPairedKnownPkml => {
+            osp_paired_reference::parse(bytes).ok_or(InvalidPayload)?;
+        }
         Engine::RoadRunnerPbpk => {
             pbpk_reference::parse(bytes).ok_or(InvalidPayload)?;
         }
@@ -422,8 +431,9 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            14
+            15
         );
+        assert!(catalog.contains(osp_paired_reference::SCHEMA));
         assert!(catalog.contains("no-implicit-input-or-state-coupling"));
     }
     #[test]

@@ -51,6 +51,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         Engine::OspProfileToKnownPkml => {
             crate::osp_profile_projection_local::examine(args, checking, request.payload)
         }
+        Engine::OspPairedKnownPkml => {
+            crate::osp_paired_reference_local::examine(args, checking, request.payload)
+        }
         Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
         Engine::RoadRunnerPbpk => pbpk_reference_local::examine(args, checking, request.payload),
@@ -103,6 +106,8 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         "no-fallback-explicit-cross-provider-volume"
     } else if engine == Engine::OspProfileToKnownPkml {
         "no-fallback-explicit-fixed-profile-overlay"
+    } else if engine == Engine::OspPairedKnownPkml {
+        "no-fallback-explicit-fixed-paired-numerical-input"
     } else if engine == Engine::PhysiPkpdField {
         "no-fallback-explicit-numerical-handoff"
     } else if engine == Engine::LibOpenCorFeedforward {

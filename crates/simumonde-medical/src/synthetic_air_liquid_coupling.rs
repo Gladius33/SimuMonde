@@ -8,6 +8,7 @@
 //! or clinical use.
 
 use crate::arterial_reservoir::FlowMlPerS;
+use crate::units::positive_part;
 
 /// Invalid numeric input or an unrepresentable intermediate.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -45,7 +46,7 @@ impl SyntheticCouplingLaw {
             return Err(SyntheticCouplingError::InvalidGain);
         }
         Ok(Self {
-            gain_ml_per_s_per_l: gain_ml_per_s_per_l.max(0.0),
+            gain_ml_per_s_per_l: positive_part(gain_ml_per_s_per_l),
             max_reduction,
         })
     }
@@ -69,7 +70,7 @@ impl SyntheticCouplingLaw {
         if !total.is_finite() {
             return Err(SyntheticCouplingError::AggregateOverflow);
         }
-        let raw_reduction = self.gain_ml_per_s_per_l * total.max(0.0);
+        let raw_reduction = self.gain_ml_per_s_per_l * positive_part(total);
         if !raw_reduction.is_finite() {
             return Err(SyntheticCouplingError::ReductionOverflow);
         }

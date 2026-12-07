@@ -5,6 +5,7 @@
 //! determines a fixed subtraction on the next held command. This is not
 //! a physiological, equipment, or therapeutic rule, or a stability proof.
 
+use crate::units::positive_part;
 use crate::{
     chest_wall_mechanics::{MAX_CHEST_WALL_DRIVE_CMH2O, MAX_CHEST_WALL_EXCURSION_L},
     respiratory_mechanics::HeldAirwayPressure,
@@ -58,7 +59,7 @@ impl ReciprocalVolumeGate {
         Ok(Self {
             lower_l,
             upper_l,
-            correction_cmh2o: correction_cmh2o.max(0.0),
+            correction_cmh2o: positive_part(correction_cmh2o),
         })
     }
 

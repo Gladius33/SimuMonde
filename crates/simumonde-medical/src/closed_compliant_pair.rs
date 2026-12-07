@@ -8,6 +8,7 @@
 //! rejected rather than modeling collapse. No pumps, valves, real-world
 //! settings or clinical interpretation are provided.
 
+use crate::units::positive_part;
 use crate::{
     shared_gauge_pressure::GaugePressurePa,
     units::{ElapsedMs, StepMs},
@@ -114,8 +115,8 @@ impl ClosedCompliantPair {
         let inverse_compliance_b = compliance_b_ml_per_pa.recip();
         let inverse_compliance_sum = inverse_compliance_a + inverse_compliance_b;
         Ok(Self {
-            total_ml: total_ml.max(0.0),
-            a_ml: initial_a_ml.max(0.0),
+            total_ml: positive_part(total_ml),
+            a_ml: positive_part(initial_a_ml),
             inverse_compliance_a,
             inverse_compliance_b,
             inverse_compliance_sum,
@@ -264,7 +265,7 @@ impl ClosedCompliantPair {
             return Err(Error::NumericRange);
         }
         Ok(Self {
-            a_ml: a_ml.max(0.0),
+            a_ml: positive_part(a_ml),
             elapsed: ElapsedMs::ZERO,
             ..*self
         })
@@ -493,7 +494,7 @@ impl ClosedCompliantPair {
             return Err(Error::NumericRange);
         }
 
-        self.a_ml = next_a.max(0.0);
+        self.a_ml = positive_part(next_a);
         self.elapsed = elapsed;
         Ok(ClosedCompliantPairStep {
             elapsed_ms: elapsed.as_millis(),

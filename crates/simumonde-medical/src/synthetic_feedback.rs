@@ -8,6 +8,7 @@
 //! or a treatment or equipment recommendation.
 
 use crate::respiratory_mechanics::HeldAirwayPressure;
+use crate::units::positive_part;
 
 /// Largest accepted fictional gain in cmH₂O/L.
 pub const MAX_FEEDBACK_GAIN_CMH2O_PER_L: f64 = 1e6;
@@ -40,8 +41,8 @@ impl Feedback {
             return Err(FeedbackError::MaxCorrection);
         }
         Ok(Self {
-            gain: gain.max(0.0),
-            max_correction_cmh2o: max_correction_cmh2o.max(0.0),
+            gain: positive_part(gain),
+            max_correction_cmh2o: positive_part(max_correction_cmh2o),
         })
     }
 

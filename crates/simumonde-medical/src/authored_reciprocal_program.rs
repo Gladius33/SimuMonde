@@ -8,6 +8,7 @@
 //! newline are supported. This format never describes a patient, device
 //! setting, or clinical instruction.
 
+use crate::units::positive_part;
 use crate::{
     authored_program::{
         MAX_AUTHORED_PROGRAM_BYTES, MAX_AUTHORED_PROGRAM_MS, MAX_AUTHORED_PROGRAM_ROWS,
@@ -132,10 +133,11 @@ impl AuthoredReciprocalProgram {
                         field: ExternalB,
                     })?,
             };
-            let return_ml_per_s = parse_finite(return_flow)
-                .filter(|value| (0.0..=MAX_PAIR_RETURN_ML_PER_S).contains(value))
-                .ok_or(Error::ReturnFlow { line })?
-                .max(0.0);
+            let return_ml_per_s = positive_part(
+                parse_finite(return_flow)
+                    .filter(|value| (0.0..=MAX_PAIR_RETURN_ML_PER_S).contains(value))
+                    .ok_or(Error::ReturnFlow { line })?,
+            );
             total_duration_ms = total_duration_ms
                 .checked_add(duration.as_millis())
                 .filter(|&value| value <= MAX_AUTHORED_PROGRAM_MS)

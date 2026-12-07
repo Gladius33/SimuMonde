@@ -1,12 +1,14 @@
 //! Native persistent simulation clock, without world state or host timestamps.
 use crate::command_checkpoint::{
-    CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection, backup_validated,
-    inspect_validated_recovery, read_published_v2, save,
+    CheckpointChange, CheckpointError, CheckpointUpdateError, CheckpointWriter, CommandCheckpoint,
+    CommandSession, TypedRecoveryInspection, backup_validated, inspect_validated_recovery,
+    read_published_v2, save,
 };
 use crate::command_receipts::{CommandDigest, CommandReceipts, ReceiptError};
-use crate::command_transaction::{CommandError, CommandOutcome};
+use crate::command_transaction::{self, CommandError, CommandOutcome};
 use crate::scheduler::{Config, Counters, Error, Scheduler, SchedulerSnapshot};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::convert::Infallible;
 use std::path::Path;
 
 const MAX_CATCH_UP: u32 = 4096;
@@ -73,6 +75,25 @@ pub enum ClockReceiptListError {
         source: ClockReceiptCheckError,
     },
     Clock(ClockError),
+}
+
+/// Maximum rows in a single guarded clock commit. The whole batch fits
+/// inside the native receipt window.
+pub const CLOCK_ATOMIC_SCRIPT_MAX: usize = 128;
+
+#[derive(Debug)]
+pub enum AtomicClockScriptError {
+    RowCount,
+    DuplicateKey {
+        index: usize,
+    },
+    InvalidRow {
+        index: usize,
+        source: CommandError<ClockError, Infallible>,
+    },
+    MixedReceiptHistory,
+    Clock(ClockError),
+    Storage(CheckpointError),
 }
 
 pub struct PersistentClock(CommandSession);
@@ -232,6 +253,86 @@ impl PersistentClock {
             .collect()
     }
 
+    /// Advance or replay one bounded script under the directory's writer
+    /// lease. On failure it publishes neither a prefix nor its receipts.
+    /// All rows must be new or all must have an exact retained receipt;
+    /// mixed or conflicting history is refused rather than guessed. An
+    /// all-retained result does not attest those rows originally formed
+    /// one batch. The caller must use cooperative writers on a private
+    /// local filesystem and must not remove the lock sidecar.
+    pub fn apply_atomic_script(
+        path: &Path,
+        rows: &[ClockReceiptQuery<'_>],
+    ) -> Result<Vec<CommandOutcome<u32>>, AtomicClockScriptError> {
+        use AtomicClockScriptError as Failure;
+        if rows.is_empty() || rows.len() > CLOCK_ATOMIC_SCRIPT_MAX {
+            return Err(Failure::RowCount);
+        }
+        let mut keys = BTreeSet::new();
+        let mut requests = Vec::with_capacity(rows.len());
+        let empty = CommandReceipts::<Vec<u8>>::default();
+        for (index, row) in rows.iter().enumerate() {
+            let at = |source| Failure::InvalidRow { index, source };
+            let (elapsed, digest) = interval_request(row.elapsed_ms, row.paused)
+                .map_err(|error| at(CommandError::Apply(error)))?;
+            empty
+                .lookup(row.key, digest)
+                .map_err(|error| at(CommandError::Receipt(error)))?;
+            if !keys.insert(row.key) {
+                return Err(Failure::DuplicateKey { index });
+            }
+            requests.push((elapsed, digest));
+        }
+        let mut writer = CheckpointWriter::acquire(path).map_err(Failure::Storage)?;
+        writer
+            .update(|checkpoint| {
+                validate_backup_clock(checkpoint).map_err(Failure::Clock)?;
+                let mut retained = 0;
+                for (index, (row, (_, digest))) in rows.iter().zip(&requests).enumerate() {
+                    retained += usize::from(
+                        checkpoint
+                            .receipts
+                            .lookup(row.key, *digest)
+                            .map_err(|error| Failure::InvalidRow {
+                                index,
+                                source: CommandError::Receipt(error),
+                            })?
+                            .is_some(),
+                    );
+                }
+                if retained != 0 && retained != rows.len() {
+                    return Err(Failure::MixedReceiptHistory);
+                }
+                let mut result = Vec::with_capacity(rows.len());
+                for (index, (row, (elapsed, digest))) in rows.iter().zip(requests).enumerate() {
+                    let outcome = command_transaction::execute(
+                        &mut checkpoint.state,
+                        &mut checkpoint.receipts,
+                        row.key,
+                        digest,
+                        |state| stage_interval(state, elapsed, row.paused),
+                        // The lease owns the one publication for the complete batch.
+                        |_, _| Ok::<(), Infallible>(()),
+                    )
+                    .map_err(|source| Failure::InvalidRow { index, source })?;
+                    let outcome = decode_receipt(outcome).map_err(|error| Failure::InvalidRow {
+                        index,
+                        source: CommandError::Apply(error),
+                    })?;
+                    result.push(outcome);
+                }
+                if retained == 0 {
+                    Ok(CheckpointChange::Replace(result))
+                } else {
+                    Ok(CheckpointChange::Keep(result))
+                }
+            })
+            .map_err(|error| match error {
+                CheckpointUpdateError::Checkpoint(error) => Failure::Storage(error),
+                CheckpointUpdateError::Apply(error) => error,
+            })
+    }
+
     /// Advance the scheduling model by a caller-supplied duration only, not
     /// OS time. No simulation-world ticks are performed by this clock alone.
     /// The fixed command namespace plus binary duration form an injective
@@ -265,33 +366,45 @@ impl PersistentClock {
         let (elapsed_ms, digest) =
             interval_request(elapsed_ms, paused).map_err(CommandError::Apply)?;
         let reply = self.0.submit(key, digest, |state| {
-            let mut clock = decode(state)?;
-            let ticks = if paused {
-                let counters = Counters {
-                    last_batch: 0,
-                    ..clock.checkpoint()
-                };
-                clock
-                    .restore_checkpoint(counters, 0.0)
-                    .map_err(ClockError::Scheduler)?;
-                0
-            } else {
-                clock
-                    .advance(elapsed_ms, false, |_| {})
-                    .map_err(ClockError::Scheduler)?
-            };
-            *state = encode(&clock);
-            Ok(ticks.to_le_bytes().to_vec())
+            stage_interval(state, elapsed_ms, paused)
         })?;
-        let decode_result = |bytes: Vec<u8>| {
-            <[u8; 4]>::try_from(bytes)
-                .map(u32::from_le_bytes)
-                .map_err(|_| CommandError::Apply(ClockError::InvalidState))
+        decode_receipt(reply).map_err(CommandError::Apply)
+    }
+}
+
+fn stage_interval(
+    state: &mut Vec<u8>,
+    elapsed_ms: f64,
+    paused: bool,
+) -> Result<Vec<u8>, ClockError> {
+    let mut clock = decode(state)?;
+    let ticks = if paused {
+        let counters = Counters {
+            last_batch: 0,
+            ..clock.checkpoint()
         };
-        match reply {
-            CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(decode_result(bytes)?)),
-            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(decode_result(bytes)?)),
-        }
+        clock
+            .restore_checkpoint(counters, 0.0)
+            .map_err(ClockError::Scheduler)?;
+        0
+    } else {
+        clock
+            .advance(elapsed_ms, false, |_| {})
+            .map_err(ClockError::Scheduler)?
+    };
+    *state = encode(&clock);
+    Ok(ticks.to_le_bytes().to_vec())
+}
+
+fn decode_receipt(reply: CommandOutcome<Vec<u8>>) -> Result<CommandOutcome<u32>, ClockError> {
+    let decode_result = |bytes: Vec<u8>| {
+        <[u8; 4]>::try_from(bytes)
+            .map(u32::from_le_bytes)
+            .map_err(|_| ClockError::InvalidState)
+    };
+    match reply {
+        CommandOutcome::Applied(bytes) => Ok(CommandOutcome::Applied(decode_result(bytes)?)),
+        CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(decode_result(bytes)?)),
     }
 }
 

@@ -27,3 +27,62 @@ class PbpkContrastTests(unittest.TestCase):
         self.assertEqual(inverted["alt_minus_ref_integral"], -summary["alt_minus_ref_integral"])
         self.assertEqual(inverted["largest_absolute_difference_sample"],
                          {"half_model_minute": 1, "alt_minus_ref": -1.})
+
+    def test_pbpk_contrast_refuses_preflight_changed_requests_and_hidden_corrupt_channels(self):
+        import base64
+
+        kit = CHECK["KIT"]
+        model, scope = CHECK["MODEL"], CHECK["SCOPE"]
+        req = (b"simumonde-pbpk-reference-pair-v1\nreference-circulation-permille\t940\n"
+               b"alternate-circulation-permille\t1060\n")
+        receipt = {"schema": "simumonde-p01-published-pbpk-kit-receipt-v1", "scope": scope,
+                   "revision": "a" * 40, "kit_sha256": "b" * 64, "runtime_sha256": "c" * 64,
+                   "binary_sha256": "d" * 64, "request_sha256": kit["sha"](req),
+                   "model_sha256": model, "native_executed": False, "clinical_validation": False,
+                   "administration_simulated": False, "includes_vendor_assets": False,
+                   "release_authorized": False,
+                   "preflight": f"simumonde-pbpk-reference-preflight-v1\t{scope}\t{model}\t940\t1060\tnot-executed"}
+
+        def verified(body, request=req, channel=None, contrast="venous-plasma"):
+            raw = kit["canonical"](body)
+            return CHECK["verified"](raw, kit["sha"](raw), "b" * 64, "a" * 40,
+                                     request, False, channel, contrast)
+
+        with self.assertRaisesRegex(ValueError, "does not record a native run"):
+            verified(receipt)
+        with self.assertRaisesRegex(ValueError, "choose either"):
+            verified(receipt, channel="venous-plasma")
+
+        rows = [f"simumonde-pbpk-reference-native-v1\t2.11.0\t{model}\t{scope}",
+                "columns\tprofile\thalf-model-minute\tcvode-4-normalized\trk45-4-normalized"]
+        for scale, value in ((940, 0.75), (1060, 0.25)):
+            for step in range(41):
+                v = 1. if step == 0 else value
+                rows.append(f"row\t{scale}\t{step}\t{v}\t0\t0\t0\t{v}\t0\t0\t0")
+        rows.append("complete\t82\tno-patient-treatment-or-outcomes")
+
+        def with_rows(lines):
+            raw = ("\n".join(lines) + "\n").encode()
+            return dict(receipt, native_executed=True, exact_process_repeats=2,
+                        result_sha256=kit["sha"](raw), result_base64=base64.b64encode(raw).decode())
+
+        native = with_rows(rows)
+        report = verified(native)
+        self.assertEqual(report["compared_values"], 328)
+        self.assertFalse(report["solver_executed_by_verifier"])
+        self.assertFalse(report["authentic_execution_established"])
+        view = report["contrast"]
+        self.assertEqual(view["profile_permille"], {"reference": 940, "alternate": 1060})
+        self.assertEqual(view["solvers"]["cvode"]["alt_minus_ref_integral"], -9.875)
+        self.assertEqual(view["solvers"]["cvode"], view["solvers"]["rk45"])
+        self.assertEqual(view["maximum_pointwise_solver_difference_gap"], 0.)
+        self.assertFalse(view["clinical_inference_supported"])
+        projection = verified(native, channel="venous-plasma", contrast=None)["projection"]
+        self.assertEqual(len(projection["samples"]), 82)
+
+        hidden = rows.copy()
+        hidden[3] = hidden[3].removesuffix("\t0") + "\t0.01"
+        with self.assertRaisesRegex(ValueError, "numerical comparison differs"):
+            verified(with_rows(hidden))
+        with self.assertRaisesRegex(ValueError, "required nonclinical scope and identity"):
+            verified(native, req.replace(b"1060", b"1070"))

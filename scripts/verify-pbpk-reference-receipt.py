@@ -108,15 +108,42 @@ def solver_contrast(reference, alternate):
     }
 
 
-def verified(raw, pin, kit_pin, revision, request, require_run, channel=None):
+def contrast_report(channel, pair, series):
+    reference, alternate = series[:41], series[41:]
+    solver = {}
+    differences = {}
+    for algorithm in ("cvode", "rk45"):
+        a = [sample[algorithm] for sample in reference]
+        b = [sample[algorithm] for sample in alternate]
+        differences[algorithm] = [alt - ref for ref, alt in zip(a, b, strict=True)]
+        solver[algorithm] = solver_contrast(a, b)
+    maximum_gap = max(abs(a - b) for a, b in zip(differences["cvode"], differences["rk45"], strict=True))
+    return {
+        "schema": "simumonde-pbpk-sampled-contrast-v1",
+        "channel": channel,
+        "orientation": "alternate-minus-reference",
+        "profile_permille": {"reference": pair[0], "alternate": pair[1]},
+        "half_model_minute_grid": {"first": 0, "last": 40, "intervals": 40},
+        "value_unit": "normalized-ratio",
+        "integral_unit": "normalized-ratio-model-minute",
+        "integral_method": "piecewise-linear-samples",
+        "solvers": solver,
+        "maximum_pointwise_solver_difference_gap": maximum_gap,
+        "clinical_inference_supported": False,
+    }
+
+
+def verified(raw, pin, kit_pin, revision, request, require_run, channel=None, contrast=None):
     R(DIGEST.fullmatch(pin) and KIT["sha"](raw) == pin, "receipt digest mismatch")
     R(DIGEST.fullmatch(kit_pin) and KIT["REVISION"].fullmatch(revision), "invalid independent build pins")
-    R(channel is None or channel in CHANNELS, "unknown numerical channel")
+    R(channel is None or contrast is None, "choose either a series or a contrast")
+    selected = channel if channel is not None else contrast
+    R(selected is None or selected in CHANNELS, "unknown numerical channel")
     pair = profile_pair(request)
     row = json.loads(raw.decode("ascii"))
     R(type(row) is dict and KIT["canonical"](row) == raw, "noncanonical receipt")
     ran = row.get("native_executed")
-    R(type(ran) is bool and (ran or not (require_run or channel is not None)), "receipt does not record a native run")
+    R(type(ran) is bool and (ran or not (require_run or selected is not None)), "receipt does not record a native run")
     R(set(row) == (BASE | (EXTRA if ran else set())), "unexpected receipt fields")
     R(row["schema"] == "simumonde-p01-published-pbpk-kit-receipt-v1" and row["scope"] == SCOPE
       and row["revision"] == revision and row["kit_sha256"] == kit_pin
@@ -136,11 +163,13 @@ def verified(raw, pin, kit_pin, revision, request, require_run, channel=None):
           and KIT["sha"](wire) == row["result_sha256"]
           and type(row["exact_process_repeats"]) is int and row["exact_process_repeats"] == 2,
           "normalized result digest or repeat record mismatch")
-        maximum, series = observations(wire, pair, CHANNELS.index(channel) if channel is not None else None)
+        maximum, series = observations(wire, pair, CHANNELS.index(selected) if selected is not None else None)
         result.update(compared_values=328, maximum_normalized_difference=maximum)
         if channel is not None:
             result["projection"] = {"channel": channel, "unit": "normalized-ratio",
                                     "source_clock": "half-model-minute", "samples": series}
+        if contrast is not None:
+            result["contrast"] = contrast_report(contrast, pair, series)
     return result
 
 
@@ -152,13 +181,16 @@ def main():
     parser.add_argument("--expect-revision", required=True)
     parser.add_argument("--request", type=Path, required=True)
     parser.add_argument("--require-native", action="store_true")
-    parser.add_argument("--channel", choices=CHANNELS,
-                        help="include one verified normalized numerical series; requires a native record")
+    view = parser.add_mutually_exclusive_group()
+    view.add_argument("--channel", choices=CHANNELS,
+                      help="include one verified normalized numerical series; requires a native record")
+    view.add_argument("--contrast", choices=CHANNELS,
+                      help="summarize the two verified sampled branches for one channel; requires a native record")
     args = parser.parse_args()
     try:
         result = verified(KIT["read_regular"](args.receipt, 48 * 1024), args.receipt_sha256,
                           args.kit_sha256, args.expect_revision,
-                          KIT["read_regular"](args.request, 192), args.require_native, args.channel)
+                          KIT["read_regular"](args.request, 192), args.require_native, args.channel, args.contrast)
     except (OSError, ValueError, TypeError, RecursionError, binascii.Error) as error:
         parser.exit(2, f"PBPK receipt refused: {error}\n")
     sys.stdout.buffer.write(KIT["canonical"](result))

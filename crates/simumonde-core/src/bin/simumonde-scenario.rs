@@ -2,7 +2,10 @@
 #[path = "support/scenario_causal.rs"]
 mod causal;
 
-use simumonde_core::command_checkpoint::{self, CommandSession, TypedRecoveryFile};
+use simumonde_core::command_checkpoint::{
+    self, CheckpointChange, CheckpointUpdateError, CheckpointWriter, CommandSession,
+    TypedRecoveryFile,
+};
 use simumonde_core::command_transaction::{self, CommandOutcome};
 use simumonde_core::rng::LegacyRng;
 use simumonde_core::scheduler::{Config, Counters, Scheduler};
@@ -22,7 +25,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -485,6 +488,64 @@ fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
     Ok(staged.response)
 }
 
+fn advance_workload_guarded(path: &Path, workload: &Path) -> Result<String, String> {
+    let rows = read_workload(workload)?;
+    let mut writer = CheckpointWriter::acquire(path).map_err(fail)?;
+    writer
+        .update(|checkpoint| {
+            Scenario::decode(&checkpoint.state)?;
+            let staged = stage_workload(checkpoint, &rows)?;
+            if staged.would_publish {
+                Ok(CheckpointChange::Replace(staged.response))
+            } else {
+                Ok(CheckpointChange::Keep(staged.response))
+            }
+        })
+        .map_err(guarded_error)
+}
+
+fn guarded_error(error: CheckpointUpdateError<String>) -> String {
+    match error {
+        CheckpointUpdateError::Checkpoint(error) => fail(error),
+        CheckpointUpdateError::Apply(error) => error,
+    }
+}
+
+fn one_advance_result(receipt: CommandOutcome<Vec<u8>>) -> Result<String, String> {
+    let (outcome, response) = match receipt {
+        CommandOutcome::Applied(response) => ("applied", response),
+        CommandOutcome::Replayed(response) => ("replayed", response),
+    };
+    let response = std::str::from_utf8(&response).map_err(fail)?;
+    Ok(format!(r#"{{"outcome":"{outcome}","result":{response}}}"#))
+}
+
+fn guarded_advance(path: &Path, key: &str, elapsed: u16) -> Result<String, String> {
+    let mut writer = CheckpointWriter::acquire(path).map_err(fail)?;
+    writer
+        .update(|checkpoint| {
+            Scenario::decode(&checkpoint.state)?;
+            let receipt = command_transaction::execute(
+                &mut checkpoint.state,
+                &mut checkpoint.receipts,
+                key,
+                advance_digest(elapsed),
+                |bytes| apply_advance(bytes, elapsed),
+                // The guarded writer publishes the V2 state and receipt together.
+                |_, _| Ok::<(), Infallible>(()),
+            )
+            .map_err(fail)?;
+            let applied = matches!(receipt, CommandOutcome::Applied(_));
+            let result = one_advance_result(receipt)?;
+            if applied {
+                Ok(CheckpointChange::Replace(result))
+            } else {
+                Ok(CheckpointChange::Keep(result))
+            }
+        })
+        .map_err(guarded_error)
+}
+
 fn preview_workload(path: &Path, workload: &Path) -> Result<String, String> {
     let rows = read_workload(workload)?;
     // Validate the same published candidate we stage. No CommandSession or
@@ -915,11 +976,14 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
             output.push(']');
             Ok(output)
         }
-        [op, path, key, elapsed] if op == "advance" => {
+        [op, path, key, elapsed] if op == "advance" || op == "advance-guarded" => {
             let key = key.to_str().ok_or("receipt key must be ASCII")?;
             let elapsed = unsigned::<u16>(elapsed)
                 .filter(|n| *n <= 1000)
                 .ok_or("elapsed-ms must be an integer in 0..=1000")?;
+            if op == "advance-guarded" {
+                return guarded_advance(Path::new(path), key, elapsed);
+            }
             let mut session = CommandSession::open(Path::new(path)).map_err(fail)?;
             Scenario::decode(session.state())?;
             let receipt = session
@@ -927,15 +991,13 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                     apply_advance(bytes, elapsed)
                 })
                 .map_err(fail)?;
-            let (outcome, response) = match receipt {
-                CommandOutcome::Applied(response) => ("applied", response),
-                CommandOutcome::Replayed(response) => ("replayed", response),
-            };
-            let response = std::str::from_utf8(&response).map_err(fail)?;
-            Ok(format!(r#"{{"outcome":"{outcome}","result":{response}}}"#))
+            one_advance_result(receipt)
         }
         [op, path, workload] if op == "advance-workload" => {
             advance_workload(Path::new(path), Path::new(workload))
+        }
+        [op, path, workload] if op == "advance-workload-guarded" => {
+            advance_workload_guarded(Path::new(path), Path::new(workload))
         }
         [op, path, workload] if op == "preview-workload" => {
             preview_workload(Path::new(path), Path::new(workload))

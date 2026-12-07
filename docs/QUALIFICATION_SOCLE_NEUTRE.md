@@ -187,3 +187,38 @@ Cette table classe les preuves ; elle ne change aucun état ni dénominateur.
 Pour déclarer un écart historique accepté, documenter d'abord la ligne et
 obtenir l'approbation explicite requise ; l'absence de navigateur ou de domaine
 dans un artefact autonome n'est pas en elle-même une exemption.
+
+## Écriture coopérative d’un scénario Rust
+
+Pour sérialiser les écritures effectuées par plusieurs processus SimuMonde
+dans le même dossier privé sur un système de fichiers local, utiliser
+uniquement les deux commandes gardées après l’initialisation :
+
+```sh
+simumonde-scenario advance-guarded checkpoint.sm tentative-garde-001 50
+simumonde-scenario advance-workload-guarded checkpoint.sm charge.tsv
+```
+
+Le verrou est non bloquant. `WriterBusy` ne publie rien et ne réclame
+aucun reçu ; la même clé peut être réutilisée après libération. Le fichier
+vide `.simumonde-writer-lock` est partagé par tous les checkpoints du
+dossier et doit rester en place. Ne pas le supprimer, le déplacer ou
+changer les permissions pendant l’exploitation. Le système libère le
+verrou quand le dernier descripteur du détenteur est fermé.
+
+Les commandes gardées exigent un checkpoint V2 ordinaire. Elles conservent
+le même format de résultats et les mêmes règles de rejeu que les commandes
+existantes. Un rejeu complet ne réécrit pas le checkpoint. Éviter les
+alias répartis entre des dossiers distincts et ne pas mélanger commandes
+gardées et non gardées (ni autre outil modifiant le checkpoint ou le
+dossier). La comparaison du fichier source refuse un changement observé,
+mais ne transforme pas le verrou en protection contre ces autres outils.
+Ce contrat ne qualifie ni les répertoires partagés en réseau ni les
+coupures de courant. Aucun module métier n’est chargé.
+
+Le verrou utilise `File::try_lock` de la bibliothèque standard, disponible
+depuis Rust 1.89. Le socle et le composant Agents, qui dépend du socle,
+déclarent donc Rust 1.89. Le SDK du socle reprend ce minimum ; les autres
+manifestes ne changent pas. La CI complète continue d’utiliser le
+compilateur épinglé par le projet. Ce changement ne fixe pas à lui seul
+une nouvelle version minimale d’OS.

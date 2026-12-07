@@ -134,7 +134,7 @@ static class Program
         if (distributed.Select(x => x.path).Intersect(derived.Select(x => x.path), StringComparer.Ordinal).Any())
             throw new InvalidDataException();
         if (reference.Length != 0)
-            return execute ? RunProjection(reference, distributed, derived) : CheckProjection(reference, distributed, derived);
+            return execute ? RunProjection(reference, distributed, derived, profile) : CheckProjection(reference, distributed, derived);
         object observe(string path, string unit)
         {
             var fromDistributed = distributed.SingleOrDefault(x => x.path == path);
@@ -216,7 +216,7 @@ static class Program
         return (minutes, values);
     }
 
-    static string RunProjection(string reference, Row[] distributed, Row[] derived)
+    static string RunProjection(string reference, Row[] distributed, Row[] derived, Profile profile)
     {
         var stock = ResolveProjection(reference, distributed);
         var adjusted = ResolveProjection(reference, distributed);
@@ -250,6 +250,8 @@ static class Program
         return JsonSerializer.Serialize(new {
             schema = "simumonde-known-pkml-adult-projection-run-v1",
             reference_sha256 = ReferencePin, database_sha256 = DatabasePin,
+            profile = new {sex = profile.Sex.ToLowerInvariant(), age = profile.Age,
+                height_cm = profile.HeightCm, weight_kg = profile.WeightKg, seed = profile.Seed},
             source_values_sha256 = Hash(distributed), parameters_written = updated,
             derived_formula_statuses_retained = derived.Length, explicit_formulas_written = 0,
             unit_conversions = 0, models_run = 2,

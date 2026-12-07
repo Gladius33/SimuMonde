@@ -120,3 +120,23 @@ class MergedIterationAudit(unittest.TestCase):
         with self.assertRaisesRegex(audit.AuditError, "pin not used"):
             audit.audit(self.repo, self.base, 70, first,
                         companions=(f"{first}:{fix}", f"{first}:{tip}"))
+
+    def test_scopes_are_declared_ranges_not_subject_or_file_inference(self):
+        def integrated(branch, first, message):
+            self.series(branch, range(first, first + 3))
+            self.git("checkout", "-q", "main")
+            self.git("merge", "--no-ff", "-qm", message, branch)
+            return self.git("rev-parse", "HEAD")
+
+        integrated("med", 71, "Merge pull request #17 from Project/oscar/p01-71-73-example")
+        integrated("core", 74, "Merge pull request #18 from Project/oscar/socle-74-76-example")
+        unknown = integrated("unknown", 77, "Integrate UI-ish thing without declared module")
+        result = audit.audit(self.repo, self.base, 70, unknown, with_scopes=True)
+        scopes = result["numbered_iterations_by_module"]
+        self.assertEqual((scopes["p01"], scopes["socle"], scopes["unclassified"]), (3, 3, 3))
+        self.assertEqual(scopes["p02"], 0)
+        self.assertEqual(sum(scopes.values()), result["integrated_numbered_iterations"])
+        self.assertEqual([lot["pull_request"] for lot in result["lots"]], [17, 18, None])
+        wrong = integrated("wrong", 80, "Merge pull request #22 from Project/oscar/p01-77-79-example")
+        with self.assertRaisesRegex(audit.AuditError, "declared module range"):
+            audit.audit(self.repo, self.base, 70, wrong, with_scopes=True)

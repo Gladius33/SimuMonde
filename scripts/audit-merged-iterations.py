@@ -14,6 +14,12 @@ NUMBERED = re.compile(r"Iteration ([1-9][0-9]{0,8}): .+")
 MAX_INTEGRATIONS = 2000
 MAX_COMPANIONS = 32
 MAX_LOT_COMMITS = 64
+SCOPES = ("socle", *(f"p{i:02}" for i in range(1, 10)), "audit", "unclassified")
+DECLARED_LOT = re.compile(
+    r"Merge pull request #([1-9][0-9]{0,8}) from [A-Za-z0-9_.-]+/oscar/"
+    r"(socle|p0[1-9]|audit)-([1-9][0-9]{0,8})-([1-9][0-9]{0,8})(?:-[a-z0-9-]+)?"
+)
+
 
 
 class AuditError(ValueError):
@@ -61,7 +67,17 @@ def companion_pins(repo, raw):
     return result
 
 
-def audit(repo, base, base_iteration, head, *, companions=()):
+def lot_scope(subject, first, last):
+    declared = DECLARED_LOT.fullmatch(subject)
+    if declared is None:
+        return "unclassified", None
+    pr, scope, declared_first, declared_last = declared.groups()
+    if (int(declared_first), int(declared_last)) != (first, last):
+        raise AuditError("declared module range does not match the integrated lot")
+    return scope, int(pr)
+
+
+def audit(repo, base, base_iteration, head, *, companions=(), with_scopes=False):
     base, head = revision(repo, base), revision(repo, head)
     if base_iteration <= 0 or base_iteration > 999999999:
         raise AuditError("base iteration outside supported bounds")
@@ -71,6 +87,7 @@ def audit(repo, base, base_iteration, head, *, companions=()):
         raise AuditError("integration window too long")
     unused = companion_pins(repo, companions)
     previous, expected, lots = base, base_iteration + 1, []
+    scopes = dict.fromkeys(SCOPES, 0)
     for line in reversed(first):
         commit, parent_list, subject = line.split("\t", 2)
         parents = parent_list.split()
@@ -108,6 +125,10 @@ def audit(repo, base, base_iteration, head, *, companions=()):
         lot = {"integration": commit, "first": expected, "last": expected + 2}
         if excluded:
             lot["excluded_companions"] = excluded
+        if with_scopes:
+            scope, pull_request = lot_scope(subject, expected, expected + 2)
+            lot.update(scope=scope, pull_request=pull_request)
+            scopes[scope] += 3
         lots.append(lot)
         expected += 3
     if previous != head:
@@ -118,11 +139,17 @@ def audit(repo, base, base_iteration, head, *, companions=()):
     static = register.get("iteration") if isinstance(register, dict) else None
     if type(static) is not int or static <= 0 or static > expected - 1:
         raise AuditError("static register is missing or ahead of the audited history")
-    return {"schema": "simumonde-merged-iteration-audit-v1", "baseline": base,
+    result = {"schema": "simumonde-merged-iteration-audit-v1", "baseline": base,
             "baseline_iteration": base_iteration, "head": head, "integrated_iteration": expected - 1,
             "integrated_numbered_iterations": expected - base_iteration - 1,
             "registered_iteration": static, "register_lag": expected - 1 - static, "lots": lots,
             "scope": "numbered-git-history-not-functional-or-release-qualification"}
+    if with_scopes:
+        result.update(
+            module_attribution="declared-merge-branch-range-not-qualification",
+            numbered_iterations_by_module=scopes,
+        )
+    return result
 
 
 def main():
@@ -133,9 +160,11 @@ def main():
     parser.add_argument("--head", required=True)
     parser.add_argument("--companion", action="append", default=[], metavar="INTEGRATION:COMMIT",
                         help="exclude one explicitly pinned unnumbered commit from a numbered lot")
+    parser.add_argument("--with-scopes", action="store_true",
+                        help="count audited intervals by declared module; unknown labels stay unclassified")
     args = parser.parse_args()
     try:
-        answer = audit(args.repo, args.base, args.base_iteration, args.head, companions=args.companion)
+        answer = audit(args.repo, args.base, args.base_iteration, args.head, companions=args.companion, with_scopes=args.with_scopes)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Iteration audit refused: {error}\n")
     print(json.dumps(answer, sort_keys=True, separators=(",", ":"), allow_nan=False))

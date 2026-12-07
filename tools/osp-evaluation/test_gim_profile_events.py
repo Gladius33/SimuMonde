@@ -1,0 +1,71 @@
+"""Portable checks of pairing and source-backed isolation, without model assets."""
+import json
+import unittest
+from unittest.mock import patch as fake
+
+from gim_profile_event import ACTIVE_ID, PROTOCOL, digest, patch, verify_arm
+from gim_sealed_reference import OBSERVERS, POINTS, UNIT
+from run_gim_profile_events import CASES, pairs
+
+
+def fixture():
+    tags = "".join(f'<P id="{i}" path="x{i}|ProtocolSchemaItem|Active" value="0"/>'
+                   for i in range(16))
+    return (f'<Simulation><ParameterList>{tags}'
+            f'<P id="{ACTIVE_ID}" path="{PROTOCOL}Active" value="0"/>'
+            f'<P id="28244" path="{PROTOCOL}Start time" value="0" unit="min"/>'
+            '</ParameterList></Simulation>').encode()
+
+
+def trace(base, post):
+    return json.dumps({"times": list(range(POINTS)), "tolerance_reduced": False,
+                       "observed": {k: {"unit": UNIT, "data": [base] + [post] * (POINTS - 1)}
+                                    for k in OBSERVERS}}).encode()
+
+
+class ProfileEvents(unittest.TestCase):
+    def test_only_exact_reversible_arm_for_that_profile(self):
+        stock = fixture()
+        event = patch(stock, True)
+        self.assertEqual(patch(event, False), stock)
+        with fake("gim_profile_event.OVERLAY_PINS", {"Healthy": digest(stock), "T1DM": "x"}):
+            verify_arm(stock, "Healthy", "control")
+            verify_arm(event, "Healthy", "event")
+            for wrong, profile, arm in [(event, "T1DM", "event"), (event, "Healthy", "control"),
+                                        (stock, "Healthy", "event")]:
+                with self.assertRaises(ValueError):
+                    verify_arm(wrong, profile, arm)
+
+    def test_extra_active_flag_and_non_event_mutation_are_refused(self):
+        stock = fixture()
+        event = patch(stock, True)
+        with fake("gim_profile_event.OVERLAY_PINS", {"Healthy": digest(stock)}):
+            for wrong in [event.replace(b'id="0" path="x0|ProtocolSchemaItem|Active" value="0"',
+                                        b'id="0" path="x0|ProtocolSchemaItem|Active" value="1"'),
+                          event.replace(b"</Simulation>", b"<Extra/></Simulation>"),
+                          event.replace(b'unit="min"', b'unit="s"')]:
+                with self.assertRaises(ValueError):
+                    verify_arm(wrong, "Healthy", "event")
+            with self.assertRaises(ValueError):
+                patch(event, True)
+
+    def test_cross_profile_baseline_difference_is_not_an_event_interaction(self):
+        raw = dict(zip(CASES, (trace(2, 2), trace(2, 3), trace(5, 5), trace(5, 6)), strict=True))
+        paired, contrast = pairs(raw)
+        self.assertEqual(set(contrast.values()), {0})
+        self.assertEqual(set(paired["T1DM"]["nonzero_event_minus_control_points"].values()), {300})
+        raw["T1DM", "event"] = trace(5, 7)
+        self.assertEqual(set(pairs(raw)[1].values()), {300})
+
+    def test_misaligned_initial_state_or_missing_arm_fails_closed(self):
+        raw = {case: trace(1, 2) for case in CASES}
+        raw["T1DM", "event"] = trace(2, 2)
+        with self.assertRaises(ValueError):
+            pairs(raw)
+        del raw["T1DM", "event"]
+        with self.assertRaises(ValueError):
+            pairs(raw)
+
+
+if __name__ == "__main__":
+    unittest.main()

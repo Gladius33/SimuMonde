@@ -1,0 +1,123 @@
+"""Private 2×2 numerical comparison; no patient, dose selection, or observed data."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+from gim_author_table import OVERLAY_PINS, TABLE_SHA256
+from gim_profile_event import ARMS, derive, digest, verify_arm
+from gim_sealed_reference import OBSERVERS, POINTS, SIZE, SOURCE_PIN, UNIT, require
+from private_osp_runtime import PACKAGE_SHA256, stage, verified_file
+from run_gim_meal_reference import open_trace
+from simmodel_sealed_native import execute
+
+CASES = tuple((profile, arm) for profile in OVERLAY_PINS for arm in ARMS)
+FLOOR = 1e-12
+
+
+def worker(rt, xml, profile, arm):
+    with xml.open("rb") as f:
+        raw = f.read(SIZE + 1024)
+    require(0 < len(raw) < SIZE + 1024)
+    verify_arm(raw, profile, arm)
+    return execute(rt, xml, OBSERVERS, dict.fromkeys(OBSERVERS, UNIT), POINTS)
+
+
+def pairs(raw):
+    require(set(raw) == set(CASES))
+    traces = {case: open_trace(payload) for case, payload in raw.items()}
+    trends = {}
+    report = {}
+    for p in OVERLAY_PINS:
+        control, event = (traces[p, arm] for arm in ARMS)
+        require(all(control[k][0] == event[k][0] for k in OBSERVERS))
+        trends[p] = {}
+        for k in OBSERVERS:
+            delta = [y - x for x, y in zip(control[k], event[k], strict=True)]
+            require(all(math.isfinite(x) for x in delta))
+            trends[p][k] = delta
+        report[p] = {
+            "arm_trace_sha256": {arm: digest(json.dumps(traces[p, arm], sort_keys=True, allow_nan=False).encode())
+                                 for arm in ARMS},
+            "nonzero_event_minus_control_points": {
+                k: sum(abs(x) > FLOOR for x in trends[p][k]) for k in OBSERVERS
+            },
+        }
+    contrast = {}
+    for k in OBSERVERS:
+        healthy, t1dm = (trends[p][k] for p in ("Healthy", "T1DM"))
+        interaction = [y - x for x, y in zip(healthy, t1dm, strict=True)]
+        require(all(math.isfinite(x) for x in interaction) and interaction[0] == 0)
+        contrast[k] = sum(abs(x) > FLOOR for x in interaction)
+    return report, contrast
+
+
+def run(model, table, archive):
+    with verified_file(model, SIZE, SOURCE_PIN) as f:
+        stock = f.read(SIZE + 1)
+    profiles = {p: derive(stock, table, p) for p in OVERLAY_PINS}
+    entry = Path(__file__).resolve(strict=True)
+    with tempfile.TemporaryDirectory(prefix="simumonde-gim-profile-event-") as directory:
+        root = Path(directory)
+        rt = root / "runtime"
+        stage(archive, rt)
+        env = {"HOME": str(root), "LC_ALL": "C", "LD_LIBRARY_PATH": str(rt), "PATH": "/no-programs-allowed"}
+        paths = {case: root / f"{case[0]}-{case[1]}.xml" for case in CASES}
+        for (profile, arm), path in paths.items():
+            path.write_bytes(profiles[profile][0][arm])
+
+        def one(case):
+            output = subprocess.run(
+                [sys.executable, "-B", "-E", "-s", "-S", entry, "--private-worker", rt, paths[case], *case],
+                env=env, cwd=root, capture_output=True, timeout=160, check=False,
+            )
+            require(output.returncode == 0 and not output.stderr and 0 < len(output.stdout) <= 40_000)
+            return output.stdout
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            first = dict(zip(CASES, pool.map(one, CASES), strict=True))
+            repeat = dict(zip(CASES, pool.map(one, CASES), strict=True))
+        require(first == repeat)
+        comparisons, contrast = pairs(first)
+        require(any(contrast.values()) and all(any(x["nonzero_event_minus_control_points"].values())
+                                               for x in comparisons.values()))
+    return {
+        "schema": "simumonde-gim-source-profile-event-audit-v1",
+        "scope": "virtual-profile-stock-event-numerical-interaction-only",
+        "runtime_sha256": PACKAGE_SHA256, "model_source_sha256": SOURCE_PIN, "parameter_workbook_sha256": TABLE_SHA256,
+        "arms": len(CASES), "observations_per_observer": POINTS,
+        "reference_profiles": {p: profiles[p][1] for p in OVERLAY_PINS},
+        "paired": comparisons, "nonzero_difference_of_differences_points": contrast,
+        "initial_observations_match_within_profile": True, "repeat_exact_in_fresh_processes": True,
+        "individual_data_used": False, "observed_data_comparison": False, "clinical_validation": False,
+        "raw_trajectories_published": False, "release_authorized": False,
+    }
+
+
+def main():
+    if len(sys.argv) == 6 and sys.argv[1] == "--private-worker":
+        try:
+            print(json.dumps(worker(Path(sys.argv[2]), Path(sys.argv[3]), *sys.argv[4:]), allow_nan=False))
+        except (OSError, ValueError, TypeError, KeyError, ET.ParseError):
+            raise SystemExit(2)
+        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--operator-model-reference", required=True, type=Path)
+    parser.add_argument("--operator-parameter-table", required=True, type=Path)
+    parser.add_argument("--operator-runtime-archive", required=True, type=Path)
+    a = parser.parse_args()
+    try:
+        require(sys.platform == "linux")
+        result = run(a.operator_model_reference, a.operator_parameter_table, a.operator_runtime_archive)
+    except (OSError, ImportError, ValueError, TypeError, KeyError, ET.ParseError, subprocess.SubprocessError):
+        parser.exit(2, "pinned-gim-profile-event-audit-refused\n")
+    print(json.dumps(result, sort_keys=True, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

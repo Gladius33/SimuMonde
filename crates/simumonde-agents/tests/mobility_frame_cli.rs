@@ -17,7 +17,8 @@ fn a_separate_decoder_reads_stable_ids_and_real_world_motion() {
 
     // Deliberately decode the documented bytes without linking the frame
     // model or using its decoder: this is a standalone client's view.
-    let mut frames = child.stdout.chunks_exact(28 + 4 * 13);
+    let (frames, remainder) = child.stdout.as_chunks::<{ 28 + 4 * 13 }>();
+    let mut frames = frames.iter();
     let mut initial_x = 0.0;
     for tick in 0..=24 {
         let bytes = frames.next().unwrap();
@@ -28,7 +29,7 @@ fn a_separate_decoder_reads_stable_ids_and_real_world_motion() {
             28_800.0 + tick as f64 * 1.5
         );
         assert_eq!(u32::from_le_bytes(bytes[24..28].try_into().unwrap()), 4);
-        for (index, row) in bytes[28..].chunks_exact(13).enumerate() {
+        for (index, row) in bytes[28..].as_chunks::<13>().0.iter().enumerate() {
             assert_eq!(
                 u32::from_le_bytes(row[..4].try_into().unwrap()),
                 index as u32 + 1
@@ -54,5 +55,5 @@ fn a_separate_decoder_reads_stable_ids_and_real_world_motion() {
         }
     }
     assert!(frames.next().is_none());
-    assert!(frames.remainder().is_empty());
+    assert!(remainder.is_empty());
 }

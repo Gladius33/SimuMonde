@@ -181,3 +181,91 @@ fn late_plan_failure_or_ambiguous_retry_cannot_publish_prefix_or_receipts() {
         assert_eq!(fs::read(&file).unwrap(), committed);
     }
 }
+
+#[test]
+fn guarded_advances_match_uncontended_native_results_and_replay_read_only() {
+    let scratch = Scratch::new();
+    let file = scratch.0.join("guarded.bin");
+    let direct = scratch.0.join("baseline.bin");
+    let plan = scratch.0.join("domain-free.plan");
+    let rows = scratch.0.join("guarded.workload");
+    fs::write(&plan, "add 0 2\ndraw 1 100\nmul 0 3\n").unwrap();
+    fs::write(&rows, "guarded-first-01 125\nguarded-second-01 75\n").unwrap();
+    init(&file, &plan);
+    init(&direct, &plan);
+    let one = || {
+        invoke(&[
+            word("advance-guarded"),
+            file.as_os_str(),
+            word("guarded-prime-01"),
+            word("25"),
+        ])
+    };
+    let batch = || {
+        invoke(&[
+            word("advance-workload-guarded"),
+            file.as_os_str(),
+            rows.as_os_str(),
+        ])
+    };
+    assert_eq!(
+        success(one()),
+        success(advance(&direct, "guarded-prime-01", "25"))
+    );
+    assert_eq!(success(batch()), success(workload(&direct, &rows)));
+    let committed = fs::read(&file).unwrap();
+    assert_eq!(committed, fs::read(&direct).unwrap());
+    assert!(success(one()).contains(r#""outcome":"replayed""#));
+    assert!(success(batch()).starts_with(r#"{"applied":0,"replayed":2"#));
+    assert_eq!(fs::read(&file).unwrap(), committed);
+    fs::write(&rows, "guarded-first-01 125\nguarded-fresh-01 75\n").unwrap();
+    let refused = batch();
+    assert!(!refused.status.success());
+    assert!(refused.stdout.is_empty());
+    assert_eq!(fs::read(&file).unwrap(), committed);
+}
+
+#[test]
+fn guarded_cli_child_refuses_busy_writer_then_reuses_the_unclaimed_key() {
+    use simumonde_core::command_checkpoint::CheckpointWriter;
+    let scratch = Scratch::new();
+    let file = scratch.0.join("guarded.bin");
+    let plan = scratch.0.join("domain-free.plan");
+    let rows = scratch.0.join("guarded.workload");
+    fs::write(&plan, "add 0 2\n").unwrap();
+    fs::write(&rows, "guarded-retry-01 50\n").unwrap();
+    init(&file, &plan);
+    let before = fs::read(&file).unwrap();
+    let lock = CheckpointWriter::acquire(&file).unwrap();
+    let results = [
+        invoke(&[
+            word("advance-guarded"),
+            file.as_os_str(),
+            word("guarded-retry-01"),
+            word("50"),
+        ]),
+        invoke(&[
+            word("advance-workload-guarded"),
+            file.as_os_str(),
+            rows.as_os_str(),
+        ]),
+    ];
+    for result in results {
+        assert!(!result.status.success());
+        assert!(result.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&result.stderr).contains("WriterBusy"));
+    }
+    assert_eq!(fs::read(&file).unwrap(), before);
+    assert_eq!(observe(&file, "trace").trim(), "[]");
+    drop(lock);
+    let after = invoke(&[
+        word("advance-workload-guarded"),
+        file.as_os_str(),
+        rows.as_os_str(),
+    ]);
+    assert!(success(after).starts_with(r#"{"applied":1,"replayed":0"#));
+    assert_eq!(
+        observe(&file, "trace").matches("guarded-retry-01").count(),
+        1
+    );
+}

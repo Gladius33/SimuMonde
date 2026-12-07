@@ -75,16 +75,16 @@ impl ScheduledFiscalCheckpoint {
         let result =
             next.clock
                 .advance_firms(now_seconds, &mut ledger, &mut next.fiscal.firms, reserves)?;
-        if let FiscalCycleResult::Advanced { entries, .. } = &result {
-            if now_seconds != self.fiscal.world_seconds {
-                next.fiscal.world_seconds = now_seconds;
-                next.fiscal.public = ledger.checkpoint();
-                if next.fiscal.public.assessed_day != self.fiscal.public.assessed_day {
-                    next.fiscal.last_entries.clone_from(entries);
-                }
-                next.save_file(path)?;
-                *self = next;
+        if let FiscalCycleResult::Advanced { entries, .. } = &result
+            && now_seconds != self.fiscal.world_seconds
+        {
+            next.fiscal.world_seconds = now_seconds;
+            next.fiscal.public = ledger.checkpoint();
+            if next.fiscal.public.assessed_day != self.fiscal.public.assessed_day {
+                next.fiscal.last_entries.clone_from(entries);
             }
+            next.save_file(path)?;
+            *self = next;
         }
         Ok(result)
     }

@@ -276,7 +276,7 @@ fn read_service(
         (None, 0)
     };
     if tick > MAX_TICK
-        || residents % 2 != 0
+        || !residents.is_multiple_of(2)
         || rows.len() != residents + residents / 2
         || rows.iter().any(|&value| value > 100)
     {

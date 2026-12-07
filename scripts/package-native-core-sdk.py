@@ -118,15 +118,20 @@ def inputs(revision):
 def package_manifest(manifests):
     inherited = tomllib.loads(manifests["Cargo.toml"].decode())["workspace"]["package"]
     upstream = tomllib.loads(manifests[f"{SOURCE}/Cargo.toml"].decode())
+    minimum = upstream["package"]["rust-version"]
+    require(minimum == {"workspace": True}
+            or (isinstance(minimum, str) and re.fullmatch(r"[0-9]+\.[0-9]+", minimum)),
+            "unsupported core Rust minimum")
     require(upstream == {
         "package": {
             "name": PACKAGE, "version": {"workspace": True}, "edition": {"workspace": True},
-            "rust-version": {"workspace": True}, "publish": False,
+            "rust-version": minimum, "publish": False,
         },
         "features": {"default": []},
         "dependencies": {},
     }, "core manifest no longer matches the dependency-free library SDK")
-    version, edition, rust = [inherited[field] for field in ("version", "edition", "rust-version")]
+    version, edition = inherited["version"], inherited["edition"]
+    rust = inherited["rust-version"] if isinstance(minimum, dict) else minimum
     require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is not None
             and edition in ("2021", "2024") and re.fullmatch(r"[0-9]+\.[0-9]+", rust) is not None,
             "unsupported workspace package metadata")

@@ -67,7 +67,9 @@ impl PublicBudgetSnapshot {
         let mut bytes = [0; 48];
         bytes[..MAGIC.len()].copy_from_slice(MAGIC);
         for (field, value) in bytes[MAGIC.len()..]
-            .chunks_exact_mut(8)
+            .as_chunks_mut::<8>()
+            .0
+            .iter_mut()
             .zip(std::iter::once(self.day).chain(self.spent))
         {
             field.copy_from_slice(&value.to_le_bytes());

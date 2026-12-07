@@ -69,6 +69,20 @@ overwriting a destination. The last advance moves only the branch to tick 5;
 the batch and trial remain at tick 4 and will no longer match the branch.
 Verification of retained history is not authentication.
 
+## Cooperating writers
+
+Use `advance-guarded` and `advance-workload-guarded` instead of the
+unguarded mutations above if independent SimuMonde processes may write
+to the same private local directory. These commands require a published
+V2 checkpoint and keep the normal result and receipt formats.
+
+Every writer must use the guarded commands. The first writer creates
+an empty `.simumonde-writer-lock` file shared across that directory;
+leave it in place. `WriterBusy` is retryable with the same receipt key:
+no candidate is published or key consumed. This does not protect against
+other tools writing without the lock, path aliases across directories,
+network filesystems, or loss of power.
+
 ## Build and verify locally
 
 ```sh

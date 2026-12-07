@@ -55,11 +55,13 @@ fn sequence(bytes: &[u8]) -> bool {
     let Some((&count, body)) = bytes.split_first() else {
         return false;
     };
-    let values = body.chunks_exact(2);
-    values.remainder().is_empty()
+    let (values, remainder) = body.as_chunks::<2>();
+    remainder.is_empty()
         && values.len() == usize::from(count)
         && values
-            .map(|chunk| u16::from_le_bytes(chunk.try_into().unwrap()))
+            .iter()
+            .copied()
+            .map(u16::from_le_bytes)
             .try_fold(0, |previous, value| (value > previous).then_some(value))
             .is_some()
 }

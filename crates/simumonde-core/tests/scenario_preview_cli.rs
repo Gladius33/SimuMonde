@@ -305,3 +305,33 @@ fn paired_preview_refuses_right_failure_and_does_not_reserve_left_keys() {
     assert!(denied(alternatives(&active, &left, &right)).contains("fresh receipt keys"));
     assert_eq!(fs::read(&active).unwrap(), committed);
 }
+
+#[test]
+fn paired_preview_exposes_transient_catch_up_debt_despite_equal_final_frontiers() {
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let left = temp.0.join("left.plan");
+    let right = temp.0.join("right.plan");
+    init(&active, "add 0 1\n");
+    fs::write(&left, "left-alternative-01 250\nleft-alternative-02 0\n").unwrap();
+    fs::write(
+        &right,
+        "right-alternative-01 125\nright-alternative-02 125\nright-alternative-03 0\n",
+    )
+    .unwrap();
+    let original = fs::read(&active).unwrap();
+
+    let preview = ok(alternatives(&active, &left, &right));
+    assert!(preview.contains(r#""same_final_execution_frontier":true"#));
+    assert!(preview.contains(concat!(
+        r#""aligned_samples":[{"elapsed_ms":250,"occurrence":1,"left_interval":1,"right_interval":2,"same_observed_frontier":false},"#,
+        r#"{"elapsed_ms":250,"occurrence":2,"left_interval":2,"right_interval":3,"same_observed_frontier":true}]"#,
+    )));
+    assert_eq!(fs::read(&active).unwrap(), original);
+
+    fs::write(&right, "right-alternative-01 100\n").unwrap();
+    let unmatched = ok(alternatives(&active, &left, &right));
+    assert!(unmatched.contains(r#""same_final_execution_frontier":false"#));
+    assert!(unmatched.contains(r#""aligned_samples":[]"#));
+    assert_eq!(fs::read(&active).unwrap(), original);
+}

@@ -308,3 +308,11 @@ Neither side is published. A refusal on either side produces no report;
 fresh keys are neither consumed nor reserved. This is a local neutral
 workload comparison, not a simultaneous read of changing publications
 or an evaluation of any medical or economic rule.
+
+The `aligned_samples` array compares actual post-interval frontiers only
+at shared cumulative input times. It reports interval positions for
+the two sides, and no dummy or interpolated readings. Duplicate elapsed
+times are matched in occurrence order: a zero-ms interval can run a
+previously owed tick, so two snapshots at the same time need not be the
+same. The sampled comparison covers clock, registers and random stream.
+An empty array means no comparable sampled boundaries, not equivalence.

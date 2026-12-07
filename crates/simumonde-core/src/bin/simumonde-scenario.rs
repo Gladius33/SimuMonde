@@ -428,6 +428,14 @@ fn stage_workload(
     checkpoint: &mut command_checkpoint::CommandCheckpoint,
     rows: &[(String, u16)],
 ) -> Result<StagedWorkload, String> {
+    stage_workload_with(checkpoint, rows, |_, _| Ok(()))
+}
+
+fn stage_workload_with(
+    checkpoint: &mut command_checkpoint::CommandCheckpoint,
+    rows: &[(String, u16)],
+    mut on_interval: impl FnMut(&[u8], u16) -> Result<(), String>,
+) -> Result<StagedWorkload, String> {
     // Check the whole retained window before advancing even one interval.
     // Refuse ambiguous partially applied workloads rather than reapplying a
     // potentially evicted step or skipping part of a fresh transaction.
@@ -469,6 +477,7 @@ fn stage_workload(
             output.push(',');
         }
         write!(output, r#"{{"key":"{key}","result":{response}}}"#).map_err(fail)?;
+        on_interval(&checkpoint.state, *elapsed)?;
     }
     output.push_str("]}");
     Ok(StagedWorkload {
@@ -571,24 +580,105 @@ fn preview_workload(path: &Path, workload: &Path) -> Result<String, String> {
     ))
 }
 
+#[derive(PartialEq, Eq)]
+struct ObservedFrontier {
+    tick_ms: u16,
+    tick: u64,
+    debt_bits: u64,
+    registers: [i64; REGISTERS],
+    rng: u32,
+}
+
+impl From<&Scenario> for ObservedFrontier {
+    fn from(state: &Scenario) -> Self {
+        Self {
+            tick_ms: state.tick_ms,
+            tick: state.counters.ticks,
+            debt_bits: state.counters.debt_ms.to_bits(),
+            registers: state.registers.values,
+            rng: state.registers.rng.state(),
+        }
+    }
+}
+
+struct SampledFrontier {
+    key: (u32, u32),
+    observation: ObservedFrontier,
+}
+
+struct Alternative {
+    end: Scenario,
+    staged: StagedWorkload,
+    sampled: Vec<SampledFrontier>,
+}
+
 fn stage_fresh_alternative(
     mut checkpoint: command_checkpoint::CommandCheckpoint,
     rows: &[(String, u16)],
-) -> Result<(Scenario, StagedWorkload), String> {
-    let staged = stage_workload(&mut checkpoint, rows)?;
+) -> Result<Alternative, String> {
+    let mut sampled: Vec<SampledFrontier> = Vec::with_capacity(rows.len());
+    let mut total = 0;
+    let staged = stage_workload_with(&mut checkpoint, rows, |state, elapsed| {
+        total += u32::from(elapsed);
+        let occurrence = sampled
+            .last()
+            .filter(|previous| previous.key.0 == total)
+            .map_or(1, |previous| previous.key.1 + 1);
+        sampled.push(SampledFrontier {
+            key: (total, occurrence),
+            observation: ObservedFrontier::from(&Scenario::decode(state)?),
+        });
+        Ok(())
+    })?;
     if !staged.would_publish {
         return Err("alternatives require fresh receipt keys".into());
     }
-    Ok((Scenario::decode(&checkpoint.state)?, staged))
+    Ok(Alternative {
+        end: Scenario::decode(&checkpoint.state)?,
+        staged,
+        sampled,
+    })
 }
 
 fn same_execution_frontier(left: &Scenario, right: &Scenario) -> bool {
-    left.plan == right.plan
-        && left.tick_ms == right.tick_ms
-        && left.counters.ticks == right.counters.ticks
-        && left.counters.debt_ms.to_bits() == right.counters.debt_ms.to_bits()
-        && left.registers.values == right.registers.values
-        && left.registers.rng.state() == right.registers.rng.state()
+    left.plan == right.plan && ObservedFrontier::from(left) == ObservedFrontier::from(right)
+}
+
+// Match only actual, causal post-interval samples. In particular a zero-ms
+// interval may repay debt, so repeated offsets are kept in occurrence order.
+fn aligned_workload_samples(
+    left: &[SampledFrontier],
+    right: &[SampledFrontier],
+) -> Result<String, String> {
+    use std::cmp::Ordering;
+
+    let mut output = String::from("[");
+    let (mut li, mut ri) = (0, 0);
+    while let (Some(a), Some(b)) = (left.get(li), right.get(ri)) {
+        match a.key.cmp(&b.key) {
+            Ordering::Less => li += 1,
+            Ordering::Greater => ri += 1,
+            Ordering::Equal => {
+                if output.len() != 1 {
+                    output.push(',');
+                }
+                write!(
+                    output,
+                    r#"{{"elapsed_ms":{},"occurrence":{},"left_interval":{},"right_interval":{},"same_observed_frontier":{}}}"#,
+                    a.key.0,
+                    a.key.1,
+                    li + 1,
+                    ri + 1,
+                    a.observation == b.observation,
+                )
+                .map_err(fail)?;
+                li += 1;
+                ri += 1;
+            }
+        }
+    }
+    output.push(']');
+    Ok(output)
 }
 
 fn preview_alternatives(path: &Path, left: &Path, right: &Path) -> Result<String, String> {
@@ -600,22 +690,23 @@ fn preview_alternatives(path: &Path, left: &Path, right: &Path) -> Result<String
         state: checkpoint.state.clone(),
         receipts: checkpoint.receipts.clone(),
     };
-    let (a, first) = stage_fresh_alternative(shadow, &left_rows)
+    let first = stage_fresh_alternative(shadow, &left_rows)
         .map_err(|error| format!("left alternative: {error}"))?;
-    let (b, second) = stage_fresh_alternative(checkpoint, &right_rows)
+    let second = stage_fresh_alternative(checkpoint, &right_rows)
         .map_err(|error| format!("right alternative: {error}"))?;
     Ok(format!(
         concat!(
             r#"{{"scope":"neutral-paired-preview-v1","published":false,"same_final_execution_frontier":{},"#,
-            r#""source_state":{},"left":{{"predicted_state":{},"workload":{}}},"#,
+            r#""source_state":{},"aligned_samples":{},"left":{{"predicted_state":{},"workload":{}}},"#,
             r#""right":{{"predicted_state":{},"workload":{}}}}}"#
         ),
-        same_execution_frontier(&a, &b),
+        same_execution_frontier(&first.end, &second.end),
         source,
-        a.state_json(),
-        first.response,
-        b.state_json(),
-        second.response,
+        aligned_workload_samples(&first.sampled, &second.sampled)?,
+        first.end.state_json(),
+        first.staged.response,
+        second.end.state_json(),
+        second.staged.response,
     ))
 }
 

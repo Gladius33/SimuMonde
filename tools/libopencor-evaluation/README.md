@@ -189,3 +189,18 @@ only a verified auditor binary, supplies the pinned inputs and emits a
 small structured receipt. The original model files, native SDK, wheel,
 solver and patient data are unnecessary. Hashes bind bytes, not authors or
 clinical validity. Do not treat this as a sandbox for an untrusted auditor.
+
+### Strict direct observations in litres
+
+The reviewed-series route also accepts
+`simumonde-cellml-strict-volume-observation-request-v1` with exactly one
+`observe … l` line and a separately pinned
+`simumonde-cellml-strict-volume-observation-profile-v1` profile (scope
+`direct-built-in-litre-no-scale-no-clinical-use`). Unlike a general
+reviewed channel labeled `l`, this must point to a direct CellML 2
+state declared using the built-in `litre` unit, in one sealed model
+without imports and with a scale of exactly one. This follows the
+[CellML 2 normative unit definition](https://www.cellml.org/cellml/2.0),
+not an inferred alias or conversion. The numerical bounds are reviewed,
+nonnegative, and limited to 2,000 L. This is a mathematical observation,
+not an organ model.

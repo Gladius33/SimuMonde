@@ -2,6 +2,9 @@
 //! The envelope contains no model bytes, arbitrary paths or patient parameters.
 
 pub const SCHEMA: &str = "simumonde-cellml-reviewed-series-request-v1";
+pub const VOLUME_SCHEMA: &str = "simumonde-cellml-strict-volume-observation-request-v1";
+pub const VOLUME_RESULT: &str = "simumonde-cellml-strict-volume-observation-result-v1";
+pub const VOLUME_SCOPE: &str = "direct-built-in-litre-no-scale-no-clinical-use";
 pub const RESULT: &str = "simumonde-cellml-reviewed-series-result-v1";
 pub const INITIAL_SCHEMA: &str = "simumonde-cellml-reviewed-initial-series-request-v1";
 pub const INITIAL_RESULT: &str = "simumonde-cellml-reviewed-initial-series-result-v1";
@@ -31,6 +34,7 @@ pub struct Request<'a> {
     pub start_ms: u32,
     pub step_ms: u32,
     pub steps: u32,
+    pub strict_volume: bool,
     pub channels: Vec<Channel<'a>>,
     pub initial: Vec<Initial<'a>>,
 }
@@ -83,10 +87,11 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
     }
     let raw = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = raw.split('\n');
-    let (initial_mode, explicit_start) = match parts.next()? {
-        SCHEMA => (false, false),
-        INITIAL_SCHEMA => (true, false),
-        SEGMENT_SCHEMA => (true, true),
+    let (initial_mode, explicit_start, strict_volume) = match parts.next()? {
+        SCHEMA => (false, false, false),
+        INITIAL_SCHEMA => (true, false, false),
+        SEGMENT_SCHEMA => (true, true, false),
+        VOLUME_SCHEMA => (false, false, true),
         _ => return None,
     };
     let profile_sha256 = parts.next()?.strip_prefix("reviewed-profile-sha256\t")?;
@@ -141,11 +146,15 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
         }
         channels.push(Channel { id, unit });
     }
+    if strict_volume && (channels.len() != 1 || channels[0].unit != "l") {
+        return None;
+    }
     (!channels.is_empty() && initial_mode != initial.is_empty()).then_some(Request {
         profile_sha256,
         start_ms,
         step_ms,
         steps,
+        strict_volume,
         channels,
         initial,
     })
@@ -157,6 +166,9 @@ pub fn preflight(req: &Request<'_>) -> String {
         "simumonde-cellml-reviewed-series-preflight-v1\t{}\tprofile-not-loaded\tno-model-executed\n",
         req.profile_sha256
     );
+    if req.strict_volume {
+        writeln!(out, "scope\t{VOLUME_SCOPE}").unwrap();
+    }
     if req.start_ms != 0 {
         writeln!(out, "segment-start-ms\t{}", req.start_ms).unwrap();
     }
@@ -185,7 +197,9 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
         let text = std::str::from_utf8(output).ok()?.strip_suffix('\n')?;
         let mut lines = text.split('\n');
         let mut first = lines.next()?.split('\t');
-        let expected = if req.start_ms != 0 {
+        let expected = if req.strict_volume {
+            VOLUME_RESULT
+        } else if req.start_ms != 0 {
             SEGMENT_RESULT
         } else if req.initial.is_empty() {
             RESULT
@@ -196,7 +210,12 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
             || first.next()? != ENGINE
             || first.next()? != req.profile_sha256
             || !digest(first.next()?)
-            || first.next()? != SCOPE
+            || first.next()?
+                != if req.strict_volume {
+                    VOLUME_SCOPE
+                } else {
+                    SCOPE
+                }
             || first.next().is_some()
         {
             return None;
@@ -237,7 +256,11 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
             }
             for _ in 0..2 * req.channels.len() {
                 let v = fields.next()?;
-                if v.len() > 32 || !v.parse::<f64>().ok()?.is_finite() {
+                let value = v.parse::<f64>().ok()?;
+                if v.len() > 32
+                    || !value.is_finite()
+                    || (req.strict_volume && !(0. ..=2000.).contains(&value))
+                {
                     return None;
                 }
             }

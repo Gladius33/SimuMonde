@@ -250,3 +250,24 @@ fn offline_feedforward_audit_binds_both_bundle_pins_and_emits_no_solver_attestat
         assert!(!refused.status.success() && refused.stdout.is_empty());
     }
 }
+
+#[test]
+fn shared_cellml_router_exposes_one_strict_builtin_litre_observation_without_model_loading() {
+    let request = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\ngrid-ms\t100\t10\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::VOLUME_SCHEMA,
+        "a".repeat(64),
+    );
+    let answer = run("local-study-check-stdin", &request, &[]);
+    assert!(answer.status.success());
+    assert!(String::from_utf8_lossy(&answer.stdout).contains(series::VOLUME_SCOPE));
+    for malformed in [
+        request.replace("tank\tl", "tank\tpa"),
+        format!("{request}observe\textra\tl\n"),
+        request.replace("observe\ttank", "initial-micro\ttank"),
+    ] {
+        let q = run("local-study-check-stdin", &malformed, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

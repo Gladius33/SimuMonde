@@ -165,6 +165,13 @@ pub fn declared_catalog() -> String {
     .unwrap();
     writeln!(
         body,
+        "input-family\t{}\t{}\tdirect-built-in-litre-observation",
+        Engine::LibOpenCorReviewed.id(),
+        cellml_reviewed_series::VOLUME_SCHEMA
+    )
+    .unwrap();
+    writeln!(
+        body,
         "input-family\t{}\t{}\texplicit-unlinked-control-on-the-same-target-grid",
         Engine::LibOpenCorFeedforward.id(),
         cellml_feedforward::CONTRAST,
@@ -218,7 +225,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
             && matches!(
                 declared,
                 Some(
-                    cellml_reviewed_series::INITIAL_SCHEMA | cellml_reviewed_series::SEGMENT_SCHEMA
+                    cellml_reviewed_series::INITIAL_SCHEMA
+                        | cellml_reviewed_series::SEGMENT_SCHEMA
+                        | cellml_reviewed_series::VOLUME_SCHEMA
                 )
             ))
         && !(engine == Engine::LibOpenCorFeedforward

@@ -5,6 +5,8 @@ pub const SCHEMA: &str = "simumonde-cellml-reviewed-series-request-v1";
 pub const RESULT: &str = "simumonde-cellml-reviewed-series-result-v1";
 pub const INITIAL_SCHEMA: &str = "simumonde-cellml-reviewed-initial-series-request-v1";
 pub const INITIAL_RESULT: &str = "simumonde-cellml-reviewed-initial-series-result-v1";
+pub const SEGMENT_SCHEMA: &str = "simumonde-cellml-reviewed-offset-segment-request-v1";
+pub const SEGMENT_RESULT: &str = "simumonde-cellml-reviewed-offset-segment-result-v1";
 pub const ENGINE: &str = "libopencor-reviewed-series-1.20261113.0";
 pub const SCOPE: &str = "operator-reviewed-mathematical-model-no-clinical-use";
 pub const MAX_REQUEST: usize = 1024;
@@ -26,6 +28,7 @@ pub struct Initial<'a> {
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Request<'a> {
     pub profile_sha256: &'a str,
+    pub start_ms: u32,
     pub step_ms: u32,
     pub steps: u32,
     pub channels: Vec<Channel<'a>>,
@@ -38,6 +41,7 @@ pub const MAX_ABS_MICROS: u32 = 2_000_000_000;
 pub const MAX_STEP_MS: u32 = 200;
 pub const MAX_STEPS: u32 = 64;
 pub const MAX_HORIZON_MS: u32 = 4000;
+pub const MAX_ABSOLUTE_MS: u32 = 60_000;
 
 pub fn digest(text: &str) -> bool {
     text.len() == 64
@@ -79,21 +83,32 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
     }
     let raw = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = raw.split('\n');
-    let initial_mode = match parts.next()? {
-        SCHEMA => false,
-        INITIAL_SCHEMA => true,
+    let (initial_mode, explicit_start) = match parts.next()? {
+        SCHEMA => (false, false),
+        INITIAL_SCHEMA => (true, false),
+        SEGMENT_SCHEMA => (true, true),
         _ => return None,
     };
     let profile_sha256 = parts.next()?.strip_prefix("reviewed-profile-sha256\t")?;
     if !digest(profile_sha256) {
         return None;
     }
+    let start_ms = if explicit_start {
+        let start = integer(parts.next()?.strip_prefix("segment-start-ms\t")?)?;
+        if start == 0 || start >= MAX_ABSOLUTE_MS {
+            return None;
+        }
+        start
+    } else {
+        0
+    };
     let (step, steps) = parts.next()?.strip_prefix("grid-ms\t")?.split_once('\t')?;
     let step_ms = integer(step)?;
     let steps = integer(steps)?;
     if !(1..=MAX_STEP_MS).contains(&step_ms)
         || !(1..=MAX_STEPS).contains(&steps)
         || step_ms.checked_mul(steps)? > MAX_HORIZON_MS
+        || start_ms.checked_add(step_ms * steps)? > MAX_ABSOLUTE_MS
     {
         return None;
     }
@@ -128,6 +143,7 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
     }
     (!channels.is_empty() && initial_mode != initial.is_empty()).then_some(Request {
         profile_sha256,
+        start_ms,
         step_ms,
         steps,
         channels,
@@ -138,9 +154,13 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
 pub fn preflight(req: &Request<'_>) -> String {
     use std::fmt::Write as _;
     let mut out = format!(
-        "simumonde-cellml-reviewed-series-preflight-v1\t{}\tprofile-not-loaded\tno-model-executed\ngrid-ms\t{}\t{}\n",
-        req.profile_sha256, req.step_ms, req.steps
+        "simumonde-cellml-reviewed-series-preflight-v1\t{}\tprofile-not-loaded\tno-model-executed\n",
+        req.profile_sha256
     );
+    if req.start_ms != 0 {
+        writeln!(out, "segment-start-ms\t{}", req.start_ms).unwrap();
+    }
+    writeln!(out, "grid-ms\t{}\t{}", req.step_ms, req.steps).unwrap();
     for setting in &req.initial {
         writeln!(
             out,
@@ -165,7 +185,9 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
         let text = std::str::from_utf8(output).ok()?.strip_suffix('\n')?;
         let mut lines = text.split('\n');
         let mut first = lines.next()?.split('\t');
-        let expected = if req.initial.is_empty() {
+        let expected = if req.start_ms != 0 {
+            SEGMENT_RESULT
+        } else if req.initial.is_empty() {
             RESULT
         } else {
             INITIAL_RESULT
@@ -178,6 +200,12 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
             || first.next().is_some()
         {
             return None;
+        }
+        if req.start_ms != 0 {
+            let time = lines.next()?.strip_prefix("segment-start-ms\t")?;
+            if integer(time)? != req.start_ms {
+                return None;
+            }
         }
         for setting in &req.initial {
             let mut echo = lines.next()?.split('\t');
@@ -202,7 +230,9 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
         }
         for i in 0..=req.steps {
             let mut fields = lines.next()?.split('\t');
-            if fields.next()? != "row" || integer(fields.next()?)? != i * req.step_ms {
+            if fields.next()? != "row"
+                || integer(fields.next()?)? != req.start_ms.checked_add(i * req.step_ms)?
+            {
                 return None;
             }
             for _ in 0..2 * req.channels.len() {
@@ -349,6 +379,67 @@ mod initial_tests {
             reply.replace("transfer\tper-sec", "transfer\tdimensionless"),
             reply.replace("125000", "+125000"),
             reply.replace("row\t100", "row\t0"),
+        ] {
+            assert!(!verify(&req, invalid.as_bytes()), "{invalid}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod offset_tests {
+    use super::*;
+    const PIN: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    fn segment() -> String {
+        format!(
+            "{SEGMENT_SCHEMA}\nreviewed-profile-sha256\t{PIN}\nsegment-start-ms\t1000\ngrid-ms\t500\t2\n"
+        ) + "initial-micro\ta-source\tdimensionless\t900000\nobserve\tp\tdimensionless\n"
+    }
+
+    #[test]
+    fn reviewed_cellml_segment_binds_explicit_nonzero_origin_and_bounded_end() {
+        let body = segment().replace("500\t2", "100\t2");
+        let req = parse(body.as_bytes()).unwrap();
+        assert_eq!((req.start_ms, req.step_ms, req.steps), (1000, 100, 2));
+        assert!(preflight(&req).contains("segment-start-ms\t1000\ngrid-ms\t100\t2"));
+        for bad in [
+            body.replace("segment-start-ms\t1000", "segment-start-ms\t0"),
+            body.replace("segment-start-ms\t1000", "segment-start-ms\t01000"),
+            body.replace("segment-start-ms\t1000", "segment-start-ms\t59999"),
+            body.replace("segment-start-ms\t1000", "segment-start-ms\t60001"),
+            body.replace("segment-start-ms\t1000\n", ""),
+            body.replace(SEGMENT_SCHEMA, INITIAL_SCHEMA),
+            body.replace("initial-micro\ta-source\tdimensionless\t900000\n", ""),
+        ] {
+            assert!(parse(bad.as_bytes()).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn reviewed_cellml_segment_refuses_time_zero_reset_and_requires_absolute_rows() {
+        let body = segment().replace("500\t2", "100\t2");
+        let req = parse(body.as_bytes()).unwrap();
+        let reply = format!(
+            "{}\t{}\t{}\t{}\t{}\n{}",
+            SEGMENT_RESULT,
+            ENGINE,
+            PIN,
+            PIN,
+            SCOPE,
+            concat!(
+                "segment-start-ms\t1000\n",
+                "applied-initial-micro\ta-source\tdimensionless\t900000\n",
+                "observe\tp\tdimensionless\n",
+                "row\t1000\t0.9\t0.9\nrow\t1100\t0.95\t0.95\nrow\t1200\t1.0\t1.0\n",
+                "complete\t3\tno-patient-treatment-or-outcomes\n"
+            )
+        );
+        assert!(verify(&req, reply.as_bytes()));
+        for invalid in [
+            reply.replace("row\t1000", "row\t0"),
+            reply.replace("segment-start-ms\t1000", "segment-start-ms\t1001"),
+            reply.replace(SEGMENT_RESULT, INITIAL_RESULT),
+            reply.replace("row\t1100", "row\t1000"),
+            reply.replace("row\t1200", "row\t1199"),
         ] {
             assert!(!verify(&req, invalid.as_bytes()), "{invalid}");
         }

@@ -111,3 +111,74 @@ pub fn preflight(plan: &Plan<'_>) -> String {
         plan.steps,
     )
 }
+
+const SCALE_NANOS: u64 = 1_000_000_000;
+pub const MAX_ML: u64 = 2000;
+const MICROLITRE_BIN: u64 = 1_000_000;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct SourceSample<'a> {
+    pub ml: &'a str,
+    pub microlitres: u32,
+}
+
+fn nine_places(text: &str) -> Option<u64> {
+    let (integer, fraction) = text.split_once('.')?;
+    if integer.len() > 4 || fraction.len() != 9 || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let whole = if integer == "0" {
+        0
+    } else {
+        positive(integer)?
+    };
+    Some(u64::from(whole) * SCALE_NANOS + fraction.parse::<u64>().ok()?)
+}
+
+pub fn inspect_pulse<'a>(plan: &Plan<'_>, output: &'a str) -> Option<SourceSample<'a>> {
+    if output.len() > 256 || !output.is_ascii() {
+        return None;
+    }
+    let mut fields = output.strip_suffix('\n')?.split('\t');
+    if fields.next()? != "simumonde-selected-observation-v1"
+        || fields.next()? != "pulse-4.4.0"
+        || fields.next()? != "4.4.0"
+        || fields.next()? != "5e29e5b"
+        || fields.next()? != "tidal-volume"
+        || fields.next()? != "mL"
+        || nine_places(fields.next()?)? != 0
+        || nine_places(fields.next()?)? != u64::from(plan.boundary_ms) * MICROLITRE_BIN
+        || nine_places(fields.next()?)? > MAX_ML * SCALE_NANOS
+    {
+        return None;
+    }
+    let ml = fields.next()?;
+    let scaled = nine_places(ml)?;
+    if scaled > MAX_ML * SCALE_NANOS || fields.next().is_some() {
+        return None;
+    }
+    // A native millilitre observation is rendered to nine decimal places.
+    // Quantize only once, in integer space, to nearest microlitre (ties even).
+    let whole = scaled / MICROLITRE_BIN;
+    let rem = scaled % MICROLITRE_BIN;
+    let microlitres = u32::try_from(
+        whole
+            + u64::from(rem > MICROLITRE_BIN / 2 || (rem == MICROLITRE_BIN / 2 && whole % 2 == 1)),
+    )
+    .ok()?;
+    Some(SourceSample { ml, microlitres })
+}
+
+pub fn cellml_request(plan: &Plan<'_>, sample: SourceSample<'_>) -> String {
+    format!(
+        "{}\nreviewed-profile-sha256\t{}\nsegment-start-ms\t{}\ngrid-ms\t{}\t{}\ninitial-micro\t{}\tl\t{}\nobserve\t{}\tl\n",
+        series::SEGMENT_SCHEMA,
+        plan.target_profile,
+        plan.boundary_ms,
+        plan.step_ms,
+        plan.steps,
+        plan.target_initial,
+        sample.microlitres,
+        plan.target_observe,
+    )
+}

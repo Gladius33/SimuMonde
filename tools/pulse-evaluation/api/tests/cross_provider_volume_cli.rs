@@ -54,3 +54,49 @@ fn shared_route_preflight_requires_one_declared_pulse_sample_and_a_strict_litre_
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+const SOURCE: &str = "simumonde-selected-observation-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\ttidal-volume\tmL\t0.000000000\t2.000000000\t500.000000000\t511.857518664\n";
+#[test]
+fn pulse_volume_conversion_checks_the_native_owner_clock_and_rounds_once_in_integer_space() {
+    let doc = inner();
+    let plan = bridge::parse(doc.as_bytes()).unwrap();
+    let sample = bridge::inspect_pulse(&plan, SOURCE).unwrap();
+    assert_eq!(sample.microlitres, 511858);
+    assert!(bridge::cellml_request(&plan, sample).contains("initial-micro\tincoming\tl\t511858"));
+    for (raw, want) in [
+        ("511.856500000", 511856),
+        ("511.857500000", 511858),
+        ("0.000000000", 0),
+    ] {
+        let wire = SOURCE.replace("511.857518664", raw);
+        assert_eq!(
+            bridge::inspect_pulse(&plan, &wire).unwrap().microlitres,
+            want
+        );
+    }
+    for bad in [
+        SOURCE.replace("2.000000000", "2.000000001"),
+        SOURCE.replace("mL", "L"),
+        SOURCE.replace("5e29e5b", "another"),
+        SOURCE.replace("511.857518664", "2000.000000001"),
+        SOURCE.replace("511.857518664", "-511.857518664"),
+        SOURCE.replace("511.857518664", "5.11857518664e2"),
+        format!("{SOURCE}{SOURCE}"),
+    ] {
+        assert!(bridge::inspect_pulse(&plan, &bad).is_none());
+    }
+}
+
+#[test]
+fn cross_provider_route_checks_the_operator_target_pin_before_opening_any_native_path() {
+    let out = run(
+        "local-study-run-stdin",
+        &outer(&inner()),
+        &["not-a-provider"; 9],
+    );
+    assert!(!out.status.success() && out.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&out.stderr)
+            .contains("cross-provider-volume-target-profile-pin-mismatch")
+    );
+}

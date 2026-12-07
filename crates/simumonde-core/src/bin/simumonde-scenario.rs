@@ -1,6 +1,8 @@
 //! An independent deterministic core workload, with no World or module model.
 #[path = "support/scenario_causal.rs"]
 mod causal;
+#[path = "support/scenario_reviewed.rs"]
+mod reviewed;
 
 use simumonde_core::command_checkpoint::{
     self, CheckpointChange, CheckpointUpdateError, CheckpointWriter, CommandSession,
@@ -943,9 +945,13 @@ fn profile_advance(path: &Path, elapsed: u16) -> Result<String, String> {
     ))
 }
 
+fn usage() -> String {
+    format!("{USAGE}{}", reviewed::USAGE)
+}
+
 fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
     match args {
-        [help] if help == "-h" || help == "--help" => Ok(USAGE.to_owned()),
+        [help] if help == "-h" || help == "--help" => Ok(usage()),
         [op, path, tick, seed, plan] if op == "init" => {
             let tick = unsigned::<u16>(tick)
                 .filter(|n| (1..=1000).contains(n))
@@ -1033,6 +1039,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 .ok_or("stream ID must be a positive unsigned 64-bit integer")?;
             causal::export(Path::new(checkpoint), Path::new(new_trace), stream)
         }
+        [op, source, workload, candidate] if op == "prepare-workload-candidate" => {
+            reviewed::prepare(Path::new(source), Path::new(workload), Path::new(candidate))
+        }
         [op, path] if op == "inspect-causal" => causal::inspect(Path::new(path)),
         [op, checkpoint, new_trace, stream, from] if op == "export-causal-window" => {
             let stream = unsigned::<u64>(stream)
@@ -1058,7 +1067,7 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                         .and_then(Operation::from_name)
                         .ok_or("incompatible scenario capability")?,
                 ),
-                _ => return Err(USAGE.to_owned()),
+                _ => return Err(usage()),
             };
             causal::resume_window(
                 Path::new(previous),
@@ -1086,7 +1095,7 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                         .and_then(Operation::from_name)
                         .ok_or("incompatible scenario capability")?,
                 ),
-                _ => return Err(USAGE.to_owned()),
+                _ => return Err(usage()),
             };
             causal::resume(Path::new(previous), Path::new(current), after, subscription)
         }
@@ -1096,7 +1105,7 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, checkpoint, trace] if op == "verify-causal" => {
             causal::verify(Path::new(checkpoint), Path::new(trace))
         }
-        _ => Err(USAGE.to_owned()),
+        _ => Err(usage()),
     }
 }
 

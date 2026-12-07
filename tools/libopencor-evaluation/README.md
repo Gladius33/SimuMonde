@@ -235,3 +235,44 @@ custom unit alias, no declared clock or multiple clocks are refused;
 we do not reinterpret a native numeric minute as a second. This check
 also applies when an initial litre setting is selected without a litre
 observation.
+
+### Explicit one-way two-provider volume adapter
+
+The distinct local study route `pulse-4.4.0-to-libopencor-reviewed-volume`
+uses a caller-supplied fictional Pulse observation request and one
+separately approved CellML volume setting. Pulse alone owns the example
+physiology. The receiver can be an unrelated inert mathematical
+reservoir; this adapter gives its numerical output no medical meaning.
+
+The request is `simumonde-pulse-cellml-volume-transfer-request-v1`, with
+these tab-delimited rows in order:
+
+```text
+boundary-ms   EXACT_SOURCE_DURATION_MS
+target-profile-sha256   REVIEWED_TARGET_HASH
+target-grid-ms   STEP   COUNT
+target-initial   SETTING   l
+target-observe   CHANNEL   l
+source-begin
+…complete simumonde-synthetic-observations-v1 request…
+source-end
+```
+
+The embedded request must select only `tidal-volume` and use the explicit
+`none` action. The operator supplies Pulse's executable and technical data
+directory, followed by the seven reviewed CellML arguments. No client
+path, missing observation, model substitution, feedback or restored
+native state is allowed. The ending source clock must match the requested
+boundary; one integer-space conversion maps recorded mL to microlitres,
+rounding to nearest with ties even. The absolute start and effective
+initial value are checked by the target's existing reviewed worker.
+The receiver must declare a direct built-in second clock. Failure on either side emits no result.
+
+The offline `cross-provider-volume-audit-stdin` entry accepts an ASCII
+envelope beginning `simumonde-pulse-cellml-volume-transfer-audit-v1`. Its
+next line is `target-bundle-sha256<TAB>INDEPENDENTLY_KEPT_DIGEST`; after
+`request-begin`, paste the complete common route request, then
+`result-begin` and the complete common route result. It checks the source
+identity and boundary, exact conversion, target identity, initial
+setting and ordered grid. It starts neither native engine and cannot
+authenticate who produced the original trace.

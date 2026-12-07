@@ -50,6 +50,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         Engine::LibOpenCorFeedforward => {
             cellml_feedforward_local::examine(args, checking, request.payload)
         }
+        Engine::PulseCellmlVolume => {
+            crate::cross_provider_volume_local::examine(args, checking, request.payload)
+        }
         Engine::Pulse | Engine::BioGears => {
             let plan = RequestPlan::new(engine.id())?;
             if checking {
@@ -78,7 +81,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
     } else {
         "native-result"
     };
-    let coupling = if engine == Engine::LibOpenCorFeedforward {
+    let coupling = if engine == Engine::PulseCellmlVolume {
+        "no-fallback-explicit-cross-provider-volume"
+    } else if engine == Engine::LibOpenCorFeedforward {
         "no-fallback-explicit-scalar-feedforward"
     } else {
         "no-fallback-no-coupling"

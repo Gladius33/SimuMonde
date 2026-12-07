@@ -1,6 +1,7 @@
 //! Explicit fictional routes. No model switching, silent transfer or blended state.
 use crate::{
     BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
+    cross_provider_volume,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_transport_reference, pbpk_reference,
     request::{ScenarioDocument, lower_experiment},
@@ -24,6 +25,7 @@ pub enum Engine {
     LibOpenCor,
     LibOpenCorReviewed,
     LibOpenCorFeedforward,
+    PulseCellmlVolume,
 }
 
 impl Engine {
@@ -38,6 +40,7 @@ impl Engine {
             Self::LibOpenCor => "libopencor-1.20261113.0",
             Self::LibOpenCorReviewed => cellml_reviewed_series::ENGINE,
             Self::LibOpenCorFeedforward => cellml_feedforward::ROUTE_ID,
+            Self::PulseCellmlVolume => cross_provider_volume::ROUTE_ID,
         }
     }
 
@@ -51,6 +54,7 @@ impl Engine {
             Self::LibOpenCor => cellml_passive::SCOPE,
             Self::LibOpenCorReviewed => cellml_reviewed_series::SCOPE,
             Self::LibOpenCorFeedforward => cellml_feedforward::ROUTE_SCOPE,
+            Self::PulseCellmlVolume => cross_provider_volume::SCOPE,
         }
     }
 
@@ -62,6 +66,7 @@ impl Engine {
             Self::LibOpenCor => 3,
             Self::LibOpenCorReviewed => 7,
             Self::LibOpenCorFeedforward => cellml_feedforward::OPERATOR_ARGUMENTS,
+            Self::PulseCellmlVolume => cross_provider_volume::OPERATOR_ARGUMENTS,
         }
     }
 
@@ -75,11 +80,12 @@ impl Engine {
             Self::LibOpenCor => cellml_passive::SCHEMA,
             Self::LibOpenCorReviewed => cellml_reviewed_series::SCHEMA,
             Self::LibOpenCorFeedforward => cellml_feedforward::REQUEST,
+            Self::PulseCellmlVolume => cross_provider_volume::SCHEMA,
         }
     }
 }
 
-pub const ENGINES: [Engine; 9] = [
+pub const ENGINES: [Engine; 10] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
@@ -89,6 +95,7 @@ pub const ENGINES: [Engine; 9] = [
     Engine::LibOpenCor,
     Engine::LibOpenCorReviewed,
     Engine::LibOpenCorFeedforward,
+    Engine::PulseCellmlVolume,
 ];
 
 #[derive(Debug)]
@@ -291,6 +298,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         Engine::LibOpenCorFeedforward => {
             cellml_feedforward::parse(bytes).ok_or(InvalidPayload)?;
         }
+        Engine::PulseCellmlVolume => {
+            cross_provider_volume::parse(bytes).ok_or(InvalidPayload)?;
+        }
         Engine::RoadRunner => {
             if declared == Some(sbml_reference::PAIR_SCHEMA) {
                 sbml_reference::parse_program_pair(bytes).ok_or(InvalidPayload)?;
@@ -331,7 +341,7 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            9
+            10
         );
         assert!(catalog.contains("no-implicit-input-or-state-coupling"));
     }

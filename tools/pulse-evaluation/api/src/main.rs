@@ -1,5 +1,6 @@
 mod cardio_renal_local;
 mod cellml_passive_local;
+mod cellml_reviewed_local;
 mod cross_inert_local;
 mod factorial_local;
 mod local_http;
@@ -3025,7 +3026,8 @@ fn main() -> Result<(), String> {
         mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
-        let args: Vec<_> = raw.take(6).collect();
+        // Seven operator arguments are supported; retain one extra to reject excess input.
+        let args: Vec<_> = raw.take(8).collect();
         let reply = if mode == "local-study-catalog" {
             local_study_route::show_catalog(&args)
         } else {

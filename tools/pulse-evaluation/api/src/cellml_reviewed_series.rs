@@ -79,7 +79,7 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
         let (id, unit) = line.strip_prefix("observe\t")?.split_once('\t')?;
         if channels.len() >= MAX_CHANNELS
             || !label(id)
-            || !label(unit)
+            || !matches!(unit, "dimensionless" | "pa" | "l")
             || channels.iter().any(|channel| channel.id == id)
         {
             return None;

@@ -47,3 +47,31 @@ for the exact libCellML front end. Neither Rust study routing nor numerical
 integration is invoked. No prediction, patient modeling or clinical
 coverage is inferred. The tool requests no downloads and has no library
 fallback; it is not a network sandbox for arbitrary native code.
+
+## Reviewed local mathematical time-series route
+
+When an operator independently reviews a mathematical model and explicitly
+pins both its sealed snapshot and a separate channel profile, the shared
+Rust study router can now request an actual bounded series. Select
+`libopencor-reviewed-series-1.20261113.0`; it never becomes a default
+provider or accepts XML, paths, patient characteristics or intervention
+parameters from the client request. A syntax check starts nothing.
+
+The client supplies the reviewed profile digest, grid in milliseconds and
+ordered requested channel labels with units. The profile points to exact
+already sealed model and capture digests, approved horizon up to 4 s,
+one or more exact native state paths, output unit and numeric scale, bounds
+on exposed values, and an approved numerical discrepancy bound per channel.
+Supported output labels use explicit units `dimensionless`, `pa`, or `l`.
+There is no guessed unit conversion or normalization.
+
+The host accepts seven explicit local arguments in this order: Python
+executable, reviewed worker source, sealed model, independent capture pins,
+reviewed profile, independently expected profile SHA-256, and the exact
+private vendor wheel. The input and operator profile digests must match
+before the worker starts. The worker verifies all pinned bytes and uses
+the chosen model independently with CVODE and RK4, publishing nothing on
+missing outputs, warnings, divergence, or a shape/time-grid mismatch.
+This specific native runtime is only verified on Linux x86-64.
+The Rust route checks the finite full trace and exposes both numerical
+approximations, not a medical assessment or validation of a source model.

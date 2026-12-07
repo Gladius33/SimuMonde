@@ -1,9 +1,12 @@
 //! Two independent fictional profiles, both evaluated at both authored
 //! exercise controls. This is not a dosage, disease or treatment API.
 use crate::{
-    exercise_course::{Course, MODEL_SCHEMA},
+    SimulationError,
+    exercise_course::{Course, MODEL_SCHEMA, Trace},
     scenario::ScenarioError,
 };
+
+use std::fmt::Write as _;
 
 pub const SCHEMA: &str = "simumonde-fictional-exercise-panel-v1";
 pub const MAX_DOCUMENT: usize = 2048;
@@ -131,6 +134,100 @@ impl<'a> Panel<'a> {
     }
 }
 
+/// Consume four already validated native time series. A repeat of each
+/// subject's independent control must match exactly before any result
+/// crosses the caller boundary; no pairing is allowed across subjects.
+pub fn run(
+    plan: &Panel<'_>,
+    mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
+) -> Result<String, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let mut traces = Vec::with_capacity(2);
+    for subject in &plan.subjects {
+        let low = execute(&subject.courses[0])?;
+        let high = execute(&subject.courses[1])?;
+        if low.revision != high.revision
+            || low.native_step_ms != high.native_step_ms
+            || [
+                &low.reference,
+                &low.exercise,
+                &high.reference,
+                &high.exercise,
+            ]
+            .iter()
+            .any(|rows| rows.len() != plan.sample_count)
+            || low.reference.iter().zip(&high.reference).any(|(a, b)| {
+                a.offset_ms != b.offset_ms
+                    || a.native_clock_s.to_bits() != b.native_clock_s.to_bits()
+                    || a.values.map(f64::to_bits) != b.values.map(f64::to_bits)
+            })
+        {
+            return Err(Invalid);
+        }
+        // Existing native readers verify every branch on the same requested
+        // grid, independent of the model's absolute clock origin.
+        if low
+            .reference
+            .iter()
+            .zip(&low.exercise)
+            .zip(&high.exercise)
+            .any(|((base, low), high)| {
+                base.offset_ms != low.offset_ms || base.offset_ms != high.offset_ms
+            })
+        {
+            return Err(Invalid);
+        }
+        traces.push((low, high));
+    }
+    let first = &traces[0].0;
+    let second = &traces[1].0;
+    if first.revision != second.revision || first.native_step_ms != second.native_step_ms {
+        return Err(Invalid);
+    }
+    let mut out = format!(
+        "simumonde-fictional-exercise-panel-result-v1\t{}\t{}\t{}\tboundary-observed-before-control\n",
+        plan.provider.id(),
+        first.revision,
+        first.native_step_ms
+    );
+    let (start, stop, low) = plan.subjects[0].courses[0].command();
+    let (_, _, high) = plan.subjects[0].courses[1].command();
+    writeln!(out, "controls\t{start}\t{stop}\t{low}\t{high}").map_err(|_| Invalid)?;
+    out.push_str(concat!(
+        "columns\toffset-ms\tclock-s\t",
+        "reference-hr:1/min\treference-rr:1/min\treference-map:mmHg\t",
+        "low-hr:1/min\tlow-rr:1/min\tlow-map:mmHg\t",
+        "high-hr:1/min\thigh-rr:1/min\thigh-map:mmHg\t",
+        "low-delta-hr:1/min\tlow-delta-rr:1/min\tlow-delta-map:mmHg\t",
+        "high-delta-hr:1/min\thigh-delta-rr:1/min\thigh-delta-map:mmHg\n"
+    ));
+    for (subject, (low, high)) in plan.subjects.iter().zip(&traces) {
+        writeln!(out, "case\t{}", subject.label).map_err(|_| Invalid)?;
+        for ((base, low), high) in low.reference.iter().zip(&low.exercise).zip(&high.exercise) {
+            write!(out, "sample\t{}\t{}", base.offset_ms, base.native_clock_s)
+                .map_err(|_| Invalid)?;
+            for v in [base.values, low.values, high.values] {
+                for value in v {
+                    write!(out, "\t{value}").map_err(|_| Invalid)?;
+                }
+            }
+            for arm in [low, high] {
+                for (value, reference) in arm.values.iter().zip(base.values) {
+                    write!(out, "\t{}", value - reference).map_err(|_| Invalid)?;
+                }
+            }
+            out.push('\n');
+        }
+    }
+    writeln!(
+        out,
+        "complete\t2\t{}\twithin-profile-only-no-clinical-inference",
+        plan.sample_count
+    )
+    .map_err(|_| Invalid)?;
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -165,6 +262,76 @@ mod tests {
             REQUEST.replace("lavender", "bad/label"),
         ] {
             assert!(Panel::parse(malformed.as_bytes()).is_err());
+        }
+    }
+    #[test]
+    fn exercise_panel_requires_exact_repeated_control_for_each_profile_before_emitting_results() {
+        use crate::exercise_course::Row;
+        let input = Panel::parse(REQUEST.as_bytes()).unwrap();
+        let simulate = |scenario: usize, altered: bool, mismatched_clock: bool| Trace {
+            revision: "fixed-revision".into(),
+            native_step_ms: 20,
+            reference: [0_u32, 1000, 4000, 5000, 10000]
+                .into_iter()
+                .map(|t| Row {
+                    offset_ms: t,
+                    native_clock_s: f64::from(t) / 1000.0 + f64::from(mismatched_clock),
+                    values: [
+                        70.0 + (scenario / 2) as f64 + f64::from(altered) * f64::from(t == 10000),
+                        11.0,
+                        90.0,
+                    ],
+                })
+                .collect(),
+            exercise: [0_u32, 1000, 4000, 5000, 10000]
+                .into_iter()
+                .map(|t| Row {
+                    offset_ms: t,
+                    native_clock_s: f64::from(t) / 1000.0,
+                    values: [
+                        70.0 + (scenario / 2) as f64
+                            + (scenario % 2 + 1) as f64 * f64::from(t > 1000),
+                        11.0,
+                        90.0,
+                    ],
+                })
+                .collect(),
+        };
+        let mut call = 0;
+        let valid = run(&input, |_| {
+            let item = simulate(call, false, false);
+            call += 1;
+            Ok(item)
+        })
+        .unwrap();
+        assert_eq!(call, 4);
+        assert!(
+            valid.contains(
+                "sample\t10000\t10\t70\t11\t90\t71\t11\t90\t72\t11\t90\t1\t0\t0\t2\t0\t0\n"
+            )
+        );
+        assert!(
+            valid.contains(
+                "sample\t10000\t10\t71\t11\t90\t72\t11\t90\t73\t11\t90\t1\t0\t0\t2\t0\t0\n"
+            )
+        );
+        for mode in 0..3 {
+            let mut call = 0;
+            let response = run(&input, |_| {
+                let item = if mode == 2 && call == 3 {
+                    Err(SimulationError::ProviderUnavailable)
+                } else {
+                    Ok(simulate(
+                        call,
+                        mode == 0 && call == 3,
+                        mode == 1 && call == 3,
+                    ))
+                };
+                call += 1;
+                item
+            });
+            assert!(response.is_err());
+            assert_eq!(call, 4);
         }
     }
 }

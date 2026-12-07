@@ -1042,6 +1042,13 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, source, workload, candidate] if op == "prepare-workload-candidate" => {
             reviewed::prepare(Path::new(source), Path::new(workload), Path::new(candidate))
         }
+        [op, reference, workload, candidate] if op == "verify-workload-candidate" => {
+            reviewed::verify(
+                Path::new(reference),
+                Path::new(workload),
+                Path::new(candidate),
+            )
+        }
         [op, path] if op == "inspect-causal" => causal::inspect(Path::new(path)),
         [op, checkpoint, new_trace, stream, from] if op == "export-causal-window" => {
             let stream = unsigned::<u64>(stream)

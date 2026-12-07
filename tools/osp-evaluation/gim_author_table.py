@@ -49,14 +49,20 @@ def rows_for(rows,label):
     return tuple(parsed)
 
 
+def workbook_reader():
+    # Keep optional dependencies lazy: pure input-contract checks must
+    # remain usable without a workbook reader or a native provider.
+    import xlrd
+    require(getattr(xlrd, "__version__", None) == "2.0.1")
+    return xlrd
+
+
 def read_tables(path,profile):
     require(profile in SELECTOR)
     with verified_file(path,TABLE_BYTES,TABLE_SHA256) as verified:
         raw=verified.read(TABLE_BYTES+1)
     require(len(raw)==TABLE_BYTES)
-    import xlrd
-    require(xlrd.__version__=="2.0.1")
-    book=xlrd.open_workbook(file_contents=raw,on_demand=True)
+    book=workbook_reader().open_workbook(file_contents=raw,on_demand=True)
     require(book.sheet_names()==["Global","Healthy","T1DM"])
     glob=book.sheet_by_name("Global")
     require(glob.nrows==1 and glob.ncols==4 and tuple(glob.row_values(0))==HEADERS)

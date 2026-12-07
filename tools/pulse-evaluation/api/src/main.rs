@@ -3025,6 +3025,23 @@ fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
     if command.as_deref().and_then(std::ffi::OsStr::to_str)
+        == Some("cross-provider-volume-audit-stdin")
+    {
+        let reply = if raw.next().is_some() {
+            Err("cross-provider-audit-takes-no-native-paths")
+        } else {
+            cross_provider_volume_local::audit()
+        };
+        match reply {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-pulse-cellml-volume-transfer-audit-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
+    if command.as_deref().and_then(std::ffi::OsStr::to_str)
         == Some("cellml-feedforward-audit-stdin")
     {
         let reply = if raw.next().is_some() {

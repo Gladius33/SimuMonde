@@ -16,6 +16,7 @@ pub mod cross_inert_reference;
 pub mod cross_provider_volume;
 pub mod cross_provider_volume_audit;
 pub mod exercise_course;
+pub mod exercise_panel;
 pub mod experiment;
 pub mod fibrosis_exercise;
 pub mod fibrosis_support;

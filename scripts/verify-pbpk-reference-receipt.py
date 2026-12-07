@@ -67,6 +67,47 @@ def observations(raw, pair, channel=None):
     return maximum, series
 
 
+def linear_areas(values):
+    """Integrate a sampled series at 0.5 model-minute intervals.
+
+    Return the positive area and the magnitude of the negative area for the
+    piecewise-linear interpolant. These are sample summaries, not solver
+    integrals. Split intervals that cross zero rather than taking their net.
+    """
+    positive, negative = [], []
+    for left, right in zip(values, values[1:]):
+        if left >= 0. and right >= 0.:
+            positive.append((left + right) * 0.25)
+        elif left <= 0. and right <= 0.:
+            negative.append(-(left + right) * 0.25)
+        else:
+            width = abs(left) + abs(right)
+            up, down = max(left, right), -min(left, right)
+            positive.append(0.25 * up * (up / width))
+            negative.append(0.25 * down * (down / width))
+    return math.fsum(positive), math.fsum(negative)
+
+
+def solver_contrast(reference, alternate):
+    """Reduce an already validated pair of complete normalized series."""
+    delta = [alt - ref for ref, alt in zip(reference, alternate, strict=True)]
+    peak = max(range(len(delta)), key=lambda index: abs(delta[index]))
+    high, low = linear_areas(delta)
+    ref_high, ref_low = linear_areas(reference)
+    alt_high, alt_low = linear_areas(alternate)
+    return {
+        "reference_integral": ref_high - ref_low,
+        "alternate_integral": alt_high - alt_low,
+        "alt_minus_ref_integral": high - low,
+        "positive_difference_integral": high,
+        "negative_difference_integral_magnitude": low,
+        "largest_absolute_difference_sample": {
+            "half_model_minute": peak,
+            "alt_minus_ref": delta[peak] if delta[peak] else 0.,
+        },
+    }
+
+
 def verified(raw, pin, kit_pin, revision, request, require_run, channel=None):
     R(DIGEST.fullmatch(pin) and KIT["sha"](raw) == pin, "receipt digest mismatch")
     R(DIGEST.fullmatch(kit_pin) and KIT["REVISION"].fullmatch(revision), "invalid independent build pins")

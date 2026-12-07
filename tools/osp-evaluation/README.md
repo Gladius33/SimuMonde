@@ -525,3 +525,11 @@ counts sampled differences after a matching origin; it keeps only control
 and scenario hashes, not the numerical curves. This is a joint contrast
 of two switches in one fixed virtual model, not an estimate of an effect
 of either switch in isolation, efficacy, or a clinical comparator.
+
+For the local GIM paired-profile reference, the operator-selected Python
+must be able to import exactly xlrd 2.0.1 without using user-site packages.
+The helper's `--workbook-reader-check` only checks this interpreter dependency.
+It opens no workbook and executes no model. The Rust execution route refuses
+an unavailable reader with `gim-operator-workbook-reader-unavailable` and no
+result. Its normal request-only preflight stays inert and takes no operator
+paths. The dependency is not bundled or installed by this check.

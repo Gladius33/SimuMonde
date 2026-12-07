@@ -1,13 +1,19 @@
+from contextlib import redirect_stderr, redirect_stdout
 import copy
+import io
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 
 from gim_author_table import HEADERS,bind,read_tables,rows_for
 from gim_sealed_reference import OBSERVERS,POINTS,UNIT
 from run_gim_author_profiles import summarize
+from run_gim_profile_events import main as events_main
 
 
 def demo_rows():
@@ -31,6 +37,25 @@ def trace(step):
 
 
 class GimAuthorProfilesTest(unittest.TestCase):
+    def test_workbook_reader_preflight_only_accepts_the_pinned_version(self):
+        for version in (None, "2.0.2", "2.0.1"):
+            module = SimpleNamespace(__version__=version) if version is not None else None
+            out, err = io.StringIO(), io.StringIO()
+            args = ["gim", "--workbook-reader-check"]
+            with self.subTest(version=version), patch.dict(sys.modules, {"xlrd": module}), \
+                    patch.object(sys, "argv", args), redirect_stdout(out), redirect_stderr(err):
+                if version == "2.0.1":
+                    events_main()
+                    self.assertEqual(err.getvalue(), "")
+                    self.assertEqual(out.getvalue(),
+                        "simumonde-gim-workbook-reader-v1\txlrd\t2.0.1\tno-model-executed\n")
+                else:
+                    with self.assertRaises(SystemExit) as result:
+                        events_main()
+                    self.assertEqual(result.exception.code, 2)
+                    self.assertEqual(out.getvalue(), "")
+                    self.assertEqual(err.getvalue(), "pinned-gim-workbook-reader-unavailable\n")
+
     def test_reference_table_requires_the_explicit_named_selector_value(self):
         rows=demo_rows()
         valid=rows_for(rows,"Healthy")

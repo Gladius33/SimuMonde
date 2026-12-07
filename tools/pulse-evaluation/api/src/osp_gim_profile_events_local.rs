@@ -85,3 +85,20 @@ pub(crate) fn examine(
     }
     String::from_utf8(response).map_err(|_| "native-gim-profile-event-proof-did-not-verify")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn workbook_reader_contract_rejects_unexpected_or_extra_worker_output() {
+        assert_eq!(verify_reader_frame(READER_FRAME), Ok(()));
+        for malformed in [
+            &b""[..],
+            &b"simumonde-gim-workbook-reader-v1\txlrd\t2.0.2\tno-model-executed\n"[..],
+            &b"simumonde-gim-workbook-reader-v1\txlrd\t2.0.1\tno-model-executed\npath\tprivate\n"[..],
+        ] {
+            assert_eq!(verify_reader_frame(malformed), Err(READER_REFUSAL));
+        }
+    }
+}

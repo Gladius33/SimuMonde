@@ -344,3 +344,21 @@ clinical API, or qualify efficacy. The model archive and native runtime are
 separately supplied and not redistributed. The historical project file and any
 unsafe deserialization facility are not used. No clinical scenario or model
 selection is inferred from this result.
+
+#### Why the archived export is not a reproduction of Figure 6
+
+`audit_incretins_protocol.py --operator-model-archive …` reads only the
+pinned source and verifies the active event conditions, reference-clock
+anchor, units and durations. Relative to the oral reference event, the
+export activates **both** incretin infusions at model offset 40 minutes.
+Figure 6 of the publication describes a **separate** infusion per panel
+at offset 20 minutes. The audit refuses a quantitative figure comparison
+on these two grounds; it does not adjust parameters or choose a convenient
+window after looking at a curve. This is separate from the reproducible
+internal numerical contrast above.
+
+The aggregate Andersen study was already used to evaluate the model
+publication, and a different later oral-glucose or arginine protocol
+cannot validate this frozen fixture. No individual data are needed or used.
+A timing match on an unrelated future fixture would not by itself establish
+the endpoint, assay, population, or clinical validity.

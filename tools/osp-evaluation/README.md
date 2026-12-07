@@ -324,3 +324,23 @@ runtime arguments remain operator-owned and outside any request. Preflight
 loads no engine; unsupported fields or file requests are refused and never
 routed to another model. A successful native result exposes only the sealed
 comparison envelope.
+
+### Optional published incretin model comparison
+
+The independently supplied
+[authors' SimModel export archive](https://github.com/Open-Systems-Pharmacology/Incretins-Model/tree/2ab6f0d722a172a859e9904af14155255795c940)
+provides the companion model to [Balazki et al.](https://doi.org/10.1002/psp4.12520).
+`run_incretins_reference.py` selects one exact export and runs a separate
+native C++ SimModel instance per fixed numerical branch, repeated in fresh
+processes. It checks the entire common grid for four selected observables:
+exposure, target occupancy, active GLP-1 and active GIP. The comparison only
+changes the one author-identified parameter. The filename alone does not
+identify a true zero-input control, and the figure label is not interpreted
+as a clinical dose.
+
+The resulting receipt describes computational behavior of that published model
+only. It does not expose raw series, use experimental data records, modify the
+clinical API, or qualify efficacy. The model archive and native runtime are
+separately supplied and not redistributed. The historical project file and any
+unsafe deserialization facility are not used. No clinical scenario or model
+selection is inferred from this result.

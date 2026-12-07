@@ -666,3 +666,28 @@ Les redirections du fichier et les captures qui changent restent refusées.
 Ce contrôle ne remplace ni le gel préalable des écritures, ni des
 empreintes indépendamment approuvées, ni le verrou exigé pour la
 compaction. Voir [le signalement CPython](https://github.com/python/cpython/issues/157671).
+
+### Hand off a frozen displayed clock origin to the neutral runtime
+
+Keep an exact private digest of a frozen **bare World v3**. The source must
+explicitly be unpaused at speed 1, without retained command receipts,
+journal, lock or pending compaction. This limited handoff leaves the old
+file untouched and does not migrate agents, world state, clock debt or
+receipt history.
+
+```sh
+python3 -B scripts/legacy-clock-origin.py frozen.json \
+  --source-sha256 SOURCE_SHA256 --output-handoff origin.sml
+python3 -B scripts/legacy-clock-origin.py origin.sml \
+  --source-sha256 SOURCE_SHA256 --handoff-sha256 HANDOFF_SHA256 \
+  --materialize-clock new-clock.chk
+simumonde-clock status new-clock.chk
+```
+
+Without a destination the first command reports the plan only; the second
+verifies the handoff without needing the original save. Both writes use an
+unused name in a private local directory. The old displayed time is bound
+exactly as binary64 bits, alongside the old world tick count. The native
+scheduler is a separate fresh checkpoint: zero ticks, zero debt and no
+receipts. No conversion reconstructs one clock from the other, and no
+clock starts simply because the handoff was made.

@@ -100,3 +100,40 @@ class LegacyClockOriginTests(unittest.TestCase):
             self.assertEqual(one.read_bytes(), packet)
             self.assertEqual(source.read_bytes(), original)
             self.assertEqual(sorted(p.name for p in folder.iterdir()), ["frozen.json", "one", "two"])
+
+    def test_verify_and_materialize_rejects_rehashed_false_origin_and_nonfresh_checkpoint(self):
+        import struct
+
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, artifact, new = (folder / name for name in ("frozen.json", "handoff", "clock"))
+            raw, source_pin = write(source, fixture())
+            self.assertEqual(call(source, source_pin, "--output-handoff", str(artifact)).returncode, 0)
+            packet = artifact.read_bytes()
+            count, _ = struct.unpack("<II", packet[8:16])
+            def inspect(path, data, *args):
+                return call(path, source_pin, "--handoff-sha256", hashlib.sha256(data).hexdigest(), *args)
+
+            held = inspect(artifact, packet)
+            self.assertEqual((held.returncode, held.stderr), (0, b""))
+            self.assertFalse(json.loads(held.stdout)["new_clock_published"])
+            self.assertFalse(new.exists())
+            committed = inspect(artifact, packet, "--materialize-clock", str(new))
+            self.assertEqual(committed.returncode, 0, committed.stderr)
+            expected = packet[16+count:-32]
+            self.assertEqual(new.read_bytes(), expected)
+            self.assertFalse(json.loads(committed.stdout)["native_clock_started_or_advanced"])
+            self.assertEqual(inspect(artifact, packet, "--materialize-clock", str(new)).returncode, 2)
+
+            tampered = folder / "tampered"
+            for body in (packet[:-32].replace(b'"world_speed":1', b'"world_speed":2'),
+                         packet[:16+count] + b"\x00" + packet[17+count:-32],
+                         packet[:-32].replace(source_pin.encode(), b"a"*64)):
+                changed = body + hashlib.sha256(body).digest()
+                tampered.write_bytes(changed)
+                decline = inspect(tampered, changed, "--materialize-clock", str(folder / "bad"))
+                self.assertEqual((decline.returncode, decline.stdout), (2, b""))
+                self.assertFalse((folder / "bad").exists())
+            self.assertEqual(source.read_bytes(), raw)
+            self.assertEqual(artifact.read_bytes(), packet)
+            self.assertEqual(new.read_bytes(), expected)

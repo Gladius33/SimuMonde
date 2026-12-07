@@ -2110,3 +2110,16 @@ reference checks. No serial fallback, engine mixing, checkpoint restoration
 or partial receipt is permitted on failure. Serial execution remains the
 default, batch mode is unchanged, and the optional schedule is marked only
 in the operation summary, not in the authored inputs or result bytes.
+
+### Inspect local study runtime requirements without executing a model
+
+Run `simumonde-pulse-api-probe local-study-operator-contract <engine-id>`
+with an exact identifier from `local-study-catalog`. The versioned TSV reply
+lists runtime arguments in order and distinguishes configured files,
+configured directories, and trusted SHA-256 values. Compound routes separate
+source bindings from target bindings. It reports names and kinds only, never
+current paths, contents or digests. No provider is loaded and no request is
+executed; this does not establish that a provider is installed, that an input
+is accepted, or that clinical use is supported. Input validation still uses
+`local-study-check-stdin`; running the study requires separately trusted
+operator bindings supplied to `local-study-run-stdin`.

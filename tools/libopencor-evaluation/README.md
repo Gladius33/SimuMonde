@@ -306,3 +306,10 @@ physical instant. The offline audit checks each model's clock and ratio
 against the request and its existing model digest. The seconds-only
 route remains separate. These clocks and volumes are numerical model
 inputs, not evidence of physiological state sharing or treatment effect.
+
+For local files with independent digests, the helper
+`verify_cross_provider_volume_replay.py` runs the offline Rust audit
+with a temporary copy of the exact host and pinned request, receipt and
+target bundle identity. In this mode it needs neither provider's
+installation, does not contact a service, and verifies integrity and
+arithmetic rather than authentic source or clinical validity.

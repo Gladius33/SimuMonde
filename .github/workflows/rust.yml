@@ -158,6 +158,7 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then lineage_clock="$lineage_clock.exe"; fi
           test -f "$lineage_clock"
           SIMUMONDE_LINEAGE_CLOCK_BIN="$lineage_clock" "$py" -B -m unittest discover -s scripts/tests -p test_legacy_clock_lineage.py -v
+          SIMUMONDE_LINEAGE_CLOCK_BIN="$lineage_clock" "$py" -B -m unittest discover -s scripts/tests -p test_legacy_clock_rotation.py -v
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py

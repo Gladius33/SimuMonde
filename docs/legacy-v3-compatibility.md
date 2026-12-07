@@ -718,3 +718,34 @@ Only the scope, capture fingerprints and old clock coordinates cross the
 boundary. No saved resident state, old receipts, pending recovery state,
 or economic rules enter the standalone native clock. The old time and
 tick are not the time or tick of the neutral clock.
+
+### Separately attest an empty journal or a pending compaction cut
+
+The `legacy-clock-rotation.py` adapter uses a distinct handoff envelope.
+Select the capture mode explicitly. It will not guess another mode or repair
+the historical directory.
+
+| Mode | Additional evidence beside the World base, exact journal sibling and trusted capture pins |
+|---|---|
+| `empty-pair` | Exactly empty journal, with no pending intent. This is compatible with a stable checkpoint after completed rotation, but an empty file alone does not establish how the checkpoint was produced. |
+| `intent-predecessor` | The exact pending intent sibling, still-published predecessor, complete pinned journal, and a held read lease on the original lock marker. |
+| `successor-with-predecessor` | The exact pending intent, already-published successor, exact retained predecessor copy, complete pinned journal and original lock marker. The replay must reproduce the published successor byte for byte. |
+
+```sh
+python3 -B scripts/legacy-clock-rotation.py base.json --mode successor-with-predecessor \
+  --legacy-journal base.json.journal --legacy-compaction-intent base.json.compact \
+  --legacy-compaction-predecessor retained-base.json --capture-pins pins.json --output-handoff cut.sml
+python3 -B scripts/legacy-clock-rotation.py cut.sml --mode successor-with-predecessor \
+  --capture-pins pins.json --handoff-sha256 HANDOFF_SHA256 --materialize-clock clock.chk
+python3 -B scripts/legacy-clock-rotation.py cut.sml --mode successor-with-predecessor \
+  --capture-pins pins.json --handoff-sha256 HANDOFF_SHA256 --verify-clock clock.chk
+```
+
+Pending compaction checks require local POSIX lease support. A journal already
+cleaned while the intent is still present is refused as an unverifiable
+historical chain, even if the old backend can recover its own published
+snapshot. The adapter verifies inputs without touching the old store, and
+reuses only its displayed clock metadata, not its world, scheduler debt,
+or receipt history. The receiving check verifies exact fresh bytes before
+first use. No simulation starts as a side effect. Keep the separately trusted
+capture pins and artifact digest; they bind bytes, not authenticity.

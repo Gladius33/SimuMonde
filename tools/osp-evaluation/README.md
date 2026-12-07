@@ -152,3 +152,38 @@ native repeats, independently recaptures results via both provider
 interfaces, and returns a local receipt only for a complete match.
 A successful receipt does not authorize distribution or use with
 patients. Use a new `--receipt` name to save a private record.
+
+### Exécuter un vrai fichier PKML d'exemple, sans réinterprétation
+
+Le [fixture PKML publié par OSP](https://github.com/Open-Systems-Pharmacology/OSPSuite-R/blob/570728bfba0f48213f439703366f3338996f3339/inst/extdata/Aciclovir.pkml)
+est ici un modèle de référence **figé**, pas un format d'entrée utilisateur.
+Les versions plus anciennes peuvent contenir des données d'observation qui
+demandent un ancien désérialiseur : aucune activation de ce désérialiseur ni
+suppression de ces données. Seule l'empreinte du fichier exact, sans bloc
+d'observations incorporé, est admise.
+
+Sur Linux x86-64, fournir soi-même l'archive `ospsuite_12.4.5.tar.gz`
+épinglée, le PKML d'exemple exact et le SDK .NET 8.0.428 provenant d'une
+archive de l'éditeur dont on a vérifié l'empreinte SHA-512 avant extraction.
+Les chemins du SDK désignent une installation locale contrôlée par
+l'opérateur. Aucun paquet, exécutable ou modèle externe n'est livré :
+
+```sh
+python3 tools/osp-evaluation/run_pkml_reference.py \
+  --operator-archive /absolute/path/ospsuite_12.4.5.tar.gz \
+  --operator-model /absolute/path/Aciclovir.pkml \
+  --verified-dotnet-sdk /absolute/path/verified-dotnet-sdk
+```
+
+Le chargeur PKML officiel calcule le modèle inchangé. Le même export officiel
+du modèle est ensuite calculé par l'API C++ SimModel dans un autre processus.
+L'audit compare les bits en précision de sortie binary32 aux 491 instants
+pour le temps et deux observateurs. Les deux parcours partagent le même
+solveur d'origine : l'accord ne constitue donc pas une validation
+scientifique indépendante. Une seconde exécution dans un autre répertoire
+doit reproduire les octets du résultat et de l'export, avec les identifiants
+du modèle préservés. Seules les empreintes et mesures d'accord, pas les
+trajectoires ni le modèle, figurent sur stdout. Aucune modification de
+profil, de protocole ou de dose, aucune donnée personnelle, aucune
+validation clinique et aucun droit de redistribution présumé. Ce contrôle
+hors ligne n'active pas le routeur Rust.

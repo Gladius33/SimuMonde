@@ -4,7 +4,8 @@ use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
 use simumonde_core::scheduler_checkpoint::{
-    CLOCK_RECEIPT_QUERY_MAX, ClockReceiptCheck, ClockReceiptQuery, PersistentClock,
+    AtomicClockScriptError, CLOCK_ATOMIC_SCRIPT_MAX, CLOCK_RECEIPT_QUERY_MAX, ClockReceiptCheck,
+    ClockReceiptQuery, PersistentClock,
 };
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -14,7 +15,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic|script-atomic-preview <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -147,7 +148,21 @@ fn run(args: &[OsString]) -> Result<String, String> {
         [command, path] if command == "receipt-check-list" => {
             run_receipt_check_list(Path::new(path), io::stdin().lock())
         }
-        [command, path] if command == "script" => run_script(Path::new(path), io::stdin().lock()),
+        [command, path]
+            if matches!(
+                command.to_str(),
+                Some("script" | "script-atomic" | "script-atomic-preview")
+            ) =>
+        {
+            let policy = if command == "script" {
+                ScriptPolicy::Sequential
+            } else if command == "script-atomic" {
+                ScriptPolicy::Atomic
+            } else {
+                ScriptPolicy::Preview
+            };
+            run_script(Path::new(path), io::stdin().lock(), policy)
+        }
         _ => Err(USAGE.to_owned()),
     }
 }
@@ -277,7 +292,14 @@ fn run_receipt_check_list(path: &Path, input: impl Read) -> Result<String, Strin
 // successful prefix remains committed: this is not a batch transaction.
 // The bounded row count fits in the receipt window when no other commands
 // interleave, so retrying the same prefix can use the original results.
-fn run_script(path: &Path, input: impl Read) -> Result<String, String> {
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum ScriptPolicy {
+    Sequential,
+    Atomic,
+    Preview,
+}
+
+fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy) -> Result<String, String> {
     let mut bytes = Vec::new();
     input
         .take((SCRIPT_BYTE_LIMIT + 1) as u64)
@@ -288,16 +310,74 @@ fn run_script(path: &Path, input: impl Read) -> Result<String, String> {
     }
     let input = std::str::from_utf8(&bytes).map_err(|_| "script must be UTF-8")?;
     let mut rows = Vec::new();
+    let maximum = if policy != ScriptPolicy::Sequential {
+        CLOCK_ATOMIC_SCRIPT_MAX
+    } else {
+        RECEIPT_LIMIT
+    };
     for (offset, line) in input.lines().enumerate() {
         if let Some(row) = parse_row(offset + 1, line)? {
-            if rows.len() == RECEIPT_LIMIT {
-                return Err(format!("script exceeds {RECEIPT_LIMIT} commands"));
+            if rows.len() == maximum {
+                return Err(format!("script exceeds {maximum} commands"));
             }
             rows.push(row);
         }
     }
     if rows.is_empty() {
         return Err("script has no commands".to_owned());
+    }
+    if policy != ScriptPolicy::Sequential {
+        let commands = rows
+            .iter()
+            .map(|row| ClockReceiptQuery {
+                key: row.key,
+                elapsed_ms: row.elapsed_ms,
+                paused: matches!(row.mode, Mode::Pause),
+            })
+            .collect::<Vec<_>>();
+        let describe_error = |error: AtomicClockScriptError| match &error {
+            AtomicClockScriptError::InvalidRow { index, .. }
+            | AtomicClockScriptError::DuplicateKey { index } => {
+                format!(
+                    "line {}: {error:?}; no atomic script rows published",
+                    rows[*index].line
+                )
+            }
+            _ => format!("atomic clock script refused: {error:?}; no rows published"),
+        };
+        let (output, preview) = if policy == ScriptPolicy::Preview {
+            let preview =
+                PersistentClock::preview_atomic_script(path, &commands).map_err(describe_error)?;
+            (
+                preview.outcomes,
+                Some((preview.would_publish, preview.predicted)),
+            )
+        } else {
+            (
+                PersistentClock::apply_atomic_script(path, &commands).map_err(describe_error)?,
+                None,
+            )
+        };
+        let results = rows
+            .iter()
+            .zip(output)
+            .map(|(row, outcome)| {
+                let mode = if matches!(row.mode, Mode::Advance) {
+                    "advance"
+                } else {
+                    "pause"
+                };
+                script_row_json(row.line, mode, outcome)
+            })
+            .collect::<Vec<_>>();
+        if let Some((would_publish, predicted)) = preview {
+            return Ok(format!(
+                r#"{{"scope":"clock-atomic-script-preview-v1","published":false,"would_publish":{would_publish},"predicted":{},"results":[{}]}}"#,
+                status_json(predicted),
+                results.join(",")
+            ));
+        }
+        return Ok(results.join("\n"));
     }
 
     let mut clock =
@@ -312,15 +392,17 @@ fn run_script(path: &Path, input: impl Read) -> Result<String, String> {
         let result = result.map_err(|error| format!(
             "line {line}: {error:?} ({processed} prior commands accepted; successful writes remain committed)"
         ))?;
-        let (outcome, ticks) = match result {
-            CommandOutcome::Applied(ticks) => ("applied", ticks),
-            CommandOutcome::Replayed(ticks) => ("replayed", ticks),
-        };
-        output.push(format!(
-            r#"{{"line":{line},"mode":"{mode}","outcome":"{outcome}","ticks":{ticks}}}"#
-        ));
+        output.push(script_row_json(line, mode, result));
     }
     Ok(output.join("\n"))
+}
+
+fn script_row_json(line: usize, mode: &str, result: CommandOutcome<u32>) -> String {
+    let (outcome, ticks) = match result {
+        CommandOutcome::Applied(ticks) => ("applied", ticks),
+        CommandOutcome::Replayed(ticks) => ("replayed", ticks),
+    };
+    format!(r#"{{"line":{line},"mode":"{mode}","outcome":"{outcome}","ticks":{ticks}}}"#)
 }
 
 fn status_json(status: SchedulerSnapshot) -> String {

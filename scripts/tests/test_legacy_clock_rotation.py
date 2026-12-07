@@ -1,6 +1,7 @@
 """Synthetic and independently pinned rotation cuts; no legacy files in Git."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -80,3 +81,68 @@ class RotationCut(unittest.TestCase):
         marker.write_bytes(b"explicitly pending")
         self.assertEqual(self.call(self.base,"empty-pair",*options).returncode,2)
         self.assertEqual(marker.read_bytes(),b"explicitly pending")
+
+    def pending(self):
+        digest = lambda raw: hashlib.sha256(raw).hexdigest()
+        base = json.loads(self.base.read_bytes())
+        transition = {"tickCount":7,"time":28800.23333333333}
+        prior = fixture.dump(base | {"tickCount":0,"time":28800})
+        self.base.write_bytes(prior)
+        later = fixture.dump(json.loads(prior) | transition)
+        change = {"fields":transition,"arrays":{}}
+        previous = digest(prior)
+        raw = fixture.dump({"seq":1,"prev":previous,"delta":change,
+                            "hash":digest(fixture.dump([1,previous,change]))})+b"\n"
+        self.journal.write_bytes(raw)
+        intent = self.base.with_suffix(self.base.suffix + ".compact")
+        ref = fixture.dump({"previous":previous,"next":digest(later),"journal":digest(raw)})
+        intent.write_bytes(ref)
+        lock = self.base.with_suffix(self.base.suffix + ".lock")
+        lock.write_bytes(b"")
+        self.pins.write_bytes(fixture.dump({"schema":"simumonde-legacy-journal-pins-v1",
+                            "evidence":"verified_predecessor_materialization","records":1,
+                            "sha256":{"base":previous,"journal":digest(raw),
+                                      "intent":digest(ref),"materialized":digest(later)}}))
+        return intent, lock, prior, later
+
+    def test_explicit_intent_predecessor_preserves_the_published_old_base_without_repairs(self):
+        intent, lock, prior, later = self.pending()
+        primary = "--legacy-journal",self.journal,"--legacy-compaction-intent",intent
+        r = self.call(self.base,"intent-predecessor",*primary)
+        if os.name == "nt":
+            self.assertEqual(r.returncode,2)
+            self.assertEqual(r.stdout,b"")
+            return
+        self.assertEqual(r.returncode,0,r.stderr)
+        state = json.loads(r.stdout)
+        self.assertEqual(state["capture"]["evidence"],"verified_predecessor_materialization")
+        self.assertEqual(state["origin"]["world_tick"],7)
+        self.assertEqual(state["origin"]["archive_source_sha256"],hashlib.sha256(later).hexdigest())
+        self.assertFalse(state["legacy_store_repaired"])
+        self.assertEqual(self.base.read_bytes(),prior)
+        packet,digest = self.publish("intent-predecessor","--legacy-compaction-intent",intent)
+        with self.subTest("implicit mode change is never accepted"):
+            replay = self.call(packet,"empty-pair","--handoff-sha256",digest)
+            self.assertEqual(replay.returncode,2)
+            self.assertEqual(replay.stdout,b"")
+        self.assertTrue(intent.exists() and lock.exists())
+        for old in (self.base,self.journal,intent,lock):
+            old.unlink()
+        self.assertEqual(self.call(packet,"intent-predecessor","--handoff-sha256",digest).returncode,0)
+
+    def test_intent_predecessor_refuses_missing_lease_wrong_mode_and_byte_drift(self):
+        intent,lock,_,_ = self.pending()
+        journal = "--legacy-journal",self.journal
+        primary = *journal,"--legacy-compaction-intent",intent
+        for mode, flags in (("empty-pair",primary),("intent-predecessor",journal)):
+            denied = self.call(self.base,mode,*flags)
+            self.assertEqual(denied.returncode,2)
+            self.assertEqual(denied.stdout,b"")
+        lock.unlink()
+        self.assertEqual(self.call(self.base,"intent-predecessor",*primary).returncode,2)
+        lock.write_bytes(b"")
+        pins = self.pins.read_bytes()
+        modified = json.loads(pins)
+        modified["sha256"]["intent"] = "0"*64
+        self.pins.write_bytes(fixture.dump(modified))
+        self.assertEqual(self.call(self.base,"intent-predecessor",*primary).returncode,2)

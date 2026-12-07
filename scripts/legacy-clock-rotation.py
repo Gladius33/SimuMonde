@@ -15,7 +15,8 @@ SCOPE = "exact-historical-rotation-cut-and-fresh-neutral-clock-only"
 MAGIC = b"SMLOR003"
 PREFIX = "<8sII"
 HEADER_SIZE = struct.calcsize(PREFIX)
-MODES = {"empty-pair": "verified_frozen_pair"}
+MODES = {"empty-pair": "verified_frozen_pair",
+         "intent-predecessor": "verified_predecessor_materialization"}
 ORIGIN = runpy.run_path(str(HERE / "legacy-clock-origin.py"))
 PINS = runpy.run_path(str(HERE / "legacy-journal-pins.py"))
 SOURCE = runpy.run_path(str(HERE / "legacy-source-reader.py"))
@@ -34,9 +35,12 @@ def expected_capture(mode, evidence):
             and (evidence["records"] == 0 if mode == "empty-pair" else evidence["records"] > 0))
 
 
-def project(mode, base, journal, pins):
+def project(mode, base, journal, pins, intent):
+    require((mode == "empty-pair" and intent is None)
+            or (mode == "intent-predecessor" and intent is not None),
+            "a pending compaction intent must be explicitly identified")
     observed = {}
-    raw, records = SOURCE["historical_source"](base, journal, evidence=observed)
+    raw, records = SOURCE["historical_source"](base, journal, intent, evidence=observed)
     require(expected_capture(mode, observed) and records == observed["records"],
             "the selected historical capture class did not verify")
     SOURCE["require_observed_pins"](pins, observed)
@@ -88,6 +92,7 @@ def main():
     parser.add_argument("--mode", choices=MODES, required=True)
     parser.add_argument("--capture-pins", type=Path, required=True)
     parser.add_argument("--legacy-journal", type=Path)
+    parser.add_argument("--legacy-compaction-intent", type=Path)
     parser.add_argument("--handoff-sha256")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--output-handoff", type=Path)
@@ -95,7 +100,8 @@ def main():
     args = parser.parse_args()
     try:
         if args.handoff_sha256 is not None:
-            require(args.legacy_journal is None and args.output_handoff is None,
+            require(args.legacy_journal is None and args.legacy_compaction_intent is None
+                    and args.output_handoff is None,
                     "handoff verification may not reopen a legacy store")
             raw, _ = SOURCE["regular_input"](args.source, "rotation handoff", limit=ORIGIN["PACKAGE_LIMIT"])
             pin_raw, identity = SOURCE["regular_input"](args.capture_pins, "trusted capture pins",
@@ -111,7 +117,8 @@ def main():
         else:
             require(args.legacy_journal is not None and args.materialize_clock is None,
                     "legacy journal must be explicit, and native bytes require a verified package")
-            record = project(args.mode, args.source, args.legacy_journal, args.capture_pins)
+            record = project(args.mode, args.source, args.legacy_journal, args.capture_pins,
+                             args.legacy_compaction_intent)
             if args.output_handoff is None:
                 result = canonical(record)
             else:

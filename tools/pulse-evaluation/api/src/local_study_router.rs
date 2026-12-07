@@ -1,6 +1,6 @@
-//! Explicit, distinct fictional model selection. No model switching or blended state.
+//! Explicit fictional routes. No model switching, silent transfer or blended state.
 use crate::{
-    BioGears820, Pulse440, cellml_passive, cellml_reviewed_series,
+    BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_transport_reference, pbpk_reference,
     request::{ScenarioDocument, lower_experiment},
@@ -23,6 +23,7 @@ pub enum Engine {
     RoadRunnerPbpk,
     LibOpenCor,
     LibOpenCorReviewed,
+    LibOpenCorFeedforward,
 }
 
 impl Engine {
@@ -36,6 +37,7 @@ impl Engine {
             Self::RoadRunnerPbpk => "roadrunner-pbpk-reference-2.11.0",
             Self::LibOpenCor => "libopencor-1.20261113.0",
             Self::LibOpenCorReviewed => cellml_reviewed_series::ENGINE,
+            Self::LibOpenCorFeedforward => cellml_feedforward::ROUTE_ID,
         }
     }
 
@@ -48,6 +50,7 @@ impl Engine {
             Self::RoadRunnerPbpk => "published-pbpk-fictional-numerical-reference-only",
             Self::LibOpenCor => cellml_passive::SCOPE,
             Self::LibOpenCorReviewed => cellml_reviewed_series::SCOPE,
+            Self::LibOpenCorFeedforward => cellml_feedforward::ROUTE_SCOPE,
         }
     }
 
@@ -58,6 +61,7 @@ impl Engine {
             Self::OspTransport | Self::RoadRunner => 4,
             Self::LibOpenCor => 3,
             Self::LibOpenCorReviewed => 7,
+            Self::LibOpenCorFeedforward => cellml_feedforward::OPERATOR_ARGUMENTS,
         }
     }
 
@@ -70,11 +74,12 @@ impl Engine {
             Self::RoadRunnerPbpk => pbpk_reference::SCHEMA,
             Self::LibOpenCor => cellml_passive::SCHEMA,
             Self::LibOpenCorReviewed => cellml_reviewed_series::SCHEMA,
+            Self::LibOpenCorFeedforward => cellml_feedforward::REQUEST,
         }
     }
 }
 
-pub const ENGINES: [Engine; 8] = [
+pub const ENGINES: [Engine; 9] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
@@ -83,6 +88,7 @@ pub const ENGINES: [Engine; 8] = [
     Engine::RoadRunnerPbpk,
     Engine::LibOpenCor,
     Engine::LibOpenCorReviewed,
+    Engine::LibOpenCorFeedforward,
 ];
 
 #[derive(Debug)]
@@ -157,7 +163,16 @@ pub fn declared_catalog() -> String {
         cellml_reviewed_series::SEGMENT_SCHEMA
     )
     .unwrap();
-    body.push_str("policy\texplicit-provider-only\tno-fallback\tno-input-or-state-coupling\n");
+    writeln!(
+        body,
+        "input-family\t{}\t{}\texplicit-unlinked-control-on-the-same-target-grid",
+        Engine::LibOpenCorFeedforward.id(),
+        cellml_feedforward::CONTRAST,
+    )
+    .unwrap();
+    body.push_str(
+        "policy\texplicit-route-only\tno-fallback\tno-implicit-input-or-state-coupling\n",
+    );
     body
 }
 
@@ -206,6 +221,8 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                     cellml_reviewed_series::INITIAL_SCHEMA | cellml_reviewed_series::SEGMENT_SCHEMA
                 )
             ))
+        && !(engine == Engine::LibOpenCorFeedforward
+            && declared == Some(cellml_feedforward::CONTRAST))
         && !(engine == Engine::RoadRunner
             && matches!(
                 declared,
@@ -242,6 +259,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         }
         Engine::LibOpenCorReviewed => {
             cellml_reviewed_series::parse(bytes).ok_or(InvalidPayload)?;
+        }
+        Engine::LibOpenCorFeedforward => {
+            cellml_feedforward::parse(bytes).ok_or(InvalidPayload)?;
         }
         Engine::RoadRunner => {
             if declared == Some(sbml_reference::PAIR_SCHEMA) {
@@ -283,9 +303,9 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            8
+            9
         );
-        assert!(catalog.contains("no-input-or-state-coupling"));
+        assert!(catalog.contains("no-implicit-input-or-state-coupling"));
     }
     #[test]
     fn router_admits_only_the_declared_bounded_inert_scheduled_transfer() {

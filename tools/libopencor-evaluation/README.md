@@ -169,3 +169,27 @@ Both target traces are included, and the reported start/end differences
 are the signed transferred-minus-control values, per solver. The output
 contains no ranking, recommendation or medical interpretation. Control
 failure or an unauthorized initial value suppresses the entire report.
+
+The shared `local-study-catalog` declares this explicit route as
+`libopencor-reviewed-feedforward-1.20261113.0`. Use the usual outer
+study envelope, then either feed-forward request schema. Only this
+route declares `no-fallback-explicit-scalar-feedforward`. Requests
+sent to a single-model route, Pulse, or an unspecified provider do
+not switch engines or blend any state.
+
+### Verify a saved two-model result offline
+
+The Rust `cellml-feedforward-audit-stdin` command checks a bounded saved
+result against its exact request and two independently supplied model
+digests. It verifies both complete grids, the solver-agreed transferred
+value, and, when present, the fixed control and recomputed start/end
+differences. It starts no provider and cannot prove an output came from
+the declared solver.
+
+For ordinary local files, run `python3 verify_cellml_feedforward_receipt.py
+--help`. The helper requires separate SHA-256 pins for the installed Rust
+auditor binary, the request, the result, and both model snapshots. It stages
+only a verified auditor binary, supplies the pinned inputs and emits a
+small structured receipt. The original model files, native SDK, wheel,
+solver and patient data are unnecessary. Hashes bind bytes, not authors or
+clinical validity. Do not treat this as a sandbox for an untrusted auditor.

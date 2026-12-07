@@ -4,6 +4,7 @@ pub mod ambient_course;
 pub mod asthma_grid;
 pub mod cardio_renal_pulmonary;
 pub mod cellml_feedforward;
+pub mod cellml_feedforward_audit;
 pub mod cellml_passive;
 pub mod cellml_reviewed_series;
 pub mod comparison;

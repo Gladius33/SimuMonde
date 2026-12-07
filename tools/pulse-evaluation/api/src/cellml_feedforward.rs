@@ -5,6 +5,9 @@ use crate::cellml_reviewed_series::{
     self as series, MAX_ABS_MICROS, SCHEMA as SOURCE, SEGMENT_SCHEMA as TARGET, digest,
 };
 
+pub const ROUTE_ID: &str = "libopencor-reviewed-feedforward-1.20261113.0";
+pub const ROUTE_SCOPE: &str = "two-reviewed-mathematical-models-no-clinical-use";
+pub const OPERATOR_ARGUMENTS: usize = 14;
 pub const REQUEST: &str = "simumonde-cellml-feedforward-request-v1";
 pub const CONTRAST: &str = "simumonde-cellml-feedforward-contrast-request-v1";
 pub const MAX_DOCUMENT: usize = 1024;

@@ -3023,6 +3023,23 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if command.as_deref().and_then(std::ffi::OsStr::to_str)
+        == Some("cellml-feedforward-audit-stdin")
+    {
+        let reply = if raw.next().is_some() {
+            Err("feedforward-audit-takes-no-native-paths")
+        } else {
+            cellml_feedforward_local::audit()
+        };
+        match reply {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-cellml-feedforward-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("cellml-feedforward-check-stdin" | "cellml-feedforward-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
@@ -3042,8 +3059,10 @@ fn main() -> Result<(), String> {
         mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
-        // Seven operator arguments are supported; retain one extra to reject excess input.
-        let args: Vec<_> = raw.take(8).collect();
+        // The two-model route needs two sets of seven paths or pins. Retain one extra.
+        let args: Vec<_> = raw
+            .take(simumonde_pulse_api_probe::cellml_feedforward::OPERATOR_ARGUMENTS + 1)
+            .collect();
         let reply = if mode == "local-study-catalog" {
             local_study_route::show_catalog(&args)
         } else {

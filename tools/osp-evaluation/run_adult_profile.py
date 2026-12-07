@@ -11,7 +11,7 @@ import tempfile
 
 from adult_profile_verify import DATABASE_PIN, MAX_INPUT, plan, require, verify, wire
 from adult_projection_verify import REFERENCE_PIN, verify_native, wire as projection_wire
-from pkml_paired_input_verify import scales, verify_paired
+from pkml_paired_input_verify import scales, verify_paired, wire as paired_wire
 from private_osp_runtime import PACKAGE_LIMIT, PACKAGE_SHA256, verified_file
 from run_pkml_reference import COMPILER_SHA, CONFIG, DOTNET_SHA, SDK_VERSION, attempt, digest, stage_managed
 
@@ -104,10 +104,12 @@ def main():
                         help="two distinct input shares in integer permille (0–1000; numerical reference only)")
     parser.add_argument("--approved-reference", type=Path)
     parser.add_argument("--projection-wire", action="store_true")
+    parser.add_argument("--paired-wire", action="store_true")
     args = parser.parse_args()
     try:
         require(not (args.profile_wire and args.projection))
         require(not args.projection_wire or args.projection == "run")
+        require(not args.paired_wire or args.projection == "compare")
         profile = run(args.operator_archive, args.verified_dotnet_sdk.resolve(strict=True),
                       sys.stdin.buffer.read(MAX_INPUT + 1), projection=args.projection,
                       approved_reference=args.approved_reference, fixture_fractions=args.fixture_inputs)
@@ -115,6 +117,8 @@ def main():
             sys.stdout.write(wire(profile))
         elif args.projection_wire:
             sys.stdout.write(projection_wire(profile))
+        elif args.paired_wire:
+            sys.stdout.write(paired_wire(profile))
         else:
             print(json.dumps({**profile,"separate_generations_byte_identical":True}, sort_keys=True))
     except (OSError, ValueError, OverflowError, TypeError, KeyError, tarfile.TarError,

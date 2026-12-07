@@ -56,3 +56,23 @@ def verify_paired(raw, profile, fractions):
         if b == 0:
             require(row["a_less"] == 0)
     return report
+
+
+def wire(report):
+    """Emit only verified comparison evidence in the Rust adapter's canonical order."""
+    profile = report["profile"]
+    directions = "\t".join(str(row[k]) for row in report["comparisons"] for k in ("a_less","a_more"))
+    return "\n".join((
+        "simumonde-known-pkml-paired-input-native-v1",
+        f"identity\t{REFERENCE_PIN}\t{DATABASE_PIN}",
+        "profile" + "".join(f"\t{profile[k]}" for k in ("sex","age","height_cm","weight_kg","seed")),
+        f"inputs\t{report['fraction_a_permille']}\t{report['fraction_b_permille']}",
+        "projection\t96\t96\t53\t0\t0\tfixed-time",
+        f"source\t{report['source_values_sha256']}",
+        f"baseline\t{BASELINE_PIN}",
+        f"trace-a\t{report['trace_a_sha256']}",
+        f"trace-b\t{report['trace_b_sha256']}",
+        f"compare\t491\t2\t{directions}",
+        f"zero\t{str(report['zero_a']).lower()}\t{str(report['zero_b']).lower()}",
+        "complete\ttwo-exact-fresh-pairs\tno-disease-no-treatment-inference",
+    )) + "\n"

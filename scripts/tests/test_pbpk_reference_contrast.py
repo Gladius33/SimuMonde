@@ -77,6 +77,13 @@ class PbpkContrastTests(unittest.TestCase):
         self.assertEqual(view["solvers"]["cvode"], view["solvers"]["rk45"])
         self.assertEqual(view["maximum_pointwise_solver_difference_gap"], 0.)
         self.assertFalse(view["clinical_inference_supported"])
+        batch = verified(native, contrast="all")["contrasts"]
+        self.assertEqual(batch["schema"], "simumonde-pbpk-sampled-contrast-set-v1")
+        self.assertEqual([x["channel"] for x in batch["channels"]], list(CHECK["CHANNELS"]))
+        self.assertEqual(batch["channels"],
+                         [verified(native, contrast=channel)["contrast"] for channel in CHECK["CHANNELS"]])
+        self.assertEqual(batch["channels"][1]["solvers"]["cvode"]["largest_absolute_difference_sample"],
+                         {"half_model_minute": 0, "alt_minus_ref": 0.})
         projection = verified(native, channel="venous-plasma", contrast=None)["projection"]
         self.assertEqual(len(projection["samples"]), 82)
 

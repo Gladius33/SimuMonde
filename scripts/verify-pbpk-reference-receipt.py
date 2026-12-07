@@ -34,7 +34,7 @@ def profile_pair(request):
     return pair
 
 
-def observations(raw, pair, channel=None):
+def observations(raw, pair, channels=()):
     R(0 < len(raw) <= 20 * 1024 and raw.isascii() and raw.endswith(b"\n"),
       "incorrect normalized record byte envelope")
     rows = raw.decode("ascii").split("\n")[:-1]
@@ -42,7 +42,7 @@ def observations(raw, pair, channel=None):
       and rows[1] == "columns\tprofile\thalf-model-minute\tcvode-4-normalized\trk45-4-normalized"
       and rows[-1] == "complete\t82\tno-patient-treatment-or-outcomes", "incorrect record envelope")
     maximum, distinct, data = 0., False, []
-    series = []
+    series = {index: [] for index in channels}
     for arm, scale in enumerate(pair):
         changed = False
         for step in range(41):
@@ -55,9 +55,9 @@ def observations(raw, pair, channel=None):
             maximum = max(maximum, *(abs(x-y) for x, y in zip(a, b)))
             R(maximum <= 2e-6 and (step != 0 or a == b == INIT), "numerical comparison differs")
             changed |= any(abs(x-y) > 2e-6 for x, y in zip(a, INIT))
-            if channel is not None:
-                series.append({"branch": ("reference", "alternate")[arm], "profile_permille": scale,
-                               "half_model_minute": step, "cvode": a[channel], "rk45": b[channel]})
+            for index in channels:
+                series[index].append({"branch": ("reference", "alternate")[arm], "profile_permille": scale,
+                                      "half_model_minute": step, "cvode": a[index], "rk45": b[index]})
             if arm == 0:
                 data.append(a)
             else:
@@ -138,7 +138,8 @@ def verified(raw, pin, kit_pin, revision, request, require_run, channel=None, co
     R(DIGEST.fullmatch(kit_pin) and KIT["REVISION"].fullmatch(revision), "invalid independent build pins")
     R(channel is None or contrast is None, "choose either a series or a contrast")
     selected = channel if channel is not None else contrast
-    R(selected is None or selected in CHANNELS, "unknown numerical channel")
+    R(selected is None or selected in CHANNELS or contrast == "all", "unknown numerical channel")
+    indices = range(len(CHANNELS)) if contrast == "all" else (() if selected is None else (CHANNELS.index(selected),))
     pair = profile_pair(request)
     row = json.loads(raw.decode("ascii"))
     R(type(row) is dict and KIT["canonical"](row) == raw, "noncanonical receipt")
@@ -163,13 +164,18 @@ def verified(raw, pin, kit_pin, revision, request, require_run, channel=None, co
           and KIT["sha"](wire) == row["result_sha256"]
           and type(row["exact_process_repeats"]) is int and row["exact_process_repeats"] == 2,
           "normalized result digest or repeat record mismatch")
-        maximum, series = observations(wire, pair, CHANNELS.index(selected) if selected is not None else None)
+        maximum, series = observations(wire, pair, indices)
         result.update(compared_values=328, maximum_normalized_difference=maximum)
         if channel is not None:
             result["projection"] = {"channel": channel, "unit": "normalized-ratio",
-                                    "source_clock": "half-model-minute", "samples": series}
-        if contrast is not None:
-            result["contrast"] = contrast_report(contrast, pair, series)
+                                    "source_clock": "half-model-minute", "samples": series[indices[0]]}
+        if contrast == "all":
+            result["contrasts"] = {
+                "schema": "simumonde-pbpk-sampled-contrast-set-v1",
+                "channels": [contrast_report(CHANNELS[index], pair, series[index]) for index in indices],
+            }
+        elif contrast is not None:
+            result["contrast"] = contrast_report(contrast, pair, series[indices[0]])
     return result
 
 
@@ -184,8 +190,8 @@ def main():
     view = parser.add_mutually_exclusive_group()
     view.add_argument("--channel", choices=CHANNELS,
                       help="include one verified normalized numerical series; requires a native record")
-    view.add_argument("--contrast", choices=CHANNELS,
-                      help="summarize the two verified sampled branches for one channel; requires a native record")
+    view.add_argument("--contrast", choices=(*CHANNELS, "all"),
+                      help="summarize the two verified sampled branches for one or all channels; requires a native record")
     args = parser.parse_args()
     try:
         result = verified(KIT["read_regular"](args.receipt, 48 * 1024), args.receipt_sha256,

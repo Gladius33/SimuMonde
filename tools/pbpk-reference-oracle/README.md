@@ -34,3 +34,24 @@ instead of reporting only success. These checks are independent software
 agreement for one published deterministic model and two abstract inputs,
 not model calibration against observations, clinical validation, treatment
 efficacy, prognosis, or authority to distribute any third-party asset.
+
+## Compare the verified sampled branches offline
+
+The recipient verifier can summarize one named channel or all four in one
+pass. It still checks the exact receipt, request, model, ordered samples
+and solver agreement **before** emitting any summary. A check-only receipt
+cannot provide a contrast.
+
+```sh
+python3 -B scripts/verify-pbpk-reference-receipt.py native.json \
+  --receipt-sha256 PIN_RECEIPT --kit-sha256 PIN_KIT --expect-revision COMMIT \
+  --request request.tsv --contrast all
+```
+
+The contrast subtracts reference from alternate on the declared half-minute
+model grid. Each solver gets its own summary: signed integrated difference,
+positive and negative area magnitudes (splitting linear zero crossings),
+and the earliest sampled maximum absolute difference. Areas are in
+normalized-ratio model minutes, calculated on straight lines between
+samples. They are not a solver's continuous integral or pharmacological
+exposure estimate, and do not support treatment or outcome claims.

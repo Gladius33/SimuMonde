@@ -216,10 +216,8 @@ static class Program
         return (minutes, values);
     }
 
-    static string RunProjection(string reference, Row[] distributed, Row[] derived, Profile profile)
+    static int ApplyAnatomy(OSPSuite.R.Domain.Simulation adjusted, Row[] distributed, Row[] derived)
     {
-        var stock = ResolveProjection(reference, distributed);
-        var adjusted = ResolveProjection(reference, distributed);
         var task = OSPSuite.R.Api.GetContainerTask();
         foreach (var row in derived)
             if (task.AllParametersMatching(adjusted,row.path).Length != 1)
@@ -237,6 +235,14 @@ static class Program
         }
         if (!formulaStatus.SequenceEqual(derived.Select(x=>task.IsExplicitFormulaByPath(adjusted,x.path,true))))
             throw new InvalidDataException();
+        return updated;
+    }
+
+    static string RunProjection(string reference, Row[] distributed, Row[] derived, Profile profile)
+    {
+        var stock = ResolveProjection(reference, distributed);
+        var adjusted = ResolveProjection(reference, distributed);
+        int updated = ApplyAnatomy(adjusted,distributed,derived);
         var baseline = Solve(stock);
         var candidate = Solve(adjusted);
         if (!baseline.minutes.SequenceEqual(candidate.minutes))

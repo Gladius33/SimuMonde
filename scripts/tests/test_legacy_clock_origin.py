@@ -74,3 +74,29 @@ class LegacyClockOriginTests(unittest.TestCase):
             shadow.write_bytes(b"")
             refused(pin)
             self.assertEqual(source.read_bytes(), raw)
+
+    def test_build_keeps_one_deterministic_artifact_and_never_clobbers_a_destination(self):
+        import struct
+
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, one, two = (folder / name for name in ("frozen.json", "one", "two"))
+            original, pin = write(source, fixture())
+            first = call(source, pin, "--output-handoff", str(one))
+            second = call(source, pin, "--output-handoff", str(two))
+            self.assertEqual((first.returncode, second.returncode), (0, 0))
+            self.assertEqual(first.stdout, second.stdout)
+            self.assertEqual(one.read_bytes(), two.read_bytes())
+            packet = one.read_bytes()
+            self.assertEqual(packet[:8], b"SMLOR001")
+            count, clock_count = struct.unpack("<II", packet[8:16])
+            self.assertEqual(16 + count + clock_count + 32, len(packet))
+            self.assertEqual(hashlib.sha256(packet[:-32]).digest(), packet[-32:])
+            self.assertEqual(hashlib.sha256(packet[16+count:-32]).hexdigest(),
+                             json.loads(first.stdout)["native_checkpoint_sha256"])
+            self.assertNotIn(b"not-for-origin-output", packet)
+            refusal = call(source, pin, "--output-handoff", str(one))
+            self.assertEqual((refusal.returncode, refusal.stdout), (2, b""))
+            self.assertEqual(one.read_bytes(), packet)
+            self.assertEqual(source.read_bytes(), original)
+            self.assertEqual(sorted(p.name for p in folder.iterdir()), ["frozen.json", "one", "two"])

@@ -42,6 +42,7 @@ pub(crate) fn examine(
     let from = cellml_reviewed_local::examine(a, false, source_request.as_bytes())?;
     let (source_model, _, handoff_values) =
         transfer::endpoints(&source_plan, &from).ok_or("invalid-native-source-endpoint")?;
+    let unit = plan.unit.as_str();
     let fixed = transfer::transfer_micros(handoff_values)
         .ok_or("feedforward-native-solvers-do-not-agree-on-a-fixed-bin")?;
 
@@ -59,10 +60,16 @@ pub(crate) fn examine(
     let mut output = format!(
         concat!(
             "simumonde-cellml-feedforward-result-v1\tone-direction-no-feedback-no-patient-treatment-or-outcomes\n",
-            "transfer\t{}\t{}\t{}\tdimensionless\t{}\n",
+            "transfer\t{}\t{}\t{}\t{unit}\t{}\n",
             "source-begin\n{}source-end\ntarget-begin\n{}target-end\n"
         ),
-        plan.handoff_ms, plan.source_observation, plan.target_initial, fixed, from, into,
+        plan.handoff_ms,
+        plan.source_observation,
+        plan.target_initial,
+        fixed,
+        from,
+        into,
+        unit = unit,
     );
     if let Some(control) = plan.unlinked_control_micros {
         if fixed == control {
@@ -91,8 +98,8 @@ pub(crate) fn examine(
             concat!(
                 "unlinked-control-micro\t{}\tsame-target-and-absolute-grid\n",
                 "control-begin\n{}control-end\n",
-                "observed-contrast\t{}\tdimensionless\tstart\t{:e}\t{:e}\n",
-                "observed-contrast\t{}\tdimensionless\tend\t{:e}\t{:e}\n"
+                "observed-contrast\t{}\t{unit}\tstart\t{:e}\t{:e}\n",
+                "observed-contrast\t{}\t{unit}\tend\t{:e}\t{:e}\n"
             ),
             control,
             unlinked,
@@ -102,6 +109,7 @@ pub(crate) fn examine(
             plan.target_observation,
             end[0],
             end[1],
+            unit = unit,
         )
         .map_err(|_| "cannot-format-feedforward-contrast")?;
     }

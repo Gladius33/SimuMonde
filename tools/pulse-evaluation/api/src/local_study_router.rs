@@ -165,11 +165,30 @@ pub fn declared_catalog() -> String {
     .unwrap();
     writeln!(
         body,
+        "input-family\t{}\t{}\tdirect-built-in-litre-observation",
+        Engine::LibOpenCorReviewed.id(),
+        cellml_reviewed_series::VOLUME_SCHEMA
+    )
+    .unwrap();
+    writeln!(
+        body,
         "input-family\t{}\t{}\texplicit-unlinked-control-on-the-same-target-grid",
         Engine::LibOpenCorFeedforward.id(),
         cellml_feedforward::CONTRAST,
     )
     .unwrap();
+    for family in [
+        cellml_feedforward::VOLUME,
+        cellml_feedforward::VOLUME_CONTRAST,
+    ] {
+        writeln!(
+            body,
+            "input-family\t{}\t{}\tstrict-built-in-litre-without-conversion",
+            Engine::LibOpenCorFeedforward.id(),
+            family,
+        )
+        .unwrap();
+    }
     body.push_str(
         "policy\texplicit-route-only\tno-fallback\tno-implicit-input-or-state-coupling\n",
     );
@@ -218,11 +237,20 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
             && matches!(
                 declared,
                 Some(
-                    cellml_reviewed_series::INITIAL_SCHEMA | cellml_reviewed_series::SEGMENT_SCHEMA
+                    cellml_reviewed_series::INITIAL_SCHEMA
+                        | cellml_reviewed_series::SEGMENT_SCHEMA
+                        | cellml_reviewed_series::VOLUME_SCHEMA
                 )
             ))
         && !(engine == Engine::LibOpenCorFeedforward
-            && declared == Some(cellml_feedforward::CONTRAST))
+            && matches!(
+                declared,
+                Some(
+                    cellml_feedforward::CONTRAST
+                        | cellml_feedforward::VOLUME
+                        | cellml_feedforward::VOLUME_CONTRAST
+                )
+            ))
         && !(engine == Engine::RoadRunner
             && matches!(
                 declared,

@@ -73,17 +73,20 @@ def verify(args):
             "simumonde-cellml-feedforward-audit-result-v1\tstructure-and-arithmetic-only\t"
             "no-native-execution-no-authentication" and lines[1] == f"bundles\t{a}\t{b}",
             "unexpected audit summary")
-    handoff = re.fullmatch(r"handoff\t([1-9][0-9]{0,4})\tdimensionless-micros\t(0|-?[1-9][0-9]{0,9})", lines[2])
+    handoff = re.fullmatch(r"handoff\t([1-9][0-9]{0,4})\t(dimensionless|l)-micros\t(0|-?[1-9][0-9]{0,9})", lines[2])
     samples = re.fullmatch(r"samples\t([1-9][0-9]?)\t([1-9][0-9]?)\t(0|[1-9][0-9]?)", lines[3])
     require(handoff is not None and samples is not None, "missing hand-off or sample counts")
-    point, micros = map(int, handoff.groups())
+    time, unit, value = handoff.groups()
+    point, micros = int(time), int(value)
     n, m, c = map(int, samples.groups())
-    require(point <= 4000 and abs(micros) <= 2_000_000_000
+    require(point <= 4000 and abs(micros) <= 2_000_000_000 and (unit!="l" or micros>=0)
             and 2 <= n <= 65 and 2 <= m <= 65 and c in (0, m), "audit summary outside contract")
     return {"schema": "simumonde-cellml-feedforward-pinned-receipt-audit-v1",
             "auditor_sha256": args.binary_sha256, "request_sha256": args.request_sha256,
             "result_sha256": args.result_sha256, "source_bundle_sha256": a, "target_bundle_sha256": b,
-            "handoff_ms": point, "transfer_dimensionless_micros": micros,
+            "handoff_ms": point, "transfer_unit": unit, "transfer_micros": micros,
+            **({"transfer_dimensionless_micros":micros} if unit=="dimensionless" else
+               {"transferred_microlitres":micros}),
             "source_samples": n, "target_samples": m, "control_samples": c,
             "native_executed": False, "result_authenticated": False, "clinical_validation": False}
 

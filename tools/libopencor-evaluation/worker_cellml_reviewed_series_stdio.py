@@ -18,6 +18,7 @@ import audit_local_cellml_bundle as audit
 import preflight_local_cellml_bundle as vendor
 import seal_local_cellml_bundle as seal
 import reviewed_cellml_initial as initial
+import reviewed_cellml_volume as volume
 
 REQUEST = "simumonde-cellml-reviewed-series-request-v1"
 RESULT = "simumonde-cellml-reviewed-series-result-v1"
@@ -54,6 +55,7 @@ def pattern(rx, value):
 def request(raw):
     require(0 < len(raw) <= MAX_REQUEST and raw.endswith(b"\n"), "invalid input size")
     header, identity, *remainder = raw[:-1].decode("ascii").split("\n")
+    strict_volume=header==volume.REQUEST
     starts_at_offset=header==SEGMENT_REQUEST
     if starts_at_offset:
         first,*remainder=remainder
@@ -64,7 +66,7 @@ def request(raw):
         start_ms=0
     grid,*observations=remainder
     identity, grid = identity.split("\t"), grid.split("\t")
-    require(header in {REQUEST,initial.SCHEMA,SEGMENT_REQUEST} and len(identity) == 2
+    require(header in {REQUEST,initial.SCHEMA,SEGMENT_REQUEST,volume.REQUEST} and len(identity) == 2
             and identity[0] == "reviewed-profile-sha256" and pattern(audit.SHA256, identity[1])
             and len(grid) == 3 and grid[0] == "grid-ms", "invalid study input")
     step, steps = positive_integer(grid[1], MAX_STEP), positive_integer(grid[2], MAX_SAMPLES - 1)
@@ -82,7 +84,10 @@ def request(raw):
                     and len(selected)<4, "invalid observed state or declared unit")
             selected[key] = unit
     require(bool(selected) and ((header in {initial.SCHEMA,SEGMENT_REQUEST})==bool(settings)),"missing initial settings or channels")
-    return identity[1], step, steps, selected, settings, start_ms
+    if strict_volume:
+        require(len(selected)==1 and list(selected.values())==["l"],
+                "strict volume requires one litre observation")
+    return identity[1], step, steps, selected, settings, start_ms, strict_volume
 
 
 def finite(value):
@@ -99,9 +104,12 @@ def reviewed_profile(raw, expected_sha, req):
         keys.add("initial")
     if req[5]:
         keys.add("clock")
-    expected_schema=SEGMENT_PROFILE if req[5] else (initial.PROFILE if req[4] else PROFILE)
+    expected_schema=volume.PROFILE if req[6] else (
+        SEGMENT_PROFILE if req[5] else (initial.PROFILE if req[4] else PROFILE)
+    )
+    expected_scope=volume.SCOPE if req[6] else SCOPE
     require(type(profile) is dict and set(profile) == keys and profile["schema"] == expected_schema
-            and profile["scope"] == SCOPE and pattern(audit.SHA256, profile["snapshot_sha256"])
+            and profile["scope"] == expected_scope and pattern(audit.SHA256, profile["snapshot_sha256"])
             and pattern(audit.SHA256, profile["capture_pins_sha256"]), "unexpected reviewed profile scope")
     bound = profile["max_horizon_ms"]
     require(type(bound) is int and req[1]*req[2] <= bound <= MAX_HORIZON, "outside approved time horizon")
@@ -228,6 +236,14 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     require(audit.digest(vendor_bytes)==vendor.WHEEL_SHA256,"wrong local provider artifact")
     selectors=list(req[3].items())
     reviewed=[profile["channels"][alias] for alias,_ in selectors]
+    if req[6]:
+        volume.verify_observables(observed,files,reviewed)
+    elif any(unit=="l" for unit,_ in req[4].values()):
+        physical_outputs=[v for v in reviewed if v["unit"]=="l"]
+        if physical_outputs:
+            volume.verify_observables(observed,files,physical_outputs)
+        else:
+            volume.verify_clock_seconds(observed,files)
     with tempfile.TemporaryDirectory(prefix="simumonde-cellml-reviewed-series-") as directory:
         root=Path(directory)
         model_dir,wheel_dir=root/"models",root/"wheel"
@@ -242,8 +258,9 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
                 and co.sundials_version_string()=="7.7.0", "runtime identity differs")
         cv,rk=[native_series(co,model_dir/observed["entry"],req[5],req[1],req[2],reviewed,settings,algorithm)
                for algorithm in ("cvode","rk4")]
-    schema=SEGMENT_RESULT if req[5] else (initial.RESULT if settings else RESULT)
-    lines=[f"{schema}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    schema=volume.RESULT if req[6] else (SEGMENT_RESULT if req[5] else (initial.RESULT if settings else RESULT))
+    scope=volume.SCOPE if req[6] else SCOPE
+    lines=[f"{schema}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{scope}"]
     if req[5]:
         lines.append(f"segment-start-ms\t{req[5]}")
     lines.extend(f"applied-initial-micro\t{name}\t{unit}\t{micros}" for name,unit,micros,_,_,_ in settings)

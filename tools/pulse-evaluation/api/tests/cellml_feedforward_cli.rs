@@ -250,3 +250,79 @@ fn offline_feedforward_audit_binds_both_bundle_pins_and_emits_no_solver_attestat
         assert!(!refused.status.success() && refused.stdout.is_empty());
     }
 }
+
+#[test]
+fn shared_cellml_router_exposes_one_strict_builtin_litre_observation_without_model_loading() {
+    let request = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\ngrid-ms\t100\t10\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::VOLUME_SCHEMA,
+        "a".repeat(64),
+    );
+    let answer = run("local-study-check-stdin", &request, &[]);
+    assert!(answer.status.success());
+    assert!(String::from_utf8_lossy(&answer.stdout).contains(series::VOLUME_SCOPE));
+    for malformed in [
+        request.replace("tank\tl", "tank\tpa"),
+        format!("{request}observe\textra\tl\n"),
+        request.replace("observe\ttank", "initial-micro\ttank"),
+    ] {
+        let q = run("local-study-check-stdin", &malformed, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}
+
+#[test]
+fn shared_cellml_router_only_accepts_nonnegative_fixed_initial_volume_in_litres() {
+    let request = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\nsegment-start-ms\t1000\ngrid-ms\t100\t10\ninitial-micro\tstarting\tl\t900000\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::SEGMENT_SCHEMA,
+        "a".repeat(64),
+    );
+    let answer = run("local-study-check-stdin", &request, &[]);
+    assert!(answer.status.success());
+    assert!(String::from_utf8_lossy(&answer.stdout).contains("initial-micro\tstarting\tl\t900000"));
+    for malformed in [
+        request.replace("starting\tl\t900000", "starting\tl\t-1"),
+        request.replace("starting\tl\t900000", "starting\tml\t900000"),
+    ] {
+        let q = run("local-study-check-stdin", &malformed, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}
+
+#[test]
+fn routed_volume_handoff_requires_strict_source_and_an_exact_litre_target() {
+    let litres = plan()
+        .replace(transfer::REQUEST, transfer::VOLUME)
+        .replace("dimensionless", "l");
+    let p = transfer::parse(litres.as_bytes()).unwrap();
+    assert_eq!(p.unit, transfer::Unit::Litre);
+    let from = transfer::source_request(&p);
+    assert!(series::parse(from.as_bytes()).unwrap().strict_volume);
+    let into = transfer::target_request(&p, 900000).unwrap();
+    assert_eq!(series::parse(into.as_bytes()).unwrap().initial[0].unit, "l");
+    assert!(transfer::target_request(&p, -1).is_none());
+    let outer = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{litres}",
+        transfer::ROUTE_ID,
+    );
+    let ready = run("local-study-check-stdin", &outer, &[]);
+    assert!(ready.status.success());
+    assert!(
+        String::from_utf8_lossy(&ready.stdout).contains("\tseed\tl\tfixed-micros-both-solvers")
+    );
+    for mismatch in [
+        outer.replace("seed\tl", "seed\tml"),
+        outer.replace("value\tl", "value\tdimensionless"),
+        outer.replace(transfer::VOLUME, transfer::REQUEST),
+        format!(
+            "{}unlinked-initial-micro\t-1\n",
+            outer.replace(transfer::VOLUME, transfer::VOLUME_CONTRAST)
+        ),
+    ] {
+        let q = run("local-study-check-stdin", &mismatch, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

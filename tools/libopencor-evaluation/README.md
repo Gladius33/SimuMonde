@@ -193,3 +193,45 @@ only a verified auditor binary, supplies the pinned inputs and emits a
 small structured receipt. The original model files, native SDK, wheel,
 solver and patient data are unnecessary. Hashes bind bytes, not authors or
 clinical validity. Do not treat this as a sandbox for an untrusted auditor.
+
+### Strict direct observations in litres
+
+The reviewed-series route also accepts
+`simumonde-cellml-strict-volume-observation-request-v1` with exactly one
+`observe … l` line and a separately pinned
+`simumonde-cellml-strict-volume-observation-profile-v1` profile (scope
+`direct-built-in-litre-no-scale-no-clinical-use`). Unlike a general
+reviewed channel labeled `l`, this must point to a direct CellML 2
+state declared using the built-in `litre` unit, in one sealed model
+without imports and with a scale of exactly one. This follows the
+[CellML 2 normative unit definition](https://www.cellml.org/cellml/2.0),
+not an inferred alias or conversion. The numerical bounds are reviewed,
+nonnegative, and limited to 2,000 L. This is a mathematical observation,
+not an organ model.
+
+For a separately reviewed initial setting, the literal wire unit `l`
+admits a nonnegative integer count of micro-litres. The selected variable
+must be declared with the unmodified built-in `litre` unit, with the
+source default and request inside the operator's reviewed range.
+The two solvers must read back the initial value. Any accompanying litre
+observations are checked for direct unscaled declarations too. Alternate
+spellings and units derived from millilitres are not substituted.
+
+Use the explicitly different `simumonde-cellml-feedforward-volume-request-v1`
+or `simumonde-cellml-feedforward-volume-contrast-request-v1` schema
+to pass a volume. The observation, target setting and target observation
+must all name the literal unit `l`. Independent direct CellML declarations,
+two privately pinned models and solver-consistent quantization to
+micro-litres are required. No scaling, aliases, conversion, negative
+physical volume, volume conservation across domains or feedback is inferred.
+The common route and offline verifier retain the unit in the recorded
+handoff. Existing dimensionless inputs and receipts remain separate.
+
+For this strict volume contract, the solver's numerical grid is not
+evidence of physical units by itself. Before either solver starts, the
+sealed CellML source must declare one direct differential time variable
+with the built-in `second` unit. Models using minutes, milliseconds, a
+custom unit alias, no declared clock or multiple clocks are refused;
+we do not reinterpret a native numeric minute as a second. This check
+also applies when an initial litre setting is selected without a litre
+observation.

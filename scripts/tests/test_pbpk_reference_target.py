@@ -45,3 +45,48 @@ class PbpkFictionalTargetTests(unittest.TestCase):
         for key in candidates:
             candidates[key] = rows(.01, .01)
         self.assertEqual(CHECK["evaluate"](limit, obs, candidates)["outcome"], "no-match-within-grid")
+
+    def test_pbpk_target_binds_receipts_requests_target_and_four_unique_candidates(self):
+        import base64
+
+        compare = CHECK["compare"]
+        kit = CHECK["KIT"]
+        model, scope = CHECK["RECEIPT"]["MODEL"], CHECK["SCOPE"]
+        kp, rev = "b" * 64, "a" * 40
+
+        def make(a, b, values, runtime="c" * 64):
+            request = (f"simumonde-pbpk-reference-pair-v1\nreference-circulation-permille\t{a}\n"
+                       f"alternate-circulation-permille\t{b}\n").encode()
+            rows = [f"simumonde-pbpk-reference-native-v1\t2.11.0\t{model}\t{scope}",
+                    "columns\tprofile\thalf-model-minute\tcvode-4-normalized\trk45-4-normalized"]
+            for profile, (ve, ar) in zip((a, b), values, strict=True):
+                for step in range(41):
+                    channels = f"{ve}\t{ar}\t0\t0" if step else "1\t0\t0\t0"
+                    rows.append(f"row\t{profile}\t{step}\t{channels}\t{channels}")
+            raw = ("\n".join(rows + ["complete\t82\tno-patient-treatment-or-outcomes"]) + "\n").encode()
+            wrapper = kit["canonical"]({"schema": "simumonde-p01-published-pbpk-kit-receipt-v1", "scope": scope,
+                                        "revision": rev, "kit_sha256": kp, "runtime_sha256": runtime,
+                                        "binary_sha256": "d" * 64, "request_sha256": kit["sha"](request),
+                                        "model_sha256": model, "native_executed": True,
+                                        "clinical_validation": False, "administration_simulated": False,
+                                        "includes_vendor_assets": False, "release_authorized": False,
+                                        "preflight": f"simumonde-pbpk-reference-preflight-v1\t{scope}\t{model}\t{a}\t{b}\tnot-executed",
+                                        "result_sha256": kit["sha"](raw), "exact_process_repeats": 2,
+                                        "result_base64": base64.b64encode(raw).decode()})
+            return wrapper, kit["sha"](wrapper), request
+
+        first = make(940,1060,((.5,.0125),(.6,.02)))
+        second = make(915,1130,((.3,.01),(.65,.04)))
+        proof = compare(TARGET, kit["sha"](TARGET), [first, second], kp, rev)
+        self.assertEqual(proof["selected_abstract_profile_permille"], 940)
+        self.assertEqual(proof, compare(TARGET, kit["sha"](TARGET), [second, first], kp, rev))
+        self.assertFalse(proof["solver_executed_by_comparison"])
+        self.assertFalse(proof["authentic_execution_established"])
+        self.assertEqual(len(proof["candidates"]), 4)
+        for sources in ([first], [first, first], [first, make(915,1130,((.3,.01),(.65,.04)), "f"*64)],
+                        [(first[0], "1"*64, first[2]), second],
+                        [(first[0], first[1], first[2].replace(b"940", b"950")), second]):
+            with self.subTest(count=len(sources)), self.assertRaises(ValueError):
+                compare(TARGET, kit["sha"](TARGET), sources, kp, rev)
+        with self.assertRaisesRegex(ValueError, "target digest mismatch"):
+            compare(TARGET, "1"*64, [first, second], kp, rev)

@@ -201,6 +201,8 @@ pub fn declared_catalog() -> String {
     for family in [
         cellml_feedforward::VOLUME,
         cellml_feedforward::VOLUME_CONTRAST,
+        cellml_feedforward::CLOCKED_VOLUME,
+        cellml_feedforward::CLOCKED_CONTRAST,
     ] {
         writeln!(
             body,
@@ -272,6 +274,8 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                     cellml_feedforward::CONTRAST
                         | cellml_feedforward::VOLUME
                         | cellml_feedforward::VOLUME_CONTRAST
+                        | cellml_feedforward::CLOCKED_VOLUME
+                        | cellml_feedforward::CLOCKED_CONTRAST
                 )
             ))
         && !(engine == Engine::RoadRunner

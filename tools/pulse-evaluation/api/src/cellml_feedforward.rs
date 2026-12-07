@@ -12,6 +12,9 @@ pub const REQUEST: &str = "simumonde-cellml-feedforward-request-v1";
 pub const CONTRAST: &str = "simumonde-cellml-feedforward-contrast-request-v1";
 pub const VOLUME: &str = "simumonde-cellml-feedforward-volume-request-v1";
 pub const VOLUME_CONTRAST: &str = "simumonde-cellml-feedforward-volume-contrast-request-v1";
+pub const CLOCKED_VOLUME: &str = "simumonde-cellml-feedforward-clocked-volume-request-v1";
+pub const CLOCKED_CONTRAST: &str =
+    "simumonde-cellml-feedforward-clocked-volume-contrast-request-v1";
 pub const MAX_DOCUMENT: usize = 1024;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -50,6 +53,8 @@ pub struct Plan<'a> {
     pub target_initial: &'a str,
     pub target_observation: &'a str,
     pub unit: Unit,
+    pub source_clock: Option<&'a str>,
+    pub target_clock: Option<&'a str>,
     pub unlinked_control_micros: Option<i32>,
 }
 
@@ -88,17 +93,23 @@ fn selector(raw: &str, expected: Unit) -> Option<&str> {
     (label(id) && unit == expected.as_str()).then_some(id)
 }
 
+fn clock(raw: &str) -> Option<&str> {
+    matches!(raw, "second" | "minute").then_some(raw)
+}
+
 pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     if input.len() > MAX_DOCUMENT || !input.is_ascii() {
         return None;
     }
     let body = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = body.split('\n');
-    let (unit, contrast) = match parts.next()? {
-        REQUEST => (Unit::Dimensionless, false),
-        CONTRAST => (Unit::Dimensionless, true),
-        VOLUME => (Unit::Litre, false),
-        VOLUME_CONTRAST => (Unit::Litre, true),
+    let (unit, contrast, clocked) = match parts.next()? {
+        REQUEST => (Unit::Dimensionless, false, false),
+        CONTRAST => (Unit::Dimensionless, true, false),
+        VOLUME => (Unit::Litre, false, false),
+        VOLUME_CONTRAST => (Unit::Litre, true, false),
+        CLOCKED_VOLUME => (Unit::Litre, false, true),
+        CLOCKED_CONTRAST => (Unit::Litre, true, true),
         _ => return None,
     };
     let source_profile = parts.next()?.strip_prefix("source-profile-sha256\t")?;
@@ -116,6 +127,14 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     {
         return None;
     }
+    let (source_clock, target_clock) = if clocked {
+        (
+            Some(clock(parts.next()?.strip_prefix("source-model-clock\t")?)?),
+            Some(clock(parts.next()?.strip_prefix("target-model-clock\t")?)?),
+        )
+    } else {
+        (None, None)
+    };
     let source_observation = selector(parts.next()?.strip_prefix("source-observe\t")?, unit)?;
     let target_initial = selector(parts.next()?.strip_prefix("target-initial\t")?, unit)?;
     let target_observation = selector(parts.next()?.strip_prefix("target-observe\t")?, unit)?;
@@ -138,19 +157,26 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
         target_initial,
         target_observation,
         unit,
+        source_clock,
+        target_clock,
         unlinked_control_micros,
     })
 }
 
 pub fn source_request(plan: &Plan<'_>) -> String {
-    let schema = if plan.unit == Unit::Litre {
+    let schema = if plan.source_clock.is_some() {
+        series::CLOCKED_VOLUME_SCHEMA
+    } else if plan.unit == Unit::Litre {
         series::VOLUME_SCHEMA
     } else {
         SOURCE
     };
     let unit = plan.unit.as_str();
+    let clock = plan
+        .source_clock
+        .map_or(String::new(), |v| format!("model-clock\t{v}\n"));
     format!(
-        "{schema}\nreviewed-profile-sha256\t{}\ngrid-ms\t{}\t{}\nobserve\t{}\t{unit}\n",
+        "{schema}\nreviewed-profile-sha256\t{}\n{clock}grid-ms\t{}\t{}\nobserve\t{}\t{unit}\n",
         plan.source_profile,
         plan.source_grid.step_ms,
         plan.source_grid.steps,
@@ -163,8 +189,14 @@ pub fn target_request(plan: &Plan<'_>, micros: i32) -> Option<String> {
         return None;
     }
     let unit = plan.unit.as_str();
+    let (schema, clock) = plan.target_clock.map_or((TARGET, String::new()), |v| {
+        (
+            series::CLOCKED_SEGMENT_SCHEMA,
+            format!("model-clock\t{v}\n"),
+        )
+    });
     Some(format!(
-        "{TARGET}\nreviewed-profile-sha256\t{}\nsegment-start-ms\t{}\ngrid-ms\t{}\t{}\ninitial-micro\t{}\t{unit}\t{micros}\nobserve\t{}\t{unit}\n",
+        "{schema}\nreviewed-profile-sha256\t{}\n{clock}segment-start-ms\t{}\ngrid-ms\t{}\t{}\ninitial-micro\t{}\t{unit}\t{micros}\nobserve\t{}\t{unit}\n",
         plan.target_profile,
         plan.handoff_ms,
         plan.target_grid.step_ms,
@@ -198,6 +230,18 @@ pub fn preflight(plan: &Plan<'_>) -> String {
         plan.target_observation,
         plan.unit.as_str(),
     );
+    if let (Some(source), Some(target)) = (plan.source_clock, plan.target_clock) {
+        writeln!(
+            result,
+            "source-model-clock\t{source}\toperator-source-unit-not-yet-verified"
+        )
+        .unwrap();
+        writeln!(
+            result,
+            "target-model-clock\t{target}\toperator-source-unit-not-yet-verified"
+        )
+        .unwrap();
+    }
     if let Some(value) = plan.unlinked_control_micros {
         writeln!(
             result,

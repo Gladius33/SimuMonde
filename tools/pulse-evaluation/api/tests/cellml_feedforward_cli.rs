@@ -373,3 +373,45 @@ fn reviewed_clocked_cellml_segment_binds_physical_origin_and_one_litre_setting()
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn explicit_mixed_model_clocks_preserve_one_physical_handoff_without_implicit_fallback() {
+    let source = plan()
+        .replace(transfer::REQUEST, transfer::CLOCKED_VOLUME)
+        .replace("dimensionless", "l")
+        .replace(
+            "source-observe",
+            "source-model-clock\tminute\ntarget-model-clock\tsecond\nsource-observe",
+        );
+    let parsed = transfer::parse(source.as_bytes()).unwrap();
+    assert_eq!(parsed.source_clock, Some("minute"));
+    assert_eq!(parsed.target_clock, Some("second"));
+    let from = transfer::source_request(&parsed);
+    let to = transfer::target_request(&parsed, 900000).unwrap();
+    let clocked_from = series::parse(from.as_bytes()).unwrap();
+    let clocked_to = series::parse(to.as_bytes()).unwrap();
+    assert_eq!(
+        clocked_from.step_ms * clocked_from.steps,
+        clocked_to.start_ms
+    );
+    assert_eq!(clocked_from.model_clock, Some("minute"));
+    assert_eq!(clocked_to.model_clock, Some("second"));
+    let outer = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{source}",
+        transfer::ROUTE_ID
+    );
+    let ready = run("local-study-check-stdin", &outer, &[]);
+    assert!(
+        ready.status.success()
+            && String::from_utf8_lossy(&ready.stdout).contains("target-model-clock\tsecond")
+    );
+    for bad in [
+        outer.replace("target-model-clock\tsecond\n", ""),
+        outer.replace("source-model-clock\tminute", "source-model-clock\tdays"),
+        outer.replace(transfer::CLOCKED_VOLUME, transfer::VOLUME),
+        outer.replace("target-observe\treading\tl", "target-observe\treading\tpa"),
+    ] {
+        let q = run("local-study-check-stdin", &bad, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

@@ -295,3 +295,14 @@ setting and one litre observation are required. The approved clock window
 and the emitted timeline refer to physical milliseconds regardless of
 the model's local clock. The worker starts a fresh segment and confirms
 the effective initial value; it does not restore a native checkpoint.
+
+Use the separately named `simumonde-cellml-feedforward-clocked-volume-request-v1`
+(or its `clocked-volume-contrast-request-v1` counterpart) for two
+independently reviewed volume models with explicit clocks. Insert
+`source-model-clock` and `target-model-clock` rows, in that order, after
+the target grid and before the observation selectors. The models may
+choose different supported clocks; the transfer still occurs at one
+physical instant. The offline audit checks each model's clock and ratio
+against the request and its existing model digest. The seconds-only
+route remains separate. These clocks and volumes are numerical model
+inputs, not evidence of physiological state sharing or treatment effect.

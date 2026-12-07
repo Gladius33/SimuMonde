@@ -292,3 +292,19 @@ event through that tick. A changed overlap or a missing anchor refuses
 the whole request. No claim is made about history before the overlap,
 and the consumer persists its own progress. Use the stricter
 `resume-causal` when the entire consumed prefix is still retained.
+
+## Compare two proposed timings without changing the source
+
+`preview-alternatives checkpoint left.plan right.plan` verifies one
+published V2 scenario, then evaluates two independent workloads from
+that exact state. Each workload uses fresh receipt keys and the same
+bounded timing format as `advance-workload`. The output contains the
+predicted state and exact workload responses for each side. The
+`same_final_execution_frontier` flag compares the instruction plan,
+clock tick and debt, registers and random stream, not the receipt
+window or scheduler diagnostics.
+
+Neither side is published. A refusal on either side produces no report;
+fresh keys are neither consumed nor reserved. This is a local neutral
+workload comparison, not a simultaneous read of changing publications
+or an evaluation of any medical or economic rule.

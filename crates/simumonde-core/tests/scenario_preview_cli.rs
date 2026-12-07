@@ -243,3 +243,65 @@ fn preview_exposes_a_future_eviction_without_evicting_any_actual_receipt() {
     );
     assert_eq!(committed.receipts.len(), RECEIPT_LIMIT);
 }
+
+fn alternatives(checkpoint: &Path, left: &Path, right: &Path) -> Output {
+    run(&[
+        word("preview-alternatives"),
+        checkpoint.as_os_str(),
+        left.as_os_str(),
+        right.as_os_str(),
+    ])
+}
+
+#[test]
+fn paired_preview_matches_two_independent_publications_without_writing_the_source() {
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let left = temp.0.join("left.plan");
+    let right = temp.0.join("right.plan");
+    init(&active, "set 0 2\ndraw 1 257\nadd 0 3\nmul 0 4\n");
+    fs::write(&left, "left-alternative-01 125\nleft-alternative-02 75\n").unwrap();
+    fs::write(
+        &right,
+        "right-alternative-01 50\nright-alternative-02 150\n",
+    )
+    .unwrap();
+    let original = fs::read(&active).unwrap();
+
+    let preview = ok(alternatives(&active, &left, &right));
+    assert!(preview.contains(r#""published":false,"same_final_execution_frontier":true"#));
+    for (name, script) in [("left", &left), ("right", &right)] {
+        let fork = temp.0.join(format!("{name}.bin"));
+        ok(run(&[word("fork"), active.as_os_str(), fork.as_os_str()]));
+        let output = ok(workload("advance-workload", &fork, script));
+        assert!(preview.contains(&format!(
+            r#""{name}":{{"predicted_state":{},"workload":{}}}"#,
+            status(&fork).trim(),
+            output.trim(),
+        )));
+        assert_ne!(fs::read(&fork).unwrap(), original);
+    }
+    assert_eq!(fs::read(&active).unwrap(), original);
+}
+
+#[test]
+fn paired_preview_refuses_right_failure_and_does_not_reserve_left_keys() {
+    let temp = Scratch::new();
+    let active = temp.0.join("scenario.bin");
+    let left = temp.0.join("left.plan");
+    let right = temp.0.join("right.plan");
+    init(&active, "add 0 1\nrequire 0 2\n");
+    fs::write(&left, "left-alternative-01 50\n").unwrap();
+    fs::write(&right, "right-alternative-01 100\n").unwrap();
+    let original = fs::read(&active).unwrap();
+
+    let message = denied(alternatives(&active, &left, &right));
+    assert!(message.contains("right alternative:"));
+    assert!(message.contains("require failed at tick 2"));
+    assert_eq!(fs::read(&active).unwrap(), original);
+
+    ok(workload("advance-workload", &active, &left));
+    let committed = fs::read(&active).unwrap();
+    assert!(denied(alternatives(&active, &left, &right)).contains("fresh receipt keys"));
+    assert_eq!(fs::read(&active).unwrap(), committed);
+}

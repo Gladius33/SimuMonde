@@ -25,7 +25,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -571,6 +571,54 @@ fn preview_workload(path: &Path, workload: &Path) -> Result<String, String> {
     ))
 }
 
+fn stage_fresh_alternative(
+    mut checkpoint: command_checkpoint::CommandCheckpoint,
+    rows: &[(String, u16)],
+) -> Result<(Scenario, StagedWorkload), String> {
+    let staged = stage_workload(&mut checkpoint, rows)?;
+    if !staged.would_publish {
+        return Err("alternatives require fresh receipt keys".into());
+    }
+    Ok((Scenario::decode(&checkpoint.state)?, staged))
+}
+
+fn same_execution_frontier(left: &Scenario, right: &Scenario) -> bool {
+    left.plan == right.plan
+        && left.tick_ms == right.tick_ms
+        && left.counters.ticks == right.counters.ticks
+        && left.counters.debt_ms.to_bits() == right.counters.debt_ms.to_bits()
+        && left.registers.values == right.registers.values
+        && left.registers.rng.state() == right.registers.rng.state()
+}
+
+fn preview_alternatives(path: &Path, left: &Path, right: &Path) -> Result<String, String> {
+    let left_rows = read_workload(left).map_err(|error| format!("left workload: {error}"))?;
+    let right_rows = read_workload(right).map_err(|error| format!("right workload: {error}"))?;
+    let (_, checkpoint) = command_checkpoint::read_published_v2(path).map_err(fail)?;
+    let source = validate_fork_source(&checkpoint)?;
+    let shadow = command_checkpoint::CommandCheckpoint {
+        state: checkpoint.state.clone(),
+        receipts: checkpoint.receipts.clone(),
+    };
+    let (a, first) = stage_fresh_alternative(shadow, &left_rows)
+        .map_err(|error| format!("left alternative: {error}"))?;
+    let (b, second) = stage_fresh_alternative(checkpoint, &right_rows)
+        .map_err(|error| format!("right alternative: {error}"))?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-paired-preview-v1","published":false,"same_final_execution_frontier":{},"#,
+            r#""source_state":{},"left":{{"predicted_state":{},"workload":{}}},"#,
+            r#""right":{{"predicted_state":{},"workload":{}}}}}"#
+        ),
+        same_execution_frontier(&a, &b),
+        source,
+        a.state_json(),
+        first.response,
+        b.state_json(),
+        second.response,
+    ))
+}
+
 fn observation_number<T: std::str::FromStr>(
     tail: &mut &str,
     leader: &str,
@@ -1001,6 +1049,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         }
         [op, path, workload] if op == "preview-workload" => {
             preview_workload(Path::new(path), Path::new(workload))
+        }
+        [op, path, left, right] if op == "preview-alternatives" => {
+            preview_alternatives(Path::new(path), Path::new(left), Path::new(right))
         }
         [op, source, destination] if op == "fork" => {
             fork_scenario(Path::new(source), Path::new(destination))

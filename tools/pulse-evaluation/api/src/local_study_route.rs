@@ -45,6 +45,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
             crate::physipkpd_handoff_local::examine(args, checking, request.payload)
         }
         Engine::OspTransport => osp_transport_local::examine(args, checking, request.payload),
+        Engine::OspAdultProfile => {
+            crate::osp_adult_profile_local::examine(args, checking, request.payload)
+        }
         Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
         Engine::RoadRunnerPbpk => pbpk_reference_local::examine(args, checking, request.payload),

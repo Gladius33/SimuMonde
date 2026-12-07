@@ -85,3 +85,26 @@ registre en avance ou une base hors de ce chemin font échouer le contrôle.
 Ce contrôle ne certifie ni la CI, ni le périmètre fonctionnel d'un commit,
 ni une décision de livraison. Les critères et leur total restent dans
 `SUIVI_ITERATIONS.tsv`. Ne pas remplacer un des deux décomptes par l'autre.
+
+### Décompte par lot et critères, sans confusion
+
+```sh
+python3 scripts/audit-merged-iterations.py --repo . \
+  --base SHA_POINT_PRECEDENT --base-iteration NUMERO_POINT_PRECEDENT \
+  --head SHA_MAIN_VERIFIE --with-plan \
+  --companion SHA_FUSION:SHA_CORRECTION_HORS_NUMEROTATION
+```
+
+Omettre `--companion` lorsqu’aucune correction non numérotée n’a été
+fusionnée dans un lot. Une exclusion est facultative mais jamais implicite :
+elle doit désigner ce commit et sa fusion par leurs deux SHA complets et
+apparaît dans le résultat. Les corrections, preuves et synchronisations
+isolées n’ajoutent aucune itération numérotée.
+
+La répartition par module vient du nom déclaré de la branche et de la
+plage effectivement fusionnée ; les lots sans déclaration restent
+`unclassified`. Les critères sont un second décompte, lu à la même
+révision Git que le bilan, pas dans la copie de travail. P01 désigne ici
+le démonstrateur technique. Ni les critères inscrits ni les numéros Git
+ne constituent par eux-mêmes une preuve de qualification clinique,
+d’autorisation de diffusion ou de livraison V1.

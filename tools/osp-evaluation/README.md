@@ -420,3 +420,17 @@ JSON but exits with status 3 when the comparison is rejected.
 This is an audit of numerical reinitialization on the supplied stock model,
 not independent observation, not a medical model qualification, and not a
 claim that interventions can be resumed exactly.
+
+`run_gim_precision_audit.py` is a distinct sensitivity test. It retains the
+published solver settings and their numerical refusal, then compares them to
+two predeclared tighter solver profiles (100× and 1000× reduction in the
+absolute and relative numerical tolerances). The native solver reports the
+exact requested tolerance pair on each execution. No literal physiological
+parameter, event, requested sample clock, or numerical acceptance band is
+retuned. The two tighter responses are compared with each other as well as
+against their own continuous controls.
+
+A passing diagnostic does not authorize applying the tighter profile
+automatically, invalidate the recorded stock refusal, or validate the model
+against a patient. It only measures convergence of the selected model
+observables under the tested restart and fixed event.

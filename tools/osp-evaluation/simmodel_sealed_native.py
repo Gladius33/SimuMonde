@@ -11,7 +11,7 @@ def guard(ok):
         raise ValueError("unverified sealed native SimModel output")
 
 
-def execute(runtime, model, observed, units, points, *, capture_ids=(), capture_tick=None):
+def execute(runtime, model, observed, units, points, *, capture_ids=(), capture_tick=None, expected_tolerances=None):
     guard(os.environ.get("LD_LIBRARY_PATH") == str(runtime) and os.getcwd() == str(model.parent))
     guard(2 <= points <= 4096 and observed and set(observed)==set(units))
     guard((not capture_ids and capture_tick is None) or (
@@ -19,6 +19,9 @@ def execute(runtime, model, observed, units, points, *, capture_ids=(), capture_
         and len(set(capture_ids))==len(capture_ids)
         and all(type(i) is int and 0<i<=1_000_000 for i in capture_ids)
         and type(capture_tick) is int and 0<=capture_tick<points))
+    guard(expected_tolerances is None or (
+          type(expected_tolerances) is tuple and len(expected_tolerances)==2
+          and all(type(x) is float and math.isfinite(x) and x>0 for x in expected_tolerances)))
     for filename,pin in LIBRARIES.items():
         with verified_file(runtime / filename, MEMBER_LIMIT, pin):
             pass
@@ -48,6 +51,8 @@ def execute(runtime, model, observed, units, points, *, capture_ids=(), capture_
                 sim, ct.byref(reduced), ct.byref(absolute), ct.byref(relative))
         n = bind("GetNumberOfTimePoints", integer, ptr)(sim)
         guard(n == points and not reduced.value)
+        if expected_tolerances is not None:
+            guard((absolute.value,relative.value)==expected_tolerances)
         times = (number*n)()
         checked(bind("FillTimeValues", None, ptr, numberp, goodp, messagep), sim, times)
         guard(all(math.isfinite(x) for x in times)

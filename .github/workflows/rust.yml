@@ -349,6 +349,7 @@ jobs:
           "$py" -B tools/physicell-evaluation/test_fixture.py -v
           "$py" -B tools/physicell-evaluation/test_authored_tissue.py -v
           "$py" -B tools/physicell-evaluation/test_scalar_diffusion.py -v
+          "$py" -B tools/physipkpd-evaluation/test_inert_handoff.py -v
           "$py" -B tools/physicell-evaluation/test_scalar_refinement.py -v
           "$py" -B tools/physicell-evaluation/test_inert_field_ledger.py -v
           "$py" -B tools/physicell-evaluation/test_inert_field_checkpoint.py -v

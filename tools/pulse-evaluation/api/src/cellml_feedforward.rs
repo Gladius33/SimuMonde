@@ -10,8 +10,28 @@ pub const ROUTE_SCOPE: &str = "two-reviewed-mathematical-models-no-clinical-use"
 pub const OPERATOR_ARGUMENTS: usize = 14;
 pub const REQUEST: &str = "simumonde-cellml-feedforward-request-v1";
 pub const CONTRAST: &str = "simumonde-cellml-feedforward-contrast-request-v1";
+pub const VOLUME: &str = "simumonde-cellml-feedforward-volume-request-v1";
+pub const VOLUME_CONTRAST: &str = "simumonde-cellml-feedforward-volume-contrast-request-v1";
 pub const MAX_DOCUMENT: usize = 1024;
-const UNIT: &str = "dimensionless";
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Unit {
+    Dimensionless,
+    Litre,
+}
+
+impl Unit {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Dimensionless => "dimensionless",
+            Self::Litre => "l",
+        }
+    }
+
+    fn accepts_micros(self, micros: i32) -> bool {
+        micros.unsigned_abs() <= MAX_ABS_MICROS && (self != Self::Litre || micros >= 0)
+    }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Grid {
@@ -29,6 +49,7 @@ pub struct Plan<'a> {
     pub source_observation: &'a str,
     pub target_initial: &'a str,
     pub target_observation: &'a str,
+    pub unit: Unit,
     pub unlinked_control_micros: Option<i32>,
 }
 
@@ -62,9 +83,9 @@ fn grid(raw: &str) -> Option<Grid> {
     Some(Grid { step_ms, steps })
 }
 
-fn selector(raw: &str) -> Option<&str> {
+fn selector(raw: &str, expected: Unit) -> Option<&str> {
     let (id, unit) = raw.split_once('\t')?;
-    (label(id) && unit == UNIT).then_some(id)
+    (label(id) && unit == expected.as_str()).then_some(id)
 }
 
 pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
@@ -73,9 +94,11 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     }
     let body = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = body.split('\n');
-    let contrast = match parts.next()? {
-        REQUEST => false,
-        CONTRAST => true,
+    let (unit, contrast) = match parts.next()? {
+        REQUEST => (Unit::Dimensionless, false),
+        CONTRAST => (Unit::Dimensionless, true),
+        VOLUME => (Unit::Litre, false),
+        VOLUME_CONTRAST => (Unit::Litre, true),
         _ => return None,
     };
     let source_profile = parts.next()?.strip_prefix("source-profile-sha256\t")?;
@@ -93,13 +116,15 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     {
         return None;
     }
-    let source_observation = selector(parts.next()?.strip_prefix("source-observe\t")?)?;
-    let target_initial = selector(parts.next()?.strip_prefix("target-initial\t")?)?;
-    let target_observation = selector(parts.next()?.strip_prefix("target-observe\t")?)?;
+    let source_observation = selector(parts.next()?.strip_prefix("source-observe\t")?, unit)?;
+    let target_initial = selector(parts.next()?.strip_prefix("target-initial\t")?, unit)?;
+    let target_observation = selector(parts.next()?.strip_prefix("target-observe\t")?, unit)?;
     let unlinked_control_micros = if contrast {
-        Some(series::signed_micros(
-            parts.next()?.strip_prefix("unlinked-initial-micro\t")?,
-        )?)
+        let value = series::signed_micros(parts.next()?.strip_prefix("unlinked-initial-micro\t")?)?;
+        if !unit.accepts_micros(value) {
+            return None;
+        }
+        Some(value)
     } else {
         None
     };
@@ -112,13 +137,20 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
         source_observation,
         target_initial,
         target_observation,
+        unit,
         unlinked_control_micros,
     })
 }
 
 pub fn source_request(plan: &Plan<'_>) -> String {
+    let schema = if plan.unit == Unit::Litre {
+        series::VOLUME_SCHEMA
+    } else {
+        SOURCE
+    };
+    let unit = plan.unit.as_str();
     format!(
-        "{SOURCE}\nreviewed-profile-sha256\t{}\ngrid-ms\t{}\t{}\nobserve\t{}\t{UNIT}\n",
+        "{schema}\nreviewed-profile-sha256\t{}\ngrid-ms\t{}\t{}\nobserve\t{}\t{unit}\n",
         plan.source_profile,
         plan.source_grid.step_ms,
         plan.source_grid.steps,
@@ -127,11 +159,12 @@ pub fn source_request(plan: &Plan<'_>) -> String {
 }
 
 pub fn target_request(plan: &Plan<'_>, micros: i32) -> Option<String> {
-    if micros.unsigned_abs() > MAX_ABS_MICROS {
+    if !plan.unit.accepts_micros(micros) {
         return None;
     }
+    let unit = plan.unit.as_str();
     Some(format!(
-        "{TARGET}\nreviewed-profile-sha256\t{}\nsegment-start-ms\t{}\ngrid-ms\t{}\t{}\ninitial-micro\t{}\t{UNIT}\t{micros}\nobserve\t{}\t{UNIT}\n",
+        "{TARGET}\nreviewed-profile-sha256\t{}\nsegment-start-ms\t{}\ngrid-ms\t{}\t{}\ninitial-micro\t{}\t{unit}\t{micros}\nobserve\t{}\t{unit}\n",
         plan.target_profile,
         plan.handoff_ms,
         plan.target_grid.step_ms,
@@ -148,8 +181,8 @@ pub fn preflight(plan: &Plan<'_>) -> String {
             "simumonde-cellml-feedforward-preflight-v1\tcontract-only-no-native-model-executed\n",
             "source-profile-sha256\t{}\ntarget-profile-sha256\t{}\n",
             "source-grid-ms\t{}\t{}\nhandoff-ms\t{}\ntarget-grid-ms\t{}\t{}\n",
-            "transfer\t{}\t{}\tdimensionless\tfixed-micros-both-solvers\n",
-            "target-observe\t{}\tdimensionless\n",
+            "transfer\t{}\t{}\t{}\tfixed-micros-both-solvers\n",
+            "target-observe\t{}\t{}\n",
             "scope\tone-direction-no-feedback-no-patient-treatment-or-outcomes\n"
         ),
         plan.source_profile,
@@ -161,7 +194,9 @@ pub fn preflight(plan: &Plan<'_>) -> String {
         plan.target_grid.steps,
         plan.source_observation,
         plan.target_initial,
+        plan.unit.as_str(),
         plan.target_observation,
+        plan.unit.as_str(),
     );
     if let Some(value) = plan.unlinked_control_micros {
         writeln!(

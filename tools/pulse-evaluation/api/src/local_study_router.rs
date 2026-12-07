@@ -177,6 +177,18 @@ pub fn declared_catalog() -> String {
         cellml_feedforward::CONTRAST,
     )
     .unwrap();
+    for family in [
+        cellml_feedforward::VOLUME,
+        cellml_feedforward::VOLUME_CONTRAST,
+    ] {
+        writeln!(
+            body,
+            "input-family\t{}\t{}\tstrict-built-in-litre-without-conversion",
+            Engine::LibOpenCorFeedforward.id(),
+            family,
+        )
+        .unwrap();
+    }
     body.push_str(
         "policy\texplicit-route-only\tno-fallback\tno-implicit-input-or-state-coupling\n",
     );
@@ -231,7 +243,14 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                 )
             ))
         && !(engine == Engine::LibOpenCorFeedforward
-            && declared == Some(cellml_feedforward::CONTRAST))
+            && matches!(
+                declared,
+                Some(
+                    cellml_feedforward::CONTRAST
+                        | cellml_feedforward::VOLUME
+                        | cellml_feedforward::VOLUME_CONTRAST
+                )
+            ))
         && !(engine == Engine::RoadRunner
             && matches!(
                 declared,

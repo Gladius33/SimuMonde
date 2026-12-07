@@ -212,3 +212,13 @@ source default and request inside the operator's reviewed range.
 The two solvers must read back the initial value. Any accompanying litre
 observations are checked for direct unscaled declarations too. Alternate
 spellings and units derived from millilitres are not substituted.
+
+Use the explicitly different `simumonde-cellml-feedforward-volume-request-v1`
+or `simumonde-cellml-feedforward-volume-contrast-request-v1` schema
+to pass a volume. The observation, target setting and target observation
+must all name the literal unit `l`. Independent direct CellML declarations,
+two privately pinned models and solver-consistent quantization to
+micro-litres are required. No scaling, aliases, conversion, negative
+physical volume, volume conservation across domains or feedback is inferred.
+The common route and offline verifier retain the unit in the recorded
+handoff. Existing dimensionless inputs and receipts remain separate.

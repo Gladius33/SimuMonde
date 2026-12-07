@@ -22,6 +22,10 @@ import reviewed_cellml_initial as initial
 REQUEST = "simumonde-cellml-reviewed-series-request-v1"
 RESULT = "simumonde-cellml-reviewed-series-result-v1"
 PROFILE = "simumonde-cellml-reviewed-series-profile-v1"
+SEGMENT_REQUEST = "simumonde-cellml-reviewed-offset-segment-request-v1"
+SEGMENT_RESULT = "simumonde-cellml-reviewed-offset-segment-result-v1"
+SEGMENT_PROFILE = "simumonde-cellml-reviewed-offset-segment-profile-v1"
+MAX_ABSOLUTE_MS = 60_000
 ENGINE = "libopencor-reviewed-series-1.20261113.0"
 SCOPE = "operator-reviewed-mathematical-model-no-clinical-use"
 MAX_REQUEST = 1024
@@ -37,7 +41,7 @@ require = audit.require
 
 
 def positive_integer(value, ceiling):
-    require(re.fullmatch(r"[1-9][0-9]{0,3}", value) is not None, "invalid integer")
+    require(re.fullmatch(r"[1-9][0-9]{0,4}", value) is not None, "invalid integer")
     result = int(value)
     require(result <= ceiling, "invalid integer bound")
     return result
@@ -49,17 +53,27 @@ def pattern(rx, value):
 
 def request(raw):
     require(0 < len(raw) <= MAX_REQUEST and raw.endswith(b"\n"), "invalid input size")
-    header, identity, grid, *observations = raw[:-1].decode("ascii").split("\n")
+    header, identity, *remainder = raw[:-1].decode("ascii").split("\n")
+    starts_at_offset=header==SEGMENT_REQUEST
+    if starts_at_offset:
+        first,*remainder=remainder
+        label,start=first.split("\t")
+        require(label=="segment-start-ms", "segment clock is required")
+        start_ms=positive_integer(start,MAX_ABSOLUTE_MS-1)
+    else:
+        start_ms=0
+    grid,*observations=remainder
     identity, grid = identity.split("\t"), grid.split("\t")
-    require(header in {REQUEST,initial.SCHEMA} and len(identity) == 2 and identity[0] == "reviewed-profile-sha256"
-            and pattern(audit.SHA256, identity[1]) and len(grid) == 3 and grid[0] == "grid-ms",
-            "invalid study input")
+    require(header in {REQUEST,initial.SCHEMA,SEGMENT_REQUEST} and len(identity) == 2
+            and identity[0] == "reviewed-profile-sha256" and pattern(audit.SHA256, identity[1])
+            and len(grid) == 3 and grid[0] == "grid-ms", "invalid study input")
     step, steps = positive_integer(grid[1], MAX_STEP), positive_integer(grid[2], MAX_SAMPLES - 1)
-    require(step * steps <= MAX_HORIZON and 1 <= len(observations) <= 8, "study exceeds scope")
+    require(step * steps <= MAX_HORIZON and start_ms + step*steps <= MAX_ABSOLUTE_MS
+            and 1 <= len(observations) <= 8, "study exceeds scope")
     selected,settings = {},{}
     for line in observations:
         if line.startswith("initial-micro\t"):
-            require(header==initial.SCHEMA and not selected,"initial settings must precede observations")
+            require(header in {initial.SCHEMA,SEGMENT_REQUEST} and not selected,"initial settings must precede observations")
             key,unit,micros=initial.setting(line.split("\t",1)[1],settings)
             settings[key]=(unit,micros)
         else:
@@ -67,8 +81,8 @@ def request(raw):
             require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS
                     and len(selected)<4, "invalid observed state or declared unit")
             selected[key] = unit
-    require(bool(selected) and ((header==initial.SCHEMA)==bool(settings)),"missing initial settings or channels")
-    return identity[1], step, steps, selected, settings
+    require(bool(selected) and ((header in {initial.SCHEMA,SEGMENT_REQUEST})==bool(settings)),"missing initial settings or channels")
+    return identity[1], step, steps, selected, settings, start_ms
 
 
 def finite(value):
@@ -83,11 +97,22 @@ def reviewed_profile(raw, expected_sha, req):
     keys = {"schema","scope","snapshot_sha256","capture_pins_sha256","max_horizon_ms","channels"}
     if req[4]:
         keys.add("initial")
-    require(type(profile) is dict and set(profile) == keys and profile["schema"] == (initial.PROFILE if req[4] else PROFILE)
+    if req[5]:
+        keys.add("clock")
+    expected_schema=SEGMENT_PROFILE if req[5] else (initial.PROFILE if req[4] else PROFILE)
+    require(type(profile) is dict and set(profile) == keys and profile["schema"] == expected_schema
             and profile["scope"] == SCOPE and pattern(audit.SHA256, profile["snapshot_sha256"])
             and pattern(audit.SHA256, profile["capture_pins_sha256"]), "unexpected reviewed profile scope")
     bound = profile["max_horizon_ms"]
     require(type(bound) is int and req[1]*req[2] <= bound <= MAX_HORIZON, "outside approved time horizon")
+    if req[5]:
+        clock=profile["clock"]
+        require(type(clock) is dict and set(clock)=={"min_start_ms","max_end_ms"},
+                "segment profile must define the exact allowed clock window")
+        lower,upper=clock["min_start_ms"],clock["max_end_ms"]
+        require(type(lower) is int and type(upper) is int
+                and 0 < lower <= req[5] < req[5]+req[1]*req[2] <= upper <= MAX_ABSOLUTE_MS,
+                "segment lies outside the reviewed clock window")
     states = profile["channels"]
     require(type(states) is dict and 1 <= len(states) <= 8, "too many supported channels")
     names = set()
@@ -137,16 +162,16 @@ def confirm_initial_values(result, settings):
                 and float(choices[0][0])==float(decimal), "native initial value does not exactly match the setting")
 
 
-def native_series(engine, source, step, steps, approved, settings, algorithm):
+def native_series(engine, source, start_ms, step, steps, approved, settings, algorithm):
     model_file = engine.File(str(source))
     require(not model_file.has_errors and not model_file.has_warnings, "model parser rejected strict review")
     doc = engine.SedDocument()
     model = engine.SedModel(doc, model_file)
     native_settings(engine,model,settings)
     timing = engine.SedUniformTimeCourse(doc)
-    timing.initial_time = 0.
-    timing.output_start_time = 0.
-    timing.output_end_time = step * steps / 1000.
+    timing.initial_time = start_ms / 1000.
+    timing.output_start_time = start_ms / 1000.
+    timing.output_end_time = (start_ms + step * steps) / 1000.
     timing.number_of_steps = steps
     if algorithm == "cvode":
         solver = engine.SolverCvode()
@@ -170,7 +195,7 @@ def native_series(engine, source, step, steps, approved, settings, algorithm):
     require(len(indexes)==out.state_count and all(item["state"] in indexes for item in approved),
             "native output changed shape")
     times = out.voi
-    require(len(times)==steps+1 and all(math.isfinite(t) and abs(t-i*step/1000.) < 1e-12
+    require(len(times)==steps+1 and all(math.isfinite(t) and abs(t-(start_ms+i*step)/1000.) < 1e-12
                                        for i,t in enumerate(times)), "native solver did not return the exact grid")
     confirm_initial_values(out,settings)
     columns=[]
@@ -192,6 +217,10 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     pin_bytes, _=audit.read_bounded(pins, audit.MAX_PIN)
     require(audit.digest(pin_bytes)==profile["capture_pins_sha256"],"wrong private capture pins")
     observed,files=seal.decode(bytes_,profile["snapshot_sha256"],pin_bytes)
+    # The legacy profile has no explicit alternative clock. A later
+    # opt-in clock profile must verify its own physical time declaration.
+    if profile.get("model_clock") != "minute":
+        audit.verify_implicit_seconds(files)
     settings=initial.prepare(profile,req[4],observed,files)
     require(platform.system()=="Linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12),
             "this provider is qualified only on reviewed Linux x86_64")
@@ -211,10 +240,12 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
         import libopencor as co
         require(co.__version__==vendor.RELEASE and co.libcellml_version_string()=="0.7.2"
                 and co.sundials_version_string()=="7.7.0", "runtime identity differs")
-        cv,rk=[native_series(co,model_dir/observed["entry"],req[1],req[2],reviewed,settings,algorithm)
+        cv,rk=[native_series(co,model_dir/observed["entry"],req[5],req[1],req[2],reviewed,settings,algorithm)
                for algorithm in ("cvode","rk4")]
-    schema=initial.RESULT if settings else RESULT
+    schema=SEGMENT_RESULT if req[5] else (initial.RESULT if settings else RESULT)
     lines=[f"{schema}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    if req[5]:
+        lines.append(f"segment-start-ms\t{req[5]}")
     lines.extend(f"applied-initial-micro\t{name}\t{unit}\t{micros}" for name,unit,micros,_,_,_ in settings)
     lines.extend(f"observe\t{name}\t{unit}" for name,unit in selectors)
     for i in range(req[2]+1):
@@ -223,7 +254,7 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
             a,b=cv[j][i],rk[j][i]
             require(abs(a-b)<=item["max_solver_difference"],"native solvers exceed reviewed discrepancy")
             output.extend([repr(a),repr(b)])
-        lines.append(f"row\t{i*req[1]}\t"+"\t".join(output))
+        lines.append(f"row\t{req[5]+i*req[1]}\t"+"\t".join(output))
     lines.append(f"complete\t{req[2]+1}\tno-patient-treatment-or-outcomes")
     result=("\n".join(lines)+"\n").encode("ascii")
     require(len(result)<=MAX_REPLY,"native result outside publication bound")

@@ -150,6 +150,13 @@ pub fn declared_catalog() -> String {
         cellml_reviewed_series::INITIAL_SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "input-family\t{}\t{}\toperator-reviewed-absolute-clock-fresh-segment",
+        Engine::LibOpenCorReviewed.id(),
+        cellml_reviewed_series::SEGMENT_SCHEMA
+    )
+    .unwrap();
     body.push_str("policy\texplicit-provider-only\tno-fallback\tno-input-or-state-coupling\n");
     body
 }
@@ -193,7 +200,12 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     if declared != Some(engine.wire_model())
         && !native_condition
         && !(engine == Engine::LibOpenCorReviewed
-            && declared == Some(cellml_reviewed_series::INITIAL_SCHEMA))
+            && matches!(
+                declared,
+                Some(
+                    cellml_reviewed_series::INITIAL_SCHEMA | cellml_reviewed_series::SEGMENT_SCHEMA
+                )
+            ))
         && !(engine == Engine::RoadRunner
             && matches!(
                 declared,

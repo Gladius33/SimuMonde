@@ -63,6 +63,10 @@ already sealed model and capture digests, approved horizon up to 4 s,
 one or more exact native state paths, output unit and numeric scale, bounds
 on exposed values, and an approved numerical discrepancy bound per channel.
 Supported output labels use explicit units `dimensionless`, `pa`, or `l`.
+Every differential independent variable in the sealed closure must use
+the built-in CellML `second`. Matching a numeric solver grid does not itself
+prove a physical time unit. A native minute or an unverified clock
+is refused before solving; it is not silently interpreted as seconds.
 There is no guessed unit conversion or normalization.
 
 The host accepts seven explicit local arguments in this order: Python
@@ -99,3 +103,22 @@ native APIs warn about and skip unknown changes while applying other
 changes, so solver success alone is not accepted. The original observation-
 only mode continues to accept its own versioned scope, without silently
 falling back from this one.
+
+### Fresh segment on a reviewed absolute clock
+
+The separate client family `simumonde-cellml-reviewed-offset-segment-request-v1`
+requires `segment-start-ms<TAB>positive-integer` before the grid. A separately
+pinned `simumonde-cellml-reviewed-offset-segment-profile-v1` adds
+`clock` with integer `min_start_ms` and `max_end_ms`. The start, full end
+and per-segment duration must all remain inside the reviewed bounds (at
+most 4 seconds per segment and an absolute ceiling of 60 seconds). The
+client supplies each reviewed initial setting for the new segment as
+before, and receives explicit applied-setting receipts and absolute
+sample times, never local times starting at zero.
+
+This is a new bounded native solve, starting with the explicitly supplied
+initial values at the selected time. It does not resume a checkpoint,
+recover solver internals, stitch runs automatically, or prove that model
+hidden state matches another trajectory. A time-dependent authored model
+is used to distinguish true absolute time from a reset, numerically; no
+clinical pathway, intervention, or patient semantics are inferred.

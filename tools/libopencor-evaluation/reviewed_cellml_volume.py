@@ -10,6 +10,9 @@ PROFILE = "simumonde-cellml-strict-volume-observation-profile-v1"
 CLOCK_REQUEST = "simumonde-cellml-volume-clocked-observation-request-v1"
 CLOCK_RESULT = "simumonde-cellml-volume-clocked-observation-result-v1"
 CLOCK_PROFILE = "simumonde-cellml-volume-clocked-observation-profile-v1"
+CLOCK_SEGMENT_REQUEST = "simumonde-cellml-volume-clocked-segment-request-v1"
+CLOCK_SEGMENT_RESULT = "simumonde-cellml-volume-clocked-segment-result-v1"
+CLOCK_SEGMENT_PROFILE = "simumonde-cellml-volume-clocked-segment-profile-v1"
 SCOPE = "direct-built-in-litre-no-scale-no-clinical-use"
 UPPER_LITRES = 2000
 

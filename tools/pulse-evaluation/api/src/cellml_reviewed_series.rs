@@ -7,6 +7,8 @@ pub const VOLUME_RESULT: &str = "simumonde-cellml-strict-volume-observation-resu
 pub const VOLUME_SCOPE: &str = "direct-built-in-litre-no-scale-no-clinical-use";
 pub const CLOCKED_VOLUME_SCHEMA: &str = "simumonde-cellml-volume-clocked-observation-request-v1";
 pub const CLOCKED_VOLUME_RESULT: &str = "simumonde-cellml-volume-clocked-observation-result-v1";
+pub const CLOCKED_SEGMENT_SCHEMA: &str = "simumonde-cellml-volume-clocked-segment-request-v1";
+pub const CLOCKED_SEGMENT_RESULT: &str = "simumonde-cellml-volume-clocked-segment-result-v1";
 pub const RESULT: &str = "simumonde-cellml-reviewed-series-result-v1";
 pub const INITIAL_SCHEMA: &str = "simumonde-cellml-reviewed-initial-series-request-v1";
 pub const INITIAL_RESULT: &str = "simumonde-cellml-reviewed-initial-series-result-v1";
@@ -96,6 +98,7 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
         SEGMENT_SCHEMA => (true, true, false, false),
         VOLUME_SCHEMA => (false, false, true, false),
         CLOCKED_VOLUME_SCHEMA => (false, false, true, true),
+        CLOCKED_SEGMENT_SCHEMA => (true, true, false, true),
         _ => return None,
     };
     let profile_sha256 = parts.next()?.strip_prefix("reviewed-profile-sha256\t")?;
@@ -163,6 +166,15 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
     if strict_volume && (channels.len() != 1 || channels[0].unit != "l") {
         return None;
     }
+    if clocked
+        && explicit_start
+        && (initial.len() != 1
+            || initial[0].unit != "l"
+            || channels.len() != 1
+            || channels[0].unit != "l")
+    {
+        return None;
+    }
     (!channels.is_empty() && initial_mode != initial.is_empty()).then_some(Request {
         profile_sha256,
         start_ms,
@@ -226,7 +238,11 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
                 VOLUME_RESULT
             }
         } else if req.start_ms != 0 {
-            SEGMENT_RESULT
+            if req.model_clock.is_some() {
+                CLOCKED_SEGMENT_RESULT
+            } else {
+                SEGMENT_RESULT
+            }
         } else if req.initial.is_empty() {
             RESULT
         } else {

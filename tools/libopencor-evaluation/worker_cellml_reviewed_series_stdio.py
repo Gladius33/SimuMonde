@@ -56,14 +56,14 @@ def request(raw):
     require(0 < len(raw) <= MAX_REQUEST and raw.endswith(b"\n"), "invalid input size")
     header, identity, *remainder = raw[:-1].decode("ascii").split("\n")
     strict_volume=header in {volume.REQUEST,volume.CLOCK_REQUEST}
-    clocked=header==volume.CLOCK_REQUEST
+    clocked=header in {volume.CLOCK_REQUEST,volume.CLOCK_SEGMENT_REQUEST}
     if clocked:
         row,*remainder=remainder
         label,clock=row.split("\t")
         require(label=="model-clock" and clock in {"second","minute"}, "explicit reviewed model clock expected")
     else:
         clock=None
-    starts_at_offset=header==SEGMENT_REQUEST
+    starts_at_offset=header in {SEGMENT_REQUEST,volume.CLOCK_SEGMENT_REQUEST}
     if starts_at_offset:
         first,*remainder=remainder
         label,start=first.split("\t")
@@ -73,7 +73,7 @@ def request(raw):
         start_ms=0
     grid,*observations=remainder
     identity, grid = identity.split("\t"), grid.split("\t")
-    require(header in {REQUEST,initial.SCHEMA,SEGMENT_REQUEST,volume.REQUEST,volume.CLOCK_REQUEST} and len(identity) == 2
+    require(header in {REQUEST,initial.SCHEMA,SEGMENT_REQUEST,volume.REQUEST,volume.CLOCK_REQUEST,volume.CLOCK_SEGMENT_REQUEST} and len(identity) == 2
             and identity[0] == "reviewed-profile-sha256" and pattern(audit.SHA256, identity[1])
             and len(grid) == 3 and grid[0] == "grid-ms", "invalid study input")
     step, steps = positive_integer(grid[1], MAX_STEP), positive_integer(grid[2], MAX_SAMPLES - 1)
@@ -82,7 +82,7 @@ def request(raw):
     selected,settings = {},{}
     for line in observations:
         if line.startswith("initial-micro\t"):
-            require(header in {initial.SCHEMA,SEGMENT_REQUEST} and not selected,"initial settings must precede observations")
+            require(header in {initial.SCHEMA,SEGMENT_REQUEST,volume.CLOCK_SEGMENT_REQUEST} and not selected,"initial settings must precede observations")
             key,unit,micros=initial.setting(line.split("\t",1)[1],settings)
             settings[key]=(unit,micros)
         else:
@@ -90,10 +90,13 @@ def request(raw):
             require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS
                     and len(selected)<4, "invalid observed state or declared unit")
             selected[key] = unit
-    require(bool(selected) and ((header in {initial.SCHEMA,SEGMENT_REQUEST})==bool(settings)),"missing initial settings or channels")
+    require(bool(selected) and ((header in {initial.SCHEMA,SEGMENT_REQUEST,volume.CLOCK_SEGMENT_REQUEST})==bool(settings)),"missing initial settings or channels")
     if strict_volume:
         require(len(selected)==1 and list(selected.values())==["l"],
                 "strict volume requires one litre observation")
+    if header==volume.CLOCK_SEGMENT_REQUEST:
+        require(len(settings)==1 and len(selected)==1 and list(selected.values())==["l"]
+                and next(iter(settings.values()))[0]=="l", "clocked segment requires a litre input and output")
     return identity[1], step, steps, selected, settings, start_ms, strict_volume, clock
 
 
@@ -114,7 +117,8 @@ def reviewed_profile(raw, expected_sha, req):
     if req[7]:
         keys.add("model_clock")
     expected_schema=(volume.CLOCK_PROFILE if req[7] else volume.PROFILE) if req[6] else (
-        SEGMENT_PROFILE if req[5] else (initial.PROFILE if req[4] else PROFILE)
+        (volume.CLOCK_SEGMENT_PROFILE if req[7] else SEGMENT_PROFILE) if req[5] else
+        (initial.PROFILE if req[4] else PROFILE)
     )
     expected_scope=volume.SCOPE if req[6] else SCOPE
     require(type(profile) is dict and set(profile) == keys and profile["schema"] == expected_schema
@@ -251,7 +255,7 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     elif any(unit=="l" for unit,_ in req[4].values()):
         physical_outputs=[v for v in reviewed if v["unit"]=="l"]
         if physical_outputs:
-            volume.verify_observables(observed,files,physical_outputs)
+            seconds_per_unit=volume.verify_observables(observed,files,physical_outputs,model_clock=req[7] or "second")
         else:
             volume.verify_clock_seconds(observed,files)
     with tempfile.TemporaryDirectory(prefix="simumonde-cellml-reviewed-series-") as directory:
@@ -269,7 +273,8 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
         cv,rk=[native_series(co,model_dir/observed["entry"],req[5],req[1],req[2],reviewed,settings,algorithm,seconds_per_unit)
                for algorithm in ("cvode","rk4")]
     schema=(volume.CLOCK_RESULT if req[7] else volume.RESULT) if req[6] else (
-        SEGMENT_RESULT if req[5] else (initial.RESULT if settings else RESULT)
+        (volume.CLOCK_SEGMENT_RESULT if req[7] else SEGMENT_RESULT) if req[5] else
+        (initial.RESULT if settings else RESULT)
     )
     scope=volume.SCOPE if req[6] else SCOPE
     lines=[f"{schema}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{scope}"]

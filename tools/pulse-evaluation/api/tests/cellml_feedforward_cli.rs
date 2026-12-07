@@ -350,3 +350,26 @@ fn reviewed_clocked_volume_source_uses_an_explicit_operator_reviewed_model_minut
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn reviewed_clocked_cellml_segment_binds_physical_origin_and_one_litre_setting() {
+    let source = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\nmodel-clock\tminute\nsegment-start-ms\t2000\ngrid-ms\t100\t5\ninitial-micro\tstarting\tl\t900000\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::CLOCKED_SEGMENT_SCHEMA,
+        "b".repeat(64)
+    );
+    let out = run("local-study-check-stdin", &source, &[]);
+    assert!(out.status.success() && out.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("segment-start-ms\t2000"));
+    for bad in [
+        source.replace("segment-start-ms\t2000", "segment-start-ms\t0"),
+        source.replace("starting\tl", "starting\tdimensionless"),
+        source.replace("tank\tl", "tank\tpa"),
+        source.replace("model-clock\tminute", "model-clock\tsecond\t60"),
+        source.replace(series::CLOCKED_SEGMENT_SCHEMA, series::SEGMENT_SCHEMA),
+    ] {
+        let q = run("local-study-check-stdin", &bad, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

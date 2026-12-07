@@ -286,3 +286,12 @@ worker sets both solvers on that native scale, while all request and
 receipt timestamps remain physical milliseconds. The trace declares
 the checked clock and ratio separately. The original strict route
 continues to require seconds and never falls back to this variant.
+
+The separate clocked segment request and profile are
+`simumonde-cellml-volume-clocked-segment-request-v1` and
+`simumonde-cellml-volume-clocked-segment-profile-v1`. Here the clock row
+precedes the physical `segment-start-ms` row. Exactly one reviewed litre
+setting and one litre observation are required. The approved clock window
+and the emitted timeline refer to physical milliseconds regardless of
+the model's local clock. The worker starts a fresh segment and confirms
+the effective initial value; it does not restore a native checkpoint.

@@ -186,6 +186,13 @@ pub fn declared_catalog() -> String {
     .unwrap();
     writeln!(
         body,
+        "input-family\t{}\t{}\tabsolute-physical-start-with-a-reviewed-model-clock",
+        Engine::LibOpenCorReviewed.id(),
+        cellml_reviewed_series::CLOCKED_SEGMENT_SCHEMA,
+    )
+    .unwrap();
+    writeln!(
+        body,
         "input-family\t{}\t{}\texplicit-unlinked-control-on-the-same-target-grid",
         Engine::LibOpenCorFeedforward.id(),
         cellml_feedforward::CONTRAST,
@@ -255,6 +262,7 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                         | cellml_reviewed_series::SEGMENT_SCHEMA
                         | cellml_reviewed_series::VOLUME_SCHEMA
                         | cellml_reviewed_series::CLOCKED_VOLUME_SCHEMA
+                        | cellml_reviewed_series::CLOCKED_SEGMENT_SCHEMA
                 )
             ))
         && !(engine == Engine::LibOpenCorFeedforward

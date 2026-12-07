@@ -1,0 +1,76 @@
+"""Exact frozen origin metadata, not imported historical World state."""
+
+import hashlib
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "legacy-clock-origin.py"
+READER = runpy.run_path(str(SCRIPT.with_name("legacy-source-reader.py")))
+
+
+def fixture():
+    keys = sorted(READER["CLASSIC_COLUMNS"] | READER["SOCIAL_COLUMNS"] | READER["ROUTE_COLUMNS"])
+    body = dict.fromkeys("playerX playerY treasury food medicine production treated farmYield".split(), 0)
+    return body | {"v": 3, "capacity": 1, "time": 12.375, "tickCount": 17, "speed": 1, "paused": False,
+                   "arrays": {key: [0] * (12 if key == "routeNodes" else 1) for key in keys},
+                   "title": "not-for-origin-output"}
+
+
+def write(path, body):
+    raw = json.dumps(body, separators=(",", ":")).encode() + b"\n"
+    path.write_bytes(raw)
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def call(path, pin, *extra):
+    return subprocess.run((sys.executable, "-B", SCRIPT, path, "--source-sha256", pin, *extra),
+                          capture_output=True, timeout=15, check=False)
+
+
+class LegacyClockOriginTests(unittest.TestCase):
+    def test_exact_frozen_origin_preserves_the_world_coordinate_without_aliasing_the_scheduler(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "frozen.json"
+            raw, pin = write(source, fixture())
+            result = call(source, pin)
+            self.assertEqual((result.returncode, result.stderr), (0, b""))
+            body = json.loads(result.stdout)
+            self.assertEqual(body["archive_source_sha256"], pin)
+            self.assertEqual((body["world_tick"], body["world_time_seconds_f64_be"]), (17, "4028c00000000000"))
+            self.assertFalse(body["world_time_reconstructed_from_native_ticks"])
+            self.assertTrue(body["native_counters_start_at_zero"])
+            self.assertFalse(body["world_state_migrated"])
+            self.assertFalse(body["historical_receipts_migrated"])
+            self.assertNotIn(b"not-for-origin-output", result.stdout)
+            self.assertEqual(source.read_bytes(), raw)
+
+    def test_refuses_bad_pins_receipts_pause_speed_companions_and_unsupported_sources(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "frozen.json"
+
+            def refused(pin):
+                got = call(source, pin)
+                self.assertEqual((got.returncode, got.stdout), (2, b""))
+                self.assertNotIn(str(source).encode(), got.stderr)
+
+            for changes in ({"v": 2}, {"time": -0.5}, {"speed": 0.5}, {"speed": True},
+                            {"paused": True}, {"paused": 0},
+                            {"commandReceipts": [["known-retained-key", "a" * 64, {"ok": True}]]},
+                            {"commandReceipts": {}}, {"tickCount": 1.5}):
+                with self.subTest(changes=changes):
+                    _, pin = write(source, fixture() | changes)
+                    refused(pin)
+            raw, pin = write(source, fixture())
+            refused("f" * 64)
+            source.write_bytes(raw + b" ")
+            refused(pin)
+            source.write_bytes(raw)
+            shadow = source.with_suffix(".json.journal")
+            shadow.write_bytes(b"")
+            refused(pin)
+            self.assertEqual(source.read_bytes(), raw)

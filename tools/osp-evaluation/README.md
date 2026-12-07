@@ -407,3 +407,16 @@ minutes and an unmodified continuous control. The 0.1% comparison band is an
 engineering test for these observables only, not a full-solver continuation
 claim. The authors' study parameter table, observed data, patient inputs and
 interventions are not used; the state bytes remain in transient private work.
+
+`run_gim_meal_rebase_audit.py` compares a continuous stock meal at the warm
+frontier with the same model event immediately after reinitialization. It
+measures the unchanged controls separately. Passing the controls is necessary
+but insufficient: on the checked export, two meal observables exceed the
+prespecified 0.1% tolerance, and the audit reports numerical disagreement.
+It does not repair the discrepancy by re-timing the event or loosening the
+threshold. The strict option `--require-agreement` retains the diagnostic
+JSON but exits with status 3 when the comparison is rejected.
+
+This is an audit of numerical reinitialization on the supplied stock model,
+not independent observation, not a medical model qualification, and not a
+claim that interventions can be resumed exactly.

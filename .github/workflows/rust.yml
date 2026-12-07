@@ -361,6 +361,7 @@ jobs:
           "$py" -B tools/osp-evaluation/test_incretins_figure_metrics.py -v
           "$py" -B tools/osp-evaluation/test_gim_meal_reference.py -v
           "$py" -B tools/osp-evaluation/test_gim_warm_state.py -v
+          "$py" -B tools/osp-evaluation/test_gim_meal_rebase_audit.py -v
           "$py" -B tools/p01-preclinical-validation/test_growth_audit.py -v
           "$py" -B tools/p01-preclinical-validation/test_external_growth_audit.py -v
           "$py" -B tools/osp-evaluation/test_independent_transport.py -v

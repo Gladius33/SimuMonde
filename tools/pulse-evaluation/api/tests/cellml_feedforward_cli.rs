@@ -271,3 +271,23 @@ fn shared_cellml_router_exposes_one_strict_builtin_litre_observation_without_mod
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn shared_cellml_router_only_accepts_nonnegative_fixed_initial_volume_in_litres() {
+    let request = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\nsegment-start-ms\t1000\ngrid-ms\t100\t10\ninitial-micro\tstarting\tl\t900000\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::SEGMENT_SCHEMA,
+        "a".repeat(64),
+    );
+    let answer = run("local-study-check-stdin", &request, &[]);
+    assert!(answer.status.success());
+    assert!(String::from_utf8_lossy(&answer.stdout).contains("initial-micro\tstarting\tl\t900000"));
+    for malformed in [
+        request.replace("starting\tl\t900000", "starting\tl\t-1"),
+        request.replace("starting\tl\t900000", "starting\tml\t900000"),
+    ] {
+        let q = run("local-study-check-stdin", &malformed, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

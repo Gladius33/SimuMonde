@@ -59,6 +59,39 @@ pub fn save(
     publish(path, state, receipts, Publication::Replace)
 }
 
+/// Encode a complete canonical V2 checkpoint without opening a file.
+/// This checks native framing and limits, not application semantics.
+pub fn encode_v2(checkpoint: &CommandCheckpoint) -> Result<Vec<u8>, CheckpointError> {
+    let (state_len, receipts, checksum) = v2_components(&checkpoint.state, &checkpoint.receipts)?;
+    let mut bytes =
+        Vec::with_capacity(MAGIC_V2.len() + 4 + checkpoint.state.len() + receipts.len() + CRC_LEN);
+    for slice in [
+        MAGIC_V2.as_slice(),
+        &state_len,
+        &checkpoint.state,
+        &receipts,
+        &checksum,
+    ] {
+        bytes.extend_from_slice(slice);
+    }
+    Ok(bytes)
+}
+
+type V2Components = ([u8; 4], Vec<u8>, [u8; CRC_LEN]);
+
+fn v2_components(
+    state: &[u8],
+    receipts: &CommandReceipts<Vec<u8>>,
+) -> Result<V2Components, CheckpointError> {
+    if state.len() > STATE_LIMIT {
+        return Err(CheckpointError::TooLarge);
+    }
+    let encoded = receipts.encode_v1().map_err(CheckpointError::Receipts)?;
+    let state_len = (state.len() as u32).to_le_bytes();
+    let checksum = crc32(&[MAGIC_V2, &state_len, state, &encoded]).to_le_bytes();
+    Ok((state_len, encoded, checksum))
+}
+
 #[derive(Clone, Copy)]
 enum Publication {
     Replace,
@@ -103,12 +136,7 @@ fn publish_with(
     publication: Publication,
     stage_observer: impl Fn(&Path, StagePhase) -> io::Result<()>,
 ) -> Result<(), CheckpointError> {
-    if state.len() > STATE_LIMIT {
-        return Err(CheckpointError::TooLarge);
-    }
-    let encoded = receipts.encode_v1().map_err(CheckpointError::Receipts)?;
-    let state_len = (state.len() as u32).to_le_bytes();
-    let checksum = crc32(&[MAGIC_V2, &state_len, state, &encoded]).to_le_bytes();
+    let (state_len, encoded, checksum) = v2_components(state, receipts)?;
     stage_and_publish(
         path,
         publication,

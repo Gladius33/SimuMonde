@@ -26,6 +26,21 @@ class ProtocolAudit(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(STOCK, replace(STOCK, observations=STOCK.observations + (("glucose", "plasma"),)))
 
+    def test_matching_matrices_do_not_override_unknown_or_different_sampling_sites(self):
+        arterial = replace(STOCK, sampling_sites=(("glucose", "arterial"),))
+        result = compare(STOCK, arterial)
+        self.assertIn("glucose:sampling-site-mismatch", result["incompatibilities"])
+        self.assertIn("insulin:sampling-site-unknown", result["incompatibilities"])
+        self.assertFalse(result["protocol_metadata_match"])
+        self.assertFalse(result["permission_to_compare_trajectories"])
+        unknown = compare(STOCK, BORGHI)
+        self.assertIn("glucose:matrix-mismatch", unknown["incompatibilities"])
+        self.assertIn("glucose:sampling-site-unknown", unknown["incompatibilities"])
+        with self.assertRaises(ValueError):
+            compare(STOCK, replace(STOCK, sampling_sites=(("oxygen", "peripheral-venous"),)))
+        with self.assertRaises(ValueError):
+            compare(STOCK, replace(STOCK, sampling_sites=(("glucose", "arterial"), ("glucose", "venous"))))
+
     def test_author_readouts_are_not_the_full_stock_catalog(self):
         fixture = ("    if success\n"
                    "        [simtime, sim_values_G] = getSimulationResult('*|Organism|PeripheralVenousBlood|Glucose|Plasma', 1);\n"

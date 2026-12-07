@@ -107,3 +107,15 @@ pub(crate) fn examine(
     }
     Ok(output)
 }
+
+pub(crate) fn audit() -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::cellml_feedforward_audit as check;
+    let mut body = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(check::MAX_DOCUMENT as u64 + 1)
+        .read_to_end(&mut body)
+        .map_err(|_| "feedforward-audit-input-unavailable")?;
+    let evidence = check::audit(&body).ok_or("feedforward-receipt-did-not-verify")?;
+    Ok(check::report(&evidence))
+}

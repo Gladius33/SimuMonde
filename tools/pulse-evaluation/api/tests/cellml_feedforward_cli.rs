@@ -192,3 +192,61 @@ fn shared_local_router_lists_explicit_feedforward_and_does_not_substitute_other_
         );
     }
 }
+
+fn illustrative_audit_envelope() -> String {
+    let request = plan();
+    let source_profile = "a".repeat(64);
+    let target_profile = "b".repeat(64);
+    let source_pin = "c".repeat(64);
+    let target_pin = "d".repeat(64);
+    let source = format!(
+        "{}\t{}\t{source_profile}\t{source_pin}\t{}\nobserve\tvalue\tdimensionless\n{}complete\t11\tno-patient-treatment-or-outcomes\n",
+        series::RESULT,
+        series::ENGINE,
+        series::SCOPE,
+        (0..=10)
+            .map(|i| format!("row\t{}\t0.9\t0.9\n", i * 100))
+            .collect::<String>(),
+    );
+    let target = format!(
+        "{}\t{}\t{target_profile}\t{target_pin}\t{}\nsegment-start-ms\t1000\napplied-initial-micro\tseed\tdimensionless\t900000\nobserve\treading\tdimensionless\n{}complete\t21\tno-patient-treatment-or-outcomes\n",
+        series::SEGMENT_RESULT,
+        series::ENGINE,
+        series::SCOPE,
+        (0..=20)
+            .map(|i| format!("row\t{}\t0.9\t0.9\n", 1000 + i * 50))
+            .collect::<String>(),
+    );
+    format!(
+        "simumonde-cellml-feedforward-audit-v1\nsource-bundle-sha256\t{source_pin}\ntarget-bundle-sha256\t{target_pin}\nrequest-begin\n{request}result-begin\nsimumonde-cellml-feedforward-result-v1\tone-direction-no-feedback-no-patient-treatment-or-outcomes\ntransfer\t1000\tvalue\tseed\tdimensionless\t900000\nsource-begin\n{source}source-end\ntarget-begin\n{target}target-end\n"
+    )
+}
+
+#[test]
+fn offline_feedforward_audit_binds_both_bundle_pins_and_emits_no_solver_attestation() {
+    let frame = illustrative_audit_envelope();
+    let out = run("cellml-feedforward-audit-stdin", &frame, &[]);
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+    let report = String::from_utf8(out.stdout).unwrap();
+    assert!(report.contains("no-native-execution-no-authentication"));
+    assert!(report.contains("handoff\t1000\tdimensionless-micros\t900000"));
+    assert!(report.contains("samples\t11\t21\t0"));
+    for tampered in [
+        frame.replace("transfer\t1000", "transfer\t999"),
+        frame.replace(
+            "value\tseed\tdimensionless\t900000",
+            "value\tseed\tdimensionless\t900001",
+        ),
+        frame.replace(
+            "applied-initial-micro\tseed\tdimensionless\t900000",
+            "applied-initial-micro\tseed\tdimensionless\t800000",
+        ),
+        frame.replace("row\t1000\t0.9\t0.9", "row\t1000\t0.9000005\t0.9"),
+        frame.replacen(&"c".repeat(64), &"e".repeat(64), 1),
+        format!("{frame}control-begin\n"),
+    ] {
+        let refused = run("cellml-feedforward-audit-stdin", &tampered, &[]);
+        assert!(!refused.status.success() && refused.stdout.is_empty());
+    }
+}

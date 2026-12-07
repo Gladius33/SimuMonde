@@ -3023,6 +3023,23 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if command.as_deref().and_then(std::ffi::OsStr::to_str)
+        == Some("cellml-feedforward-audit-stdin")
+    {
+        let reply = if raw.next().is_some() {
+            Err("feedforward-audit-takes-no-native-paths")
+        } else {
+            cellml_feedforward_local::audit()
+        };
+        match reply {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-cellml-feedforward-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(mode @ ("cellml-feedforward-check-stdin" | "cellml-feedforward-run-stdin")) =
         command.as_deref().and_then(std::ffi::OsStr::to_str)
     {

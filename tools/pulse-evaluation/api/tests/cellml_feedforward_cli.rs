@@ -150,3 +150,45 @@ fn feedforward_contrast_requires_a_distinct_explicit_fixed_input_contract() {
         assert!(out.stdout.is_empty());
     }
 }
+
+#[test]
+fn shared_local_router_lists_explicit_feedforward_and_does_not_substitute_other_engines() {
+    let inner = plan();
+    let outer = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{inner}",
+        transfer::ROUTE_ID
+    );
+    let ready = run("local-study-check-stdin", &outer, &[]);
+    assert!(ready.status.success());
+    assert!(
+        String::from_utf8_lossy(&ready.stdout)
+            .contains("contract-only-not-executed\tno-fallback-explicit-scalar-feedforward")
+    );
+    let catalog = run("local-study-catalog", "", &[]);
+    assert!(catalog.status.success());
+    assert!(String::from_utf8_lossy(&catalog.stdout).contains(&format!(
+        "engine\t{}\t{}\t{}\t14",
+        transfer::ROUTE_ID,
+        transfer::REQUEST,
+        transfer::ROUTE_SCOPE,
+    )));
+    for id in [
+        "auto",
+        "pulse-4.4.0",
+        "libopencor-reviewed-series-1.20261113.0",
+    ] {
+        let wrong = outer.replace(transfer::ROUTE_ID, id);
+        let denied = run("local-study-check-stdin", &wrong, &[]);
+        assert!(!denied.status.success());
+        assert!(denied.stdout.is_empty());
+    }
+    let missing = run("local-study-run-stdin", &outer, &["unused"; 13]);
+    let extra = run("local-study-run-stdin", &outer, &["unused"; 15]);
+    for bad in [missing, extra] {
+        assert!(!bad.status.success() && bad.stdout.is_empty());
+        assert!(
+            String::from_utf8_lossy(&bad.stderr)
+                .contains("wrong-runtime-arguments-for-selected-engine")
+        );
+    }
+}

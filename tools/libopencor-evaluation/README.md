@@ -165,3 +165,10 @@ Both target traces are included, and the reported start/end differences
 are the signed transferred-minus-control values, per solver. The output
 contains no ranking, recommendation or medical interpretation. Control
 failure or an unauthorized initial value suppresses the entire report.
+
+The shared `local-study-catalog` declares this explicit route as
+`libopencor-reviewed-feedforward-1.20261113.0`. Use the usual outer
+study envelope, then either feed-forward request schema. Only this
+route declares `no-fallback-explicit-scalar-feedforward`. Requests
+sent to a single-model route, Pulse, or an unspecified provider do
+not switch engines or blend any state.

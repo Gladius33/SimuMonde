@@ -3042,8 +3042,10 @@ fn main() -> Result<(), String> {
         mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
-        // Seven operator arguments are supported; retain one extra to reject excess input.
-        let args: Vec<_> = raw.take(8).collect();
+        // The two-model route needs two sets of seven paths or pins. Retain one extra.
+        let args: Vec<_> = raw
+            .take(simumonde_pulse_api_probe::cellml_feedforward::OPERATOR_ARGUMENTS + 1)
+            .collect();
         let reply = if mode == "local-study-catalog" {
             local_study_route::show_catalog(&args)
         } else {

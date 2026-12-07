@@ -1,6 +1,7 @@
 use crate::{
-    RequestPlan, cellml_passive_local, cellml_reviewed_local, osp_local::trusted_path,
-    osp_transport_local, pbpk_reference_local, sbml_local, tissue_assay_local,
+    RequestPlan, cellml_feedforward_local, cellml_passive_local, cellml_reviewed_local,
+    osp_local::trusted_path, osp_transport_local, pbpk_reference_local, sbml_local,
+    tissue_assay_local,
 };
 use simumonde_pulse_api_probe::local_study_router::{
     Engine, MAX_DOCUMENT, RouteError, declared_catalog, parse,
@@ -46,6 +47,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         Engine::LibOpenCorReviewed => {
             cellml_reviewed_local::examine(args, checking, request.payload)
         }
+        Engine::LibOpenCorFeedforward => {
+            cellml_feedforward_local::examine(args, checking, request.payload)
+        }
         Engine::Pulse | Engine::BioGears => {
             let plan = RequestPlan::new(engine.id())?;
             if checking {
@@ -74,8 +78,13 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
     } else {
         "native-result"
     };
+    let coupling = if engine == Engine::LibOpenCorFeedforward {
+        "no-fallback-explicit-scalar-feedforward"
+    } else {
+        "no-fallback-no-coupling"
+    };
     Ok(format!(
-        "simumonde-fictional-study-route-v1\t{}\t{}\t{phase}\tno-fallback-no-coupling\n{result}",
+        "simumonde-fictional-study-route-v1\t{}\t{}\t{phase}\t{coupling}\n{result}",
         engine.id(),
         engine.scope()
     ))

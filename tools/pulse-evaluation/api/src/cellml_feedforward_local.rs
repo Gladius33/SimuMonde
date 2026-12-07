@@ -12,7 +12,15 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         .take(transfer::MAX_DOCUMENT as u64 + 1)
         .read_to_end(&mut body)
         .map_err(|_| "feedforward-input-unavailable")?;
-    let plan = transfer::parse(&body).ok_or("invalid-reviewed-cellml-feedforward-plan")?;
+    examine(args, checking, &body)
+}
+
+pub(crate) fn examine(
+    args: &[OsString],
+    checking: bool,
+    input: &[u8],
+) -> Result<String, &'static str> {
+    let plan = transfer::parse(input).ok_or("invalid-reviewed-cellml-feedforward-plan")?;
     if checking {
         return if args.is_empty() {
             Ok(transfer::preflight(&plan))
@@ -20,7 +28,7 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
             Err("feedforward-preflight-takes-no-native-paths")
         };
     }
-    if args.len() != ARGUMENTS_PER_MODEL * 2 {
+    if args.len() != transfer::OPERATOR_ARGUMENTS {
         return Err("wrong-reviewed-cellml-feedforward-runtime-arguments");
     }
     let (a, b) = args.split_at(ARGUMENTS_PER_MODEL);

@@ -80,3 +80,45 @@ fn feedforward_preflight_refuses_lookahead_units_duplicate_profiles_and_external
     assert!(!out.status.success());
     assert!(out.stdout.is_empty());
 }
+
+#[test]
+fn feedforward_fixed_quantization_requires_both_solvers_and_refuses_ambiguous_bins() {
+    assert_eq!(
+        transfer::transfer_micros([0.90000000001, 0.89999999991]),
+        Some(900000)
+    );
+    assert_eq!(
+        transfer::transfer_micros([-0.90000000001, -0.89999999991]),
+        Some(-900000)
+    );
+    assert_eq!(transfer::transfer_micros([-0.0, 0.0]), Some(0));
+    for values in [
+        [0.9000005, 0.9000005],
+        [-0.900000500001, -0.900000500001],
+        [0.9000006, 0.9000004],
+        [f64::INFINITY, f64::INFINITY],
+        [f64::NAN, 1.0],
+        [2000.000001, 2000.000001],
+    ] {
+        assert_eq!(transfer::transfer_micros(values), None, "{values:?}");
+    }
+}
+
+#[test]
+fn feedforward_native_route_rejects_operator_pin_mismatch_before_opening_paths() {
+    let body = plan();
+    let wrong = run("cellml-feedforward-run-stdin", &body, &["irrelevant"; 14]);
+    assert!(!wrong.status.success());
+    assert!(wrong.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&wrong.stderr)
+            .contains("feedforward-operator-profile-pin-mismatch")
+    );
+    let extra = run("cellml-feedforward-run-stdin", &body, &["irrelevant"; 15]);
+    assert!(!extra.status.success());
+    assert!(extra.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&extra.stderr)
+            .contains("wrong-reviewed-cellml-feedforward-runtime-arguments")
+    );
+}

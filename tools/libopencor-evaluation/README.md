@@ -143,3 +143,15 @@ source-observe   CHANNEL   dimensionless
 target-initial   SETTING   dimensionless
 target-observe   CHANNEL   dimensionless
 ```
+
+The separate `cellml-feedforward-run-stdin` entry accepts exactly two sets
+of seven operator arguments, source followed by target, in the same order
+as the reviewed runner. The caller cannot supply a path inside the request.
+The two solvers must agree on one signed micro-unit bin at the actual
+terminal source sample. A value within 0.00001 micro-unit of a rounding tie
+is refused. There is no clamping. The target starts a fresh model solve at
+the explicit absolute time, with its approved initial setting populated by
+that transferred value. It is not a native checkpoint or feedback. The
+validated source stays private to the operation until the second trace
+also verifies, with a different snapshot digest. Either failure emits no
+trace.

@@ -148,3 +148,45 @@ pub fn preflight(plan: &Plan<'_>) -> String {
         plan.target_observation,
     )
 }
+
+/// Both solvers must independently round into the same signed integer
+/// micro-unit bin. An exact tie (or a value within 1e-5 micro-unit of
+/// a tie) is refused instead of choosing a rounding side.
+pub fn transfer_micros(values: [f64; 2]) -> Option<i32> {
+    fn one(value: f64) -> Option<i32> {
+        let scaled = value * 1_000_000.0;
+        if !scaled.is_finite() || scaled.abs() > f64::from(MAX_ABS_MICROS) {
+            return None;
+        }
+        let abs = scaled.abs();
+        if (abs.fract() - 0.5).abs() <= 1e-5 {
+            return None;
+        }
+        Some(scaled.round() as i32)
+    }
+
+    let a = one(values[0])?;
+    (one(values[1])? == a).then_some(a)
+}
+
+/// Read the first and final rows of the single-channel canonical receipt
+/// only after full native envelope, order and scope verification.
+pub fn endpoints<'a>(
+    request: &series::Request<'_>,
+    wire: &'a str,
+) -> Option<(&'a str, [f64; 2], [f64; 2])> {
+    if request.channels.len() != 1 || !series::verify(request, wire.as_bytes()) {
+        return None;
+    }
+    let mut lines = wire.lines();
+    let bundle = lines.next()?.split('\t').nth(3)?;
+    let skip = usize::from(request.start_ms != 0) + request.initial.len() + 1;
+    let mut table = lines.skip(skip);
+    fn row(line: &str) -> Option<[f64; 2]> {
+        let mut f = line.split('\t').skip(2);
+        Some([f.next()?.parse().ok()?, f.next()?.parse().ok()?])
+    }
+    let first = row(table.next()?)?;
+    let last = row(table.nth(usize::try_from(request.steps).ok()?.checked_sub(1)?)?)?;
+    Some((bundle, first, last))
+}

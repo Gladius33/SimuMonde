@@ -3023,14 +3023,12 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
-    if command.as_deref().and_then(std::ffi::OsStr::to_str)
-        == Some("cellml-feedforward-check-stdin")
+    if let Some(mode @ ("cellml-feedforward-check-stdin" | "cellml-feedforward-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
-        let reply = if raw.next().is_some() {
-            Err("feedforward-preflight-takes-no-native-paths")
-        } else {
-            cellml_feedforward_local::check()
-        };
+        let args: Vec<_> = raw.take(15).collect();
+        let reply =
+            cellml_feedforward_local::serve(&args, mode == "cellml-feedforward-check-stdin");
         match reply {
             Ok(out) => print!("{out}"),
             Err(code) => {

@@ -21,8 +21,9 @@ pub enum CheckpointUpdateError<E> {
 }
 
 /// Exclusive, non-blocking lease for cooperating writers in one private
-/// directory. The kernel releases the lock when this handle closes or its
-/// process exits. The empty sidecar deliberately stays in place: deleting it
+/// directory. Dropping this owner explicitly unlocks before closing the
+/// handle; the kernel also releases an abandoned lock when all corresponding
+/// handles close. The empty sidecar deliberately stays in place: deleting it
 /// while any writer could be active would split the lock into two identities.
 ///
 /// All concurrent writers must take this lock; it is not protection against
@@ -32,6 +33,16 @@ pub enum CheckpointUpdateError<E> {
 pub struct CheckpointWriter {
     pub(super) path: PathBuf,
     _lease: File,
+}
+
+impl Drop for CheckpointWriter {
+    fn drop(&mut self) {
+        // On Unix a concurrent fork can briefly retain this open description
+        // before exec closes its copy. Release at the end of our logical lease,
+        // not at the last close of that description. Closing is the fallback
+        // if the filesystem reports an unlock error; Drop cannot return it.
+        let _ = self._lease.unlock();
+    }
 }
 
 impl CheckpointWriter {
@@ -117,4 +128,58 @@ fn lock_open(path: &Path) -> Result<File, CheckpointError> {
         return Err(CheckpointError::InvalidPath);
     }
     Ok(lease)
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::fs;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    struct Scratch(PathBuf);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn dropping_the_writer_releases_the_lease_while_an_inherited_handle_survives() {
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let scratch = Scratch(std::env::temp_dir().join(format!(
+            "simumonde-writer-description-{}-{now}",
+            std::process::id()
+        )));
+        fs::create_dir(&scratch.0).unwrap();
+        let path = scratch.0.join("published.bin");
+        fs::write(&path, b"opaque published marker").unwrap();
+
+        let owner = CheckpointWriter::acquire(&path).unwrap();
+        // Another thread may fork a subprocess during this lease. On Unix
+        // close-on-exec only runs after the inherited description briefly
+        // exists in the child. Keep a duplicate alive to model that interval.
+        let inherited = owner._lease.try_clone().unwrap();
+        assert!(matches!(
+            CheckpointWriter::acquire(&path),
+            Err(CheckpointError::WriterBusy)
+        ));
+        drop(owner);
+
+        let next = CheckpointWriter::acquire(&path).expect("the owner ended its lease");
+        assert!(matches!(
+            CheckpointWriter::acquire(&path),
+            Err(CheckpointError::WriterBusy)
+        ));
+        drop(inherited);
+        assert!(matches!(
+            CheckpointWriter::acquire(&path),
+            Err(CheckpointError::WriterBusy)
+        ));
+        drop(next);
+        CheckpointWriter::acquire(&path).unwrap();
+        assert_eq!(fs::read(&path).unwrap(), b"opaque published marker");
+    }
 }

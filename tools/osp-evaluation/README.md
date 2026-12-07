@@ -268,5 +268,29 @@ encore correspondre au témoin épinglé. Le programme compare les deux
 observateurs sur les mêmes 491 instants, deux fois dans des processus
 neufs, et ne rend que des effectifs et empreintes. Il ne rend ni dose,
 ni trajectoire réutilisable en clinique, ni effet de traitement.
-Ce modèle unique n’est pas encore accessible via le routeur Rust dans
-ce mode. Aucun fichier externe n’est fourni ni redistribué.
+La voie Rust commune `osp-profile-known-pkml-12.3.173` reçoit ce profil
+dans une enveloppe additionnelle avec l'identifiant fixé. Elle refuse
+tout fichier, modèle, diagnostic, dose ou traitement dans le document :
+
+```text
+simumonde-fictional-study-router-v1
+engine	osp-profile-known-pkml-12.3.173
+
+simumonde-osp-fictional-profile-to-known-pkml-v1
+fixture	osp-r-aciclovir-export-570728bf
+
+simumonde-osp-fictional-adult-profile-v1
+sex-model	female
+age-years	55
+height-cm	162
+weight-kg	68
+seed	11221
+```
+
+`local-study-check-stdin` ne vérifie que le document. Pour lancer la
+comparaison locale avec le fournisseur exact, le mode
+`local-study-run-stdin PYTHON HELPER ARCHIVE PKML SDK_ROOT` reçoit cinq
+chemins absolus de l'opérateur. Le helper est `run_adult_profile.py`.
+Le reçu précise le profil fictif appliqué, le contrôle fixe et les
+effectifs techniques, jamais une concentration ou un conseil. Aucun
+fichier externe n’est fourni ni redistribué.

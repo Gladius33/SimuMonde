@@ -48,6 +48,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         Engine::OspAdultProfile => {
             crate::osp_adult_profile_local::examine(args, checking, request.payload)
         }
+        Engine::OspProfileToKnownPkml => {
+            crate::osp_profile_projection_local::examine(args, checking, request.payload)
+        }
         Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
         Engine::RoadRunnerPbpk => pbpk_reference_local::examine(args, checking, request.payload),
@@ -98,6 +101,8 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
     };
     let coupling = if engine == Engine::PulseCellmlVolume {
         "no-fallback-explicit-cross-provider-volume"
+    } else if engine == Engine::OspProfileToKnownPkml {
+        "no-fallback-explicit-fixed-profile-overlay"
     } else if engine == Engine::PhysiPkpdField {
         "no-fallback-explicit-numerical-handoff"
     } else if engine == Engine::LibOpenCorFeedforward {

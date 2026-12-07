@@ -247,3 +247,26 @@ de référence du fournisseur n’établit pas l’aptitude à simuler une autre
 population, une maladie, un patient ou un traitement. Il faudrait démontrer
 séparément une projection dans un modèle compatible, sans remplacer ses
 paramètres dérivés. Aucune base, donnée ou DLL tierce n’est livrée.
+
+### Projection numérique bornée dans l’exemple PKML exact
+
+Le même générateur offre deux modes CLI séparés avec le
+[PKML d’exemple exact](https://github.com/Open-Systems-Pharmacology/OSPSuite-R/blob/570728bfba0f48213f439703366f3338996f3339/inst/extdata/Aciclovir.pkml)
+fourni par l’opérateur : `--projection check --approved-reference FILE`
+et `--projection run --approved-reference FILE`, sur la commande
+`run_adult_profile.py` ci-dessus et avec le corps du profil seul sur stdin.
+Les noms et unités de 96 paramètres distribués doivent correspondre de
+manière unique aux cibles, sans formule explicite ni conversion devinée.
+En mode check aucune valeur n’est appliquée et aucun modèle n’est simulé.
+
+En mode run, un contrôle et une variante sont chargés séparément ; les
+96 valeurs sont appliquées et relues dans la variante uniquement. Les
+53 résultats dérivés ne sont jamais écrits, et leurs indicateurs de formule
+sont vérifiés. Les autres paramètres, dont le protocole de l’exemple,
+ne sont pas modifiés par le programme. L’empreinte du contrôle doit
+encore correspondre au témoin épinglé. Le programme compare les deux
+observateurs sur les mêmes 491 instants, deux fois dans des processus
+neufs, et ne rend que des effectifs et empreintes. Il ne rend ni dose,
+ni trajectoire réutilisable en clinique, ni effet de traitement.
+Ce modèle unique n’est pas encore accessible via le routeur Rust dans
+ce mode. Aucun fichier externe n’est fourni ni redistribué.

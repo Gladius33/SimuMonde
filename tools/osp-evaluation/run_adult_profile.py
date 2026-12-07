@@ -10,6 +10,7 @@ import tarfile
 import tempfile
 
 from adult_profile_verify import DATABASE_PIN, MAX_INPUT, plan, require, verify, wire
+from adult_projection_verify import REFERENCE_PIN, verify_native
 from private_osp_runtime import PACKAGE_LIMIT, PACKAGE_SHA256, verified_file
 from run_pkml_reference import COMPILER_SHA, CONFIG, DOTNET_SHA, SDK_VERSION, attempt, digest, stage_managed
 
@@ -30,8 +31,10 @@ def stage_database(package, lib):
     require(digest(lib / "PKSim.R.dll") == PKSIM_R_SHA)
 
 
-def run(package, sdk, raw):
+def run(package, sdk, raw, *, projection=None, approved_reference=None):
     request = plan(raw)
+    require((projection is None and approved_reference is None)
+            or (projection in ("check", "run") and approved_reference is not None))
     require(sys.platform == "linux" and sdk.is_absolute())
     dotnet = sdk / "dotnet"
     compiler = sdk / f"sdk/{SDK_VERSION}/Roslyn/bincore/csc.dll"
@@ -39,6 +42,11 @@ def run(package, sdk, raw):
     require(len(refs) >= 100 and digest(dotnet) == DOTNET_SHA and digest(compiler) == COMPILER_SHA)
     with tempfile.TemporaryDirectory(prefix="simumonde-pksim-adult-") as directory:
         root = Path(directory)
+        local_reference = None
+        if approved_reference is not None:
+            local_reference = root / "known.pkml"
+            with verified_file(approved_reference, 12 * 1024 * 1024, REFERENCE_PIN) as source, local_reference.open("xb") as dest:
+                shutil.copyfileobj(source,dest,64 * 1024)
         lib = root / "lib"
         lib.mkdir(mode=0o700)
         stage_managed(package, lib)
@@ -53,7 +61,7 @@ def run(package, sdk, raw):
         }
         attempt([dotnet, compiler, "-nologo", "-deterministic", "-target:exe", "-noconfig",
                  "-nostdlib", f"-out:{harness}", *[f"-r:{x}" for x in refs],
-                 *[f"-r:{lib / x}" for x in ("OSPSuite.R.dll","OSPSuite.Core.dll","PKSim.R.dll","PKSim.Core.dll")],
+                 *[f"-r:{lib / x}" for x in ("OSPSuite.R.dll","OSPSuite.Core.dll","OSPSuite.Utility.dll","PKSim.R.dll","PKSim.Core.dll")],
                  source], env, root)
         prior = None
         for seq in range(2):
@@ -62,12 +70,18 @@ def run(package, sdk, raw):
             isolated = {**env, "HOME": str(work), "XDG_CONFIG_HOME": str(work / "config"),
                         "XDG_DATA_HOME": str(work / "share"), "XDG_CACHE_HOME": str(work / "cache"),
                         "DOTNET_CLI_HOME": str(work)}
-            result = subprocess.run([dotnet,harness], input=raw, cwd=work, env=isolated,
+            invocation = [dotnet,harness]
+            if local_reference is not None:
+                invocation += [f"--{projection}-known-pkml-projection",local_reference]
+            result = subprocess.run(invocation, input=raw, cwd=work, env=isolated,
                                     capture_output=True, timeout=30, check=False)
             require(result.returncode == 0 and not result.stderr)
-            report = verify(request, result.stdout)
+            report = (verify_native(result.stdout, projection) if local_reference is not None
+                      else verify(request, result.stdout))
             require(prior is None or prior == result.stdout)
             prior = result.stdout
+        if local_reference is not None:
+            require(digest(local_reference) == REFERENCE_PIN)
         return report
 
 
@@ -76,10 +90,14 @@ def main():
     parser.add_argument("--operator-archive", required=True, type=Path)
     parser.add_argument("--verified-dotnet-sdk", required=True, type=Path)
     parser.add_argument("--profile-wire", action="store_true")
+    parser.add_argument("--projection", choices=("check","run"))
+    parser.add_argument("--approved-reference", type=Path)
     args = parser.parse_args()
     try:
+        require(not (args.profile_wire and args.projection))
         profile = run(args.operator_archive, args.verified_dotnet_sdk.resolve(strict=True),
-                      sys.stdin.buffer.read(MAX_INPUT + 1))
+                      sys.stdin.buffer.read(MAX_INPUT + 1), projection=args.projection,
+                      approved_reference=args.approved_reference)
         if args.profile_wire:
             sys.stdout.write(wire(profile))
         else:

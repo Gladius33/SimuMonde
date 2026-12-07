@@ -1,0 +1,82 @@
+use simumonde_pulse_api_probe::{cellml_feedforward as transfer, cellml_reviewed_series as series};
+use std::{
+    io::Write as _,
+    process::{Command, Output, Stdio},
+};
+
+fn plan() -> String {
+    format!(
+        "{}\nsource-profile-sha256\t{}\ntarget-profile-sha256\t{}\nsource-grid-ms\t100\t10\nhandoff-ms\t1000\ntarget-grid-ms\t50\t20\nsource-observe\tvalue\tdimensionless\ntarget-initial\tseed\tdimensionless\ntarget-observe\treading\tdimensionless\n",
+        transfer::REQUEST,
+        "a".repeat(64),
+        "b".repeat(64),
+    )
+}
+
+fn run(mode: &str, body: &str, args: &[&str]) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg(mode)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut input = child.stdin.take().unwrap();
+    let sent = input.write_all(body.as_bytes());
+    drop(input);
+    let output = child.wait_with_output().unwrap();
+    assert!(sent.is_ok() || !output.status.success());
+    output
+}
+
+#[test]
+fn feedforward_plan_binds_a_causal_boundary_and_two_explicit_dimensionless_selectors() {
+    let body = plan();
+    let p = transfer::parse(body.as_bytes()).unwrap();
+    assert_eq!(p.handoff_ms, 1000);
+    let left = transfer::source_request(&p);
+    let from = series::parse(left.as_bytes()).unwrap();
+    assert_eq!(from.start_ms + from.step_ms * from.steps, p.handoff_ms);
+    assert_eq!(from.channels[0].id, "value");
+    assert!(from.initial.is_empty());
+    let right = transfer::target_request(&p, 900000).unwrap();
+    let into = series::parse(right.as_bytes()).unwrap();
+    assert_eq!(into.start_ms, p.handoff_ms);
+    assert_eq!(into.initial[0].micros, 900000);
+    assert_eq!(into.initial[0].id, "seed");
+    assert_eq!(into.channels[0].id, "reading");
+
+    let out = run("cellml-feedforward-check-stdin", &body, &[]);
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+    let result = String::from_utf8(out.stdout).unwrap();
+    assert!(result.contains("contract-only-no-native-model-executed"));
+    assert!(result.contains("transfer\tvalue\tseed\tdimensionless\tfixed-micros-both-solvers"));
+}
+
+#[test]
+fn feedforward_preflight_refuses_lookahead_units_duplicate_profiles_and_external_paths() {
+    let body = plan();
+    for invalid in [
+        body.replace("handoff-ms\t1000", "handoff-ms\t999"),
+        body.replace("source-grid-ms\t100\t10", "source-grid-ms\t100\t11"),
+        body.replace("target-grid-ms\t50\t20", "target-grid-ms\t50\t0"),
+        body.replace("target-grid-ms\t50\t20", "target-grid-ms\t50\t020"),
+        body.replace(&"b".repeat(64), &"a".repeat(64)),
+        body.replace("seed\tdimensionless", "seed\tper-sec"),
+        body.replace("source-observe\tvalue", "source-observe\t../value"),
+        format!("{body}checkpoint-file\t/tmp/simumonde\n"),
+    ] {
+        let out = run("cellml-feedforward-check-stdin", &invalid, &[]);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    let out = run(
+        "cellml-feedforward-check-stdin",
+        &body,
+        &["unexpected-model"],
+    );
+    assert!(!out.status.success());
+    assert!(out.stdout.is_empty());
+}

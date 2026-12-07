@@ -118,3 +118,28 @@ recover solver internals, stitch runs automatically, or prove that model
 hidden state matches another trajectory. A time-dependent authored model
 is used to distinguish true absolute time from a reset, numerically; no
 clinical pathway, intervention, or patient semantics are inferred.
+
+### Preflight one explicit mathematical hand-off
+
+`cellml-feedforward-check-stdin` is a distinct, experimental local contract.
+It verifies a bounded two-model plan without opening an engine or accepting
+runtime paths in the document. The first model must finish exactly at the
+specified hand-off, and the second must start at that same absolute time.
+This version admits only an explicitly named dimensionless output to an
+explicitly named dimensionless initial value. Each model needs a different
+reviewed-profile digest. It does not infer a unit conversion, compare
+treatments, perform feedback or bypass either model's operator approval.
+
+The schema tag is `simumonde-cellml-feedforward-request-v1`, followed by
+these tab-delimited lines in order:
+
+```text
+source-profile-sha256   SOURCE_PROFILE_HASH
+target-profile-sha256   TARGET_PROFILE_HASH
+source-grid-ms   STEP   COUNT
+handoff-ms   SOURCE_STEP_TIMES_COUNT
+target-grid-ms   STEP   COUNT
+source-observe   CHANNEL   dimensionless
+target-initial   SETTING   dimensionless
+target-observe   CHANNEL   dimensionless
+```

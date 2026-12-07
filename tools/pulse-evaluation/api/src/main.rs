@@ -1,4 +1,5 @@
 mod cardio_renal_local;
+mod cellml_feedforward_local;
 mod cellml_passive_local;
 mod cellml_reviewed_local;
 mod cross_inert_local;
@@ -3022,6 +3023,23 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if command.as_deref().and_then(std::ffi::OsStr::to_str)
+        == Some("cellml-feedforward-check-stdin")
+    {
+        let reply = if raw.next().is_some() {
+            Err("feedforward-preflight-takes-no-native-paths")
+        } else {
+            cellml_feedforward_local::check()
+        };
+        match reply {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-cellml-feedforward-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(
         mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)

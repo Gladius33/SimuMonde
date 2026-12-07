@@ -143,7 +143,7 @@ impl PayrollWorkCheckpoint {
         }
         let mut credits = Vec::with_capacity(payroll.wallets.len());
         let mut remainders = Vec::with_capacity(payroll.wallets.len());
-        for row in rows.chunks_exact(WORK_ROW_BYTES) {
+        for row in rows.as_chunks::<WORK_ROW_BYTES>().0 {
             let (credit, remainder) = row.split_first_chunk().ok_or(WorkError)?;
             credits.push(f32::from_le_bytes(*credit));
             remainders.push(f64::from_le_bytes(

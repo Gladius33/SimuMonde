@@ -261,12 +261,13 @@ fn decode_reply(bytes: &[u8]) -> Result<NavigationMarketReceipt, NavigationMarke
     if bytes.len() != REPLY_BYTES || !matches!(flags, 0 | 1 | 3) {
         return Err(InvalidReceipt);
     }
-    let mut values = fields.chunks_exact(8).map(|field| {
-        <[u8; 8]>::try_from(field)
-            .map(u64::from_le_bytes)
-            .map_err(|_| InvalidReceipt)
-    });
-    let mut next = || values.next().ok_or(InvalidReceipt)?;
+    let mut values = fields
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .copied()
+        .map(u64::from_le_bytes);
+    let mut next = || values.next().ok_or(InvalidReceipt);
     let (time, tick, wages, procurement) = (next()?, next()?, next()?, next()?);
     if flags != 3 && (wages != 0 || procurement != 0) {
         return Err(InvalidReceipt);

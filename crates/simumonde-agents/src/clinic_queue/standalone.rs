@@ -219,7 +219,9 @@ impl LegacyServiceSchedule {
             return Err(wire);
         }
         let waiting = bytes[HEADER_BYTES..]
-            .chunks_exact(ROW_BYTES)
+            .as_chunks::<ROW_BYTES>()
+            .0
+            .iter()
             .map(|row| ServiceWait {
                 slot: usize::from(u16::from_le_bytes(row[..2].try_into().unwrap())),
                 since: f64::from_le_bytes(row[2..].try_into().unwrap()),

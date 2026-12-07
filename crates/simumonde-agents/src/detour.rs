@@ -68,11 +68,11 @@ impl MovementPlan {
         }
         let phase = context.tick / context.lod_stride;
         let slot = context.slot as u64;
-        if !context.was_moving && (phase % 3 + slot % 3) % 3 != 0 {
+        if !context.was_moving && !(phase % 3 + slot % 3).is_multiple_of(3) {
             result.deferred = true;
             return Ok(result);
         }
-        let side = if (slot % 2 + (phase / 3) % 2) % 2 == 0 {
+        let side = if (slot % 2 + (phase / 3) % 2).is_multiple_of(2) {
             -1.0
         } else {
             1.0

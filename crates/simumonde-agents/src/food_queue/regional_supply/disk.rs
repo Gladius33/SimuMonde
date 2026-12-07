@@ -196,7 +196,12 @@ pub(super) fn decode(
     if n > ROAD_EDGES.len() || bytes.len() != 2 * n {
         return Err(InvalidFrame);
     }
-    let closed_edges = bytes.chunks_exact(2).map(|p| (p[0], p[1])).collect();
+    let closed_edges = bytes
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|p| (p[0], p[1]))
+        .collect();
     Ok((
         RegionalSupplyCheckpoint {
             branch,

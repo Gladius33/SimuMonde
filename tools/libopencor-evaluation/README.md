@@ -313,3 +313,16 @@ with a temporary copy of the exact host and pinned request, receipt and
 target bundle identity. In this mode it needs neither provider's
 installation, does not contact a service, and verifies integrity and
 arithmetic rather than authentic source or clinical validity.
+
+With `--fresh`, an independent
+`simumonde-two-provider-volume-native-inventory-v1` JSON digest and all
+nine native paths are required. The exact inventory contains `schema`,
+`pulse_binary`, `pulse_manifest`, the four `cellml_bundle`,
+`cellml_capture_pins`, `cellml_profile`, and `cellml_wheel` digests,
+`cellml_python`, and the six `cellml_worker_files` digests. The CLI
+paths separately specify local inputs, never paths taken from a saved
+result. It first verifies the offline audit, then stages the exact
+ordinary assets and only the pinned Pulse manifest members. It reruns
+both providers from the initial request and requires an unchanged
+result. This is not a native state restore, authentication, or an audit
+of operating-system and interpreter dependencies.

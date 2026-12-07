@@ -35,3 +35,24 @@ class PinnedTwoProviderReceipt(unittest.TestCase):
                 verify.audit_summary(altered,pin)
         with self.assertRaises(ValueError):
             verify.audit_summary(raw,"c"*64)
+
+    def test_native_replay_inventories_reject_unknown_helpers_and_nonlocal_fixture_names(self):
+        import json
+        record={k:"a"*64 for k in verify.VENDOR_LIMITS}
+        record.update(schema=verify.LOCK,pulse_manifest="b"*64,
+                      cellml_worker_files={k:"c"*64 for k in verify.HELPERS})
+        self.assertEqual(verify.exact_inventory(json.dumps(record).encode()),record)
+        for bad in (record|{"extra":"x"},record|{"cellml_worker_files":{"outside.py":"d"*64}},
+                    record|{"pulse_manifest":"unpinned"}):
+            with self.assertRaises(ValueError):
+                verify.exact_inventory(json.dumps(bad).encode())
+        def manifest(names):
+            return json.dumps({"files":[[n,"a"*64] for n in names],
+                               "source_revision":verify.PULSE_REVISION,"source_workbook_sha256":verify.PULSE_SOURCE}).encode()
+        self.assertEqual(verify.technical_files(manifest(["patients/StandardMale.json"])),
+                         {"patients/StandardMale.json":"a"*64})
+        for names in (["../parent"],["paths//duplicate"],[".hidden/../data"],["/absolute"],
+                      ["X:\\local"],["duplicate","duplicate"],["folder","folder/inside"],
+                      [verify.DATA_MANIFEST]):
+            with self.assertRaises(ValueError):
+                verify.technical_files(manifest(names))

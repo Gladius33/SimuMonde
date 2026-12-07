@@ -3,7 +3,9 @@
 import argparse
 import json
 import os
-from pathlib import Path
+import platform
+import stat
+from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import tempfile
@@ -14,6 +16,17 @@ FILES = {"binary": 8 * 1024 * 1024, "request": 2048, "result": 36 * 1024}
 AUDIT = "simumonde-pulse-cellml-volume-transfer-audit-v1"
 AUDIT_OK = ("simumonde-pulse-cellml-volume-transfer-audit-result-v1\t"
             "structure-and-arithmetic-only\tno-native-execution-no-authentication")
+LOCK = "simumonde-two-provider-volume-native-inventory-v1"
+DATA_MANIFEST = "technical-data-manifest.json"
+PULSE_REVISION = "5e29e5b13710a08cec90874be7d36ecb192ebcda"
+PULSE_SOURCE = "a87b41c3a7cf68a597ed117c492bc3f9c46abcd91fa42c8df99597f99838c185"
+WORKER = "worker_cellml_reviewed_series_stdio.py"
+HELPERS = {WORKER, "audit_local_cellml_bundle.py", "preflight_local_cellml_bundle.py",
+           "seal_local_cellml_bundle.py", "reviewed_cellml_initial.py", "reviewed_cellml_volume.py"}
+VENDOR_LIMITS = {"pulse_binary": 32*1024*1024, "cellml_python": 40*1024*1024,
+                 "cellml_bundle": 1024*1024, "cellml_capture_pins": 64*1024,
+                 "cellml_profile": 8192, "cellml_wheel": 32*1024*1024}
+FRESH_PATHS = set(VENDOR_LIMITS) | {"pulse_root","cellml_tools"}
 
 
 def stage_file(root, name, data, mode=0o600):
@@ -83,14 +96,147 @@ def check(args):
             "native_executed": False, "result_authenticated": False, "clinical_validation": False, **audit}
 
 
+def unique_keys(items):
+    result = {}
+    for key, value in items:
+        require(key not in result, "duplicate inventory key")
+        result[key] = value
+    return result
+
+
+def exact_inventory(raw):
+    record = json.loads(raw.decode("ascii"), object_pairs_hook=unique_keys)
+    fields = set(VENDOR_LIMITS) | {"schema", "pulse_manifest", "cellml_worker_files"}
+    require(type(record) is dict and set(record) == fields and record["schema"] == LOCK,
+            "unsupported native inventory")
+    for key in set(VENDOR_LIMITS) | {"pulse_manifest"}:
+        require(type(record[key]) is str and PIN.fullmatch(record[key]), "invalid native artifact pin")
+    helpers = record["cellml_worker_files"]
+    require(type(helpers) is dict and set(helpers) == HELPERS
+            and all(type(h) is str and PIN.fullmatch(h) for h in helpers.values()),
+            "native helper inventory did not enumerate exactly the worker modules")
+    return record
+
+
+def technical_files(raw):
+    document = json.loads(raw.decode("ascii"), object_pairs_hook=unique_keys)
+    require(type(document) is dict and set(document) == {"files","source_revision","source_workbook_sha256"}
+            and document["source_revision"] == PULSE_REVISION and document["source_workbook_sha256"] == PULSE_SOURCE,
+            "wrong Pulse technical fixture manifest")
+    rows = document["files"]
+    require(type(rows) is list and 1 <= len(rows) <= 128, "invalid technical file count")
+    indexed = {}
+    for pair in rows:
+        require(type(pair) is list and len(pair) == 2, "bad technical manifest row")
+        name, digest = pair
+        require(type(name) is str and re.fullmatch(r"[A-Za-z0-9_./-]{1,140}",name,re.ASCII)
+                and type(digest) is str and PIN.fullmatch(digest), "technical manifest row is not safely named and pinned")
+        relative = PurePosixPath(name)
+        require(not relative.is_absolute() and relative.as_posix() == name
+                and all(part not in {".",".."} for part in relative.parts)
+                and name not in indexed and name != DATA_MANIFEST, "conflicting or nonlocal technical file")
+        indexed[name]=digest
+    require(all(not any("/".join(PurePosixPath(n).parts[:i]) in indexed for i in range(1,len(PurePosixPath(n).parts)))
+                for n in indexed), "technical file conflicts with a directory")
+    return indexed
+
+
+def ordinary_directory(path):
+    flags=path.lstat()
+    require(stat.S_ISDIR(flags.st_mode) and not getattr(flags,"st_file_attributes",0)&0x400,
+            "expected an ordinary local directory")
+
+
+def file_under(root, name):
+    current=root
+    ordinary_directory(current)
+    for part in PurePosixPath(name).parts[:-1]:
+        current=current/part
+        ordinary_directory(current)
+    return current/PurePosixPath(name).name
+
+
+def copy_technical_root(source, digest, dest):
+    raw=pinned_file(file_under(source,DATA_MANIFEST),digest,32*1024)
+    indexed=technical_files(raw)
+    total=0
+    dest.mkdir()
+    stage_file(dest, DATA_MANIFEST, raw)
+    for rel, pin in sorted(indexed.items()):
+        chunk=pinned_file(file_under(source,rel),pin,512*1024)
+        total+=len(chunk)
+        require(total<=4*1024*1024,"technical fixture volume exceeds the replay limit")
+        path=dest.joinpath(*PurePosixPath(rel).parts)
+        path.parent.mkdir(parents=True,exist_ok=True)
+        stage_file(path.parent,path.name,chunk)
+    return len(indexed)
+
+
+def stage_native(args, root, inventory):
+    require(platform.system()=="Linux" and platform.machine()=="x86_64", "local native replay is Linux x86-64 only")
+    for name in FRESH_PATHS:
+        require(getattr(args,name) is not None, "fresh replay requires all nine explicit local operator paths")
+    require(inventory["cellml_bundle"]==args.target_bundle_sha256, "target bundle pin differs from the offline audit")
+    for name, lim in VENDOR_LIMITS.items():
+        if name=="cellml_python":
+            # Use the pinned local interpreter in place; system libraries and
+            # standard library are not transitive artifact claims.
+            pinned_file(args.cellml_python,inventory[name],lim)
+            continue
+        data=pinned_file(getattr(args,name),inventory[name],lim)
+        if name=="pulse_binary":
+            pulse=stage_file(root,"pulse-native",data,0o700)
+        else:
+            stage_file(root,name,data)
+    cells=root/"reviewed-worker"
+    cells.mkdir()
+    for name, pin in sorted(inventory["cellml_worker_files"].items()):
+        stage_file(cells,name,pinned_file(file_under(args.cellml_tools,name),pin,128*1024))
+    fixture=root/"pulse-data"
+    count=copy_technical_root(args.pulse_root,inventory["pulse_manifest"],fixture)
+    return ([pulse,fixture,args.cellml_python.resolve(strict=True),cells/WORKER,
+             root/"cellml_bundle",root/"cellml_capture_pins",root/"cellml_profile",
+             inventory["cellml_profile"],root/"cellml_wheel"],count)
+
+
+def fresh(args):
+    selected=pinned_inputs(args)
+    require(args.native_inventory is not None and args.native_inventory_sha256 is not None,
+            "fresh replay needs a separate independently pinned native inventory")
+    manifest=pinned_file(args.native_inventory,args.native_inventory_sha256,8192)
+    inventory=exact_inventory(manifest)
+    with tempfile.TemporaryDirectory(prefix="simumonde-pulse-cellml-fresh-") as directory:
+        root=Path(directory)
+        tool=stage_file(root,"host",selected["binary"],0o700)
+        audited=audit_result(args,tool,selected,root)
+        native, count=stage_native(args,root,inventory)
+        actual=invoke(tool,["local-study-run-stdin",*native],selected["request"],root,FILES["result"],210)
+        require(actual==selected["result"],"fresh run differs from the exact audited receipt")
+    return {"schema":"simumonde-two-provider-volume-fresh-replay-v1","native_executed":True,
+            "native_inventory_sha256":args.native_inventory_sha256,"technical_fixture_members":count,
+            "host_sha256":args.binary_sha256,"request_sha256":args.request_sha256,
+            "result_sha256":args.result_sha256,"target_bundle_sha256":args.target_bundle_sha256,
+            "byte_identical_fresh_execution":True,"restored_native_state":False,
+            "result_authenticated":False,"clinical_validation":False,**audited}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in FILES:
         parser.add_argument("--"+name, type=Path, required=True)
         parser.add_argument("--"+name+"-sha256", required=True)
     parser.add_argument("--target-bundle-sha256", required=True)
+    parser.add_argument("--fresh",action="store_true",help="also rerun both explicitly pinned providers")
+    parser.add_argument("--native-inventory",type=Path)
+    parser.add_argument("--native-inventory-sha256")
+    for name in sorted(FRESH_PATHS):
+        parser.add_argument("--"+name.replace("_","-"),type=Path)
+    args=parser.parse_args()
     try:
-        record = check(parser.parse_args())
+        if not args.fresh:
+            require(not any(getattr(args,name) is not None for name in FRESH_PATHS|{"native_inventory","native_inventory_sha256"}),
+                    "offline check accepts no native inventory or provider paths")
+        record = fresh(args) if args.fresh else check(args)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, f"two-provider receipt refused: {error}\n")
     print(json.dumps(record, sort_keys=True))

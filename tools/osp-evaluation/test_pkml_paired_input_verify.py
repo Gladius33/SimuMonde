@@ -4,7 +4,7 @@ import unittest
 
 from adult_profile_verify import DATABASE_PIN, Profile
 from adult_projection_verify import BASELINE_PIN, REFERENCE_PIN
-from pkml_paired_input_verify import scales, verify_paired
+from pkml_paired_input_verify import scales, verify_paired, wire
 
 PROFILE = Profile("male", 38, 172, 71, 31)
 RECEIPT = {
@@ -28,7 +28,13 @@ def encoded(d):
 
 class PairedInputVerifyTest(unittest.TestCase):
     def test_exact_paired_native_receipt(self):
-        self.assertEqual(verify_paired(encoded(RECEIPT), PROFILE, (0,500)), RECEIPT)
+        checked = verify_paired(encoded(RECEIPT), PROFILE, (0,500))
+        self.assertEqual(checked, RECEIPT)
+        body = wire(checked)
+        self.assertIn("inputs\t0\t500\n", body)
+        self.assertIn("compare\t491\t2\t490\t0\t487\t0\n", body)
+        self.assertIn("zero\ttrue\tfalse\n", body)
+        self.assertNotIn("concentration", body)
 
     def test_distinct_scales_must_be_canonical(self):
         self.assertEqual(scales(("0","1000")), (0,1000))

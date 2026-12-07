@@ -1,6 +1,6 @@
 //! Explicit, distinct fictional model selection. No model switching or blended state.
 use crate::{
-    BioGears820, Pulse440, cellml_passive,
+    BioGears820, Pulse440, cellml_passive, cellml_reviewed_series,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_transport_reference, pbpk_reference,
     request::{ScenarioDocument, lower_experiment},
@@ -22,6 +22,7 @@ pub enum Engine {
     RoadRunner,
     RoadRunnerPbpk,
     LibOpenCor,
+    LibOpenCorReviewed,
 }
 
 impl Engine {
@@ -34,6 +35,7 @@ impl Engine {
             Self::RoadRunner => "roadrunner-2.11.0",
             Self::RoadRunnerPbpk => "roadrunner-pbpk-reference-2.11.0",
             Self::LibOpenCor => "libopencor-1.20261113.0",
+            Self::LibOpenCorReviewed => cellml_reviewed_series::ENGINE,
         }
     }
 
@@ -45,6 +47,7 @@ impl Engine {
             Self::RoadRunner => "bounded-inert-sbml-mathematics-only",
             Self::RoadRunnerPbpk => "published-pbpk-fictional-numerical-reference-only",
             Self::LibOpenCor => cellml_passive::SCOPE,
+            Self::LibOpenCorReviewed => cellml_reviewed_series::SCOPE,
         }
     }
 
@@ -54,6 +57,7 @@ impl Engine {
             Self::PhysiCell | Self::RoadRunnerPbpk => 5,
             Self::OspTransport | Self::RoadRunner => 4,
             Self::LibOpenCor => 3,
+            Self::LibOpenCorReviewed => 7,
         }
     }
 
@@ -65,11 +69,12 @@ impl Engine {
             Self::RoadRunner => sbml_reference::REQUEST_SCHEMA,
             Self::RoadRunnerPbpk => pbpk_reference::SCHEMA,
             Self::LibOpenCor => cellml_passive::SCHEMA,
+            Self::LibOpenCorReviewed => cellml_reviewed_series::SCHEMA,
         }
     }
 }
 
-pub const ENGINES: [Engine; 7] = [
+pub const ENGINES: [Engine; 8] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
@@ -77,6 +82,7 @@ pub const ENGINES: [Engine; 7] = [
     Engine::RoadRunner,
     Engine::RoadRunnerPbpk,
     Engine::LibOpenCor,
+    Engine::LibOpenCorReviewed,
 ];
 
 #[derive(Debug)]
@@ -213,6 +219,9 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         Engine::LibOpenCor => {
             cellml_passive::parse(bytes).ok_or(InvalidPayload)?;
         }
+        Engine::LibOpenCorReviewed => {
+            cellml_reviewed_series::parse(bytes).ok_or(InvalidPayload)?;
+        }
         Engine::RoadRunner => {
             if declared == Some(sbml_reference::PAIR_SCHEMA) {
                 sbml_reference::parse_program_pair(bytes).ok_or(InvalidPayload)?;
@@ -253,7 +262,7 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            7
+            8
         );
         assert!(catalog.contains("no-input-or-state-coupling"));
     }

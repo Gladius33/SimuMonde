@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Evaluate only operator-pinned local mathematical CellML studies."""
+import io
+import json
+import math
+from pathlib import Path
+import platform
+import re
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+import zipfile
+
+# -I is used by the installed Rust host. Only this reviewed helper's module
+# directory is subsequently added, never the active directory or PYTHONPATH.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audit_local_cellml_bundle as audit
+import preflight_local_cellml_bundle as vendor
+import seal_local_cellml_bundle as seal
+
+REQUEST = "simumonde-cellml-reviewed-series-request-v1"
+RESULT = "simumonde-cellml-reviewed-series-result-v1"
+PROFILE = "simumonde-cellml-reviewed-series-profile-v1"
+ENGINE = "libopencor-reviewed-series-1.20261113.0"
+SCOPE = "operator-reviewed-mathematical-model-no-clinical-use"
+MAX_REQUEST = 1024
+MAX_REPLY = 32768
+MAX_PROFILE = 8192
+MAX_STEP = 200
+MAX_SAMPLES = 65
+MAX_HORIZON = 4000
+LABEL = re.compile(r"[a-z][a-z0-9_-]{0,35}")
+STATE = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,47}(?:/[A-Za-z][A-Za-z0-9_]{0,47}){1,5}")
+UNITS = {"dimensionless", "pa", "l"}
+require = audit.require
+
+
+def positive_integer(value, ceiling):
+    require(re.fullmatch(r"[1-9][0-9]{0,3}", value) is not None, "invalid integer")
+    result = int(value)
+    require(result <= ceiling, "invalid integer bound")
+    return result
+
+
+def pattern(rx, value):
+    return type(value) is str and rx.fullmatch(value) is not None
+
+
+def request(raw):
+    require(0 < len(raw) <= MAX_REQUEST and raw.endswith(b"\n"), "invalid input size")
+    header, identity, grid, *observations = raw[:-1].decode("ascii").split("\n")
+    identity, grid = identity.split("\t"), grid.split("\t")
+    require(header == REQUEST and len(identity) == 2 and identity[0] == "reviewed-profile-sha256"
+            and pattern(audit.SHA256, identity[1]) and len(grid) == 3 and grid[0] == "grid-ms",
+            "invalid study input")
+    step, steps = positive_integer(grid[1], MAX_STEP), positive_integer(grid[2], MAX_SAMPLES - 1)
+    require(step * steps <= MAX_HORIZON and 1 <= len(observations) <= 4, "study exceeds scope")
+    selected = {}
+    for line in observations:
+        kind, key, unit = line.split("\t")
+        require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS,
+                "invalid observed state or declared unit")
+        selected[key] = unit
+    return identity[1], step, steps, selected
+
+
+def finite(value):
+    return type(value) in (float, int) and -1e9 <= value <= 1e9 and math.isfinite(value)
+
+
+def reviewed_profile(raw, expected_sha, req):
+    require(len(raw) <= MAX_PROFILE and pattern(audit.SHA256, expected_sha)
+            and audit.digest(raw) == expected_sha == req[0], "operator profile pin did not verify")
+    profile = json.loads(raw.decode("ascii"), object_pairs_hook=audit.unique_object,
+                         parse_constant=audit.nonstandard_constant)
+    keys = {"schema","scope","snapshot_sha256","capture_pins_sha256","max_horizon_ms","channels"}
+    require(type(profile) is dict and set(profile) == keys and profile["schema"] == PROFILE
+            and profile["scope"] == SCOPE and pattern(audit.SHA256, profile["snapshot_sha256"])
+            and pattern(audit.SHA256, profile["capture_pins_sha256"]), "unexpected reviewed profile scope")
+    bound = profile["max_horizon_ms"]
+    require(type(bound) is int and req[1]*req[2] <= bound <= MAX_HORIZON, "outside approved time horizon")
+    states = profile["channels"]
+    require(type(states) is dict and 1 <= len(states) <= 8, "too many supported channels")
+    names = set()
+    for alias, item in states.items():
+        fields = {"state","unit","scale","lower","upper","max_solver_difference"}
+        require(pattern(LABEL, alias) and type(item) is dict and set(item) == fields
+                and pattern(STATE, item["state"]) and item["state"] not in names
+                and type(item["unit"]) is str and item["unit"] in UNITS, "reviewed channel malformed")
+        numbers = item["scale"],item["lower"],item["upper"],item["max_solver_difference"]
+        require(all(finite(n) for n in numbers) and 1e-12 <= numbers[0] <= 1e6
+                and numbers[1] < numbers[2] and 0 < numbers[3] <= (numbers[2]-numbers[1]),
+                "invalid reviewed channel bounds")
+        names.add(item["state"])
+    require(all(alias in states and states[alias]["unit"] == unit for alias,unit in req[3].items()),
+            "the reviewed model does not expose those states and units")
+    return profile
+
+
+def native_series(engine, source, step, steps, approved, algorithm):
+    model_file = engine.File(str(source))
+    require(not model_file.has_errors and not model_file.has_warnings, "model parser rejected strict review")
+    doc = engine.SedDocument()
+    model = engine.SedModel(doc, model_file)
+    timing = engine.SedUniformTimeCourse(doc)
+    timing.initial_time = 0.
+    timing.output_start_time = 0.
+    timing.output_end_time = step * steps / 1000.
+    timing.number_of_steps = steps
+    if algorithm == "cvode":
+        solver = engine.SolverCvode()
+        solver.relative_tolerance = 1e-10
+        solver.absolute_tolerance = 1e-12
+    else:
+        solver = engine.SolverFourthOrderRungeKutta()
+        solver.step = .00005
+    timing.ode_solver = solver
+    task = engine.SedTask(doc, model, timing)
+    require(doc.add_model(model) and doc.add_simulation(timing) and doc.add_task(task), "native setup failed")
+    run = doc.instantiate()
+    require(not run.has_errors and not run.has_warnings and run.task_count == 1, "native setup failed")
+    run.run()
+    require(not run.has_errors and not run.has_warnings, "native calculation failed")
+    out = run.task(0)
+    require(not out.has_errors and not out.has_warnings and 1 <= out.state_count <= 64,
+            "native output lacks a reviewed observable topology")
+    indexes = {out.state_name(i):i for i in range(out.state_count)}
+    require(len(indexes)==out.state_count and all(item["state"] in indexes for item in approved),
+            "native output changed shape")
+    times = out.voi
+    require(len(times)==steps+1 and all(math.isfinite(t) and abs(t-i*step/1000.) < 1e-12
+                                       for i,t in enumerate(times)), "native solver did not return the exact grid")
+    columns=[]
+    for item in approved:
+        observed=out.state(indexes[item["state"]])
+        require(len(observed)==steps+1, "incomplete native column")
+        mapped=[float(v)*item["scale"] for v in observed]
+        require(all(math.isfinite(v) and item["lower"] <= v <= item["upper"] for v in mapped),
+                "native sample outside reviewed range")
+        columns.append(mapped)
+    return columns
+
+
+def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
+    req=request(raw)
+    profile_raw, _=audit.read_bounded(profile_path, MAX_PROFILE)
+    profile=reviewed_profile(profile_raw, expected_profile, req)
+    bytes_, _=audit.read_bounded(snapshot, seal.MAX_SNAPSHOT)
+    pin_bytes, _=audit.read_bounded(pins, audit.MAX_PIN)
+    require(audit.digest(pin_bytes)==profile["capture_pins_sha256"],"wrong private capture pins")
+    observed,files=seal.decode(bytes_,profile["snapshot_sha256"],pin_bytes)
+    require(platform.system()=="Linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12),
+            "this provider is qualified only on reviewed Linux x86_64")
+    vendor_bytes,_=audit.read_bounded(wheel,vendor.MAX_WHEEL)
+    require(audit.digest(vendor_bytes)==vendor.WHEEL_SHA256,"wrong local provider artifact")
+    selectors=list(req[3].items())
+    reviewed=[profile["channels"][alias] for alias,_ in selectors]
+    with tempfile.TemporaryDirectory(prefix="simumonde-cellml-reviewed-series-") as directory:
+        root=Path(directory)
+        model_dir,wheel_dir=root/"models",root/"wheel"
+        model_dir.mkdir()
+        with zipfile.ZipFile(io.BytesIO(vendor_bytes)) as z:
+            z.extractall(wheel_dir)
+        for name,data in files.items():
+            (model_dir/name).write_bytes(data)
+        sys.path.insert(0,str(wheel_dir))
+        import libopencor as co
+        require(co.__version__==vendor.RELEASE and co.libcellml_version_string()=="0.7.2"
+                and co.sundials_version_string()=="7.7.0", "runtime identity differs")
+        cv,rk=[native_series(co,model_dir/observed["entry"],req[1],req[2],reviewed,algorithm)
+               for algorithm in ("cvode","rk4")]
+    lines=[f"{RESULT}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    lines.extend(f"observe\t{name}\t{unit}" for name,unit in selectors)
+    for i in range(req[2]+1):
+        output=[]
+        for j,item in enumerate(reviewed):
+            a,b=cv[j][i],rk[j][i]
+            require(abs(a-b)<=item["max_solver_difference"],"native solvers exceed reviewed discrepancy")
+            output.extend([repr(a),repr(b)])
+        lines.append(f"row\t{i*req[1]}\t"+"\t".join(output))
+    lines.append(f"complete\t{req[2]+1}\tno-patient-treatment-or-outcomes")
+    result=("\n".join(lines)+"\n").encode("ascii")
+    require(len(result)<=MAX_REPLY,"native result outside publication bound")
+    return result
+
+
+def main():
+    try:
+        require(len(sys.argv)==6,"unexpected operator arguments")
+        snap,pins,profile,pin,wheel=sys.argv[1:]
+        result=run(sys.stdin.buffer.read(MAX_REQUEST+1),Path(snap),Path(pins),Path(profile),pin,Path(wheel))
+    except (OSError,ValueError,TypeError,KeyError,AttributeError,RecursionError,ImportError,
+            RuntimeError,ET.ParseError,zipfile.BadZipFile):
+        print("reviewed CellML worker refused the study or runtime",file=sys.stderr)
+        return 2
+    sys.stdout.buffer.write(result)
+    return 0
+
+
+if __name__=="__main__":
+    raise SystemExit(main())

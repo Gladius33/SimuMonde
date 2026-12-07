@@ -1075,3 +1075,53 @@ fn shared_cellml_router_preflights_without_a_vendor_or_implicit_fallback() {
             .contains("wrong-runtime-arguments-for-selected-engine")
     );
 }
+
+#[test]
+fn shared_reviewed_cellml_router_exposes_an_opt_in_observation_study_and_rejects_mismatched_pin_before_worker()
+ {
+    let pin = "a".repeat(64);
+    let alternative = "b".repeat(64);
+    let request = format!(
+        "simumonde-fictional-study-router-v1\nengine\tlibopencor-reviewed-series-1.20261113.0\n\nsimumonde-cellml-reviewed-series-request-v1\nreviewed-profile-sha256\t{pin}\ngrid-ms\t50\t4\nobserve\taortic-pressure\tpa\n"
+    );
+    let ready = invoke("local-study-check-stdin", &[], request.as_bytes());
+    assert!(ready.status.success() && ready.stderr.is_empty());
+    let response = String::from_utf8(ready.stdout).unwrap();
+    assert!(response.contains("contract-only-not-executed\tno-fallback-no-coupling"));
+    assert!(response.contains("profile-not-loaded\tno-model-executed"));
+    assert!(response.ends_with("grid-ms\t50\t4\nobserve\taortic-pressure\tpa\n"));
+    let arguments = [
+        "/absent",
+        "/absent",
+        "/absent",
+        "/absent",
+        "/absent",
+        &alternative,
+        "/absent",
+    ];
+    let mismatched = invoke("local-study-run-stdin", &arguments, request.as_bytes());
+    assert!(!mismatched.status.success() && mismatched.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&mismatched.stderr)
+            .contains("operator-reviewed-cellml-profile-pin-mismatch")
+    );
+    let mut excess = arguments.to_vec();
+    excess.push("must-not-be-ignored");
+    let wrong = invoke("local-study-run-stdin", &excess, request.as_bytes());
+    assert!(!wrong.status.success() && wrong.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&wrong.stderr)
+            .contains("wrong-runtime-arguments-for-selected-engine")
+    );
+    for rejected in [
+        request.replace(
+            "libopencor-reviewed-series-1.20261113.0",
+            "libopencor-1.20261113.0",
+        ),
+        request.replace("aortic-pressure\tpa", "aortic-pressure\tmmhg"),
+        format!("{request}condition\tclinical\n"),
+    ] {
+        let q = invoke("local-study-check-stdin", &[], rejected.as_bytes());
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

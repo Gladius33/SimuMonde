@@ -55,15 +55,28 @@ static class Program
             ReadInt(rows[4],"weight-kg",45,125), ReadInt(rows[5],"seed",1,999999999));
     }
 
+    static int Scale(string word)
+    {
+        if (word.Length is < 1 or > 4 ||
+            !int.TryParse(word, NumberStyles.None, CultureInfo.InvariantCulture, out int x) ||
+            x is < 0 or > 1000 || word != x.ToString(CultureInfo.InvariantCulture))
+            throw new InvalidDataException();
+        return x;
+    }
+
     static int Main(string[] args)
     {
         bool project = args.Length == 2 && args[0] is "--check-known-pkml-projection" or "--run-known-pkml-projection";
-        if ((args.Length != 0 && !project) || Environment.Version.Major != 8) return 2;
+        bool compare = args.Length == 4 && args[0] == "--compare-known-pkml-input";
+        if ((args.Length != 0 && !project && !compare) || Environment.Version.Major != 8) return 2;
         try
         {
             var profile = Input();
+            int first = compare ? Scale(args[2]) : -1;
+            int second = compare ? Scale(args[3]) : -1;
+            if (compare && first == second) return 2;
             string reference = "";
-            if (project) {
+            if (project || compare) {
                 reference = Path.GetFullPath(args[1]);
                 using var file = File.OpenRead(reference);
                 if (file.Length != 9098514 ||
@@ -84,7 +97,7 @@ static class Program
             using var diagnostics = new StringWriter(CultureInfo.InvariantCulture);
             Console.SetOut(diagnostics);
             string result;
-            try { result = Generate(lib, profile, reference, project && args[0] == "--run-known-pkml-projection"); }
+            try { result = Generate(lib, profile, reference, project && args[0] == "--run-known-pkml-projection", first, second); }
             finally { Console.SetOut(standard); }
             if (!diagnostics.ToString().Contains("Initializing PK-Sim 12.3.173", StringComparison.Ordinal)
                 || result.Length > 8192) return 2;
@@ -114,7 +127,7 @@ static class Program
         SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(manifest))).ToLowerInvariant();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    static string Generate(string lib, Profile profile, string reference, bool execute)
+    static string Generate(string lib, Profile profile, string reference, bool execute, int first, int second)
     {
         OSPSuite.R.Api.InitializeOnce(new OSPSuite.R.ApiConfig {
             DimensionFilePath = Path.Combine(lib, "OSPSuite.Dimensions.xml"),
@@ -133,6 +146,8 @@ static class Program
         var derived = Inventory(values.DerivedParameters, 53);
         if (distributed.Select(x => x.path).Intersect(derived.Select(x => x.path), StringComparer.Ordinal).Any())
             throw new InvalidDataException();
+        if (first >= 0)
+            return CompareReferenceInput(reference,distributed,derived,profile,first,second);
         if (reference.Length != 0)
             return execute ? RunProjection(reference, distributed, derived, profile) : CheckProjection(reference, distributed, derived);
         object observe(string path, string unit)
@@ -216,10 +231,8 @@ static class Program
         return (minutes, values);
     }
 
-    static string RunProjection(string reference, Row[] distributed, Row[] derived, Profile profile)
+    static int ApplyAnatomy(OSPSuite.R.Domain.Simulation adjusted, Row[] distributed, Row[] derived)
     {
-        var stock = ResolveProjection(reference, distributed);
-        var adjusted = ResolveProjection(reference, distributed);
         var task = OSPSuite.R.Api.GetContainerTask();
         foreach (var row in derived)
             if (task.AllParametersMatching(adjusted,row.path).Length != 1)
@@ -237,6 +250,14 @@ static class Program
         }
         if (!formulaStatus.SequenceEqual(derived.Select(x=>task.IsExplicitFormulaByPath(adjusted,x.path,true))))
             throw new InvalidDataException();
+        return updated;
+    }
+
+    static string RunProjection(string reference, Row[] distributed, Row[] derived, Profile profile)
+    {
+        var stock = ResolveProjection(reference, distributed);
+        var adjusted = ResolveProjection(reference, distributed);
+        int updated = ApplyAnatomy(adjusted,distributed,derived);
         var baseline = Solve(stock);
         var candidate = Solve(adjusted);
         if (!baseline.minutes.SequenceEqual(candidate.minutes))
@@ -259,6 +280,84 @@ static class Program
             baseline_trace_sha256 = baseHash,
             projected_trace_sha256 = Hash(new {candidate.minutes,candidate.values}),
             changed_sample_counts = comparison,
+            disease = false, treatment_inferred = false,
+        });
+    }
+
+    // Frozen source route/timetable, changed only by a unitless fixture input scale.
+    const string ProtocolBase = "Events|IV 250mg 10min|No formulation|Application_1|ProtocolSchemaItem|";
+
+    static double VerifiedProtocolNumber(OSPSuite.R.Domain.Simulation model, string name, string unit)
+    {
+        var task = OSPSuite.R.Api.GetContainerTask();
+        string path = ProtocolBase + name;
+        if (task.AllParametersMatching(model,path).Length != 1
+            || task.IsExplicitFormulaByPath(model,path,true)
+            || task.BaseUnitNameByPath(model,path,true) != unit)
+            throw new InvalidDataException();
+        var value = task.GetValueByPath(model,path,true);
+        return double.IsFinite(value) && value >= 0 ? value : throw new InvalidDataException();
+    }
+
+    static (double original, double start, double span) Protocol(OSPSuite.R.Domain.Simulation model)
+        => (VerifiedProtocolNumber(model,"Dose","kg"),
+            VerifiedProtocolNumber(model,"Start time","min"),
+            VerifiedProtocolNumber(model,"Infusion time","min"));
+
+    static (float[] minutes, float[][] values) ScaleAndSolve(OSPSuite.R.Domain.Simulation model,
+        (double original, double start, double span) expected, int scale)
+    {
+        if (Protocol(model) != expected || expected.original <= 0 || expected.span <= 0)
+            throw new InvalidDataException();
+        var task = OSPSuite.R.Api.GetContainerTask();
+        double replacement = expected.original * (scale/1000.0);
+        task.SetValueByPath(model,ProtocolBase+"Dose",replacement,true);
+        if (Protocol(model) != (replacement,expected.start,expected.span))
+            throw new InvalidDataException();
+        var result = Solve(model);
+        if (Protocol(model) != (replacement,expected.start,expected.span)
+            || (scale == 0) != result.values.All(series=>series.All(x=>x==0)))
+            throw new InvalidDataException();
+        return result;
+    }
+
+    static string CompareReferenceInput(string reference, Row[] distributed, Row[] derived,
+        Profile profile, int first, int second)
+    {
+        var stock = ResolveProjection(reference, distributed);
+        var left = ResolveProjection(reference, distributed);
+        var right = ResolveProjection(reference, distributed);
+        int appliedA = ApplyAnatomy(left,distributed,derived);
+        int appliedB = ApplyAnatomy(right,distributed,derived);
+        var protocol = Protocol(stock);
+        var baseline = Solve(stock);
+        var a = ScaleAndSolve(left,protocol,first);
+        var b = ScaleAndSolve(right,protocol,second);
+        var stockHash = Hash(new {baseline.minutes, baseline.values});
+        if (stockHash != StockNumericalTrace || Protocol(stock) != protocol ||
+            !baseline.minutes.SequenceEqual(a.minutes) || !a.minutes.SequenceEqual(b.minutes))
+            throw new InvalidDataException();
+        var comparisons = a.values.Zip(b.values).Select(x=>new {
+            a_less = x.First.Zip(x.Second).Count(pair=>pair.First < pair.Second),
+            a_more = x.First.Zip(x.Second).Count(pair=>pair.First > pair.Second),
+        }).ToArray();
+        if (comparisons.Any(x=>x.a_less+x.a_more==0))
+            throw new InvalidDataException();
+        return JsonSerializer.Serialize(new {
+            schema = "simumonde-known-pkml-paired-input-run-v1",
+            reference_sha256 = ReferencePin, database_sha256 = DatabasePin,
+            profile = new {sex = profile.Sex.ToLowerInvariant(), age = profile.Age,
+                height_cm = profile.HeightCm, weight_kg = profile.WeightKg, seed = profile.Seed},
+            source_values_sha256 = Hash(distributed),
+            fraction_a_permille = first, fraction_b_permille = second,
+            parameters_written_a = appliedA, parameters_written_b = appliedB,
+            derived_formula_statuses_retained_each = derived.Length,
+            explicit_formulas_written = 0, unit_conversions = 0, fixed_protocol_time = true,
+            models_run = 3, time_points = baseline.minutes.Length, observers = baseline.values.Length,
+            baseline_trace_sha256 = stockHash,
+            trace_a_sha256 = Hash(new {a.minutes,a.values}),
+            trace_b_sha256 = Hash(new {b.minutes,b.values}),
+            zero_a = first == 0, zero_b = second == 0, comparisons,
             disease = false, treatment_inferred = false,
         });
     }

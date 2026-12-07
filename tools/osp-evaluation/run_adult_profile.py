@@ -11,6 +11,7 @@ import tempfile
 
 from adult_profile_verify import DATABASE_PIN, MAX_INPUT, plan, require, verify, wire
 from adult_projection_verify import REFERENCE_PIN, verify_native, wire as projection_wire
+from pkml_paired_input_verify import scales, verify_paired
 from private_osp_runtime import PACKAGE_LIMIT, PACKAGE_SHA256, verified_file
 from run_pkml_reference import COMPILER_SHA, CONFIG, DOTNET_SHA, SDK_VERSION, attempt, digest, stage_managed
 
@@ -31,10 +32,13 @@ def stage_database(package, lib):
     require(digest(lib / "PKSim.R.dll") == PKSIM_R_SHA)
 
 
-def run(package, sdk, raw, *, projection=None, approved_reference=None):
+def run(package, sdk, raw, *, projection=None, approved_reference=None, fixture_fractions=None):
     request = plan(raw)
-    require((projection is None and approved_reference is None)
-            or (projection in ("check", "run") and approved_reference is not None))
+    require((projection is None and approved_reference is None and fixture_fractions is None)
+            or (projection in ("check", "run") and approved_reference is not None and fixture_fractions is None)
+            or (projection == "compare" and approved_reference is not None and fixture_fractions is not None))
+    if projection == "compare":
+        fixture_fractions = scales(fixture_fractions)
     require(sys.platform == "linux" and sdk.is_absolute())
     dotnet = sdk / "dotnet"
     compiler = sdk / f"sdk/{SDK_VERSION}/Roslyn/bincore/csc.dll"
@@ -71,13 +75,18 @@ def run(package, sdk, raw, *, projection=None, approved_reference=None):
                         "XDG_DATA_HOME": str(work / "share"), "XDG_CACHE_HOME": str(work / "cache"),
                         "DOTNET_CLI_HOME": str(work)}
             invocation = [dotnet,harness]
-            if local_reference is not None:
+            if projection == "compare":
+                invocation += ["--compare-known-pkml-input", local_reference, *map(str, fixture_fractions)]
+            elif local_reference is not None:
                 invocation += [f"--{projection}-known-pkml-projection",local_reference]
             result = subprocess.run(invocation, input=raw, cwd=work, env=isolated,
                                     capture_output=True, timeout=30, check=False)
             require(result.returncode == 0 and not result.stderr)
-            report = (verify_native(result.stdout, projection, request) if local_reference is not None
-                      else verify(request, result.stdout))
+            if projection == "compare":
+                report = verify_paired(result.stdout, request, fixture_fractions)
+            else:
+                report = (verify_native(result.stdout, projection, request) if local_reference is not None
+                          else verify(request, result.stdout))
             require(prior is None or prior == result.stdout)
             prior = result.stdout
         if local_reference is not None:
@@ -90,7 +99,9 @@ def main():
     parser.add_argument("--operator-archive", required=True, type=Path)
     parser.add_argument("--verified-dotnet-sdk", required=True, type=Path)
     parser.add_argument("--profile-wire", action="store_true")
-    parser.add_argument("--projection", choices=("check","run"))
+    parser.add_argument("--projection", choices=("check","run","compare"))
+    parser.add_argument("--fixture-inputs", nargs=2, metavar=("A", "B"),
+                        help="two distinct input shares in integer permille (0–1000; numerical reference only)")
     parser.add_argument("--approved-reference", type=Path)
     parser.add_argument("--projection-wire", action="store_true")
     args = parser.parse_args()
@@ -99,7 +110,7 @@ def main():
         require(not args.projection_wire or args.projection == "run")
         profile = run(args.operator_archive, args.verified_dotnet_sdk.resolve(strict=True),
                       sys.stdin.buffer.read(MAX_INPUT + 1), projection=args.projection,
-                      approved_reference=args.approved_reference)
+                      approved_reference=args.approved_reference, fixture_fractions=args.fixture_inputs)
         if args.profile_wire:
             sys.stdout.write(wire(profile))
         elif args.projection_wire:

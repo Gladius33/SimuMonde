@@ -209,3 +209,41 @@ par un outil contrôlé localement ne vaut pas attestation authentifiée
 d'une provenance tierce. Un résultat incompatible est refusé, sans
 automatisme de repli ni approximation. Le service n'est pas ouvert à
 des chemins clients et ne simule aucun traitement de patient.
+
+### Entrées de morphologie adulte fictive, sans calcul de traitement
+
+La voie `osp-adult-physiology-12.3.173` appelle le
+[générateur officiel d’individu](https://www.open-systems-pharmacology.org/OSPSuite-R/reference/createIndividual.html)
+via l’archive OSP et le SDK épinglés, avec l’exacte base SQLite de
+physiologie amont. Elle accepte une famille adulte simulée et quatre
+paramètres bornés ; elle ne charge ni PKML, ni clinique, ni dossier.
+Les valeurs de test ne désignent aucune personne.
+
+```text
+simumonde-fictional-study-router-v1
+engine	osp-adult-physiology-12.3.173
+
+simumonde-osp-fictional-adult-profile-v1
+sex-model	female
+age-years	55
+height-cm	162
+weight-kg	68
+seed	11221
+```
+
+`local-study-check-stdin` ne démarre aucun exécutable. Pour Linux x86-64,
+`local-study-run-stdin PYTHON HELPER ARCHIVE SDK_ROOT` reçoit ce
+document sur stdin et quatre chemins absolus configurés par l’opérateur.
+Le helper `run_adult_profile.py` peut aussi être appelé séparément avec
+`--operator-archive` et `--verified-dotnet-sdk`. Il force deux nouvelles
+générations isolées, et refuse un reçu ambigu, modifié ou hors périmètre.
+
+Le reçu distingue **96 paramètres distribués** et **53 grandeurs dérivées**
+avec des empreintes séparées. Il expose seulement quatre mesures versionnées,
+avec unités et catégorie ; le poids est une grandeur dérivée et la taille
+amont est en décimètres. Aucun modèle n’est exécuté avec ces paramètres
+et aucune formule, dose ou réponse thérapeutique n’est déduite. La famille
+de référence du fournisseur n’établit pas l’aptitude à simuler une autre
+population, une maladie, un patient ou un traitement. Il faudrait démontrer
+séparément une projection dans un modèle compatible, sans remplacer ses
+paramètres dérivés. Aucune base, donnée ou DLL tierce n’est livrée.

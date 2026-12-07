@@ -458,3 +458,25 @@ between profiles are not counted as effects of the event. The report carries
 hashes rather than the underlying curves. This is a fixed model diagnostic,
 not a protocol selector, individual prediction, treatment simulation or
 comparison with observed data.
+
+The optional local Rust study route accepts the exact reference selection
+below. Its preflight does not start Python. The execution path takes five
+operator-side absolute paths: Python 3 with xlrd 2.0.1, the audited helper,
+the pinned runtime archive, the pinned reference XML, and the pinned workbook.
+The request supplies none of those paths, and no model or asset is bundled.
+
+```text
+simumonde-fictional-study-router-v1
+engine	osp-gim-profile-event-reference-12.4.5
+
+simumonde-gim-profile-event-request-v1
+profiles	Healthy	T1DM
+arms	control	source-event
+```
+
+`local-study-check-stdin` is available without the native model.
+`local-study-run-stdin PYTHON HELPER RUNTIME MODEL WORKBOOK` is an explicit
+Linux x86-64 operator route. A different receipt, unsupported profile or
+intervention fails with no result and never tries another engine.
+The receipt checks four exact numerical traces; it is not a signature
+or validation against observations.

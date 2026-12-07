@@ -1,6 +1,7 @@
 use crate::osp_local::{bounded_child_for, trusted_path};
 use simumonde_pulse_api_probe::osp_gim_profile_events::{SCOPE, WORKER_LIMIT, accepts, verify};
 use std::ffi::OsString;
+use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
@@ -9,6 +10,27 @@ const READER_REFUSAL: &str = "gim-operator-workbook-reader-unavailable";
 
 fn verify_reader_frame(raw: &[u8]) -> Result<(), &'static str> {
     (raw == READER_FRAME).then_some(()).ok_or(READER_REFUSAL)
+}
+
+pub(crate) fn require_reader(python: &Path, script: &Path) -> Result<(), &'static str> {
+    let cwd = script.parent().ok_or("operator-path-invalid")?;
+    // Check exactly the operator-selected interpreter, without reading the
+    // requested workbook or passing any user-controlled text to the probe.
+    let reader = Command::new(python)
+        .env_clear()
+        .env("LC_ALL", "C")
+        .args(["-B", "-E", "-s"])
+        .arg(script)
+        .arg("--workbook-reader-check")
+        .current_dir(cwd)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|_| READER_REFUSAL)?;
+    let observed =
+        bounded_child_for(reader, b"", 128, Duration::from_secs(8)).map_err(|_| READER_REFUSAL)?;
+    verify_reader_frame(&observed)
 }
 
 pub(crate) fn examine(
@@ -42,23 +64,7 @@ pub(crate) fn examine(
         return Err("unexpected-operator-helper");
     }
     let cwd = script.parent().ok_or("operator-path-invalid")?;
-    // Check exactly the operator-selected interpreter, without reading the
-    // requested workbook or passing any user-controlled text to the probe.
-    let reader = Command::new(&python)
-        .env_clear()
-        .env("LC_ALL", "C")
-        .args(["-B", "-E", "-s"])
-        .arg(&script)
-        .arg("--workbook-reader-check")
-        .current_dir(cwd)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|_| READER_REFUSAL)?;
-    let observed =
-        bounded_child_for(reader, b"", 128, Duration::from_secs(8)).map_err(|_| READER_REFUSAL)?;
-    verify_reader_frame(&observed)?;
+    require_reader(&python, &script)?;
     // No contents, paths, command arguments, or variables supplied by the
     // request reach the worker. The operator owns the whole local installation.
     let child = Command::new(python)

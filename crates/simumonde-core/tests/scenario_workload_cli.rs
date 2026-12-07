@@ -269,3 +269,61 @@ fn guarded_cli_child_refuses_busy_writer_then_reuses_the_unclaimed_key() {
         1
     );
 }
+
+fn prepare(source: &Path, work: &Path, candidate: &Path) -> Output {
+    invoke(&[
+        word("prepare-workload-candidate"),
+        source.as_os_str(),
+        work.as_os_str(),
+        candidate.as_os_str(),
+    ])
+}
+
+fn refusal(result: Output, reason: &str) {
+    assert!(!result.status.success());
+    assert!(result.stdout.is_empty(), "{:?}", result.stdout);
+    assert!(
+        String::from_utf8_lossy(&result.stderr).contains(reason),
+        "{:?}",
+        result.stderr
+    );
+}
+
+#[test]
+fn reviewed_candidate_contains_the_exact_typed_workload_but_leaves_the_source_unchanged() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let source = dir.0.join("source");
+    let control = dir.0.join("control");
+    let candidate = dir.0.join("candidate");
+    fs::write(&plan, "add 0 2\ndraw 1 101\nmul 0 3\n").unwrap();
+    fs::write(&work, "reviewed-workload-01 75\nreviewed-workload-02 110\n").unwrap();
+    init(&source, &plan);
+    success(advance(&source, "reviewed-anchor-01", "25"));
+    let original = fs::read(&source).unwrap();
+    fs::copy(&source, &control).unwrap();
+    let control_response = success(workload(&control, &work));
+    let created = success(prepare(&source, &work, &candidate));
+    assert!(created.contains(r#""candidate_created":true"#));
+    assert!(created.contains(control_response.trim_end()));
+    assert_eq!(fs::read(&candidate).unwrap(), fs::read(&control).unwrap());
+    assert_eq!(fs::read(&source).unwrap(), original);
+    refusal(prepare(&source, &work, &candidate), "");
+    assert_eq!(fs::read(&candidate).unwrap(), fs::read(&control).unwrap());
+
+    let rejected = dir.0.join("rejected");
+    refusal(
+        prepare(&control, &work, &rejected),
+        "requires fresh receipt keys",
+    );
+    assert!(!rejected.exists());
+    fs::write(&plan, "add 0 2\nrequire 0 9\n").unwrap();
+    let other = dir.0.join("other");
+    init(&other, &plan);
+    fs::write(&work, "reviewed-workload-03 50\nreviewed-workload-04 50\n").unwrap();
+    let before = fs::read(&other).unwrap();
+    refusal(prepare(&other, &work, &rejected), "workload interval 2");
+    assert!(!rejected.exists());
+    assert_eq!(fs::read(&other).unwrap(), before);
+}

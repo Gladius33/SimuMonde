@@ -16,6 +16,7 @@ R = RECEIPT["R"]
 CHANNELS = RECEIPT["CHANNELS"]
 SCOPE = RECEIPT["SCOPE"]
 FORMAT = "simumonde-pbpk-synthetic-target-v1"
+JSON_FORMAT = "simumonde-pbpk-synthetic-target-json-v1"
 TARGET_LIMIT = 8192
 MAX_ROWS = 32
 DECIMAL = re.compile(r"(?:0|[1-9][0-9]?)(?:\.[0-9]{1,14})?(?:e-[1-9][0-9]?)?", re.ASCII)
@@ -47,6 +48,35 @@ def parse_target(raw):
         out.append((channel, coordinate, value))
     R(any(coordinate != 0 for _, coordinate, _ in out), "target must include dynamics")
     return limit, out
+
+
+def parse_api_target(raw):
+    R(0 < len(raw) <= TARGET_LIMIT and raw.isascii(), "invalid synthetic JSON target envelope")
+
+    def unique(pairs):
+        body = {}
+        for key, value in pairs:
+            R(key not in body, "duplicate synthetic JSON key")
+            body[key] = value
+        return body
+
+    document = json.loads(raw.decode("ascii"), object_pairs_hook=unique)
+    R(type(document) is dict and set(document) == {"schema", "scope", "maximum_error_ppm", "observations"}
+      and document["schema"] == JSON_FORMAT and document["scope"] == SCOPE
+      and type(document["maximum_error_ppm"]) is int and 1 <= document["maximum_error_ppm"] <= 1000000,
+      "invalid synthetic JSON target schema")
+    items = document["observations"]
+    R(type(items) is list and 2 <= len(items) <= MAX_ROWS, "invalid synthetic JSON sample count")
+    rows = [FORMAT, f"scope\t{SCOPE}", f"maximum-error-ppm\t{document['maximum_error_ppm']}",
+            "channel\thalf-model-minute\tnormalized-ratio"]
+    for row in items:
+        R(type(row) is dict and set(row) == {"channel", "half_model_minute", "normalized_ratio"}
+          and type(row["channel"]) is str and row["channel"] in CHANNELS
+          and type(row["half_model_minute"]) is int and 0 <= row["half_model_minute"] <= 40
+          and type(row["normalized_ratio"]) is str and DECIMAL.fullmatch(row["normalized_ratio"]),
+          "invalid synthetic JSON observation")
+        rows.append(f"{row['channel']}\t{row['half_model_minute']}\t{row['normalized_ratio']}")
+    return parse_target(("\n".join(rows) + "\n").encode("ascii"))
 
 
 def evaluate(tolerance_ppm, observations, candidate_table):
@@ -92,11 +122,12 @@ def evaluate(tolerance_ppm, observations, candidate_table):
     }
 
 
-def compare(target, target_pin, sources, kit_pin, revision):
+def compare(target, target_pin, sources, kit_pin, revision, target_format='tsv'):
     R(RECEIPT["DIGEST"].fullmatch(target_pin) and KIT["sha"](target) == target_pin,
       "synthetic target digest mismatch")
     R(len(sources) == 2, "exactly two independently pinned native receipts are required")
-    limit, rows = parse_target(target)
+    R(target_format in ('tsv', 'json'), 'unknown synthetic target format')
+    limit, rows = (parse_api_target if target_format == 'json' else parse_target)(target)
     channels = [channel for channel in CHANNELS if any(row[0] == channel for row in rows)]
     table, inputs, runtime_identity = {}, [], None
     for raw, pin, request in sources:
@@ -116,7 +147,7 @@ def compare(target, target_pin, sources, kit_pin, revision):
         table.update(slab)
     result = evaluate(limit, rows, table)
     result.update(model_sha256=RECEIPT["MODEL"], target_sha256=target_pin, kit_sha256=kit_pin,
-                  revision=revision, sources=sorted(inputs, key=lambda x: x["abstract_profiles_permille"]),
+                  revision=revision, target_format=target_format, sources=sorted(inputs, key=lambda x: x["abstract_profiles_permille"]),
                   solver_executed_by_comparison=False, authentic_execution_established=False)
     return result
 
@@ -125,6 +156,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True, type=Path)
     parser.add_argument("--target-sha256", required=True)
+    parser.add_argument("--target-format", choices=("tsv", "json"), default="tsv")
     parser.add_argument("--source", nargs=3, action="append", required=True, metavar=("RECEIPT", "SHA256", "REQUEST"))
     parser.add_argument("--kit-sha256", required=True)
     parser.add_argument("--expect-revision", required=True)
@@ -134,7 +166,7 @@ def main():
         sources = [(KIT["read_regular"](Path(receipt), 48 * 1024), pin,
                     KIT["read_regular"](Path(request), 192)) for receipt, pin, request in args.source]
         output = compare(KIT["read_regular"](args.target, TARGET_LIMIT), args.target_sha256,
-                         sources, args.kit_sha256, args.expect_revision)
+                         sources, args.kit_sha256, args.expect_revision, args.target_format)
     except (OSError, ValueError, TypeError, RecursionError, binascii.Error) as error:
         parser.exit(2, f"PBPK target comparison refused: {error}\n")
     sys.stdout.buffer.write(KIT["canonical"](output))

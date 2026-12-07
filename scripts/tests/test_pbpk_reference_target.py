@@ -90,3 +90,19 @@ class PbpkFictionalTargetTests(unittest.TestCase):
                 compare(TARGET, kit["sha"](TARGET), sources, kp, rev)
         with self.assertRaisesRegex(ValueError, "target digest mismatch"):
             compare(TARGET, "1"*64, [first, second], kp, rev)
+
+    def test_pbpk_target_json_api_has_the_same_observation_contract_without_extra_fields(self):
+        import json
+
+        data = {"schema": CHECK["JSON_FORMAT"], "scope": CHECK["SCOPE"], "maximum_error_ppm": 1000,
+                "observations": [{"channel": "venous-plasma", "half_model_minute": 1, "normalized_ratio": "0.5"},
+                                 {"channel": "arterial-plasma", "half_model_minute": 18, "normalized_ratio": "1.25e-2"}]}
+        canonical = json.dumps(data).encode()
+        self.assertEqual(CHECK["parse_api_target"](canonical), CHECK["parse_target"](TARGET))
+        for raw in (canonical.replace(b'"0.5"', b'0.5'),
+                    canonical.replace(b'"maximum_error_ppm": 1000', b'"maximum_error_ppm": true'),
+                    canonical.replace(b'"scope":', b'"scope": "clinical", "scope":', 1),
+                    canonical.replace(b'"channel":', b'"patient_id": "unwanted", "channel":', 1),
+                    canonical.replace(b'"0.5"', b'"0.5\\t0"')):
+            with self.subTest(raw=raw[-100:]), self.assertRaises(ValueError):
+                CHECK["parse_api_target"](raw)

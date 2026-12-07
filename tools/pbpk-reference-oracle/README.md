@@ -55,3 +55,30 @@ and the earliest sampled maximum absolute difference. Areas are in
 normalized-ratio model minutes, calculated on straight lines between
 samples. They are not a solver's continuous integral or pharmacological
 exposure estimate, and do not support treatment or outcome claims.
+
+## Compare anonymously supplied fictional observations
+
+Use the source verifier with a small mathematical target and two independently
+pinned native result receipts from the same model, revision and kit. Run it
+from the checkout; it does not load a model or execute a solver. A receipt
+without a native result is not a candidate. Four profiles with distinct
+explicit scales are required. The comparison never searches beyond those
+four or labels a profile as a patient.
+
+```sh
+python3 -B scripts/compare-pbpk-reference-target.py \
+  --target target.json --target-format json --target-sha256 TARGET_SHA256 \
+  --source first.json FIRST_SHA256 first.tsv \
+  --source second.json SECOND_SHA256 second.tsv \
+  --kit-sha256 KIT_SHA256 --expect-revision COMMIT
+```
+
+The versioned target accepts 2–32 sorted distinct sample coordinates from the
+four declared channels. Report the same maximum permissible absolute
+residual in parts per million for every row, and supply anonymous normalized
+ratios as decimal strings. The coordinate unit is a half model-minute.
+A selected profile means only one of the four supplied candidates agreed
+with both numerical solvers within the declared tolerance. Ambiguity,
+solver disagreement and absence of an adequate candidate are retained
+as distinct results. It is not clinical calibration, interpolation to
+another profile, patient matching, or evidence of any treatment response.

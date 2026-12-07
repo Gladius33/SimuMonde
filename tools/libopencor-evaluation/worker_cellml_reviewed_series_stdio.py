@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_local_cellml_bundle as audit
 import preflight_local_cellml_bundle as vendor
 import seal_local_cellml_bundle as seal
+import reviewed_cellml_initial as initial
 
 REQUEST = "simumonde-cellml-reviewed-series-request-v1"
 RESULT = "simumonde-cellml-reviewed-series-result-v1"
@@ -50,18 +51,24 @@ def request(raw):
     require(0 < len(raw) <= MAX_REQUEST and raw.endswith(b"\n"), "invalid input size")
     header, identity, grid, *observations = raw[:-1].decode("ascii").split("\n")
     identity, grid = identity.split("\t"), grid.split("\t")
-    require(header == REQUEST and len(identity) == 2 and identity[0] == "reviewed-profile-sha256"
+    require(header in {REQUEST,initial.SCHEMA} and len(identity) == 2 and identity[0] == "reviewed-profile-sha256"
             and pattern(audit.SHA256, identity[1]) and len(grid) == 3 and grid[0] == "grid-ms",
             "invalid study input")
     step, steps = positive_integer(grid[1], MAX_STEP), positive_integer(grid[2], MAX_SAMPLES - 1)
-    require(step * steps <= MAX_HORIZON and 1 <= len(observations) <= 4, "study exceeds scope")
-    selected = {}
+    require(step * steps <= MAX_HORIZON and 1 <= len(observations) <= 8, "study exceeds scope")
+    selected,settings = {},{}
     for line in observations:
-        kind, key, unit = line.split("\t")
-        require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS,
-                "invalid observed state or declared unit")
-        selected[key] = unit
-    return identity[1], step, steps, selected
+        if line.startswith("initial-micro\t"):
+            require(header==initial.SCHEMA and not selected,"initial settings must precede observations")
+            key,unit,micros=initial.setting(line.split("\t",1)[1],settings)
+            settings[key]=(unit,micros)
+        else:
+            kind, key, unit = line.split("\t")
+            require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS
+                    and len(selected)<4, "invalid observed state or declared unit")
+            selected[key] = unit
+    require(bool(selected) and ((header==initial.SCHEMA)==bool(settings)),"missing initial settings or channels")
+    return identity[1], step, steps, selected, settings
 
 
 def finite(value):
@@ -74,7 +81,9 @@ def reviewed_profile(raw, expected_sha, req):
     profile = json.loads(raw.decode("ascii"), object_pairs_hook=audit.unique_object,
                          parse_constant=audit.nonstandard_constant)
     keys = {"schema","scope","snapshot_sha256","capture_pins_sha256","max_horizon_ms","channels"}
-    require(type(profile) is dict and set(profile) == keys and profile["schema"] == PROFILE
+    if req[4]:
+        keys.add("initial")
+    require(type(profile) is dict and set(profile) == keys and profile["schema"] == (initial.PROFILE if req[4] else PROFILE)
             and profile["scope"] == SCOPE and pattern(audit.SHA256, profile["snapshot_sha256"])
             and pattern(audit.SHA256, profile["capture_pins_sha256"]), "unexpected reviewed profile scope")
     bound = profile["max_horizon_ms"]
@@ -94,14 +103,46 @@ def reviewed_profile(raw, expected_sha, req):
         names.add(item["state"])
     require(all(alias in states and states[alias]["unit"] == unit for alias,unit in req[3].items()),
             "the reviewed model does not expose those states and units")
+    if req[4]:
+        initial.validate_profile(profile,req[4])
     return profile
 
 
-def native_series(engine, source, step, steps, approved, algorithm):
+def native_settings(engine, model, settings):
+    planned=[]
+    for _,_,_,component,variable,decimal in settings:
+        change=engine.SedChangeAttribute(component,variable,decimal)
+        target=f"/cellml:model/cellml:component[@name='{component}']/cellml:variable[@name='{variable}']"
+        require(change.target==target and change.new_value==decimal
+                and not change.has_errors and not change.has_warnings and model.add_change(change),
+                "native changes did not retain the reviewed targets and values")
+        planned.append((target,decimal))
+    require(model.change_count==len(planned) and not model.has_errors and not model.has_warnings
+            and all(model.change(i).target==target and model.change(i).new_value==decimal
+                    for i,(target,decimal) in enumerate(planned)), "native model retained a different change plan")
+
+
+def confirm_initial_values(result, settings):
+    if not settings:
+        return
+    require(result.constant_count <= 128 and result.state_count <= 64,
+            "native initial variables outside reviewed size bound")
+    for _,_,_,component,variable,decimal in settings:
+        name=f"{component}/{variable}"
+        # A proposed setting is not a receipt. Read it back at the native
+        # time origin from exactly one initial state or constant in both runs.
+        choices=[result.state(i) for i in range(result.state_count) if result.state_name(i)==name]
+        choices.extend(result.constant(i) for i in range(result.constant_count) if result.constant_name(i)==name)
+        require(len(choices)==1 and len(choices[0])>0 and math.isfinite(choices[0][0])
+                and float(choices[0][0])==float(decimal), "native initial value does not exactly match the setting")
+
+
+def native_series(engine, source, step, steps, approved, settings, algorithm):
     model_file = engine.File(str(source))
     require(not model_file.has_errors and not model_file.has_warnings, "model parser rejected strict review")
     doc = engine.SedDocument()
     model = engine.SedModel(doc, model_file)
+    native_settings(engine,model,settings)
     timing = engine.SedUniformTimeCourse(doc)
     timing.initial_time = 0.
     timing.output_start_time = 0.
@@ -117,6 +158,7 @@ def native_series(engine, source, step, steps, approved, algorithm):
     timing.ode_solver = solver
     task = engine.SedTask(doc, model, timing)
     require(doc.add_model(model) and doc.add_simulation(timing) and doc.add_task(task), "native setup failed")
+    require(not doc.has_errors and not doc.has_warnings, "native setup diagnostics are not clean")
     run = doc.instantiate()
     require(not run.has_errors and not run.has_warnings and run.task_count == 1, "native setup failed")
     run.run()
@@ -130,6 +172,7 @@ def native_series(engine, source, step, steps, approved, algorithm):
     times = out.voi
     require(len(times)==steps+1 and all(math.isfinite(t) and abs(t-i*step/1000.) < 1e-12
                                        for i,t in enumerate(times)), "native solver did not return the exact grid")
+    confirm_initial_values(out,settings)
     columns=[]
     for item in approved:
         observed=out.state(indexes[item["state"]])
@@ -149,6 +192,7 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     pin_bytes, _=audit.read_bounded(pins, audit.MAX_PIN)
     require(audit.digest(pin_bytes)==profile["capture_pins_sha256"],"wrong private capture pins")
     observed,files=seal.decode(bytes_,profile["snapshot_sha256"],pin_bytes)
+    settings=initial.prepare(profile,req[4],observed,files)
     require(platform.system()=="Linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12),
             "this provider is qualified only on reviewed Linux x86_64")
     vendor_bytes,_=audit.read_bounded(wheel,vendor.MAX_WHEEL)
@@ -167,9 +211,11 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
         import libopencor as co
         require(co.__version__==vendor.RELEASE and co.libcellml_version_string()=="0.7.2"
                 and co.sundials_version_string()=="7.7.0", "runtime identity differs")
-        cv,rk=[native_series(co,model_dir/observed["entry"],req[1],req[2],reviewed,algorithm)
+        cv,rk=[native_series(co,model_dir/observed["entry"],req[1],req[2],reviewed,settings,algorithm)
                for algorithm in ("cvode","rk4")]
-    lines=[f"{RESULT}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    schema=initial.RESULT if settings else RESULT
+    lines=[f"{schema}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    lines.extend(f"applied-initial-micro\t{name}\t{unit}\t{micros}" for name,unit,micros,_,_,_ in settings)
     lines.extend(f"observe\t{name}\t{unit}" for name,unit in selectors)
     for i in range(req[2]+1):
         output=[]

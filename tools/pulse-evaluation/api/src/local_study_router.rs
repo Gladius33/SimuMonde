@@ -143,6 +143,13 @@ pub fn declared_catalog() -> String {
         sbml_reference::PAIR_SCHEMA
     )
     .unwrap();
+    writeln!(
+        body,
+        "input-family\t{}\t{}\toperator-reviewed-time-zero-settings",
+        Engine::LibOpenCorReviewed.id(),
+        cellml_reviewed_series::INITIAL_SCHEMA
+    )
+    .unwrap();
     body.push_str("policy\texplicit-provider-only\tno-fallback\tno-input-or-state-coupling\n");
     body
 }
@@ -185,6 +192,8 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         );
     if declared != Some(engine.wire_model())
         && !native_condition
+        && !(engine == Engine::LibOpenCorReviewed
+            && declared == Some(cellml_reviewed_series::INITIAL_SCHEMA))
         && !(engine == Engine::RoadRunner
             && matches!(
                 declared,

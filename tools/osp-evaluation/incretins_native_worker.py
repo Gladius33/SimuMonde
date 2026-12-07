@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
+from incretins_figure_alignment import FIGURE_BRANCH_PINS
 from incretins_reference import BRANCH_PINS, PATHS, require, select
 from private_osp_runtime import LIBRARIES, MEMBER_LIMIT, verified_file
 
@@ -15,7 +16,7 @@ from private_osp_runtime import LIBRARIES, MEMBER_LIMIT, verified_file
 def solve(runtime, model):
     with model.open("rb") as src:
         raw = src.read(18_000_001)
-    require(0 < len(raw) <= 18_000_000 and sha256(raw).hexdigest() in BRANCH_PINS.values())
+    require(0 < len(raw) <= 18_000_000 and sha256(raw).hexdigest() in (*BRANCH_PINS.values(), *FIGURE_BRANCH_PINS.values()))
     require(os.environ.get("LD_LIBRARY_PATH") == str(runtime) and os.getcwd() == str(model.parent))
     for filename,pin in LIBRARIES.items():
         with verified_file(runtime / filename, MEMBER_LIMIT, pin):

@@ -75,7 +75,7 @@ def canonical_zip(files):
     return stream.getvalue()
 
 
-def verify_kit(path, expected_sha256, expected_revision):
+def verify_kit(path, expected_sha256, expected_revision, *, inventory_target=None):
     require(re.fullmatch(r"[0-9a-f]{64}", expected_sha256), "expected SHA-256 must be lowercase hex")
     require(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", expected_revision),
             "expected Git revision must be full lowercase hex")
@@ -107,7 +107,11 @@ def verify_kit(path, expected_sha256, expected_revision):
     require(canonical == files["KIT.json"], "noncanonical KIT.json")
     require(manifest["schema"] == SCHEMA and manifest["revision"] == expected_revision,
             "kit schema or revision mismatch")
-    require(manifest["target"] == native_target(), "kit does not target this native machine")
+    target = native_target() if inventory_target is None else inventory_target
+    require(target in {f"{cpu}-{system}" for cpu in ("x86_64", "aarch64")
+                       for system in ("unknown-linux-gnu", "apple-darwin", "pc-windows-msvc")},
+            "unsupported inventory target")
+    require(manifest["target"] == target, "kit does not target this native machine or requested inventory target")
     require(files["INSTALL.txt"].isascii(), "instructions must be ASCII")
     for name, field in DIGESTS.items():
         require(manifest[field] == digest(files[name]), f"kit member digest mismatch: {name}")

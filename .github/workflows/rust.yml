@@ -275,6 +275,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_unpack_p01_recipient_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_evidence.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_offline_kit.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_p01_standalone_sbom.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_pbpk_reference_oracle.py -v
           "$py" -B scripts/tests/test_sampled_replay_kit.py -v
           "$py" -B scripts/tests/test_independent_pair_kit.py -v
@@ -385,6 +386,19 @@ jobs:
               assert kit_one == kit_two and kit_first.read_bytes() == kit_second.read_bytes()
               assert kit_one["revision"] == rev and kit_one["target"] == installed_result["target"]
               assert kit_one["runtime_sha256"] == one["sha256"]
+              inventory = (sys.executable, "-B", "scripts/p01-standalone-sbom.py")
+              bom_trust = ("--kit-sha256", kit_one["kit_sha256"], "--expect-revision", rev,
+                           "--expect-target", kit_one["target"])
+              left, right = (without_tools(*inventory, kit, *bom_trust) for kit in (kit_first, kit_second))
+              assert left == right
+              report = json.loads(left)
+              assert report["compositions"][0]["aggregate"] == "incomplete" and len(report["components"]) == 8
+              exact_bom = pathlib.Path(temp, "runtime.cdx.json")
+              exact_bom.write_bytes(left.encode("ascii") + b"\n")
+              bom_proof = json.loads(without_tools(*inventory, kit_first, *bom_trust, "--verify-bom", exact_bom))
+              assert not bom_proof["executed"] and not bom_proof["distribution_authorized"]
+              assert bom_proof["packaged_file_count"] == 8 and bom_proof["kit_sha256"] == kit_one["kit_sha256"]
+              print(json.dumps(bom_proof, sort_keys=True))
               trusted_tools = pathlib.Path(temp, "trusted-tools")
               trusted_tools.mkdir()
               for script in ("receive-p01-runtime.py", "unpack-p01-recipient-kit.py"):

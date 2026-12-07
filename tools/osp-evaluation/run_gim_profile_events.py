@@ -99,6 +99,37 @@ def run(model, table, archive):
     }
 
 
+def proof_wire(x):
+    # Report only the tested reference scope; native rows never cross this interface.
+    require(x["arms"] == 4 and x["observations_per_observer"] == POINTS
+            and x["clinical_validation"] is False and x["observed_data_comparison"] is False
+            and x["individual_data_used"] is False and x["release_authorized"] is False
+            and x["raw_trajectories_published"] is False
+            and x["initial_observations_match_within_profile"] is True
+            and x["repeat_exact_in_fresh_processes"] is True)
+    require(set(x["paired"]) == set(OVERLAY_PINS)
+            and set(x["nonzero_difference_of_differences_points"]) == set(OBSERVERS))
+    report = ["simumonde-gim-profile-event-proof-v1",
+              f"model\t{SOURCE_PIN}", f"table\t{TABLE_SHA256}", f"runtime\t{PACKAGE_SHA256}",
+              f"grid\t{POINTS}\t4\t3\tminute"]
+    for p in OVERLAY_PINS:
+        digests = x["paired"][p]["arm_trace_sha256"]
+        require(set(digests) == set(ARMS)
+                and all(type(h) is str and len(h) == 64 and set(h) <= set("0123456789abcdef")
+                        for h in digests.values()))
+        for arm in ARMS:
+            report.append(f"arm\t{p}\t{arm}\t{digests[arm]}")
+        counts = x["paired"][p]["nonzero_event_minus_control_points"]
+        require(set(counts) == set(OBSERVERS)
+                and all(type(n) is int and 0 <= n < POINTS for n in counts.values()))
+        report.append("change\t" + p + "\t" + "\t".join(str(counts[k]) for k in OBSERVERS))
+    contrast = x["nonzero_difference_of_differences_points"]
+    require(all(type(n) is int and 0 <= n < POINTS for n in contrast.values()))
+    report.append("contrast\t" + "\t".join(str(contrast[k]) for k in OBSERVERS))
+    report.append("complete\texact-fresh-repeat\twithin-profile\tno-clinical-inference")
+    return "\n".join(report) + "\n"
+
+
 def main():
     if len(sys.argv) == 6 and sys.argv[1] == "--private-worker":
         try:
@@ -107,6 +138,7 @@ def main():
             raise SystemExit(2)
         return
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--proof-wire", action="store_true")
     parser.add_argument("--operator-model-reference", required=True, type=Path)
     parser.add_argument("--operator-parameter-table", required=True, type=Path)
     parser.add_argument("--operator-runtime-archive", required=True, type=Path)
@@ -114,9 +146,10 @@ def main():
     try:
         require(sys.platform == "linux")
         result = run(a.operator_model_reference, a.operator_parameter_table, a.operator_runtime_archive)
+        output = proof_wire(result) if a.proof_wire else json.dumps(result, sort_keys=True, allow_nan=False) + "\n"
     except (OSError, ImportError, ValueError, TypeError, KeyError, ET.ParseError, subprocess.SubprocessError):
         parser.exit(2, "pinned-gim-profile-event-audit-refused\n")
-    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    sys.stdout.write(output)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Check an anonymous fictional target against a finite PBPK benchmark grid."""
+
+import math
+from pathlib import Path
+import re
+import runpy
+
+RECEIPT = runpy.run_path(str(Path(__file__).with_name("verify-pbpk-reference-receipt.py")))
+R = RECEIPT["R"]
+CHANNELS = RECEIPT["CHANNELS"]
+SCOPE = RECEIPT["SCOPE"]
+FORMAT = "simumonde-pbpk-synthetic-target-v1"
+TARGET_LIMIT = 8192
+MAX_ROWS = 32
+DECIMAL = re.compile(r"(?:0|[1-9][0-9]?)(?:\.[0-9]{1,14})?(?:e-[1-9][0-9]?)?", re.ASCII)
+
+
+def parse_target(raw):
+    R(0 < len(raw) <= TARGET_LIMIT and raw.isascii() and raw.endswith(b"\n"),
+      "invalid synthetic target envelope")
+    lines = raw.decode("ascii").split("\n")[:-1]
+    R(6 <= len(lines) <= 4 + MAX_ROWS
+      and lines[:2] == [FORMAT, f"scope\t{SCOPE}"]
+      and lines[3] == "channel\thalf-model-minute\tnormalized-ratio",
+      "invalid synthetic target schema or sample count")
+    tolerance = re.fullmatch(r"maximum-error-ppm\t([1-9][0-9]{0,6})", lines[2])
+    R(tolerance is not None, "invalid declared error tolerance")
+    limit = int(tolerance[1])
+    R(limit <= 1000000, "declared error tolerance exceeds the numerical bound")
+    previous, out = (-1, -1), []
+    for line in lines[4:]:
+        pieces = line.split("\t")
+        R(len(pieces) == 3, "invalid synthetic observation row")
+        channel, step, sample = pieces
+        R(channel in CHANNELS and re.fullmatch(r"0|[1-9][0-9]?", step)
+          and DECIMAL.fullmatch(sample), "invalid observation channel, grid or scalar")
+        index, coordinate, value = CHANNELS.index(channel), int(step), float(sample)
+        R(coordinate <= 40 and (index, coordinate) > previous and 0 <= value < 16,
+          "invalid or duplicate observation on the fixed grid")
+        previous = (index, coordinate)
+        out.append((channel, coordinate, value))
+    R(any(coordinate != 0 for _, coordinate, _ in out), "target must include dynamics")
+    return limit, out
+
+
+def evaluate(tolerance_ppm, observations, candidate_table):
+    """Check all four explicit candidates; never extrapolate or rank patients."""
+    limit = tolerance_ppm / 1000000
+    summaries, accepted, sensitive = [], [], []
+    for profile, table in sorted(candidate_table.items()):
+        stats = {}
+        for j, solver in enumerate(("cvode", "rk45")):
+            residuals = [table[channel, step][j] - target for channel, step, target in observations]
+            maximum = max(map(abs, residuals))
+            stats[solver] = {
+                "maximum_absolute_residual": maximum,
+                "root_mean_square_residual": math.sqrt(math.fsum(d*d for d in residuals) / len(residuals)),
+                "within_declared_maximum": maximum <= limit,
+            }
+        a, b = [v["within_declared_maximum"] for v in stats.values()]
+        if a and b:
+            accepted.append(profile)
+        if a != b:
+            sensitive.append(profile)
+        summaries.append({"abstract_profile_permille": profile, "solvers": stats})
+    if sensitive:
+        outcome = "solver-sensitive-within-grid"
+    elif len(accepted) > 1:
+        outcome = "ambiguous-within-grid"
+    elif len(accepted) == 1:
+        outcome = "unique-within-supplied-grid"
+    else:
+        outcome = "no-match-within-grid"
+    return {
+        "schema": "simumonde-pbpk-synthetic-target-comparison-v1",
+        "scope": SCOPE,
+        "observations": len(observations),
+        "maximum_error_ppm": tolerance_ppm,
+        "candidates": summaries,
+        "outcome": outcome,
+        "selected_abstract_profile_permille": accepted[0] if outcome == "unique-within-supplied-grid" else None,
+        "solver_sensitive_profiles": sensitive,
+        "off_grid_search": False,
+        "clinical_validation": False,
+        "clinical_inference_supported": False,
+    }

@@ -1,6 +1,7 @@
 """Numerical sensitivity of fixed-model restart; does not change stock policy."""
 import argparse
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -23,7 +24,8 @@ def more_precise_consistency(a,b):
         out={}
         for name in OBSERVERS:
             m,n=a[role][name],b[role][name]
-            require(len(m)==len(n)==POINTS)
+            require(len(m)==len(n)==POINTS and
+                    all(type(x) in (float,int) and math.isfinite(x) and x>=0 for x in (*m,*n)))
             out[name]=max(abs(x-y)/max(abs(x),abs(y),FLOOR) for x,y in zip(m,n,strict=True))
         verdict[role]=out
     return verdict
@@ -31,7 +33,9 @@ def more_precise_consistency(a,b):
 
 def band_decision(cases,cross):
     require(set(cases)==set(MODES) and set(cross)=={"continuous-meal","warm-meal"})
-    require(all(set(v)==set(OBSERVERS) for v in cross.values()))
+    require(all(set(v)==set(OBSERVERS) and
+                all(type(x) in (float,int) and math.isfinite(x) and x>=0 for x in v.values())
+                for v in cross.values()))
     status={k:v["numerical_meal_restart_comparison_passed"] for k,v in cases.items()}
     require(all(type(x) is bool for x in status.values()))
     return (not status["published"] and status["diagnostic-100x"] and status["diagnostic-1000x"]
@@ -44,9 +48,6 @@ def audit(rt,root):
     units=dict.fromkeys(OBSERVERS,UNIT)
     result, traces={},{}
     for mode in MODES:
-        folder=root/mode
-        folder.mkdir(mode=0o700)
-
         def simulate(name,raw,n,**capture):
             adjusted,tolerances=precision(raw,mode)
             file=root/f"{mode}-{name}.xml"

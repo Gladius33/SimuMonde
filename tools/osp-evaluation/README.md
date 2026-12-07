@@ -480,3 +480,18 @@ Linux x86-64 operator route. A different receipt, unsupported profile or
 intervention fails with no result and never tries another engine.
 The receipt checks four exact numerical traces; it is not a signature
 or validation against observations.
+
+### Protocol identity before an external comparison
+
+`run_gim_protocol_audit.py` requires the exact source XML, author workbook
+and [author execution script](https://github.com/Open-Systems-Pharmacology/Glucose-Insulin-Model/blob/17a7f8eaac8d6c3e3f49d0a6e0fe6101e4bc3e18/GIM_simulations.m).
+The earlier numerical fixture toggles one stock event. It does **not**
+reproduce the script's OGTT preparation, absolute-load override or separate
+gastric meal-effect settings. The check is against effective metadata of
+both derived virtual profiles, not the filename or event label.
+The [Borghi et al. study abstract](https://pubmed.ncbi.nlm.nih.gov/6390086/)
+reports blood glucose rather than this model's plasma glucose, and does
+not establish comparable simulated gastric-effect settings. No study
+measurements are ingested and no matrix conversion is inferred.
+`--require-comparable` returns code 3 with a structured refusal.
+Even matching metadata would not validate a quantitative comparison.

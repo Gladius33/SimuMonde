@@ -1,0 +1,62 @@
+use crate::osp_local::{bounded_child_for, trusted_path};
+use simumonde_pulse_api_probe::osp_gim_profile_events::{SCOPE, WORKER_LIMIT, accepts, verify};
+use std::ffi::OsString;
+use std::process::{Command, Stdio};
+use std::time::Duration;
+
+pub(crate) fn examine(
+    args: &[OsString],
+    checking: bool,
+    request: &[u8],
+) -> Result<String, &'static str> {
+    if !accepts(request) {
+        return Err("unsupported-gim-profile-event-reference");
+    }
+    if checking {
+        if !args.is_empty() {
+            return Err("preflight-takes-no-native-paths");
+        }
+        return Ok(format!(
+            "simumonde-gim-profile-event-preflight-v1\t{SCOPE}\tno-model-executed\nreference\t301\t4\t3\tminute\n"
+        ));
+    }
+    let [python, script, archive, model, table] = args else {
+        return Err("expected-five-operator-paths");
+    };
+    if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        return Err("experimental-worker-platform-unavailable");
+    }
+    let python = trusted_path(python, false)?;
+    let script = trusted_path(script, false)?;
+    let archive = trusted_path(archive, false)?;
+    let model = trusted_path(model, false)?;
+    let table = trusted_path(table, false)?;
+    if script.file_name().and_then(|v| v.to_str()) != Some("run_gim_profile_events.py") {
+        return Err("unexpected-operator-helper");
+    }
+    // No contents, paths, command arguments, or variables supplied by the
+    // request reach the worker. The operator owns the whole local installation.
+    let child = Command::new(python)
+        .env_clear()
+        .env("LC_ALL", "C")
+        .args(["-B", "-E", "-s"])
+        .arg(&script)
+        .arg("--proof-wire")
+        .arg("--operator-runtime-archive")
+        .arg(archive)
+        .arg("--operator-model-reference")
+        .arg(model)
+        .arg("--operator-parameter-table")
+        .arg(table)
+        .current_dir(script.parent().ok_or("operator-path-invalid")?)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|_| "native-worker-unavailable")?;
+    let response = bounded_child_for(child, b"", WORKER_LIMIT, Duration::from_secs(150))?;
+    if !verify(&response) {
+        return Err("native-gim-profile-event-proof-did-not-verify");
+    }
+    String::from_utf8(response).map_err(|_| "native-gim-profile-event-proof-did-not-verify")
+}

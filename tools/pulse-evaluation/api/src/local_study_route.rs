@@ -55,6 +55,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
             crate::osp_paired_reference_local::examine(args, checking, request.payload)
         }
         Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
+        Engine::OspGimProfileEvents => {
+            crate::osp_gim_profile_events_local::examine(args, checking, request.payload)
+        }
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
         Engine::RoadRunnerPbpk => pbpk_reference_local::examine(args, checking, request.payload),
         Engine::LibOpenCor => cellml_passive_local::examine(args, checking, request.payload),

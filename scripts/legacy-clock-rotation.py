@@ -4,6 +4,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import runpy
 import struct
 import subprocess
@@ -16,7 +17,8 @@ MAGIC = b"SMLOR003"
 PREFIX = "<8sII"
 HEADER_SIZE = struct.calcsize(PREFIX)
 MODES = {"empty-pair": "verified_frozen_pair",
-         "intent-predecessor": "verified_predecessor_materialization"}
+         "intent-predecessor": "verified_predecessor_materialization",
+         "successor-with-predecessor": "verified_published_successor"}
 ORIGIN = runpy.run_path(str(HERE / "legacy-clock-origin.py"))
 PINS = runpy.run_path(str(HERE / "legacy-journal-pins.py"))
 SOURCE = runpy.run_path(str(HERE / "legacy-source-reader.py"))
@@ -35,12 +37,13 @@ def expected_capture(mode, evidence):
             and (evidence["records"] == 0 if mode == "empty-pair" else evidence["records"] > 0))
 
 
-def project(mode, base, journal, pins, intent):
-    require((mode == "empty-pair" and intent is None)
-            or (mode == "intent-predecessor" and intent is not None),
-            "a pending compaction intent must be explicitly identified")
+def project(mode, base, journal, pins, intent, predecessor):
+    present = (intent is not None, predecessor is not None)
+    required = {"empty-pair": (False,False), "intent-predecessor": (True,False),
+                "successor-with-predecessor": (True,True)}
+    require(present == required[mode], "the selected capture class needs its exact explicit companion files")
     observed = {}
-    raw, records = SOURCE["historical_source"](base, journal, intent, evidence=observed)
+    raw, records = SOURCE["historical_source"](base, journal, intent, predecessor, evidence=observed)
     require(expected_capture(mode, observed) and records == observed["records"],
             "the selected historical capture class did not verify")
     SOURCE["require_observed_pins"](pins, observed)
@@ -86,6 +89,12 @@ def verify(mode, raw, handoff_pin, capture_pins):
     return record, clock
 
 
+def publish(destination, raw):
+    require(not re.search(r"\.(?:journal|compact|lock|new-[0-9]+)$", destination.name, re.IGNORECASE),
+            "an output may not masquerade as a legacy companion or coordination file")
+    ORIGIN["publish_new"](destination, raw)
+
+
 def main():
     parser = PARSER(description=__doc__)
     parser.add_argument("source", type=Path, help="frozen World base or rotation handoff")
@@ -93,37 +102,46 @@ def main():
     parser.add_argument("--capture-pins", type=Path, required=True)
     parser.add_argument("--legacy-journal", type=Path)
     parser.add_argument("--legacy-compaction-intent", type=Path)
+    parser.add_argument("--legacy-compaction-predecessor", type=Path)
     parser.add_argument("--handoff-sha256")
     outputs = parser.add_mutually_exclusive_group()
     outputs.add_argument("--output-handoff", type=Path)
     outputs.add_argument("--materialize-clock", type=Path)
+    outputs.add_argument("--verify-clock", type=Path)
     args = parser.parse_args()
     try:
         if args.handoff_sha256 is not None:
-            require(args.legacy_journal is None and args.legacy_compaction_intent is None
-                    and args.output_handoff is None,
+            require(all(p is None for p in (args.legacy_journal, args.legacy_compaction_intent,
+                                           args.legacy_compaction_predecessor, args.output_handoff)),
                     "handoff verification may not reopen a legacy store")
             raw, _ = SOURCE["regular_input"](args.source, "rotation handoff", limit=ORIGIN["PACKAGE_LIMIT"])
             pin_raw, identity = SOURCE["regular_input"](args.capture_pins, "trusted capture pins",
                                                          limit=PINS["MAX_PIN_BYTES"])
             require(SOURCE["file_identity"](args.capture_pins.lstat()) == identity, "pins changed during verification")
             record, clock = verify(args.mode, raw, args.handoff_sha256, pin_raw)
+            if args.verify_clock is not None:
+                received, identity = SOURCE["regular_input"](args.verify_clock, "received neutral clock",
+                                                               limit=len(clock))
+                require(SOURCE["file_identity"](args.verify_clock.lstat()) == identity and received == clock,
+                        "the receiving copy is not the exact fresh checkpoint")
             if args.materialize_clock is not None:
-                ORIGIN["publish_new"](args.materialize_clock, clock)
+                publish(args.materialize_clock, clock)
             result = canonical({"rotation_cut": record, "handoff_sha256": args.handoff_sha256,
                                 "native_checkpoint_sha256": sha(clock),
                                 "new_clock_published": args.materialize_clock is not None,
+                                "receiving_clock_checked": args.verify_clock is not None,
                                 "native_clock_started_or_advanced": False})
         else:
-            require(args.legacy_journal is not None and args.materialize_clock is None,
+            require(args.legacy_journal is not None and args.materialize_clock is None
+                    and args.verify_clock is None,
                     "legacy journal must be explicit, and native bytes require a verified package")
             record = project(args.mode, args.source, args.legacy_journal, args.capture_pins,
-                             args.legacy_compaction_intent)
+                             args.legacy_compaction_intent, args.legacy_compaction_predecessor)
             if args.output_handoff is None:
                 result = canonical(record)
             else:
                 package = encode(record)
-                ORIGIN["publish_new"](args.output_handoff, package)
+                publish(args.output_handoff, package)
                 result = canonical({"scope": SCOPE, "handoff_sha256": sha(package),
                                     "new_file_published": True, "legacy_store_repaired": False})
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.TimeoutExpired):

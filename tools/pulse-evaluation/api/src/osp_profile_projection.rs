@@ -5,12 +5,13 @@ pub const SCHEMA: &str = "simumonde-osp-fictional-profile-to-known-pkml-v1";
 pub const ENGINE: &str = "osp-profile-known-pkml-12.3.173";
 pub const SCOPE: &str = "fictional-adult-fixed-pkml-numerical-comparison-only";
 pub const LIMIT: u64 = 4096;
-const FIXTURE_ID: &str = "osp-r-aciclovir-export-570728bf";
-const SOURCE_PINS: &str = concat!(
+pub(crate) const FIXTURE_ID: &str = "osp-r-aciclovir-export-570728bf";
+pub(crate) const SOURCE_PINS: &str = concat!(
     "identity\t9c2d589dfd85b0f7b07282926d2a594456f0323163c5aee50229778c54378567",
     "\taec61433ddddf39ec5c832bda90a6977a25ea5427e77edc08f2d97a751fe1469"
 );
-const BASELINE: &str = "1febe33263c7b4948bf136599d205d14d1b7b2c83ed8d484e7889d919ae2dd17";
+pub(crate) const BASELINE: &str =
+    "1febe33263c7b4948bf136599d205d14d1b7b2c83ed8d484e7889d919ae2dd17";
 
 pub struct Plan<'a> {
     pub profile_wire: &'a [u8],
@@ -37,7 +38,7 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     })
 }
 
-fn digest<'a>(line: &'a str, label: &str) -> Option<&'a str> {
+pub(crate) fn digest<'a>(line: &'a str, label: &str) -> Option<&'a str> {
     let val = line.strip_prefix(label)?;
     (val.len() == 64
         && val
@@ -46,7 +47,7 @@ fn digest<'a>(line: &'a str, label: &str) -> Option<&'a str> {
     .then_some(val)
 }
 
-fn count(value: &str) -> Option<u16> {
+pub(crate) fn count(value: &str) -> Option<u16> {
     let n: u16 = value.parse().ok()?;
     (n <= 491 && n.to_string() == value).then_some(n)
 }

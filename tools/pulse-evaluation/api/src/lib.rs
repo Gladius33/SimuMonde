@@ -28,6 +28,7 @@ pub mod inhaled_exposure;
 pub mod intake_course;
 pub mod local_study_router;
 pub mod osp_adult_profile;
+pub mod osp_paired_reference;
 pub mod osp_pkml_reference;
 pub mod osp_profile_projection;
 pub mod osp_reference;

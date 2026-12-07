@@ -445,3 +445,16 @@ off. A zero difference at a chosen comparison floor does not imply the
 configurations are identical or their outputs are accurate for an individual.
 It is not a diagnosis selector, a portable clinical API, or validation of a
 diabetes treatment. No individual records or workbook contents are released.
+
+### Crossed virtual profile / stock event audit
+
+`run_gim_profile_events.py` runs the two published virtual parameter sets with the
+one existing source event enabled or disabled, four arms in all. It verifies
+that reversing the event flag restores the exact trusted control XML for that
+profile, that each pair starts at the same observed values, and that fresh
+processes reproduce all traces. The report counts changes within each paired
+profile and in the difference of those paired differences. Baseline differences
+between profiles are not counted as effects of the event. The report carries
+hashes rather than the underlying curves. This is a fixed model diagnostic,
+not a protocol selector, individual prediction, treatment simulation or
+comparison with observed data.

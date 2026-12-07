@@ -87,6 +87,18 @@ class BoundedNativeWorkerTest(unittest.TestCase):
                 self.assertNotIsInstance(failure.exception,NativeWindowRefusal)
                 self.assertNotIn("secret",str(failure.exception))
 
+    @unittest.skipUnless(os.name == "posix", "POSIX process groups")
+    def test_denied_group_cleanup_preserves_the_allowlisted_worker_frame(self):
+        frame, (expected, message) = next(iter(WINDOW_FAILURE_FRAMES.items()))
+        code = ("import sys; sys.stdin.buffer.read(); "
+                f"sys.stderr.buffer.write({frame!r}); sys.exit(2)")
+        with tempfile.TemporaryDirectory() as work:
+            with patch("study_inputs.os.killpg", side_effect=PermissionError) as signal_group:
+                with self.assertRaises(NativeWindowRefusal) as failure:
+                    self.invoke(code, work, window_error_frame=True)
+            signal_group.assert_called_once()
+            self.assertEqual((failure.exception.code, str(failure.exception)), (expected, message))
+
     @unittest.skipUnless(sys.platform.startswith("linux") and Path("/proc").is_dir(),"Linux process group")
     def test_native_deadline_stops_descendants_holding_the_output_pipe(self):
         with tempfile.TemporaryDirectory() as work:

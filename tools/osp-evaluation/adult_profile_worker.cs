@@ -17,6 +17,7 @@ using PKSim.R.Domain;
 static class Program
 {
     const string DatabasePin = "aec61433ddddf39ec5c832bda90a6977a25ea5427e77edc08f2d97a751fe1469";
+    const string ReferencePin = "9c2d589dfd85b0f7b07282926d2a594456f0323163c5aee50229778c54378567";
     const string Schema = "simumonde-osp-fictional-adult-profile-v1";
 
     record Profile(string Sex, int Age, int HeightCm, int WeightKg, int Seed);
@@ -56,10 +57,19 @@ static class Program
 
     static int Main(string[] args)
     {
-        if (args.Length != 0 || Environment.Version.Major != 8) return 2;
+        bool project = args.Length == 2 && args[0] == "--check-known-pkml-projection";
+        if ((args.Length != 0 && !project) || Environment.Version.Major != 8) return 2;
         try
         {
             var profile = Input();
+            string reference = "";
+            if (project) {
+                reference = Path.GetFullPath(args[1]);
+                using var file = File.OpenRead(reference);
+                if (file.Length != 9098514 ||
+                    Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant() != ReferencePin)
+                    return 2;
+            }
             var lib = AppContext.BaseDirectory;
             using (var file = File.OpenRead(Path.Combine(lib,"PKSimDB.sqlite")))
                 if (file.Length != 30658560 ||
@@ -74,7 +84,7 @@ static class Program
             using var diagnostics = new StringWriter(CultureInfo.InvariantCulture);
             Console.SetOut(diagnostics);
             string result;
-            try { result = Generate(lib, profile); }
+            try { result = Generate(lib, profile, reference); }
             finally { Console.SetOut(standard); }
             if (!diagnostics.ToString().Contains("Initializing PK-Sim 12.3.173", StringComparison.Ordinal)
                 || result.Length > 8192) return 2;
@@ -104,7 +114,7 @@ static class Program
         SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(manifest))).ToLowerInvariant();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    static string Generate(string lib, Profile profile)
+    static string Generate(string lib, Profile profile, string reference)
     {
         OSPSuite.R.Api.InitializeOnce(new OSPSuite.R.ApiConfig {
             DimensionFilePath = Path.Combine(lib, "OSPSuite.Dimensions.xml"),
@@ -123,6 +133,8 @@ static class Program
         var derived = Inventory(values.DerivedParameters, 53);
         if (distributed.Select(x => x.path).Intersect(derived.Select(x => x.path), StringComparer.Ordinal).Any())
             throw new InvalidDataException();
+        if (reference.Length != 0)
+            return CheckProjection(reference, distributed, derived);
         object observe(string path, string unit)
         {
             var fromDistributed = distributed.SingleOrDefault(x => x.path == path);
@@ -146,4 +158,35 @@ static class Program
             models_run = 0, treatment = false, disease = false,
         });
     }
+    static OSPSuite.R.Domain.Simulation ResolveProjection(string fixture, Row[] distributed)
+    {
+        if (distributed.Any(x => !x.path.StartsWith("Organism|", StringComparison.Ordinal)
+                || x.path.Contains('*')))
+            throw new InvalidDataException();
+        var model = OSPSuite.R.Api.GetSimulationPersister().LoadSimulation(fixture, false);
+        var task = OSPSuite.R.Api.GetContainerTask();
+        foreach (var row in distributed)
+        {
+            if (task.AllParametersMatching(model,row.path).Length != 1
+                || task.IsExplicitFormulaByPath(model,row.path,true)
+                || (task.BaseUnitNameByPath(model,row.path,true) ?? "") != row.unit
+                || !double.IsFinite(task.GetValueByPath(model,row.path,true)))
+                throw new InvalidDataException();
+        }
+        return model;
+    }
+
+    static string CheckProjection(string reference, Row[] distributed, Row[] derived)
+    {
+        _ = ResolveProjection(reference, distributed);
+        return JsonSerializer.Serialize(new {
+            schema = "simumonde-known-pkml-adult-projection-preflight-v1",
+            reference_sha256 = ReferencePin, database_sha256 = DatabasePin,
+            matched_source_parameters = distributed.Length, ignored_derived_parameters = derived.Length,
+            unit_conversions = 0, explicit_formulas_written = 0, parameters_written = 0, models_run = 0,
+            source_values_sha256 = Hash(distributed),
+            disease = false, treatment_inferred = false,
+        });
+    }
+
 }

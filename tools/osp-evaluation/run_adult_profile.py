@@ -53,7 +53,7 @@ def run(package, sdk, raw):
         }
         attempt([dotnet, compiler, "-nologo", "-deterministic", "-target:exe", "-noconfig",
                  "-nostdlib", f"-out:{harness}", *[f"-r:{x}" for x in refs],
-                 *[f"-r:{lib / x}" for x in ("OSPSuite.R.dll","OSPSuite.Core.dll","PKSim.R.dll","PKSim.Core.dll")],
+                 *[f"-r:{lib / x}" for x in ("OSPSuite.R.dll","OSPSuite.Core.dll","OSPSuite.Utility.dll","PKSim.R.dll","PKSim.Core.dll")],
                  source], env, root)
         prior = None
         for seq in range(2):

@@ -15,15 +15,23 @@ pub struct Evidence<'a> {
     pub target_samples: u32,
     pub handoff_ms: u32,
     pub micros: i32,
+    pub unit: transfer::Unit,
     pub control_micros: Option<i32>,
 }
 
-fn contrast(line: &str, output: &str, label: &str, applied: [f64; 2], reference: [f64; 2]) -> bool {
+fn contrast(
+    line: &str,
+    output: &str,
+    label: &str,
+    unit: &str,
+    applied: [f64; 2],
+    reference: [f64; 2],
+) -> bool {
     let a = applied[0] - reference[0];
     let b = applied[1] - reference[1];
     a.is_finite()
         && b.is_finite()
-        && line == format!("observed-contrast\t{output}\tdimensionless\t{label}\t{a:e}\t{b:e}")
+        && line == format!("observed-contrast\t{output}\t{unit}\t{label}\t{a:e}\t{b:e}")
 }
 
 fn result_text(text: &str) -> Option<&str> {
@@ -76,6 +84,7 @@ pub fn audit(input: &[u8]) -> Option<Evidence<'_>> {
         document.as_bytes()
     };
     let plan = transfer::parse(inner)?;
+    let unit = plan.unit.as_str();
 
     let (head, text) = result_text(text)?.split_once("\nsource-begin\n")?;
     let (header, transfer_line) = head.split_once('\n')?;
@@ -91,7 +100,7 @@ pub fn audit(input: &[u8]) -> Option<Evidence<'_>> {
     if source_bundle != source_pin
         || transfer_line
             != format!(
-                "transfer\t{}\t{}\t{}\tdimensionless\t{micros}",
+                "transfer\t{}\t{}\t{}\t{unit}\t{micros}",
                 plan.handoff_ms, plan.source_observation, plan.target_initial,
             )
     {
@@ -124,12 +133,14 @@ pub fn audit(input: &[u8]) -> Option<Evidence<'_>> {
             start,
             plan.target_observation,
             "start",
+            unit,
             target_first,
             control_first,
         ) || !contrast(
             end,
             plan.target_observation,
             "end",
+            unit,
             target_last,
             control_last,
         ) {
@@ -147,6 +158,7 @@ pub fn audit(input: &[u8]) -> Option<Evidence<'_>> {
         target_samples: plan.target_grid.steps + 1,
         handoff_ms: plan.handoff_ms,
         micros,
+        unit: plan.unit,
         control_micros: plan.unlinked_control_micros,
     })
 }
@@ -157,12 +169,13 @@ pub fn report(e: &Evidence<'_>) -> String {
             "simumonde-cellml-feedforward-audit-result-v1\tstructure-and-arithmetic-only\t",
             "no-native-execution-no-authentication\n",
             "bundles\t{}\t{}\n",
-            "handoff\t{}\tdimensionless-micros\t{}\n",
+            "handoff\t{}\t{}-micros\t{}\n",
             "samples\t{}\t{}\t{}\n"
         ),
         e.source_bundle,
         e.target_bundle,
         e.handoff_ms,
+        e.unit.as_str(),
         e.micros,
         e.source_samples,
         e.target_samples,

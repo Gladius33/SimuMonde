@@ -3,10 +3,13 @@ import unittest
 import reviewed_cellml_volume as volume
 
 
-def model(unit="litre"):
+def model(unit="litre", clock="second"):
     return ('<model xmlns="http://www.cellml.org/cellml/2.0#" name="tank">'
-            f'<component name="reservoir"><variable name="v" units="{unit}" initial_value="0.5"/></component>'
-            '</model>').encode()
+            f'<component name="reservoir"><variable name="v" units="{unit}" initial_value="0.5"/>'
+            f'<variable name="t" units="{clock}"/>'
+            '<math xmlns="http://www.w3.org/1998/Math/MathML"><apply><eq/><apply><diff/>'
+            '<bvar><ci>t</ci></bvar><ci>v</ci></apply><ci>v</ci></apply></math>'
+            '</component></model>').encode()
 
 
 class DirectLitre(unittest.TestCase):
@@ -39,3 +42,17 @@ class DirectLitre(unittest.TestCase):
         for raw in ("starting\tl\t-1","starting\tl\t2000000001","starting\tml\t900000"):
             with self.assertRaises(ValueError):
                 initial.setting(raw,{})
+
+
+    def test_strict_volume_clock_requires_one_direct_builtin_second_not_a_named_minute_or_alias(self):
+        cap={"entry":"tank.cellml"}
+        volume.verify_clock_seconds(cap,{"tank.cellml":model()})
+        for case in (
+            model(clock="minute"),model(clock="millisecond"),
+            model().replace(b"<bvar><ci>t</ci></bvar>",b""),
+            model().replace(b"<ci>t</ci>",b"<ci>undefined</ci>"),
+            model().replace(b"</model>",b'<units name="second"><unit units="second"/></units></model>'),
+            model().replace(b"</component>",b'<variable name="t" units="second"/></component>'),
+        ):
+            with self.assertRaises(ValueError):
+                volume.verify_clock_seconds(cap,{"tank.cellml":case})

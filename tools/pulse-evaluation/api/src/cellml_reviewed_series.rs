@@ -3,6 +3,8 @@
 
 pub const SCHEMA: &str = "simumonde-cellml-reviewed-series-request-v1";
 pub const RESULT: &str = "simumonde-cellml-reviewed-series-result-v1";
+pub const INITIAL_SCHEMA: &str = "simumonde-cellml-reviewed-initial-series-request-v1";
+pub const INITIAL_RESULT: &str = "simumonde-cellml-reviewed-initial-series-result-v1";
 pub const ENGINE: &str = "libopencor-reviewed-series-1.20261113.0";
 pub const SCOPE: &str = "operator-reviewed-mathematical-model-no-clinical-use";
 pub const MAX_REQUEST: usize = 1024;
@@ -14,15 +16,25 @@ pub struct Channel<'a> {
     pub unit: &'a str,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Initial<'a> {
+    pub id: &'a str,
+    pub unit: &'a str,
+    pub micros: i32,
+}
+
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Request<'a> {
     pub profile_sha256: &'a str,
     pub step_ms: u32,
     pub steps: u32,
     pub channels: Vec<Channel<'a>>,
+    pub initial: Vec<Initial<'a>>,
 }
 
 pub const MAX_CHANNELS: usize = 4;
+pub const MAX_INITIAL: usize = 4;
+pub const MAX_ABS_MICROS: u32 = 2_000_000_000;
 pub const MAX_STEP_MS: u32 = 200;
 pub const MAX_STEPS: u32 = 64;
 pub const MAX_HORIZON_MS: u32 = 4000;
@@ -52,15 +64,26 @@ fn integer(raw: &str) -> Option<u32> {
     raw.parse().ok()
 }
 
+fn signed_micros(raw: &str) -> Option<i32> {
+    let (sign, digits) = raw.strip_prefix('-').map_or((1, raw), |value| (-1, value));
+    let magnitude = integer(digits)?;
+    if magnitude > MAX_ABS_MICROS || (sign < 0 && magnitude == 0) {
+        return None;
+    }
+    Some(sign * i32::try_from(magnitude).ok()?)
+}
+
 pub fn parse(input: &[u8]) -> Option<Request<'_>> {
     if input.len() > MAX_REQUEST || !input.is_ascii() {
         return None;
     }
     let raw = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = raw.split('\n');
-    if parts.next()? != SCHEMA {
-        return None;
-    }
+    let initial_mode = match parts.next()? {
+        SCHEMA => false,
+        INITIAL_SCHEMA => true,
+        _ => return None,
+    };
     let profile_sha256 = parts.next()?.strip_prefix("reviewed-profile-sha256\t")?;
     if !digest(profile_sha256) {
         return None;
@@ -75,7 +98,24 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
         return None;
     }
     let mut channels: Vec<Channel<'_>> = Vec::with_capacity(MAX_CHANNELS);
+    let mut initial: Vec<Initial<'_>> = Vec::with_capacity(MAX_INITIAL);
     for line in parts {
+        if let Some(fields) = line.strip_prefix("initial-micro\t") {
+            if !initial_mode || !channels.is_empty() || initial.len() >= MAX_INITIAL {
+                return None;
+            }
+            let (id, tail) = fields.split_once('\t')?;
+            let (unit, raw) = tail.split_once('\t')?;
+            let micros = signed_micros(raw)?;
+            if !label(id)
+                || !matches!(unit, "dimensionless" | "per-sec")
+                || initial.iter().any(|entry| entry.id == id)
+            {
+                return None;
+            }
+            initial.push(Initial { id, unit, micros });
+            continue;
+        }
         let (id, unit) = line.strip_prefix("observe\t")?.split_once('\t')?;
         if channels.len() >= MAX_CHANNELS
             || !label(id)
@@ -86,11 +126,12 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
         }
         channels.push(Channel { id, unit });
     }
-    (!channels.is_empty()).then_some(Request {
+    (!channels.is_empty() && initial_mode != initial.is_empty()).then_some(Request {
         profile_sha256,
         step_ms,
         steps,
         channels,
+        initial,
     })
 }
 
@@ -100,6 +141,14 @@ pub fn preflight(req: &Request<'_>) -> String {
         "simumonde-cellml-reviewed-series-preflight-v1\t{}\tprofile-not-loaded\tno-model-executed\ngrid-ms\t{}\t{}\n",
         req.profile_sha256, req.step_ms, req.steps
     );
+    for setting in &req.initial {
+        writeln!(
+            out,
+            "initial-micro\t{}\t{}\t{}",
+            setting.id, setting.unit, setting.micros
+        )
+        .unwrap();
+    }
     for channel in &req.channels {
         writeln!(out, "observe\t{}\t{}", channel.id, channel.unit).unwrap();
     }
@@ -116,7 +165,12 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
         let text = std::str::from_utf8(output).ok()?.strip_suffix('\n')?;
         let mut lines = text.split('\n');
         let mut first = lines.next()?.split('\t');
-        if first.next()? != RESULT
+        let expected = if req.initial.is_empty() {
+            RESULT
+        } else {
+            INITIAL_RESULT
+        };
+        if first.next()? != expected
             || first.next()? != ENGINE
             || first.next()? != req.profile_sha256
             || !digest(first.next()?)
@@ -124,6 +178,17 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
             || first.next().is_some()
         {
             return None;
+        }
+        for setting in &req.initial {
+            let mut echo = lines.next()?.split('\t');
+            if echo.next()? != "applied-initial-micro"
+                || echo.next()? != setting.id
+                || echo.next()? != setting.unit
+                || signed_micros(echo.next()?)? != setting.micros
+                || echo.next().is_some()
+            {
+                return None;
+            }
         }
         for channel in &req.channels {
             let mut observed = lines.next()?.split('\t');
@@ -216,6 +281,74 @@ mod tests {
             ready.replace(SCOPE, "clinical"),
             ready.replace("complete\t2", "complete\t1"),
             format!("{ready}extra\n"),
+        ] {
+            assert!(!verify(&req, invalid.as_bytes()), "{invalid}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod initial_tests {
+    use super::*;
+    const PIN: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    fn seed() -> String {
+        format!(
+            "{INITIAL_SCHEMA}\nreviewed-profile-sha256\t{PIN}\ngrid-ms\t100\t1\ninitial-micro\ta-source\tdimensionless\t125000\ninitial-micro\ttransfer\tper-sec\t400000\nobserve\taortic-pressure\tpa\n"
+        )
+    }
+
+    #[test]
+    fn reviewed_cellml_initial_request_requires_explicit_canonical_units_values_and_order() {
+        let body = seed();
+        let req = parse(body.as_bytes()).unwrap();
+        assert_eq!(req.initial[0].micros, 125000);
+        assert_eq!(req.initial[1].unit, "per-sec");
+        assert!(preflight(&req).contains("initial-micro\ttransfer\tper-sec\t400000"));
+        for bad in [
+            body.replace(INITIAL_SCHEMA, SCHEMA),
+            body.replace("125000", "0125000"),
+            body.replace("125000", "-0"),
+            body.replace("125000", "2000000001"),
+            body.replace("125000", "0.125"),
+            body.replace("a-source\tdimensionless", "a-source\tkg"),
+            body.replace("transfer\tper-sec", "a-source\tper-sec"),
+            body.replace("initial-micro\ttransfer", "initial-micro-at-5\ttransfer"),
+            format!("{body}initial-micro\tlate\tdimensionless\t0\n"),
+            format!(
+                "{INITIAL_SCHEMA}\nreviewed-profile-sha256\t{PIN}\ngrid-ms\t100\t1\nobserve\tpressure\tpa\n"
+            ),
+        ] {
+            assert!(parse(bad.as_bytes()).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn reviewed_cellml_initial_reply_cannot_claim_partial_or_changed_initial_assignments() {
+        let seed = seed();
+        let req = parse(seed.as_bytes()).unwrap();
+        let reply = format!(
+            "{}\t{}\t{}\t{}\t{}\n{}",
+            INITIAL_RESULT,
+            ENGINE,
+            PIN,
+            PIN,
+            SCOPE,
+            concat!(
+                "applied-initial-micro\ta-source\tdimensionless\t125000\n",
+                "applied-initial-micro\ttransfer\tper-sec\t400000\n",
+                "observe\taortic-pressure\tpa\n",
+                "row\t0\t1.0\t1.0\nrow\t100\t2.0\t2.0\n",
+                "complete\t2\tno-patient-treatment-or-outcomes\n"
+            )
+        );
+        assert!(verify(&req, reply.as_bytes()));
+        for invalid in [
+            reply.replace(INITIAL_RESULT, RESULT),
+            reply.replace("125000", "125001"),
+            reply.replace("applied-initial-micro\ttransfer\tper-sec\t400000\n", ""),
+            reply.replace("transfer\tper-sec", "transfer\tdimensionless"),
+            reply.replace("125000", "+125000"),
+            reply.replace("row\t100", "row\t0"),
         ] {
             assert!(!verify(&req, invalid.as_bytes()), "{invalid}");
         }

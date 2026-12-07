@@ -316,3 +316,13 @@ times are matched in occurrence order: a zero-ms interval can run a
 previously owed tick, so two snapshots at the same time need not be the
 same. The sampled comparison covers clock, registers and random stream.
 An empty array means no comparable sampled boundaries, not equivalence.
+
+Use `preview-paired-checkpoints left.bin right.bin same-timing.plan`
+to compare two stopped scenarios under the same workload. They must
+start with the same tick size, tick index and exact accumulated debt.
+Plans, registers and random streams may differ. The report distinguishes
+realized frontier equality from equality that also requires the same
+plan for subsequent steps. Two runs may therefore converge at the final
+sample without either their trajectories or their plans being equivalent.
+Each input must be an independently valid published checkpoint. No
+receipt, rule or clock is transferred between the two files.

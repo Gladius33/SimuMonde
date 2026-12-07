@@ -25,7 +25,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario preview-paired-checkpoints <left-checkpoint> <right-checkpoint> <workload>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -710,6 +710,60 @@ fn preview_alternatives(path: &Path, left: &Path, right: &Path) -> Result<String
     ))
 }
 
+fn preview_paired_checkpoints(
+    left: &Path,
+    right: &Path,
+    workload: &Path,
+) -> Result<String, String> {
+    fn load(
+        path: &Path,
+        role: &str,
+    ) -> Result<(command_checkpoint::CommandCheckpoint, Scenario, String), String> {
+        let (_, cached) = command_checkpoint::read_published_v2(path)
+            .map_err(|error| format!("{role} checkpoint: {error:?}"))?;
+        let source =
+            validate_fork_source(&cached).map_err(|error| format!("{role} checkpoint: {error}"))?;
+        let state = Scenario::decode(&cached.state)
+            .map_err(|error| format!("{role} checkpoint: {error}"))?;
+        Ok((cached, state, source))
+    }
+
+    let rows = read_workload(workload)?;
+    let (a, a_initial, a_source) = load(left, "left")?;
+    let (b, b_initial, b_source) = load(right, "right")?;
+    let a_start = ObservedFrontier::from(&a_initial);
+    let b_start = ObservedFrontier::from(&b_initial);
+    if (a_start.tick_ms, a_start.tick, a_start.debt_bits)
+        != (b_start.tick_ms, b_start.tick, b_start.debt_bits)
+    {
+        return Err(
+            "paired checkpoints require the same initial tick interval, tick and exact debt".into(),
+        );
+    }
+    let first =
+        stage_fresh_alternative(a, &rows).map_err(|error| format!("left alternative: {error}"))?;
+    let second =
+        stage_fresh_alternative(b, &rows).map_err(|error| format!("right alternative: {error}"))?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-paired-checkpoints-v1","published":false,"same_initial_observed_frontier":{},"#,
+            r#""same_final_observed_frontier":{},"same_final_execution_frontier":{},"aligned_samples":{},"#,
+            r#""left":{{"source_state":{},"predicted_state":{},"workload":{}}},"#,
+            r#""right":{{"source_state":{},"predicted_state":{},"workload":{}}}}}"#
+        ),
+        a_start == b_start,
+        ObservedFrontier::from(&first.end) == ObservedFrontier::from(&second.end),
+        same_execution_frontier(&first.end, &second.end),
+        aligned_workload_samples(&first.sampled, &second.sampled)?,
+        a_source,
+        first.end.state_json(),
+        first.staged.response,
+        b_source,
+        second.end.state_json(),
+        second.staged.response,
+    ))
+}
+
 fn observation_number<T: std::str::FromStr>(
     tail: &mut &str,
     leader: &str,
@@ -1143,6 +1197,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         }
         [op, path, left, right] if op == "preview-alternatives" => {
             preview_alternatives(Path::new(path), Path::new(left), Path::new(right))
+        }
+        [op, left, right, workload] if op == "preview-paired-checkpoints" => {
+            preview_paired_checkpoints(Path::new(left), Path::new(right), Path::new(workload))
         }
         [op, source, destination] if op == "fork" => {
             fork_scenario(Path::new(source), Path::new(destination))

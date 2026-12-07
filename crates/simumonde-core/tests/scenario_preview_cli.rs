@@ -335,3 +335,77 @@ fn paired_preview_exposes_transient_catch_up_debt_despite_equal_final_frontiers(
     assert!(unmatched.contains(r#""aligned_samples":[]"#));
     assert_eq!(fs::read(&active).unwrap(), original);
 }
+
+fn paired_checkpoints(left: &Path, right: &Path, workload: &Path) -> Output {
+    run(&[
+        word("preview-paired-checkpoints"),
+        left.as_os_str(),
+        right.as_os_str(),
+        workload.as_os_str(),
+    ])
+}
+
+#[test]
+fn paired_checkpoints_distinguish_transient_outputs_from_equal_terminal_observations() {
+    let temp = Scratch::new();
+    let left = temp.0.join("left.bin");
+    let right = temp.0.join("right.bin");
+    let input = temp.0.join("paired.plan");
+    init(&left, "set 0 2\nset 0 0\n");
+    init(&right, "set 0 8\nset 0 0\n");
+    fs::write(&input, "paired-proposed-001 50\npaired-proposed-002 50\n").unwrap();
+    let left_original = fs::read(&left).unwrap();
+    let right_original = fs::read(&right).unwrap();
+
+    let preview = ok(paired_checkpoints(&left, &right, &input));
+    assert!(
+        preview.contains(concat!(
+            r#""published":false,"same_initial_observed_frontier":true,"same_final_observed_frontier":true,"#,
+            r#""same_final_execution_frontier":false"#,
+        ))
+    );
+    assert!(preview.contains(concat!(
+        r#""aligned_samples":[{"elapsed_ms":50,"occurrence":1,"left_interval":1,"right_interval":1,"same_observed_frontier":false},"#,
+        r#"{"elapsed_ms":100,"occurrence":1,"left_interval":2,"right_interval":2,"same_observed_frontier":true}]"#,
+    )));
+    for (name, checkpoint, original) in [
+        ("left", &left, left_original),
+        ("right", &right, right_original),
+    ] {
+        let fork = temp.0.join(format!("{name}-actual.bin"));
+        ok(run(&[
+            word("fork"),
+            checkpoint.as_os_str(),
+            fork.as_os_str(),
+        ]));
+        let result = ok(workload("advance-workload", &fork, &input));
+        assert!(preview.contains(&format!(
+            r#""{name}":{{"source_state":{},"predicted_state":{},"workload":{}}}"#,
+            status(checkpoint).trim(),
+            status(&fork).trim(),
+            result.trim(),
+        )));
+        assert_eq!(fs::read(checkpoint).unwrap(), original);
+    }
+}
+
+#[test]
+fn paired_checkpoints_require_the_same_starting_clock_even_when_ticks_match() {
+    let temp = Scratch::new();
+    let left = temp.0.join("left.bin");
+    let right = temp.0.join("right.bin");
+    let input = temp.0.join("paired.plan");
+    init(&left, "add 0 1\n");
+    init(&right, "add 0 1\n");
+    fs::write(&input, "paired-previous-001 25\n").unwrap();
+    ok(workload("advance-workload", &right, &input));
+    let before = [fs::read(&left).unwrap(), fs::read(&right).unwrap()];
+    fs::write(&input, "paired-proposed-001 50\n").unwrap();
+
+    let message = denied(paired_checkpoints(&left, &right, &input));
+    assert!(message.contains("same initial tick interval, tick and exact debt"));
+    assert_eq!(
+        [fs::read(&left).unwrap(), fs::read(&right).unwrap()],
+        before,
+    );
+}

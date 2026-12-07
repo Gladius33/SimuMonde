@@ -3,7 +3,7 @@ use super::{command_checkpoint, fail, read_workload, stage_workload, validate_fo
 use simumonde_core::command_checkpoint::{CommandCheckpoint, CommandSession};
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -43,5 +43,34 @@ pub(super) fn prepare(
             r#""source_state":{},"predicted_state":{},"workload":{}}}"#
         ),
         candidate.source_state, candidate.predicted_state, candidate.workload,
+    ))
+}
+
+fn checked_candidate(
+    reference: CommandCheckpoint,
+    workload: &Path,
+    candidate_path: &Path,
+) -> Result<Candidate, String> {
+    let candidate = produce(reference, workload)?;
+    let (reviewed, _) = command_checkpoint::read_published_v2(candidate_path).map_err(fail)?;
+    if reviewed != candidate.bytes {
+        return Err("candidate bytes differ from the expected workload and receipts".into());
+    }
+    Ok(candidate)
+}
+
+pub(super) fn verify(
+    reference: &Path,
+    workload: &Path,
+    candidate: &Path,
+) -> Result<String, String> {
+    let (_, reference) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
+    let candidate = checked_candidate(reference, workload, candidate)?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-reviewed-workload-v1","candidate_exact":true,"#,
+            r#""source_state":{},"predicted_state":{}}}"#
+        ),
+        candidate.source_state, candidate.predicted_state,
     ))
 }

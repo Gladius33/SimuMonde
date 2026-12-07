@@ -327,3 +327,51 @@ fn reviewed_candidate_contains_the_exact_typed_workload_but_leaves_the_source_un
     assert!(!rejected.exists());
     assert_eq!(fs::read(&other).unwrap(), before);
 }
+
+fn verify_candidate(reference: &Path, work: &Path, candidate: &Path) -> Output {
+    invoke(&[
+        word("verify-workload-candidate"),
+        reference.as_os_str(),
+        work.as_os_str(),
+        candidate.as_os_str(),
+    ])
+}
+
+#[test]
+fn workload_review_refuses_valid_but_different_receipts_even_when_states_match() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let alternate = dir.0.join("alternate");
+    let reference = dir.0.join("reference");
+    let candidate = dir.0.join("candidate");
+    let decoy = dir.0.join("decoy");
+    fs::write(&plan, "add 0 2\ndraw 1 101\n").unwrap();
+    fs::write(&work, "reviewed-workload-05 75\nreviewed-workload-06 110\n").unwrap();
+    fs::write(
+        &alternate,
+        "alternate-workload-05 75\nalternate-workload-06 110\n",
+    )
+    .unwrap();
+    init(&reference, &plan);
+    success(prepare(&reference, &work, &candidate));
+    success(prepare(&reference, &alternate, &decoy));
+    assert_eq!(observe(&candidate, "status"), observe(&decoy, "status"));
+    assert_ne!(observe(&candidate, "trace"), observe(&decoy, "trace"));
+    let trusted = fs::read(&reference).unwrap();
+    let predicted = fs::read(&candidate).unwrap();
+    let other = fs::read(&decoy).unwrap();
+    let proof = success(verify_candidate(&reference, &work, &candidate));
+    assert!(proof.contains(r#""candidate_exact":true"#));
+    refusal(
+        verify_candidate(&reference, &alternate, &candidate),
+        "candidate bytes differ",
+    );
+    refusal(
+        verify_candidate(&reference, &work, &decoy),
+        "candidate bytes differ",
+    );
+    assert_eq!(fs::read(&reference).unwrap(), trusted);
+    assert_eq!(fs::read(&candidate).unwrap(), predicted);
+    assert_eq!(fs::read(&decoy).unwrap(), other);
+}

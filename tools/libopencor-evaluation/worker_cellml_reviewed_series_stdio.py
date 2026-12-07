@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import audit_local_cellml_bundle as audit
 import preflight_local_cellml_bundle as vendor
 import seal_local_cellml_bundle as seal
+import reviewed_cellml_initial as initial
 
 REQUEST = "simumonde-cellml-reviewed-series-request-v1"
 RESULT = "simumonde-cellml-reviewed-series-result-v1"
@@ -50,18 +51,24 @@ def request(raw):
     require(0 < len(raw) <= MAX_REQUEST and raw.endswith(b"\n"), "invalid input size")
     header, identity, grid, *observations = raw[:-1].decode("ascii").split("\n")
     identity, grid = identity.split("\t"), grid.split("\t")
-    require(header == REQUEST and len(identity) == 2 and identity[0] == "reviewed-profile-sha256"
+    require(header in {REQUEST,initial.SCHEMA} and len(identity) == 2 and identity[0] == "reviewed-profile-sha256"
             and pattern(audit.SHA256, identity[1]) and len(grid) == 3 and grid[0] == "grid-ms",
             "invalid study input")
     step, steps = positive_integer(grid[1], MAX_STEP), positive_integer(grid[2], MAX_SAMPLES - 1)
-    require(step * steps <= MAX_HORIZON and 1 <= len(observations) <= 4, "study exceeds scope")
-    selected = {}
+    require(step * steps <= MAX_HORIZON and 1 <= len(observations) <= 8, "study exceeds scope")
+    selected,settings = {},{}
     for line in observations:
-        kind, key, unit = line.split("\t")
-        require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS,
-                "invalid observed state or declared unit")
-        selected[key] = unit
-    return identity[1], step, steps, selected
+        if line.startswith("initial-micro\t"):
+            require(header==initial.SCHEMA and not selected,"initial settings must precede observations")
+            key,unit,micros=initial.setting(line.split("\t",1)[1],settings)
+            settings[key]=(unit,micros)
+        else:
+            kind, key, unit = line.split("\t")
+            require(kind == "observe" and pattern(LABEL, key) and key not in selected and unit in UNITS
+                    and len(selected)<4, "invalid observed state or declared unit")
+            selected[key] = unit
+    require(bool(selected) and ((header==initial.SCHEMA)==bool(settings)),"missing initial settings or channels")
+    return identity[1], step, steps, selected, settings
 
 
 def finite(value):
@@ -74,7 +81,9 @@ def reviewed_profile(raw, expected_sha, req):
     profile = json.loads(raw.decode("ascii"), object_pairs_hook=audit.unique_object,
                          parse_constant=audit.nonstandard_constant)
     keys = {"schema","scope","snapshot_sha256","capture_pins_sha256","max_horizon_ms","channels"}
-    require(type(profile) is dict and set(profile) == keys and profile["schema"] == PROFILE
+    if req[4]:
+        keys.add("initial")
+    require(type(profile) is dict and set(profile) == keys and profile["schema"] == (initial.PROFILE if req[4] else PROFILE)
             and profile["scope"] == SCOPE and pattern(audit.SHA256, profile["snapshot_sha256"])
             and pattern(audit.SHA256, profile["capture_pins_sha256"]), "unexpected reviewed profile scope")
     bound = profile["max_horizon_ms"]
@@ -94,6 +103,8 @@ def reviewed_profile(raw, expected_sha, req):
         names.add(item["state"])
     require(all(alias in states and states[alias]["unit"] == unit for alias,unit in req[3].items()),
             "the reviewed model does not expose those states and units")
+    if req[4]:
+        initial.validate_profile(profile,req[4])
     return profile
 
 
@@ -149,6 +160,8 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     pin_bytes, _=audit.read_bounded(pins, audit.MAX_PIN)
     require(audit.digest(pin_bytes)==profile["capture_pins_sha256"],"wrong private capture pins")
     observed,files=seal.decode(bytes_,profile["snapshot_sha256"],pin_bytes)
+    settings=initial.prepare(profile,req[4],observed,files)
+    require(not settings,"time-zero native application is not enabled by this version")
     require(platform.system()=="Linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12),
             "this provider is qualified only on reviewed Linux x86_64")
     vendor_bytes,_=audit.read_bounded(wheel,vendor.MAX_WHEEL)

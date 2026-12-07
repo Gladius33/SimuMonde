@@ -132,14 +132,35 @@ def run(package, model, sdk):
                 "clinical_validation": False, "third_party_assets_distributed": False, "release_authorized": False}
 
 
+def wire(report):
+    """Fixed schema for the local Rust caller, without raw trajectories."""
+    require(report["native_repeat_byte_identical"] and not report["native_solver_reduced_tolerance"])
+    require(not report["clinical_validation"] and not report["third_party_assets_distributed"])
+    digest_model, digest_pkg = report["model_sha256"], report["archive_sha256"]
+    manifest = report["manifest_records"]
+    rows = (
+        "simumonde-known-pkml-worker-proof-v1",
+        f"fixture\t{digest_model}", f"runtime\t{digest_pkg}",
+        f"points\t{report['physical_grid_minutes']}\t{report['observer_count']}\t{report['binary32_matches']}\tbinary32",
+        f"managed\t{manifest['managed']}", f"translated\t{manifest['translated']}",
+        "complete\texact-fresh-repeat\tno-tolerance-reduction\tno-clinical-inference",
+    )
+    return "\n".join(rows) + "\n"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--operator-archive", required=True, type=Path)
     parser.add_argument("--operator-model", required=True, type=Path)
     parser.add_argument("--verified-dotnet-sdk", required=True, type=Path)
+    parser.add_argument("--proof-wire", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(run(args.operator_archive, args.operator_model,
-                         args.verified_dotnet_sdk.resolve(strict=True)), sort_keys=True))
+    report = run(args.operator_archive, args.operator_model,
+                 args.verified_dotnet_sdk.resolve(strict=True))
+    if args.proof_wire:
+        sys.stdout.write(wire(report))
+    else:
+        print(json.dumps(report, sort_keys=True))
 
 
 if __name__ == "__main__":

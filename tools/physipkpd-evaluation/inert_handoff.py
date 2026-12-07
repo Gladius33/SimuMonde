@@ -135,7 +135,7 @@ def verify(request, native):
             "third_party_assets_distributed": False, "release_authorized": False}
 
 
-def run(binary, pin, raw):
+def run(binary, pin, raw, *, trace_wire=False):
     request = plan(raw)
     require(re.fullmatch(r"[0-9a-f]{64}", pin) and sys.platform == "linux")
     m = binary.lstat()
@@ -154,6 +154,7 @@ def run(binary, pin, raw):
         local.write_bytes(program)
         local.chmod(0o500)
         proofs = []
+        reference_trace = None
         for name in ("left", "right"):
             work = base / name
             work.mkdir(mode=0o700)
@@ -165,7 +166,13 @@ def run(binary, pin, raw):
             require(done.returncode == 0 and (work / "err").stat().st_size == 0)
             native = (work / "out").read_bytes()
             proofs.append(verify(request, native))
+            if reference_trace is None:
+                reference_trace = native
+            else:
+                require(reference_trace == native)
         require(proofs[0] == proofs[1])
+        if trace_wire:
+            return reference_trace
         return {**proofs[0], "separate_runs_byte_identical": True, "binary_sha256": pin}
 
 
@@ -173,11 +180,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", type=Path, required=True)
     parser.add_argument("--binary-sha256", required=True)
+    parser.add_argument("--trace-wire", action="store_true")
     args = parser.parse_args()
     try:
-        report = run(args.binary, args.binary_sha256, sys.stdin.buffer.read(236))
-        # Print one final proof only after both native runs and the oracle.
-        print(json.dumps(report, sort_keys=True))
+        report = run(args.binary, args.binary_sha256, sys.stdin.buffer.read(236),
+                     trace_wire=args.trace_wire)
+        # Print only after both native runs and the oracle.
+        if args.trace_wire:
+            sys.stdout.buffer.write(report)
+        else:
+            print(json.dumps(report, sort_keys=True))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, "physipkpd-inert-handoff-refused\n")
 

@@ -11,6 +11,7 @@ mod osp_local;
 mod osp_pkml_local;
 mod osp_transport_local;
 mod pbpk_reference_local;
+mod physipkpd_handoff_local;
 mod sbml_local;
 mod tissue_assay_local;
 mod topp_local;

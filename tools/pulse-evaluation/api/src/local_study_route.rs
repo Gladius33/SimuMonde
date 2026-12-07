@@ -41,6 +41,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
     let engine = request.engine;
     let result = match engine {
         Engine::PhysiCell => tissue_assay_local::examine(args, checking, request.payload),
+        Engine::PhysiPkpdField => {
+            crate::physipkpd_handoff_local::examine(args, checking, request.payload)
+        }
         Engine::OspTransport => osp_transport_local::examine(args, checking, request.payload),
         Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
         Engine::RoadRunner => sbml_local::examine(args, checking, request.payload),
@@ -92,6 +95,8 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
     };
     let coupling = if engine == Engine::PulseCellmlVolume {
         "no-fallback-explicit-cross-provider-volume"
+    } else if engine == Engine::PhysiPkpdField {
+        "no-fallback-explicit-numerical-handoff"
     } else if engine == Engine::LibOpenCorFeedforward {
         "no-fallback-explicit-scalar-feedforward"
     } else {

@@ -48,3 +48,18 @@ bytes and checking math do not authenticate an arbitrary vendor binary.
 
 No provider asset, package, licence selection for SimuMonde, output
 trajectory, clinical mechanism or patient record is shipped by this check.
+
+### Common Rust study router
+
+The separate route `physipkpd-biofvm-inert-1.14.2` accepts this bounded
+plan inside the usual `simumonde-fictional-study-router-v1` envelope.
+`local-study-check-stdin` starts no process. The optional Linux x86-64
+run takes four absolute/operator arguments in order:
+`local-study-run-stdin PYTHON HELPER BINARY TRUSTED_SHA`. The helper is
+`inert_handoff.py`; the plan cannot select files or an executable.
+The response contains the same cell-free trace only after the Decimal
+oracle and both native results agree. Rust independently checks the
+causal debit/credit and every implicit finite-difference residual.
+Ordinary PhysiCell remains a different route and is not a fallback.
+This is engineering evidence for an inert transfer, not a medical model,
+concentration, drug response or simulation of a patient.

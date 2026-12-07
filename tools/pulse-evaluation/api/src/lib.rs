@@ -31,6 +31,7 @@ pub mod osp_pkml_reference;
 pub mod osp_reference;
 pub mod osp_transport_reference;
 pub mod pbpk_reference;
+pub mod physipkpd_handoff;
 pub mod phases;
 pub mod program;
 pub mod provider_resolution;

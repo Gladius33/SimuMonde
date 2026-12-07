@@ -61,7 +61,8 @@ static class Program
             DimensionFilePath = Path.Combine(lib, "OSPSuite.Dimensions.xml"),
             PKParametersFilePath = Path.Combine(lib, "OSPSuite.PKParameters.xml"),
         });
-        var simulation = Api.GetSimulationPersister().LoadSimulation(model, true);
+        // A fresh process owns only the pinned model: preserve exported identifiers.
+        var simulation = Api.GetSimulationPersister().LoadSimulation(model, false);
         var results = Api.GetSimulationRunner().Run(new SimulationRunArgs {
             Simulation = simulation,
             SimulationRunOptions = new SimulationRunOptions {

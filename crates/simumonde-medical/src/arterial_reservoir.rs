@@ -15,7 +15,7 @@
 //!
 //! [reference]: https://models.physiomeproject.org/exposure/403a32161a0d8759da4c74c6fc7e7abe
 
-use crate::units::{ElapsedMs, StepMs};
+use crate::units::{ElapsedMs, StepMs, positive_part};
 
 /// Invalid scalar or unrepresentable transition.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -38,7 +38,7 @@ macro_rules! unit {
             /// Validate a finite value with the required sign.
             pub fn new(value: f64) -> Result<Self, ReservoirError> {
                 if value.is_finite() && value >= 0.0 && (!$strict || value > 0.0) {
-                    Ok(Self(value.max(0.0)))
+                    Ok(Self(positive_part(value)))
                 } else {
                     Err(ReservoirError::InvalidQuantity)
                 }

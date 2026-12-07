@@ -5,6 +5,13 @@
 
 use core::num::NonZeroU64;
 
+/// Positive part with a deterministic +0 bit pattern at a zero tie.
+/// Choose validity (finite inputs, signed range) before using this for
+/// domain quantities. In particular, this is not a signed pressure codec.
+pub(crate) fn positive_part(value: f64) -> f64 {
+    if value > 0.0 { value } else { 0.0 }
+}
+
 /// Elapsed simulation time, starting at zero.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct ElapsedMs(u64);
@@ -58,7 +65,17 @@ impl StepMs {
 
 #[cfg(test)]
 mod tests {
-    use super::{ElapsedMs, StepMs};
+    use super::{ElapsedMs, StepMs, positive_part};
+
+    #[test]
+    fn positive_part_canonicalizes_both_zero_encodings_without_rounding_positive_values() {
+        let smallest = f64::from_bits(1);
+        for value in [0.0, -0.0, -1.0, -smallest] {
+            assert_eq!(positive_part(value).to_bits(), 0);
+        }
+        assert_eq!(positive_part(smallest).to_bits(), 1);
+        assert_eq!(positive_part(f64::MAX).to_bits(), f64::MAX.to_bits());
+    }
 
     #[test]
     fn zero_elapsed_is_valid_but_zero_step_is_not() {

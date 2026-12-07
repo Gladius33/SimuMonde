@@ -1,7 +1,7 @@
 //! Explicit fictional routes. No model switching, silent transfer or blended state.
 use crate::{
     BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
-    cross_provider_volume,
+    cross_provider_volume, exercise_panel,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_transport_reference, pbpk_reference,
     request::{ScenarioDocument, lower_experiment},
@@ -125,6 +125,15 @@ pub fn declared_catalog() -> String {
             body,
             "input-family\t{}\t{STARTING_CONDITION}\tfictional-starting-condition-only",
             engine.id()
+        )
+        .unwrap();
+    }
+    for engine in [Engine::Pulse, Engine::BioGears] {
+        writeln!(
+            body,
+            "input-family\t{}\t{}\tfictional-panel-matched-within-profile-only",
+            engine.id(),
+            exercise_panel::SCHEMA
         )
         .unwrap();
     }
@@ -252,7 +261,12 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     let native_condition = matches!(engine, Engine::Pulse | Engine::BioGears)
         && matches!(
             declared,
-            Some(STARTING_CONDITION | CONDITIONED_PROGRAM | CONDITIONED_COMPARISON)
+            Some(
+                STARTING_CONDITION
+                    | CONDITIONED_PROGRAM
+                    | CONDITIONED_COMPARISON
+                    | exercise_panel::SCHEMA
+            )
         );
     if declared != Some(engine.wire_model())
         && !native_condition
@@ -288,6 +302,12 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     }
     let bytes = payload.as_bytes();
     match engine {
+        Engine::Pulse | Engine::BioGears if declared == Some(exercise_panel::SCHEMA) => {
+            let panel = exercise_panel::Panel::parse(bytes).map_err(|_| InvalidPayload)?;
+            if panel.provider.id() != engine.id() {
+                return Err(UnsupportedPayload);
+            }
+        }
         Engine::Pulse | Engine::BioGears => {
             let lowered = lower_experiment(bytes).map_err(|_| InvalidPayload)?;
             let document = ScenarioDocument::parse(&lowered).map_err(|_| InvalidPayload)?;

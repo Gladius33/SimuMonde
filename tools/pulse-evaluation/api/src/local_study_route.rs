@@ -6,6 +6,7 @@ use crate::{
 use simumonde_pulse_api_probe::local_study_router::{
     Engine, MAX_DOCUMENT, RouteError, declared_catalog, parse,
 };
+use simumonde_pulse_api_probe::{BioGears820, Pulse440, exercise_panel};
 use std::ffi::OsString;
 use std::io::Read as _;
 
@@ -53,6 +54,13 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         Engine::PulseCellmlVolume => {
             crate::cross_provider_volume_local::examine(args, checking, request.payload)
         }
+        Engine::Pulse | Engine::BioGears
+            if request
+                .payload
+                .starts_with(exercise_panel::SCHEMA.as_bytes()) =>
+        {
+            panel(args, checking, request.payload)
+        }
         Engine::Pulse | Engine::BioGears => {
             let plan = RequestPlan::new(engine.id())?;
             if checking {
@@ -93,4 +101,33 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         engine.id(),
         engine.scope()
     ))
+}
+
+fn panel(args: &[OsString], checking: bool, input: &[u8]) -> Result<String, &'static str> {
+    let study = exercise_panel::Panel::parse(input).map_err(|_| "invalid-panel-request")?;
+    if checking {
+        return Ok(format!(
+            "simumonde-fictional-exercise-panel-preflight-v1\t{}\t2\t2\t{}\tno-model-executed\n",
+            study.provider.id(),
+            study.sample_count,
+        ));
+    }
+    let [binary, root] = args else {
+        return Err("expected-two-operator-paths");
+    };
+    let binary = trusted_path(binary, false)?;
+    let root = trusted_path(root, true)?;
+    let run = match study.provider {
+        exercise_panel::Provider::Pulse => {
+            let worker = Pulse440::from_local_install(&binary, &root)
+                .map_err(|_| "native-panel-unavailable")?;
+            exercise_panel::run(&study, |course| worker.run_pulse_exercise_course(course))
+        }
+        exercise_panel::Provider::BioGears => {
+            let worker = BioGears820::from_local_install(&binary, &root)
+                .map_err(|_| "native-panel-unavailable")?;
+            exercise_panel::run(&study, |course| worker.run_exercise_course(course))
+        }
+    };
+    run.map_err(|_| "selected-native-panel-rejected")
 }

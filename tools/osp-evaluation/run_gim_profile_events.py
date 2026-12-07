@@ -9,7 +9,7 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
-from gim_author_table import OVERLAY_PINS, TABLE_SHA256, workbook_reader
+from gim_author_table import OVERLAY_PINS, TABLE_SHA256, workbook_reader_probe
 from gim_profile_event import ARMS, derive, digest, verify_arm
 from gim_sealed_reference import OBSERVERS, POINTS, SIZE, SOURCE_PIN, UNIT, require
 from private_osp_runtime import PACKAGE_SHA256, stage, verified_file
@@ -132,12 +132,7 @@ def proof_wire(x):
 
 def main():
     if sys.argv[1:] == ["--workbook-reader-check"]:
-        try:
-            workbook_reader()
-        except (ImportError, OSError, ValueError):
-            sys.stderr.write("pinned-gim-workbook-reader-unavailable\n")
-            raise SystemExit(2)
-        sys.stdout.write("simumonde-gim-workbook-reader-v1\txlrd\t2.0.1\tno-model-executed\n")
+        workbook_reader_probe()
         return
     if len(sys.argv) == 6 and sys.argv[1] == "--private-worker":
         try:

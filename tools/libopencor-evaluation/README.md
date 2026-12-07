@@ -272,3 +272,17 @@ next line is `target-bundle-sha256<TAB>INDEPENDENTLY_KEPT_DIGEST`; after
 identity and boundary, exact conversion, target identity, initial
 setting and ordered grid. It starts neither native engine and cannot
 authenticate who produced the original trace.
+
+### Optional explicitly reviewed model clock
+
+The separate `simumonde-cellml-volume-clocked-observation-request-v1`
+inserts a `model-clock<TAB>second` or `model-clock<TAB>minute` row after
+its pinned profile digest. The separately reviewed
+`simumonde-cellml-volume-clocked-observation-profile-v1` repeats that
+choice as `model_clock`. In the sealed direct source, the independent
+variable must be the same clock, either the built-in second or the exact
+local `minute` unit declared as 60 seconds with no other factor. The
+worker sets both solvers on that native scale, while all request and
+receipt timestamps remain physical milliseconds. The trace declares
+the checked clock and ratio separately. The original strict route
+continues to require seconds and never falls back to this variant.

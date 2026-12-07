@@ -326,3 +326,27 @@ fn routed_volume_handoff_requires_strict_source_and_an_exact_litre_target() {
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn reviewed_clocked_volume_source_uses_an_explicit_operator_reviewed_model_minute() {
+    let source = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\nmodel-clock\tminute\ngrid-ms\t100\t10\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::CLOCKED_VOLUME_SCHEMA,
+        "a".repeat(64)
+    );
+    let out = run("local-study-check-stdin", &source, &[]);
+    assert!(out.status.success() && out.stderr.is_empty());
+    assert!(
+        String::from_utf8_lossy(&out.stdout)
+            .contains("model-clock\tminute\toperator-source-unit-not-yet-verified")
+    );
+    for bad in [
+        source.replace("model-clock\tminute", ""),
+        source.replace("model-clock\tminute", "model-clock\thour"),
+        source.replace(series::CLOCKED_VOLUME_SCHEMA, series::VOLUME_SCHEMA),
+    ] {
+        let q = run("local-study-check-stdin", &bad, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

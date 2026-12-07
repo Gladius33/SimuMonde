@@ -5,6 +5,8 @@ pub const SCHEMA: &str = "simumonde-cellml-reviewed-series-request-v1";
 pub const VOLUME_SCHEMA: &str = "simumonde-cellml-strict-volume-observation-request-v1";
 pub const VOLUME_RESULT: &str = "simumonde-cellml-strict-volume-observation-result-v1";
 pub const VOLUME_SCOPE: &str = "direct-built-in-litre-no-scale-no-clinical-use";
+pub const CLOCKED_VOLUME_SCHEMA: &str = "simumonde-cellml-volume-clocked-observation-request-v1";
+pub const CLOCKED_VOLUME_RESULT: &str = "simumonde-cellml-volume-clocked-observation-result-v1";
 pub const RESULT: &str = "simumonde-cellml-reviewed-series-result-v1";
 pub const INITIAL_SCHEMA: &str = "simumonde-cellml-reviewed-initial-series-request-v1";
 pub const INITIAL_RESULT: &str = "simumonde-cellml-reviewed-initial-series-result-v1";
@@ -35,6 +37,7 @@ pub struct Request<'a> {
     pub step_ms: u32,
     pub steps: u32,
     pub strict_volume: bool,
+    pub model_clock: Option<&'a str>,
     pub channels: Vec<Channel<'a>>,
     pub initial: Vec<Initial<'a>>,
 }
@@ -87,17 +90,27 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
     }
     let raw = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = raw.split('\n');
-    let (initial_mode, explicit_start, strict_volume) = match parts.next()? {
-        SCHEMA => (false, false, false),
-        INITIAL_SCHEMA => (true, false, false),
-        SEGMENT_SCHEMA => (true, true, false),
-        VOLUME_SCHEMA => (false, false, true),
+    let (initial_mode, explicit_start, strict_volume, clocked) = match parts.next()? {
+        SCHEMA => (false, false, false, false),
+        INITIAL_SCHEMA => (true, false, false, false),
+        SEGMENT_SCHEMA => (true, true, false, false),
+        VOLUME_SCHEMA => (false, false, true, false),
+        CLOCKED_VOLUME_SCHEMA => (false, false, true, true),
         _ => return None,
     };
     let profile_sha256 = parts.next()?.strip_prefix("reviewed-profile-sha256\t")?;
     if !digest(profile_sha256) {
         return None;
     }
+    let model_clock = if clocked {
+        let clock = parts.next()?.strip_prefix("model-clock\t")?;
+        if !matches!(clock, "second" | "minute") {
+            return None;
+        }
+        Some(clock)
+    } else {
+        None
+    };
     let start_ms = if explicit_start {
         let start = integer(parts.next()?.strip_prefix("segment-start-ms\t")?)?;
         if start == 0 || start >= MAX_ABSOLUTE_MS {
@@ -156,6 +169,7 @@ pub fn parse(input: &[u8]) -> Option<Request<'_>> {
         step_ms,
         steps,
         strict_volume,
+        model_clock,
         channels,
         initial,
     })
@@ -169,6 +183,13 @@ pub fn preflight(req: &Request<'_>) -> String {
     );
     if req.strict_volume {
         writeln!(out, "scope\t{VOLUME_SCOPE}").unwrap();
+    }
+    if let Some(clock) = req.model_clock {
+        writeln!(
+            out,
+            "model-clock\t{clock}\toperator-source-unit-not-yet-verified"
+        )
+        .unwrap();
     }
     if req.start_ms != 0 {
         writeln!(out, "segment-start-ms\t{}", req.start_ms).unwrap();
@@ -199,7 +220,11 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
         let mut lines = text.split('\n');
         let mut first = lines.next()?.split('\t');
         let expected = if req.strict_volume {
-            VOLUME_RESULT
+            if req.model_clock.is_some() {
+                CLOCKED_VOLUME_RESULT
+            } else {
+                VOLUME_RESULT
+            }
         } else if req.start_ms != 0 {
             SEGMENT_RESULT
         } else if req.initial.is_empty() {
@@ -220,6 +245,12 @@ pub fn verify(req: &Request<'_>, output: &[u8]) -> bool {
             || first.next().is_some()
         {
             return None;
+        }
+        if let Some(clock) = req.model_clock {
+            let seconds = if clock == "minute" { 60 } else { 1 };
+            if lines.next()? != format!("model-clock\t{clock}\tseconds-per-unit\t{seconds}") {
+                return None;
+            }
         }
         if req.start_ms != 0 {
             let time = lines.next()?.strip_prefix("segment-start-ms\t")?;

@@ -239,7 +239,10 @@ pub fn endpoints<'a>(
     }
     let mut lines = wire.lines();
     let bundle = lines.next()?.split('\t').nth(3)?;
-    let skip = usize::from(request.start_ms != 0) + request.initial.len() + 1;
+    let skip = usize::from(request.start_ms != 0)
+        + usize::from(request.model_clock.is_some())
+        + request.initial.len()
+        + 1;
     let mut table = lines.skip(skip);
     fn row(line: &str) -> Option<[f64; 2]> {
         let mut f = line.split('\t').skip(2);

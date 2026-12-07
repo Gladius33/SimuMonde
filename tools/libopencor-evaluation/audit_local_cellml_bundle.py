@@ -168,11 +168,15 @@ def inspect(bundle, pinfile):
         total += len(payload)
         require(total <= MAX_BUNDLE and digest(payload) == pins[name], "bundle digest or size did not verify")
         captured[name], identities[name], graph[name] = payload, identity, import_links(payload)
-    order = import_order(first, graph)
     require(bounded_names(bundle) == set(pins)
             and file_identity(bundle.lstat()) == file_identity(directory)
             and all(file_identity((bundle / name).lstat()) == identity for name, identity in identities.items()),
             "local model tree changed during read")
+    return report_for(pin_raw, first, graph, total), captured
+
+
+def report_for(pin_raw, first, graph, total):
+    order = import_order(first, graph)
     return {
         "schema": AUDIT_SCHEMA,
         "scope": "exact-local-import-closure-only",
@@ -184,7 +188,7 @@ def inspect(bundle, pinfile):
         "solver_started": False,
         "equations_validated": False,
         "distribution_authorized": False,
-    }, captured
+    }
 
 
 def main():

@@ -62,14 +62,32 @@ class Protocol:
     gastric_meal_effect_active: bool | None
     timeline: str
     observations: tuple[tuple[str, str], ...]
+    sampling_sites: tuple[tuple[str, str], ...] = ()
 
 
+PERIPHERAL_VENOUS = "peripheral-venous"
 STOCK = Protocol("body-mass-relative-stock-literal", False, "xml-clock-zero-no-authored-steady-state",
-                 (("glucose", "plasma"), ("insulin", "plasma"), ("glucagon", "plasma")))
+                 (("glucose", "plasma"), ("insulin", "plasma"), ("glucagon", "plasma")),
+                 tuple((label, PERIPHERAL_VENOUS) for label in ("glucose", "insulin", "glucagon")))
+AUTHOR_OGTT_PATHS = {
+    "sim_values_G": "Organism|PeripheralVenousBlood|Glucose|Plasma",
+    "sim_values_I": "Organism|PeripheralVenousBlood|Insulin|Plasma",
+}
 AUTHOR_OGTT = Protocol("fixed-absolute-script-overrides-per-mass", True, "author-steady-state-then-event",
-                       STOCK.observations)
+                       (("glucose", "plasma"), ("insulin", "plasma")),
+                       tuple((label, PERIPHERAL_VENOUS) for label in ("glucose", "insulin")))
 BORGHI = Protocol("fixed-absolute-study-load", None, "published-oral-study-protocol",
                    (("glucose", "blood-unspecified-matrix"), ("insulin", "plasma"), ("glucagon", "plasma")))
+
+
+def bind_author_readouts(text):
+    blocks = re.findall(r"(?ms)^    if success[ \t]*\n(.*?)(?=^        switch m[ \t]*$)", text)
+    require(len(blocks) == 1)
+    applications = re.findall(
+        r"(?m)^        \[(?:simtime|~), (sim_values_[A-Z])\] = "
+        r"getSimulationResult\('\*\|([^']+)', 1\);[ \t]*$", blocks[0],
+    )
+    require(len(applications) == len(AUTHOR_OGTT_PATHS) and dict(applications) == AUTHOR_OGTT_PATHS)
 
 
 def identify_author_script(path: Path):
@@ -87,7 +105,15 @@ def identify_author_script(path: Path):
         require(needle in branch)
     require("setSSInputs(weight, m);" in text and "setInputs(weight, m);" in text
             and text.index("setSSInputs(weight, m);") < text.index("setInputs(weight, m);"))
+    bind_author_readouts(text)
     return AUTHOR_OGTT
+
+
+def readout_contract(protocol):
+    require(type(protocol) is Protocol)
+    sites = dict(protocol.sampling_sites)
+    return {name: {"matrix": matrix, "sampling_site": sites.get(name)}
+            for name, matrix in protocol.observations}
 
 
 def compare(reference, candidate):
@@ -101,10 +127,19 @@ def compare(reference, candidate):
             reasons.append(key + ":mismatch")
     a, b = dict(reference.observations), dict(candidate.observations)
     require(len(a) == len(reference.observations) and len(b) == len(candidate.observations))
+    ref_sites, candidate_sites = dict(reference.sampling_sites), dict(candidate.sampling_sites)
+    require(len(ref_sites) == len(reference.sampling_sites) and len(candidate_sites) == len(candidate.sampling_sites)
+            and set(ref_sites) <= set(a) and set(candidate_sites) <= set(b))
     for label, unit in a.items():
         if label not in b:
             reasons.append(label + ":matrix-unknown")
-        elif unit != b[label]:
-            reasons.append(label + ":matrix-mismatch")
+        else:
+            if unit != b[label]:
+                reasons.append(label + ":matrix-mismatch")
+            if label in ref_sites:
+                if label not in candidate_sites:
+                    reasons.append(label + ":sampling-site-unknown")
+                elif ref_sites[label] != candidate_sites[label]:
+                    reasons.append(label + ":sampling-site-mismatch")
     return {"protocol_metadata_match": not reasons, "incompatibilities": reasons,
             "permission_to_compare_trajectories": False}

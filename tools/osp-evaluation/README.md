@@ -495,3 +495,12 @@ not establish comparable simulated gastric-effect settings. No study
 measurements are ingested and no matrix conversion is inferred.
 `--require-comparable` returns code 3 with a structured refusal.
 Even matching metadata would not validate a quantitative comparison.
+
+
+The GIM protocol audit v2 reports readout matrix and sampling site
+separately. The author-script OGTT output block actually reads only
+glucose and insulin in the peripheral venous plasma compartment, not
+glucagon just because a stock output path exists. An unknown sampling
+site does not become peripheral venous by inference. This receipt
+records coverage and refusals; it neither reads observations nor
+authorizes a scientific comparison.

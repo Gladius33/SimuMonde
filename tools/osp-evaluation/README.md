@@ -294,3 +294,23 @@ chemins absolus de l'opérateur. Le helper est `run_adult_profile.py`.
 Le reçu précise le profil fictif appliqué, le contrôle fixe et les
 effectifs techniques, jamais une concentration ou un conseil. Aucun
 fichier externe n’est fourni ni redistribué.
+
+### Comparing two inputs in the one fixed PKML numerical fixture
+
+For an explicitly fictional adult profile and the same approved reference,
+the local operator may use `run_adult_profile.py --projection compare
+--fixture-inputs A B`. The two integers are **distinct unitless shares of
+the existing fixture input**, from 0 to 1000 permille. They are not doses
+in clinical units, do not generalize to a different file and are not therapy
+options. Both copies get the same authored anatomy, with 96 checked writes
+and no explicit formula writes. The native worker verifies that only the
+pinned input changes; the time parameters and independently re-run stock
+trace stay exact. Zero requires zero numerical output. The third copy is used
+only for the pinned unchanged reference trace. Each pair is run again in a
+fresh process, and the receipt binds both shares, profile and identities. It
+contains trace digests and comparison counts, **not concentration values**.
+
+This local operator route does not expose a Rust API, arbitrary interventions,
+pharmacodynamic effect, disease progression, or clinical predictions. It runs
+separately from the experimental animal-data audits, neither of which uses
+this fixture.

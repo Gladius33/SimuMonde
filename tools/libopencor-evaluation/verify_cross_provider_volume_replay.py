@@ -220,12 +220,28 @@ def fresh(args):
             "result_authenticated":False,"clinical_validation":False,**audited}
 
 
+def publish_report(destination, raw):
+    """No-clobber private artifact; this is not a storage durability guarantee."""
+    require(destination.name not in {"", ".", ".."}, "an explicit fresh report filename is required")
+    ordinary_directory(destination.parent)
+    fd, temporary = tempfile.mkstemp(prefix=".simumonde-volume-evidence-", dir=destination.parent)
+    try:
+        with os.fdopen(fd,"wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temporary,destination)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in FILES:
         parser.add_argument("--"+name, type=Path, required=True)
         parser.add_argument("--"+name+"-sha256", required=True)
     parser.add_argument("--target-bundle-sha256", required=True)
+    parser.add_argument("--output",type=Path,help="publish this exact report to a new private file")
     parser.add_argument("--fresh",action="store_true",help="also rerun both explicitly pinned providers")
     parser.add_argument("--native-inventory",type=Path)
     parser.add_argument("--native-inventory-sha256")
@@ -237,9 +253,12 @@ def main():
             require(not any(getattr(args,name) is not None for name in FRESH_PATHS|{"native_inventory","native_inventory_sha256"}),
                     "offline check accepts no native inventory or provider paths")
         record = fresh(args) if args.fresh else check(args)
+        encoded=(json.dumps(record,sort_keys=True,separators=(",",":"))+"\n").encode("ascii")
+        if args.output is not None:
+            publish_report(args.output,encoded)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, f"two-provider receipt refused: {error}\n")
-    print(json.dumps(record, sort_keys=True))
+    print(encoded.decode("ascii"),end="")
 
 
 if __name__ == "__main__":

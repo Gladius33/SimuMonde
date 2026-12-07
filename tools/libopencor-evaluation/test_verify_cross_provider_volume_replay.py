@@ -56,3 +56,18 @@ class PinnedTwoProviderReceipt(unittest.TestCase):
                       [verify.DATA_MANIFEST]):
             with self.assertRaises(ValueError):
                 verify.technical_files(manifest(names))
+
+    def test_pinned_cross_provider_reports_publish_without_overwriting_prior_evidence(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            report=root/"current.json"
+            original=b'{"byte_identical_fresh_execution":true}\n'
+            verify.publish_report(report,original)
+            self.assertEqual(report.read_bytes(),original)
+            entries=list(root.iterdir())
+            with self.assertRaises(FileExistsError):
+                verify.publish_report(report,b'{"result_authenticated":true}\n')
+            self.assertEqual(list(root.iterdir()),entries)
+            self.assertEqual(report.read_bytes(),original)
+            with self.assertRaises(OSError):
+                verify.publish_report(root/"missing"/"report.json",original)

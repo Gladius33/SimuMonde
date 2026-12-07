@@ -326,3 +326,11 @@ ordinary assets and only the pinned Pulse manifest members. It reruns
 both providers from the initial request and requires an unchanged
 result. This is not a native state restore, authentication, or an audit
 of operating-system and interpreter dependencies.
+
+Use `--output` to retain the exact compact JSON as a new private report.
+The tool refuses to replace an existing report, even one containing the
+same bytes. It writes nothing on a rejected audit or mismatched replay.
+Publication requires a local directory with hard-link support. The
+result records equality of these specific byte snapshots on rerunning
+a fresh technical experiment; it does not publish vendor data, recover
+hidden state, or make a clinical or power-loss durability claim.

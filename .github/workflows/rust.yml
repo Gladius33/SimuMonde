@@ -354,6 +354,7 @@ jobs:
           "$py" -B tools/osp-evaluation/test_gim_warm_state.py -v
           "$py" -B tools/osp-evaluation/test_gim_meal_rebase_audit.py -v
           "$py" -B tools/osp-evaluation/test_gim_precision_audit.py -v
+          "$py" -B tools/osp-evaluation/test_gim_author_profiles.py -v
           "$py" -B tools/p01-preclinical-validation/test_growth_audit.py -v
           "$py" -B tools/p01-preclinical-validation/test_external_growth_audit.py -v
           "$py" -B tools/osp-evaluation/test_independent_transport.py -v

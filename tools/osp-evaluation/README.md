@@ -434,3 +434,14 @@ A passing diagnostic does not authorize applying the tighter profile
 automatically, invalidate the recorded stock refusal, or validate the model
 against a patient. It only measures convergence of the selected model
 observables under the tested restart and fixed event.
+
+`run_gim_author_profiles.py` accepts the separately supplied, exact reference
+parameter workbook (`xlrd==2.0.1` for that optional operator path). The stock
+export contains a selector value of 2; the workbook explicitly supplies
+different reference values on its `Healthy` and `T1DM` sheets. The filename
+alone does not classify the stock model. The two fixed virtual configurations
+are checked per path, numeric literal and unit, then run with all interventions
+off. A zero difference at a chosen comparison floor does not imply the
+configurations are identical or their outputs are accurate for an individual.
+It is not a diagnosis selector, a portable clinical API, or validation of a
+diabetes treatment. No individual records or workbook contents are released.

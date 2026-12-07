@@ -155,3 +155,13 @@ that transferred value. It is not a native checkpoint or feedback. The
 validated source stays private to the operation until the second trace
 also verifies, with a different snapshot digest. Either failure emits no
 trace.
+
+Use the explicit `simumonde-cellml-feedforward-contrast-request-v1`
+schema, with one final `unlinked-initial-micro` line and a signed fixed
+integer, for a control without the transferred value. The control must
+use a different fixed value accepted by the same reviewed target model.
+It starts at the same time and uses the same grid and observed output.
+Both target traces are included, and the reported start/end differences
+are the signed transferred-minus-control values, per solver. The output
+contains no ranking, recommendation or medical interpretation. Control
+failure or an unauthorized initial value suppresses the entire report.

@@ -6,6 +6,7 @@ use crate::cellml_reviewed_series::{
 };
 
 pub const REQUEST: &str = "simumonde-cellml-feedforward-request-v1";
+pub const CONTRAST: &str = "simumonde-cellml-feedforward-contrast-request-v1";
 pub const MAX_DOCUMENT: usize = 1024;
 const UNIT: &str = "dimensionless";
 
@@ -25,6 +26,7 @@ pub struct Plan<'a> {
     pub source_observation: &'a str,
     pub target_initial: &'a str,
     pub target_observation: &'a str,
+    pub unlinked_control_micros: Option<i32>,
 }
 
 fn unsigned(words: &str) -> Option<u32> {
@@ -68,9 +70,11 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     }
     let body = std::str::from_utf8(input).ok()?.strip_suffix('\n')?;
     let mut parts = body.split('\n');
-    if parts.next()? != REQUEST {
-        return None;
-    }
+    let contrast = match parts.next()? {
+        REQUEST => false,
+        CONTRAST => true,
+        _ => return None,
+    };
     let source_profile = parts.next()?.strip_prefix("source-profile-sha256\t")?;
     let target_profile = parts.next()?.strip_prefix("target-profile-sha256\t")?;
     if !digest(source_profile) || !digest(target_profile) || source_profile == target_profile {
@@ -89,6 +93,13 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
     let source_observation = selector(parts.next()?.strip_prefix("source-observe\t")?)?;
     let target_initial = selector(parts.next()?.strip_prefix("target-initial\t")?)?;
     let target_observation = selector(parts.next()?.strip_prefix("target-observe\t")?)?;
+    let unlinked_control_micros = if contrast {
+        Some(series::signed_micros(
+            parts.next()?.strip_prefix("unlinked-initial-micro\t")?,
+        )?)
+    } else {
+        None
+    };
     (parts.next().is_none()).then_some(Plan {
         source_profile,
         target_profile,
@@ -98,6 +109,7 @@ pub fn parse(input: &[u8]) -> Option<Plan<'_>> {
         source_observation,
         target_initial,
         target_observation,
+        unlinked_control_micros,
     })
 }
 
@@ -127,7 +139,8 @@ pub fn target_request(plan: &Plan<'_>, micros: i32) -> Option<String> {
 }
 
 pub fn preflight(plan: &Plan<'_>) -> String {
-    format!(
+    use std::fmt::Write as _;
+    let mut result = format!(
         concat!(
             "simumonde-cellml-feedforward-preflight-v1\tcontract-only-no-native-model-executed\n",
             "source-profile-sha256\t{}\ntarget-profile-sha256\t{}\n",
@@ -146,7 +159,15 @@ pub fn preflight(plan: &Plan<'_>) -> String {
         plan.source_observation,
         plan.target_initial,
         plan.target_observation,
-    )
+    );
+    if let Some(value) = plan.unlinked_control_micros {
+        writeln!(
+            result,
+            "unlinked-control-micro\t{value}\tsame-target-and-absolute-grid"
+        )
+        .unwrap();
+    }
+    result
 }
 
 /// Both solvers must independently round into the same signed integer

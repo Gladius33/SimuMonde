@@ -68,7 +68,7 @@ fn integer(raw: &str) -> Option<u32> {
     raw.parse().ok()
 }
 
-fn signed_micros(raw: &str) -> Option<i32> {
+pub(crate) fn signed_micros(raw: &str) -> Option<i32> {
     let (sign, digits) = raw.strip_prefix('-').map_or((1, raw), |value| (-1, value));
     let magnitude = integer(digits)?;
     if magnitude > MAX_ABS_MICROS || (sign < 0 && magnitude == 0) {

@@ -122,3 +122,31 @@ fn feedforward_native_route_rejects_operator_pin_mismatch_before_opening_paths()
             .contains("wrong-reviewed-cellml-feedforward-runtime-arguments")
     );
 }
+
+#[test]
+fn feedforward_contrast_requires_a_distinct_explicit_fixed_input_contract() {
+    let source = plan();
+    let contrast = format!(
+        "{}unlinked-initial-micro\t-700000\n",
+        source.replacen(transfer::REQUEST, transfer::CONTRAST, 1)
+    );
+    let parsed = transfer::parse(contrast.as_bytes()).unwrap();
+    assert_eq!(parsed.unlinked_control_micros, Some(-700000));
+    let out = run("cellml-feedforward-check-stdin", &contrast, &[]);
+    assert!(out.status.success());
+    assert!(
+        String::from_utf8_lossy(&out.stdout)
+            .contains("unlinked-control-micro\t-700000\tsame-target-and-absolute-grid")
+    );
+    for malformed in [
+        source.replacen(transfer::REQUEST, transfer::CONTRAST, 1),
+        format!("{source}unlinked-initial-micro\t700000\n"),
+        contrast.replace("-700000", "-0"),
+        contrast.replace("-700000", "2000000001"),
+        format!("{contrast}unlinked-initial-micro\t0\n"),
+    ] {
+        let out = run("cellml-feedforward-check-stdin", &malformed, &[]);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+}

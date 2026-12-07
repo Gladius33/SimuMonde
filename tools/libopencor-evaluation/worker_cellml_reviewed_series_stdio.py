@@ -108,11 +108,41 @@ def reviewed_profile(raw, expected_sha, req):
     return profile
 
 
-def native_series(engine, source, step, steps, approved, algorithm):
+def native_settings(engine, model, settings):
+    planned=[]
+    for _,_,_,component,variable,decimal in settings:
+        change=engine.SedChangeAttribute(component,variable,decimal)
+        target=f"/cellml:model/cellml:component[@name='{component}']/cellml:variable[@name='{variable}']"
+        require(change.target==target and change.new_value==decimal
+                and not change.has_errors and not change.has_warnings and model.add_change(change),
+                "native changes did not retain the reviewed targets and values")
+        planned.append((target,decimal))
+    require(model.change_count==len(planned) and not model.has_errors and not model.has_warnings
+            and all(model.change(i).target==target and model.change(i).new_value==decimal
+                    for i,(target,decimal) in enumerate(planned)), "native model retained a different change plan")
+
+
+def confirm_initial_values(result, settings):
+    if not settings:
+        return
+    require(result.constant_count <= 128 and result.state_count <= 64,
+            "native initial variables outside reviewed size bound")
+    for _,_,_,component,variable,decimal in settings:
+        name=f"{component}/{variable}"
+        # A proposed setting is not a receipt. Read it back at the native
+        # time origin from exactly one initial state or constant in both runs.
+        choices=[result.state(i) for i in range(result.state_count) if result.state_name(i)==name]
+        choices.extend(result.constant(i) for i in range(result.constant_count) if result.constant_name(i)==name)
+        require(len(choices)==1 and len(choices[0])>0 and math.isfinite(choices[0][0])
+                and float(choices[0][0])==float(decimal), "native initial value does not exactly match the setting")
+
+
+def native_series(engine, source, step, steps, approved, settings, algorithm):
     model_file = engine.File(str(source))
     require(not model_file.has_errors and not model_file.has_warnings, "model parser rejected strict review")
     doc = engine.SedDocument()
     model = engine.SedModel(doc, model_file)
+    native_settings(engine,model,settings)
     timing = engine.SedUniformTimeCourse(doc)
     timing.initial_time = 0.
     timing.output_start_time = 0.
@@ -128,6 +158,7 @@ def native_series(engine, source, step, steps, approved, algorithm):
     timing.ode_solver = solver
     task = engine.SedTask(doc, model, timing)
     require(doc.add_model(model) and doc.add_simulation(timing) and doc.add_task(task), "native setup failed")
+    require(not doc.has_errors and not doc.has_warnings, "native setup diagnostics are not clean")
     run = doc.instantiate()
     require(not run.has_errors and not run.has_warnings and run.task_count == 1, "native setup failed")
     run.run()
@@ -141,6 +172,7 @@ def native_series(engine, source, step, steps, approved, algorithm):
     times = out.voi
     require(len(times)==steps+1 and all(math.isfinite(t) and abs(t-i*step/1000.) < 1e-12
                                        for i,t in enumerate(times)), "native solver did not return the exact grid")
+    confirm_initial_values(out,settings)
     columns=[]
     for item in approved:
         observed=out.state(indexes[item["state"]])
@@ -161,7 +193,6 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     require(audit.digest(pin_bytes)==profile["capture_pins_sha256"],"wrong private capture pins")
     observed,files=seal.decode(bytes_,profile["snapshot_sha256"],pin_bytes)
     settings=initial.prepare(profile,req[4],observed,files)
-    require(not settings,"time-zero native application is not enabled by this version")
     require(platform.system()=="Linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12),
             "this provider is qualified only on reviewed Linux x86_64")
     vendor_bytes,_=audit.read_bounded(wheel,vendor.MAX_WHEEL)
@@ -180,9 +211,11 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
         import libopencor as co
         require(co.__version__==vendor.RELEASE and co.libcellml_version_string()=="0.7.2"
                 and co.sundials_version_string()=="7.7.0", "runtime identity differs")
-        cv,rk=[native_series(co,model_dir/observed["entry"],req[1],req[2],reviewed,algorithm)
+        cv,rk=[native_series(co,model_dir/observed["entry"],req[1],req[2],reviewed,settings,algorithm)
                for algorithm in ("cvode","rk4")]
-    lines=[f"{RESULT}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    schema=initial.RESULT if settings else RESULT
+    lines=[f"{schema}\t{ENGINE}\t{req[0]}\t{profile['snapshot_sha256']}\t{SCOPE}"]
+    lines.extend(f"applied-initial-micro\t{name}\t{unit}\t{micros}" for name,unit,micros,_,_,_ in settings)
     lines.extend(f"observe\t{name}\t{unit}" for name,unit in selectors)
     for i in range(req[2]+1):
         output=[]

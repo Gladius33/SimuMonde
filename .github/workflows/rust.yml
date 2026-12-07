@@ -280,6 +280,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_pbpk_reference_oracle.py -v
           "$py" -B -m unittest discover -s tools/libopencor-evaluation -p 'test_*local_cellml_*.py' -v
           "$py" -B -m unittest discover -s tools/libopencor-evaluation -p test_worker_cellml_reviewed_series.py -v
+          "$py" -B -m unittest discover -s tools/libopencor-evaluation -p test_reviewed_cellml_initial.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_pbpk_reference_contrast.py -v
           "$py" -B scripts/tests/test_sampled_replay_kit.py -v
           "$py" -B scripts/tests/test_independent_pair_kit.py -v

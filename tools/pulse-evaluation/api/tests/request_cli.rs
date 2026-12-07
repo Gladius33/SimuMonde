@@ -1125,3 +1125,33 @@ fn shared_reviewed_cellml_router_exposes_an_opt_in_observation_study_and_rejects
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn shared_reviewed_cellml_router_exposes_explicit_time_zero_settings_without_applying_them_in_preflight()
+ {
+    let pin = "a".repeat(64);
+    let req = format!(
+        "simumonde-fictional-study-router-v1\nengine\tlibopencor-reviewed-series-1.20261113.0\n\nsimumonde-cellml-reviewed-initial-series-request-v1\nreviewed-profile-sha256\t{pin}\ngrid-ms\t100\t1\ninitial-micro\ta-source\tdimensionless\t125000\nobserve\taortic-pressure\tpa\n"
+    );
+    let ready = invoke("local-study-check-stdin", &[], req.as_bytes());
+    assert!(ready.status.success() && ready.stderr.is_empty());
+    let reply = String::from_utf8(ready.stdout).unwrap();
+    assert!(reply.contains("profile-not-loaded\tno-model-executed"));
+    assert!(reply.contains("initial-micro\ta-source\tdimensionless\t125000"));
+    assert!(!reply.contains("applied-initial-micro"));
+    for malformed in [
+        req.replace(
+            "simumonde-cellml-reviewed-initial-series-request-v1",
+            "simumonde-cellml-reviewed-series-request-v1",
+        ),
+        req.replace("125000", "-0"),
+        req.replace("initial-micro", "setting-after-tick"),
+        req.replace(
+            "libopencor-reviewed-series-1.20261113.0",
+            "libopencor-1.20261113.0",
+        ),
+    ] {
+        let q = invoke("local-study-check-stdin", &[], malformed.as_bytes());
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

@@ -75,3 +75,27 @@ missing outputs, warnings, divergence, or a shape/time-grid mismatch.
 This specific native runtime is only verified on Linux x86-64.
 The Rust route checks the finite full trace and exposes both numerical
 approximations, not a medical assessment or validation of a source model.
+
+### Explicit initial settings for reviewed direct CellML models
+
+The separate wire family `simumonde-cellml-reviewed-initial-series-request-v1`
+uses the same host and paths. Its reviewed profile schema is
+`simumonde-cellml-reviewed-initial-series-profile-v1` and adds an `initial`
+map of authorized aliases. Each item records the exact `component`,
+`variable`, `unit`, `cellml_units`, `min_micros` and `max_micros`.
+The original source is unchanged. The client sends up to four distinct
+`initial-micro<TAB>alias<TAB>unit<TAB>signed-integer` lines before the
+observations, where the integer encodes millionths. The only supported
+initial units are built-in `dimensionless` and an exact model inverse
+second (`per-sec`). There are no implicit values, duplicate settings,
+converted units, mid-run changes, imported setting targets or patient inputs.
+
+Before invoking native code, all authorized selectors must resolve
+unambiguously to explicit finite decimal initial values in the exact
+single-file reviewed CellML 2.0 model. Both native runs check for warnings
+and read back every requested setting at time zero. Only then can they
+publish a full bounded trace with exact applied-setting receipts. Some
+native APIs warn about and skip unknown changes while applying other
+changes, so solver success alone is not accepted. The original observation-
+only mode continues to accept its own versioned scope, without silently
+falling back from this one.

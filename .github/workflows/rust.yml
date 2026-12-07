@@ -291,6 +291,7 @@ jobs:
           "$py" -B -m unittest discover -s tools/libopencor-evaluation -p test_reviewed_cellml_initial.py -v
           "$py" -B -m unittest discover -s tools/libopencor-evaluation -p test_reviewed_cellml_offset_segment.py -v
           "$py" -B -m unittest discover -s tools/libopencor-evaluation -p test_reviewed_cellml_volume.py -v
+          "$py" -B -m unittest discover -s tools/libopencor-evaluation -p test_reviewed_cellml_model_clock.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_pbpk_reference_contrast.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_pbpk_reference_target.py -v
           "$py" -B scripts/tests/test_sampled_replay_kit.py -v

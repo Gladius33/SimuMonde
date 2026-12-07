@@ -7,6 +7,12 @@ import reviewed_cellml_initial as selector
 REQUEST = "simumonde-cellml-strict-volume-observation-request-v1"
 RESULT = "simumonde-cellml-strict-volume-observation-result-v1"
 PROFILE = "simumonde-cellml-strict-volume-observation-profile-v1"
+CLOCK_REQUEST = "simumonde-cellml-volume-clocked-observation-request-v1"
+CLOCK_RESULT = "simumonde-cellml-volume-clocked-observation-result-v1"
+CLOCK_PROFILE = "simumonde-cellml-volume-clocked-observation-profile-v1"
+CLOCK_SEGMENT_REQUEST = "simumonde-cellml-volume-clocked-segment-request-v1"
+CLOCK_SEGMENT_RESULT = "simumonde-cellml-volume-clocked-segment-result-v1"
+CLOCK_SEGMENT_PROFILE = "simumonde-cellml-volume-clocked-segment-profile-v1"
 SCOPE = "direct-built-in-litre-no-scale-no-clinical-use"
 UPPER_LITRES = 2000
 
@@ -26,8 +32,15 @@ def _model(capture, files):
     return model
 
 
-def _clock_seconds(model):
+def _clock_scale(model, expected):
     ns = selector.NS
+    if expected == "minute":
+        minute = selector.matching_element(model, "units", "minute")
+        audit.require(len(minute) == 1 and minute[0].tag == ns + "unit"
+                      and minute[0].attrib == {"units": "second", "multiplier": "60"},
+                      "reviewed minute must be exactly 60 built-in seconds")
+    else:
+        audit.require(expected == "second", "unsupported reviewed model clock")
     clocks, checked = set(), set()
     for comp in model.findall(ns + "component"):
         for formula in comp.iter(MATH + "apply"):
@@ -42,21 +55,22 @@ def _clock_seconds(model):
             audit.require(selector.pattern(selector.C_NAME, name),
                           "strict volume has an invalid time variable")
             variable = selector.matching_element(comp, "variable", name)
-            audit.require(variable.attrib.get("units") == "second",
-                          "strict volume clock must use the built-in second unit")
+            audit.require(variable.attrib.get("units") == expected,
+                          "strict volume clock differs from the exact selected declaration")
             checked.add(fields[0])
             clocks.add((comp, name))
     audit.require(len(clocks) == 1 and checked == set(model.iter(MATH + "diff")),
-                  "strict volume needs exactly one reviewed second-based model clock")
+                  "strict volume needs exactly one reviewed model clock")
+    return 60 if expected == "minute" else 1
 
 
 def verify_clock_seconds(capture, files):
-    _clock_seconds(_model(capture, files))
+    return _clock_scale(_model(capture, files), "second")
 
 
-def verify_observables(capture, files, channels):
+def verify_observables(capture, files, channels, *, model_clock="second"):
     model = _model(capture, files)
-    _clock_seconds(model)
+    scale = _clock_scale(model, model_clock)
     for item in channels:
         parts = item["state"].split("/")
         audit.require(len(parts) == 2 and item["unit"] == "l" and item["scale"] == 1
@@ -66,3 +80,4 @@ def verify_observables(capture, files, channels):
         variable = selector.matching_element(component, "variable", parts[1])
         audit.require(variable.attrib.get("units") == "litre",
                       "strict volume requires the direct built-in litre declaration")
+    return scale

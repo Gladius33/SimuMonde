@@ -276,3 +276,37 @@ next line is `target-bundle-sha256<TAB>INDEPENDENTLY_KEPT_DIGEST`; after
 identity and boundary, exact conversion, target identity, initial
 setting and ordered grid. It starts neither native engine and cannot
 authenticate who produced the original trace.
+
+### Optional explicitly reviewed model clock
+
+The separate `simumonde-cellml-volume-clocked-observation-request-v1`
+inserts a `model-clock<TAB>second` or `model-clock<TAB>minute` row after
+its pinned profile digest. The separately reviewed
+`simumonde-cellml-volume-clocked-observation-profile-v1` repeats that
+choice as `model_clock`. In the sealed direct source, the independent
+variable must be the same clock, either the built-in second or the exact
+local `minute` unit declared as 60 seconds with no other factor. The
+worker sets both solvers on that native scale, while all request and
+receipt timestamps remain physical milliseconds. The trace declares
+the checked clock and ratio separately. The original strict route
+continues to require seconds and never falls back to this variant.
+
+The separate clocked segment request and profile are
+`simumonde-cellml-volume-clocked-segment-request-v1` and
+`simumonde-cellml-volume-clocked-segment-profile-v1`. Here the clock row
+precedes the physical `segment-start-ms` row. Exactly one reviewed litre
+setting and one litre observation are required. The approved clock window
+and the emitted timeline refer to physical milliseconds regardless of
+the model's local clock. The worker starts a fresh segment and confirms
+the effective initial value; it does not restore a native checkpoint.
+
+Use the separately named `simumonde-cellml-feedforward-clocked-volume-request-v1`
+(or its `clocked-volume-contrast-request-v1` counterpart) for two
+independently reviewed volume models with explicit clocks. Insert
+`source-model-clock` and `target-model-clock` rows, in that order, after
+the target grid and before the observation selectors. The models may
+choose different supported clocks; the transfer still occurs at one
+physical instant. The offline audit checks each model's clock and ratio
+against the request and its existing model digest. The seconds-only
+route remains separate. These clocks and volumes are numerical model
+inputs, not evidence of physiological state sharing or treatment effect.

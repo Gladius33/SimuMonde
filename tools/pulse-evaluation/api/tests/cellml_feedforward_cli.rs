@@ -326,3 +326,92 @@ fn routed_volume_handoff_requires_strict_source_and_an_exact_litre_target() {
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn reviewed_clocked_volume_source_uses_an_explicit_operator_reviewed_model_minute() {
+    let source = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\nmodel-clock\tminute\ngrid-ms\t100\t10\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::CLOCKED_VOLUME_SCHEMA,
+        "a".repeat(64)
+    );
+    let out = run("local-study-check-stdin", &source, &[]);
+    assert!(out.status.success() && out.stderr.is_empty());
+    assert!(
+        String::from_utf8_lossy(&out.stdout)
+            .contains("model-clock\tminute\toperator-source-unit-not-yet-verified")
+    );
+    for bad in [
+        source.replace("model-clock\tminute", ""),
+        source.replace("model-clock\tminute", "model-clock\thour"),
+        source.replace(series::CLOCKED_VOLUME_SCHEMA, series::VOLUME_SCHEMA),
+    ] {
+        let q = run("local-study-check-stdin", &bad, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}
+
+#[test]
+fn reviewed_clocked_cellml_segment_binds_physical_origin_and_one_litre_setting() {
+    let source = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{}\nreviewed-profile-sha256\t{}\nmodel-clock\tminute\nsegment-start-ms\t2000\ngrid-ms\t100\t5\ninitial-micro\tstarting\tl\t900000\nobserve\ttank\tl\n",
+        series::ENGINE,
+        series::CLOCKED_SEGMENT_SCHEMA,
+        "b".repeat(64)
+    );
+    let out = run("local-study-check-stdin", &source, &[]);
+    assert!(out.status.success() && out.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("segment-start-ms\t2000"));
+    for bad in [
+        source.replace("segment-start-ms\t2000", "segment-start-ms\t0"),
+        source.replace("starting\tl", "starting\tdimensionless"),
+        source.replace("tank\tl", "tank\tpa"),
+        source.replace("model-clock\tminute", "model-clock\tsecond\t60"),
+        source.replace(series::CLOCKED_SEGMENT_SCHEMA, series::SEGMENT_SCHEMA),
+    ] {
+        let q = run("local-study-check-stdin", &bad, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}
+
+#[test]
+fn explicit_mixed_model_clocks_preserve_one_physical_handoff_without_implicit_fallback() {
+    let source = plan()
+        .replace(transfer::REQUEST, transfer::CLOCKED_VOLUME)
+        .replace("dimensionless", "l")
+        .replace(
+            "source-observe",
+            "source-model-clock\tminute\ntarget-model-clock\tsecond\nsource-observe",
+        );
+    let parsed = transfer::parse(source.as_bytes()).unwrap();
+    assert_eq!(parsed.source_clock, Some("minute"));
+    assert_eq!(parsed.target_clock, Some("second"));
+    let from = transfer::source_request(&parsed);
+    let to = transfer::target_request(&parsed, 900000).unwrap();
+    let clocked_from = series::parse(from.as_bytes()).unwrap();
+    let clocked_to = series::parse(to.as_bytes()).unwrap();
+    assert_eq!(
+        clocked_from.step_ms * clocked_from.steps,
+        clocked_to.start_ms
+    );
+    assert_eq!(clocked_from.model_clock, Some("minute"));
+    assert_eq!(clocked_to.model_clock, Some("second"));
+    let outer = format!(
+        "simumonde-fictional-study-router-v1\nengine\t{}\n\n{source}",
+        transfer::ROUTE_ID
+    );
+    let ready = run("local-study-check-stdin", &outer, &[]);
+    assert!(
+        ready.status.success()
+            && String::from_utf8_lossy(&ready.stdout).contains("target-model-clock\tsecond")
+    );
+    for bad in [
+        outer.replace("target-model-clock\tsecond\n", ""),
+        outer.replace("source-model-clock\tminute", "source-model-clock\tdays"),
+        outer.replace(transfer::CLOCKED_VOLUME, transfer::VOLUME),
+        outer.replace("target-observe\treading\tl", "target-observe\treading\tpa"),
+    ] {
+        let q = run("local-study-check-stdin", &bad, &[]);
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

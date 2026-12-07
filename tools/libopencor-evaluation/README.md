@@ -63,6 +63,10 @@ already sealed model and capture digests, approved horizon up to 4 s,
 one or more exact native state paths, output unit and numeric scale, bounds
 on exposed values, and an approved numerical discrepancy bound per channel.
 Supported output labels use explicit units `dimensionless`, `pa`, or `l`.
+Every differential independent variable in the sealed closure must use
+the built-in CellML `second`. Matching a numeric solver grid does not itself
+prove a physical time unit. A native minute or an unverified clock
+is refused before solving; it is not silently interpreted as seconds.
 There is no guessed unit conversion or normalization.
 
 The host accepts seven explicit local arguments in this order: Python

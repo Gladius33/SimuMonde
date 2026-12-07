@@ -217,6 +217,10 @@ def run(raw, snapshot, pins, profile_path, expected_profile, wheel):
     pin_bytes, _=audit.read_bounded(pins, audit.MAX_PIN)
     require(audit.digest(pin_bytes)==profile["capture_pins_sha256"],"wrong private capture pins")
     observed,files=seal.decode(bytes_,profile["snapshot_sha256"],pin_bytes)
+    # The legacy profile has no explicit alternative clock. A later
+    # opt-in clock profile must verify its own physical time declaration.
+    if profile.get("model_clock") != "minute":
+        audit.verify_implicit_seconds(files)
     settings=initial.prepare(profile,req[4],observed,files)
     require(platform.system()=="Linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12),
             "this provider is qualified only on reviewed Linux x86_64")

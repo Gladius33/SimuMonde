@@ -204,5 +204,45 @@ def main():
     sys.stdout.buffer.write(result)
 
 
+
+CLOCK_MATH = "{http://www.w3.org/1998/Math/MathML}"
+CLOCK_ROOTS = {
+    "{http://www.cellml.org/cellml/1.0#}model",
+    "{http://www.cellml.org/cellml/1.1#}model",
+    "{http://www.cellml.org/cellml/2.0#}model",
+}
+CLOCK_IDENT = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,47}")
+
+
+def verify_implicit_seconds(files):
+    """Check every differential independent variable in the sealed import closure."""
+    require(bool(files),"missing sealed model closure")
+    derivatives=0
+    for raw in files.values():
+        model=ET.fromstring(raw.decode("utf-8"))
+        require(model.tag in CLOCK_ROOTS,"reviewed clock needs a CellML model")
+        ns=model.tag.rsplit("}",1)[0]+"}"
+        require(not any(item.attrib.get("name")=="second" for item in model.iter(ns+"units")),
+                "reviewed clock cannot shadow the built-in second")
+        accepted=set()
+        for comp in model.findall(ns+"component"):
+            for expr in comp.iter(CLOCK_MATH+"apply"):
+                fields=list(expr)
+                if not fields or fields[0].tag!=CLOCK_MATH+"diff":
+                    continue
+                binder=expr.findall(CLOCK_MATH+"bvar")
+                require(len(binder)==1 and len(binder[0])==1 and binder[0][0].tag==CLOCK_MATH+"ci",
+                        "reviewed clock is not one directly declared independent variable")
+                key=(binder[0][0].text or "").strip()
+                require(CLOCK_IDENT.fullmatch(key) is not None,"invalid reviewed clock variable name")
+                selected=[v for v in comp.findall(ns+"variable") if v.attrib.get("name")==key]
+                require(len(selected)==1 and selected[0].attrib.get("units")=="second",
+                        "implicit physical clock requires the built-in second")
+                accepted.add(fields[0])
+        require(accepted==set(model.iter(CLOCK_MATH+"diff")),
+                "unverified differential clock in sealed model closure")
+        derivatives+=len(accepted)
+    require(derivatives>0,"reviewed model has no verified differential clock")
+
 if __name__ == "__main__":
     main()

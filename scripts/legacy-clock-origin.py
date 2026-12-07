@@ -40,6 +40,10 @@ def project(source, base_pin):
     require(reader["digest"](base_pin), "expected an exact frozen bare source pin")
     raw, records = reader["captured_native_source"](source, None, None, None, base_pin=base_pin)
     require(records is None, "clock origin accepts only frozen bare sources")
+    return origin_from_bytes(raw, reader)
+
+
+def origin_from_bytes(raw, reader):
     world = reader["parse_save"](raw)
     version = world.get("v")
     require(type(version) is int and version == 3, "clock origin accepts only World v3")

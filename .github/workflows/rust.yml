@@ -153,6 +153,11 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_audit_merged_iterations.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_inspect_legacy_world_clock.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_clock_origin.py -v
+          node -e 'if (+process.versions.node.split(".")[0] < 20) process.exit(1)'
+          lineage_clock=target/release/simumonde-clock
+          if [ "$RUNNER_OS" = "Windows" ]; then lineage_clock="$lineage_clock.exe"; fi
+          test -f "$lineage_clock"
+          SIMUMONDE_LINEAGE_CLOCK_BIN="$lineage_clock" "$py" -B -m unittest discover -s scripts/tests -p test_legacy_clock_lineage.py -v
           "$py" scripts/verify-native-core-scenario-bundle.py --build
           "$py" -m unittest discover -s scripts/tests -p test_external_core_consumer.py -v
           "$py" scripts/verify-external-core-consumer.py

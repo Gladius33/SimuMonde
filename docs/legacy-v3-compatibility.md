@@ -691,3 +691,30 @@ exactly as binary64 bits, alongside the old world tick count. The native
 scheduler is a separate fresh checkpoint: zero ticks, zero debt and no
 receipts. No conversion reconstructs one clock from the other, and no
 clock starts simply because the handoff was made.
+
+### Hand off the final clock coordinates of a verified retained pair
+
+When a nonempty `BASE.journal` is present, bind the original base, the exact
+journal, the record count and the final materialized bytes using a trusted
+[private capture-pins file](#audit-a-frozen-historical-journal-without-importing-state).
+Use the frozen pair, not a detached copy of its base. The final state must
+explicitly be unpaused at speed 1 with no retained command receipts.
+A pending compaction, empty journal, malformed chain or stale pins are refused.
+
+```sh
+python3 -B scripts/legacy-clock-lineage.py base.json \
+  --legacy-journal base.json.journal --capture-pins pins.json --output-handoff pair.sml
+python3 -B scripts/legacy-clock-lineage.py pair.sml \
+  --capture-pins pins.json --handoff-sha256 HANDOFF_SHA256 --materialize-clock new-clock.chk
+python3 -B scripts/legacy-clock-lineage.py pair.sml \
+  --capture-pins pins.json --handoff-sha256 HANDOFF_SHA256 --verify-clock new-clock.chk
+```
+
+Keep the original capture pins and handoff digest independently trusted.
+The last two commands need neither the base nor the journal and do not replay
+or start a clock. The read-only receiving check fails after the scheduler
+advances, because it verifies exact **fresh** bytes, not a valid later state.
+Only the scope, capture fingerprints and old clock coordinates cross the
+boundary. No saved resident state, old receipts, pending recovery state,
+or economic rules enter the standalone native clock. The old time and
+tick are not the time or tick of the neutral clock.

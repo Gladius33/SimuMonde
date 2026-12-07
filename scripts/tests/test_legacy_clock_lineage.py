@@ -92,3 +92,59 @@ class FrozenClockLineage(unittest.TestCase):
         self.assertEqual(lineage(self.base, self.pins, *options).returncode, 2)
 
 
+
+    def make_handoff(self):
+        package = self.root / "sealed pair origin"
+        args = ("--legacy-journal", self.journal, "--output-handoff", package)
+        created = lineage(self.base, self.pins, *args)
+        self.assertEqual(created.returncode, 0, created.stderr)
+        original = package.read_bytes()
+        self.assertTrue(original.startswith(b"SMLOR002"))
+        self.assertEqual(json.loads(created.stdout)["handoff_sha256"], hashlib.sha256(original).hexdigest())
+        self.assertEqual(lineage(self.base, self.pins, *args).returncode, 2)
+        self.assertEqual(package.read_bytes(), original)
+        return package, original
+
+    def test_paired_lineage_materializes_after_legacy_source_is_gone_without_clobber(self):
+        package, original = self.make_handoff()
+        self.base.unlink()
+        self.journal.unlink()
+        checkpoint = self.root / "native"
+        options = ("--handoff-sha256", hashlib.sha256(original).hexdigest(), "--materialize-clock", checkpoint)
+        verified = lineage(package, self.pins, *options)
+        self.assertEqual(verified.returncode, 0, verified.stderr)
+        report = json.loads(verified.stdout)
+        self.assertEqual(report["native_checkpoint_sha256"], hashlib.sha256(checkpoint.read_bytes()).hexdigest())
+        self.assertTrue(report["new_clock_published"])
+        self.assertFalse(report["native_clock_started_or_advanced"])
+        self.assertTrue(checkpoint.read_bytes().startswith(b"SMCMIT02"))
+        checkpoint.write_bytes(b"do not replace")
+        self.assertEqual(lineage(package, self.pins, *options).returncode, 2)
+        self.assertEqual(checkpoint.read_bytes(), b"do not replace")
+
+    def test_paired_lineage_refuses_invalid_scopes_and_mismatched_independent_pins(self):
+        package, original = self.make_handoff()
+        checkpoint = self.root / "native"
+        pins = self.pins.read_bytes()
+        different = json.loads(pins)
+        different["sha256"]["base"] = "e" * 64
+        self.pins.write_bytes(dump(different))
+        args = ("--materialize-clock", checkpoint)
+        wrong = lineage(package, self.pins, "--handoff-sha256", hashlib.sha256(original).hexdigest(), *args)
+        self.assertEqual(wrong.returncode, 2)
+        self.assertEqual(wrong.stdout, b"")
+        self.assertFalse(checkpoint.exists())
+        self.pins.write_bytes(pins)
+        # Recomputing both envelope hashes still must not make unrelated scope
+        # or non-fresh checkpoint bytes acceptable.
+        split = 16 + struct.unpack_from("<I", original, 8)[0]
+        for body in (original[:-32].replace(b"world_state_migrated\":false", b"world_state_migrated\":true "),
+                     original[:-33] + bytes([original[-33] ^ 1]),
+                     original[:split].replace(b"verified_frozen_pair", b"untrusted_fake_mode_") + original[split:-32]):
+            self.assertNotEqual(body, original[:-32])
+            raw = body + hashlib.sha256(body).digest()
+            package.write_bytes(raw)
+            refused = lineage(package, self.pins, "--handoff-sha256", hashlib.sha256(raw).hexdigest(), *args)
+            self.assertEqual(refused.returncode, 2, refused.stderr)
+            self.assertEqual(refused.stdout, b"")
+            self.assertFalse(checkpoint.exists())

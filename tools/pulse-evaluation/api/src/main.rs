@@ -3,6 +3,7 @@ mod cellml_feedforward_local;
 mod cellml_passive_local;
 mod cellml_reviewed_local;
 mod cross_inert_local;
+mod cross_provider_volume_local;
 mod factorial_local;
 mod local_http;
 mod local_study_route;

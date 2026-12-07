@@ -51,12 +51,7 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
             cellml_feedforward_local::examine(args, checking, request.payload)
         }
         Engine::PulseCellmlVolume => {
-            if !checking {
-                return Err("cross-provider-volume-native-route-not-available");
-            }
-            use simumonde_pulse_api_probe::cross_provider_volume as bridge;
-            let plan = bridge::parse(request.payload).ok_or("invalid-cross-provider-volume")?;
-            Ok(bridge::preflight(&plan))
+            crate::cross_provider_volume_local::examine(args, checking, request.payload)
         }
         Engine::Pulse | Engine::BioGears => {
             let plan = RequestPlan::new(engine.id())?;

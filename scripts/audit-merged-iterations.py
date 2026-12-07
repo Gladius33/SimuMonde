@@ -12,6 +12,8 @@ import sys
 SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 NUMBERED = re.compile(r"Iteration ([1-9][0-9]{0,8}): .+")
 MAX_INTEGRATIONS = 2000
+MAX_COMPANIONS = 32
+MAX_LOT_COMMITS = 64
 
 
 class AuditError(ValueError):
@@ -44,7 +46,22 @@ def numbered(subject):
     return None
 
 
-def audit(repo, base, base_iteration, head):
+def companion_pins(repo, raw):
+    if len(raw) > MAX_COMPANIONS or len(set(raw)) != len(raw):
+        raise AuditError("duplicate or excessive companion pins")
+    result = set()
+    for payload in raw:
+        values = payload.split(":")
+        if len(values) != 2:
+            raise AuditError("companion requires INTEGRATION:COMMIT")
+        integration, commit = (revision(repo, value) for value in values)
+        if integration == commit:
+            raise AuditError("companion cannot be its own integration")
+        result.add((integration, commit))
+    return result
+
+
+def audit(repo, base, base_iteration, head, *, companions=()):
     base, head = revision(repo, base), revision(repo, head)
     if base_iteration <= 0 or base_iteration > 999999999:
         raise AuditError("base iteration outside supported bounds")
@@ -52,6 +69,7 @@ def audit(repo, base, base_iteration, head):
                 "-n", str(MAX_INTEGRATIONS + 1), base + ".." + head).splitlines()
     if len(first) > MAX_INTEGRATIONS:
         raise AuditError("integration window too long")
+    unused = companion_pins(repo, companions)
     previous, expected, lots = base, base_iteration + 1, []
     for line in reversed(first):
         commit, parent_list, subject = line.split("\t", 2)
@@ -64,25 +82,38 @@ def audit(repo, base, base_iteration, head):
         if len(parents) == 1:
             continue
         records = git(repo, "log", "--reverse", "--format=%H%x09%P%x09%s",
-                      parents[0] + ".." + parents[1]).splitlines()
+                      "-n", str(MAX_LOT_COMMITS + 1), parents[0] + ".." + parents[1]).splitlines()
+        if len(records) > MAX_LOT_COMMITS:
+            raise AuditError("integration contains too many commits")
         parsed = [record.split("\t", 2) for record in records]
         numbers = [numbered(record[2]) for record in parsed]
         if all(number is None for number in numbers):
             continue
-        if numbers != list(range(expected, expected + 3)):
+        counted = [number for number in numbers if number is not None]
+        if counted != list(range(expected, expected + 3)):
             raise AuditError("numbered lot has a gap, duplicate or unnumbered commit")
-        for index, (_, links, _) in enumerate(parsed):
+        excluded = []
+        for index, (member, links, _) in enumerate(parsed):
             prior = parsed[index - 1][0] if index else links
             if len(links.split()) != 1 or links != prior:
-                raise AuditError("numbered lot is not a three-commit linear series")
+                raise AuditError("numbered lot is not a linear series")
             if index == 0:
-                # The series may begin on a preceding stage, but its parent
-                # must already have been integrated into the first parent.
                 git(repo, "merge-base", "--is-ancestor", links, parents[0])
-        lots.append({"integration": commit, "first": expected, "last": expected + 2})
+            if numbers[index] is None:
+                key = (commit, member)
+                if key not in unused:
+                    raise AuditError("unnumbered companion needs an exact integration:commit pin")
+                unused.remove(key)
+                excluded.append(member)
+        lot = {"integration": commit, "first": expected, "last": expected + 2}
+        if excluded:
+            lot["excluded_companions"] = excluded
+        lots.append(lot)
         expected += 3
     if previous != head:
         raise AuditError("audited path does not reach the requested head")
+    if unused:
+        raise AuditError("companion pin not used in a numbered integration")
     register = json.loads(git(repo, "show", head + ":ETAT_ITERATION.json"))
     static = register.get("iteration") if isinstance(register, dict) else None
     if type(static) is not int or static <= 0 or static > expected - 1:
@@ -100,9 +131,11 @@ def main():
     parser.add_argument("--base", required=True)
     parser.add_argument("--base-iteration", type=int, required=True)
     parser.add_argument("--head", required=True)
+    parser.add_argument("--companion", action="append", default=[], metavar="INTEGRATION:COMMIT",
+                        help="exclude one explicitly pinned unnumbered commit from a numbered lot")
     args = parser.parse_args()
     try:
-        answer = audit(args.repo, args.base, args.base_iteration, args.head)
+        answer = audit(args.repo, args.base, args.base_iteration, args.head, companions=args.companion)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Iteration audit refused: {error}\n")
     print(json.dumps(answer, sort_keys=True, separators=(",", ":"), allow_nan=False))

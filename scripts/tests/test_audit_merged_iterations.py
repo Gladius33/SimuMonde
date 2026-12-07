@@ -97,3 +97,26 @@ class MergedIterationAudit(unittest.TestCase):
             audit.audit(self.repo, self.base, 70, self.git("rev-parse", "HEAD"))
         with self.assertRaisesRegex(audit.AuditError, "exact commit ID"):
             audit.audit(self.repo, self.base, 70, "main")
+
+    def test_pinned_companion_is_not_counted_and_is_not_silently_excluded(self):
+        self.series("with-fix", (71, 72, 73))
+        fix = self.empty("Mechanical test repair")
+        first = self.merge("with-fix")
+        with self.assertRaisesRegex(audit.AuditError, "unnumbered companion"):
+            audit.audit(self.repo, self.base, 70, first)
+        result = audit.audit(self.repo, self.base, 70, first, companions=(f"{first}:{fix}",))
+        self.assertEqual(result["integrated_numbered_iterations"], 3)
+        self.assertEqual(result["lots"][0]["excluded_companions"], [fix])
+        self.assertEqual(result["register_lag"], 3)
+
+    def test_companion_pins_do_not_hide_numbered_work_or_wrong_integrations(self):
+        tip = self.series("with-fix", (71, 72, 73))
+        fix = self.empty("Mechanical test repair")
+        first = self.merge("with-fix")
+        for pins in ((f"{self.base}:{fix}",), (f"{first}:{tip}",), ("main:HEAD",),
+                     (f"{first}:{fix}", f"{first}:{fix}")):
+            with self.subTest(pins=pins), self.assertRaises(audit.AuditError):
+                audit.audit(self.repo, self.base, 70, first, companions=pins)
+        with self.assertRaisesRegex(audit.AuditError, "pin not used"):
+            audit.audit(self.repo, self.base, 70, first,
+                        companions=(f"{first}:{fix}", f"{first}:{tip}"))

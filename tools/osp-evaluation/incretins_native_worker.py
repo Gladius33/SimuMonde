@@ -1,18 +1,25 @@
 """Private subprocess entry point; model and runtime staged by the parent only."""
 import ctypes as ct
+from hashlib import sha256
+import os
 import json
 import math
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
 
-from incretins_reference import PATHS, require, select
+from incretins_reference import BRANCH_PINS, PATHS, require, select
+from private_osp_runtime import LIBRARIES, MEMBER_LIMIT, verified_file
 
 
 def solve(runtime, model):
     with model.open("rb") as src:
         raw = src.read(18_000_001)
-    require(0 < len(raw) <= 18_000_000 and b"<!DOCTYPE" not in raw and b"<!ENTITY" not in raw)
+    require(0 < len(raw) <= 18_000_000 and sha256(raw).hexdigest() in BRANCH_PINS.values())
+    require(os.environ.get("LD_LIBRARY_PATH") == str(runtime) and os.getcwd() == str(model.parent))
+    for filename,pin in LIBRARIES.items():
+        with verified_file(runtime / filename, MEMBER_LIMIT, pin):
+            pass
     observed = select(ET.fromstring(raw))
     lib = ct.CDLL(str(runtime / "libOSPSuite.SimModelNative.so"))
     ptr, flag, integer, number, string = ct.c_void_p, ct.c_bool, ct.c_int, ct.c_double, ct.c_char_p

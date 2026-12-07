@@ -10,6 +10,10 @@ ARCHIVE_SHA256 = "eb8c962146a00777aede2dcb74540bba92c164a8773ade118e7c547464a780
 SOURCE_SHA256 = "88e1d9a4b33d599808f5e53ed38588820bc6e05ef074f88dd5b65ca6f51f1106"
 SOURCE_SIZE = 17_681_513
 SOURCE_NAME = "Models_XML/Andersen_2018_placebo.xml"
+BRANCH_PINS = {
+    "control": "d1aba57fb14ff7cbb1b7e6883c5bfab4c49282835ebbee8e17199b5bdd967d8a",
+    "contrast": "2a869e35cade8fb7e921ebf4e0010735ed7887f1717161324348852b37f5bcca",
+}
 ROOT = "{http://www.systems-biology.com}Simulation"
 # Same underlying variable selected in upstream Figure_6.R. The model path name
 # and figure caption cannot establish which clinical amount was represented.

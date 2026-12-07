@@ -3079,6 +3079,24 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+    if command.as_deref().and_then(std::ffi::OsStr::to_str) == Some("local-study-operator-contract")
+    {
+        let reply = match (raw.next(), raw.next()) {
+            (Some(id), None) => id
+                .to_str()
+                .and_then(simumonde_pulse_api_probe::local_study_router::operator_contract_for)
+                .ok_or("unknown-explicit-study-engine"),
+            _ => Err("operator-contract-takes-one-engine-id"),
+        };
+        match reply {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-fictional-study-router-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(
         mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)

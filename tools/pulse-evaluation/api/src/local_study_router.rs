@@ -254,6 +254,34 @@ pub struct Routed<'a> {
     pub payload: &'a [u8],
 }
 
+fn engine_by_id(id: &str) -> Option<Engine> {
+    ENGINES.into_iter().find(|e| e.id() == id)
+}
+
+pub fn operator_contract_for(id: &str) -> Option<String> {
+    use std::fmt::Write as _;
+    let engine = engine_by_id(id)?;
+    let mut result = format!(
+        "simumonde-fictional-operator-contract-v1\t{}\t{}\t{}\tdeclared-only\tno-model-executed\tclinical-use-unsupported\n",
+        engine.id(),
+        engine.scope(),
+        engine.operator_arguments()
+    );
+    let mut position = 1;
+    for (group, slots) in engine.operator_groups() {
+        for (role, kind) in *slots {
+            let kind = match kind {
+                BindingKind::File => "configured-file",
+                BindingKind::Directory => "configured-directory",
+                BindingKind::TrustedSha256 => "trusted-sha256",
+            };
+            writeln!(result, "binding\t{position}\t{group}\t{role}\t{kind}").unwrap();
+            position += 1;
+        }
+    }
+    Some(result)
+}
+
 pub fn declared_catalog() -> String {
     use std::fmt::Write as _;
     let mut body = format!(
@@ -403,10 +431,7 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     if fields.next().is_some() || !payload.ends_with('\n') {
         return Err(InvalidEnvelope);
     }
-    let engine = ENGINES
-        .into_iter()
-        .find(|e| e.id() == name)
-        .ok_or(UnsupportedEngine)?;
+    let engine = engine_by_id(name).ok_or(UnsupportedEngine)?;
     let declared = payload.split('\n').next();
     let native_condition = matches!(engine, Engine::Pulse | Engine::BioGears)
         && matches!(

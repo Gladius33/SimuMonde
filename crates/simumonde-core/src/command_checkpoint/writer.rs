@@ -1,9 +1,24 @@
-use super::{CheckpointError, ordinary_name};
+use super::{
+    CheckpointError, CommandCheckpoint, ordinary_name, read_published_bytes, read_published_v2,
+    save,
+};
 use std::fs::{File, OpenOptions, canonicalize, symlink_metadata};
 use std::io;
 use std::path::{Path, PathBuf};
 
 const LOCK_NAME: &str = ".simumonde-writer-lock";
+
+/// Return a read-only result or publish the staged state and receipts together.
+pub enum CheckpointChange<T> {
+    Keep(T),
+    Replace(T),
+}
+
+#[derive(Debug)]
+pub enum CheckpointUpdateError<E> {
+    Checkpoint(CheckpointError),
+    Apply(E),
+}
 
 /// Exclusive, non-blocking lease for cooperating writers in one private
 /// directory. The kernel releases the lock when this handle closes or its
@@ -47,6 +62,30 @@ impl CheckpointWriter {
             }),
             Err(std::fs::TryLockError::WouldBlock) => Err(CheckpointError::WriterBusy),
             Err(std::fs::TryLockError::Error(error)) => Err(error.into()),
+        }
+    }
+
+    /// Read and stage one bounded V2 checkpoint under the same cooperative
+    /// lease. Failures never publish a candidate. The callback must confine
+    /// its effects to the candidate. A changed publication observed during
+    /// the callback is refused even for a replay, but this comparison is not
+    /// atomic against another program that ignores the lease.
+    pub fn update<T, E>(
+        &mut self,
+        apply: impl FnOnce(&mut CommandCheckpoint) -> Result<CheckpointChange<T>, E>,
+    ) -> Result<T, CheckpointUpdateError<E>> {
+        let checkpoint = CheckpointUpdateError::Checkpoint;
+        let (before, mut staged) = read_published_v2(&self.path).map_err(checkpoint)?;
+        let change = apply(&mut staged).map_err(CheckpointUpdateError::Apply)?;
+        if read_published_bytes(&self.path).map_err(checkpoint)? != before {
+            return Err(checkpoint(CheckpointError::StalePublication));
+        }
+        match change {
+            CheckpointChange::Keep(result) => Ok(result),
+            CheckpointChange::Replace(result) => {
+                save(&self.path, &staged.state, &staged.receipts).map_err(checkpoint)?;
+                Ok(result)
+            }
         }
     }
 

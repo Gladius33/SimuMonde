@@ -96,3 +96,96 @@ fn writer_rejects_checkpoint_and_sidecar_links() {
     assert_eq!(fs::read(&actual).unwrap(), [7]);
     assert_eq!(fs::metadata(&other).unwrap().len(), 0);
 }
+
+#[test]
+fn guarded_update_commits_only_an_explicit_replace() {
+    use simumonde_core::command_checkpoint::{CheckpointChange, CommandSession};
+    let dir = PrivateDirectory::create();
+    let path = dir.0.join("checkpoint.sm");
+    CommandSession::create_published(&path, vec![7]).unwrap();
+    let original = fs::read(&path).unwrap();
+    let mut writer = CheckpointWriter::acquire(&path).unwrap();
+    assert_eq!(
+        writer
+            .update(|candidate| {
+                candidate.state.push(9);
+                Ok::<_, ()>(CheckpointChange::Keep(candidate.state.len()))
+            })
+            .unwrap(),
+        2
+    );
+    assert_eq!(fs::read(&path).unwrap(), original);
+    writer
+        .update(|candidate| {
+            candidate.state.push(9);
+            candidate
+                .receipts
+                .record_success("writer-test-0001", [1; 32], vec![1])
+                .unwrap();
+            Ok::<_, ()>(CheckpointChange::Replace(()))
+        })
+        .unwrap();
+    let restored = CommandSession::open(&path).unwrap();
+    assert_eq!(restored.state(), [7, 9]);
+    assert_eq!(
+        restored.lookup_receipt("writer-test-0001", [1; 32]),
+        Ok(Some(&[1][..]))
+    );
+}
+
+#[test]
+fn guarded_update_refuses_invalid_or_observably_replaced_source_and_keeps_failures_unpublished() {
+    use simumonde_core::command_checkpoint::{
+        CheckpointChange, CheckpointUpdateError, CommandSession, save,
+    };
+    use simumonde_core::command_receipts::CommandReceipts;
+    let dir = PrivateDirectory::create();
+    let path = dir.0.join("checkpoint.sm");
+    CommandSession::create_published(&path, vec![7]).unwrap();
+    let original = fs::read(&path).unwrap();
+    let mut writer = CheckpointWriter::acquire(&path).unwrap();
+    let declined = writer.update(|candidate| {
+        candidate.state.clear();
+        Err::<CheckpointChange<()>, _>("declined")
+    });
+    assert!(matches!(
+        declined,
+        Err(CheckpointUpdateError::Apply("declined"))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), original);
+
+    let changed = writer.update(|candidate| {
+        // Simulate an existing, older tool which never acquired the lease.
+        // Keep the state unchanged, but give that publication a new receipt.
+        let mut receipts = CommandReceipts::default();
+        receipts
+            .record_success("external-test-0001", [1; 32], vec![7])
+            .unwrap();
+        save(&path, &[7], &receipts).unwrap();
+        candidate.state.clear();
+        Ok::<_, ()>(CheckpointChange::Replace(()))
+    });
+    assert!(matches!(
+        changed,
+        Err(CheckpointUpdateError::Checkpoint(
+            CheckpointError::StalePublication
+        ))
+    ));
+    let restored = CommandSession::open(&path).unwrap();
+    assert_eq!(restored.state(), [7]);
+    assert_eq!(
+        restored.lookup_receipt("external-test-0001", [1; 32]),
+        Ok(Some(&[7][..]))
+    );
+
+    fs::write(&path, b"not a checkpoint").unwrap();
+    assert!(matches!(
+        writer.update(|_| -> Result<CheckpointChange<()>, ()> {
+            panic!("do not apply corrupt source")
+        }),
+        Err(CheckpointUpdateError::Checkpoint(
+            CheckpointError::Malformed
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), b"not a checkpoint");
+}

@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 mod writer;
-pub use writer::CheckpointWriter;
+pub use writer::{CheckpointChange, CheckpointUpdateError, CheckpointWriter};
 
 const MAGIC_V1: &[u8; 8] = b"SMCMIT01";
 const MAGIC_V2: &[u8; 8] = b"SMCMIT02";
@@ -25,6 +25,7 @@ pub enum CheckpointError {
     Io(io::Error),
     InvalidPath,
     WriterBusy,
+    StalePublication,
     Malformed,
     ChecksumMismatch,
     TooLarge,

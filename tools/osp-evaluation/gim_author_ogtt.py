@@ -110,3 +110,22 @@ def followup(plan, final_values):
         untouched[k].set("value", new)
     require(all(p.attrib == applied[k].attrib for k, p in untouched.items()))
     return _horizon(result, SCENARIO_END)
+
+
+def paired_followup(plan, final_values):
+    """Fork the same model clock and literal frontier without changing other inputs."""
+    authored = followup(plan, final_values)
+    control = authored
+    enabled = {"28245": PROTOCOL + "Active", "14927": MEAL_EFFECT + "Active"}
+    for k, path in enabled.items():
+        control = _set_token(control, k, path, "1", "0")
+    checks = _parameters(control)
+    for k, path in enabled.items():
+        literal(checks, k, path, "", "0")
+    # Prove the fork is invertible byte for byte. All literal and formula
+    # states, numeric inputs, clocks, and solver declarations stay identical.
+    restore = control
+    for k, path in enabled.items():
+        restore = _set_token(restore, k, path, "0", "1")
+    require(restore == authored and control != authored)
+    return control, authored

@@ -1155,3 +1155,40 @@ fn shared_reviewed_cellml_router_exposes_explicit_time_zero_settings_without_app
         assert!(!q.status.success() && q.stdout.is_empty());
     }
 }
+
+#[test]
+fn shared_reviewed_cellml_router_exposes_nonzero_clock_without_reset_checkpoint_or_fallback() {
+    let pin = "a".repeat(64);
+    let req = format!(
+        "simumonde-fictional-study-router-v1\nengine\tlibopencor-reviewed-series-1.20261113.0\n\nsimumonde-cellml-reviewed-offset-segment-request-v1\nreviewed-profile-sha256\t{pin}\nsegment-start-ms\t1000\ngrid-ms\t100\t1\ninitial-micro\ta-source\tdimensionless\t900000\nobserve\taortic-pressure\tpa\n"
+    );
+    let ready = invoke("local-study-check-stdin", &[], req.as_bytes());
+    assert!(ready.status.success() && ready.stderr.is_empty());
+    let reply = String::from_utf8(ready.stdout).unwrap();
+    assert!(reply.contains("profile-not-loaded\tno-model-executed"));
+    assert!(reply.contains("segment-start-ms\t1000\ngrid-ms\t100\t1"));
+    assert!(!reply.contains("applied-initial-micro"));
+    let catalog = invoke("local-study-catalog", &[], b"");
+    assert!(catalog.status.success());
+    assert!(
+        String::from_utf8(catalog.stdout)
+            .unwrap()
+            .contains("operator-reviewed-absolute-clock-fresh-segment")
+    );
+    for malformed in [
+        req.replace("segment-start-ms\t1000", "segment-start-ms\t0"),
+        req.replace("segment-start-ms\t1000", "segment-start-ms\t60100"),
+        req.replace("segment-start-ms", "restore-checkpoint"),
+        req.replace(
+            "simumonde-cellml-reviewed-offset-segment-request-v1",
+            "simumonde-cellml-reviewed-initial-series-request-v1",
+        ),
+        req.replace(
+            "libopencor-reviewed-series-1.20261113.0",
+            "libopencor-1.20261113.0",
+        ),
+    ] {
+        let q = invoke("local-study-check-stdin", &[], malformed.as_bytes());
+        assert!(!q.status.success() && q.stdout.is_empty());
+    }
+}

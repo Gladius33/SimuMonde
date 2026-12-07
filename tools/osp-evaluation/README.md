@@ -504,3 +504,15 @@ glucagon just because a stock output path exists. An unknown sampling
 site does not become peripheral venous by inference. This receipt
 records coverage and refusals; it neither reads observations nor
 authorizes a scientific comparison.
+
+### Private author-virtual OGTT numerical replay
+
+`run_gim_author_ogtt.py` accepts four operator-owned, hash-pinned OSP inputs
+(the source XML, parameter workbook, author script and Linux native archive).
+It prepares only the pinned author's virtual case 4: a closed settling run, a
+fresh clock seeded with the literal species frontier, then the authored oral
+input and gastric event. Formula-initialized species are not rewritten. It
+runs twice in fresh processes and compares numerical receipts, not patient
+data. The receipt contains no raw states or curves. This is not a continuous
+solver restore, a reproduction with the original MATLAB runtime, a treatment
+simulation, or clinical validation. No external files are redistributed.

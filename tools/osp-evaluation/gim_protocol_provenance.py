@@ -66,10 +66,24 @@ class Protocol:
 
 STOCK = Protocol("body-mass-relative-stock-literal", False, "xml-clock-zero-no-authored-steady-state",
                  (("glucose", "plasma"), ("insulin", "plasma"), ("glucagon", "plasma")))
+AUTHOR_OGTT_PATHS = {
+    "sim_values_G": "Organism|PeripheralVenousBlood|Glucose|Plasma",
+    "sim_values_I": "Organism|PeripheralVenousBlood|Insulin|Plasma",
+}
 AUTHOR_OGTT = Protocol("fixed-absolute-script-overrides-per-mass", True, "author-steady-state-then-event",
-                       STOCK.observations)
+                       (("glucose", "plasma"), ("insulin", "plasma")))
 BORGHI = Protocol("fixed-absolute-study-load", None, "published-oral-study-protocol",
                    (("glucose", "blood-unspecified-matrix"), ("insulin", "plasma"), ("glucagon", "plasma")))
+
+
+def bind_author_readouts(text):
+    blocks = re.findall(r"(?ms)^    if success[ \t]*\n(.*?)(?=^        switch m[ \t]*$)", text)
+    require(len(blocks) == 1)
+    applications = re.findall(
+        r"(?m)^        \[(?:simtime|~), (sim_values_[A-Z])\] = "
+        r"getSimulationResult\('\*\|([^']+)', 1\);[ \t]*$", blocks[0],
+    )
+    require(len(applications) == len(AUTHOR_OGTT_PATHS) and dict(applications) == AUTHOR_OGTT_PATHS)
 
 
 def identify_author_script(path: Path):
@@ -87,6 +101,7 @@ def identify_author_script(path: Path):
         require(needle in branch)
     require("setSSInputs(weight, m);" in text and "setInputs(weight, m);" in text
             and text.index("setSSInputs(weight, m);") < text.index("setInputs(weight, m);"))
+    bind_author_readouts(text)
     return AUTHOR_OGTT
 
 

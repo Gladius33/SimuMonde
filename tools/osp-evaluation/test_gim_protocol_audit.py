@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import xml.etree.ElementTree as ET
 
-from gim_protocol_provenance import AUTHOR_OGTT, BORGHI, STOCK, compare, identify_author_script, literal
+from gim_protocol_provenance import AUTHOR_OGTT, BORGHI, STOCK, bind_author_readouts, compare, identify_author_script, literal
 
 
 class ProtocolAudit(unittest.TestCase):
@@ -15,7 +15,7 @@ class ProtocolAudit(unittest.TestCase):
         self.assertFalse(same["permission_to_compare_trajectories"])
         a = compare(STOCK, AUTHOR_OGTT)
         self.assertEqual(a["incompatibilities"], ["oral_stimulus_basis:mismatch",
-                         "gastric_meal_effect_active:mismatch", "timeline:mismatch"])
+                         "gastric_meal_effect_active:mismatch", "timeline:mismatch", "glucagon:matrix-unknown"])
         self.assertFalse(a["protocol_metadata_match"])
 
     def test_unknown_gastric_state_and_blood_matrix_cannot_silently_become_plasma(self):
@@ -25,6 +25,19 @@ class ProtocolAudit(unittest.TestCase):
         self.assertFalse(a["permission_to_compare_trajectories"])
         with self.assertRaises(ValueError):
             compare(STOCK, replace(STOCK, observations=STOCK.observations + (("glucose", "plasma"),)))
+
+    def test_author_readouts_are_not_the_full_stock_catalog(self):
+        fixture = ("    if success\n"
+                   "        [simtime, sim_values_G] = getSimulationResult('*|Organism|PeripheralVenousBlood|Glucose|Plasma', 1);\n"
+                   "        [~, sim_values_I] = getSimulationResult('*|Organism|PeripheralVenousBlood|Insulin|Plasma', 1);\n"
+                   "        switch m\n")
+        bind_author_readouts(fixture)
+        with self.assertRaises(ValueError):
+            bind_author_readouts(fixture.replace("|Glucose|", "|Glucagon|"))
+        with self.assertRaises(ValueError):
+            bind_author_readouts(fixture.replace("|PeripheralVenousBlood|", "|ArterialBlood|"))
+        with self.assertRaises(ValueError):
+            bind_author_readouts(fixture * 2)
 
     def test_tampered_source_and_ambiguous_literal_are_refused(self):
         with TemporaryDirectory() as d:

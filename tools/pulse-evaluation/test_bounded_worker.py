@@ -4,6 +4,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from study_inputs import NativeWindowRefusal, WINDOW_FAILURE_FRAMES, collect_worker
 
@@ -24,6 +25,21 @@ class BoundedNativeWorkerTest(unittest.TestCase):
                     self.invoke(code,work)
             with self.assertRaisesRegex(ValueError,"native study did not complete"):
                 self.invoke("import sys; sys.stdin.buffer.read(); print('partial'); sys.exit(7)",work)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process groups")
+    def test_worker_group_signal_permission_error_preserves_failure_and_reaps_child(self):
+        code = ("import pathlib,os,sys,time; sys.stdin.buffer.read(); "
+                "pathlib.Path('worker').write_text(str(os.getpid())); "
+                "sys.stderr.buffer.write(b'x'*8193); sys.stderr.flush(); time.sleep(20)")
+        with tempfile.TemporaryDirectory() as work:
+            with patch("study_inputs.os.killpg", side_effect=PermissionError) as signal_group:
+                with self.assertRaisesRegex(ValueError, "worker stderr failed or exceeded"):
+                    self.invoke(code,work)
+            pid = int((Path(work)/"worker").read_text())
+            signal_group.assert_called_once()
+            self.assertEqual(signal_group.call_args.args[0], pid)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
 
     def test_native_window_failure_requires_single_allowlisted_frame_and_no_output(self):
         def script(frame, code=2, stdout=b""):

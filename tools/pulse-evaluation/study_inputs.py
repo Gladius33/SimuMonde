@@ -585,6 +585,15 @@ def collect_worker(args, *, cwd, input, env, timeout, output_limit,
                 os.killpg(proc.pid,signal.SIGKILL)
             elif proc.poll() is None:
                 proc.kill()
+        except PermissionError:
+            # Some POSIX runners deny group signalling even when the child is
+            # ours. Try the individual child without replacing the worker error.
+            if grouped:
+                try:
+                    if proc.poll() is None:
+                        proc.kill()
+                except (PermissionError, ProcessLookupError):
+                    pass
         except ProcessLookupError:
             pass
         try:

@@ -50,3 +50,15 @@ pub(crate) fn examine(
         plan.boundary_ms, sample.ml, sample.microlitres, source, target,
     ))
 }
+
+pub(crate) fn audit() -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::cross_provider_volume_audit as check;
+    use std::io::Read as _;
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(check::MAX_DOCUMENT as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "cross-provider-volume-audit-input-unavailable")?;
+    check::audit(&bytes).ok_or("cross-provider-volume-record-did-not-verify")
+}

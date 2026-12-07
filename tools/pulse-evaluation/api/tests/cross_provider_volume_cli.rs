@@ -100,3 +100,41 @@ fn cross_provider_route_checks_the_operator_target_pin_before_opening_any_native
             .contains("cross-provider-volume-target-profile-pin-mismatch")
     );
 }
+
+#[test]
+fn offline_cross_provider_audit_rechecks_the_numeric_boundary_and_independent_target_pin() {
+    use simumonde_pulse_api_probe::{
+        cellml_reviewed_series as series, cross_provider_volume_audit as audit,
+    };
+    let p = "a".repeat(64);
+    let pin = "b".repeat(64);
+    let rows = (0..=5)
+        .map(|i| format!("row\t{}\t0.511858\t0.511858\n", 2000 + i * 100))
+        .collect::<String>();
+    let target = format!(
+        "{}\t{}\t{p}\t{pin}\t{}\nsegment-start-ms\t2000\napplied-initial-micro\tincoming\tl\t511858\nobserve\treading\tl\n{rows}complete\t6\tno-patient-treatment-or-outcomes\n",
+        series::SEGMENT_RESULT,
+        series::ENGINE,
+        series::SCOPE
+    );
+    let request = outer(&inner());
+    let receipt = format!(
+        "{}\ntarget-bundle-sha256\t{pin}\nrequest-begin\n{request}result-begin\nsimumonde-fictional-study-route-v1\t{}\t{}\tnative-result\tno-fallback-explicit-cross-provider-volume\nsimumonde-pulse-cellml-volume-transfer-result-v1\tone-way-inert-receiver-no-clinical-use\ntransfer\t2000\ttidal-volume\tmL\t511.857518664\tmicrolitres\t511858\tnearest-ties-even\nsource-begin\n{SOURCE}source-end\ntarget-begin\n{target}target-end\n",
+        audit::SCHEMA,
+        bridge::ROUTE_ID,
+        bridge::SCOPE
+    );
+    let ok = run("cross-provider-volume-audit-stdin", &receipt, &[]);
+    assert!(ok.status.success() && ok.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&ok.stdout).contains("no-native-execution-no-authentication"));
+    for tampered in [
+        receipt.replacen(&pin, &"c".repeat(64), 1),
+        receipt.replace("511858\tnearest", "511857\tnearest"),
+        receipt.replace("2.000000000", "1.999999999"),
+        receipt.replace("observe\treading\tl", "observe\treading\tml"),
+        format!("{receipt}extra"),
+    ] {
+        let bad = run("cross-provider-volume-audit-stdin", &tampered, &[]);
+        assert!(!bad.status.success() && bad.stdout.is_empty());
+    }
+}

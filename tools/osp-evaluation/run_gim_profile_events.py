@@ -3,6 +3,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
 import math
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -95,7 +96,9 @@ def _quantify(trends, interactions, window):
 
 
 
-def run(model, table, archive):
+def run(model, table, archive, window=None):
+    if window is not None:
+        valid_window(window)
     with verified_file(model, SIZE, SOURCE_PIN) as f:
         stock = f.read(SIZE + 1)
     profiles = {p: derive(stock, table, p) for p in OVERLAY_PINS}
@@ -121,10 +124,11 @@ def run(model, table, archive):
             first = dict(zip(CASES, pool.map(one, CASES), strict=True))
             repeat = dict(zip(CASES, pool.map(one, CASES), strict=True))
         require(first == repeat)
-        comparisons, contrast = pairs(first)
+        comparisons, trends, interactions = _paired_arrays(first)
+        contrast = {k: sum(abs(x) > FLOOR for x in d) for k, d in interactions.items()}
         require(any(contrast.values()) and all(any(x["nonzero_event_minus_control_points"].values())
                                                for x in comparisons.values()))
-    return {
+    result = {
         "schema": "simumonde-gim-source-profile-event-audit-v1",
         "scope": "virtual-profile-stock-event-numerical-interaction-only",
         "runtime_sha256": PACKAGE_SHA256, "model_source_sha256": SOURCE_PIN, "parameter_workbook_sha256": TABLE_SHA256,
@@ -135,11 +139,16 @@ def run(model, table, archive):
         "individual_data_used": False, "observed_data_comparison": False, "clinical_validation": False,
         "raw_trajectories_published": False, "release_authorized": False,
     }
+    if window is not None:
+        result["schema"] = "simumonde-gim-source-profile-event-window-summary-v1"
+        result["numerical_summary"] = _quantify(trends, interactions, window)
+    return result
 
 
 def proof_wire(x):
     # Report only the tested reference scope; native rows never cross this interface.
-    require(x["arms"] == 4 and x["observations_per_observer"] == POINTS
+    require(x["schema"] == "simumonde-gim-source-profile-event-audit-v1"
+            and x["arms"] == 4 and x["observations_per_observer"] == POINTS
             and x["clinical_validation"] is False and x["observed_data_comparison"] is False
             and x["individual_data_used"] is False and x["release_authorized"] is False
             and x["raw_trajectories_published"] is False
@@ -168,6 +177,12 @@ def proof_wire(x):
     return "\n".join(report) + "\n"
 
 
+def minute_arg(raw):
+    if re.fullmatch(r"0|[1-9][0-9]{0,2}", raw) is None:
+        raise argparse.ArgumentTypeError("expected an unsigned whole minute")
+    return int(raw)
+
+
 def main():
     if sys.argv[1:] == ["--workbook-reader-check"]:
         workbook_reader_probe()
@@ -179,14 +194,21 @@ def main():
             raise SystemExit(2)
         return
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--proof-wire", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--proof-wire", action="store_true")
+    modes.add_argument("--numerical-summary-window", type=minute_arg, nargs=2,
+                       metavar=("START", "END"), help="summarize the common inclusive minute interval")
     parser.add_argument("--operator-model-reference", required=True, type=Path)
     parser.add_argument("--operator-parameter-table", required=True, type=Path)
     parser.add_argument("--operator-runtime-archive", required=True, type=Path)
     a = parser.parse_args()
     try:
         require(sys.platform == "linux")
-        result = run(a.operator_model_reference, a.operator_parameter_table, a.operator_runtime_archive)
+        window = a.numerical_summary_window
+        if window is not None:
+            valid_window(window)
+        result = run(a.operator_model_reference, a.operator_parameter_table,
+                     a.operator_runtime_archive, window=window)
         output = proof_wire(result) if a.proof_wire else json.dumps(result, sort_keys=True, allow_nan=False) + "\n"
     except (OSError, ImportError, ValueError, TypeError, KeyError, ET.ParseError, subprocess.SubprocessError):
         parser.exit(2, "pinned-gim-profile-event-audit-refused\n")

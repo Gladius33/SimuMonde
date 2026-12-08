@@ -5,7 +5,7 @@ from unittest.mock import patch as fake
 
 from gim_profile_event import ACTIVE_ID, PROTOCOL, digest, patch, verify_arm
 from gim_sealed_reference import OBSERVERS, POINTS, UNIT
-from run_gim_profile_events import CASES, pairs, quantitative_profile_event
+from run_gim_profile_events import CASES, main, pairs, proof_wire, quantitative_profile_event
 
 
 def fixture():
@@ -93,6 +93,28 @@ class ProfileEvents(unittest.TestCase):
         del raw["T1DM", "event"]
         with self.assertRaises(ValueError):
             pairs(raw)
+
+    def test_operator_window_is_opt_in_and_bad_input_fails_before_runtime(self):
+        opts = ["runner"]
+        for key in ("model-reference", "parameter-table", "runtime-archive"):
+            opts += ["--operator-" + key, "synthetic-path"]
+        module = "run_gim_profile_events"
+        for extra in (["--numerical-summary-window", "20", "20"],
+                      ["--numerical-summary-window", "019", "99"],
+                      ["--numerical-summary-window", "12", "400"],
+                      ["--numerical-summary-window", "12", "99", "--proof-wire"]):
+            with fake("sys.argv", opts + extra), fake("sys.platform", "linux"), fake(module + ".run") as call:
+                with fake("sys.stderr"), self.assertRaises(SystemExit) as exc:
+                    main()
+                self.assertEqual(exc.exception.code, 2)
+                call.assert_not_called()
+        for extra, window in (([], None), (["--numerical-summary-window", "12", "99"], [12, 99])):
+            with fake("sys.argv", opts + extra), fake("sys.platform", "linux"):
+                with fake("sys.stdout"), fake(module + ".run", return_value={}) as call:
+                    main()
+                self.assertEqual(call.call_args.kwargs["window"], window)
+        with self.assertRaises(ValueError):
+            proof_wire({"schema": "simumonde-gim-source-profile-event-window-summary-v1"})
 
 
 if __name__ == "__main__":

@@ -558,3 +558,15 @@ use linear interpolation *between the sampled differences*, splitting
 intervals at zero. The result is not a continuous extremum, a patient curve,
 a treatment comparison, observed data, or clinical validation. No raw
 trajectory is included. This path does not install or publish a model.
+
+### Select a common window for a two-profile virtual comparison
+
+In `run_gim_profile_events.py`, use `--numerical-summary-window 30 180`
+with the same three pinned operator assets. It executes the same four
+profile-by-event branches twice, then summarizes only the selected inclusive
+interval within minutes 0–300. The full matched origin remains checked even
+when it lies outside the summary window. It does not rerun or rebase a model
+at the requested start. Each output includes the within-profile differences
+and their difference across profiles, not a comparison of absolute baseline
+levels. Values are synthetic model differences, not clinical effects or
+observed trajectories. The default report and explicit proof wire are unchanged.

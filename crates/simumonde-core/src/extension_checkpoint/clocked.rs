@@ -91,6 +91,14 @@ pub struct ClockedExecutionComparison {
     pub right_revision: u64,
 }
 
+/// Checkpoint-byte equality and execution-state equality answer different
+/// operator questions. Neither establishes the provenance of either file.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClockedPublicationComparison {
+    pub execution: ClockedExecutionComparison,
+    pub same_publication_bytes: bool,
+}
+
 #[derive(Debug)]
 pub enum ClockedExtensionError<E> {
     Checkpoint(Error),
@@ -517,16 +525,17 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
     }
 
     fn ensure_current(&self) -> Result<(), ClockedExtensionError<E>> {
-        self.session
-            .published_v2_bytes()
-            .map(drop)
-            .map_err(|error| {
-                if matches!(error, CheckpointError::Malformed) {
-                    ClockedExtensionError::StaleOwner
-                } else {
-                    error.into()
-                }
-            })
+        self.current_publication().map(drop)
+    }
+
+    fn current_publication(&self) -> Result<Vec<u8>, ClockedExtensionError<E>> {
+        self.session.published_v2_bytes().map_err(|error| {
+            if matches!(error, CheckpointError::Malformed) {
+                ClockedExtensionError::StaleOwner
+            } else {
+                error.into()
+            }
+        })
     }
 
     pub fn revision(&self) -> u64 {
@@ -557,6 +566,28 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
     ) -> Result<ClockedExecutionComparison, ClockedExtensionError<E>> {
         self.ensure_current()?;
         other.ensure_current()?;
+        self.compare_loaded_state(other)
+    }
+
+    /// Compare whole validated bytes including retained receipts and report
+    /// neutral execution equality separately from that identity. Read in
+    /// sequence; this never promises a simultaneous multi-file snapshot.
+    pub fn compare_publications(
+        &self,
+        other: &Self,
+    ) -> Result<ClockedPublicationComparison, ClockedExtensionError<E>> {
+        let left = self.current_publication()?;
+        let right = other.current_publication()?;
+        Ok(ClockedPublicationComparison {
+            execution: self.compare_loaded_state(other)?,
+            same_publication_bytes: left == right,
+        })
+    }
+
+    fn compare_loaded_state(
+        &self,
+        other: &Self,
+    ) -> Result<ClockedExecutionComparison, ClockedExtensionError<E>> {
         let left = self.clock_status()?;
         let right = other.clock_status()?;
         let same_profile = self.phase == other.phase

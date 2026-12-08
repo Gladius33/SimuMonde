@@ -9,8 +9,8 @@ pub use clocked::{
     ClockedExecutionComparison, ClockedExecutionPreview, ClockedExtensionCheckpoint,
     ClockedExtensionCommand, ClockedExtensionError, ClockedExtensionReceipt,
     ClockedExtensionReceiptBatch, ClockedExtensionReceiptCheck, ClockedExtensionUpgradeError,
-    ClockedObservationError, ClockedUpgradeDisposition, ClockedUpgradePreview,
-    ClockedUpgradeSection, MAX_CLOCKED_RECEIPT_QUERIES,
+    ClockedObservationError, ClockedPublicationComparison, ClockedUpgradeDisposition,
+    ClockedUpgradePreview, ClockedUpgradeSection, MAX_CLOCKED_RECEIPT_QUERIES,
 };
 mod receipted;
 pub use receipted::{

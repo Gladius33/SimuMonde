@@ -159,8 +159,8 @@ use simumonde_core::{
     command_transaction::CommandOutcome,
     extension_checkpoint::{
         ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
-        ClockedExtensionReceipt, ClockedExtensionReceiptBatch, ExtensionSection,
-        MAX_CLOCKED_RECEIPT_QUERIES,
+        ClockedExtensionReceipt, ClockedExtensionReceiptBatch, ClockedPublicationComparison,
+        ExtensionSection, MAX_CLOCKED_RECEIPT_QUERIES,
     },
     scheduler::{Config, SchedulerSnapshot},
     scheduler_checkpoint::ClockError,
@@ -213,6 +213,14 @@ pub struct ClockedAdmissionQuery<'a> {
     pub expected_revision: u64,
     pub elapsed_ms: u32,
     pub paused: bool,
+}
+
+pub struct ClockedAdmissionComparison {
+    pub publication: ClockedPublicationComparison,
+    pub same_catalogue: bool,
+    pub same_ttl: bool,
+    pub left_ticks: u64,
+    pub right_ticks: u64,
 }
 
 pub struct ClockedAdmissionPreview {
@@ -288,6 +296,39 @@ impl ClockedAdmissionMap {
             self.owner.get(SCHEMA),
             self.owner.revision(),
         )
+    }
+
+    /// Compare only two validated clocked plan publications. The public
+    /// catalogue can agree even if the private queue or clock differs.
+    pub fn compare(
+        left: &Path,
+        right: &Path,
+    ) -> Result<ClockedAdmissionComparison, ClockedAdmissionError> {
+        let left = Self::open(left)?;
+        let right = Self::open(right)?;
+        let a = left.status()?;
+        let b = right.status()?;
+        let signature = |row: super::PlaceCatalogueEntry| {
+            let r = row.rectangle;
+            (
+                row.id,
+                [r.x, r.y, r.width, r.height].map(f64::to_bits),
+                row.default_limit,
+                row.active_limit,
+            )
+        };
+        let same_catalogue = a
+            .map
+            .catalogue()
+            .map(signature)
+            .eq(b.map.catalogue().map(signature));
+        Ok(ClockedAdmissionComparison {
+            publication: left.owner.compare_publications(&right.owner)?,
+            same_catalogue,
+            same_ttl: a.ttl_seconds == b.ttl_seconds,
+            left_ticks: a.ticks,
+            right_ticks: b.ticks,
+        })
     }
 
     /// Reconcile earlier exact command identities against one committed map.

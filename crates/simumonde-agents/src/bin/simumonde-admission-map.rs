@@ -19,7 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -83,6 +83,14 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             )
             .map_err(debug)?;
             return describe_clocked(&mut output, &map);
+        }
+        [operation, file] if operation == "clock-catalogue" => {
+            let status = ClockedAdmissionMap::open(Path::new(file))
+                .map_err(debug)?
+                .status()
+                .map_err(debug)?;
+            return describe_catalogue(&mut output, &status.map, Some(status.revision))
+                .map_err(debug);
         }
         [operation, file] if operation == "clock-status" => {
             let map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;

@@ -158,3 +158,18 @@ autre écrivain n'intervient. Pour une clé encore retenue, le reçu
 peut être plus ancien que l'état publié présenté ; un argument
 différent avec la même clé est refusé. Ne jamais traiter la prévision
 comme une confirmation de publication.
+
+### Read the published map catalogue
+
+`simumonde-admission-map catalogue FILE` emits numeric place IDs,
+rectangle coordinates, default limits and effective limits as
+`SM-NEUTRAL-PLACE-CATALOGUE-V1` TSV. `clock-catalogue FILE` reads the
+same rows at one published clocked revision and identifies that revision.
+A zero effective limit means the place is closed to new admission, not
+that its geometry or existing residents were deleted.
+
+The catalogue never returns resident positions or waiting entries. Reading
+does not advance the clock, consume receipts, expire a queue or rewrite either
+kind of checkpoint. The place IDs are the fixed numeric positions from the
+neutral seed; this is not the historical named World catalogue or its HTTP
+contract.

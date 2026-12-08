@@ -420,3 +420,49 @@ fn clock_preview_predicts_expiry_without_reserving_an_operation() {
     assert!(!conflict.status.success() && conflict.stdout.is_empty());
     assert_eq!(fs::read(&timed).unwrap(), after);
 }
+
+#[test]
+fn native_catalogue_reads_exact_closed_place_geometry_without_writing() {
+    let scratch = Scratch::new();
+    let bare = scratch.0.join("catalogue.map");
+    let clocked = scratch.0.join("clocked.map");
+    seed(&bare, 1, "");
+    run("set-limit", &bare, &["0", "0"], b"");
+    let closed = fs::read(&bare).unwrap();
+    let expected = concat!(
+        "schema\tSM-NEUTRAL-PLACE-CATALOGUE-V1\n",
+        "columns\tid\tx\ty\twidth\theight\tdefault-limit\tactive-limit\n",
+        "place\t0\t10\t10\t10\t10\t1\t0\n",
+        "place\t1\t40\t10\t10\t10\t1\t1\n",
+    );
+    assert_eq!(run("catalogue", &bare, &[], b""), expected);
+    assert_eq!(fs::read(&bare).unwrap(), closed);
+
+    run(
+        "clock-seed",
+        &bare,
+        &[clocked.to_str().unwrap(), "1000"],
+        b"",
+    );
+    let initial_clocked = fs::read(&clocked).unwrap();
+    let replace = |revision: u64| expected.replacen("\n", &format!("\nrevision\t{revision}\n"), 1);
+    assert_eq!(run("clock-catalogue", &clocked, &[], b""), replace(0));
+    assert_eq!(fs::read(&clocked).unwrap(), initial_clocked);
+    run(
+        "clock-advance",
+        &clocked,
+        &["catalogue-command-01", "0", "100", "running"],
+        b"",
+    );
+    let advanced = fs::read(&clocked).unwrap();
+    assert_ne!(advanced, initial_clocked);
+    assert_eq!(run("clock-catalogue", &clocked, &[], b""), replace(1));
+    assert_eq!(fs::read(&clocked).unwrap(), advanced);
+    assert_eq!(fs::read(&bare).unwrap(), closed);
+
+    let invalid = scratch.0.join("invalid.map");
+    fs::write(&invalid, &closed[..closed.len() / 2]).unwrap();
+    let failed = cli("catalogue", &invalid, &[], b"");
+    assert!(!failed.status.success() && failed.stdout.is_empty());
+    assert_eq!(fs::read(&invalid).unwrap(), closed[..closed.len() / 2]);
+}

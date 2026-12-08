@@ -266,11 +266,19 @@ def verify(args, root):
     require(existing_sidecar.read_bytes() == b"do not replace"
             and not (reserved / archive.name).exists(), "sidecar conflict left a partial bundle")
 
+    return accept_archive(archive, sha, args.target, root) | {
+        "reproducibility": "same-executable deterministic archive",
+    }
+
+
+def accept_archive(archive, sha, target, root):
+    system, _ = native_target(target)
+    binary_name = "simumonde-scenario" + (".exe" if system == "Windows" else "")
     extracted = root / "extracted"
     stage_pinned_archive(archive, sha, extracted, binary_name)
 
     cli = extracted / "bin" / binary_name
-    executable_header(cli, args.target)
+    executable_header(cli, target)
     trial = root / "durable scenario file"
     snapshot = root / "causal snapshot"
     verification = root / "second causal snapshot"
@@ -324,23 +332,29 @@ def verify(args, root):
             "exported trace needs its original checkpoint to replay")
     return {"archive": archive.name, "sha256": sha, "tick": final["tick"],
             "registers": final["registers"], "causal_events": exported["events"],
-            "target": args.target, "transactions": transactions,
-            "reproducibility": "same-executable deterministic archive"}
+            "target": target, "transactions": transactions,
+            "scope": "exact-native-core-scenario-archive"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--bin-dir", type=Path, help="verify an independently built bundle input")
+    inputs.add_argument("--archive", type=Path, help="execute a supplied archive only after verifying its trusted digest")
+    parser.add_argument("--expected-sha256", help="independently trusted archive SHA-256, not an adjacent sidecar")
     inputs.add_argument("--build", action="store_true", help="audit and build the actual offline core-only profile")
     parser.add_argument("--target", help="native target; with --build defaults to the pinned Rust host")
     args = parser.parse_args()
-    if args.bin_dir is not None and args.target is None:
-        parser.error("--bin-dir requires the target of the supplied binary")
+    if (args.bin_dir is not None or args.archive is not None) and args.target is None:
+        parser.error("--bin-dir and --archive require the native target")
+    if (args.archive is not None) != (args.expected_sha256 is not None):
+        parser.error("--archive and --expected-sha256 are required together")
     try:
         with tempfile.TemporaryDirectory(prefix="simumonde-core-scenario-bundle-") as directory:
             root = Path(directory)
-            if args.build:
+            if args.archive is not None:
+                result = accept_archive(args.archive, args.expected_sha256, args.target, root)
+            elif args.build:
                 inputs, proof = build_core(args, root)
                 result = verify(inputs, root) | {"isolated_build": proof}
             else:

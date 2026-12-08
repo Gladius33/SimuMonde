@@ -122,3 +122,22 @@ Packaging needs Python 3; the extracted archive verifier needs Python 3.12
 or newer. These are build/test tools only. Identical executable and guide
 bytes produce the same archive and checksum in independent output folders;
 this is not a claim that independently built binaries always match.
+
+## Verify an archive you received
+
+Given an archive and its **independently trusted** SHA-256, this command
+verifies the exact bytes before staging fixed members in a private temporary
+directory. Then it runs the same native accept/restart checks as the build
+verifier, without Cargo, Git, or repackaging the input:
+
+```sh
+python3 scripts/verify-native-core-scenario-bundle.py \
+  --archive simumonde-native-core-scenario-x86_64-unknown-linux-gnu.tar \
+  --expected-sha256 TRUSTED_SHA256 --target x86_64-unknown-linux-gnu
+```
+
+This executes the pinned native binary. Use it only with a digest and binary
+from a source you already trust; even a matching adjacent checksum is not a
+signature. It leaves the input archive untouched. The result covers the
+bundled example and checkpoint contract, not historical World parity or
+independent build reproducibility.

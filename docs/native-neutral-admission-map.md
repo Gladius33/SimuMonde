@@ -208,3 +208,15 @@ A matched row includes the original receipt revision, ticks and batch
 size; those can be older than the snapshot. No key is echoed, no query
 reserves anything, and malformed input or a foreign checkpoint yields
 no report. A missing receipt is not evidence that the command never ran.
+
+### Compare two clocked publications
+
+`clock-compare LEFT RIGHT` verifies two previously saved clocked plans and
+reports saved-byte identity separately from execution-state identity.
+The execution comparison uses the clock frontier and exact map section;
+different receipt histories may produce the same execution state.
+Clock diagnostics, visible catalogue, and expiration TTL are reported
+separately. A matching catalogue alone does not establish a matching
+queue, clock or saved state. Neither plan is modified or advanced.
+The reads are sequential, not a simultaneous snapshot of two live files;
+use frozen references when comparing active and archived work.

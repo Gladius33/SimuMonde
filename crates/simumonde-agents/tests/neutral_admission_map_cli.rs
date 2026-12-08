@@ -623,3 +623,53 @@ fn clock_receipt_batch_uses_one_frontier_without_mutating_or_replaying() {
     assert!(!foreign.status.success() && foreign.stdout.is_empty());
     assert_eq!(fs::read(&timed).unwrap(), before);
 }
+
+#[test]
+fn clocked_map_comparison_separates_bytes_execution_and_public_catalogue() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let left = dir.0.join("left");
+    let right = dir.0.join("right");
+    let alternate = dir.0.join("alternate");
+    seed(&map, 10, "wait\t0\t1\t10\t10\n");
+    run("clock-seed", &map, &[left.to_str().unwrap(), "1"], b"");
+    run("clock-backup", &left, &[right.to_str().unwrap()], b"");
+    let exact = run("clock-compare", &left, &[right.to_str().unwrap()], b"");
+    assert!(
+        exact.contains("left\t0\t0\nright\t0\t0\npublication-bytes\tsame\nexecution-state\tsame\n")
+    );
+    run(
+        "clock-advance",
+        &left,
+        &["compare-left-001", "0", "1000", "running"],
+        b"",
+    );
+    run(
+        "clock-advance",
+        &right,
+        &["compare-right-01", "0", "1000", "running"],
+        b"",
+    );
+    let a = fs::read(&left).unwrap();
+    let b = fs::read(&right).unwrap();
+    assert_ne!(a, b);
+    let same = run("clock-compare", &left, &[right.to_str().unwrap()], b"");
+    assert!(same.contains(
+        "left\t1\t1\nright\t1\t1\npublication-bytes\tdifferent\nexecution-state\tsame\n"
+    ));
+    assert!(same.ends_with("clock-frontier\tsame\nclock-diagnostics\tsame\nmap-section\tsame\ncatalogue\tsame\nttl\tsame\n"));
+    assert_eq!(fs::read(&left).unwrap(), a);
+    assert_eq!(fs::read(&right).unwrap(), b);
+    run("clock-seed", &map, &[alternate.to_str().unwrap(), "2"], b"");
+    run(
+        "clock-advance",
+        &alternate,
+        &["compare-alt-0001", "0", "1000", "running"],
+        b"",
+    );
+    let different = run("clock-compare", &left, &[alternate.to_str().unwrap()], b"");
+    assert!(different.contains("execution-state\tdifferent\nclock-frontier\tsame\n"));
+    assert!(different.ends_with("map-section\tdifferent\ncatalogue\tsame\nttl\tdifferent\n"));
+    let invalid = cli("clock-compare", &left, &[map.to_str().unwrap()], b"");
+    assert!(!invalid.status.success() && invalid.stdout.is_empty());
+}

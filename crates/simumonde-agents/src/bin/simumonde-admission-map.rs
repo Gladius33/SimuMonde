@@ -23,7 +23,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -114,6 +114,25 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         [operation, file] if operation == "clock-status" => {
             let map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
             return describe_clocked(&mut output, &map);
+        }
+        [operation, left, right] if operation == "clock-compare" => {
+            let comparison =
+                ClockedAdmissionMap::compare(Path::new(left), Path::new(right)).map_err(debug)?;
+            let execution = comparison.publication.execution;
+            writeln!(
+                output,
+                "SM-NEUTRAL-CLOCKED-MAP-COMPARISON-V1\nleft\t{}\t{}\nright\t{}\t{}\npublication-bytes\t{}\nexecution-state\t{}\nclock-frontier\t{}\nclock-diagnostics\t{}\nmap-section\t{}\ncatalogue\t{}\nttl\t{}",
+                execution.left_revision, comparison.left_ticks,
+                execution.right_revision, comparison.right_ticks,
+                relation(comparison.publication.same_publication_bytes),
+                relation(execution.same_execution_state),
+                relation(execution.same_clock_frontier),
+                relation(execution.same_clock_diagnostics),
+                relation(execution.same_sections),
+                relation(comparison.same_catalogue),
+                relation(comparison.same_ttl),
+            ).map_err(debug)?;
+            return Ok(());
         }
         [operation, file] if operation == "clock-receipts" => {
             return describe_receipts(Path::new(file), input, &mut output);
@@ -266,6 +285,10 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut output, &map, outcome).map_err(debug)
+}
+
+fn relation(same: bool) -> &'static str {
+    if same { "same" } else { "different" }
 }
 
 fn describe_receipts(file: &Path, input: impl Read, out: &mut impl Write) -> Result<(), String> {

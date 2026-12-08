@@ -1,10 +1,11 @@
 """Portable checks of author GIM schedule framing and restricted literal transfer."""
 from dataclasses import replace
 import unittest
+from unittest.mock import patch
 
 from gim_author_ogtt import SCENARIO_END, SETTLING_END, _horizon, _mark_for_capture
 from gim_warm_state import Plan, seed, set_literal
-from run_gim_author_ogtt import READOUTS, contrast
+from run_gim_author_ogtt import READOUTS, contrast, main, paired_proof_wire, quantify
 
 FRAME = (b"<X><S><StartTime>0</StartTime><EndTime>300</EndTime>"
          b"<NumberOfTimePoints>301</NumberOfTimePoints></S></X>")
@@ -70,6 +71,36 @@ class PairedContrast(unittest.TestCase):
             copy["glucose"][index] = wrong
             with self.subTest(index=index, wrong=wrong), self.assertRaises(ValueError):
                 contrast(self.base, copy)
+
+    def test_summary_is_signed_and_does_not_change_existing_contrast(self):
+        before = contrast(self.base, self.event)
+        summary = quantify(self.base, self.event)
+        self.assertEqual(summary["sign"], "authored-minus-matched-no-input")
+        self.assertEqual(summary["sample_unit"], "umol/L")
+        for value in summary["readouts"].values():
+            self.assertEqual(value["final"], {"minute": 350, "difference": 0.125})
+            self.assertEqual(value["linear_grid_area"], {"above_zero": 0.0625,
+                           "below_zero_magnitude": 0.0, "signed_net": 0.0625})
+        self.assertEqual(before, contrast(self.base, self.event))
+        with self.assertRaises(ValueError):
+            paired_proof_wire(summary)
+
+    def test_summary_is_cli_opt_in_and_exclusive_from_sealed_wire(self):
+        args = ["run"]
+        for name in ("model-reference", "parameter-table", "author-script", "runtime-archive"):
+            args.extend(["--operator-" + name, "synthetic-path"])
+        module = "run_gim_author_ogtt"
+        for flag, paired, summary in (("--paired-reference", True, False),
+                                       ("--paired-numerical-summary", True, True)):
+            with patch("sys.argv", args + [flag]), patch(module + ".run", return_value={}) as run:
+                with patch("sys.stdout"):
+                    main()
+                self.assertIs(run.call_args.args[2], paired)
+                self.assertIs(run.call_args.kwargs["summary"], summary)
+        with patch("sys.argv", args + ["--paired-numerical-summary", "--paired-proof-wire"]):
+            with patch("sys.stderr"), self.assertRaises(SystemExit) as exc:
+                main()
+            self.assertEqual(exc.exception.code, 2)
 
 
 if __name__ == "__main__":

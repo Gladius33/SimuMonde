@@ -172,14 +172,55 @@ pub fn run_two_workers(
     render(plan, &traces)
 }
 
+/// Run four independently installed course workers and retain the same
+/// matched-control and canonical output contract as the sequential panel.
+pub fn run_four_workers<F>(plan: &Panel<'_>, workers: [F; 4]) -> Result<String, SimulationError>
+where
+    F: FnOnce(&Course) -> Result<Trace, SimulationError> + Send,
+{
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let [a, b] = &plan.subjects;
+    let courses = [&a.courses[0], &a.courses[1], &b.courses[0], &b.courses[1]];
+    let [a_low, a_high, b_low, b_high] = std::thread::scope(|scope| {
+        let launched = courses
+            .into_iter()
+            .zip(workers)
+            .map(|(course, work)| {
+                std::thread::Builder::new().spawn_scoped(scope, move || work(course))
+            })
+            .collect::<Vec<_>>();
+        let finished = launched
+            .into_iter()
+            .map(|one| one.map_err(|_| Invalid)?.join().map_err(|_| Invalid)?)
+            .collect::<Vec<_>>();
+        let traces = finished.into_iter().collect::<Result<Vec<_>, _>>()?;
+        <[Trace; 4]>::try_from(traces).map_err(|_| Invalid)
+    })?;
+    render(
+        plan,
+        &[
+            validated_pair(a_low, a_high, plan.sample_count)?,
+            validated_pair(b_low, b_high, plan.sample_count)?,
+        ],
+    )
+}
+
 fn evaluate_subject(
     subject: &Subject<'_>,
     sample_count: usize,
     mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
 ) -> Result<(Trace, Trace), SimulationError> {
-    use SimulationError::InvalidProviderOutput as Invalid;
     let low = execute(&subject.courses[0])?;
     let high = execute(&subject.courses[1])?;
+    validated_pair(low, high, sample_count)
+}
+
+fn validated_pair(
+    low: Trace,
+    high: Trace,
+    sample_count: usize,
+) -> Result<(Trace, Trace), SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
     if low.revision != high.revision
         || low.native_step_ms != high.native_step_ms
         || [

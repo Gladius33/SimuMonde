@@ -79,6 +79,32 @@ def preflight_navigation(projection, native_bin, native_sha, *, profile):
         return navigation_preflight_result(run, projection, profile, native_sha)
 
 
+def preflight_admission(projection, native_bin, native_sha, *, profile):
+    scopes = {
+        "neutral-admission-venue": ("neutral-admission-venue-preflight-v1", 1),
+        "neutral-admission-map": ("neutral-admission-map-preflight-v1", 2),
+    }
+    if profile not in scopes:
+        raise ValueError("invalid neutral admission preflight profile")
+    scope, places = scopes[profile]
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result = run("preflight", input_bytes=projection)
+    if result.returncode != 0 or result.stderr or len(result.stdout) > 1024:
+        raise ValueError("typed admission preflight refused")
+    body = json.loads(result.stdout.decode("ascii"))
+    if (type(body) is not dict
+            or set(body) != {"scope", "residents", "places", "waiting", "payload_bytes", "published"}
+            or body["scope"] != scope or body["published"] is not False
+            or type(body["places"]) is not int or body["places"] != places
+            or type(body["residents"]) is not int or not 1 <= body["residents"] <= 4096
+            or type(body["waiting"]) is not int or not 0 <= body["waiting"] <= places * body["residents"]
+            or type(body["payload_bytes"]) is not int or not 1 <= body["payload_bytes"] <= 2 * 1024 * 1024):
+        raise ValueError("native verifier returned an unexpected admission preflight")
+    body.update(projection_sha256=hashlib.sha256(projection).hexdigest(),
+                native_sha256=native_sha)
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
                        navigation_plan_sha256=None):
     if profile not in _PROFILES:

@@ -44,6 +44,31 @@ def fixture():
 @unittest.skipUnless(sys.platform.startswith("linux") and os.environ.get("SIMUMONDE_NEUTRAL_ADMISSION_BIN"),
                      "actual standalone native Linux venue binary required")
 class MigratePinnedAdmission(unittest.TestCase):
+    def test_native_venue_preflight_is_pinned_and_creates_no_checkpoint(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "private-v3.json", folder / "unexpected.bin"
+            raw = dump(fixture())
+            source.write_bytes(raw)
+            command = [sys.executable, SCRIPT, source, "--known-layout", "v0.4.126-base",
+                       "--place", "market", "--source-sha256", pin(source),
+                       "--native-bin", binary, "--preflight"]
+            good = invoke(*command, "--native-sha256", pin(binary), cwd=folder)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            body = json.loads(good.stdout)
+            self.assertEqual((body["scope"], body["places"], body["residents"], body["waiting"]),
+                             ("neutral-admission-venue-preflight-v1", 1, 3, 2))
+            self.assertIs(body["published"], False)
+            self.assertEqual(body["native_sha256"], pin(binary))
+            self.assertEqual(len(body["projection_sha256"]), 64)
+            self.assertGreater(body["payload_bytes"], 0)
+            for args in (["--native-sha256", "0" * 64], ["--native-sha256", pin(binary), out]):
+                bad = invoke(*command, *args, cwd=folder)
+                self.assertEqual((bad.returncode, bad.stdout), (2, b""))
+            self.assertEqual(list(folder.iterdir()), [source])
+            self.assertEqual(source.read_bytes(), raw)
+
     def test_pinned_venue_migrations_reopen_and_never_clobber_the_original(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_BIN"]).resolve()
         expected_bin = pin(binary)
@@ -222,6 +247,29 @@ class MigratePinnedAdmission(unittest.TestCase):
 @unittest.skipUnless(sys.platform.startswith("linux") and os.environ.get("SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"),
                      "actual standalone native Linux map binary required")
 class MigratePinnedAdmissionMap(unittest.TestCase):
+    def test_native_admission_map_preflight_checks_both_venues_without_a_clock_or_file(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source = folder / "private-v3.json"
+            raw = dump(fixture())
+            source.write_bytes(raw)
+            command = [sys.executable, SCRIPT, source, "--known-layout", "v0.4.126-base",
+                       "--map-place", "market", "--map-place", "clinic", "--source-sha256", pin(source),
+                       "--native-bin", binary, "--native-sha256", pin(binary), "--preflight"]
+            good = invoke(*command, cwd=folder)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            body = json.loads(good.stdout)
+            self.assertEqual((body["scope"], body["places"], body["residents"], body["waiting"]),
+                             ("neutral-admission-map-preflight-v1", 2, 3, 2))
+            self.assertIs(body["published"], False)
+            self.assertEqual(body["native_sha256"], pin(binary))
+            self.assertGreater(body["payload_bytes"], 0)
+            bad = invoke(*command, "--clock-ttl", "30", cwd=folder)
+            self.assertEqual((bad.returncode, bad.stdout), (2, b""))
+            self.assertEqual(list(folder.iterdir()), [source])
+            self.assertEqual(source.read_bytes(), raw)
+
     def arguments(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         return binary, ("--known-layout", "v0.4.126-base", "--map-place", "clinic", "--map-place", "market",

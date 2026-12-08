@@ -23,7 +23,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -233,6 +233,19 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
                 output,
                 "scope\tneutral-admission-map-compare\nexact\t{}",
                 u8::from(exact)
+            )
+            .map_err(debug);
+        }
+        [operation] if operation == "preflight" => {
+            let saved = read_projection(input)?;
+            let typed = AdmissionMap::from_snapshot(&saved).map_err(debug)?;
+            let payload = typed.verified_seed_payload_len().map_err(debug)?;
+            return writeln!(
+                output,
+                r#"{{"scope":"neutral-admission-map-preflight-v1","residents":{},"places":{},"waiting":{},"payload_bytes":{payload},"published":false}}"#,
+                saved.positions.len(),
+                saved.places.len(),
+                saved.places.iter().map(|place| place.waiting.len()).sum::<usize>(),
             )
             .map_err(debug);
         }

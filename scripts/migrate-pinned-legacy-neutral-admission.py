@@ -16,12 +16,14 @@ class QuietParser(argparse.ArgumentParser):
 
 def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, place=None,
             map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None,
-            clock_ttl=None):
+            clock_ttl=None, preflight=False):
     if (place is None) == (map_places is None):
         raise ValueError("select exactly one admission profile")
     if clock_ttl is not None and (map_places is None
                                   or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
         raise ValueError("clocked migration requires both declared venues and an explicit TTL")
+    if preflight != (destination is None) or (preflight and clock_ttl is not None):
+        raise ValueError("preflight has no destination and does not create a clock")
     exporter = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     if map_places is not None:
         projection = exporter["export_map"](
@@ -41,14 +43,18 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
                 **selection,
             )
         profile = "neutral-admission-venue"
-    publish = runpy.run_path(str(HERE / "pinned-native-publication.py"))["publish_projection"]
-    return publish(projection, native_bin, native_sha, destination, profile=profile, clock_ttl=clock_ttl)
+    publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    if preflight:
+        return publication["preflight_admission"](projection, native_bin, native_sha, profile=profile)
+    return publication["publish_projection"](projection, native_bin, native_sha, destination,
+                                               profile=profile, clock_ttl=clock_ttl)
 
 
 def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("destination", type=Path)
+    parser.add_argument("destination", nargs="?", type=Path)
+    parser.add_argument("--preflight", action="store_true", help="validate a native seed without a published file or clock")
     parser.add_argument("--known-layout", required=True, choices=["v0.4.126-base"])
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=["market", "clinic"])
@@ -71,6 +77,7 @@ def main():
             journal=args.legacy_journal,
             capture_pins=args.capture_pins, compaction=args.legacy_compaction_intent,
             predecessor=args.legacy_compaction_predecessor, clock_ttl=args.clock_ttl,
+            preflight=args.preflight,
         )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("admission handoff refused: trusted inputs or exclusive publication did not verify",

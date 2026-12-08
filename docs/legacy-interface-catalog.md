@@ -107,6 +107,14 @@ saves. The diagnostic never exposes mod names or values and does not
 evaluate a manifest. This is not a port of the historical mod contract,
 nor proof of full World equivalence for vanilla saves.
 
+The pinned neutral admission handoff also accepts `--preflight` in place
+of a destination. With the same explicit venue selection and independent
+source and receiver pins as a real seed, it validates the typed candidate
+and reopens its checkpoint payload in memory. It returns counts, payload
+length, and the projection and binary digests; it creates no checkpoint and
+does not check or reserve any destination. This mode does not accept a clock
+TTL or claim the map's clock is recoverable.
+
 ### Separate source and command proofs
 
 - The archive tests observe both compaction sides and a real

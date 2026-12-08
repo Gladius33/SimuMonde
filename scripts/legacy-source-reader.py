@@ -342,6 +342,18 @@ def known_world_shape(document, version):
     return legacy_receipt_count(document)
 
 
+def neutral_projection_blockers(document):
+    """Report only fixed labels, not mod contents or purported executable code."""
+    blockers = []
+    if document.get("activeMod") is not None or document.get("modName", "") != "":
+        blockers.append("declared-historical-mod")
+    # Some archived saves preserve a non-default effect without activeMod.
+    # A neutral projection cannot promise to resume that state.
+    if not finite_number(document.get("farmYield")) or document["farmYield"] != 1:
+        blockers.append("nondefault-historical-domain-effect")
+    return blockers
+
+
 def observed_compaction_marker(info):
     if len(info) > 1024:
         raise LegacySourceClassificationError("legacy compaction marker exceeds its shape bound")
@@ -472,6 +484,9 @@ def classify_historical(source, browser_slot_value=False):
                         result(kind, "receipt_handoff_unsupported",
                                "native continuation cannot preserve retained historical command idempotency")
                     else:
+                        blockers = neutral_projection_blockers(document)
+                        if blockers:
+                            report["neutral_projection_blockers"] = blockers
                         result(kind, "candidate_typed_compatibility_check",
                                "no companion observed; envelope shape does not prove provenance or typed compatibility")
                         code = 0

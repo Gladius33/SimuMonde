@@ -10,7 +10,7 @@ use simumonde_core::reviewed_workload_frame::Frame;
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>\n       simumonde-scenario commit-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario inspect-reviewed-workload-bundle <checkpoint> <bundle>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -127,9 +127,13 @@ pub(super) fn commit(
 ) -> Result<String, String> {
     let (expected, original) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
     let candidate = checked_candidate(original, workload, candidate_path)?;
+    commit_checked(source, &expected, candidate)
+}
+
+fn commit_checked(source: &Path, expected: &[u8], candidate: Candidate) -> Result<String, String> {
     let mut writer = CheckpointWriter::acquire(source).map_err(fail)?;
     writer
-        .update_if_bytes_match(&expected, |checkpoint| {
+        .update_if_bytes_match(expected, |checkpoint| {
             *checkpoint = candidate.checkpoint;
             Ok(CheckpointChange::Replace(format!(
                 concat!(
@@ -150,6 +154,10 @@ pub(super) fn inspect_commit(
 ) -> Result<String, String> {
     let (expected, original) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
     let candidate = checked_candidate(original, workload, candidate_path)?;
+    inspect_checked(source, &expected, candidate)
+}
+
+fn inspect_checked(source: &Path, expected: &[u8], candidate: Candidate) -> Result<String, String> {
     let (observed, checkpoint) = command_checkpoint::read_published_v2(source).map_err(fail)?;
     validate_fork_source(&checkpoint)?;
     let relation = if observed == candidate.bytes {
@@ -231,4 +239,14 @@ pub(super) fn verify_bundle(bundle: &Path) -> Result<String, String> {
         checked.reference.len(),
         checked.candidate.bytes.len()
     ))
+}
+
+pub(super) fn commit_bundle(source: &Path, bundle: &Path) -> Result<String, String> {
+    let checked = open_bundle(bundle)?;
+    commit_checked(source, &checked.reference, checked.candidate)
+}
+
+pub(super) fn inspect_bundle(source: &Path, bundle: &Path) -> Result<String, String> {
+    let checked = open_bundle(bundle)?;
+    inspect_checked(source, &checked.reference, checked.candidate)
 }

@@ -346,3 +346,22 @@ the exact candidate, or different. A different checkpoint does not say
 whether the workload ever committed. Use a stopped source for inspection.
 The lock only coordinates participating writers, and none of these
 commands promises physical-media durability or provenance of supplied files.
+
+### Review a complete workload on another computer
+
+`export-reviewed-workload-bundle live.chk timings.plan new.bundle`
+creates one new file without overwriting an existing path. It captures the
+exact published reference, the normalized timing rows, and the candidate
+including receipts. It needs no economic or medical module. The envelope
+is bounded to 16 MiB of payload. Comments and whitespace in timing files
+are not transported; the ordered keys and intervals are.
+
+`verify-reviewed-workload-bundle bundle` regenerates the candidate offline
+and verifies the exact bytes without access to the original files. The
+bundle is not authorization: even a valid bundle must come from a trusted
+source and be reviewed for its intended use. The checksum only detects
+corruption. `inspect-reviewed-workload-bundle live.chk bundle` reports a
+read-only comparison. Only explicit `commit-reviewed-workload-bundle
+live.chk bundle` may change the live scenario, under the same cooperative
+lease and only if the expected reference still matches. Neither accepts a
+bundle as a live simulation checkpoint. No promise of power-loss durability.

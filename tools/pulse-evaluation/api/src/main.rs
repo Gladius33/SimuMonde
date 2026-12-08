@@ -3111,11 +3111,16 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
-    if command.as_deref().and_then(std::ffi::OsStr::to_str)
-        == Some("local-study-panel-two-workers-stdin")
+    if let Some(
+        mode @ ("local-study-panel-two-workers-stdin" | "local-study-panel-four-workers-stdin"),
+    ) = command.as_deref().and_then(std::ffi::OsStr::to_str)
     {
-        let args: Vec<_> = raw.take(4).collect();
-        match local_study_route::serve_panel_two_workers(&args) {
+        let reply = if mode == "local-study-panel-four-workers-stdin" {
+            local_study_route::serve_panel_four_workers(&raw.take(6).collect::<Vec<_>>())
+        } else {
+            local_study_route::serve_panel_two_workers(&raw.take(4).collect::<Vec<_>>())
+        };
+        match reply {
             Ok(out) => print!("{out}"),
             Err(code) => {
                 eprintln!("simumonde-fictional-study-router-error-v1\t{code}");

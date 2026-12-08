@@ -172,14 +172,55 @@ pub fn run_two_workers(
     render(plan, &traces)
 }
 
+/// Run four independently installed course workers and retain the same
+/// matched-control and canonical output contract as the sequential panel.
+pub fn run_four_workers<F>(plan: &Panel<'_>, workers: [F; 4]) -> Result<String, SimulationError>
+where
+    F: FnOnce(&Course) -> Result<Trace, SimulationError> + Send,
+{
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let [a, b] = &plan.subjects;
+    let courses = [&a.courses[0], &a.courses[1], &b.courses[0], &b.courses[1]];
+    let [a_low, a_high, b_low, b_high] = std::thread::scope(|scope| {
+        let launched = courses
+            .into_iter()
+            .zip(workers)
+            .map(|(course, work)| {
+                std::thread::Builder::new().spawn_scoped(scope, move || work(course))
+            })
+            .collect::<Vec<_>>();
+        let finished = launched
+            .into_iter()
+            .map(|one| one.map_err(|_| Invalid)?.join().map_err(|_| Invalid)?)
+            .collect::<Vec<_>>();
+        let traces = finished.into_iter().collect::<Result<Vec<_>, _>>()?;
+        <[Trace; 4]>::try_from(traces).map_err(|_| Invalid)
+    })?;
+    render(
+        plan,
+        &[
+            validated_pair(a_low, a_high, plan.sample_count)?,
+            validated_pair(b_low, b_high, plan.sample_count)?,
+        ],
+    )
+}
+
 fn evaluate_subject(
     subject: &Subject<'_>,
     sample_count: usize,
     mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
 ) -> Result<(Trace, Trace), SimulationError> {
-    use SimulationError::InvalidProviderOutput as Invalid;
     let low = execute(&subject.courses[0])?;
     let high = execute(&subject.courses[1])?;
+    validated_pair(low, high, sample_count)
+}
+
+fn validated_pair(
+    low: Trace,
+    high: Trace,
+    sample_count: usize,
+) -> Result<(Trace, Trace), SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
     if low.revision != high.revision
         || low.native_step_ms != high.native_step_ms
         || [
@@ -356,6 +397,60 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn four_panel_workers_preserve_order_and_refuse_any_unmatched_control() {
+        use crate::exercise_course::Row;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let plan = Panel::parse(REQUEST.as_bytes()).unwrap();
+        let generate = |index: usize, course: &Course| {
+            let base = 70.0 + (index / 2) as f64;
+            let make = |level: f64| {
+                [0, 1000, 4000, 5000, 10000]
+                    .into_iter()
+                    .map(|ms| Row {
+                        offset_ms: ms,
+                        native_clock_s: f64::from(ms) / 1000.0,
+                        values: [base + level * f64::from(ms > 1000), 11.0, 90.0],
+                    })
+                    .collect()
+            };
+            Trace {
+                revision: "fixed-revision".into(),
+                native_step_ms: 20,
+                reference: make(0.0),
+                exercise: make(course.command().2),
+            }
+        };
+        let mut i = 0;
+        let serial = run(&plan, |course| {
+            let trace = generate(i, course);
+            i += 1;
+            Ok(trace)
+        })
+        .unwrap();
+        let completed = AtomicUsize::new(0);
+        let workers = |mode| {
+            [0, 1, 2, 3].map(|index| {
+                let completed = &completed;
+                move |course: &Course| {
+                    completed.fetch_add(1, Ordering::Relaxed);
+                    if mode == 1 && index == 0 {
+                        return Err(SimulationError::Timeout);
+                    }
+                    let mut trace = generate(index, course);
+                    if mode == 2 && index == 3 {
+                        trace.reference[4].values[0] += 1.0;
+                    }
+                    Ok(trace)
+                }
+            })
+        };
+        assert_eq!(run_four_workers(&plan, workers(0)).unwrap(), serial);
+        assert!(run_four_workers(&plan, workers(1)).is_err());
+        assert!(run_four_workers(&plan, workers(2)).is_err());
+        assert_eq!(completed.load(Ordering::Relaxed), 12);
     }
 
     #[test]

@@ -126,3 +126,65 @@ fn two_panel_workers_refuse_unsupported_inputs_and_aliased_or_mismatched_roots()
         b"operator-path-unavailable",
     );
 }
+
+#[test]
+fn four_panel_worker_route_refuses_the_last_root_before_any_execution() {
+    fn check(request: &str, paths: &[&std::path::Path], expected: &str) {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .arg("local-study-panel-four-workers-stdin")
+            .args(paths)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let _ = child.stdin.take().unwrap().write_all(request.as_bytes());
+        let reply = child.wait_with_output().unwrap();
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&reply.stderr).contains(expected));
+    }
+    let root = std::env::temp_dir().join(format!("simumonde-panel-four-{}", std::process::id()));
+    std::fs::create_dir(&root).unwrap();
+    struct Scratch(std::path::PathBuf);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let work = Scratch(root);
+    let [a, b, c, d] = ["a", "b", "c", "d"].map(|name| {
+        let child = work.0.join(name);
+        std::fs::create_dir(&child).unwrap();
+        std::fs::write(child.join("technical-data-manifest.json"), b"same").unwrap();
+        child
+    });
+    let missing = work.0.join("missing");
+    assert!(!missing.exists());
+    check(
+        &STUDY.replace("pulse-4.4.0", "biogears-8.2.0"),
+        &[],
+        "four-workers-requires-pulse-exercise-panel",
+    );
+    check(
+        STUDY,
+        &[&missing, &a, &b, &c],
+        "expected-probe-and-four-operator-roots",
+    );
+    check(
+        STUDY,
+        &[&missing, &a, &b, &c, &a],
+        "panel-worker-roots-not-distinct",
+    );
+    std::fs::write(d.join("technical-data-manifest.json"), b"different").unwrap();
+    check(
+        STUDY,
+        &[&missing, &a, &b, &c, &d],
+        "panel-worker-manifests-differ",
+    );
+    std::fs::write(d.join("technical-data-manifest.json"), b"same").unwrap();
+    check(
+        STUDY,
+        &[&missing, &a, &b, &c, &d],
+        "operator-path-unavailable",
+    );
+}

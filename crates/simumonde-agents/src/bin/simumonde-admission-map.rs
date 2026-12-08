@@ -19,7 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -46,6 +46,21 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
     let (map, outcome) = match args {
         [help] if help == "--help" || help == "-h" => {
             return writeln!(output, "{USAGE}").map_err(debug);
+        }
+        [operation, reference] if operation == "preview-limits" => {
+            let plan = read_limit_plan(input)?;
+            let map = AdmissionMap::preview_reviewed_limits(Path::new(reference), &plan)
+                .map_err(debug)?;
+            writeln!(output, "mode\tpreview-not-written").map_err(debug)?;
+            return describe_catalogue(&mut output, &map, None).map_err(debug);
+        }
+        [operation, live, reference] if operation == "apply-limits" => {
+            let plan = read_limit_plan(input)?;
+            let map =
+                AdmissionMap::apply_reviewed_limits(Path::new(live), Path::new(reference), &plan)
+                    .map_err(debug)?;
+            writeln!(output, "mode\tapplied-or-unchanged").map_err(debug)?;
+            return describe_catalogue(&mut output, &map, None).map_err(debug);
         }
         [operation, file] if operation == "catalogue" => {
             let map = AdmissionMap::open_file(Path::new(file)).map_err(debug)?;
@@ -244,6 +259,57 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         _ => return Err(USAGE.to_owned()),
     };
     describe(&mut output, &map, outcome).map_err(debug)
+}
+
+const MAX_LIMIT_PLAN_BYTES: usize = 1024;
+
+fn read_limit_plan(input: impl Read) -> Result<Vec<CapacityChange>, String> {
+    let mut raw = Vec::new();
+    input
+        .take((MAX_LIMIT_PLAN_BYTES + 1) as u64)
+        .read_to_end(&mut raw)
+        .map_err(debug)?;
+    if raw.len() > MAX_LIMIT_PLAN_BYTES || !raw.is_ascii() || !raw.ends_with(b"\n") {
+        return Err("invalid limit plan framing".into());
+    }
+    let text = std::str::from_utf8(&raw).map_err(debug)?;
+    let mut lines = text.lines();
+    if lines.next() != Some("SM-NEUTRAL-LIMIT-PLAN-V1") {
+        return Err("invalid limit plan schema".into());
+    }
+    let mut plan = Vec::new();
+    for line in lines {
+        if plan.len() == MAX_ADMISSION_PLACES {
+            return Err("too many limit plan rows".into());
+        }
+        let (place, action) = line.split_once('\t').ok_or("invalid limit plan row")?;
+        let place = canonical_unsigned(place)?;
+        if place >= MAX_ADMISSION_PLACES {
+            return Err("limit plan place outside range".into());
+        }
+        plan.push(if action == "reset" {
+            CapacityChange::Reset { place }
+        } else {
+            CapacityChange::Set {
+                place,
+                limit: canonical_unsigned(action)?,
+            }
+        });
+    }
+    if plan.is_empty() {
+        return Err("empty limit plan".into());
+    }
+    Ok(plan)
+}
+
+fn canonical_unsigned<T: FromStr>(text: &str) -> Result<T, String> {
+    if text.is_empty()
+        || (text.len() > 1 && text.starts_with('0'))
+        || !text.bytes().all(|byte| byte.is_ascii_digit())
+    {
+        return Err("invalid unsigned limit plan value".into());
+    }
+    number(text)
 }
 
 fn read_projection(input: impl Read) -> Result<MapSnapshot, String> {

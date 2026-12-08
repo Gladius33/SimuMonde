@@ -519,3 +519,68 @@ fn native_catalogue_reads_exact_closed_place_geometry_without_writing() {
     assert!(!failed.status.success() && failed.stdout.is_empty());
     assert_eq!(fs::read(&invalid).unwrap(), closed[..closed.len() / 2]);
 }
+
+#[test]
+fn reviewed_neutral_limits_preview_and_commit_bind_the_entire_checkpoint() {
+    let scratch = Scratch::new();
+    let live = scratch.0.join("live.map");
+    let frozen = scratch.0.join("frozen.map");
+    let stale = scratch.0.join("stale.map");
+    seed(&live, 1, "");
+    run("set-limit", &live, &["1", "0"], b"");
+    for destination in [&frozen, &stale] {
+        run("backup", &live, &[destination.to_str().unwrap()], b"");
+    }
+    let before = fs::read(&live).unwrap();
+    let plan = b"SM-NEUTRAL-LIMIT-PLAN-V1\n0\t0\n1\treset\n";
+    let view = run("preview-limits", &frozen, &[], plan);
+    assert!(view.starts_with("mode\tpreview-not-written\n"));
+    assert!(view.contains("place\t0\t10\t10\t10\t10\t1\t0\n"));
+    assert!(view.contains("place\t1\t40\t10\t10\t10\t1\t1\n"));
+    assert_eq!(fs::read(&frozen).unwrap(), before);
+    assert_eq!(fs::read(&live).unwrap(), before);
+
+    // Diverge positions/time but not capacity or geometry: just checking
+    // the visible catalogue would incorrectly accept this reviewed plan.
+    run("attempt", &stale, &["1", "2", "15", "2"], b"");
+    assert_eq!(
+        run("catalogue", &stale, &[], b""),
+        run("catalogue", &frozen, &[], b"")
+    );
+    let diverged = fs::read(&stale).unwrap();
+    assert_ne!(diverged, before);
+    let args = [frozen.to_str().unwrap()];
+    let denied = cli("apply-limits", &stale, &args, plan);
+    assert!(!denied.status.success() && denied.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&denied.stderr).contains("StalePublication"));
+    assert_eq!(fs::read(&stale).unwrap(), diverged);
+
+    for bad in [
+        &b"SM-NEUTRAL-LIMIT-PLAN-V1\n0\t0\n0\treset\n"[..],
+        &b"SM-NEUTRAL-LIMIT-PLAN-V1\n0\t0\n15\t1\n"[..],
+        &b"SM-NEUTRAL-LIMIT-PLAN-V1\n0\t0\n1\t+1\n"[..],
+    ] {
+        let denied = cli("apply-limits", &live, &args, bad);
+        assert!(!denied.status.success() && denied.stdout.is_empty());
+        assert_eq!(fs::read(&live).unwrap(), before);
+    }
+    let same_path = cli("apply-limits", &live, &[live.to_str().unwrap()], plan);
+    assert!(!same_path.status.success() && same_path.stdout.is_empty());
+
+    let applied = run("apply-limits", &live, &args, plan);
+    assert!(applied.starts_with("mode\tapplied-or-unchanged\n"));
+    assert_eq!(
+        view.split_once('\n').unwrap().1,
+        applied.split_once('\n').unwrap().1
+    );
+    assert_eq!(
+        run("catalogue", &live, &[], b""),
+        applied.split_once('\n').unwrap().1
+    );
+    let after = fs::read(&live).unwrap();
+    assert_ne!(after, before);
+    assert_eq!(fs::read(&frozen).unwrap(), before);
+    let retry = cli("apply-limits", &live, &args, plan);
+    assert!(!retry.status.success() && retry.stdout.is_empty());
+    assert_eq!(fs::read(&live).unwrap(), after);
+}

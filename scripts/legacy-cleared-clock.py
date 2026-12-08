@@ -85,10 +85,17 @@ def main():
     parser.add_argument("--preclear-handoff", type=Path, required=True)
     parser.add_argument("--preclear-handoff-sha256", required=True)
     parser.add_argument("--capture-pins", type=Path, required=True)
+    parser.add_argument("--materialize-fresh-clock", type=Path)
     args = parser.parse_args()
     try:
-        record, _ = verify_cut(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
-                               args.capture_pins)
+        record, clock = verify_cut(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
+                                   args.capture_pins)
+        target = args.materialize_fresh_clock
+        if target is not None:
+            require(target.resolve() not in {p.resolve() for p in (args.base, args.preclear_handoff, args.capture_pins)},
+                    "the output may not alias trusted evidence")
+            ROTATION["publish"](target, clock)
+        record["new_fresh_clock_published"] = target is not None
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.TimeoutExpired):
         parser.exit(2, "cannot verify the cleared cut against the independent pre-clear proof\n")

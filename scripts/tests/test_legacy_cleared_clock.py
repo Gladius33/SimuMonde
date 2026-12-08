@@ -89,3 +89,20 @@ class VerifiedCut(unittest.TestCase):
         self.base.write_bytes(self.base.read_bytes()+b" ")
         refused = self.invoke()
         self.assertEqual((refused.returncode,refused.stdout),(2,b""))
+
+    def test_explicit_fresh_clock_materialization_never_overwrites_or_repairs(self):
+        self.journal.write_bytes(b"")
+        target = self.root / "new-neutral-clock"
+        original = {p.name:p.read_bytes() for p in self.root.iterdir()}
+        self.assertEqual(self.invoke("--materialize-fresh-clock", target, pin="1"*64).returncode,2)
+        self.assertFalse(target.exists())
+        self.assertEqual(self.invoke("--materialize-fresh-clock", self.base).returncode,2)
+        forbidden = self.root / "unrelated.json.journal"
+        self.assertEqual(self.invoke("--materialize-fresh-clock", forbidden).returncode,2)
+        self.assertFalse(forbidden.exists())
+        result = self.invoke("--materialize-fresh-clock", target)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertTrue(json.loads(result.stdout)["new_fresh_clock_published"])
+        self.assertEqual(target.read_bytes(),POLICY["ORIGIN"]["fresh_clock"]())
+        self.assertEqual(self.invoke("--materialize-fresh-clock", target).returncode,2)
+        self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir() if p != target},original)

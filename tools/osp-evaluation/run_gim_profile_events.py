@@ -63,18 +63,31 @@ def pairs(raw):
     return report, {k: sum(abs(x) > FLOOR for x in d) for k, d in interactions.items()}
 
 
-def quantitative_profile_event(raw):
+def quantitative_profile_event(raw, window=(0, POINTS - 1)):
     """Summarize paired effects; never subtract unmatched absolute curves."""
     _, trends, interactions = _paired_arrays(raw)
-    return _quantify(trends, interactions)
+    return _quantify(trends, interactions, window)
 
 
-def _quantify(trends, interactions):
+def valid_window(window):
+    start, end = window
+    require(type(start) is int and type(end) is int and 0 <= start < end < POINTS)
+    return start, end
+
+
+def _quantify(trends, interactions, window):
+    start, end = valid_window(window)
     def metrics(observations):
-        return {k: {**sampled_delta_bounds(values),
-                    "linear_grid_area": integrated_delta_area(values)}
-                for k, values in observations.items()}
+        out = {}
+        for k, values in observations.items():
+            selected = values[start:end + 1]
+            bounds = sampled_delta_bounds(selected)
+            for summary in bounds.values():
+                summary["minute"] += start
+            out[k] = {**bounds, "linear_grid_area": integrated_delta_area(selected)}
+        return out
     return {"time_unit": "minute", "sample_unit": "umol/L",
+            "window": {"start_minute": start, "end_minute": end, "samples": end - start + 1},
             "area_unit": "umol*minute/L", "within_profile_sign": "event-minus-control",
             "across_profile_sign": "T1DM-minus-Healthy-within-profile-differences",
             "within_profile": {p: metrics(z) for p, z in trends.items()},

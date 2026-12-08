@@ -71,6 +71,20 @@ class ProfileEvents(unittest.TestCase):
                              {"above_zero": 0.0, "below_zero_magnitude": 299.5,
                               "signed_net": -299.5})
 
+    def test_window_keeps_absolute_minutes_and_trims_area_without_rebasing(self):
+        raw = dict(zip(CASES, (trace(2, 2), trace(2, 4), trace(5, 5), trace(5, 6)), strict=True))
+        out = quantitative_profile_event(raw, (12, 14))
+        self.assertEqual(out["window"], {"start_minute": 12, "end_minute": 14, "samples": 3})
+        self.assertEqual(out["difference_of_differences"]["glucose"],
+                         {"minimum": {"minute": 12, "difference": -1},
+                          "maximum": {"minute": 12, "difference": -1},
+                          "final": {"minute": 14, "difference": -1},
+                          "linear_grid_area": {"above_zero": 0.0, "below_zero_magnitude": 2.0,
+                                               "signed_net": -2.0}})
+        for window in ((1, 1), (-1, 100), (100, 99), (1, 301), (False, 1), (1, 5.0)):
+            with self.subTest(window=window), self.assertRaises(ValueError):
+                quantitative_profile_event(raw, window)
+
     def test_misaligned_initial_state_or_missing_arm_fails_closed(self):
         raw = {case: trace(1, 2) for case in CASES}
         raw["T1DM", "event"] = trace(2, 2)

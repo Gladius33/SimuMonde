@@ -5,7 +5,7 @@ from unittest.mock import patch as fake
 
 from gim_profile_event import ACTIVE_ID, PROTOCOL, digest, patch, verify_arm
 from gim_sealed_reference import OBSERVERS, POINTS, UNIT
-from run_gim_profile_events import CASES, pairs
+from run_gim_profile_events import CASES, main, pairs, proof_wire, quantitative_profile_event
 
 
 def fixture():
@@ -57,6 +57,34 @@ class ProfileEvents(unittest.TestCase):
         raw["T1DM", "event"] = trace(5, 7)
         self.assertEqual(set(pairs(raw)[1].values()), {300})
 
+    def test_quantified_factorial_contrast_does_not_count_baseline_gap(self):
+        raw = dict(zip(CASES, (trace(2, 2), trace(2, 4), trace(5, 5), trace(5, 6)), strict=True))
+        out = quantitative_profile_event(raw)
+        self.assertEqual(out["within_profile_sign"], "event-minus-control")
+        self.assertEqual(out["sample_unit"], "umol/L")
+        for k in OBSERVERS:
+            self.assertEqual(out["within_profile"]["Healthy"][k]["final"]["difference"], 2)
+            effect = out["difference_of_differences"][k]
+            self.assertEqual(effect["minimum"], {"minute": 1, "difference": -1})
+            self.assertEqual(effect["maximum"], {"minute": 0, "difference": 0})
+            self.assertEqual(effect["linear_grid_area"],
+                             {"above_zero": 0.0, "below_zero_magnitude": 299.5,
+                              "signed_net": -299.5})
+
+    def test_window_keeps_absolute_minutes_and_trims_area_without_rebasing(self):
+        raw = dict(zip(CASES, (trace(2, 2), trace(2, 4), trace(5, 5), trace(5, 6)), strict=True))
+        out = quantitative_profile_event(raw, (12, 14))
+        self.assertEqual(out["window"], {"start_minute": 12, "end_minute": 14, "samples": 3})
+        self.assertEqual(out["difference_of_differences"]["glucose"],
+                         {"minimum": {"minute": 12, "difference": -1},
+                          "maximum": {"minute": 12, "difference": -1},
+                          "final": {"minute": 14, "difference": -1},
+                          "linear_grid_area": {"above_zero": 0.0, "below_zero_magnitude": 2.0,
+                                               "signed_net": -2.0}})
+        for window in ((1, 1), (-1, 100), (100, 99), (1, 301), (False, 1), (1, 5.0)):
+            with self.subTest(window=window), self.assertRaises(ValueError):
+                quantitative_profile_event(raw, window)
+
     def test_misaligned_initial_state_or_missing_arm_fails_closed(self):
         raw = {case: trace(1, 2) for case in CASES}
         raw["T1DM", "event"] = trace(2, 2)
@@ -65,6 +93,28 @@ class ProfileEvents(unittest.TestCase):
         del raw["T1DM", "event"]
         with self.assertRaises(ValueError):
             pairs(raw)
+
+    def test_operator_window_is_opt_in_and_bad_input_fails_before_runtime(self):
+        opts = ["runner"]
+        for key in ("model-reference", "parameter-table", "runtime-archive"):
+            opts += ["--operator-" + key, "synthetic-path"]
+        module = "run_gim_profile_events"
+        for extra in (["--numerical-summary-window", "20", "20"],
+                      ["--numerical-summary-window", "019", "99"],
+                      ["--numerical-summary-window", "12", "400"],
+                      ["--numerical-summary-window", "12", "99", "--proof-wire"]):
+            with fake("sys.argv", opts + extra), fake("sys.platform", "linux"), fake(module + ".run") as call:
+                with fake("sys.stderr"), self.assertRaises(SystemExit) as exc:
+                    main()
+                self.assertEqual(exc.exception.code, 2)
+                call.assert_not_called()
+        for extra, window in (([], None), (["--numerical-summary-window", "12", "99"], [12, 99])):
+            with fake("sys.argv", opts + extra), fake("sys.platform", "linux"):
+                with fake("sys.stdout"), fake(module + ".run", return_value={}) as call:
+                    main()
+                self.assertEqual(call.call_args.kwargs["window"], window)
+        with self.assertRaises(ValueError):
+            proof_wire({"schema": "simumonde-gim-source-profile-event-window-summary-v1"})
 
 
 if __name__ == "__main__":

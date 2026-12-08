@@ -17,6 +17,9 @@ import zipfile
 sys.dont_write_bytecode=True
 SCHEMA="simumonde-fictional-experiment-json-v1"
 ROUTER="simumonde-fictional-study-router-v1"
+PANEL_SCHEMA="simumonde-fictional-exercise-panel-json-v1"
+PANEL_WIRE="simumonde-fictional-exercise-panel-v1"
+PANEL_LABEL=re.compile(r"[a-z](?:[a-z0-9-]{0,22}[a-z0-9])?")
 LIMIT=16384
 PROFILE=("sex_model","age_years","height_m","mass_kg")
 ENGINES=("pulse-4.4.0","biogears-8.2.0")
@@ -60,10 +63,50 @@ def number(raw, minimum, maximum):
     return raw
 
 
+def compile_panel(doc):
+    require(set(doc)=={"schema","engine","subjects","window_ms","control_levels","sample_ms"}
+            and doc["engine"] in ENGINES,"unexpected panel fields or provider")
+    subjects=doc["subjects"]
+    require(type(subjects) is list and len(subjects)==2,"expected two fictional subjects")
+    lines=[ROUTER,"engine\t"+doc["engine"],"",PANEL_WIRE,"engine\t"+doc["engine"]]
+    labels=set()
+    for subject in subjects:
+        require(type(subject) is dict and set(subject)=={"label",*PROFILE},
+                "unexpected fictional panel subject fields")
+        label=subject["label"]
+        require(type(label) is str and PANEL_LABEL.fullmatch(label) and label not in labels,
+                "invalid or duplicate panel label")
+        labels.add(label)
+        sex=subject["sex_model"]
+        require(sex in ("female","male"),"unsupported fictional sex model")
+        lines.append("\t".join(("subject",label,sex,number(subject["age_years"],18,65),
+                                number(subject["height_m"],1,Decimal("2.5")),
+                                number(subject["mass_kg"],30,200))))
+    aligned=lambda t: type(t) is int and 0<=t<=60_000 and t%100==0
+    grid,window=doc["sample_ms"],doc["window_ms"]
+    require(type(grid) is list and 4<=len(grid)<=16 and all(map(aligned,grid))
+            and grid[0]==0 and all(a<b for a,b in zip(grid,grid[1:])),"invalid panel sample clock")
+    require(type(window) is list and len(window)==2 and all(map(aligned,window))
+            and 0<window[0]<window[1]<grid[-1] and all(x in grid for x in window),
+            "panel boundaries must be observed in order")
+    levels=doc["control_levels"]
+    require(type(levels) is list and len(levels)==2,"expected two fictional control levels")
+    low,high=(number(x,0,Decimal("0.3")) for x in levels)
+    require(0<Decimal(low)<Decimal(high),"panel controls must be positive and distinct")
+    lines.append(f"window-ms\t{window[0]}\t{window[1]}")
+    lines.extend("level\t"+level for level in (low,high))
+    lines.extend(f"sample-ms\t{t}" for t in grid)
+    compiled=("\n".join(lines)+"\n").encode("ascii")
+    require(len(compiled)<=2048,"compiled panel exceeds the bounded wire contract")
+    return compiled
+
+
 def compile_request(raw):
     require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
             "expected one bounded ASCII JSON scenario")
     doc=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    if type(doc) is dict and doc.get("schema")==PANEL_SCHEMA:
+        return compile_panel(doc)
     mandatory={"schema","engine","model","profile","parameters","sample_ms"}
     require(type(doc) is dict and mandatory<=set(doc)<=mandatory|{"observe","posture"},
             "unexpected experiment fields")

@@ -6,7 +6,7 @@ use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
@@ -143,4 +143,77 @@ fn http_advance_replays_the_same_response_after_server_restart() {
             .1
             .contains(r#""ticks":7,"last_batch":3,"debt_ms":0"#)
     );
+}
+
+#[test]
+fn http_storage_failure_requires_reopen_of_exact_published_clock() {
+    let dir = Scratch::new();
+    let live = dir.0.join("live");
+    let held = dir.0.join("held");
+    fs::create_dir(&live).unwrap();
+    let path = live.join("clock");
+    PersistentClock::create(&path, Config::default()).unwrap();
+    let mut server = Server::start(&path);
+    let known = "clock-durable-before 100";
+    let failed = "clock-durable-denied 100";
+    let reply = server.request("/advance", Some(known));
+    assert_eq!(reply, (200, r#"{"ticks":1}"#.to_owned()));
+    let bytes = fs::read(&path).unwrap();
+
+    // Remove the destination's parent from this process's private test
+    // namespace, but retain the exact published bytes for later inspection.
+    fs::rename(&live, &held).unwrap();
+    let denied = Command::new(env!("CARGO_BIN_EXE_simumonde-clock-client"))
+        .args([
+            "advance",
+            &server.address.port().to_string(),
+            "clock-durable-denied",
+            "100",
+        ])
+        .output()
+        .unwrap();
+    assert!(!denied.status.success());
+    assert!(denied.stdout.is_empty());
+    assert_eq!(
+        std::str::from_utf8(&denied.stderr).unwrap().trim(),
+        "HTTP 500: clock stopped after a storage failure; inspect the published checkpoint before restarting; request not retried",
+    );
+
+    // Restoring access is not permission for the old owner to continue.
+    assert_eq!(fs::read(held.join("clock")).unwrap(), bytes);
+    fs::rename(&held, &live).unwrap();
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        if let Some(exit) = server.child.try_wait().unwrap() {
+            assert!(!exit.success());
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "failed storage owner stayed alive"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(
+        PersistentClock::open(&path)
+            .unwrap()
+            .counters()
+            .unwrap()
+            .ticks,
+        1
+    );
+    let restarted = Server::start(&path);
+    assert_eq!(restarted.request("/advance", Some(known)), reply);
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+    assert_eq!(restarted.request("/advance", Some(failed)), reply);
+    let advanced = fs::read(&path).unwrap();
+    assert_ne!(advanced, bytes);
+    assert!(
+        restarted
+            .request("/status", None)
+            .1
+            .contains(r#""ticks":2"#)
+    );
+    assert_eq!(restarted.request("/advance", Some(failed)), reply);
+    assert_eq!(fs::read(&path).unwrap(), advanced);
 }

@@ -236,6 +236,21 @@ pub struct ClockedAdmissionMap {
 }
 
 impl ClockedAdmissionMap {
+    /// Validate the same initial phase section used by a fresh clocked seed.
+    /// No checkpoint is opened or published, and the clock is not advanced.
+    pub fn preflight_phase(
+        map: AdmissionMap,
+        ttl_seconds: u32,
+    ) -> Result<(u64, usize), ClockedMapPhaseError> {
+        let phase = PhaseState::from_map(map, ttl_seconds)?;
+        let payload = phase.encode()?;
+        let reopened = PhaseState::decode(&payload)?;
+        if reopened.encode()? != payload {
+            return Err(ClockedMapPhaseError::BadState);
+        }
+        Ok((reopened.origin, payload.len()))
+    }
+
     pub fn from_publication(
         source: &Path,
         destination: &Path,

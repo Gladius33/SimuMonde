@@ -44,6 +44,42 @@ def fixture():
 @unittest.skipUnless(sys.platform.startswith("linux") and os.environ.get("SIMUMONDE_NEUTRAL_ADMISSION_BIN"),
                      "actual standalone native Linux venue binary required")
 class MigratePinnedAdmission(unittest.TestCase):
+    def test_exact_reviewed_venue_plan_rejects_re_pinned_changed_projection(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "source.json", folder / "new.bin"
+            expected = fixture()
+            initial = dump(expected)
+            source.write_bytes(initial)
+
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, "--known-layout", "v0.4.126-base",
+                              "--place", "market", "--source-sha256", pin(source),
+                              "--native-bin", binary, "--native-sha256", pin(binary), cwd=folder)
+
+            received = command("--preflight")
+            self.assertEqual(received.returncode, 0, received.stderr)
+            plan_sha = hashlib.sha256(received.stdout).hexdigest()
+            changed = dump(expected | {"capacityOverrides": [["market", 2]]})
+            source.write_bytes(changed)
+            another = command("--preflight")
+            self.assertEqual(another.returncode, 0, another.stderr)
+            self.assertNotEqual(another.stdout, received.stdout)
+            refused = command(out, "--expect-plan-sha256", plan_sha)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertEqual(list(folder.iterdir()), [source])
+            self.assertEqual(source.read_bytes(), changed)
+            source.write_bytes(initial)
+            result = command(out, "--expect-plan-sha256", plan_sha)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            checkpoint = out.read_bytes()
+            self.assertEqual(invoke(binary, "status", out).stdout, result.stdout)
+            repeated = command(out, "--expect-plan-sha256", plan_sha)
+            self.assertEqual((repeated.returncode, repeated.stdout), (2, b""))
+            self.assertEqual(out.read_bytes(), checkpoint)
+            self.assertEqual(source.read_bytes(), initial)
+
     def test_native_venue_preflight_is_pinned_and_creates_no_checkpoint(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:
@@ -247,6 +283,34 @@ class MigratePinnedAdmission(unittest.TestCase):
 @unittest.skipUnless(sys.platform.startswith("linux") and os.environ.get("SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"),
                      "actual standalone native Linux map binary required")
 class MigratePinnedAdmissionMap(unittest.TestCase):
+    def test_exact_reviewed_map_plan_refuses_clock_and_reopens_unclocked_cut(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "source.json", folder / "new-map.bin"
+            raw = dump(fixture())
+            source.write_bytes(raw)
+
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, "--known-layout", "v0.4.126-base",
+                              "--map-place", "market", "--map-place", "clinic", "--source-sha256", pin(source),
+                              "--native-bin", binary, "--native-sha256", pin(binary), cwd=folder)
+
+            planned = command("--preflight")
+            self.assertEqual(planned.returncode, 0, planned.stderr)
+            sha = hashlib.sha256(planned.stdout).hexdigest()
+            for args in ((out, "--clock-ttl", "30", "--expect-plan-sha256", sha),
+                         (out, "--expect-plan-sha256", "0" * 64),
+                         ("--preflight", "--expect-plan-sha256", sha)):
+                denied = command(*args)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                self.assertEqual(list(folder.iterdir()), [source])
+            published = command(out, "--expect-plan-sha256", sha)
+            self.assertEqual(published.returncode, 0, published.stderr)
+            inspected = invoke(binary, "status", out)
+            self.assertEqual((inspected.returncode, inspected.stdout), (0, published.stdout))
+            self.assertEqual(source.read_bytes(), raw)
+
     def test_native_admission_map_preflight_checks_both_venues_without_a_clock_or_file(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:

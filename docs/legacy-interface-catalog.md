@@ -115,6 +115,16 @@ length, and the projection and binary digests; it creates no checkpoint and
 does not check or reserve any destination. This mode does not accept a clock
 TTL or claim the map's clock is recoverable.
 
+For an unclocked admission cut, save the exact preflight stdout, review
+its scope and bound projection and receiver digests, then pass the SHA-256
+of that report with `--expect-plan-sha256` on the separate publication
+command. The owner rebuilds the plan using the same pinned native runner
+that would create the checkpoint. A changed projection is refused before
+staging even if the caller now supplies a valid pin for the changed source.
+The same reviewed report can describe equivalent verified projections, not
+prove byte identity of their unselected historical state. This check is not
+a signature, and does not support a clocked seed or overwrite a destination.
+
 ### Separate source and command proofs
 
 - The archive tests observe both compaction sides and a real

@@ -3111,6 +3111,19 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+    if command.as_deref().and_then(std::ffi::OsStr::to_str)
+        == Some("local-study-panel-two-workers-stdin")
+    {
+        let args: Vec<_> = raw.take(4).collect();
+        match local_study_route::serve_panel_two_workers(&args) {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-fictional-study-router-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if let Some(
         mode @ ("local-study-catalog" | "local-study-check-stdin" | "local-study-run-stdin"),
     ) = command.as_deref().and_then(std::ffi::OsStr::to_str)

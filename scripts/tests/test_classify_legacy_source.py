@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import importlib.util
 import json
 import os
+import runpy
 from pathlib import Path
 from queue import Empty, Queue
 import subprocess
@@ -66,6 +67,17 @@ def reference_support():
 
 
 class ClassificationGuard(unittest.TestCase):
+    def test_neutral_blocker_labels_never_export_active_mod_contents(self):
+        reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
+        blockers = reader["neutral_projection_blockers"]
+        self.assertEqual(blockers({"farmYield": 1, "activeMod": None}), [])
+        self.assertEqual(blockers({"farmYield": 1, "modName": "private name"}),
+                         ["declared-historical-mod"])
+        self.assertEqual(blockers({"farmYield": 1.5}),
+                         ["nondefault-historical-domain-effect"])
+        self.assertEqual(blockers({"farmYield": 1.5, "activeMod": {"x": "private"}}),
+                         ["declared-historical-mod", "nondefault-historical-domain-effect"])
+
     def test_refuses_unpublished_input_and_unknown_shape(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

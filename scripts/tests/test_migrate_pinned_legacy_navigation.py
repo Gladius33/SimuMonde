@@ -55,6 +55,8 @@ class NavigationProjection(unittest.TestCase):
             for changed in (
                 {"speed": 0.25}, {"speed": True}, {"centralSuspended": True},
                 {"activeMod": {"name": "unknown"}}, {"extraMarketAccounts": [{}]},
+                {"activeMod": None, "modName": "", "farmYield": 1.5},
+                {"activeMod": None, "modName": "legacy shorthand", "farmYield": 1},
                 {"closedRoads": [1, 1]}, {"closedRoads": [2]},
                 {"arrays": doc["arrays"] | {"routeCount": [13, 0, 0]}},
                 {"arrays": doc["arrays"] | {"agentIds": [1, 3, 3]}},

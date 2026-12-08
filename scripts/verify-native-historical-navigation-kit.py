@@ -22,7 +22,7 @@ def synthetic(reader):
     columns = {key: [0] * (36 if key == "routeNodes" else 3) for key in sorted(names)}
     columns.update(x=[832, 827, 825], y=[853, 853, 852], goalX=[832, 832, 832], goalY=[853, 853, 852],
                    agentIds=[1, 2, 3], state=[0, 1, 1], lastUpdate=[28800, 28800, 28800])
-    core = dict.fromkeys(("treasury", "food", "medicine", "production", "treated", "farmYield"), 0)
+    core = dict.fromkeys(("treasury", "food", "medicine", "production", "treated"), 0) | {"farmYield": 1}
     return (core | {"v": 3, "capacity": 3, "time": 28801, "tickCount": 3,
                     "seed": 73, "playerX": 831, "playerY": 851, "weather": "clair",
                     "speed": 2, "paused": False, "arrays": columns,
@@ -101,6 +101,12 @@ def verify(native_bin, native_sha256, target, root):
     planned = json.loads(plan)
     require(planned["published"] is False and not native.exists() and planned["native_sha256"] == native_sha256,
             "extracted native preflight did not preserve the no-publication contract")
+    changed_effect = work / "unsupported-domain-effect.json"
+    changed_payload = wire(historical | changed | {"farmYield": 1.5})
+    changed_effect.write_bytes(changed_payload)
+    process(handoff(changed_effect, native, "--source-sha256", digest(changed_payload)), success=False)
+    require(not native.exists() and changed_effect.read_bytes() == changed_payload,
+            "extracted navigation kit transferred an unsupported domain effect")
     bare_unreviewed = handoff(bare, native, "--source-sha256", digest(recovered), "--expect-plan-sha256", "0" * 64)
     process(bare_unreviewed, success=False)
     require(not native.exists(), "publication ignored the required exact plan")

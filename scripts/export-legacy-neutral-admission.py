@@ -109,6 +109,8 @@ def documented_state(raw, tools):
         raise ValueError("outside neutral admission population bounds")
     if tools["known_world_shape"](document, 3):
         raise ValueError("retained historical command receipts")
+    if tools["neutral_projection_blockers"](document):
+        raise ValueError("historical domain effects cannot transfer into a neutral admission cut")
     if any(field in document for field in ("places", "occupancyPlaces", "layout", "layoutId")):
         raise ValueError("unsupported explicit geometry")
     now = time(document["time"])

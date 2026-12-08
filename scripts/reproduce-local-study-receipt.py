@@ -78,7 +78,7 @@ def runner_args(args,authored,native,two_workers=False):
 
 def reproduce(args):
     panel_replay=getattr(args,"panel_replay",None)
-    require(panel_replay is None or (args.action=="fresh" and panel_replay=="workers"),
+    require(panel_replay is None or (args.action=="fresh" and panel_replay in ("workers","cross-check")),
             "panel replay requires an explicit fresh execution")
     previous=RUN.KIT.read_regular(args.receipt,MATCH.MAX_RECEIPT)
     request=RUN.KIT.read_regular(args.request,65536)
@@ -104,6 +104,15 @@ def reproduce(args):
             observed=MATCH.compare(previous,raw)
             result.update(fresh_provider_executed=True, current_receipt_sha256=MATCH.sha(raw),
                           exact_observation_match=observed["exact_output_match"], output_sha256=observed["output_sha256"])
+            if panel_replay=="cross-check":
+                worker=RUN.run(runner_args(args,authored,True,True))
+                worker_raw=RUN.KIT.canonical(worker)
+                native_match=MATCH.compare(raw,worker_raw)
+                result.update(two_worker_receipt_sha256=MATCH.sha(worker_raw),
+                              two_worker_output_sha256=worker["output_sha256"],
+                              serial_matches_two_workers=native_match["exact_output_match"],
+                              exact_observation_match=(observed["exact_output_match"]
+                                                       and native_match["exact_output_match"]))
     return result
 
 
@@ -116,8 +125,8 @@ def main():
     parser.add_argument("--request",type=Path,required=True)
     parser.add_argument("--receipt",type=Path,required=True)
     parser.add_argument("--receipt-sha256",required=True)
-    parser.add_argument("--panel-replay",choices=("workers",),
-                        help="opt into a fresh two-worker fictional Pulse panel")
+    parser.add_argument("--panel-replay",choices=("workers","cross-check"),
+                        help="run a fresh fictional Pulse panel with two workers, or verify both modes")
     for name in ("provider-runtime","provider-data","biogears-libdir"):
         parser.add_argument("--"+name,type=Path)
     for name in ("provider-runtime-sha256","provider-data-sha256"):

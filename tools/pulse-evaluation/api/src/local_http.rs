@@ -6,6 +6,7 @@ use crate::{
 };
 use simumonde_pulse_api_probe::{
     Pulse440,
+    local_study_router::{self, ENGINES, Engine},
     reconstruction::{MAX_PREFIX_RECORD_BYTES, WarmPrefix},
     scenario::{MAX_SCENARIO_BYTES, warm_session_open},
     warm::WarmStep,
@@ -165,6 +166,8 @@ enum Operation {
 enum Route {
     Catalog,
     ExperimentContract,
+    StudyRouterCatalog,
+    StudyOperatorContract(Engine),
     ExperimentModelContract(&'static str),
     Readiness,
     IndependentCheck,
@@ -396,6 +399,12 @@ fn dispatch(
     }
     if let Route::ExperimentModelContract(model) = request.route {
         return simumonde_pulse_api_probe::experiment::neutral_model_contract(model).ok_or(ROUTE);
+    }
+    if matches!(request.route, Route::StudyRouterCatalog) {
+        return Ok(local_study_router::declared_catalog());
+    }
+    if let Route::StudyOperatorContract(engine) = request.route {
+        return local_study_router::operator_contract_for(engine.id()).ok_or(ROUTE);
     }
     if matches!(request.route, Route::Readiness) {
         let mut receipt = String::from("simumonde-native-readiness-v1\tno-model-executed\n");
@@ -671,6 +680,18 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     {
         return simumonde_pulse_api_probe::experiment::declared_model_id(model)
             .map(Route::ExperimentModelContract)
+            .ok_or(ROUTE);
+    }
+    if method == "GET" && rest == "local-study-catalog" {
+        return Ok(Route::StudyRouterCatalog);
+    }
+    if method == "GET"
+        && let Some(id) = rest.strip_prefix("local-study-operator-contract/")
+    {
+        return ENGINES
+            .into_iter()
+            .find(|engine| engine.id() == id)
+            .map(Route::StudyOperatorContract)
             .ok_or(ROUTE);
     }
     if method == "GET" && rest == "readiness" {

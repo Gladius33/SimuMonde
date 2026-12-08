@@ -603,3 +603,98 @@ fn independent_quiet_pair_never_starts_first_model_if_second_driver_is_missing()
     assert!(!data.join("model-started").exists());
     assert!(fs::read_dir(&bio_root).unwrap().next().is_none());
 }
+
+#[test]
+fn neutral_operator_catalog_and_every_contract_match_cli_without_native_setup() {
+    let exe = env!("CARGO_BIN_EXE_simumonde-pulse-api-probe");
+    let cli = |args: &[&str]| {
+        let out = Command::new(exe).args(args).env_clear().output().unwrap();
+        assert!(out.status.success() && out.stderr.is_empty());
+        out.stdout
+    };
+    let catalog = cli(&["local-study-catalog"]);
+    let ids: Vec<_> = std::str::from_utf8(&catalog)
+        .unwrap()
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("engine\t")
+                .and_then(|r| r.split('\t').next())
+        })
+        .collect();
+    assert_eq!(ids.len(), 17);
+    assert!(ids.contains(&"osp-gim-author-paired-12.4.5"));
+    let budget = (ids.len() + 1).to_string();
+    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", &budget]);
+    let request = |route: &str| {
+        let head = format!(
+            "GET /v1/synthetic/{route} HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\n\r\n"
+        );
+        visit(address, &head, b"")
+    };
+    assert_eq!(request("local-study-catalog"), (200, catalog.clone()));
+    for id in ids {
+        let route = format!("local-study-operator-contract/{id}");
+        let expected = cli(&["local-study-operator-contract", id]);
+        let (status, received) = request(&route);
+        assert_eq!(status, 200);
+        assert_eq!(received, expected);
+        assert!(received.windows(17).any(|s| s == b"no-model-executed"));
+    }
+    assert!(server.0.wait().unwrap().success());
+}
+
+#[test]
+fn neutral_operator_http_rejects_bad_token_body_origin_and_unknown_exact_id() {
+    let (mut server, address) = start(&["serve-local", "biogears-8.2.0", "0", "8"]);
+    let route = "local-study-operator-contract/pulse-4.4.0";
+    let header = |method: &str, path: &str| {
+        format!("{method} /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\n")
+    };
+    let auth = format!("Authorization: Bearer {TOKEN}\r\n");
+    let check = |method, path, extra: &str, status, marker: &[u8]| {
+        let request = format!("{}{extra}\r\n", header(method, path));
+        let (code, body) = visit(address, &request, b"");
+        assert_eq!(code, status);
+        assert!(body.windows(marker.len()).any(|bytes| bytes == marker));
+        assert!(!body.windows(8).any(|bytes| bytes == b"binding\t"));
+    };
+    check("GET", "local-study-catalog", "", 403, b"token-required");
+    check("GET", route, "", 403, b"token-required");
+    check(
+        "GET",
+        route,
+        "Authorization: Bearer invalid\r\n",
+        403,
+        b"token-required",
+    );
+    check(
+        "GET",
+        route,
+        &format!("{auth}Content-Length: 1\r\n"),
+        400,
+        b"bad-http-request",
+    );
+    check(
+        "GET",
+        route,
+        &format!("{auth}Origin: https://example.invalid\r\n"),
+        400,
+        b"bad-http-request",
+    );
+    check("POST", route, &auth, 404, b"route-unavailable");
+    check(
+        "GET",
+        "local-study-operator-contract/not-a-route-private",
+        &auth,
+        404,
+        b"route-unavailable",
+    );
+    check(
+        "GET",
+        "local-study-operator-contract/pulse-4.4.0?unused",
+        &auth,
+        404,
+        b"route-unavailable",
+    );
+    assert!(server.0.wait().unwrap().success());
+}

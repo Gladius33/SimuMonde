@@ -749,3 +749,28 @@ reuses only its displayed clock metadata, not its world, scheduler debt,
 or receipt history. The receiving check verifies exact fresh bytes before
 first use. No simulation starts as a side effect. Keep the separately trusted
 capture pins and artifact digest; they bind bytes, not authenticity.
+
+### Check a journal-cleared interruption using a pre-clear witness
+
+If the historical writer has already cleared its journal but left its
+intent, the original replay is no longer available from the active files.
+The narrow clock check `legacy-cleared-clock.py` instead requires a separate
+`successor-with-predecessor` rotation handoff produced **before** the clear,
+its independently trusted SHA-256, and the independently trusted capture
+pins. It requires the original advisory save-lock marker, an empty regular
+journal sibling and the exact still-published successor and intent. A
+missing marker, a merely empty journal, or a reconstructed/truncated prior
+chain is not accepted. The standard legacy World importer remains unchanged.
+
+```sh
+python3 scripts/legacy-cleared-clock.py frozen-world.json \
+  --preclear-handoff proof.bin --preclear-handoff-sha256 TRUSTED_SHA256 \
+  --capture-pins trusted-pins.json
+```
+
+This checks a stopped historical cut and does not replay the cleared
+journal, select data for an active backend, repair the store or migrate
+World state. An optional `--materialize-fresh-clock NEW` creates the
+previously checked fresh native clock in a separate path without
+overwriting. Its counters start at zero; legacy tick and time are separate
+metadata. The operator must trust the separately retained evidence.

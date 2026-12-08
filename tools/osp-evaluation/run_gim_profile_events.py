@@ -177,6 +177,36 @@ def proof_wire(x):
     return "\n".join(report) + "\n"
 
 
+def numerical_window_wire(result):
+    require(result["schema"] == "simumonde-gim-source-profile-event-window-summary-v1")
+    require(result["repeat_exact_in_fresh_processes"] is True
+            and result["initial_observations_match_within_profile"] is True
+            and all(result[name] is False for name in
+                    ("clinical_validation", "individual_data_used",
+                     "release_authorized", "raw_trajectories_published")))
+    proof_wire({**result, "schema": "simumonde-gim-source-profile-event-audit-v1"})
+    summary = result["numerical_summary"]
+    window = summary["window"]
+    start, end = valid_window((window["start_minute"], window["end_minute"]))
+    require(window["samples"] == end - start + 1)
+    lines = ["simumonde-gim-factorial-window-proof-v1\tminute\tumol/L\tumol*minute/L",
+             f"window-minute\t{start}\t{end}\t{end-start+1}"]
+    for label, series in [
+        *((p, summary["within_profile"][p]) for p in ("Healthy", "T1DM")),
+        ("difference-of-differences", summary["difference_of_differences"]),
+    ]:
+        for name in ("glucose", "insulin", "glucagon"):
+            row = series[name]
+            lo, hi, last, area = (row[k] for k in ("minimum", "maximum", "final", "linear_grid_area"))
+            require(last["minute"] == end)
+            lines.append("\t".join(map(str, (label, name, lo["minute"], lo["difference"],
+                                                   hi["minute"], hi["difference"], last["difference"],
+                                                   area["above_zero"], area["below_zero_magnitude"],
+                                                   area["signed_net"]))))
+    lines.append("complete\tnative-exact-fresh-repeat\tno-clinical-inference")
+    return "\n".join(lines) + "\n"
+
+
 def minute_arg(raw):
     if re.fullmatch(r"0|[1-9][0-9]{0,2}", raw) is None:
         raise argparse.ArgumentTypeError("expected an unsigned whole minute")
@@ -198,18 +228,25 @@ def main():
     modes.add_argument("--proof-wire", action="store_true")
     modes.add_argument("--numerical-summary-window", type=minute_arg, nargs=2,
                        metavar=("START", "END"), help="summarize the common inclusive minute interval")
+    modes.add_argument("--numerical-window-proof-wire", type=minute_arg, nargs=2,
+                       metavar=("START", "END"), help="emit the bounded operator wire format")
     parser.add_argument("--operator-model-reference", required=True, type=Path)
     parser.add_argument("--operator-parameter-table", required=True, type=Path)
     parser.add_argument("--operator-runtime-archive", required=True, type=Path)
     a = parser.parse_args()
     try:
         require(sys.platform == "linux")
-        window = a.numerical_summary_window
+        window = a.numerical_summary_window or a.numerical_window_proof_wire
         if window is not None:
             valid_window(window)
         result = run(a.operator_model_reference, a.operator_parameter_table,
                      a.operator_runtime_archive, window=window)
-        output = proof_wire(result) if a.proof_wire else json.dumps(result, sort_keys=True, allow_nan=False) + "\n"
+        if a.proof_wire:
+            output = proof_wire(result)
+        elif a.numerical_window_proof_wire:
+            output = numerical_window_wire(result)
+        else:
+            output = json.dumps(result, sort_keys=True, allow_nan=False) + "\n"
     except (OSError, ImportError, ValueError, TypeError, KeyError, ET.ParseError, subprocess.SubprocessError):
         parser.exit(2, "pinned-gim-profile-event-audit-refused\n")
     sys.stdout.write(output)

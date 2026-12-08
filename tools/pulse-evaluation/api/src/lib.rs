@@ -24,6 +24,7 @@ pub mod fibrosis_workload_support;
 pub mod fictional_factorial;
 pub mod fictional_timeline;
 pub mod fluid_course;
+pub mod gim_factorial_window;
 pub mod inhaled_exposure;
 pub mod intake_course;
 pub mod local_study_router;

@@ -8,6 +8,7 @@ pub mod command_transaction;
 pub mod extension_checkpoint;
 pub mod lod;
 pub mod render_frame;
+pub mod reviewed_workload_frame;
 pub mod rng;
 pub mod scheduler;
 pub mod scheduler_checkpoint;

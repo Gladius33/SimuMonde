@@ -193,3 +193,18 @@ publication differs even when the visible geometry and limits still agree.
 It changes all listed limits together or none. It does not reserve changes
 at preview time, delete residents, alter a clocked map, or accept a stale
 reference implicitly.
+
+### Reconcile clock receipts without retrying commands
+
+Pipe a bounded TSV document into `clock-receipts FILE` to check one to
+32 exact earlier commands against a single committed clock and map.
+Use header `SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1`, then one LF-terminated row
+per query: `KEY<TAB>EXPECTED_REV<TAB>ELAPSED_MS<TAB>running|paused`.
+The original expected revision is part of the command identity.
+
+The response records the observed publication revision and tick count,
+then each row index and `matched`, `conflict`, or `unknown-or-evicted`.
+A matched row includes the original receipt revision, ticks and batch
+size; those can be older than the snapshot. No key is echoed, no query
+reserves anything, and malformed input or a foreign checkpoint yields
+no report. A missing receipt is not evidence that the command never ran.

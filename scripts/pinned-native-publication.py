@@ -79,7 +79,7 @@ def preflight_navigation(projection, native_bin, native_sha, *, profile):
         return navigation_preflight_result(run, projection, profile, native_sha)
 
 
-def preflight_admission(projection, native_bin, native_sha, *, profile):
+def admission_preflight_result(run, projection, profile, native_sha):
     scopes = {
         "neutral-admission-venue": ("neutral-admission-venue-preflight-v1", 1),
         "neutral-admission-map": ("neutral-admission-map-preflight-v1", 2),
@@ -87,8 +87,7 @@ def preflight_admission(projection, native_bin, native_sha, *, profile):
     if profile not in scopes:
         raise ValueError("invalid neutral admission preflight profile")
     scope, places = scopes[profile]
-    with verified_linux_runner(native_bin, native_sha) as run:
-        result = run("preflight", input_bytes=projection)
+    result = run("preflight", input_bytes=projection)
     if result.returncode != 0 or result.stderr or len(result.stdout) > 1024:
         raise ValueError("typed admission preflight refused")
     body = json.loads(result.stdout.decode("ascii"))
@@ -105,13 +104,22 @@ def preflight_admission(projection, native_bin, native_sha, *, profile):
     return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
 
+def preflight_admission(projection, native_bin, native_sha, *, profile):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        return admission_preflight_result(run, projection, profile, native_sha)
+
+
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
-                       navigation_plan_sha256=None):
+                       navigation_plan_sha256=None, admission_plan_sha256=None):
     if profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
                                   or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
         raise ValueError("the clock continuation requires a supported admission map and integer TTL")
+    if admission_plan_sha256 is not None and (
+            profile not in ("neutral-admission-venue", "neutral-admission-map")
+            or clock_ttl is not None or navigation_plan_sha256 is not None):
+        raise ValueError("reviewed admission applies only to an unclocked neutral admission seed")
     seed_command = _PROFILES[profile]
     scope_line = f"scope\t{profile}\n".encode("ascii")
     destination = Path(os.path.abspath(destination))
@@ -127,6 +135,14 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             planned = navigation_preflight_result(checked_run, projection, profile, native_sha)
             if hashlib.sha256(planned).hexdigest() != navigation_plan_sha256:
                 raise ValueError("typed navigation plan does not match the reviewed bytes")
+
+        if admission_plan_sha256 is not None:
+            importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+            if not importer["digest"](admission_plan_sha256):
+                raise ValueError("invalid expected admission plan SHA-256")
+            planned = admission_preflight_result(checked_run, projection, profile, native_sha)
+            if hashlib.sha256(planned).hexdigest() != admission_plan_sha256:
+                raise ValueError("typed admission plan does not match the reviewed bytes")
 
         with tempfile.TemporaryDirectory(prefix=".simumonde-handoff-", dir=destination.parent) as stage_tmp:
             stage = Path(stage_tmp) / "candidate.bin"

@@ -26,7 +26,18 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
         .take(MAX_DOCUMENT as u64 + 1)
         .read_to_end(&mut body)
         .map_err(|_| "study-router-input-unavailable")?;
-    let request = parse(&body).map_err(|error| match error {
+    if checking && args.is_empty() {
+        return check_document(&body);
+    }
+    examine(args, checking, &body)
+}
+
+pub(crate) fn check_document(body: &[u8]) -> Result<String, &'static str> {
+    examine(&[], true, body)
+}
+
+fn examine(args: &[OsString], checking: bool, body: &[u8]) -> Result<String, &'static str> {
+    let request = parse(body).map_err(|error| match error {
         RouteError::InvalidEnvelope => "invalid-study-router-envelope",
         RouteError::UnsupportedEngine => "unknown-explicit-study-engine",
         RouteError::InvalidPayload => "invalid-study-input-for-selected-engine",

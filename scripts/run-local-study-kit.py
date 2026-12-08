@@ -161,12 +161,17 @@ def runtime_args(engine,args,extracted,root,two_workers=False):
     return [pinned,*primary],identity
 
 
-def stage_pulse_roots(args,extracted,root,two_workers):
-    # Both private snapshots are independently checked against the same operator pin.
+def pulse_staging_module(extracted):
     toolkit=extracted/"tools/pulse-evaluation/study_inputs.py"
     spec=importlib.util.spec_from_file_location("_kit_verified_study_inputs",toolkit)
     data=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(data)
+    return data
+
+
+def stage_pulse_roots(args,extracted,root,two_workers):
+    # Both private snapshots are independently checked against the same operator pin.
+    data=pulse_staging_module(extracted)
     source=args.provider_data.resolve(strict=True)
     expected=args.provider_data_sha256
     KIT.require(isinstance(expected,str) and KIT.DIGEST.fullmatch(expected)
@@ -179,6 +184,13 @@ def stage_pulse_roots(args,extracted,root,two_workers):
         manifest,_=data.snapshot_data(source,local)
         KIT.require(manifest==expected,"technical data changed during private staging")
     return roots,expected
+
+
+def verify_pulse_roots(extracted,roots,expected):
+    data=pulse_staging_module(extracted)
+    for local in roots:
+        manifest,_=data.snapshot_data(local)
+        KIT.require(manifest==expected,"technical data changed during private execution")
 
 
 def run(args):
@@ -223,6 +235,8 @@ def run(args):
                 command="local-study-panel-two-workers-stdin" if two_workers else "local-study-run-stdin"
                 output=invoke(binary,[command,*operator],request,root,
                               with_biogears="biogears_libraries_sha256" in provider_identity)
+                if two_workers:
+                    verify_pulse_roots(extracted,operator[1:],provider_identity["technical_asset_manifest_sha256"])
                 result=output.split(b"\n",1)[0].decode("ascii").split("\t")
                 KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
                             "native model differs from its declared route")

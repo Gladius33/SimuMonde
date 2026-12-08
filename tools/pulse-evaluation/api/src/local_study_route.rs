@@ -93,6 +93,73 @@ pub(crate) fn serve_panel_two_workers(args: &[OsString]) -> Result<String, &'sta
     render_route(request.engine, false, result)
 }
 
+/// Explicit local opt-in for one independent process per profile/control.
+pub(crate) fn serve_panel_four_workers(args: &[OsString]) -> Result<String, &'static str> {
+    let mut body = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(MAX_DOCUMENT as u64 + 1)
+        .read_to_end(&mut body)
+        .map_err(|_| "study-router-input-unavailable")?;
+    let request = parse_document(&body)?;
+    if request.engine != Engine::Pulse
+        || !request
+            .payload
+            .starts_with(exercise_panel::SCHEMA.as_bytes())
+    {
+        return Err("four-workers-requires-pulse-exercise-panel");
+    }
+    let study =
+        exercise_panel::Panel::parse(request.payload).map_err(|_| "invalid-panel-request")?;
+    let [binary, a, b, c, d] = args else {
+        return Err("expected-probe-and-four-operator-roots");
+    };
+    let roots = [
+        trusted_path(a, true)?,
+        trusted_path(b, true)?,
+        trusted_path(c, true)?,
+        trusted_path(d, true)?,
+    ];
+    for (index, left) in roots.iter().enumerate() {
+        for right in &roots[index + 1..] {
+            if left.starts_with(right) || right.starts_with(left) {
+                return Err("panel-worker-roots-not-distinct");
+            }
+        }
+    }
+    let manifest = read_panel_manifest(&roots[0])?;
+    for root in &roots[1..] {
+        if read_panel_manifest(root)? != manifest {
+            return Err("panel-worker-manifests-differ");
+        }
+    }
+    let probe = trusted_path(binary, false)?;
+    let owner = |root: &Path| {
+        Pulse440::from_local_install(&probe, root).map_err(|_| "native-panel-unavailable")
+    };
+    let workers = [
+        owner(&roots[0])?,
+        owner(&roots[1])?,
+        owner(&roots[2])?,
+        owner(&roots[3])?,
+    ];
+    let result = exercise_panel::run_four_workers(
+        &study,
+        workers.map(|worker| {
+            move |course: &simumonde_pulse_api_probe::exercise_course::Course| {
+                worker.run_pulse_exercise_course(course)
+            }
+        }),
+    )
+    .map_err(|_| "selected-native-panel-rejected")?;
+    for root in &roots {
+        if read_panel_manifest(root)? != manifest {
+            return Err("panel-worker-manifests-differ");
+        }
+    }
+    render_route(request.engine, false, result)
+}
+
 fn read_panel_manifest(root: &Path) -> Result<Vec<u8>, &'static str> {
     const LIMIT: u64 = 2 * 1024 * 1024;
     let path = root.join("technical-data-manifest.json");

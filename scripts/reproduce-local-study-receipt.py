@@ -2,6 +2,7 @@
 """Verify or repeat a pinned fictional scenario from its original inputs."""
 import argparse
 import importlib.util
+import json
 import subprocess
 import sys
 import tempfile
@@ -42,6 +43,29 @@ def checked_recipe(receipt, expected_receipt_sha, request, kit_sha, expected_rev
     wanted=f"simumonde-fictional-study-router-v1\nengine\t{source['selected_engine']}".encode("ascii")
     require(split and header==wanted,"previous provider is not the selected explicit owner")
     return source
+
+
+def checked_structured_receipt(outer, expected_sha, document):
+    """Bind the byte-pinned JSON input to its canonical inner execution receipt."""
+    require(type(expected_sha) is str and MATCH.DIGEST.fullmatch(expected_sha)
+            and type(outer) is bytes and 0<len(outer)<=MATCH.MAX_RECEIPT and outer.isascii()
+            and MATCH.sha(outer)==expected_sha,
+            "structured receipt bytes do not match the pinned digest")
+    wrapper=json.loads(outer)
+    require(type(wrapper) is dict
+            and set(wrapper)=={"schema","action","document_sha256","compiled_request_sha256","receipt"}
+            and MATCH.canonical(wrapper)==outer
+            and wrapper["schema"]=="simumonde-fictional-experiment-json-result-v1"
+            and wrapper["action"]=="run","not a canonical executed structured receipt")
+    require(MATCH.sha(document)==wrapper["document_sha256"],"structured receipt names different document bytes")
+    author=load("_local_reproduce_json_author","local-experiment-json.py")
+    request=author.compile_request(document)
+    require(MATCH.sha(request)==wrapper["compiled_request_sha256"],"structured receipt names different compiled bytes")
+    previous=MATCH.canonical(wrapper["receipt"])
+    inner=MATCH.checked(previous)
+    require(inner["request_sha256"]==wrapper["compiled_request_sha256"],
+            "structured receipt does not bind the embedded native request")
+    return previous,request
 
 
 def verify_preflight(previous, ready):

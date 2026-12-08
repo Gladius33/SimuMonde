@@ -141,43 +141,83 @@ pub fn run(
     plan: &Panel<'_>,
     mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
 ) -> Result<String, SimulationError> {
-    use SimulationError::InvalidProviderOutput as Invalid;
-    let mut traces = Vec::with_capacity(2);
+    let mut branches = Vec::with_capacity(2);
     for subject in &plan.subjects {
-        let low = execute(&subject.courses[0])?;
-        let high = execute(&subject.courses[1])?;
-        if low.revision != high.revision
-            || low.native_step_ms != high.native_step_ms
-            || [
-                &low.reference,
-                &low.exercise,
-                &high.reference,
-                &high.exercise,
-            ]
-            .iter()
-            .any(|rows| rows.len() != plan.sample_count)
-            || low.reference.iter().zip(&high.reference).any(|(a, b)| {
-                a.offset_ms != b.offset_ms
-                    || a.native_clock_s.to_bits() != b.native_clock_s.to_bits()
-                    || a.values.map(f64::to_bits) != b.values.map(f64::to_bits)
-            })
-        {
-            return Err(Invalid);
-        }
-        // Existing native readers verify every branch on the same requested
-        // grid, independent of the model's absolute clock origin.
-        if low
-            .reference
-            .iter()
-            .zip(&low.exercise)
-            .zip(&high.exercise)
-            .any(|((base, low), high)| {
-                base.offset_ms != low.offset_ms || base.offset_ms != high.offset_ms
-            })
-        {
-            return Err(Invalid);
-        }
-        traces.push((low, high));
+        branches.push(evaluate_subject(subject, plan.sample_count, &mut execute)?);
+    }
+    render(plan, &branches)
+}
+
+/// Run exactly two independent subject workers and commit no output unless
+/// both complete. Each worker still runs both reference/case pairs; checks
+/// and output order are shared with the serial path.
+pub fn run_two_workers(
+    plan: &Panel<'_>,
+    left: impl FnMut(&Course) -> Result<Trace, SimulationError> + Send,
+    right: impl FnMut(&Course) -> Result<Trace, SimulationError> + Send,
+) -> Result<String, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let [a, b] = &plan.subjects;
+    let samples = plan.sample_count;
+    let traces = std::thread::scope(|scope| {
+        let first = std::thread::Builder::new()
+            .spawn_scoped(scope, move || evaluate_subject(a, samples, left))
+            .map_err(|_| Invalid)?;
+        let second = std::thread::Builder::new()
+            .spawn_scoped(scope, move || evaluate_subject(b, samples, right));
+        let one = first.join().map_err(|_| Invalid);
+        let two = second.map_err(|_| Invalid)?.join().map_err(|_| Invalid);
+        Ok::<_, SimulationError>([one??, two??])
+    })?;
+    render(plan, &traces)
+}
+
+fn evaluate_subject(
+    subject: &Subject<'_>,
+    sample_count: usize,
+    mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
+) -> Result<(Trace, Trace), SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let low = execute(&subject.courses[0])?;
+    let high = execute(&subject.courses[1])?;
+    if low.revision != high.revision
+        || low.native_step_ms != high.native_step_ms
+        || [
+            &low.reference,
+            &low.exercise,
+            &high.reference,
+            &high.exercise,
+        ]
+        .iter()
+        .any(|rows| rows.len() != sample_count)
+        || low.reference.iter().zip(&high.reference).any(|(a, b)| {
+            a.offset_ms != b.offset_ms
+                || a.native_clock_s.to_bits() != b.native_clock_s.to_bits()
+                || a.values.map(f64::to_bits) != b.values.map(f64::to_bits)
+        })
+    {
+        return Err(Invalid);
+    }
+    // Existing native readers verify every branch on the same requested
+    // grid, independent of the model's absolute clock origin.
+    if low
+        .reference
+        .iter()
+        .zip(&low.exercise)
+        .zip(&high.exercise)
+        .any(|((base, low), high)| {
+            base.offset_ms != low.offset_ms || base.offset_ms != high.offset_ms
+        })
+    {
+        return Err(Invalid);
+    }
+    Ok((low, high))
+}
+
+fn render(plan: &Panel<'_>, traces: &[(Trace, Trace)]) -> Result<String, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    if traces.len() != plan.subjects.len() {
+        return Err(Invalid);
     }
     let first = &traces[0].0;
     let second = &traces[1].0;
@@ -201,7 +241,7 @@ pub fn run(
         "low-delta-hr:1/min\tlow-delta-rr:1/min\tlow-delta-map:mmHg\t",
         "high-delta-hr:1/min\thigh-delta-rr:1/min\thigh-delta-map:mmHg\n"
     ));
-    for (subject, (low, high)) in plan.subjects.iter().zip(&traces) {
+    for (subject, (low, high)) in plan.subjects.iter().zip(traces) {
         writeln!(out, "case\t{}", subject.label).map_err(|_| Invalid)?;
         for ((base, low), high) in low.reference.iter().zip(&low.exercise).zip(&high.exercise) {
             write!(out, "sample\t{}\t{}", base.offset_ms, base.native_clock_s)

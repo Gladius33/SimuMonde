@@ -7,7 +7,7 @@ use simumonde_core::command_checkpoint::{
 };
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -131,4 +131,26 @@ pub(super) fn commit(
             )))
         })
         .map_err(guarded_error)
+}
+
+pub(super) fn inspect_commit(
+    source: &Path,
+    reference: &Path,
+    workload: &Path,
+    candidate_path: &Path,
+) -> Result<String, String> {
+    let (expected, original) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
+    let candidate = checked_candidate(original, workload, candidate_path)?;
+    let (observed, checkpoint) = command_checkpoint::read_published_v2(source).map_err(fail)?;
+    validate_fork_source(&checkpoint)?;
+    let relation = if observed == candidate.bytes {
+        "exact-reviewed-candidate"
+    } else if observed == expected {
+        "exact-reviewed-reference"
+    } else {
+        "different-published-checkpoint"
+    };
+    Ok(format!(
+        r#"{{"scope":"neutral-reviewed-workload-v1","published_relation":"{relation}","read_only":true}}"#
+    ))
 }

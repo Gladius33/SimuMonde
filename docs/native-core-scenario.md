@@ -326,3 +326,23 @@ plan for subsequent steps. Two runs may therefore converge at the final
 sample without either their trajectories or their plans being equivalent.
 Each input must be an independently valid published checkpoint. No
 receipt, rule or clock is transferred between the two files.
+
+## Commit a previously reviewed workload under a cooperative lease
+
+Keep the original reference checkpoint and the generated candidate as
+separate trusted files. After verifying the candidate, use
+`commit-reviewed-workload live.chk reference.chk timing.plan candidate.chk`
+only when you intend to change the live checkpoint. It regenerates the
+candidate, verifies the complete V2 bytes (including receipts), acquires
+the same cooperative directory lease as other guarded writers, and checks
+that the live publication still matches the trusted reference byte for
+byte. A changed receipt window is stale even when the displayed state
+matches. A busy lease, stale baseline or bad candidate does not publish.
+
+After an interrupted or uncertain command, use the same arguments with
+`inspect-reviewed-workload`. This read-only command verifies all inputs
+and classifies the currently observed publication as the exact reference,
+the exact candidate, or different. A different checkpoint does not say
+whether the workload ever committed. Use a stopped source for inspection.
+The lock only coordinates participating writers, and none of these
+commands promises physical-media durability or provenance of supplied files.

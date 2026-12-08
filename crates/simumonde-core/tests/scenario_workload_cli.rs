@@ -499,3 +499,62 @@ fn guarded_reviewed_commit_matches_candidate_and_preserves_a_diverged_source() {
     assert!(replayed.contains(r#""applied":0,"replayed":2"#));
     assert_eq!(fs::read(&source).unwrap(), expected);
 }
+
+#[test]
+fn inspect_reviewed_workload_distinguishes_observed_relations_without_writing() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let wrong = dir.0.join("wrong-work");
+    let reference = dir.0.join("reference");
+    let source = dir.0.join("source");
+    let candidate = dir.0.join("candidate");
+    fs::write(&plan, "add 0 2\ndraw 1 101\n").unwrap();
+    fs::write(&work, "reviewed-window-11 125\nreviewed-window-12 75\n").unwrap();
+    fs::write(&wrong, "different-review-01 125\nreviewed-window-12 75\n").unwrap();
+    init(&source, &plan);
+    fs::copy(&source, &reference).unwrap();
+    success(prepare(&source, &work, &candidate));
+    let original = fs::read(&reference).unwrap();
+    let reviewed = fs::read(&candidate).unwrap();
+    let check = |relation| {
+        let before = fs::read(&source).unwrap();
+        let reply = success(reviewed_in_place(
+            "inspect-reviewed-workload",
+            &source,
+            &reference,
+            &work,
+            &candidate,
+        ));
+        assert_eq!(
+            reply.trim(),
+            format!(
+                r#"{{"scope":"neutral-reviewed-workload-v1","published_relation":"{relation}","read_only":true}}"#
+            )
+        );
+        assert_eq!(fs::read(&source).unwrap(), before);
+    };
+    check("exact-reviewed-reference");
+    refusal(
+        reviewed_in_place(
+            "inspect-reviewed-workload",
+            &source,
+            &reference,
+            &wrong,
+            &candidate,
+        ),
+        "candidate bytes differ",
+    );
+    success(reviewed_in_place(
+        "commit-reviewed-workload",
+        &source,
+        &reference,
+        &work,
+        &candidate,
+    ));
+    check("exact-reviewed-candidate");
+    success(advance(&source, "reviewed-different-01", "0"));
+    check("different-published-checkpoint");
+    assert_eq!(fs::read(&reference).unwrap(), original);
+    assert_eq!(fs::read(&candidate).unwrap(), reviewed);
+}

@@ -33,6 +33,16 @@ impl From<CheckpointError> for VenueFileError {
 }
 
 impl AdmissionVenue {
+    /// Verify the exact payload can be reopened in memory, without any filesystem access.
+    pub fn verified_seed_payload_len(&self) -> Result<usize, VenueFileError> {
+        let bytes = encode(self);
+        let reopened = decode(&bytes)?;
+        if encode(&reopened) != bytes {
+            return Err(VenueFileError::Wire);
+        }
+        Ok(bytes.len())
+    }
+
     pub fn create_file(&self, path: &Path) -> Result<(), VenueFileError> {
         CommandSession::create_published(path, encode(self))?;
         Ok(())

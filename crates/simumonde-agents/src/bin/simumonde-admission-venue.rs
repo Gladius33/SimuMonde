@@ -12,7 +12,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral single venue:\n  seed NEW_FILE (reads explicit projection on stdin)\n  status FILE\n  set-limit FILE LIMIT|reset\n  attempt FILE SLOT X Y TIME\n  cancel FILE SLOT TIME\n  prune FILE TIME TTL";
+const USAGE: &str = "Neutral single venue:\n  preflight (reads explicit projection on stdin)\n  seed NEW_FILE (reads explicit projection on stdin)\n  status FILE\n  set-limit FILE LIMIT|reset\n  attempt FILE SLOT X Y TIME\n  cancel FILE SLOT TIME\n  prune FILE TIME TTL";
 const MAX_BYTES: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -34,6 +34,19 @@ fn run(
     let (venue, admitted) = match args {
         [help] if help == "-h" || help == "--help" => {
             return writeln!(output, "{USAGE}").map_err(error);
+        }
+        [operation] if operation == "preflight" => {
+            let saved = read_projection(input)?;
+            let typed = AdmissionVenue::from_snapshot(&saved).map_err(error)?;
+            let payload = typed.verified_seed_payload_len().map_err(error)?;
+            return writeln!(
+                output,
+                r#"{{"scope":"neutral-admission-venue-preflight-v1","residents":{},"places":{},"waiting":{},"payload_bytes":{payload},"published":false}}"#,
+                saved.positions.len(),
+                1,
+                saved.waiting.len(),
+            )
+            .map_err(error);
         }
         [operation, file] if operation == "seed" => {
             let venue = AdmissionVenue::from_snapshot(&read_projection(input)?).map_err(error)?;

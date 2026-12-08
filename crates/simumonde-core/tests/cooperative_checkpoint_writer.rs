@@ -189,3 +189,33 @@ fn guarded_update_refuses_invalid_or_observably_replaced_source_and_keeps_failur
     ));
     assert_eq!(fs::read(&path).unwrap(), b"not a checkpoint");
 }
+
+#[test]
+fn guarded_expected_bytes_reject_a_stale_reference_before_staging() {
+    use simumonde_core::command_checkpoint::{
+        CheckpointChange, CheckpointUpdateError, CommandSession,
+    };
+    let dir = PrivateDirectory::create();
+    let path = dir.0.join("checkpoint.sm");
+    CommandSession::create_published(&path, vec![7]).unwrap();
+    let before = fs::read(&path).unwrap();
+    let mut writer = CheckpointWriter::acquire(&path).unwrap();
+    writer
+        .update_if_bytes_match(&before, |candidate| {
+            candidate.state.push(9);
+            Ok::<_, ()>(CheckpointChange::Replace(()))
+        })
+        .unwrap();
+    let after = fs::read(&path).unwrap();
+    let stale = writer.update_if_bytes_match(&before, |_| -> Result<CheckpointChange<()>, ()> {
+        panic!("a stale reference must not invoke application")
+    });
+    assert!(matches!(
+        stale,
+        Err(CheckpointUpdateError::Checkpoint(
+            CheckpointError::StalePublication
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), after);
+    assert_eq!(CommandSession::open(&path).unwrap().state(), [7, 9]);
+}

@@ -141,6 +141,9 @@ fn decode_reply(response: &[u8]) -> Result<String, String> {
         }
         200 => Err(invalid.to_owned()),
         409 => Err("HTTP 409: receipt key conflicts with an earlier command".to_owned()),
+        423 if body == r#"{"error":"clock_writer_busy"}"# => Err(
+            "HTTP 423: clock writer busy; no command applied; request not retried".to_owned(),
+        ),
         500 if body == r#"{"error":"clock_restart_required"}"# => Err(
             "HTTP 500: clock stopped after a storage failure; inspect the published checkpoint before restarting; request not retried".to_owned(),
         ),
@@ -151,6 +154,27 @@ fn decode_reply(response: &[u8]) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::decode_reply;
+
+    #[test]
+    fn exact_busy_is_distinct_from_failed_storage_or_receipt_conflict() {
+        let reply = |body: &str| {
+            format!(
+                "HTTP/1.1 423 Locked\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+                body.len(),
+            )
+        };
+        let known = reply(r#"{"error":"clock_writer_busy"}"#);
+        assert!(
+            decode_reply(known.as_bytes())
+                .unwrap_err()
+                .contains("no command applied")
+        );
+        let unknown = reply(r#"{"error":"elsewhere"}"#);
+        assert_eq!(
+            decode_reply(unknown.as_bytes()).unwrap_err(),
+            "HTTP 423: clock request failed"
+        );
+    }
 
     #[test]
     fn exact_restart_required_is_a_terminal_operator_error() {

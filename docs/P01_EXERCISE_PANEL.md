@@ -38,3 +38,12 @@ La numérotation des lignes `sample` suit l'ordre d'entrée ; les
 observations aux limites précèdent l'application ou le retrait du
 contrôle. Les trois grandeurs sont les observations des moteurs, pas une
 validation par des mesures externes. Aucun moteur ou actif tiers inclus.
+
+Pour un kit destinataire installé localement, la même requête peut être
+lancée en ajoutant `--panel-two-workers` au mode `--execute` de
+`scripts/run-local-study-kit.py`. Ce mode facultatif accepte uniquement
+un panneau fictif Pulse. Le kit vérifie le contrat avant de lire les actifs,
+crée deux copies privées contrôlées avec le même SHA-256 du manifeste,
+puis vérifie à nouveau les deux copies avant d'émettre un reçu. Le format
+de résultat et du reçu reste identique au mode série ; le reçu ne mesure
+pas les performances et n'atteste aucune capacité clinique.

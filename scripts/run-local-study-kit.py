@@ -96,7 +96,8 @@ def stage_roadrunner(payload, destination):
         KIT.require((destination/"roadrunner/__init__.py").is_file(), "native Python module missing")
 
 
-def runtime_args(engine,args,extracted,root):
+def runtime_args(engine,args,extracted,root,two_workers=False):
+    KIT.require(not two_workers or engine=="pulse-4.4.0","two workers require a Pulse panel")
     supplied=(args.provider_data is not None,args.provider_runtime_sha256 is not None,
               args.provider_data_sha256 is not None)
     KIT.require(engine in OPERATOR_INPUTS and supplied==OPERATOR_INPUTS[engine]
@@ -155,23 +156,46 @@ def runtime_args(engine,args,extracted,root):
             identity["biogears_libraries_sha256"]=assets.stage(biogears_libdir,root/"biogears-libs")
             identity["scope"]="entrypoint-and-pinned-sdk-objects-not-host-runtime"
         return [pinned,local],identity
-    # The Pulse payload is copied only from a named technical asset inventory.
+    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers)
+    identity["technical_asset_manifest_sha256"]=manifest
+    return [pinned,*primary],identity
+
+
+def pulse_staging_module(extracted):
     toolkit=extracted/"tools/pulse-evaluation/study_inputs.py"
     spec=importlib.util.spec_from_file_location("_kit_verified_study_inputs",toolkit)
     data=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(data)
+    return data
+
+
+def stage_pulse_roots(args,extracted,root,two_workers):
+    # Both private snapshots are independently checked against the same operator pin.
+    data=pulse_staging_module(extracted)
     source=args.provider_data.resolve(strict=True)
-    KIT.require(isinstance(args.provider_data_sha256,str) and KIT.DIGEST.fullmatch(args.provider_data_sha256)
-                and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==args.provider_data_sha256,
+    expected=args.provider_data_sha256
+    KIT.require(isinstance(expected,str) and KIT.DIGEST.fullmatch(expected)
+                and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==expected,
                 "unexpected operator technical-data manifest")
-    local=root/"pulse-assets"
-    manifest,_=data.snapshot_data(source,local)
-    KIT.require(manifest==args.provider_data_sha256,"technical data changed during private staging")
-    identity["technical_asset_manifest_sha256"]=manifest
-    return [pinned,local],identity
+    roots=[root/"pulse-assets"]
+    if two_workers:
+        roots.append(root/"pulse-assets-right")
+    for local in roots:
+        manifest,_=data.snapshot_data(source,local)
+        KIT.require(manifest==expected,"technical data changed during private staging")
+    return roots,expected
+
+
+def verify_pulse_roots(extracted,roots,expected):
+    data=pulse_staging_module(extracted)
+    for local in roots:
+        manifest,_=data.snapshot_data(local)
+        KIT.require(manifest==expected,"technical data changed during private execution")
 
 
 def run(args):
+    two_workers=getattr(args,"panel_two_workers",False)
+    KIT.require(not two_workers or args.execute,"two workers require explicit execute")
     has_native=any(getattr(args,name) is not None for name in
                    ("provider_runtime","provider_data","provider_runtime_sha256","provider_data_sha256")) or getattr(args,"biogears_libdir",None) is not None
     KIT.require(args.execute==has_native and (not args.execute or args.request is not None),
@@ -202,9 +226,17 @@ def run(args):
                         "unexpected installed model declaration")
             selected=fields[1]
             if args.execute:
-                operator,provider_identity=runtime_args(selected,args,extracted,root)
-                output=invoke(binary,["local-study-run-stdin",*operator],request,root,
+                if two_workers:
+                    checks=output.split(b"\n",2)
+                    KIT.require(selected=="pulse-4.4.0" and len(checks)==3
+                                and checks[1].startswith(b"simumonde-fictional-exercise-panel-preflight-v1\t"),
+                                "two workers require a Pulse exercise panel")
+                operator,provider_identity=runtime_args(selected,args,extracted,root,two_workers)
+                command="local-study-panel-two-workers-stdin" if two_workers else "local-study-run-stdin"
+                output=invoke(binary,[command,*operator],request,root,
                               with_biogears="biogears_libraries_sha256" in provider_identity)
+                if two_workers:
+                    verify_pulse_roots(extracted,operator[1:],provider_identity["technical_asset_manifest_sha256"])
                 result=output.split(b"\n",1)[0].decode("ascii").split("\t")
                 KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
                             "native model differs from its declared route")
@@ -225,6 +257,8 @@ def main():
     parser.add_argument("--expect-revision",required=True)
     parser.add_argument("--request",type=Path)
     parser.add_argument("--execute",action="store_true")
+    parser.add_argument("--panel-two-workers",action="store_true",
+                        help="run a fictional Pulse panel on two private technical snapshots")
     parser.add_argument("--provider-runtime",type=Path)
     parser.add_argument("--provider-data",type=Path)
     parser.add_argument("--biogears-libdir",type=Path,help="local Linux SDK containing the three exact BioGears objects")

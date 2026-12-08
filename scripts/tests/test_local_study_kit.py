@@ -59,6 +59,39 @@ class StudyKitOperator(unittest.TestCase):
             self.assertNotIn(str(folder),str(identity))
 
 
+class PulseRecipientPanel(unittest.TestCase):
+    def test_isolated_snapshots_are_both_remeasured_before_accepting_output(self):
+        import json
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            source=folder/"source"
+            source.mkdir()
+            asset=b"admitted technical test fixture"
+            (source/"fixture.json").write_bytes(asset)
+            module=runner.pulse_staging_module(HERE.parent)
+            document=json.dumps({"source_revision":module.REVISION,
+                                 "source_workbook_sha256":module.WORKBOOK_SHA,
+                                 "files":[["fixture.json",sha256(asset).hexdigest()]]}).encode()
+            (source/module.MANIFEST).write_bytes(document)
+            pin=sha256(document).hexdigest()
+            args=SimpleNamespace(provider_data=source,provider_data_sha256=pin)
+            roots,provided=runner.stage_pulse_roots(args,HERE.parent,folder,True)
+            self.assertEqual(provided,pin)
+            self.assertEqual(len(set(roots)),2)
+            self.assertEqual([(x/"fixture.json").read_bytes() for x in roots],[asset,asset])
+            runner.verify_pulse_roots(HERE.parent,roots,pin)
+            (roots[1]/"fixture.json").write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError,"technical asset hash"):
+                runner.verify_pulse_roots(HERE.parent,roots,pin)
+            self.assertEqual((roots[0]/"fixture.json").read_bytes(),asset)
+            self.assertEqual((source/"fixture.json").read_bytes(),asset)
+
+    def test_two_workers_cannot_trigger_an_implicit_install_or_provider(self):
+        with self.assertRaisesRegex(ValueError,"require explicit execute"):
+            runner.run(SimpleNamespace(execute=False,panel_two_workers=True))
+        with self.assertRaisesRegex(ValueError,"require a Pulse panel"):
+            runner.runtime_args("biogears-8.2.0",None,None,None,True)
+
 
 class BioGearsStage(unittest.TestCase):
     def test_biogears_sdk_stage_requires_all_objects_to_match_before_writing(self):

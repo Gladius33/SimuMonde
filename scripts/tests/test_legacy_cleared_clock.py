@@ -48,3 +48,44 @@ class ClearedCut(unittest.TestCase):
         with self.assertRaises(OSError):
             read()
         self.assertEqual(self.base.read_bytes(), self.next)
+
+
+@unittest.skipUnless(os.name != "nt" and __import__("shutil").which("node"),
+                     "requires the original advisory lease and replay runtime")
+class VerifiedCut(unittest.TestCase):
+    def setUp(self):
+        import test_legacy_clock_rotation as fixture
+        self.support = fixture.RotationCut("test_explicit_successor_requires_the_real_retained_predecessor_and_published_base")
+        self.support.setUp()
+        self.addCleanup(self.support.doCleanups)
+        intent, _, previous = self.support.successor()
+        self.packet, self.pin = self.support.publish(
+            "successor-with-predecessor", "--legacy-compaction-intent", intent,
+            "--legacy-compaction-predecessor", previous)
+        self.base, self.journal, self.pins = self.support.base, self.support.journal, self.support.pins
+        self.root = self.support.root
+
+    def invoke(self, *args, pin=None):
+        import subprocess
+        import sys
+        return subprocess.run([sys.executable, PATH, self.base, "--preclear-handoff", self.packet,
+                               "--preclear-handoff-sha256", self.pin if pin is None else pin,
+                               "--capture-pins", self.pins, *args], capture_output=True,
+                              check=False, timeout=30)
+
+    def test_preclear_handoff_binds_the_same_successor_without_replaying_empty_journal(self):
+        for result in (self.invoke(), self.invoke(pin="0"*64)):
+            self.assertEqual((result.returncode,result.stdout),(2,b""))
+        self.journal.write_bytes(b"")
+        earlier = {p.name:p.read_bytes() for p in self.root.iterdir()}
+        result = self.invoke()
+        self.assertEqual(result.returncode,0,result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["world_tick"],7)
+        self.assertTrue(report["cleared_journal_observed"])
+        self.assertFalse(report["original_chain_replayed"])
+        self.assertFalse(report["world_state_migrated"])
+        self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()},earlier)
+        self.base.write_bytes(self.base.read_bytes()+b" ")
+        refused = self.invoke()
+        self.assertEqual((refused.returncode,refused.stdout),(2,b""))

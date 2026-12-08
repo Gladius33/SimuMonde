@@ -109,7 +109,18 @@ fn different_wakeups_and_reopens_preserve_exact_section_and_clock_frontier() {
     let left_bytes = std::fs::read(&left_path).unwrap();
     let right_bytes = std::fs::read(&right_path).unwrap();
     assert_ne!(left_bytes, right_bytes);
-    let result = left.compare_committed(&right).unwrap();
+    let comparison = left.compare_publications(&right).unwrap();
+    assert!(!comparison.same_publication_bytes);
+    assert_eq!(
+        comparison.execution,
+        left.compare_committed(&right).unwrap()
+    );
+    assert!(
+        left.compare_publications(&left)
+            .unwrap()
+            .same_publication_bytes
+    );
+    let result = comparison.execution;
     assert_eq!((result.left_revision, result.right_revision), (100, 200));
     assert!(
         result.same_profile

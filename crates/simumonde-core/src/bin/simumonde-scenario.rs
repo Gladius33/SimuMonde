@@ -387,7 +387,14 @@ fn read_workload(path: &Path) -> Result<Vec<(String, u16)>, String> {
     if buffer.len() > MAX_PLAN_BYTES {
         return Err("workload exceeds 16 KiB".into());
     }
-    let text = std::str::from_utf8(&buffer).map_err(fail)?;
+    parse_workload(&buffer)
+}
+
+fn parse_workload(buffer: &[u8]) -> Result<Vec<(String, u16)>, String> {
+    if buffer.len() > MAX_PLAN_BYTES {
+        return Err("workload exceeds 16 KiB".into());
+    }
+    let text = std::str::from_utf8(buffer).map_err(fail)?;
     let mut seen = BTreeSet::new();
     let mut rows = Vec::new();
     for (number, raw) in text.lines().enumerate() {
@@ -1237,6 +1244,12 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 .filter(|&value| value != 0)
                 .ok_or("stream ID must be a positive unsigned 64-bit integer")?;
             causal::export(Path::new(checkpoint), Path::new(new_trace), stream)
+        }
+        [op, source, workload, target] if op == "export-reviewed-workload-bundle" => {
+            reviewed::export_bundle(Path::new(source), Path::new(workload), Path::new(target))
+        }
+        [op, bundle] if op == "verify-reviewed-workload-bundle" => {
+            reviewed::verify_bundle(Path::new(bundle))
         }
         [op, source, workload, candidate] if op == "prepare-workload-candidate" => {
             reviewed::prepare(Path::new(source), Path::new(workload), Path::new(candidate))

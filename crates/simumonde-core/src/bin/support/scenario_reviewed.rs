@@ -1,13 +1,16 @@
 //! A typed sandbox for reviewing a potential neutral workload branch.
 use super::{
-    command_checkpoint, fail, guarded_error, read_workload, stage_workload, validate_fork_source,
+    command_checkpoint, fail, guarded_error, parse_workload, read_workload, stage_workload,
+    validate_fork_source,
 };
 use simumonde_core::command_checkpoint::{
     CheckpointChange, CheckpointWriter, CommandCheckpoint, CommandSession,
 };
+use simumonde_core::reviewed_workload_frame::Frame;
+use std::fmt::Write as _;
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -17,10 +20,16 @@ struct Candidate {
     workload: String,
 }
 
-fn produce(mut checkpoint: CommandCheckpoint, workload: &Path) -> Result<Candidate, String> {
+fn produce(checkpoint: CommandCheckpoint, workload: &Path) -> Result<Candidate, String> {
+    produce_rows(checkpoint, &read_workload(workload)?)
+}
+
+fn produce_rows(
+    mut checkpoint: CommandCheckpoint,
+    rows: &[(String, u16)],
+) -> Result<Candidate, String> {
     let source_state = validate_fork_source(&checkpoint)?;
-    let rows = read_workload(workload)?;
-    let staged = stage_workload(&mut checkpoint, &rows)?;
+    let staged = stage_workload(&mut checkpoint, rows)?;
     if !staged.would_publish {
         return Err("a reviewed workload requires fresh receipt keys".into());
     }
@@ -152,5 +161,74 @@ pub(super) fn inspect_commit(
     };
     Ok(format!(
         r#"{{"scope":"neutral-reviewed-workload-v1","published_relation":"{relation}","read_only":true}}"#
+    ))
+}
+
+fn canonical_workload(rows: &[(String, u16)]) -> Result<String, String> {
+    let mut result = String::new();
+    for (key, elapsed) in rows {
+        writeln!(result, "{key}\t{elapsed}").map_err(fail)?;
+    }
+    Ok(result)
+}
+
+pub(super) fn export_bundle(
+    source: &Path,
+    workload: &Path,
+    target: &Path,
+) -> Result<String, String> {
+    let (reference, checkpoint) = command_checkpoint::read_published_v2(source).map_err(fail)?;
+    let rows = read_workload(workload)?;
+    let candidate = produce_rows(checkpoint, &rows)?;
+    let canonical = canonical_workload(&rows)?;
+    let frame = Frame {
+        reference: &reference,
+        workload: canonical.as_bytes(),
+        candidate: &candidate.bytes,
+    }
+    .encode()
+    .ok_or("reviewed bundle exceeds the native frame limits")?;
+    CommandSession::create_published(target, frame).map_err(fail)?;
+    Ok(format!(
+        r#"{{"scope":"neutral-reviewed-bundle-v1","bundle_created":true,"intervals":{}}}"#,
+        rows.len()
+    ))
+}
+
+struct CheckedBundle {
+    reference: Vec<u8>,
+    candidate: Candidate,
+    intervals: usize,
+}
+
+fn open_bundle(bundle: &Path) -> Result<CheckedBundle, String> {
+    let (_, outer) = command_checkpoint::read_published_v2(bundle).map_err(fail)?;
+    if !outer.receipts.is_empty() {
+        return Err("reviewed bundle must not carry outer receipts".into());
+    }
+    let frame = Frame::decode(&outer.state).ok_or("invalid reviewed bundle frame")?;
+    let rows = parse_workload(frame.workload)?;
+    if canonical_workload(&rows)?.as_bytes() != frame.workload {
+        return Err("reviewed bundle workload is not canonical".into());
+    }
+    let original = command_checkpoint::decode_v2(frame.reference).map_err(fail)?;
+    let candidate = produce_rows(original, &rows)?;
+    if candidate.bytes != frame.candidate {
+        return Err("bundled candidate differs from the regenerated workload".into());
+    }
+    Ok(CheckedBundle {
+        reference: frame.reference.to_vec(),
+        candidate,
+        intervals: rows.len(),
+    })
+}
+
+pub(super) fn verify_bundle(bundle: &Path) -> Result<String, String> {
+    let checked = open_bundle(bundle)?;
+    Ok(format!(
+        r#"{{"scope":"neutral-reviewed-bundle-v1","candidate_exact":true,"intervals":{},"execution_authorized":false,"reference_bytes":{},"candidate_bytes":{}}}"#,
+        checked.intervals,
+        checked.reference.len(),
+        checked.candidate.bytes.len()
     ))
 }

@@ -5,7 +5,7 @@ from unittest.mock import patch as fake
 
 from gim_profile_event import ACTIVE_ID, PROTOCOL, digest, patch, verify_arm
 from gim_sealed_reference import OBSERVERS, POINTS, UNIT
-from run_gim_profile_events import CASES, pairs
+from run_gim_profile_events import CASES, pairs, quantitative_profile_event
 
 
 def fixture():
@@ -56,6 +56,20 @@ class ProfileEvents(unittest.TestCase):
         self.assertEqual(set(paired["T1DM"]["nonzero_event_minus_control_points"].values()), {300})
         raw["T1DM", "event"] = trace(5, 7)
         self.assertEqual(set(pairs(raw)[1].values()), {300})
+
+    def test_quantified_factorial_contrast_does_not_count_baseline_gap(self):
+        raw = dict(zip(CASES, (trace(2, 2), trace(2, 4), trace(5, 5), trace(5, 6)), strict=True))
+        out = quantitative_profile_event(raw)
+        self.assertEqual(out["within_profile_sign"], "event-minus-control")
+        self.assertEqual(out["sample_unit"], "umol/L")
+        for k in OBSERVERS:
+            self.assertEqual(out["within_profile"]["Healthy"][k]["final"]["difference"], 2)
+            effect = out["difference_of_differences"][k]
+            self.assertEqual(effect["minimum"], {"minute": 1, "difference": -1})
+            self.assertEqual(effect["maximum"], {"minute": 0, "difference": 0})
+            self.assertEqual(effect["linear_grid_area"],
+                             {"above_zero": 0.0, "below_zero_magnitude": 299.5,
+                              "signed_net": -299.5})
 
     def test_misaligned_initial_state_or_missing_arm_fails_closed(self):
         raw = {case: trace(1, 2) for case in CASES}

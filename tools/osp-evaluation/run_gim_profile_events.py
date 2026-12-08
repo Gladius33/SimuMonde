@@ -10,6 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 from gim_author_table import OVERLAY_PINS, TABLE_SHA256, workbook_reader_probe
+from gim_pair_summary import integrated_delta_area, sampled_delta_bounds
 from gim_profile_event import ARMS, derive, digest, verify_arm
 from gim_sealed_reference import OBSERVERS, POINTS, SIZE, SOURCE_PIN, UNIT, require
 from private_osp_runtime import PACKAGE_SHA256, stage, verified_file
@@ -28,7 +29,7 @@ def worker(rt, xml, profile, arm):
     return execute(rt, xml, OBSERVERS, dict.fromkeys(OBSERVERS, UNIT), POINTS)
 
 
-def pairs(raw):
+def _paired_arrays(raw):
     require(set(raw) == set(CASES))
     traces = {case: open_trace(payload) for case, payload in raw.items()}
     trends = {}
@@ -48,13 +49,37 @@ def pairs(raw):
                 k: sum(abs(x) > FLOOR for x in trends[p][k]) for k in OBSERVERS
             },
         }
-    contrast = {}
+    interactions = {}
     for k in OBSERVERS:
         healthy, t1dm = (trends[p][k] for p in ("Healthy", "T1DM"))
         interaction = [y - x for x, y in zip(healthy, t1dm, strict=True)]
         require(all(math.isfinite(x) for x in interaction) and interaction[0] == 0)
-        contrast[k] = sum(abs(x) > FLOOR for x in interaction)
-    return report, contrast
+        interactions[k] = interaction
+    return report, trends, interactions
+
+
+def pairs(raw):
+    report, _, interactions = _paired_arrays(raw)
+    return report, {k: sum(abs(x) > FLOOR for x in d) for k, d in interactions.items()}
+
+
+def quantitative_profile_event(raw):
+    """Summarize paired effects; never subtract unmatched absolute curves."""
+    _, trends, interactions = _paired_arrays(raw)
+    return _quantify(trends, interactions)
+
+
+def _quantify(trends, interactions):
+    def metrics(observations):
+        return {k: {**sampled_delta_bounds(values),
+                    "linear_grid_area": integrated_delta_area(values)}
+                for k, values in observations.items()}
+    return {"time_unit": "minute", "sample_unit": "umol/L",
+            "area_unit": "umol*minute/L", "within_profile_sign": "event-minus-control",
+            "across_profile_sign": "T1DM-minus-Healthy-within-profile-differences",
+            "within_profile": {p: metrics(z) for p, z in trends.items()},
+            "difference_of_differences": metrics(interactions)}
+
 
 
 def run(model, table, archive):

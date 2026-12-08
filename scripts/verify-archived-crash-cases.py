@@ -39,3 +39,52 @@ def parse_tap(raw):
         if [x for x in lines if re.fullmatch(pattern, x)] != [expected]:
             raise ValueError("archived TAP summary is missing or inconsistent")
     return dict(CASES)
+
+
+def verify(archive):
+    if os.name == "nt":
+        raise ValueError("the selected original SIGKILL tests require a Unix runner")
+    reference = runpy.run_path(str(HERE / "verify-reference-browser.py"))
+    env = {k:v for k,v in os.environ.items() if not k.upper().startswith("NODE_")}
+    with tempfile.TemporaryDirectory(prefix="simumonde-historical-crash-") as work:
+        try:
+            source = reference["extract_reference"](archive, Path(work))
+        except reference["VerificationError"] as error:
+            raise ValueError("archive does not match the retained reference") from error
+        version = subprocess.run(["node", "--version"], env=env, cwd=source, timeout=5,
+                                 check=True, capture_output=True).stdout.decode("ascii").strip()
+        if not re.fullmatch(r"v24\.[0-9]+\.[0-9]+", version):
+            raise ValueError("use Node.js 24 for the historical crash reference")
+        pattern = "^SIGKILL persistance : (" + "|".join(CASES.values()) + ")$"
+        run = subprocess.run(
+            ["node", "--test", "--test-reporter=tap", f"--test-name-pattern={pattern}",
+             "tests/persistence-crash.test.mjs"],
+            env=env, cwd=source, timeout=50, capture_output=True, check=True,
+        )
+        if run.stderr:
+            raise ValueError("unexpected historical test stderr")
+        passed = parse_tap(run.stdout)
+    return {
+        "schema": "simumonde-original-crash-reference-v1",
+        "archive_sha256": reference["ARCHIVE_SHA256"],
+        "node_version": version,
+        "passed_original_reference_cases": passed,
+        "native_equivalence_tested": False,
+        "world_state_migrated": False,
+        "release_authorized": False,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    args = parser.parse_args()
+    try:
+        result = verify(args.archive)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        parser.exit(2, "cannot verify the exact historical crash reference\n")
+    print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

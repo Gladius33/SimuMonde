@@ -50,8 +50,9 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
                         parse_int=helpers["json_integer"], parse_constant=reader["nonstandard_constant"])
     if type(parsed) is not dict or type(parsed.get("v")) is not int or parsed["v"] != 3:
         raise ValueError("expected a v3 source")
-    if (parsed.get("activeMod") is not None or parsed.get("modName", "") != ""
-            or any(parsed.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
+    if reader["neutral_projection_blockers"](parsed):
+        raise ValueError("historical domain effects cannot transfer into the neutral navigation cut")
+    if (any(parsed.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
             or any(key in parsed for key in ("places", "occupancyPlaces", "layout", "layoutId"))):
         raise ValueError("layout effects not supported by this projection")
     label, places = layout_projection(parsed, layout)

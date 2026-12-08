@@ -97,6 +97,59 @@ fn row(label: &str, output: &str) -> String {
 }
 
 #[test]
+fn neutral_map_and_clocked_owner_refuse_busy_shared_directory_before_publication() {
+    use simumonde_core::command_checkpoint::CheckpointWriter;
+    let scratch = Scratch::new();
+    let bare = scratch.0.join("admission.bin");
+    let clocked = scratch.0.join("clocked.bin");
+    seed(&bare, 1, "");
+    run(
+        "clock-seed",
+        &bare,
+        &[clocked.to_str().unwrap(), "1000"],
+        b"",
+    );
+    let original = fs::read(&bare).unwrap();
+    let original_clock = fs::read(&clocked).unwrap();
+    let lease = CheckpointWriter::acquire(&bare).unwrap();
+    let command = ["guard-map-command-01", "0", "1000", "running"];
+    for (verb, path, args) in [
+        ("set-limit", &bare, &["0", "0"][..]),
+        ("attempt", &bare, &["1", "10", "15", "1"][..]),
+        ("cancel", &bare, &["1", "1"][..]),
+        ("prune", &bare, &["1", "5"][..]),
+        ("clock-advance", &clocked, &command[..]),
+    ] {
+        let denied = cli(verb, path, args, b"");
+        assert!(
+            !denied.status.success() && denied.stdout.is_empty(),
+            "{verb}"
+        );
+        assert!(
+            String::from_utf8_lossy(&denied.stderr).contains("WriterBusy"),
+            "{verb}: {:?}",
+            denied.stderr
+        );
+    }
+    assert!(run("status", &bare, &[], b"").contains("load\t0\t1\t1\t0"));
+    assert!(run("clock-status", &clocked, &[], b"").contains("clock\t0\t0\t0"));
+    assert_eq!(fs::read(&bare).unwrap(), original);
+    assert_eq!(fs::read(&clocked).unwrap(), original_clock);
+    drop(lease);
+
+    assert!(run("set-limit", &bare, &["0", "0"], b"").contains("load\t0\t0\t1\t1"));
+    let closed = fs::read(&bare).unwrap();
+    assert_ne!(closed, original);
+    let response = run("clock-advance", &clocked, &command, b"");
+    assert!(response.contains("load\t0\t1\t1\t0"));
+    let advanced = fs::read(&clocked).unwrap();
+    assert_ne!(advanced, original_clock);
+    assert!(run("clock-advance", &clocked, &command, b"").contains("replayed"));
+    assert_eq!(fs::read(&clocked).unwrap(), advanced);
+    assert_eq!(fs::read(&bare).unwrap(), closed);
+}
+
+#[test]
 fn archived_case_175_multivenue_index_and_expiry_match_across_processes() {
     let work = Scratch::new();
     let first = work.0.join("first.bin");

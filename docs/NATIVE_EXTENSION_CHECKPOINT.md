@@ -145,3 +145,15 @@ reset and the next step sees the original absolute tick sequence. Neither
 the original owner nor an existing target is overwritten. A caller must
 explicitly choose which file to use afterward; this is not a two-file
 takeover or an implicit open-time migration.
+
+### Cooperating clocked writers
+
+A clocked extension submission holds the nonblocking private-directory
+writer lease from the published-owner check through replacement. Contention
+returns `WriterBusy` without reserving a receipt or invoking the extension.
+A previously opened owner whose snapshot is no longer current still refuses
+the command; reopen it from the published checkpoint before a new attempt.
+Reads and previews do not acquire the writer lease. Leave the empty lock
+file in place and use a private local directory with reliable advisory locks.
+This does not serialize tools that bypass the lease or ensure power-loss
+recovery.

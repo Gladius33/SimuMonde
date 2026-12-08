@@ -7,7 +7,8 @@ use super::{
 };
 use crate::{
     command_checkpoint::{
-        self, CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection,
+        self, CheckpointError, CheckpointWriter, CommandCheckpoint, CommandSession,
+        TypedRecoveryInspection,
     },
     command_receipts::{CommandDigest, CommandReceipts, RECEIPT_LIMIT, ReceiptError},
     command_transaction::{CommandError, CommandOutcome},
@@ -622,6 +623,9 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
     ) -> Result<CommandOutcome<ClockedExtensionReceipt>, ClockedExtensionError<E>> {
         use ClockedExtensionError as Failure;
         let (duration, digest) = command_request(self.phase, command)?;
+        // Serialize the publication check and write, rather than only
+        // detecting that two independently opened owners were once equal.
+        let _lease = CheckpointWriter::acquire(self.session.path())?;
         self.ensure_current()?;
         let mut next = None;
         let result = self

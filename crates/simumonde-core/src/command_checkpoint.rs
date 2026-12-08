@@ -610,6 +610,10 @@ impl CommandSession {
         Ok(Self { path, checkpoint })
     }
 
+    pub(crate) fn path(&self) -> &Path {
+        &self.path
+    }
+
     pub fn state(&self) -> &[u8] {
         &self.checkpoint.state
     }

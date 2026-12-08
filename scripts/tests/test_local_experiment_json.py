@@ -80,6 +80,79 @@ class LocalJsonContract(unittest.TestCase):
                 client.document(args)
 
 
+def panel():
+    subjects = [
+        {"label":"juniper","sex_model":"male","age_years":"37","height_m":"1.81","mass_kg":"77"},
+        {"label":"sage","sex_model":"female","age_years":"48","height_m":"1.68","mass_kg":"64"},
+    ]
+    return {"schema":client.PANEL_SCHEMA,"engine":"pulse-4.4.0","subjects":subjects,
+            "window_ms":[1000,5000],"control_levels":["0.1","0.23"],
+            "sample_ms":[0,1000,3000,5000,10000]}
+
+
+class LocalJsonPanel(unittest.TestCase):
+    def test_panel_json_compilation_preserves_existing_exact_wire_and_subject_order(self):
+        expected=(b"simumonde-fictional-study-router-v1\nengine\tpulse-4.4.0\n\n"
+                  b"simumonde-fictional-exercise-panel-v1\nengine\tpulse-4.4.0\n"
+                  b"subject\tjuniper\tmale\t37\t1.81\t77\nsubject\tsage\tfemale\t48\t1.68\t64\n"
+                  b"window-ms\t1000\t5000\nlevel\t0.1\nlevel\t0.23\n"
+                  b"sample-ms\t0\nsample-ms\t1000\nsample-ms\t3000\nsample-ms\t5000\nsample-ms\t10000\n")
+        doc=panel()
+        self.assertEqual(client.compile_request(raw(doc)),expected)
+        reordered=dict(reversed(list(doc.items())))
+        reordered["subjects"]=[dict(reversed(list(x.items()))) for x in doc["subjects"]]
+        self.assertEqual(client.compile_request(raw(reordered)),expected)
+        doc["subjects"].reverse()
+        self.assertTrue(client.compile_request(raw(doc)).splitlines()[5].startswith(b"subject\tsage"))
+        self.assertEqual(client.compile_request(raw(panel()|{"engine":"biogears-8.2.0"})),
+                         expected.replace(b"pulse-4.4.0",b"biogears-8.2.0"))
+
+    def test_panel_json_refuses_unknown_inputs_misaligned_clocks_and_invalid_controls(self):
+        good=panel()
+        for bad in (good|{"treatments":["unsupported"]},good|{"window_ms":[1000,4000]},
+                    good|{"sample_ms":[0,1000,3001,5000,10000]},good|{"window_ms":[True,5000]},
+                    good|{"control_levels":["0.1","0.10"]},good|{"control_levels":["0","0.3"]},
+                    good|{"control_levels":[0.1,"0.23"]},good|{"subjects":[good["subjects"][0]]*2},
+                    good|{"subjects":[good["subjects"][0]|{"age_years":"16"},good["subjects"][1]]},
+                    good|{"subjects":[good["subjects"][0]|{"diagnosis":"unsupported"},good["subjects"][1]]}):
+            with self.subTest(bad=bad), self.assertRaises((ValueError,TypeError)):
+                client.compile_request(raw(bad))
+
+    def test_panel_workers_only_reach_pinned_pulse_run_and_receipt_matches_compiled_bytes(self):
+        with tempfile.TemporaryDirectory() as work:
+            root=Path(work)
+            doc=root/"panel.json"
+            original=raw(panel())
+            doc.write_bytes(original)
+            options=dict(action="run",document=doc,document_sha256=client.digest(original),
+                         kit=root/"candidate.zip",kit_sha256="b"*64,expect_revision="a"*40,panel_workers=4)
+            options.update({name:None for name in client.OPERATORS})
+            options["provider_runtime"]=root/"not-used"
+            args=SimpleNamespace(**options)
+            raw_document,compiled=client.document(args)
+            def run(inner):
+                self.assertEqual(inner.request.read_bytes(),compiled)
+                self.assertTrue(inner.execute and inner.panel_four_workers)
+                self.assertFalse(inner.panel_two_workers)
+                return dict(selected_engine="pulse-4.4.0",request_sha256=client.digest(compiled),
+                            native_executed=True,clinical_validation=False,delivery_authorized=False,state_coupling=False)
+            router=SimpleNamespace(run=run,KIT=SimpleNamespace(canonical=lambda x:x))
+            with patch.object(client,"load_router",return_value=router):
+                result=client.dispatch(args,raw_document,compiled)
+            self.assertEqual(result["compiled_request_sha256"],client.digest(compiled))
+            self.assertEqual(result["document_sha256"],client.digest(original))
+            self.assertFalse(result["receipt"]["clinical_validation"])
+            args.action="check"
+            with self.assertRaisesRegex(ValueError,"workers require explicit run"):
+                client.document(args)
+            args.action="run"
+            bio=raw(panel()|{"engine":"biogears-8.2.0"})
+            doc.write_bytes(bio)
+            args.document_sha256=client.digest(bio)
+            with self.assertRaisesRegex(ValueError,"require a fictional Pulse panel"):
+                client.document(args)
+
+
 def declaration():
     return (b"simumonde-fictional-experiment-contract-v1\tsimumonde-fictional-experiment-v1\t"
        b"declaration-only\tinstallation-unchecked\tclinical-use-unsupported\n"

@@ -1248,6 +1248,22 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
                 Path::new(candidate),
             )
         }
+        [op, source, reference, workload, candidate] if op == "commit-reviewed-workload" => {
+            reviewed::commit(
+                Path::new(source),
+                Path::new(reference),
+                Path::new(workload),
+                Path::new(candidate),
+            )
+        }
+        [op, source, reference, workload, candidate] if op == "inspect-reviewed-workload" => {
+            reviewed::inspect_commit(
+                Path::new(source),
+                Path::new(reference),
+                Path::new(workload),
+                Path::new(candidate),
+            )
+        }
         [op, source, reference, workload, candidate, branch]
             if op == "publish-reviewed-workload" =>
         {

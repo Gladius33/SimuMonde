@@ -85,8 +85,29 @@ impl CheckpointWriter {
         &mut self,
         apply: impl FnOnce(&mut CommandCheckpoint) -> Result<CheckpointChange<T>, E>,
     ) -> Result<T, CheckpointUpdateError<E>> {
+        self.update_inner(None, apply)
+    }
+
+    /// Require the exact reviewed V2 publication before entering the callback.
+    /// The existing post-callback stale check still applies under the lease.
+    pub fn update_if_bytes_match<T, E>(
+        &mut self,
+        expected: &[u8],
+        apply: impl FnOnce(&mut CommandCheckpoint) -> Result<CheckpointChange<T>, E>,
+    ) -> Result<T, CheckpointUpdateError<E>> {
+        self.update_inner(Some(expected), apply)
+    }
+
+    fn update_inner<T, E>(
+        &mut self,
+        expected: Option<&[u8]>,
+        apply: impl FnOnce(&mut CommandCheckpoint) -> Result<CheckpointChange<T>, E>,
+    ) -> Result<T, CheckpointUpdateError<E>> {
         let checkpoint = CheckpointUpdateError::Checkpoint;
         let (before, mut staged) = read_published_v2(&self.path).map_err(checkpoint)?;
+        if expected.is_some_and(|expected| expected != before) {
+            return Err(checkpoint(CheckpointError::StalePublication));
+        }
         let change = apply(&mut staged).map_err(CheckpointUpdateError::Apply)?;
         if read_published_bytes(&self.path).map_err(checkpoint)? != before {
             return Err(checkpoint(CheckpointError::StalePublication));

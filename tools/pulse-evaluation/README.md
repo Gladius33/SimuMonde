@@ -2130,3 +2130,14 @@ stop the direct child and waits for it only within the cleanup budget. This
 is a best-effort fallback, not a guarantee of terminating every descendant
 on a constrained host. Denied signals and cleanup wait failures do not replace
 the original refusal; a partial trace or arbitrary stderr remains private.
+
+### Catalogue neutre par HTTP local
+
+Les clients autres que le terminal peuvent lire `GET /v1/synthetic/local-study-catalog`
+puis `GET /v1/synthetic/local-study-operator-contract/<identifiant-exact>`.
+Les octets sont les mêmes que ceux de `local-study-catalog` et
+`local-study-operator-contract`. Le serveur local authentifié applique les
+mêmes exigences de jeton et d'en-tête Host, n'accepte ni corps ni en-tête
+Origin sur ces routes et ne les met pas en cache. Ces déclarations ne
+vérifient aucune installation, ne révèlent aucune valeur de chemin et ne
+déclenchent aucune simulation. Elles ne qualifient pas un usage médical.

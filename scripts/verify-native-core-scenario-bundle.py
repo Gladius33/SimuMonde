@@ -3,6 +3,7 @@
 import argparse
 from filecmp import cmp
 import hashlib
+import io
 import json
 import os
 import platform
@@ -15,6 +16,10 @@ import tempfile
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
+ARCHIVE_LIMIT = 128 * 1024 * 1024
+AUX_LIMIT = 128 * 1024
+MANIFEST_LIMIT = 1024
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def require(condition, reason):
@@ -179,6 +184,52 @@ def verify_transactions(root, run, refused, trial, first, second):
             "late_failure_rolled_back": True}
 
 
+def stage_pinned_archive(archive, expected_sha, extracted, binary_name):
+    """Stage only fixed, checksum-verified members from identical pinned bytes."""
+    require(SHA256.fullmatch(expected_sha), "expected a lowercase trusted archive SHA-256")
+    require(binary_name in {"simumonde-scenario", "simumonde-scenario.exe"},
+            "unexpected native binary name")
+    require(archive.is_file() and not archive.is_symlink(),
+            "recipient archive must be a regular file")
+    with archive.open("rb") as source:
+        raw = source.read(ARCHIVE_LIMIT + 1)
+    require(0 < len(raw) <= ARCHIVE_LIMIT, "recipient archive outside its size bound")
+    require(hashlib.sha256(raw).hexdigest() == expected_sha, "archive digest mismatch")
+    binary = f"bin/{binary_name}"
+    limits = {"QUICKSTART.md": AUX_LIMIT, "plans/smoke.plan": AUX_LIMIT,
+              binary: ARCHIVE_LIMIT, "SHA256SUMS": MANIFEST_LIMIT}
+    data = {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as stream:
+        for member in stream:
+            name = member.name
+            require(name in limits and name not in data and member.type == tarfile.REGTYPE,
+                    "archive contains a duplicate or unsupported member")
+            require(0 < member.size <= limits[name], "archive member outside its size bound")
+            with stream.extractfile(member) as source:
+                blob = source.read()
+            require(len(blob) == member.size, "truncated archive member")
+            data[name] = blob
+    require(data.keys() == limits.keys(), "archive is missing a required member")
+    manifest = data.pop("SHA256SUMS").decode("ascii")
+    sums = {}
+    for line in manifest.splitlines():
+        checksum, separator, name = line.partition("  ")
+        require(separator and SHA256.fullmatch(checksum) and name in data and name not in sums,
+                "invalid or duplicate member checksum")
+        sums[name] = checksum
+    require(sums.keys() == data.keys()
+            and all(hashlib.sha256(blob).hexdigest() == sums[name] for name, blob in data.items()),
+            "archive member checksum mismatch")
+    extracted.mkdir()
+    (extracted / "bin").mkdir()
+    (extracted / "plans").mkdir()
+    for name, blob in data.items():
+        dest = extracted / name
+        with dest.open("xb") as target:
+            target.write(blob)
+        dest.chmod(0o700 if name == binary else 0o600)
+
+
 def verify(args, root):
     native_target(args.target)
     tools = runpy.run_path(str(HERE / "package-native-core-scenario.py"))
@@ -216,21 +267,7 @@ def verify(args, root):
             and not (reserved / archive.name).exists(), "sidecar conflict left a partial bundle")
 
     extracted = root / "extracted"
-    expected = {"QUICKSTART.md", "plans/smoke.plan", f"bin/{binary_name}"}
-    with tarfile.open(archive, "r:") as stream:
-        members = stream.getmembers()
-        require(len(members) == len(expected) + 1
-                and {member.name for member in members} == expected | {"SHA256SUMS"}
-                and all(member.isfile() for member in members),
-                "archive contains missing or unexpected members")
-        stream.extractall(extracted, filter="data")
-    sums = {}
-    for line in (extracted / "SHA256SUMS").read_text(encoding="ascii").splitlines():
-        checksum_value, name = line.split("  ", 1)
-        require(name not in sums, "duplicate member checksum")
-        sums[name] = checksum_value
-    require(sums.keys() == expected and all(digest(extracted / name) == sums[name] for name in expected),
-            "extracted file checksum mismatch")
+    stage_pinned_archive(archive, sha, extracted, binary_name)
 
     cli = extracted / "bin" / binary_name
     executable_header(cli, args.target)

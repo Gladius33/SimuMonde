@@ -73,3 +73,31 @@ copies privées sont contrôlées avant et après le calcul ; le reçu ne
 change pas de format. Pour reproduire un reçu existant, choisir
 `--panel-replay four-workers` ou `--panel-replay cross-check-four`.
 Le second choix compare aussi à une exécution séquentielle neuve.
+
+## Envoyer les deux profils en JSON
+
+Le kit extrait accepte aussi un document ASCII versionné :
+
+```json
+{
+  "schema": "simumonde-fictional-exercise-panel-json-v1",
+  "engine": "pulse-4.4.0",
+  "subjects": [
+    {"label":"juniper","sex_model":"male","age_years":"37","height_m":"1.81","mass_kg":"77"},
+    {"label":"sage","sex_model":"female","age_years":"48","height_m":"1.68","mass_kg":"64"}
+  ],
+  "window_ms": [1000, 5000],
+  "control_levels": ["0.1", "0.23"],
+  "sample_ms": [0, 1000, 3000, 5000, 10000]
+}
+```
+
+Utiliser des profils et labels fictifs uniquement. Le client
+`scripts/local-experiment-json.py compile panel.json` produit le même TSV.
+`check` prend le kit et les empreintes exactes, mais aucun actif ni choix
+de parallélisme. `run` exige aussi les entrées natives explicitement choisies.
+`--panel-workers 2` ou `--panel-workers 4` est facultatif, réservé à
+`run` avec Pulse. L’ordre des sujets est conservé ; l’ordre des clés JSON
+ne change pas le TSV. Les unités, limites et refus restent ceux du
+routeur installé. Ce chemin n'ajoute ni mécanisme de maladie, ni traitement
+ou validation clinique.

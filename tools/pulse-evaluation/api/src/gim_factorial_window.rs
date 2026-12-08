@@ -87,3 +87,137 @@ mod tests {
         }
     }
 }
+
+pub const NUMERIC_SCOPE: &str = "fixed-source-virtual-profile-event-numeric-contrast-only";
+pub const MAX_RECEIPT: u64 = 4096;
+const HEADER: &str = "simumonde-gim-factorial-window-proof-v1\tminute\tumol/L\tumol*minute/L";
+const COMPLETE: &str = "complete\tnative-exact-fresh-repeat\tno-clinical-inference";
+
+impl Window {
+    /// Check the worker result's shape and arithmetic, not the model's scientific validity.
+    pub fn validates(self, raw: &[u8]) -> bool {
+        self.checked_endpoints(raw).is_some()
+    }
+
+    fn checked_endpoints(self, raw: &[u8]) -> Option<()> {
+        if raw.len() as u64 > MAX_RECEIPT {
+            return None;
+        }
+        let mut lines = std::str::from_utf8(raw)
+            .ok()?
+            .strip_suffix('\n')?
+            .split('\n');
+        if lines.next()? != HEADER
+            || lines.next()?
+                != format!(
+                    "window-minute\t{}\t{}\t{}",
+                    self.start,
+                    self.end,
+                    self.samples()
+                )
+        {
+            return None;
+        }
+        let mut ends = [[0.0; 3]; 3];
+        for (i, label) in ["Healthy", "T1DM", "difference-of-differences"]
+            .into_iter()
+            .enumerate()
+        {
+            for (j, observer) in ["glucose", "insulin", "glucagon"].into_iter().enumerate() {
+                let mut row = lines.next()?.split('\t');
+                if row.next()? != label || row.next()? != observer {
+                    return None;
+                }
+                let imin = minute(row.next()?)?;
+                let lo = scalar(row.next()?)?;
+                let imax = minute(row.next()?)?;
+                let hi = scalar(row.next()?)?;
+                let last = scalar(row.next()?)?;
+                let above = scalar(row.next()?)?;
+                let below = scalar(row.next()?)?;
+                let net = scalar(row.next()?)?;
+                if !(self.start..=self.end).contains(&imin)
+                    || !(self.start..=self.end).contains(&imax)
+                    || !(lo..=hi).contains(&last)
+                    || (lo == hi && (imin != self.start || imax != self.start))
+                    || (lo != hi && imin == imax)
+                    || above < 0.0
+                    || below < 0.0
+                    || above - below != net
+                    || row.next().is_some()
+                {
+                    return None;
+                }
+                ends[i][j] = last;
+            }
+        }
+        if (0..3).any(|i| ends[1][i] - ends[0][i] != ends[2][i])
+            || lines.next()? != COMPLETE
+            || lines.next().is_some()
+        {
+            return None;
+        }
+        Some(())
+    }
+}
+
+fn scalar(raw: &str) -> Option<f64> {
+    if raw.len() > 32
+        || !raw
+            .bytes()
+            .all(|b| b.is_ascii_digit() || matches!(b, b'.' | b'-' | b'+' | b'e'))
+    {
+        return None;
+    }
+    let val = raw.parse::<f64>().ok()?;
+    val.is_finite().then_some(val)
+}
+
+#[cfg(test)]
+mod results {
+    use super::*;
+    use std::fmt::Write as _;
+
+    #[test]
+    fn factorial_window_numeric_receipt_refuses_bad_shape_bounds_or_arithmetic() {
+        let w = Window::parse(tests::document("30\t180").as_bytes()).unwrap();
+        let mut valid = format!("{HEADER}\nwindow-minute\t30\t180\t151\n");
+        for (p, n) in [
+            ("Healthy", 1),
+            ("T1DM", 3),
+            ("difference-of-differences", 2),
+        ] {
+            for obs in ["glucose", "insulin", "glucagon"] {
+                writeln!(
+                    valid,
+                    "{p}\t{obs}\t30\t{n}\t30\t{n}\t{n}\t{}\t0\t{}",
+                    n * 150,
+                    n * 150
+                )
+                .unwrap();
+            }
+        }
+        writeln!(valid, "{COMPLETE}").unwrap();
+        assert!(w.validates(valid.as_bytes()));
+        for bad in [
+            valid.replace("151", "152"),
+            valid.replace("umol/L", "mmol/L"),
+            valid.replacen(
+                "\t30\t1\t30\t1\t1\t150\t0\t150",
+                "\t29\t1\t30\t1\t1\t150\t0\t150",
+                1,
+            ),
+            valid.replacen("\t150\t0\t150", "\t150\t0\t151", 1),
+            valid.replacen(
+                "T1DM\tglucose\t30\t3\t30\t3\t3",
+                "T1DM\tglucose\t30\t4\t30\t4\t4",
+                1,
+            ),
+            valid.replace("\t150\t0\t150", "\t1e999\t0\t1e999"),
+            valid.replace("T1DM\tinsulin", "T1DM\tglucose"),
+            format!("{valid}extra\n"),
+        ] {
+            assert!(!w.validates(bad.as_bytes()), "{bad}");
+        }
+    }
+}

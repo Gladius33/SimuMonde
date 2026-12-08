@@ -4,6 +4,13 @@ use std::ffi::OsString;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
+const READER_FRAME: &[u8] = b"simumonde-gim-workbook-reader-v1\txlrd\t2.0.1\tno-model-executed\n";
+const READER_REFUSAL: &str = "gim-operator-workbook-reader-unavailable";
+
+fn verify_reader_frame(raw: &[u8]) -> Result<(), &'static str> {
+    (raw == READER_FRAME).then_some(()).ok_or(READER_REFUSAL)
+}
+
 pub(crate) fn examine(
     args: &[OsString],
     checking: bool,
@@ -34,6 +41,24 @@ pub(crate) fn examine(
     if script.file_name().and_then(|v| v.to_str()) != Some("run_gim_profile_events.py") {
         return Err("unexpected-operator-helper");
     }
+    let cwd = script.parent().ok_or("operator-path-invalid")?;
+    // Check exactly the operator-selected interpreter, without reading the
+    // requested workbook or passing any user-controlled text to the probe.
+    let reader = Command::new(&python)
+        .env_clear()
+        .env("LC_ALL", "C")
+        .args(["-B", "-E", "-s"])
+        .arg(&script)
+        .arg("--workbook-reader-check")
+        .current_dir(cwd)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|_| READER_REFUSAL)?;
+    let observed =
+        bounded_child_for(reader, b"", 128, Duration::from_secs(8)).map_err(|_| READER_REFUSAL)?;
+    verify_reader_frame(&observed)?;
     // No contents, paths, command arguments, or variables supplied by the
     // request reach the worker. The operator owns the whole local installation.
     let child = Command::new(python)
@@ -48,7 +73,7 @@ pub(crate) fn examine(
         .arg(model)
         .arg("--operator-parameter-table")
         .arg(table)
-        .current_dir(script.parent().ok_or("operator-path-invalid")?)
+        .current_dir(cwd)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -59,4 +84,21 @@ pub(crate) fn examine(
         return Err("native-gim-profile-event-proof-did-not-verify");
     }
     String::from_utf8(response).map_err(|_| "native-gim-profile-event-proof-did-not-verify")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn workbook_reader_contract_rejects_unexpected_or_extra_worker_output() {
+        assert_eq!(verify_reader_frame(READER_FRAME), Ok(()));
+        for malformed in [
+            &b""[..],
+            &b"simumonde-gim-workbook-reader-v1\txlrd\t2.0.2\tno-model-executed\n"[..],
+            &b"simumonde-gim-workbook-reader-v1\txlrd\t2.0.1\tno-model-executed\npath\tprivate\n"[..],
+        ] {
+            assert_eq!(verify_reader_frame(malformed), Err(READER_REFUSAL));
+        }
+    }
 }

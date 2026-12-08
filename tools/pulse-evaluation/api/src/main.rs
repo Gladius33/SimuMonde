@@ -3330,6 +3330,14 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+    if command.as_deref().is_some_and(|mode| mode == "serve-local-authored-gim") {
+        let args: Vec<_> = raw.take(8).collect();
+        if let Err(code) = local_http::run_authored_gim(&args) {
+            eprintln!("simumonde-request-error-v1\t{code}");
+            std::process::exit(2);
+        }
+        return Ok(());
+    }
     if command.as_deref().is_some_and(|mode| {
         mode == "request-stdin"
             || mode == "study-catalog"

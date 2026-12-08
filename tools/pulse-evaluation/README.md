@@ -2149,3 +2149,12 @@ le contrat de la route exacte, sans chercher de fournisseur ni interpréter
 la requête comme une demande de démarrage. La limite couvre l'enveloppe
 et son document ; les autres routes conservent leurs limites. Aucun point
 d'exécution neutre HTTP n'est ajouté par ce changement.
+
+Le point `POST /v1/synthetic/local-study/run-authored-gim` n'existe en
+exécution que via le mode distinct `serve-local-authored-gim PORT PYTHON
+SCRIPT RUNTIME MODELE CLASSEUR SOURCE_AUTEUR`. L'opérateur fournit le jeton
+sur stdin au lancement comme pour `serve-local`. Ce mode IPv4 local se
+ferme après la première connexion et ne sert ni les autres routes ni les
+autres moteurs. Le cas virtuel fixe et le contrôle sont les seules entrées
+autorisées ; les fichiers d'opérateur ne sont jamais acceptés dans le corps.
+Il n'y a pas de validation ni d'interprétation clinique.

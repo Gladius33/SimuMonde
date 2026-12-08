@@ -14,6 +14,7 @@ use simumonde_pulse_api_probe::{
 };
 use std::{
     collections::BTreeMap,
+    ffi::OsString,
     fmt::Write as _,
     io::{self, BufReader, Read, Write},
     net::{Ipv4Addr, TcpListener, TcpStream},
@@ -68,6 +69,50 @@ pub(crate) fn run(args: &[String], two: bool) -> Result<(), &'static str> {
         .ok()
         .filter(|n| (1..=MAX_CONNECTIONS).contains(n))
         .ok_or("bad-invocation")?;
+    serve(
+        port,
+        connections,
+        WarmOwner::default(),
+        |warm, request| dispatch(request, &providers, warm),
+        |warm| {
+            warm.expire();
+        },
+    )
+}
+
+pub(crate) fn run_authored_gim(args: &[OsString]) -> Result<(), &'static str> {
+    let [port, native @ ..] = args else {
+        return Err("bad-invocation");
+    };
+    if native.len() != Engine::OspGimAuthorPaired.operator_arguments() {
+        return Err("bad-invocation");
+    }
+    let port = port
+        .to_str()
+        .and_then(|value| value.parse::<u16>().ok())
+        .ok_or("bad-invocation")?;
+    serve(
+        port,
+        1,
+        (),
+        |_, request| {
+            if !matches!(request.route, Route::AuthoredGimRun) {
+                return Err(ROUTE);
+            }
+            crate::local_study_route::run_authored_gim_document(native, &request.body)
+                .map_err(response_problem)
+        },
+        |_| {},
+    )
+}
+
+fn serve<S>(
+    port: u16,
+    connections: usize,
+    mut state: S,
+    mut respond: impl FnMut(&mut S, WireRequest) -> Result<String, Problem>,
+    mut maintain: impl FnMut(&mut S),
+) -> Result<(), &'static str> {
     // The operator sends 32 lowercase hex digits plus LF on the startup pipe.
     // The token is not an environment variable or an argument inherited by probes.
     let mut line = [0; 33];
@@ -96,11 +141,10 @@ pub(crate) fn run(args: &[String], two: bool) -> Result<(), &'static str> {
             .map_err(|_| "output-failed")?;
     }
 
-    let mut warm = WarmOwner::default();
     for _ in 0..connections {
         let deadline = Instant::now() + IDLE_LIMIT;
         let mut stream = loop {
-            warm.expire();
+            maintain(&mut state);
             match listener.accept() {
                 Ok((stream, _)) => break stream,
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
@@ -119,7 +163,7 @@ pub(crate) fn run(args: &[String], two: bool) -> Result<(), &'static str> {
             continue;
         }
         let result = read_request(&mut stream, &host, &line[..32])
-            .and_then(|request| dispatch(request, &providers, &mut warm));
+            .and_then(|request| respond(&mut state, request));
         let (code, label, body) = match result {
             Ok(body) => (200, "OK", body),
             Err(Problem(status, label, code)) => (
@@ -168,6 +212,7 @@ enum Route {
     ExperimentContract,
     StudyRouterCatalog,
     StudyRouterCheck,
+    AuthoredGimRun,
     StudyOperatorContract(Engine),
     ExperimentModelContract(&'static str),
     Readiness,
@@ -187,6 +232,7 @@ impl Route {
         matches!(
             self,
             Self::StudyRouterCheck
+                | Self::AuthoredGimRun
                 | Self::IndependentCheck
                 | Self::IndependentStudyCheck
                 | Self::Independent
@@ -219,9 +265,8 @@ fn response_problem(code: &'static str) -> Problem {
         | "explicit-provider-required"
         | "unsupported-posture"
         | "unknown-explicit-study-engine"
-        | "study-input-not-supported-by-selected-engine" => {
-            Problem(422, "Unprocessable Content", code)
-        }
+        | "study-input-not-supported-by-selected-engine"
+        | "server-engine-mismatch" => Problem(422, "Unprocessable Content", code),
         "native-failure" | "native-window-invalid-output" | "native-window-unmatched-baseline" => {
             Problem(502, "Bad Gateway", code)
         }
@@ -411,6 +456,9 @@ fn dispatch(
     }
     if let Route::StudyOperatorContract(engine) = request.route {
         return local_study_router::operator_contract_for(engine.id()).ok_or(ROUTE);
+    }
+    if matches!(request.route, Route::AuthoredGimRun) {
+        return Err(ROUTE);
     }
     if matches!(request.route, Route::StudyRouterCheck) {
         return crate::local_study_route::check_document(&request.body).map_err(response_problem);
@@ -706,6 +754,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     if method == "GET" && rest == "readiness" {
         return Ok(Route::Readiness);
     }
+    if method == "POST" && rest == "local-study/run-authored-gim" {
+        return Ok(Route::AuthoredGimRun);
+    }
     if method == "POST" && rest == "local-study/check" {
         return Ok(Route::StudyRouterCheck);
     }
@@ -857,7 +908,7 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
         return Err(BAD);
     }
     let n: usize = raw.parse().map_err(|_| BAD)?;
-    let limit = if matches!(route, Route::StudyRouterCheck) {
+    let limit = if matches!(route, Route::StudyRouterCheck | Route::AuthoredGimRun) {
         local_study_router::MAX_DOCUMENT
     } else {
         MAX_SCENARIO_BYTES

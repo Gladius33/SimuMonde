@@ -38,6 +38,39 @@ jobs:
       - run: cargo +1.100.1 test --locked --workspace --all-features
       - run: cargo +1.100.1 build --locked --release -p simumonde-core --no-default-features
       - run: cargo +1.100.1 tree --locked -p simumonde-core --no-default-features
+      - name: Accept the extracted clock-only package on the host
+        shell: bash
+        run: |
+          set -euo pipefail
+          for candidate in python3 python; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then
+              py=$candidate
+              break
+            fi
+          done
+          "$py" -B -m unittest discover -s scripts/tests -p test_verify_native_clock_package.py -v
+          host_target=$(rustc +1.100.1 -vV | tr -d '\r' | sed -n 's/^host: //p')
+          "$py" -B - "$host_target" <<'PYTHON'
+          import hashlib
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tempfile
+
+          with tempfile.TemporaryDirectory(prefix="simumonde-clock-ci-") as directory:
+              work = Path(directory)
+              package = (sys.executable, "-B", "scripts/package-native-clock.py",
+                         "--bin-dir", "target/release", "--target", sys.argv[1])
+              a, b = [Path(subprocess.check_output(
+                  (*package, "--output-dir", str(work / subdir)), text=True).strip())
+                      for subdir in ("first", "second")]
+              data = a.read_bytes()
+              if data != b.read_bytes():
+                  raise SystemExit("clock package is not reproducible from the same binaries")
+              digest = hashlib.sha256(data).hexdigest()
+              subprocess.run((sys.executable, "-B", "scripts/verify-native-clock-package.py",
+                              str(a), "--expected-sha256", digest), check=True)
+          PYTHON
       - run: cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features
       - run: cargo +1.100.1 tree --locked -p simumonde-agents --no-default-features
       - name: Verify the optional medical provider API contract without external engines

@@ -95,6 +95,18 @@ rather than inferring a source.
 | `.lock` and `.new-&lt;pid&gt;` | Separate coordination/staging names, never candidate saves. Identifying a lock file alone does not establish an active writer. Classification of an associated base uses the existing nonblocking shared lock check where supported. No orphans are promoted. |
 | Native command envelope | Native v1/v2 magic is a routing hint only. The owning native command must verify its checksum/payload; the historical classifier does not. |
 
+### Neutral projection boundary
+
+For an otherwise shape-valid bare v3 source, `neutral_projection_blockers`
+may list fixed labels for a declared historical mod or a retained nondefault
+domain effect. This is diagnostic only: a v3 source can remain a candidate
+for a scoped typed import without being a candidate for neutral continuation.
+The navigation and both admission projections independently refuse these
+inputs after verifying their source bytes, including older scalar-only
+saves. The diagnostic never exposes mod names or values and does not
+evaluate a manifest. This is not a port of the historical mod contract,
+nor proof of full World equivalence for vanilla saves.
+
 ### Separate source and command proofs
 
 - The archive tests observe both compaction sides and a real

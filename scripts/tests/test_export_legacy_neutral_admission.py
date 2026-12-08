@@ -49,6 +49,22 @@ def fixture():
 
 
 class PublicNeutralProjection(unittest.TestCase):
+    def test_explicit_and_scalar_only_mods_cannot_enter_either_neutral_admission_projection(self):
+        with tempfile.TemporaryDirectory() as work:
+            source = Path(work) / "frozen.json"
+            for fields in ({"activeMod": {"name": "untransferred"}},
+                           {"modName": "untransferred"}, {"farmYield": 1.5}):
+                with self.subTest(fields=fields):
+                    raw = json.dumps(fixture() | fields).encode()
+                    source.write_bytes(raw)
+                    sha = hashlib.sha256(raw).hexdigest()
+                    for command in (("--place", "market"), ("--map-place", "market", "--map-place", "clinic")):
+                        refused = run(sys.executable, SCRIPT, source, "--require-base-sha256", sha,
+                                      "--known-layout", LAYOUT, *command)
+                        self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                        self.assertNotIn(b"untransferred", refused.stderr)
+                    self.assertEqual(source.read_bytes(), raw)
+
     def test_fifo_rows_and_layout_defaults_are_exact_and_read_only(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work) / "private-neutral.json"
@@ -161,3 +177,61 @@ class ArchivedNeutralProjection(unittest.TestCase):
             self.assertEqual(output.returncode, 0, output.stderr)
             self.assertEqual(output.stdout, EXPECTED)
             self.assertEqual(source.read_bytes(), before)
+
+    def test_real_archived_mod_and_invalid_columns_are_not_a_neutral_handoff(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), root)
+            result = run(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {join} from 'node:path';
+                import {World} from './src/core.mjs';
+                const world = new World(4,91);
+                const base = world.serialize();
+                world.plugin({api:1,name:'historical-private-marker',
+                              economy:{farm_yield_multiplier:1.5}});
+                const active = world.serialize();
+                assert.equal(World.deserialize(active).farmYield, 1.5);
+                const scalar = {...active, modName:''};
+                delete scalar.activeMod;
+                assert.equal(World.deserialize(scalar).farmYield, 1.5);
+                const narrow = structuredClone(base);
+                narrow.arrays.health = [];
+                const nonfinite = structuredClone(base);
+                nonfinite.arrays.social[0] = Number.POSITIVE_INFINITY;
+                assert.throws(()=>World.deserialize(narrow));
+                assert.throws(()=>World.deserialize(nonfinite));
+                for (const [label,doc] of Object.entries({active,scalar,narrow,nonfinite})) {
+                    let bytes = JSON.stringify(doc);
+                    if (label === 'nonfinite') bytes = bytes.replace('"social":[null', '"social":[1e999');
+                    await writeFile(join(process.argv[1],label+'.json'),bytes);
+                }
+            """, root, cwd=ref)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for name in ("active", "scalar", "narrow", "nonfinite"):
+                with self.subTest(name=name):
+                    source = root / (name + ".json")
+                    before = source.read_bytes()
+                    info = run(sys.executable, SCRIPTS / "import-legacy-economy.py", source,
+                               "--classify-legacy-source")
+                    report = json.loads(info.stdout)
+                    expected = {
+                        "active": ["declared-historical-mod", "nondefault-historical-domain-effect"],
+                        "scalar": ["nondefault-historical-domain-effect"],
+                    }
+                    if name in expected:
+                        self.assertEqual(info.returncode, 0)
+                        self.assertEqual(report["neutral_projection_blockers"], expected[name])
+                        self.assertNotIn(b"historical-private-marker", info.stdout)
+                    else:
+                        self.assertEqual((info.returncode, report["disposition"]), (2, "refused"))
+                    admission = project(source)
+                    nav = run(sys.executable, SCRIPTS / "migrate-pinned-legacy-navigation.py", source,
+                              "--source-sha256", hashlib.sha256(before).hexdigest(),
+                              "--known-layout", LAYOUT)
+                    for denied in (admission, nav):
+                        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                        self.assertNotIn(b"historical-private-marker", denied.stderr)
+                    self.assertEqual(source.read_bytes(), before)

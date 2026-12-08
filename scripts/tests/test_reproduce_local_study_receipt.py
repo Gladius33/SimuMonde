@@ -154,3 +154,30 @@ class PulsePanelReplay(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,"explicit fresh"):
                     repro.reproduce(a)
                 worker.assert_not_called()
+
+
+    def test_four_worker_replay_comparison_keeps_serial_and_four_modes_distinct(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            a=arguments(folder,"fresh")
+            a.provider_runtime=folder/"probe"
+            a.provider_runtime_sha256="b"*64
+            a.provider_data=folder/"data"
+            a.provider_data_sha256="c"*64
+            line="simumonde-fictional-exercise-panel-preflight-v1\tpulse-4.4.0\t2\t2\t5\tno-model-executed"
+            header=record()["rendered_output"].splitlines()[0].replace("native-result","contract-only-not-executed")
+            dry={**record(),"native_executed":False,"provider_identity":None,"rendered_output":header+"\n"+line+"\n"}
+            a.panel_replay="four-workers"
+            with patch.object(repro.RUN,"run",side_effect=[dry,record()]) as worker:
+                r=repro.reproduce(a)
+                self.assertTrue(r["exact_observation_match"])
+                self.assertFalse(worker.call_args_list[0].args[0].panel_four_workers)
+                self.assertTrue(worker.call_args_list[1].args[0].panel_four_workers)
+            a.panel_replay="cross-check-four"
+            with patch.object(repro.RUN,"run",side_effect=[dry,record(),record()]) as worker:
+                r=repro.reproduce(a)
+                self.assertTrue(r["serial_matches_four_workers"])
+                self.assertTrue(r["exact_observation_match"])
+                self.assertEqual([x.args[0].panel_four_workers for x in worker.call_args_list],[False,False,True])
+                self.assertTrue(all(not x.args[0].panel_two_workers for x in worker.call_args_list))
+                self.assertFalse(r["clinical_validation"])

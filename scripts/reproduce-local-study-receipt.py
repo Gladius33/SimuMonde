@@ -69,16 +69,17 @@ def operator_contract(source,args):
             "operator executable or SDK scope differs from the original run")
 
 
-def runner_args(args,authored,native,two_workers=False):
+def runner_args(args,authored,native,two_workers=False,four_workers=False):
     return SimpleNamespace(
         kit=args.kit,kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,
         request=authored,execute=native,panel_two_workers=native and two_workers,
+        panel_four_workers=native and four_workers,
         **{key:getattr(args,key) if native else None for key in OPERATORS})
 
 
 def reproduce(args):
     panel_replay=getattr(args,"panel_replay",None)
-    require(panel_replay is None or (args.action=="fresh" and panel_replay in ("workers","cross-check")),
+    require(panel_replay is None or (args.action=="fresh" and panel_replay in ("workers","cross-check","four-workers","cross-check-four")),
             "panel replay requires an explicit fresh execution")
     previous=RUN.KIT.read_regular(args.receipt,MATCH.MAX_RECEIPT)
     request=RUN.KIT.read_regular(args.request,65536)
@@ -99,20 +100,23 @@ def reproduce(args):
             if panel_replay:
                 RUN.require_panel_preflight(dry["rendered_output"].encode("ascii"),source["selected_engine"])
                 result["panel_replay"]=panel_replay
-            now=RUN.run(runner_args(args,authored,True,panel_replay=="workers"))
+            now=RUN.run(runner_args(args,authored,True,panel_replay=="workers",panel_replay=="four-workers"))
             raw=RUN.KIT.canonical(now)
             observed=MATCH.compare(previous,raw)
             result.update(fresh_provider_executed=True, current_receipt_sha256=MATCH.sha(raw),
                           exact_observation_match=observed["exact_output_match"], output_sha256=observed["output_sha256"])
-            if panel_replay=="cross-check":
-                worker=RUN.run(runner_args(args,authored,True,True))
+            if panel_replay in ("cross-check","cross-check-four"):
+                four=panel_replay=="cross-check-four"
+                count="four" if four else "two"
+                worker=RUN.run(runner_args(args,authored,True,not four,four))
                 worker_raw=RUN.KIT.canonical(worker)
                 native_match=MATCH.compare(raw,worker_raw)
-                result.update(two_worker_receipt_sha256=MATCH.sha(worker_raw),
-                              two_worker_output_sha256=worker["output_sha256"],
-                              serial_matches_two_workers=native_match["exact_output_match"],
-                              exact_observation_match=(observed["exact_output_match"]
-                                                       and native_match["exact_output_match"]))
+                result.update({
+                    f"{count}_worker_receipt_sha256":MATCH.sha(worker_raw),
+                    f"{count}_worker_output_sha256":worker["output_sha256"],
+                    f"serial_matches_{count}_workers":native_match["exact_output_match"],
+                    "exact_observation_match":observed["exact_output_match"] and native_match["exact_output_match"],
+                })
     return result
 
 
@@ -125,8 +129,8 @@ def main():
     parser.add_argument("--request",type=Path,required=True)
     parser.add_argument("--receipt",type=Path,required=True)
     parser.add_argument("--receipt-sha256",required=True)
-    parser.add_argument("--panel-replay",choices=("workers","cross-check"),
-                        help="run a fresh fictional Pulse panel with two workers, or verify both modes")
+    parser.add_argument("--panel-replay",choices=("workers","cross-check","four-workers","cross-check-four"),
+                        help="replay a fictional Pulse panel in parallel or compare with a fresh serial run")
     for name in ("provider-runtime","provider-data","biogears-libdir"):
         parser.add_argument("--"+name,type=Path)
     for name in ("provider-runtime-sha256","provider-data-sha256"):

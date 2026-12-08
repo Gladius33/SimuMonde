@@ -232,6 +232,9 @@ def load_router():
 def inspect_args(args):
     chosen=[getattr(args,key) is not None for key in OPERATORS]
     has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
+    workers=getattr(args,"panel_workers",None)
+    require(workers is None or (type(workers) is int and workers in (2,4) and args.action=="run"),
+            "panel workers require explicit run")
     if args.action=="describe":
         require(not any(chosen) and all(has_kit) and args.document is None and args.document_sha256 is None,
                 "describe needs a verified kit and accepts no document or provider paths")
@@ -256,7 +259,12 @@ def document(args):
     if args.document_sha256 is not None:
         require(DIGEST.fullmatch(args.document_sha256) and digest(raw)==args.document_sha256,
                 "JSON document does not match the caller's expected digest")
-    return raw,compile_request(raw)
+    compiled=compile_request(raw)
+    if getattr(args,"panel_workers",None) is not None:
+        require(compiled.split(b"\n",4)[1:4]==
+                [b"engine\tpulse-4.4.0",b"",PANEL_WIRE.encode("ascii")],
+                "panel workers require a fictional Pulse panel")
+    return raw,compiled
 
 
 def dispatch(args,raw,compiled):
@@ -265,8 +273,10 @@ def dispatch(args,raw,compiled):
         request=Path(work)/"authored.tsv"
         with request.open("xb") as file:
             file.write(compiled)
+        workers=getattr(args,"panel_workers",None)
         inner=SimpleNamespace(kit=args.kit,kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,
-            request=request,execute=args.action=="run",**{key:getattr(args,key) for key in OPERATORS})
+            request=request,execute=args.action=="run",panel_two_workers=workers==2,
+            panel_four_workers=workers==4,**{key:getattr(args,key) for key in OPERATORS})
         receipt=router.run(inner)
     engine=compiled.split(b"\n",2)[1].split(b"\t",1)[1].decode("ascii")
     require(receipt["selected_engine"]==engine and receipt["request_sha256"]==digest(compiled)
@@ -304,6 +314,8 @@ def main():
     parser.add_argument("action",choices=("describe","compile","check","run"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
+    parser.add_argument("--panel-workers",type=int,choices=(2,4),
+                        help="opt in to isolated workers for an explicitly run fictional Pulse panel")
     parser.add_argument("--document-sha256")
     parser.add_argument("--kit",type=Path)
     parser.add_argument("--kit-sha256")

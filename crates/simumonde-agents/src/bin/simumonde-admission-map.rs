@@ -23,7 +23,10 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+#[path = "support/admission_named.rs"]
+mod admission_named;
+
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -65,6 +68,22 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
                     .map_err(debug)?;
             writeln!(output, "mode\tapplied-or-unchanged").map_err(debug)?;
             return describe_catalogue(&mut output, &map, None).map_err(debug);
+        }
+        [operation, file]
+            if operation == "catalogue-named" || operation == "clock-catalogue-named" =>
+        {
+            let aliases = admission_named::read(input)?;
+            let path = Path::new(file);
+            let (map, revision) = if operation == "catalogue-named" {
+                (AdmissionMap::open_file(path).map_err(debug)?, None)
+            } else {
+                let status = ClockedAdmissionMap::open(path)
+                    .map_err(debug)?
+                    .status()
+                    .map_err(debug)?;
+                (status.map, Some(status.revision))
+            };
+            return describe_named_catalogue(&mut output, &map, revision, &aliases);
         }
         [operation, file] if operation == "catalogue" => {
             let map = AdmissionMap::open_file(Path::new(file)).map_err(debug)?;
@@ -590,6 +609,51 @@ fn describe_catalogue(
             place.default_limit,
             place.active_limit
         )?;
+    }
+    Ok(())
+}
+
+fn describe_named_catalogue(
+    output: &mut impl Write,
+    map: &AdmissionMap,
+    revision: Option<u64>,
+    aliases: &[admission_named::Identity],
+) -> Result<(), String> {
+    let places: Vec<_> = map.catalogue().collect();
+    if places.len() != aliases.len()
+        || places.iter().zip(aliases).any(|(place, alias)| {
+            let r = place.rectangle;
+            [r.x, r.y, r.width, r.height].map(f64::to_bits) != alias.geometry
+                || place.default_limit != alias.default_limit
+        })
+    {
+        return Err("caller aliases do not match the saved geometry and defaults".into());
+    }
+    writeln!(output, "schema\tSM-NEUTRAL-NAMED-CATALOGUE-V1").map_err(debug)?;
+    writeln!(output, "identity\tcaller-alias-not-saved").map_err(debug)?;
+    if let Some(revision) = revision {
+        writeln!(output, "revision\t{revision}").map_err(debug)?;
+    }
+    writeln!(
+        output,
+        "columns\tid\talias\tx\ty\twidth\theight\tdefault-limit\tactive-limit"
+    )
+    .map_err(debug)?;
+    for (place, alias) in places.iter().zip(aliases) {
+        let r = place.rectangle;
+        writeln!(
+            output,
+            "place\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            place.id,
+            alias.label,
+            r.x,
+            r.y,
+            r.width,
+            r.height,
+            place.default_limit,
+            place.active_limit
+        )
+        .map_err(debug)?;
     }
     Ok(())
 }

@@ -134,6 +134,25 @@ report SHA-256 as `--expect-clock-plan-sha256` with the same TTL and
 projection. The separate `--expect-plan-sha256` still binds only unclocked
 seeds. The plan does not certify writable storage or future advances.
 
+### Read-only neutral aliases
+
+The native map owner accepts `catalogue-named CHECKPOINT` or
+`clock-catalogue-named CHECKPOINT` with a bounded ASCII alias manifest on
+stdin. The first line is `SM-NEUTRAL-PLACE-ALIASES-V1`. The remaining
+tab-separated rows are `alias ID LABEL X Y WIDTH HEIGHT DEFAULT_LIMIT`,
+in complete position-ID order. The labels must be distinct lowercase
+ASCII labels, and all four geometry values and the default limits must
+match the same committed checkpoint. Current limits are read from that
+checkpoint, not the alias file, and can change between invocations. The
+clocked output also identifies the committed revision.
+
+The manifest is supplied by the caller, not written to the checkpoint or
+used as authoritative state. An invalid or partial manifest produces no
+catalogue. Only numeric identities, aliases, rectangle geometry and
+limits are exposed; resident and queue data are not included. This is
+not the historical HTTP registry or a claim of full parity (cases
+210–212 remain separately tracked).
+
 ### Separate source and command proofs
 
 - The archive tests observe both compaction sides and a real

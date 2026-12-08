@@ -283,6 +283,53 @@ class MigratePinnedAdmission(unittest.TestCase):
 @unittest.skipUnless(sys.platform.startswith("linux") and os.environ.get("SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"),
                      "actual standalone native Linux map binary required")
 class MigratePinnedAdmissionMap(unittest.TestCase):
+    def test_named_catalogue_binds_aliases_to_geometry_and_observes_committed_limits(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out, timed = folder / "source.json", folder / "map.bin", folder / "map.clocked"
+            source.write_bytes(dump(fixture()))
+            migrated = invoke(sys.executable, SCRIPT, source, out, "--known-layout", "v0.4.126-base",
+                              "--map-place", "market", "--map-place", "clinic", "--source-sha256", pin(source),
+                              "--native-bin", binary, "--native-sha256", pin(binary), cwd=folder)
+            self.assertEqual(migrated.returncode, 0, migrated.stderr)
+            manifest = (b"SM-NEUTRAL-PLACE-ALIASES-V1\n"
+                        b"alias\t0\tnorth-gate\t830\t850\t190\t120\t5700\n"
+                        b"alias\t1\tsouth-gate\t1290\t770\t190\t130\t2470\n")
+            def named(mode, path, data=manifest):
+                return subprocess.run([binary, mode, path], input=data, capture_output=True,
+                                      check=False, timeout=30, cwd=folder)
+            before = out.read_bytes()
+            first = named("catalogue-named", out)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            self.assertIn(b"identity\tcaller-alias-not-saved\n", first.stdout)
+            self.assertIn(b"place\t0\tnorth-gate\t830\t850\t190\t120\t5700\t1\n", first.stdout)
+            self.assertNotIn(b"resident", first.stdout)
+            self.assertNotIn(b"wait", first.stdout)
+            for bad in (manifest.replace(b"830", b"831"), manifest.replace(b"5700", b"1"),
+                        manifest.replace(b"south-gate", b"north-gate"),
+                        manifest.replace(b"alias\t1", b"alias\t2"),
+                        manifest.split(b"alias\t1")[0], manifest + b"a"*4096):
+                refused = named("catalogue-named", out, bad)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertEqual(refused.stdout, b"")
+                self.assertEqual(out.read_bytes(), before)
+            self.assertEqual(out.read_bytes(), before)
+            resized = invoke(binary, "set-limit", out, "0", "2")
+            self.assertEqual(resized.returncode, 0, resized.stderr)
+            update = out.read_bytes()
+            self.assertIn(b"5700\t2\n", named("catalogue-named", out).stdout)
+            seed = invoke(binary, "clock-seed", out, timed, "4")
+            self.assertEqual(seed.returncode, 0, seed.stderr)
+            advanced = invoke(binary, "clock-advance", timed, "named-catalogue-proof-001", "0", "1000", "running")
+            self.assertEqual(advanced.returncode, 0, advanced.stderr)
+            clock = timed.read_bytes()
+            reread = named("clock-catalogue-named", timed)
+            self.assertEqual(reread.returncode, 0, reread.stderr)
+            self.assertIn(b"revision\t1\n", reread.stdout)
+            self.assertIn(b"place\t0\tnorth-gate\t830\t850\t190\t120\t5700\t2\n", reread.stdout)
+            self.assertEqual((out.read_bytes(), timed.read_bytes()), (update, clock))
+
     def test_clock_phase_preflight_requires_integral_origin_and_never_publishes(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:

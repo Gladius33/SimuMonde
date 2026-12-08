@@ -109,8 +109,35 @@ def preflight_admission(projection, native_bin, native_sha, *, profile):
         return admission_preflight_result(run, projection, profile, native_sha)
 
 
+def clock_admission_preflight_result(run, projection, native_sha, ttl):
+    if type(ttl) is not int or not 0 <= ttl <= 86_400:
+        raise ValueError("clocked admission requires an explicit bounded TTL")
+    result = run("clock-preflight", str(ttl), input_bytes=projection)
+    if result.returncode != 0 or result.stderr or len(result.stdout) > 1024:
+        raise ValueError("typed clocked admission preflight refused")
+    body = json.loads(result.stdout.decode("ascii"))
+    counts = {"origin_seconds": (0, (1 << 53) - 1), "ttl_seconds": (ttl, ttl),
+              "residents": (1, 4096), "places": (2, 2), "waiting": (0, 8192),
+              "phase_payload_bytes": (1, 2 * 1024 * 1024)}
+    if (type(body) is not dict or set(body) != set(counts) | {"scope", "advanced", "published"}
+            or body["scope"] != "neutral-clocked-admission-preflight-v1"
+            or body["advanced"] is not False or body["published"] is not False
+            or any(type(body[key]) is not int or not low <= body[key] <= high
+                   for key, (low, high) in counts.items())
+            or body["waiting"] > 2 * body["residents"]):
+        raise ValueError("unexpected typed clocked admission preflight")
+    body.update(projection_sha256=hashlib.sha256(projection).hexdigest(),
+                native_sha256=native_sha)
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
+def preflight_clock_admission(projection, native_bin, native_sha, ttl):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        return clock_admission_preflight_result(run, projection, native_sha, ttl)
+
+
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
-                       navigation_plan_sha256=None, admission_plan_sha256=None):
+                       navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None):
     if profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
@@ -120,6 +147,10 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             profile not in ("neutral-admission-venue", "neutral-admission-map")
             or clock_ttl is not None or navigation_plan_sha256 is not None):
         raise ValueError("reviewed admission applies only to an unclocked neutral admission seed")
+    if clock_plan_sha256 is not None and (
+            profile != "neutral-admission-map" or clock_ttl is None
+            or admission_plan_sha256 is not None or navigation_plan_sha256 is not None):
+        raise ValueError("reviewed clock plan requires a clocked neutral admission publication")
     seed_command = _PROFILES[profile]
     scope_line = f"scope\t{profile}\n".encode("ascii")
     destination = Path(os.path.abspath(destination))
@@ -143,6 +174,14 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             planned = admission_preflight_result(checked_run, projection, profile, native_sha)
             if hashlib.sha256(planned).hexdigest() != admission_plan_sha256:
                 raise ValueError("typed admission plan does not match the reviewed bytes")
+
+        if clock_plan_sha256 is not None:
+            importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+            if not importer["digest"](clock_plan_sha256):
+                raise ValueError("invalid expected clocked admission plan SHA-256")
+            planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl)
+            if hashlib.sha256(planned).hexdigest() != clock_plan_sha256:
+                raise ValueError("typed clocked admission plan does not match the reviewed bytes")
 
         with tempfile.TemporaryDirectory(prefix=".simumonde-handoff-", dir=destination.parent) as stage_tmp:
             stage = Path(stage_tmp) / "candidate.bin"

@@ -16,16 +16,21 @@ class QuietParser(argparse.ArgumentParser):
 
 def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, place=None,
             map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None,
-            clock_ttl=None, preflight=False, expect_plan=None):
+            clock_ttl=None, preflight=False, expect_plan=None, clock_preflight=False,
+            expect_clock_plan=None):
     if (place is None) == (map_places is None):
         raise ValueError("select exactly one admission profile")
     if clock_ttl is not None and (map_places is None
                                   or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
         raise ValueError("clocked migration requires both declared venues and an explicit TTL")
-    if preflight != (destination is None) or (preflight and clock_ttl is not None):
-        raise ValueError("preflight has no destination and does not create a clock")
-    if expect_plan is not None and (preflight or clock_ttl is not None):
+    if ((preflight or clock_preflight) != (destination is None)
+            or (preflight and (clock_preflight or clock_ttl is not None))
+            or (clock_preflight and clock_ttl is None)):
+        raise ValueError("select a destination or exactly one appropriate preflight")
+    if expect_plan is not None and (preflight or clock_preflight or clock_ttl is not None):
         raise ValueError("a reviewed plan requires an unclocked publication destination")
+    if expect_clock_plan is not None and (destination is None or clock_ttl is None or expect_plan is not None):
+        raise ValueError("a reviewed clock plan needs a clocked destination")
     exporter = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     if map_places is not None:
         projection = exporter["export_map"](
@@ -46,20 +51,28 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
             )
         profile = "neutral-admission-venue"
     publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    if clock_preflight:
+        return publication["preflight_clock_admission"](projection, native_bin, native_sha, clock_ttl)
     if preflight:
         return publication["preflight_admission"](projection, native_bin, native_sha, profile=profile)
     return publication["publish_projection"](projection, native_bin, native_sha, destination,
                                                profile=profile, clock_ttl=clock_ttl,
-                                               admission_plan_sha256=expect_plan)
+                                               admission_plan_sha256=expect_plan,
+                                               clock_plan_sha256=expect_clock_plan)
 
 
 def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", nargs="?", type=Path)
-    parser.add_argument("--preflight", action="store_true", help="validate a native seed without a published file or clock")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preflight", action="store_true", help="validate a native seed without a published file or clock")
+    mode.add_argument("--clock-preflight", action="store_true",
+                      help="validate the clocked map phase at an explicit TTL without any publication or advancement")
     parser.add_argument("--expect-plan-sha256", metavar="REVIEWED_PREFLIGHT_SHA256",
                         help="require the exact typed plan before publishing an unclocked seed")
+    parser.add_argument("--expect-clock-plan-sha256", metavar="REVIEWED_CLOCK_PREFLIGHT_SHA256",
+                        help="require the exact typed clock plan before publishing the clocked seed")
     parser.add_argument("--known-layout", required=True, choices=["v0.4.126-base"])
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=["market", "clinic"])
@@ -82,7 +95,8 @@ def main():
             journal=args.legacy_journal,
             capture_pins=args.capture_pins, compaction=args.legacy_compaction_intent,
             predecessor=args.legacy_compaction_predecessor, clock_ttl=args.clock_ttl,
-            preflight=args.preflight, expect_plan=args.expect_plan_sha256,
+            preflight=args.preflight, expect_plan=args.expect_plan_sha256, clock_preflight=args.clock_preflight,
+            expect_clock_plan=args.expect_clock_plan_sha256,
         )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("admission handoff refused: trusted inputs or exclusive publication did not verify",

@@ -23,7 +23,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -92,6 +92,21 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
                 Some(seconds) => writeln!(output, "age\t{seconds}"),
                 None => writeln!(output, "age\tabsent"),
             }
+            .map_err(debug);
+        }
+        [operation, raw_ttl] if operation == "clock-preflight" => {
+            let ttl: u32 = canonical_unsigned(raw_ttl.to_str().ok_or("invalid TTL")?)?;
+            let saved = read_projection(input)?;
+            let map = AdmissionMap::from_snapshot(&saved).map_err(debug)?;
+            let (origin, payload) =
+                ClockedAdmissionMap::preflight_phase(map, ttl).map_err(debug)?;
+            return writeln!(
+                output,
+                r#"{{"scope":"neutral-clocked-admission-preflight-v1","origin_seconds":{origin},"ttl_seconds":{ttl},"residents":{},"places":{},"waiting":{},"phase_payload_bytes":{payload},"advanced":false,"published":false}}"#,
+                saved.positions.len(),
+                saved.places.len(),
+                saved.places.iter().map(|place| place.waiting.len()).sum::<usize>(),
+            )
             .map_err(debug);
         }
         [operation, source, destination, ttl] if operation == "clock-seed" => {

@@ -1,12 +1,17 @@
 //! A typed sandbox for reviewing a potential neutral workload branch.
-use super::{command_checkpoint, fail, read_workload, stage_workload, validate_fork_source};
-use simumonde_core::command_checkpoint::{CommandCheckpoint, CommandSession};
+use super::{
+    command_checkpoint, fail, guarded_error, read_workload, stage_workload, validate_fork_source,
+};
+use simumonde_core::command_checkpoint::{
+    CheckpointChange, CheckpointWriter, CommandCheckpoint, CommandSession,
+};
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>";
 
 struct Candidate {
     bytes: Vec<u8>,
+    checkpoint: CommandCheckpoint,
     source_state: String,
     predicted_state: String,
     workload: String,
@@ -23,6 +28,7 @@ fn produce(mut checkpoint: CommandCheckpoint, workload: &Path) -> Result<Candida
     let bytes = command_checkpoint::encode_v2(&checkpoint).map_err(fail)?;
     Ok(Candidate {
         bytes,
+        checkpoint,
         source_state,
         predicted_state,
         workload: staged.response,
@@ -102,4 +108,27 @@ pub(super) fn publish(
         ),
         candidate.source_state, candidate.predicted_state,
     ))
+}
+
+pub(super) fn commit(
+    source: &Path,
+    reference: &Path,
+    workload: &Path,
+    candidate_path: &Path,
+) -> Result<String, String> {
+    let (expected, original) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
+    let candidate = checked_candidate(original, workload, candidate_path)?;
+    let mut writer = CheckpointWriter::acquire(source).map_err(fail)?;
+    writer
+        .update_if_bytes_match(&expected, |checkpoint| {
+            *checkpoint = candidate.checkpoint;
+            Ok(CheckpointChange::Replace(format!(
+                concat!(
+                    r#"{{"scope":"neutral-reviewed-workload-v1","candidate_exact":true,"#,
+                    r#""committed_in_place":true,"workload":{}}}"#
+                ),
+                candidate.workload,
+            )))
+        })
+        .map_err(guarded_error)
 }

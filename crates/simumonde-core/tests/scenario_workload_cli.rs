@@ -436,3 +436,66 @@ fn guarded_reviewed_branch_is_separate_exact_and_refuses_a_stale_receipt_frontie
     assert_eq!(fs::read(&source).unwrap(), updated);
     assert_eq!(fs::read(&branch).unwrap(), expected);
 }
+
+fn reviewed_in_place(
+    op: &str,
+    source: &Path,
+    reference: &Path,
+    work: &Path,
+    candidate: &Path,
+) -> Output {
+    invoke(&[
+        word(op),
+        source.as_os_str(),
+        reference.as_os_str(),
+        work.as_os_str(),
+        candidate.as_os_str(),
+    ])
+}
+
+#[test]
+fn guarded_reviewed_commit_matches_candidate_and_preserves_a_diverged_source() {
+    use simumonde_core::command_checkpoint::CheckpointWriter;
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let reference = dir.0.join("reference");
+    let source = dir.0.join("source");
+    let candidate = dir.0.join("candidate");
+    let stale = dir.0.join("stale");
+    fs::write(&plan, "add 0 2\ndraw 1 101\n").unwrap();
+    fs::write(&work, "reviewed-workload-11 125\nreviewed-workload-12 75\n").unwrap();
+    init(&source, &plan);
+    let initial = fs::read(&source).unwrap();
+    fs::copy(&source, &reference).unwrap();
+    fs::copy(&source, &stale).unwrap();
+    success(prepare(&source, &work, &candidate));
+    let expected = fs::read(&candidate).unwrap();
+    let commit = |target| {
+        reviewed_in_place(
+            "commit-reviewed-workload",
+            target,
+            &reference,
+            &work,
+            &candidate,
+        )
+    };
+    let owner = CheckpointWriter::acquire(&source).unwrap();
+    refusal(commit(&source), "WriterBusy");
+    assert_eq!(fs::read(&source).unwrap(), initial);
+    drop(owner);
+    success(advance(&stale, "reviewed-stale-zero-02", "0"));
+    let divergent = fs::read(&stale).unwrap();
+    assert_eq!(observe(&source, "status"), observe(&stale, "status"));
+    refusal(commit(&stale), "StalePublication");
+    assert_eq!(fs::read(&stale).unwrap(), divergent);
+    assert!(success(commit(&source)).contains(r#""committed_in_place":true"#));
+    assert_eq!(fs::read(&source).unwrap(), expected);
+    assert_eq!(fs::read(&candidate).unwrap(), expected);
+    assert_eq!(fs::read(&reference).unwrap(), initial);
+    refusal(commit(&source), "StalePublication");
+    assert_eq!(fs::read(&source).unwrap(), expected);
+    let replayed = success(workload(&source, &work));
+    assert!(replayed.contains(r#""applied":0,"replayed":2"#));
+    assert_eq!(fs::read(&source).unwrap(), expected);
+}

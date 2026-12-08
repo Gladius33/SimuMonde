@@ -2123,3 +2123,10 @@ executed; this does not establish that a provider is installed, that an input
 is accepted, or that clinical use is supported. Input validation still uses
 `local-study-check-stdin`; running the study requires separately trusted
 operator bindings supplied to `local-study-run-stdin`.
+
+For bounded worker failures, a POSIX group signal is attempted only for the
+worker's own session. If the OS denies that signal, the launcher attempts to
+stop the direct child and waits for it only within the cleanup budget. This
+is a best-effort fallback, not a guarantee of terminating every descendant
+on a constrained host. Denied signals and cleanup wait failures do not replace
+the original refusal; a partial trace or arbitrary stderr remains private.

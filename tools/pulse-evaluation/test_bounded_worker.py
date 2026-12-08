@@ -1,9 +1,11 @@
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 from study_inputs import NativeWindowRefusal, WINDOW_FAILURE_FRAMES, collect_worker
 
@@ -25,6 +27,45 @@ class BoundedNativeWorkerTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"native study did not complete"):
                 self.invoke("import sys; sys.stdin.buffer.read(); print('partial'); sys.exit(7)",work)
 
+    @unittest.skipUnless(os.name == "posix", "POSIX process groups")
+    def test_worker_group_signal_permission_error_preserves_failure_and_reaps_child(self):
+        code = ("import pathlib,os,sys,time; sys.stdin.buffer.read(); "
+                "pathlib.Path('worker').write_text(str(os.getpid())); "
+                "sys.stderr.buffer.write(b'x'*8193); sys.stderr.flush(); time.sleep(20)")
+        with tempfile.TemporaryDirectory() as work:
+            with patch("study_inputs.os.killpg", side_effect=PermissionError) as signal_group:
+                with self.assertRaisesRegex(ValueError, "worker stderr failed or exceeded"):
+                    self.invoke(code,work)
+            pid = int((Path(work)/"worker").read_text())
+            signal_group.assert_called_once()
+            self.assertEqual(signal_group.call_args.args[0], pid)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(pid, 0)
+
+    def test_worker_teardown_wait_error_does_not_replace_primary_refusal(self):
+        real_wait = subprocess.Popen.wait
+        stopped = []
+
+        def wait(proc, timeout=None):
+            if timeout == 2:
+                stopped.append(proc)
+                raise ChildProcessError("worker wait became unavailable")
+            return real_wait(proc, timeout=timeout)
+
+        # Cause a local output-limit refusal. Injection affects only the
+        # cleanup phase; always reap the actual test worker afterward.
+        script = ("import sys,time; sys.stdin.buffer.read(); "
+                  "sys.stdout.buffer.write(b'x'*8193); sys.stdout.flush(); time.sleep(20)")
+        with tempfile.TemporaryDirectory() as work:
+            try:
+                with patch.object(subprocess.Popen, "wait", wait):
+                    with self.assertRaisesRegex(ValueError, "worker stdout failed or exceeded"):
+                        self.invoke(script, work)
+                self.assertEqual(len(stopped), 1)
+            finally:
+                for proc in stopped:
+                    real_wait(proc, timeout=5)
+
     def test_native_window_failure_requires_single_allowlisted_frame_and_no_output(self):
         def script(frame, code=2, stdout=b""):
             return ("import sys; sys.stdin.buffer.read(); "
@@ -45,6 +86,18 @@ class BoundedNativeWorkerTest(unittest.TestCase):
                     self.invoke(bad,work,window_error_frame=enabled)
                 self.assertNotIsInstance(failure.exception,NativeWindowRefusal)
                 self.assertNotIn("secret",str(failure.exception))
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process groups")
+    def test_denied_group_cleanup_preserves_the_allowlisted_worker_frame(self):
+        frame, (expected, message) = next(iter(WINDOW_FAILURE_FRAMES.items()))
+        code = ("import sys; sys.stdin.buffer.read(); "
+                f"sys.stderr.buffer.write({frame!r}); sys.exit(2)")
+        with tempfile.TemporaryDirectory() as work:
+            with patch("study_inputs.os.killpg", side_effect=PermissionError) as signal_group:
+                with self.assertRaises(NativeWindowRefusal) as failure:
+                    self.invoke(code, work, window_error_frame=True)
+            signal_group.assert_called_once()
+            self.assertEqual((failure.exception.code, str(failure.exception)), (expected, message))
 
     @unittest.skipUnless(sys.platform.startswith("linux") and Path("/proc").is_dir(),"Linux process group")
     def test_native_deadline_stops_descendants_holding_the_output_pipe(self):

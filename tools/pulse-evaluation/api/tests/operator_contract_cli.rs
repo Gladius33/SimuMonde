@@ -20,7 +20,7 @@ fn accepted(arguments: &[&str]) -> String {
 fn operator_contract_summaries_match_every_declared_route_and_slot() {
     let catalog = accepted(&["local-study-catalog"]);
     let mut engines = BTreeSet::new();
-    let declared_bindings = [2, 2, 5, 4, 4, 5, 5, 4, 5, 5, 4, 5, 3, 7, 14, 9];
+    let declared_bindings = [2, 2, 5, 4, 4, 5, 5, 4, 5, 5, 4, 5, 3, 7, 14, 9, 6];
     for (number, row) in catalog
         .lines()
         .filter(|row| row.starts_with("engine\t"))
@@ -63,7 +63,7 @@ fn operator_contract_summaries_match_every_declared_route_and_slot() {
         assert_eq!(count, parts[4].parse::<usize>().unwrap());
         assert_eq!(count, declared_bindings[number]);
     }
-    assert_eq!(engines.len(), 16);
+    assert_eq!(engines.len(), 17);
 }
 
 #[test]

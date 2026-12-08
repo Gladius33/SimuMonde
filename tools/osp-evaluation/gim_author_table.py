@@ -57,6 +57,16 @@ def workbook_reader():
     return xlrd
 
 
+def workbook_reader_probe():
+    import sys
+    try:
+        workbook_reader()
+    except (ImportError, OSError, ValueError):
+        sys.stderr.write("pinned-gim-workbook-reader-unavailable\n")
+        raise SystemExit(2)
+    sys.stdout.write("simumonde-gim-workbook-reader-v1\txlrd\t2.0.1\tno-model-executed\n")
+
+
 def read_tables(path,profile):
     require(profile in SELECTOR)
     with verified_file(path,TABLE_BYTES,TABLE_SHA256) as verified:

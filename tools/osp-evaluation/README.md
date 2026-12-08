@@ -533,3 +533,13 @@ It opens no workbook and executes no model. The Rust execution route refuses
 an unavailable reader with `gim-operator-workbook-reader-unavailable` and no
 result. Its normal request-only preflight stays inert and takes no operator
 paths. The dependency is not bundled or installed by this check.
+
+The separate neutral Rust route `osp-gim-author-paired-12.4.5` accepts only
+the sealed `simumonde-gim-author-paired-request-v1` case-4 with the
+`matched-no-input` contrast. It uses six operator bindings (Python,
+helper, runtime archive, model reference, workbook and author script),
+which are not request data. The helper pins the complete private
+numerical receipt before emitting only its digest, grids, and scope.
+This route does not accept a personal profile or compare medications,
+and does not establish a clinical effect, provenance equivalence with
+MATLAB, or a supported use outside the fixed virtual reference.

@@ -3,8 +3,9 @@ use crate::{
     BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
     cross_provider_volume, exercise_panel,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
-    osp_adult_profile, osp_gim_profile_events, osp_paired_reference, osp_pkml_reference,
-    osp_profile_projection, osp_transport_reference, pbpk_reference, physipkpd_handoff,
+    osp_adult_profile, osp_gim_author_paired, osp_gim_profile_events, osp_paired_reference,
+    osp_pkml_reference, osp_profile_projection, osp_transport_reference, pbpk_reference,
+    physipkpd_handoff,
     request::{ScenarioDocument, lower_experiment},
     sbml_reference, tissue_assay,
 };
@@ -24,6 +25,7 @@ pub enum Engine {
     OspTransport,
     OspKnownPkml,
     OspGimProfileEvents,
+    OspGimAuthorPaired,
     OspAdultProfile,
     OspProfileToKnownPkml,
     OspPairedKnownPkml,
@@ -69,6 +71,7 @@ impl Engine {
             Self::OspTransport => "osp-simmodel-native",
             Self::OspKnownPkml => osp_pkml_reference::ENGINE,
             Self::OspGimProfileEvents => osp_gim_profile_events::ENGINE,
+            Self::OspGimAuthorPaired => osp_gim_author_paired::ENGINE,
             Self::OspAdultProfile => osp_adult_profile::ENGINE,
             Self::OspProfileToKnownPkml => osp_profile_projection::ENGINE,
             Self::OspPairedKnownPkml => osp_paired_reference::ENGINE,
@@ -89,6 +92,7 @@ impl Engine {
             Self::OspTransport => "anonymous-multicompartment-mathematics-only",
             Self::OspKnownPkml => osp_pkml_reference::SCOPE,
             Self::OspGimProfileEvents => osp_gim_profile_events::SCOPE,
+            Self::OspGimAuthorPaired => osp_gim_author_paired::SCOPE,
             Self::OspAdultProfile => osp_adult_profile::SCOPE,
             Self::OspProfileToKnownPkml => osp_profile_projection::SCOPE,
             Self::OspPairedKnownPkml => osp_paired_reference::SCOPE,
@@ -151,6 +155,17 @@ impl Engine {
                     ("runtime-archive", File),
                     ("model-reference", File),
                     ("parameter-workbook", File),
+                ],
+            )],
+            Self::OspGimAuthorPaired => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("runtime-archive", File),
+                    ("model-reference", File),
+                    ("parameter-workbook", File),
+                    ("author-reference-script", File),
                 ],
             )],
             Self::OspAdultProfile => &[(
@@ -216,6 +231,7 @@ impl Engine {
             Self::OspTransport => "simumonde-osp-transport-reference-request-v1",
             Self::OspKnownPkml => osp_pkml_reference::SCHEMA,
             Self::OspGimProfileEvents => osp_gim_profile_events::SCHEMA,
+            Self::OspGimAuthorPaired => osp_gim_author_paired::SCHEMA,
             Self::OspAdultProfile => osp_adult_profile::SCHEMA,
             Self::OspProfileToKnownPkml => osp_profile_projection::SCHEMA,
             Self::OspPairedKnownPkml => osp_paired_reference::SCHEMA,
@@ -229,7 +245,7 @@ impl Engine {
     }
 }
 
-pub const ENGINES: [Engine; 16] = [
+pub const ENGINES: [Engine; 17] = [
     Engine::Pulse,
     Engine::BioGears,
     Engine::PhysiCell,
@@ -246,6 +262,7 @@ pub const ENGINES: [Engine; 16] = [
     Engine::LibOpenCorReviewed,
     Engine::LibOpenCorFeedforward,
     Engine::PulseCellmlVolume,
+    Engine::OspGimAuthorPaired,
 ];
 
 #[derive(Debug)]
@@ -509,6 +526,11 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
                 return Err(InvalidPayload);
             }
         }
+        Engine::OspGimAuthorPaired => {
+            if !osp_gim_author_paired::accepts(bytes) {
+                return Err(InvalidPayload);
+            }
+        }
         Engine::OspGimProfileEvents => {
             if !osp_gim_profile_events::accepts(bytes) {
                 return Err(InvalidPayload);
@@ -578,7 +600,7 @@ mod tests {
                 .lines()
                 .filter(|x| x.starts_with("engine\t"))
                 .count(),
-            16
+            ENGINES.len()
         );
         assert!(catalog.contains(osp_paired_reference::SCHEMA));
         assert!(catalog.contains("no-implicit-input-or-state-coupling"));

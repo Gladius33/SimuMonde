@@ -55,6 +55,9 @@ pub(crate) fn serve(args: &[OsString], checking: bool) -> Result<String, &'stati
             crate::osp_paired_reference_local::examine(args, checking, request.payload)
         }
         Engine::OspKnownPkml => crate::osp_pkml_local::examine(args, checking, request.payload),
+        Engine::OspGimAuthorPaired => {
+            crate::osp_gim_author_paired_local::examine(args, checking, request.payload)
+        }
         Engine::OspGimProfileEvents => {
             crate::osp_gim_profile_events_local::examine(args, checking, request.payload)
         }

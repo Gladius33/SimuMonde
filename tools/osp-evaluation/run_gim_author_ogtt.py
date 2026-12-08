@@ -11,7 +11,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 
 from gim_author_ogtt import SCENARIO_END, SETTLING_END, followup, paired_followup, prepare
-from gim_author_table import TABLE_SHA256
+from gim_author_table import TABLE_SHA256, workbook_reader_probe
 from gim_protocol_provenance import AUTHOR_SCRIPT_PIN
 from gim_sealed_reference import OBSERVERS, SOURCE_PIN, UNIT, require
 from gim_warm_state import state_digest
@@ -109,7 +109,26 @@ def run(sources, archive, paired=False):
     return {**json.loads(previous), "repeat_exact_in_fresh_processes": True}
 
 
+PAIR_RECEIPT_PIN = "af4b32922dca18e573008b05329fa2d1c9de8303a38a0dd35b9532b16273c0f8"
+
+
+def paired_proof_wire(receipt):
+    raw = json.dumps(receipt, sort_keys=True, allow_nan=False).encode("ascii") + b"\n"
+    actual = sha256(raw).hexdigest()
+    require(actual == PAIR_RECEIPT_PIN)
+    # Pin all provenance, grids, statuses and observation hashes before
+    # reducing the private result to this bounded numeric reference receipt.
+    return ("simumonde-gim-author-paired-proof-v1\n"
+            f"private-receipt-sha256\t{actual}\n"
+            "grids\t1001\t351\tminute\n"
+            "matched-origin\tglucose\tinsulin\n"
+            "complete\tvirtual-numerical-reference-only\tno-clinical-inference\n")
+
+
 def main():
+    if sys.argv[1:] == ["--workbook-reader-check"]:
+        workbook_reader_probe()
+        return
     if sys.argv[1:2] == ["--private-worker"]:
         args = sys.argv[2:]
         paired = len(args) == 6 and args[-1] == "--paired"
@@ -124,14 +143,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("model-reference", "parameter-table", "author-script", "runtime-archive"):
         parser.add_argument("--operator-" + name, required=True, type=Path)
-    parser.add_argument("--paired-reference", action="store_true", help="compare two fixed model arms")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--paired-reference", action="store_true", help="compare two fixed model arms")
+    options.add_argument("--paired-proof-wire", action="store_true", help="emit the sealed paired proof only")
     a = parser.parse_args()
     try:
         result = run([a.operator_model_reference, a.operator_parameter_table, a.operator_author_script],
-                     a.operator_runtime_archive, a.paired_reference)
+                     a.operator_runtime_archive, a.paired_reference or a.paired_proof_wire)
+        output = paired_proof_wire(result) if a.paired_proof_wire else json.dumps(
+            result, sort_keys=True, allow_nan=False) + "\n"
     except (OSError, ImportError, ValueError, TypeError, KeyError, ET.ParseError, subprocess.SubprocessError):
         parser.exit(2, "pinned-gim-author-ogtt-refused\n")
-    print(json.dumps(result, sort_keys=True, allow_nan=False))
+    sys.stdout.write(output)
 
 
 if __name__ == "__main__":

@@ -584,3 +584,42 @@ fn reviewed_neutral_limits_preview_and_commit_bind_the_entire_checkpoint() {
     assert!(!retry.status.success() && retry.stdout.is_empty());
     assert_eq!(fs::read(&live).unwrap(), after);
 }
+
+#[test]
+fn clock_receipt_batch_uses_one_frontier_without_mutating_or_replaying() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let timed = dir.0.join("timed");
+    seed(&map, 10, "wait\t0\t1\t10\t10\n");
+    run("clock-seed", &map, &[timed.to_str().unwrap(), "1"], b"");
+    run(
+        "clock-advance",
+        &timed,
+        &["neutral-clock-001", "0", "1000", "running"],
+        b"",
+    );
+    run(
+        "clock-advance",
+        &timed,
+        &["neutral-clock-002", "1", "300", "paused"],
+        b"",
+    );
+    let before = fs::read(&timed).unwrap();
+    let probes = b"SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1\nneutral-clock-001\t0\t1000\trunning\nneutral-clock-001\t0\t1001\trunning\nneutral-missing-0\t2\t0\trunning\nneutral-clock-002\t1\t300\tpaused\n";
+    assert_eq!(
+        run("clock-receipts", &timed, &[], probes),
+        "SM-NEUTRAL-CLOCK-RECEIPTS-V1\t2\t1\nreceipt\t0\tmatched\t1\t1\t1\nreceipt\t1\tconflict\nreceipt\t2\tunknown-or-evicted\nreceipt\t3\tmatched\t2\t1\t0\n"
+    );
+    let invalid = [
+        b"SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1\nneutral-clock-001\t0\t1000\trunning\nshort\t0\t0\tpaused\n".as_slice(),
+        b"SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1\nneutral-clock-002\t1\t0401\tpaused\n".as_slice(),
+        b"SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1\n".as_slice(),
+    ];
+    for payload in invalid {
+        let denied = cli("clock-receipts", &timed, &[], payload);
+        assert!(!denied.status.success() && denied.stdout.is_empty());
+    }
+    let foreign = cli("clock-receipts", &map, &[], probes);
+    assert!(!foreign.status.success() && foreign.stdout.is_empty());
+    assert_eq!(fs::read(&timed).unwrap(), before);
+}

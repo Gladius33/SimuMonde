@@ -6,20 +6,24 @@ use simumonde_agents::{
             MAX_VENUE_RESIDENTS,
             map::{
                 AdmissionMap, MAX_ADMISSION_PLACES, MapSnapshot, PlaceSnapshot,
-                clocked::{ClockedAdmissionMap, ClockedAdmissionStatus},
+                clocked::{ClockedAdmissionMap, ClockedAdmissionQuery, ClockedAdmissionStatus},
             },
         },
     },
     occupancy::{CapacityChange, Rectangle},
 };
-use simumonde_core::{command_checkpoint::TypedRecoveryFile, command_transaction::CommandOutcome};
+use simumonde_core::{
+    command_checkpoint::TypedRecoveryFile,
+    command_transaction::CommandOutcome,
+    extension_checkpoint::{ClockedExtensionReceiptCheck, MAX_CLOCKED_RECEIPT_QUERIES},
+};
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-receipts FILE | clock-catalogue FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -110,6 +114,9 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         [operation, file] if operation == "clock-status" => {
             let map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
             return describe_clocked(&mut output, &map);
+        }
+        [operation, file] if operation == "clock-receipts" => {
+            return describe_receipts(Path::new(file), input, &mut output);
         }
         [operation, file, key, revision, elapsed, mode]
             if operation == "clock-advance" || operation == "clock-preview" =>
@@ -261,6 +268,75 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
     describe(&mut output, &map, outcome).map_err(debug)
 }
 
+fn describe_receipts(file: &Path, input: impl Read, out: &mut impl Write) -> Result<(), String> {
+    const MAX_QUERY_BYTES: usize = 6 * 1024;
+    let mut raw = Vec::new();
+    input
+        .take((MAX_QUERY_BYTES + 1) as u64)
+        .read_to_end(&mut raw)
+        .map_err(debug)?;
+    if raw.len() > MAX_QUERY_BYTES
+        || !raw.is_ascii()
+        || !raw.ends_with(b"\n")
+        || raw.contains(&b'\r')
+    {
+        return Err("invalid receipt query framing".into());
+    }
+    let mut rows = std::str::from_utf8(&raw).map_err(debug)?.lines();
+    if rows.next() != Some("SM-NEUTRAL-CLOCK-RECEIPT-QUERY-V1") {
+        return Err("invalid receipt query schema".into());
+    }
+    let mut queries = Vec::new();
+    for row in rows {
+        if queries.len() == MAX_CLOCKED_RECEIPT_QUERIES {
+            return Err("too many receipt queries".into());
+        }
+        let mut fields = row.split('\t');
+        let Some((key, revision, elapsed, mode)) = fields
+            .next()
+            .zip(fields.next())
+            .zip(fields.next().zip(fields.next()))
+            .map(|((a, b), (c, d))| (a, b, c, d))
+        else {
+            return Err("invalid receipt query row".into());
+        };
+        if fields.next().is_some() {
+            return Err("invalid receipt query row".into());
+        }
+        queries.push(ClockedAdmissionQuery {
+            key,
+            expected_revision: canonical_unsigned(revision)?,
+            elapsed_ms: canonical_unsigned(elapsed)?,
+            paused: match mode {
+                "running" => false,
+                "paused" => true,
+                _ => return Err("select running or paused".into()),
+            },
+        });
+    }
+    let batch = ClockedAdmissionMap::check_receipts(file, &queries).map_err(debug)?;
+    writeln!(
+        out,
+        "SM-NEUTRAL-CLOCK-RECEIPTS-V1\t{}\t{}",
+        batch.published_revision, batch.clock_ticks
+    )
+    .map_err(debug)?;
+    for (i, check) in batch.checks.into_iter().enumerate() {
+        use ClockedExtensionReceiptCheck::{Conflict, Matched, UnknownOrEvicted};
+        match check {
+            Matched(r) => writeln!(
+                out,
+                "receipt\t{i}\tmatched\t{}\t{}\t{}",
+                r.revision, r.clock_ticks, r.batch
+            ),
+            Conflict => writeln!(out, "receipt\t{i}\tconflict"),
+            UnknownOrEvicted => writeln!(out, "receipt\t{i}\tunknown-or-evicted"),
+        }
+        .map_err(debug)?;
+    }
+    Ok(())
+}
+
 const MAX_LIMIT_PLAN_BYTES: usize = 1024;
 
 fn read_limit_plan(input: impl Read) -> Result<Vec<CapacityChange>, String> {
@@ -307,7 +383,7 @@ fn canonical_unsigned<T: FromStr>(text: &str) -> Result<T, String> {
         || (text.len() > 1 && text.starts_with('0'))
         || !text.bytes().all(|byte| byte.is_ascii_digit())
     {
-        return Err("invalid unsigned limit plan value".into());
+        return Err("invalid canonical unsigned value".into());
     }
     number(text)
 }

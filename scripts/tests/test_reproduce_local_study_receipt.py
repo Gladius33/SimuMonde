@@ -44,7 +44,7 @@ class LocalReproduce(unittest.TestCase):
         names=set(repro.RUN.KIT.helper_paths(False,with_router=True))
         self.assertTrue({"scripts/p01-offline-kit.py","scripts/install-p01-api-runtime.py",
                          "scripts/reproduce-local-study-receipt.py","scripts/run-local-study-kit.py",
-                         "scripts/compare-local-study-receipts.py"} <= names)
+                         "scripts/compare-local-study-receipts.py","scripts/local-experiment-json.py"} <= names)
 
     def test_local_reproduction_binds_previous_receipt_and_source_request(self):
         r=record()
@@ -105,6 +105,84 @@ class LocalReproduce(unittest.TestCase):
                 self.assertEqual(a.request,b.request)
                 self.assertNotEqual(a.request,folder/"authored.tsv")
                 self.assertTrue(b.execute)
+
+
+def structured_fixture():
+    client=repro.load("_structured_receipt_test_fixture","local-experiment-json.py")
+    fields={
+        "schema":client.PANEL_SCHEMA,"engine":"pulse-4.4.0",
+        "subjects":[
+            {"label":"juniper","sex_model":"male","age_years":"37","height_m":"1.81","mass_kg":"77"},
+            {"label":"sage","sex_model":"female","age_years":"48","height_m":"1.68","mass_kg":"64"},
+        ],"window_ms":[1000,5000],"control_levels":["0.1","0.23"],"sample_ms":[0,1000,3000,5000,10000],
+    }
+    document=MATCH.canonical(fields)
+    compiled=client.compile_request(document)
+    native={**record(),"request_sha256":MATCH.sha(compiled)}
+    wrapper={"schema":"simumonde-fictional-experiment-json-result-v1","action":"run",
+             "document_sha256":MATCH.sha(document),"compiled_request_sha256":MATCH.sha(compiled),"receipt":native}
+    return document,compiled,native,wrapper
+
+
+class StructuredReplay(unittest.TestCase):
+    def test_structured_replay_requires_original_document_and_executed_receipt(self):
+        doc,compiled,native,wrapper=structured_fixture()
+        raw=MATCH.canonical(wrapper)
+        self.assertEqual(repro.checked_structured_receipt(raw,MATCH.sha(raw),doc),
+                         (MATCH.canonical(native),compiled))
+        bogus=(
+            (raw,MATCH.sha(raw),doc+b" "),
+            (raw,"0"*64,doc),
+            (raw+b" ",MATCH.sha(raw+b" "),doc),
+        )
+        for values in bogus:
+            with self.assertRaises(ValueError):
+                repro.checked_structured_receipt(*values)
+        for altered in (wrapper|{"action":"check"},wrapper|{"compiled_request_sha256":"0"*64},
+                        wrapper|{"receipt":native|{"request_sha256":"0"*64}},
+                        wrapper|{"receipt":native|{"clinical_validation":True}}):
+            raw=MATCH.canonical(altered)
+            with self.assertRaises(ValueError):
+                repro.checked_structured_receipt(raw,MATCH.sha(raw),doc)
+
+    def test_structured_replay_distinguishes_outer_inner_and_a_fresh_execution(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            args=arguments(folder,"check")
+            args.input_format="json"
+            doc,compiled,native,wrapper=structured_fixture()
+            raw=MATCH.canonical(wrapper)
+            args.request=folder/"fictional.json"
+            args.request.write_bytes(doc)
+            args.receipt.write_bytes(raw)
+            args.receipt_sha256=MATCH.sha(raw)
+            dry={**native,"native_executed":False,"provider_identity":None}
+            def check_run(inner):
+                self.assertEqual(inner.request.read_bytes(),compiled)
+                return native if inner.execute else dry
+            with patch.object(repro.RUN,"run",side_effect=check_run) as runner:
+                verified=repro.reproduce(args)
+                runner.assert_called_once()
+                self.assertFalse(runner.call_args.args[0].execute)
+                self.assertEqual(verified["document_sha256"],MATCH.sha(doc))
+                self.assertEqual(verified["original_receipt_sha256"],MATCH.sha(raw))
+                self.assertEqual(verified["original_native_receipt_sha256"],MATCH.sha(MATCH.canonical(native)))
+                self.assertFalse(verified["fresh_provider_executed"])
+                self.assertFalse(verified["native_state_restored"])
+            args.action="fresh"
+            args.provider_runtime=folder/"probe"
+            args.provider_runtime_sha256="b"*64
+            args.provider_data=folder/"technical-assets"
+            args.provider_data_sha256="c"*64
+            with patch.object(repro.RUN,"run",side_effect=check_run) as runner:
+                verified=repro.reproduce(args)
+                self.assertEqual([x.args[0].execute for x in runner.call_args_list],[False,True])
+                self.assertTrue(verified["fresh_provider_executed"])
+                self.assertTrue(verified["exact_observation_match"])
+                self.assertFalse(verified["prior_execution_authenticated"])
+                self.assertFalse(verified["clinical_validation"])
+                self.assertEqual(args.request.read_bytes(),doc)
+                self.assertEqual(args.receipt.read_bytes(),raw)
 
 
 class PulsePanelReplay(unittest.TestCase):

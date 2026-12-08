@@ -35,6 +35,30 @@ pub enum Engine {
     PulseCellmlVolume,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BindingKind {
+    File,
+    Directory,
+    TrustedSha256,
+}
+
+pub type BindingGroup = (&'static str, &'static [(&'static str, BindingKind)]);
+
+const NATIVE_PROBE_BINDINGS: &[(&str, BindingKind)] = &[
+    ("native-probe", BindingKind::File),
+    ("native-data-root", BindingKind::Directory),
+];
+
+const REVIEWED_CELLML_BINDINGS: &[(&str, BindingKind)] = &[
+    ("python", BindingKind::File),
+    ("helper", BindingKind::File),
+    ("reviewed-snapshot", BindingKind::File),
+    ("snapshot-pins", BindingKind::File),
+    ("reviewed-profile", BindingKind::File),
+    ("reviewed-profile-pin", BindingKind::TrustedSha256),
+    ("native-wheel", BindingKind::File),
+];
+
 impl Engine {
     pub fn id(self) -> &'static str {
         match self {
@@ -77,24 +101,111 @@ impl Engine {
         }
     }
 
-    pub fn operator_arguments(self) -> usize {
+    pub fn operator_groups(self) -> &'static [BindingGroup] {
+        use BindingKind::{Directory as Dir, File, TrustedSha256 as Hash};
         match self {
-            Self::Pulse | Self::BioGears => 2,
-            Self::PhysiCell
-            | Self::RoadRunnerPbpk
-            | Self::OspKnownPkml
-            | Self::OspProfileToKnownPkml
-            | Self::OspPairedKnownPkml
-            | Self::OspGimProfileEvents => 5,
-            Self::OspTransport
-            | Self::RoadRunner
-            | Self::PhysiPkpdField
-            | Self::OspAdultProfile => 4,
-            Self::LibOpenCor => 3,
-            Self::LibOpenCorReviewed => 7,
-            Self::LibOpenCorFeedforward => cellml_feedforward::OPERATOR_ARGUMENTS,
-            Self::PulseCellmlVolume => cross_provider_volume::OPERATOR_ARGUMENTS,
+            Self::Pulse | Self::BioGears => &[("runtime", NATIVE_PROBE_BINDINGS)],
+            Self::PhysiCell => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("native-binary", File),
+                    ("native-binary-pin", Hash),
+                    ("upstream-config", File),
+                ],
+            )],
+            Self::PhysiPkpdField => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("native-binary", File),
+                    ("native-binary-pin", Hash),
+                ],
+            )],
+            Self::OspTransport => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("runtime-root", Dir),
+                    ("fixtures-root", Dir),
+                ],
+            )],
+            Self::OspKnownPkml | Self::OspProfileToKnownPkml | Self::OspPairedKnownPkml => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("runtime-archive", File),
+                    ("pkml-reference", File),
+                    ("sdk-root", Dir),
+                ],
+            )],
+            Self::OspGimProfileEvents => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("runtime-archive", File),
+                    ("model-reference", File),
+                    ("parameter-workbook", File),
+                ],
+            )],
+            Self::OspAdultProfile => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("runtime-archive", File),
+                    ("sdk-root", Dir),
+                ],
+            )],
+            Self::RoadRunner => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("native-module-root", Dir),
+                    ("python-library-root", Dir),
+                ],
+            )],
+            Self::RoadRunnerPbpk => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("native-module-root", Dir),
+                    ("python-library-root", Dir),
+                    ("model-reference", File),
+                ],
+            )],
+            Self::LibOpenCor => &[(
+                "runtime",
+                &[
+                    ("python", File),
+                    ("helper", File),
+                    ("native-module-root", Dir),
+                ],
+            )],
+            Self::LibOpenCorReviewed => &[("runtime", REVIEWED_CELLML_BINDINGS)],
+            Self::LibOpenCorFeedforward => &[
+                ("source", REVIEWED_CELLML_BINDINGS),
+                ("target", REVIEWED_CELLML_BINDINGS),
+            ],
+            Self::PulseCellmlVolume => &[
+                ("source", NATIVE_PROBE_BINDINGS),
+                ("target", REVIEWED_CELLML_BINDINGS),
+            ],
         }
+    }
+
+    pub fn operator_arguments(self) -> usize {
+        self.operator_groups()
+            .iter()
+            .map(|(_, slots)| slots.len())
+            .sum()
     }
 
     pub fn wire_model(self) -> &'static str {
@@ -141,6 +252,34 @@ pub const ENGINES: [Engine; 16] = [
 pub struct Routed<'a> {
     pub engine: Engine,
     pub payload: &'a [u8],
+}
+
+fn engine_by_id(id: &str) -> Option<Engine> {
+    ENGINES.into_iter().find(|e| e.id() == id)
+}
+
+pub fn operator_contract_for(id: &str) -> Option<String> {
+    use std::fmt::Write as _;
+    let engine = engine_by_id(id)?;
+    let mut result = format!(
+        "simumonde-fictional-operator-contract-v1\t{}\t{}\t{}\tdeclared-only\tno-model-executed\tclinical-use-unsupported\n",
+        engine.id(),
+        engine.scope(),
+        engine.operator_arguments()
+    );
+    let mut position = 1;
+    for (group, slots) in engine.operator_groups() {
+        for (role, kind) in *slots {
+            let kind = match kind {
+                BindingKind::File => "configured-file",
+                BindingKind::Directory => "configured-directory",
+                BindingKind::TrustedSha256 => "trusted-sha256",
+            };
+            writeln!(result, "binding\t{position}\t{group}\t{role}\t{kind}").unwrap();
+            position += 1;
+        }
+    }
+    Some(result)
 }
 
 pub fn declared_catalog() -> String {
@@ -292,10 +431,7 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     if fields.next().is_some() || !payload.ends_with('\n') {
         return Err(InvalidEnvelope);
     }
-    let engine = ENGINES
-        .into_iter()
-        .find(|e| e.id() == name)
-        .ok_or(UnsupportedEngine)?;
+    let engine = engine_by_id(name).ok_or(UnsupportedEngine)?;
     let declared = payload.split('\n').next();
     let native_condition = matches!(engine, Engine::Pulse | Engine::BioGears)
         && matches!(

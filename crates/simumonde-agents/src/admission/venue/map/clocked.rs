@@ -159,7 +159,8 @@ use simumonde_core::{
     command_transaction::CommandOutcome,
     extension_checkpoint::{
         ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
-        ClockedExtensionReceipt, ExtensionSection,
+        ClockedExtensionReceipt, ClockedExtensionReceiptBatch, ExtensionSection,
+        MAX_CLOCKED_RECEIPT_QUERIES,
     },
     scheduler::{Config, SchedulerSnapshot},
     scheduler_checkpoint::ClockError,
@@ -204,6 +205,14 @@ pub struct ClockedAdmissionStatus {
     pub ttl_seconds: u32,
     pub debt_ms: f64,
     pub map: AdmissionMap,
+}
+
+#[derive(Clone, Copy)]
+pub struct ClockedAdmissionQuery<'a> {
+    pub key: &'a str,
+    pub expected_revision: u64,
+    pub elapsed_ms: u32,
+    pub paused: bool,
 }
 
 pub struct ClockedAdmissionPreview {
@@ -279,6 +288,36 @@ impl ClockedAdmissionMap {
             self.owner.get(SCHEMA),
             self.owner.revision(),
         )
+    }
+
+    /// Reconcile earlier exact command identities against one committed map.
+    /// No waiting entries are exposed or expired and no receipt is refreshed.
+    pub fn check_receipts(
+        path: &Path,
+        queries: &[ClockedAdmissionQuery<'_>],
+    ) -> Result<ClockedExtensionReceiptBatch, ClockedAdmissionError> {
+        if !(1..=MAX_CLOCKED_RECEIPT_QUERIES).contains(&queries.len()) {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        let commands = queries
+            .iter()
+            .map(|query| {
+                command(
+                    query.key,
+                    query.expected_revision,
+                    query.elapsed_ms,
+                    query.paused,
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(ClockedExtensionCheckpoint::check_receipts_checked(
+            path,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            &commands,
+            section_matches_clock,
+        )?)
     }
 
     /// Preview the resulting map and retained receipt, using the same

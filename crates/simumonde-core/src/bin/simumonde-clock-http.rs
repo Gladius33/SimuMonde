@@ -1,6 +1,7 @@
 //! Single-writer local HTTP/1.1 bridge. No external interface, auth, CORS,
 //! concurrency, TLS, or compatibility claim for the historical World API.
-use simumonde_core::command_receipts::ReceiptError;
+use simumonde_core::command_checkpoint::{CheckpointError, CheckpointWriter};
+use simumonde_core::command_receipts::{CommandReceipts, ReceiptError};
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::scheduler_checkpoint::PersistentClock;
 use std::collections::BTreeMap;
@@ -35,8 +36,8 @@ fn run() -> Result<(), String> {
         .to_str()
         .and_then(|s| s.parse::<u16>().ok())
         .ok_or("invalid port")?;
-    let mut clock =
-        PersistentClock::open(Path::new(path)).map_err(|e| format!("cannot open clock: {e:?}"))?;
+    let path = Path::new(path);
+    PersistentClock::open(path).map_err(|e| format!("cannot open clock: {e:?}"))?;
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port))
         .map_err(|e| format!("cannot bind loopback: {e}"))?;
     let address = listener
@@ -47,7 +48,7 @@ fn run() -> Result<(), String> {
     for stream in listener.incoming() {
         let mut stream = stream.map_err(|e| format!("cannot accept connection: {e}"))?;
         if stream.set_write_timeout(Some(TIMEOUT)).is_ok() {
-            let response = serve(&mut stream, &address, &mut clock);
+            let response = serve(&mut stream, &address, path);
             let must_stop = matches!(&response, Err(Problem::PersistenceUncertain));
             // A disconnected client must not keep this writer alive after
             // an unverified persistence outcome.
@@ -68,15 +69,12 @@ enum Problem {
     BadRequest,
     NotFound,
     Conflict,
+    WriterBusy,
     ServerError,
     PersistenceUncertain,
 }
 
-fn serve(
-    stream: &mut TcpStream,
-    address: &str,
-    clock: &mut PersistentClock,
-) -> Result<String, Problem> {
+fn serve(stream: &mut TcpStream, address: &str, path: &Path) -> Result<String, Problem> {
     let mut io = BufReader::new(DeadlineRead {
         stream,
         expires: Instant::now() + TIMEOUT,
@@ -136,7 +134,7 @@ fn serve(
         })
         .transpose()?;
     match (method, route) {
-        ("GET", "/status") if length.unwrap_or_default() == 0 => status(clock),
+        ("GET", "/status") if length.unwrap_or_default() == 0 => status(path),
         ("GET", "/status") => Err(Problem::BadRequest),
         ("POST", "/advance" | "/pause") => {
             if headers.get("content-type") != Some(&COMMAND_TYPE) {
@@ -148,7 +146,7 @@ fn serve(
             let mut body = [0; BODY_LIMIT];
             io.read_exact(&mut body[..length])
                 .map_err(|_| Problem::BadRequest)?;
-            clock_command(clock, route == "/pause", &body[..length])
+            clock_command(path, route == "/pause", &body[..length])
         }
         _ => Err(Problem::NotFound),
     }
@@ -170,8 +168,12 @@ impl Read for DeadlineRead<'_> {
     }
 }
 
-fn status(clock: &PersistentClock) -> Result<String, Problem> {
-    let status = clock.status().map_err(|_| Problem::ServerError)?;
+fn status(path: &Path) -> Result<String, Problem> {
+    // Read one published native image only; never serve an old retained
+    // in-memory copy after a different owner committed a command.
+    let status = PersistentClock::open(path)
+        .and_then(|clock| clock.status())
+        .map_err(|_| Problem::ServerError)?;
     let c = status.counters;
     Ok(format!(
         concat!(
@@ -182,11 +184,7 @@ fn status(clock: &PersistentClock) -> Result<String, Problem> {
     ))
 }
 
-fn clock_command(
-    clock: &mut PersistentClock,
-    paused: bool,
-    body: &[u8],
-) -> Result<String, Problem> {
+fn clock_command(path: &Path, paused: bool, body: &[u8]) -> Result<String, Problem> {
     let body = std::str::from_utf8(body).map_err(|_| Problem::BadRequest)?;
     let mut fields = body.split_ascii_whitespace();
     let (Some(key), Some(elapsed), None) = (fields.next(), fields.next(), fields.next()) else {
@@ -197,11 +195,24 @@ fn clock_command(
         .ok()
         .filter(|value| value.is_finite() && *value >= 0.0)
         .ok_or(Problem::BadRequest)?;
+    // Refuse malformed requests without acquiring an owner or touching
+    // storage. The existing receipt parser owns the exact key syntax.
+    CommandReceipts::<()>::default()
+        .lookup(key, [0; 32])
+        .map_err(|_| Problem::BadRequest)?;
+    let writer = match CheckpointWriter::acquire(path) {
+        Ok(writer) => writer,
+        Err(CheckpointError::WriterBusy) => return Err(Problem::WriterBusy),
+        Err(_) => return Err(Problem::PersistenceUncertain),
+    };
+    let mut clock =
+        PersistentClock::open(writer.path()).map_err(|_| Problem::PersistenceUncertain)?;
     let result = if paused {
         clock.advance_paused(key, elapsed)
     } else {
         clock.advance(key, elapsed)
     };
+    drop(writer);
     let ticks = match result {
         Ok(CommandOutcome::Applied(ticks) | CommandOutcome::Replayed(ticks)) => ticks,
         Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
@@ -220,6 +231,7 @@ fn write_response(stream: &mut TcpStream, response: Result<String, Problem>) -> 
         Err(Problem::BadRequest) => ("400 Bad Request", r#"{"error":"invalid request"}"#),
         Err(Problem::NotFound) => ("404 Not Found", r#"{"error":"not found"}"#),
         Err(Problem::Conflict) => ("409 Conflict", r#"{"error":"receipt conflict"}"#),
+        Err(Problem::WriterBusy) => ("423 Locked", r#"{"error":"clock_writer_busy"}"#),
         Err(Problem::PersistenceUncertain) => (
             "500 Internal Server Error",
             r#"{"error":"clock_restart_required"}"#,

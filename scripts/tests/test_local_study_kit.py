@@ -86,6 +86,36 @@ class PulseRecipientPanel(unittest.TestCase):
             self.assertEqual((roots[0]/"fixture.json").read_bytes(),asset)
             self.assertEqual((source/"fixture.json").read_bytes(),asset)
 
+    def test_four_worker_mode_is_exclusive_and_remeasures_last_private_copy(self):
+        import json
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            source=folder/"source"
+            source.mkdir()
+            asset=b"admitted technical test fixture"
+            (source/"fixture.json").write_bytes(asset)
+            module=runner.pulse_staging_module(HERE.parent)
+            document=json.dumps({"source_revision":module.REVISION,
+                                 "source_workbook_sha256":module.WORKBOOK_SHA,
+                                 "files":[["fixture.json",sha256(asset).hexdigest()]]}).encode()
+            (source/module.MANIFEST).write_bytes(document)
+            pin=sha256(document).hexdigest()
+            args=SimpleNamespace(provider_data=source,provider_data_sha256=pin)
+            with self.assertRaisesRegex(ValueError,"select only one"):
+                runner.stage_pulse_roots(args,HERE.parent,folder,True,True)
+            self.assertEqual(list(folder.iterdir()),[source])
+            roots,provided=runner.stage_pulse_roots(args,HERE.parent,folder,False,True)
+            self.assertEqual(provided,pin)
+            self.assertEqual(len(set(roots)),4)
+            self.assertEqual([(x/"fixture.json").read_bytes() for x in roots],[asset]*4)
+            runner.verify_pulse_roots(HERE.parent,roots,pin)
+            (roots[-1]/"fixture.json").write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError,"technical asset hash"):
+                runner.verify_pulse_roots(HERE.parent,roots,pin)
+            self.assertEqual((roots[0]/"fixture.json").read_bytes(),asset)
+            with self.assertRaisesRegex(ValueError,"explicit execute"):
+                runner.run(SimpleNamespace(execute=False,panel_four_workers=True))
+
     def test_two_workers_cannot_trigger_an_implicit_install_or_provider(self):
         with self.assertRaisesRegex(ValueError,"require explicit execute"):
             runner.run(SimpleNamespace(execute=False,panel_two_workers=True))

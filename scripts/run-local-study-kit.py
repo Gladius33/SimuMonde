@@ -96,8 +96,14 @@ def stage_roadrunner(payload, destination):
         KIT.require((destination/"roadrunner/__init__.py").is_file(), "native Python module missing")
 
 
-def runtime_args(engine,args,extracted,root,two_workers=False):
-    KIT.require(not two_workers or engine=="pulse-4.4.0","two workers require a Pulse panel")
+def pulse_worker_count(two_workers,four_workers):
+    KIT.require(not (two_workers and four_workers),"select only one panel worker mode")
+    return 4 if four_workers else 2 if two_workers else 1
+
+
+def runtime_args(engine,args,extracted,root,two_workers=False,four_workers=False):
+    copies=pulse_worker_count(two_workers,four_workers)
+    KIT.require(copies==1 or engine=="pulse-4.4.0","panel workers require a Pulse panel")
     supplied=(args.provider_data is not None,args.provider_runtime_sha256 is not None,
               args.provider_data_sha256 is not None)
     KIT.require(engine in OPERATOR_INPUTS and supplied==OPERATOR_INPUTS[engine]
@@ -156,7 +162,7 @@ def runtime_args(engine,args,extracted,root,two_workers=False):
             identity["biogears_libraries_sha256"]=assets.stage(biogears_libdir,root/"biogears-libs")
             identity["scope"]="entrypoint-and-pinned-sdk-objects-not-host-runtime"
         return [pinned,local],identity
-    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers)
+    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers,four_workers)
     identity["technical_asset_manifest_sha256"]=manifest
     return [pinned,*primary],identity
 
@@ -169,17 +175,17 @@ def pulse_staging_module(extracted):
     return data
 
 
-def stage_pulse_roots(args,extracted,root,two_workers):
-    # Both private snapshots are independently checked against the same operator pin.
+def stage_pulse_roots(args,extracted,root,two_workers,four_workers=False):
+    # Every private snapshot is independently checked against the same operator pin.
+    count=pulse_worker_count(two_workers,four_workers)
     data=pulse_staging_module(extracted)
     source=args.provider_data.resolve(strict=True)
     expected=args.provider_data_sha256
     KIT.require(isinstance(expected,str) and KIT.DIGEST.fullmatch(expected)
                 and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==expected,
                 "unexpected operator technical-data manifest")
-    roots=[root/"pulse-assets"]
-    if two_workers:
-        roots.append(root/"pulse-assets-right")
+    names=("pulse-assets","pulse-assets-right","pulse-assets-third","pulse-assets-fourth")
+    roots=[root/name for name in names[:count]]
     for local in roots:
         manifest,_=data.snapshot_data(source,local)
         KIT.require(manifest==expected,"technical data changed during private staging")
@@ -199,12 +205,14 @@ def require_panel_preflight(output,engine):
     KIT.require(engine=="pulse-4.4.0" and len(panel)==6
                 and panel[:4]==[b"simumonde-fictional-exercise-panel-preflight-v1",b"pulse-4.4.0",b"2",b"2"]
                 and re.fullmatch(rb"(?:[1-9]|1[0-6])",panel[4]) is not None and panel[5]==b"no-model-executed",
-                "two workers require a Pulse exercise panel")
+                "panel workers require a Pulse exercise panel")
 
 
 def run(args):
     two_workers=getattr(args,"panel_two_workers",False)
-    KIT.require(not two_workers or args.execute,"two workers require explicit execute")
+    four_workers=getattr(args,"panel_four_workers",False)
+    parallel=pulse_worker_count(two_workers,four_workers)>1
+    KIT.require(not parallel or args.execute,"panel workers require explicit execute")
     has_native=any(getattr(args,name) is not None for name in
                    ("provider_runtime","provider_data","provider_runtime_sha256","provider_data_sha256")) or getattr(args,"biogears_libdir",None) is not None
     KIT.require(args.execute==has_native and (not args.execute or args.request is not None),
@@ -235,13 +243,14 @@ def run(args):
                         "unexpected installed model declaration")
             selected=fields[1]
             if args.execute:
-                if two_workers:
+                if parallel:
                     require_panel_preflight(output,selected)
-                operator,provider_identity=runtime_args(selected,args,extracted,root,two_workers)
-                command="local-study-panel-two-workers-stdin" if two_workers else "local-study-run-stdin"
+                operator,provider_identity=runtime_args(selected,args,extracted,root,two_workers,four_workers)
+                command={1:"local-study-run-stdin",2:"local-study-panel-two-workers-stdin",
+                         4:"local-study-panel-four-workers-stdin"}[pulse_worker_count(two_workers,four_workers)]
                 output=invoke(binary,[command,*operator],request,root,
                               with_biogears="biogears_libraries_sha256" in provider_identity)
-                if two_workers:
+                if parallel:
                     verify_pulse_roots(extracted,operator[1:],provider_identity["technical_asset_manifest_sha256"])
                 result=output.split(b"\n",1)[0].decode("ascii").split("\t")
                 KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
@@ -263,8 +272,11 @@ def main():
     parser.add_argument("--expect-revision",required=True)
     parser.add_argument("--request",type=Path)
     parser.add_argument("--execute",action="store_true")
-    parser.add_argument("--panel-two-workers",action="store_true",
-                        help="run a fictional Pulse panel on two private technical snapshots")
+    panel=parser.add_mutually_exclusive_group()
+    panel.add_argument("--panel-two-workers",action="store_true",
+                       help="run a fictional Pulse panel on two private technical snapshots")
+    panel.add_argument("--panel-four-workers",action="store_true",
+                       help="run a fictional Pulse panel on four private technical snapshots")
     parser.add_argument("--provider-runtime",type=Path)
     parser.add_argument("--provider-data",type=Path)
     parser.add_argument("--biogears-libdir",type=Path,help="local Linux SDK containing the three exact BioGears objects")

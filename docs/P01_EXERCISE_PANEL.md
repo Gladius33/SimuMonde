@@ -66,3 +66,10 @@ celui de la requête. Toute erreur d'une branche ou divergence du témoin
 d'un profil annule le résultat. Cette option ne modifie ni le défaut
 séquentiel, ni HTTP, ni le kit destinataire. C'est une expérience de
 débit pour des scénarios fictifs, sans mesure ou conclusion clinique.
+
+Le même mode est disponible dans le kit via `--panel-four-workers` avec
+`--execute`. Il est incompatible avec `--panel-two-workers`. Les quatre
+copies privées sont contrôlées avant et après le calcul ; le reçu ne
+change pas de format. Pour reproduire un reçu existant, choisir
+`--panel-replay four-workers` ou `--panel-replay cross-check-four`.
+Le second choix compare aussi à une exécution séquentielle neuve.

@@ -47,6 +47,16 @@ pub enum ClockedExtensionReceiptCheck {
     UnknownOrEvicted,
 }
 
+/// Maximum exact commands that may be inspected in one published snapshot.
+pub const MAX_CLOCKED_RECEIPT_QUERIES: usize = 32;
+
+/// Ordered answers from one committed revision; no checkpoint bytes exposed.
+pub struct ClockedExtensionReceiptBatch {
+    pub published_revision: u64,
+    pub clock_ticks: u64,
+    pub checks: Vec<ClockedExtensionReceiptCheck>,
+}
+
 /// A preview never publishes and need not be committed later. On replay
 /// its receipt may be older than the current state it describes.
 pub struct ClockedExecutionPreview {
@@ -92,6 +102,7 @@ pub enum ClockedExtensionError<E> {
     StaleRevision,
     RevisionExhausted,
     InvalidReceipt,
+    InvalidReceiptQuery,
     RejectedApplicationState,
 }
 
@@ -346,21 +357,61 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         processors: &[ExtensionProcessor<E>],
         command: ClockedExtensionCommand<'_>,
     ) -> Result<ClockedExtensionReceiptCheck, ClockedExtensionError<E>> {
+        let mut batch =
+            Self::check_receipts_checked(path, specs, phase, processors, &[command], |_, _| true)?;
+        Ok(batch.checks.pop().expect("singleton query"))
+    }
+
+    /// Check exact commands against a single committed revision. Fully validate
+    /// the decoded clock and sections before reporting any result. Only the
+    /// supplied validator runs; no simulation processor or writer is entered.
+    pub fn check_receipts_checked(
+        path: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        commands: &[ClockedExtensionCommand<'_>],
+        validate: impl FnOnce(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<ClockedExtensionReceiptBatch, ClockedExtensionError<E>> {
         use ClockedExtensionReceiptCheck::{Conflict, Matched, UnknownOrEvicted};
-        let (_, digest) = command_request(phase, command)?;
+        if !(1..=MAX_CLOCKED_RECEIPT_QUERIES).contains(&commands.len()) {
+            return Err(ClockedExtensionError::InvalidReceiptQuery);
+        }
+        let requests: Vec<_> = commands
+            .iter()
+            .map(|&command| Ok((command.key, command_request(phase, command)?.1)))
+            .collect::<Result<_, ClockedExtensionError<E>>>()?;
         let path = published_path(path)?;
         let specs = manifest(specs)?;
         let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
         let (_, record) = command_checkpoint::read_published_v2(&path)?;
-        decode_clocked_record::<E>(&record, &specs, phase, mask)?;
-        match record.receipts.lookup(command.key, digest) {
-            Ok(Some(bytes)) => read_reply(bytes)
-                .map(Matched)
-                .ok_or(ClockedExtensionError::InvalidReceipt),
-            Ok(None) => Ok(UnknownOrEvicted),
-            Err(ReceiptError::ConflictingPayload) => Ok(Conflict),
-            Err(error) => Err(ClockedExtensionError::Receipt(error)),
+        let decoded = decode_clocked_record::<E>(&record, &specs, phase, mask)?;
+        if !validate(
+            decoded.snapshot,
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &decoded.sections,
+                step: None,
+            },
+        ) {
+            return Err(ClockedExtensionError::RejectedApplicationState);
         }
+        let checks = requests
+            .into_iter()
+            .map(|(key, digest)| match record.receipts.lookup(key, digest) {
+                Ok(Some(bytes)) => read_reply(bytes)
+                    .map(Matched)
+                    .ok_or(ClockedExtensionError::InvalidReceipt),
+                Ok(None) => Ok(UnknownOrEvicted),
+                Err(ReceiptError::ConflictingPayload) => Ok(Conflict),
+                Err(error) => Err(ClockedExtensionError::Receipt(error)),
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(ClockedExtensionReceiptBatch {
+            published_revision: decoded.revision,
+            clock_ticks: decoded.snapshot.counters.ticks,
+            checks,
+        })
     }
 
     /// Publish a fresh approved clocked profile using explicit static

@@ -155,20 +155,29 @@ def runtime_args(engine,args,extracted,root):
             identity["biogears_libraries_sha256"]=assets.stage(biogears_libdir,root/"biogears-libs")
             identity["scope"]="entrypoint-and-pinned-sdk-objects-not-host-runtime"
         return [pinned,local],identity
-    # The Pulse payload is copied only from a named technical asset inventory.
+    primary,manifest=stage_pulse_roots(args,extracted,root,False)
+    identity["technical_asset_manifest_sha256"]=manifest
+    return [pinned,*primary],identity
+
+
+def stage_pulse_roots(args,extracted,root,two_workers):
+    # Both private snapshots are independently checked against the same operator pin.
     toolkit=extracted/"tools/pulse-evaluation/study_inputs.py"
     spec=importlib.util.spec_from_file_location("_kit_verified_study_inputs",toolkit)
     data=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(data)
     source=args.provider_data.resolve(strict=True)
-    KIT.require(isinstance(args.provider_data_sha256,str) and KIT.DIGEST.fullmatch(args.provider_data_sha256)
-                and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==args.provider_data_sha256,
+    expected=args.provider_data_sha256
+    KIT.require(isinstance(expected,str) and KIT.DIGEST.fullmatch(expected)
+                and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==expected,
                 "unexpected operator technical-data manifest")
-    local=root/"pulse-assets"
-    manifest,_=data.snapshot_data(source,local)
-    KIT.require(manifest==args.provider_data_sha256,"technical data changed during private staging")
-    identity["technical_asset_manifest_sha256"]=manifest
-    return [pinned,local],identity
+    roots=[root/"pulse-assets"]
+    if two_workers:
+        roots.append(root/"pulse-assets-right")
+    for local in roots:
+        manifest,_=data.snapshot_data(source,local)
+        KIT.require(manifest==expected,"technical data changed during private staging")
+    return roots,expected
 
 
 def run(args):

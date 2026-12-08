@@ -77,6 +77,7 @@ ROUTER_HELPERS = (
     "scripts/audit-p01-local-replay.py",
     "scripts/reproduce-local-study-receipt.py",
     "scripts/local-experiment-json.py",
+    "scripts/read-local-panel-views.py",
     "scripts/topp-reference-json.py",
     "scripts/topp-reconstruction-json.py",
     "scripts/topp-contrast-json.py",

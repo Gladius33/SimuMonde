@@ -72,3 +72,61 @@ def project(output, document):
             "window_ms":[start,stop],"control_levels":document["control_levels"],
             "units":dict(zip(CHANNELS, UNITS, strict=True)),
             "sampling":"boundary-observed-before-control","subjects":subjects}
+
+
+def load_local(name, filename):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def readout(document, document_pin, receipt, receipt_pin):
+    """Check both pinned inputs and project measurements without a kit or provider."""
+    import json
+    from hashlib import sha256
+    require(type(document) is bytes and 0 < len(document) <= 16384
+            and sha256(document).hexdigest() == document_pin, "incorrect pinned document bytes")
+    checks = load_local("_panel_readout_receipt", "reproduce-local-study-receipt.py")
+    verified, _ = checks.checked_structured_receipt(receipt, receipt_pin, document)
+    source = checks.MATCH.checked(verified)
+    authored = json.loads(document)
+    require(authored.get("schema") == "simumonde-fictional-exercise-panel-json-v1"
+            and authored["engine"] == source["selected_engine"], "not a matching fictional panel")
+    return checks.MATCH.canonical({
+        "schema":"simumonde-fictional-exercise-panel-readout-v1",
+        "document_sha256":document_pin,"receipt_sha256":receipt_pin,
+        "request_sha256":source["request_sha256"],"native_output_sha256":source["output_sha256"],
+        "observations":project(source["rendered_output"], authored),
+        "native_executed_by_readout":False,"receipt_authenticity_established":False,
+        "clinical_validation":False,
+    })
+
+
+def main():
+    import argparse
+    from pathlib import Path
+    import sys
+    sys.dont_write_bytecode = True
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("document", type=Path)
+    args.add_argument("--document-sha256", required=True)
+    args.add_argument("--receipt", type=Path, required=True)
+    args.add_argument("--receipt-sha256", required=True)
+    options = args.parse_args()
+    checks = load_local("_panel_readout_bounds", "reproduce-local-study-receipt.py")
+    try:
+        document = checks.RUN.KIT.read_regular(options.document, 16384)
+        receipt = checks.RUN.KIT.read_regular(options.receipt, checks.MATCH.MAX_RECEIPT)
+        result = readout(document, options.document_sha256, receipt, options.receipt_sha256)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError) as error:
+        print(f"Panel readout refused: {error}", file=sys.stderr)
+        return 2
+    sys.stdout.buffer.write(result)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

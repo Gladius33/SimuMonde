@@ -87,17 +87,19 @@ All receipt keys must be fresh in each evaluated scenario. None are consumed.
 
 ## Cooperating writers
 
-Use `advance-guarded` and `advance-workload-guarded` instead of the
-unguarded mutations above if independent SimuMonde processes may write
-to the same private local directory. These commands require a published
-V2 checkpoint and keep the normal result and receipt formats.
+The default `advance` and `advance-workload` commands hold the same
+nonblocking directory lease as their `-guarded` variants. They accept
+historical native V1 envelopes as before: a retained reply does not
+rewrite the file, and a fresh successful publication writes V2.
+The `-guarded` variants require V2 and additionally check that the
+published bytes stay unchanged while staging the replacement.
 
-Every writer must use the guarded commands. The first writer creates
-an empty `.simumonde-writer-lock` file shared across that directory;
-leave it in place. `WriterBusy` is retryable with the same receipt key:
-no candidate is published or key consumed. This does not protect against
-other tools writing without the lock, path aliases across directories,
-network filesystems, or loss of power.
+The first cooperating writer creates an empty `.simumonde-writer-lock`
+file shared across that directory; leave it in place. `WriterBusy`
+consumes no receipt and publishes nothing. Read-only commands can still
+inspect the last complete publication. Use private local directories:
+the lease does not protect against a different tool ignoring it, path
+aliases across directories, unreliable locking, or loss of power.
 
 ## Build and verify locally
 

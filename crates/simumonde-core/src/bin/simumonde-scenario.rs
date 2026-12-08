@@ -497,11 +497,13 @@ fn stage_workload_with(
 
 fn advance_workload(path: &Path, workload: &Path) -> Result<String, String> {
     let rows = read_workload(workload)?;
-    let mut checkpoint = command_checkpoint::load(path).map_err(fail)?;
+    let writer = CheckpointWriter::acquire(path).map_err(fail)?;
+    let mut checkpoint = command_checkpoint::load(writer.path()).map_err(fail)?;
     Scenario::decode(&checkpoint.state)?;
     let staged = stage_workload(&mut checkpoint, &rows)?;
     if staged.would_publish {
-        command_checkpoint::save(path, &checkpoint.state, &checkpoint.receipts).map_err(fail)?;
+        command_checkpoint::save(writer.path(), &checkpoint.state, &checkpoint.receipts)
+            .map_err(fail)?;
     }
     Ok(staged.response)
 }
@@ -1190,7 +1192,10 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
             if op == "advance-guarded" {
                 return guarded_advance(Path::new(path), key, elapsed);
             }
-            let mut session = CommandSession::open(Path::new(path)).map_err(fail)?;
+            // The default command accepts legacy V1 as before; hold the
+            // same directory lease as strict V2 writers through publication.
+            let writer = CheckpointWriter::acquire(Path::new(path)).map_err(fail)?;
+            let mut session = CommandSession::open(writer.path()).map_err(fail)?;
             Scenario::decode(session.state())?;
             let receipt = session
                 .submit(key, advance_digest(elapsed), |bytes| {

@@ -664,3 +664,59 @@ fn reviewed_bundle_applies_only_to_the_unmodified_recipient_frontier() {
     assert_eq!(fs::read(&bundle).unwrap(), exact_bundle);
     assert_eq!(fs::read(&still_same).unwrap(), expected);
 }
+
+#[test]
+fn default_scenario_writers_hold_the_lease_without_losing_v1_replay() {
+    use simumonde_core::command_checkpoint::{CheckpointWriter, load_published_v1};
+    let scratch = Scratch::new();
+    let plan = scratch.0.join("neutral.plan");
+    let single = scratch.0.join("neutral.bin");
+    let atomic = scratch.0.join("atomic.bin");
+    let rows = scratch.0.join("neutral.workload");
+    let first = "neutral-legacy-first";
+    let next = "neutral-legacy-next";
+    fs::write(&plan, "add 0 2\nset 1 77\n").unwrap();
+    init(&single, &plan);
+    assert!(success(advance(&single, first, "50")).contains(r#""outcome":"applied""#));
+    let mut legacy = fs::read(&single).unwrap();
+    // The historical native V1 uses the same payload with no checksum.
+    assert!(legacy.starts_with(b"SMCMIT02"));
+    legacy[7] = b'1';
+    legacy.truncate(legacy.len() - 4);
+    fs::write(&single, &legacy).unwrap();
+    fs::write(&atomic, &legacy).unwrap();
+    assert_eq!(
+        load_published_v1(&single)
+            .unwrap()
+            .receipts
+            .snapshot()
+            .len(),
+        1
+    );
+    fs::write(&rows, format!("{next} 50\n")).unwrap();
+
+    let lease = CheckpointWriter::acquire(&single).unwrap();
+    refusal(advance(&single, next, "50"), "WriterBusy");
+    refusal(workload(&atomic, &rows), "WriterBusy");
+    assert_eq!(observe(&single, "trace").matches(first).count(), 1);
+    assert_eq!(fs::read(&single).unwrap(), legacy);
+    assert_eq!(fs::read(&atomic).unwrap(), legacy);
+    drop(lease);
+
+    assert!(success(advance(&single, first, "50")).contains(r#""outcome":"replayed""#));
+    fs::write(&rows, format!("{first} 50\n")).unwrap();
+    assert!(success(workload(&atomic, &rows)).starts_with(r#"{"applied":0,"replayed":1"#));
+    assert_eq!(fs::read(&single).unwrap(), legacy);
+    assert_eq!(fs::read(&atomic).unwrap(), legacy);
+
+    fs::write(&rows, format!("{next} 50\n")).unwrap();
+    assert!(success(advance(&single, next, "50")).contains(r#""outcome":"applied""#));
+    assert!(success(workload(&atomic, &rows)).starts_with(r#"{"applied":1,"replayed":0"#));
+    let applied = fs::read(&single).unwrap();
+    assert!(applied.starts_with(b"SMCMIT02"));
+    assert_eq!(fs::read(&atomic).unwrap(), applied);
+    assert_eq!(observe(&atomic, "trace").matches(next).count(), 1);
+    assert!(observe(&atomic, "status").contains(r#""tick":2,"debt_ms":0"#));
+    assert!(success(workload(&atomic, &rows)).starts_with(r#"{"applied":0,"replayed":1"#));
+    assert_eq!(fs::read(&atomic).unwrap(), applied);
+}

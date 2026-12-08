@@ -3,6 +3,7 @@
 import argparse
 from filecmp import cmp
 import hashlib
+import io
 import json
 import os
 import platform
@@ -15,6 +16,10 @@ import tempfile
 from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
+ARCHIVE_LIMIT = 128 * 1024 * 1024
+AUX_LIMIT = 128 * 1024
+MANIFEST_LIMIT = 1024
+SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 def require(condition, reason):
@@ -179,6 +184,52 @@ def verify_transactions(root, run, refused, trial, first, second):
             "late_failure_rolled_back": True}
 
 
+def stage_pinned_archive(archive, expected_sha, extracted, binary_name):
+    """Stage only fixed, checksum-verified members from identical pinned bytes."""
+    require(SHA256.fullmatch(expected_sha), "expected a lowercase trusted archive SHA-256")
+    require(binary_name in {"simumonde-scenario", "simumonde-scenario.exe"},
+            "unexpected native binary name")
+    require(archive.is_file() and not archive.is_symlink(),
+            "recipient archive must be a regular file")
+    with archive.open("rb") as source:
+        raw = source.read(ARCHIVE_LIMIT + 1)
+    require(0 < len(raw) <= ARCHIVE_LIMIT, "recipient archive outside its size bound")
+    require(hashlib.sha256(raw).hexdigest() == expected_sha, "archive digest mismatch")
+    binary = f"bin/{binary_name}"
+    limits = {"QUICKSTART.md": AUX_LIMIT, "plans/smoke.plan": AUX_LIMIT,
+              binary: ARCHIVE_LIMIT, "SHA256SUMS": MANIFEST_LIMIT}
+    data = {}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode="r:") as stream:
+        for member in stream:
+            name = member.name
+            require(name in limits and name not in data and member.type == tarfile.REGTYPE,
+                    "archive contains a duplicate or unsupported member")
+            require(0 < member.size <= limits[name], "archive member outside its size bound")
+            with stream.extractfile(member) as source:
+                blob = source.read()
+            require(len(blob) == member.size, "truncated archive member")
+            data[name] = blob
+    require(data.keys() == limits.keys(), "archive is missing a required member")
+    manifest = data.pop("SHA256SUMS").decode("ascii")
+    sums = {}
+    for line in manifest.splitlines():
+        checksum, separator, name = line.partition("  ")
+        require(separator and SHA256.fullmatch(checksum) and name in data and name not in sums,
+                "invalid or duplicate member checksum")
+        sums[name] = checksum
+    require(sums.keys() == data.keys()
+            and all(hashlib.sha256(blob).hexdigest() == sums[name] for name, blob in data.items()),
+            "archive member checksum mismatch")
+    extracted.mkdir()
+    (extracted / "bin").mkdir()
+    (extracted / "plans").mkdir()
+    for name, blob in data.items():
+        dest = extracted / name
+        with dest.open("xb") as target:
+            target.write(blob)
+        dest.chmod(0o700 if name == binary else 0o600)
+
+
 def verify(args, root):
     native_target(args.target)
     tools = runpy.run_path(str(HERE / "package-native-core-scenario.py"))
@@ -215,25 +266,19 @@ def verify(args, root):
     require(existing_sidecar.read_bytes() == b"do not replace"
             and not (reserved / archive.name).exists(), "sidecar conflict left a partial bundle")
 
+    return accept_archive(archive, sha, args.target, root) | {
+        "reproducibility": "same-executable deterministic archive",
+    }
+
+
+def accept_archive(archive, sha, target, root):
+    system, _ = native_target(target)
+    binary_name = "simumonde-scenario" + (".exe" if system == "Windows" else "")
     extracted = root / "extracted"
-    expected = {"QUICKSTART.md", "plans/smoke.plan", f"bin/{binary_name}"}
-    with tarfile.open(archive, "r:") as stream:
-        members = stream.getmembers()
-        require(len(members) == len(expected) + 1
-                and {member.name for member in members} == expected | {"SHA256SUMS"}
-                and all(member.isfile() for member in members),
-                "archive contains missing or unexpected members")
-        stream.extractall(extracted, filter="data")
-    sums = {}
-    for line in (extracted / "SHA256SUMS").read_text(encoding="ascii").splitlines():
-        checksum_value, name = line.split("  ", 1)
-        require(name not in sums, "duplicate member checksum")
-        sums[name] = checksum_value
-    require(sums.keys() == expected and all(digest(extracted / name) == sums[name] for name in expected),
-            "extracted file checksum mismatch")
+    stage_pinned_archive(archive, sha, extracted, binary_name)
 
     cli = extracted / "bin" / binary_name
-    executable_header(cli, args.target)
+    executable_header(cli, target)
     trial = root / "durable scenario file"
     snapshot = root / "causal snapshot"
     verification = root / "second causal snapshot"
@@ -287,23 +332,29 @@ def verify(args, root):
             "exported trace needs its original checkpoint to replay")
     return {"archive": archive.name, "sha256": sha, "tick": final["tick"],
             "registers": final["registers"], "causal_events": exported["events"],
-            "target": args.target, "transactions": transactions,
-            "reproducibility": "same-executable deterministic archive"}
+            "target": target, "transactions": transactions,
+            "scope": "exact-native-core-scenario-archive"}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--bin-dir", type=Path, help="verify an independently built bundle input")
+    inputs.add_argument("--archive", type=Path, help="execute a supplied archive only after verifying its trusted digest")
+    parser.add_argument("--expected-sha256", help="independently trusted archive SHA-256, not an adjacent sidecar")
     inputs.add_argument("--build", action="store_true", help="audit and build the actual offline core-only profile")
     parser.add_argument("--target", help="native target; with --build defaults to the pinned Rust host")
     args = parser.parse_args()
-    if args.bin_dir is not None and args.target is None:
-        parser.error("--bin-dir requires the target of the supplied binary")
+    if (args.bin_dir is not None or args.archive is not None) and args.target is None:
+        parser.error("--bin-dir and --archive require the native target")
+    if (args.archive is not None) != (args.expected_sha256 is not None):
+        parser.error("--archive and --expected-sha256 are required together")
     try:
         with tempfile.TemporaryDirectory(prefix="simumonde-core-scenario-bundle-") as directory:
             root = Path(directory)
-            if args.build:
+            if args.archive is not None:
+                result = accept_archive(args.archive, args.expected_sha256, args.target, root)
+            elif args.build:
                 inputs, proof = build_core(args, root)
                 result = verify(inputs, root) | {"isolated_build": proof}
             else:

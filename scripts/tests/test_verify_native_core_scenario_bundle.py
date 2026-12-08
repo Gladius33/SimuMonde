@@ -1,10 +1,13 @@
 """Regression cases for the shipped core-only Cargo graph and artifact guard."""
 
 from copy import deepcopy
+import hashlib
+import io
 import json
 from pathlib import Path
 import runpy
 import struct
+import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -143,3 +146,61 @@ class NativeProgramHeaders(unittest.TestCase):
                     path.write_bytes(valid[:32])
                     with self.assertRaisesRegex(ValueError, "truncated"):
                         match(path, "synthetic")
+class PinnedRecipientArchive(unittest.TestCase):
+    def setUp(self):
+        self.stage = runpy.run_path(str(SCRIPTS / "verify-native-core-scenario-bundle.py"))[
+            "stage_pinned_archive"]
+        self.files = {
+            "QUICKSTART.md": b"demo",
+            "plans/smoke.plan": b"add 0 2\n",
+            "bin/simumonde-scenario": b"test bytes are staged, not executed",
+        }
+
+    def write_tar(self, path, *, change=None):
+        def row(name, old):
+            return f"{hashlib.sha256(old).hexdigest()}  {name}\n".encode("ascii")
+        manifest = b"".join(row(name, old) for name, old in self.files.items())
+        entries = [(name, data, tarfile.REGTYPE) for name, data in self.files.items()]
+        entries.append(("SHA256SUMS", manifest, tarfile.REGTYPE))
+        if change:
+            change(entries)
+        with tarfile.open(path, "w:", format=tarfile.USTAR_FORMAT) as writer:
+            for name, data, kind in entries:
+                member = tarfile.TarInfo(name)
+                member.type = kind
+                member.size = len(data)
+                member.linkname = "plans/smoke.plan" if kind == tarfile.SYMTYPE else ""
+                writer.addfile(member, io.BytesIO(data))
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def test_pinned_recipient_archive_stages_only_exact_fixed_members(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            archive, output = root / "input.tar", root / "staging"
+            sha = self.write_tar(archive)
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                self.stage(archive, "0" * 64, output, "simumonde-scenario")
+            self.assertFalse(output.exists())
+            self.stage(archive, sha, output, "simumonde-scenario")
+            self.assertEqual({p.relative_to(output).as_posix(): p.read_bytes()
+                              for p in output.rglob("*") if p.is_file()}, self.files)
+            self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), sha)
+
+    def test_pinned_recipient_archive_refuses_unexpected_links_duplicates_and_bad_members(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            cases = {
+                "traversal": lambda rows: rows.append(("../outside", b"x", tarfile.REGTYPE)),
+                "duplicate": lambda rows: rows.append(rows[0]),
+                "symlink": lambda rows: rows.__setitem__(2, (rows[2][0], b"", tarfile.SYMTYPE)),
+                "wrong manifest": lambda rows: rows.__setitem__(0, (rows[0][0], b"changed", tarfile.REGTYPE)),
+                "oversize": lambda rows: rows.__setitem__(0, (rows[0][0], b"x" * (128 * 1024 + 1), tarfile.REGTYPE)),
+            }
+            for case, change in cases.items():
+                with self.subTest(case=case):
+                    archive, output = root / "input.tar", root / "staging"
+                    sha = self.write_tar(archive, change=change)
+                    with self.assertRaises(ValueError):
+                        self.stage(archive, sha, output, "simumonde-scenario")
+                    self.assertFalse(output.exists())
+                    self.assertFalse((root / "outside").exists())

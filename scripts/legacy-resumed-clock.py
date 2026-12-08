@@ -2,10 +2,13 @@
 """Read the clock frontier of a pinned legacy journal after finalized rotation."""
 
 import hashlib
+import argparse
 from pathlib import Path
 import re
 import runpy
 import struct
+import subprocess
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROTATION = runpy.run_path(str(HERE / "legacy-clock-rotation.py"))
@@ -60,3 +63,25 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
         "world_state_migrated": False,
         "native_clock_started_or_advanced": False,
     }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    parser.add_argument("--preclear-handoff", required=True, type=Path)
+    parser.add_argument("--preclear-handoff-sha256", required=True)
+    parser.add_argument("--before-pins", required=True, type=Path)
+    parser.add_argument("--after-pins", required=True, type=Path)
+    args = parser.parse_args()
+    try:
+        record = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
+                               args.before_pins, args.after_pins)
+        result = ORIGIN["canonical"](record)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
+            subprocess.TimeoutExpired):
+        parser.exit(2, "cannot verify the resumed legacy clock frontier\n")
+    sys.stdout.buffer.write(result)
+
+
+if __name__ == "__main__":
+    main()

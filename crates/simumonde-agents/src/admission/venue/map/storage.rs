@@ -7,9 +7,9 @@ use crate::{
     },
     occupancy::{CapacityChange, Rectangle},
 };
-use simumonde_core::{
-    command_checkpoint::{self, CommandCheckpoint, CommandSession, TypedRecoveryInspection},
-    command_receipts::CommandReceipts,
+use simumonde_core::command_checkpoint::{
+    self, CheckpointChange, CheckpointUpdateError, CheckpointWriter, CommandCheckpoint,
+    CommandSession, TypedRecoveryInspection,
 };
 use std::path::Path;
 
@@ -64,8 +64,8 @@ impl AdmissionMap {
         Ok(left == right)
     }
 
-    /// The caller serializes operators in a private local directory. A
-    /// valid staged update replaces one atomically published map, not a
+    /// Cooperating operators share a nonblocking private-directory lease.
+    /// A valid staged update replaces one atomically published map, not a
     /// sequence of separate single-place files.
     pub fn attempt_file(
         path: &Path,
@@ -108,10 +108,18 @@ fn change<T>(
     path: &Path,
     operation: impl FnOnce(&mut AdmissionMap) -> Result<T, VenueError>,
 ) -> Result<(AdmissionMap, T), VenueFileError> {
-    let mut map = AdmissionMap::open_file(path)?;
-    let result = operation(&mut map)?;
-    command_checkpoint::save(path, &encode(&map), &CommandReceipts::default())?;
-    Ok((map, result))
+    let mut writer = CheckpointWriter::acquire(path)?;
+    writer
+        .update(|record| {
+            let mut map = validated(record)?;
+            let result = operation(&mut map).map_err(VenueFileError::from)?;
+            record.state = encode(&map);
+            Ok(CheckpointChange::Replace((map, result)))
+        })
+        .map_err(|error| match error {
+            CheckpointUpdateError::Checkpoint(error) => VenueFileError::from(error),
+            CheckpointUpdateError::Apply(error) => error,
+        })
 }
 
 pub(super) fn encode(map: &AdmissionMap) -> Vec<u8> {

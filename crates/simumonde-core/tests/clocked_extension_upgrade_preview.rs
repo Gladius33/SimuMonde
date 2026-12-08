@@ -141,7 +141,14 @@ fn rehearsal_matches_real_upgrade_clock_and_namespace_actions_without_publicatio
             (KEPT, ClockedUpgradeDisposition::Kept)
         ]
     );
-    assert_eq!(std::fs::read_dir(&dir.0).unwrap().count(), 1);
+    let mut names: Vec<_> = std::fs::read_dir(&dir.0)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    assert_eq!(names, [".simumonde-writer-lock", "live"]);
+    let lease = std::fs::symlink_metadata(dir.0.join(".simumonde-writer-lock")).unwrap();
+    assert!(lease.is_file() && lease.len() == 0);
     assert_eq!(std::fs::read(&live_path).unwrap(), before);
     assert!(matches!(
         live.preview_upgrade(&TARGET, PHASE, &TARGET_PROCESSORS, &CONVERT),

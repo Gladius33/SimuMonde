@@ -778,3 +778,94 @@ fn neutral_study_http_refuses_malformed_unsupported_untrusted_and_oversized_inpu
     );
     assert!(server.0.wait().unwrap().success());
 }
+
+#[test]
+fn authored_local_execution_is_opt_in_authenticated_and_rejects_unmodeled_arms() {
+    use simumonde_pulse_api_probe::{
+        local_study_router::ROUTER_SCHEMA, osp_gim_author_paired as pair,
+    };
+    let mut request = format!("{ROUTER_SCHEMA}\nengine\t{}\n\n", pair::ENGINE).into_bytes();
+    request.extend_from_slice(pair::REQUEST);
+    let send = |address, body: &[u8], authenticated| {
+        let auth = if authenticated {
+            format!("Authorization: Bearer {TOKEN}\r\n")
+        } else {
+            String::new()
+        };
+        let request = format!(
+            "POST /v1/synthetic/local-study/run-authored-gim HTTP/1.1\r\nHost: {address}\r\n{auth}Content-Type: {CONTENT}\r\nContent-Length: {}\r\n\r\n",
+            body.len()
+        );
+        visit(address, &request, body)
+    };
+    let (mut ordinary, address) = start(&["serve-local", "pulse-4.4.0", "0", "1"]);
+    assert_eq!(send(address, &request, true).0, 404);
+    assert!(ordinary.0.wait().unwrap().success());
+    let args = [
+        "serve-local-authored-gim",
+        "0",
+        "not-an-absolute-path",
+        "helper",
+        "runtime",
+        "model",
+        "table",
+        "author",
+    ];
+    let (mut unauth, address) = start(&args);
+    assert_eq!(send(address, &request, false).0, 403);
+    assert!(unauth.0.wait().unwrap().success());
+    let (mut wrong, address) = start(&args);
+    let mut modified = request.clone();
+    modified.extend_from_slice(b"profile\tnot-supported\n");
+    assert_eq!(
+        send(address, &modified, true),
+        (
+            400,
+            b"simumonde-request-error-v1\tinvalid-study-input-for-selected-engine\n".to_vec()
+        )
+    );
+    assert!(wrong.0.wait().unwrap().success());
+    if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        let (mut normal, address) = start(&args);
+        assert_eq!(
+            send(address, &request, true),
+            (
+                400,
+                b"simumonde-request-error-v1\tabsolute-operator-path-required\n".to_vec()
+            )
+        );
+        assert!(normal.0.wait().unwrap().success());
+    }
+}
+
+#[test]
+fn authored_local_execution_refuses_a_different_valid_engine_before_operator_inputs() {
+    use simumonde_pulse_api_probe::{
+        local_study_router::ROUTER_SCHEMA, osp_gim_profile_events as other,
+    };
+    let mut body = format!("{ROUTER_SCHEMA}\nengine\t{}\n\n", other::ENGINE).into_bytes();
+    body.extend_from_slice(other::REQUEST.as_bytes());
+    let args = [
+        "serve-local-authored-gim",
+        "0",
+        "not-an-absolute-path",
+        "helper",
+        "runtime",
+        "model",
+        "table",
+        "author",
+    ];
+    let (mut server, address) = start(&args);
+    let head = format!(
+        "POST /v1/synthetic/local-study/run-authored-gim HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {}\r\n\r\n",
+        body.len()
+    );
+    assert_eq!(
+        visit(address, &head, &body),
+        (
+            422,
+            b"simumonde-request-error-v1\tserver-engine-mismatch\n".to_vec()
+        )
+    );
+    assert!(server.0.wait().unwrap().success());
+}

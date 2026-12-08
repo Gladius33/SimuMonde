@@ -543,3 +543,18 @@ numerical receipt before emitting only its digest, grids, and scope.
 This route does not accept a personal profile or compare medications,
 and does not establish a clinical effect, provenance equivalence with
 MATLAB, or a supported use outside the fixed virtual reference.
+
+### Local numerical summary of the authored virtual pair
+
+With the same pinned runtime, model, workbook and author script, replace
+`--paired-reference` with `--paired-numerical-summary` in
+`run_gim_author_ogtt.py`. This is a separate opt-in JSON schema. The sealed
+proof wire and its existing callers are unchanged.
+
+Each simulated venous-plasma output has explicit units and signed event-minus-
+control minima, maxima and final samples on the verified 0–350 minute grid.
+The first minute wins a sampled tie. Separate positive and negative areas
+use linear interpolation *between the sampled differences*, splitting
+intervals at zero. The result is not a continuous extremum, a patient curve,
+a treatment comparison, observed data, or clinical validation. No raw
+trajectory is included. This path does not install or publish a model.

@@ -96,8 +96,14 @@ def stage_roadrunner(payload, destination):
         KIT.require((destination/"roadrunner/__init__.py").is_file(), "native Python module missing")
 
 
-def runtime_args(engine,args,extracted,root,two_workers=False):
-    KIT.require(not two_workers or engine=="pulse-4.4.0","two workers require a Pulse panel")
+def pulse_worker_count(two_workers,four_workers):
+    KIT.require(not (two_workers and four_workers),"select only one panel worker mode")
+    return 4 if four_workers else 2 if two_workers else 1
+
+
+def runtime_args(engine,args,extracted,root,two_workers=False,four_workers=False):
+    copies=pulse_worker_count(two_workers,four_workers)
+    KIT.require(copies==1 or engine=="pulse-4.4.0","panel workers require a Pulse panel")
     supplied=(args.provider_data is not None,args.provider_runtime_sha256 is not None,
               args.provider_data_sha256 is not None)
     KIT.require(engine in OPERATOR_INPUTS and supplied==OPERATOR_INPUTS[engine]
@@ -156,7 +162,7 @@ def runtime_args(engine,args,extracted,root,two_workers=False):
             identity["biogears_libraries_sha256"]=assets.stage(biogears_libdir,root/"biogears-libs")
             identity["scope"]="entrypoint-and-pinned-sdk-objects-not-host-runtime"
         return [pinned,local],identity
-    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers)
+    primary,manifest=stage_pulse_roots(args,extracted,root,two_workers,four_workers)
     identity["technical_asset_manifest_sha256"]=manifest
     return [pinned,*primary],identity
 
@@ -169,17 +175,17 @@ def pulse_staging_module(extracted):
     return data
 
 
-def stage_pulse_roots(args,extracted,root,two_workers):
-    # Both private snapshots are independently checked against the same operator pin.
+def stage_pulse_roots(args,extracted,root,two_workers,four_workers=False):
+    # Every private snapshot is independently checked against the same operator pin.
+    count=pulse_worker_count(two_workers,four_workers)
     data=pulse_staging_module(extracted)
     source=args.provider_data.resolve(strict=True)
     expected=args.provider_data_sha256
     KIT.require(isinstance(expected,str) and KIT.DIGEST.fullmatch(expected)
                 and KIT.sha(KIT.read_regular(source/"technical-data-manifest.json",data.MAX_ASSET))==expected,
                 "unexpected operator technical-data manifest")
-    roots=[root/"pulse-assets"]
-    if two_workers:
-        roots.append(root/"pulse-assets-right")
+    names=("pulse-assets","pulse-assets-right","pulse-assets-third","pulse-assets-fourth")
+    roots=[root/name for name in names[:count]]
     for local in roots:
         manifest,_=data.snapshot_data(source,local)
         KIT.require(manifest==expected,"technical data changed during private staging")

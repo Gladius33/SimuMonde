@@ -104,6 +104,44 @@ pub struct AtomicClockPreview {
 
 pub struct PersistentClock(CommandSession);
 
+/// A private native clock opened under the same cooperative directory lease
+/// as guarded atomic scripts. Keep the owner for the entire command batch.
+/// Read-only inspectors do not need a lease. Callers must still exclude all
+/// writers that bypass the guarded interface.
+pub struct LeasedPersistentClock {
+    clock: PersistentClock,
+    _lease: CheckpointWriter,
+}
+
+impl LeasedPersistentClock {
+    /// Acquire before reading state, and open the resolved published path.
+    /// On contention, never mount, reset, or alter the checkpoint.
+    pub fn open(path: &Path) -> Result<Self, ClockError> {
+        let lease = CheckpointWriter::acquire(path).map_err(ClockError::Storage)?;
+        let clock = PersistentClock::open(lease.path())?;
+        Ok(Self {
+            clock,
+            _lease: lease,
+        })
+    }
+
+    pub fn advance(
+        &mut self,
+        key: &str,
+        elapsed_ms: f64,
+    ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
+        self.clock.advance(key, elapsed_ms)
+    }
+
+    pub fn advance_paused(
+        &mut self,
+        key: &str,
+        elapsed_ms: f64,
+    ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
+        self.clock.advance_paused(key, elapsed_ms)
+    }
+}
+
 impl PersistentClock {
     /// Initialize a checkpoint without replacing any existing path.
     /// Requires a private directory on a local filesystem supporting hard

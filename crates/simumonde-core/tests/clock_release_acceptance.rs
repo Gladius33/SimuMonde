@@ -220,5 +220,13 @@ fn accepts_release_clock_across_cli_and_loopback() {
     let replay = stdout(run_script(&tools.clock, &path, replay.as_bytes()));
     assert_eq!(replay.matches(r#""outcome":"replayed""#).count(), 3);
     assert_eq!(fs::read(&path).unwrap(), committed);
-    assert_eq!(fs::read_dir(&root.0).unwrap().count(), 1);
+    // The persistent lease file is not a second checkpoint or a staging file.
+    let mut names: Vec<_> = fs::read_dir(&root.0)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    assert_eq!(names, [".simumonde-writer-lock", "clock release state"]);
+    let lease = fs::symlink_metadata(root.0.join(".simumonde-writer-lock")).unwrap();
+    assert!(lease.is_file() && lease.len() == 0);
 }

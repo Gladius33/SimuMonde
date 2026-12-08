@@ -1,11 +1,13 @@
 //! Native persistent simulation clock CLI, not a network server or world driver.
-use simumonde_core::command_checkpoint::{RecoveryFile, TypedRecoveryFile, inspect_recovery};
+use simumonde_core::command_checkpoint::{
+    CheckpointError, RecoveryFile, TypedRecoveryFile, inspect_recovery,
+};
 use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
 use simumonde_core::scheduler::{Config, SchedulerSnapshot};
 use simumonde_core::scheduler_checkpoint::{
-    AtomicClockScriptError, CLOCK_ATOMIC_SCRIPT_MAX, CLOCK_RECEIPT_QUERY_MAX, ClockReceiptCheck,
-    ClockReceiptQuery, PersistentClock,
+    AtomicClockScriptError, CLOCK_ATOMIC_SCRIPT_MAX, CLOCK_RECEIPT_QUERY_MAX, ClockError,
+    ClockReceiptCheck, ClockReceiptQuery, LeasedPersistentClock, PersistentClock,
 };
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -131,8 +133,7 @@ fn run(args: &[OsString]) -> Result<String, String> {
         [command, path, key, elapsed] if command == "advance" => {
             let key = key.to_str().ok_or("receipt key must be ASCII")?;
             let elapsed = parse_elapsed(elapsed.to_str().unwrap_or_default())?;
-            let mut clock = PersistentClock::open(Path::new(path))
-                .map_err(|error| format!("cannot open clock: {error:?}"))?;
+            let mut clock = open_clock_writer(Path::new(path))?;
             match clock
                 .advance(key, elapsed)
                 .map_err(|error| format!("cannot advance clock: {error:?}"))?
@@ -380,8 +381,7 @@ fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy) -> Result<Str
         return Ok(results.join("\n"));
     }
 
-    let mut clock =
-        PersistentClock::open(path).map_err(|error| format!("cannot open clock: {error:?}"))?;
+    let mut clock = open_clock_writer(path)?;
     let mut output = Vec::with_capacity(rows.len());
     for (processed, row) in rows.into_iter().enumerate() {
         let line = row.line;
@@ -395,6 +395,15 @@ fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy) -> Result<Str
         output.push(script_row_json(line, mode, result));
     }
     Ok(output.join("\n"))
+}
+
+fn open_clock_writer(path: &Path) -> Result<LeasedPersistentClock, String> {
+    LeasedPersistentClock::open(path).map_err(|error| match error {
+        ClockError::Storage(CheckpointError::WriterBusy) => {
+            "clock writer busy; no command applied".to_owned()
+        }
+        other => format!("cannot open clock writer: {other:?}"),
+    })
 }
 
 fn script_row_json(line: usize, mode: &str, result: CommandOutcome<u32>) -> String {

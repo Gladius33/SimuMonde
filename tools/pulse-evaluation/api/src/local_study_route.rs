@@ -36,13 +36,37 @@ pub(crate) fn check_document(body: &[u8]) -> Result<String, &'static str> {
     examine(&[], true, body)
 }
 
+pub(crate) fn run_authored_gim_document(
+    args: &[OsString],
+    body: &[u8],
+) -> Result<String, &'static str> {
+    let request = parse_document(body)?;
+    if request.engine != Engine::OspGimAuthorPaired {
+        return Err("server-engine-mismatch");
+    }
+    examine_routed(args, false, request)
+}
+
 fn examine(args: &[OsString], checking: bool, body: &[u8]) -> Result<String, &'static str> {
-    let request = parse(body).map_err(|error| match error {
+    examine_routed(args, checking, parse_document(body)?)
+}
+
+fn parse_document(
+    body: &[u8],
+) -> Result<simumonde_pulse_api_probe::local_study_router::Routed<'_>, &'static str> {
+    parse(body).map_err(|error| match error {
         RouteError::InvalidEnvelope => "invalid-study-router-envelope",
         RouteError::UnsupportedEngine => "unknown-explicit-study-engine",
         RouteError::InvalidPayload => "invalid-study-input-for-selected-engine",
         RouteError::UnsupportedPayload => "study-input-not-supported-by-selected-engine",
-    })?;
+    })
+}
+
+fn examine_routed(
+    args: &[OsString],
+    checking: bool,
+    request: simumonde_pulse_api_probe::local_study_router::Routed<'_>,
+) -> Result<String, &'static str> {
     if checking && !args.is_empty() {
         return Err("preflight-takes-no-native-paths");
     }

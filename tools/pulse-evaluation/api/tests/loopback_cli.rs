@@ -698,3 +698,83 @@ fn neutral_operator_http_rejects_bad_token_body_origin_and_unknown_exact_id() {
     );
     assert!(server.0.wait().unwrap().success());
 }
+
+#[test]
+fn neutral_study_http_preflight_matches_terminal_without_operator_configuration() {
+    use simumonde_pulse_api_probe::{
+        local_study_router::ROUTER_SCHEMA, osp_gim_author_paired as pair,
+    };
+    let mut request = format!("{ROUTER_SCHEMA}\nengine\t{}\n\n", pair::ENGINE).into_bytes();
+    request.extend_from_slice(pair::REQUEST);
+    let mut terminal = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg("local-study-check-stdin")
+        .env_clear()
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    terminal.stdin.take().unwrap().write_all(&request).unwrap();
+    let terminal = terminal.wait_with_output().unwrap();
+    assert!(terminal.status.success() && terminal.stderr.is_empty());
+    let body = std::str::from_utf8(&terminal.stdout).unwrap();
+    assert!(body.contains("contract-only-not-executed"));
+    assert!(body.contains("grids\t1001\t351\tminute\n"));
+    assert!(!body.contains("private-receipt"));
+    let (mut server, address) = start(&["serve-local", "biogears-8.2.0", "0", "1"]);
+    let head = format!(
+        "POST /v1/synthetic/local-study/check HTTP/1.1\r\nHost: {address}\r\nAuthorization: Bearer {TOKEN}\r\nContent-Type: {CONTENT}\r\nContent-Length: {}\r\n\r\n",
+        request.len()
+    );
+    assert_eq!(visit(address, &head, &request), (200, terminal.stdout));
+    assert!(server.0.wait().unwrap().success());
+}
+
+#[test]
+fn neutral_study_http_refuses_malformed_unsupported_untrusted_and_oversized_inputs() {
+    use simumonde_pulse_api_probe::{
+        local_study_router::{MAX_DOCUMENT, ROUTER_SCHEMA},
+        osp_gim_author_paired as pair,
+    };
+    let (mut server, address) = start(&["serve-local", "pulse-4.4.0", "0", "8"]);
+    let post = |path: &str, media: &str, len: usize, authorized: bool, body: &[u8]| {
+        let auth = if authorized {
+            format!("Authorization: Bearer {TOKEN}\r\n")
+        } else {
+            String::new()
+        };
+        let request = format!(
+            "POST /v1/synthetic/{path} HTTP/1.1\r\nHost: {address}\r\n{auth}Content-Type: {media}\r\nContent-Length: {len}\r\n\r\n"
+        );
+        visit(address, &request, body)
+    };
+    let check = "local-study/check";
+    assert_eq!(post(check, CONTENT, 1, false, b"").0, 403);
+    assert_eq!(post(check, "text/plain", 1, true, b"").0, 415);
+    assert_eq!(post(check, CONTENT, MAX_DOCUMENT + 1, true, b"").0, 413);
+    assert_eq!(post("check", CONTENT, MAX_DOCUMENT, true, b"").0, 413);
+    assert_eq!(post(check, CONTENT, 1, true, b"x").0, 400);
+    let mut unknown = format!("{ROUTER_SCHEMA}\nengine\tnot-a-route-private\n\n").into_bytes();
+    unknown.extend_from_slice(pair::REQUEST);
+    let (status, error) = post(check, CONTENT, unknown.len(), true, &unknown);
+    assert_eq!(status, 422);
+    assert_eq!(
+        error,
+        b"simumonde-request-error-v1\tunknown-explicit-study-engine\n"
+    );
+    let mut request = format!("{ROUTER_SCHEMA}\nengine\t{}\n\n", pair::ENGINE).into_bytes();
+    request.extend_from_slice(pair::REQUEST);
+    let unapproved_execution = "local-study/run";
+    assert_eq!(
+        post(unapproved_execution, CONTENT, request.len(), true, b"").0,
+        404
+    );
+    request.extend_from_slice(b"profile\tnot-supported\n");
+    let (status, error) = post(check, CONTENT, request.len(), true, &request);
+    assert_eq!(status, 400);
+    assert_eq!(
+        error,
+        b"simumonde-request-error-v1\tinvalid-study-input-for-selected-engine\n"
+    );
+    assert!(server.0.wait().unwrap().success());
+}

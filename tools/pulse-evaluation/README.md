@@ -2141,3 +2141,11 @@ mêmes exigences de jeton et d'en-tête Host, n'accepte ni corps ni en-tête
 Origin sur ces routes et ne les met pas en cache. Ces déclarations ne
 vérifient aucune installation, ne révèlent aucune valeur de chemin et ne
 déclenchent aucune simulation. Elles ne qualifient pas un usage médical.
+
+`POST /v1/synthetic/local-study/check` accepte la même enveloppe versionnée
+que `local-study-check-stdin` avec le type
+`application/vnd.simumonde.scenario+tsv`. Le précontrôle renvoie uniquement
+le contrat de la route exacte, sans chercher de fournisseur ni interpréter
+la requête comme une demande de démarrage. La limite couvre l'enveloppe
+et son document ; les autres routes conservent leurs limites. Aucun point
+d'exécution neutre HTTP n'est ajouté par ce changement.

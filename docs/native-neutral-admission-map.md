@@ -173,3 +173,23 @@ does not advance the clock, consume receipts, expire a queue or rewrite either
 kind of checkpoint. The place IDs are the fixed numeric positions from the
 neutral seed; this is not the historical named World catalogue or its HTTP
 contract.
+
+### Review and apply a multi-place capacity change
+
+Make a verified copy with `backup LIVE REFERENCE`, retain that exact copy,
+and pipe the same bounded TSV into `preview-limits REFERENCE` and
+`apply-limits LIVE REFERENCE`:
+
+```text
+SM-NEUTRAL-LIMIT-PLAN-V1
+0<TAB>0
+1<TAB>reset
+```
+
+Replace `<TAB>` with a literal tab. One to sixteen distinct numeric place
+IDs are allowed; a numeric limit or `reset` is required. Preview gives the
+prospective catalogue and writes nothing. Apply refuses if the whole live
+publication differs even when the visible geometry and limits still agree.
+It changes all listed limits together or none. It does not reserve changes
+at preview time, delete residents, alter a clocked map, or accept a stale
+reference implicitly.

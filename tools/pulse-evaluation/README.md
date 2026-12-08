@@ -2182,3 +2182,18 @@ numeric columns are minimum minute and value, maximum minute and value,
 final delta, positive area, negative area magnitude, and net area. The
 runtime checks shape, units, range and arithmetic before emitting output.
 This is a nonclinical virtual model comparison, not observed patient data.
+
+### Deux profils fictifs en parallèle, en local uniquement
+
+`local-study-panel-two-workers-stdin PROBE DATA_LEFT DATA_RIGHT` accepte la
+même requête de panel d'exercice fictif Pulse que la commande séquentielle.
+Fournir deux répertoires techniques privés, non imbriqués, ayant le même
+manifeste. Vérifier leurs actifs contre un manifeste de confiance avant le
+calcul ; l'égalité constatée des manifestes ne contrôle pas chaque actif.
+
+Chaque travailleur réexécute les deux références et les deux intensités de
+son profil. Les contrôles et les sorties conservent l'ordre des profils
+demandés, sans résultat partiel si un travailleur échoue. L'option ne
+modifie pas le mode séquentiel ni le serveur HTTP et ne fait aucun choix de
+moteur implicite. Ne pas traiter les sorties comme des prédictions de
+maladie ou de traitement.

@@ -281,6 +281,84 @@ mod tests {
     );
 
     #[test]
+    fn two_panel_workers_preserve_serial_bytes_and_reject_a_failed_subject() {
+        use crate::exercise_course::Row;
+        use std::{sync::mpsc, time::Duration};
+
+        fn trace(base: f64, course: &Course) -> Trace {
+            let (_, _, level) = course.command();
+            let rows = |effect: f64| {
+                [0, 1000, 4000, 5000, 10000]
+                    .into_iter()
+                    .map(|ms| Row {
+                        offset_ms: ms,
+                        native_clock_s: f64::from(ms) / 1000.0,
+                        values: [base + effect * f64::from(ms > 1000), 11.0, 90.0],
+                    })
+                    .collect()
+            };
+            Trace {
+                revision: "fixed-revision".into(),
+                native_step_ms: 20,
+                reference: rows(0.0),
+                exercise: rows(level),
+            }
+        }
+
+        let plan = Panel::parse(REQUEST.as_bytes()).unwrap();
+        let mut serial_call = 0;
+        let serial = run(&plan, |course| {
+            let base = if serial_call < 2 { 70.0 } else { 77.0 };
+            serial_call += 1;
+            Ok(trace(base, course))
+        })
+        .unwrap();
+        let (a_sender, a_receiver) = mpsc::channel();
+        let (b_sender, b_receiver) = mpsc::channel();
+        let worker = |base, sender: mpsc::Sender<()>, receiver: mpsc::Receiver<()>| {
+            let mut first = true;
+            move |course: &Course| {
+                if first {
+                    sender.send(()).map_err(|_| SimulationError::Timeout)?;
+                    receiver
+                        .recv_timeout(Duration::from_secs(3))
+                        .map_err(|_| SimulationError::Timeout)?;
+                    first = false;
+                }
+                Ok(trace(base, course))
+            }
+        };
+        let observed = run_two_workers(
+            &plan,
+            worker(70.0, a_sender, b_receiver),
+            worker(77.0, b_sender, a_receiver),
+        )
+        .unwrap();
+        assert_eq!(observed, serial);
+        assert!(
+            run_two_workers(
+                &plan,
+                |c| Ok(trace(70.0, c)),
+                |_| Err(SimulationError::Timeout)
+            )
+            .is_err()
+        );
+
+        let mut attempts = 0;
+        assert!(
+            run_two_workers(
+                &plan,
+                |course| Ok(trace(70.0, course)),
+                |course| {
+                    attempts += 1;
+                    Ok(trace(77.0 + f64::from(attempts == 2), course))
+                }
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
     fn exercise_panel_requires_two_valid_fictional_profiles_and_one_explicit_engine() {
         let plan = Panel::parse(REQUEST.as_bytes()).unwrap();
         assert_eq!(plan.provider.id(), "pulse-4.4.0");

@@ -1,3 +1,4 @@
+use simumonde_core::command_checkpoint::CheckpointWriter;
 use simumonde_core::scheduler::Config;
 use simumonde_core::scheduler_checkpoint::PersistentClock;
 use std::fs;
@@ -216,4 +217,51 @@ fn http_storage_failure_requires_reopen_of_exact_published_clock() {
     );
     assert_eq!(restarted.request("/advance", Some(failed)), reply);
     assert_eq!(fs::read(&path).unwrap(), advanced);
+}
+
+#[test]
+fn cooperating_loopback_owners_reload_and_preserve_every_receipt() {
+    let dir = Scratch::new();
+    let path = dir.0.join("clock");
+    PersistentClock::create(&path, Config::default()).unwrap();
+    let former = Server::start(&path);
+    let latter = Server::start(&path);
+    let old = fs::read(&path).unwrap();
+    let lease = CheckpointWriter::acquire(&path).unwrap();
+
+    let denied = Command::new(env!("CARGO_BIN_EXE_simumonde-clock-client"))
+        .args([
+            "advance",
+            &former.address.port().to_string(),
+            "lease-first-request",
+            "100",
+        ])
+        .output()
+        .unwrap();
+    assert!(!denied.status.success());
+    assert!(denied.stdout.is_empty());
+    assert_eq!(
+        std::str::from_utf8(&denied.stderr).unwrap().trim(),
+        "HTTP 423: clock writer busy; no command applied; request not retried",
+    );
+    assert_eq!(
+        latter.request("/pause", Some("lease-paused-request 900")),
+        (423, r#"{"error":"clock_writer_busy"}"#.to_owned())
+    );
+    assert!(former.request("/status", None).1.contains(r#""ticks":0"#));
+    assert_eq!(fs::read(&path).unwrap(), old);
+    drop(lease);
+
+    let batch = Some("lease-first-request 100");
+    let other = Some("lease-other-request 100");
+    let once = (200, r#"{"ticks":1}"#.to_owned());
+    assert_eq!(former.request("/advance", batch), once);
+    assert!(latter.request("/status", None).1.contains(r#""ticks":1"#));
+    assert_eq!(latter.request("/advance", other), once);
+    assert!(former.request("/status", None).1.contains(r#""ticks":2"#));
+    let bytes = fs::read(&path).unwrap();
+    assert_eq!(latter.request("/advance", batch), once);
+    assert_eq!(former.request("/advance", other), once);
+    assert_eq!(former.request("/pause", batch).0, 409);
+    assert_eq!(fs::read(&path).unwrap(), bytes);
 }

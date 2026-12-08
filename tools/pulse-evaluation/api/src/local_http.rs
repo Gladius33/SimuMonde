@@ -167,6 +167,7 @@ enum Route {
     Catalog,
     ExperimentContract,
     StudyRouterCatalog,
+    StudyRouterCheck,
     StudyOperatorContract(Engine),
     ExperimentModelContract(&'static str),
     Readiness,
@@ -185,7 +186,8 @@ impl Route {
     fn body_required(self) -> bool {
         matches!(
             self,
-            Self::IndependentCheck
+            Self::StudyRouterCheck
+                | Self::IndependentCheck
                 | Self::IndependentStudyCheck
                 | Self::Independent
                 | Self::ResolveCheck
@@ -215,7 +217,11 @@ fn response_problem(code: &'static str) -> Problem {
         "unsupported-request"
         | "unsupported-model"
         | "explicit-provider-required"
-        | "unsupported-posture" => Problem(422, "Unprocessable Content", code),
+        | "unsupported-posture"
+        | "unknown-explicit-study-engine"
+        | "study-input-not-supported-by-selected-engine" => {
+            Problem(422, "Unprocessable Content", code)
+        }
         "native-failure" | "native-window-invalid-output" | "native-window-unmatched-baseline" => {
             Problem(502, "Bad Gateway", code)
         }
@@ -405,6 +411,9 @@ fn dispatch(
     }
     if let Route::StudyOperatorContract(engine) = request.route {
         return local_study_router::operator_contract_for(engine.id()).ok_or(ROUTE);
+    }
+    if matches!(request.route, Route::StudyRouterCheck) {
+        return crate::local_study_route::check_document(&request.body).map_err(response_problem);
     }
     if matches!(request.route, Route::Readiness) {
         let mut receipt = String::from("simumonde-native-readiness-v1\tno-model-executed\n");
@@ -697,6 +706,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     if method == "GET" && rest == "readiness" {
         return Ok(Route::Readiness);
     }
+    if method == "POST" && rest == "local-study/check" {
+        return Ok(Route::StudyRouterCheck);
+    }
     if method == "POST" && rest == "resolve/check" {
         return Ok(Route::ResolveCheck);
     }
@@ -845,7 +857,12 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
         return Err(BAD);
     }
     let n: usize = raw.parse().map_err(|_| BAD)?;
-    if n > MAX_SCENARIO_BYTES {
+    let limit = if matches!(route, Route::StudyRouterCheck) {
+        local_study_router::MAX_DOCUMENT
+    } else {
+        MAX_SCENARIO_BYTES
+    };
+    if n > limit {
         return Err(Problem(413, "Content Too Large", "input-too-large"));
     }
     if n == 0 {

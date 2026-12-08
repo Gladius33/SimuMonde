@@ -152,3 +152,75 @@ fn refuses_late_typed_error_tick_gap_and_invalid_scaling_without_writes() {
         assert_eq!(fs::read(&path).unwrap(), original);
     }
 }
+
+#[test]
+fn direct_checkpoint_resume_matches_published_suffix_and_rejects_stale_overlap_read_only() {
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let other_plan = dir.0.join("other-plan");
+    let source = dir.0.join("scenario");
+    let other = dir.0.join("other-scenario");
+    let previous = dir.0.join("prior");
+    let wrong = dir.0.join("alternate-prior");
+    let suffix = dir.0.join("published");
+    fs::write(&plan, "add 0 2\nset 1 77\n").unwrap();
+    fs::write(&other_plan, "add 0 3\nset 1 77\n").unwrap();
+    for (checkpoint, plan, window) in [(&source, &plan, &previous), (&other, &other_plan, &wrong)] {
+        run("init", checkpoint, &["50", "1", plan.to_str().unwrap()]);
+        run("advance", checkpoint, &["first-clock-command-01", "200"]);
+        run(
+            "export-causal-window",
+            checkpoint,
+            &[window.to_str().unwrap(), "804", "2"],
+        );
+    }
+    run("advance", &source, &["next-clock-command-01", "100"]);
+    run(
+        "export-causal-window",
+        &source,
+        &[suffix.to_str().unwrap(), "804", "3"],
+    );
+    let snapshot = || {
+        let mut files: Vec<_> = fs::read_dir(&dir.0)
+            .unwrap()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), fs::read(entry.path()).unwrap())
+            })
+            .collect();
+        files.sort();
+        files
+    };
+    let before = snapshot();
+    let reference = run(
+        "resume-causal-window",
+        &previous,
+        &[suffix.to_str().unwrap(), "4", "set"],
+    );
+    let direct = run(
+        "resume-causal-checkpoint",
+        &source,
+        &[previous.to_str().unwrap(), "4", "3", "set"],
+    );
+    assert_eq!(
+        direct,
+        reference.replace(
+            "neutral-verified-causal-window-resume-v1",
+            "neutral-checkpoint-causal-window-resume-v1",
+        )
+    );
+    assert!(direct.contains(r#""verified_overlap_first_tick":3"#));
+    assert!(direct.contains(r#""verified_overlap_through_tick":4"#));
+    assert!(direct.contains(r#""new_tail_tick":6,"delivered":1"#));
+    for args in [
+        [wrong.to_str().unwrap(), "4", "3", "set"],
+        [previous.to_str().unwrap(), "4", "5", "set"],
+        [previous.to_str().unwrap(), "5", "3", "set"],
+        [previous.to_str().unwrap(), "4", "3", "unknown"],
+    ] {
+        let out = scenario("resume-causal-checkpoint", &source, &args);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    assert_eq!(snapshot(), before);
+}

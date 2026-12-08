@@ -19,7 +19,7 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::str::FromStr;
 
-const USAGE: &str = "Neutral admission map: seed FILE | status FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: seed FILE | status FILE | catalogue FILE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-seed SOURCE DEST TTL | clock-status FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -46,6 +46,10 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
     let (map, outcome) = match args {
         [help] if help == "--help" || help == "-h" => {
             return writeln!(output, "{USAGE}").map_err(debug);
+        }
+        [operation, file] if operation == "catalogue" => {
+            let map = AdmissionMap::open_file(Path::new(file)).map_err(debug)?;
+            return describe_catalogue(&mut output, &map, None).map_err(debug);
         }
         [operation, file, threshold] if operation == "report" || operation == "clock-report" => {
             let path = Path::new(file);
@@ -355,6 +359,36 @@ fn describe(out: &mut impl Write, map: &AdmissionMap, outcome: Outcome) -> io::R
     }
     for (slot, [x, y]) in snap.positions.into_iter().enumerate() {
         writeln!(out, "resident\t{slot}\t{x}\t{y}")?;
+    }
+    Ok(())
+}
+
+fn describe_catalogue(
+    output: &mut impl Write,
+    map: &AdmissionMap,
+    revision: Option<u64>,
+) -> io::Result<()> {
+    writeln!(output, "schema\tSM-NEUTRAL-PLACE-CATALOGUE-V1")?;
+    if let Some(revision) = revision {
+        writeln!(output, "revision\t{revision}")?;
+    }
+    writeln!(
+        output,
+        "columns\tid\tx\ty\twidth\theight\tdefault-limit\tactive-limit"
+    )?;
+    for place in map.catalogue() {
+        let rectangle = place.rectangle;
+        writeln!(
+            output,
+            "place\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            place.id,
+            rectangle.x,
+            rectangle.y,
+            rectangle.width,
+            rectangle.height,
+            place.default_limit,
+            place.active_limit
+        )?;
     }
     Ok(())
 }

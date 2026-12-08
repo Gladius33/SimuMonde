@@ -27,6 +27,16 @@ pub struct MapSnapshot {
     pub places: Vec<PlaceSnapshot>,
 }
 
+/// Static geometry with the currently published admission limit. No resident
+/// positions or queue entries are part of the catalogue.
+#[derive(Debug, Clone, Copy)]
+pub struct PlaceCatalogueEntry {
+    pub id: usize,
+    pub rectangle: Rectangle,
+    pub default_limit: u32,
+    pub active_limit: u32,
+}
+
 /// Place and resident IDs are immutable zero-based positions in the
 /// supplied tables. All sites share the same position and time frontier.
 pub struct AdmissionMap {
@@ -104,6 +114,21 @@ impl AdmissionMap {
                 })
                 .collect(),
         }
+    }
+
+    /// Read configured places in their immutable numeric identity order.
+    /// Returned geometry is copied from the authoritative map and can be
+    /// inspected without cloning residents, expiring requests, or advancing time.
+    pub fn catalogue(&self) -> impl ExactSizeIterator<Item = PlaceCatalogueEntry> + '_ {
+        self.occupancy
+            .configured_places()
+            .enumerate()
+            .map(|(id, (rectangle, default_limit))| PlaceCatalogueEntry {
+                id,
+                rectangle,
+                default_limit,
+                active_limit: self.load(id).expect("configured place").capacity,
+            })
     }
 
     pub fn waiting_places(&self, slot: u32) -> impl Iterator<Item = usize> + '_ {

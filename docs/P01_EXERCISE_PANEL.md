@@ -101,3 +101,15 @@ de parallélisme. `run` exige aussi les entrées natives explicitement choisies.
 ne change pas le TSV. Les unités, limites et refus restent ceux du
 routeur installé. Ce chemin n'ajoute ni mécanisme de maladie, ni traitement
 ou validation clinique.
+
+### Vérifier ou refaire un reçu JSON
+
+Pour conserver la chaîne depuis le document d'origine, passer
+`--input-format json` à `reproduce-local-study-receipt.py`, avec
+`--request panel.json` et le reçu JSON complet de `run` (non réenregistré,
+non modifié). L'empreinte `--receipt-sha256` est celle du reçu complet,
+pas celle du reçu interne. L'outil vérifie séparément les octets du document,
+la requête compilée et le reçu natif avant de vérifier le kit.
+`check` ne démarre pas le fournisseur ; `fresh` redémarre le scénario
+avec les entrées natives explicitement épinglées. Ni l'un ni l'autre
+ne restaure un état ou n'authentifie l'auteur du reçu.

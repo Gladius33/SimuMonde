@@ -98,7 +98,8 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             let ttl: u32 = canonical_unsigned(raw_ttl.to_str().ok_or("invalid TTL")?)?;
             let saved = read_projection(input)?;
             let map = AdmissionMap::from_snapshot(&saved).map_err(debug)?;
-            let (origin, payload) = ClockedAdmissionMap::preflight_phase(map, ttl).map_err(debug)?;
+            let (origin, payload) =
+                ClockedAdmissionMap::preflight_phase(map, ttl).map_err(debug)?;
             return writeln!(
                 output,
                 r#"{{"scope":"neutral-clocked-admission-preflight-v1","origin_seconds":{origin},"ttl_seconds":{ttl},"residents":{},"places":{},"waiting":{},"phase_payload_bytes":{payload},"advanced":false,"published":false}}"#,

@@ -137,7 +137,7 @@ def preflight_clock_admission(projection, native_bin, native_sha, ttl):
 
 
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
-                       navigation_plan_sha256=None, admission_plan_sha256=None):
+                       navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None):
     if profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
@@ -147,6 +147,10 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             profile not in ("neutral-admission-venue", "neutral-admission-map")
             or clock_ttl is not None or navigation_plan_sha256 is not None):
         raise ValueError("reviewed admission applies only to an unclocked neutral admission seed")
+    if clock_plan_sha256 is not None and (
+            profile != "neutral-admission-map" or clock_ttl is None
+            or admission_plan_sha256 is not None or navigation_plan_sha256 is not None):
+        raise ValueError("reviewed clock plan requires a clocked neutral admission publication")
     seed_command = _PROFILES[profile]
     scope_line = f"scope\t{profile}\n".encode("ascii")
     destination = Path(os.path.abspath(destination))
@@ -170,6 +174,14 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             planned = admission_preflight_result(checked_run, projection, profile, native_sha)
             if hashlib.sha256(planned).hexdigest() != admission_plan_sha256:
                 raise ValueError("typed admission plan does not match the reviewed bytes")
+
+        if clock_plan_sha256 is not None:
+            importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+            if not importer["digest"](clock_plan_sha256):
+                raise ValueError("invalid expected clocked admission plan SHA-256")
+            planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl)
+            if hashlib.sha256(planned).hexdigest() != clock_plan_sha256:
+                raise ValueError("typed clocked admission plan does not match the reviewed bytes")
 
         with tempfile.TemporaryDirectory(prefix=".simumonde-handoff-", dir=destination.parent) as stage_tmp:
             stage = Path(stage_tmp) / "candidate.bin"

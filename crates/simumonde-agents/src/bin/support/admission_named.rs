@@ -30,7 +30,10 @@ fn alias(label: &str) -> bool {
     !label.is_empty()
         && label.len() <= 32
         && label.as_bytes()[0].is_ascii_lowercase()
-        && label.as_bytes().last().is_some_and(u8::is_ascii_alphanumeric)
+        && label
+            .as_bytes()
+            .last()
+            .is_some_and(u8::is_ascii_alphanumeric)
         && label
             .bytes()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')

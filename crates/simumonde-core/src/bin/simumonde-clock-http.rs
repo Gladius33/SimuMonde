@@ -48,7 +48,16 @@ fn run() -> Result<(), String> {
         let mut stream = stream.map_err(|e| format!("cannot accept connection: {e}"))?;
         if stream.set_write_timeout(Some(TIMEOUT)).is_ok() {
             let response = serve(&mut stream, &address, &mut clock);
+            let must_stop = matches!(&response, Err(Problem::PersistenceUncertain));
+            // A disconnected client must not keep this writer alive after
+            // an unverified persistence outcome.
             let _ = write_response(&mut stream, response);
+            if must_stop {
+                return Err(
+                    "clock storage failed; inspect the published checkpoint before restarting"
+                        .to_owned(),
+                );
+            }
         }
     }
     Ok(())
@@ -60,6 +69,7 @@ enum Problem {
     NotFound,
     Conflict,
     ServerError,
+    PersistenceUncertain,
 }
 
 fn serve(
@@ -198,6 +208,7 @@ fn clock_command(
             return Err(Problem::Conflict);
         }
         Err(CommandError::Receipt(ReceiptError::InvalidKey)) => return Err(Problem::BadRequest),
+        Err(CommandError::Persist(_)) => return Err(Problem::PersistenceUncertain),
         Err(_) => return Err(Problem::ServerError),
     };
     Ok(format!(r#"{{"ticks":{ticks}}}"#))
@@ -209,6 +220,10 @@ fn write_response(stream: &mut TcpStream, response: Result<String, Problem>) -> 
         Err(Problem::BadRequest) => ("400 Bad Request", r#"{"error":"invalid request"}"#),
         Err(Problem::NotFound) => ("404 Not Found", r#"{"error":"not found"}"#),
         Err(Problem::Conflict) => ("409 Conflict", r#"{"error":"receipt conflict"}"#),
+        Err(Problem::PersistenceUncertain) => (
+            "500 Internal Server Error",
+            r#"{"error":"clock_restart_required"}"#,
+        ),
         Err(Problem::ServerError) => (
             "500 Internal Server Error",
             r#"{"error":"clock operation failed"}"#,

@@ -113,3 +113,21 @@ la requête compilée et le reçu natif avant de vérifier le kit.
 `check` ne démarre pas le fournisseur ; `fresh` redémarre le scénario
 avec les entrées natives explicitement épinglées. Ni l'un ni l'autre
 ne restaure un état ou n'authentifie l'auteur du reçu.
+
+### Lire les mesures en JSON sans relancer le moteur
+
+Le kit extrait contient `scripts/read-local-panel-views.py`. Donner le
+document fictif d’origine et le reçu complet de `run` :
+
+```sh
+python3 scripts/read-local-panel-views.py panel.json --document-sha256 EMPREINTE_DOCUMENT \
+  --receipt receipt.json --receipt-sha256 EMPREINTE_RECU
+```
+
+La sortie est un seul JSON. Il restitue, dans l’ordre d’origine, les
+échantillons de chaque profil fictif, les unités et les écarts par rapport
+au témoin du même profil. Les mesures conservent leurs chaînes décimales ;
+les écarts sont vérifiés en flottants binaires comme dans le moteur.
+Une grille, un identifiant, une unité ou un écart inattendu est refusé
+sans produire de sortie. L’outil n’exécute aucun moteur, ne vérifie pas
+l’identité du producteur du reçu et ne valide ni traitement ni résultat clinique.

@@ -58,3 +58,71 @@ fn shared_study_api_exposes_matched_panel_preflight_without_starting_or_switchin
         2
     );
 }
+
+#[test]
+fn two_panel_workers_refuse_unsupported_inputs_and_aliased_or_mismatched_roots() {
+    fn check(request: &str, paths: &[&std::path::Path], error: &[u8]) {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .arg("local-study-panel-two-workers-stdin")
+            .args(paths)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let sent = child.stdin.take().unwrap().write_all(request.as_bytes());
+        let reply = child.wait_with_output().unwrap();
+        assert!(sent.is_ok() || !reply.status.success());
+        assert!(!reply.status.success() && reply.stdout.is_empty());
+        assert!(
+            reply.stderr.windows(error.len()).any(|x| x == error),
+            "{:?}",
+            reply.stderr
+        );
+    }
+    let root =
+        std::env::temp_dir().join(format!("simumonde-panel-isolation-{}", std::process::id()));
+    std::fs::create_dir(&root).unwrap();
+    struct Scratch(std::path::PathBuf);
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let guard = Scratch(root);
+    let left = guard.0.join("left");
+    let right = guard.0.join("right");
+    let nested = left.join("nested");
+    std::fs::create_dir_all(&nested).unwrap();
+    std::fs::create_dir(&right).unwrap();
+    let missing_probe = guard.0.join("does-not-exist");
+    check(
+        &STUDY.replace("pulse-4.4.0", "biogears-8.2.0"),
+        &[],
+        b"two-workers-requires-pulse-exercise-panel",
+    );
+    check(STUDY, &[], b"expected-probe-and-two-operator-roots");
+    check(
+        STUDY,
+        &[&missing_probe, &left, &left],
+        b"panel-worker-roots-not-distinct",
+    );
+    check(
+        STUDY,
+        &[&missing_probe, &left, &nested],
+        b"panel-worker-roots-not-distinct",
+    );
+    std::fs::write(left.join("technical-data-manifest.json"), b"one").unwrap();
+    std::fs::write(right.join("technical-data-manifest.json"), b"two").unwrap();
+    check(
+        STUDY,
+        &[&missing_probe, &left, &right],
+        b"panel-worker-manifests-differ",
+    );
+    std::fs::write(right.join("technical-data-manifest.json"), b"one").unwrap();
+    check(
+        STUDY,
+        &[&missing_probe, &left, &right],
+        b"operator-path-unavailable",
+    );
+}

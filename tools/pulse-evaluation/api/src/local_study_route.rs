@@ -9,6 +9,7 @@ use simumonde_pulse_api_probe::local_study_router::{
 use simumonde_pulse_api_probe::{BioGears820, Pulse440, exercise_panel};
 use std::ffi::OsString;
 use std::io::Read as _;
+use std::{fs, path::Path};
 
 const RESPONSE_LIMIT: usize = 512 * 1024;
 
@@ -45,6 +46,71 @@ pub(crate) fn run_authored_gim_document(
         return Err("server-engine-mismatch");
     }
     examine_routed(args, false, request)
+}
+
+/// Explicit local opt-in. The existing serial and HTTP contracts are unchanged.
+pub(crate) fn serve_panel_two_workers(args: &[OsString]) -> Result<String, &'static str> {
+    let mut body = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take(MAX_DOCUMENT as u64 + 1)
+        .read_to_end(&mut body)
+        .map_err(|_| "study-router-input-unavailable")?;
+    let request = parse_document(&body)?;
+    if request.engine != Engine::Pulse
+        || !request
+            .payload
+            .starts_with(exercise_panel::SCHEMA.as_bytes())
+    {
+        return Err("two-workers-requires-pulse-exercise-panel");
+    }
+    let study =
+        exercise_panel::Panel::parse(request.payload).map_err(|_| "invalid-panel-request")?;
+    let [binary, a, b] = args else {
+        return Err("expected-probe-and-two-operator-roots");
+    };
+    let roots = [trusted_path(a, true)?, trusted_path(b, true)?];
+    let [a, b] = &roots;
+    if a.starts_with(b) || b.starts_with(a) {
+        return Err("panel-worker-roots-not-distinct");
+    }
+    let manifest = read_panel_manifest(a)?;
+    if manifest != read_panel_manifest(b)? {
+        return Err("panel-worker-manifests-differ");
+    }
+    let probe = trusted_path(binary, false)?;
+    let left = Pulse440::from_local_install(&probe, a).map_err(|_| "native-panel-unavailable")?;
+    let right = Pulse440::from_local_install(&probe, b).map_err(|_| "native-panel-unavailable")?;
+    let result = exercise_panel::run_two_workers(
+        &study,
+        |course| left.run_pulse_exercise_course(course),
+        |course| right.run_pulse_exercise_course(course),
+    )
+    .map_err(|_| "selected-native-panel-rejected")?;
+    if manifest != read_panel_manifest(a)? || manifest != read_panel_manifest(b)? {
+        return Err("panel-worker-manifests-differ");
+    }
+    render_route(request.engine, false, result)
+}
+
+fn read_panel_manifest(root: &Path) -> Result<Vec<u8>, &'static str> {
+    const LIMIT: u64 = 2 * 1024 * 1024;
+    let path = root.join("technical-data-manifest.json");
+    let invalid = |_| "panel-worker-manifest-unavailable";
+    let stat = fs::symlink_metadata(&path).map_err(invalid)?;
+    if !stat.is_file() || stat.len() == 0 || stat.len() > LIMIT {
+        return Err("panel-worker-manifest-invalid");
+    }
+    let mut bytes = Vec::new();
+    fs::File::open(path)
+        .map_err(invalid)?
+        .take(LIMIT + 1)
+        .read_to_end(&mut bytes)
+        .map_err(invalid)?;
+    if bytes.len() as u64 != stat.len() {
+        return Err("panel-worker-manifest-invalid");
+    }
+    Ok(bytes)
 }
 
 fn examine(args: &[OsString], checking: bool, body: &[u8]) -> Result<String, &'static str> {
@@ -135,6 +201,10 @@ fn examine_routed(
             }
         }
     }?;
+    render_route(engine, checking, result)
+}
+
+fn render_route(engine: Engine, checking: bool, result: String) -> Result<String, &'static str> {
     if result.len() > RESPONSE_LIMIT || !result.ends_with('\n') {
         return Err("invalid-study-router-response");
     }

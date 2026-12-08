@@ -141,43 +141,83 @@ pub fn run(
     plan: &Panel<'_>,
     mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
 ) -> Result<String, SimulationError> {
-    use SimulationError::InvalidProviderOutput as Invalid;
-    let mut traces = Vec::with_capacity(2);
+    let mut branches = Vec::with_capacity(2);
     for subject in &plan.subjects {
-        let low = execute(&subject.courses[0])?;
-        let high = execute(&subject.courses[1])?;
-        if low.revision != high.revision
-            || low.native_step_ms != high.native_step_ms
-            || [
-                &low.reference,
-                &low.exercise,
-                &high.reference,
-                &high.exercise,
-            ]
-            .iter()
-            .any(|rows| rows.len() != plan.sample_count)
-            || low.reference.iter().zip(&high.reference).any(|(a, b)| {
-                a.offset_ms != b.offset_ms
-                    || a.native_clock_s.to_bits() != b.native_clock_s.to_bits()
-                    || a.values.map(f64::to_bits) != b.values.map(f64::to_bits)
-            })
-        {
-            return Err(Invalid);
-        }
-        // Existing native readers verify every branch on the same requested
-        // grid, independent of the model's absolute clock origin.
-        if low
-            .reference
-            .iter()
-            .zip(&low.exercise)
-            .zip(&high.exercise)
-            .any(|((base, low), high)| {
-                base.offset_ms != low.offset_ms || base.offset_ms != high.offset_ms
-            })
-        {
-            return Err(Invalid);
-        }
-        traces.push((low, high));
+        branches.push(evaluate_subject(subject, plan.sample_count, &mut execute)?);
+    }
+    render(plan, &branches)
+}
+
+/// Run exactly two independent subject workers and commit no output unless
+/// both complete. Each worker still runs both reference/case pairs; checks
+/// and output order are shared with the serial path.
+pub fn run_two_workers(
+    plan: &Panel<'_>,
+    left: impl FnMut(&Course) -> Result<Trace, SimulationError> + Send,
+    right: impl FnMut(&Course) -> Result<Trace, SimulationError> + Send,
+) -> Result<String, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let [a, b] = &plan.subjects;
+    let samples = plan.sample_count;
+    let traces = std::thread::scope(|scope| {
+        let first = std::thread::Builder::new()
+            .spawn_scoped(scope, move || evaluate_subject(a, samples, left))
+            .map_err(|_| Invalid)?;
+        let second = std::thread::Builder::new()
+            .spawn_scoped(scope, move || evaluate_subject(b, samples, right));
+        let one = first.join().map_err(|_| Invalid);
+        let two = second.map_err(|_| Invalid)?.join().map_err(|_| Invalid);
+        Ok::<_, SimulationError>([one??, two??])
+    })?;
+    render(plan, &traces)
+}
+
+fn evaluate_subject(
+    subject: &Subject<'_>,
+    sample_count: usize,
+    mut execute: impl FnMut(&Course) -> Result<Trace, SimulationError>,
+) -> Result<(Trace, Trace), SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    let low = execute(&subject.courses[0])?;
+    let high = execute(&subject.courses[1])?;
+    if low.revision != high.revision
+        || low.native_step_ms != high.native_step_ms
+        || [
+            &low.reference,
+            &low.exercise,
+            &high.reference,
+            &high.exercise,
+        ]
+        .iter()
+        .any(|rows| rows.len() != sample_count)
+        || low.reference.iter().zip(&high.reference).any(|(a, b)| {
+            a.offset_ms != b.offset_ms
+                || a.native_clock_s.to_bits() != b.native_clock_s.to_bits()
+                || a.values.map(f64::to_bits) != b.values.map(f64::to_bits)
+        })
+    {
+        return Err(Invalid);
+    }
+    // Existing native readers verify every branch on the same requested
+    // grid, independent of the model's absolute clock origin.
+    if low
+        .reference
+        .iter()
+        .zip(&low.exercise)
+        .zip(&high.exercise)
+        .any(|((base, low), high)| {
+            base.offset_ms != low.offset_ms || base.offset_ms != high.offset_ms
+        })
+    {
+        return Err(Invalid);
+    }
+    Ok((low, high))
+}
+
+fn render(plan: &Panel<'_>, traces: &[(Trace, Trace)]) -> Result<String, SimulationError> {
+    use SimulationError::InvalidProviderOutput as Invalid;
+    if traces.len() != plan.subjects.len() {
+        return Err(Invalid);
     }
     let first = &traces[0].0;
     let second = &traces[1].0;
@@ -201,7 +241,7 @@ pub fn run(
         "low-delta-hr:1/min\tlow-delta-rr:1/min\tlow-delta-map:mmHg\t",
         "high-delta-hr:1/min\thigh-delta-rr:1/min\thigh-delta-map:mmHg\n"
     ));
-    for (subject, (low, high)) in plan.subjects.iter().zip(&traces) {
+    for (subject, (low, high)) in plan.subjects.iter().zip(traces) {
         writeln!(out, "case\t{}", subject.label).map_err(|_| Invalid)?;
         for ((base, low), high) in low.reference.iter().zip(&low.exercise).zip(&high.exercise) {
             write!(out, "sample\t{}\t{}", base.offset_ms, base.native_clock_s)
@@ -239,6 +279,84 @@ mod tests {
         "window-ms\t1000\t5000\nlevel\t0.09\nlevel\t0.25\n",
         "sample-ms\t0\nsample-ms\t1000\nsample-ms\t4000\nsample-ms\t5000\nsample-ms\t10000\n",
     );
+
+    #[test]
+    fn two_panel_workers_preserve_serial_bytes_and_reject_a_failed_subject() {
+        use crate::exercise_course::Row;
+        use std::{sync::mpsc, time::Duration};
+
+        fn trace(base: f64, course: &Course) -> Trace {
+            let (_, _, level) = course.command();
+            let rows = |effect: f64| {
+                [0, 1000, 4000, 5000, 10000]
+                    .into_iter()
+                    .map(|ms| Row {
+                        offset_ms: ms,
+                        native_clock_s: f64::from(ms) / 1000.0,
+                        values: [base + effect * f64::from(ms > 1000), 11.0, 90.0],
+                    })
+                    .collect()
+            };
+            Trace {
+                revision: "fixed-revision".into(),
+                native_step_ms: 20,
+                reference: rows(0.0),
+                exercise: rows(level),
+            }
+        }
+
+        let plan = Panel::parse(REQUEST.as_bytes()).unwrap();
+        let mut serial_call = 0;
+        let serial = run(&plan, |course| {
+            let base = if serial_call < 2 { 70.0 } else { 77.0 };
+            serial_call += 1;
+            Ok(trace(base, course))
+        })
+        .unwrap();
+        let (a_sender, a_receiver) = mpsc::channel();
+        let (b_sender, b_receiver) = mpsc::channel();
+        let worker = |base, sender: mpsc::Sender<()>, receiver: mpsc::Receiver<()>| {
+            let mut first = true;
+            move |course: &Course| {
+                if first {
+                    sender.send(()).map_err(|_| SimulationError::Timeout)?;
+                    receiver
+                        .recv_timeout(Duration::from_secs(3))
+                        .map_err(|_| SimulationError::Timeout)?;
+                    first = false;
+                }
+                Ok(trace(base, course))
+            }
+        };
+        let observed = run_two_workers(
+            &plan,
+            worker(70.0, a_sender, b_receiver),
+            worker(77.0, b_sender, a_receiver),
+        )
+        .unwrap();
+        assert_eq!(observed, serial);
+        assert!(
+            run_two_workers(
+                &plan,
+                |c| Ok(trace(70.0, c)),
+                |_| Err(SimulationError::Timeout)
+            )
+            .is_err()
+        );
+
+        let mut attempts = 0;
+        assert!(
+            run_two_workers(
+                &plan,
+                |course| Ok(trace(70.0, course)),
+                |course| {
+                    attempts += 1;
+                    Ok(trace(77.0 + f64::from(attempts == 2), course))
+                }
+            )
+            .is_err()
+        );
+    }
 
     #[test]
     fn exercise_panel_requires_two_valid_fictional_profiles_and_one_explicit_engine() {

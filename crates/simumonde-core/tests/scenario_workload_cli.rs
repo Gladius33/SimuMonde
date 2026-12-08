@@ -558,3 +558,109 @@ fn inspect_reviewed_workload_distinguishes_observed_relations_without_writing() 
     assert_eq!(fs::read(&reference).unwrap(), original);
     assert_eq!(fs::read(&candidate).unwrap(), reviewed);
 }
+
+#[test]
+fn reviewed_bundle_is_deterministic_portable_and_semantically_rechecked() {
+    use simumonde_core::command_checkpoint::{self, CommandSession};
+    use simumonde_core::reviewed_workload_frame::Frame;
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let normalized = dir.0.join("normalized");
+    let original = dir.0.join("original");
+    let bundle = dir.0.join("bundle");
+    let alternate = dir.0.join("bundle-2");
+    let bad = dir.0.join("bad-bundle");
+    fs::write(&plan, "add 0 2\ndraw 1 101\n").unwrap();
+    fs::write(
+        &work,
+        "# local comments are irrelevant\nreviewed-bundle-01 125\nreviewed-bundle-02 75\n",
+    )
+    .unwrap();
+    fs::write(
+        &normalized,
+        "reviewed-bundle-01\t125\nreviewed-bundle-02\t75\n",
+    )
+    .unwrap();
+    init(&original, &plan);
+    let export = |work: &Path, target: &Path| {
+        invoke(&[
+            word("export-reviewed-workload-bundle"),
+            original.as_os_str(),
+            work.as_os_str(),
+            target.as_os_str(),
+        ])
+    };
+    success(export(&work, &bundle));
+    success(export(&normalized, &alternate));
+    let bytes = fs::read(&bundle).unwrap();
+    assert_eq!(fs::read(&alternate).unwrap(), bytes);
+    refusal(export(&work, &bundle), "");
+    let (_, outer) = command_checkpoint::read_published_v2(&bundle).unwrap();
+    let frame = Frame::decode(&outer.state).unwrap();
+    let replacement = Frame {
+        candidate: frame.reference,
+        ..frame
+    }
+    .encode()
+    .unwrap();
+    CommandSession::create_published(&bad, replacement).unwrap();
+    fs::remove_file(&original).unwrap();
+    fs::remove_file(&work).unwrap();
+    let verify = |path: &Path| invoke(&[word("verify-reviewed-workload-bundle"), path.as_os_str()]);
+    let good = success(verify(&bundle));
+    assert!(good.contains(r#""candidate_exact":true,"intervals":2,"execution_authorized":false"#));
+    refusal(verify(&bad), "bundled candidate differs");
+    assert_eq!(fs::read(&bundle).unwrap(), bytes);
+}
+
+#[test]
+fn reviewed_bundle_applies_only_to_the_unmodified_recipient_frontier() {
+    use simumonde_core::command_checkpoint::{self, CheckpointWriter};
+    use simumonde_core::reviewed_workload_frame::Frame;
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let original = dir.0.join("original");
+    let still_same = dir.0.join("recipient");
+    let stale = dir.0.join("stale");
+    let bundle = dir.0.join("bundle");
+    fs::write(&plan, "add 0 2\ndraw 1 101\n").unwrap();
+    fs::write(&work, "reviewed-portable-01 125\nreviewed-portable-02 75\n").unwrap();
+    init(&original, &plan);
+    let initial = fs::read(&original).unwrap();
+    fs::copy(&original, &still_same).unwrap();
+    fs::copy(&original, &stale).unwrap();
+    success(invoke(&[
+        word("export-reviewed-workload-bundle"),
+        original.as_os_str(),
+        work.as_os_str(),
+        bundle.as_os_str(),
+    ]));
+    fs::remove_file(original).unwrap();
+    fs::remove_file(work).unwrap();
+    let exact_bundle = fs::read(&bundle).unwrap();
+    let (_, outer) = command_checkpoint::read_published_v2(&bundle).unwrap();
+    let expected = Frame::decode(&outer.state).unwrap().candidate;
+    let command =
+        |mode: &str, path: &Path| invoke(&[word(mode), path.as_os_str(), bundle.as_os_str()]);
+    let apply = |path: &Path| command("commit-reviewed-workload-bundle", path);
+    let inspect = |path: &Path| command("inspect-reviewed-workload-bundle", path);
+    let lease = CheckpointWriter::acquire(&still_same).unwrap();
+    refusal(apply(&still_same), "WriterBusy");
+    assert_eq!(fs::read(&still_same).unwrap(), initial);
+    drop(lease);
+    assert!(success(inspect(&still_same)).contains("exact-reviewed-reference"));
+    success(advance(&stale, "reviewed-portable-stale-01", "0"));
+    let altered = fs::read(&stale).unwrap();
+    assert_eq!(observe(&stale, "status"), observe(&still_same, "status"));
+    assert!(success(inspect(&stale)).contains("different-published-checkpoint"));
+    refusal(apply(&stale), "StalePublication");
+    assert_eq!(fs::read(&stale).unwrap(), altered);
+    assert!(success(apply(&still_same)).contains(r#""committed_in_place":true"#));
+    assert_eq!(fs::read(&still_same).unwrap(), expected);
+    assert!(success(inspect(&still_same)).contains("exact-reviewed-candidate"));
+    refusal(apply(&still_same), "StalePublication");
+    assert_eq!(fs::read(&bundle).unwrap(), exact_bundle);
+    assert_eq!(fs::read(&still_same).unwrap(), expected);
+}

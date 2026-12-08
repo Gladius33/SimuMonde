@@ -27,7 +27,7 @@ const REGISTERS: usize = 4;
 const MAX_OPS: usize = 128;
 const MAX_PLAN_BYTES: usize = 16 * 1024;
 const MAX_WORKLOAD_ROWS: usize = 32;
-const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario preview-paired-checkpoints <left-checkpoint> <right-checkpoint> <workload>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]";
+const USAGE: &str = "Usage: simumonde-scenario init <checkpoint> <tick-ms:1..1000> <seed:u32> <plan-file>\n       simumonde-scenario status|trace <checkpoint>\n       simumonde-scenario advance|advance-guarded <checkpoint> <receipt-key> <elapsed-ms:0..1000>\n       simumonde-scenario advance-workload|advance-workload-guarded|preview-workload <checkpoint> <workload-file>\n       simumonde-scenario preview-alternatives <checkpoint> <left-workload> <right-workload>\n       simumonde-scenario preview-paired-checkpoints <left-checkpoint> <right-checkpoint> <workload>\n       simumonde-scenario fork <source-checkpoint> <new-destination>\n       simumonde-scenario verify <checkpoint> [exact-reference-checkpoint]\n       simumonde-scenario compare <left-checkpoint> <right-checkpoint>\n       simumonde-scenario recovery-inspect <checkpoint> <explicit-staging-file>\n       simumonde-scenario profile-advance <checkpoint> <elapsed-ms:0..1000>\n       simumonde-scenario export-causal <checkpoint> <new-trace> <stream-id>\n       simumonde-scenario replay-causal <trace> [set|add|mul|draw|require]\n       simumonde-scenario verify-causal <checkpoint> <trace>\n       simumonde-scenario compare-causal <left-trace> <right-trace>\n       simumonde-scenario resume-causal <previous-trace> <new-trace> <after-ordinal> [set|add|mul|draw|require]\n       simumonde-scenario inspect-causal <trace>\n       simumonde-scenario export-causal-window <checkpoint> <new-trace> <stream-id> <from-tick>\n       simumonde-scenario verify-causal-window <checkpoint> <trace>\n       simumonde-scenario resume-causal-window <previous-trace> <new-trace> <through-tick> [set|add|mul|draw|require]\n       simumonde-scenario resume-causal-checkpoint <checkpoint> <previous-trace> <through-tick> <from-tick> [set|add|mul|draw|require]";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -1311,6 +1311,33 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         }
         [op, checkpoint, trace] if op == "verify-causal-window" => {
             causal::verify_window(Path::new(checkpoint), Path::new(trace))
+        }
+        [op, checkpoint, previous, through, first, rest @ ..]
+            if op == "resume-causal-checkpoint" =>
+        {
+            let through = unsigned::<u64>(through)
+                .filter(|&value| value != 0)
+                .ok_or("through-tick must be a positive absolute tick")?;
+            let first = unsigned::<u64>(first)
+                .filter(|&value| value != 0)
+                .ok_or("from-tick must be a positive absolute tick")?;
+            let subscription = match rest {
+                [] => None,
+                [operation] => Some(
+                    operation
+                        .to_str()
+                        .and_then(Operation::from_name)
+                        .ok_or("incompatible scenario capability")?,
+                ),
+                _ => return Err(usage()),
+            };
+            causal::resume_checkpoint_window(
+                Path::new(checkpoint),
+                Path::new(previous),
+                through,
+                first,
+                subscription,
+            )
         }
         [op, previous, current, through, rest @ ..] if op == "resume-causal-window" => {
             let through = unsigned::<u64>(through)

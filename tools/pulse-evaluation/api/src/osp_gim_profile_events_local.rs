@@ -1,6 +1,10 @@
 use crate::osp_local::{bounded_child_for, trusted_path};
+use simumonde_pulse_api_probe::gim_factorial_window::{
+    MAX_DOCUMENT, MAX_RECEIPT, NUMERIC_SCOPE, Window,
+};
 use simumonde_pulse_api_probe::osp_gim_profile_events::{SCOPE, WORKER_LIMIT, accepts, verify};
 use std::ffi::OsString;
+use std::io::Read as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
@@ -49,6 +53,32 @@ pub(crate) fn examine(
             "simumonde-gim-profile-event-preflight-v1\t{SCOPE}\tno-model-executed\nreference\t301\t4\t3\tminute\n"
         ));
     }
+    execute(args, None)
+}
+
+pub(crate) fn serve_window(args: &[OsString], checking: bool) -> Result<String, &'static str> {
+    let mut body = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take((MAX_DOCUMENT + 1) as u64)
+        .read_to_end(&mut body)
+        .map_err(|_| "factorial-window-input-unavailable")?;
+    let window = Window::parse(&body).ok_or("unsupported-factorial-window-request")?;
+    if checking {
+        if !args.is_empty() {
+            return Err("preflight-takes-no-native-paths");
+        }
+        return Ok(format!(
+            "simumonde-gim-factorial-window-preflight-v1\t{NUMERIC_SCOPE}\tno-model-executed\nwindow-minute\t{}\t{}\t{}\n",
+            window.start(),
+            window.end(),
+            window.samples()
+        ));
+    }
+    execute(args, Some(window))
+}
+
+fn execute(args: &[OsString], window: Option<Window>) -> Result<String, &'static str> {
     let [python, script, archive, model, table] = args else {
         return Err("expected-five-operator-paths");
     };
@@ -65,14 +95,24 @@ pub(crate) fn examine(
     }
     let cwd = script.parent().ok_or("operator-path-invalid")?;
     require_reader(&python, &script)?;
-    // No contents, paths, command arguments, or variables supplied by the
-    // request reach the worker. The operator owns the whole local installation.
-    let child = Command::new(python)
+    // The operator owns all paths. Only validated integer minutes can affect flags.
+    let mut child = Command::new(python);
+    child
         .env_clear()
         .env("LC_ALL", "C")
         .args(["-B", "-E", "-s"])
-        .arg(&script)
-        .arg("--proof-wire")
+        .arg(&script);
+    let (cap, timeout) = if let Some(window) = window {
+        child
+            .arg("--numerical-window-proof-wire")
+            .arg(window.start().to_string())
+            .arg(window.end().to_string());
+        (MAX_RECEIPT, 220)
+    } else {
+        child.arg("--proof-wire");
+        (WORKER_LIMIT, 150)
+    };
+    let child = child
         .arg("--operator-runtime-archive")
         .arg(archive)
         .arg("--operator-model-reference")
@@ -85,8 +125,8 @@ pub(crate) fn examine(
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "native-worker-unavailable")?;
-    let response = bounded_child_for(child, b"", WORKER_LIMIT, Duration::from_secs(150))?;
-    if !verify(&response) {
+    let response = bounded_child_for(child, b"", cap, Duration::from_secs(timeout))?;
+    if !window.map_or_else(|| verify(&response), |select| select.validates(&response)) {
         return Err("native-gim-profile-event-proof-did-not-verify");
     }
     String::from_utf8(response).map_err(|_| "native-gim-profile-event-proof-did-not-verify")

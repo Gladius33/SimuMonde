@@ -2158,3 +2158,27 @@ ferme après la première connexion et ne sert ni les autres routes ni les
 autres moteurs. Le cas virtuel fixe et le contrôle sont les seules entrées
 autorisées ; les fichiers d'opérateur ne sont jamais acceptés dans le corps.
 Il n'y a pas de validation ni d'interprétation clinique.
+
+For a fixed two-profile virtual comparison, a standalone local operator mode
+accepts the following tab-separated document on standard input:
+
+```tsv
+simumonde-gim-factorial-window-request-v1
+profiles	Healthy	T1DM
+arms	control	source-event
+window-minute	30	180
+```
+
+`gim-factorial-window-check-stdin` takes no paths and never starts a model.
+With `gim-factorial-window-run-stdin`, supply these five trusted operator
+paths in order: Python with the pinned workbook reader,
+`run_gim_profile_events.py`, the runtime archive, the source model, then the
+workbook. Execution is local and supported only on Linux x86-64. The
+request selects an inclusive interval within minutes 0–300; it neither
+changes the model nor uses arbitrary profiles or interventions. The reply
+contains nine rows: three observers for each within-profile difference and
+for the difference between the two profiles' contrasts. In order, the
+numeric columns are minimum minute and value, maximum minute and value,
+final delta, positive area, negative area magnitude, and net area. The
+runtime checks shape, units, range and arithmetic before emitting output.
+This is a nonclinical virtual model comparison, not observed patient data.

@@ -3080,6 +3080,19 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
+    if let Some(mode @ ("gim-factorial-window-check-stdin" | "gim-factorial-window-run-stdin")) =
+        command.as_deref().and_then(std::ffi::OsStr::to_str)
+    {
+        let args: Vec<_> = raw.take(6).collect();
+        match osp_gim_profile_events_local::serve_window(&args, mode.ends_with("-check-stdin")) {
+            Ok(out) => print!("{out}"),
+            Err(code) => {
+                eprintln!("simumonde-gim-factorial-window-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if command.as_deref().and_then(std::ffi::OsStr::to_str) == Some("local-study-operator-contract")
     {
         let reply = match (raw.next(), raw.next()) {
@@ -3330,7 +3343,10 @@ fn main() -> Result<(), String> {
         }
         return Ok(());
     }
-    if command.as_deref().is_some_and(|mode| mode == "serve-local-authored-gim") {
+    if command
+        .as_deref()
+        .is_some_and(|mode| mode == "serve-local-authored-gim")
+    {
         let args: Vec<_> = raw.take(8).collect();
         if let Err(code) = local_http::run_authored_gim(&args) {
             eprintln!("simumonde-request-error-v1\t{code}");

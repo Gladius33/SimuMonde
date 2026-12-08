@@ -22,3 +22,28 @@ def sampled_delta_bounds(values):
     return {"minimum": {"minute": lo, "difference": values[lo]},
             "maximum": {"minute": hi, "difference": values[hi]},
             "final": {"minute": len(values) - 1, "difference": values[-1]}}
+
+
+def integrated_delta_area(values):
+    """Areas above and below zero on the piecewise-linear minute grid."""
+    positive = []
+    negative = []
+    for left, right in zip(values, values[1:]):
+        if left >= 0 and right >= 0:
+            positive.append(left * 0.5 + right * 0.5)
+        elif left <= 0 and right <= 0:
+            negative.append(-left * 0.5 - right * 0.5)
+        else:
+            a, b = max(left, right), -min(left, right)
+            # Scale before summing the endpoints. Never multiply two magnitudes.
+            scale = max(a, b)
+            denominator = a / scale + b / scale
+            positive.append(a * 0.5 * ((a / scale) / denominator))
+            negative.append(b * 0.5 * ((b / scale) / denominator))
+    try:
+        above, below = math.fsum(positive), math.fsum(negative)
+    except OverflowError as exc:
+        raise ValueError("unrepresentable virtual model difference area") from exc
+    require(math.isfinite(above) and math.isfinite(below))
+    return {"above_zero": above, "below_zero_magnitude": below,
+            "signed_net": above - below}

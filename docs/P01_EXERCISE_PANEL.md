@@ -47,3 +47,12 @@ crée deux copies privées contrôlées avec le même SHA-256 du manifeste,
 puis vérifie à nouveau les deux copies avant d'émettre un reçu. Le format
 de résultat et du reçu reste identique au mode série ; le reçu ne mesure
 pas les performances et n'atteste aucune capacité clinique.
+
+Pour reproduire un reçu de ce kit, `reproduce-local-study-receipt.py fresh`
+vérifie d'abord les empreintes exactes du kit, de la requête et du reçu
+d'origine. `--panel-replay workers` choisit une nouvelle exécution à deux
+processus. `--panel-replay cross-check` effectue deux exécutions séparées
+sur ce même kit, une série et une parallèle : la comparaison globale
+n'est vraie que si la série correspond au reçu et au résultat parallèle.
+Le mode `check` reste sans exécution. Aucun mode ne restaure un état ni
+ne certifie l'origine du reçu ou la validité clinique du modèle.

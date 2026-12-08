@@ -193,6 +193,15 @@ def verify_pulse_roots(extracted,roots,expected):
         KIT.require(manifest==expected,"technical data changed during private execution")
 
 
+def require_panel_preflight(output,engine):
+    rows=output.split(b"\n")
+    panel=rows[1].split(b"\t") if len(rows)==3 and rows[2]==b"" else []
+    KIT.require(engine=="pulse-4.4.0" and len(panel)==6
+                and panel[:4]==[b"simumonde-fictional-exercise-panel-preflight-v1",b"pulse-4.4.0",b"2",b"2"]
+                and re.fullmatch(rb"(?:[1-9]|1[0-6])",panel[4]) is not None and panel[5]==b"no-model-executed",
+                "two workers require a Pulse exercise panel")
+
+
 def run(args):
     two_workers=getattr(args,"panel_two_workers",False)
     KIT.require(not two_workers or args.execute,"two workers require explicit execute")
@@ -227,10 +236,7 @@ def run(args):
             selected=fields[1]
             if args.execute:
                 if two_workers:
-                    checks=output.split(b"\n",2)
-                    KIT.require(selected=="pulse-4.4.0" and len(checks)==3
-                                and checks[1].startswith(b"simumonde-fictional-exercise-panel-preflight-v1\t"),
-                                "two workers require a Pulse exercise panel")
+                    require_panel_preflight(output,selected)
                 operator,provider_identity=runtime_args(selected,args,extracted,root,two_workers)
                 command="local-study-panel-two-workers-stdin" if two_workers else "local-study-run-stdin"
                 output=invoke(binary,[command,*operator],request,root,

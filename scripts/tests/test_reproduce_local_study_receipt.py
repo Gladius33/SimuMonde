@@ -105,3 +105,52 @@ class LocalReproduce(unittest.TestCase):
                 self.assertEqual(a.request,b.request)
                 self.assertNotEqual(a.request,folder/"authored.tsv")
                 self.assertTrue(b.execute)
+
+
+class PulsePanelReplay(unittest.TestCase):
+    def test_explicit_workers_and_cross_check_require_a_matching_pulse_panel(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            a=arguments(folder,"fresh")
+            a.provider_runtime=folder/"probe"
+            a.provider_runtime_sha256="b"*64
+            a.provider_data=folder/"data"
+            a.provider_data_sha256="c"*64
+            row="simumonde-fictional-exercise-panel-preflight-v1\tpulse-4.4.0\t2\t2\t5\tno-model-executed"
+            header=record()["rendered_output"].splitlines()[0].replace("native-result","contract-only-not-executed")
+            dry={**record(),"native_executed":False,"provider_identity":None,
+                 "rendered_output":header+"\n"+row+"\n"}
+            a.panel_replay="workers"
+            with patch.object(repro.RUN,"run",side_effect=[dry,record()]) as worker:
+                r=repro.reproduce(a)
+                self.assertTrue(r["exact_observation_match"])
+                self.assertEqual(r["panel_replay"],"workers")
+                preflight,current=[x.args[0] for x in worker.call_args_list]
+                self.assertFalse(preflight.panel_two_workers)
+                self.assertTrue(current.panel_two_workers)
+            a.panel_replay="cross-check"
+            with patch.object(repro.RUN,"run",side_effect=[dry,record(),record()]) as worker:
+                r=repro.reproduce(a)
+                self.assertTrue(r["serial_matches_two_workers"])
+                self.assertTrue(r["exact_observation_match"])
+                self.assertFalse(r["clinical_validation"])
+                self.assertEqual([x.args[0].panel_two_workers for x in worker.call_args_list],[False,False,True])
+            changed=deepcopy(record())
+            changed["rendered_output"]=changed["rendered_output"].replace("fixture","different")
+            changed["output_sha256"]=MATCH.sha(changed["rendered_output"].encode("ascii"))
+            with patch.object(repro.RUN,"run",side_effect=[dry,record(),changed]):
+                r=repro.reproduce(a)
+                self.assertFalse(r["serial_matches_two_workers"])
+                self.assertFalse(r["exact_observation_match"])
+            for malformed in (row.replace("no-model-executed","native-result"),
+                              row.replace("\t5\t","\t17\t"),row+"\textra"):
+                bad={**dry,"rendered_output":header+"\n"+malformed+"\n"}
+                with patch.object(repro.RUN,"run",return_value=bad) as worker:
+                    with self.assertRaisesRegex(ValueError,"Pulse exercise panel"):
+                        repro.reproduce(a)
+                    worker.assert_called_once()
+            a.action="check"
+            with patch.object(repro.RUN,"run") as worker:
+                with self.assertRaisesRegex(ValueError,"explicit fresh"):
+                    repro.reproduce(a)
+                worker.assert_not_called()

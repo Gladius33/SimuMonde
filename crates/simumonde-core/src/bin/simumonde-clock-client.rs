@@ -141,6 +141,35 @@ fn decode_reply(response: &[u8]) -> Result<String, String> {
         }
         200 => Err(invalid.to_owned()),
         409 => Err("HTTP 409: receipt key conflicts with an earlier command".to_owned()),
+        500 if body == r#"{"error":"clock_restart_required"}"# => Err(
+            "HTTP 500: clock stopped after a storage failure; inspect the published checkpoint before restarting; request not retried".to_owned(),
+        ),
         _ => Err(format!("HTTP {status}: clock request failed")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decode_reply;
+
+    #[test]
+    fn exact_restart_required_is_a_terminal_operator_error() {
+        let response = |body: &str| {
+            format!(
+                "HTTP/1.1 500 Internal Server Error\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+                body.len()
+            )
+        };
+        let exact = response(r#"{"error":"clock_restart_required"}"#);
+        assert!(
+            decode_reply(exact.as_bytes())
+                .unwrap_err()
+                .ends_with("request not retried")
+        );
+        let unknown = response(r#"{"error":"clock operation failed"}"#);
+        assert_eq!(
+            decode_reply(unknown.as_bytes()).unwrap_err(),
+            "HTTP 500: clock request failed"
+        );
     }
 }

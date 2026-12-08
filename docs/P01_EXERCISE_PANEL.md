@@ -56,3 +56,13 @@ sur ce même kit, une série et une parallèle : la comparaison globale
 n'est vraie que si la série correspond au reçu et au résultat parallèle.
 Le mode `check` reste sans exécution. Aucun mode ne restaure un état ni
 ne certifie l'origine du reçu ou la validité clinique du modèle.
+
+Pour mesurer le débit sur une machine disposant de ressources suffisantes,
+le CLI local offre aussi `local-study-panel-four-workers-stdin NATIVE_PROBE
+A_LOW A_HIGH B_LOW B_HIGH`. Les quatre dossiers fournis par l'opérateur
+doivent être distincts, non imbriqués et porter le même manifeste. Chaque
+processus traite un couple profil/contrôle ; l'ordre de sortie reste
+celui de la requête. Toute erreur d'une branche ou divergence du témoin
+d'un profil annule le résultat. Cette option ne modifie ni le défaut
+séquentiel, ni HTTP, ni le kit destinataire. C'est une expérience de
+débit pour des scénarios fictifs, sans mesure ou conclusion clinique.

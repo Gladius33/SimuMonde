@@ -400,6 +400,60 @@ mod tests {
     }
 
     #[test]
+    fn four_panel_workers_preserve_order_and_refuse_any_unmatched_control() {
+        use crate::exercise_course::Row;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let plan = Panel::parse(REQUEST.as_bytes()).unwrap();
+        let generate = |index: usize, course: &Course| {
+            let base = 70.0 + (index / 2) as f64;
+            let make = |level: f64| {
+                [0, 1000, 4000, 5000, 10000]
+                    .into_iter()
+                    .map(|ms| Row {
+                        offset_ms: ms,
+                        native_clock_s: f64::from(ms) / 1000.0,
+                        values: [base + level * f64::from(ms > 1000), 11.0, 90.0],
+                    })
+                    .collect()
+            };
+            Trace {
+                revision: "fixed-revision".into(),
+                native_step_ms: 20,
+                reference: make(0.0),
+                exercise: make(course.command().2),
+            }
+        };
+        let mut i = 0;
+        let serial = run(&plan, |course| {
+            let trace = generate(i, course);
+            i += 1;
+            Ok(trace)
+        })
+        .unwrap();
+        let completed = AtomicUsize::new(0);
+        let workers = |mode| {
+            [0, 1, 2, 3].map(|index| {
+                let completed = &completed;
+                move |course: &Course| {
+                    completed.fetch_add(1, Ordering::Relaxed);
+                    if mode == 1 && index == 0 {
+                        return Err(SimulationError::Timeout);
+                    }
+                    let mut trace = generate(index, course);
+                    if mode == 2 && index == 3 {
+                        trace.reference[4].values[0] += 1.0;
+                    }
+                    Ok(trace)
+                }
+            })
+        };
+        assert_eq!(run_four_workers(&plan, workers(0)).unwrap(), serial);
+        assert!(run_four_workers(&plan, workers(1)).is_err());
+        assert!(run_four_workers(&plan, workers(2)).is_err());
+        assert_eq!(completed.load(Ordering::Relaxed), 12);
+    }
+
+    #[test]
     fn exercise_panel_requires_two_valid_fictional_profiles_and_one_explicit_engine() {
         let plan = Panel::parse(REQUEST.as_bytes()).unwrap();
         assert_eq!(plan.provider.id(), "pulse-4.4.0");

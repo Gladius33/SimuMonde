@@ -200,9 +200,9 @@ id	status	evidence	title
 199	partial	crates/simumonde-agents/tests/reference_market_procurement.rs#east_market_uses_only_its_own_reserve_without_touching_a_disconnected_supplier	east procurement protects payroll and retains actual cash
 200	unassessed	-	reserve includes former workers claims and survives restoration
 201	partial	scripts/tests/test_audit_legacy_journal.py#test_actual_archived_journal_synced_cut_can_be_verified_read_only;docs/legacy-v3-compatibility.md#audit-a-frozen-historical-journal-without-importing-state;scripts/tests/test_migrate_legacy_game_queue_pair.py#test_archived_synced_journal_game_queue_migrates_and_continues_like_bare_copy;scripts/tests/test_migrate_legacy_game_queue_compaction.py#test_archived_compaction_cuts_handoff_only_when_complete_evidence_survives	SIGKILL persistance : journal-synced
-202	unassessed	-	SIGKILL persistance : intent-synced
-203	unassessed	-	SIGKILL persistance : checkpoint-synced
-204	unassessed	-	SIGKILL persistance : journal-cleared
+202	partial	docs/native-compaction-crash-gap.md;scripts/tests/test_import_legacy_compaction_predecessor.py#test_real_default_sixty_four_record_predecessor_materializes_without_writes	SIGKILL persistance : intent-synced
+203	partial	docs/native-compaction-crash-gap.md;scripts/tests/test_import_legacy_compaction_predecessor.py#test_real_published_successor_proves_exact_retained_predecessor_chain	SIGKILL persistance : checkpoint-synced
+204	partial	docs/native-compaction-crash-gap.md;scripts/tests/test_legacy_cleared_clock.py#test_explicit_fresh_clock_materialization_never_overwrites_or_repairs	SIGKILL persistance : journal-cleared
 205	unassessed	-	journal inaccessible : instance bloquée même après correction externe
 206	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_real_archived_chain_restores_sparse_and_full_deltas_not_stale_base	journal incrémental : reprise et queue incomplète
 207	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_broken_chain_ambiguous_intent_and_valid_hash_bad_delta_never_write	journal incrémental : corruption refusée

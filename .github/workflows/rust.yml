@@ -147,6 +147,7 @@ jobs:
           "$py" -m unittest discover -s scripts/tests -p test_verify_archived_clock_differential.py -v
           "$py" -m unittest discover -s scripts/tests -p test_verify_archived_receipts_case37.py -v
           "$py" -m unittest discover -s scripts/tests -p test_verify_archived_receipts_case38.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_verify_archived_crash_cases.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_import_legacy_playback_rate.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_classify_legacy_journal_fragment.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_journal_pins.py -v

@@ -400,3 +400,41 @@ fn reviewed_fork_plan_detects_replaced_workload_and_noncanonical_receipts() {
     denied(check());
     assert_eq!(fs::read(&source).unwrap(), before);
 }
+
+#[test]
+fn reviewed_plan_binding_precedes_any_branch_publication() {
+    let d = Scratch::new();
+    let source = d.0.join("source");
+    let reference = d.0.join("reference");
+    let work = d.0.join("work");
+    let plan = d.0.join("preview");
+    let branch = d.0.join("branch");
+    init(&source);
+    ok(fork(&source, &reference));
+    let before = fs::read(&source).unwrap();
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    fs::write(&plan, &preview).unwrap();
+    let publish = || {
+        planned(
+            "fork-reviewed-plan",
+            &[&source, &reference, &work, &plan, &branch],
+        )
+    };
+    fs::write(&work, "reviewed-replaced-job 50\n").unwrap();
+    denied(publish());
+    assert!(!branch.exists());
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    assert!(ok(publish()).contains(r#""published":true"#));
+    let saved = fs::read(&branch).unwrap();
+    denied(publish());
+    assert_eq!(fs::read(&branch).unwrap(), saved);
+    assert_eq!(fs::read(&source).unwrap(), before);
+    assert_eq!(fs::read(&plan).unwrap(), preview.as_bytes());
+}

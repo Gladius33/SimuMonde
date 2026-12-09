@@ -438,3 +438,38 @@ fn reviewed_plan_binding_precedes_any_branch_publication() {
     assert_eq!(fs::read(&source).unwrap(), before);
     assert_eq!(fs::read(&plan).unwrap(), preview.as_bytes());
 }
+
+#[test]
+fn reviewed_plan_recovery_needs_both_original_preview_and_exact_branch() {
+    let d = Scratch::new();
+    let source = d.0.join("source");
+    let reference = d.0.join("reference");
+    let work = d.0.join("work");
+    let plan = d.0.join("preview");
+    let branch = d.0.join("branch");
+    init(&source);
+    ok(fork(&source, &reference));
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    fs::write(&plan, &preview).unwrap();
+    ok(planned(
+        "fork-reviewed-plan",
+        &[&source, &reference, &work, &plan, &branch],
+    ));
+    let saved = fs::read(&branch).unwrap();
+    let verify = || planned("verify-reviewed-plan", &[&reference, &work, &plan, &branch]);
+    ok(advance(&source, "a-separate-direction", "100"));
+    assert!(ok(verify()).contains(r#""exact_branch_match":true"#));
+    fs::write(&plan, "{}\n").unwrap();
+    denied(verify());
+    assert_eq!(fs::read(&branch).unwrap(), saved);
+    fs::write(&plan, &preview).unwrap();
+    ok(advance(&branch, "a-branch-new-receipt", "0"));
+    denied(verify());
+}

@@ -209,7 +209,7 @@ id	status	evidence	title
 208	unassessed	-	fully repaid wage claims stay cleared after journal replay
 209	unassessed	-	legacy wage cursor and cleared claims survive delta replay
 210	unassessed	-	registry supports multiple providers without mutable geometry
-211	unassessed	-	catalogue reports capacities and survives restoration without changing geometry
+211	partial	scripts/tests/test_migrate_pinned_neutral_admission.py#test_archived_case_211_two_capped_places_preserve_catalogue_after_native_reopen;docs/legacy-interface-catalog.md	catalogue reports capacities and survives restoration without changing geometry
 212	unassessed	-	HTTP catalogue is authoritative and read-only
 213	partial	crates/simumonde-agents/tests/reference_public_budget.rs#observed_four_envelopes_renew_without_money_and_preserve_legacy_spent	daily appropriations reset once without monetary creation or accumulation
 214	partial	crates/simumonde-agents/tests/reference_public_budget.rs#observed_four_envelopes_renew_without_money_and_preserve_legacy_spent	budget epoch survives save and legacy saves retain spent allowances

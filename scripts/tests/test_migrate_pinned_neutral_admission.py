@@ -598,6 +598,68 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual(paired.read_bytes(), bare.read_bytes())
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case_211_two_capped_places_preserve_catalogue_after_native_reopen(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(HERE.parent / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            baseline = invoke(NODE, "--test", "tests/place-registry.test.mjs", cwd=ref)
+            self.assertEqual(baseline.returncode, 0, baseline.stderr or baseline.stdout)
+            self.assertIn(b"pass 3", baseline.stdout)
+            archived = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const world = new World(10);
+                const initial = world.placeCatalogue();
+                world.setBuildingCapacity('market',0);
+                const source = world.serialize();
+                const catalog = world.placeCatalogue();
+                assert.equal(catalog.find(p=>p.id==='market').capacity,0);
+                assert.equal(catalog.find(p=>p.id==='park').capacity,null);
+                assert.deepEqual(World.deserialize(source).placeCatalogue(),catalog);
+                await writeFile('comparison-input.json',JSON.stringify(source));
+                await writeFile('comparison-oracle.json',JSON.stringify({initial,catalog}));
+            """, cwd=ref)
+            self.assertEqual(archived.returncode, 0, archived.stderr or archived.stdout)
+            source = ref / "comparison-input.json"
+            record = json.loads((ref / "comparison-oracle.json").read_bytes())
+            saved = source.read_bytes()
+            out = folder / "neutral-map"
+            migrated = invoke(sys.executable, SCRIPT, source, out, *options, "--source-sha256", pin(source))
+            self.assertEqual(migrated.returncode, 0, migrated.stderr or migrated.stdout)
+            expected = []
+            for n, key in enumerate(("market","clinic")):
+                later = next(row for row in record["catalog"] if row["id"] == key)
+                earlier = next(row for row in record["initial"] if row["id"] == key)
+                expected.append((n,key,*(later[k] for k in ("x","y","w","h")),
+                                 earlier["capacity"],later["capacity"]))
+            lines = ["SM-NEUTRAL-PLACE-ALIASES-V1"]
+            lines.extend("\t".join(map(str,("alias",*row[:-1]))) for row in expected)
+            manifest = ("\n".join(lines)+"\n").encode("ascii")
+            def catalogue(data):
+                return subprocess.run([binary, "catalogue-named", out], input=data, capture_output=True,
+                                      check=False, timeout=30, cwd=folder)
+            before = out.read_bytes()
+            first, second = catalogue(manifest), catalogue(manifest)
+            self.assertEqual((first.returncode,second.returncode), (0,0), first.stderr or second.stderr)
+            self.assertEqual(first.stdout, second.stdout)
+            self.assertIn(b"caller-alias-not-saved", first.stdout)
+            view = [line.split("\t")[1:] for line in first.stdout.decode("ascii").splitlines()
+                    if line.startswith("place\t")]
+            self.assertEqual(view, [list(map(str,row)) for row in expected])
+            self.assertEqual(expected[0][-1], 0)
+            self.assertNotIn(b"park", first.stdout)
+            wrong = manifest.replace(b"830",b"831",1)
+            self.assertNotEqual(wrong, manifest)
+            refused = catalogue(wrong)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertFalse(refused.stdout)
+            self.assertEqual(out.read_bytes(), before)
+            self.assertEqual(source.read_bytes(), saved)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_case_182_admission_report_survives_native_reopen_read_only(self):
         binary, options = self.arguments()
         with tempfile.TemporaryDirectory() as work:

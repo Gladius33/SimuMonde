@@ -2,6 +2,7 @@
 use super::{Scenario, command_checkpoint, fail, unsigned, validate_fork_source};
 use simumonde_core::render_frame::{ClockedObservation, ObservationFrame, ObservedAgent};
 use std::ffi::OsStr;
+use std::fs::File;
 use std::path::Path;
 
 pub(super) fn parse_phase(arg: &OsStr) -> Result<u32, String> {
@@ -66,6 +67,20 @@ pub(super) fn check(path: &Path, phase: u32) -> Result<String, String> {
 pub(super) fn export(path: &Path, phase: u32, destination: &Path) -> Result<String, String> {
     let candidate = current(path, phase)?;
     candidate.publish_new(destination).map_err(fail)?;
+    Ok(report(&candidate))
+}
+
+pub(super) fn verify(path: &Path, phase: u32, record: &Path) -> Result<String, String> {
+    let candidate = current(path, phase)?;
+    let observed = ClockedObservation::read_exact_from(File::open(record).map_err(fail)?, phase)
+        .map_err(fail)?;
+    let mut expected = Vec::new();
+    candidate.write_to(&mut expected).map_err(fail)?;
+    let mut decoded = Vec::new();
+    observed.write_to(&mut decoded).map_err(fail)?;
+    if expected != decoded {
+        return Err("record differs from the current verified scenario observation".into());
+    }
     Ok(report(&candidate))
 }
 

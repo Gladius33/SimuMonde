@@ -54,3 +54,14 @@ de sortie doit être choisi par l'opérateur (ne pas rediriger vers la source).
 Deux trames prises dans la même exécution et classées par révision
 peuvent ensuite être lues par `sample-position` sans l'état d'origine.
 Des révisions ou une phase identiques ne prouvent pas la provenance.
+
+### Plusieurs clients sur un même checkpoint
+
+Les changements de navigation en CLI et HTTP utilisent le verrou d'écriture
+coopératif du dossier privé. Un appel lorsque le verrou est détenu ne
+publie rien et peut être retenté avec la même clé. Si la publication a
+changé après l'ouverture du serveur, celui-ci refuse également l'écriture :
+rouvrir le checkpoint (redémarrer le serveur) avant de retenter. Une
+commande déjà enregistrée rend son reçu initial après réouverture sans
+écrire à nouveau. Ne pas supprimer le fichier de verrouillage en service.
+Le contrat ne protège pas contre un programme qui ignore ce verrou.

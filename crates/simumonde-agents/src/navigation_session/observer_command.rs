@@ -41,7 +41,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(OBSERVER_COMMAND);
         digest[8] = direction as u8;
-        let result = self.session.submit(key, digest, |state| {
+        let result = self.session.submit_cooperative(key, digest, |state| {
             let (mut world, saved, controls) = decode(&self.setup, state)?;
             let [x, y] = world.observer();
             let next = match direction {

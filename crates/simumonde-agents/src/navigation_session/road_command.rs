@@ -38,7 +38,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(ROAD_COMMAND);
         digest[8..11].copy_from_slice(&[a, b, u8::from(closed)]);
-        let result = self.session.submit(key, digest, |state| {
+        let result = self.session.submit_cooperative(key, digest, |state| {
             let (mut world, saved, controls) = decode(&self.setup, state)?;
             let changed = world
                 .set_road_closed(a, b, closed)

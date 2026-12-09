@@ -48,7 +48,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(MAINTENANCE_COMMAND);
         digest[8] = u8::from(close);
-        let receipt = self.session.submit(key, digest, |state| {
+        let receipt = self.session.submit_cooperative(key, digest, |state| {
             let (mut world, counters, mut controls) = decode(&self.setup, state)?;
             let old = capacity(&world)?;
             let changed = match (close, controls.maintenance_restore) {

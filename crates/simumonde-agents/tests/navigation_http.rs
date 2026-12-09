@@ -2221,3 +2221,54 @@ fn farm_mod_preview_uses_native_population_without_installing_or_writing() {
     assert_eq!(server.frame().tick, 0);
     assert_eq!(fs::read(path).unwrap(), initial);
 }
+
+#[test]
+fn navigation_rejects_busy_and_stale_writes_then_replays_after_reopen() {
+    use simumonde_core::command_checkpoint::CheckpointWriter;
+    let dir = Scratch::new();
+    let path = dir.0.join("coordinated-navigation");
+    let run = |operation: &str, args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+            .arg(operation)
+            .arg(&path)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    assert!(run("session-init", &[]).status.success());
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    let original = fs::read(&path).unwrap();
+    let lease = CheckpointWriter::acquire(&path).unwrap();
+    let first = server.road("/speed", Some("busy-attempt-01 4"), &origin);
+    assert_eq!(first, (409, r#"{"error":"checkpoint writer busy"}"#.into()));
+    assert_eq!(fs::read(&path).unwrap(), original);
+    drop(lease);
+
+    let out = run("session-speed", &["other-receipt-01", "2"]);
+    assert!(out.status.success(), "{out:?}");
+    let committed = fs::read(&path).unwrap();
+    assert_ne!(original, committed);
+    let stale = server.road("/speed", Some("stale-attempt-01 8"), &origin);
+    assert_eq!(
+        stale,
+        (
+            409,
+            r#"{"error":"checkpoint changed; reopen before writing"}"#.into()
+        )
+    );
+    assert_eq!(fs::read(&path).unwrap(), committed);
+    drop(server);
+
+    let server = Server::start(&path);
+    let origin = format!("http://{}", server.address);
+    assert_eq!(
+        server.road("/speed", Some("other-receipt-01 2"), &origin),
+        (200, r#"{"speed":2}"#.into())
+    );
+    assert_eq!(fs::read(&path).unwrap(), committed);
+    assert_eq!(
+        server.road("/speed", Some("stale-attempt-01 8"), &origin),
+        (200, r#"{"speed":8}"#.into())
+    );
+}

@@ -96,6 +96,56 @@ fn exact_counter(raw: &str) -> Option<u64> {
     (n.to_string() == raw).then_some(n)
 }
 
+pub fn receipt_route(rows: &[Row], index: &str) -> Result<String, String> {
+    let i = exact_counter(index)
+        .and_then(|n| usize::try_from(n).ok())
+        .and_then(|n| n.checked_sub(1))
+        .and_then(|n| rows.get(n))
+        .ok_or("choose a row number in the validated clock queue")?;
+    let (key, elapsed) = i.body.split_once(' ').ok_or("invalid queued receipt")?;
+    Ok(format!("/receipt/{}/{key}/{elapsed}", i.action))
+}
+
+pub fn validate_receipt(reply: String) -> Result<String, String> {
+    let matched = reply
+        .strip_prefix(r#"{"scope":"clock-receipt-v2","outcome":"matched","ticks":"#)
+        .and_then(|s| s.strip_suffix('}'))
+        .and_then(exact_counter)
+        .is_some_and(|x| u32::try_from(x).is_ok());
+    if matched
+        || matches!(
+            reply.as_str(),
+            r#"{"scope":"clock-receipt-v2","outcome":"conflict"}"#
+                | r#"{"scope":"clock-receipt-v2","outcome":"unknown-or-evicted"}"#
+        )
+    {
+        Ok(reply)
+    } else {
+        Err("unrecognized clock receipt observation; no command sent".to_owned())
+    }
+}
+
+#[test]
+fn clock_queue_receipt_rejects_noncanonical_rows_and_malformed_observations() {
+    let plan = read(&b"advance valid-receipt-01 100\npause valid-receipt-02 5e1\n"[..]).unwrap();
+    assert_eq!(
+        receipt_route(&plan, "2").unwrap(),
+        "/receipt/pause/valid-receipt-02/5e1"
+    );
+    assert!(
+        ["0", "03", "+1", "3"]
+            .iter()
+            .all(|i| receipt_route(&plan, i).is_err())
+    );
+    for body in [
+        r#"{"ticks":2}"#,
+        r#"{"scope":"clock-receipt-v2","outcome":"matched","ticks":4294967296}"#,
+        r#"{"scope":"clock-receipt-v2","outcome":"missing"}"#,
+    ] {
+        assert!(validate_receipt(body.to_owned()).is_err());
+    }
+}
+
 fn exact_status(raw: &str) -> bool {
     let Some(body) = raw.strip_prefix('{').and_then(|b| b.strip_suffix('}')) else {
         return false;

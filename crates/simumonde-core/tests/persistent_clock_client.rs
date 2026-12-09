@@ -1,7 +1,7 @@
 use simumonde_core::scheduler::Config;
 use simumonde_core::scheduler_checkpoint::PersistentClock;
 use std::fs;
-use std::io::{BufRead, BufReader, ErrorKind};
+use std::io::{BufRead, BufReader, ErrorKind, Write};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::process::{Child, Command, Output, Stdio};
@@ -116,4 +116,60 @@ fn cli_help_describes_loopback_only_and_rejects_non_numeric_port() {
             .unwrap()
             .contains("loopback port must be a number")
     );
+}
+
+#[test]
+fn cli_queue_receipt_confirms_a_retained_row_without_sending_the_remaining_commands() {
+    let root = Scratch::new();
+    let path = root.0.join("clock");
+    let mut clock = PersistentClock::create(&path, Config::default()).unwrap();
+    clock.advance("clock-first-queued-row", 650.0).unwrap();
+    let published = fs::read(&path).unwrap();
+    let mut server = Server(
+        Command::new(env!("CARGO_BIN_EXE_simumonde-clock-http"))
+            .arg(&path)
+            .arg("0")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap(),
+    );
+    let mut address = String::new();
+    BufReader::new(server.0.stdout.take().unwrap())
+        .read_line(&mut address)
+        .unwrap();
+    let port = address
+        .trim()
+        .parse::<SocketAddr>()
+        .unwrap()
+        .port()
+        .to_string();
+
+    let check = |row: &str| {
+        let mut proc = Command::new(env!("CARGO_BIN_EXE_simumonde-clock-client"))
+            .args(["queue-receipt", &port, row])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        proc.stdin
+            .take()
+            .unwrap()
+            .write_all(b"advance clock-first-queued-row 650\npause clock-next-queued-row 10\n")
+            .unwrap();
+        proc.wait_with_output().unwrap()
+    };
+    assert_eq!(
+        successful(check("1")),
+        r#"{"scope":"clock-receipt-v2","outcome":"matched","ticks":4}"#
+    );
+    assert_eq!(
+        successful(check("2")),
+        r#"{"scope":"clock-receipt-v2","outcome":"unknown-or-evicted"}"#
+    );
+    let invalid = check("3");
+    assert!(!invalid.status.success());
+    assert!(invalid.stdout.is_empty());
+    assert_eq!(fs::read(path).unwrap(), published);
 }

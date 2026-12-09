@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 #[path = "clock_client/queue.rs"]
 mod queue;
 
-const USAGE: &str = "Usage:\n  simumonde-clock-client queue-check < commands.txt\n  simumonde-clock-client queue-submit <loopback-port> < commands.txt\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
+const USAGE: &str = "Usage:\n  simumonde-clock-client queue-check < commands.txt\n  simumonde-clock-client queue-submit <loopback-port> < commands.txt\n  simumonde-clock-client queue-receipt <loopback-port> <row-number> < commands.txt\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
 const RESPONSE_LIMIT: usize = 8192;
 const TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -49,8 +49,19 @@ fn run(args: &[String]) -> Result<String, String> {
             let plan = queue::read(io::stdin().lock())?;
             let address = loopback_address(port)?;
             return queue::submit(&plan, |row| {
-                exchange(address, row.map(|r| (r.action.as_str(), r.body.as_str())))
+                exchange(
+                    address,
+                    row.map_or(Request::Get("/status"), |r| {
+                        Request::Post(&r.action, &r.body)
+                    }),
+                )
             });
+        }
+        [action, port, index] if action == "queue-receipt" => {
+            let plan = queue::read(io::stdin().lock())?;
+            let route = queue::receipt_route(&plan, index)?;
+            let reply = exchange(loopback_address(port)?, Request::Get(&route))?;
+            return queue::validate_receipt(reply);
         }
         [action, port] if action == "status" => (port, None),
         [action, port, key, elapsed] if matches!(action.as_str(), "advance" | "pause") => {
@@ -62,7 +73,9 @@ fn run(args: &[String]) -> Result<String, String> {
         loopback_address(port)?,
         command
             .as_ref()
-            .map(|(action, body)| (*action, body.as_str())),
+            .map_or(Request::Get("/status"), |(action, body)| {
+                Request::Post(action, body)
+            }),
     )
 }
 
@@ -77,16 +90,20 @@ fn loopback_address(port: &str) -> Result<SocketAddr, String> {
     Ok(SocketAddr::from((Ipv4Addr::LOCALHOST, port)))
 }
 
-fn exchange(address: SocketAddr, command: Option<(&str, &str)>) -> Result<String, String> {
+enum Request<'a> {
+    Get(&'a str),
+    Post(&'a str, &'a str),
+}
+
+fn exchange(address: SocketAddr, request: Request<'_>) -> Result<String, String> {
     let mut stream = TcpStream::connect_timeout(&address, TIMEOUT)
         .map_err(|e| format!("cannot connect to {address}: {e}"))?;
     stream
         .set_write_timeout(Some(TIMEOUT))
         .map_err(|e| e.to_string())?;
-    if let Some((action, body)) = command {
-        write!(stream, "POST /{action} HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/vnd.simumonde.clock-command\r\nContent-Length: {}\r\n\r\n{body}", body.len())
-    } else {
-        write!(stream, "GET /status HTTP/1.1\r\nHost: {address}\r\n\r\n")
+    match request {
+        Request::Post(action, body) => write!(stream, "POST /{action} HTTP/1.1\r\nHost: {address}\r\nContent-Type: application/vnd.simumonde.clock-command\r\nContent-Length: {}\r\n\r\n{body}", body.len()),
+        Request::Get(route) => write!(stream, "GET {route} HTTP/1.1\r\nHost: {address}\r\n\r\n"),
     }.map_err(|e| format!("cannot write HTTP request: {e}"))?;
 
     let mut response = Vec::new();

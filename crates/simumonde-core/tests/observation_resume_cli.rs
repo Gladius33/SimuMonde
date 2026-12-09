@@ -1,0 +1,89 @@
+use simumonde_core::observation_history::ObservationReplica;
+use simumonde_core::render_frame::{ObservationFrame, ObservedAgent};
+use std::fs;
+use std::path::Path;
+use std::process::{Command, Output};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn run(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_simumonde-observer"))
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+fn seed(dir: &Path, path: &str, x: f32) {
+    let frame = ObservationFrame {
+        tick: 40,
+        time_seconds: 10.0,
+        agents: (1..=4)
+            .map(|id| ObservedAgent {
+                id,
+                x: if id == 2 { x } else { id as f32 },
+                y: 1.0,
+                moving: false,
+                at_goal: false,
+            })
+            .collect(),
+    };
+    frame
+        .write_to(fs::File::create(dir.join(path)).unwrap())
+        .unwrap();
+}
+
+#[test]
+fn separate_observer_processes_resume_without_touching_source_files() {
+    let d = std::env::temp_dir().join(format!(
+        "simumonde-observer-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&d).unwrap();
+    let test = std::panic::catch_unwind(|| {
+        for (name, x) in [("before", 2.), ("after", 96.), ("other", 85.)] {
+            seed(&d, name, x);
+        }
+        for (source, archive, tail) in [
+            ("before", "start", false),
+            ("before", "updates", true),
+            ("other", "fork", true),
+        ] {
+            let mut args = vec!["archive", "9", "4", "2", "30", source];
+            if tail {
+                args.extend(["42", "after"]);
+            }
+            let o = run(&d, &args);
+            assert!(o.status.success(), "{:?}", o.stderr);
+            fs::write(d.join(archive), o.stdout).unwrap();
+        }
+        let o = run(&d, &["resume", "start"]);
+        assert!(o.status.success());
+        fs::write(d.join("replica"), &o.stdout).unwrap();
+        let initial_receiver = o.stdout;
+        let initial_history = fs::read(d.join("updates")).unwrap();
+        let o = run(&d, &["resume", "updates", "replica"]);
+        assert!(o.status.success());
+        assert_eq!(String::from_utf8_lossy(&o.stderr).trim(), "Sparse");
+        let replica = ObservationReplica::read_snapshot(o.stdout.as_slice()).unwrap();
+        let (cursor, frame) = replica.current().unwrap();
+        assert_eq!(
+            (cursor.revision, frame.tick, frame.agents[1].x),
+            (42, 40, 96.)
+        );
+        assert_eq!(o.stdout, run(&d, &["resume", "updates"]).stdout);
+        let rejected = run(&d, &["resume", "fork", "replica"]);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&rejected.stderr).contains("BadBase"));
+        assert_eq!(initial_receiver, fs::read(d.join("replica")).unwrap());
+        assert_eq!(initial_history, fs::read(d.join("updates")).unwrap());
+    });
+    let _ = fs::remove_dir_all(&d);
+    if let Err(failure) = test {
+        std::panic::resume_unwind(failure);
+    }
+}

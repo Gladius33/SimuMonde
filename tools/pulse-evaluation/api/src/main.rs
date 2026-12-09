@@ -3106,7 +3106,7 @@ fn fictional_copd_panel_document(
 }
 
 fn fictional_withdrawal_timing_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str> {
-    use simumonde_pulse_api_probe::copd_timing::{MAX_DOCUMENT, TimingPair};
+    use simumonde_pulse_api_probe::copd_timing::MAX_DOCUMENT;
     let native = match args {
         [verb] if verb == "check" => None,
         [verb, engine, binary, root] if verb == "run" && engine == "pulse-4.4.0" => {
@@ -3120,7 +3120,15 @@ fn fictional_withdrawal_timing_stdio(args: &[std::ffi::OsString]) -> Result<Stri
         .take((MAX_DOCUMENT + 1) as u64)
         .read_to_end(&mut bytes)
         .map_err(|_| "invalid-timing-pair")?;
-    let pair = TimingPair::parse(&bytes).map_err(|_| "invalid-timing-pair")?;
+    fictional_withdrawal_timing_document(&bytes, native.map(|(b, r)| (Path::new(b), Path::new(r))))
+}
+
+fn fictional_withdrawal_timing_document(
+    bytes: &[u8],
+    native: Option<(&Path, &Path)>,
+) -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::copd_timing::TimingPair;
+    let pair = TimingPair::parse(bytes).map_err(|_| "invalid-timing-pair")?;
     let [first, second] = pair.boundaries_ms();
     let Some((binary, root)) = native else {
         return Ok(format!(
@@ -3128,8 +3136,8 @@ fn fictional_withdrawal_timing_stdio(args: &[std::ffi::OsString]) -> Result<Stri
             pair.sample_count()
         ));
     };
-    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
-        .map_err(|_| "provider-unavailable")?;
+    let provider =
+        Pulse440::from_local_install(binary, root).map_err(|_| "provider-unavailable")?;
     let result = provider
         .run_fictional_withdrawal_timing_pair(&pair)
         .map_err(|e| e.code())?;

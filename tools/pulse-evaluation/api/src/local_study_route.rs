@@ -268,6 +268,20 @@ fn examine_routed(
                 crate::fictional_copd_panel_document(request.payload, Some((&binary, &root)))
             }
         }
+        Engine::Pulse
+            if simumonde_pulse_api_probe::copd_timing::is_timing_document(request.payload) =>
+        {
+            if checking {
+                crate::fictional_withdrawal_timing_document(request.payload, None)
+            } else {
+                let [binary, root] = args else {
+                    return Err("expected-two-operator-paths");
+                };
+                let binary = trusted_path(binary, false)?;
+                let root = trusted_path(root, true)?;
+                crate::fictional_withdrawal_timing_document(request.payload, Some((&binary, &root)))
+            }
+        }
         Engine::Pulse | Engine::BioGears
             if request
                 .payload

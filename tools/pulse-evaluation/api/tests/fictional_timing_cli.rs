@@ -52,3 +52,45 @@ fn fictional_timing_stdin_returns_no_results_without_complete_pinned_local_execu
         );
     }
 }
+
+#[test]
+fn fictional_timing_uses_explicit_owner_on_the_shared_headless_route() {
+    use simumonde_pulse_api_probe::local_study_router::{RouteError, declared_catalog, parse};
+    let route = |owner: &str, body: &str| {
+        format!("simumonde-fictional-study-router-v1\nengine\t{owner}\n\n{body}")
+    };
+    let payload = route("pulse-4.4.0", REQUEST);
+    assert_eq!(
+        parse(payload.as_bytes()).unwrap().payload,
+        REQUEST.as_bytes()
+    );
+    assert!(matches!(
+        parse(route("biogears-8.2.0", REQUEST).as_bytes()),
+        Err(RouteError::UnsupportedPayload)
+    ));
+    assert!(matches!(
+        parse(payload.replace("sample\t6000\n", "").as_bytes()),
+        Err(RouteError::InvalidPayload)
+    ));
+    assert!(declared_catalog().lines().any(|r| {
+        r.starts_with("input-family\tpulse-4.4.0\tsimumonde-fictional-copd-timing-pair-v1\t")
+    }));
+    let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg("local-study-check-stdin")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(payload.as_bytes())
+        .unwrap();
+    let pre = child.wait_with_output().unwrap();
+    assert!(pre.status.success() && pre.stderr.is_empty());
+    let result = String::from_utf8(pre.stdout).unwrap();
+    assert!(result.contains("\tcontract-only-not-executed\tno-fallback-no-coupling\n"));
+    assert!(result.ends_with("simumonde-fictional-copd-timing-preflight-v1\tpulse-4.4.0\t4000\t6000\t6\tno-model-executed\n"));
+}

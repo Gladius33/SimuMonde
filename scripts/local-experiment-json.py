@@ -103,6 +103,18 @@ def compile_panel(doc):
     return compiled
 
 
+def comparison_frontier(reference,alternate):
+    # A different spelling or a no-op command is not a new experiment.
+    left,right=({t:float(v) for t,v in schedule} for schedule in (reference,alternate))
+    a=b=None
+    for at in sorted(left.keys()|right.keys()):
+        a=left.get(at,a)
+        b=right.get(at,b)
+        if a!=b:
+            return at
+    raise ValueError("the two effective control schedules are identical")
+
+
 def compile_conditioned_comparison(doc):
     require(set(doc)=={"schema","engine","profile","condition","control","reference","alternate","sample_ms"}
             and doc["engine"]=="pulse-4.4.0","conditioned comparison requires the declared Pulse provider")
@@ -133,17 +145,7 @@ def compile_conditioned_comparison(doc):
         require(rows[0][0]==0 and all(a[0]<b[0] for a,b in zip(rows,rows[1:])),
                 "control schedule must start at zero and increase")
         schedules.append(rows)
-    # Compare effective commands on their union of boundaries; an
-    # unequal textual spelling or no-op command is not a new experiment.
-    left,right=({t:float(v) for t,v in schedule} for schedule in schedules)
-    a=b=None
-    for at in sorted(left.keys()|right.keys()):
-        a=left.get(at,a)
-        b=right.get(at,b)
-        if a!=b:
-            break
-    else:
-        raise ValueError("the two effective control schedules are identical")
+    comparison_frontier(*schedules)
     lines=[ROUTER,"engine\tpulse-4.4.0","",COMPARISON_WIRE,"\t".join(profile_row),
            "condition\t"+condition["model"]+"\t"+normalized,"control\t"+control]
     for arm,rows in zip(("reference","alternate"),schedules,strict=True):
@@ -321,6 +323,38 @@ def document(args):
     return raw,compiled
 
 
+def check_comparison_output(raw,receipt,executed):
+    import math
+    document=json.loads(raw)
+    frontier=comparison_frontier(*[[(x["offset_ms"],x["level"]) for x in document[arm]]
+                                   for arm in ("reference","alternate")])
+    grid=document["sample_ms"]
+    output=receipt["rendered_output"]
+    require(type(output) is str and output.isascii() and output.endswith("\n")
+            and "\r" not in output and 0<len(output)<=32768
+            and digest(output.encode("ascii"))==receipt["output_sha256"],
+            "comparison receipt does not bind the recorded observations")
+    route,*body=[x.split("\t") for x in output[:-1].split("\n")]
+    require(len(route)==5 and route[:2]==["simumonde-fictional-study-route-v1","pulse-4.4.0"]
+            and route[3:]==["native-result" if executed else "contract-only-not-executed",
+                            "no-fallback-no-coupling"],"invalid installed comparison route")
+    if not executed:
+        require(body==[["simumonde-request-check-v1","pulse-4.4.0","conditioned-comparison",
+                        "contract-only","not-executed"]],"installed contract did not confirm comparison")
+        return
+    require(len(body)==len(grid)+1,"comparison result did not cover the authored sample grid")
+    head,*pairs=body
+    require(len(head)==7 and head[:3]==["simumonde-comparison-v1","pulse-4.4.0","4.4.0"]
+            and bool(re.fullmatch(r"[a-zA-Z0-9._+\-]{1,63}",head[3]))
+            and head[4:]==[str(frontier),str(len(grid)),"observed-prefix-exact"],
+            "comparison result disagrees with the authored frontier")
+    for at,row in zip(grid,pairs,strict=True):
+        require(len(row)==8 and row[:2]==["pair",str(at)],"comparison result changed the authored clock")
+        require(all(re.fullmatch(r"-?[0-9]{1,20}(?:\.[0-9]{1,20})?(?:e[+-]?[0-9]{1,3})?",x)
+                    and math.isfinite(float(x)) for x in row[2:]),"invalid finite comparison observations")
+        require(at>frontier or row[2:5]==row[5:8],"recorded observations disagree before the control change")
+
+
 def dispatch(args,raw,compiled):
     router=load_router()
     with tempfile.TemporaryDirectory(prefix="simumonde-json-local-experiment-") as work:
@@ -337,6 +371,8 @@ def dispatch(args,raw,compiled):
             and receipt["native_executed"] is (args.action=="run") and receipt["clinical_validation"] is False
             and receipt["delivery_authorized"] is False and receipt["state_coupling"] is False,
             "verified local router result did not match the compiled experiment")
+    if compiled.split(b"\n",4)[3]==COMPARISON_WIRE.encode("ascii"):
+        check_comparison_output(raw,receipt,args.action=="run")
     return router.KIT.canonical({"schema":"simumonde-fictional-experiment-json-result-v1","action":args.action,
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 

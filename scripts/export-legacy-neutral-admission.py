@@ -15,6 +15,15 @@ HEADER = "SM-NEUTRAL-ADMISSION-V1"
 MAP_HEADER = "SM-NEUTRAL-ADMISSION-MAP-V1"
 LAYOUT = "v0.4.126-base"
 VENUES = {"market": (830, 850, 190, 120, 5700), "clinic": (1290, 770, 190, 130, 2470)}
+FULL_LAYOUT = "v0.4.126-base-full"
+# Pinned geometry/default admission counts, not domain operations or state.
+FULL_VENUES = {
+    **VENUES,
+    "farm": (420, 340, 200, 130, 2166),
+    "homes": (1650, 280, 215, 150, 1612),
+    "depot": (1790, 1180, 215, 125, 1791),
+}
+
 MAX_CAPACITY = 4096
 MAX_AXIS = 1_000_000
 MAX_TIME = 9_007_199_254_740_991
@@ -93,9 +102,14 @@ def export_capture(source, journal, capture_pins, *, layout, place,
 
 
 def export_map(source, expected_sha256, *, layout, places, journal=None, capture_pins=None,
-               compaction=None, predecessor=None):
+               compaction=None, predecessor=None, registry_manifest=False):
     raw, tools = verified_bytes(source, expected_sha256, journal, capture_pins, compaction, predecessor)
-    return project_map(raw, tools, layout=layout, places=places)
+    projected = project_map(raw, tools, layout=layout, places=places)
+    if not registry_manifest:
+        return projected
+    if layout != FULL_LAYOUT:
+        raise ValueError("the complete base profile is required for a geometry registry")
+    return full_registry_manifest()
 
 
 def documented_state(raw, tools):
@@ -118,8 +132,8 @@ def documented_state(raw, tools):
     return document, now, positions
 
 
-def project_place(place, now, positions, overrides, queues):
-    left, top, width, height, default = VENUES[place]
+def project_place(place, now, positions, overrides, queues, venues=VENUES):
+    left, top, width, height, default = venues[place]
     active = overrides.get(place, default)
     if type(active) is not int or not 0 <= active <= MAX_LIMIT:
         raise ValueError("invalid active limit")
@@ -171,18 +185,30 @@ def project(raw, tools, *, layout, place):
 
 
 def project_map(raw, tools, *, layout, places):
-    if layout != LAYOUT or len(places) != len(VENUES) or set(places) != set(VENUES):
-        raise ValueError("explicitly select both known venues with no duplicates")
+    venues = {LAYOUT: VENUES, FULL_LAYOUT: FULL_VENUES}.get(layout)
+    if venues is None or len(places) != len(venues) or set(places) != set(venues):
+        raise ValueError("explicitly select the complete declared venue set with no duplicates")
     document, now, positions = documented_state(raw, tools)
-    ordered = tuple(name for name in VENUES if name in places)
+    ordered = tuple(venues)
     overrides = selected_rows(document, "capacityOverrides", ordered)
     queues = selected_rows(document, "admissionWaiting", ordered)
     lines, waiting = [MAP_HEADER, f"time\t{decimal(now)}"], []
     for identifier, name in enumerate(ordered):
-        geometry, rows = project_place(name, now, positions, overrides, queues)
+        geometry, rows = project_place(name, now, positions, overrides, queues, venues)
         lines.append(f"place\t{identifier}\t{geometry}")
         waiting.extend(f"wait\t{identifier}\t{row}" for row in rows)
     return bounded_ascii([*lines, *residents(positions), *waiting], MAX_MAP_PROJECTION)
+
+
+def full_registry_manifest():
+    records = {name: (*geometry[:4], ("metered", slot, geometry[4]))
+               for slot, (name, geometry) in enumerate(FULL_VENUES.items())}
+    records["park"] = (950, 265, 205, 160, ("unmetered",))
+    lines = ["SM-NEUTRAL-PLACE-REGISTRY-V1", "bounds\t2400\t1600"]
+    for name in sorted(records):
+        x,y,w,h,admission = records[name]
+        lines.append("\t".join(map(str,("place",name,name,x,y,w,h,*admission))))
+    return bounded_ascii(lines, 16384)
 
 
 def main():
@@ -194,12 +220,16 @@ def main():
     parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal")
     parser.add_argument("--legacy-compaction-intent", type=Path, metavar="BASE.compact")
     parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE")
-    parser.add_argument("--known-layout", choices=(LAYOUT,), required=True)
+    parser.add_argument("--known-layout", choices=(LAYOUT,FULL_LAYOUT), required=True)
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=VENUES)
-    profile.add_argument("--map-place", choices=VENUES, action="append")
+    profile.add_argument("--map-place", choices=FULL_VENUES, action="append")
+    parser.add_argument("--emit-registry-manifest", action="store_true",
+                        help="emit frozen geometry after verifying the same full base cut")
     args = parser.parse_args()
     try:
+        if args.emit_registry_manifest and args.map_place is None:
+            raise ValueError("a registry requires the complete neutral map profile")
         selection = dict(layout=args.known_layout, place=args.place)
         if args.map_place is not None:
             projection = export_map(
@@ -207,6 +237,7 @@ def main():
                 places=args.map_place, journal=args.legacy_journal,
                 capture_pins=args.require_capture_pins, compaction=args.legacy_compaction_intent,
                 predecessor=args.legacy_compaction_predecessor,
+                registry_manifest=args.emit_registry_manifest,
             )
         elif args.require_base_sha256 is not None:
             if any(path is not None for path in (args.legacy_journal,

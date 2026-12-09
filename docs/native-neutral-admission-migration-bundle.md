@@ -84,3 +84,22 @@ de ce temps : ni la vitesse, ni la pause, ni les anciens reçus du
 World ne sont transposés. Si le plan initial ne peut pas être couplé,
 si les empreintes sont fausses ou si la destination existe, rien
 n'est publié. Les modes source nue et paire vérifiée restent distincts.
+
+### Optional complete base geometry
+
+The explicit `v0.4.126-base-full` layout requires these five
+`--map-place` choices exactly once: `market`, `clinic`, `farm`,
+`homes` and `depot`. It keeps the original two-place profile
+`v0.4.126-base` unchanged. The full profile carries only neutral
+admission geometry, positions, bounded queues and capacity overrides;
+a saved domain effect or unknown venue still makes the projection fail.
+
+For the same full selection and pinned source, run
+`export-legacy-neutral-admission.py --emit-registry-manifest` to obtain
+the frozen geometry, including the park with no capacity. Publish that
+output through `simumonde-admission-map registry-create MAP NEW-REGISTRY`
+only after the map migration has succeeded. Creation verifies that the
+registry and map agree on all five admitted slots. The operations are
+separate and cannot overwrite existing files; they are not a two-file
+transaction. The stable identifiers, kinds, rectangles and limits are
+retained here, not the historical display strings, services or HTTP route.

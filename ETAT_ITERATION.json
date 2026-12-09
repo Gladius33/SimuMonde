@@ -1,6 +1,6 @@
 {
   "projet": "SimuMonde",
-  "iteration": 1675,
+  "iteration": 1690,
   "reference_version": "0.4.126",
   "reference_sha256": "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab",
   "reference_tests_passed": 320,
@@ -8,20 +8,20 @@
   "rust_tests_verified": true,
   "iteration_increment_pending_ci": false,
   "mvp_ready": false,
-  "rust_tests_passed_per_platform": 1070,
+  "rust_tests_passed_per_platform": 1072,
   "rust_tests_passed_by_platform": {
-    "Linux": 1073,
-    "Windows": 1070,
-    "macOS": 1072
+    "Linux": 1075,
+    "Windows": 1072,
+    "macOS": 1074
   },
   "rust_ci_platforms": [
     "Linux",
     "Windows",
     "macOS"
   ],
-  "rust_ci_run": 48192221691,
-  "rust_validated_head": "4a7075f8778ac90c9aa60bf5edfc1400707b3554",
-  "rust_merge_commit": "3f6fc5bbb0f94aff28a71059eb70d3f7d716e5ed",
+  "rust_ci_run": 48217535120,
+  "rust_validated_head": "119252dd5e8599f06b3dc03a8e571423a1b497c3",
+  "rust_merge_commit": "72bc48b5893b9f0ce153dd318da00d18dfbb6964",
   "reference_tests_duration_ms": 5194.767475,
   "reference_import_complete": false,
   "full_rust_parity": false,
@@ -62,8 +62,8 @@
     },
     "historical_tests": {
       "verified": 18,
-      "partial": 152,
-      "unassessed": 150,
+      "partial": 153,
+      "unassessed": 149,
       "total": 320
     },
     "inventory": "fixtures/reference-test-inventory-v0.4.126.tsv"
@@ -110,7 +110,7 @@
   "reference_economy_targeted_duration_ms": 281.237352,
   "reference_wholesale_observations": 3,
   "reference_production_observations": 3,
-  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 48192221691; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
+  "rust_test_count_scope": "All-feature workspace tests per OS on the exact integrated tree in PR CI 48217535120; the scalar is the minimum across platforms. Isolated-profile reruns and optional provider tests are excluded.",
   "reference_browser_e2e": {
     "scope": "Archived JavaScript V0.4.126 on Linux Chrome for Testing Headless Shell 158.0.8127.107; not Rust or Brave desktop",
     "verified_on": "2026-12-03",

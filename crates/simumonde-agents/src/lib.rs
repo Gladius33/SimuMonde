@@ -43,6 +43,8 @@ pub mod navigation_session;
 #[cfg(feature = "navigation")]
 pub mod occupancy;
 #[cfg(feature = "navigation")]
+pub mod place_registry;
+#[cfg(feature = "navigation")]
 pub mod road;
 #[cfg(feature = "navigation")]
 pub mod spatial;

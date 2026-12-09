@@ -271,3 +271,20 @@ commande ne réserve, n'avance et ne rejoue aucune opération, et fonctionne
 également à partir d'une copie de sauvegarde cohérente. Il ne s'agit pas de
 l'ancien service HTTP ni d'une garantie qu'aucun écrivain ne publiera une
 nouvelle révision après la lecture.
+
+### Mettre de côté la géométrie et l'horloge ensemble
+
+```sh
+simumonde-admission-map registry-backup REGISTRE CARTE_HORLOGE REVISION NOUVEAU_PAQUET
+simumonde-admission-map bundle-catalogue PAQUET
+simumonde-admission-map bundle-restore-clock PAQUET NOUVELLE_CARTE_HORLOGE
+```
+
+La création refuse les révisions périmées ou futures, les registres incompatibles
+avec la carte et les destinations existantes. Le paquet conserve les octets
+de la carte commise et ses reçus. On peut consulter le catalogue directement
+dans le paquet et restaurer l'horloge à l'identique, sans fichiers sources.
+La restauration ne crée que l'horloge, et ne restaure ni un monde historique
+complet ni un service HTTP. Le contrôle d'intégrité détecte la corruption
+accidentelle, pas l'identité de l'auteur. Utiliser un répertoire privé et un
+système de fichiers local ; aucune garantie de survie à une coupure secteur.

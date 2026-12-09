@@ -285,3 +285,18 @@ précontrôle n'autorise aucun argument natif. Le reçu associe le même
 document JSON, les octets compilés et les observations ; il refuse notamment
 une grille incomplète et une mesure présentée dans une mauvaise phase.
 Aucune exposition réseau ni validation clinique nouvelle.
+
+### Vérification des copies privées avant d'accepter un résultat
+
+Le kit recontrôle les fichiers Pulse inscrits au manifeste dans chaque
+copie, qu'il y ait un, deux ou quatre espaces de travail. Pour les
+fournisseurs avec exécutable ou jeu fictif copiés et épinglés séparément,
+il vérifie aussi ces octets après l'exécution. En mode SDK BioGears
+explicite, les trois objets attendus sont vérifiés dans la copie privée,
+sans accepter un inventaire différent. Un écart refuse le reçu, sans
+modifier les entrées originales.
+
+Ces contrôles comparent des octets observés avant et après. Ils ne sont
+ni un bac à sable pour du code tiers, ni un audit des bibliothèques de
+l'hôte, ni une preuve que les fichiers n'ont jamais changé entre ces
+deux observations. Le périmètre des résultats fictifs reste inchangé.

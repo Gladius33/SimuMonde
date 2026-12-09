@@ -3,7 +3,8 @@ use simumonde_core::{
     command_transaction::{CommandError, CommandOutcome},
     scheduler::Config,
     scheduler_checkpoint::{
-        ClockError, LeasedPersistentClock, PersistentClock, ReviewedPersistentClock,
+        ClockError, ClockReceiptCheck, LeasedPersistentClock, PersistentClock,
+        ReviewedPersistentClock,
     },
 };
 use std::fs;
@@ -30,6 +31,24 @@ fn reviewed_clock_refuses_a_receipt_only_publication_change_under_the_writer_lea
         assert_eq!(
             clock.submit("clock-reviewed-accepted", 0.0, true).unwrap(),
             CommandOutcome::Applied(0)
+        );
+        assert_eq!(
+            clock
+                .check_receipt("clock-reviewed-accepted", 0.0, true)
+                .unwrap(),
+            ClockReceiptCheck::Matched { ticks: 0 }
+        );
+        assert_eq!(
+            clock
+                .check_receipt("clock-reviewed-accepted", 0.0, false)
+                .unwrap(),
+            ClockReceiptCheck::Conflict
+        );
+        assert_eq!(
+            clock
+                .check_receipt("clock-reviewed-unknown", 0.0, false)
+                .unwrap(),
+            ClockReceiptCheck::UnknownOrEvicted
         );
         let admitted = fs::read(&live).unwrap();
         assert_eq!(
@@ -59,6 +78,11 @@ fn reviewed_clock_refuses_a_receipt_only_publication_change_under_the_writer_lea
                 .unwrap()
                 .ticks,
             0
+        );
+        assert!(
+            clock
+                .check_receipt("clock-reviewed-accepted", 0.0, true)
+                .is_err()
         );
         assert!(clock.status().is_err());
         assert!(matches!(

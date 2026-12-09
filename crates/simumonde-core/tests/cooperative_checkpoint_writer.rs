@@ -260,3 +260,52 @@ fn cooperative_submission_rejects_busy_and_stale_owners_before_application() {
     );
     assert_eq!(fs::read(path).unwrap(), committed);
 }
+
+#[test]
+fn exact_replacement_confirms_after_reopen_but_refuses_a_receipt_only_change() {
+    use simumonde_core::command_checkpoint::{
+        CommandSession, ExactReplacement, encode_v2, read_published_v2, save,
+    };
+    let dir = PrivateDirectory::create();
+    let path = dir.0.join("checkpoint.sm");
+    CommandSession::create_published(&path, vec![7]).unwrap();
+    let (reference, mut replacement) = read_published_v2(&path).unwrap();
+    replacement.state.push(9);
+    replacement
+        .receipts
+        .record_success("exact-replace-01", [1; 32], vec![1])
+        .unwrap();
+    let expected = encode_v2(&replacement).unwrap();
+
+    let mut writer = CheckpointWriter::acquire(&path).unwrap();
+    assert_eq!(
+        writer
+            .replace_exact_or_confirm(&reference, &replacement)
+            .unwrap(),
+        ExactReplacement::Published
+    );
+    assert_eq!(fs::read(&path).unwrap(), expected);
+    drop(writer);
+    let mut writer = CheckpointWriter::acquire(&path).unwrap();
+    assert_eq!(
+        writer
+            .replace_exact_or_confirm(&reference, &replacement)
+            .unwrap(),
+        ExactReplacement::AlreadyExact
+    );
+    drop(writer);
+
+    let (_, mut later) = read_published_v2(&path).unwrap();
+    later
+        .receipts
+        .record_success("exact-replace-02", [2; 32], vec![2])
+        .unwrap();
+    save(&path, &later.state, &later.receipts).unwrap();
+    let later_bytes = fs::read(&path).unwrap();
+    let mut writer = CheckpointWriter::acquire(&path).unwrap();
+    assert!(matches!(
+        writer.replace_exact_or_confirm(&reference, &replacement),
+        Err(CheckpointError::StalePublication)
+    ));
+    assert_eq!(fs::read(&path).unwrap(), later_bytes);
+}

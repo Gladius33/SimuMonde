@@ -251,3 +251,55 @@ class LocalJsonConditionedComparison(unittest.TestCase):
                 client.check_comparison_output(raw(doc),wrap(bodies),True)
         with self.assertRaises(ValueError):
             client.check_comparison_output(raw(doc),wrap(dry+"extra\n"),False)
+
+
+def router_declaration():
+    return (b"simumonde-fictional-study-router-catalog-v1\tsimumonde-fictional-study-router-v1\t"
+       b"declared-only\tno-model-executed\n"
+       b"engine\tpulse-4.4.0\tsimumonde-fictional-experiment-v1\tfictional-provider-owned-physiology-only\t2\n"
+       b"engine\tbiogears-8.2.0\tsimumonde-fictional-experiment-v1\tfictional-provider-owned-physiology-only\t2\n"
+       b"input-family\tpulse-4.4.0\tsimumonde-fictional-exercise-panel-v1\tfictional-panel-matched-within-profile-only\n"
+       b"input-family\tbiogears-8.2.0\tsimumonde-fictional-exercise-panel-v1\tfictional-panel-matched-within-profile-only\n"
+       b"input-family\tpulse-4.4.0\tsimumonde-synthetic-conditioned-comparison-v1\tmatched-independent-runs\n"
+       b"policy\texplicit-route-only\tno-fallback\tno-implicit-input-or-state-coupling\n")
+
+
+class LocalJsonSchemaDiscovery(unittest.TestCase):
+    def test_discovers_only_explicit_json_schema_provider_intersections(self):
+        wire=router_declaration()
+        result=client.describe_input_families(wire,client.describe_contract(declaration()))
+        families={f["schema"]:f for f in result["families"]}
+        self.assertEqual(list(families),[client.SCHEMA,client.PANEL_SCHEMA,client.COMPARISON_SCHEMA])
+        self.assertEqual(families[client.COMPARISON_SCHEMA]["providers"],
+                         [{"engine":"pulse-4.4.0","local_run_worker_counts":[1]}])
+        self.assertEqual(families[client.PANEL_SCHEMA]["providers"],
+                         [{"engine":"pulse-4.4.0","local_run_worker_counts":[1,2,4]},
+                          {"engine":"biogears-8.2.0","local_run_worker_counts":[1]}])
+        self.assertIsNone(result["provider_installed"])
+        self.assertFalse(result["native_executed"])
+        self.assertFalse(result["provider_fallback"])
+        self.assertEqual(result["router_catalogue_sha256"],client.digest(wire))
+        changed=wire.replace(b"input-family\tpulse-4.4.0\tsimumonde-synthetic-conditioned-comparison-v1",
+                             b"input-family\tbiogears-8.2.0\tsimumonde-synthetic-conditioned-comparison-v1")
+        limited=client.describe_input_families(changed,client.describe_contract(declaration()))
+        self.assertNotIn(client.COMPARISON_SCHEMA,[f["schema"] for f in limited["families"]])
+
+    def test_schema_discovery_refuses_conflicting_declarations_and_operator_arguments(self):
+        wire=router_declaration()
+        for bad in (
+            wire.replace(b"\tno-fallback\t",b"\tfallback\t"),
+            wire.replace(b"input-family\tpulse",b"input-family\tunknown",1),
+            wire.replace(b"policy\t",wire.splitlines()[3]+b"\npolicy\t"),
+            wire.replace(b"engine\tpulse",b"engine\t../pulse"),
+        ):
+            with self.assertRaises(ValueError):
+                client.describe_input_families(bad,client.describe_contract(declaration()))
+        options=dict(action="describe-schemas",document=None,document_sha256=None,model=None,
+                     kit=Path("unused"),kit_sha256="b"*64,expect_revision="a"*40)
+        options.update({item:None for item in client.OPERATORS})
+        args=SimpleNamespace(**options)
+        client.inspect_args(args)
+        with self.assertRaises(ValueError):
+            client.inspect_args(SimpleNamespace(**(options|{"provider_runtime":Path("unused")})))
+        with self.assertRaises(ValueError):
+            client.inspect_args(SimpleNamespace(**(options|{"model":"some-model"})))

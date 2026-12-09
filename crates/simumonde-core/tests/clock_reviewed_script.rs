@@ -78,3 +78,54 @@ fn reviewed_clock_script_reconstructs_exact_native_prefix_from_pre_script_origin
     ));
     assert_eq!(fs::read(&origin).unwrap(), bytes);
 }
+
+#[test]
+fn reviewed_clock_script_completes_only_the_exact_prefix_and_confirms_exact_retry() {
+    use simumonde_core::command_checkpoint::{CheckpointError, ExactReplacement};
+    let d = Scratch::new();
+    let origin = d.0.join("original");
+    let live = d.0.join("live");
+    let intervened = d.0.join("intervened");
+    PersistentClock::create(&origin, Config::default()).unwrap();
+    let original = fs::read(&origin).unwrap();
+    assert!(matches!(
+        ReviewedClockScript::from_origin(&origin, 0, &COMMANDS)
+            .unwrap()
+            .publish(&origin),
+        Err(ReviewedScriptError::OriginIsDestination)
+    ));
+    PersistentClock::backup(&origin, &live).unwrap();
+    let mut clock = PersistentClock::open(&live).unwrap();
+    clock
+        .advance(COMMANDS[0].key, COMMANDS[0].elapsed_ms)
+        .unwrap();
+    clock
+        .advance_paused(COMMANDS[1].key, COMMANDS[1].elapsed_ms)
+        .unwrap();
+
+    PersistentClock::backup(&live, &intervened).unwrap();
+    let mut copy = PersistentClock::open(&intervened).unwrap();
+    copy.advance_paused("clock-intervening-pause", 0.0).unwrap();
+    let changed = fs::read(&intervened).unwrap();
+    let p = ReviewedClockScript::from_origin(&origin, 2, &COMMANDS).unwrap();
+    assert!(matches!(
+        p.publish(&intervened),
+        Err(ReviewedScriptError::Storage(
+            CheckpointError::StalePublication
+        ))
+    ));
+    assert_eq!(fs::read(&intervened).unwrap(), changed);
+    assert_eq!(p.publish(&live).unwrap(), ExactReplacement::Published);
+    let completed = fs::read(&live).unwrap();
+    assert_eq!(p.publish(&live).unwrap(), ExactReplacement::AlreadyExact);
+    assert_eq!(fs::read(&live).unwrap(), completed);
+    assert_eq!(fs::read(&origin).unwrap(), original);
+    assert_eq!(
+        PersistentClock::open(&live)
+            .unwrap()
+            .counters()
+            .unwrap()
+            .ticks,
+        2
+    );
+}

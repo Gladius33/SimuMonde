@@ -52,3 +52,22 @@ def open_record(document, record, *, document_sha, record_sha, kit_sha, revision
             and inner["selected_engine"] == "pulse-4.4.0" and inner["request_sha256"] == compiled_sha,
             "receipt does not bind the requested package, provider and input")
     return inner
+
+
+def verify(document, record, **pins):
+    inner = open_record(document, record, **pins)
+    CLIENT.check_comparison_output(document, inner, True)
+    route, header, *pairs = inner["rendered_output"].splitlines()
+    require = RECEIPT.require
+    require(route.split("\t")[2] == "fictional-provider-owned-physiology-only",
+            "comparison declared an unexpected scope")
+    frontier = int(header.split("\t")[4])
+    return {"schema": "simumonde-offline-conditioned-record-verification-v1",
+            "record_sha256": pins["record_sha"], "document_sha256": pins["document_sha"],
+            "kit_sha256": inner["kit_sha256"], "revision": inner["revision"],
+            "program_sha256": inner["program_sha256"], "request_sha256": inner["request_sha256"],
+            "output_sha256": inner["output_sha256"], "engine": inner["selected_engine"],
+            "frontier_ms": frontier, "sample_count": len(pairs),
+            "common_prefix_count": sum(int(row.split("\t")[1]) <= frontier for row in pairs),
+            "native_executed_by_verifier": False, "authenticity_established": False,
+            "independent_execution_established": False, "clinical_validation": False}

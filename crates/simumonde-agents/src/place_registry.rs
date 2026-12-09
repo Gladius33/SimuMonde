@@ -136,6 +136,17 @@ impl PlaceRegistry {
         Ok(Self { bounds, places })
     }
 
+    /// Compose two validated fragments without allowing either provider to
+    /// override an identity, slot, or world bounds from the other.
+    pub fn compose(left: Self, right: Self) -> Result<Self, &'static str> {
+        if left.bounds != right.bounds {
+            return Err("provider place bounds differ");
+        }
+        let mut places = left.places;
+        places.extend(right.places);
+        Self::from_places(left.bounds, places)
+    }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = format!("{HEADER}\nbounds\t{}\t{}\n", self.bounds[0], self.bounds[1]);
         for place in &self.places {

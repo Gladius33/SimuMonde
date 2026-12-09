@@ -340,10 +340,11 @@ def inspect_args(args):
     workers=getattr(args,"panel_workers",None)
     require(workers is None or (type(workers) is int and workers in (2,4) and args.action=="run"),
             "panel workers require explicit run")
-    if args.action=="describe":
+    if args.action in ("describe","describe-schemas"):
         require(not any(chosen) and all(has_kit) and args.document is None and args.document_sha256 is None,
                 "describe needs a verified kit and accepts no document or provider paths")
         if args.model is not None:
+            require(args.action=="describe","model filter belongs to the single-model declaration")
             ident(args.model)
         return
     require(getattr(args,"model",None) is None and args.document is not None,
@@ -442,15 +443,19 @@ def describe_installed(args):
         command=["experiment-contract"]
         if args.model is not None:
             command.append(args.model)
-        raw=router.invoke(installed/router.INSTALL.PACKAGE.PROGRAM,command,None,root)
-    contract=describe_contract(raw,args.model)
+        binary=installed/router.INSTALL.PACKAGE.PROGRAM
+        raw=router.invoke(binary,command,None,root)
+        contract=describe_contract(raw,args.model)
+        if args.action=="describe-schemas":
+            catalogue=router.invoke(binary,["local-study-catalog"],None,root)
+            contract=describe_input_families(catalogue,contract)
     return router.KIT.canonical({**contract,"kit_sha256":args.kit_sha256,
         "program_sha256":verified["executable_sha256"],"revision":manifest["revision"]})
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","compile","check","run"))
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
     parser.add_argument("--panel-workers",type=int,choices=(2,4),
@@ -465,7 +470,7 @@ def main():
         parser.add_argument("--"+option)
     args=parser.parse_args()
     try:
-        if args.action=="describe":
+        if args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
         else:
             raw,compiled=document(args)

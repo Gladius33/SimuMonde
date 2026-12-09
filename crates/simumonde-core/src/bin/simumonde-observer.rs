@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
-const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]";
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer frame BASELINE";
 
 fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
     arg.to_str()
@@ -104,6 +104,14 @@ fn run() -> Result<(), String> {
                 .map_err(|error| format!("{error:?}"))?;
             eprintln!("{outcome:?}");
             Ok(())
+        }
+        Some("frame") if args.len() == 2 => {
+            let observer = ObservationReplica::read_snapshot(input(&args[1])?)
+                .map_err(|error| format!("{error:?}"))?;
+            let (_, frame) = observer.current().ok_or("missing receiver frame")?;
+            frame
+                .write_to(io::stdout().lock())
+                .map_err(|error| format!("{error:?}"))
         }
         _ => Err(USAGE.into()),
     }

@@ -625,3 +625,111 @@ fn migration_keeps_observed_frontier_exact_across_fresh_export_and_consumer() {
     assert_eq!(fs::read(&source).unwrap(), original);
     assert_eq!(fs::read(&migrated).unwrap(), continued);
 }
+
+#[test]
+fn offline_receiver_resumes_a_real_migrated_clock_owner_without_seeing_the_checkpoint() {
+    let source = Temp::new();
+    let old = source.0.join("old");
+    let new = source.0.join("migrated");
+    let old_plan = plan(OLD);
+    let new_plan = plan(NEW);
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &old,
+        &specs(OLD),
+        &seed(),
+        OLD_PHASE,
+        &old_plan,
+        Config {
+            max_catch_up: 2,
+            ..Config::default()
+        },
+    )
+    .unwrap();
+    owner.submit(PRIME).unwrap();
+    let original = fs::read(&old).unwrap();
+    let old_observed = observation(&owner, OLD);
+    let upgraded = owner
+        .upgrade_to(
+            &new,
+            &specs(NEW),
+            NEW_PHASE,
+            &new_plan,
+            &[ExtensionConverter {
+                from: OLD,
+                to: NEW,
+                convert,
+            }],
+        )
+        .unwrap();
+    let first_observed = observation(&upgraded, NEW);
+    drop(upgraded);
+
+    // Reopen the authoritative state in a new producer process.
+    let producer = Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "migration_observation_child"])
+        .env(OBS_CHILD, "export")
+        .env(OBS_DIR, &source.0)
+        .output()
+        .unwrap();
+    assert!(
+        producer.status.success(),
+        "{}",
+        String::from_utf8_lossy(&producer.stdout)
+    );
+    let advanced = fs::read(&new).unwrap();
+    let resumed = fs::read(source.0.join("resumed.frame")).unwrap();
+    let receiver = Temp::new();
+    for (name, value) in [
+        ("old.frame", old_observed),
+        ("new.frame", first_observed),
+        ("later.frame", resumed.clone()),
+    ] {
+        fs::write(receiver.0.join(name), value).unwrap();
+    }
+    let exec = |args: &[&str]| {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-observer"))
+            .current_dir(&receiver.0)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let save = |args: &[&str], name: &str| {
+        let o = exec(args);
+        assert!(o.status.success(), "{:?}", o.stderr);
+        fs::write(receiver.0.join(name), &o.stdout).unwrap();
+        o.stderr
+    };
+    save(
+        &["archive-clocked", "1", "77", "8", "2", "old.frame"],
+        "before.history",
+    );
+    save(&["resume", "before.history"], "before.replica");
+    save(
+        &["archive-clocked", "2", "91", "8", "2", "new.frame"],
+        "after.history",
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&save(
+            &["resume", "after.history", "before.replica"],
+            "after.replica"
+        ))
+        .trim(),
+        "Full(ChangedView)"
+    );
+    save(
+        &["append-clocked", "2", "91", "after.history", "later.frame"],
+        "later.history",
+    );
+    save(
+        &["resume", "later.history", "after.replica"],
+        "later.replica",
+    );
+    let o = exec(&["frame", "later.replica"]);
+    assert!(o.status.success());
+    assert_eq!(o.stdout, resumed[20..]);
+    let wrong = exec(&["append-clocked", "1", "77", "before.history", "new.frame"]);
+    assert!(!wrong.status.success() && wrong.stdout.is_empty());
+    assert!(!receiver.0.join("old").exists() && !receiver.0.join("migrated").exists());
+    assert_eq!(fs::read(&old).unwrap(), original);
+    assert_eq!(fs::read(&new).unwrap(), advanced);
+}

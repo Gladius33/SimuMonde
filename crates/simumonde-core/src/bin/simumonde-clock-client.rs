@@ -4,7 +4,10 @@ use std::net::{Ipv4Addr, SocketAddr, TcpStream};
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
-const USAGE: &str = "Usage:\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
+#[path = "clock_client/queue.rs"]
+mod queue;
+
+const USAGE: &str = "Usage:\n  simumonde-clock-client queue-check < commands.txt\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
 const RESPONSE_LIMIT: usize = 8192;
 const TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -34,23 +37,17 @@ fn main() -> ExitCode {
 fn run(args: &[String]) -> Result<String, String> {
     let (port, command) = match args {
         [help] if help == "-h" || help == "--help" => return Ok(USAGE.to_owned()),
+        [action] if action == "queue-check" => {
+            let plan = queue::read(io::stdin().lock())?;
+            let mut out = format!("simumonde-clock-queue-v1 checked {}", plan.len());
+            for row in plan {
+                out.push_str(&format!("\n{} {}", row.action, row.body));
+            }
+            return Ok(out);
+        }
         [action, port] if action == "status" => (port, None),
         [action, port, key, elapsed] if matches!(action.as_str(), "advance" | "pause") => {
-            if !(16..=128).contains(&key.len())
-                || !key
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
-            {
-                return Err("invalid receipt key".to_owned());
-            }
-            let elapsed = elapsed
-                .parse::<f64>()
-                .ok()
-                .filter(|value| value.is_finite() && *value >= 0.0)
-                .ok_or("elapsed-ms must be a finite nonnegative number")?;
-            // Canonicalize through f64 so overlong textual aliases of the
-            // same duration do not exceed the server's command body bound.
-            (port, Some((action, format!("{key} {elapsed:e}"))))
+            (port, Some((action.as_str(), queue::command(key, elapsed)?)))
         }
         _ => return Err(USAGE.to_owned()),
     };

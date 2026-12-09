@@ -439,11 +439,39 @@ pub(super) fn resume_window(
 ) -> Result<String, String> {
     let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
     let current = open_published(current).map_err(|e| format!("new trace: {e}"))?;
+    resume_open_window(&previous, &current, through, filter, false)
+}
+
+pub(super) fn resume_checkpoint_window(
+    checkpoint: &Path,
+    previous: &Path,
+    through: u64,
+    first: u64,
+    filter: Option<Operation>,
+) -> Result<String, String> {
+    if first > through {
+        return Err("consumed tick must be retained by the new window".into());
+    }
+    let previous = open_published(previous).map_err(|e| format!("previous trace: {e}"))?;
+    // One read of the committed checkpoint authorizes the new suffix for
+    // this observation. No intermediate trace is written or reopened.
+    let complete = build(checkpoint, previous.start().stream)?;
+    let (current, _) = retained_window(&complete, first)?;
+    resume_open_window(&previous, &current, through, filter, true)
+}
+
+fn resume_open_window(
+    previous: &CausalTrace,
+    current: &CausalTrace,
+    through: u64,
+    filter: Option<Operation>,
+    from_checkpoint: bool,
+) -> Result<String, String> {
     let allowed = capabilities();
     // Validate typed events and the scenario's exact whole-ms timing scale
     // everywhere, even before overlap and outside the subscription.
-    window_meta::validate(&previous).map_err(|e| format!("previous trace: {e}"))?;
-    window_meta::validate(&current).map_err(|e| format!("new trace: {e}"))?;
+    window_meta::validate(previous).map_err(|e| format!("previous trace: {e}"))?;
+    window_meta::validate(current).map_err(|e| format!("new trace: {e}"))?;
     let last = current
         .replay(current.start(), &allowed)
         .map_err(fail)?
@@ -458,14 +486,19 @@ pub(super) fn resume_window(
         }]
     });
     let (overlap, rows) = current
-        .replay_verified_window(&previous, through, &subscriptions)
+        .replay_verified_window(previous, through, &subscriptions)
         .map_err(fail)?;
     let rows = rows
         .map(|row| StepEvent::from_causal(row).map(|event| event.json()))
         .collect::<Result<Vec<_>, _>>()?;
+    let scope = if from_checkpoint {
+        "neutral-checkpoint-causal-window-resume-v1"
+    } else {
+        "neutral-verified-causal-window-resume-v1"
+    };
     Ok(format!(
         concat!(
-            r#"{{"scope":"neutral-verified-causal-window-resume-v1","stream":{},"#,
+            r#"{{"scope":"{scope}","stream":{},"#,
             r#""verified_overlap_first_tick":{},"verified_overlap_through_tick":{},"#,
             r#""new_tail_tick":{last},"delivered":{},"events":[{}]}}"#,
         ),
@@ -474,6 +507,7 @@ pub(super) fn resume_window(
         overlap.through_tick,
         rows.len(),
         rows.join(","),
-        last = last
+        last = last,
+        scope = scope
     ))
 }

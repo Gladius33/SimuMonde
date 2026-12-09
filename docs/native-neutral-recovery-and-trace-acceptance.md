@@ -47,3 +47,17 @@ Process interruption after native publication but before acknowledgment is
 covered by a forced-termination test with separate writer and reader
 processes. It is not a power-loss, concurrent-writer, or general archived
 journal guarantee.
+
+To resume from the current committed state without publishing an
+intermediate trace, use this equivalent read-only path:
+
+```sh
+simumonde-scenario resume-causal-checkpoint live.chk before.trace 4 3 set
+```
+
+Here `4` is the consumed absolute tick and `3` is the first tick of the
+newly rebuilt suffix. The command reconstructs the suffix from one
+committed snapshot and returns nothing if the old consumed overlap does
+not match. It reports no events at or before the cursor. A concurrent
+writer can advance after that snapshot; the result is not a lease, a
+proof of earlier lineage, or a new saved consumer cursor.

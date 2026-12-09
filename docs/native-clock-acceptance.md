@@ -73,3 +73,26 @@ confirm the exact final publication without rewriting it. A different receipt
 history, even with identical counters, refuses the write. This requires the
 actual earlier snapshot and original ordered plan; it neither chooses a
 recovery state nor infers success from missing or evicted receipts.
+
+## Keep an unsent local clock queue
+
+Put at most 16 operations in a private ASCII file, one per line:
+`advance RECEIPT_KEY ELAPSED_MS` or `pause RECEIPT_KEY ELAPSED_MS`.
+Every receipt key must be fresh when starting a new queue. The client
+never writes this file. You can validate it without a server:
+
+```sh
+simumonde-clock-client queue-check < commands.txt
+simumonde-clock-client queue-submit LOCAL_PORT < commands.txt
+```
+
+Submission parses the entire file before connecting. It asks the explicit
+loopback server for read-only clock status; an unavailable or incompatible
+status prevents **all** command submissions. After successful preflight
+the client sends rows in order and stops at the first missing acknowledgement.
+Preflight neither reserves the state nor authenticates which local process owns
+the specified port. The submission is not an atomic batch; a prefix may have
+committed. The client never reconnects automatically or retries a failed row.
+If no preflight succeeded, all rows are still unsent. If one row's outcome is
+uncertain, inspect durable receipts and use the exact original pre-script
+snapshot where applicable; never infer that an absent receipt proves no write.

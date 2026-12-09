@@ -6,22 +6,28 @@ use simumonde_core::{
 };
 use std::{
     fs,
+    io::ErrorKind,
     path::PathBuf,
-    time::{SystemTime, UNIX_EPOCH},
+    sync::atomic::{AtomicU64, Ordering},
 };
+
+static NEXT_SCRATCH: AtomicU64 = AtomicU64::new(0);
+
 struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Self {
-        let p = std::env::temp_dir().join(format!(
-            "simumonde-review-script-{}-{}",
-            std::process::id(),
-            SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        fs::create_dir(&p).unwrap();
-        Self(p)
+        loop {
+            let path = std::env::temp_dir().join(format!(
+                "simumonde-review-script-{}-{}",
+                std::process::id(),
+                NEXT_SCRATCH.fetch_add(1, Ordering::Relaxed)
+            ));
+            match fs::create_dir(&path) {
+                Ok(()) => return Self(path),
+                Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
+                Err(error) => panic!("cannot create test directory: {error}"),
+            }
+        }
     }
 }
 impl Drop for Scratch {

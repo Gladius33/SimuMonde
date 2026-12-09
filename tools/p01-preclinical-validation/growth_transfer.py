@@ -45,3 +45,48 @@ def calibration_radius(calibration, model):
     if rank > n:
         return None
     return {"animals": n, "rank_one_based": rank, "radius_log_volume": scores[rank - 1]}
+
+
+def coverage(rows, model, radius):
+    """Count complete observed curves and separately report observation days."""
+    by_day = {d: {"observations": 0, "inside": 0} for d in range(1, MAX_FUTURE_DAYS + 1)}
+    animals_inside = 0
+    for row in rows:
+        inside = [value <= radius for value in row.by_model[model]]
+        if not inside or len(inside) != len(row.horizons):
+            raise ValueError("invalid observed error series")
+        animals_inside += all(inside)
+        for day, included in zip(row.horizons, inside):
+            by_day[day]["observations"] += 1
+            by_day[day]["inside"] += included
+    return {"animals": len(rows), "animals_all_observed_days_inside": animals_inside,
+            "by_day_from_last_fit_measurement": {str(k): v for k, v in by_day.items()}}
+
+
+def evaluate_transfer(calibration, target):
+    """Apply the original source radius unchanged to the entire other cohort."""
+    if not target:
+        raise ValueError("no eligible target animals")
+    groups = {}
+    for trial in target:
+        groups.setdefault(trial.group, []).append(trial)
+    results = {}
+    for model in MODELS:
+        bound = calibration_radius(calibration, model)
+        if bound is None:
+            results[model] = {"status": "insufficient-calibration-animals"}
+            continue
+        radius = bound["radius_log_volume"]
+        results[model] = {
+            "status": "empirical-only",
+            "source_calibration": bound,
+            "target_observed": coverage(target, model, radius),
+            "target_by_experiment": {
+                key: coverage(rows, model, radius) for key, rows in sorted(groups.items())
+            },
+        }
+    source_days = sorted({day for row in calibration for day in row.horizons})
+    target_days = sorted({day for row in target for day in row.horizons})
+    return {"source_observed_days": source_days, "target_observed_days": target_days,
+            "target_days_absent_from_source": sorted(set(target_days) - set(source_days)),
+            "models": results}

@@ -1,7 +1,8 @@
 import math
 import unittest
 
-from growth_transfer import SubjectErrors, calibration_radius, subject_errors
+from audit_ebos import MODELS
+from growth_transfer import SubjectErrors, calibration_radius, evaluate_transfer, subject_errors
 
 
 class OfflineGrowthTransfer(unittest.TestCase):
@@ -25,6 +26,25 @@ class OfflineGrowthTransfer(unittest.TestCase):
                          {"animals": 9, "rank_one_based": 9, "radius_log_volume": 9.0})
         self.assertEqual(calibration_radius(rows, "exponential"),
                          {"animals": 20, "rank_one_based": 19, "radius_log_volume": 19.0})
+
+    def test_growth_envelope_transfer_does_not_recalibrate_on_target_or_hide_missing_horizons(self):
+        def row(group, days, scores):
+            return SubjectErrors(group, days, {name: scores for name in MODELS})
+
+        calibration = [row("source", (1, 2), (0.25, 0.25)) for _ in range(9)]
+        target = [row("target-a", (1, 3), (0.125, 0.5)), row("target-b", (1,), (0.25,))]
+        result = evaluate_transfer(calibration, target)
+        self.assertEqual(result["target_days_absent_from_source"], [3])
+        m = result["models"]["exponential"]
+        self.assertEqual(m["source_calibration"]["radius_log_volume"], 0.25)
+        self.assertEqual(m["target_observed"]["animals_all_observed_days_inside"], 1)
+        self.assertEqual(m["target_observed"]["by_day_from_last_fit_measurement"]["3"],
+                         {"observations": 1, "inside": 0})
+        self.assertEqual(m["target_by_experiment"]["target-a"]["animals_all_observed_days_inside"], 0)
+        self.assertEqual(evaluate_transfer(calibration[:8], target)["models"]["exponential"],
+                         {"status": "insufficient-calibration-animals"})
+        with self.assertRaises(ValueError):
+            evaluate_transfer(calibration, [])
 
 
 if __name__ == "__main__":

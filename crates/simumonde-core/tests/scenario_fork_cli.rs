@@ -322,3 +322,41 @@ fn reviewed_fork_publishes_only_a_complete_fresh_branch_without_clobber() {
     assert!(ok(advance(&branch, "reviewed-new-second", "50")).contains(r#""outcome":"replayed""#));
     assert_eq!(fs::read(&branch).unwrap(), committed);
 }
+
+#[test]
+fn reviewed_fork_recovery_reconstructs_exactly_and_refuses_same_tick_drift() {
+    let temp = Scratch::new();
+    let source = temp.0.join("authority.bin");
+    let reference = temp.0.join("reviewed.bin");
+    let work = temp.0.join("work.txt");
+    let branch = temp.0.join("branch.bin");
+    init(&source);
+    ok(fork(&source, &reference));
+    fs::write(&work, "reviewed-alternative 50\n").unwrap();
+    ok(reviewed(
+        "fork-reviewed-workload",
+        &source,
+        &reference,
+        &work,
+        Some(&branch),
+    ));
+    let verify = || {
+        invoke(&[
+            word("verify-reviewed-fork"),
+            reference.as_os_str(),
+            work.as_os_str(),
+            branch.as_os_str(),
+        ])
+    };
+    let saved = fs::read(&branch).unwrap();
+    ok(advance(&source, "unrelated-progress", "100"));
+    assert!(ok(verify()).contains(r#""exact_branch_match":true"#));
+    fs::write(&work, "reviewed-different-command 50\n").unwrap();
+    denied(verify());
+    assert_eq!(fs::read(&branch).unwrap(), saved);
+    fs::write(&work, "reviewed-alternative 50\n").unwrap();
+    ok(advance(&branch, "extra-branch-receipt", "0"));
+    let changed = fs::read(&branch).unwrap();
+    denied(verify());
+    assert_eq!(fs::read(&branch).unwrap(), changed);
+}

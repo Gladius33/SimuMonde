@@ -220,3 +220,24 @@ separately. A matching catalogue alone does not establish a matching
 queue, clock or saved state. Neither plan is modified or advanced.
 The reads are sequential, not a simultaneous snapshot of two live files;
 use frozen references when comparing active and archived work.
+
+### Frozen geometry registry with unmetered locations
+
+The CLI can publish a separate registry and then read it beside a native
+map. `registry-create MAP NEW-REGISTRY` consumes a bounded ASCII document
+from stdin. Start with `SM-NEUTRAL-PLACE-REGISTRY-V1`, then write a
+tab-separated `bounds WIDTH HEIGHT` line and `place` lines in increasing
+identifier order. After the identifier and kind, specify integer
+`X Y WIDTH HEIGHT`, then either `unmetered` or `metered SLOT DEFAULT_LIMIT`.
+The registry must bind every admitted slot exactly once with the same
+geometry and default limit. A new registry never replaces an existing
+file.
+
+`registry-catalogue REGISTRY MAP [KIND]` checks the complete binding before
+emitting any rows, including when a kind filter is selected. The row
+identifiers and kinds come from the frozen registry, not per-request
+aliases. The last column is the current limit from the map, or literal
+`none` for an unmetered place. A closed gate with capacity `0` is not an
+unmetered place. Neither file changes on a read. This command opens one
+committed snapshot of each input; it does not provide a joint transaction
+for two writers or restore the historical HTTP application.

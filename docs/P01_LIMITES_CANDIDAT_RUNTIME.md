@@ -272,3 +272,16 @@ la distinguent de celles pour lesquelles les deux sélections sont retirées.
 Aucun classement ni effet thérapeutique n'est fourni. Le modèle est fictif,
 ne prend pas d'identité réelle, de médicament ou de posologie et ne valide
 aucun usage clinique.
+
+La même opération est accessible via le routeur headless commun. Le client
+`scripts/local-experiment-json.py` accepte le schéma
+`simumonde-fictional-copd-timing-pair-json-v1` avec `engine`, `profile`,
+`initial_shape`, `perturbed_shape`, `event_ms`, `selection_start_ms`,
+`withdrawal_ms` et `sample_ms`. L'unique moteur propriétaire de cette
+opération est Pulse ; il n'y a pas de repli sur BioGears. Les coefficients
+sont des chaînes décimales normalisées, les instants des millisecondes
+entières. Le kit installé doit annoncer précisément cette route et le
+précontrôle n'autorise aucun argument natif. Le reçu associe le même
+document JSON, les octets compilés et les observations ; il refuse notamment
+une grille incomplète et une mesure présentée dans une mauvaise phase.
+Aucune exposition réseau ni validation clinique nouvelle.

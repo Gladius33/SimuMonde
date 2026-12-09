@@ -9,6 +9,10 @@ use crate::{
 pub const SCHEMA: &str = "simumonde-fictional-copd-timing-pair-v1";
 pub const MAX_DOCUMENT: usize = 2048;
 
+pub fn is_timing_document(bytes: &[u8]) -> bool {
+    bytes.split(|&v| v == b'\n').next() == Some(SCHEMA.as_bytes())
+}
+
 pub struct TimingPair {
     plans: [Plan; 2],
     boundaries_ms: [u32; 2],

@@ -22,6 +22,10 @@ PANEL_WIRE="simumonde-fictional-exercise-panel-v1"
 COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
 CONDITIONED_PANEL_SCHEMA="simumonde-fictional-conditioned-panel-json-v1"
 COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
+TIMING_SCHEMA="simumonde-fictional-copd-timing-pair-json-v1"
+TIMING_WIRE="simumonde-fictional-copd-timing-pair-v1"
+TIMING_POLICY="paired-fictional-withdrawal-timing-not-clinical"
+
 PANEL_LABEL=re.compile(r"[a-z](?:[a-z0-9-]{0,22}[a-z0-9])?")
 LIMIT=16384
 PROFILE=("sex_model","age_years","height_m","mass_kg")
@@ -102,6 +106,39 @@ def compile_panel(doc):
     compiled=("\n".join(lines)+"\n").encode("ascii")
     require(len(compiled)<=2048,"compiled panel exceeds the bounded wire contract")
     return compiled
+
+
+def compile_timing_pair(doc):
+    require(set(doc)=={"schema","engine","profile","initial_shape","perturbed_shape",
+                        "event_ms","selection_start_ms","withdrawal_ms","sample_ms"}
+            and doc["engine"]=="pulse-4.4.0","timing pair requires the declared Pulse provider")
+    profile=doc["profile"]
+    require(type(profile) is dict and set(profile)==set(PROFILE)
+            and profile["sex_model"] in ("female","male"),"invalid fictional profile fields")
+    profile_row=("profile",profile["sex_model"],number(profile["age_years"],18,65),
+                 number(profile["height_m"],1,Decimal("2.5")),number(profile["mass_kg"],30,200))
+    def shape(values,maximum):
+        require(type(values) is list and len(values)==3,"expected three normalized fictional coefficients")
+        return [number(v,0,maximum) for v in values]
+    initial=shape(doc["initial_shape"],Decimal("0.35"))
+    perturbed=shape(doc["perturbed_shape"],Decimal("0.6"))
+    a,b=[tuple(map(Decimal,v)) for v in (initial,perturbed)]
+    require(any(a) and a!=b and all(x<=y for x,y in zip(a,b,strict=True)),
+            "expected one increasing fictional perturbation")
+    aligned=lambda t: type(t) is int and 0<=t<=60_000 and t%100==0
+    grid,withdraw=doc["sample_ms"],doc["withdrawal_ms"]
+    event,start=doc["event_ms"],doc["selection_start_ms"]
+    require(type(grid) is list and 6<=len(grid)<=16 and all(map(aligned,grid))
+            and grid[0]==0 and all(a<b for a,b in zip(grid,grid[1:])),"invalid timing sample grid")
+    require(aligned(event) and aligned(start) and type(withdraw) is list and len(withdraw)==2
+            and all(map(aligned,withdraw)) and 0<event<start<withdraw[0]<withdraw[1]<grid[-1]
+            and all(t in grid for t in (event,start,*withdraw)),"timing boundaries must be observed in order")
+    lines=[ROUTER,"engine\tpulse-4.4.0","",TIMING_WIRE,"\t".join(profile_row),
+           "\t".join(("initial-shape",*initial)),
+           "\t".join(("exacerbation",str(event),*perturbed)),
+           f"withdrawal-pair\t{start}\t{withdraw[0]}\t{withdraw[1]}"]
+    lines.extend(f"sample\t{t}" for t in grid)
+    return ("\n".join(lines)+"\n").encode("ascii")
 
 
 def comparison_frontier(reference,alternate):
@@ -194,6 +231,8 @@ def compile_request(raw):
         return compile_panel(doc)
     if type(doc) is dict and doc.get("schema")==COMPARISON_SCHEMA:
         return compile_conditioned_comparison(doc)
+    if type(doc) is dict and doc.get("schema")==TIMING_SCHEMA:
+        return compile_timing_pair(doc)
     mandatory={"schema","engine","model","profile","parameters","sample_ms"}
     require(type(doc) is dict and mandatory<=set(doc)<=mandatory|{"observe","posture"},
             "unexpected experiment fields")
@@ -344,6 +383,7 @@ def describe_input_families(raw, model_contract):
     for schema,wire,policy,providers in (
         (PANEL_SCHEMA,PANEL_WIRE,"fictional-panel-matched-within-profile-only",ENGINES),
         (COMPARISON_SCHEMA,COMPARISON_WIRE,"matched-independent-runs",("pulse-4.4.0",)),
+        (TIMING_SCHEMA,TIMING_WIRE,TIMING_POLICY,("pulse-4.4.0",)),
     ):
         accepted=[{"engine":p,"local_run_worker_counts":[1,2,4] if p=="pulse-4.4.0"
                    and schema==PANEL_SCHEMA else [1]} for p in providers if inputs.get((p,wire))==policy]
@@ -442,6 +482,39 @@ def check_comparison_output(raw,receipt,executed):
         require(at>frontier or row[2:5]==row[5:8],"recorded observations disagree before the control change")
 
 
+def check_timing_output(raw,receipt,executed):
+    doc=json.loads(raw)
+    early,late=doc["withdrawal_ms"]
+    grid=doc["sample_ms"]
+    body=receipt["rendered_output"]
+    require(type(body) is str and 0<len(body)<=32768 and body.isascii() and body.endswith("\n")
+            and "\r" not in body and digest(body.encode("ascii"))==receipt["output_sha256"],
+            "timing receipt does not bind the recorded observations")
+    route,*rows=[line.split("\t") for line in body[:-1].split("\n")]
+    require(len(route)==5 and route[:2]==["simumonde-fictional-study-route-v1","pulse-4.4.0"]
+            and route[3:]==["native-result" if executed else "contract-only-not-executed",
+                            "no-fallback-no-coupling"],"invalid installed timing route")
+    boundaries=[str(early),str(late),str(len(grid))]
+    if not executed:
+        require(rows==[["simumonde-fictional-copd-timing-preflight-v1","pulse-4.4.0",*boundaries,
+                        "no-model-executed"]],"installed contract did not confirm both withdrawal boundaries")
+        return
+    expected=[(arm,at) for arm in ("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1")
+              for at in grid if at>early]
+    require(len(rows)==2+len(expected)
+            and rows[0]==["simumonde-api-fictional-copd-timing-pair-v1","pulse-4.4.0",*boundaries,
+                          "no-ranking","clinical-use-unsupported"]
+            and rows[1]==["columns","preset","offset-ms","observation-phase","oxygen-fraction-late-minus-early"],
+            "installed timing result did not cover the authored comparison")
+    for row,(arm,at) in zip(rows[2:],expected,strict=True):
+        phase="early-withdrawn-only" if at<=late else "both-withdrawn"
+        require(len(row)==5 and row[:4]==["contrast",arm,str(at),phase],
+                "timing result changed the authored clock, symbol or observation phase")
+        value=row[4]
+        require(len(value)<=330 and re.fullmatch(r"-?(?:0|1)(?:\.[0-9]+)?",value)
+                and -1<=Decimal(value)<=1,"invalid finite timing contrast")
+
+
 def dispatch(args,raw,compiled):
     router=load_router()
     with tempfile.TemporaryDirectory(prefix="simumonde-json-local-experiment-") as work:
@@ -460,6 +533,8 @@ def dispatch(args,raw,compiled):
             "verified local router result did not match the compiled experiment")
     if compiled.split(b"\n",4)[3]==COMPARISON_WIRE.encode("ascii"):
         check_comparison_output(raw,receipt,args.action=="run")
+    if compiled.split(b"\n",4)[3]==TIMING_WIRE.encode("ascii"):
+        check_timing_output(raw,receipt,args.action=="run")
     return router.KIT.canonical({"schema":"simumonde-fictional-experiment-json-result-v1","action":args.action,
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 

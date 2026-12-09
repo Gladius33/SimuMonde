@@ -673,3 +673,80 @@ fn clocked_map_comparison_separates_bytes_execution_and_public_catalogue() {
     let invalid = cli("clock-compare", &left, &[map.to_str().unwrap()], b"");
     assert!(!invalid.status.success() && invalid.stdout.is_empty());
 }
+
+#[test]
+fn persisted_registry_keeps_unmetered_rows_and_binds_all_admitted_geometry() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let registry = dir.0.join("registry");
+    seed(&map, 25, "");
+    let source = concat!(
+        "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+        "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+        "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+        "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+    );
+    let invalid = [
+        source.replace("\tmetered\t1\t1", "\tmetered\t0\t1"),
+        source.replace("\t40\t10\t10\t10", "\t41\t10\t10\t10"),
+        source.replace("\tviewpoint\tlandmark\t75", "\tviewpoint\tlandmark\t98"),
+        source.replace("west-gate", "upper-gate"),
+        source.replace("\tmetered\t1\t1", "\tunmetered"),
+    ];
+    let record = registry.to_str().unwrap();
+    let state = map.to_str().unwrap();
+    for config in invalid {
+        let out = cli("registry-create", &map, &[record], config.as_bytes());
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+        assert!(!registry.exists());
+    }
+    assert!(run("registry-create", &map, &[record], source.as_bytes()).is_empty());
+    let committed = fs::read(&registry).unwrap();
+    for wrong_destination in [record, state] {
+        let out = cli(
+            "registry-create",
+            &map,
+            &[wrong_destination],
+            source.as_bytes(),
+        );
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+    run("set-limit", &map, &["0", "0"], b"");
+    let snapshot = fs::read(&map).unwrap();
+    assert_eq!(
+        run("registry-catalogue", &registry, &[state], b""),
+        concat!(
+            "SM-NEUTRAL-PLACE-REGISTRY-CATALOGUE-V1\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\t0\n",
+            "place\tviewpoint\tlandmark\t75\t25\t5\t5\tnone\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\t1\n"
+        )
+    );
+    let access = run("registry-catalogue", &registry, &[state, "access"], b"");
+    assert_eq!(access.lines().count(), 3);
+    assert!(!access.contains("viewpoint"));
+    let different = dir.0.join("different-map");
+    run("seed", &different, &[], b"SM-NEUTRAL-ADMISSION-MAP-V1\ntime\t25\nplace\t0\t10\t10\t10\t10\t1\t1\nplace\t1\t41\t10\t10\t10\t1\t1\nresident\t0\t15\t15\n");
+    let failed = cli(
+        "registry-catalogue",
+        &registry,
+        &[different.to_str().unwrap(), "landmark"],
+        b"",
+    );
+    assert!(!failed.status.success());
+    assert!(
+        failed.stdout.is_empty(),
+        "filter must not bypass full binding"
+    );
+    let corrupt = dir.0.join("corrupt");
+    let mut broken = committed.clone();
+    *broken.last_mut().unwrap() ^= 1;
+    fs::write(&corrupt, broken).unwrap();
+    let failed = cli("registry-catalogue", &corrupt, &[state], b"");
+    assert!(!failed.status.success());
+    assert!(failed.stdout.is_empty());
+    assert_eq!(fs::read(&registry).unwrap(), committed);
+    assert_eq!(fs::read(&map).unwrap(), snapshot);
+}

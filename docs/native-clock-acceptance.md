@@ -96,3 +96,17 @@ committed. The client never reconnects automatically or retries a failed row.
 If no preflight succeeded, all rows are still unsent. If one row's outcome is
 uncertain, inspect durable receipts and use the exact original pre-script
 snapshot where applicable; never infer that an absent receipt proves no write.
+
+To inspect one uncertain row after reconnecting to the intended local clock,
+keep the exact original queue and select its one-based row number:
+
+```sh
+simumonde-clock-client queue-receipt LOCAL_PORT 2 < commands.txt
+```
+
+This validates the entire queue and makes one read-only request. A retained,
+exact match reports the command's original tick result; a conflict means that
+key belongs to a different payload. `unknown-or-evicted` is inconclusive, not
+permission to replay. It works without the writer lease and does not send a
+command, resume the queue, refresh the receipt, or identify the server. Use the
+original pre-script snapshot and reviewed resume if a write is needed.

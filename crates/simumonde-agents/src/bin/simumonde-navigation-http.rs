@@ -33,6 +33,7 @@ mod server {
         NavigationSessionError, NavigationSpeed, ObserverDirection, ObserverPosition,
     };
     use simumonde_agents::road::{ROAD_EDGES, ROAD_NODES};
+    use simumonde_core::command_checkpoint::CheckpointError;
     use simumonde_core::command_receipts::ReceiptError;
     use simumonde_core::command_transaction::{CommandError, CommandOutcome};
     use std::collections::BTreeMap;
@@ -373,6 +374,8 @@ mod server {
         Invalid,
         Missing,
         Conflict,
+        WriterBusy,
+        StaleCheckpoint,
         Failure,
         Preview(NavigationCheckpointPreviewError),
         ExistingSession,
@@ -658,6 +661,10 @@ mod server {
                 Ok(CommandOutcome::Applied(info) | CommandOutcome::Replayed(info)) => {
                     Ok(maintenance_response(info))
                 }
+                Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+                Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                    Err(Problem::StaleCheckpoint)
+                }
                 Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
                     Err(Problem::Conflict)
                 }
@@ -735,6 +742,12 @@ mod server {
                         .into_bytes(),
                     )),
                     Ok(None) => Err(Problem::Missing),
+                    Err(CommandError::Persist(CheckpointError::WriterBusy)) => {
+                        Err(Problem::WriterBusy)
+                    }
+                    Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                        Err(Problem::StaleCheckpoint)
+                    }
                     Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
                         Err(Problem::Conflict)
                     }
@@ -751,6 +764,10 @@ mod server {
                     )
                     .into_bytes(),
                 )),
+                Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+                Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                    Err(Problem::StaleCheckpoint)
+                }
                 Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
                     Err(Problem::Conflict)
                 }
@@ -1093,6 +1110,12 @@ mod server {
                         )
                         .into_bytes(),
                     )),
+                    Err(CommandError::Persist(CheckpointError::WriterBusy)) => {
+                        Err(Problem::WriterBusy)
+                    }
+                    Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                        Err(Problem::StaleCheckpoint)
+                    }
                     Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => {
                         Err(Problem::Conflict)
                     }
@@ -1231,6 +1254,10 @@ mod server {
                 "application/json",
                 format!(r#"{{"paused":{paused}}}"#).into_bytes(),
             )),
+            Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+            Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                Err(Problem::StaleCheckpoint)
+            }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
             Err(_) => Err(Problem::Failure),
@@ -1249,6 +1276,10 @@ mod server {
             Ok(CommandOutcome::Applied(tick) | CommandOutcome::Replayed(tick)) => {
                 let json = format!(r#"{{"checkpoint_saved":true,"world_tick":{tick}}}"#);
                 Ok(("application/json", json.into_bytes()))
+            }
+            Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+            Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                Err(Problem::StaleCheckpoint)
             }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
@@ -1283,6 +1314,10 @@ mod server {
             Ok(CommandOutcome::Applied(position) | CommandOutcome::Replayed(position)) => {
                 Ok(observer_response(position))
             }
+            Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+            Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                Err(Problem::StaleCheckpoint)
+            }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
             Err(_) => Err(Problem::Failure),
@@ -1308,6 +1343,10 @@ mod server {
         match session.set_weather(key, weather) {
             Ok(CommandOutcome::Applied(weather) | CommandOutcome::Replayed(weather)) => {
                 Ok(weather_response(weather))
+            }
+            Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+            Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                Err(Problem::StaleCheckpoint)
             }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
@@ -1335,6 +1374,10 @@ mod server {
                 "application/json",
                 format!(r#"{{"speed":{}}}"#, speed.multiplier()).into_bytes(),
             )),
+            Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+            Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                Err(Problem::StaleCheckpoint)
+            }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey)) => Err(Problem::Invalid),
             Err(_) => Err(Problem::Failure),
@@ -1372,6 +1415,10 @@ mod server {
                     result.world_tick,
                 );
                 Ok(("application/json", json.into_bytes()))
+            }
+            Err(CommandError::Persist(CheckpointError::WriterBusy)) => Err(Problem::WriterBusy),
+            Err(CommandError::Persist(CheckpointError::StalePublication)) => {
+                Err(Problem::StaleCheckpoint)
             }
             Err(CommandError::Receipt(ReceiptError::ConflictingPayload)) => Err(Problem::Conflict),
             Err(CommandError::Receipt(ReceiptError::InvalidKey))
@@ -1429,6 +1476,16 @@ mod server {
                 "409 Conflict",
                 "application/json",
                 br#"{"error":"receipt conflict"}"#,
+            ),
+            Err(Problem::WriterBusy) => (
+                "409 Conflict",
+                "application/json",
+                br#"{"error":"checkpoint writer busy"}"#,
+            ),
+            Err(Problem::StaleCheckpoint) => (
+                "409 Conflict",
+                "application/json",
+                br#"{"error":"checkpoint changed; reopen before writing"}"#,
             ),
             Err(Problem::StepChanged) => (
                 "409 Conflict",

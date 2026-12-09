@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
-const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer frame BASELINE";
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer check-resume ARCHIVE BASELINE\nsimumonde-observer resume-new ARCHIVE BASELINE DESTINATION\nsimumonde-observer verify-resume ARCHIVE BASELINE CANDIDATE\nsimumonde-observer frame BASELINE";
 
 fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
     arg.to_str()
@@ -37,6 +37,20 @@ fn accept_clocked(
     history
         .write_archive(io::stdout().lock())
         .map_err(|error| format!("{error:?}"))
+}
+
+fn prepare_retained(
+    archive: &OsStr,
+    baseline: &OsStr,
+) -> Result<(ObservationReplica, ResumeOutcome), String> {
+    let history =
+        ObservationHistory::read_archive(input(archive)?).map_err(|error| format!("{error:?}"))?;
+    let mut replica = ObservationReplica::read_snapshot(input(baseline)?)
+        .map_err(|error| format!("{error:?}"))?;
+    let outcome = replica
+        .resume_retained(&history)
+        .map_err(|error| format!("{error:?}"))?;
+    Ok((replica, outcome))
 }
 
 fn run() -> Result<(), String> {
@@ -103,6 +117,42 @@ fn run() -> Result<(), String> {
                 .write_snapshot(io::stdout().lock())
                 .map_err(|error| format!("{error:?}"))?;
             eprintln!("{outcome:?}");
+            Ok(())
+        }
+        Some("check-resume") if args.len() == 3 => {
+            let (replica, outcome) = prepare_retained(&args[1], &args[2])?;
+            let (cursor, frame) = replica.current().ok_or("missing receiver frame")?;
+            println!(
+                "simumonde-observer-retained-v1 {:?} epoch={} revision={} tick={}",
+                outcome, cursor.view.epoch, cursor.revision, frame.tick,
+            );
+            Ok(())
+        }
+        Some("resume-new") if args.len() == 4 => {
+            let (replica, outcome) = prepare_retained(&args[1], &args[2])?;
+            replica
+                .publish_snapshot(std::path::Path::new(&args[3]))
+                .map_err(|error| format!("{error:?}"))?;
+            eprintln!("{outcome:?}");
+            Ok(())
+        }
+        Some("verify-resume") if args.len() == 4 => {
+            let (replica, _) = prepare_retained(&args[1], &args[2])?;
+            let mut expected = Vec::new();
+            replica
+                .write_snapshot(&mut expected)
+                .map_err(|error| format!("{error:?}"))?;
+            let mut observed = Vec::new();
+            input(&args[3])?
+                .take(expected.len() as u64 + 1)
+                .read_to_end(&mut observed)
+                .map_err(|error| error.to_string())?;
+            if observed != expected {
+                return Err(
+                    "candidate bytes differ from the exact retained observation resume".into(),
+                );
+            }
+            println!("simumonde-observer-retained-v1 exact");
             Ok(())
         }
         Some("frame") if args.len() == 2 => {

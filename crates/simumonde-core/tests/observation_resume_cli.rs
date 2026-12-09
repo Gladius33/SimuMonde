@@ -79,6 +79,39 @@ fn separate_observer_processes_resume_without_touching_source_files() {
         assert!(!rejected.status.success());
         assert!(rejected.stdout.is_empty());
         assert!(String::from_utf8_lossy(&rejected.stderr).contains("BadBase"));
+        let checked = run(&d, &["check-resume", "updates", "replica"]);
+        assert!(checked.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&checked.stdout).trim(),
+            "simumonde-observer-retained-v1 Sparse epoch=9 revision=42 tick=40",
+        );
+        let expired = run(&d, &["archive", "9", "4", "1", "42", "after"]);
+        assert!(expired.status.success());
+        fs::write(d.join("expired"), &expired.stdout).unwrap();
+        let fallback = run(&d, &["resume", "expired", "replica"]);
+        assert!(fallback.status.success());
+        let denied = run(&d, &["check-resume", "expired", "replica"]);
+        assert!(!denied.status.success());
+        assert!(denied.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&denied.stderr).contains("UnretainedBase"));
+        let installed = run(&d, &["resume-new", "updates", "replica", "replacement"]);
+        assert!(installed.status.success());
+        assert!(installed.stdout.is_empty());
+        assert_eq!(fs::read(d.join("replacement")).unwrap(), o.stdout);
+        for destination in ["updates", "replica", "replacement"] {
+            let denied = run(&d, &["resume-new", "updates", "replica", destination]);
+            assert!(!denied.status.success());
+            assert!(denied.stdout.is_empty());
+        }
+        let denied = run(&d, &["resume-new", "expired", "replica", "absent"]);
+        assert!(!denied.status.success());
+        assert!(!d.join("absent").exists());
+        assert!(fs::read_dir(&d).unwrap().all(|e| {
+            !e.unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".simumonde-stage-")
+        }));
         assert_eq!(initial_receiver, fs::read(d.join("replica")).unwrap());
         assert_eq!(initial_history, fs::read(d.join("updates")).unwrap());
     });
@@ -136,6 +169,68 @@ fn append_clocked_observer_batch_refuses_mixed_or_repeated_revisions_without_out
         assert_eq!(fs::read(d.join("archive")).unwrap(), start.stdout);
     });
     let _ = fs::remove_dir_all(&d);
+    if let Err(failure) = test {
+        std::panic::resume_unwind(failure);
+    }
+}
+
+#[test]
+fn verify_retained_observer_rejects_different_same_cursor_frames_and_trailing_bytes() {
+    let dir = std::env::temp_dir().join(format!(
+        "simumonde-verify-observer-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let test = std::panic::catch_unwind(|| {
+        for (f, x) in [("initial", 2.), ("expected", 10.), ("different", 11.)] {
+            seed(&dir, f, x);
+        }
+        let base = run(&dir, &["archive", "9", "4", "2", "30", "initial"]);
+        assert!(base.status.success());
+        fs::write(dir.join("started"), base.stdout).unwrap();
+        let receiver = run(&dir, &["resume", "started"]);
+        assert!(receiver.status.success());
+        fs::write(dir.join("baseline"), receiver.stdout).unwrap();
+        for (tail, archive, candidate) in [
+            ("expected", "authority", "good"),
+            ("different", "other", "bad"),
+        ] {
+            let a = run(
+                &dir,
+                &["archive", "9", "4", "2", "30", "initial", "42", tail],
+            );
+            assert!(a.status.success());
+            fs::write(dir.join(archive), a.stdout).unwrap();
+            assert!(
+                run(&dir, &["resume-new", archive, "baseline", candidate])
+                    .status
+                    .success()
+            );
+        }
+        let verified = run(&dir, &["verify-resume", "authority", "baseline", "good"]);
+        assert!(verified.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&verified.stdout).trim(),
+            "simumonde-observer-retained-v1 exact"
+        );
+        let mut trailing = fs::read(dir.join("good")).unwrap();
+        trailing.push(0);
+        fs::write(dir.join("trailing"), &trailing).unwrap();
+        let old = fs::read(dir.join("bad")).unwrap();
+        for suspect in ["bad", "trailing", "baseline"] {
+            let denied = run(&dir, &["verify-resume", "authority", "baseline", suspect]);
+            assert!(!denied.status.success());
+            assert!(denied.stdout.is_empty());
+            assert!(String::from_utf8_lossy(&denied.stderr).contains("candidate bytes differ"));
+        }
+        assert_eq!(fs::read(dir.join("bad")).unwrap(), old);
+        assert_eq!(fs::read(dir.join("trailing")).unwrap(), trailing);
+    });
+    let _ = fs::remove_dir_all(&dir);
     if let Err(failure) = test {
         std::panic::resume_unwind(failure);
     }

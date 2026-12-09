@@ -1,14 +1,17 @@
 //! Portable restart of retained observations, not the simulation itself.
 //! These formats do not authenticate the producer.
 use super::{HistoryError, ObservationHistory, View};
+use crate::command_checkpoint::{CheckpointError, publish_new_bytes};
 use crate::render_frame::{FrameError, ObservationFrame};
 use std::io::{self, Read, Write};
+use std::path::Path;
 
 const HISTORY_MAGIC: &[u8; 8] = b"SMOHST01";
 
 #[derive(Debug)]
 pub enum ArchiveError {
     Io(io::Error),
+    Publication(CheckpointError),
     Invalid,
     History(HistoryError),
 }
@@ -103,6 +106,7 @@ const REPLICA_MAGIC: &[u8; 8] = b"SMORPL01";
 pub enum ResumeError {
     History(HistoryError),
     Replica(ReplicaError),
+    UnretainedBase,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -124,6 +128,14 @@ impl ObservationReplica {
         Ok(())
     }
 
+    /// Publish one complete bounded snapshot without replacing any path.
+    /// The caller selects the destination in a trusted local directory.
+    pub fn publish_snapshot(&self, destination: &Path) -> Result<(), ArchiveError> {
+        let mut bytes = Vec::new();
+        self.write_snapshot(&mut bytes)?;
+        publish_new_bytes(destination, &bytes).map_err(ArchiveError::Publication)
+    }
+
     /// Restore a complete receiver state, with no trailing or invalid data.
     pub fn read_snapshot(mut input: impl Read) -> Result<Self, ArchiveError> {
         if &take::<8>(&mut input)? != REPLICA_MAGIC {
@@ -142,6 +154,20 @@ impl ObservationReplica {
             })
             .map_err(|_| ArchiveError::Invalid)?;
         Ok(replica)
+    }
+
+    /// Resume only when the exact baseline is still retained in the same
+    /// authoritative view. A dense change can still require a whole frame.
+    /// No replacement is made on an evicted, missing or foreign baseline.
+    pub fn resume_retained(
+        &mut self,
+        history: &ObservationHistory,
+    ) -> Result<ResumeOutcome, ResumeError> {
+        let (cursor, _) = self.current().ok_or(ResumeError::UnretainedBase)?;
+        if history.retained(cursor).is_none() {
+            return Err(ResumeError::UnretainedBase);
+        }
+        self.resume_from(history)
     }
 
     /// Catch up from the authoritative history. Check exact retained base

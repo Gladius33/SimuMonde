@@ -656,6 +656,47 @@ impl CommandSession {
             .map(|value| value.map(Vec::as_slice))
     }
 
+    /// Submit using the cooperative, per-directory writer lease. Under the
+    /// lease the exact published state and ordered receipts must match the
+    /// session before either command replay or application. A stale owner
+    /// must reopen the committed checkpoint rather than overwrite it.
+    /// Legacy V1 publications remain readable; a successful new commit
+    /// writes the current V2 framing. External writers must also cooperate.
+    pub fn submit_cooperative<A>(
+        &mut self,
+        key: &str,
+        digest: CommandDigest,
+        apply: impl FnOnce(&mut Vec<u8>) -> Result<Vec<u8>, A>,
+    ) -> Result<
+        crate::command_transaction::CommandOutcome<Vec<u8>>,
+        crate::command_transaction::CommandError<A, CheckpointError>,
+    > {
+        use crate::command_transaction::{CommandError, execute};
+        let writer = CheckpointWriter::acquire(&self.path).map_err(CommandError::Persist)?;
+        let path = writer.path();
+        let before = read_published_bytes(path).map_err(CommandError::Persist)?;
+        let latest = decode(&before).map_err(CommandError::Persist)?;
+        if !self
+            .matches_checkpoint(&latest)
+            .map_err(CommandError::Persist)?
+        {
+            return Err(CommandError::Persist(CheckpointError::StalePublication));
+        }
+        execute(
+            &mut self.checkpoint.state,
+            &mut self.checkpoint.receipts,
+            key,
+            digest,
+            apply,
+            |state, receipts| {
+                if read_published_bytes(path)? != before {
+                    return Err(CheckpointError::StalePublication);
+                }
+                save(path, state, receipts)
+            },
+        )
+    }
+
     pub fn submit<A>(
         &mut self,
         key: &str,

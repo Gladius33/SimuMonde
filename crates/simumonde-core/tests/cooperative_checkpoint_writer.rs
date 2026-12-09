@@ -219,3 +219,44 @@ fn guarded_expected_bytes_reject_a_stale_reference_before_staging() {
     assert_eq!(fs::read(&path).unwrap(), after);
     assert_eq!(CommandSession::open(&path).unwrap().state(), [7, 9]);
 }
+
+#[test]
+fn cooperative_submission_rejects_busy_and_stale_owners_before_application() {
+    use simumonde_core::{
+        command_checkpoint::CommandSession,
+        command_transaction::{CommandError, CommandOutcome},
+    };
+    let dir = PrivateDirectory::create();
+    let path = dir.0.join("owner");
+    let mut first = CommandSession::create_published(&path, vec![8]).unwrap();
+    let mut stale = CommandSession::open(&path).unwrap();
+    let lease = CheckpointWriter::acquire(&path).unwrap();
+    let never = |_: &mut Vec<u8>| -> Result<Vec<u8>, ()> { panic!("command applied") };
+    let key = "receipt-key-0001";
+    assert!(matches!(
+        stale.submit_cooperative(key, [1; 32], never),
+        Err(CommandError::Persist(CheckpointError::WriterBusy))
+    ));
+    drop(lease);
+    assert_eq!(
+        first
+            .submit_cooperative(key, [1; 32], |state| {
+                state.push(2);
+                Ok::<_, ()>(vec![3])
+            })
+            .unwrap(),
+        CommandOutcome::Applied(vec![3]),
+    );
+    let committed = fs::read(&path).unwrap();
+    assert!(matches!(
+        stale.submit_cooperative(key, [1; 32], never),
+        Err(CommandError::Persist(CheckpointError::StalePublication))
+    ));
+    assert_eq!(stale.state(), &[8]);
+    let mut reopened = CommandSession::open(&path).unwrap();
+    assert_eq!(
+        reopened.submit_cooperative(key, [1; 32], never).unwrap(),
+        CommandOutcome::Replayed(vec![3])
+    );
+    assert_eq!(fs::read(path).unwrap(), committed);
+}

@@ -219,3 +219,33 @@ fn restored_replica_checks_retained_identity_even_for_dense_or_current_updates()
     bytes.push(0);
     assert!(ObservationReplica::read_snapshot(bytes.as_slice()).is_err());
 }
+
+#[test]
+fn clocked_owner_observation_keeps_its_revision_and_refuses_mixed_phase_or_generation() {
+    use simumonde_core::render_frame::ClockedObservation;
+
+    let view = View::clocked(7, 95, 4).unwrap();
+    let mut observer = ObservationHistory::new(view, 2).unwrap();
+    let observation = |phase_id, revision, x| ClockedObservation {
+        phase_id,
+        revision,
+        frame: frame(2, &[1., x, 3.]),
+    };
+    let initial = observer.publish_clocked(7, observation(95, 0, 2.)).unwrap();
+    assert_eq!(initial.revision, 1);
+    for (generation, phase) in [(7, 96), (8, 95)] {
+        assert!(matches!(
+            observer.publish_clocked(generation, observation(phase, 1, 2.)),
+            Err(HistoryError::UnrelatedClockedPhase)
+        ));
+    }
+    assert!(matches!(
+        observer.publish_clocked(7, observation(95, u64::MAX, 2.)),
+        Err(HistoryError::RevisionOverflow)
+    ));
+    assert_eq!(observer.latest().unwrap().0, initial);
+    let next = observer.publish_clocked(7, observation(95, 2, 4.)).unwrap();
+    assert_eq!(next.revision, 3);
+    assert_eq!(observer.latest().unwrap().1.agents[1].x, 4.);
+    assert!(View::clocked(8, 1, 4).unwrap().epoch > View::clocked(7, u32::MAX, 4).unwrap().epoch);
+}

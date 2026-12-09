@@ -87,3 +87,56 @@ fn separate_observer_processes_resume_without_touching_source_files() {
         std::panic::resume_unwind(failure);
     }
 }
+
+#[test]
+fn append_clocked_observer_batch_refuses_mixed_or_repeated_revisions_without_output() {
+    use simumonde_core::render_frame::ClockedObservation;
+    let d = std::env::temp_dir().join(format!(
+        "simumonde-clocked-observer-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&d).unwrap();
+    let test = std::panic::catch_unwind(|| {
+        for (name, phase_id, revision) in [("initial", 18, 0), ("next", 18, 1), ("other", 19, 2)] {
+            ClockedObservation {
+                phase_id,
+                revision,
+                frame: ObservationFrame {
+                    tick: 1,
+                    time_seconds: 1.0,
+                    agents: Vec::new(),
+                },
+            }
+            .write_to(fs::File::create(d.join(name)).unwrap())
+            .unwrap();
+        }
+        let start = run(&d, &["archive-clocked", "4", "18", "5", "2", "initial"]);
+        assert!(start.status.success());
+        fs::write(d.join("archive"), &start.stdout).unwrap();
+        let appended = run(&d, &["append-clocked", "4", "18", "archive", "next"]);
+        assert!(appended.status.success());
+        let complete = run(
+            &d,
+            &["archive-clocked", "4", "18", "5", "2", "initial", "next"],
+        );
+        assert_eq!(appended.stdout, complete.stdout);
+        for args in [
+            vec!["append-clocked", "4", "18", "archive", "next", "other"],
+            vec!["append-clocked", "4", "18", "archive", "next", "initial"],
+            vec!["append-clocked", "5", "18", "archive", "next"],
+        ] {
+            let rejected = run(&d, &args);
+            assert!(!rejected.status.success());
+            assert!(rejected.stdout.is_empty());
+        }
+        assert_eq!(fs::read(d.join("archive")).unwrap(), start.stdout);
+    });
+    let _ = fs::remove_dir_all(&d);
+    if let Err(failure) = test {
+        std::panic::resume_unwind(failure);
+    }
+}

@@ -286,3 +286,39 @@ fn reviewed_preview_rejects_receipt_drift_even_at_the_same_tick() {
     ));
     assert_eq!(fs::read(&reference).unwrap(), before);
 }
+
+#[test]
+fn reviewed_fork_publishes_only_a_complete_fresh_branch_without_clobber() {
+    let temp = Scratch::new();
+    let source = temp.0.join("authority.bin");
+    let reference = temp.0.join("reviewed.bin");
+    let work = temp.0.join("work.txt");
+    let branch = temp.0.join("branch.bin");
+    init(&source);
+    ok(advance(&source, "already-retained", "50"));
+    ok(fork(&source, &reference));
+    let before = fs::read(&source).unwrap();
+    let publish = |target| {
+        reviewed(
+            "fork-reviewed-workload",
+            &source,
+            &reference,
+            &work,
+            Some(target),
+        )
+    };
+    fs::write(&work, "reviewed-new-first 50\nalready-retained 50\n").unwrap();
+    denied(publish(&branch));
+    assert!(!branch.exists());
+    fs::write(&work, "reviewed-new-first 50\nreviewed-new-second 50\n").unwrap();
+    denied(publish(&source));
+    denied(publish(&reference));
+    assert!(ok(publish(&branch)).contains(r#""published":true"#));
+    let committed = fs::read(&branch).unwrap();
+    denied(publish(&branch));
+    assert_eq!(fs::read(&branch).unwrap(), committed);
+    assert_eq!(fs::read(&source).unwrap(), before);
+    assert_eq!(fs::read(&reference).unwrap(), before);
+    assert!(ok(advance(&branch, "reviewed-new-second", "50")).contains(r#""outcome":"replayed""#));
+    assert_eq!(fs::read(&branch).unwrap(), committed);
+}

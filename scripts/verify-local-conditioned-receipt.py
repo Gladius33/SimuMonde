@@ -54,6 +54,48 @@ def open_record(document, record, *, document_sha, record_sha, kit_sha, revision
     return inner
 
 
+
+PANEL_KEYS = {"schema", "document_sha256", "engine", "rows", "native_executed",
+              "cross_profile_state_coupling", "clinical_validation", "delivery_authorized"}
+PANEL_ROW_KEYS = {"label", "input_sha256", "request_sha256", "result"}
+PANEL_LIMIT = 2 * LIMIT + 4096
+
+
+def open_panel(document, record, *, document_sha, record_sha, kit_sha, revision):
+    """Match the two original profiles to exactly two ordered child receipts."""
+    require = RECEIPT.require
+    require(type(document) is bytes and 0 < len(document) <= CLIENT.LIMIT
+            and type(record) is bytes and 0 < len(record) <= PANEL_LIMIT and record.isascii(),
+            "expected one bounded authored panel and one panel record")
+    require(all(type(pin) is str and RECEIPT.DIGEST.fullmatch(pin)
+                for pin in (document_sha, record_sha, kit_sha)), "expected external SHA-256 pins")
+    require(type(revision) is str and REVISION.fullmatch(revision), "expected an exact package revision")
+    require(CLIENT.digest(document) == document_sha and CLIENT.digest(record) == record_sha,
+            "panel document or record differs from its expected digest")
+    jobs = CLIENT.conditioned_panel_documents(document)
+    value = json.loads(record, object_pairs_hook=CLIENT.unique, parse_constant=CLIENT.nonstandard_number)
+    require(type(value) is dict and set(value) == PANEL_KEYS and RECEIPT.canonical(value) == record
+            and value["schema"] == "simumonde-fictional-conditioned-panel-result-v1"
+            and value["document_sha256"] == document_sha and value["engine"] == "pulse-4.4.0"
+            and value["native_executed"] is True
+            and all(value[key] is False for key in ("cross_profile_state_coupling", "clinical_validation",
+                                                    "delivery_authorized"))
+            and type(value["rows"]) is list and len(value["rows"]) == len(jobs),
+            "panel is not a canonical two-profile native record")
+    checked = []
+    for row, (label, body, wire) in zip(value["rows"], jobs, strict=True):
+        require(type(row) is dict and set(row) == PANEL_ROW_KEYS
+                and row["label"] == label and row["input_sha256"] == CLIENT.digest(body)
+                and row["request_sha256"] == CLIENT.digest(wire) and type(row["result"]) is dict,
+                "panel row does not match the ordered authored profile")
+        result = RECEIPT.canonical(row["result"])
+        pins = dict(document_sha=row["input_sha256"], record_sha=CLIENT.digest(result),
+                    kit_sha=kit_sha, revision=revision)
+        inner = open_record(body, result, **pins)
+        checked.append((label, body, result, pins, inner))
+    return checked
+
+
 def verify(document, record, **pins):
     inner = open_record(document, record, **pins)
     CLIENT.check_comparison_output(document, inner, True)

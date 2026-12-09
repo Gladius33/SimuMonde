@@ -10,7 +10,7 @@ use simumonde_core::reviewed_workload_frame::Frame;
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>\n       simumonde-scenario commit-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario retry-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario inspect-reviewed-workload-bundle <checkpoint> <bundle>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario retry-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>\n       simumonde-scenario commit-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario retry-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario inspect-reviewed-workload-bundle <checkpoint> <bundle>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -269,4 +269,15 @@ fn retry_checked(source: &Path, expected: &[u8], candidate: &Candidate) -> Resul
         r#"{{"scope":"neutral-reviewed-workload-retry-v1","outcome":"{outcome}","workload":{}}}"#,
         candidate.workload,
     ))
+}
+
+pub(super) fn retry(
+    source: &Path,
+    reference: &Path,
+    workload: &Path,
+    candidate_path: &Path,
+) -> Result<String, String> {
+    let (expected, original) = command_checkpoint::read_published_v2(reference).map_err(fail)?;
+    let candidate = checked_candidate(original, workload, candidate_path)?;
+    retry_checked(source, &expected, &candidate)
 }

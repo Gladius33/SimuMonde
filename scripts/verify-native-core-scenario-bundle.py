@@ -179,9 +179,28 @@ def verify_transactions(root, run, refused, trial, first, second):
             and retry["results"][-1]["result"]["state"]["tick"] == 2
             and run("verify", failure_checkpoint)["retained_receipts"] == 2,
             "keys from a rejected workload were not reusable")
+    reviewed = root / "reviewed workload live"
+    reference = root / "reviewed workload reference"
+    candidate = root / "reviewed workload candidate"
+    run("init", reviewed, "50", "1", "plans/smoke.plan")
+    run("fork", reviewed, reference)
+    run("prepare-workload-candidate", reference, workload, candidate)
+    first_review = run("retry-reviewed-workload", reviewed, reference, workload, candidate)
+    actual = reviewed.read_bytes()
+    require(first_review["outcome"] == "published" and actual == authoritative == candidate.read_bytes(),
+            "reviewed retry did not publish the exact independently computed checkpoint")
+    second_review = run("retry-reviewed-workload", reviewed, reference, workload, candidate)
+    require(second_review == first_review | {"outcome": "already-exact"}
+            and reviewed.read_bytes() == actual,
+            "reviewed retry did not confirm without rewriting after reopen")
+    run("advance", reviewed, "core-reviewed-later-01", "0")
+    newer = reviewed.read_bytes()
+    refused("retry-reviewed-workload", reviewed, reference, workload, candidate, diagnostic=b"StalePublication")
+    require(newer != actual and reviewed.read_bytes() == newer,
+            "reviewed retry overwrote a newer receipt")
     return {"workload_intervals": 2, "exact_sequential_bytes": True, "exact_reference": True,
             "fork_no_clobber": True, "fork_continued_tick": state["tick"] + 1,
-            "late_failure_rolled_back": True}
+            "late_failure_rolled_back": True, "reviewed_retry_after_reopen": True}
 
 
 def stage_pinned_archive(archive, expected_sha, extracted, binary_name):

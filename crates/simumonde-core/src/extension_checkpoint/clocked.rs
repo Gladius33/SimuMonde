@@ -355,6 +355,30 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         })
     }
 
+    /// Inspect a caller-owned V2 snapshot without opening a session or running a processor.
+    /// The callback sees only the validated revision, clock and extension sections.
+    pub fn inspect_snapshot<R>(
+        bytes: &[u8],
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        inspect: impl FnOnce(u64, SchedulerSnapshot, ExtensionSnapshot<'_>) -> R,
+    ) -> Result<R, ClockedExtensionError<E>> {
+        let specs = manifest(specs)?;
+        let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
+        let record = command_checkpoint::decode_v2(bytes)?;
+        let decoded = decode_clocked_record::<E>(&record, &specs, phase, mask)?;
+        Ok(inspect(
+            decoded.revision,
+            decoded.snapshot,
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &decoded.sections,
+                step: None,
+            },
+        ))
+    }
+
     /// Query one exact command against a single fully validated published V2
     /// checkpoint. No processor runs, no timestamp is advanced and no
     /// receipt is refreshed. An old expected revision is valid for lookup.

@@ -402,8 +402,10 @@ def report(manifest, digest, written):
         result["osp_reference_helpers"] = manifest["osp_reference_helpers"]
     if manifest["schema"] == TRANSPORT_SCHEMA:
         result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
-    if manifest["schema"] == ROUTER_SCHEMA:
+    if manifest["schema"] in (ROUTER_SCHEMA, ROUTER_RECEIPT_SCHEMA):
         result["study_router_helpers"] = manifest["study_router_helpers"]
+    if manifest["schema"] == ROUTER_RECEIPT_SCHEMA:
+        result["conditioned_receipt_verifier"] = manifest["conditioned_receipt_verifier"]
     if manifest["schema"] == CROSS_INERT_SCHEMA:
         result["cross_inert_helpers"] = manifest["cross_inert_helpers"]
     if manifest["schema"] == UNIT_LEDGER_SCHEMA:

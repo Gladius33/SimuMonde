@@ -25,3 +25,16 @@ puis lance le vérificateur inclus dans `scripts/`. Aucun reçu, moteur natif
 tiers, fichier de données techniques ou état de patient n'est inclus dans
 l'archive. Les anciens kits du routeur restent lisibles ; seul le format v2
 déclare et contient le vérificateur.
+
+### Comparaison conditionnée sur deux profils fictifs
+
+Le schéma `simumonde-fictional-conditioned-panel-json-v1` remplace le champ
+`profile` de la comparaison conditionnée par deux éléments `subjects`, chacun
+portant un `label` et les mêmes champs fictifs. L’horloge, l’état initial
+modélisé et les deux programmes d’exercice restent communs. Le routeur
+vérifie les deux demandes avec `check-conditioned-panel` sans charger Pulse.
+L’action explicite `run-conditioned-panel` demande les mêmes identités du
+kit et du fournisseur que `run` et exécute deux comparaisons séparées.
+Chaque profil a son propre reçu ; le résultat n’agrège pas leurs valeurs
+et ne sort pas si l’une des comparaisons échoue. Cette commande n'accepte
+ni données nominatives ni traitement médical.

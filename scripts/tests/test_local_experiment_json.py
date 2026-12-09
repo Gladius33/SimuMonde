@@ -303,3 +303,44 @@ class LocalJsonSchemaDiscovery(unittest.TestCase):
             client.inspect_args(SimpleNamespace(**(options|{"provider_runtime":Path("unused")})))
         with self.assertRaises(ValueError):
             client.inspect_args(SimpleNamespace(**(options|{"model":"some-model"})))
+
+
+def conditioned_panel():
+    case = comparison()
+    profile = case.pop("profile")
+    case["schema"] = client.CONDITIONED_PANEL_SCHEMA
+    case["subjects"] = [{"label": "sage", **profile},
+                        {"label": "cedar", **profile, "age_years": "42", "sex_model": "female"}]
+    return case
+
+
+class LocalConditionedPanel(unittest.TestCase):
+    def test_conditioned_panel_compiles_distinct_profiles_without_shared_state(self):
+        doc = conditioned_panel()
+        jobs = client.conditioned_panel_documents(raw(doc))
+        self.assertEqual([row[0] for row in jobs], ["cedar", "sage"])
+        self.assertIn(b"profile\tfemale\t42\t", jobs[0][2])
+        self.assertIn(b"profile\tmale\t35\t", jobs[1][2])
+        self.assertEqual(jobs[0][2].splitlines()[5:], jobs[1][2].splitlines()[5:])
+        for special in (
+            {**doc, "engine": "biogears-8.2.0"},
+            {**doc, "control": "medication"},
+            {**doc, "subjects": [doc["subjects"][0], {**doc["subjects"][0], "label": "juniper", "age_years": "35.0"}]},
+            {**doc, "subjects": [{**doc["subjects"][0], "full_name": "not allowed"}, doc["subjects"][1]]},
+        ):
+            with self.assertRaises((ValueError,TypeError)):
+                client.conditioned_panel_documents(raw(special))
+
+    def test_conditioned_panel_preflights_every_profile_before_any_execution(self):
+        options = dict(action="run-conditioned-panel",kit=Path("unused"),kit_sha256="b"*64,
+                       expect_revision="a"*40, **{key:None for key in client.OPERATORS})
+        actions=[]
+        def dispatch(args, body, wire):
+            actions.append(args.action)
+            if args.action=="check" and b"profile\tmale" in wire:
+                raise ValueError("refused by installed provider")
+            return b"{}"
+        with patch.object(client,"dispatch",side_effect=dispatch):
+            with self.assertRaisesRegex(ValueError,"refused"):
+                client.dispatch_conditioned_panel(SimpleNamespace(**options),raw(conditioned_panel()))
+        self.assertEqual(actions,["check","check"])

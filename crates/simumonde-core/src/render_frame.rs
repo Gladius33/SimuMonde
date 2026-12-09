@@ -102,7 +102,7 @@ impl ObservationFrame {
         Ok(Some(frame))
     }
 
-    fn validate(&self) -> Result<(), FrameError> {
+    pub(crate) fn validate(&self) -> Result<(), FrameError> {
         if self.agents.len() > FRAME_AGENT_LIMIT {
             return Err(FrameError::TooManyAgents);
         }

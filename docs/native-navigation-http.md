@@ -347,3 +347,16 @@ python3 scripts/verify-native-farm-mod-browser.py \
   --archive /path/to/SimuMonde-v0.4.126.zip \
   --browser /path/to/chromium --bin-dir target/debug
 ```
+
+### Deltas d'observation sans serveur
+
+Le socle Rust expose `SparseObservation::between` pour comparer deux
+trames d'observation valides, `removed` et `upserted` pour relever les
+changements et `rebuild` pour reconstituer la trame suivante à partir de
+sa source empruntée. Le moteur ne joue aucun pas et n'écrit aucune
+sauvegarde. Un même tick peut porter un changement de visibilité. Un
+recul d'horloge, des identifiants non ordonnés et des coordonnées non
+finies sont refusés. Le transport HTTP utilise ces mêmes règles ; il
+continue de gérer lui-même ses révisions et retours en trame complète.
+Ce contrat ne désigne pas le monde d'origine et ne prétend pas reproduire
+tout le format JSON historique.

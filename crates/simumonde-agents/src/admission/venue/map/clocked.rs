@@ -305,6 +305,17 @@ impl ClockedAdmissionMap {
         )?)
     }
 
+    /// Read the same typed status from portable checkpoint bytes.
+    pub fn inspect_snapshot(bytes: &[u8]) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
+        ClockedExtensionCheckpoint::inspect_snapshot(
+            bytes,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            |revision, clock, sections| typed_status(clock, sections.get(SCHEMA), revision),
+        )?
+    }
+
     pub fn status(&self) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
         typed_status(
             self.owner.clock_status()?,

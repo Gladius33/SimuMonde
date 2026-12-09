@@ -27,7 +27,7 @@ use std::str::FromStr;
 #[path = "support/admission_named.rs"]
 mod admission_named;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -99,6 +99,31 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             )
             .map_err(debug)?;
             return describe_registry_rows(&mut output, observed.rows, kind).map_err(debug);
+        }
+        [operation, registry, clock, revision, destination] if operation == "registry-backup" => {
+            let registry = PlaceRegistry::open(Path::new(registry))?;
+            let bundle = place_registry::ClockedRegistryBundle::capture(
+                registry,
+                Path::new(clock),
+                os_value(revision)?,
+            )?;
+            return bundle.publish(Path::new(destination));
+        }
+        [operation, file, rest @ ..] if operation == "bundle-catalogue" => {
+            let kind = optional_registry_kind(rest)?;
+            let bundle = place_registry::ClockedRegistryBundle::open(Path::new(file))?;
+            let observed = bundle.catalogue()?;
+            writeln!(
+                output,
+                "SM-NEUTRAL-CLOCKED-REGISTRY-CATALOGUE-V1\nfrontier\t{}\t{}",
+                observed.revision, observed.ticks
+            )
+            .map_err(debug)?;
+            return describe_registry_rows(&mut output, observed.rows, kind).map_err(debug);
+        }
+        [operation, file, destination] if operation == "bundle-restore-clock" => {
+            let bundle = place_registry::ClockedRegistryBundle::open(Path::new(file))?;
+            return bundle.restore_clock(Path::new(destination));
         }
         [operation, registry, map, rest @ ..] if operation == "registry-catalogue" => {
             let kind = optional_registry_kind(rest)?;

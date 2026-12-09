@@ -898,3 +898,75 @@ fn clocked_registry_observation_requires_the_exact_frontier_and_never_replays() 
     assert_eq!(fs::read(&clocked).unwrap(), persisted);
     assert_eq!(fs::read(&registry).unwrap(), frozen);
 }
+
+#[test]
+fn registry_backup_preserves_catalogue_clock_and_receipts_without_original_files() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let clock = dir.0.join("clock");
+    let registry = dir.0.join("registry");
+    let bundle = dir.0.join("bundle");
+    let corrupt = dir.0.join("corrupt");
+    let restored = dir.0.join("restored");
+    let unavailable = dir.0.join("unavailable");
+    seed(&map, 25, "");
+    run("set-limit", &map, &["0", "0"], b"");
+    run(
+        "registry-create",
+        &map,
+        &[registry.to_str().unwrap()],
+        concat!(
+            "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+            "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+        )
+        .as_bytes(),
+    );
+    run("clock-seed", &map, &[clock.to_str().unwrap(), "2"], b"");
+    let applied = ["neutral-bundled-clock-01", "0", "1000", "running"];
+    run("clock-advance", &clock, &applied, b"");
+    let path = |p: &Path| p.to_str().unwrap().to_owned();
+    let expected = run(
+        "clock-registry-catalogue",
+        &registry,
+        &[&path(&clock), "1"],
+        b"",
+    );
+    let checkpoint = fs::read(&clock).unwrap();
+    let wrong = cli(
+        "registry-backup",
+        &registry,
+        &[&path(&clock), "0", &path(&bundle)],
+        b"",
+    );
+    assert!(!wrong.status.success() && wrong.stdout.is_empty() && !bundle.exists());
+    run(
+        "registry-backup",
+        &registry,
+        &[&path(&clock), "1", &path(&bundle)],
+        b"",
+    );
+    fs::remove_file(&map).unwrap();
+    fs::remove_file(&registry).unwrap();
+    fs::remove_file(&clock).unwrap();
+    assert_eq!(run("bundle-catalogue", &bundle, &[], b""), expected);
+    run("bundle-restore-clock", &bundle, &[&path(&restored)], b"");
+    assert_eq!(fs::read(&restored).unwrap(), checkpoint);
+    assert!(
+        run("clock-advance", &restored, &applied, b"").starts_with("receipt\treplayed\t1\t1\t1\n")
+    );
+    assert_eq!(fs::read(&restored).unwrap(), checkpoint);
+    let no_clobber = cli("bundle-restore-clock", &bundle, &[&path(&restored)], b"");
+    assert!(!no_clobber.status.success() && no_clobber.stdout.is_empty());
+    let mut broken = fs::read(&bundle).unwrap();
+    *broken.last_mut().unwrap() ^= 1;
+    fs::write(&corrupt, broken).unwrap();
+    let denied = cli(
+        "bundle-restore-clock",
+        &corrupt,
+        &[&path(&unavailable)],
+        b"",
+    );
+    assert!(!denied.status.success() && denied.stdout.is_empty() && !unavailable.exists());
+}

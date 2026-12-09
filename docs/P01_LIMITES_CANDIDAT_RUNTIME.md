@@ -222,3 +222,22 @@ profil ou contrôle est pris en charge : le contrôle `check` du document
 reste nécessaire. Le résultat lie les empreintes des deux déclarations,
 la révision et l’exécutable vérifié du kit. `describe --model` demeure la
 commande détaillée pour le contrat de chaque modèle individuel.
+
+### Vérifier hors ligne un panneau à deux profils
+
+Dans le kit de route avec vérificateur de reçus, utiliser :
+
+```sh
+python3 -B scripts/verify-local-conditioned-receipt.py --panel demande.json resultat.json \
+  --document-sha256 SHA_DEMANDE --record-sha256 SHA_RESULTAT \
+  --kit-sha256 SHA_KIT --revision COMMIT
+```
+
+Le résultat est celui de `run-conditioned-panel`, pas celui de
+`check-conditioned-panel`. Le vérificateur recompose les deux demandes
+à partir de la source, contrôle l'ordre canonique des profils, le même
+environnement natif déclaré et toutes les observations de chaque paire
+jusqu'à la divergence du contrôle. Il ne rend rien si un seul profil
+échoue. Les empreintes doivent provenir d'une source de confiance ; ce
+contrôle ne lance pas Pulse et ne prouve ni l'origine ni l'indépendance
+effective des exécutions. Il ne valide aucun traitement ou usage clinique.

@@ -27,3 +27,16 @@ SIMUMONDE_MOBILITY_BIN=target/debug/simumonde-mobility \
 
 This reports observations only. It does not mutate the simulation, restore
 saved state, or establish parity with the historical world renderer.
+
+### Estimer une position à partir de deux observations publiées
+
+`simumonde-mobility sample-position AVANT APRES PHASE ID SECONDES` lit
+deux trames locales `SMCFRM01` déjà sauvegardées. Il n’avance pas
+l’horloge, ne charge pas de sauvegarde du monde et ne lance pas de serveur.
+Deux révisions ordonnées, la phase attendue et l’ID dans la trame la plus
+récente sont requis. Une requête avant ou après la fenêtre donne la
+coordonnée à la borne ; une arrivée sans ligne ancienne est signalée
+séparément. À temps identique, la réponse utilise la publication récente
+sans fabriquer de mouvement. La sortie TSV est une observation dérivée,
+pas une trame publiable ou un état de simulation. L’opérateur doit
+choisir deux trames du même flux ; la phase n’est pas une preuve d’origine.

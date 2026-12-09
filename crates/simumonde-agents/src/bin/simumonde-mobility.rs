@@ -24,6 +24,10 @@ fn main() -> std::process::ExitCode {
 mod navigation_demo_setup;
 
 #[cfg(feature = "navigation")]
+#[path = "support/navigation_sample.rs"]
+mod navigation_sample;
+
+#[cfg(feature = "navigation")]
 mod demo {
     use super::navigation_demo_setup::{DEFAULT_POPULATION, SEED, population_arg, setup};
     use simumonde_agents::mobility::MobilityWorld;
@@ -35,7 +39,7 @@ mod demo {
     use std::io::Write;
     use std::path::Path;
 
-    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-speed <checkpoint> <receipt-key> <1|2|4|8>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON. Append [--population N] to any session command (1..=1024, default 4); use the same N on every open.";
+    const USAGE: &str = "Usage:\n  simumonde-mobility run <ticks>\n  simumonde-mobility resume <ticks> <checkpoint-after>\n  simumonde-mobility save <checkpoint> <ticks>\n  simumonde-mobility resume-file <checkpoint> <additional-ticks>\n  simumonde-mobility frames <ticks>\n  simumonde-mobility sample-position <older.smcfrm> <newer.smcfrm> <phase> <resident-id> <seconds>\n  simumonde-mobility session-init <checkpoint>\n  simumonde-mobility session-status <checkpoint>\n  simumonde-mobility session-speed <checkpoint> <receipt-key> <1|2|4|8>\n  simumonde-mobility session-advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-mobility session-road <checkpoint> <receipt-key> <a> <b> <close|open>\n  simumonde-mobility session-route <checkpoint> <from> <to>\n\n1..=1000 ticks, 1.5 simulated seconds per tick. Output: TSV trajectory. resume restores an in-memory checkpoint. save replaces the selected checkpoint file. resume-file emits only additional TSV rows, without a header. frames emits binary V1 observation records instead of TSV. session commands use a separate transactional checkpoint format and emit JSON. Append [--population N] to any session command (1..=1024, default 4); use the same N on every open.";
     const AGENTS: usize = DEFAULT_POPULATION as usize;
     const STEP: f64 = 0.125;
 
@@ -56,6 +60,16 @@ mod demo {
     }
 
     pub fn run(args: &[OsString], mut output: impl Write) -> Result<(), String> {
+        if let [command, rest @ ..] = args
+            && command == "sample-position"
+        {
+            let response = super::navigation_sample::run(rest)?;
+            return output
+                .write_all(response.as_bytes())
+                .and_then(|()| output.flush())
+                .map_err(fail);
+        }
+
         if let [command, ..] = args
             && matches!(
                 command.to_str(),

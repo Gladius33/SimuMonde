@@ -164,7 +164,7 @@ impl ClockedObservation {
         })
     }
 
-    fn validate(&self) -> Result<(), FrameError> {
+    pub(crate) fn validate(&self) -> Result<(), FrameError> {
         if self.phase_id == 0 {
             return Err(FrameError::InvalidFrame);
         }

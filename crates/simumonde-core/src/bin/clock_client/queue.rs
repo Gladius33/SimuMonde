@@ -90,3 +90,103 @@ fn clock_queue_requires_a_complete_bounded_plan_before_any_transport() {
         assert!(read(b).is_err());
     }
 }
+
+fn exact_counter(raw: &str) -> Option<u64> {
+    let n: u64 = raw.parse().ok()?;
+    (n.to_string() == raw).then_some(n)
+}
+
+fn exact_status(raw: &str) -> bool {
+    let Some(body) = raw.strip_prefix('{').and_then(|b| b.strip_suffix('}')) else {
+        return false;
+    };
+    let entries: Vec<_> = body.split(',').collect();
+    let expected = [
+        "ticks",
+        "last_batch",
+        "debt_ms",
+        "dropped_ms",
+        "gap_events",
+        "catch_up_events",
+    ];
+    entries.len() == expected.len()
+        && entries
+            .iter()
+            .zip(expected)
+            .enumerate()
+            .all(|(i, (entry, name))| {
+                let json_prefix = format!("\"{name}\":");
+                entry.strip_prefix(&json_prefix).is_some_and(|s| {
+                    if matches!(i, 2 | 3) {
+                        s.parse::<f64>()
+                            .is_ok_and(|v| v.is_finite() && v >= 0.0 && v.to_string() == s)
+                    } else {
+                        exact_counter(s).is_some()
+                    }
+                })
+            })
+}
+
+/// The input is never written. If the read-only preflight fails, this
+/// function submits no commands; after any uncertain result it stops.
+pub fn submit(
+    rows: &[Row],
+    mut send: impl FnMut(Option<&Row>) -> Result<String, String>,
+) -> Result<String, String> {
+    let status = send(None)
+        .map_err(|why| format!("clock queue preflight failed; no queued command sent: {why}"))?;
+    if !exact_status(&status) {
+        return Err("unrecognized clock status; no queued command sent".to_owned());
+    }
+    let mut output = format!("simumonde-clock-queue-v1 acknowledged {}", rows.len());
+    for (i, row) in rows.iter().enumerate() {
+        let result = send(Some(row)).and_then(|reply| {
+            reply.strip_prefix("{\"ticks\":").and_then(|s| s.strip_suffix('}'))
+                .and_then(exact_counter).ok_or("invalid command acknowledgement".to_owned())
+        }).map_err(|why| format!(
+            "clock queue stopped at row {} after {i} acknowledgements; outcome of that row not confirmed, no later row sent: {why}", i+1
+        ))?;
+        use std::fmt::Write as _;
+        writeln!(output).unwrap();
+        write!(output, "row {} ticks {result}", i + 1).unwrap();
+    }
+    Ok(output)
+}
+
+#[test]
+fn clock_queue_submits_no_post_on_failed_preflight_and_stops_after_an_unknown_acknowledgement() {
+    use std::cell::Cell;
+    let valid = r#"{"ticks":0,"last_batch":0,"debt_ms":0,"dropped_ms":0,"gap_events":0,"catch_up_events":0}"#;
+    let wrong = r#"{"ticks":0,"last_batch":0,"debt_ms":NaN,"dropped_ms":0,"gap_events":0,"catch_up_events":0}"#;
+    let plan = read(&b"advance valid-receipt-01 100\npause valid-receipt-02 5e1\n"[..]).unwrap();
+    for body in [Err("not reachable"), Ok("{}"), Ok(wrong)] {
+        let result = submit(&plan, |row| {
+            assert!(row.is_none());
+            body.map(str::to_owned).map_err(str::to_owned)
+        });
+        assert!(result.unwrap_err().contains("no queued command sent"));
+    }
+    let calls = Cell::new(0);
+    let result = submit(&plan, |row| {
+        let count = calls.get();
+        calls.set(count + 1);
+        match count {
+            0 => {
+                assert!(row.is_none());
+                Ok(valid.to_owned())
+            }
+            1 => {
+                assert!(row.is_some());
+                Ok(r#"{"ticks":2}"#.to_owned())
+            }
+            2 => {
+                assert!(row.is_some());
+                Err("response lost".to_owned())
+            }
+            _ => panic!("unexpected retry"),
+        }
+    });
+    let why = result.unwrap_err();
+    assert!(why.contains("row 2 after 1 acknowledgements"), "{why}");
+    assert_eq!(calls.get(), 3);
+}

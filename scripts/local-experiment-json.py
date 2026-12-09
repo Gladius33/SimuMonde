@@ -20,6 +20,7 @@ ROUTER="simumonde-fictional-study-router-v1"
 PANEL_SCHEMA="simumonde-fictional-exercise-panel-json-v1"
 PANEL_WIRE="simumonde-fictional-exercise-panel-v1"
 COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
+CONDITIONED_PANEL_SCHEMA="simumonde-fictional-conditioned-panel-json-v1"
 COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 PANEL_LABEL=re.compile(r"[a-z](?:[a-z0-9-]{0,22}[a-z0-9])?")
 LIMIT=16384
@@ -153,6 +154,36 @@ def compile_conditioned_comparison(doc):
     # The native wire implies the zero observation.
     lines.extend(f"sample\t{at}" for at in grid[1:])
     return ("\n".join(lines)+"\n").encode("ascii")
+
+
+def conditioned_panel_documents(raw):
+    require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
+            "expected one bounded ASCII fictional panel")
+    doc=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    require(type(doc) is dict and set(doc)=={"schema","engine","subjects","condition","control",
+                                            "reference","alternate","sample_ms"}
+            and doc["schema"]==CONDITIONED_PANEL_SCHEMA and doc["engine"]=="pulse-4.4.0"
+            and doc["control"]=="exercise", "unsupported fictional conditioned panel contract")
+    subjects=doc["subjects"]
+    require(type(subjects) is list and len(subjects)==2,"expected two independently authored fictional subjects")
+    shared={key:doc[key] for key in ("engine","condition","control","reference","alternate","sample_ms")}
+    rows={}
+    profiles=set()
+    for subject in subjects:
+        require(type(subject) is dict and set(subject)=={"label",*PROFILE},
+                "unexpected fictional panel subject fields")
+        label=subject["label"]
+        require(type(label) is str and PANEL_LABEL.fullmatch(label) and label not in rows,
+                "invalid or duplicate panel label")
+        profile={key:subject[key] for key in PROFILE}
+        child={"schema":COMPARISON_SCHEMA,"profile":profile,**shared}
+        shaped=(json.dumps(child,sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode("ascii")
+        wire=compile_conditioned_comparison(child)
+        identity=(profile["sex_model"],*(Decimal(profile[key]) for key in PROFILE[1:]))
+        require(identity not in profiles, "conditioned panel requires different effective fictional profiles")
+        profiles.add(identity)
+        rows[label]=(shaped,wire)
+    return [(label,*rows[label]) for label in sorted(rows)]
 
 
 def compile_request(raw):
@@ -354,10 +385,11 @@ def inspect_args(args):
     else:
         require(all(has_kit) and args.document_sha256 is not None,
                 "check or run requires exact kit and document digests")
-        require(any(chosen)==(args.action=="run"),"check cannot accept native inputs; run needs an explicit provider setup")
+        require(any(chosen)==(args.action in ("run","run-conditioned-panel")),
+                "check cannot accept native inputs; run needs an explicit provider setup")
 
 
-def document(args):
+def read_authored(args):
     inspect_args(args)
     require(args.document.is_file(),"expected one local JSON document")
     with args.document.open("rb") as source:
@@ -365,6 +397,11 @@ def document(args):
     if args.document_sha256 is not None:
         require(DIGEST.fullmatch(args.document_sha256) and digest(raw)==args.document_sha256,
                 "JSON document does not match the caller's expected digest")
+    return raw
+
+
+def document(args):
+    raw=read_authored(args)
     compiled=compile_request(raw)
     if getattr(args,"panel_workers",None) is not None:
         require(compiled.split(b"\n",4)[1:4]==
@@ -427,6 +464,41 @@ def dispatch(args,raw,compiled):
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 
 
+def dispatch_conditioned_panel(args,raw):
+    from concurrent.futures import ThreadPoolExecutor
+
+    jobs=conditioned_panel_documents(raw)
+    execute=args.action=="run-conditioned-panel"
+    options={key:None for key in OPERATORS}
+    base=dict(kit=args.kit,kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,
+              panel_workers=None)
+    def run_job(job,execute):
+        label,body,wire=job
+        operator={key:getattr(args,key) for key in OPERATORS} if execute else options
+        result=json.loads(dispatch(SimpleNamespace(action="run" if execute else "check",
+                                                  **base,**operator),body,wire))
+        return {"label":label,"input_sha256":digest(body),"request_sha256":digest(wire),
+                "result":result}
+    # Check every input in the installed kit before entering any native process.
+    dry=[run_job(job,False) for job in jobs]
+    if execute:
+        # Exactly two independent launches, each with its own staged working directory.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            result=list(pool.map(lambda job: run_job(job,True),jobs))
+    else:
+        result=dry
+    for before,after in zip(dry,result,strict=True):
+        a,b=before["result"]["receipt"],after["result"]["receipt"]
+        require(all(a[key]==b[key] for key in ("kit_sha256","program_sha256","runtime_sha256",
+                                              "revision","request_sha256","selected_engine")),
+                "panel result no longer matches the installed preflight")
+    router=load_router()
+    return router.KIT.canonical({"schema":"simumonde-fictional-conditioned-panel-result-v1",
+        "document_sha256":digest(raw), "engine":"pulse-4.4.0", "rows":result,
+        "native_executed":execute,"cross_profile_state_coupling":False,
+        "clinical_validation":False,"delivery_authorized":False})
+
+
 def describe_installed(args):
     inspect_args(args)
     router=load_router()
@@ -455,7 +527,8 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run"))
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run",
+                                         "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
     parser.add_argument("--panel-workers",type=int,choices=(2,4),
@@ -472,6 +545,8 @@ def main():
     try:
         if args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
+        elif args.action in ("check-conditioned-panel","run-conditioned-panel"):
+            result=dispatch_conditioned_panel(args,read_authored(args))
         else:
             raw,compiled=document(args)
             result=compiled if args.action=="compile" else dispatch(args,raw,compiled)

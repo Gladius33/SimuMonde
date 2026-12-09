@@ -94,6 +94,24 @@ fn separate_observer_processes_resume_without_touching_source_files() {
         assert!(!denied.status.success());
         assert!(denied.stdout.is_empty());
         assert!(String::from_utf8_lossy(&denied.stderr).contains("UnretainedBase"));
+        let installed = run(&d, &["resume-new", "updates", "replica", "replacement"]);
+        assert!(installed.status.success());
+        assert!(installed.stdout.is_empty());
+        assert_eq!(fs::read(d.join("replacement")).unwrap(), o.stdout);
+        for destination in ["updates", "replica", "replacement"] {
+            let denied = run(&d, &["resume-new", "updates", "replica", destination]);
+            assert!(!denied.status.success());
+            assert!(denied.stdout.is_empty());
+        }
+        let denied = run(&d, &["resume-new", "expired", "replica", "absent"]);
+        assert!(!denied.status.success());
+        assert!(!d.join("absent").exists());
+        assert!(fs::read_dir(&d).unwrap().all(|e| {
+            !e.unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".simumonde-stage-")
+        }));
         assert_eq!(initial_receiver, fs::read(d.join("replica")).unwrap());
         assert_eq!(initial_history, fs::read(d.join("updates")).unwrap());
     });

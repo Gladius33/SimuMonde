@@ -177,6 +177,18 @@ fn stage_and_publish(
     result.map_err(CheckpointError::Io)
 }
 
+/// Shared no-clobber publication for a bounded, already validated artifact.
+pub(crate) fn publish_new_bytes(path: &Path, bytes: &[u8]) -> Result<(), CheckpointError> {
+    let path = std::path::absolute(path)?;
+    ordinary_name(&path)?;
+    stage_and_publish(
+        &path,
+        Publication::Create,
+        |file, _| file.write_all(bytes),
+        |_| Ok(()),
+    )
+}
+
 fn temporary_file(parent: &Path, destination: &std::ffi::OsStr) -> io::Result<(PathBuf, File)> {
     for _ in 0..64 {
         let id = TEMP_ID.fetch_add(1, Ordering::Relaxed);

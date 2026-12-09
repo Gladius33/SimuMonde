@@ -1,14 +1,17 @@
 //! Portable restart of retained observations, not the simulation itself.
 //! These formats do not authenticate the producer.
 use super::{HistoryError, ObservationHistory, View};
+use crate::command_checkpoint::{CheckpointError, publish_new_bytes};
 use crate::render_frame::{FrameError, ObservationFrame};
 use std::io::{self, Read, Write};
+use std::path::Path;
 
 const HISTORY_MAGIC: &[u8; 8] = b"SMOHST01";
 
 #[derive(Debug)]
 pub enum ArchiveError {
     Io(io::Error),
+    Publication(CheckpointError),
     Invalid,
     History(HistoryError),
 }
@@ -123,6 +126,14 @@ impl ObservationReplica {
         out.write_all(&cursor.revision.to_le_bytes())?;
         frame.write_to(out)?;
         Ok(())
+    }
+
+    /// Publish one complete bounded snapshot without replacing any path.
+    /// The caller selects the destination in a trusted local directory.
+    pub fn publish_snapshot(&self, destination: &Path) -> Result<(), ArchiveError> {
+        let mut bytes = Vec::new();
+        self.write_snapshot(&mut bytes)?;
+        publish_new_bytes(destination, &bytes).map_err(ArchiveError::Publication)
     }
 
     /// Restore a complete receiver state, with no trailing or invalid data.

@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
-const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer check-resume ARCHIVE BASELINE\nsimumonde-observer frame BASELINE";
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer check-resume ARCHIVE BASELINE\nsimumonde-observer resume-new ARCHIVE BASELINE DESTINATION\nsimumonde-observer frame BASELINE";
 
 fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
     arg.to_str()
@@ -126,6 +126,14 @@ fn run() -> Result<(), String> {
                 "simumonde-observer-retained-v1 {:?} epoch={} revision={} tick={}",
                 outcome, cursor.view.epoch, cursor.revision, frame.tick,
             );
+            Ok(())
+        }
+        Some("resume-new") if args.len() == 4 => {
+            let (replica, outcome) = prepare_retained(&args[1], &args[2])?;
+            replica
+                .publish_snapshot(std::path::Path::new(&args[3]))
+                .map_err(|error| format!("{error:?}"))?;
+            eprintln!("{outcome:?}");
             Ok(())
         }
         Some("frame") if args.len() == 2 => {

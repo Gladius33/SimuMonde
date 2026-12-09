@@ -15,6 +15,14 @@ pub const WINDOW_SCHEMA: &str = "simumonde-fictional-copd-window-panel-v1";
 
 pub const MAX_DOCUMENT: usize = 2048;
 
+/// Identify either public document family without trusting its contents.
+pub fn is_panel_document(bytes: &[u8]) -> bool {
+    bytes
+        .split(|&v| v == b'\n')
+        .next()
+        .is_some_and(|schema| schema == SCHEMA.as_bytes() || schema == WINDOW_SCHEMA.as_bytes())
+}
+
 pub struct Panel {
     labels: [String; 2],
     plans: [Plan; 2],

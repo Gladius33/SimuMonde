@@ -54,8 +54,7 @@ pub(crate) fn run_fictional_panel_document(
 ) -> Result<String, &'static str> {
     let request = parse_document(body)?;
     if request.engine != Engine::Pulse
-        || request.payload.split(|&byte| byte == b'\n').next()
-            != Some(simumonde_pulse_api_probe::copd_panel::SCHEMA.as_bytes())
+        || !simumonde_pulse_api_probe::copd_panel::is_panel_document(request.payload)
     {
         return Err("server-engine-mismatch");
     }
@@ -256,8 +255,7 @@ fn examine_routed(
             crate::cross_provider_volume_local::examine(args, checking, request.payload)
         }
         Engine::Pulse
-            if request.payload.split(|&byte| byte == b'\n').next()
-                == Some(simumonde_pulse_api_probe::copd_panel::SCHEMA.as_bytes()) =>
+            if simumonde_pulse_api_probe::copd_panel::is_panel_document(request.payload) =>
         {
             if checking {
                 crate::fictional_copd_panel_document(request.payload, None)

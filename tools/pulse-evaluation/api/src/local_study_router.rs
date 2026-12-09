@@ -339,6 +339,13 @@ pub fn declared_catalog() -> String {
         copd_panel::SCHEMA,
     )
     .unwrap();
+    writeln!(
+        body,
+        "input-family\t{}\t{}\tfictional-panel-with-explicit-withdrawal-not-clinical",
+        Engine::Pulse.id(),
+        copd_panel::WINDOW_SCHEMA,
+    )
+    .unwrap();
     if Pulse440::declared_capabilities().conditioned_program {
         writeln!(
             body,
@@ -457,7 +464,7 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     }
     let engine = engine_by_id(name).ok_or(UnsupportedEngine)?;
     let declared = payload.split('\n').next();
-    if declared == Some(copd_panel::SCHEMA) {
+    if copd_panel::is_panel_document(payload.as_bytes()) {
         if engine != Engine::Pulse {
             return Err(UnsupportedPayload);
         }

@@ -235,3 +235,49 @@ class ArchivedNeutralProjection(unittest.TestCase):
                         self.assertEqual((denied.returncode, denied.stdout), (2, b""))
                         self.assertNotIn(b"historical-private-marker", denied.stderr)
                     self.assertEqual(source.read_bytes(), before)
+
+
+class FullNeutralBaseProjection(unittest.TestCase):
+    def test_explicit_full_base_exports_five_capped_places_and_a_distinct_passive_registry(self):
+        names=("depot","market","homes","clinic","farm")
+        args=[item for n in names for item in ("--map-place",n)]
+        with tempfile.TemporaryDirectory() as work:
+            source=Path(work)/"neutral.json"
+            doc=fixture()
+            doc["capacityOverrides"].append(["homes",0])
+            source.write_bytes(json.dumps(doc).encode())
+
+            def call(*extra, scope="v0.4.126-base-full", selectors=args):
+                return run(sys.executable,SCRIPT,source,
+                           "--require-base-sha256",hashlib.sha256(source.read_bytes()).hexdigest(),
+                           "--known-layout",scope,*selectors,*extra)
+
+            original=source.read_bytes()
+            projected=call()
+            self.assertEqual(projected.returncode,0,projected.stderr)
+            rows=projected.stdout.splitlines()
+            places=[r for r in rows if r.startswith(b"place\t")]
+            self.assertEqual(len(places),5)
+            self.assertIn(b"place\t3\t1650\t280\t215\t150\t1612\t0",places)
+            self.assertNotIn(b"park",projected.stdout)
+            self.assertEqual(call(selectors=[item for n in reversed(names) for item in ("--map-place",n)]).stdout,projected.stdout)
+
+            result=call("--emit-registry-manifest")
+            self.assertEqual(result.returncode,0,result.stderr)
+            self.assertIn(b"place\tpark\tpark\t950\t265\t205\t160\tunmetered\n",result.stdout)
+            self.assertIn(b"place\thomes\thomes\t1650\t280\t215\t150\tmetered\t3\t1612\n",result.stdout)
+            self.assertNotIn(b"resident",result.stdout)
+            self.assertNotIn(b"wait",result.stdout)
+            self.assertEqual(len(result.stdout.splitlines()),8)
+
+            for out in (
+                call(selectors=args[:-2]),
+                call(selectors=args+["--map-place","market"]),
+                call(scope=LAYOUT),
+                call("--emit-registry-manifest",selectors=["--place","market"]),
+            ):
+                self.assertEqual((out.returncode,out.stdout),(2,b""))
+            self.assertEqual(source.read_bytes(),original)
+            source.write_bytes(json.dumps(doc|{"farmYield":1.5}).encode())
+            self.assertEqual(call().returncode,2)
+            self.assertEqual(call("--emit-registry-manifest").stdout,b"")

@@ -27,7 +27,10 @@ use std::str::FromStr;
 #[path = "support/admission_named.rs"]
 mod admission_named;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+#[path = "support/registry_observation_http.rs"]
+mod registry_observation_http;
+
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -108,6 +111,14 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
                 os_value(revision)?,
             )?;
             return bundle.publish(Path::new(destination));
+        }
+        [operation, file, port] if operation == "bundle-catalogue-http" => {
+            let bundle = place_registry::ClockedRegistryBundle::open(Path::new(file))?;
+            return registry_observation_http::listen(
+                os_value(port)?,
+                &bundle.catalogue()?.to_json()?,
+            )
+            .map_err(debug);
         }
         [operation, file] if operation == "bundle-catalogue-json" => {
             let bundle = place_registry::ClockedRegistryBundle::open(Path::new(file))?;

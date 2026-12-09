@@ -970,3 +970,90 @@ fn registry_backup_preserves_catalogue_clock_and_receipts_without_original_files
     );
     assert!(!denied.status.success() && denied.stdout.is_empty() && !unavailable.exists());
 }
+
+#[test]
+fn loopback_place_api_serves_exact_immutable_json_without_legacy_display_fields() {
+    use std::io::{BufRead, BufReader, Read};
+    use std::net::{SocketAddr, TcpStream};
+    use std::process::Child;
+    use std::time::Duration;
+    struct Server(Child);
+    impl Drop for Server {
+        fn drop(&mut self) {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let clock = dir.0.join("clock");
+    let registry = dir.0.join("registry");
+    let bundle = dir.0.join("bundle");
+    seed(&map, 25, "");
+    run("set-limit", &map, &["0", "0"], b"");
+    run(
+        "registry-create",
+        &map,
+        &[registry.to_str().unwrap()],
+        concat!(
+            "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+            "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+        )
+        .as_bytes(),
+    );
+    run("clock-seed", &map, &[clock.to_str().unwrap(), "2"], b"");
+    run(
+        "registry-backup",
+        &registry,
+        &[clock.to_str().unwrap(), "0", bundle.to_str().unwrap()],
+        b"",
+    );
+    let raw = fs::read(&bundle).unwrap();
+    let json = run("bundle-catalogue-json", &bundle, &[], b"");
+    assert!(json.contains("\"capacity\":0}"));
+    assert!(json.contains("\"capacity\":null}"));
+    assert!(!json.contains("\"receipts\"") && !json.contains("\"label\""));
+    let child = Command::new(env!("CARGO_BIN_EXE_simumonde-admission-map"))
+        .arg("bundle-catalogue-http")
+        .arg(&bundle)
+        .arg("0")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .unwrap();
+    let mut server = Server(child);
+    let mut address = String::new();
+    BufReader::new(server.0.stdout.take().unwrap())
+        .read_line(&mut address)
+        .unwrap();
+    let address: SocketAddr = address
+        .trim()
+        .parse()
+        .expect("server must select a loopback port");
+    assert!(address.ip().is_loopback());
+    let req = |verb: &str, path: &str| {
+        let mut conn = TcpStream::connect_timeout(&address, Duration::from_secs(3)).unwrap();
+        conn.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        write!(
+            conn,
+            "{verb} {path} HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n"
+        )
+        .unwrap();
+        let mut response = String::new();
+        conn.read_to_string(&mut response).unwrap();
+        response
+    };
+    for _ in 0..2 {
+        let response = req("GET", "/api/v1/places");
+        let (head, body) = response.split_once("\r\n\r\n").unwrap();
+        assert!(head.starts_with("HTTP/1.1 200 OK"));
+        assert!(head.contains("\r\nContent-Type: application/json"));
+        assert_eq!(body, json);
+    }
+    assert!(req("GET", "/api/v1/clock").starts_with("HTTP/1.1 404"));
+    assert!(req("POST", "/api/v1/places").starts_with("HTTP/1.1 405"));
+    assert_eq!(fs::read(&bundle).unwrap(), raw);
+}

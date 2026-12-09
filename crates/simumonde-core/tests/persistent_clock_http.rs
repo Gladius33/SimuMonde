@@ -349,3 +349,70 @@ fn http_reviewed_clock_client_stops_without_retry_until_operator_reviews_new_byt
             .contains(r#""ticks":1"#)
     );
 }
+
+#[test]
+fn http_clock_queue_preserves_unsent_plan_until_explicit_successful_preflight() {
+    use std::net::{Ipv4Addr, TcpListener};
+    let dir = Scratch::new();
+    let checkpoint = dir.0.join("clock");
+    let queue_path = dir.0.join("commands");
+    PersistentClock::create(&checkpoint, Config::default()).unwrap();
+    let initial = fs::read(&checkpoint).unwrap();
+    let queue = b"advance queue-proof-first 650\npause queue-proof-pause 150\nadvance queue-proof-after 50\n";
+    fs::write(&queue_path, queue).unwrap();
+    let submit = |port: u16| {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-clock-client"))
+            .args(["queue-submit", &port.to_string()])
+            .stdin(fs::File::open(&queue_path).unwrap())
+            .output()
+            .unwrap()
+    };
+
+    // An incompatible response at the selected loopback port must not
+    // be interpreted as permission to send clock commands there.
+    let other = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = other.local_addr().unwrap().port();
+    let observed = std::thread::spawn(move || {
+        let (mut socket, _) = other.accept().unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let mut reader = BufReader::new(&socket);
+        let mut method = String::new();
+        reader.read_line(&mut method).unwrap();
+        loop {
+            let mut line = String::new();
+            assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+            if line == "\r\n" {
+                break;
+            }
+        }
+        socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}").unwrap();
+        method
+    });
+    let missing = submit(port);
+    assert!(!missing.status.success() && missing.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("no queued command sent"));
+    assert_eq!(observed.join().unwrap(), "GET /status HTTP/1.1\r\n");
+    assert_eq!(fs::read(&queue_path).unwrap(), queue);
+    assert_eq!(fs::read(&checkpoint).unwrap(), initial);
+
+    let server = Server::start(&checkpoint);
+    let ok = submit(server.address.port());
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    assert_eq!(
+        String::from_utf8_lossy(&ok.stdout),
+        "simumonde-clock-queue-v1 acknowledged 3\nrow 1 ticks 4\nrow 2 ticks 0\nrow 3 ticks 3\n"
+    );
+    assert_eq!(fs::read(&queue_path).unwrap(), queue);
+    let final_bytes = fs::read(&checkpoint).unwrap();
+    assert_ne!(final_bytes, initial);
+    let again = submit(server.address.port());
+    assert!(again.status.success());
+    assert_eq!(again.stdout, ok.stdout);
+    assert_eq!(fs::read(&checkpoint).unwrap(), final_bytes);
+}

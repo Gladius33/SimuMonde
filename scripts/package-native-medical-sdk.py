@@ -102,6 +102,7 @@ SOURCE_FILES = (
     "fictional_compartments.rs",
     "fixture_state.rs",
     "lib.rs",
+    "linear_reservoir_kernel.rs",
     "loop_exchange_assembly.rs",
     "loop_exchange_checkpoint.rs",
     "joint_passive_reference.rs",

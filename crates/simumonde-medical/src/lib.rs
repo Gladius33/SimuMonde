@@ -205,6 +205,7 @@ pub mod arterial_rcr_fixture;
 pub mod arterial_rcr_periodic;
 /// Fictional passive arterial storage and outflow mechanics.
 pub mod arterial_reservoir;
+mod linear_reservoir_kernel;
 
 /// Conserved transfer contract for fictional coupled compartments.
 pub mod exchange_contract;

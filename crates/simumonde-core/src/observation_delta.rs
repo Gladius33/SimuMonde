@@ -59,6 +59,39 @@ impl<'a> SparseObservation<'a> {
         (self.tick, self.time_seconds)
     }
 
+    /// Rebuild the exact observation over the bound base, without a model
+    /// step, write to the source, or dependence on a renderer.
+    pub fn rebuild(&self) -> Result<ObservationFrame, FrameError> {
+        let mut saved = self.base.agents.iter().peekable();
+        let mut removed = self.remove.iter().peekable();
+        let mut agents = Vec::with_capacity(self.base.agents.len());
+        let push_if_retained =
+            |agents: &mut Vec<_>,
+             row: &ObservedAgent,
+             removed: &mut std::iter::Peekable<std::slice::Iter<'_, u32>>| {
+                if removed.next_if(|id| **id == row.id).is_none() {
+                    agents.push(*row);
+                }
+            };
+        for row in &self.upsert {
+            while let Some(previous) = saved.next_if(|item| item.id < row.id) {
+                push_if_retained(&mut agents, previous, &mut removed);
+            }
+            saved.next_if(|item| item.id == row.id);
+            agents.push(*row);
+        }
+        for previous in saved {
+            push_if_retained(&mut agents, previous, &mut removed);
+        }
+        let rebuilt = ObservationFrame {
+            tick: self.tick,
+            time_seconds: self.time_seconds,
+            agents,
+        };
+        rebuilt.validate()?;
+        Ok(rebuilt)
+    }
+
     pub fn source(&self) -> &ObservationFrame {
         self.base
     }

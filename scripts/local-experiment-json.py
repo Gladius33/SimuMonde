@@ -482,6 +482,39 @@ def check_comparison_output(raw,receipt,executed):
         require(at>frontier or row[2:5]==row[5:8],"recorded observations disagree before the control change")
 
 
+def check_timing_output(raw,receipt,executed):
+    doc=json.loads(raw)
+    early,late=doc["withdrawal_ms"]
+    grid=doc["sample_ms"]
+    body=receipt["rendered_output"]
+    require(type(body) is str and 0<len(body)<=32768 and body.isascii() and body.endswith("\n")
+            and "\r" not in body and digest(body.encode("ascii"))==receipt["output_sha256"],
+            "timing receipt does not bind the recorded observations")
+    route,*rows=[line.split("\t") for line in body[:-1].split("\n")]
+    require(len(route)==5 and route[:2]==["simumonde-fictional-study-route-v1","pulse-4.4.0"]
+            and route[3:]==["native-result" if executed else "contract-only-not-executed",
+                            "no-fallback-no-coupling"],"invalid installed timing route")
+    boundaries=[str(early),str(late),str(len(grid))]
+    if not executed:
+        require(rows==[["simumonde-fictional-copd-timing-preflight-v1","pulse-4.4.0",*boundaries,
+                        "no-model-executed"]],"installed contract did not confirm both withdrawal boundaries")
+        return
+    expected=[(arm,at) for arm in ("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1")
+              for at in grid if at>early]
+    require(len(rows)==2+len(expected)
+            and rows[0]==["simumonde-api-fictional-copd-timing-pair-v1","pulse-4.4.0",*boundaries,
+                          "no-ranking","clinical-use-unsupported"]
+            and rows[1]==["columns","preset","offset-ms","observation-phase","oxygen-fraction-late-minus-early"],
+            "installed timing result did not cover the authored comparison")
+    for row,(arm,at) in zip(rows[2:],expected,strict=True):
+        phase="early-withdrawn-only" if at<=late else "both-withdrawn"
+        require(len(row)==5 and row[:4]==["contrast",arm,str(at),phase],
+                "timing result changed the authored clock, symbol or observation phase")
+        value=row[4]
+        require(len(value)<=330 and re.fullmatch(r"-?(?:0|1)(?:\.[0-9]+)?",value)
+                and -1<=Decimal(value)<=1,"invalid finite timing contrast")
+
+
 def dispatch(args,raw,compiled):
     router=load_router()
     with tempfile.TemporaryDirectory(prefix="simumonde-json-local-experiment-") as work:
@@ -500,6 +533,8 @@ def dispatch(args,raw,compiled):
             "verified local router result did not match the compiled experiment")
     if compiled.split(b"\n",4)[3]==COMPARISON_WIRE.encode("ascii"):
         check_comparison_output(raw,receipt,args.action=="run")
+    if compiled.split(b"\n",4)[3]==TIMING_WIRE.encode("ascii"):
+        check_timing_output(raw,receipt,args.action=="run")
     return router.KIT.canonical({"schema":"simumonde-fictional-experiment-json-result-v1","action":args.action,
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 

@@ -370,3 +370,27 @@ class FictionalTimingJson(unittest.TestCase):
                         {"sample_ms":[0,1000,2000,4000,6000]}):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 client.compile_request(raw({**doc,**changed}))
+
+    def test_timing_receipt_rejects_rehashed_wrong_boundary_phase_or_incomplete_rows(self):
+        doc=raw(self.timing())
+        route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"
+               "native-result\tno-fallback-no-coupling\n")
+        body=("simumonde-api-fictional-copd-timing-pair-v1\tpulse-4.4.0\t4000\t6000\t6\tno-ranking\tclinical-use-unsupported\n"
+              "columns\tpreset\toffset-ms\tobservation-phase\toxygen-fraction-late-minus-early\n")
+        for arm in ("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1"):
+            body+=f"contrast\t{arm}\t6000\tearly-withdrawn-only\t0.125\n"
+            body+=f"contrast\t{arm}\t10000\tboth-withdrawn\t-0.125\n"
+        def check(output,executed=True):
+            client.check_timing_output(doc,{"rendered_output":output,
+                "output_sha256":client.digest(output.encode("ascii"))},executed)
+        good=route+body
+        check(good)
+        pre=route.replace("native-result","contract-only-not-executed")
+        pre+="simumonde-fictional-copd-timing-preflight-v1\tpulse-4.4.0\t4000\t6000\t6\tno-model-executed\n"
+        check(pre,False)
+        for bad in (good.replace("6000\tearly-withdrawn-only","6000\tboth-withdrawn"),
+                    good.replace("6000\t6\tno-ranking","7000\t6\tno-ranking"),
+                    good.replace("0.125","NaN"),good.replace("0.125","1.1"),
+                    good.rsplit("\n",2)[0]+"\n"):
+            with self.subTest(bad=bad[-200:]),self.assertRaises(ValueError):
+                check(bad)

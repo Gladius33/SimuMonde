@@ -234,11 +234,11 @@ id	status	evidence	title
 233	partial	crates/simumonde-agents/src/mobility/geography.rs#historical_dispatch_installs_detour_survives_isolation_and_resumes_real_motion;crates/simumonde-agents/tests/paired_market_cli.rs#same_file_joint_food_travel_restores_actual_movement_and_charges_each_sale_once	fermeture, détour, isolement, reprise et sauvegarde
 234	unassessed	-	fermetures HTTP authentifiées et validation
 235	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	fermeture ciblée : les routes indépendantes ne sont pas recalculées
-236	unassessed	-	un agent atteint exactement un carrefour avant de tourner
+236	partial	crates/simumonde-agents/tests/reference_movement.rs#historical_primary_movement_trace;https://github.com/Gladius33/SimuMonde/pull/696	un agent atteint exactement un carrefour avant de tourner ; route, positions au carrefour et curseurs confrontés à Node ; orchestration historique non établie
 237	partial	crates/simumonde-agents/src/mobility/replan.rs#historical_road_changes_preserve_unaffected_routes	un trajet direct en cours est replanifié lors de la fermeture
 238	unassessed	-	barrière géométrique : traversée, contact, chevauchement et évacuation
-239	unassessed	-	destination sur segment fermé : attente persistante puis reprise
-240	unassessed	-	fermeture sur le segment en cours : évacuation vers un carrefour
+239	partial	crates/simumonde-agents/tests/road_closure_checkpoint.rs#restores_canonical_closures_and_invalidates_warm_detours_on_reopen;https://github.com/Gladius33/SimuMonde/pull/696	destination sur segment fermé : attente persistante puis reprise ; attente et réouverture comparées après reprise native sans pas ; reprise historique planifiée non établie
+240	partial	crates/simumonde-agents/tests/reference_road.rs#closed_segments_and_isolated_junction;https://github.com/Gladius33/SimuMonde/pull/696	fermeture sur le segment en cours : évacuation vers un carrefour ; itinéraire d’évacuation, positions et curseurs confrontés à Node ; orchestration historique non établie
 241	unassessed	-	accès alternatif hors carrefour isolé et déterminisme après restauration
 242	unassessed	-	distance calculée vers la destination bornée au monde
 243	unassessed	-	exclusive backend lock and release

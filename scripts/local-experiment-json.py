@@ -385,10 +385,11 @@ def inspect_args(args):
     else:
         require(all(has_kit) and args.document_sha256 is not None,
                 "check or run requires exact kit and document digests")
-        require(any(chosen)==(args.action=="run"),"check cannot accept native inputs; run needs an explicit provider setup")
+        require(any(chosen)==(args.action in ("run","run-conditioned-panel")),
+                "check cannot accept native inputs; run needs an explicit provider setup")
 
 
-def document(args):
+def read_authored(args):
     inspect_args(args)
     require(args.document.is_file(),"expected one local JSON document")
     with args.document.open("rb") as source:
@@ -396,6 +397,11 @@ def document(args):
     if args.document_sha256 is not None:
         require(DIGEST.fullmatch(args.document_sha256) and digest(raw)==args.document_sha256,
                 "JSON document does not match the caller's expected digest")
+    return raw
+
+
+def document(args):
+    raw=read_authored(args)
     compiled=compile_request(raw)
     if getattr(args,"panel_workers",None) is not None:
         require(compiled.split(b"\n",4)[1:4]==
@@ -458,6 +464,41 @@ def dispatch(args,raw,compiled):
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 
 
+def dispatch_conditioned_panel(args,raw):
+    from concurrent.futures import ThreadPoolExecutor
+
+    jobs=conditioned_panel_documents(raw)
+    execute=args.action=="run-conditioned-panel"
+    options={key:None for key in OPERATORS}
+    base=dict(kit=args.kit,kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,
+              panel_workers=None)
+    def run_job(job,execute):
+        label,body,wire=job
+        operator={key:getattr(args,key) for key in OPERATORS} if execute else options
+        result=json.loads(dispatch(SimpleNamespace(action="run" if execute else "check",
+                                                  **base,**operator),body,wire))
+        return {"label":label,"input_sha256":digest(body),"request_sha256":digest(wire),
+                "result":result}
+    # Check every input in the installed kit before entering any native process.
+    dry=[run_job(job,False) for job in jobs]
+    if execute:
+        # Exactly two independent launches, each with its own staged working directory.
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            result=list(pool.map(lambda job: run_job(job,True),jobs))
+    else:
+        result=dry
+    for before,after in zip(dry,result,strict=True):
+        a,b=before["result"]["receipt"],after["result"]["receipt"]
+        require(all(a[key]==b[key] for key in ("kit_sha256","program_sha256","runtime_sha256",
+                                              "revision","request_sha256","selected_engine")),
+                "panel result no longer matches the installed preflight")
+    router=load_router()
+    return router.KIT.canonical({"schema":"simumonde-fictional-conditioned-panel-result-v1",
+        "document_sha256":digest(raw), "engine":"pulse-4.4.0", "rows":result,
+        "native_executed":execute,"cross_profile_state_coupling":False,
+        "clinical_validation":False,"delivery_authorized":False})
+
+
 def describe_installed(args):
     inspect_args(args)
     router=load_router()
@@ -486,7 +527,8 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run"))
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run",
+                                         "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
     parser.add_argument("--panel-workers",type=int,choices=(2,4),
@@ -503,6 +545,8 @@ def main():
     try:
         if args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
+        elif args.action in ("check-conditioned-panel","run-conditioned-panel"):
+            result=dispatch_conditioned_panel(args,read_authored(args))
         else:
             raw,compiled=document(args)
             result=compiled if args.action=="compile" else dispatch(args,raw,compiled)

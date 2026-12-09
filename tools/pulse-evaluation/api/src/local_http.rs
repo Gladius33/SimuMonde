@@ -106,6 +106,32 @@ pub(crate) fn run_authored_gim(args: &[OsString]) -> Result<(), &'static str> {
     )
 }
 
+pub(crate) fn run_fictional_panel(args: &[OsString]) -> Result<(), &'static str> {
+    let [port, native @ ..] = args else {
+        return Err("bad-invocation");
+    };
+    if native.len() != 2 {
+        return Err("bad-invocation");
+    }
+    let port = port
+        .to_str()
+        .and_then(|value| value.parse::<u16>().ok())
+        .ok_or("bad-invocation")?;
+    serve(
+        port,
+        1,
+        (),
+        |_, request| {
+            if !matches!(request.route, Route::FictionalPanelRun) {
+                return Err(ROUTE);
+            }
+            crate::local_study_route::run_fictional_panel_document(native, &request.body)
+                .map_err(response_problem)
+        },
+        |_| {},
+    )
+}
+
 fn serve<S>(
     port: u16,
     connections: usize,
@@ -213,6 +239,7 @@ enum Route {
     StudyRouterCatalog,
     StudyRouterCheck,
     AuthoredGimRun,
+    FictionalPanelRun,
     StudyOperatorContract(Engine),
     ExperimentModelContract(&'static str),
     Readiness,
@@ -233,6 +260,7 @@ impl Route {
             self,
             Self::StudyRouterCheck
                 | Self::AuthoredGimRun
+                | Self::FictionalPanelRun
                 | Self::IndependentCheck
                 | Self::IndependentStudyCheck
                 | Self::Independent
@@ -457,7 +485,10 @@ fn dispatch(
     if let Route::StudyOperatorContract(engine) = request.route {
         return local_study_router::operator_contract_for(engine.id()).ok_or(ROUTE);
     }
-    if matches!(request.route, Route::AuthoredGimRun) {
+    if matches!(
+        request.route,
+        Route::AuthoredGimRun | Route::FictionalPanelRun
+    ) {
         return Err(ROUTE);
     }
     if matches!(request.route, Route::StudyRouterCheck) {
@@ -757,6 +788,9 @@ fn parse_route(line: &str) -> Result<Route, Problem> {
     if method == "POST" && rest == "local-study/run-authored-gim" {
         return Ok(Route::AuthoredGimRun);
     }
+    if method == "POST" && rest == "local-study/run-fictional-copd-panel" {
+        return Ok(Route::FictionalPanelRun);
+    }
     if method == "POST" && rest == "local-study/check" {
         return Ok(Route::StudyRouterCheck);
     }
@@ -908,7 +942,10 @@ fn read_request(stream: &mut TcpStream, host: &str, token: &[u8]) -> Result<Wire
         return Err(BAD);
     }
     let n: usize = raw.parse().map_err(|_| BAD)?;
-    let limit = if matches!(route, Route::StudyRouterCheck | Route::AuthoredGimRun) {
+    let limit = if matches!(
+        route,
+        Route::StudyRouterCheck | Route::AuthoredGimRun | Route::FictionalPanelRun
+    ) {
         local_study_router::MAX_DOCUMENT
     } else {
         MAX_SCENARIO_BYTES
@@ -1029,5 +1066,30 @@ mod tests {
         ));
         assert!(!authorized(token, Some(&"Bearer short")));
         assert!(!authorized(token, None));
+    }
+}
+
+#[cfg(test)]
+mod fictional_panel_http_tests {
+    use super::*;
+
+    #[test]
+    fn fictional_panel_execution_is_not_enabled_by_the_general_local_listener() {
+        let route = parse_route("POST /v1/synthetic/local-study/run-fictional-copd-panel HTTP/1.1")
+            .unwrap_or_else(|_| panic!("missing route"));
+        assert!(matches!(route, Route::FictionalPanelRun));
+        assert!(route.body_required());
+        assert!(matches!(
+            dispatch(
+                WireRequest {
+                    route,
+                    body: Vec::new()
+                },
+                &[],
+                &mut WarmOwner::default()
+            ),
+            Err(Problem(404, _, _))
+        ));
+        assert!(run_fictional_panel(&[OsString::from("0")]).is_err());
     }
 }

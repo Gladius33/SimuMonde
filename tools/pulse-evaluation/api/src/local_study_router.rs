@@ -1,6 +1,6 @@
 //! Explicit fictional routes. No model switching, silent transfer or blended state.
 use crate::{
-    BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series,
+    BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series, copd_panel,
     cross_provider_volume, exercise_panel,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_adult_profile, osp_gim_author_paired, osp_gim_profile_events, osp_paired_reference,
@@ -332,6 +332,13 @@ pub fn declared_catalog() -> String {
         )
         .unwrap();
     }
+    writeln!(
+        body,
+        "input-family\t{}\t{}\tfictional-panel-no-clinical-use",
+        Engine::Pulse.id(),
+        copd_panel::SCHEMA,
+    )
+    .unwrap();
     if Pulse440::declared_capabilities().conditioned_program {
         writeln!(
             body,
@@ -450,6 +457,17 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
     }
     let engine = engine_by_id(name).ok_or(UnsupportedEngine)?;
     let declared = payload.split('\n').next();
+    if declared == Some(copd_panel::SCHEMA) {
+        if engine != Engine::Pulse {
+            return Err(UnsupportedPayload);
+        }
+        let bytes = payload.as_bytes();
+        copd_panel::Panel::parse(bytes).map_err(|_| InvalidPayload)?;
+        return Ok(Routed {
+            engine,
+            payload: bytes,
+        });
+    }
     let native_condition = matches!(engine, Engine::Pulse | Engine::BioGears)
         && matches!(
             declared,

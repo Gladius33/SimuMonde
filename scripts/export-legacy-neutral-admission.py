@@ -102,9 +102,14 @@ def export_capture(source, journal, capture_pins, *, layout, place,
 
 
 def export_map(source, expected_sha256, *, layout, places, journal=None, capture_pins=None,
-               compaction=None, predecessor=None):
+               compaction=None, predecessor=None, registry_manifest=False):
     raw, tools = verified_bytes(source, expected_sha256, journal, capture_pins, compaction, predecessor)
-    return project_map(raw, tools, layout=layout, places=places)
+    projected = project_map(raw, tools, layout=layout, places=places)
+    if not registry_manifest:
+        return projected
+    if layout != FULL_LAYOUT:
+        raise ValueError("the complete base profile is required for a geometry registry")
+    return full_registry_manifest()
 
 
 def documented_state(raw, tools):
@@ -195,6 +200,17 @@ def project_map(raw, tools, *, layout, places):
     return bounded_ascii([*lines, *residents(positions), *waiting], MAX_MAP_PROJECTION)
 
 
+def full_registry_manifest():
+    records = {name: (*geometry[:4], ("metered", slot, geometry[4]))
+               for slot, (name, geometry) in enumerate(FULL_VENUES.items())}
+    records["park"] = (950, 265, 205, 160, ("unmetered",))
+    lines = ["SM-NEUTRAL-PLACE-REGISTRY-V1", "bounds\t2400\t1600"]
+    for name in sorted(records):
+        x,y,w,h,admission = records[name]
+        lines.append("\t".join(map(str,("place",name,name,x,y,w,h,*admission))))
+    return bounded_ascii(lines, 16384)
+
+
 def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -208,8 +224,12 @@ def main():
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=VENUES)
     profile.add_argument("--map-place", choices=FULL_VENUES, action="append")
+    parser.add_argument("--emit-registry-manifest", action="store_true",
+                        help="emit frozen geometry after verifying the same full base cut")
     args = parser.parse_args()
     try:
+        if args.emit_registry_manifest and args.map_place is None:
+            raise ValueError("a registry requires the complete neutral map profile")
         selection = dict(layout=args.known_layout, place=args.place)
         if args.map_place is not None:
             projection = export_map(
@@ -217,6 +237,7 @@ def main():
                 places=args.map_place, journal=args.legacy_journal,
                 capture_pins=args.require_capture_pins, compaction=args.legacy_compaction_intent,
                 predecessor=args.legacy_compaction_predecessor,
+                registry_manifest=args.emit_registry_manifest,
             )
         elif args.require_base_sha256 is not None:
             if any(path is not None for path in (args.legacy_journal,

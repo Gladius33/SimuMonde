@@ -8,6 +8,7 @@ pub mod command_transaction;
 pub mod extension_checkpoint;
 pub mod lod;
 pub mod observation_delta;
+pub mod observation_history;
 pub mod observation_sample;
 pub mod render_frame;
 pub mod reviewed_workload_frame;

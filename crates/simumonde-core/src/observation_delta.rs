@@ -97,7 +97,7 @@ impl<'a> SparseObservation<'a> {
     }
 }
 
-fn same_row(a: &ObservedAgent, b: &ObservedAgent) -> bool {
+pub(crate) fn same_row(a: &ObservedAgent, b: &ObservedAgent) -> bool {
     a.id == b.id
         && a.x.to_bits() == b.x.to_bits()
         && a.y.to_bits() == b.y.to_bits()

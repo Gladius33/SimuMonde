@@ -227,9 +227,9 @@ id	status	evidence	title
 226	partial	crates/simumonde-core/tests/observation_delta.rs#same_tick_observation_rebuild_matches_exact_bytes_and_retains_source	suppression, mises à jour et ordre reconstruits à l’identique ; reset d’époque et transport non établis
 227	partial	crates/simumonde-agents/tests/mobility_frame_cli.rs#offline_position_sample_uses_exact_frames_and_leaves_files_untouched	positions horizontales saturées, sources immuables ; parité 3D et transport non établis
 228	unassessed	-	HTTP render contract and reset epoch
-229	unassessed	-	stream reconstructs sparse changes, including same tick
-230	unassessed	-	bounded history, reset and limit changes force full frames
-231	unassessed	-	dense changes fall back to full frame
+229	partial	crates/simumonde-core/tests/observation_history.rs#same_tick_sparse_changes_rebuild_and_dense_or_missing_history_restarts	stream reconstructs sparse changes, including same tick
+230	partial	crates/simumonde-core/tests/observation_history.rs#retained_observations_are_evicted_by_revision_and_cannot_cross_an_epoch	bounded history, reset and limit changes force full frames
+231	partial	crates/simumonde-core/tests/observation_history.rs#same_tick_sparse_changes_rebuild_and_dense_or_missing_history_restarts	dense changes fall back to full frame
 232	unassessed	-	HTTP stream round trip and invalid revision
 233	partial	crates/simumonde-agents/src/mobility/geography.rs#historical_dispatch_installs_detour_survives_isolation_and_resumes_real_motion;crates/simumonde-agents/tests/paired_market_cli.rs#same_file_joint_food_travel_restores_actual_movement_and_charges_each_sale_once	fermeture, détour, isolement, reprise et sauvegarde
 234	unassessed	-	fermetures HTTP authentifiées et validation

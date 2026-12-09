@@ -145,3 +145,34 @@ fn independent_replica_rejects_reused_cursor_and_recovers_only_from_full_new_epo
         Err(ReplicaError::InvalidTransition)
     ));
 }
+
+#[test]
+fn archived_observer_retention_reopens_exactly_without_advancing_clock() {
+    let mut h = ObservationHistory::new(view(5, 3), 2).unwrap();
+    let lost = h.publish(2, frame(1, &[1., 1., 1.])).unwrap();
+    let a = h.publish(3, frame(1, &[1., -0., 1.])).unwrap();
+    let b = h.publish(9, frame(1, &[1., 0., 1.])).unwrap();
+    let mut bytes = Vec::new();
+    h.write_archive(&mut bytes).unwrap();
+    let restored = ObservationHistory::read_archive(bytes.as_slice()).unwrap();
+    let mut restored_bytes = Vec::new();
+    restored.write_archive(&mut restored_bytes).unwrap();
+    assert_eq!(restored_bytes, bytes);
+    assert!(restored.retained(lost).is_none());
+    assert_eq!(
+        restored.retained(a).unwrap().agents[1].x.to_bits(),
+        (-0.0_f32).to_bits()
+    );
+    assert_eq!(restored.latest().unwrap().0, b);
+    for end in 0..bytes.len() {
+        assert!(ObservationHistory::read_archive(&bytes[..end]).is_err());
+    }
+    let mut changed = bytes.clone();
+    changed[21] = 3;
+    assert!(ObservationHistory::read_archive(changed.as_slice()).is_err());
+    let mut changed = bytes.clone();
+    changed[97..105].copy_from_slice(&3_u64.to_le_bytes());
+    assert!(ObservationHistory::read_archive(changed.as_slice()).is_err());
+    bytes.push(0);
+    assert!(ObservationHistory::read_archive(bytes.as_slice()).is_err());
+}

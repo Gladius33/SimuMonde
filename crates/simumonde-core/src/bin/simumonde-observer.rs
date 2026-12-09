@@ -2,12 +2,12 @@
 use simumonde_core::observation_history::{
     MAX_RETAINED_FRAMES, ObservationHistory, ObservationReplica, ResumeOutcome, View,
 };
-use simumonde_core::render_frame::ObservationFrame;
+use simumonde_core::render_frame::{ClockedObservation, ObservationFrame};
 use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
-const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]";
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]";
 
 fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
     arg.to_str()
@@ -19,6 +19,24 @@ fn input(path: &OsStr) -> Result<BufReader<File>, String> {
     File::open(path)
         .map(BufReader::new)
         .map_err(|error| error.to_string())
+}
+
+fn accept_clocked(
+    mut history: ObservationHistory,
+    generation: u32,
+    phase: u32,
+    files: &[std::ffi::OsString],
+) -> Result<(), String> {
+    for file in files {
+        let observation = ClockedObservation::read_exact_from(input(file)?, phase)
+            .map_err(|error| format!("{error:?}"))?;
+        history
+            .publish_clocked(generation, observation)
+            .map_err(|error| format!("{error:?}"))?;
+    }
+    history
+        .write_archive(io::stdout().lock())
+        .map_err(|error| format!("{error:?}"))
 }
 
 fn run() -> Result<(), String> {
@@ -51,6 +69,20 @@ fn run() -> Result<(), String> {
             history
                 .write_archive(io::stdout().lock())
                 .map_err(|error| format!("{error:?}"))
+        }
+        Some("archive-clocked") if (6..=5 + MAX_RETAINED_FRAMES).contains(&args.len()) => {
+            let generation = number(&args[1])?;
+            let phase = number(&args[2])?;
+            let view = View::clocked(generation, phase, number(&args[3])?)
+                .map_err(|error| format!("{error:?}"))?;
+            let history = ObservationHistory::new(view, number(&args[4])?)
+                .map_err(|error| format!("{error:?}"))?;
+            accept_clocked(history, generation, phase, &args[5..])
+        }
+        Some("append-clocked") if (5..=4 + MAX_RETAINED_FRAMES).contains(&args.len()) => {
+            let history = ObservationHistory::read_archive(input(&args[3])?)
+                .map_err(|error| format!("{error:?}"))?;
+            accept_clocked(history, number(&args[1])?, number(&args[2])?, &args[4..])
         }
         Some("resume") if (2..=3).contains(&args.len()) => {
             let history = ObservationHistory::read_archive(input(&args[1])?)

@@ -26,6 +26,39 @@ pub struct ClockedPlaceCatalogue<'a> {
     pub rows: Vec<(&'a Place, Option<u32>)>,
 }
 
+impl ClockedPlaceCatalogue<'_> {
+    /// Neutral machine-readable projection. Private queue and receipt data
+    /// are never serialized. Names are validated before constructing JSON.
+    pub fn to_json(&self) -> Result<String, &'static str> {
+        if self.rows.len() > MAX_PLACES
+            || self
+                .rows
+                .iter()
+                .any(|(place, _)| !identifier(&place.id) || !identifier(&place.kind))
+        {
+            return Err("invalid JSON catalogue identity");
+        }
+        let mut out = format!(
+            "{{\"schema\":\"simumonde-neutral-clocked-place-catalogue-json-v1\",\"revision\":{},\"ticks\":{},\"places\":[",
+            self.revision, self.ticks
+        );
+        for (index, (place, capacity)) in self.rows.iter().enumerate() {
+            if index != 0 {
+                out.push(',');
+            }
+            let [x, y, w, h] = place.geometry;
+            let capacity = capacity.map_or_else(|| "null".into(), |limit| limit.to_string());
+            let _ = write!(
+                out,
+                "{{\"id\":\"{}\",\"kind\":\"{}\",\"x\":{x},\"y\":{y},\"w\":{w},\"h\":{h},\"capacity\":{capacity}}}",
+                place.id, place.kind
+            );
+        }
+        out.push_str("]}\n");
+        Ok(out)
+    }
+}
+
 pub struct PlaceRegistry {
     bounds: [u32; 2],
     places: Vec<Place>,

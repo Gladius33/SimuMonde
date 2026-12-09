@@ -46,6 +46,20 @@ pub fn identifier(value: &str) -> bool {
 }
 
 impl PlaceRegistry {
+    /// Build a registry from typed, domain-owned declarations. The resulting
+    /// order is canonical regardless of the declaration order.
+    pub fn from_places(bounds: [u32; 2], mut places: Vec<Place>) -> Result<Self, &'static str> {
+        if places.is_empty()
+            || places.len() > MAX_PLACES
+            || places.iter().any(|place| !identifier(&place.id) || !identifier(&place.kind))
+        {
+            return Err("invalid typed place declarations");
+        }
+        places.sort_unstable_by(|a, b| a.id.cmp(&b.id));
+        // Use the same geometry, slot and exact framing checks as persistence.
+        Self::parse(&Self { bounds, places }.to_bytes())
+    }
+
     pub fn parse(raw: &[u8]) -> Result<Self, &'static str> {
         if raw.len() > MAX_REGISTRY_BYTES
             || !raw.is_ascii()

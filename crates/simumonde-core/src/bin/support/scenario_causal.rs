@@ -1,6 +1,6 @@
 use super::{COMMAND, MAX_OPS, Operation, REGISTERS, Scenario, fail, plan_index};
 use simumonde_core::{
-    causal_trace::{Capability, CausalEvent, CausalTrace, EventInput, TraceTime},
+    causal_trace::{Capability, CausalEvent, CausalTrace, EventInput, TraceCursor, TraceTime},
     command_checkpoint::{self, CommandSession},
 };
 use std::path::Path;
@@ -357,6 +357,64 @@ pub(super) fn resume(
         rows.len(),
         rows.join(","),
         after = after
+    ))
+}
+
+pub(super) fn page(
+    pinned: &Path,
+    current: &Path,
+    after: u64,
+    horizon: u64,
+    budget: usize,
+    filter: Option<Operation>,
+) -> Result<String, String> {
+    let pinned = open_published(pinned).map_err(|e| format!("pinned trace: {e}"))?;
+    let current = open_published(current).map_err(|e| format!("current trace: {e}"))?;
+    let stream = pinned.start().stream;
+    let all = capabilities();
+    for row in pinned
+        .replay(pinned.start(), &all)
+        .map_err(fail)?
+        .take_while(|row| row.id <= horizon)
+    {
+        StepEvent::from_causal(row)?;
+    }
+    let subscriptions = filter.map_or(all, |op| {
+        vec![Capability {
+            producer: PRODUCER,
+            kind: u16::from(op.code()),
+        }]
+    });
+    let (page, rows) = current
+        .replay_verified_page(
+            &pinned,
+            TraceCursor {
+                stream,
+                through: after,
+            },
+            TraceCursor {
+                stream,
+                through: horizon,
+            },
+            budget,
+            &subscriptions,
+        )
+        .map_err(fail)?;
+    let rows = rows
+        .map(|row| StepEvent::from_causal(row).map(|event| event.json()))
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(format!(
+        concat!(
+            r#"{{"scope":"neutral-pinned-causal-page-v1","stream":{},"after":{},"next":{},"#,
+            r#""horizon":{},"complete":{},"delivered":{},"events":[{}]}}"#
+        ),
+        stream,
+        after,
+        page.next.through,
+        horizon,
+        page.is_complete(),
+        rows.len(),
+        rows.join(",")
     ))
 }
 

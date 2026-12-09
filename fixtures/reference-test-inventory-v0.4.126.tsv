@@ -223,9 +223,9 @@ id	status	evidence	title
 222	partial	crates/simumonde-agents/tests/household_checkpoint.rs#historical_relation_column_roundtrip_defaults_and_rejection_match_observations;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	migration et validation des relations persistantes
 223	partial	crates/simumonde-agents/src/mobility/household_visit_tests.rs#read_only_preview_matches_scheduled_fallback_goal_and_archived_first_motion;crates/simumonde-agents/src/mobility/social_visit.rs#live_household_bond_edits_persist_and_change_the_next_ordinary_destination	choix social orienté vers le partenaire sans supplanter les urgences
 224	partial	crates/simumonde-agents/src/household.rs#case_224_actual_meeting_then_departure_changes_the_link_once	rencontre effective renforce le lien, absence de partenaire ne le renforce pas
-225	unassessed	-	render frame bounded, stable IDs and no world mutation
-226	unassessed	-	delta tracks additions removals changes and reset
-227	unassessed	-	interpolation clamps and does not mutate
+225	partial	crates/simumonde-agents/tests/navigation_visible_frame.rs#archived_visibility_disc_slot_order_and_caps_match_without_mutation;fixtures/renderer-visibility-v0.4.126.tsv	bornes, identifiants stables et observation non mutante ; monde et rendu 3D historiques non établis
+226	partial	crates/simumonde-core/tests/observation_delta.rs#same_tick_observation_rebuild_matches_exact_bytes_and_retains_source	suppression, mises à jour et ordre reconstruits à l’identique ; reset d’époque et transport non établis
+227	partial	crates/simumonde-agents/tests/mobility_frame_cli.rs#offline_position_sample_uses_exact_frames_and_leaves_files_untouched	positions horizontales saturées, sources immuables ; parité 3D et transport non établis
 228	unassessed	-	HTTP render contract and reset epoch
 229	unassessed	-	stream reconstructs sparse changes, including same tick
 230	unassessed	-	bounded history, reset and limit changes force full frames

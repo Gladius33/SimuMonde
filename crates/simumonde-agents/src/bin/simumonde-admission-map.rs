@@ -27,7 +27,7 @@ use std::str::FromStr;
 #[path = "support/admission_named.rs"]
 mod admission_named;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -86,34 +86,27 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             registry.bind(&map)?;
             return registry.publish(Path::new(destination));
         }
+        [operation, registry, map, revision, rest @ ..]
+            if operation == "clock-registry-catalogue" =>
+        {
+            let kind = optional_registry_kind(rest)?;
+            let registry = PlaceRegistry::open(Path::new(registry))?;
+            let observed = registry.observe_clocked(Path::new(map), os_value(revision)?)?;
+            writeln!(
+                output,
+                "SM-NEUTRAL-CLOCKED-REGISTRY-CATALOGUE-V1\nfrontier\t{}\t{}",
+                observed.revision, observed.ticks
+            )
+            .map_err(debug)?;
+            return describe_registry_rows(&mut output, observed.rows, kind).map_err(debug);
+        }
         [operation, registry, map, rest @ ..] if operation == "registry-catalogue" => {
-            let kind = match rest {
-                [] => None,
-                [kind] => Some(
-                    kind.to_str()
-                        .filter(|v| place_registry::identifier(v))
-                        .ok_or("invalid registry kind selection")?,
-                ),
-                _ => return Err(USAGE.to_owned()),
-            };
+            let kind = optional_registry_kind(rest)?;
             let registry = PlaceRegistry::open(Path::new(registry))?;
             let map = AdmissionMap::open_file(Path::new(map)).map_err(debug)?;
             let rows = registry.bind(&map)?;
             writeln!(output, "SM-NEUTRAL-PLACE-REGISTRY-CATALOGUE-V1").map_err(debug)?;
-            for (p, limit) in rows {
-                if kind.is_some_and(|k| k != p.kind) {
-                    continue;
-                }
-                let [x, y, w, h] = p.geometry;
-                let limit = limit.map_or_else(|| "none".into(), |n| n.to_string());
-                writeln!(
-                    output,
-                    "place\t{}\t{}\t{x}\t{y}\t{w}\t{h}\t{limit}",
-                    p.id, p.kind
-                )
-                .map_err(debug)?;
-            }
-            return Ok(());
+            return describe_registry_rows(&mut output, rows, kind).map_err(debug);
         }
         [operation, reference] if operation == "preview-limits" => {
             let plan = read_limit_plan(input)?;
@@ -715,6 +708,38 @@ fn describe_named_catalogue(
             place.active_limit
         )
         .map_err(debug)?;
+    }
+    Ok(())
+}
+
+fn optional_registry_kind(rest: &[OsString]) -> Result<Option<&str>, String> {
+    match rest {
+        [] => Ok(None),
+        [kind] => kind
+            .to_str()
+            .filter(|value| place_registry::identifier(value))
+            .map(Some)
+            .ok_or("invalid registry kind selection".into()),
+        _ => Err(USAGE.to_owned()),
+    }
+}
+
+fn describe_registry_rows(
+    output: &mut impl Write,
+    rows: Vec<(&place_registry::Place, Option<u32>)>,
+    kind: Option<&str>,
+) -> io::Result<()> {
+    for (place, limit) in rows {
+        if kind.is_some_and(|kind| kind != place.kind) {
+            continue;
+        }
+        let [x, y, w, h] = place.geometry;
+        let limit = limit.map_or_else(|| "none".into(), |limit| limit.to_string());
+        writeln!(
+            output,
+            "place\t{}\t{}\t{x}\t{y}\t{w}\t{h}\t{limit}",
+            place.id, place.kind
+        )?;
     }
     Ok(())
 }

@@ -829,3 +829,72 @@ fn registry_composes_two_neutral_providers_without_overrides_or_source_changes()
     assert_eq!(fs::read(&left).unwrap(), a.as_bytes());
     assert_eq!(fs::read(&right).unwrap(), b.as_bytes());
 }
+
+#[test]
+fn clocked_registry_observation_requires_the_exact_frontier_and_never_replays() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let clocked = dir.0.join("clocked");
+    let restored = dir.0.join("restored");
+    let registry = dir.0.join("registry");
+    seed(&map, 25, "");
+    run("set-limit", &map, &["0", "0"], b"");
+    run(
+        "registry-create",
+        &map,
+        &[registry.to_str().unwrap()],
+        concat!(
+            "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+            "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+        )
+        .as_bytes(),
+    );
+    let clock = clocked.to_str().unwrap();
+    let backup = restored.to_str().unwrap();
+    run("clock-seed", &map, &[clock, "2"], b"");
+    let observe = |file, rev, kind: Option<&str>| {
+        let mut args = vec![file, rev];
+        args.extend(kind);
+        cli("clock-registry-catalogue", &registry, &args, b"")
+    };
+    let initial = String::from_utf8(observe(clock, "0", None).stdout).unwrap();
+    assert!(initial.starts_with("SM-NEUTRAL-CLOCKED-REGISTRY-CATALOGUE-V1\nfrontier\t0\t0\n"));
+    assert!(initial.contains("place\tupper-gate\taccess\t10\t10\t10\t10\t0\n"));
+    assert!(initial.contains("place\tviewpoint\tlandmark\t75\t25\t5\t5\tnone\n"));
+    run(
+        "clock-advance",
+        &clocked,
+        &["neutral-registry-clock-001", "0", "1000", "running"],
+        b"",
+    );
+    run(
+        "clock-advance",
+        &clocked,
+        &["neutral-registry-clock-002", "1", "1000", "paused"],
+        b"",
+    );
+    let persisted = fs::read(&clocked).unwrap();
+    let frozen = fs::read(&registry).unwrap();
+    let current = observe(clock, "2", Some("access"));
+    assert!(current.status.success());
+    assert_eq!(
+        String::from_utf8(current.stdout.clone()).unwrap(),
+        concat!(
+            "SM-NEUTRAL-CLOCKED-REGISTRY-CATALOGUE-V1\nfrontier\t2\t1\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\t0\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\t1\n",
+        )
+    );
+    for revision in ["0", "1", "3"] {
+        let declined = observe(clock, revision, Some("landmark"));
+        assert!(!declined.status.success() && declined.stdout.is_empty());
+    }
+    let declined = observe(map.to_str().unwrap(), "0", None);
+    assert!(!declined.status.success() && declined.stdout.is_empty());
+    run("clock-backup", &clocked, &[backup], b"");
+    assert_eq!(observe(backup, "2", Some("access")).stdout, current.stdout);
+    assert_eq!(fs::read(&clocked).unwrap(), persisted);
+    assert_eq!(fs::read(&registry).unwrap(), frozen);
+}

@@ -78,7 +78,7 @@ pub struct ReservoirState {
     pub outflow: FlowMlPerS,
 }
 
-/// Integrated balance and end state for a successful constant-inflow step.
+/// Integrated balance and end state for a successful inlet step.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ReservoirStep {
     /// Integrated entering volume in this step.
@@ -166,6 +166,59 @@ impl ArterialReservoir {
         })
     }
 
+    /// Evolve a fictional linear inlet from `start` to `end` over one
+    /// positive step; this is not a dosage, treatment, or human model.
+    /// No state change is committed until all observations are finite.
+    pub fn advance_linear_inlet(
+        &mut self,
+        step: StepMs,
+        start: FlowMlPerS,
+        end: FlowMlPerS,
+    ) -> Result<ReservoirStep, ReservoirError> {
+        if start == end {
+            return self.advance(step, start);
+        }
+        let elapsed = self
+            .state
+            .elapsed
+            .checked_advance(step)
+            .ok_or(ReservoirError::ClockOverflow)?;
+        let seconds = (step.as_millis() as f64) / 1000.0;
+        let x = seconds / self.time_constant_s;
+        let a = start.get() * seconds;
+        let b = end.get() * seconds;
+        if !x.is_finite() || !a.is_finite() || !b.is_finite() || x == 0.0 {
+            return Err(ReservoirError::NumericRange);
+        }
+        let weights = crate::linear_reservoir_kernel::linear_weights(x);
+        let old = self.state.excess_volume.get();
+        let entered = a.mul_add(0.5, 0.5 * b);
+        let volume = b.mul_add(
+            weights.stored[1],
+            a.mul_add(weights.stored[0], old * (-x).exp()),
+        );
+        let exited = b.mul_add(
+            weights.drained[1],
+            a.mul_add(weights.drained[0], old * -(-x).exp_m1()),
+        );
+        if !entered.is_finite() || !volume.is_finite() || !exited.is_finite() {
+            return Err(ReservoirError::NumericRange);
+        }
+        let state = Self::observe(
+            VolumeMl(volume),
+            elapsed,
+            self.downstream,
+            self.compliance,
+            self.time_constant_s,
+        )?;
+        self.state = state;
+        Ok(ReservoirStep {
+            entered: VolumeMl(entered),
+            exited: VolumeMl(exited),
+            end: state,
+        })
+    }
+
     /// Evolve over one positive duration with the supplied constant inflow.
     /// On any error, both storage and clock are unchanged.
     pub fn advance(
@@ -242,6 +295,43 @@ mod tests {
 
     fn near(a: f64, b: f64) {
         assert!((a - b).abs() <= 1e-12, "{a} vs {b}");
+    }
+
+    #[test]
+    fn synthetic_linear_inlet_has_ordered_response_and_exact_split_limit() {
+        let start = model(2.0, 1.0 / LN_2);
+        let (mut up, mut down, mut split, mut flat, mut legacy) =
+            (start, start, start, start, start);
+        let f = |x| FlowMlPerS::new(x).unwrap();
+        let duration = StepMs::from_millis(1000).unwrap();
+        let half = StepMs::from_millis(500).unwrap();
+        let whole = up.advance_linear_inlet(duration, f(0.0), f(4.0)).unwrap();
+        let reverse = down.advance_linear_inlet(duration, f(4.0), f(0.0)).unwrap();
+        let first = split.advance_linear_inlet(half, f(0.0), f(2.0)).unwrap();
+        let last = split.advance_linear_inlet(half, f(2.0), f(4.0)).unwrap();
+        near(
+            whole.end.excess_volume.get(),
+            1.0 + 4.0 * (1.0 - 0.5 / LN_2) / LN_2,
+        );
+        near(whole.entered.get(), reverse.entered.get());
+        assert!(whole.end.excess_volume.get() > reverse.end.excess_volume.get());
+        near(whole.end.excess_volume.get(), last.end.excess_volume.get());
+        near(whole.exited.get(), first.exited.get() + last.exited.get());
+        near(
+            2.0 + whole.entered.get(),
+            whole.end.excess_volume.get() + whole.exited.get(),
+        );
+        assert_eq!(whole.end.elapsed.as_millis(), 1000);
+        assert_eq!(
+            flat.advance_linear_inlet(duration, f(2.0), f(2.0)),
+            legacy.advance(duration, f(2.0))
+        );
+        let retained = up;
+        assert!(
+            up.advance_linear_inlet(StepMs::from_millis(2000).unwrap(), f(0.0), f(f64::MAX))
+                .is_err()
+        );
+        assert_eq!(up, retained);
     }
 
     #[test]

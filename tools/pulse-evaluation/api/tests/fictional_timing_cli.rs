@@ -1,0 +1,54 @@
+use std::{
+    io::Write as _,
+    process::{Command, Output, Stdio},
+};
+
+const REQUEST: &str = "simumonde-fictional-copd-timing-pair-v1\nprofile\tfemale\t43\t1.68\t65\ninitial-shape\t0.1\t0.08\t0.06\nexacerbation\t1000\t0.35\t0.22\t0.18\nwithdrawal-pair\t2000\t4000\t6000\nsample\t0\nsample\t1000\nsample\t2000\nsample\t4000\nsample\t6000\nsample\t10000\n";
+
+fn invoke(args: &[&str], data: &str) -> Output {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg("fictional-copd-timing-pair-stdin")
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let _ = child.stdin.take().unwrap().write_all(data.as_bytes());
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn fictional_timing_stdin_returns_no_results_without_complete_pinned_local_execution() {
+    let pre = invoke(&["check"], REQUEST);
+    assert!(pre.status.success() && pre.stderr.is_empty());
+    assert_eq!(
+        String::from_utf8(pre.stdout).unwrap(),
+        "simumonde-fictional-copd-timing-preflight-v1\tpulse-4.4.0\t4000\t6000\t6\tno-model-executed\n"
+    );
+    for (args, req, error) in [
+        (
+            ["run", "pulse-4.4.0", "", ""],
+            REQUEST.replace("sample\t6000\n", ""),
+            "invalid-timing-pair",
+        ),
+        (
+            ["run", "biogears-8.2.0", "", ""],
+            REQUEST.to_owned(),
+            "unsupported-provider-or-invocation",
+        ),
+        (
+            ["run", "pulse-4.4.0", "", ""],
+            REQUEST.to_owned(),
+            "provider-unavailable",
+        ),
+    ] {
+        let out = invoke(&args, &req);
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8(out.stderr).unwrap(),
+            format!("simumonde-fictional-copd-timing-error-v1\t{error}\n")
+        );
+    }
+}

@@ -252,3 +252,23 @@ qu’au point suivant et soustraient la fraction d’oxygène observée dans le
 contrôle individuel de celle de chaque branche. Le résultat conserve les
 valeurs brutes, ne classe pas les branches et ne constitue aucune prédiction
 clinique ni comparaison de traitements réels.
+
+### Sensibilité fictive à l'instant de retrait
+
+Le mode local `fictional-copd-timing-pair-stdin check` ne charge aucun
+moteur. Il accepte un seul profil fictif, une perturbation normalisée et
+une grille commune. La ligne `withdrawal-pair` donne, en millisecondes,
+le début de la sélection symbolique puis deux instants de retrait
+strictement croissants. La grille inclut ces trois instants et continue
+après le dernier. Le mode `run pulse-4.4.0 BINAIRE RÉPERTOIRE` utilise
+uniquement l'installation locale fournie séparément par l'opérateur.
+
+Les deux études ont des états natifs séparés. Leurs références sans action
+doivent concorder sur toute la grille et leurs observations avec la même
+sélection jusqu'au premier retrait inclus. Chaque contraste vaut l'observation
+du retrait tardif moins celle du retrait précoce pour le même symbole.
+La mesure à l'instant du second retrait précède ce retrait : les lignes
+la distinguent de celles pour lesquelles les deux sélections sont retirées.
+Aucun classement ni effet thérapeutique n'est fourni. Le modèle est fictif,
+ne prend pas d'identité réelle, de médicament ou de posologie et ne valide
+aucun usage clinique.

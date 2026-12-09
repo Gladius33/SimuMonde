@@ -54,3 +54,22 @@ also stops it. A busy writer remains a nonterminal 423. The command-line client
 does not retry or select another state. Inspect and explicitly review a new copy
 before restarting. This does not guard programs that ignore the writer lease,
 authenticate the file, recover orphaned staging, or expose a remote service.
+
+## Resume a script after an unknown acknowledgement
+
+Keep a separate V2 snapshot from before the script and retain the original
+ordered commands with unique, fresh receipt keys. If two rows are believed to
+have committed, inspect without changing or reserving the live publication:
+
+```sh
+simumonde-clock script-reviewed-preview live.clock before.clock 2 < commands.txt
+simumonde-clock script-reviewed-resume live.clock before.clock 2 < commands.txt
+```
+
+The first command reports an exact reconstructed prefix, an already-complete
+publication, or a different publication. The second repeats the check under
+the writer lease and commits only from the exact prefix. Repeating it can
+confirm the exact final publication without rewriting it. A different receipt
+history, even with identical counters, refuses the write. This requires the
+actual earlier snapshot and original ordered plan; it neither chooses a
+recovery state nor infers success from missing or evicted receipts.

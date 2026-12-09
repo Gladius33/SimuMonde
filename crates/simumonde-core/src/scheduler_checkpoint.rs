@@ -641,3 +641,6 @@ pub(crate) fn clock_from_config(config: Config) -> Result<Scheduler, ClockError>
     }
     Scheduler::with_sample_window(config, 1).map_err(ClockError::Scheduler)
 }
+
+mod reviewed_script;
+pub use reviewed_script::{ReviewedClockScript, ReviewedScriptError, ReviewedScriptMatch};

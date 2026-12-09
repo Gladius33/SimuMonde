@@ -126,6 +126,24 @@ impl ReviewedPersistentClock {
         self.0.status()
     }
 
+    /// Confirm a retained exact command in the currently reviewed publication.
+    /// Absence is inconclusive; this never acquires the writer lease or applies
+    /// the command. Do not query an older in-memory copy after publication drift.
+    pub fn check_receipt(
+        &self,
+        key: &str,
+        elapsed_ms: f64,
+        paused: bool,
+    ) -> Result<ClockReceiptCheck, ClockReceiptCheckError> {
+        use ClockReceiptCheckError as Failure;
+        let (_, digest) = interval_request(elapsed_ms, paused).map_err(Failure::Clock)?;
+        self.0
+            .0
+            .published_v2_bytes()
+            .map_err(|error| Failure::Clock(ClockError::Storage(error)))?;
+        map_receipt_lookup(self.0.0.lookup_receipt(key, digest))
+    }
+
     pub fn submit(
         &mut self,
         key: &str,
@@ -532,10 +550,21 @@ fn check_saved_receipt(
     key: &str,
     digest: CommandDigest,
 ) -> Result<ClockReceiptCheck, ClockReceiptCheckError> {
+    map_receipt_lookup(
+        checkpoint
+            .receipts
+            .lookup(key, digest)
+            .map(|v| v.map(Vec::as_slice)),
+    )
+}
+
+fn map_receipt_lookup(
+    result: Result<Option<&[u8]>, ReceiptError>,
+) -> Result<ClockReceiptCheck, ClockReceiptCheckError> {
     use ClockReceiptCheckError as Failure;
-    match checkpoint.receipts.lookup(key, digest) {
+    match result {
         Ok(Some(bytes)) => {
-            let ticks = <[u8; 4]>::try_from(bytes.as_slice())
+            let ticks = <[u8; 4]>::try_from(bytes)
                 .map(u32::from_le_bytes)
                 .map_err(|_| Failure::Clock(ClockError::InvalidState))?;
             Ok(ClockReceiptCheck::Matched { ticks })

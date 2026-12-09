@@ -189,3 +189,24 @@ les reçus indépendants d'une installation déjà exécutée. Le contrôle lie
 chaque reçu à son ZIP, son archive et son exécutable. Les deux tests fictifs
 peuvent réussir sur des binaires différents : ce n'est ni une preuve
 d'équivalence générale ni une validation clinique.
+
+### Deux programmes fictifs appariés en JSON
+
+Le client du kit `scripts/local-experiment-json.py` accepte le schéma
+`simumonde-fictional-conditioned-comparison-json-v1`. Le profil et l’état
+initial fictifs sont communs, ainsi que l’horloge d’observation. Les sections
+`reference` et `alternate` portent chacune des objets
+`{"offset_ms": 0, "level": "0"}`, avec un premier offset égal à zéro et au
+plus huit changements. Le document porte aussi `engine` (`pulse-4.4.0`),
+`profile` (les quatre champs habituels), `condition` (objet `model` et
+`normalized_input`), `control` et `sample_ms`. Les valeurs normalisées
+sont des chaînes décimales de modèle, pas des dosages ni des paramètres
+cliniques. Le routeur installé reste seul juge des capacités disponibles.
+
+`compile` ne vérifie que le document et son ordre. `check` vérifie le contrat
+installé sans fournisseur ; `run` nécessite les entrées natives locales
+épinguillées et exécute deux branches indépendantes. Le résultat doit
+correspondre à la grille d’entrée et les observations doivent être
+identiques jusqu’à la première divergence effective du contrôle inclus.
+Deux programmes équivalents, même écrits différemment, sont refusés.
+Ce n’est ni une inférence clinique ni une simulation de traitement.

@@ -85,7 +85,7 @@ id	status	evidence	title
 84	unassessed	-	migration v3 et conservation après simulation et restauration
 85	unassessed	-	transport HTTP réel : commandes, snapshot autoritaire, ressources et refus de chargement local
 86	unassessed	-	reconnexion : prévol indisponible conserve les commandes non envoyées
-87	unassessed	-	réponse perdue après mutation : aucun rejeu de pause, commandes suivantes conservées
+87	partial	crates/simumonde-core/tests/clock_reviewed_script.rs#clock_cli_reviews_a_lost_pause_receipt_and_finishes_only_the_original_suffix	réponse perdue après mutation : aucun rejeu de pause, commandes suivantes conservées
 88	unassessed	-	independent firm rotation survives save and preserves money
 89	unassessed	-	legacy fair allocation caps saturated wallets and validates cursor
 90	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	legacy firms retain unpaid wages and settle from own cash
@@ -203,7 +203,7 @@ id	status	evidence	title
 202	partial	docs/native-compaction-crash-gap.md;scripts/tests/test_import_legacy_compaction_predecessor.py#test_real_default_sixty_four_record_predecessor_materializes_without_writes	SIGKILL persistance : intent-synced
 203	partial	docs/native-compaction-crash-gap.md;scripts/tests/test_import_legacy_compaction_predecessor.py#test_real_published_successor_proves_exact_retained_predecessor_chain	SIGKILL persistance : checkpoint-synced
 204	partial	docs/native-compaction-crash-gap.md;scripts/tests/test_legacy_cleared_clock.py#test_explicit_fresh_clock_materialization_never_overwrites_or_repairs	SIGKILL persistance : journal-cleared
-205	unassessed	-	journal inaccessible : instance bloquée même après correction externe
+205	partial	crates/simumonde-core/tests/persistent_clock_http.rs#http_reviewed_clock_client_stops_without_retry_until_operator_reviews_new_bytes	journal inaccessible : instance bloquée même après correction externe
 206	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_real_archived_chain_restores_sparse_and_full_deltas_not_stale_base	journal incrémental : reprise et queue incomplète
 207	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_broken_chain_ambiguous_intent_and_valid_hash_bad_delta_never_write	journal incrémental : corruption refusée
 208	unassessed	-	fully repaid wage claims stay cleared after journal replay

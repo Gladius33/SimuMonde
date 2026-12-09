@@ -3029,7 +3029,7 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
 }
 
 fn fictional_copd_panel_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str> {
-    use simumonde_pulse_api_probe::copd_panel::{MAX_DOCUMENT, Panel};
+    use simumonde_pulse_api_probe::copd_panel::MAX_DOCUMENT;
     let native = match args {
         [verb] if verb == "check" => None,
         [verb, engine, binary, root] if verb == "run" && engine == "pulse-4.4.0" => {
@@ -3043,15 +3043,23 @@ fn fictional_copd_panel_stdio(args: &[std::ffi::OsString]) -> Result<String, &'s
         .take((MAX_DOCUMENT + 1) as u64)
         .read_to_end(&mut bytes)
         .map_err(|_| "invalid-panel")?;
-    let panel = Panel::parse(&bytes).map_err(|_| "invalid-panel")?;
+    fictional_copd_panel_document(&bytes, native.map(|(b, r)| (Path::new(b), Path::new(r))))
+}
+
+fn fictional_copd_panel_document(
+    bytes: &[u8],
+    native: Option<(&Path, &Path)>,
+) -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::copd_panel::Panel;
+    let panel = Panel::parse(bytes).map_err(|_| "invalid-panel")?;
     let Some((binary, root)) = native else {
         return Ok(format!(
             "simumonde-fictional-copd-panel-preflight-v1\tpulse-4.4.0\t2\t3\t{}\tno-model-executed\n",
             panel.sample_count()
         ));
     };
-    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
-        .map_err(|_| "provider-unavailable")?;
+    let provider =
+        Pulse440::from_local_install(binary, root).map_err(|_| "provider-unavailable")?;
     let result = provider
         .run_fictional_copd_panel(&panel)
         .map_err(|e| e.code())?;

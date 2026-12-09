@@ -31,3 +31,31 @@ fn fictional_copd_panel_route_requires_exact_pulse_and_both_valid_profiles() {
         Err(RouteError::InvalidPayload)
     ));
 }
+
+#[test]
+fn fictional_panel_contract_completes_without_any_native_bindings() {
+    use std::{
+        io::Write,
+        process::{Command, Stdio},
+    };
+    let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+        .arg("local-study-check-stdin")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(envelope("pulse-4.4.0", BODY).as_bytes())
+        .unwrap();
+    let result = child.wait_with_output().unwrap();
+    assert!(result.status.success(), "{:?}", result.stderr);
+    let response = String::from_utf8(result.stdout).unwrap();
+    assert!(response.contains("contract-only-not-executed"));
+    assert!(response.contains(
+        "simumonde-fictional-copd-panel-preflight-v1\tpulse-4.4.0\t2\t3\t4\tno-model-executed"
+    ));
+}

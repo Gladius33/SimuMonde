@@ -241,6 +241,21 @@ fn examine_routed(
         Engine::PulseCellmlVolume => {
             crate::cross_provider_volume_local::examine(args, checking, request.payload)
         }
+        Engine::Pulse
+            if request.payload.split(|&byte| byte == b'\n').next()
+                == Some(simumonde_pulse_api_probe::copd_panel::SCHEMA.as_bytes()) =>
+        {
+            if checking {
+                crate::fictional_copd_panel_document(request.payload, None)
+            } else {
+                let [binary, root] = args else {
+                    return Err("expected-two-operator-paths");
+                };
+                let binary = trusted_path(binary, false)?;
+                let root = trusted_path(root, true)?;
+                crate::fictional_copd_panel_document(request.payload, Some((&binary, &root)))
+            }
+        }
         Engine::Pulse | Engine::BioGears
             if request
                 .payload

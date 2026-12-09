@@ -238,3 +238,51 @@ fn fork_respects_the_bounded_window_after_original_receipt_eviction() {
     );
     assert_eq!(fs::read(&branch).unwrap(), saved);
 }
+
+fn reviewed(
+    op: &str,
+    source: &Path,
+    reference: &Path,
+    work: &Path,
+    extra: Option<&Path>,
+) -> Output {
+    let mut args = vec![
+        word(op),
+        source.as_os_str(),
+        reference.as_os_str(),
+        work.as_os_str(),
+    ];
+    args.extend(extra.map(Path::as_os_str));
+    invoke(&args)
+}
+
+#[test]
+fn reviewed_preview_rejects_receipt_drift_even_at_the_same_tick() {
+    let temp = Scratch::new();
+    let source = temp.0.join("authority.bin");
+    let reference = temp.0.join("reviewed.bin");
+    let work = temp.0.join("work.txt");
+    init(&source);
+    ok(fork(&source, &reference));
+    let before = fs::read(&reference).unwrap();
+    fs::write(&work, "reviewed-fresh-interval 100\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    assert!(preview.contains(r#""exact_source_match":true"#));
+    assert!(preview.contains(r#""predicted_state":{"tick_ms":50,"tick":2"#));
+    assert_eq!(fs::read(&source).unwrap(), before);
+    ok(advance(&source, "a-new-zero-receipt", "0"));
+    denied(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    assert_eq!(fs::read(&reference).unwrap(), before);
+}

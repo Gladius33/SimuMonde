@@ -267,4 +267,4 @@ fn same_frame(a: &ObservationFrame, b: &ObservationFrame) -> bool {
 }
 
 mod archive;
-pub use archive::ArchiveError;
+pub use archive::{ArchiveError, ResumeError, ResumeOutcome};

@@ -92,3 +92,85 @@ fn require_end(input: &mut impl Read) -> Result<(), ArchiveError> {
         }
     }
 }
+
+use super::{
+    FullReason, ObservationCursor, ObservationReplica, ObservationUpdate, ReplicaError, same_frame,
+};
+
+const REPLICA_MAGIC: &[u8; 8] = b"SMORPL01";
+
+#[derive(Debug)]
+pub enum ResumeError {
+    History(HistoryError),
+    Replica(ReplicaError),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum ResumeOutcome {
+    Empty,
+    Unchanged,
+    Sparse,
+    Full(FullReason),
+}
+
+impl ObservationReplica {
+    /// Save a populated receiver state for a later independent process.
+    pub fn write_snapshot(&self, mut out: impl Write) -> Result<(), ArchiveError> {
+        let (cursor, frame) = self.current().ok_or(ArchiveError::Invalid)?;
+        out.write_all(REPLICA_MAGIC)?;
+        write_view(&mut out, cursor.view)?;
+        out.write_all(&cursor.revision.to_le_bytes())?;
+        frame.write_to(out)?;
+        Ok(())
+    }
+
+    /// Restore a complete receiver state, with no trailing or invalid data.
+    pub fn read_snapshot(mut input: impl Read) -> Result<Self, ArchiveError> {
+        if &take::<8>(&mut input)? != REPLICA_MAGIC {
+            return Err(ArchiveError::Invalid);
+        }
+        let view = read_view(&mut input)?;
+        let revision = u64::from_le_bytes(take(&mut input)?);
+        let frame = ObservationFrame::read_from(&mut input)?.ok_or(ArchiveError::Invalid)?;
+        require_end(&mut input)?;
+        let mut replica = Self::default();
+        replica
+            .apply(ObservationUpdate::Full {
+                next: ObservationCursor { view, revision },
+                frame: &frame,
+                reason: FullReason::FirstRead,
+            })
+            .map_err(|_| ArchiveError::Invalid)?;
+        Ok(replica)
+    }
+
+    /// Catch up from the authoritative history. Check exact retained base
+    /// content even when the response is dense or the cursor already current.
+    /// If retention expired, only a full replacement may resume.
+    pub fn resume_from(
+        &mut self,
+        history: &ObservationHistory,
+    ) -> Result<ResumeOutcome, ResumeError> {
+        let present = self.current();
+        if let Some((cursor, frame)) = present {
+            if let Some(authoritative) = history.retained(cursor) {
+                if !same_frame(frame, authoritative) {
+                    return Err(ResumeError::Replica(ReplicaError::BadBase));
+                }
+            }
+        }
+        let Some(update) = history
+            .update_since(present.map(|(cursor, _)| cursor))
+            .map_err(ResumeError::History)?
+        else {
+            return Ok(ResumeOutcome::Empty);
+        };
+        let outcome = match &update {
+            ObservationUpdate::Unchanged(_) => ResumeOutcome::Unchanged,
+            ObservationUpdate::Sparse { .. } => ResumeOutcome::Sparse,
+            ObservationUpdate::Full { reason, .. } => ResumeOutcome::Full(*reason),
+        };
+        self.apply(update).map_err(ResumeError::Replica)?;
+        Ok(outcome)
+    }
+}

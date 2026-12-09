@@ -109,3 +109,172 @@ mod tests {
         }
     }
 }
+
+use crate::{
+    Pulse440, SimulationError,
+    copd_support::{REFERENCE, Study, SupportedRow, WINDOW_PRESETS, WindowFailure},
+};
+
+#[derive(Debug, PartialEq)]
+pub struct TimingContrast {
+    pub preset: &'static str,
+    pub offset_ms: u32,
+    pub late_still_selected: bool,
+    pub oxygen_fraction_late_minus_early: f64,
+}
+
+fn aligned(a: &SupportedRow, b: &SupportedRow) -> bool {
+    a.physiology.offset_ms == b.physiology.offset_ms
+        && a.physiology.native_clock_s.is_finite()
+        && a.physiology.native_clock_s.to_bits() == b.physiology.native_clock_s.to_bits()
+        && a.physiology
+            .values
+            .iter()
+            .chain(&b.physiology.values)
+            .all(|n| n.is_finite())
+        && [a, b]
+            .iter()
+            .all(|r| (0.0..=1.0).contains(&r.oxygen_saturation_fraction))
+}
+
+fn same_values(a: &SupportedRow, b: &SupportedRow) -> bool {
+    a.physiology.values.map(f64::to_bits) == b.physiology.values.map(f64::to_bits)
+        && a.oxygen_saturation_fraction.to_bits() == b.oxygen_saturation_fraction.to_bits()
+        && a.modeled_selection == b.modeled_selection
+}
+
+impl TimingPair {
+    fn compare(&self, early: &Study, late: &Study) -> Result<Vec<TimingContrast>, SimulationError> {
+        use SimulationError::InvalidComparison as Invalid;
+        let [first, second] = self.boundaries_ms;
+        if early.revision != late.revision || early.step_ms == 0 || early.step_ms != late.step_ms {
+            return Err(Invalid);
+        }
+        let mut result = Vec::new();
+        let base = &early.arms[0].rows;
+        if base.len() != self.samples
+            || base
+                .windows(2)
+                .any(|p| p[0].physiology.offset_ms >= p[1].physiology.offset_ms)
+        {
+            return Err(Invalid);
+        }
+        if ![first, second]
+            .into_iter()
+            .all(|wanted| base.iter().any(|r| r.physiology.offset_ms == wanted))
+            || base.last().is_none_or(|r| r.physiology.offset_ms <= second)
+        {
+            return Err(Invalid);
+        }
+        let start = self.plans[0].support_ms();
+        for ((control_or_preset, a), b) in
+            WINDOW_PRESETS.into_iter().zip(&early.arms).zip(&late.arms)
+        {
+            if a.preset != control_or_preset
+                || b.preset != control_or_preset
+                || a.rows.len() != self.samples
+                || b.rows.len() != self.samples
+            {
+                return Err(Invalid);
+            }
+            for ((x, y), origin) in a.rows.iter().zip(&b.rows).zip(base) {
+                let t = x.physiology.offset_ms;
+                let active = |end| {
+                    if t > start && t <= end {
+                        control_or_preset
+                    } else {
+                        REFERENCE
+                    }
+                };
+                if !aligned(x, y)
+                    || !aligned(x, origin)
+                    || x.modeled_selection != Some(active(first))
+                    || y.modeled_selection != Some(active(second))
+                    || ((control_or_preset == REFERENCE || t <= first) && !same_values(x, y))
+                {
+                    return Err(Invalid);
+                }
+                if control_or_preset != REFERENCE && t > first {
+                    result.push(TimingContrast {
+                        preset: control_or_preset,
+                        offset_ms: t,
+                        late_still_selected: t <= second,
+                        oxygen_fraction_late_minus_early: y.oxygen_saturation_fraction
+                            - x.oxygen_saturation_fraction,
+                    });
+                }
+            }
+        }
+        Ok(result)
+    }
+}
+
+impl Pulse440 {
+    /// Each run has separate native roots and an untreated reference.
+    /// No contrast is returned unless references and prefixes match exactly.
+    pub fn run_fictional_withdrawal_timing_pair(
+        &self,
+        authored: &TimingPair,
+    ) -> Result<Vec<TimingContrast>, WindowFailure> {
+        let [early, late] = authored.plans();
+        let early = self.run_copd_support_classified(early)?;
+        let late = self.run_copd_support_classified(late)?;
+        authored.compare(&early, &late).map_err(Into::into)
+    }
+}
+
+#[test]
+fn fictional_timing_contrast_rejects_reference_and_prefix_drift_and_names_exact_phase() {
+    use crate::{copd_course::Row, copd_support::Arm};
+    let p = TimingPair::parse(tests::EXAMPLE.as_bytes()).unwrap();
+    let synthetic = |off| Study {
+        revision: "example".into(),
+        step_ms: 20,
+        arms: WINDOW_PRESETS.map(|preset| Arm {
+            preset,
+            witness: "fictional",
+            rows: [0, 1000, 2000, 4000, 6000, 10000]
+                .map(|offset_ms| SupportedRow {
+                    physiology: Row {
+                        offset_ms,
+                        native_clock_s: f64::from(offset_ms),
+                        values: [0.0; 4],
+                    },
+                    oxygen_saturation_fraction: if preset != REFERENCE
+                        && offset_ms > 4000
+                        && off == 6000
+                    {
+                        0.875
+                    } else {
+                        0.75
+                    },
+                    modeled_selection: Some(if offset_ms > 2000 && offset_ms <= off {
+                        preset
+                    } else {
+                        REFERENCE
+                    }),
+                })
+                .into(),
+        }),
+    };
+    let early = synthetic(4000);
+    let mut late = synthetic(6000);
+    let v = p.compare(&early, &late).unwrap();
+    assert_eq!(v.len(), 4);
+    for two in v.as_chunks::<2>().0 {
+        assert_eq!((two[0].offset_ms, two[0].late_still_selected), (6000, true));
+        assert_eq!(
+            (two[1].offset_ms, two[1].late_still_selected),
+            (10000, false)
+        );
+        assert!(
+            two.iter()
+                .all(|r| r.oxygen_fraction_late_minus_early == 0.125)
+        );
+    }
+    late.arms[0].rows[5].oxygen_saturation_fraction = 0.875;
+    assert!(p.compare(&early, &late).is_err());
+    late.arms[0].rows[5].oxygen_saturation_fraction = 0.75;
+    late.arms[2].rows[3].physiology.values[1] = 0.125;
+    assert!(p.compare(&early, &late).is_err());
+}

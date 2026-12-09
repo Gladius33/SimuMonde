@@ -1,5 +1,6 @@
 //! Persisted immutable geometry and explicit bindings to neutral admission slots.
 use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
+use crate::admission::venue::map::clocked::ClockedAdmissionStatus;
 use simumonde_core::command_checkpoint::{CommandSession, read_published_v2};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -16,6 +17,13 @@ pub struct Place {
     pub geometry: [u32; 4],
     /// For an unmetered location this is None, not a closed admission slot.
     pub admission: Option<(usize, u32)>,
+}
+
+/// Read-only registry projection of exactly one committed clock frontier.
+pub struct ClockedPlaceCatalogue<'a> {
+    pub revision: u64,
+    pub ticks: u64,
+    pub rows: Vec<(&'a Place, Option<u32>)>,
 }
 
 pub struct PlaceRegistry {
@@ -189,6 +197,18 @@ impl PlaceRegistry {
                 }
             })
             .collect()
+    }
+
+    /// Bind geometry and capacities before returning any row or clock metadata.
+    pub fn clocked_catalogue(
+        &self,
+        status: &ClockedAdmissionStatus,
+    ) -> Result<ClockedPlaceCatalogue<'_>, &'static str> {
+        Ok(ClockedPlaceCatalogue {
+            revision: status.revision,
+            ticks: status.ticks,
+            rows: self.bind(&status.map)?,
+        })
     }
 
     pub fn publish(&self, destination: &Path) -> Result<(), String> {

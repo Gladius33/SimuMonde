@@ -150,8 +150,17 @@ The manifest is supplied by the caller, not written to the checkpoint or
 used as authoritative state. An invalid or partial manifest produces no
 catalogue. Only numeric identities, aliases, rectangle geometry and
 limits are exposed; resident and queue data are not included. This is
-not the historical HTTP registry or a claim of full parity (cases
-210–212 remain separately tracked).
+not the historical HTTP registry or a claim of full parity.
+
+Archive v0.4.126 case 211 has partial evidence against the actual pinned
+archive: its JavaScript catalogue survives restore, and a neutral native
+projection of the same serialized case preserves the market and clinic
+rectangles and capacities, including the closed market's zero capacity.
+Two fresh catalogue processes leave the source and native checkpoint
+unchanged. The uncapped park is outside that projection; place kinds,
+registry-wide membership and the historical HTTP endpoint are not restored.
+The original Node run of cases 210–212 is a baseline, not a native result
+for either case 210 or 212.
 
 ### Separate source and command proofs
 

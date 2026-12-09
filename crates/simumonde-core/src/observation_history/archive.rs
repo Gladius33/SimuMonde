@@ -103,6 +103,7 @@ const REPLICA_MAGIC: &[u8; 8] = b"SMORPL01";
 pub enum ResumeError {
     History(HistoryError),
     Replica(ReplicaError),
+    UnretainedBase,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -142,6 +143,20 @@ impl ObservationReplica {
             })
             .map_err(|_| ArchiveError::Invalid)?;
         Ok(replica)
+    }
+
+    /// Resume only when the exact baseline is still retained in the same
+    /// authoritative view. A dense change can still require a whole frame.
+    /// No replacement is made on an evicted, missing or foreign baseline.
+    pub fn resume_retained(
+        &mut self,
+        history: &ObservationHistory,
+    ) -> Result<ResumeOutcome, ResumeError> {
+        let (cursor, _) = self.current().ok_or(ResumeError::UnretainedBase)?;
+        if history.retained(cursor).is_none() {
+            return Err(ResumeError::UnretainedBase);
+        }
+        self.resume_from(history)
     }
 
     /// Catch up from the authoritative history. Check exact retained base

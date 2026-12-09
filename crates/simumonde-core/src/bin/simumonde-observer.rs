@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
-const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer frame BASELINE";
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer check-resume ARCHIVE BASELINE\nsimumonde-observer frame BASELINE";
 
 fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
     arg.to_str()
@@ -37,6 +37,20 @@ fn accept_clocked(
     history
         .write_archive(io::stdout().lock())
         .map_err(|error| format!("{error:?}"))
+}
+
+fn prepare_retained(
+    archive: &OsStr,
+    baseline: &OsStr,
+) -> Result<(ObservationReplica, ResumeOutcome), String> {
+    let history =
+        ObservationHistory::read_archive(input(archive)?).map_err(|error| format!("{error:?}"))?;
+    let mut replica = ObservationReplica::read_snapshot(input(baseline)?)
+        .map_err(|error| format!("{error:?}"))?;
+    let outcome = replica
+        .resume_retained(&history)
+        .map_err(|error| format!("{error:?}"))?;
+    Ok((replica, outcome))
 }
 
 fn run() -> Result<(), String> {
@@ -103,6 +117,15 @@ fn run() -> Result<(), String> {
                 .write_snapshot(io::stdout().lock())
                 .map_err(|error| format!("{error:?}"))?;
             eprintln!("{outcome:?}");
+            Ok(())
+        }
+        Some("check-resume") if args.len() == 3 => {
+            let (replica, outcome) = prepare_retained(&args[1], &args[2])?;
+            let (cursor, frame) = replica.current().ok_or("missing receiver frame")?;
+            println!(
+                "simumonde-observer-retained-v1 {:?} epoch={} revision={} tick={}",
+                outcome, cursor.view.epoch, cursor.revision, frame.tick,
+            );
             Ok(())
         }
         Some("frame") if args.len() == 2 => {

@@ -79,6 +79,21 @@ fn separate_observer_processes_resume_without_touching_source_files() {
         assert!(!rejected.status.success());
         assert!(rejected.stdout.is_empty());
         assert!(String::from_utf8_lossy(&rejected.stderr).contains("BadBase"));
+        let checked = run(&d, &["check-resume", "updates", "replica"]);
+        assert!(checked.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&checked.stdout).trim(),
+            "simumonde-observer-retained-v1 Sparse epoch=9 revision=42 tick=40",
+        );
+        let expired = run(&d, &["archive", "9", "4", "1", "42", "after"]);
+        assert!(expired.status.success());
+        fs::write(d.join("expired"), &expired.stdout).unwrap();
+        let fallback = run(&d, &["resume", "expired", "replica"]);
+        assert!(fallback.status.success());
+        let denied = run(&d, &["check-resume", "expired", "replica"]);
+        assert!(!denied.status.success());
+        assert!(denied.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&denied.stderr).contains("UnretainedBase"));
         assert_eq!(initial_receiver, fs::read(d.join("replica")).unwrap());
         assert_eq!(initial_history, fs::read(d.join("updates")).unwrap());
     });

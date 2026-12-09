@@ -2,7 +2,8 @@
 //! Reuses the bounded native study parser; does not accept a disease label,
 //! real patient identifiers, drug names, dosages or treatment decisions.
 use crate::{
-    copd_support::{Plan, SCHEMA as SUPPORT_SCHEMA},
+    Pulse440, SimulationError,
+    copd_support::{Plan, SCHEMA as SUPPORT_SCHEMA, Study, WindowFailure},
     scenario::ScenarioError,
 };
 
@@ -86,8 +87,34 @@ impl Panel {
         self.labels.iter().map(String::as_str).zip(&self.plans)
     }
 
+    fn execute(
+        &self,
+        mut run: impl FnMut(&Plan) -> Result<Study, WindowFailure>,
+    ) -> Result<[Study; 2], WindowFailure> {
+        let a = run(&self.plans[0])?;
+        let b = run(&self.plans[1])?;
+        if a.revision != b.revision
+            || a.step_ms != b.step_ms
+            || a.arms.iter().zip(&b.arms).any(|(x, y)| {
+                x.preset != y.preset || x.rows.len() != self.samples || y.rows.len() != self.samples
+            })
+        {
+            return Err(SimulationError::InvalidComparison.into());
+        }
+        Ok([a, b])
+    }
+
     pub const fn sample_count(&self) -> usize {
         self.samples
+    }
+}
+
+impl Pulse440 {
+    /// Each authored profile runs in the provider's separate native workers
+    /// with its own untreated reference. Nothing is returned if either study
+    /// fails or the provider identity changes between studies.
+    pub fn run_fictional_copd_panel(&self, panel: &Panel) -> Result<[Study; 2], WindowFailure> {
+        panel.execute(|plan| self.run_copd_support_classified(plan))
     }
 }
 
@@ -116,5 +143,49 @@ mod tests {
         ] {
             assert!(Panel::parse(bad.as_bytes()).is_err());
         }
+    }
+    #[test]
+    fn fictional_copd_panel_returns_no_partial_result_or_mixed_native_revision() {
+        use crate::copd_course::Row;
+        use crate::copd_support::{Arm, SupportedRow};
+        let p = Panel::parse(EXAMPLE).unwrap();
+        let fake = |revision: &str| Study {
+            revision: revision.to_owned(),
+            step_ms: 20,
+            arms: ["control", "a", "b"].map(|preset| Arm {
+                preset,
+                witness: "fake",
+                rows: (0..4)
+                    .map(|offset_ms| SupportedRow {
+                        physiology: Row {
+                            offset_ms,
+                            native_clock_s: f64::from(offset_ms),
+                            values: [0.0; 4],
+                        },
+                        oxygen_saturation_fraction: 0.0,
+                        modeled_selection: None,
+                    })
+                    .collect(),
+            }),
+        };
+        let mut call = 0;
+        assert!(
+            p.execute(|_| {
+                call += 1;
+                if call == 2 {
+                    return Err(SimulationError::ProviderUnavailable.into());
+                }
+                Ok(fake("same"))
+            })
+            .is_err()
+        );
+        assert_eq!(call, 2);
+        let mut versions = ["old", "new"].into_iter();
+        assert!(matches!(
+            p.execute(|_| Ok(fake(versions.next().unwrap()))),
+            Err(WindowFailure::Native(SimulationError::InvalidComparison))
+        ));
+        let result = p.execute(|_| Ok(fake("same"))).unwrap();
+        assert_eq!(result[1].arms.len(), 3);
     }
 }

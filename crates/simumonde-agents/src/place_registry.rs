@@ -51,7 +51,9 @@ impl PlaceRegistry {
     pub fn from_places(bounds: [u32; 2], mut places: Vec<Place>) -> Result<Self, &'static str> {
         if places.is_empty()
             || places.len() > MAX_PLACES
-            || places.iter().any(|place| !identifier(&place.id) || !identifier(&place.kind))
+            || places
+                .iter()
+                .any(|place| !identifier(&place.id) || !identifier(&place.kind))
         {
             return Err("invalid typed place declarations");
         }

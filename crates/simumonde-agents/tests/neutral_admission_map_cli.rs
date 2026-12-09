@@ -750,3 +750,82 @@ fn persisted_registry_keeps_unmetered_rows_and_binds_all_admitted_geometry() {
     assert_eq!(fs::read(&registry).unwrap(), committed);
     assert_eq!(fs::read(&map).unwrap(), snapshot);
 }
+
+#[test]
+fn registry_composes_two_neutral_providers_without_overrides_or_source_changes() {
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let left = dir.0.join("left");
+    let right = dir.0.join("right");
+    let one = dir.0.join("one");
+    let two = dir.0.join("two");
+    let refused = dir.0.join("refused");
+    seed(&map, 25, "");
+    let before = fs::read(&map).unwrap();
+    let a = concat!(
+        "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+        "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+        "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+    );
+    let b = concat!(
+        "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+        "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+    );
+    fs::write(&left, a).unwrap();
+    for invalid in [
+        b.replace("west-gate", "upper-gate"),
+        b.replace("metered\t1\t1", "metered\t0\t1"),
+        b.replace("metered\t1\t1", "unmetered"),
+        b.replace("\t40\t10", "\t99\t10"),
+        b.replace("\t40\t10", "\t41\t10"),
+        b.replace("bounds\t100\t100", "bounds\t101\t100"),
+    ] {
+        fs::write(&right, invalid).unwrap();
+        let out = cli(
+            "registry-compose",
+            &map,
+            &[
+                refused.to_str().unwrap(),
+                left.to_str().unwrap(),
+                right.to_str().unwrap(),
+            ],
+            b"",
+        );
+        assert!(!out.status.success() && out.stdout.is_empty() && !refused.exists());
+    }
+    fs::write(&right, b).unwrap();
+    for (out, x, y) in [(&one, &left, &right), (&two, &right, &left)] {
+        assert!(
+            run(
+                "registry-compose",
+                &map,
+                &[
+                    out.to_str().unwrap(),
+                    x.to_str().unwrap(),
+                    y.to_str().unwrap()
+                ],
+                b""
+            )
+            .is_empty()
+        );
+    }
+    let bound = |p| {
+        run(
+            "registry-catalogue",
+            p,
+            &[map.to_str().unwrap(), "access"],
+            b"",
+        )
+    };
+    let expected = concat!(
+        "SM-NEUTRAL-PLACE-REGISTRY-CATALOGUE-V1\n",
+        "place\tupper-gate\taccess\t10\t10\t10\t10\t1\n",
+        "place\twest-gate\taccess\t40\t10\t10\t10\t1\n",
+    );
+    assert_eq!(bound(&one), expected);
+    assert_eq!(bound(&two), expected);
+    assert_eq!(fs::read(&one).unwrap(), fs::read(&two).unwrap());
+    assert_eq!(fs::read(&map).unwrap(), before);
+    assert_eq!(fs::read(&left).unwrap(), a.as_bytes());
+    assert_eq!(fs::read(&right).unwrap(), b.as_bytes());
+}

@@ -360,3 +360,43 @@ fn reviewed_fork_recovery_reconstructs_exactly_and_refuses_same_tick_drift() {
     denied(verify());
     assert_eq!(fs::read(&branch).unwrap(), changed);
 }
+
+fn planned(op: &str, paths: &[&Path]) -> Output {
+    let mut args = vec![word(op)];
+    args.extend(paths.iter().map(|p| p.as_os_str()));
+    invoke(&args)
+}
+
+#[test]
+fn reviewed_fork_plan_detects_replaced_workload_and_noncanonical_receipts() {
+    let d = Scratch::new();
+    let source = d.0.join("authority.bin");
+    let reference = d.0.join("reviewed.bin");
+    let work = d.0.join("work.txt");
+    let plan = d.0.join("preview.json");
+    init(&source);
+    ok(fork(&source, &reference));
+    let before = fs::read(&source).unwrap();
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    fs::write(&plan, &preview).unwrap();
+    let check = || {
+        planned(
+            "check-reviewed-fork-plan",
+            &[&source, &reference, &work, &plan],
+        )
+    };
+    assert!(ok(check()).contains(r#""exact_plan_match":true"#));
+    fs::write(&work, "reviewed-replaced-job 50\n").unwrap();
+    denied(check()); // The final state is identical, the selected receipt is not.
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    fs::write(&plan, format!("{preview}\n")).unwrap();
+    denied(check());
+    assert_eq!(fs::read(&source).unwrap(), before);
+}

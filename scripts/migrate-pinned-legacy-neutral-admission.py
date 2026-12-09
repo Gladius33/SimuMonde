@@ -22,7 +22,7 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
         raise ValueError("select exactly one admission profile")
     if clock_ttl is not None and (map_places is None
                                   or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
-        raise ValueError("clocked migration requires both declared venues and an explicit TTL")
+        raise ValueError("clocked migration requires a complete declared venue profile and an explicit TTL")
     if ((preflight or clock_preflight) != (destination is None)
             or (preflight and (clock_preflight or clock_ttl is not None))
             or (clock_preflight and clock_ttl is None)):
@@ -73,12 +73,12 @@ def main():
                         help="require the exact typed plan before publishing an unclocked seed")
     parser.add_argument("--expect-clock-plan-sha256", metavar="REVIEWED_CLOCK_PREFLIGHT_SHA256",
                         help="require the exact typed clock plan before publishing the clocked seed")
-    parser.add_argument("--known-layout", required=True, choices=["v0.4.126-base"])
+    parser.add_argument("--known-layout", required=True, choices=["v0.4.126-base", "v0.4.126-base-full"])
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=["market", "clinic"])
-    profile.add_argument("--map-place", choices=["market", "clinic"], action="append")
+    profile.add_argument("--map-place", choices=["market", "clinic", "farm", "homes", "depot"], action="append")
     parser.add_argument("--clock-ttl", type=int, metavar="SECONDS",
-                        help="publish a fresh clock and both native venues in one checkpoint")
+                        help="publish a fresh clock and the declared native venues in one checkpoint")
     trust = parser.add_mutually_exclusive_group(required=True)
     trust.add_argument("--source-sha256", metavar="TRUSTED_SOURCE_SHA256")
     trust.add_argument("--capture-pins", type=Path, metavar="TRUSTED_CAPTURE_PINS")

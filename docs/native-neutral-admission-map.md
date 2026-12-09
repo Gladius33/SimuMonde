@@ -288,3 +288,18 @@ La restauration ne crée que l'horloge, et ne restaure ni un monde historique
 complet ni un service HTTP. Le contrôle d'intégrité détecte la corruption
 accidentelle, pas l'identité de l'auteur. Utiliser un répertoire privé et un
 système de fichiers local ; aucune garantie de survie à une coupure secteur.
+
+### Consommer le catalogue de la sauvegarde par une API locale
+
+```sh
+simumonde-admission-map bundle-catalogue-json PAQUET
+simumonde-admission-map bundle-catalogue-http PAQUET 0
+```
+
+La commande HTTP affiche l'adresse locale choisie, puis expose seulement
+`GET /api/v1/places`. Elle sert le catalogue de ce paquet immuable et sa
+révision : elle ne suit pas une horloge en écriture. Elle n'ouvre aucun
+accès distant et ne livre ni reçu, ni file d'attente, ni donnée métier.
+Le JSON conserve notamment `capacity: null` pour une place sans jauge et
+`capacity: 0` pour une place fermée. Il ne restitue pas les libellés
+d'affichage anciens ni l'API historique complète.

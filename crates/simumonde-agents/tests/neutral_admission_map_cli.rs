@@ -1057,3 +1057,74 @@ fn loopback_place_api_serves_exact_immutable_json_without_legacy_display_fields(
     assert!(req("POST", "/api/v1/places").starts_with("HTTP/1.1 405"));
     assert_eq!(fs::read(&bundle).unwrap(), raw);
 }
+
+#[test]
+fn clocked_positions_export_and_sample_without_mutating_sources() {
+    use simumonde_core::render_frame::ClockedObservation;
+
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let timed = dir.0.join("timed");
+    seed(&map, 25, "");
+    run("clock-seed", &map, &[timed.to_str().unwrap(), "2"], b"");
+    let before = fs::read(&timed).unwrap();
+    let frame0 = cli("clock-observation", &timed, &["2"], b"");
+    assert!(frame0.status.success(), "{:?}", frame0.stderr);
+    assert_eq!(fs::read(&timed).unwrap(), before);
+    run(
+        "clock-advance",
+        &timed,
+        &["aaaaaaaaaaaaaaaa", "0", "1000", "running"],
+        b"",
+    );
+    let advanced = fs::read(&timed).unwrap();
+    let frame1 = cli("clock-observation", &timed, &["2"], b"");
+    assert!(frame1.status.success(), "{:?}", frame1.stderr);
+    assert_eq!(fs::read(&timed).unwrap(), advanced);
+    let decode = |buffer: &[u8]| ClockedObservation::read_exact_from(buffer, 7411).unwrap();
+    let (a, b) = (decode(&frame0.stdout), decode(&frame1.stdout));
+    assert_eq!(
+        (a.revision, a.frame.tick, a.frame.time_seconds),
+        (0, 0, 0.0)
+    );
+    assert_eq!(
+        (b.revision, b.frame.tick, b.frame.time_seconds),
+        (1, 1, 1.0)
+    );
+    assert_eq!(a.frame.agents, b.frame.agents);
+    assert_eq!(
+        b.frame
+            .agents
+            .iter()
+            .map(|p| (p.id, p.x, p.y))
+            .collect::<Vec<_>>(),
+        vec![(1, 15.0, 15.0), (2, 0.0, 15.0)]
+    );
+    for limit in ["0", "501"] {
+        let wrong = cli("clock-observation", &timed, &[limit], b"");
+        assert!(!wrong.status.success() && wrong.stdout.is_empty());
+    }
+    let corrupt = dir.0.join("corrupt");
+    fs::write(&corrupt, &advanced[..advanced.len() - 1]).unwrap();
+    let wrong = cli("clock-observation", &corrupt, &["2"], b"");
+    assert!(!wrong.status.success() && wrong.stdout.is_empty());
+    let left = dir.0.join("left.smcfrm");
+    let right = dir.0.join("right.smcfrm");
+    fs::write(&left, &frame0.stdout).unwrap();
+    fs::write(&right, &frame1.stdout).unwrap();
+    fs::remove_file(&timed).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("sample-position")
+        .arg(&left)
+        .arg(&right)
+        .args(["7411", "1", "0.5"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{:?}", output.stderr);
+    assert!(
+        String::from_utf8_lossy(&output.stdout)
+            .contains("7411\t0\t1\t1\t0.5\t15\t15\tinterpolated")
+    );
+    assert_eq!(fs::read(&left).unwrap(), frame0.stdout);
+    assert_eq!(fs::read(&right).unwrap(), frame1.stdout);
+}

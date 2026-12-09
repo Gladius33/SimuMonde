@@ -40,3 +40,17 @@ séparément. À temps identique, la réponse utilise la publication récente
 sans fabriquer de mouvement. La sortie TSV est une observation dérivée,
 pas une trame publiable ou un état de simulation. L’opérateur doit
 choisir deux trames du même flux ; la phase n’est pas une preuve d’origine.
+
+### Produire et lire une trame issue d'un checkpoint natif
+
+`simumonde-admission-map clock-observation FICHIER 10 > trame.smcfrm`
+lit un checkpoint d'admission déjà publié et projette au plus dix positions
+par identifiant stable. Le format binaire `SMCFRM01` contient la phase
+d'admission (7411), la révision et le temps du checkpoint, pas les files
+ni les autres données de l'état. Les bits de mouvement et d'objectif ne
+sont pas renseignés. Le checkpoint n'est ni réécrit ni avancé. Le fichier
+de sortie doit être choisi par l'opérateur (ne pas rediriger vers la source).
+
+Deux trames prises dans la même exécution et classées par révision
+peuvent ensuite être lues par `sample-position` sans l'état d'origine.
+Des révisions ou une phase identiques ne prouvent pas la provenance.

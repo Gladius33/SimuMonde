@@ -265,3 +265,6 @@ fn same_frame(a: &ObservationFrame, b: &ObservationFrame) -> bool {
             .zip(&b.agents)
             .all(|(left, right)| crate::observation_delta::same_row(left, right))
 }
+
+mod archive;
+pub use archive::{ArchiveError, ResumeError, ResumeOutcome};

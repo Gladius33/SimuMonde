@@ -145,3 +145,77 @@ fn independent_replica_rejects_reused_cursor_and_recovers_only_from_full_new_epo
         Err(ReplicaError::InvalidTransition)
     ));
 }
+
+#[test]
+fn archived_observer_retention_reopens_exactly_without_advancing_clock() {
+    let mut h = ObservationHistory::new(view(5, 3), 2).unwrap();
+    let lost = h.publish(2, frame(1, &[1., 1., 1.])).unwrap();
+    let a = h.publish(3, frame(1, &[1., -0., 1.])).unwrap();
+    let b = h.publish(9, frame(1, &[1., 0., 1.])).unwrap();
+    let mut bytes = Vec::new();
+    h.write_archive(&mut bytes).unwrap();
+    let restored = ObservationHistory::read_archive(bytes.as_slice()).unwrap();
+    let mut restored_bytes = Vec::new();
+    restored.write_archive(&mut restored_bytes).unwrap();
+    assert_eq!(restored_bytes, bytes);
+    assert!(restored.retained(lost).is_none());
+    assert_eq!(
+        restored.retained(a).unwrap().agents[1].x.to_bits(),
+        (-0.0_f32).to_bits()
+    );
+    assert_eq!(restored.latest().unwrap().0, b);
+    for end in 0..bytes.len() {
+        assert!(ObservationHistory::read_archive(&bytes[..end]).is_err());
+    }
+    let mut changed = bytes.clone();
+    changed[21] = 3;
+    assert!(ObservationHistory::read_archive(changed.as_slice()).is_err());
+    let mut changed = bytes.clone();
+    changed[97..105].copy_from_slice(&3_u64.to_le_bytes());
+    assert!(ObservationHistory::read_archive(changed.as_slice()).is_err());
+    bytes.push(0);
+    assert!(ObservationHistory::read_archive(bytes.as_slice()).is_err());
+}
+
+#[test]
+fn restored_replica_checks_retained_identity_even_for_dense_or_current_updates() {
+    use simumonde_core::observation_history::{
+        FullReason, ObservationReplica, ReplicaError, ResumeError, ResumeOutcome,
+    };
+
+    let mut trusted = ObservationHistory::new(view(5, 3), 2).unwrap();
+    let mut other = ObservationHistory::new(view(5, 3), 2).unwrap();
+    trusted.publish(7, frame(1, &[1., -0., 1.])).unwrap();
+    other.publish(7, frame(1, &[1., 0., 1.])).unwrap();
+    let mut replica = ObservationReplica::default();
+    replica.resume_from(&other).unwrap();
+    let mut bytes = Vec::new();
+    replica.write_snapshot(&mut bytes).unwrap();
+    let mut replica = ObservationReplica::read_snapshot(bytes.as_slice()).unwrap();
+    for dense in [false, true] {
+        if dense {
+            trusted.publish(8, frame(1, &[2., 2., 2.])).unwrap();
+        }
+        assert!(matches!(
+            replica.resume_from(&trusted),
+            Err(ResumeError::Replica(ReplicaError::BadBase))
+        ));
+        let mut after = Vec::new();
+        replica.write_snapshot(&mut after).unwrap();
+        assert_eq!(after, bytes);
+    }
+    trusted.publish(9, frame(1, &[9., 9., 9.])).unwrap();
+    assert_eq!(
+        replica.resume_from(&trusted).unwrap(),
+        ResumeOutcome::Full(FullReason::UnknownRevision)
+    );
+    assert_eq!(
+        replica.resume_from(&trusted).unwrap(),
+        ResumeOutcome::Unchanged
+    );
+    for end in 0..bytes.len() {
+        assert!(ObservationReplica::read_snapshot(&bytes[..end]).is_err());
+    }
+    bytes.push(0);
+    assert!(ObservationReplica::read_snapshot(bytes.as_slice()).is_err());
+}

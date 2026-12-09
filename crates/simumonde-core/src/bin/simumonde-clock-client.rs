@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 #[path = "clock_client/queue.rs"]
 mod queue;
 
-const USAGE: &str = "Usage:\n  simumonde-clock-client queue-check < commands.txt\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
+const USAGE: &str = "Usage:\n  simumonde-clock-client queue-check < commands.txt\n  simumonde-clock-client queue-submit <loopback-port> < commands.txt\n  simumonde-clock-client status <loopback-port>\n  simumonde-clock-client advance <loopback-port> <receipt-key> <elapsed-ms>\n  simumonde-clock-client pause <loopback-port> <receipt-key> <elapsed-ms>\n\nOnly connects to 127.0.0.1. Applied/replayed results are identical HTTP 200 JSON; a conflicting receipt returns HTTP 409 and a nonzero exit.";
 const RESPONSE_LIMIT: usize = 8192;
 const TIMEOUT: Duration = Duration::from_secs(3);
 
@@ -45,12 +45,28 @@ fn run(args: &[String]) -> Result<String, String> {
             }
             return Ok(out);
         }
+        [action, port] if action == "queue-submit" => {
+            let plan = queue::read(io::stdin().lock())?;
+            let address = loopback_address(port)?;
+            return queue::submit(&plan, |row| {
+                exchange(address, row.map(|r| (r.action.as_str(), r.body.as_str())))
+            });
+        }
         [action, port] if action == "status" => (port, None),
         [action, port, key, elapsed] if matches!(action.as_str(), "advance" | "pause") => {
             (port, Some((action.as_str(), queue::command(key, elapsed)?)))
         }
         _ => return Err(USAGE.to_owned()),
     };
+    exchange(
+        loopback_address(port)?,
+        command
+            .as_ref()
+            .map(|(action, body)| (*action, body.as_str())),
+    )
+}
+
+fn loopback_address(port: &str) -> Result<SocketAddr, String> {
     let port = port
         .bytes()
         .all(|b| b.is_ascii_digit())
@@ -58,7 +74,10 @@ fn run(args: &[String]) -> Result<String, String> {
         .flatten()
         .filter(|n| *n != 0)
         .ok_or("loopback port must be a number in 1..=65535")?;
-    let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+    Ok(SocketAddr::from((Ipv4Addr::LOCALHOST, port)))
+}
+
+fn exchange(address: SocketAddr, command: Option<(&str, &str)>) -> Result<String, String> {
     let mut stream = TcpStream::connect_timeout(&address, TIMEOUT)
         .map_err(|e| format!("cannot connect to {address}: {e}"))?;
     stream

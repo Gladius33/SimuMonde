@@ -210,3 +210,15 @@ correspondre à la grille d’entrée et les observations doivent être
 identiques jusqu’à la première divergence effective du contrôle inclus.
 Deux programmes équivalents, même écrits différemment, sont refusés.
 Ce n’est ni une inférence clinique ni une simulation de traitement.
+
+### Découvrir les schémas JSON installés
+
+`local-experiment-json.py describe-schemas --kit KIT --kit-sha256 EMPREINTE
+--expect-revision REVISION` rapporte les familles JSON que client et
+routeur installé déclarent tous les deux. La commande ne demande aucun
+profil, aucun pilote et aucun actif de fournisseur. Un couple moteur et
+schéma présent n’annonce pas que le fournisseur est installé, ni que tout
+profil ou contrôle est pris en charge : le contrôle `check` du document
+reste nécessaire. Le résultat lie les empreintes des deux déclarations,
+la révision et l’exécutable vérifié du kit. `describe --model` demeure la
+commande détaillée pour le contrat de chaque modèle individuel.

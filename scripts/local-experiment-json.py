@@ -277,6 +277,55 @@ def describe_contract(raw, requested=None):
             "models":[model for _,model in models.values()]}
 
 
+def describe_input_families(raw, model_contract):
+    """Offer only JSON routes both this client and the installed router declare."""
+    require(type(raw) is bytes and 0<len(raw)<=32768 and raw.isascii()
+            and raw.endswith(b"\n") and b"\r" not in raw,"invalid bounded router catalogue")
+    rows=[row.split("\t") for row in raw[:-1].decode("ascii").split("\n")]
+    require(3<=len(rows)<=128 and rows[0]==["simumonde-fictional-study-router-catalog-v1",ROUTER,
+            "declared-only","no-model-executed"] and rows[-1]==["policy","explicit-route-only",
+            "no-fallback","no-implicit-input-or-state-coupling"],"invalid installed router declaration")
+    token=lambda s: bool(re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,95}",s))
+    engines={}
+    inputs={}
+    for row in rows[1:-1]:
+        if len(row)==5 and row[0]=="engine":
+            _,name,primary,scope,count=row
+            require(not inputs and name not in engines and all(map(token,(name,primary,scope)))
+                    and re.fullmatch(r"(?:0|[1-9][0-9]?)",count),"invalid engine declaration")
+            engines[name]=(primary,int(count))
+        elif len(row)==4 and row[0]=="input-family":
+            _,name,wire,policy=row
+            key=(name,wire)
+            require(name in engines and token(wire) and token(policy)
+                    and key not in inputs,"duplicate or unbound installed input family")
+            inputs[key]=policy
+        else:
+            raise ValueError("unexpected installed catalogue row")
+    family_models=[]
+    for model in model_contract["models"]:
+        allowed=model["provider_declarations"] or ENGINES
+        candidates=[p for p in ENGINES if p in allowed
+                    and engines.get(p,("",0))[0]=="simumonde-fictional-experiment-v1"]
+        family_models.append({**model,"json_route_candidates":candidates})
+    families=[{"schema":SCHEMA,"wire_schema":"simumonde-fictional-experiment-v1",
+               "request_preflight_required":True,"models":family_models}]
+    for schema,wire,policy,providers in (
+        (PANEL_SCHEMA,PANEL_WIRE,"fictional-panel-matched-within-profile-only",ENGINES),
+        (COMPARISON_SCHEMA,COMPARISON_WIRE,"matched-independent-runs",("pulse-4.4.0",)),
+    ):
+        accepted=[{"engine":p,"local_run_worker_counts":[1,2,4] if p=="pulse-4.4.0"
+                   and schema==PANEL_SCHEMA else [1]} for p in providers if inputs.get((p,wire))==policy]
+        if accepted:
+            families.append({"schema":schema,"wire_schema":wire,"installed_policy":policy,
+                             "request_preflight_required":True,"providers":accepted})
+    return {"schema":"simumonde-fictional-json-input-catalogue-v1",
+            "router_catalogue_sha256":digest(raw),"model_declaration_sha256":model_contract["source_wire_sha256"],
+            "families":families,"request_byte_limit":LIMIT,"provider_installed":None,
+            "declaration_only":True,"native_executed":False,"clinical_validation":False,
+            "provider_fallback":False}
+
+
 def load_router():
     path=Path(__file__).with_name("run-local-study-kit.py")
     spec=importlib.util.spec_from_file_location("_p01_json_local_router",path)
@@ -291,10 +340,11 @@ def inspect_args(args):
     workers=getattr(args,"panel_workers",None)
     require(workers is None or (type(workers) is int and workers in (2,4) and args.action=="run"),
             "panel workers require explicit run")
-    if args.action=="describe":
+    if args.action in ("describe","describe-schemas"):
         require(not any(chosen) and all(has_kit) and args.document is None and args.document_sha256 is None,
                 "describe needs a verified kit and accepts no document or provider paths")
         if args.model is not None:
+            require(args.action=="describe","model filter belongs to the single-model declaration")
             ident(args.model)
         return
     require(getattr(args,"model",None) is None and args.document is not None,
@@ -393,15 +443,19 @@ def describe_installed(args):
         command=["experiment-contract"]
         if args.model is not None:
             command.append(args.model)
-        raw=router.invoke(installed/router.INSTALL.PACKAGE.PROGRAM,command,None,root)
-    contract=describe_contract(raw,args.model)
+        binary=installed/router.INSTALL.PACKAGE.PROGRAM
+        raw=router.invoke(binary,command,None,root)
+        contract=describe_contract(raw,args.model)
+        if args.action=="describe-schemas":
+            catalogue=router.invoke(binary,["local-study-catalog"],None,root)
+            contract=describe_input_families(catalogue,contract)
     return router.KIT.canonical({**contract,"kit_sha256":args.kit_sha256,
         "program_sha256":verified["executable_sha256"],"revision":manifest["revision"]})
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","compile","check","run"))
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
     parser.add_argument("--panel-workers",type=int,choices=(2,4),
@@ -416,7 +470,7 @@ def main():
         parser.add_argument("--"+option)
     args=parser.parse_args()
     try:
-        if args.action=="describe":
+        if args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
         else:
             raw,compiled=document(args)

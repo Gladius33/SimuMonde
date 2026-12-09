@@ -20,6 +20,13 @@ pub enum ReviewedScriptError {
     Storage(CheckpointError),
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReviewedScriptMatch {
+    Prefix,
+    Complete,
+    Different,
+}
+
 /// A deterministic expectation, not a reservation or historical execution proof.
 pub struct ReviewedClockScript {
     origin: PathBuf,
@@ -103,6 +110,20 @@ impl ReviewedClockScript {
         writer
             .replace_exact_or_confirm(&self.before_suffix, &self.final_snapshot)
             .map_err(Failure::Storage)
+    }
+
+    /// One read-only observation, never a reservation. The publication
+    /// step independently checks the exact bytes under its own lease.
+    pub fn inspect(&self, destination: &Path) -> Result<ReviewedScriptMatch, ReviewedScriptError> {
+        use ReviewedScriptError as Failure;
+        let (live, _) = read_published_v2(destination).map_err(Failure::Storage)?;
+        if live == encode_v2(&self.final_snapshot).map_err(Failure::Storage)? {
+            Ok(ReviewedScriptMatch::Complete)
+        } else if live == self.before_suffix {
+            Ok(ReviewedScriptMatch::Prefix)
+        } else {
+            Ok(ReviewedScriptMatch::Different)
+        }
     }
 
     pub const fn expected_prefix(&self) -> usize {

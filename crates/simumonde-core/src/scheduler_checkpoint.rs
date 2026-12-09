@@ -643,4 +643,4 @@ pub(crate) fn clock_from_config(config: Config) -> Result<Scheduler, ClockError>
 }
 
 mod reviewed_script;
-pub use reviewed_script::{ReviewedClockScript, ReviewedScriptError};
+pub use reviewed_script::{ReviewedClockScript, ReviewedScriptError, ReviewedScriptMatch};

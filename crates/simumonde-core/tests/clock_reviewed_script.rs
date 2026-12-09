@@ -129,3 +129,56 @@ fn reviewed_clock_script_completes_only_the_exact_prefix_and_confirms_exact_retr
         2
     );
 }
+
+#[test]
+fn clock_cli_reviews_a_lost_pause_receipt_and_finishes_only_the_original_suffix() {
+    use std::{
+        io::Write,
+        process::{Command, Stdio},
+    };
+    let dir = Scratch::new();
+    let origin = dir.0.join("origin");
+    let active = dir.0.join("live");
+    PersistentClock::create(&origin, Config::default()).unwrap();
+    PersistentClock::backup(&origin, &active).unwrap();
+    let mut clock = PersistentClock::open(&active).unwrap();
+    clock
+        .advance(COMMANDS[0].key, COMMANDS[0].elapsed_ms)
+        .unwrap();
+    clock
+        .advance_paused(COMMANDS[1].key, COMMANDS[1].elapsed_ms)
+        .unwrap();
+    let before = fs::read(&active).unwrap();
+
+    let script=b"advance clock-original-step 100\npause clock-lost-pause 200\nadvance clock-subsequent-step 100\n";
+    let run = |operation: &str, prefix: &str| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_simumonde-clock"))
+            .arg(operation)
+            .arg(&active)
+            .arg(&origin)
+            .arg(prefix)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        c.stdin.take().unwrap().write_all(script).unwrap();
+        c.wait_with_output().unwrap()
+    };
+    let preview = run("script-reviewed-preview", "2");
+    assert!(preview.status.success());
+    assert!(String::from_utf8_lossy(&preview.stdout).contains(r#""outcome":"exact-prefix""#));
+    assert_eq!(fs::read(&active).unwrap(), before);
+    let rejected = run("script-reviewed-resume", "1");
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert_eq!(fs::read(&active).unwrap(), before);
+    let completed = run("script-reviewed-resume", "2");
+    assert!(completed.status.success());
+    assert!(String::from_utf8_lossy(&completed.stdout).contains(r#""outcome":"published""#));
+    let bytes = fs::read(&active).unwrap();
+    let retried = run("script-reviewed-resume", "2");
+    assert!(retried.status.success());
+    assert!(String::from_utf8_lossy(&retried.stdout).contains(r#""outcome":"already-exact""#));
+    assert_eq!(fs::read(&active).unwrap(), bytes);
+}

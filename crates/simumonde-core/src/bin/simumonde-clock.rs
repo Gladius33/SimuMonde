@@ -1,6 +1,6 @@
 //! Native persistent simulation clock CLI, not a network server or world driver.
 use simumonde_core::command_checkpoint::{
-    CheckpointError, RecoveryFile, TypedRecoveryFile, inspect_recovery,
+    CheckpointError, ExactReplacement, RecoveryFile, TypedRecoveryFile, inspect_recovery,
 };
 use simumonde_core::command_receipts::RECEIPT_LIMIT;
 use simumonde_core::command_transaction::CommandOutcome;
@@ -8,6 +8,7 @@ use simumonde_core::scheduler::{Config, SchedulerSnapshot};
 use simumonde_core::scheduler_checkpoint::{
     AtomicClockScriptError, CLOCK_ATOMIC_SCRIPT_MAX, CLOCK_RECEIPT_QUERY_MAX, ClockError,
     ClockReceiptCheck, ClockReceiptQuery, LeasedPersistentClock, PersistentClock,
+    ReviewedClockScript, ReviewedScriptMatch,
 };
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -17,7 +18,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic|script-atomic-preview <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic|script-atomic-preview <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock script-reviewed-preview|script-reviewed-resume <checkpoint> <pre-script-origin> <applied-prefix>  # reads the original ordered rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -148,6 +149,27 @@ fn run(args: &[OsString]) -> Result<String, String> {
         }
         [command, path] if command == "receipt-check-list" => {
             run_receipt_check_list(Path::new(path), io::stdin().lock())
+        }
+        [command, path, origin, prefix]
+            if matches!(
+                command.to_str(),
+                Some("script-reviewed-preview" | "script-reviewed-resume")
+            ) =>
+        {
+            let prefix = prefix
+                .to_str()
+                .filter(|text| !text.is_empty() && text.bytes().all(|b| b.is_ascii_digit()))
+                .and_then(|text| text.parse::<usize>().ok())
+                .ok_or("applied-prefix must be a nonnegative integer")?;
+            run_script(
+                Path::new(path),
+                io::stdin().lock(),
+                ScriptPolicy::Reviewed {
+                    origin: Path::new(origin),
+                    prefix,
+                    publish: command == "script-reviewed-resume",
+                },
+            )
         }
         [command, path]
             if matches!(
@@ -294,13 +316,18 @@ fn run_receipt_check_list(path: &Path, input: impl Read) -> Result<String, Strin
 // The bounded row count fits in the receipt window when no other commands
 // interleave, so retrying the same prefix can use the original results.
 #[derive(Clone, Copy, Eq, PartialEq)]
-enum ScriptPolicy {
+enum ScriptPolicy<'a> {
     Sequential,
     Atomic,
     Preview,
+    Reviewed {
+        origin: &'a Path,
+        prefix: usize,
+        publish: bool,
+    },
 }
 
-fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy) -> Result<String, String> {
+fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy<'_>) -> Result<String, String> {
     let mut bytes = Vec::new();
     input
         .take((SCRIPT_BYTE_LIMIT + 1) as u64)
@@ -336,6 +363,47 @@ fn run_script(path: &Path, input: impl Read, policy: ScriptPolicy) -> Result<Str
                 paused: matches!(row.mode, Mode::Pause),
             })
             .collect::<Vec<_>>();
+        if let ScriptPolicy::Reviewed {
+            origin,
+            prefix,
+            publish,
+        } = policy
+        {
+            let plan =
+                ReviewedClockScript::from_origin(origin, prefix, &commands).map_err(|error| {
+                    format!("reviewed clock script refused: {error:?}; no rows published")
+                })?;
+            let predicted = status_json(
+                plan.predicted_final()
+                    .map_err(|error| format!("{error:?}"))?,
+            );
+            let result = if publish {
+                match plan.publish(path).map_err(|error| {
+                    format!("reviewed clock script refused: {error:?}; no rows published")
+                })? {
+                    ExactReplacement::Published => "published",
+                    ExactReplacement::AlreadyExact => "already-exact",
+                }
+            } else {
+                match plan
+                    .inspect(path)
+                    .map_err(|error| format!("cannot inspect reviewed clock script: {error:?}"))?
+                {
+                    ReviewedScriptMatch::Prefix => "exact-prefix",
+                    ReviewedScriptMatch::Complete => "already-exact",
+                    ReviewedScriptMatch::Different => "different",
+                }
+            };
+            let ticks = plan
+                .predicted_ticks_per_row()
+                .iter()
+                .map(u32::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
+            return Ok(format!(
+                r#"{{"scope":"clock-reviewed-script-v1","outcome":"{result}","prefix":{prefix},"predicted":{predicted},"ticks_by_row":[{ticks}]}}"#,
+            ));
+        }
         let describe_error = |error: AtomicClockScriptError| match &error {
             AtomicClockScriptError::InvalidRow { index, .. }
             | AtomicClockScriptError::DuplicateKey { index } => {

@@ -238,3 +238,125 @@ fn fork_respects_the_bounded_window_after_original_receipt_eviction() {
     );
     assert_eq!(fs::read(&branch).unwrap(), saved);
 }
+
+fn reviewed(
+    op: &str,
+    source: &Path,
+    reference: &Path,
+    work: &Path,
+    extra: Option<&Path>,
+) -> Output {
+    let mut args = vec![
+        word(op),
+        source.as_os_str(),
+        reference.as_os_str(),
+        work.as_os_str(),
+    ];
+    args.extend(extra.map(Path::as_os_str));
+    invoke(&args)
+}
+
+#[test]
+fn reviewed_preview_rejects_receipt_drift_even_at_the_same_tick() {
+    let temp = Scratch::new();
+    let source = temp.0.join("authority.bin");
+    let reference = temp.0.join("reviewed.bin");
+    let work = temp.0.join("work.txt");
+    init(&source);
+    ok(fork(&source, &reference));
+    let before = fs::read(&reference).unwrap();
+    fs::write(&work, "reviewed-fresh-interval 100\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    assert!(preview.contains(r#""exact_source_match":true"#));
+    assert!(preview.contains(r#""predicted_state":{"tick_ms":50,"tick":2"#));
+    assert_eq!(fs::read(&source).unwrap(), before);
+    ok(advance(&source, "a-new-zero-receipt", "0"));
+    denied(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    assert_eq!(fs::read(&reference).unwrap(), before);
+}
+
+#[test]
+fn reviewed_fork_publishes_only_a_complete_fresh_branch_without_clobber() {
+    let temp = Scratch::new();
+    let source = temp.0.join("authority.bin");
+    let reference = temp.0.join("reviewed.bin");
+    let work = temp.0.join("work.txt");
+    let branch = temp.0.join("branch.bin");
+    init(&source);
+    ok(advance(&source, "already-retained", "50"));
+    ok(fork(&source, &reference));
+    let before = fs::read(&source).unwrap();
+    let publish = |target| {
+        reviewed(
+            "fork-reviewed-workload",
+            &source,
+            &reference,
+            &work,
+            Some(target),
+        )
+    };
+    fs::write(&work, "reviewed-new-first 50\nalready-retained 50\n").unwrap();
+    denied(publish(&branch));
+    assert!(!branch.exists());
+    fs::write(&work, "reviewed-new-first 50\nreviewed-new-second 50\n").unwrap();
+    denied(publish(&source));
+    denied(publish(&reference));
+    assert!(ok(publish(&branch)).contains(r#""published":true"#));
+    let committed = fs::read(&branch).unwrap();
+    denied(publish(&branch));
+    assert_eq!(fs::read(&branch).unwrap(), committed);
+    assert_eq!(fs::read(&source).unwrap(), before);
+    assert_eq!(fs::read(&reference).unwrap(), before);
+    assert!(ok(advance(&branch, "reviewed-new-second", "50")).contains(r#""outcome":"replayed""#));
+    assert_eq!(fs::read(&branch).unwrap(), committed);
+}
+
+#[test]
+fn reviewed_fork_recovery_reconstructs_exactly_and_refuses_same_tick_drift() {
+    let temp = Scratch::new();
+    let source = temp.0.join("authority.bin");
+    let reference = temp.0.join("reviewed.bin");
+    let work = temp.0.join("work.txt");
+    let branch = temp.0.join("branch.bin");
+    init(&source);
+    ok(fork(&source, &reference));
+    fs::write(&work, "reviewed-alternative 50\n").unwrap();
+    ok(reviewed(
+        "fork-reviewed-workload",
+        &source,
+        &reference,
+        &work,
+        Some(&branch),
+    ));
+    let verify = || {
+        invoke(&[
+            word("verify-reviewed-fork"),
+            reference.as_os_str(),
+            work.as_os_str(),
+            branch.as_os_str(),
+        ])
+    };
+    let saved = fs::read(&branch).unwrap();
+    ok(advance(&source, "unrelated-progress", "100"));
+    assert!(ok(verify()).contains(r#""exact_branch_match":true"#));
+    fs::write(&work, "reviewed-different-command 50\n").unwrap();
+    denied(verify());
+    assert_eq!(fs::read(&branch).unwrap(), saved);
+    fs::write(&work, "reviewed-alternative 50\n").unwrap();
+    ok(advance(&branch, "extra-branch-receipt", "0"));
+    let changed = fs::read(&branch).unwrap();
+    denied(verify());
+    assert_eq!(fs::read(&branch).unwrap(), changed);
+}

@@ -59,6 +59,19 @@ pub struct TraceCursor {
     pub through: u64,
 }
 
+/// A page's unfiltered frontier. Advance only after persisting delivered effects.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TracePage {
+    pub next: TraceCursor,
+    pub horizon: TraceCursor,
+}
+
+impl TracePage {
+    pub fn is_complete(self) -> bool {
+        self.next == self.horizon
+    }
+}
+
 #[derive(Debug)]
 pub enum TraceError {
     UnsupportedVersion,
@@ -173,6 +186,49 @@ impl CausalTrace {
         if after.stream != self.stream || after.through > self.events.len() as u64 {
             return Err(TraceError::Cursor);
         }
+        self.check_subscriptions(subscriptions)?;
+        Ok(self.events[after.through as usize..]
+            .iter()
+            .filter(move |e| subscriptions.contains(&e.capability)))
+    }
+
+    /// Scan at most `budget` raw events up to a caller-pinned horizon.
+    /// Filtered-out events advance the cursor as well, so an empty page can
+    /// be incomplete. No events after the horizon can appear.
+    pub fn replay_page<'a>(
+        &'a self,
+        after: TraceCursor,
+        horizon: TraceCursor,
+        budget: usize,
+        subscriptions: &'a [Capability],
+    ) -> Result<(TracePage, impl Iterator<Item = &'a CausalEvent> + 'a), TraceError> {
+        if after.stream != self.stream
+            || horizon.stream != self.stream
+            || after.through > horizon.through
+            || horizon.through > self.tail().through
+        {
+            return Err(TraceError::Cursor);
+        }
+        if !(1..=EVENT_LIMIT).contains(&budget) {
+            return Err(TraceError::Capacity);
+        }
+        self.check_subscriptions(subscriptions)?;
+        let through = horizon.through.min(after.through + budget as u64);
+        Ok((
+            TracePage {
+                next: TraceCursor {
+                    stream: self.stream,
+                    through,
+                },
+                horizon,
+            },
+            self.events[after.through as usize..through as usize]
+                .iter()
+                .filter(move |event| subscriptions.contains(&event.capability)),
+        ))
+    }
+
+    fn check_subscriptions(&self, subscriptions: &[Capability]) -> Result<(), TraceError> {
         if subscriptions.len() > CAPABILITY_LIMIT || subscriptions.is_empty() {
             return Err(TraceError::Capability);
         }
@@ -181,9 +237,7 @@ impl CausalTrace {
                 return Err(TraceError::Capability);
             }
         }
-        Ok(self.events[after.through as usize..]
-            .iter()
-            .filter(move |e| subscriptions.contains(&e.capability)))
+        Ok(())
     }
 
     /// Replay after a cursor only if both traces contain the same complete

@@ -268,3 +268,31 @@ fn rejects_future_causes_spoofed_kind_clock_regression_and_invalid_wire() {
     trailing.push(0);
     assert!(CausalTrace::decode_v1(&trailing).is_err());
 }
+
+#[test]
+fn raw_budget_advances_even_on_empty_pages_and_respects_the_pinned_horizon() {
+    let mut trace = CausalTrace::new(73, vec![ADD, SCALE]).unwrap();
+    let first = input_module::add(&mut trace, AT, 2, None);
+    transform_module::scale(&mut trace, AT, 3, first);
+    let horizon = trace.tail();
+    input_module::add(&mut trace, AT, 4, Some(horizon.through));
+
+    let (page, rows) = trace
+        .replay_page(trace.start(), horizon, 1, &[SCALE])
+        .unwrap();
+    assert_eq!(rows.count(), 0);
+    assert_eq!(page.next.through, 1);
+    assert!(!page.is_complete());
+    let (last, rows) = trace.replay_page(page.next, horizon, 2, &[SCALE]).unwrap();
+    assert_eq!(rows.map(|row| row.id).collect::<Vec<_>>(), [2]);
+    assert!(last.is_complete());
+    assert_eq!(last.next, horizon);
+    assert!(matches!(
+        trace.replay_page(trace.start(), horizon, 0, &[SCALE]),
+        Err(TraceError::Capacity)
+    ));
+    assert!(matches!(
+        trace.replay_page(trace.tail(), horizon, 1, &[SCALE]),
+        Err(TraceError::Cursor)
+    ));
+}

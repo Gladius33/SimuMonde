@@ -71,3 +71,35 @@ def verify(document, record, **pins):
             "common_prefix_count": sum(int(row.split("\t")[1]) <= frontier for row in pairs),
             "native_executed_by_verifier": False, "authenticity_established": False,
             "independent_execution_established": False, "clinical_validation": False}
+
+
+def read_local(path, maximum):
+    from stat import S_ISREG
+
+    info = path.lstat()
+    RECEIPT.require(S_ISREG(info.st_mode) and 0 < info.st_size <= maximum,
+                    "expected one bounded regular local file")
+    with path.open("rb") as stream:
+        return stream.read(maximum + 1)
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document", type=Path)
+    parser.add_argument("record", type=Path)
+    for pin in ("document-sha256", "record-sha256", "kit-sha256", "revision"):
+        parser.add_argument("--" + pin, required=True)
+    args = parser.parse_args()
+    try:
+        result = verify(read_local(args.document, CLIENT.LIMIT), read_local(args.record, LIMIT),
+                        document_sha=args.document_sha256, record_sha=args.record_sha256,
+                        kit_sha=args.kit_sha256, revision=args.revision)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as error:
+        parser.exit(2, f"local conditioned comparison refused: {error}\n")
+    sys.stdout.buffer.write(RECEIPT.canonical(result))
+
+
+if __name__ == "__main__":
+    main()

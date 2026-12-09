@@ -84,7 +84,7 @@ id	status	evidence	title
 83	partial	crates/simumonde-agents/src/wage.rs#historical_two_period_wages	salaires entreprise, subvention explicite et insolvabilité
 84	unassessed	-	migration v3 et conservation après simulation et restauration
 85	unassessed	-	transport HTTP réel : commandes, snapshot autoritaire, ressources et refus de chargement local
-86	unassessed	-	reconnexion : prévol indisponible conserve les commandes non envoyées
+86	partial	crates/simumonde-core/tests/persistent_clock_http.rs#http_clock_queue_preserves_unsent_plan_until_explicit_successful_preflight	reconnexion : prévol indisponible conserve les commandes non envoyées
 87	partial	crates/simumonde-core/tests/clock_reviewed_script.rs#clock_cli_reviews_a_lost_pause_receipt_and_finishes_only_the_original_suffix	réponse perdue après mutation : aucun rejeu de pause, commandes suivantes conservées
 88	unassessed	-	independent firm rotation survives save and preserves money
 89	unassessed	-	legacy fair allocation caps saturated wallets and validates cursor

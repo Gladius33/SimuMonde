@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the correspondence between one fictional comparison and its pinned record offline."""
+"""Verify one fictional comparison or two-profile panel against its pinned record offline."""
 import hashlib
 import importlib.util
 import json
@@ -153,13 +153,15 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--panel", action="store_true", help="verify an executed two-profile panel")
     parser.add_argument("document", type=Path)
     parser.add_argument("record", type=Path)
     for pin in ("document-sha256", "record-sha256", "kit-sha256", "revision"):
         parser.add_argument("--" + pin, required=True)
     args = parser.parse_args()
     try:
-        result = verify(read_local(args.document, CLIENT.LIMIT), read_local(args.record, LIMIT),
+        verifier, limit = (verify_panel, PANEL_LIMIT) if args.panel else (verify, LIMIT)
+        result = verifier(read_local(args.document, CLIENT.LIMIT), read_local(args.record, limit),
                         document_sha=args.document_sha256, record_sha=args.record_sha256,
                         kit_sha=args.kit_sha256, revision=args.revision)
     except (OSError, ValueError, TypeError, KeyError, RecursionError) as error:

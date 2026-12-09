@@ -92,12 +92,11 @@ def open_panel(document, record, *, document_sha, record_sha, kit_sha, revision)
         pins = dict(document_sha=row["input_sha256"], record_sha=CLIENT.digest(result),
                     kit_sha=kit_sha, revision=revision)
         inner = open_record(body, result, **pins)
-        checked.append((label, body, result, pins, inner))
+        checked.append((label, body, pins, inner))
     return checked
 
 
-def verify(document, record, **pins):
-    inner = open_record(document, record, **pins)
+def summarize(document, inner, pins):
     CLIENT.check_comparison_output(document, inner, True)
     route, header, *pairs = inner["rendered_output"].splitlines()
     require = RECEIPT.require
@@ -113,6 +112,31 @@ def verify(document, record, **pins):
             "common_prefix_count": sum(int(row.split("\t")[1]) <= frontier for row in pairs),
             "native_executed_by_verifier": False, "authenticity_established": False,
             "independent_execution_established": False, "clinical_validation": False}
+
+
+
+def verify(document, record, **pins):
+    return summarize(document, open_record(document, record, **pins), pins)
+
+
+def verify_panel(document, record, **pins):
+    """Check all paired rows and require the same declared native setup."""
+    children = open_panel(document, record, **pins)
+    identity_fields = ("revision", "kit_sha256", "runtime_sha256", "program_sha256",
+                       "selected_engine", "provider_identity")
+    a, b = (inner for _, _, _, inner in children)
+    RECEIPT.require(all(a[key] == b[key] for key in identity_fields),
+                    "panel records do not bind the same declared native setup")
+    # The per-profile verifier checks the complete independently authored grid and
+    # every common-prefix pair. It does not compare unlike profiles numerically.
+    rows = [{"label": label, **summarize(body, inner, child_pins)}
+            for label, body, child_pins, inner in children]
+    return {"schema": "simumonde-offline-conditioned-panel-verification-v1",
+            "document_sha256": pins["document_sha"], "record_sha256": pins["record_sha"],
+            "kit_sha256": pins["kit_sha"], "revision": pins["revision"], "rows": rows,
+            "shared_declared_native_setup": True, "native_executed_by_verifier": False,
+            "authenticity_established": False, "independent_execution_established": False,
+            "clinical_validation": False}
 
 
 def read_local(path, maximum):

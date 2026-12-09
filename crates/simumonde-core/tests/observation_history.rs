@@ -102,3 +102,46 @@ fn same_tick_sparse_changes_rebuild_and_dense_or_missing_history_restarts() {
         }))
     ));
 }
+
+#[test]
+fn independent_replica_rejects_reused_cursor_and_recovers_only_from_full_new_epoch() {
+    use simumonde_core::observation_history::{ObservationReplica, ReplicaError};
+    let mut source = ObservationHistory::new(view(5, 3), 2).unwrap();
+    let mut alternate = ObservationHistory::new(view(5, 3), 2).unwrap();
+    let mut replica = ObservationReplica::default();
+    let base = source.publish(1, frame(1, &[1., 2., 3.])).unwrap();
+    alternate.publish(1, frame(1, &[9., 2., 3.])).unwrap();
+    replica
+        .apply(source.update_since(None).unwrap().unwrap())
+        .unwrap();
+    alternate.publish(2, frame(1, &[9., 2., 4.])).unwrap();
+    assert!(matches!(
+        replica.apply(alternate.update_since(Some(base)).unwrap().unwrap()),
+        Err(ReplicaError::BadBase)
+    ));
+    assert_eq!(replica.current().unwrap(), (base, &frame(1, &[1., 2., 3.])));
+    let next = source.publish(2, frame(1, &[1., 2., 4.])).unwrap();
+    assert!(
+        replica
+            .apply(source.update_since(Some(base)).unwrap().unwrap())
+            .unwrap()
+    );
+    assert_eq!(replica.current().unwrap(), (next, &frame(1, &[1., 2., 4.])));
+    assert!(
+        !replica
+            .apply(source.update_since(Some(next)).unwrap().unwrap())
+            .unwrap()
+    );
+    source.reset(view(6, 2)).unwrap();
+    let reset = source.publish(1, frame(0, &[7.])).unwrap();
+    assert!(
+        replica
+            .apply(source.update_since(Some(next)).unwrap().unwrap())
+            .unwrap()
+    );
+    assert_eq!(replica.current().unwrap(), (reset, &frame(0, &[7.])));
+    assert!(matches!(
+        replica.apply(alternate.update_since(None).unwrap().unwrap()),
+        Err(ReplicaError::InvalidTransition)
+    ));
+}

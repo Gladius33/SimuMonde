@@ -184,3 +184,84 @@ impl ObservationHistory {
             .map(|(_, frame)| frame)
     }
 }
+
+/// Receiver-owned observation state. A sparse update is accepted only from
+/// the exact retained source, not a cursor reused for different content.
+#[derive(Default)]
+pub struct ObservationReplica {
+    current: Option<(ObservationCursor, ObservationFrame)>,
+}
+
+#[derive(Debug)]
+pub enum ReplicaError {
+    BadBase,
+    InvalidTransition,
+    Frame(FrameError),
+}
+
+impl ObservationReplica {
+    pub fn current(&self) -> Option<(ObservationCursor, &ObservationFrame)> {
+        self.current
+            .as_ref()
+            .map(|(cursor, frame)| (*cursor, frame))
+    }
+
+    /// Return whether the visible state was replaced. An invalid update
+    /// leaves the prior state unchanged. This is not producer authentication.
+    pub fn apply(&mut self, update: ObservationUpdate<'_>) -> Result<bool, ReplicaError> {
+        let (next, candidate) = match update {
+            ObservationUpdate::Unchanged(cursor) => {
+                if self.current().is_some_and(|(present, _)| present == cursor) {
+                    return Ok(false);
+                }
+                return Err(ReplicaError::BadBase);
+            }
+            ObservationUpdate::Full { next, frame, .. } => (next, frame.clone()),
+            ObservationUpdate::Sparse { base, next, change } => {
+                let (present, frame) = self.current().ok_or(ReplicaError::BadBase)?;
+                if present != base || !same_frame(frame, change.source()) {
+                    return Err(ReplicaError::BadBase);
+                }
+                if base.view != next.view || base.revision >= next.revision {
+                    return Err(ReplicaError::InvalidTransition);
+                }
+                (next, change.rebuild().map_err(ReplicaError::Frame)?)
+            }
+        };
+        candidate.validate().map_err(ReplicaError::Frame)?;
+        if ObservationHistory::check_view(next.view).is_err()
+            || next.revision == 0
+            || candidate.agents.len() > next.view.agent_limit
+        {
+            return Err(ReplicaError::InvalidTransition);
+        }
+        if let Some((present, frame)) = self.current() {
+            if present == next {
+                return same_frame(frame, &candidate)
+                    .then_some(false)
+                    .ok_or(ReplicaError::InvalidTransition);
+            }
+            if next.view.epoch < present.view.epoch
+                || (next.view.epoch == present.view.epoch
+                    && (next.view != present.view
+                        || next.revision < present.revision
+                        || candidate.tick < frame.tick
+                        || candidate.time_seconds < frame.time_seconds))
+            {
+                return Err(ReplicaError::InvalidTransition);
+            }
+        }
+        self.current = Some((next, candidate));
+        Ok(true)
+    }
+}
+
+fn same_frame(a: &ObservationFrame, b: &ObservationFrame) -> bool {
+    a.tick == b.tick
+        && a.time_seconds.to_bits() == b.time_seconds.to_bits()
+        && a.agents.len() == b.agents.len()
+        && a.agents
+            .iter()
+            .zip(&b.agents)
+            .all(|(left, right)| crate::observation_delta::same_row(left, right))
+}

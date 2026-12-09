@@ -148,3 +148,27 @@ fictif à six phases et vérifie l'égalité de l'état terminal après reprise.
 Le noyau, le matériel et le processus Python restent ceux de la machine
 hôte. Cette preuve ne qualifie ni une distribution complète, ni les
 fournisseurs natifs Pulse ou BioGears, ni un usage clinique.
+
+### Entrée progressive dans un réservoir fictif
+
+La commande `simumonde-medical synthetic-reservoir-ramp` lit un document
+TSV sur l’entrée standard. Les cinq valeurs de `circuit` indiquent la
+pression de référence (mmHg), la compliance (mL/mmHg), la résistance
+(mmHg·s/mL), le volume initial (mL) et le débit entrant initial (mL/s).
+Chaque `phase` donne sa durée (ms) et son débit entrant final (mL/s). Le
+débit varie linéairement entre la borne de départ et celle d’arrivée ; le
+début de la phase suivante est égal à la fin de la précédente.
+
+```text
+simumonde-synthetic-reservoir-ramp-v1
+circuit	0	1	2	2	0
+phase	500	2
+phase	500	4
+phase	1000	0
+```
+
+La sortie sépare les volumes cumulés entré et sorti par phase du débit
+sortant instantané final. Un programme incomplet ou invalide n’émet
+aucune trame. Le calcul est celui d’un circuit fictif passif et isolé ;
+les chiffres sont des valeurs de test, pas des paramètres humains, un
+traitement, une dose, ou une calibration clinique.

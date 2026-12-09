@@ -27,6 +27,7 @@ CONSUMER = "medical-sdk-consumer"
 FILE_LIMIT = 256 * 1024
 ARCHIVE_LIMIT = 2 * 1024 * 1024
 SOURCE_FILES = (
+    "arterial_ramp_program.rs",
     "arterial_rcr.rs",
     "arterial_rcr_fixture.rs",
     "arterial_rcr_periodic.rs",
@@ -102,6 +103,7 @@ SOURCE_FILES = (
     "fictional_compartments.rs",
     "fixture_state.rs",
     "lib.rs",
+    "linear_reservoir_kernel.rs",
     "loop_exchange_assembly.rs",
     "loop_exchange_checkpoint.rs",
     "joint_passive_reference.rs",

@@ -197,6 +197,7 @@ pub mod transient_advective_tracer;
 /// Installed verification of the signed donor and two conserved totals.
 pub mod transient_advective_tracer_fixture;
 
+pub mod arterial_ramp_program;
 /// Fictional three-element arterial load using the existing RC owner.
 pub mod arterial_rcr;
 /// Reproducible periodic RCR observation fixture.
@@ -205,6 +206,7 @@ pub mod arterial_rcr_fixture;
 pub mod arterial_rcr_periodic;
 /// Fictional passive arterial storage and outflow mechanics.
 pub mod arterial_reservoir;
+mod linear_reservoir_kernel;
 
 /// Conserved transfer contract for fictional coupled compartments.
 pub mod exchange_contract;

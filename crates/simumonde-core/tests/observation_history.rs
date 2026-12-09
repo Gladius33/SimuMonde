@@ -55,3 +55,50 @@ fn retained_observations_are_evicted_by_revision_and_cannot_cross_an_epoch() {
         view(6, 1)
     );
 }
+
+#[test]
+fn same_tick_sparse_changes_rebuild_and_dense_or_missing_history_restarts() {
+    use simumonde_core::observation_history::{FullReason, ObservationCursor, ObservationUpdate};
+    let mut history = ObservationHistory::new(view(5, 3), 2).unwrap();
+    let a = history.publish(1, frame(1, &[1., 2., 3.])).unwrap();
+    let b = history.publish(2, frame(1, &[1., 2., 4.])).unwrap();
+    let Some(ObservationUpdate::Sparse { base, next, change }) =
+        history.update_since(Some(a)).unwrap()
+    else {
+        panic!("sparse expected");
+    };
+    assert_eq!((base, next), (a, b));
+    assert_eq!(change.rebuild().unwrap(), frame(1, &[1., 2., 4.]));
+    assert!(matches!(
+        history.update_since(Some(b)),
+        Ok(Some(ObservationUpdate::Unchanged(_)))
+    ));
+    assert!(matches!(
+        history.update_since(Some(ObservationCursor { revision: 3, ..b })),
+        Err(HistoryError::FutureRevision)
+    ));
+    history.publish(3, frame(2, &[5., 6., 7.])).unwrap();
+    assert!(matches!(
+        history.update_since(Some(a)),
+        Ok(Some(ObservationUpdate::Full {
+            reason: FullReason::UnknownRevision,
+            ..
+        }))
+    ));
+    assert!(matches!(
+        history.update_since(Some(b)),
+        Ok(Some(ObservationUpdate::Full {
+            reason: FullReason::DenseChange,
+            ..
+        }))
+    ));
+    history.reset(view(6, 2)).unwrap();
+    history.publish(1, frame(0, &[1.])).unwrap();
+    assert!(matches!(
+        history.update_since(Some(b)),
+        Ok(Some(ObservationUpdate::Full {
+            reason: FullReason::ChangedView,
+            ..
+        }))
+    ));
+}

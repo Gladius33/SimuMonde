@@ -1,5 +1,6 @@
 //! Bounded renderer-neutral observations. Frames are committed by the
 //! caller; storing and reading them neither modifies nor advances the model.
+use crate::observation_delta::SparseObservation;
 use crate::render_frame::{FRAME_AGENT_LIMIT, FrameError, ObservationFrame};
 use std::collections::VecDeque;
 
@@ -24,6 +25,7 @@ pub enum HistoryError {
     EpochNotNew,
     NonIncreasingRevision,
     ClockRewind,
+    FutureRevision,
     Frame(FrameError),
 }
 
@@ -31,6 +33,28 @@ impl From<FrameError> for HistoryError {
     fn from(error: FrameError) -> Self {
         Self::Frame(error)
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FullReason {
+    FirstRead,
+    ChangedView,
+    UnknownRevision,
+    DenseChange,
+}
+
+pub enum ObservationUpdate<'a> {
+    Unchanged(ObservationCursor),
+    Full {
+        next: ObservationCursor,
+        frame: &'a ObservationFrame,
+        reason: FullReason,
+    },
+    Sparse {
+        base: ObservationCursor,
+        next: ObservationCursor,
+        change: SparseObservation<'a>,
+    },
 }
 
 pub struct ObservationHistory {
@@ -110,6 +134,44 @@ impl ObservationHistory {
                 frame,
             )
         })
+    }
+
+    /// Select a restart frame or sparse update by identity and a deterministic
+    /// logical row-cost model. This is not a claim about transport size.
+    pub fn update_since(
+        &self,
+        after: Option<ObservationCursor>,
+    ) -> Result<Option<ObservationUpdate<'_>>, HistoryError> {
+        let Some((next, frame)) = self.latest() else {
+            return Ok(None);
+        };
+        let full = |reason| {
+            Ok(Some(ObservationUpdate::Full {
+                next,
+                frame,
+                reason,
+            }))
+        };
+        let Some(base) = after else {
+            return full(FullReason::FirstRead);
+        };
+        if base.view != next.view {
+            return full(FullReason::ChangedView);
+        }
+        if base.revision > next.revision {
+            return Err(HistoryError::FutureRevision);
+        }
+        if base == next {
+            return Ok(Some(ObservationUpdate::Unchanged(next)));
+        }
+        let Some(prior) = self.retained(base) else {
+            return full(FullReason::UnknownRevision);
+        };
+        let change = SparseObservation::between(prior, frame)?;
+        if change.upserted().len() + change.removed().len() >= frame.agents.len() {
+            return full(FullReason::DenseChange);
+        }
+        Ok(Some(ObservationUpdate::Sparse { base, next, change }))
     }
 
     pub fn retained(&self, cursor: ObservationCursor) -> Option<&ObservationFrame> {

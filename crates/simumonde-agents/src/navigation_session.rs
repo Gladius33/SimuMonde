@@ -508,7 +508,7 @@ impl NavigationSession {
     pub fn save_current(&mut self, key: &str) -> Result<CommandOutcome<u64>, AdvanceError> {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(SAVE_COMMAND);
-        let receipt = self.session.submit(key, digest, |state| {
+        let receipt = self.session.submit_cooperative(key, digest, |state| {
             let (world, _, _) = decode(&self.setup, state)?;
             Ok(world.tick().to_le_bytes().to_vec())
         })?;
@@ -603,7 +603,7 @@ impl NavigationSession {
         exact: Option<(u64, NavigationSpeed)>,
     ) -> Result<CommandOutcome<AdvanceReply>, AdvanceError> {
         let mut measured = Vec::new();
-        let reply = self.session.submit(key, digest, |bytes| {
+        let reply = self.session.submit_cooperative(key, digest, |bytes| {
             let (mut world, saved, controls) = decode(&self.setup, bytes)?;
             if exact.is_some_and(|(tick, speed)| {
                 tick != world.tick()
@@ -667,7 +667,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(SPEED_COMMAND);
         digest[8] = multiplier;
-        let result = self.session.submit(key, digest, |bytes| {
+        let result = self.session.submit_cooperative(key, digest, |bytes| {
             let (world, counters, mut controls) = decode(&self.setup, bytes)?;
             controls.speed = new_speed;
             *bytes = encode(&self.setup, &world, counters, controls)?;
@@ -696,7 +696,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(PAUSE_COMMAND);
         digest[8] = u8::from(paused);
-        let result = self.session.submit(key, digest, |bytes| {
+        let result = self.session.submit_cooperative(key, digest, |bytes| {
             let (world, counters, mut controls) = decode(&self.setup, bytes)?;
             controls.paused = paused;
             *bytes = encode(&self.setup, &world, counters, controls)?;
@@ -726,7 +726,7 @@ impl NavigationSession {
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(WEATHER_COMMAND);
         digest[8] = value;
-        let result = self.session.submit(key, digest, |bytes| {
+        let result = self.session.submit_cooperative(key, digest, |bytes| {
             let (mut world, counters, controls) = decode(&self.setup, bytes)?;
             world.set_weather(weather);
             *bytes = encode(&self.setup, &world, counters, controls)?;

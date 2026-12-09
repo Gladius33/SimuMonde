@@ -1,5 +1,6 @@
 //! Ephemeral, per-listener stream over the published visible observation only.
 use simumonde_agents::mobility_observation::VISIBLE_FRAME_LIMIT;
+use simumonde_core::observation_delta::SparseObservation;
 use simumonde_core::render_frame::{ObservationFrame, ObservedAgent};
 use std::collections::{VecDeque, hash_map::RandomState};
 use std::fmt::{self, Write};
@@ -98,19 +99,20 @@ impl RenderHistory {
             })
         });
         let response = if let Some(base) = base {
-            let (removed, upserted) = changes(&base.frame.agents, &frame.agents);
+            let changes =
+                SparseObservation::between(&base.frame, &frame).map_err(|_| fmt::Error)?;
             let mut delta = format!(
                 r#"{{"api":1,"epoch":"{}","base_revision":{},"revision":{revision},"tick":{},"time_seconds":{},"limit":{},"remove":["#,
                 self.epoch, base.revision, frame.tick, frame.time_seconds, request.limit,
             );
-            for (index, id) in removed.iter().enumerate() {
+            for (index, id) in changes.removed().iter().enumerate() {
                 if index > 0 {
                     delta.push(',');
                 }
                 write!(delta, "{id}")?;
             }
             delta.push_str(r#"],"upsert":["#);
-            render_rows(&mut delta, &upserted)?;
+            render_rows(&mut delta, changes.upserted())?;
             delta.push_str("]}");
             if delta.len() < full.len() {
                 delta
@@ -131,31 +133,6 @@ impl RenderHistory {
         self.revision = revision;
         Ok(response.into_bytes())
     }
-}
-
-fn changes(
-    previous: &[ObservedAgent],
-    current: &[ObservedAgent],
-) -> (Vec<u32>, Vec<ObservedAgent>) {
-    let mut removed = Vec::new();
-    let mut upserted = Vec::new();
-    let mut before = previous.iter().peekable();
-    for agent in current {
-        while before.peek().is_some_and(|old| old.id < agent.id) {
-            if let Some(old) = before.next() {
-                removed.push(old.id);
-            }
-        }
-        if before.peek().is_some_and(|old| old.id == agent.id) {
-            if before.next() != Some(agent) {
-                upserted.push(*agent);
-            }
-        } else {
-            upserted.push(*agent);
-        }
-    }
-    removed.extend(before.map(|agent| agent.id));
-    (removed, upserted)
 }
 
 fn render_rows(out: &mut String, rows: &[ObservedAgent]) -> fmt::Result {
@@ -188,19 +165,39 @@ mod tests {
 
     #[test]
     fn stable_diff_recovers_additions_removals_and_changed_rows() {
-        let first = [row(1, 1.0), row(2, 2.0), row(4, 4.0), row(8, 8.0)];
-        let second = [row(1, 1.0), row(3, 3.0), row(4, 4.5), row(6, 6.0)];
-        let (remove, update) = changes(&first, &second);
-        assert_eq!(remove, [2, 8]);
-        assert_eq!(update, [row(3, 3.0), row(4, 4.5), row(6, 6.0)]);
-        let mut recovered: std::collections::BTreeMap<_, _> =
-            first.into_iter().map(|a| (a.id, a)).collect();
-        for id in remove {
-            recovered.remove(&id);
-        }
-        for a in update {
-            recovered.insert(a.id, a);
-        }
-        assert_eq!(recovered.into_values().collect::<Vec<_>>(), second);
+        let mut history = RenderHistory::new();
+        let first = ObservationFrame {
+            tick: 1,
+            time_seconds: 10.0,
+            agents: (1..=12).map(|id| row(id, id as f32)).collect(),
+        };
+        let mut second = first.clone();
+        second.agents.remove(1);
+        second.agents[2].x = 4.5;
+        second.agents.push(row(13, 13.0));
+        let epoch = history.epoch.clone();
+        history
+            .observe(
+                Request {
+                    limit: 12,
+                    base: None,
+                },
+                first,
+            )
+            .unwrap();
+        let packet = history
+            .observe(
+                Request {
+                    limit: 12,
+                    base: Some((&epoch, 1)),
+                },
+                second,
+            )
+            .unwrap();
+        let packet = std::str::from_utf8(&packet).unwrap();
+        assert!(packet.contains(r#""base_revision":1,"revision":2,"tick":1"#));
+        assert!(packet.contains(r#""remove":[2],"upsert":[{"id":4,"x":4.5"#));
+        assert!(packet.contains(r#"{"id":13,"x":13"#));
+        assert!(!packet.contains(r#"{"id":1,"x":"#));
     }
 }

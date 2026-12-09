@@ -19,6 +19,8 @@ SCHEMA="simumonde-fictional-experiment-json-v1"
 ROUTER="simumonde-fictional-study-router-v1"
 PANEL_SCHEMA="simumonde-fictional-exercise-panel-json-v1"
 PANEL_WIRE="simumonde-fictional-exercise-panel-v1"
+COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
+COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 PANEL_LABEL=re.compile(r"[a-z](?:[a-z0-9-]{0,22}[a-z0-9])?")
 LIMIT=16384
 PROFILE=("sex_model","age_years","height_m","mass_kg")
@@ -101,12 +103,64 @@ def compile_panel(doc):
     return compiled
 
 
+def compile_conditioned_comparison(doc):
+    require(set(doc)=={"schema","engine","profile","condition","control","reference","alternate","sample_ms"}
+            and doc["engine"]=="pulse-4.4.0","conditioned comparison requires the declared Pulse provider")
+    profile=doc["profile"]
+    require(type(profile) is dict and set(profile)==set(PROFILE)
+            and profile["sex_model"] in ("female","male"),"invalid fictional profile fields")
+    profile_row=("profile",profile["sex_model"],number(profile["age_years"],0,130),
+                 number(profile["height_m"],Decimal("0.3"),3),number(profile["mass_kg"],1,500))
+    condition=doc["condition"]
+    require(type(condition) is dict and set(condition)=={"model","normalized_input"}
+            and condition["model"]=="chronic-anemia","unsupported fictional starting condition")
+    normalized=number(condition["normalized_input"],0,1)
+    control=ident(doc["control"])
+    aligned=lambda t: type(t) is int and 0<=t<=60000 and t%20==0
+    grid=doc["sample_ms"]
+    require(type(grid) is list and 2<=len(grid)<=33 and all(map(aligned,grid))
+            and grid[0]==0 and all(a<b for a,b in zip(grid,grid[1:])),"invalid common Pulse sample grid")
+    schedules=[]
+    for arm in ("reference","alternate"):
+        schedule=doc[arm]
+        require(type(schedule) is list and 1<=len(schedule)<=8,"invalid bounded comparison schedule")
+        rows=[]
+        for change in schedule:
+            require(type(change) is dict and set(change)=={"offset_ms","level"},"invalid model control fields")
+            at=change["offset_ms"]
+            require(aligned(at) and at<grid[-1],"control must precede the common horizon")
+            rows.append((at,number(change["level"],0,1)))
+        require(rows[0][0]==0 and all(a[0]<b[0] for a,b in zip(rows,rows[1:])),
+                "control schedule must start at zero and increase")
+        schedules.append(rows)
+    # Compare effective commands on their union of boundaries; an
+    # unequal textual spelling or no-op command is not a new experiment.
+    left,right=({t:float(v) for t,v in schedule} for schedule in schedules)
+    a=b=None
+    for at in sorted(left.keys()|right.keys()):
+        a=left.get(at,a)
+        b=right.get(at,b)
+        if a!=b:
+            break
+    else:
+        raise ValueError("the two effective control schedules are identical")
+    lines=[ROUTER,"engine\tpulse-4.4.0","",COMPARISON_WIRE,"\t".join(profile_row),
+           "condition\t"+condition["model"]+"\t"+normalized,"control\t"+control]
+    for arm,rows in zip(("reference","alternate"),schedules,strict=True):
+        lines.extend(f"{arm}\t{at}\t{level}" for at,level in rows)
+    # The native wire implies the zero observation.
+    lines.extend(f"sample\t{at}" for at in grid[1:])
+    return ("\n".join(lines)+"\n").encode("ascii")
+
+
 def compile_request(raw):
     require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
             "expected one bounded ASCII JSON scenario")
     doc=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
     if type(doc) is dict and doc.get("schema")==PANEL_SCHEMA:
         return compile_panel(doc)
+    if type(doc) is dict and doc.get("schema")==COMPARISON_SCHEMA:
+        return compile_conditioned_comparison(doc)
     mandatory={"schema","engine","model","profile","parameters","sample_ms"}
     require(type(doc) is dict and mandatory<=set(doc)<=mandatory|{"observe","posture"},
             "unexpected experiment fields")

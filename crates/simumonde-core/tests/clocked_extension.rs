@@ -451,3 +451,60 @@ fn committed_observation_matches_reopened_bytes_and_separate_consumer() {
     run_child("consume");
     assert_eq!(fs::read(dir.0.join("verified_owner")).unwrap(), unchanged);
 }
+
+#[test]
+fn offline_observation_uses_the_snapshot_frontier_without_its_owner() {
+    use simumonde_core::render_frame::ObservedAgent;
+    let dir = Temp::new();
+    let path = dir.0.join("owner");
+    let processors = plan();
+    let specs = specs();
+    let mut owner =
+        ClockedExtensionCheckpoint::create(&path, &specs, &seed(), PHASE, &processors, config())
+            .unwrap();
+    owner
+        .submit(ClockedExtensionCommand {
+            key: "aaaaaaaaaaaaaaaa",
+            phase_id: PHASE,
+            expected_revision: 0,
+            elapsed_ms: 250.0,
+            paused: false,
+        })
+        .unwrap();
+    let bytes = fs::read(&path).unwrap();
+    drop(owner);
+    fs::remove_file(path).unwrap();
+    let offline = ClockedExtensionCheckpoint::observe_snapshot(
+        &bytes,
+        &specs,
+        PHASE,
+        &processors,
+        |clock, _| {
+            assert_eq!(clock.counters.ticks, 2);
+            Ok(vec![ObservedAgent {
+                id: 1,
+                x: 8.0,
+                y: 3.0,
+                moving: false,
+                at_goal: false,
+            }])
+        },
+    )
+    .unwrap();
+    assert_eq!(offline.phase_id, PHASE);
+    assert_eq!(offline.revision, 1);
+    assert_eq!(offline.frame.time_seconds.to_bits(), 0.2_f64.to_bits());
+    assert_eq!(offline.frame.agents[0].y, 3.0);
+    for input in [&bytes[..bytes.len() - 1], b"bad"] {
+        assert!(
+            ClockedExtensionCheckpoint::observe_snapshot(
+                input,
+                &specs,
+                PHASE,
+                &processors,
+                |_, _| panic!("unvalidated projection"),
+            )
+            .is_err()
+        );
+    }
+}

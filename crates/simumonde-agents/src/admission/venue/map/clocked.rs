@@ -6,10 +6,13 @@ use simumonde_core::extension_checkpoint::{
     ExtensionCheckpointError, ExtensionDraft, ExtensionProcessor, ExtensionSchema,
     ExtensionSnapshot, ExtensionSpec, MAX_SECTION_BYTES,
 };
+use simumonde_core::render_frame::{ClockedObservation, ObservedAgent};
 
 const MAGIC: &[u8; 8] = b"SMADCT01";
 const HEADER: usize = MAGIC.len() + 8 + 8 + 4;
 pub const MAX_CLOCKED_TTL_SECONDS: u32 = 86_400;
+/// Maximum number of positions explicitly exported by one observation.
+pub const MAX_CLOCKED_OBSERVED_RESIDENTS: usize = 500;
 const MAX_EXACT_SECOND: u64 = 9_007_199_254_740_991;
 
 pub const CLOCKED_MAP_PHASE: u32 = 7411;
@@ -179,6 +182,9 @@ const CONFIG: Config = Config {
 pub enum ClockedAdmissionError {
     Phase(ClockedMapPhaseError),
     Owner(ClockedExtensionError<ClockedMapPhaseError>),
+    Observation(
+        simumonde_core::extension_checkpoint::ClockedObservationError<ClockedMapPhaseError>,
+    ),
     Clock(ClockError),
     Contract,
 }
@@ -314,6 +320,43 @@ impl ClockedAdmissionMap {
             &PROCESSORS,
             |revision, clock, sections| typed_status(clock, sections.get(SCHEMA), revision),
         )?
+    }
+
+    /// Export only stable one-based resident IDs and their committed
+    /// coordinates. The map has no motion/goal fields, so both flags are unset.
+    /// No positions, queues, receipts or clock values are changed.
+    pub fn inspect_positions(
+        bytes: &[u8],
+        limit: usize,
+    ) -> Result<ClockedObservation, ClockedAdmissionError> {
+        if !(1..=MAX_CLOCKED_OBSERVED_RESIDENTS).contains(&limit) {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        ClockedExtensionCheckpoint::observe_snapshot(
+            bytes,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            |clock, sections| {
+                let state = typed_status(clock, sections.get(SCHEMA), 0)
+                    .map_err(|_| ClockedExtensionError::RejectedApplicationState)?;
+                Ok(state
+                    .map
+                    .positions
+                    .iter()
+                    .take(limit)
+                    .enumerate()
+                    .map(|(slot, &[x, y])| ObservedAgent {
+                        id: (slot + 1) as u32,
+                        x,
+                        y,
+                        moving: false,
+                        at_goal: false,
+                    })
+                    .collect())
+            },
+        )
+        .map_err(ClockedAdmissionError::Observation)
     }
 
     pub fn status(&self) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {

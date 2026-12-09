@@ -379,6 +379,37 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         ))
     }
 
+    /// Project rows from a validated, caller-owned checkpoint, with no live
+    /// session or filesystem dependency. The clock, phase and revision come
+    /// from the same immutable snapshot; the host selects only its rows.
+    pub fn observe_snapshot(
+        bytes: &[u8],
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        project: impl FnOnce(
+            SchedulerSnapshot,
+            ExtensionSnapshot<'_>,
+        ) -> Result<Vec<ObservedAgent>, ClockedExtensionError<E>>,
+    ) -> Result<ClockedObservation, ClockedObservationError<E>> {
+        Self::inspect_snapshot(
+            bytes,
+            specs,
+            phase,
+            processors,
+            |revision, clock, sections| {
+                let frame = ObservationFrame {
+                    tick: clock.counters.ticks,
+                    time_seconds: clock.counters.ticks as f64 * (clock.config.tick_ms / 1000.0),
+                    agents: project(clock, sections).map_err(ClockedObservationError::Owner)?,
+                };
+                ClockedObservation::checked(phase, revision, frame)
+                    .map_err(ClockedObservationError::Frame)
+            },
+        )
+        .map_err(ClockedObservationError::Owner)?
+    }
+
     /// Query one exact command against a single fully validated published V2
     /// checkpoint. No processor runs, no timestamp is advanced and no
     /// receipt is refreshed. An old expected revision is valid for lookup.

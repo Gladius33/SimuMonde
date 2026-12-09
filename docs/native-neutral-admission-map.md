@@ -256,3 +256,18 @@ l'ordre canonique quel que soit l'ordre des fichiers. Les géométries et limite
 par défaut doivent correspondre à tous les emplacements du fichier `MAP`.
 L'opération ne modifie aucun fichier d'entrée et refuse d'écraser la destination.
 Un emplacement sans jauge reste distinct d'un emplacement fermé.
+
+### Observer le registre à une révision d'horloge précise
+
+```sh
+simumonde-admission-map clock-registry-catalogue REGISTRE CARTE_HORLOGE REVISION access
+```
+
+La commande relit un seul état commis, vérifie tous les liens du registre
+avant l'application du filtre, puis indique la révision et le nombre de pas
+de simulation. Une révision obsolète ou future est refusée sans résultat.
+La révision et le nombre de pas peuvent différer après une pause. La
+commande ne réserve, n'avance et ne rejoue aucune opération, et fonctionne
+également à partir d'une copie de sauvegarde cohérente. Il ne s'agit pas de
+l'ancien service HTTP ni d'une garantie qu'aucun écrivain ne publiera une
+nouvelle révision après la lecture.

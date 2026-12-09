@@ -1,6 +1,6 @@
 //! Persisted immutable geometry and explicit bindings to neutral admission slots.
-use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
 use crate::admission::venue::map::clocked::{ClockedAdmissionMap, ClockedAdmissionStatus};
+use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
 use simumonde_core::command_checkpoint::{CommandSession, read_published_v2};
 use std::fmt::Write as _;
 use std::path::Path;

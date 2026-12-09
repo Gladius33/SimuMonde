@@ -671,10 +671,40 @@ impl CommandSession {
         crate::command_transaction::CommandOutcome<Vec<u8>>,
         crate::command_transaction::CommandError<A, CheckpointError>,
     > {
+        self.cooperative_inner(key, digest, apply, false)
+    }
+
+    /// The guarded owner must still refer to the current canonical V2
+    /// publication, including every retained receipt, under the writer lease.
+    pub(crate) fn submit_cooperative_exact_v2<A>(
+        &mut self,
+        key: &str,
+        digest: CommandDigest,
+        apply: impl FnOnce(&mut Vec<u8>) -> Result<Vec<u8>, A>,
+    ) -> Result<
+        crate::command_transaction::CommandOutcome<Vec<u8>>,
+        crate::command_transaction::CommandError<A, CheckpointError>,
+    > {
+        self.cooperative_inner(key, digest, apply, true)
+    }
+
+    fn cooperative_inner<A>(
+        &mut self,
+        key: &str,
+        digest: CommandDigest,
+        apply: impl FnOnce(&mut Vec<u8>) -> Result<Vec<u8>, A>,
+        exact_v2: bool,
+    ) -> Result<
+        crate::command_transaction::CommandOutcome<Vec<u8>>,
+        crate::command_transaction::CommandError<A, CheckpointError>,
+    > {
         use crate::command_transaction::{CommandError, execute};
         let writer = CheckpointWriter::acquire(&self.path).map_err(CommandError::Persist)?;
         let path = writer.path();
         let before = read_published_bytes(path).map_err(CommandError::Persist)?;
+        if exact_v2 && before != encode_v2(&self.checkpoint).map_err(CommandError::Persist)? {
+            return Err(CommandError::Persist(CheckpointError::StalePublication));
+        }
         let latest = decode(&before).map_err(CommandError::Persist)?;
         if !self
             .matches_checkpoint(&latest)

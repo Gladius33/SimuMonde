@@ -104,6 +104,43 @@ pub struct AtomicClockPreview {
 
 pub struct PersistentClock(CommandSession);
 
+/// A clock opened from an operator-reviewed V2 image. It advances only
+/// while the published checkpoint still matches this owner's full state and
+/// ordered receipt window. Use only a private directory with cooperating
+/// writers; this is neither file authentication nor protection from tampering.
+pub struct ReviewedPersistentClock(PersistentClock);
+
+impl ReviewedPersistentClock {
+    pub fn open(path: &Path, reviewed: &Path) -> Result<Self, ClockError> {
+        let (expected, saved) = read_published_v2(reviewed)?;
+        validate_backup_clock(&saved)?;
+        let clock = PersistentClock::open(path)?;
+        if clock.0.published_v2_bytes()? != expected {
+            return Err(CheckpointError::StalePublication.into());
+        }
+        Ok(Self(clock))
+    }
+
+    pub fn status(&self) -> Result<SchedulerSnapshot, ClockError> {
+        self.0.0.published_v2_bytes()?;
+        self.0.status()
+    }
+
+    pub fn submit(
+        &mut self,
+        key: &str,
+        elapsed_ms: f64,
+        paused: bool,
+    ) -> Result<CommandOutcome<u32>, CommandError<ClockError, CheckpointError>> {
+        let (elapsed, digest) =
+            interval_request(elapsed_ms, paused).map_err(CommandError::Apply)?;
+        let response = self.0.0.submit_cooperative_exact_v2(key, digest, |state| {
+            stage_interval(state, elapsed, paused)
+        })?;
+        decode_receipt(response).map_err(CommandError::Apply)
+    }
+}
+
 /// A private native clock opened under the same cooperative directory lease
 /// as guarded atomic scripts. Keep the owner for the entire command batch.
 /// Read-only inspectors do not need a lease. Callers must still exclude all

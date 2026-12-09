@@ -96,6 +96,10 @@ impl Plan {
         })
     }
 
+    pub(crate) const fn synthetic_profile(&self) -> crate::SyntheticProfile {
+        self.course.profile
+    }
+
     pub const fn support_ms(&self) -> u32 {
         self.onset_ms
     }

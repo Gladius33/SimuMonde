@@ -296,3 +296,34 @@ fn raw_budget_advances_even_on_empty_pages_and_respects_the_pinned_horizon() {
         Err(TraceError::Cursor)
     ));
 }
+
+#[test]
+fn verified_pages_reject_changed_filtered_unread_rows_but_accept_append() {
+    use simumonde_core::causal_trace::TraceResumeError;
+    let mut pinned = CausalTrace::new(73, vec![ADD, SCALE]).unwrap();
+    let first = input_module::add(&mut pinned, AT, 2, None);
+    let mut changed = pinned.clone();
+    transform_module::scale(&mut pinned, AT, 3, first);
+    transform_module::scale(&mut changed, AT, 5, first);
+    let horizon = pinned.tail();
+    let mut appended = pinned.clone();
+    input_module::add(&mut appended, AT, 4, Some(horizon.through));
+
+    assert!(matches!(
+        changed.replay_verified_page(&pinned, pinned.start(), horizon, 1, &[ADD]),
+        Err(TraceResumeError::PrefixChanged)
+    ));
+    let (meta, rows) = appended
+        .replay_verified_page(&pinned, pinned.start(), horizon, 1, &[ADD])
+        .unwrap();
+    assert_eq!(rows.map(|row| row.id).collect::<Vec<_>>(), [1]);
+    let (last, rows) = appended
+        .replay_verified_page(&pinned, meta.next, horizon, 1, &[ADD])
+        .unwrap();
+    assert!(last.is_complete());
+    assert_eq!(rows.count(), 0);
+    assert!(matches!(
+        appended.replay_verified_page(&pinned, pinned.start(), appended.tail(), 1, &[ADD]),
+        Err(TraceResumeError::Replay(TraceError::Cursor))
+    ));
+}

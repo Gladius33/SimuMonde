@@ -240,6 +240,34 @@ impl CausalTrace {
         Ok(())
     }
 
+    /// Scan a page from an exact pinned history even after append or reopen.
+    /// Verify the entire pinned interval, including filtered and unread rows.
+    /// An appended suffix may differ; prefix comparison is not authentication.
+    pub fn replay_verified_page<'a>(
+        &'a self,
+        pinned: &Self,
+        after: TraceCursor,
+        horizon: TraceCursor,
+        budget: usize,
+        subscriptions: &'a [Capability],
+    ) -> Result<(TracePage, impl Iterator<Item = &'a CausalEvent> + 'a), TraceResumeError> {
+        if pinned.stream != self.stream || pinned.capabilities != self.capabilities {
+            return Err(TraceResumeError::DifferentStreamOrContract);
+        }
+        let page = self
+            .replay_page(after, horizon, budget, subscriptions)
+            .map_err(TraceResumeError::Replay)?;
+        let end = horizon.through as usize;
+        let reference = pinned
+            .events
+            .get(..end)
+            .ok_or(TraceResumeError::Replay(TraceError::Cursor))?;
+        if self.events[..end] != *reference {
+            return Err(TraceResumeError::PrefixChanged);
+        }
+        Ok(page)
+    }
+
     /// Replay after a cursor only if both traces contain the same complete
     /// consumed prefix in the same stream and capabilities. An unconsumed
     /// suffix may differ. The trusted previous trace is supplied by the

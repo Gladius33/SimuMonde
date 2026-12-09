@@ -208,7 +208,7 @@ id	status	evidence	title
 207	partial	scripts/tests/test_import_legacy_journal.py#ArchivedJournalImport.test_broken_chain_ambiguous_intent_and_valid_hash_bad_delta_never_write	journal incrémental : corruption refusée
 208	unassessed	-	fully repaid wage claims stay cleared after journal replay
 209	unassessed	-	legacy wage cursor and cleared claims survive delta replay
-210	unassessed	-	registry supports multiple providers without mutable geometry
+210	partial	crates/simumonde-agents/tests/neutral_admission_map_cli.rs#registry_composes_two_neutral_providers_without_overrides_or_source_changes;docs/legacy-interface-catalog.md	registry supports multiple providers without mutable geometry
 211	partial	scripts/tests/test_migrate_pinned_neutral_admission.py#test_archived_case_211_two_capped_places_preserve_catalogue_after_native_reopen;docs/legacy-interface-catalog.md	catalogue reports capacities and survives restoration without changing geometry
 212	unassessed	-	HTTP catalogue is authoritative and read-only
 213	partial	crates/simumonde-agents/tests/reference_public_budget.rs#observed_four_envelopes_renew_without_money_and_preserve_legacy_spent	daily appropriations reset once without monetary creation or accumulation

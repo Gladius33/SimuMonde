@@ -157,10 +157,21 @@ archive: its JavaScript catalogue survives restore, and a neutral native
 projection of the same serialized case preserves the market and clinic
 rectangles and capacities, including the closed market's zero capacity.
 Two fresh catalogue processes leave the source and native checkpoint
-unchanged. The uncapped park is outside that projection; place kinds,
-registry-wide membership and the historical HTTP endpoint are not restored.
-The original Node run of cases 210–212 is a baseline, not a native result
-for either case 210 or 212.
+unchanged. The later explicit full-layout comparison checks all six original
+identifiers, kinds, rectangles and active limits including the unmetered
+park, independently of display labels and order. The native package does
+not restore the historical HTTP endpoint or the complete original world;
+case 211 remains partial.
+
+Case 210 is partial: the original Node test and the native test
+`registry_composes_two_neutral_providers_without_overrides_or_source_changes`
+cover multiple same-kind declarations, invalid bounds and duplicate IDs.
+The independent extracted package recombines alternating declarations from
+the six-place archive into the same immutable output in either order,
+without changing source files or overwriting a registry. This does not port
+the JavaScript array/object API or its precise mutation and error semantics.
+The original Node pass for case 212 remains a baseline only; native HTTP
+parity is unassessed.
 
 ### Separate source and command proofs
 

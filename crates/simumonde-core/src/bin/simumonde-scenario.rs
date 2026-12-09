@@ -1259,6 +1259,9 @@ fn run(args: &[std::ffi::OsString]) -> Result<String, String> {
         [op, source, bundle] if op == "commit-reviewed-workload-bundle" => {
             reviewed::commit_bundle(Path::new(source), Path::new(bundle))
         }
+        [op, source, bundle] if op == "retry-reviewed-workload-bundle" => {
+            reviewed::retry_bundle(Path::new(source), Path::new(bundle))
+        }
         [op, source, bundle] if op == "inspect-reviewed-workload-bundle" => {
             reviewed::inspect_bundle(Path::new(source), Path::new(bundle))
         }

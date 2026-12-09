@@ -4,13 +4,13 @@ use super::{
     validate_fork_source,
 };
 use simumonde_core::command_checkpoint::{
-    CheckpointChange, CheckpointWriter, CommandCheckpoint, CommandSession,
+    CheckpointChange, CheckpointWriter, CommandCheckpoint, CommandSession, ExactReplacement,
 };
 use simumonde_core::reviewed_workload_frame::Frame;
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>\n       simumonde-scenario commit-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario inspect-reviewed-workload-bundle <checkpoint> <bundle>";
+pub(super) const USAGE: &str = "\n       simumonde-scenario prepare-workload-candidate <checkpoint> <workload-file> <new-candidate>\n       simumonde-scenario verify-workload-candidate <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario publish-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate> <new-branch>\n       simumonde-scenario commit-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario inspect-reviewed-workload <checkpoint> <reference-checkpoint> <workload-file> <candidate>\n       simumonde-scenario export-reviewed-workload-bundle <checkpoint> <workload-file> <new-bundle>\n       simumonde-scenario verify-reviewed-workload-bundle <bundle>\n       simumonde-scenario commit-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario retry-reviewed-workload-bundle <checkpoint> <bundle>\n       simumonde-scenario inspect-reviewed-workload-bundle <checkpoint> <bundle>";
 
 struct Candidate {
     bytes: Vec<u8>,
@@ -249,4 +249,24 @@ pub(super) fn commit_bundle(source: &Path, bundle: &Path) -> Result<String, Stri
 pub(super) fn inspect_bundle(source: &Path, bundle: &Path) -> Result<String, String> {
     let checked = open_bundle(bundle)?;
     inspect_checked(source, &checked.reference, checked.candidate)
+}
+
+pub(super) fn retry_bundle(source: &Path, bundle: &Path) -> Result<String, String> {
+    let checked = open_bundle(bundle)?;
+    retry_checked(source, &checked.reference, &checked.candidate)
+}
+
+fn retry_checked(source: &Path, expected: &[u8], candidate: &Candidate) -> Result<String, String> {
+    let mut writer = CheckpointWriter::acquire(source).map_err(fail)?;
+    let result = writer
+        .replace_exact_or_confirm(expected, &candidate.checkpoint)
+        .map_err(fail)?;
+    let outcome = match result {
+        ExactReplacement::Published => "published",
+        ExactReplacement::AlreadyExact => "already-exact",
+    };
+    Ok(format!(
+        r#"{{"scope":"neutral-reviewed-workload-retry-v1","outcome":"{outcome}","workload":{}}}"#,
+        candidate.workload,
+    ))
 }

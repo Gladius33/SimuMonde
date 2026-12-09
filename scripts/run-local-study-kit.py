@@ -208,6 +208,24 @@ def require_panel_preflight(output,engine):
                 "panel workers require a Pulse exercise panel")
 
 
+def native_result(binary,args,checking_fields,request,extracted,root,two_workers=False,four_workers=False):
+    selected=checking_fields[1]
+    count=pulse_worker_count(two_workers,four_workers)
+    operator,identity=runtime_args(selected,args,extracted,root,two_workers,four_workers)
+    command={1:"local-study-run-stdin",2:"local-study-panel-two-workers-stdin",
+             4:"local-study-panel-four-workers-stdin"}[count]
+    output=invoke(binary,[command,*operator],request,root,
+                  with_biogears="biogears_libraries_sha256" in identity)
+    if selected=="pulse-4.4.0":
+        roots=operator[1:]
+        KIT.require(len(roots)==len(set(roots))==count,"invalid private Pulse input count")
+        verify_pulse_roots(extracted,roots,identity["technical_asset_manifest_sha256"])
+    result=output.split(b"\n",1)[0].decode("ascii").split("\t")
+    KIT.require(result==checking_fields[:3]+["native-result","no-fallback-no-coupling"],
+                "native model differs from its declared route")
+    return output,identity
+
+
 def run(args):
     two_workers=getattr(args,"panel_two_workers",False)
     four_workers=getattr(args,"panel_four_workers",False)
@@ -245,16 +263,8 @@ def run(args):
             if args.execute:
                 if parallel:
                     require_panel_preflight(output,selected)
-                operator,provider_identity=runtime_args(selected,args,extracted,root,two_workers,four_workers)
-                command={1:"local-study-run-stdin",2:"local-study-panel-two-workers-stdin",
-                         4:"local-study-panel-four-workers-stdin"}[pulse_worker_count(two_workers,four_workers)]
-                output=invoke(binary,[command,*operator],request,root,
-                              with_biogears="biogears_libraries_sha256" in provider_identity)
-                if parallel:
-                    verify_pulse_roots(extracted,operator[1:],provider_identity["technical_asset_manifest_sha256"])
-                result=output.split(b"\n",1)[0].decode("ascii").split("\t")
-                KIT.require(result==fields[:3]+["native-result","no-fallback-no-coupling"],
-                            "native model differs from its declared route")
+                output,provider_identity=native_result(
+                    binary,args,fields,request,extracted,root,two_workers,four_workers)
         return {"schema":"simumonde-local-study-kit-receipt-v2","revision":manifest["revision"],
                 "kit_sha256":args.kit_sha256,"runtime_sha256":kit_runtime_sha,
                 "program_sha256":runtime_manifest["executable_sha256"],

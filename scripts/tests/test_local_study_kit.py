@@ -60,6 +60,45 @@ class StudyKitOperator(unittest.TestCase):
 
 
 class PulseRecipientPanel(unittest.TestCase):
+    def test_single_pulse_study_checks_the_staged_inputs_before_accepting_output(self):
+        import json
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            source=folder/"source"
+            source.mkdir()
+            asset=b"admitted technical test fixture"
+            (source/"fixture.json").write_bytes(asset)
+            module=runner.pulse_staging_module(HERE.parent)
+            doc=json.dumps({"source_revision":module.REVISION,
+                            "source_workbook_sha256":module.WORKBOOK_SHA,
+                            "files":[["fixture.json",sha256(asset).hexdigest()]]}).encode()
+            (source/module.MANIFEST).write_bytes(doc)
+            probe=folder/"probe"
+            probe.write_bytes(b"fixture probe, never executed")
+            args=SimpleNamespace(provider_runtime=probe,provider_data=source,
+                                 provider_runtime_sha256=sha256(probe.read_bytes()).hexdigest(),
+                                 provider_data_sha256=sha256(doc).hexdigest())
+            fields=["simumonde-fictional-study-route-v1","pulse-4.4.0","fixture",
+                    "contract-only-not-executed","no-fallback-no-coupling"]
+            expected=("\t".join(fields[:3]+["native-result",fields[4]])+"\nfixture\n").encode()
+            for unchanged in (True,False):
+                use=folder/str(unchanged)
+                use.mkdir()
+                def fixture(binary,cmd,request,root,with_biogears=False):
+                    self.assertEqual(cmd[:1],["local-study-run-stdin"])
+                    if not unchanged:
+                        (cmd[2]/"fixture.json").write_bytes(b"changed test fixture")
+                    return expected
+                with patch.object(runner,"invoke",side_effect=fixture):
+                    if unchanged:
+                        result,_=runner.native_result(probe,args,fields,b"fixture",HERE.parent,use)
+                        self.assertEqual(result,expected)
+                    else:
+                        with self.assertRaisesRegex(ValueError,"technical asset hash"):
+                            runner.native_result(probe,args,fields,b"fixture",HERE.parent,use)
+            self.assertEqual((source/"fixture.json").read_bytes(),asset)
+
     def test_isolated_snapshots_are_both_remeasured_before_accepting_output(self):
         import json
         with tempfile.TemporaryDirectory() as work:

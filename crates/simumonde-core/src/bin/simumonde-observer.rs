@@ -1,0 +1,88 @@
+//! Offline producer archive and receiver resume. Inputs are never rewritten.
+use simumonde_core::observation_history::{
+    MAX_RETAINED_FRAMES, ObservationHistory, ObservationReplica, ResumeOutcome, View,
+};
+use simumonde_core::render_frame::ObservationFrame;
+use std::ffi::OsStr;
+use std::fs::File;
+use std::io::{self, BufReader, Read};
+
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]";
+
+fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
+    arg.to_str()
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| "invalid number".into())
+}
+
+fn input(path: &OsStr) -> Result<BufReader<File>, String> {
+    File::open(path)
+        .map(BufReader::new)
+        .map_err(|error| error.to_string())
+}
+
+fn run() -> Result<(), String> {
+    let args: Vec<_> = std::env::args_os()
+        .skip(1)
+        .take(2 * MAX_RETAINED_FRAMES + 5)
+        .collect();
+    match args.first().and_then(|arg| arg.to_str()) {
+        Some("archive")
+            if (6..=2 * MAX_RETAINED_FRAMES + 4).contains(&args.len()) && args.len() % 2 == 0 =>
+        {
+            let view = View {
+                epoch: number(&args[1])?,
+                agent_limit: number(&args[2])?,
+            };
+            let mut history = ObservationHistory::new(view, number(&args[3])?)
+                .map_err(|error| format!("{error:?}"))?;
+            for pair in args[4..].as_chunks::<2>().0 {
+                let mut file = input(&pair[1])?;
+                let frame = ObservationFrame::read_from(&mut file)
+                    .map_err(|error| format!("{error:?}"))?
+                    .ok_or("missing frame")?;
+                if file.read(&mut [0]).map_err(|error| error.to_string())? != 0 {
+                    return Err("trailing frame data".into());
+                }
+                history
+                    .publish(number(&pair[0])?, frame)
+                    .map_err(|error| format!("{error:?}"))?;
+            }
+            history
+                .write_archive(io::stdout().lock())
+                .map_err(|error| format!("{error:?}"))
+        }
+        Some("resume") if (2..=3).contains(&args.len()) => {
+            let history = ObservationHistory::read_archive(input(&args[1])?)
+                .map_err(|error| format!("{error:?}"))?;
+            let mut replica = if let Some(baseline) = args.get(2) {
+                ObservationReplica::read_snapshot(input(baseline)?)
+                    .map_err(|error| format!("{error:?}"))?
+            } else {
+                ObservationReplica::default()
+            };
+            let outcome = replica
+                .resume_from(&history)
+                .map_err(|error| format!("{error:?}"))?;
+            if outcome == ResumeOutcome::Empty {
+                return Err("empty observation archive".into());
+            }
+            replica
+                .write_snapshot(io::stdout().lock())
+                .map_err(|error| format!("{error:?}"))?;
+            eprintln!("{outcome:?}");
+            Ok(())
+        }
+        _ => Err(USAGE.into()),
+    }
+}
+
+fn main() -> std::process::ExitCode {
+    match run() {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("{error}");
+            std::process::ExitCode::FAILURE
+        }
+    }
+}

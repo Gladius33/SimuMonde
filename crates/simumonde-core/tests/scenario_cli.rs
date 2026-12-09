@@ -572,3 +572,120 @@ fn explicit_causal_windows_rebase_identifiers_and_resume_only_from_verified_over
         before
     );
 }
+
+#[test]
+fn native_scenario_observation_export_never_clobbers_live_or_requested_output() {
+    use simumonde_core::render_frame::ClockedObservation;
+    let dir = Temp::new();
+    let plan = dir.0.join("plan");
+    fs::write(&plan, "set 0 15\nset 3 -17\n").unwrap();
+    let source = dir.0.join("checkpoint");
+    run("init", &source, &["50", "1", plan.to_str().unwrap()]);
+    run("advance", &source, &["scenario-observation-01", "100"]);
+    let published = fs::read(&source).unwrap();
+    let frame = dir.0.join("isolated frame");
+    let dest = frame.to_str().unwrap();
+    assert_eq!(
+        run("check-observation", &source, &["18"]),
+        run("export-observation", &source, &["18", dest]),
+    );
+    let bytes = fs::read(&frame).unwrap();
+    let decoded = ClockedObservation::read_exact_from(&bytes[..], 18).unwrap();
+    assert_eq!((decoded.revision, decoded.frame.tick), (2, 2));
+    assert_eq!(decoded.frame.time_seconds.to_bits(), 0.1_f64.to_bits());
+    assert_eq!(decoded.frame.agents[0].x, 15.0);
+    assert_eq!(decoded.frame.agents[3].x, -17.0);
+    assert!(ClockedObservation::read_exact_from(&bytes[..], 17).is_err());
+    reject("export-observation", &source, &["18", dest]);
+    reject(
+        "export-observation",
+        &source,
+        &["18", source.to_str().unwrap()],
+    );
+    reject(
+        "export-observation",
+        &source,
+        &["0", dir.0.join("none").to_str().unwrap()],
+    );
+    assert!(!dir.0.join("none").exists());
+    assert_eq!(fs::read(&source).unwrap(), published);
+    assert_eq!(fs::read(&frame).unwrap(), bytes);
+}
+
+#[test]
+fn headless_scenario_producer_and_observer_reopen_without_changing_checkpoint() {
+    use simumonde_core::observation_history::ObservationReplica;
+    let dir = Temp::new();
+    let plan = dir.0.join("plan");
+    fs::write(&plan, "add 0 5\nadd 0 3\nadd 0 7\n").unwrap();
+    let checkpoint = dir.0.join("authority");
+    run("init", &checkpoint, &["50", "1", plan.to_str().unwrap()]);
+    let obs = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_simumonde-observer"))
+            .current_dir(&dir.0)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        out.stdout
+    };
+    let export = |name: &str| {
+        let frame = dir.0.join(name);
+        let authority = fs::read(&checkpoint).unwrap();
+        let reply = run(
+            "export-observation",
+            &checkpoint,
+            &["9", frame.to_str().unwrap()],
+        );
+        assert_eq!(
+            run(
+                "verify-observation",
+                &checkpoint,
+                &["9", frame.to_str().unwrap()]
+            ),
+            reply
+        );
+        assert_eq!(fs::read(&checkpoint).unwrap(), authority);
+    };
+    export("zero");
+    run(
+        "advance",
+        &checkpoint,
+        &["scenario-producer-part-01", "100"],
+    );
+    export("two");
+    let start = obs(&["archive-clocked", "1", "9", "4", "3", "zero", "two"]);
+    fs::write(dir.0.join("first"), start).unwrap();
+    fs::write(dir.0.join("replica"), obs(&["resume", "first"])).unwrap();
+    run("advance", &checkpoint, &["scenario-producer-part-02", "50"]);
+    export("three");
+    let authority = fs::read(&checkpoint).unwrap();
+    assert!(
+        reject(
+            "verify-observation",
+            &checkpoint,
+            &["9", dir.0.join("two").to_str().unwrap()]
+        )
+        .contains("record differs")
+    );
+    assert_eq!(fs::read(&checkpoint).unwrap(), authority);
+    fs::write(
+        dir.0.join("final"),
+        obs(&["append-clocked", "1", "9", "first", "three"]),
+    )
+    .unwrap();
+    obs(&["resume-new", "final", "replica", "next"]);
+    assert!(
+        String::from_utf8_lossy(&obs(&["verify-resume", "final", "replica", "next"]))
+            .contains("exact")
+    );
+    let bytes = fs::read(dir.0.join("next")).unwrap();
+    let actual = ObservationReplica::read_snapshot(&bytes[..]).unwrap();
+    let (cursor, frame) = actual.current().unwrap();
+    assert_eq!(
+        (cursor.revision, frame.tick, frame.agents[0].x),
+        (4, 3, 15.0)
+    );
+    assert_eq!(frame.time_seconds.to_bits(), 0.15_f64.to_bits());
+    assert_eq!(obs(&["resume", "final"]), bytes);
+}

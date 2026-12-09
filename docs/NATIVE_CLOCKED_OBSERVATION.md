@@ -60,3 +60,34 @@ trusted local directory on a filesystem with hard-link support. The
 original archive and baseline are never rewritten. An observation does not
 restore the simulation or authenticate a producer. No power-loss guarantee
 or historical browser protocol parity is claimed.
+
+## Produce observations from a standalone neutral scenario
+
+The scenario CLI can project its exact published V2 checkpoint into the same
+clocked wire record; no browser, agents, or domain module is loaded:
+
+```sh
+simumonde-scenario check-observation scenario.bin 9
+simumonde-scenario export-observation scenario.bin 9 observation.bin
+simumonde-scenario verify-observation scenario.bin 9 observation.bin
+simumonde-observer archive-clocked 1 9 4 3 observation.bin > history.bin
+simumonde-observer resume history.bin > receiver.before
+```
+
+Append observations from later committed ticks with the same explicit
+generation and phase; retain the consumed revision to use strict resume.
+Export does not overwrite an existing destination. Verification checks the
+current checkpoint and its retained receipts again, reads one bounded
+record, and refuses a different phase, time, or register content. Preserve
+the old checkpoint separately if an older observation must be verified.
+
+The four stable row IDs are the four scenario registers, not physical
+coordinates. The x field is the exact integer register value (restricted to
+±2²⁴ for this projection), y and flags are zero. Revision is the committed
+tick; debt-only commands and receipt replay produce no new observation.
+The observer's retained cursor uses revision + 1. Time is binary64 seconds
+from tick × configured milliseconds in a bounded window. A fork needs a
+different operator-chosen generation to represent a different history;
+the identifiers are not proof of authenticity. This does not change the
+checkpoint format or its exact registers, and no UI or historical browser
+compatibility is needed.

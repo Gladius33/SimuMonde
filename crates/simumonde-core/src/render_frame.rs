@@ -3,7 +3,9 @@
 //! f64 simulation seconds, u32 count, then count rows of u32 stable ID,
 //! f32 x, f32 y, u8 flags (bit 0 moving, bit 1 at goal). IDs are positive
 //! and strictly increasing. This is a read-only observation, not a save.
+use crate::command_checkpoint::{CheckpointError, publish_new_bytes};
 use std::io::{self, Read, Write};
+use std::path::Path;
 
 const MAGIC: [u8; 8] = *b"SMRFRM01";
 const ROW_BYTES: usize = 13;
@@ -132,6 +134,12 @@ pub struct ClockedObservation {
     pub frame: ObservationFrame,
 }
 
+#[derive(Debug)]
+pub enum ObservationPublishError {
+    Frame(FrameError),
+    Publication(CheckpointError),
+}
+
 impl ClockedObservation {
     /// Write one observation. Its embedded V1 frame remains unchanged.
     pub fn write_to(&self, mut output: impl Write) -> Result<(), FrameError> {
@@ -140,6 +148,15 @@ impl ClockedObservation {
         output.write_all(&self.phase_id.to_le_bytes())?;
         output.write_all(&self.revision.to_le_bytes())?;
         self.frame.write_to(output)
+    }
+
+    /// Publish this bounded observation into a fresh path in a trusted
+    /// directory. A failed parse or publication never overwrites a file.
+    pub fn publish_new(&self, destination: &Path) -> Result<(), ObservationPublishError> {
+        let mut bytes = Vec::new();
+        self.write_to(&mut bytes)
+            .map_err(ObservationPublishError::Frame)?;
+        publish_new_bytes(destination, &bytes).map_err(ObservationPublishError::Publication)
     }
 
     /// Parse exactly one bounded record. Missing or trailing bytes fail.

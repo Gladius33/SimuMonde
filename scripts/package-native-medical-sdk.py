@@ -27,6 +27,7 @@ CONSUMER = "medical-sdk-consumer"
 FILE_LIMIT = 256 * 1024
 ARCHIVE_LIMIT = 2 * 1024 * 1024
 SOURCE_FILES = (
+    "arterial_ramp_program.rs",
     "arterial_rcr.rs",
     "arterial_rcr_fixture.rs",
     "arterial_rcr_periodic.rs",

@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::fs::File;
 use std::io::{self, BufReader, Read};
 
-const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer check-resume ARCHIVE BASELINE\nsimumonde-observer resume-new ARCHIVE BASELINE DESTINATION\nsimumonde-observer frame BASELINE";
+const USAGE: &str = "simumonde-observer archive EPOCH LIMIT RETAIN REVISION FRAME [REVISION FRAME ...]\nsimumonde-observer archive-clocked GENERATION PHASE LIMIT RETAIN FRAME [FRAME ...]\nsimumonde-observer append-clocked GENERATION PHASE ARCHIVE FRAME [FRAME ...]\nsimumonde-observer resume ARCHIVE [BASELINE]\nsimumonde-observer check-resume ARCHIVE BASELINE\nsimumonde-observer resume-new ARCHIVE BASELINE DESTINATION\nsimumonde-observer verify-resume ARCHIVE BASELINE CANDIDATE\nsimumonde-observer frame BASELINE";
 
 fn number<T: std::str::FromStr>(arg: &OsStr) -> Result<T, String> {
     arg.to_str()
@@ -134,6 +134,25 @@ fn run() -> Result<(), String> {
                 .publish_snapshot(std::path::Path::new(&args[3]))
                 .map_err(|error| format!("{error:?}"))?;
             eprintln!("{outcome:?}");
+            Ok(())
+        }
+        Some("verify-resume") if args.len() == 4 => {
+            let (replica, _) = prepare_retained(&args[1], &args[2])?;
+            let mut expected = Vec::new();
+            replica
+                .write_snapshot(&mut expected)
+                .map_err(|error| format!("{error:?}"))?;
+            let mut observed = Vec::new();
+            input(&args[3])?
+                .take(expected.len() as u64 + 1)
+                .read_to_end(&mut observed)
+                .map_err(|error| error.to_string())?;
+            if observed != expected {
+                return Err(
+                    "candidate bytes differ from the exact retained observation resume".into(),
+                );
+            }
+            println!("simumonde-observer-retained-v1 exact");
             Ok(())
         }
         Some("frame") if args.len() == 2 => {

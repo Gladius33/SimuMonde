@@ -37,3 +37,26 @@ and refuses both a wrong phase and a truncated record. The original owner
 is unchanged; a converter that rejects after staging emits no destination.
 This does not extend single-writer interruption tests to power loss,
 concurrent writers, or any complete simulation domain.
+
+## Resume a receiver only from its retained baseline
+
+The observer's original `resume` command streams a new snapshot and may
+recover from a missing revision by returning a complete frame. If preserving
+lineage matters, keep the original snapshot and an authoritative archive.
+The following commands refuse an evicted or unrelated baseline instead of
+silently replacing it:
+
+```sh
+simumonde-observer check-resume current.history receiver.before
+simumonde-observer resume-new current.history receiver.before receiver.after
+simumonde-observer verify-resume current.history receiver.before receiver.after
+```
+
+The check reports the expected cursor and whether the update is unchanged,
+sparse or a complete dense update from an exact retained baseline. The new
+snapshot is staged and published without replacing an existing path, and the
+verifier recomputes and compares its exact bytes without writing. Use a
+trusted local directory on a filesystem with hard-link support. The
+original archive and baseline are never rewritten. An observation does not
+restore the simulation or authenticate a producer. No power-loss guarantee
+or historical browser protocol parity is claimed.

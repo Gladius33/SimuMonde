@@ -173,3 +173,65 @@ fn append_clocked_observer_batch_refuses_mixed_or_repeated_revisions_without_out
         std::panic::resume_unwind(failure);
     }
 }
+
+#[test]
+fn verify_retained_observer_rejects_different_same_cursor_frames_and_trailing_bytes() {
+    let dir = std::env::temp_dir().join(format!(
+        "simumonde-verify-observer-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let test = std::panic::catch_unwind(|| {
+        for (f, x) in [("initial", 2.), ("expected", 10.), ("different", 11.)] {
+            seed(&dir, f, x);
+        }
+        let base = run(&dir, &["archive", "9", "4", "2", "30", "initial"]);
+        assert!(base.status.success());
+        fs::write(dir.join("started"), base.stdout).unwrap();
+        let receiver = run(&dir, &["resume", "started"]);
+        assert!(receiver.status.success());
+        fs::write(dir.join("baseline"), receiver.stdout).unwrap();
+        for (tail, archive, candidate) in [
+            ("expected", "authority", "good"),
+            ("different", "other", "bad"),
+        ] {
+            let a = run(
+                &dir,
+                &["archive", "9", "4", "2", "30", "initial", "42", tail],
+            );
+            assert!(a.status.success());
+            fs::write(dir.join(archive), a.stdout).unwrap();
+            assert!(
+                run(&dir, &["resume-new", archive, "baseline", candidate])
+                    .status
+                    .success()
+            );
+        }
+        let verified = run(&dir, &["verify-resume", "authority", "baseline", "good"]);
+        assert!(verified.status.success());
+        assert_eq!(
+            String::from_utf8_lossy(&verified.stdout).trim(),
+            "simumonde-observer-retained-v1 exact"
+        );
+        let mut trailing = fs::read(dir.join("good")).unwrap();
+        trailing.push(0);
+        fs::write(dir.join("trailing"), &trailing).unwrap();
+        let old = fs::read(dir.join("bad")).unwrap();
+        for suspect in ["bad", "trailing", "baseline"] {
+            let denied = run(&dir, &["verify-resume", "authority", "baseline", suspect]);
+            assert!(!denied.status.success());
+            assert!(denied.stdout.is_empty());
+            assert!(String::from_utf8_lossy(&denied.stderr).contains("candidate bytes differ"));
+        }
+        assert_eq!(fs::read(dir.join("bad")).unwrap(), old);
+        assert_eq!(fs::read(dir.join("trailing")).unwrap(), trailing);
+    });
+    let _ = fs::remove_dir_all(&dir);
+    if let Err(failure) = test {
+        std::panic::resume_unwind(failure);
+    }
+}

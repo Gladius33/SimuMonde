@@ -15,10 +15,11 @@ SCENARIO = "crates/simumonde-core/src/bin/simumonde-scenario.rs"
 SUPPORT = "crates/simumonde-core/src/bin/support/scenario_causal.rs"
 WINDOW_META = "crates/simumonde-core/src/bin/support/scenario_causal_window_meta.rs"
 REVIEWED = "crates/simumonde-core/src/bin/support/scenario_reviewed.rs"
+OBSERVATION = "crates/simumonde-core/src/bin/support/scenario_observation.rs"
 QUICKSTART = "docs/native-core-scenario-bundle.md"
 PLAN = "fixtures/core-scenario-smoke.plan"
 # This is an exact Git roster, not a walk over the caller's checkout.
-ROSTER = (SCENARIO, SUPPORT, WINDOW_META, REVIEWED, QUICKSTART, PLAN)
+ROSTER = (SCENARIO, SUPPORT, WINDOW_META, REVIEWED, OBSERVATION, QUICKSTART, PLAN)
 
 
 def _pinned_files(revision, sdk):

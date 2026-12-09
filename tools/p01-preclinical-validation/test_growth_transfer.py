@@ -1,0 +1,76 @@
+import math
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from audit_ebos import MODELS
+from audit_growth_transfer import ebos_rows, llc_rows
+from growth_transfer import SubjectErrors, calibration_radius, evaluate_transfer, subject_errors
+
+
+class OfflineGrowthTransfer(unittest.TestCase):
+    def test_growth_envelope_fits_only_the_prefix_and_scores_observed_days(self):
+        prefix = [(i, 2.0 ** i) for i in range(1, 6)]
+        exact = subject_errors("synthetic", prefix, [(6, 64.0), (8, 256.0)])
+        shifted = subject_errors("synthetic", prefix, [(6, 128.0), (8, 256.0)])
+        self.assertEqual(exact.horizons, (1, 3))
+        self.assertLess(max(exact.by_model["exponential"]), 1e-12)
+        self.assertAlmostEqual(shifted.by_model["exponential"][0], math.log(2.0))
+        self.assertEqual(shifted.by_model["exponential"][1], exact.by_model["exponential"][1])
+        for bad in [[], [(6, float("nan"))], [(6, 1.0), (6, 2.0)], [(11, 42.0)]]:
+            with self.assertRaises(ValueError):
+                subject_errors("synthetic", prefix, bad)
+
+    def test_growth_envelope_counts_each_animal_once_and_refuses_unavailable_rank(self):
+        rows = [SubjectErrors("synthetic", (1, 3), {"exponential": (0.0, float(i))})
+                for i in range(1, 21)]
+        self.assertIsNone(calibration_radius(rows[:8], "exponential"))
+        self.assertEqual(calibration_radius(rows[:9], "exponential"),
+                         {"animals": 9, "rank_one_based": 9, "radius_log_volume": 9.0})
+        self.assertEqual(calibration_radius(rows, "exponential"),
+                         {"animals": 20, "rank_one_based": 19, "radius_log_volume": 19.0})
+
+    def test_growth_envelope_transfer_does_not_recalibrate_on_target_or_hide_missing_horizons(self):
+        def row(group, days, scores):
+            return SubjectErrors(group, days, {name: scores for name in MODELS})
+
+        calibration = [row("source", (1, 2), (0.25, 0.25)) for _ in range(9)]
+        target = [row("target-a", (1, 3), (0.125, 0.5)), row("target-b", (1,), (0.25,))]
+        result = evaluate_transfer(calibration, target)
+        self.assertEqual(result["target_days_absent_from_source"], [3])
+        m = result["models"]["exponential"]
+        self.assertEqual(m["source_calibration"]["radius_log_volume"], 0.25)
+        self.assertEqual(m["target_observed"]["animals_all_observed_days_inside"], 1)
+        self.assertEqual(m["target_observed"]["by_day_from_last_fit_measurement"]["3"],
+                         {"observations": 1, "inside": 0})
+        self.assertEqual(m["target_by_experiment"]["target-a"]["animals_all_observed_days_inside"], 0)
+        self.assertEqual(evaluate_transfer(calibration[:8], target)["models"]["exponential"],
+                         {"status": "insufficient-calibration-animals"})
+        with self.assertRaises(ValueError):
+            evaluate_transfer(calibration, [])
+
+    def test_growth_envelope_cli_rejects_unpinned_sources_without_partial_output(self):
+        with tempfile.TemporaryDirectory() as root:
+            invalid = Path(root) / "not-the-source"
+            invalid.write_text("ID,Time,Vol\n1,1,1\n", encoding="ascii")
+            script = Path(__file__).with_name("audit_growth_transfer.py")
+            result = subprocess.run([sys.executable, "-B", str(script), "--llc", str(invalid),
+                                     "--ebos", str(invalid)], capture_output=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, b"")
+            self.assertIn(b"both exact pinned public source files", result.stderr)
+
+    def test_growth_envelope_adapters_keep_only_eligible_observed_days(self):
+        five = [(i, 2.0 ** i) for i in range(1, 6)]
+        self.assertEqual(len(llc_rows({1: five, 2: five + [(11, 42.0)]})), 0)
+        control = [(i + 15, vol) for i, vol in five] + [(22, 256.0)]
+        rows = ebos_rows([("eligible", control), ("marker", [(1, "not numeric")])])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].group, "eligible")
+        self.assertEqual(rows[0].horizons, (2,))
+
+
+if __name__ == "__main__":
+    unittest.main()

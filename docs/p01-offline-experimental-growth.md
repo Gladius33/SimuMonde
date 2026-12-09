@@ -67,3 +67,40 @@ difference is smaller (0.3384 versus 0.3567), and the pooled error and day-five
 error are worse. The two cohorts do not give a stable advantage across metrics
 and horizons. Do not select a global default from these retrospective audits.
 No treatment, dose, metastasis or human outcome was evaluated.
+
+## Transfer an observed-error envelope without recalibrating on the target
+
+```sh
+python3 -B tools/p01-preclinical-validation/audit_growth_transfer.py \
+  --llc /path/to/LLC_sc_CCSB.txt --ebos /path/to/ebos_data_breast.xlsx
+```
+
+Each animal is forecast using only its first five usable measurements. Its
+calibration score is the largest absolute log error across **observed** days
+1–5 after that prefix. An animal contributes once regardless of how often
+it was observed. The source radius is the observed order statistic at
+`ceil(9 × (n + 1) / 10)`, and is unavailable if the rank exceeds the source
+sample size. Both directions apply the source radius unchanged to the other
+published cohort. The report exposes whole-animal observed-day coverage,
+counts by experiment and day, and any target days absent from the source.
+
+This is a retrospective **transfer stress test**, not a guarantee of
+90% coverage. The cohorts are not assumed exchangeable; observation
+schedules and experimental conditions differ. Unobserved days are not filled
+or included in the denominator. The command reports all three comparators
+and selects no model. It does not publish per-animal trajectories, read
+treatment outcomes, or expose a patient-facing forecast or medical API.
+
+Local run against the two pinned files (coverage counts animals whose
+**every observed holdout** point was within the source radius):
+
+| Comparator | LLC → Ebos vehicle: radius / covered | Ebos vehicle → LLC: radius / covered |
+|---|---:|---:|
+| Last observation | 1.259 / 56 of 56 | 0.765 / 8 of 20 |
+| Exponential | 1.147 / 55 of 56 | 0.714 / 15 of 20 |
+| Constrained Gompertz grid | 1.275 / 56 of 56 | 0.622 / 14 of 20 |
+
+The high coverage in one direction uses much wider radii. In the other
+direction every comparator covers fewer than 18 of 20 animals. Neither
+result supports using a cohort-independent default or giving the observed
+90%-rank rule a clinical interpretation.

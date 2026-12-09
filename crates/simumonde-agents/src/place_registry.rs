@@ -1,7 +1,7 @@
 //! Persisted immutable geometry and explicit bindings to neutral admission slots.
 use crate::admission::venue::map::clocked::{ClockedAdmissionMap, ClockedAdmissionStatus};
 use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
-use simumonde_core::command_checkpoint::{CommandSession, read_published_v2};
+use simumonde_core::command_checkpoint::{CommandSession, STATE_LIMIT, read_published_v2};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -29,6 +29,82 @@ pub struct ClockedPlaceCatalogue<'a> {
 pub struct PlaceRegistry {
     bounds: [u32; 2],
     places: Vec<Place>,
+}
+
+const BUNDLE_HEADER: &[u8; 8] = b"SMREGCT1";
+
+/// One immutable publication holding the exact committed clock and its checked registry.
+pub struct ClockedRegistryBundle {
+    registry: PlaceRegistry,
+    clock: Vec<u8>,
+    status: ClockedAdmissionStatus,
+}
+
+impl ClockedRegistryBundle {
+    pub fn capture(registry: PlaceRegistry, clock: &Path, revision: u64) -> Result<Self, String> {
+        let (bytes, _) = read_published_v2(clock).map_err(|error| format!("{error:?}"))?;
+        let bundle = Self::validated(registry, bytes)?;
+        if bundle.status.revision != revision {
+            return Err("clocked bundle revision does not match expected revision".into());
+        }
+        Ok(bundle)
+    }
+
+    fn validated(registry: PlaceRegistry, clock: Vec<u8>) -> Result<Self, String> {
+        let status =
+            ClockedAdmissionMap::inspect_snapshot(&clock).map_err(|error| format!("{error:?}"))?;
+        registry.bind(&status.map)?;
+        Ok(Self {
+            registry,
+            clock,
+            status,
+        })
+    }
+
+    pub fn open(path: &Path) -> Result<Self, String> {
+        let (_, image) = read_published_v2(path).map_err(|error| format!("{error:?}"))?;
+        if !image.receipts.is_empty() || !image.state.starts_with(BUNDLE_HEADER) {
+            return Err("invalid immutable clocked registry bundle".into());
+        }
+        let count = image
+            .state
+            .get(8..12)
+            .ok_or("missing registry bundle length")?;
+        let length =
+            u32::from_le_bytes(count.try_into().map_err(|_| "invalid registry length")?) as usize;
+        if !(1..=MAX_REGISTRY_BYTES).contains(&length) || length >= image.state.len() - 12 {
+            return Err("invalid registry bundle members".into());
+        }
+        let registry = PlaceRegistry::parse(&image.state[12..12 + length])?;
+        Self::validated(registry, image.state[12 + length..].to_vec())
+    }
+
+    pub fn publish(&self, destination: &Path) -> Result<(), String> {
+        let registry = self.registry.to_bytes();
+        let size = 12 + registry.len() + self.clock.len();
+        if size > STATE_LIMIT {
+            return Err("clocked registry bundle exceeds publication limit".into());
+        }
+        let mut bytes = Vec::with_capacity(size);
+        bytes.extend_from_slice(BUNDLE_HEADER);
+        bytes.extend_from_slice(&(registry.len() as u32).to_le_bytes());
+        bytes.extend_from_slice(&registry);
+        bytes.extend_from_slice(&self.clock);
+        CommandSession::create_published(destination, bytes)
+            .map(|_| ())
+            .map_err(|error| format!("{error:?}"))
+    }
+
+    pub fn catalogue(&self) -> Result<ClockedPlaceCatalogue<'_>, &'static str> {
+        self.registry.clocked_catalogue(&self.status)
+    }
+
+    /// Restore the exact nested clock, including retained receipts, into a new path only.
+    pub fn restore_clock(&self, destination: &Path) -> Result<(), String> {
+        CommandSession::create_from_v2(destination, &self.clock)
+            .map(|_| ())
+            .map_err(|error| format!("{error:?}"))
+    }
 }
 
 fn uint(value: &str) -> Option<u32> {

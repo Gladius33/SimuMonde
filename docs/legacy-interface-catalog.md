@@ -170,8 +170,15 @@ The independent extracted package recombines alternating declarations from
 the six-place archive into the same immutable output in either order,
 without changing source files or overwriting a registry. This does not port
 the JavaScript array/object API or its precise mutation and error semantics.
-The original Node pass for case 212 remains a baseline only; native HTTP
-parity is unassessed.
+Case 212 is partial. In the actual pinned archive, Node 24 returned the
+catalogue after closing the clinic. On the exact Linux package checked in
+[PR #685](https://github.com/Gladius33/SimuMonde/pull/685), six projected neutral
+places matched that response, including coordinates and zero versus absent
+capacity. The native immutable backup serves the identical JSON over CLI and
+read-only loopback HTTP; repeating GET did not modify the source or backup.
+Write methods and unknown paths are not accepted. The package does not query
+a live simulation or reproduce legacy display labels. Live authoritative
+catalogue and full historical HTTP parity remain open.
 
 ### Separate source and command proofs
 

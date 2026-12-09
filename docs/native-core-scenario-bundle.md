@@ -141,3 +141,15 @@ from a source you already trust; even a matching adjacent checksum is not a
 signature. It leaves the input archive untouched. The result covers the
 bundled example and checkpoint contract, not historical World parity or
 independent build reproducibility.
+
+## If a reviewed workload acknowledgement is lost
+
+Retry the same reviewed inputs with `retry-reviewed-workload` (live
+checkpoint, reference checkpoint, workload, candidate),
+or `retry-reviewed-workload-bundle` (live checkpoint and reviewed bundle).
+With the cooperative writer lease held, the command either publishes the
+candidate from the original exact reference, returns `already-exact`
+without rewriting, or refuses any other state, even a later receipt
+that did not advance simulated time. It does not roll back or prove who
+made an identical earlier publication. The original strict commit
+commands still refuse retrying against an already changed checkpoint.

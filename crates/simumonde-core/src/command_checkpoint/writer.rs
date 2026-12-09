@@ -1,6 +1,6 @@
 use super::{
-    CheckpointError, CommandCheckpoint, ordinary_name, read_published_bytes, read_published_v2,
-    save,
+    CheckpointError, CommandCheckpoint, encode_v2, ordinary_name, read_published_bytes,
+    read_published_v2, save,
 };
 use std::fs::{File, OpenOptions, canonicalize, symlink_metadata};
 use std::io;
@@ -12,6 +12,13 @@ const LOCK_NAME: &str = ".simumonde-writer-lock";
 pub enum CheckpointChange<T> {
     Keep(T),
     Replace(T),
+}
+
+/// Result of an exact replacement retried after an unknown acknowledgement.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExactReplacement {
+    Published,
+    AlreadyExact,
 }
 
 #[derive(Debug)]
@@ -96,6 +103,28 @@ impl CheckpointWriter {
         apply: impl FnOnce(&mut CommandCheckpoint) -> Result<CheckpointChange<T>, E>,
     ) -> Result<T, CheckpointUpdateError<E>> {
         self.update_inner(Some(expected), apply)
+    }
+
+    /// Publish a validated caller-supplied state only from the exact reference,
+    /// or confirm that the exact replacement bytes are already present.
+    /// Any other V2 state, including receipt-only changes, is stale.
+    /// This does not establish who wrote equivalent bytes or protect against
+    /// programs that ignore the directory lease.
+    pub fn replace_exact_or_confirm(
+        &mut self,
+        expected: &[u8],
+        replacement: &CommandCheckpoint,
+    ) -> Result<ExactReplacement, CheckpointError> {
+        let target = encode_v2(replacement)?;
+        let (before, _) = read_published_v2(&self.path)?;
+        if before == target {
+            return Ok(ExactReplacement::AlreadyExact);
+        }
+        if before != expected || read_published_bytes(&self.path)? != before {
+            return Err(CheckpointError::StalePublication);
+        }
+        save(&self.path, &replacement.state, &replacement.receipts)?;
+        Ok(ExactReplacement::Published)
     }
 
     fn update_inner<T, E>(

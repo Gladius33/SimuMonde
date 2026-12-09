@@ -720,3 +720,41 @@ fn default_scenario_writers_hold_the_lease_without_losing_v1_replay() {
     assert!(success(workload(&atomic, &rows)).starts_with(r#"{"applied":0,"replayed":1"#));
     assert_eq!(fs::read(&atomic).unwrap(), applied);
 }
+
+#[test]
+fn retry_reviewed_bundle_confirms_exact_candidate_and_never_overwrites_a_newer_receipt() {
+    use simumonde_core::command_checkpoint::CheckpointWriter;
+    let dir = Scratch::new();
+    let plan = dir.0.join("plan");
+    let work = dir.0.join("work");
+    let live = dir.0.join("live");
+    let bundle = dir.0.join("bundle");
+    fs::write(&plan, "add 0 2\n").unwrap();
+    fs::write(&work, "reviewed-retry-bundle-01 100\n").unwrap();
+    init(&live, &plan);
+    success(invoke(&[
+        word("export-reviewed-workload-bundle"),
+        live.as_os_str(),
+        work.as_os_str(),
+        bundle.as_os_str(),
+    ]));
+    fs::remove_file(work).unwrap();
+    let retry = || {
+        invoke(&[
+            word("retry-reviewed-workload-bundle"),
+            live.as_os_str(),
+            bundle.as_os_str(),
+        ])
+    };
+    assert!(success(retry()).contains(r#""outcome":"published""#));
+    let exact = fs::read(&live).unwrap();
+    let lease = CheckpointWriter::acquire(&live).unwrap();
+    refusal(retry(), "WriterBusy");
+    drop(lease);
+    assert!(success(retry()).contains(r#""outcome":"already-exact""#));
+    assert_eq!(fs::read(&live).unwrap(), exact);
+    success(advance(&live, "reviewed-retry-later-01", "0"));
+    let later = fs::read(&live).unwrap();
+    refusal(retry(), "StalePublication");
+    assert_eq!(fs::read(&live).unwrap(), later);
+}

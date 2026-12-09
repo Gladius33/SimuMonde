@@ -140,6 +140,9 @@ fn decode_reply(response: &[u8]) -> Result<String, String> {
             Ok(body.to_owned())
         }
         200 => Err(invalid.to_owned()),
+        409 if body == r#"{"error":"clock_reviewed_publication_changed"}"# => Err(
+            "HTTP 409: reviewed clock publication changed; inspect it before restarting; request not retried".to_owned(),
+        ),
         409 => Err("HTTP 409: receipt key conflicts with an earlier command".to_owned()),
         423 if body == r#"{"error":"clock_writer_busy"}"# => Err(
             "HTTP 423: clock writer busy; no command applied; request not retried".to_owned(),

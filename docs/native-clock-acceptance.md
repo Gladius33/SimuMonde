@@ -41,3 +41,16 @@ Verify the archive against the adjacent `.sha256` file before extraction.
 The archive also contains `SHA256SUMS` for the three files under `bin/`.
 Extract into a new directory and set `SIMUMONDE_CLOCK_BIN_DIR` to that
 `bin/` directory before running the release acceptance above.
+
+## Resume a reviewed publication
+
+After review in a private idle directory, keep a separate V2 backup and run
+`simumonde-clock-http live.clock 0 --expect-publication reviewed.clock`. The two
+files must match byte for byte before the listener starts. The listener then
+tracks its own accepted writes; the writer lease compares the full checkpoint
+including retained receipts, not only the tick. A different valid publication
+on a write request stops the listener with a distinct 409; a storage failure
+also stops it. A busy writer remains a nonterminal 423. The command-line client
+does not retry or select another state. Inspect and explicitly review a new copy
+before restarting. This does not guard programs that ignore the writer lease,
+authenticate the file, recover orphaned staging, or expose a remote service.

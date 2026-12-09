@@ -38,6 +38,41 @@ class StudyKitOperator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"explicit execute"):
                 runner.run(bad)
 
+    def test_native_receipt_rechecks_the_staged_executable_and_fictional_settings(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            probe=folder/"probe"
+            settings=folder/"settings"
+            probe.write_bytes(b"approved mock probe, never executed")
+            settings.write_bytes(b"mock immutable settings, never parsed")
+            args=SimpleNamespace(provider_runtime=probe,provider_data=settings,
+                                 provider_runtime_sha256=sha256(probe.read_bytes()).hexdigest(),
+                                 provider_data_sha256=None)
+            fields=["simumonde-fictional-study-route-v1","physicell-1.14.2","fixture",
+                    "contract-only-not-executed","no-fallback-no-coupling"]
+            expected=("\t".join(fields[:3]+["native-result",fields[4]])+"\nfixture\n").encode()
+            for name in ("operator-provider","tissue-settings.xml","unchanged"):
+                root=folder/(name+"-private")
+                root.mkdir()
+                def fixture(binary,cmd,request,where,with_biogears=False):
+                    self.assertEqual(root,where)
+                    if name!="unchanged":
+                        copy=root/name
+                        copy.chmod(0o600)
+                        copy.write_bytes(b"new test fixture")
+                    return expected
+                with patch.object(runner,"invoke",side_effect=fixture):
+                    if name=="unchanged":
+                        result,identity=runner.native_result(probe,args,fields,b"fixture",folder,root)
+                        self.assertEqual(result,expected)
+                        self.assertEqual(identity["entrypoint_sha256"],args.provider_runtime_sha256)
+                    else:
+                        with self.assertRaisesRegex(ValueError,"changed during private execution"):
+                            runner.native_result(probe,args,fields,b"fixture",folder,root)
+            self.assertEqual(probe.read_bytes(),b"approved mock probe, never executed")
+            self.assertEqual(settings.read_bytes(),b"mock immutable settings, never parsed")
+
     def test_receipt_identity_binds_only_explicitly_checked_operator_bytes(self):
         with tempfile.TemporaryDirectory() as work:
             folder=Path(work)

@@ -208,6 +208,21 @@ def require_panel_preflight(output,engine):
                 "panel workers require a Pulse exercise panel")
 
 
+def require_retained_bytes(path,limit,expected,label):
+    # Recheck the staged private copy, not the operator's original path.
+    KIT.require(KIT.sha(KIT.read_regular(path,limit))==expected,
+                label+" changed during private execution")
+
+
+def verify_copied_operator_inputs(root,identity):
+    if "entrypoint_sha256" in identity:
+        require_retained_bytes(root/"operator-provider",96*1024*1024,
+                               identity["entrypoint_sha256"],"staged provider executable")
+    if "fixture_settings_sha256" in identity:
+        require_retained_bytes(root/"tissue-settings.xml",128*1024,
+                               identity["fixture_settings_sha256"],"staged fictional settings")
+
+
 def native_result(binary,args,checking_fields,request,extracted,root,two_workers=False,four_workers=False):
     selected=checking_fields[1]
     count=pulse_worker_count(two_workers,four_workers)
@@ -220,6 +235,7 @@ def native_result(binary,args,checking_fields,request,extracted,root,two_workers
         roots=operator[1:]
         KIT.require(len(roots)==len(set(roots))==count,"invalid private Pulse input count")
         verify_pulse_roots(extracted,roots,identity["technical_asset_manifest_sha256"])
+    verify_copied_operator_inputs(root,identity)
     result=output.split(b"\n",1)[0].decode("ascii").split("\t")
     KIT.require(result==checking_fields[:3]+["native-result","no-fallback-no-coupling"],
                 "native model differs from its declared route")

@@ -3105,9 +3105,70 @@ fn fictional_copd_panel_document(
     Ok(body)
 }
 
+fn fictional_withdrawal_timing_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::copd_timing::{MAX_DOCUMENT, TimingPair};
+    let native = match args {
+        [verb] if verb == "check" => None,
+        [verb, engine, binary, root] if verb == "run" && engine == "pulse-4.4.0" => {
+            Some((binary, root))
+        }
+        _ => return Err("unsupported-provider-or-invocation"),
+    };
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take((MAX_DOCUMENT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "invalid-timing-pair")?;
+    let pair = TimingPair::parse(&bytes).map_err(|_| "invalid-timing-pair")?;
+    let [first, second] = pair.boundaries_ms();
+    let Some((binary, root)) = native else {
+        return Ok(format!(
+            "simumonde-fictional-copd-timing-preflight-v1\tpulse-4.4.0\t{first}\t{second}\t{}\tno-model-executed\n",
+            pair.sample_count()
+        ));
+    };
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|_| "provider-unavailable")?;
+    let result = provider
+        .run_fictional_withdrawal_timing_pair(&pair)
+        .map_err(|e| e.code())?;
+    let mut text = format!(
+        "simumonde-api-fictional-copd-timing-pair-v1\tpulse-4.4.0\t{first}\t{second}\t{}\tno-ranking\tclinical-use-unsupported\n",
+        pair.sample_count()
+    );
+    text.push_str(
+        "columns\tpreset\toffset-ms\tobservation-phase\toxygen-fraction-late-minus-early\n",
+    );
+    for r in result {
+        let phase = if r.late_still_selected {
+            "early-withdrawn-only"
+        } else {
+            "both-withdrawn"
+        };
+        writeln!(
+            text,
+            "contrast\t{}\t{}\t{phase}\t{}",
+            r.preset, r.offset_ms, r.oxygen_fraction_late_minus_early
+        )
+        .unwrap();
+    }
+    Ok(text)
+}
+
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if command.as_deref() == Some(std::ffi::OsStr::new("fictional-copd-timing-pair-stdin")) {
+        match fictional_withdrawal_timing_stdio(&raw.take(5).collect::<Vec<_>>()) {
+            Ok(output) => print!("{output}"),
+            Err(code) => {
+                eprintln!("simumonde-fictional-copd-timing-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if command.as_deref() == Some(std::ffi::OsStr::new("fictional-copd-panel-stdin")) {
         match fictional_copd_panel_stdio(&raw.take(5).collect::<Vec<_>>()) {
             Ok(output) => print!("{output}"),

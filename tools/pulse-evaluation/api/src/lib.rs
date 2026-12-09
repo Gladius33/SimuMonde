@@ -13,6 +13,7 @@ pub mod control_audit;
 pub mod copd_course;
 pub mod copd_panel;
 pub mod copd_support;
+pub mod copd_timing;
 pub mod cross_inert_reference;
 pub mod cross_provider_volume;
 pub mod cross_provider_volume_audit;

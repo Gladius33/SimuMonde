@@ -416,3 +416,52 @@ fn http_clock_queue_preserves_unsent_plan_until_explicit_successful_preflight() 
     assert_eq!(again.stdout, ok.stdout);
     assert_eq!(fs::read(&checkpoint).unwrap(), final_bytes);
 }
+
+#[test]
+fn http_receipt_query_is_read_only_even_during_writer_contention() {
+    let dir = Scratch::new();
+    let path = dir.0.join("clock");
+    let mut clock = PersistentClock::create(&path, Config::default()).unwrap();
+    clock
+        .advance("clock-read-only-confirmation", 650.0)
+        .unwrap();
+    let snapshot = fs::read(&path).unwrap();
+    let restarted = Server::start(&path);
+    let lease = CheckpointWriter::acquire(&path).unwrap();
+
+    let matched = "/receipt/advance/clock-read-only-confirmation/650";
+    assert_eq!(
+        restarted.request(matched, None),
+        (
+            200,
+            r#"{"scope":"clock-receipt-v2","outcome":"matched","ticks":4}"#.to_owned()
+        ),
+    );
+    assert_eq!(
+        restarted.request("/receipt/pause/clock-read-only-confirmation/650", None),
+        (
+            200,
+            r#"{"scope":"clock-receipt-v2","outcome":"conflict"}"#.to_owned()
+        ),
+    );
+    assert_eq!(
+        restarted.request("/receipt/advance/clock-never-confirmed-01/650", None),
+        (
+            200,
+            r#"{"scope":"clock-receipt-v2","outcome":"unknown-or-evicted"}"#.to_owned()
+        ),
+    );
+    assert_eq!(
+        restarted.request("/receipt/advance/invalid/650", None).0,
+        400
+    );
+    assert_eq!(
+        restarted
+            .request("/receipt/advance/clock-read-only-confirmation/NaN", None)
+            .0,
+        400
+    );
+    assert_eq!(restarted.request(matched, Some("any")).0, 404);
+    assert_eq!(fs::read(path).unwrap(), snapshot);
+    drop(lease);
+}

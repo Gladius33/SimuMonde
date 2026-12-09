@@ -4,7 +4,9 @@ use simumonde_core::command_checkpoint::{CheckpointError, CheckpointWriter};
 use simumonde_core::command_receipts::{CommandReceipts, ReceiptError};
 use simumonde_core::command_transaction::{CommandError, CommandOutcome};
 use simumonde_core::scheduler::SchedulerSnapshot;
-use simumonde_core::scheduler_checkpoint::{PersistentClock, ReviewedPersistentClock};
+use simumonde_core::scheduler_checkpoint::{
+    ClockReceiptCheck, PersistentClock, ReviewedPersistentClock,
+};
 use std::collections::BTreeMap;
 use std::io::{self, BufReader, Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
@@ -168,6 +170,51 @@ fn serve(
             }
         }
         ("GET", "/status") => Err(Problem::BadRequest),
+        ("GET", route) if route.starts_with("/receipt/") => {
+            if length.unwrap_or_default() != 0 {
+                return Err(Problem::BadRequest);
+            }
+            let mut fields = route.split('/');
+            let (
+                Some(""),
+                Some("receipt"),
+                Some(mode @ ("advance" | "pause")),
+                Some(key),
+                Some(elapsed),
+                None,
+            ) = (
+                fields.next(),
+                fields.next(),
+                fields.next(),
+                fields.next(),
+                fields.next(),
+                fields.next(),
+            )
+            else {
+                return Err(Problem::BadRequest);
+            };
+            let elapsed = validate_command_fields(key, elapsed)?;
+            let result = if let Some(owner) = reviewed {
+                owner
+                    .check_receipt(key, elapsed, mode == "pause")
+                    .map_err(|_| Problem::PersistenceUncertain)
+            } else {
+                PersistentClock::check_receipt(path, key, elapsed, mode == "pause")
+                    .map_err(|_| Problem::ServerError)
+            }?;
+            Ok(match result {
+                ClockReceiptCheck::Matched { ticks } => {
+                    format!(r#"{{"scope":"clock-receipt-v2","outcome":"matched","ticks":{ticks}}}"#)
+                }
+                ClockReceiptCheck::Conflict => {
+                    r#"{"scope":"clock-receipt-v2","outcome":"conflict"}"#.to_owned()
+                }
+                ClockReceiptCheck::UnknownOrEvicted => {
+                    r#"{"scope":"clock-receipt-v2","outcome":"unknown-or-evicted"}"#.to_owned()
+                }
+            })
+        }
+
         ("POST", "/advance" | "/pause") => {
             if headers.get("content-type") != Some(&COMMAND_TYPE) {
                 return Err(Problem::BadRequest);
@@ -220,6 +267,20 @@ fn format_status(status: SchedulerSnapshot) -> String {
     )
 }
 
+fn validate_command_fields(key: &str, elapsed: &str) -> Result<f64, Problem> {
+    let elapsed = elapsed
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite() && *value >= 0.0)
+        .ok_or(Problem::BadRequest)?;
+    // Refuse malformed requests without acquiring an owner or touching
+    // storage. The existing receipt parser owns the exact key syntax.
+    CommandReceipts::<()>::default()
+        .lookup(key, [0; 32])
+        .map_err(|_| Problem::BadRequest)?;
+    Ok(elapsed)
+}
+
 fn clock_command(
     path: &Path,
     paused: bool,
@@ -231,16 +292,7 @@ fn clock_command(
     let (Some(key), Some(elapsed), None) = (fields.next(), fields.next(), fields.next()) else {
         return Err(Problem::BadRequest);
     };
-    let elapsed = elapsed
-        .parse::<f64>()
-        .ok()
-        .filter(|value| value.is_finite() && *value >= 0.0)
-        .ok_or(Problem::BadRequest)?;
-    // Refuse malformed requests without acquiring an owner or touching
-    // storage. The existing receipt parser owns the exact key syntax.
-    CommandReceipts::<()>::default()
-        .lookup(key, [0; 32])
-        .map_err(|_| Problem::BadRequest)?;
+    let elapsed = validate_command_fields(key, elapsed)?;
     let result = if let Some(owner) = reviewed {
         owner.submit(key, elapsed, paused)
     } else {
@@ -298,7 +350,7 @@ fn write_response(stream: &mut TcpStream, response: Result<String, Problem>) -> 
     let body = response.as_deref().unwrap_or(error);
     write!(
         stream,
-        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n{body}",
         body.len()
     )
 }

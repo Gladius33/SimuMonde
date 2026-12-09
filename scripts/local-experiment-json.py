@@ -20,6 +20,7 @@ ROUTER="simumonde-fictional-study-router-v1"
 PANEL_SCHEMA="simumonde-fictional-exercise-panel-json-v1"
 PANEL_WIRE="simumonde-fictional-exercise-panel-v1"
 COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
+CONDITIONED_PANEL_SCHEMA="simumonde-fictional-conditioned-panel-json-v1"
 COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 PANEL_LABEL=re.compile(r"[a-z](?:[a-z0-9-]{0,22}[a-z0-9])?")
 LIMIT=16384
@@ -153,6 +154,36 @@ def compile_conditioned_comparison(doc):
     # The native wire implies the zero observation.
     lines.extend(f"sample\t{at}" for at in grid[1:])
     return ("\n".join(lines)+"\n").encode("ascii")
+
+
+def conditioned_panel_documents(raw):
+    require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
+            "expected one bounded ASCII fictional panel")
+    doc=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    require(type(doc) is dict and set(doc)=={"schema","engine","subjects","condition","control",
+                                            "reference","alternate","sample_ms"}
+            and doc["schema"]==CONDITIONED_PANEL_SCHEMA and doc["engine"]=="pulse-4.4.0"
+            and doc["control"]=="exercise", "unsupported fictional conditioned panel contract")
+    subjects=doc["subjects"]
+    require(type(subjects) is list and len(subjects)==2,"expected two independently authored fictional subjects")
+    shared={key:doc[key] for key in ("engine","condition","control","reference","alternate","sample_ms")}
+    rows={}
+    profiles=set()
+    for subject in subjects:
+        require(type(subject) is dict and set(subject)=={"label",*PROFILE},
+                "unexpected fictional panel subject fields")
+        label=subject["label"]
+        require(type(label) is str and PANEL_LABEL.fullmatch(label) and label not in rows,
+                "invalid or duplicate panel label")
+        profile={key:subject[key] for key in PROFILE}
+        child={"schema":COMPARISON_SCHEMA,"profile":profile,**shared}
+        shaped=(json.dumps(child,sort_keys=True,separators=(",",":"),ensure_ascii=True)+"\n").encode("ascii")
+        wire=compile_conditioned_comparison(child)
+        identity=(profile["sex_model"],*(Decimal(profile[key]) for key in PROFILE[1:]))
+        require(identity not in profiles, "conditioned panel requires different effective fictional profiles")
+        profiles.add(identity)
+        rows[label]=(shaped,wire)
+    return [(label,*rows[label]) for label in sorted(rows)]
 
 
 def compile_request(raw):

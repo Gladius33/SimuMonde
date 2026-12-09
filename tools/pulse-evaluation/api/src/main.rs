@@ -3053,6 +3053,12 @@ fn fictional_copd_panel_document(
     use simumonde_pulse_api_probe::copd_panel::Panel;
     let panel = Panel::parse(bytes).map_err(|_| "invalid-panel")?;
     let Some((binary, root)) = native else {
+        if let Some(withdrawal) = panel.withdrawal_ms() {
+            return Ok(format!(
+                "simumonde-fictional-copd-window-panel-preflight-v1\tpulse-4.4.0\t2\t3\t{}\t{withdrawal}\tno-model-executed\n",
+                panel.sample_count()
+            ));
+        }
         return Ok(format!(
             "simumonde-fictional-copd-panel-preflight-v1\tpulse-4.4.0\t2\t3\t{}\tno-model-executed\n",
             panel.sample_count()
@@ -3063,13 +3069,38 @@ fn fictional_copd_panel_document(
     let result = provider
         .run_fictional_copd_panel(&panel)
         .map_err(|e| e.code())?;
-    let mut body = format!(
-        "simumonde-api-fictional-copd-panel-v1\tpulse-4.4.0\t2\t3\t{}\tno-ranking\tclinical-use-unsupported\n",
-        panel.sample_count()
-    );
+    let mut body = if let Some(withdrawal) = panel.withdrawal_ms() {
+        format!(
+            "simumonde-api-fictional-copd-window-panel-v1\tpulse-4.4.0\t2\t3\t{}\t{withdrawal}\tno-ranking\tclinical-use-unsupported\n",
+            panel.sample_count()
+        )
+    } else {
+        format!(
+            "simumonde-api-fictional-copd-panel-v1\tpulse-4.4.0\t2\t3\t{}\tno-ranking\tclinical-use-unsupported\n",
+            panel.sample_count()
+        )
+    };
     for ((label, plan), study) in panel.tracks().zip(result) {
+        let residual = panel
+            .withdrawal_ms()
+            .map(|off| simumonde_pulse_api_probe::copd_panel::withdrawal_contrasts(&study, off))
+            .transpose()
+            .map_err(|_| "native-window-invalid-output")?;
         writeln!(body, "subject\t{label}").unwrap();
         body.push_str(&render_copd_support_body(plan, study));
+        if let Some(residual) = residual {
+            body.push_str(
+                "contrast-columns\tpreset\toffset-ms\toxygen-fraction-minus-matched-reference\n",
+            );
+            for row in residual {
+                writeln!(
+                    body,
+                    "after-withdrawal\t{}\t{}\t{}",
+                    row.preset, row.offset_ms, row.oxygen_fraction_difference
+                )
+                .unwrap();
+            }
+        }
     }
     Ok(body)
 }

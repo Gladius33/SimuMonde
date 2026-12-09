@@ -3,17 +3,31 @@
 //! real patient identifiers, drug names, dosages or treatment decisions.
 use crate::{
     Pulse440, SimulationError,
-    copd_support::{Plan, SCHEMA as SUPPORT_SCHEMA, Study, WindowFailure},
+    copd_support::{
+        Plan, SCHEMA as SUPPORT_SCHEMA, Study, WINDOW_SCHEMA as SUPPORT_WINDOW_SCHEMA,
+        WindowFailure,
+    },
     scenario::ScenarioError,
 };
 
 pub const SCHEMA: &str = "simumonde-fictional-copd-panel-v1";
+pub const WINDOW_SCHEMA: &str = "simumonde-fictional-copd-window-panel-v1";
+
 pub const MAX_DOCUMENT: usize = 2048;
+
+/// Identify either public document family without trusting its contents.
+pub fn is_panel_document(bytes: &[u8]) -> bool {
+    bytes
+        .split(|&v| v == b'\n')
+        .next()
+        .is_some_and(|schema| schema == SCHEMA.as_bytes() || schema == WINDOW_SCHEMA.as_bytes())
+}
 
 pub struct Panel {
     labels: [String; 2],
     plans: [Plan; 2],
     samples: usize,
+    window: bool,
 }
 
 fn subject(row: &str) -> Option<(&str, &str)> {
@@ -51,18 +65,19 @@ impl Panel {
             return Err(BadSchema);
         }
         let mut lines = source.splitn(4, '\n');
-        if lines.next() != Some(SCHEMA) {
-            return Err(BadSchema);
-        }
+        let schema = match lines.next() {
+            Some(SCHEMA) => SUPPORT_SCHEMA,
+            Some(WINDOW_SCHEMA) => SUPPORT_WINDOW_SCHEMA,
+            _ => return Err(BadSchema),
+        };
         let (left, first) = subject(lines.next().ok_or(BadSchema)?).ok_or(BadValue)?;
         let (right, second) = subject(lines.next().ok_or(BadSchema)?).ok_or(BadValue)?;
         if left == right {
             return Err(BadValue);
         }
         let tail = lines.next().ok_or(BadSchema)?;
-        let plan = |profile| {
-            Plan::parse(format!("{SUPPORT_SCHEMA}\nprofile\t{profile}\n{tail}").as_bytes())
-        };
+        let plan =
+            |profile| Plan::parse(format!("{schema}\nprofile\t{profile}\n{tail}").as_bytes());
         let plans = [plan(first)?, plan(second)?];
         let [a, b] = plans.each_ref().map(Plan::synthetic_profile);
         if a.sex_model == b.sex_model
@@ -80,6 +95,7 @@ impl Panel {
             labels: [left.to_owned(), right.to_owned()],
             plans,
             samples,
+            window: schema == SUPPORT_WINDOW_SCHEMA,
         })
     }
 
@@ -102,6 +118,12 @@ impl Panel {
             return Err(SimulationError::InvalidComparison.into());
         }
         Ok([a, b])
+    }
+
+    /// Both participants have exactly the same declared withdrawal time.
+    /// Each participant retains a separate native control and initial state.
+    pub fn withdrawal_ms(&self) -> Option<u32> {
+        self.window.then(|| self.plans[0].withdrawal_ms()).flatten()
     }
 
     pub const fn sample_count(&self) -> usize {
@@ -188,4 +210,129 @@ mod tests {
         let result = p.execute(|_| Ok(fake("same"))).unwrap();
         assert_eq!(result[1].arms.len(), 3);
     }
+}
+
+#[cfg(test)]
+mod window_tests {
+    use super::*;
+
+    #[test]
+    fn fictional_window_panel_preserves_sample_before_withdrawal_and_refuses_mixed_schema() {
+        let base = std::str::from_utf8(super::tests::EXAMPLE).unwrap();
+        let valid = base
+            .replace(SCHEMA, WINDOW_SCHEMA)
+            .replace("support\t2000", "support-window\t2000\t6000")
+            .replace("sample\t10000", "sample\t6000\nsample\t10000");
+        let p = Panel::parse(valid.as_bytes()).unwrap();
+        assert_eq!(p.withdrawal_ms(), Some(6000));
+        assert_eq!(p.sample_count(), 5);
+        assert!(
+            p.tracks()
+                .all(|(_, plan)| plan.withdrawal_ms() == Some(6000))
+        );
+        for bad in [
+            valid.replace("sample\t6000\n", ""),
+            valid.replace("6000", "10000"),
+            valid.replace(WINDOW_SCHEMA, SCHEMA),
+            valid.replace("support-window\t2000\t6000", "support\t2000"),
+            valid.replace("sample\t10000", "support-window\t8000\t9000"),
+        ] {
+            assert!(Panel::parse(bad.as_bytes()).is_err());
+        }
+    }
+}
+
+/// Measured model output after support withdrawal, relative to the same
+/// profile's independent control. This is not a ranking or recommendation.
+#[derive(Debug, PartialEq)]
+pub struct WithdrawalContrast {
+    pub preset: &'static str,
+    pub offset_ms: u32,
+    pub oxygen_fraction_difference: f64,
+}
+
+pub fn withdrawal_contrasts(
+    study: &Study,
+    withdrawal_ms: u32,
+) -> Result<Vec<WithdrawalContrast>, SimulationError> {
+    use crate::copd_support::{REFERENCE, WINDOW_PRESETS};
+    let [reference, first, second] = &study.arms;
+    if [reference.preset, first.preset, second.preset] != WINDOW_PRESETS
+        || !reference
+            .rows
+            .iter()
+            .any(|r| r.physiology.offset_ms == withdrawal_ms)
+    {
+        return Err(SimulationError::InvalidComparison);
+    }
+    let mut result = Vec::new();
+    for arm in [first, second] {
+        if reference.rows.len() != arm.rows.len() {
+            return Err(SimulationError::InvalidComparison);
+        }
+        for (base, observed) in reference.rows.iter().zip(&arm.rows) {
+            let at = base.physiology.offset_ms;
+            if at != observed.physiology.offset_ms {
+                return Err(SimulationError::InvalidComparison);
+            }
+            // The observation exactly at the boundary precedes withdrawal.
+            if at <= withdrawal_ms {
+                continue;
+            }
+            if [base, observed].iter().any(|row| {
+                row.modeled_selection != Some(REFERENCE)
+                    || !(0.0..=1.0).contains(&row.oxygen_saturation_fraction)
+            }) {
+                return Err(SimulationError::InvalidComparison);
+            }
+            result.push(WithdrawalContrast {
+                preset: arm.preset,
+                offset_ms: at,
+                oxygen_fraction_difference: observed.oxygen_saturation_fraction
+                    - base.oxygen_saturation_fraction,
+            });
+        }
+    }
+    if result.is_empty() {
+        return Err(SimulationError::InvalidComparison);
+    }
+    Ok(result)
+}
+
+#[test]
+fn fictional_withdrawal_contrasts_use_the_matched_profile_control_strictly_after_boundary() {
+    use crate::copd_course::Row;
+    use crate::copd_support::{Arm, REFERENCE, SupportedRow, WINDOW_PRESETS};
+    let mut study = Study {
+        revision: "example".into(),
+        step_ms: 20,
+        arms: WINDOW_PRESETS.map(|preset| Arm {
+            preset,
+            witness: "fictional",
+            rows: [0, 20, 40]
+                .map(|offset_ms| SupportedRow {
+                    physiology: Row {
+                        offset_ms,
+                        native_clock_s: f64::from(offset_ms),
+                        values: [0.0; 4],
+                    },
+                    oxygen_saturation_fraction: if preset == REFERENCE { 0.75 } else { 0.875 },
+                    modeled_selection: Some(if offset_ms == 20 { preset } else { REFERENCE }),
+                })
+                .into(),
+        }),
+    };
+    let got = withdrawal_contrasts(&study, 20).unwrap();
+    assert_eq!(got.len(), 2);
+    for (row, preset) in got.iter().zip(&WINDOW_PRESETS[1..]) {
+        assert_eq!(
+            (row.offset_ms, row.preset, row.oxygen_fraction_difference),
+            (40, *preset, 0.125)
+        );
+    }
+    study.arms[2].rows[2].modeled_selection = Some(WINDOW_PRESETS[2]);
+    assert!(withdrawal_contrasts(&study, 20).is_err());
+    study.arms[2].rows[2].modeled_selection = Some(REFERENCE);
+    study.arms[2].rows[2].physiology.offset_ms = 41;
+    assert!(withdrawal_contrasts(&study, 20).is_err());
 }

@@ -592,7 +592,9 @@ fn independent_quiet_pair_never_starts_first_model_if_second_driver_is_missing()
     assert!(out.contains(
         "pulse-4.4.0\tquiet-respiratory-grid\tquiet-respiratory-grid\tnative-contract-verified"
     ));
-    assert!(out.contains("biogears-8.2.0\tquiet-respiratory-grid\tquiet-respiratory-grid\tnative-driver-unavailable"));
+    assert!(out.contains(
+        "biogears-8.2.0\tquiet-respiratory-grid\tquiet-respiratory-grid\tnative-driver-unavailable"
+    ));
     assert_eq!(
         post_quiet_pair(address, "run", QUIET_PAIR),
         (

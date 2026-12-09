@@ -241,3 +241,14 @@ jusqu'à la divergence du contrôle. Il ne rend rien si un seul profil
 échoue. Les empreintes doivent provenir d'une source de confiance ; ce
 contrôle ne lance pas Pulse et ne prouve ni l'origine ni l'indépendance
 effective des exécutions. Il ne valide aucun traitement ou usage clinique.
+
+### Deux profils fictifs après le retrait d’une perturbation de soutien
+
+Le document `simumonde-fictional-copd-window-panel-v1` réutilise le routeur
+Pulse local et prête la même fenêtre abstraite à deux profils fictifs distincts.
+Chaque profil a son propre contrôle sans soutien. Le retrait survient après
+l’observation au temps déclaré. Les lignes `after-withdrawal` ne commencent
+qu’au point suivant et soustraient la fraction d’oxygène observée dans le
+contrôle individuel de celle de chaque branche. Le résultat conserve les
+valeurs brutes, ne classe pas les branches et ne constitue aucune prédiction
+clinique ni comparaison de traitements réels.

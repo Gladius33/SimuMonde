@@ -268,3 +268,62 @@ fn rejects_future_causes_spoofed_kind_clock_regression_and_invalid_wire() {
     trailing.push(0);
     assert!(CausalTrace::decode_v1(&trailing).is_err());
 }
+
+#[test]
+fn raw_budget_advances_even_on_empty_pages_and_respects_the_pinned_horizon() {
+    let mut trace = CausalTrace::new(73, vec![ADD, SCALE]).unwrap();
+    let first = input_module::add(&mut trace, AT, 2, None);
+    transform_module::scale(&mut trace, AT, 3, first);
+    let horizon = trace.tail();
+    input_module::add(&mut trace, AT, 4, Some(horizon.through));
+
+    let (page, rows) = trace
+        .replay_page(trace.start(), horizon, 1, &[SCALE])
+        .unwrap();
+    assert_eq!(rows.count(), 0);
+    assert_eq!(page.next.through, 1);
+    assert!(!page.is_complete());
+    let (last, rows) = trace.replay_page(page.next, horizon, 2, &[SCALE]).unwrap();
+    assert_eq!(rows.map(|row| row.id).collect::<Vec<_>>(), [2]);
+    assert!(last.is_complete());
+    assert_eq!(last.next, horizon);
+    assert!(matches!(
+        trace.replay_page(trace.start(), horizon, 0, &[SCALE]),
+        Err(TraceError::Capacity)
+    ));
+    assert!(matches!(
+        trace.replay_page(trace.tail(), horizon, 1, &[SCALE]),
+        Err(TraceError::Cursor)
+    ));
+}
+
+#[test]
+fn verified_pages_reject_changed_filtered_unread_rows_but_accept_append() {
+    use simumonde_core::causal_trace::TraceResumeError;
+    let mut pinned = CausalTrace::new(73, vec![ADD, SCALE]).unwrap();
+    let first = input_module::add(&mut pinned, AT, 2, None);
+    let mut changed = pinned.clone();
+    transform_module::scale(&mut pinned, AT, 3, first);
+    transform_module::scale(&mut changed, AT, 5, first);
+    let horizon = pinned.tail();
+    let mut appended = pinned.clone();
+    input_module::add(&mut appended, AT, 4, Some(horizon.through));
+
+    assert!(matches!(
+        changed.replay_verified_page(&pinned, pinned.start(), horizon, 1, &[ADD]),
+        Err(TraceResumeError::PrefixChanged)
+    ));
+    let (meta, rows) = appended
+        .replay_verified_page(&pinned, pinned.start(), horizon, 1, &[ADD])
+        .unwrap();
+    assert_eq!(rows.map(|row| row.id).collect::<Vec<_>>(), [1]);
+    let (last, rows) = appended
+        .replay_verified_page(&pinned, meta.next, horizon, 1, &[ADD])
+        .unwrap();
+    assert!(last.is_complete());
+    assert_eq!(rows.count(), 0);
+    assert!(matches!(
+        appended.replay_verified_page(&pinned, pinned.start(), appended.tail(), 1, &[ADD]),
+        Err(TraceResumeError::Replay(TraceError::Cursor))
+    ));
+}

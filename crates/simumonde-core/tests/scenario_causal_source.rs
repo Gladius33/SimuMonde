@@ -158,3 +158,31 @@ fn full_window_can_export_a_valid_suffix_after_earlier_receipt_eviction() {
     );
     assert_eq!(fs::read(&path).unwrap(), published);
 }
+
+#[test]
+fn standalone_causal_pages_pin_the_old_end_and_never_advance_the_source() {
+    let dir = Scratch::new();
+    let source = fixture(&dir);
+    let pinned = dir.0.join("pinned");
+    let current = dir.0.join("current");
+    let pin = pinned.to_str().unwrap();
+    let cur = current.to_str().unwrap();
+    run("export-causal", &source, &[pin, "57"]);
+    run("advance", &source, &["causal-source-third-01", "100"]);
+    run("export-causal", &source, &[cur, "57"]);
+    let snapshot = fs::read(&source).unwrap();
+    let pinned_bytes = fs::read(&pinned).unwrap();
+    let current_bytes = fs::read(&current).unwrap();
+    let first = run("page-causal", &pinned, &[cur, "0", "2", "1", "mul"]);
+    assert!(first.contains(r#""next":1,"horizon":2,"complete":false,"delivered":0"#));
+    let last = run("page-causal", &pinned, &[cur, "1", "2", "3", "add"]);
+    assert!(last.contains(r#""next":2,"horizon":2,"complete":true,"delivered":1"#));
+    assert!(last.contains(r#""tick":2"#));
+    assert!(!last.contains(r#""tick":3"#));
+    let rejected = scenario("page-causal", &pinned, &[cur, "0", "3", "1"]);
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert_eq!(fs::read(&source).unwrap(), snapshot);
+    assert_eq!(fs::read(&pinned).unwrap(), pinned_bytes);
+    assert_eq!(fs::read(&current).unwrap(), current_bytes);
+}

@@ -2197,3 +2197,18 @@ demandés, sans résultat partiel si un travailleur échoue. L'option ne
 modifie pas le mode séquentiel ni le serveur HTTP et ne fait aucun choix de
 moteur implicite. Ne pas traiter les sorties comme des prédictions de
 maladie ou de traitement.
+
+### Shared fictional COPD comparison: two authored profiles
+
+`fictional-copd-panel-stdin check` validates both labelled synthetic profiles
+and the entire common time grid without a provider. Input starts with
+`simumonde-fictional-copd-panel-v1`, then two
+`subject<TAB>label<TAB>sex<TAB>age<TAB>height<TAB>weight` lines. The remainder
+uses the existing fictional COPD support grammar (`initial-shape`,
+`exacerbation`, `support`, and `sample` rows). The identifiers are synthetic
+labels only. Use `fictional-copd-panel-stdin run pulse-4.4.0 PROBE DATA` with
+a separately verified native engine that supports the existing comparison.
+The two labelled groups preserve the native study order and outputs,
+including a separate reference per profile. No output is published if either
+run fails. This entry point adds no progression model or treatment settings
+and cannot rank treatments or estimate an actual patient's response.

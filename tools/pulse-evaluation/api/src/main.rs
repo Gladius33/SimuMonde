@@ -3028,9 +3028,57 @@ fn run_interactive_warm_session(binary: &str, root: &str, path: &str) -> Result<
     }
 }
 
+fn fictional_copd_panel_stdio(args: &[std::ffi::OsString]) -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::copd_panel::{MAX_DOCUMENT, Panel};
+    let native = match args {
+        [verb] if verb == "check" => None,
+        [verb, engine, binary, root] if verb == "run" && engine == "pulse-4.4.0" => {
+            Some((binary, root))
+        }
+        _ => return Err("unsupported-provider-or-invocation"),
+    };
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .lock()
+        .take((MAX_DOCUMENT + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| "invalid-panel")?;
+    let panel = Panel::parse(&bytes).map_err(|_| "invalid-panel")?;
+    let Some((binary, root)) = native else {
+        return Ok(format!(
+            "simumonde-fictional-copd-panel-preflight-v1\tpulse-4.4.0\t2\t3\t{}\tno-model-executed\n",
+            panel.sample_count()
+        ));
+    };
+    let provider = Pulse440::from_local_install(Path::new(binary), Path::new(root))
+        .map_err(|_| "provider-unavailable")?;
+    let result = provider
+        .run_fictional_copd_panel(&panel)
+        .map_err(|e| e.code())?;
+    let mut body = format!(
+        "simumonde-api-fictional-copd-panel-v1\tpulse-4.4.0\t2\t3\t{}\tno-ranking\tclinical-use-unsupported\n",
+        panel.sample_count()
+    );
+    for ((label, plan), study) in panel.tracks().zip(result) {
+        writeln!(body, "subject\t{label}").unwrap();
+        body.push_str(&render_copd_support_body(plan, study));
+    }
+    Ok(body)
+}
+
 fn main() -> Result<(), String> {
     let mut raw = std::env::args_os().skip(1);
     let command = raw.next();
+    if command.as_deref() == Some(std::ffi::OsStr::new("fictional-copd-panel-stdin")) {
+        match fictional_copd_panel_stdio(&raw.take(5).collect::<Vec<_>>()) {
+            Ok(output) => print!("{output}"),
+            Err(code) => {
+                eprintln!("simumonde-fictional-copd-panel-error-v1\t{code}");
+                std::process::exit(2);
+            }
+        }
+        return Ok(());
+    }
     if command.as_deref().and_then(std::ffi::OsStr::to_str)
         == Some("cross-provider-volume-audit-stdin")
     {

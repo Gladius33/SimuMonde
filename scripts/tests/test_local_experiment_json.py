@@ -344,3 +344,29 @@ class LocalConditionedPanel(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"refused"):
                 client.dispatch_conditioned_panel(SimpleNamespace(**options),raw(conditioned_panel()))
         self.assertEqual(actions,["check","check"])
+
+
+class FictionalTimingJson(unittest.TestCase):
+    def timing(self):
+        return {"schema":client.TIMING_SCHEMA,"engine":"pulse-4.4.0",
+                "profile":{"sex_model":"female","age_years":"43","height_m":"1.68","mass_kg":"65"},
+                "initial_shape":["0.1","0.08","0.06"],"perturbed_shape":["0.35","0.22","0.18"],
+                "event_ms":1000,"selection_start_ms":2000,"withdrawal_ms":[4000,6000],
+                "sample_ms":[0,1000,2000,4000,6000,10000]}
+
+    def test_timing_json_compiles_only_one_whole_fictional_profile_and_two_observed_boundaries(self):
+        doc=self.timing()
+        wire=client.compile_request(raw(doc))
+        self.assertEqual(wire,client.compile_request(raw(dict(reversed(list(doc.items()))))))
+        self.assertEqual(wire,
+            b"simumonde-fictional-study-router-v1\nengine\tpulse-4.4.0\n\n"
+            b"simumonde-fictional-copd-timing-pair-v1\nprofile\tfemale\t43\t1.68\t65\n"
+            b"initial-shape\t0.1\t0.08\t0.06\nexacerbation\t1000\t0.35\t0.22\t0.18\n"
+            b"withdrawal-pair\t2000\t4000\t6000\nsample\t0\nsample\t1000\nsample\t2000\n"
+            b"sample\t4000\nsample\t6000\nsample\t10000\n")
+        for changed in ({"dose":"1"},{"engine":"biogears-8.2.0"},{"withdrawal_ms":[6000,4000]},
+                        {"withdrawal_ms":[4000,6500]},{"withdrawal_ms":[4000,True]},
+                        {"initial_shape":["0.1","0.08","-0.00"]},{"perturbed_shape":doc["initial_shape"]},
+                        {"sample_ms":[0,1000,2000,4000,6000]}):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                client.compile_request(raw({**doc,**changed}))

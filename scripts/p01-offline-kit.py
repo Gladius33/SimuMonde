@@ -310,9 +310,10 @@ def build(args):
     with_replay = getattr(args,"with_sampled_replay",False)
     with_pair = getattr(args,"with_independent_pair",False)
     with_pbpk = getattr(args,"with_pbpk_reference",False)
-    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
+    with_receipt = getattr(args,"with_receipt_verifier",False)
+    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk, with_receipt=with_receipt)
     files[ARCHIVE] = runtime
-    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
+    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk, with_receipt=with_receipt)
     files[MANIFEST] = canonical(manifest)
     raw = encode(files)
     require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
@@ -324,6 +325,8 @@ def build(args):
         result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
     if with_router:
         result["study_router_helpers"] = manifest["study_router_helpers"]
+    if with_receipt:
+        result["conditioned_receipt_verifier"] = manifest["conditioned_receipt_verifier"]
     if with_cross_inert:
         result["cross_inert_helpers"] = manifest["cross_inert_helpers"]
     if with_unitless_ledger:
@@ -451,6 +454,8 @@ def main():
     variants.add_argument("--with-sampled-replay", action="store_true")
     variants.add_argument("--with-independent-pair", action="store_true")
     variants.add_argument("--with-pbpk-reference", action="store_true")
+    pack.add_argument("--with-receipt-verifier", action="store_true",
+                      help="export the offline receipt verifier with --with-study-router")
     check_arguments(modes.add_parser("verify"))
     extract = modes.add_parser("extract")
     check_arguments(extract)

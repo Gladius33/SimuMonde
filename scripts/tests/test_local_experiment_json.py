@@ -194,3 +194,60 @@ class LocalJsonDiscovery(unittest.TestCase):
         a.provider_runtime=Path("unused")
         with self.assertRaisesRegex(ValueError,"no document or provider paths"):
             client.inspect_args(a)
+
+
+def comparison():
+    return {
+        "schema":client.COMPARISON_SCHEMA,"engine":"pulse-4.4.0",
+        "profile":{"sex_model":"male","age_years":"35","height_m":"1.78","mass_kg":"75"},
+        "condition":{"model":"chronic-anemia","normalized_input":"0.15"},"control":"exercise",
+        "reference":[{"offset_ms":0,"level":"0"},{"offset_ms":1000,"level":"0.05"}],
+        "alternate":[{"offset_ms":0,"level":"0"},{"offset_ms":1000,"level":"0.18"}],
+        "sample_ms":[0,200,1000,5000,10000],
+    }
+
+
+class LocalJsonConditionedComparison(unittest.TestCase):
+    def test_comparison_matches_native_wire_and_refuses_equivalent_or_unsupported_inputs(self):
+        doc=comparison()
+        expected=(b"simumonde-fictional-study-router-v1\nengine\tpulse-4.4.0\n\n"
+                  b"simumonde-synthetic-conditioned-comparison-v1\nprofile\tmale\t35\t1.78\t75\n"
+                  b"condition\tchronic-anemia\t0.15\ncontrol\texercise\n"
+                  b"reference\t0\t0\nreference\t1000\t0.05\nalternate\t0\t0\nalternate\t1000\t0.18\n"
+                  b"sample\t200\nsample\t1000\nsample\t5000\nsample\t10000\n")
+        self.assertEqual(client.compile_request(raw(doc)),expected)
+        self.assertEqual(client.compile_request(raw(dict(reversed(list(doc.items()))))),expected)
+        equivalent=[{"offset_ms":0,"level":"0.0"},{"offset_ms":200,"level":"0"},
+                    {"offset_ms":1000,"level":"0.050"}]
+        for changed in (
+            {**doc,"engine":"biogears-8.2.0"},
+            {**doc,"diagnosis":"unsupported"},
+            {**doc,"alternate":equivalent},
+            {**doc,"alternate":[{"offset_ms":0,"level":"0"},{"offset_ms":10000,"level":"0.18"}]},
+            {**doc,"sample_ms":[0,201,1000,10000]},
+        ):
+            with self.assertRaises((ValueError,TypeError)):
+                client.compile_request(raw(changed))
+
+    def test_comparison_receipt_rejects_resealed_prefix_changes_and_wrong_frontier(self):
+        doc=comparison()
+        header="simumonde-fictional-study-route-v1\tpulse-4.4.0\tfictional-provider-owned-physiology-only\t"
+        proof="simumonde-request-check-v1\tpulse-4.4.0\tconditioned-comparison\tcontract-only\tnot-executed\n"
+        dry=header+"contract-only-not-executed\tno-fallback-no-coupling\n"+proof
+        head="simumonde-comparison-v1\tpulse-4.4.0\t4.4.0\t5e29e5b\t1000\t5\tobserved-prefix-exact\n"
+        result=header+"native-result\tno-fallback-no-coupling\n"+head
+        for at in doc["sample_ms"]:
+            result+=f"pair\t{at}\t100\t70\t16\t100\t{70 if at<=1000 else 71}\t16\n"
+        wrap=lambda s: {"rendered_output":s,"output_sha256":client.digest(s.encode("ascii"))}
+        client.check_comparison_output(raw(doc),wrap(dry),False)
+        client.check_comparison_output(raw(doc),wrap(result),True)
+        for bodies in (
+            result.replace("5e29e5b\t1000","5e29e5b\t200"),
+            result.replace("pair\t1000\t100\t70\t16\t100\t70","pair\t1000\t100\t70\t16\t100\t71"),
+            result.replace("pair\t5000","pair\t5020"),
+            result.replace("\t100\t71\t16","\t100\tNaN\t16"),
+        ):
+            with self.assertRaises(ValueError):
+                client.check_comparison_output(raw(doc),wrap(bodies),True)
+        with self.assertRaises(ValueError):
+            client.check_comparison_output(raw(doc),wrap(dry+"extra\n"),False)

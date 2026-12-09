@@ -19,6 +19,8 @@ SCHEMA="simumonde-fictional-experiment-json-v1"
 ROUTER="simumonde-fictional-study-router-v1"
 PANEL_SCHEMA="simumonde-fictional-exercise-panel-json-v1"
 PANEL_WIRE="simumonde-fictional-exercise-panel-v1"
+COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
+COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 PANEL_LABEL=re.compile(r"[a-z](?:[a-z0-9-]{0,22}[a-z0-9])?")
 LIMIT=16384
 PROFILE=("sex_model","age_years","height_m","mass_kg")
@@ -101,12 +103,66 @@ def compile_panel(doc):
     return compiled
 
 
+def comparison_frontier(reference,alternate):
+    # A different spelling or a no-op command is not a new experiment.
+    left,right=({t:float(v) for t,v in schedule} for schedule in (reference,alternate))
+    a=b=None
+    for at in sorted(left.keys()|right.keys()):
+        a=left.get(at,a)
+        b=right.get(at,b)
+        if a!=b:
+            return at
+    raise ValueError("the two effective control schedules are identical")
+
+
+def compile_conditioned_comparison(doc):
+    require(set(doc)=={"schema","engine","profile","condition","control","reference","alternate","sample_ms"}
+            and doc["engine"]=="pulse-4.4.0","conditioned comparison requires the declared Pulse provider")
+    profile=doc["profile"]
+    require(type(profile) is dict and set(profile)==set(PROFILE)
+            and profile["sex_model"] in ("female","male"),"invalid fictional profile fields")
+    profile_row=("profile",profile["sex_model"],number(profile["age_years"],0,130),
+                 number(profile["height_m"],Decimal("0.3"),3),number(profile["mass_kg"],1,500))
+    condition=doc["condition"]
+    require(type(condition) is dict and set(condition)=={"model","normalized_input"}
+            and condition["model"]=="chronic-anemia","unsupported fictional starting condition")
+    normalized=number(condition["normalized_input"],0,1)
+    control=ident(doc["control"])
+    aligned=lambda t: type(t) is int and 0<=t<=60000 and t%20==0
+    grid=doc["sample_ms"]
+    require(type(grid) is list and 2<=len(grid)<=33 and all(map(aligned,grid))
+            and grid[0]==0 and all(a<b for a,b in zip(grid,grid[1:])),"invalid common Pulse sample grid")
+    schedules=[]
+    for arm in ("reference","alternate"):
+        schedule=doc[arm]
+        require(type(schedule) is list and 1<=len(schedule)<=8,"invalid bounded comparison schedule")
+        rows=[]
+        for change in schedule:
+            require(type(change) is dict and set(change)=={"offset_ms","level"},"invalid model control fields")
+            at=change["offset_ms"]
+            require(aligned(at) and at<grid[-1],"control must precede the common horizon")
+            rows.append((at,number(change["level"],0,1)))
+        require(rows[0][0]==0 and all(a[0]<b[0] for a,b in zip(rows,rows[1:])),
+                "control schedule must start at zero and increase")
+        schedules.append(rows)
+    comparison_frontier(*schedules)
+    lines=[ROUTER,"engine\tpulse-4.4.0","",COMPARISON_WIRE,"\t".join(profile_row),
+           "condition\t"+condition["model"]+"\t"+normalized,"control\t"+control]
+    for arm,rows in zip(("reference","alternate"),schedules,strict=True):
+        lines.extend(f"{arm}\t{at}\t{level}" for at,level in rows)
+    # The native wire implies the zero observation.
+    lines.extend(f"sample\t{at}" for at in grid[1:])
+    return ("\n".join(lines)+"\n").encode("ascii")
+
+
 def compile_request(raw):
     require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
             "expected one bounded ASCII JSON scenario")
     doc=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
     if type(doc) is dict and doc.get("schema")==PANEL_SCHEMA:
         return compile_panel(doc)
+    if type(doc) is dict and doc.get("schema")==COMPARISON_SCHEMA:
+        return compile_conditioned_comparison(doc)
     mandatory={"schema","engine","model","profile","parameters","sample_ms"}
     require(type(doc) is dict and mandatory<=set(doc)<=mandatory|{"observe","posture"},
             "unexpected experiment fields")
@@ -267,6 +323,38 @@ def document(args):
     return raw,compiled
 
 
+def check_comparison_output(raw,receipt,executed):
+    import math
+    document=json.loads(raw)
+    frontier=comparison_frontier(*[[(x["offset_ms"],x["level"]) for x in document[arm]]
+                                   for arm in ("reference","alternate")])
+    grid=document["sample_ms"]
+    output=receipt["rendered_output"]
+    require(type(output) is str and output.isascii() and output.endswith("\n")
+            and "\r" not in output and 0<len(output)<=32768
+            and digest(output.encode("ascii"))==receipt["output_sha256"],
+            "comparison receipt does not bind the recorded observations")
+    route,*body=[x.split("\t") for x in output[:-1].split("\n")]
+    require(len(route)==5 and route[:2]==["simumonde-fictional-study-route-v1","pulse-4.4.0"]
+            and route[3:]==["native-result" if executed else "contract-only-not-executed",
+                            "no-fallback-no-coupling"],"invalid installed comparison route")
+    if not executed:
+        require(body==[["simumonde-request-check-v1","pulse-4.4.0","conditioned-comparison",
+                        "contract-only","not-executed"]],"installed contract did not confirm comparison")
+        return
+    require(len(body)==len(grid)+1,"comparison result did not cover the authored sample grid")
+    head,*pairs=body
+    require(len(head)==7 and head[:3]==["simumonde-comparison-v1","pulse-4.4.0","4.4.0"]
+            and bool(re.fullmatch(r"[a-zA-Z0-9._+\-]{1,63}",head[3]))
+            and head[4:]==[str(frontier),str(len(grid)),"observed-prefix-exact"],
+            "comparison result disagrees with the authored frontier")
+    for at,row in zip(grid,pairs,strict=True):
+        require(len(row)==8 and row[:2]==["pair",str(at)],"comparison result changed the authored clock")
+        require(all(re.fullmatch(r"-?[0-9]{1,20}(?:\.[0-9]{1,20})?(?:e[+-]?[0-9]{1,3})?",x)
+                    and math.isfinite(float(x)) for x in row[2:]),"invalid finite comparison observations")
+        require(at>frontier or row[2:5]==row[5:8],"recorded observations disagree before the control change")
+
+
 def dispatch(args,raw,compiled):
     router=load_router()
     with tempfile.TemporaryDirectory(prefix="simumonde-json-local-experiment-") as work:
@@ -283,6 +371,8 @@ def dispatch(args,raw,compiled):
             and receipt["native_executed"] is (args.action=="run") and receipt["clinical_validation"] is False
             and receipt["delivery_authorized"] is False and receipt["state_coupling"] is False,
             "verified local router result did not match the compiled experiment")
+    if compiled.split(b"\n",4)[3]==COMPARISON_WIRE.encode("ascii"):
+        check_comparison_output(raw,receipt,args.action=="run")
     return router.KIT.canonical({"schema":"simumonde-fictional-experiment-json-result-v1","action":args.action,
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 

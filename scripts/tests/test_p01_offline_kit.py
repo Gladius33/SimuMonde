@@ -215,5 +215,37 @@ class OfflineKit(unittest.TestCase):
                     kit.check_kit(path,kit.sha(extra),REV,with_router=True)
 
 
+    def test_receipt_router_v2_requires_exact_member_and_manifest_without_changing_v1(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            path = folder / "router.zip"
+            sources = {name: b"source only" for name in kit.helper_paths(False, with_router=True, with_receipt=True)}
+            files = sources | {kit.ARCHIVE: b"stub runtime"}
+            manifest = kit.metadata(files, REV, with_router=True, with_receipt=True)
+            packed = files | {kit.MANIFEST: kit.canonical(manifest)}
+            raw = kit.encode(packed)
+            path.write_bytes(raw)
+            result, blobs = kit.check_kit(path, kit.sha(raw), REV, with_router=True)
+            self.assertEqual(result["schema"], kit.ROUTER_RECEIPT_SCHEMA)
+            self.assertEqual(kit.report(result, kit.sha(raw), False)["conditioned_receipt_verifier"],
+                             "source-only-no-provider-execution")
+            self.assertFalse(result["includes_native_provider"])
+            self.assertEqual(blobs[kit.RECEIPT_VERIFIER], sources[kit.RECEIPT_VERIFIER])
+            with self.assertRaises(ValueError):
+                kit.check_kit(path, kit.sha(raw), REV)
+            with self.assertRaises(ValueError):
+                kit.helper_paths(False, with_receipt=True)
+            for variant in (
+                {k: v for k, v in packed.items() if k != kit.RECEIPT_VERIFIER},
+                packed | {kit.MANIFEST: kit.canonical(kit.metadata(files, REV, with_router=True))},
+                packed | {kit.RECEIPT_VERIFIER: b"changed helper"},
+                packed | {"receipt.json": b"not a permitted recipient member"},
+            ):
+                changed = kit.encode(variant)
+                path.write_bytes(changed)
+                with self.assertRaises(ValueError):
+                    kit.check_kit(path, kit.sha(changed), REV, with_router=True)
+
+
 if __name__ == "__main__":
     unittest.main()

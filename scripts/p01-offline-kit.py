@@ -21,6 +21,8 @@ SCHEMA = "simumonde-p01-offline-kit-v1"
 OSP_SCHEMA = "simumonde-p01-osp-offline-kit-v1"
 TRANSPORT_SCHEMA = "simumonde-p01-osp-transport-offline-kit-v1"
 ROUTER_SCHEMA = "simumonde-p01-local-study-router-kit-v1"
+ROUTER_RECEIPT_SCHEMA = "simumonde-p01-local-study-router-kit-v2"
+RECEIPT_VERIFIER = "scripts/verify-local-conditioned-receipt.py"
 PBPK_REFERENCE_SCHEMA = "simumonde-p01-published-pbpk-kit-v1"
 CROSS_INERT_SCHEMA = "simumonde-p01-cross-inert-kit-v1"
 UNIT_LEDGER_SCHEMA = "simumonde-p01-unitless-ledger-kit-v1"
@@ -177,12 +179,13 @@ PBPK_REFERENCE_HELPERS = (
 )
 
 
-def helper_paths(with_osp, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
+def helper_paths(with_osp, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False, *, with_receipt=False):
     require(sum((bool(with_osp),bool(with_transport),bool(with_router),bool(with_cross_inert),bool(with_unitless_ledger),bool(with_windkessel),bool(with_replay),bool(with_pair),bool(with_pbpk)))<=1,
             "select one optional reference kit kind")
     optional = (PBPK_REFERENCE_HELPERS if with_pbpk else PAIR_HELPERS if with_pair else REPLAY_HELPERS if with_replay else WINDKESSEL_HELPERS if with_windkessel else UNIT_LEDGER_HELPERS if with_unitless_ledger else CROSS_INERT_HELPERS if with_cross_inert else ROUTER_HELPERS if with_router else TRANSPORT_HELPERS if with_transport else
                 OSP_HELPERS if with_osp else ())
-    return (*HELPERS,*optional)
+    require(not with_receipt or with_router, "receipt verifier requires the study router kit")
+    return (*HELPERS,*optional,*((RECEIPT_VERIFIER,) if with_receipt else ()))
 
 
 def require(ok, message):
@@ -208,9 +211,10 @@ def canonical(obj):
     return (json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
 
 
-def metadata(files, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
+def metadata(files, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False, *, with_receipt=False):
+    require(not with_receipt or with_router, "receipt verifier requires the study router kit")
     manifest = {
-        "schema": (PBPK_REFERENCE_SCHEMA if with_pbpk else PAIR_SCHEMA if with_pair else REPLAY_SCHEMA if with_replay else WINDKESSEL_SCHEMA if with_windkessel else UNIT_LEDGER_SCHEMA if with_unitless_ledger else CROSS_INERT_SCHEMA if with_cross_inert else ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
+        "schema": (PBPK_REFERENCE_SCHEMA if with_pbpk else PAIR_SCHEMA if with_pair else REPLAY_SCHEMA if with_replay else WINDKESSEL_SCHEMA if with_windkessel else UNIT_LEDGER_SCHEMA if with_unitless_ledger else CROSS_INERT_SCHEMA if with_cross_inert else ROUTER_RECEIPT_SCHEMA if with_receipt else ROUTER_SCHEMA if with_router else TRANSPORT_SCHEMA if with_transport else
                    OSP_SCHEMA if with_osp else SCHEMA), "revision": revision, "target": "x86_64-unknown-linux-gnu",
         "scope": "fictional-training-only", "includes_native_provider": False,
         "members": {path: {"size": len(raw), "sha256": sha(raw)}
@@ -222,6 +226,8 @@ def metadata(files, revision, with_osp=False, with_transport=False, with_router=
         manifest["osp_transport_helpers"] = "source-only-no-runtime-no-fixtures"
     if with_router:
         manifest["study_router_helpers"] = "source-only-no-runtime-no-fixtures"
+    if with_receipt:
+        manifest["conditioned_receipt_verifier"] = "source-only-no-provider-execution"
     if with_cross_inert:
         manifest["cross_inert_helpers"] = "source-only-no-runtime-no-fixtures"
     if with_unitless_ledger:
@@ -248,14 +254,14 @@ def encode(files):
     return stream.getvalue()
 
 
-def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False):
+def tracked_helpers(repo, revision, with_osp=False, with_transport=False, with_router=False, with_cross_inert=False, with_unitless_ledger=False, with_windkessel=False, with_replay=False, with_pair=False, with_pbpk=False, *, with_receipt=False):
     def git(*args):
         return subprocess.check_output(["git", "-C", repo, *args], timeout=20)
 
     require(git("rev-parse", "--verify", revision + "^{commit}").decode().strip() == revision,
             "expected one exact source commit")
     files = {}
-    for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger,with_windkessel,with_replay,with_pair,with_pbpk):
+    for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger,with_windkessel,with_replay,with_pair,with_pbpk,with_receipt=with_receipt):
         selector = revision + ":" + path
         require(git("cat-file", "-t", selector) == b"blob\n", "expected tracked helper blob")
         size = int(git("cat-file", "-s", selector))
@@ -304,9 +310,10 @@ def build(args):
     with_replay = getattr(args,"with_sampled_replay",False)
     with_pair = getattr(args,"with_independent_pair",False)
     with_pbpk = getattr(args,"with_pbpk_reference",False)
-    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
+    with_receipt = getattr(args,"with_receipt_verifier",False)
+    files = tracked_helpers(args.repo, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk, with_receipt=with_receipt)
     files[ARCHIVE] = runtime
-    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
+    manifest = metadata(files, args.expect_revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk, with_receipt=with_receipt)
     files[MANIFEST] = canonical(manifest)
     raw = encode(files)
     require(len(raw) <= KIT_LIMIT, "kit size is out of bounds")
@@ -318,6 +325,8 @@ def build(args):
         result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
     if with_router:
         result["study_router_helpers"] = manifest["study_router_helpers"]
+    if with_receipt:
+        result["conditioned_receipt_verifier"] = manifest["conditioned_receipt_verifier"]
     if with_cross_inert:
         result["cross_inert_helpers"] = manifest["cross_inert_helpers"]
     if with_unitless_ledger:
@@ -342,9 +351,14 @@ def check_kit(path, expected, revision, with_osp=False, with_transport=False, wi
     limits = {path: HELPER_LIMIT for path in helper_paths(with_osp,with_transport,with_router,with_cross_inert,with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)}
     limits[MANIFEST], limits[ARCHIVE] = 8192, RUNTIME_LIMIT
     blobs = {}
+    with_receipt = False
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         members = archive.infolist()
-        require([item.filename for item in members] == sorted(limits),
+        names = [item.filename for item in members]
+        if with_router and RECEIPT_VERIFIER in names:
+            limits[RECEIPT_VERIFIER] = HELPER_LIMIT
+            with_receipt = True
+        require(names == sorted(limits),
                 "unexpected, missing or duplicate kit members")
         for item in members:
             require(item.orig_filename == item.filename and item.flag_bits == 0
@@ -358,7 +372,7 @@ def check_kit(path, expected, revision, with_osp=False, with_transport=False, wi
             blobs[item.filename] = body
     require(encode(blobs) == raw, "kit is not the expected canonical archive")
     stored = blobs.pop(MANIFEST)
-    manifest = metadata(blobs, revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk)
+    manifest = metadata(blobs, revision, with_osp, with_transport, with_router, with_cross_inert, with_unitless_ledger, with_windkessel, with_replay, with_pair, with_pbpk, with_receipt=with_receipt)
     require(stored == canonical(manifest), "kit manifest does not match trusted revision and contents")
     blobs[MANIFEST] = stored
     return manifest, blobs
@@ -388,8 +402,10 @@ def report(manifest, digest, written):
         result["osp_reference_helpers"] = manifest["osp_reference_helpers"]
     if manifest["schema"] == TRANSPORT_SCHEMA:
         result["osp_transport_helpers"] = manifest["osp_transport_helpers"]
-    if manifest["schema"] == ROUTER_SCHEMA:
+    if manifest["schema"] in (ROUTER_SCHEMA, ROUTER_RECEIPT_SCHEMA):
         result["study_router_helpers"] = manifest["study_router_helpers"]
+    if manifest["schema"] == ROUTER_RECEIPT_SCHEMA:
+        result["conditioned_receipt_verifier"] = manifest["conditioned_receipt_verifier"]
     if manifest["schema"] == CROSS_INERT_SCHEMA:
         result["cross_inert_helpers"] = manifest["cross_inert_helpers"]
     if manifest["schema"] == UNIT_LEDGER_SCHEMA:
@@ -440,6 +456,8 @@ def main():
     variants.add_argument("--with-sampled-replay", action="store_true")
     variants.add_argument("--with-independent-pair", action="store_true")
     variants.add_argument("--with-pbpk-reference", action="store_true")
+    pack.add_argument("--with-receipt-verifier", action="store_true",
+                      help="export the offline receipt verifier with --with-study-router")
     check_arguments(modes.add_parser("verify"))
     extract = modes.add_parser("extract")
     check_arguments(extract)

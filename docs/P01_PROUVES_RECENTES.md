@@ -16,3 +16,12 @@ avec les références attendues et la grille des observations, dont l'identité 
 deux séries jusqu'au premier changement inclus. Elle refuse les pré-vérifications
 sans résultat et ne relance aucun moteur. Elle ne prouve ni l'authenticité du reçu
 ni l'exécution indépendante, et n'établit aucune validité clinique.
+
+Pour donner accès au vérificateur sans distribuer le dépôt, construire le kit
+du routeur avec `--with-study-router --with-receipt-verifier` et transmettre
+son SHA-256 par le canal de référence. Le destinataire utilise le
+`p01-offline-kit.py extract ... --with-study-router` de la version de confiance,
+puis lance le vérificateur inclus dans `scripts/`. Aucun reçu, moteur natif
+tiers, fichier de données techniques ou état de patient n'est inclus dans
+l'archive. Les anciens kits du routeur restent lisibles ; seul le format v2
+déclare et contient le vérificateur.

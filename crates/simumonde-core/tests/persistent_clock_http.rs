@@ -265,3 +265,28 @@ fn cooperating_loopback_owners_reload_and_preserve_every_receipt() {
     assert_eq!(former.request("/pause", batch).0, 409);
     assert_eq!(fs::read(&path).unwrap(), bytes);
 }
+
+#[test]
+fn http_reviewed_clock_refuses_wrong_snapshot_before_binding() {
+    let dir = Scratch::new();
+    let live = dir.0.join("live");
+    let reviewed = dir.0.join("reviewed");
+    PersistentClock::create(&live, Config::default()).unwrap();
+    PersistentClock::backup(&live, &reviewed).unwrap();
+    let mut writer = PersistentClock::open(&live).unwrap();
+    writer
+        .advance_paused("clock-review-before-bind", 0.0)
+        .unwrap();
+    let before = fs::read(&live).unwrap();
+    let rejected = Command::new(env!("CARGO_BIN_EXE_simumonde-clock-http"))
+        .arg(&live)
+        .arg("0")
+        .arg("--expect-publication")
+        .arg(&reviewed)
+        .output()
+        .unwrap();
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&rejected.stderr).contains("cannot open reviewed clock"));
+    assert_eq!(fs::read(&live).unwrap(), before);
+}

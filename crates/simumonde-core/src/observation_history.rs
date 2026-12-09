@@ -1,7 +1,7 @@
 //! Bounded renderer-neutral observations. Frames are committed by the
 //! caller; storing and reading them neither modifies nor advances the model.
 use crate::observation_delta::SparseObservation;
-use crate::render_frame::{FRAME_AGENT_LIMIT, FrameError, ObservationFrame};
+use crate::render_frame::{ClockedObservation, FRAME_AGENT_LIMIT, FrameError, ObservationFrame};
 use std::collections::VecDeque;
 
 pub const MAX_RETAINED_FRAMES: usize = 16;
@@ -10,6 +10,23 @@ pub const MAX_RETAINED_FRAMES: usize = 16;
 pub struct View {
     pub epoch: u64,
     pub agent_limit: usize,
+}
+
+impl View {
+    /// Scope a headless projection to one producer generation and phase.
+    /// Use a larger generation when restarting on an unrelated owner or
+    /// switching phase/limit. The identifiers are not authentication.
+    pub fn clocked(generation: u32, phase: u32, agent_limit: usize) -> Result<Self, HistoryError> {
+        if generation == 0 || phase == 0 {
+            return Err(HistoryError::InvalidView);
+        }
+        let view = Self {
+            epoch: (u64::from(generation) << 32) | u64::from(phase),
+            agent_limit,
+        };
+        ObservationHistory::check_view(view)?;
+        Ok(view)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,6 +39,8 @@ pub struct ObservationCursor {
 pub enum HistoryError {
     InvalidView,
     InvalidRetention,
+    UnrelatedClockedPhase,
+    RevisionOverflow,
     EpochNotNew,
     NonIncreasingRevision,
     ClockRewind,
@@ -122,6 +141,25 @@ impl ObservationHistory {
             view: self.view,
             revision,
         })
+    }
+
+    /// Include a committed owner's frozen observation without assigning a
+    /// replacement clock or revision. The history reserves cursor zero;
+    /// owner revision zero maps to cursor one, checked without wrapping.
+    pub fn publish_clocked(
+        &mut self,
+        generation: u32,
+        observation: ClockedObservation,
+    ) -> Result<ObservationCursor, HistoryError> {
+        let expected = View::clocked(generation, observation.phase_id, self.view.agent_limit)?;
+        if self.view != expected {
+            return Err(HistoryError::UnrelatedClockedPhase);
+        }
+        let revision = observation
+            .revision
+            .checked_add(1)
+            .ok_or(HistoryError::RevisionOverflow)?;
+        self.publish(revision, observation.frame)
     }
 
     pub fn latest(&self) -> Option<(ObservationCursor, &ObservationFrame)> {

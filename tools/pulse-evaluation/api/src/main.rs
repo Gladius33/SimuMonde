@@ -3081,8 +3081,26 @@ fn fictional_copd_panel_document(
         )
     };
     for ((label, plan), study) in panel.tracks().zip(result) {
+        let residual = panel
+            .withdrawal_ms()
+            .map(|off| simumonde_pulse_api_probe::copd_panel::withdrawal_contrasts(&study, off))
+            .transpose()
+            .map_err(|_| "native-window-invalid-output")?;
         writeln!(body, "subject\t{label}").unwrap();
         body.push_str(&render_copd_support_body(plan, study));
+        if let Some(residual) = residual {
+            body.push_str(
+                "contrast-columns\tpreset\toffset-ms\toxygen-fraction-minus-matched-reference\n",
+            );
+            for row in residual {
+                writeln!(
+                    body,
+                    "after-withdrawal\t{}\t{}\t{}",
+                    row.preset, row.offset_ms, row.oxygen_fraction_difference
+                )
+                .unwrap();
+            }
+        }
     }
     Ok(body)
 }

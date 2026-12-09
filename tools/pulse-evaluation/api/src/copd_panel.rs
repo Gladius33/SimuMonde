@@ -241,3 +241,98 @@ mod window_tests {
         }
     }
 }
+
+/// Measured model output after support withdrawal, relative to the same
+/// profile's independent control. This is not a ranking or recommendation.
+#[derive(Debug, PartialEq)]
+pub struct WithdrawalContrast {
+    pub preset: &'static str,
+    pub offset_ms: u32,
+    pub oxygen_fraction_difference: f64,
+}
+
+pub fn withdrawal_contrasts(
+    study: &Study,
+    withdrawal_ms: u32,
+) -> Result<Vec<WithdrawalContrast>, SimulationError> {
+    use crate::copd_support::{REFERENCE, WINDOW_PRESETS};
+    let [reference, first, second] = &study.arms;
+    if [reference.preset, first.preset, second.preset] != WINDOW_PRESETS
+        || !reference
+            .rows
+            .iter()
+            .any(|r| r.physiology.offset_ms == withdrawal_ms)
+    {
+        return Err(SimulationError::InvalidComparison);
+    }
+    let mut result = Vec::new();
+    for arm in [first, second] {
+        if reference.rows.len() != arm.rows.len() {
+            return Err(SimulationError::InvalidComparison);
+        }
+        for (base, observed) in reference.rows.iter().zip(&arm.rows) {
+            let at = base.physiology.offset_ms;
+            if at != observed.physiology.offset_ms {
+                return Err(SimulationError::InvalidComparison);
+            }
+            // The observation exactly at the boundary precedes withdrawal.
+            if at <= withdrawal_ms {
+                continue;
+            }
+            if [base, observed].iter().any(|row| {
+                row.modeled_selection != Some(REFERENCE)
+                    || !(0.0..=1.0).contains(&row.oxygen_saturation_fraction)
+            }) {
+                return Err(SimulationError::InvalidComparison);
+            }
+            result.push(WithdrawalContrast {
+                preset: arm.preset,
+                offset_ms: at,
+                oxygen_fraction_difference: observed.oxygen_saturation_fraction
+                    - base.oxygen_saturation_fraction,
+            });
+        }
+    }
+    if result.is_empty() {
+        return Err(SimulationError::InvalidComparison);
+    }
+    Ok(result)
+}
+
+#[test]
+fn fictional_withdrawal_contrasts_use_the_matched_profile_control_strictly_after_boundary() {
+    use crate::copd_course::Row;
+    use crate::copd_support::{Arm, REFERENCE, SupportedRow, WINDOW_PRESETS};
+    let mut study = Study {
+        revision: "example".into(),
+        step_ms: 20,
+        arms: WINDOW_PRESETS.map(|preset| Arm {
+            preset,
+            witness: "fictional",
+            rows: [0, 20, 40]
+                .map(|offset_ms| SupportedRow {
+                    physiology: Row {
+                        offset_ms,
+                        native_clock_s: f64::from(offset_ms),
+                        values: [0.0; 4],
+                    },
+                    oxygen_saturation_fraction: if preset == REFERENCE { 0.75 } else { 0.875 },
+                    modeled_selection: Some(if offset_ms == 20 { preset } else { REFERENCE }),
+                })
+                .into(),
+        }),
+    };
+    let got = withdrawal_contrasts(&study, 20).unwrap();
+    assert_eq!(got.len(), 2);
+    for (row, preset) in got.iter().zip(&WINDOW_PRESETS[1..]) {
+        assert_eq!(
+            (row.offset_ms, row.preset, row.oxygen_fraction_difference),
+            (40, *preset, 0.125)
+        );
+    }
+    study.arms[2].rows[2].modeled_selection = Some(WINDOW_PRESETS[2]);
+    assert!(withdrawal_contrasts(&study, 20).is_err());
+    study.arms[2].rows[2].modeled_selection = Some(REFERENCE);
+    study.arms[2].rows[2].physiology.offset_ms = 41;
+    assert!(withdrawal_contrasts(&study, 20).is_err());
+}

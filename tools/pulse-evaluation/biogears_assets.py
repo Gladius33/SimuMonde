@@ -46,3 +46,14 @@ def stage(sdk, destination):
             target.write(raw)
         path.chmod(0o400)
     return fingerprint()
+
+
+def verify_staged(directory, expected):
+    """Check the closed set of separately provisioned SDK bytes after a run."""
+    directory = Path(directory)
+    if not stat.S_ISDIR(directory.lstat().st_mode):
+        raise ValueError("staged BioGears SDK directory changed")
+    if set(os.listdir(directory)) != set(FIXED_LIBS) or fingerprint() != expected:
+        raise ValueError("staged BioGears SDK inventory changed")
+    for name, digest in FIXED_LIBS.items():
+        read_pinned(directory / name, digest)

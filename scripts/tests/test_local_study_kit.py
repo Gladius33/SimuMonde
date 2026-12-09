@@ -222,6 +222,36 @@ class BioGearsStage(unittest.TestCase):
                 self.assertEqual(assets.stage(source,staged),assets.fingerprint())
                 self.assertEqual({p.name:p.read_bytes() for p in staged.iterdir()},cases)
 
+    def test_successful_biogears_receipt_requires_retained_explicit_sdk_objects(self):
+        from unittest.mock import patch
+        assets=runner.load_fixed("_test_biogears_assets",
+                                 HERE.parent/"tools/pulse-evaluation/biogears_assets.py")
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            staged=folder/"biogears-libs"
+            staged.mkdir()
+            pins={name:sha256(name.encode()).hexdigest() for name in assets.FIXED_LIBS}
+            for name in pins:
+                (staged/name).write_bytes(name.encode())
+            fields=["simumonde-fictional-study-route-v1","biogears-8.2.0","fixture",
+                    "contract-only-not-executed","no-fallback-no-coupling"]
+            expected=("\t".join(fields[:3]+["native-result",fields[4]])+"\nfixture\n").encode()
+            with patch.object(assets,"FIXED_LIBS",pins):
+                identity={"biogears_libraries_sha256":assets.fingerprint()}
+                with patch.object(runner,"load_fixed",return_value=assets), \
+                     patch.object(runner,"runtime_args",return_value=([],identity)), \
+                     patch.object(runner,"invoke",return_value=expected):
+                    self.assertEqual(runner.native_result(staged,None,fields,b"fixture",folder,folder),
+                                     (expected,identity))
+                    extra=staged/"unlisted.so"
+                    extra.write_bytes(b"fixture, never executed")
+                    with self.assertRaisesRegex(ValueError,"inventory changed"):
+                        runner.native_result(staged,None,fields,b"fixture",folder,folder)
+                    extra.unlink()
+                    (staged/next(iter(pins))).write_bytes(b"changed test bytes")
+                    with self.assertRaisesRegex(ValueError,"does not match the pinned bytes"):
+                        runner.native_result(staged,None,fields,b"fixture",folder,folder)
+
     def test_biogears_sdk_argument_is_never_used_for_another_engine_or_dry_run(self):
         args=SimpleNamespace(provider_runtime=Path("/not-present"),provider_data=None,
                             provider_runtime_sha256="0"*64,provider_data_sha256=None,

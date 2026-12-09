@@ -236,6 +236,11 @@ def native_result(binary,args,checking_fields,request,extracted,root,two_workers
         KIT.require(len(roots)==len(set(roots))==count,"invalid private Pulse input count")
         verify_pulse_roots(extracted,roots,identity["technical_asset_manifest_sha256"])
     verify_copied_operator_inputs(root,identity)
+    if "biogears_libraries_sha256" in identity:
+        toolkit=extracted/"tools/pulse-evaluation/biogears_assets.py"
+        assets=load_fixed("_kit_verified_biogears_assets",toolkit)
+        assets.verify_staged(root/"biogears-libs",identity["biogears_libraries_sha256"])
+
     result=output.split(b"\n",1)[0].decode("ascii").split("\t")
     KIT.require(result==checking_fields[:3]+["native-result","no-fallback-no-coupling"],
                 "native model differs from its declared route")

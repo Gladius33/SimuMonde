@@ -1,6 +1,6 @@
 //! Persisted immutable geometry and explicit bindings to neutral admission slots.
 use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
-use crate::admission::venue::map::clocked::ClockedAdmissionStatus;
+use crate::admission::venue::map::clocked::{ClockedAdmissionMap, ClockedAdmissionStatus};
 use simumonde_core::command_checkpoint::{CommandSession, read_published_v2};
 use std::fmt::Write as _;
 use std::path::Path;
@@ -209,6 +209,20 @@ impl PlaceRegistry {
             ticks: status.ticks,
             rows: self.bind(&status.map)?,
         })
+    }
+
+    /// Observe the caller's exact revision without advancing or replaying it.
+    pub fn observe_clocked(
+        &self,
+        checkpoint: &Path,
+        expected_revision: u64,
+    ) -> Result<ClockedPlaceCatalogue<'_>, String> {
+        let map = ClockedAdmissionMap::open(checkpoint).map_err(|error| format!("{error:?}"))?;
+        let status = map.status().map_err(|error| format!("{error:?}"))?;
+        if expected_revision != status.revision {
+            return Err("clocked registry revision does not match expected revision".into());
+        }
+        self.clocked_catalogue(&status).map_err(str::to_owned)
     }
 
     pub fn publish(&self, destination: &Path) -> Result<(), String> {

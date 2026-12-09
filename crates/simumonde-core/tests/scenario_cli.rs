@@ -572,3 +572,42 @@ fn explicit_causal_windows_rebase_identifiers_and_resume_only_from_verified_over
         before
     );
 }
+
+#[test]
+fn native_scenario_observation_export_never_clobbers_live_or_requested_output() {
+    use simumonde_core::render_frame::ClockedObservation;
+    let dir = Temp::new();
+    let plan = dir.0.join("plan");
+    fs::write(&plan, "set 0 15\nset 3 -17\n").unwrap();
+    let source = dir.0.join("checkpoint");
+    run("init", &source, &["50", "1", plan.to_str().unwrap()]);
+    run("advance", &source, &["scenario-observation-01", "100"]);
+    let published = fs::read(&source).unwrap();
+    let frame = dir.0.join("isolated frame");
+    let dest = frame.to_str().unwrap();
+    assert_eq!(
+        run("check-observation", &source, &["18"]),
+        run("export-observation", &source, &["18", dest]),
+    );
+    let bytes = fs::read(&frame).unwrap();
+    let decoded = ClockedObservation::read_exact_from(&bytes[..], 18).unwrap();
+    assert_eq!((decoded.revision, decoded.frame.tick), (2, 2));
+    assert_eq!(decoded.frame.time_seconds.to_bits(), 0.1_f64.to_bits());
+    assert_eq!(decoded.frame.agents[0].x, 15.0);
+    assert_eq!(decoded.frame.agents[3].x, -17.0);
+    assert!(ClockedObservation::read_exact_from(&bytes[..], 17).is_err());
+    reject("export-observation", &source, &["18", dest]);
+    reject(
+        "export-observation",
+        &source,
+        &["18", source.to_str().unwrap()],
+    );
+    reject(
+        "export-observation",
+        &source,
+        &["0", dir.0.join("none").to_str().unwrap()],
+    );
+    assert!(!dir.0.join("none").exists());
+    assert_eq!(fs::read(&source).unwrap(), published);
+    assert_eq!(fs::read(&frame).unwrap(), bytes);
+}

@@ -63,6 +63,12 @@ pub(super) fn check(path: &Path, phase: u32) -> Result<String, String> {
     current(path, phase).map(|observation| report(&observation))
 }
 
+pub(super) fn export(path: &Path, phase: u32, destination: &Path) -> Result<String, String> {
+    let candidate = current(path, phase)?;
+    candidate.publish_new(destination).map_err(fail)?;
+    Ok(report(&candidate))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

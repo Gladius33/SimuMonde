@@ -27,7 +27,7 @@ use std::str::FromStr;
 #[path = "support/admission_named.rs"]
 mod admission_named;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -62,6 +62,26 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
                 .read_to_end(&mut raw)
                 .map_err(debug)?;
             let registry = PlaceRegistry::parse(&raw)?;
+            let map = AdmissionMap::open_file(Path::new(map)).map_err(debug)?;
+            registry.bind(&map)?;
+            return registry.publish(Path::new(destination));
+        }
+        [operation, map, destination, left, right] if operation == "registry-compose" => {
+            let fragment = |p: &OsString| -> Result<PlaceRegistry, String> {
+                let path = Path::new(p);
+                let kind = std::fs::symlink_metadata(path).map_err(debug)?.file_type();
+                if !kind.is_file() {
+                    return Err("expected a regular local place fragment".into());
+                }
+                let mut raw = Vec::new();
+                std::fs::File::open(path)
+                    .map_err(debug)?
+                    .take((MAX_REGISTRY_BYTES + 1) as u64)
+                    .read_to_end(&mut raw)
+                    .map_err(debug)?;
+                PlaceRegistry::parse(&raw).map_err(str::to_owned)
+            };
+            let registry = PlaceRegistry::compose(fragment(left)?, fragment(right)?)?;
             let map = AdmissionMap::open_file(Path::new(map)).map_err(debug)?;
             registry.bind(&map)?;
             return registry.publish(Path::new(destination));

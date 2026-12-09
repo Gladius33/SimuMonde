@@ -241,3 +241,18 @@ aliases. The last column is the current limit from the map, or literal
 unmetered place. Neither file changes on a read. This command opens one
 committed snapshot of each input; it does not provide a joint transaction
 for two writers or restore the historical HTTP application.
+
+### Composer les déclarations de deux fournisseurs de lieux
+
+```sh
+simumonde-admission-map registry-compose MAP NOUVEAU_REGISTRE FRAGMENT_A FRAGMENT_B
+simumonde-admission-map registry-catalogue NOUVEAU_REGISTRE MAP access
+```
+
+Chaque fragment est un fichier texte local au format
+`SM-NEUTRAL-PLACE-REGISTRY-V1`. Les fragments déclarent les mêmes bornes, mais
+des identifiants et emplacements de jauge distincts. Le registre conserve
+l'ordre canonique quel que soit l'ordre des fichiers. Les géométries et limites
+par défaut doivent correspondre à tous les emplacements du fichier `MAP`.
+L'opération ne modifie aucun fichier d'entrée et refuse d'écraser la destination.
+Un emplacement sans jauge reste distinct d'un emplacement fermé.

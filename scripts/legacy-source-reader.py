@@ -354,6 +354,28 @@ def neutral_projection_blockers(document):
     return blockers
 
 
+def stationary_early_navigation_blockers(document, version):
+    """Fixed scope labels for the narrow early-navigation handoff."""
+    if type(document.get("v")) is not int or document["v"] != version or version not in (1, 2):
+        return ["version-mismatch"]
+    known_world_shape(document, version)
+    arrays = document["arrays"]
+    expected = CLASSIC_COLUMNS | (SOCIAL_COLUMNS if version == 2 else set())
+    labels = neutral_projection_blockers(document)
+    if "commandReceipts" in document:
+        labels.append("backend-receipt-envelope")
+    if arrays.keys() != expected:
+        labels.append("ambiguous-resident-columns")
+    if any(state != 0 or x != gx or y != gy for state, x, y, gx, gy in zip(
+            arrays["state"], arrays["x"], arrays["y"], arrays["goalX"], arrays["goalY"], strict=True)):
+        labels.append("nonstationary-resident")
+    if (document.get("extraMarketAccounts", []) != []
+            or any(document.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
+            or any(key in document for key in ("places", "occupancyPlaces", "layout", "layoutId"))):
+        labels.append("unsupported-base-geometry")
+    return labels
+
+
 def observed_compaction_marker(info):
     if len(info) > 1024:
         raise LegacySourceClassificationError("legacy compaction marker exceeds its shape bound")

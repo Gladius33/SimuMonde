@@ -48,7 +48,7 @@ def verified_linux_runner(native_bin, native_sha):
         yield run
 
 
-def navigation_preflight_result(run, projection, profile, native_sha):
+def navigation_preflight_result(run, projection, profile, native_sha, *, source_evidence=None):
     geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)
     if geometry is None:
         raise ValueError("typed navigation preflight requires an explicit historical navigation profile")
@@ -71,21 +71,29 @@ def navigation_preflight_result(run, projection, profile, native_sha):
         raise ValueError("waiting requests exceed the roster bound")
     body.update(projection_sha256=hashlib.sha256(projection).hexdigest(),
                 native_sha256=native_sha)
+    if source_evidence is not None:
+        if not source_evidence:
+            raise ValueError("reviewed source evidence must not be empty")
+        body.update(plan_schema="simumonde-source-bound-navigation-plan-v1", source=source_evidence)
     return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
 
-def preflight_navigation(projection, native_bin, native_sha, *, profile):
+def preflight_navigation(projection, native_bin, native_sha, *, profile, source_evidence=None):
     with verified_linux_runner(native_bin, native_sha) as run:
-        return navigation_preflight_result(run, projection, profile, native_sha)
+        return navigation_preflight_result(run, projection, profile, native_sha, source_evidence=source_evidence)
 
 
-def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None):
+def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None,
+                           source_evidence=None):
     geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)
     if geometry is None:
         raise ValueError("unsupported exact navigation seed verification")
+    if source_evidence is not None and plan_sha is None:
+        raise ValueError("source evidence must be used with a reviewed navigation plan")
     with verified_linux_runner(native_bin, native_sha) as run:
         if plan_sha is not None:
-            planned = navigation_preflight_result(run, projection, profile, native_sha)
+            planned = navigation_preflight_result(run, projection, profile, native_sha,
+                                                  source_evidence=source_evidence)
             if hashlib.sha256(planned).hexdigest() != plan_sha:
                 raise ValueError("typed navigation plan does not match the reviewed bytes")
         checked = run("verify-seed", Path(os.path.abspath(checkpoint)), input_bytes=projection)
@@ -162,7 +170,10 @@ def preflight_clock_admission(projection, native_bin, native_sha, ttl):
 
 
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
-                       navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None):
+                       navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None,
+                       navigation_source_evidence=None):
+    if navigation_source_evidence is not None and navigation_plan_sha256 is None:
+        raise ValueError("source evidence must be used with a reviewed navigation plan")
     if profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
@@ -188,7 +199,8 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
             if not importer["digest"](navigation_plan_sha256):
                 raise ValueError("invalid expected navigation plan SHA-256")
-            planned = navigation_preflight_result(checked_run, projection, profile, native_sha)
+            planned = navigation_preflight_result(checked_run, projection, profile, native_sha,
+                                                  source_evidence=navigation_source_evidence)
             if hashlib.sha256(planned).hexdigest() != navigation_plan_sha256:
                 raise ValueError("typed navigation plan does not match the reviewed bytes")
 

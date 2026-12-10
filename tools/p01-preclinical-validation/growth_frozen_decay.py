@@ -56,3 +56,45 @@ def choose_source_decay(source):
     loss, decay = min(ranked)  # on an exact tie prefer lower curvature
     return {"selected_decay_per_day": decay, "source_mean_abs_log_error": loss,
             "source_animals": len(source), "grid_candidates": len(DECAYS)}
+
+
+def compare_on_target(target, decay):
+    """Apply a fixed curvature unchanged; compare on the identical target rows."""
+    if not 2 <= len(target) <= ANIMAL_LIMIT:
+        raise ValueError("invalid target cohort size")
+    by_horizon = {day: [] for day in range(1, MAX_FUTURE_DAYS + 1)}
+    by_animal = []
+    for animal in target:
+        transferred = errors(animal, decay)
+        exponential = errors(animal, 0.0)
+        adaptive = fit_growth(animal.prefix, DECAYS)
+        baseline = tuple(abs(adaptive.predicted_log_volume(day) - log(volume))
+                         for day, volume in animal.heldout)
+        rows = list(zip(transferred, exponential, baseline, strict=True))
+        by_animal.append(rows)
+        for ((day, _), row) in zip(animal.heldout, rows, strict=True):
+            by_horizon[day - animal.prefix[-1][0]].append(row)
+    labels = ("source_fixed_decay", "exponential", "individual_prefix_grid")
+    per_animal = {name: mean([mean([row[i] for row in rows]) for rows in by_animal])
+                  for i, name in enumerate(labels)}
+    horizons = {}
+    for day, rows in by_horizon.items():
+        horizons[str(day)] = {
+            "observations": len(rows),
+            "mean_abs_log_error": ({name: mean([row[i] for row in rows])
+                                    for i, name in enumerate(labels)} if rows else None),
+        }
+    return {
+        "target_animals": len(by_animal),
+        "target_observations": sum(map(len, by_animal)),
+        "mean_per_animal_abs_log_error": per_animal,
+        "fixed_minus_exponential_per_animal": per_animal[labels[0]] - per_animal[labels[1]],
+        "by_observed_day": horizons,
+    }
+
+
+def transfer(source, target):
+    policy = choose_source_decay(source)
+    scores = compare_on_target(target, policy["selected_decay_per_day"])
+    return {"source_policy": policy, "target_diagnostics": scores,
+            "target_outcomes_used_to_tune_source_policy": False}

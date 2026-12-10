@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from growth_frozen_decay import AnimalSplit, choose_source_decay, errors
+from growth_frozen_decay import AnimalSplit, choose_source_decay, errors, transfer
 from growth_models import basis
 
 
@@ -32,6 +32,28 @@ class FrozenGrowthDecay(unittest.TestCase):
             errors(good, 3)
         with self.assertRaises(ValueError):
             choose_source_decay((good,))
+
+
+    def test_outcome_shift_in_target_never_retunes_source_policy(self):
+        source = (generated(0.15), generated(0.15, multiplier=2))
+        matched = (generated(0.15), generated(0.15, multiplier=3, future=(6,)))
+        shifted = tuple(AnimalSplit(a.prefix, tuple((d, v * 3) for d, v in a.heldout))
+                        for a in matched)
+        good, changed = transfer(source, matched), transfer(source, shifted)
+        self.assertEqual(good["source_policy"], changed["source_policy"])
+        self.assertFalse(changed["target_outcomes_used_to_tune_source_policy"])
+        self.assertLess(good["target_diagnostics"]["fixed_minus_exponential_per_animal"], 0)
+        self.assertGreater(changed["target_diagnostics"]["mean_per_animal_abs_log_error"]["source_fixed_decay"], 1)
+        days = good["target_diagnostics"]["by_observed_day"]
+        self.assertEqual(days["1"]["observations"], 2)
+        self.assertEqual(days["2"], {"observations": 0, "mean_abs_log_error": None})
+        self.assertEqual(days["3"]["observations"], 1)
+
+    def test_source_transfer_in_wrong_direction_can_have_worse_target_error(self):
+        a = (generated(0.15), generated(0.15, multiplier=2))
+        b = (generated(0), generated(0, multiplier=2))
+        self.assertGreater(transfer(a, b)["target_diagnostics"]["fixed_minus_exponential_per_animal"], 0)
+        self.assertEqual(transfer(b, a)["target_diagnostics"]["fixed_minus_exponential_per_animal"], 0)
 
 
 if __name__ == "__main__":

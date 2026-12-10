@@ -43,9 +43,9 @@ def layout_projection(document, selected):
     return label, places
 
 
-def route_free_arrays(document, reader, version):
+def route_free_arrays(document, reader, version, *, reader_motion=False):
     """Project only a stationary old reader state, never infer a pending route."""
-    if reader["stationary_early_navigation_blockers"](document, version):
+    if reader["stationary_early_navigation_blockers"](document, version, reader_motion=reader_motion):
         raise ValueError("outside the stationary early-navigation profile")
     arrays = document["arrays"]
     count = document["capacity"]

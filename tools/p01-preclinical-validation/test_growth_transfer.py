@@ -51,6 +51,20 @@ class OfflineGrowthTransfer(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_transfer(calibration, [])
 
+    def test_same_day_transfer_does_not_borrow_other_days_or_score_missing_targets(self):
+        from growth_transfer import day_specific_transfer
+        def row(day, error):
+            return SubjectErrors("experiment", (day,), {model: (error,) for model in MODELS})
+        source = [row(1, .2)] * 9 + [row(3, 5.)] * 8
+        target = [row(1, .3), row(3, 3.)]
+        days = day_specific_transfer(source, target)
+        m = days[0]["models"]["exponential"]
+        self.assertEqual(m["source_calibration"]["radius_log_volume"], .2)
+        self.assertEqual(m["target_observed"]["animals_all_observed_days_inside"], 0)
+        self.assertEqual(days[2]["models"]["exponential"]["status"], "insufficient-calibration-animals")
+        self.assertEqual(days[1]["status"], "no-observed-target-animals")
+        self.assertNotIn("models", days[1])
+
     def test_growth_envelope_cli_rejects_unpinned_sources_without_partial_output(self):
         with tempfile.TemporaryDirectory() as root:
             invalid = Path(root) / "not-the-source"

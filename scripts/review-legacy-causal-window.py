@@ -86,3 +86,24 @@ def read_window(source, sha256):
         events.append(Event(integer(row["id"], expected, expected), integer(row["t"], 0, second),
                             row["kind"], integer(row["parent"], 0, expected - 1), integer(row["value"])))
     return Window(capacity, seed, tick, second, sequence, tuple(events), False)
+
+
+def continue_window(previous, current, after):
+    """Return only unseen records after proving every shared retained record."""
+    if (previous.legacy_default or current.legacy_default
+            or (previous.seed, previous.capacity) != (current.seed, current.capacity)
+            or current.sequence < previous.sequence or current.ticks < previous.ticks
+            or current.second < previous.second):
+        raise ValueError("incompatible source or decreasing frontier")
+    after = integer(after, max(previous.first, current.first) - 1, previous.sequence)
+    left = max(previous.first, current.first)
+    right = previous.sequence
+    if left > right:
+        raise ValueError("no retained overlap; full unseen history cannot be proved")
+    old_start = left - previous.first
+    new_start = left - current.first
+    length = right - left + 1
+    if previous.events[old_start:old_start + length] != current.events[new_start:new_start + length]:
+        raise ValueError("changed historical overlap")
+    unseen = current.events[after + 1 - current.first:]
+    return left, right, unseen

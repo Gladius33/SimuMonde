@@ -142,7 +142,8 @@ def preflight_admission(projection, native_bin, native_sha, *, profile):
         return admission_preflight_result(run, projection, profile, native_sha)
 
 
-def clock_admission_preflight_result(run, projection, native_sha, ttl, places, source_evidence=None):
+def clock_admission_preflight_result(run, projection, native_sha, ttl, places, source_evidence=None,
+                                     clock_registry=None):
     if type(ttl) is not int or not 0 <= ttl <= 86_400:
         raise ValueError("clocked admission requires an explicit bounded TTL")
     if type(places) is not int or places not in (2, 5):
@@ -167,12 +168,19 @@ def clock_admission_preflight_result(run, projection, native_sha, ttl, places, s
         if not source_evidence:
             raise ValueError("reviewed clock source evidence must not be empty")
         body.update(plan_schema="simumonde-source-bound-clocked-admission-v1", source=source_evidence)
+    if clock_registry is not None:
+        if places != 5 or source_evidence is None or not 1 <= len(clock_registry) <= 16_384:
+            raise ValueError("reviewed registry requires the full source-bound clock profile")
+        body.update(plan_schema="simumonde-source-bound-clocked-admission-registry-v1",
+                    registry_sha256=hashlib.sha256(clock_registry).hexdigest())
     return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
 
-def preflight_clock_admission(projection, native_bin, native_sha, ttl, *, places, source_evidence=None):
+def preflight_clock_admission(projection, native_bin, native_sha, ttl, *, places, source_evidence=None,
+                              clock_registry=None):
     with verified_linux_runner(native_bin, native_sha) as run:
-        return clock_admission_preflight_result(run, projection, native_sha, ttl, places, source_evidence)
+        return clock_admission_preflight_result(run, projection, native_sha, ttl, places, source_evidence,
+                                               clock_registry)
 
 
 def verify_clock_admission_seed(projection, native_bin, native_sha, checkpoint, *, ttl, places,
@@ -196,7 +204,8 @@ def verify_clock_admission_seed(projection, native_bin, native_sha, checkpoint, 
 
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
                        navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None,
-                       navigation_source_evidence=None, clock_places=None, clock_source_evidence=None):
+                       navigation_source_evidence=None, clock_places=None, clock_source_evidence=None,
+                       clock_registry=None):
     if navigation_source_evidence is not None and navigation_plan_sha256 is None:
         raise ValueError("source evidence must be used with a reviewed navigation plan")
     if clock_source_evidence is not None and clock_plan_sha256 is None:
@@ -215,6 +224,9 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             profile != "neutral-admission-map" or clock_ttl is None
             or admission_plan_sha256 is not None or navigation_plan_sha256 is not None):
         raise ValueError("reviewed clock plan requires a clocked neutral admission publication")
+    if clock_registry is not None and (clock_plan_sha256 is None or clock_source_evidence is None
+                                       or clock_places != 5):
+        raise ValueError("registry bundle requires the reviewed full clocked map")
     seed_command = _PROFILES[profile]
     scope_line = f"scope\t{profile}\n".encode("ascii")
     destination = Path(os.path.abspath(destination))
@@ -245,7 +257,7 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             if not importer["digest"](clock_plan_sha256):
                 raise ValueError("invalid expected clocked admission plan SHA-256")
             planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl,
-                                                       clock_places, clock_source_evidence)
+                                                       clock_places, clock_source_evidence, clock_registry)
             if hashlib.sha256(planned).hexdigest() != clock_plan_sha256:
                 raise ValueError("typed clocked admission plan does not match the reviewed bytes")
 
@@ -275,6 +287,24 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
                         or checkout.stdout != expected):
                     raise ValueError("staged clock and exact map could not be verified together")
                 published, readback = timed, checkout.stdout
+            if clock_registry is not None:
+                registry = Path(stage_tmp) / "registry.bin"
+                bundle = Path(stage_tmp) / "clocked-registry.bin"
+                restored = Path(stage_tmp) / "restored.bin"
+                stored = run("registry-create", stage, registry, input_bytes=clock_registry)
+                if stored.returncode or stored.stderr or not stat.S_ISREG(registry.lstat().st_mode):
+                    raise ValueError("registry did not bind the reviewed map")
+                captured = run("registry-backup", registry, published, "0", bundle)
+                if captured.returncode or captured.stderr or not stat.S_ISREG(bundle.lstat().st_mode):
+                    raise ValueError("could not capture the reviewed registry and clock")
+                direct = run("clock-registry-catalogue", registry, published, "0")
+                bundled = run("bundle-catalogue", bundle)
+                unpacked = run("bundle-restore-clock", bundle, restored)
+                if (any(r.returncode or r.stderr for r in (direct, bundled, unpacked))
+                        or not direct.stdout.startswith(b"SM-NEUTRAL-CLOCKED-REGISTRY-CATALOGUE-V1\n")
+                        or direct.stdout != bundled.stdout or restored.read_bytes() != published.read_bytes()):
+                    raise ValueError("bundle readback differs from the reviewed registry and clock")
+                published, readback = bundle, bundled.stdout
             published.chmod(0o600)
             os.link(published, destination, follow_symlinks=False)
             return readback

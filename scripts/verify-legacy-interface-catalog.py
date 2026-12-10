@@ -23,6 +23,8 @@ FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 NODE = r"""
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { openPersistence } from './outils/persistence.mjs';
 const source = await readFile('outils/backend.mjs', 'utf8');
 const { createSimulationBackend } = await import('./outils/backend.mjs');
 const service = await createSimulationBackend({
@@ -93,6 +95,31 @@ const json = async (response, status) => {
 };
 const collect = (category, keys) => keys.forEach(key => rows.push([category, key]));
 const observeShape = (profile, object) => formats.push([profile, shape(object)]);
+
+const hashBytes = bytes => createHash('sha256').update(bytes).digest('hex');
+const interruptedCompaction = async (worldClass, phase) => {
+  const subject = new worldClass(4, 7341);
+  const former = subject.serialize();
+  subject.setPlayer(123,456);
+  const later = subject.serialize();
+  const basePath = phase + '.json';
+  const store = await openPersistence(basePath, {
+    compactAfter:1,
+    onPhase: observed => { if (observed === phase) throw Error('catalog synthetic interruption'); },
+  });
+  assert.equal((await store.save(former)).mode, 'checkpoint');
+  await assert.rejects(store.save(later), /catalog synthetic interruption/);
+  const rawBase = await readFile(basePath);
+  const rawJournal = await readFile(basePath + '.journal');
+  const rawIntent = await readFile(basePath + '.compact');
+  const intent = JSON.parse(rawIntent);
+  assert.match(intent.journal, /^[a-f0-9]{64}$/);
+  assert.equal(intent.previous, hashBytes(JSON.stringify(former)));
+  assert.equal(intent.next, hashBytes(JSON.stringify(later)));
+  assert.notEqual(intent.previous, intent.next);
+  return {basePath, rawBase, rawJournal, rawIntent, intent, later};
+};
+
 
 try {
   assert.deepEqual([...Object.keys(safeReads).map(suffix), ...posts].sort(), routes);
@@ -259,6 +286,12 @@ try {
   assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
   observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
   observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
+
+  const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
+  assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);
+  assert(firstCut.rawJournal.length > 0);
+  assert.equal(hashBytes(firstCut.rawJournal), firstCut.intent.journal);
+  observeShape('compaction-intent-before-checkpoint', firstCut.intent);
 } finally {
   await service.close();
 }

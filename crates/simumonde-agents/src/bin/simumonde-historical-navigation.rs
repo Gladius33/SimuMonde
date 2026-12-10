@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -166,6 +166,22 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             let owner =
                 NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
             return describe_admission(&mut out, &owner, layout, threshold);
+        }
+        [operation, geometry, source, resident, elapsed, candidate]
+            if operation == "verify-travel-preview" =>
+        {
+            let layout = known_layout(geometry.to_str())?;
+            let preview = travel_preview(layout, source, resident, elapsed)?;
+            let candidate =
+                NavigationSession::open_historical(Path::new(candidate), layout).map_err(fail)?;
+            if !candidate.matches_travel_preview(&preview) {
+                return Err("published navigation state does not match preview".into());
+            }
+            return writeln!(
+                out,
+                "scope\tneutral-historical-travel-preview-verification-v1\tmatched"
+            )
+            .map_err(fail);
         }
         [operation, geometry, file, resident, elapsed] if operation == "preview-travel" => {
             let layout = known_layout(geometry.to_str())?;

@@ -690,3 +690,15 @@ Un installateur différent entre deux ZIP de la même révision est refusé.
 pas déclarer une vérification des trois archives. Ce contrôle n'authentifie
 pas la CI ni l'émetteur, ne remplace pas l'essai natif et n'autorise pas une
 publication ou un usage clinique.
+
+### Recipient checks before execution
+
+Use `--expect-installer-sha256 HEX` with a digest obtained independently
+of the kit to pin the exact Python installer as well as the ZIP. A pinned
+candidate matrix must match the runtime and executable bytes in the
+archive before the installer is launched. The recipient then measures the
+disposable executable before its fictional smoke test and the final
+installed executable before returning a successful receipt. A failure at
+the final measurement means the destination is unverified and must not be
+used; it is not automatically deleted. These are byte-identity and
+technical smoke checks, not a signature, publication or clinical claim.

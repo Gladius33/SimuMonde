@@ -51,3 +51,22 @@ class ReceiverPreflight(unittest.TestCase):
                 TOOL["receive"](self.kit, self.destination, self.pin, REV, installer_pin="9" * 64)
             run.assert_not_called()
         self.assertFalse(self.destination.exists())
+
+    def test_receive_checks_disposable_executable_bytes_before_smoke(self):
+        from types import SimpleNamespace
+        def wrong_install(argv, **kwargs):
+            self.assertEqual(argv[3], "install")
+            trial = Path(argv[argv.index("--install-dir") + 1])
+            trial.mkdir()
+            (trial / PROGRAM).write_bytes(b"not the archived bytes")
+            row = self.expected | {"revision": REV, "archive_sha256": self.expected["runtime_sha256"],
+                "intended_use": "fictional-simulation", "installed": True, "executed": False,
+                "executable_sha256": self.expected["binary_sha256"]}
+            return SimpleNamespace(returncode=0, stdout=json.dumps(row).encode("ascii"))
+
+        with patch.dict(TOOL["receive"].__globals__, {"load_unpacker": self.fixture_unpacker}), \
+                patch("subprocess.run", side_effect=wrong_install) as run:
+            with self.assertRaisesRegex(ValueError, "disposable executable disagrees"):
+                TOOL["receive"](self.kit, self.destination, self.pin, REV)
+            self.assertEqual(run.call_count, 1)
+        self.assertFalse(self.destination.exists())

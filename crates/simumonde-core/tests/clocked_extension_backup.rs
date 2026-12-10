@@ -10,6 +10,7 @@ use simumonde_core::{
 };
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const PHASE: u32 = 8;
@@ -50,10 +51,21 @@ impl Scratch {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir =
-            std::env::temp_dir().join(format!("neutral-backup-{}-{nonce}", std::process::id()));
-        std::fs::create_dir(&dir).unwrap();
-        Self(dir)
+        // Windows clock granularity can give several parallel tests the
+        // same timestamp. Reserve names atomically, never reopen an existing directory.
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        loop {
+            let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
+            let dir = std::env::temp_dir().join(format!(
+                "neutral-backup-{}-{nonce}-{sequence}",
+                std::process::id()
+            ));
+            match std::fs::create_dir(&dir) {
+                Ok(()) => return Self(dir),
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => panic!("cannot create isolated backup test directory: {error}"),
+            }
+        }
     }
 }
 impl Drop for Scratch {

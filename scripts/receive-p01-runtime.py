@@ -69,11 +69,31 @@ def ensure_absent(path):
     raise FileExistsError("output must be a new directory")
 
 
+def executable_name(target):
+    return "simumonde-medical.exe" if target.endswith("-windows-msvc") else "simumonde-medical"
+
+
+def installed_executable_digest(directory, target):
+    require(stat.S_ISDIR(directory.lstat().st_mode), "installation is not a real directory")
+    path = directory / executable_name(target)
+    require(stat.S_ISREG(path.lstat().st_mode), "installed executable must be a regular file")
+    flags = (os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_BINARY", 0))
+    limit = 32 * 1024 * 1024
+    with os.fdopen(os.open(path, flags), "rb") as f:
+        info = os.fstat(f.fileno())
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit,
+                "installed executable size is outside bounds")
+        raw = f.read(limit + 1)
+    require(len(raw) == info.st_size, "installed executable size changed during inspection")
+    return hashlib.sha256(raw).hexdigest()
+
+
 def executable_digest(runtime, target):
     # The outer ZIP already bounds this byte string and fixes its digest.
     # Inspect only the four ordinary USTAR headers, without extracting files
     # or letting extension metadata expand the parser's work.
-    program = "simumonde-medical.exe" if target.endswith("-windows-msvc") else "simumonde-medical"
+    program = executable_name(target)
     missing = {"README.txt", "RUNTIME.json", "SHA256SUMS", program}
     executable = None
     offset = 0
@@ -108,11 +128,12 @@ def receive(archive, directory, digest, revision, expected=None, *, installer_pi
                 "expected an installer SHA-256 in lowercase hex")
         require(hmac.compare_digest(manifest["installer_sha256"], installer_pin),
                 "kit installer disagrees with independently pinned installer")
+    target = manifest["target"]
+    binary_digest = executable_digest(files["runtime.tar"], target)
     if expected is not None:
-        require(manifest["target"] == expected["target"] and runtime_digest == expected["runtime_sha256"],
+        require(target == expected["target"] and runtime_digest == expected["runtime_sha256"],
                 "native kit disagrees with pinned candidate evidence")
-        require(hmac.compare_digest(executable_digest(files["runtime.tar"], manifest["target"]),
-                                    expected["binary_sha256"]),
+        require(hmac.compare_digest(binary_digest, expected["binary_sha256"]),
                 "archive executable disagrees with pinned candidate evidence")
     trust = ("--expect-sha256", runtime_digest, "--expect-revision", revision)
 
@@ -146,9 +167,9 @@ def receive(archive, directory, digest, revision, expected=None, *, installer_pi
         staged = run("install", runtime, "--install-dir", trial, *trust)
         require(staged.get("installed") is True and staged.get("executed") is False,
                 "disposable installation did not complete as expected")
-        if expected is not None:
-            require(staged.get("executable_sha256") == expected["binary_sha256"],
-                    "staged executable disagrees with pinned candidate evidence")
+        require(staged.get("executable_sha256") == binary_digest
+                and hmac.compare_digest(installed_executable_digest(trial, target), binary_digest),
+                "disposable executable disagrees with archived bytes")
         proof = run("smoke", "--install-dir", trial, *trust)
         require(
             proof.get("executed") is True
@@ -162,7 +183,9 @@ def receive(archive, directory, digest, revision, expected=None, *, installer_pi
         # passes. The installer enforces exclusive creation again.
         final = run("install", runtime, "--install-dir", directory, *trust)
 
-    require(final == staged, "final installation disagrees with the smoke-tested payload")
+    require(final == staged
+            and hmac.compare_digest(installed_executable_digest(directory, target), binary_digest),
+            "final installation disagrees with the smoke-tested payload")
     return {
         "schema": "simumonde-p01-recipient-receipt-v1",
         "revision": revision,

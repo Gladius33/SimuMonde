@@ -327,6 +327,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_unpack_p01_recipient_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_evidence.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_artifact_bytes.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_p01_receiver_preflight.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_offline_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_standalone_sbom.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_pbpk_reference_oracle.py -v

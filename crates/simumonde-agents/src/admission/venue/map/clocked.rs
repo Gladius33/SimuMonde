@@ -225,6 +225,38 @@ pub struct ClockedAdmissionQuery<'a> {
     pub paused: bool,
 }
 
+const TARGET_EIGHTHS_BOUND: i32 = 8_000_000;
+const TARGET_COORDINATE_BITS: u32 = 24;
+
+/// An explicit eighth-unit coordinate on the neutral admission map.
+/// The bounded numerator translates to f32 exactly, not by rounding.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ClockedAdmissionTarget([i32; 2]);
+
+impl ClockedAdmissionTarget {
+    pub fn from_eighths(x: i32, y: i32) -> Result<Self, ClockedAdmissionError> {
+        if [x, y]
+            .into_iter()
+            .any(|value| !(-TARGET_EIGHTHS_BOUND..=TARGET_EIGHTHS_BOUND).contains(&value))
+        {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        Ok(Self([x, y]))
+    }
+
+    pub fn position(self) -> [f32; 2] {
+        self.0.map(|axis| axis as f32 * 0.125)
+    }
+
+    pub fn argument(self, slot: u32) -> Result<u64, ClockedAdmissionError> {
+        if u64::from(slot) >= crate::admission::venue::MAX_VENUE_RESIDENTS as u64 {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        let [x, y] = self.0.map(|axis| (axis + TARGET_EIGHTHS_BOUND) as u64);
+        Ok((u64::from(slot) << (2 * TARGET_COORDINATE_BITS)) | (x << TARGET_COORDINATE_BITS) | y)
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub enum ClockedAdmissionEdit {
     Limit { place: u32, limit: Option<u32> },
@@ -748,4 +780,26 @@ fn same_tick_clocked_capacity_closure_leaves_other_queue_and_schedule_intact() {
         reopened.status().unwrap().map.load(0).unwrap().capacity,
         old.map.load(0).unwrap().capacity
     );
+}
+
+#[cfg(test)]
+#[test]
+fn clocked_move_arguments_keep_slot_and_signed_eighths_exactly_distinct() {
+    let a = ClockedAdmissionTarget::from_eighths(-8_000_000, 7_999_999).unwrap();
+    let b = ClockedAdmissionTarget::from_eighths(-7_999_999, 7_999_999).unwrap();
+    let c = ClockedAdmissionTarget::from_eighths(-8_000_000, 8_000_000).unwrap();
+    assert_eq!(a.position(), [-1_000_000.0, 999_999.875]);
+    assert_eq!(c.position(), [-1_000_000.0, 1_000_000.0]);
+    let keys = [
+        a.argument(4095),
+        a.argument(4094),
+        b.argument(4095),
+        c.argument(4095),
+    ]
+    .map(Result::unwrap);
+    for (i, code) in keys.iter().enumerate() {
+        assert!(!keys[..i].contains(code));
+    }
+    assert!(a.argument(4096).is_err());
+    assert!(ClockedAdmissionTarget::from_eighths(8_000_001, 0).is_err());
 }

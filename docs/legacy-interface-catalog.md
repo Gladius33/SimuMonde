@@ -284,3 +284,23 @@ la reprise. La concordance ne prouve pas une parenté au-delà du recouvrement.
 Aucune ligne n'est importée dans un checkpoint et aucun événement, prix,
 transport ou effet de domaine n'est rejoué. Les captures n'ont pas de journal
 adjacent non résolu. Cela ne porte pas la causalité du World v3.
+
+### Reprendre une coupe de navigation immobile v1 ou v2
+
+Une coupe optionnelle est disponible pour une sauvegarde World **nue** v1
+ou v2 de la géométrie de base, sans journal, compaction, reçus historiques
+ni trajet à reprendre. Indiquer `--early-route-free-version 1` ou `2`
+et utiliser `--preflight-exact-source` avec les empreintes indépendantes
+de la source et du binaire Linux. Le plan annonce la version ancienne et
+lie les octets originaux. Seul ce plan, fourni en SHA-256 avec
+`--expect-source-plan-sha256`, permet `--publish` ou `--verify-existing`.
+Le mode v3 par défaut est inchangé.
+
+La position et la destination doivent être identiques pour chaque résident,
+avec état immobile. Le lecteur de l'archive v0.4.126 initialise les routes
+absentes à vide et, en v1 seulement, la dernière mise à jour à l'heure
+de la sauvegarde. Les deux exemples créés puis relus par ce lecteur
+produisent les mêmes octets Rust que sa réexportation en v3. Cela ne
+certifie pas d'anciens producteurs v1/v2, ni la reprise d'un trajet en cours,
+de la comptabilité ou du World complet. Une source modifiée n'est pas
+acceptée sous un ancien plan, même si les coordonnées sont identiques.

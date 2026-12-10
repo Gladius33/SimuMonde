@@ -137,3 +137,21 @@ fn invalid_observation_grid_refuses_the_whole_report() {
         assert!(result.stdout.is_empty());
     }
 }
+
+#[test]
+fn ramp_phase_splits_are_exact_and_do_not_repeat_prior_rows() {
+    use simumonde_medical::arterial_ramp_program::{run, run_split};
+    let whole = run(EXAMPLE.as_bytes()).unwrap();
+    for split in [1, 2] {
+        let (prefix, suffix) = run_split(EXAMPLE.as_bytes(), split).unwrap();
+        assert_eq!(prefix.lines().skip(2).count(), split);
+        assert!(whole.starts_with(&prefix));
+        assert_eq!(
+            whole.lines().skip(2 + split).collect::<Vec<_>>(),
+            suffix.lines().skip(2).collect::<Vec<_>>()
+        );
+    }
+    for bad in [0, 3, 4, usize::MAX] {
+        assert!(run_split(EXAMPLE.as_bytes(), bad).is_err());
+    }
+}

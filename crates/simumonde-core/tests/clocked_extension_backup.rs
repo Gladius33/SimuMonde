@@ -177,3 +177,89 @@ fn export_snapshot_refuses_stale_owner_and_preserves_receipted_bytes() {
     ));
     assert_eq!(std::fs::read(&live).unwrap(), bytes);
 }
+
+#[test]
+fn receive_exact_snapshot_without_source_and_resume_to_identical_bytes() {
+    let dir = Scratch::new();
+    let live = dir.0.join("sender");
+    let recipient = dir.0.join("receiver");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut sender = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    sender.submit(REQUEST).unwrap();
+    let bytes = sender.export_snapshot().unwrap();
+    let next = ClockedExtensionCommand {
+        key: "neutral-transfer-next-0002",
+        expected_revision: 1,
+        elapsed_ms: 50.0,
+        ..REQUEST
+    };
+    let expected = sender.submit(next).unwrap();
+    let expected_bytes = sender.export_snapshot().unwrap();
+    drop(sender);
+    std::fs::remove_file(&live).unwrap();
+
+    let mut malformed = bytes.clone();
+    *malformed.last_mut().unwrap() ^= 1;
+    assert!(
+        ClockedExtensionCheckpoint::receive_snapshot(
+            &recipient,
+            &malformed,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+        )
+        .is_err()
+    );
+    assert!(matches!(
+        ClockedExtensionCheckpoint::receive_snapshot(
+            &recipient,
+            &bytes,
+            &SPECS,
+            PHASE + 1,
+            &PROCESSORS,
+        ),
+        Err(ClockedExtensionError::WrongPhase)
+    ));
+    assert!(!recipient.exists());
+    let owner = ClockedExtensionCheckpoint::receive_snapshot(
+        &recipient,
+        &bytes,
+        &SPECS,
+        PHASE,
+        &PROCESSORS,
+    )
+    .unwrap();
+    assert_eq!(owner.export_snapshot().unwrap(), bytes);
+    drop(owner);
+    let mut resumed =
+        ClockedExtensionCheckpoint::open(&recipient, &SPECS, PHASE, &PROCESSORS).unwrap();
+    assert_eq!(
+        resumed.submit(REQUEST).unwrap(),
+        CommandOutcome::Replayed(RECEIPT)
+    );
+    assert_eq!(resumed.export_snapshot().unwrap(), bytes);
+    assert_eq!(resumed.submit(next).unwrap(), expected);
+    assert_eq!(resumed.export_snapshot().unwrap(), expected_bytes);
+    assert!(
+        ClockedExtensionCheckpoint::receive_snapshot(
+            &recipient,
+            &bytes,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+        )
+        .is_err()
+    );
+    assert_eq!(std::fs::read(&recipient).unwrap(), expected_bytes);
+}

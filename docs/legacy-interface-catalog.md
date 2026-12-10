@@ -304,3 +304,21 @@ produisent les mêmes octets Rust que sa réexportation en v3. Cela ne
 certifie pas d'anciens producteurs v1/v2, ni la reprise d'un trajet en cours,
 de la comptabilité ou du World complet. Une source modifiée n'est pas
 acceptée sous un ancien plan, même si les coordonnées sont identiques.
+
+### Reprendre un déplacement explicite du lecteur v2
+
+Pour le seul format v2, `--early-v2-reader-motion` choisit séparément
+la projection du mouvement explicite du lecteur v0.4.126. La position,
+la destination, le marqueur de mouvement et la dernière mise à jour sont
+conservés. Un résident doit être immobile sur sa destination ou déclaré
+en mouvement vers une destination distincte. La topologie de base doit
+être intacte, sans route fermée, capacité dérogatoire ni file d'admission.
+Le format v2 ne contient aucun itinéraire : le lecteur initialise les
+points de route à vide, et le Rust ne prétend pas retrouver un trajet perdu.
+
+Le précontrôle et la vérification exigent les mêmes empreintes séparément
+approuvées que la coupe immobile ; le plan identifie explicitement le mode
+de mouvement. Un cas relu par v0.4.126 et réexporté en v3 donne le même
+checkpoint initial et le même pas Rust après reprise, avec départ du
+résident vers sa destination. Ni l'équivalence de la trajectoire à
+l'ancien moteur, ni la migration d'une sauvegarde v1 mobile ne sont promises.

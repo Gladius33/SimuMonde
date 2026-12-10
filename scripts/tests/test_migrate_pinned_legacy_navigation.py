@@ -244,6 +244,69 @@ class NativeNavigationHandoff(unittest.TestCase):
                     self.assertEqual(source.read_bytes(), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_v2_moving_reader_preserves_position_destination_and_clock(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const w=new World(4,73);
+                w.step();
+                const current=w.serialize();
+                for(let i=0;i<4;i++){
+                    current.arrays.goalX[i]=current.arrays.x[i];
+                    current.arrays.goalY[i]=current.arrays.y[i];
+                    current.arrays.state[i]=0;
+                }
+                current.arrays.x[0]=700; current.arrays.y[0]=0;
+                current.arrays.goalX[0]=900; current.arrays.goalY[0]=0;
+                current.arrays.state[0]=1;
+                current.playerX=700; current.playerY=0;
+                current.v=2;
+                for(const k of ['routeCount','routeCursor','routeNodes','workSeconds']) delete current.arrays[k];
+                const newer=World.deserialize(current).serialize();
+                assert.equal(newer.arrays.routeCount[0],0);
+                assert.equal(newer.arrays.state[0],1);
+                assert.equal(newer.arrays.goalX[0],900);
+                await writeFile('moving-v2.json', JSON.stringify(current));
+                await writeFile('moving-v3.json', JSON.stringify(newer));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            source, upgraded = ref / "moving-v2.json", ref / "moving-v3.json"
+            original = source.read_bytes()
+            binary = self.binary()
+            motion = ("--early-v2-reader-motion", "--native-bin", binary, "--native-sha256", pin(binary))
+            static = ("--early-route-free-version", "2", "--native-bin", binary, "--native-sha256", pin(binary))
+            self.assertEqual(project(source, *static, "--preflight-exact-source").returncode, 2)
+            review = project(source, *motion, "--preflight-exact-source")
+            self.assertEqual(review.returncode, 0, review.stderr)
+            receipt = json.loads(review.stdout)
+            self.assertTrue(receipt["source"]["motion_from_v2_reader"])
+            self.assertFalse(receipt["published"])
+            self.assertEqual(receipt["ticks"], json.loads(original)["tickCount"])
+            approved = ("--expect-source-plan-sha256", hashlib.sha256(review.stdout).hexdigest())
+            left, right = folder / "native-v2", folder / "native-v3"
+            result = project(source, *motion, *approved, "--publish", left)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(b"resident\t1\t700\t0\t900\t0\t", result.stdout)
+            self.assertEqual(self.published(upgraded, right).returncode, 0)
+            self.assertEqual(left.read_bytes(), right.read_bytes())
+            self.assertEqual(project(source, *motion, *approved, "--verify-existing", left).returncode, 0)
+            for path in (left,right):
+                moved = invoke(binary, "advance", path, "reader-motion-01", "1000")
+                self.assertEqual(moved.returncode, 0, moved.stderr)
+                first = next(line for line in moved.stdout.splitlines() if line.startswith(b"resident\t1\t"))
+                self.assertGreater(float(first.split(b"\t")[2]), 700, moved.stdout)
+            self.assertEqual(left.read_bytes(), right.read_bytes())
+            self.assertEqual(source.read_bytes(), original)
+            unsupported = folder / "closure.json"
+            unsupported.write_text(json.dumps(json.loads(original) | {"closedRoads": [1]}))
+            self.assertEqual(project(unsupported, *motion, "--preflight-exact-source").returncode, 2)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_v3_route_closure_and_wait_survive_one_native_cut(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

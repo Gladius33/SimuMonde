@@ -508,7 +508,14 @@ def classify_historical(source, browser_slot_value=False):
                             blockers.append("declared-browser-slot")
                         if sidecar_exists(journal):
                             blockers.append("sibling-journal-present")
-                        if blockers:
+                        if (blockers == ["nonstationary-resident"] and version == 2
+                                and not stationary_early_navigation_blockers(document, version, reader_motion=True)):
+                            result(kind, "candidate_v2_reader_motion_check",
+                                   "only an exact-source native preflight can verify this narrow projection",
+                                   early_navigation_version=2, next_check="exact-source-preflight",
+                                   full_world_import=False)
+                            code = 0
+                        elif blockers:
                             result(kind, "archived_reader_only",
                                    "outside the supported stationary early-navigation check",
                                    early_navigation_blockers=blockers,

@@ -18,7 +18,7 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
             map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None,
             clock_ttl=None, preflight=False, expect_plan=None, clock_preflight=False,
             expect_clock_plan=None, verify_clock_seed=False, clock_source_preflight=False,
-            expect_clock_source_plan=None, clock_bundle=False):
+            expect_clock_source_plan=None, clock_bundle=False, verify_clock_bundle=False):
     if clock_source_preflight and clock_preflight:
         raise ValueError("select one clock review")
     if expect_clock_source_plan is not None and expect_clock_plan is not None:
@@ -28,6 +28,8 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
     if expect_clock_source_plan is not None:
         expect_clock_plan = expect_clock_source_plan
     source_evidence = {} if source_bound else None
+    if verify_clock_bundle and not clock_bundle:
+        raise ValueError("use the bundle profile for bundle verification")
     if clock_bundle and (not source_bound or clock_ttl is None or layout != "v0.4.126-base-full"
                          or map_places is None or len(map_places) != 5):
         raise ValueError("a registry bundle requires the full source-bound five-venue clock profile")
@@ -44,7 +46,10 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
         raise ValueError("a reviewed plan requires an unclocked publication destination")
     if expect_clock_plan is not None and (destination is None or clock_ttl is None or expect_plan is not None):
         raise ValueError("a reviewed clock plan needs a clocked destination")
-    if verify_clock_seed and (clock_bundle or destination is None or expect_clock_plan is None or clock_ttl is None):
+    if verify_clock_seed and clock_bundle:
+        raise ValueError("use explicit bundle verification for a clock registry")
+    if (verify_clock_seed or verify_clock_bundle) and (
+            destination is None or expect_clock_plan is None or clock_ttl is None):
         raise ValueError("exact readback requires a receiving clocked checkpoint and a reviewed plan")
     exporter = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     if map_places is not None:
@@ -75,10 +80,10 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
                                                       clock_registry=registry)
     if preflight:
         return publication["preflight_admission"](projection, native_bin, native_sha, profile=profile)
-    if verify_clock_seed:
+    if verify_clock_seed or verify_clock_bundle:
         return publication["verify_clock_admission_seed"](
             projection, native_bin, native_sha, destination, ttl=clock_ttl, places=clock_places,
-            plan_sha=expect_clock_plan, source_evidence=source_evidence,
+            plan_sha=expect_clock_plan, source_evidence=source_evidence, clock_registry=registry,
         )
     return publication["publish_projection"](projection, native_bin, native_sha, destination,
                                                profile=profile, clock_ttl=clock_ttl,
@@ -99,6 +104,8 @@ def main():
                       help="review the exact verified source bytes as well as the clocked projection")
     mode.add_argument("--verify-clock-seed", action="store_true",
                       help="read an already published checkpoint and require the exact reviewed fresh clocked map")
+    mode.add_argument("--verify-clock-bundle", action="store_true",
+                      help="verify the exact reviewed clock and registry bundle without modifying it")
     parser.add_argument("--expect-plan-sha256", metavar="REVIEWED_PREFLIGHT_SHA256",
                         help="require the exact typed plan before publishing an unclocked seed")
     parser.add_argument("--expect-clock-plan-sha256", metavar="REVIEWED_CLOCK_PREFLIGHT_SHA256",
@@ -132,7 +139,9 @@ def main():
             preflight=args.preflight, expect_plan=args.expect_plan_sha256, clock_preflight=args.clock_preflight,
             expect_clock_plan=args.expect_clock_plan_sha256, verify_clock_seed=args.verify_clock_seed,
             clock_source_preflight=args.clock_source_preflight,
-            expect_clock_source_plan=args.expect_clock_source_plan_sha256, clock_bundle=args.clock_bundle,
+            expect_clock_source_plan=args.expect_clock_source_plan_sha256,
+            clock_bundle=args.clock_bundle or args.verify_clock_bundle,
+            verify_clock_bundle=args.verify_clock_bundle,
         )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("admission handoff refused: trusted inputs or exclusive publication did not verify",

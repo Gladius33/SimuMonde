@@ -451,6 +451,68 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
             self.assertEqual((source.read_bytes(), out.read_bytes(), receipt.read_bytes()), (raw, original, altered))
 
+    def test_full_registry_bundle_binds_review_and_restores_exact_clock_without_rewriting(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        native_pin = pin(binary)
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "source.json", folder / "reviewed.bundle"
+            original = dump(fixture())
+            source.write_bytes(original)
+            options = ["--known-layout", "v0.4.126-base-full", "--clock-ttl", "30",
+                       "--native-bin", binary, "--native-sha256", native_pin]
+            for place in ("market", "clinic", "farm", "homes", "depot"):
+                options.extend(["--map-place", place])
+
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, *options,
+                              "--source-sha256", pin(source), cwd=folder)
+
+            plain = command("--clock-source-preflight")
+            review = command("--clock-source-preflight", "--clock-bundle")
+            self.assertEqual((plain.returncode, review.returncode), (0, 0), (plain.stderr, review.stderr))
+            report = json.loads(review.stdout)
+            self.assertEqual(report["plan_schema"], "simumonde-source-bound-clocked-admission-registry-v1")
+            self.assertEqual(report["places"], 5)
+            self.assertEqual(len(report["registry_sha256"]), 64)
+            self.assertEqual(set(folder.iterdir()), {source})
+            plain_trust = ("--expect-clock-source-plan-sha256", hashlib.sha256(plain.stdout).hexdigest())
+            bundle_trust = ("--expect-clock-source-plan-sha256", hashlib.sha256(review.stdout).hexdigest())
+            wrong = command(out, "--clock-bundle", *plain_trust)
+            self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
+            self.assertFalse(out.exists())
+
+            passed = command(out, "--clock-bundle", *bundle_trust)
+            self.assertEqual(passed.returncode, 0, passed.stderr)
+            archived = out.read_bytes()
+            self.assertEqual(set(folder.iterdir()), {source, out})
+            self.assertIn(b"park", passed.stdout)
+            self.assertEqual(invoke(binary, "bundle-catalogue", out).stdout, passed.stdout)
+            self.assertEqual(command(out, "--clock-bundle", *bundle_trust).returncode, 2)
+            observed = command(out, "--verify-clock-bundle", *bundle_trust)
+            self.assertEqual(observed.returncode, 0, observed.stderr)
+            body = json.loads(observed.stdout)
+            self.assertEqual(body["bundle_sha256"], pin(out))
+            self.assertEqual(body["registry_sha256"], report["registry_sha256"])
+            self.assertIs(body["written"], False)
+            source.write_bytes(original + b"\n")
+            self.assertEqual(command(out, "--verify-clock-bundle", *bundle_trust).returncode, 2)
+            source.write_bytes(original)
+
+            restored, direct = folder / "restored.bin", folder / "direct.bin"
+            self.assertEqual(invoke(binary, "bundle-restore-clock", out, restored).returncode, 0)
+            self.assertEqual(command(direct, *plain_trust).returncode, 0)
+            self.assertEqual(restored.read_bytes(), direct.read_bytes())
+            altered = folder / "altered.bundle"
+            broken = bytearray(archived)
+            broken[-1] ^= 1
+            altered.write_bytes(broken)
+            denied = command(altered, "--verify-clock-bundle", *bundle_trust)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(altered.read_bytes(), broken)
+            self.assertEqual(out.read_bytes(), archived)
+            self.assertEqual(source.read_bytes(), original)
+
     def test_clock_source_review_refuses_a_re_pinned_equivalent_source(self):
         binary, options = self.arguments()
         with tempfile.TemporaryDirectory() as work:

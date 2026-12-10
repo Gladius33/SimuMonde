@@ -4,10 +4,13 @@
 import argparse
 from pathlib import Path
 import json
+import os
 import re
 import runpy
+import stat
 import sys
 import tarfile
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 
@@ -35,6 +38,38 @@ def inspect(archive, expected_sha, native_sha, target, admission_map):
     return report, files, {name: layout.get(name, (0o644, 4096))[0] for name in files}
 
 
+def install(destination, files, modes):
+    if (os.geteuid() == 0 or os.getuid() != os.geteuid() or os.getgid() != os.getegid()
+            or destination.name in ("", ".", "..")):
+        raise ValueError("use an unprivileged user and a fresh named directory")
+    publish = runpy.run_path(str(HERE / "install-native-headless.py"))["rename_noreplace"]
+    parent = destination.parent.resolve(strict=True)
+    fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(fd)
+        if info.st_uid != os.geteuid() or info.st_mode & (stat.S_IWGRP | stat.S_IWOTH):
+            raise ValueError("install into an existing directory you own")
+        anchored = Path("/proc/self/fd") / str(fd)
+        with tempfile.TemporaryDirectory(prefix=".simumonde-admission-install-", dir=anchored) as temp:
+            image = Path(temp) / "image"
+            image.mkdir(mode=0o700)
+            for name, raw in sorted(files.items()):
+                path = image / name
+                path.parent.mkdir(mode=0o700, exist_ok=True)
+                with path.open("xb") as output:
+                    output.write(raw)
+                    os.fchmod(output.fileno(), modes[name])
+            if not os.path.samestat(info, parent.stat(follow_symlinks=False)):
+                raise ValueError("installation parent changed")
+            stage_fd = os.open(temp, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                publish(stage_fd, "image", fd, destination.name)
+            finally:
+                os.close(stage_fd)
+    finally:
+        os.close(fd)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -42,10 +77,14 @@ def main():
     parser.add_argument("--native-sha256", required=True)
     parser.add_argument("--target", required=True)
     parser.add_argument("--admission-map", action="store_true")
+    parser.add_argument("--install", type=Path, metavar="NEW_DIRECTORY")
     args = parser.parse_args()
     try:
-        report, _, _ = inspect(args.archive, args.archive_sha256, args.native_sha256,
+        report, files, modes = inspect(args.archive, args.archive_sha256, args.native_sha256,
                                args.target, args.admission_map)
+        if args.install is not None:
+            install(args.install, files, modes)
+            report["installed"] = True
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral admission recipient verification refused\n")
     print(json.dumps(report, sort_keys=True))

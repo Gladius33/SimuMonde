@@ -43,3 +43,11 @@ class ReceiverPreflight(unittest.TestCase):
         verify = unpacker.verify_kit
         unpacker.verify_kit = lambda *args: verify(*args, inventory_target=self.manifest["target"])
         return unpacker
+
+    def test_receive_refuses_independent_wrong_installer_pin_before_any_subprocess(self):
+        with patch.dict(TOOL["receive"].__globals__, {"load_unpacker": self.fixture_unpacker}), \
+                patch("subprocess.run") as run:
+            with self.assertRaisesRegex(ValueError, "independently pinned installer"):
+                TOOL["receive"](self.kit, self.destination, self.pin, REV, installer_pin="9" * 64)
+            run.assert_not_called()
+        self.assertFalse(self.destination.exists())

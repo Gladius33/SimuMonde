@@ -95,7 +95,7 @@ def executable_digest(runtime, target):
     return executable
 
 
-def receive(archive, directory, digest, revision, expected=None):
+def receive(archive, directory, digest, revision, expected=None, *, installer_pin=None):
     # Keep path lookup, execution and output in order. Never execute embedded
     # bytes until the complete outer archive and all member digests pass.
     directory = directory.absolute()
@@ -103,6 +103,11 @@ def receive(archive, directory, digest, revision, expected=None):
     kit = load_unpacker()
     manifest, files = kit.verify_kit(archive, digest, revision)
     runtime_digest = manifest["runtime_sha256"]
+    if installer_pin is not None:
+        require(re.fullmatch(r"[a-f0-9]{64}", installer_pin),
+                "expected an installer SHA-256 in lowercase hex")
+        require(hmac.compare_digest(manifest["installer_sha256"], installer_pin),
+                "kit installer disagrees with independently pinned installer")
     if expected is not None:
         require(manifest["target"] == expected["target"] and runtime_digest == expected["runtime_sha256"],
                 "native kit disagrees with pinned candidate evidence")
@@ -182,6 +187,8 @@ def main():
     trust.add_argument("--candidate-evidence", type=Path, help="Local matrix of exact same-revision receipts")
     parser.add_argument("--expect-evidence-sha256", help="detached digest of the matrix from a trusted source")
     parser.add_argument("--expect-revision", required=True)
+    parser.add_argument("--expect-installer-sha256",
+                        help="independently trusted digest of the exact embedded installer")
     args = parser.parse_args()
     if bool(args.candidate_evidence) != bool(args.expect_evidence_sha256):
         parser.error("--candidate-evidence and --expect-evidence-sha256 must be used together")
@@ -189,10 +196,11 @@ def main():
         if args.candidate_evidence:
             expected = select_native_evidence(args.candidate_evidence, args.expect_evidence_sha256,
                                               args.expect_revision)
-            result = receive(args.archive, args.install_dir, expected["kit_sha256"], args.expect_revision, expected)
+            result = receive(args.archive, args.install_dir, expected["kit_sha256"], args.expect_revision, expected, installer_pin=args.expect_installer_sha256)
             result["candidate_evidence_sha256"] = args.expect_evidence_sha256
         else:
-            result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision)
+            result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision,
+                             installer_pin=args.expect_installer_sha256)
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 recipient acceptance failed: {error}\n")
     print(json.dumps(result, sort_keys=True))

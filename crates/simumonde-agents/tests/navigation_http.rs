@@ -468,6 +468,52 @@ fn live_speed_api_rejects_foreign_origin_and_replays_original_rate_after_restart
 }
 
 #[test]
+fn headless_slow_speed_controls_restart_without_reapplying_old_receipts() {
+    let dir = Scratch::new();
+    let path = dir.0.join("slow-rate-control");
+    let status = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "{status:?}");
+    const QUARTER: &str = "http-native-slow-speed-01 0.25";
+    const HALF: &str = "http-native-slow-speed-02 0.5";
+    let quarter_receipt = (200, r#"{"speed":0.25}"#.to_owned());
+    let half_receipt = (200, r#"{"speed":0.5}"#.to_owned());
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(
+            server.road("/speed", Some(QUARTER), &origin),
+            quarter_receipt
+        );
+        assert_eq!(server.call(Some("http-native-slow-tick-01 100")).0, 200);
+        assert!((server.frame().time_seconds - 28_800.3).abs() < 1e-8);
+        let saved = fs::read(&path).unwrap();
+        for unsupported in ["0.75", ".5", "5e-1", "9", "NaN"] {
+            let body = format!("http-native-slow-speed-02 {unsupported}");
+            assert_eq!(server.road("/speed", Some(&body), &origin).0, 400);
+        }
+        assert_eq!(fs::read(&path).unwrap(), saved);
+        assert_eq!(server.road("/speed", Some(HALF), &origin), half_receipt);
+        assert_eq!(server.call(Some("http-native-slow-tick-02 100")).0, 200);
+    }
+    let published = fs::read(&path).unwrap();
+    let restarted = Server::start(&path);
+    let origin = format!("http://{}", restarted.address);
+    assert_eq!(
+        restarted.road("/speed", Some(QUARTER), &origin),
+        quarter_receipt
+    );
+    let (status, speed) = restarted.road("/speed", None, &origin);
+    assert_eq!(status, 200);
+    assert!(speed.starts_with(r#"{"speed":0.5,"world_tick":2,"sim_time_s":"#));
+    assert!((restarted.frame().time_seconds - 28_800.9).abs() < 1e-8);
+    assert_eq!(fs::read(path).unwrap(), published);
+}
+
+#[test]
 fn authoritative_pause_keeps_speed_debt_and_roads_across_restart_and_old_replay() {
     let dir = Scratch::new();
     let path = dir.0.join("navigation-pause");

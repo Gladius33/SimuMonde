@@ -1354,6 +1354,18 @@ mod server {
         }
     }
 
+    fn navigation_rate(token: &str) -> Result<NavigationSpeed, Problem> {
+        match token {
+            "0.25" => Ok(NavigationSpeed::Quarter),
+            "0.5" => Ok(NavigationSpeed::Half),
+            "1" => Ok(NavigationSpeed::Normal),
+            "2" => Ok(NavigationSpeed::Double),
+            "4" => Ok(NavigationSpeed::Quadruple),
+            "8" => Ok(NavigationSpeed::Octuple),
+            _ => Err(Problem::Invalid),
+        }
+    }
+
     fn set_speed(
         session: &mut NavigationSession,
         body: &str,
@@ -1362,13 +1374,7 @@ mod server {
         let (Some(key), Some(rate), None) = (fields.next(), fields.next(), fields.next()) else {
             return Err(Problem::Invalid);
         };
-        let rate = match rate {
-            "1" => NavigationSpeed::Normal,
-            "2" => NavigationSpeed::Double,
-            "4" => NavigationSpeed::Quadruple,
-            "8" => NavigationSpeed::Octuple,
-            _ => return Err(Problem::Invalid),
-        };
+        let rate = navigation_rate(rate)?;
         match session.set_speed(key, rate) {
             Ok(CommandOutcome::Applied(speed) | CommandOutcome::Replayed(speed)) => Ok((
                 "application/json",

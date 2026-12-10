@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "verify-legacy-interface-catalog.py"
 CATALOG = ROOT / "docs" / "legacy-interface-catalog.tsv"
 CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
+FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 HEADER = "category\tname\tdisposition\tdecision\n"
 
 
@@ -59,6 +60,16 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
                 self.assertIn(diagnostic, result.stderr)
                 self.assertEqual(result.stdout, "")
 
+    def test_bad_format_matrix_refuses_before_launching_archive(self):
+        for row in ("journal-entry\tseq:integer", "journal-entry\tseq:number,seq:number",
+                    "world-v3-column-widths\trouteNodes:number"):
+            with self.subTest(row=row), tempfile.TemporaryDirectory() as directory:
+                bad = Path(directory, "bad.tsv")
+                bad.write_text("profile\tmembers\n" + row + "\n", encoding="ascii")
+                result = audit("not-opened.zip", "--formats", bad)
+                self.assertEqual((result.returncode, result.stdout), (2, ""))
+                self.assertIn("invalid legacy format row", result.stderr)
+
     @unittest.skipUnless(os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "private reference not supplied")
     def test_real_archived_backend_and_catalog_drift(self):
         archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
@@ -74,6 +85,21 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         })
         self.assertEqual(report["contracts"], {"http": 17, "commands": 22, "live_commands": 1})
         self.assertEqual(result.stderr, "")
+        live = audit(archive, "--observe-format-shapes")
+        self.assertEqual(live.returncode, 0, live.stderr)
+        shapes = json.loads(live.stdout)["observed_format_shapes"]
+        self.assertIn("routeNodes:number-x12", shapes["world-v3-column-widths"])
+        self.assertNotIn("commandReceipts:", shapes["world-v3-bare"])
+        self.assertIn("commandReceipts:", shapes["backend-v3-checkpoint"])
+        self.assertIn("paused:boolean", shapes["journal-pause-fields"])
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            altered.write_text(FORMATS.read_text(encoding="ascii").replace(
+                "routeNodes:number-x12", "routeNodes:number-x11", 1), encoding="ascii")
+            rejected = audit(archive, "--formats", altered)
+        self.assertEqual((rejected.returncode, rejected.stdout), (2, ""))
+        self.assertEqual(json.loads(rejected.stderr), {"format_drift": ["world-v3-column-widths"]})
+
 
         with tempfile.TemporaryDirectory() as directory:
             alternate = Path(directory, "alternate.tsv")

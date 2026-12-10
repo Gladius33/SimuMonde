@@ -136,7 +136,7 @@ historical browser selector or whole-world parity.
 
 The running navigation server also supports `GET /speed` (current speed,
 world tick and simulated time) and `POST /speed` with media type
-`application/vnd.simumonde.speed-command` and body `<receipt-key> <1|2|4|8>`.
+`application/vnd.simumonde.speed-command` and body `<receipt-key> <0.25|0.5|1|2|4|8>`.
 An exact replay returns the original rate, and reusing a key for a different
 rate returns HTTP 409. This API does not require an acceptance mode.
 
@@ -153,6 +153,14 @@ server and browser and verifies both receipts without advancing again.
 Only that mode recognizes the exact same-origin header for browser calls
 to `POST /advance`; unrelated origins remain rejected. The fixture
 intentionally changes the temporary session, not a production UI.
+
+Headless speed commands accept the exact tokens `0.25`, `0.5`, `1`,
+`2`, `4` and `8`. The two slow rates are also accepted by the
+guarded `/exact-step` and read-only `/exact-step-receipt` endpoints.
+Other spellings or rates are not rounded or silently translated.
+A properly framed short-command request that declares more than 256
+body bytes is rejected with HTTP 413 before the body is read. These
+are native loopback routes, not the historical backend's HTTP API.
 
 ### Pausing and resuming navigation
 

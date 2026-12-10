@@ -468,6 +468,52 @@ fn live_speed_api_rejects_foreign_origin_and_replays_original_rate_after_restart
 }
 
 #[test]
+fn headless_slow_speed_controls_restart_without_reapplying_old_receipts() {
+    let dir = Scratch::new();
+    let path = dir.0.join("slow-rate-control");
+    let status = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "{status:?}");
+    const QUARTER: &str = "http-native-slow-speed-01 0.25";
+    const HALF: &str = "http-native-slow-speed-02 0.5";
+    let quarter_receipt = (200, r#"{"speed":0.25}"#.to_owned());
+    let half_receipt = (200, r#"{"speed":0.5}"#.to_owned());
+    {
+        let server = Server::start(&path);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(
+            server.road("/speed", Some(QUARTER), &origin),
+            quarter_receipt
+        );
+        assert_eq!(server.call(Some("http-native-slow-tick-01 100")).0, 200);
+        assert!((server.frame().time_seconds - 28_800.3).abs() < 1e-8);
+        let saved = fs::read(&path).unwrap();
+        for unsupported in ["0.75", ".5", "5e-1", "9", "NaN"] {
+            let body = format!("http-native-slow-speed-02 {unsupported}");
+            assert_eq!(server.road("/speed", Some(&body), &origin).0, 400);
+        }
+        assert_eq!(fs::read(&path).unwrap(), saved);
+        assert_eq!(server.road("/speed", Some(HALF), &origin), half_receipt);
+        assert_eq!(server.call(Some("http-native-slow-tick-02 100")).0, 200);
+    }
+    let published = fs::read(&path).unwrap();
+    let restarted = Server::start(&path);
+    let origin = format!("http://{}", restarted.address);
+    assert_eq!(
+        restarted.road("/speed", Some(QUARTER), &origin),
+        quarter_receipt
+    );
+    let (status, speed) = restarted.road("/speed", None, &origin);
+    assert_eq!(status, 200);
+    assert!(speed.starts_with(r#"{"speed":0.5,"world_tick":2,"sim_time_s":"#));
+    assert!((restarted.frame().time_seconds - 28_800.9).abs() < 1e-8);
+    assert_eq!(fs::read(path).unwrap(), published);
+}
+
+#[test]
 fn authoritative_pause_keeps_speed_debt_and_roads_across_restart_and_old_replay() {
     let dir = Scratch::new();
     let path = dir.0.join("navigation-pause");
@@ -2165,6 +2211,122 @@ fn exact_step_receipt_confirms_published_original_after_restart_without_executin
     fs::write(&path, b"not a published checkpoint").unwrap();
     assert_eq!(send(&restarted, true, step, true).0, 500);
     assert_eq!(fs::read(path).unwrap(), b"not a published checkpoint");
+}
+
+#[test]
+fn guarded_slow_step_receipt_remains_read_only_after_live_rate_changes() {
+    fn request(server: &Server, lookup: bool, body: &str) -> (u16, Vec<u8>) {
+        let address = server.address;
+        let (route, media) = if lookup {
+            ("exact-step-receipt", "exact-step-receipt")
+        } else {
+            ("exact-step", "exact-step-command")
+        };
+        let mut io = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        io.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
+        write!(io, "POST /{route} HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/vnd.simumonde.{media}\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
+        let (head, bytes) = Server::response(io);
+        (
+            head.split_ascii_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse()
+                .unwrap(),
+            bytes,
+        )
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("slow-published-step");
+    let status = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "{status:?}");
+    const STEP: &str = "native-slow-step-01 0 0.25";
+    let original;
+    {
+        let server = Server::start_with(&path, &["--operator-console"]);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(
+            server
+                .road("/speed", Some("native-slow-setting-01 0.25"), &origin)
+                .0,
+            200
+        );
+        let before = fs::read(&path).unwrap();
+        assert_eq!(request(&server, false, "native-slow-step-01 0 0.5").0, 409);
+        assert_eq!(request(&server, true, STEP).0, 404);
+        assert_eq!(fs::read(&path).unwrap(), before);
+        original = request(&server, false, STEP);
+        assert_eq!(original, (200, br#"{"ticks":1,"world_tick":1}"#.to_vec()));
+        assert!((server.frame().time_seconds - 28_800.3).abs() < 1e-8);
+        assert_eq!(
+            server
+                .road("/speed", Some("native-slow-setting-02 0.5"), &origin)
+                .0,
+            200
+        );
+    }
+    let published = fs::read(&path).unwrap();
+    let restarted = Server::start_with(&path, &["--operator-console"]);
+    assert_eq!(request(&restarted, true, STEP), original);
+    assert_eq!(
+        request(&restarted, true, "native-slow-step-01 0 0.5").0,
+        409
+    );
+    assert_eq!(restarted.frame().tick, 1);
+    assert_eq!(fs::read(path).unwrap(), published);
+}
+
+#[test]
+fn bounded_headless_commands_reject_oversized_declarations_before_reading() {
+    fn post(server: &Server, route: &str, media: &str, n: usize, body: &str) -> (u16, Vec<u8>) {
+        let address = server.address;
+        let mut io = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        io.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
+        write!(io, "POST /{route} HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/vnd.simumonde.{media}\r\nContent-Length: {n}\r\n\r\n{body}").unwrap();
+        let (head, bytes) = Server::response(io);
+        (
+            head.split_ascii_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse()
+                .unwrap(),
+            bytes,
+        )
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("bounded-commands");
+    let status = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "{status:?}");
+    let server = Server::start_with(&path, &["--operator-console"]);
+    let initial = fs::read(&path).unwrap();
+    for (route, media) in [
+        ("speed", "speed-command"),
+        ("exact-step", "exact-step-command"),
+        ("exact-step-receipt", "exact-step-receipt"),
+    ] {
+        assert_eq!(
+            post(&server, route, media, 257, ""),
+            (413, br#"{"error":"too_large"}"#.to_vec())
+        );
+        assert_eq!(post(&server, route, media, 0, "").0, 400);
+    }
+    assert_eq!(fs::read(&path).unwrap(), initial);
+    let command = format!("{:<256}", "bounded-speed-01 0.25");
+    assert_eq!(command.len(), 256);
+    assert_eq!(
+        post(&server, "speed", "speed-command", 256, &command),
+        (200, br#"{"speed":0.25}"#.to_vec())
+    );
+    assert_eq!(server.frame().tick, 0);
 }
 
 #[cfg(feature = "economy")]

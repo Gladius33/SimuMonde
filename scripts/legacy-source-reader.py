@@ -522,7 +522,11 @@ def require_observed_pins(pins_path, captured):
     raise LegacyCapturePinError("required capture pins did not verify")
 
 
-def captured_native_source(source, journal, compaction, predecessor, *, capture_pins=None, base_pin=None):
+def captured_native_source(source, journal, compaction, predecessor, *, capture_pins=None, base_pin=None,
+                           evidence_out=None):
+    if evidence_out is not None and (type(evidence_out) is not dict or evidence_out
+                                     or (capture_pins is None and base_pin is None)):
+        raise LegacyCapturePinError("source binding requires separately verified pins")
     if base_pin is not None and (
             not digest(base_pin) or any(value is not None for value in (journal, compaction, predecessor, capture_pins))):
         raise LegacyCapturePinError("required bare checkpoint pin is invalid for this source")
@@ -532,6 +536,13 @@ def captured_native_source(source, journal, compaction, predecessor, *, capture_
         require_observed_pins(capture_pins, observed)
     if base_pin is not None and hashlib.sha256(data).hexdigest() != base_pin:
         raise LegacyCapturePinError("required bare checkpoint pin did not verify")
+    if evidence_out is not None:
+        # Never populate on failure, or reopen a source after its pin was verified.
+        if observed is not None:
+            evidence_out.update(observed)
+        else:
+            evidence_out.update(schema="simumonde-legacy-bare-source-v1", evidence="verified_bare",
+                                sha256={"base": base_pin, "materialized": base_pin})
     # This is the verified in-memory buffer; callers must not reopen paths.
     return data, records
 

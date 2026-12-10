@@ -72,5 +72,53 @@ class OfflineGrowthTransfer(unittest.TestCase):
         self.assertEqual(rows[0].horizons, (2,))
 
 
+class MatchedHorizonAuditTests(unittest.TestCase):
+    def test_matched_horizons_does_not_confuse_different_animals_for_longitudinal_change(self):
+        from growth_horizons import matched_horizons
+        from growth_transfer import SubjectErrors
+        from audit_ebos import MODELS
+        def row(h, v):
+            return SubjectErrors("experiment", h, {model: v for model in MODELS})
+        rows = [row((1, 5), (1., 3.)), row((1,), (9.,)), row((5,), (20.,)),
+                row((1, 5), (2., 1.))]
+        d = next(r for r in matched_horizons(rows) if (r["near_day"], r["far_day"]) == (1, 5))
+        self.assertEqual(d["animals_with_both_days"], 2)
+        self.assertEqual((d["animals_with_near_day"], d["animals_with_far_day"]), (3, 3))
+        for values in d["models"].values():
+            self.assertEqual(values["near_mean_absolute_log_error"], 1.5)
+            self.assertEqual(values["far_mean_absolute_log_error"], 2.0)
+            self.assertEqual(values["mean_within_animal_error_change"], .5)
+            self.assertAlmostEqual(values["unmatched_difference_of_means"], 4.)
+            self.assertEqual(values["animals_with_increased_error"], 1)
+        none = next(r for r in matched_horizons(rows) if (r["near_day"], r["far_day"]) == (2, 4))
+        self.assertEqual(none["status"], "no-observed-pairs")
+        self.assertNotIn("models", none)
+
+
+class GroupedHorizonAuditTests(unittest.TestCase):
+    def test_grouped_horizon_audit_exposes_overlap_and_refuses_unpinned_sources(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        from audit_growth_horizons import cohort
+        from growth_transfer import SubjectErrors
+        from audit_ebos import MODELS
+        def row(group, observations):
+            return SubjectErrors(group, observations, {model: (0.25,) * len(observations) for model in MODELS})
+        report = cohort([row("two-days", (1, 2)), row("one-day", (1,))], "doi", "pin")
+        self.assertEqual(report["eligible_animals"], 2)
+        self.assertEqual(report["pooled"][0]["animals_with_both_days"], 1)
+        self.assertEqual(report["by_experiment"]["one-day"][0]["status"], "no-observed-pairs")
+        with tempfile.TemporaryDirectory() as work:
+            bad = Path(work) / "wrong"
+            bad.write_bytes(b"not an author-published dataset")
+            cli = Path(__file__).with_name("audit_growth_horizons.py")
+            run = subprocess.run((sys.executable, "-B", cli, "--llc", bad, "--ebos", bad),
+                                 capture_output=True, check=False, timeout=10)
+            self.assertEqual((run.returncode, run.stdout), (2, b""))
+            self.assertNotIn(str(bad).encode(), run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -122,8 +122,14 @@ class ClassificationGuard(unittest.TestCase):
                     self.assertFalse(report["full_world_import"])
                     source.write_text(json.dumps(moving | {"closedRoads": [1]}))
                     code, report = classify(source)
-                    self.assertEqual(code, 2)
-                    self.assertEqual(report["disposition"], "archived_reader_only")
+                    self.assertEqual(code, 0)
+                    self.assertEqual(report["disposition"], "candidate_v2_reader_road_cut")
+                    self.assertFalse(report["full_world_import"])
+                    for unsupported in ([0], [1, 1], [True]):
+                        source.write_text(json.dumps(moving | {"closedRoads": unsupported}))
+                        code, report = classify(source)
+                        self.assertEqual(code, 2)
+                        self.assertEqual(report["disposition"], "archived_reader_only")
 
     def test_refuses_unpublished_input_and_unknown_shape(self):
         with tempfile.TemporaryDirectory() as directory:

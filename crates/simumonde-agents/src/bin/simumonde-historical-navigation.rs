@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -120,6 +120,12 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             let owner =
                 NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
             return describe_admission_preview(&mut out, &owner, layout, id, [x, y]);
+        }
+        [operation, geometry, file] if operation == "admission-report-batch" => {
+            let layout = known_layout(geometry.to_str())?;
+            let owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            return describe_admission_batch(input, &mut out, &owner, layout);
         }
         [operation, geometry, file, threshold] if operation == "admission-report" => {
             let layout = known_layout(geometry.to_str())?;
@@ -398,6 +404,64 @@ fn describe_admission(
         .map_err(fail)?;
     }
     Ok(())
+}
+
+fn describe_admission_batch(
+    input: impl Read,
+    out: &mut impl Write,
+    owner: &NavigationSession,
+    layout: HistoricalLayout,
+) -> Result<(), String> {
+    const CAP: usize = 1024;
+    let mut buffer = String::new();
+    input
+        .take((CAP + 1) as u64)
+        .read_to_string(&mut buffer)
+        .map_err(fail)?;
+    if buffer.len() > CAP || !buffer.is_ascii() || !buffer.ends_with('\n') {
+        return Err("expected a bounded newline-terminated threshold list".into());
+    }
+    let thresholds = buffer
+        .lines()
+        .map(value::<f64>)
+        .collect::<Result<Vec<_>, _>>()?;
+    let reports = owner.admission_snapshot_batch(&thresholds).map_err(fail)?;
+    let first = reports.first().ok_or("missing admission report")?;
+    let names = layout
+        .places()
+        .iter()
+        .filter(|place| place.default_capacity.is_some())
+        .map(|place| place.id)
+        .collect::<Vec<_>>();
+    let mut response = Vec::new();
+    write!(
+        response,
+        r#"{{"scope":"neutral-historical-admission-batch-v1","ticks":{},"time":{},"reports":["#,
+        first.ticks, first.time
+    )
+    .map_err(fail)?;
+    for (index, (&threshold, report)) in thresholds.iter().zip(&reports).enumerate() {
+        if index != 0 {
+            response.push(b',');
+        }
+        write!(response, r#"{{"threshold":{threshold},"buildings":["#).map_err(fail)?;
+        for (row, item) in report.buildings.iter().enumerate() {
+            if row != 0 {
+                response.push(b',');
+            }
+            let name = names.get(item.place).ok_or("unknown building index")?;
+            let load = item.load;
+            let wait = item.waiting;
+            write!(response,
+                r#"{{"id":"{name}","waiting":{},"oldestSeconds":{},"meanSeconds":{},"overdue":{},"available":{}}}"#,
+                wait.waiting, wait.oldest_seconds, wait.mean_seconds, wait.overdue,
+                load.capacity.saturating_sub(load.occupants)
+            ).map_err(fail)?;
+        }
+        response.extend_from_slice(b"]}");
+    }
+    response.extend_from_slice(b"]}\n");
+    out.write_all(&response).map_err(fail)
 }
 
 fn observe_travel(

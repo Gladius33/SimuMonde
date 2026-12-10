@@ -489,6 +489,29 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((refused.returncode, refused.stdout), (1, b""))
             self.assertEqual(native.read_bytes(), original)
 
+    def test_batched_admission_thresholds_use_one_saved_frontier_without_mutation(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "native"
+            source.write_text(json.dumps(fixture()))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            before = native.read_bytes()
+            def call(rows):
+                return subprocess.run((self.binary(), "admission-report-batch", "base", native),
+                                      input=rows, check=False, capture_output=True, timeout=15)
+            got = call(b"0\n1\n1.25\n1\n")
+            self.assertEqual(got.returncode, 0, got.stderr)
+            data = json.loads(got.stdout)
+            self.assertEqual((data["ticks"], data["time"]), (3, 28801))
+            self.assertEqual([x["threshold"] for x in data["reports"]], [0, 1, 1.25, 1])
+            market = [next(b for b in x["buildings"] if b["id"] == "market") for x in data["reports"]]
+            self.assertEqual([row["overdue"] for row in market], [2, 1, 0, 1])
+            self.assertTrue(all(row["meanSeconds"] == .75 and row["available"] == 0 for row in market))
+            for bad in (b"", b"0", b"0\nNaN\n", b"0\ninf\n", b"0\n-1\n", b"0\n\n", b"0\n"*17):
+                denied = call(bad)
+                self.assertEqual((denied.returncode, denied.stdout), (1, b""))
+            self.assertEqual(native.read_bytes(), before)
+
     def test_restored_load_and_admission_preview_use_real_occupancy_and_fifo(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

@@ -80,13 +80,24 @@ class OfflineGrowthTransfer(unittest.TestCase):
         self.assertEqual(m["source_calibration"]["radius_log_volume"], 4.)
         self.assertEqual(m["target_observed"]["animals_all_observed_days_inside"], 1)
 
+    def test_aligned_growth_transfer_is_opt_in_and_keeps_original_summary(self):
+        from audit_growth_transfer import _direction
+        row = SubjectErrors("experiment", (1, 2), {model: (.1, .2) for model in MODELS})
+        baseline = _direction([row] * 9, [row], False)
+        result = _direction([row] * 9, [row], True)
+        self.assertEqual(len(result.pop("same_day")), 5)
+        schedules = result.pop("same_observed_schedule")
+        self.assertEqual(len(schedules), 1)
+        self.assertEqual(schedules[0]["exact_observed_days"], [1, 2])
+        self.assertEqual(result, baseline)
+
     def test_growth_envelope_cli_rejects_unpinned_sources_without_partial_output(self):
         with tempfile.TemporaryDirectory() as root:
             invalid = Path(root) / "not-the-source"
             invalid.write_text("ID,Time,Vol\n1,1,1\n", encoding="ascii")
             script = Path(__file__).with_name("audit_growth_transfer.py")
             result = subprocess.run([sys.executable, "-B", str(script), "--llc", str(invalid),
-                                     "--ebos", str(invalid)], capture_output=True, check=False)
+                                     "--ebos", str(invalid), "--align-observed-horizons"], capture_output=True, check=False)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, b"")
             self.assertIn(b"both exact pinned public source files", result.stderr)

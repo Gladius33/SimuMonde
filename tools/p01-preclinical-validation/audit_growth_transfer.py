@@ -10,7 +10,8 @@ from audit_ebos import organize_controls, select_points
 from audit_llc import MAX_FUTURE_DAYS, REFERENCE_DOI, REFERENCE_SHA256, read_reference
 from ebos_sheet import DOI, SHA256, read_controls
 from growth_models import FIT_POINTS
-from growth_transfer import evaluate_transfer, subject_errors
+from growth_transfer import (day_specific_transfer, evaluate_transfer,
+                             schedule_specific_transfer, subject_errors)
 
 
 def llc_rows(subjects):
@@ -35,11 +36,19 @@ def ebos_rows(controls):
     return rows
 
 
-def audit(llc_source, ebos_source):
+def _direction(source, target, aligned):
+    report = evaluate_transfer(source, target)
+    if aligned:
+        report["same_day"] = day_specific_transfer(source, target)
+        report["same_observed_schedule"] = schedule_specific_transfer(source, target)
+    return report
+
+
+def audit(llc_source, ebos_source, *, aligned=False):
     llc = llc_rows(read_reference(llc_source))
     ebos = ebos_rows(organize_controls(read_controls(ebos_source)))
     return {
-        "schema": "simumonde-offline-growth-transfer-audit-v1",
+        "schema": "simumonde-offline-growth-transfer-audit-v" + ("2" if aligned else "1"),
         "scope": "animal-primary-growth-observations-only",
         "fit_observations_per_animal": FIT_POINTS,
         "max_observed_days_after_fit": MAX_FUTURE_DAYS,
@@ -51,8 +60,8 @@ def audit(llc_source, ebos_source):
             "llc": {"doi": REFERENCE_DOI, "sha256": REFERENCE_SHA256, "eligible_animals": len(llc)},
             "ebos_vehicle": {"doi": DOI, "sha256": SHA256, "eligible_animals": len(ebos)},
         },
-        "llc_to_ebos_vehicle": evaluate_transfer(llc, ebos),
-        "ebos_vehicle_to_llc": evaluate_transfer(ebos, llc),
+        "llc_to_ebos_vehicle": _direction(llc, ebos, aligned),
+        "ebos_vehicle_to_llc": _direction(ebos, llc, aligned),
     }
 
 
@@ -60,9 +69,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--llc", required=True, type=Path)
     parser.add_argument("--ebos", required=True, type=Path)
+    parser.add_argument("--align-observed-horizons", action="store_true",
+                        help="include same-day and exact-schedule empirical diagnostics")
     args = parser.parse_args()
     try:
-        report = audit(args.llc, args.ebos)
+        report = audit(args.llc, args.ebos, aligned=args.align_observed_horizons)
     except (OSError, ValueError, UnicodeError, csv.Error, ET.ParseError, zipfile.BadZipFile):
         parser.exit(2, "growth transfer audit refused; use both exact pinned public source files\n")
     print(json.dumps(report, sort_keys=True, indent=2, allow_nan=False))

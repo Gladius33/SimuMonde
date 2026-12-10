@@ -90,3 +90,48 @@ def evaluate_transfer(calibration, target):
     return {"source_observed_days": source_days, "target_observed_days": target_days,
             "target_days_absent_from_source": sorted(set(target_days) - set(source_days)),
             "models": results}
+
+
+def day_specific_transfer(calibration, target):
+    """Use only the source and target observations at the same measured day."""
+    def on_day(rows, day):
+        return [SubjectErrors(row.group, (day,), {model: (values[index],)
+                for model, values in row.by_model.items()})
+                for row in rows if day in row.horizons
+                for index in (row.horizons.index(day),)]
+
+    results = []
+    for day in range(1, MAX_FUTURE_DAYS + 1):
+        source, receiver = on_day(calibration, day), on_day(target, day)
+        result = {"day_from_last_fit_measurement": day, "source_animals": len(source),
+                  "target_animals": len(receiver)}
+        if not receiver:
+            result["status"] = "no-observed-target-animals"
+        else:
+            report = evaluate_transfer(source, receiver)
+            result.update(status="observed-target-animals", models=report["models"])
+        results.append(result)
+    return results
+
+
+def schedule_specific_transfer(calibration, target):
+    """Do not compare a source curve maximum to a different target schedule."""
+    def by_schedule(rows):
+        groups = {}
+        for row in rows:
+            groups.setdefault(row.horizons, []).append(row)
+        return groups
+
+    sources, targets = by_schedule(calibration), by_schedule(target)
+    results = []
+    for days in sorted(sources.keys() | targets.keys()):
+        source, receiver = sources.get(days, []), targets.get(days, [])
+        row = {"exact_observed_days": list(days), "source_animals": len(source),
+               "target_animals": len(receiver)}
+        if not receiver:
+            row["status"] = "no-observed-target-animals"
+        else:
+            row.update(status="observed-target-animals",
+                       models=evaluate_transfer(source, receiver)["models"])
+        results.append(row)
+    return results

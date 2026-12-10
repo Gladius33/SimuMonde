@@ -161,6 +161,8 @@ def main():
                       help="verify an existing, unchanged seed without publishing or advancing it")
     mode.add_argument("--preview-travel", action="store_true",
                       help="preview a pinned reviewed historical cut without publishing")
+    mode.add_argument("--review-travel", action="store_true",
+                      help="bind a travel preview to its source, binary and elapsed sequence")
     parser.add_argument("--resident-id")
     parser.add_argument("--elapsed-ms")
     parser.add_argument("--native-bin", type=Path)
@@ -172,7 +174,7 @@ def main():
     try:
         early_version = 2 if (args.early_v2_reader_motion or args.early_v2_reader_road_cut) else args.early_route_free_version
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
-        travel = args.preview_travel
+        travel = args.preview_travel or args.review_travel
         have_travel_args = args.resident_id is not None or args.elapsed_ms is not None
         if travel != have_travel_args or (travel and args.expect_source_plan_sha256 is None):
             raise ValueError("travel requires a resident, explicit elapsed inputs and reviewed source plan")
@@ -203,7 +205,8 @@ def main():
                 source_evidence["stationary_early_world_version"] = early_version
             if travel:
                 resident, elapsed = travel_values(args.resident_id, args.elapsed_ms)
-                output = publication["preview_reviewed_navigation"](
+                operation = "review_projected_navigation" if args.review_travel else "preview_reviewed_navigation"
+                output = publication[operation](
                     output, args.native_bin, args.native_sha256, profile=profile, plan_sha=expected,
                     source_evidence=source_evidence, resident=resident, elapsed=elapsed)
             elif preflight:

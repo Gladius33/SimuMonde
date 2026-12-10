@@ -114,6 +114,35 @@ def preview_reviewed_navigation(projection, native_bin, native_sha, *, profile, 
         return result
 
 
+def navigation_travel_review_bytes(trace, resident, elapsed, profile, plan_sha, native_sha):
+    lines = trace.decode("ascii").splitlines()
+    if (len(lines) != len(elapsed) + 2 or not trace.endswith(b"\n")
+            or lines[0] not in ("scope\tneutral-historical-travel-preview-v1\tpaused\t0",
+                                "scope\tneutral-historical-travel-preview-v1\tpaused\t1")):
+        raise ValueError("unexpected projected travel preview shape")
+    for index, line in enumerate(lines[1:]):
+        fields = line.split("\t")
+        if (len(fields) != 26 or fields[:2] != ["sample", str(index)]
+                or fields[5] != str(resident)):
+            raise ValueError("unexpected projected travel preview identity")
+    body = {"schema": "simumonde-source-bound-navigation-travel-review-v1",
+            "source_plan_sha256": plan_sha, "native_sha256": native_sha,
+            "profile": profile, "resident_id": resident, "elapsed_ms": list(elapsed),
+            "samples": len(lines) - 1, "preview_sha256": hashlib.sha256(trace).hexdigest(),
+            "published": False}
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
+def review_projected_navigation(projection, native_bin, native_sha, *, profile, plan_sha,
+                                source_evidence, resident, elapsed):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result, _ = reviewed_navigation_travel(
+            run, projection, profile, native_sha, plan_sha=plan_sha,
+            source_evidence=source_evidence, resident=resident, elapsed=elapsed,
+        )
+        return navigation_travel_review_bytes(result, resident, elapsed, profile, plan_sha, native_sha)
+
+
 def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None,
                            source_evidence=None):
     geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)

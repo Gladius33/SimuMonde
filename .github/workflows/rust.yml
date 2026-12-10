@@ -1544,7 +1544,7 @@ jobs:
                   text=True, capture_output=True, timeout=60, env=recipient_env,
               )
               assert rejected.returncode and not untouched.exists()
-              assert "staged executable disagrees" in rejected.stderr
+              assert "archive executable disagrees" in rejected.stderr
               print(json.dumps(native_proof, sort_keys=True))
           PYTHON
       - name: Verify the separately maintained Linux bundles and dependency trees

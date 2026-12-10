@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -120,6 +120,22 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             let owner =
                 NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
             return describe_admission_preview(&mut out, &owner, layout, id, [x, y]);
+        }
+        [operation, geometry, file, key, rate] if operation == "speed" => {
+            let layout = known_layout(geometry.to_str())?;
+            let rate = value(rate.to_str().ok_or("invalid speed")?)?;
+            let speed = NavigationSpeed::from_factor(rate).ok_or("unsupported navigation speed")?;
+            let key = key.to_str().ok_or("invalid receipt")?;
+            let mut owner =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            let (outcome, speed) = match owner.set_speed(key, speed).map_err(fail)? {
+                CommandOutcome::Applied(speed) => ("applied", speed),
+                CommandOutcome::Replayed(speed) => ("replayed", speed),
+            };
+            return writeln!(out,
+                r#"{{"scope":"historical-navigation-speed-v1","outcome":"{outcome}","geometry":"{}","speed":{}}}"#,
+                layout_label(layout), speed.multiplier()
+            ).map_err(fail);
         }
         [operation, geometry, file, key, place, limit] if operation == "admission-capacity" => {
             let layout = known_layout(geometry.to_str())?;
@@ -591,7 +607,7 @@ fn parse(input: impl Read) -> Result<ProjectedCut, String> {
     let time = next(&mut header)?;
     let tick = next(&mut header)?;
     let paused = flag(&mut header)?;
-    let speed = NavigationSpeed::from_multiplier(next(&mut header)?)
+    let speed = NavigationSpeed::from_factor(next(&mut header)?)
         .ok_or("unsupported saved navigation speed")?;
     let weather = next(&mut header)?;
     let observer = [next(&mut header)?, next(&mut header)?];

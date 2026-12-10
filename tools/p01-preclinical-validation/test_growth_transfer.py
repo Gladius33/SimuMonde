@@ -65,6 +65,21 @@ class OfflineGrowthTransfer(unittest.TestCase):
         self.assertEqual(days[1]["status"], "no-observed-target-animals")
         self.assertNotIn("models", days[1])
 
+    def test_schedule_transfer_requires_exact_schedule_not_a_superset(self):
+        from growth_transfer import schedule_specific_transfer
+        def row(days, scores):
+            return SubjectErrors("experiment", days, {model: scores for model in MODELS})
+        source = [row((1, 2), (.1, 4.))] * 20 + [row((1,), (.2,))] * 8
+        target = [row((1,), (.15,)), row((1, 2), (.3, 1.)), row((2,), (.1,))]
+        schedules = {tuple(r["exact_observed_days"]): r for r in schedule_specific_transfer(source, target)}
+        self.assertEqual(schedules[(1,)]["source_animals"], 8)
+        self.assertEqual(schedules[(1,)]["models"]["exponential"]["status"],
+                         "insufficient-calibration-animals")
+        self.assertEqual(schedules[(2,)]["source_animals"], 0)
+        m = schedules[(1, 2)]["models"]["exponential"]
+        self.assertEqual(m["source_calibration"]["radius_log_volume"], 4.)
+        self.assertEqual(m["target_observed"]["animals_all_observed_days_inside"], 1)
+
     def test_growth_envelope_cli_rejects_unpinned_sources_without_partial_output(self):
         with tempfile.TemporaryDirectory() as root:
             invalid = Path(root) / "not-the-source"

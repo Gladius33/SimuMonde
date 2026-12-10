@@ -112,3 +112,26 @@ def day_specific_transfer(calibration, target):
             result.update(status="observed-target-animals", models=report["models"])
         results.append(result)
     return results
+
+
+def schedule_specific_transfer(calibration, target):
+    """Do not compare a source curve maximum to a different target schedule."""
+    def by_schedule(rows):
+        groups = {}
+        for row in rows:
+            groups.setdefault(row.horizons, []).append(row)
+        return groups
+
+    sources, targets = by_schedule(calibration), by_schedule(target)
+    results = []
+    for days in sorted(sources.keys() | targets.keys()):
+        source, receiver = sources.get(days, []), targets.get(days, [])
+        row = {"exact_observed_days": list(days), "source_animals": len(source),
+               "target_animals": len(receiver)}
+        if not receiver:
+            row["status"] = "no-observed-target-animals"
+        else:
+            row.update(status="observed-target-animals",
+                       models=evaluate_transfer(source, receiver)["models"])
+        results.append(row)
+    return results

@@ -519,3 +519,44 @@ fn travel_preview_paused_preserves_debt_and_refuses_invalid_entire_series() {
     assert!(owner.preview_travel(4, &[100]).is_err());
     assert_eq!(fs::read(&path).unwrap(), before);
 }
+
+#[test]
+fn projected_cut_preview_matches_a_real_fresh_session_without_publishing() {
+    let dir = travel_preview_scratch("projected-api");
+    let path = dir.0.join("candidate");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let setup = NavigationSetup::historical(layout, 3, 73);
+    let mut cut = world.navigation_checkpoint();
+    cut.agents[0].position = [700.0, 0.0];
+    cut.agents[0].goal = [900.0, 0.0];
+    cut.agents[0].moving = true;
+    cut.observer = [700.0, 0.0];
+    let elapsed = [25, 75, 100];
+    let preview = NavigationSession::preview_projected_cut(
+        &setup,
+        cut.clone(),
+        NavigationSpeed::Half,
+        Weather::Clear,
+        1,
+        &elapsed,
+    )
+    .unwrap();
+    assert!(fs::read_dir(&dir.0).unwrap().next().is_none());
+    assert_eq!(preview.points[1].debt_ms, 25.0);
+    assert_eq!(preview.points[3].tick, 2);
+    let mut owner = NavigationSession::create_from_cut(
+        &path,
+        setup,
+        cut,
+        NavigationSpeed::Half,
+        Weather::Clear,
+    )
+    .unwrap();
+    for (i, time) in elapsed.into_iter().enumerate() {
+        owner
+            .advance(&format!("projected-cut-trial-{i}"), time)
+            .unwrap();
+    }
+    assert!(owner.matches_travel_preview(&preview));
+}

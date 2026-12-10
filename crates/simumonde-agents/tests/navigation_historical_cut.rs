@@ -186,3 +186,123 @@ fn historical_admission_batch_shares_one_frontier_and_rejects_an_invalid_tail() 
     assert!(session.admission_snapshot_batch(&[0.0, -0.5]).is_err());
     assert_eq!(fs::read(path).unwrap(), before);
 }
+
+#[test]
+fn historical_native_capacity_is_atomic_replayable_and_validated_after_restart() {
+    use simumonde_core::command_checkpoint::{decode_v2, encode_v2};
+    use std::{process::Command, time::SystemTime};
+
+    let dir = std::env::temp_dir().join(format!(
+        "sim-cap-native-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let path = dir.join("navigation.bin");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let market = layout.admission_index("market").unwrap();
+    let mut cut = world.navigation_checkpoint();
+    cut.agents[0].position = [829.0, 851.0];
+    cut.agents[0].goal = [831.0, 851.0];
+    cut.agents[0].moving = true;
+    cut.agents[1].position = [831.0, 851.0];
+    cut.agents[1].goal = [831.0, 851.0];
+    cut.tick = 6;
+    cut.time = 28_802.0;
+    cut.infrastructure.1.capacity_overrides = vec![(market, 1)];
+    cut.infrastructure.1.queues = vec![(
+        market,
+        vec![Request {
+            id: 0,
+            first: 28_800.0,
+            last: 28_801.0,
+        }],
+    )];
+    drop(
+        NavigationSession::create_from_cut(
+            &path,
+            NavigationSetup::historical(layout, 3, 73),
+            cut.clone(),
+            NavigationSpeed::Normal,
+            Weather::Clear,
+        )
+        .unwrap(),
+    );
+    let cli = |key: &str, place: &str, limit: &str| {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+            .args(["admission-capacity", "base"])
+            .arg(&path)
+            .args([key, place, limit])
+            .output()
+            .unwrap()
+    };
+    let initial = fs::read(&path).unwrap();
+    for (place, limit) in [
+        ("market", "-1"),
+        ("market-east", "0"),
+        ("market", "4294967296"),
+    ] {
+        let rejected = cli("capacity-close-market", place, limit);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&path).unwrap(), initial);
+
+    let closed = cli("capacity-close-market", "market", "0");
+    assert!(closed.status.success(), "{closed:?}");
+    let closed_text = std::str::from_utf8(&closed.stdout).unwrap();
+    assert!(closed_text.contains(r#""outcome":"applied""#));
+    assert!(closed_text.contains(r#""limit":0,"world_tick":6"#));
+    let native = NavigationSession::open_historical(&path, layout).unwrap();
+    let closed_cut = native.navigation_cut().unwrap();
+    assert_eq!(closed_cut.tick, cut.tick);
+    assert_eq!(closed_cut.time, cut.time);
+    assert_eq!(closed_cut.agents, cut.agents);
+    assert_eq!(closed_cut.infrastructure.0, cut.infrastructure.0);
+    assert_eq!(
+        closed_cut.infrastructure.1.capacity_overrides,
+        vec![(market, 0)]
+    );
+    assert!(closed_cut.infrastructure.1.queues.is_empty());
+    let snapshot = native.admission_snapshot(0.0).unwrap();
+    assert_eq!(snapshot.buildings[market].load.occupants, 1);
+    assert_eq!(snapshot.buildings[market].load.capacity, 0);
+    drop(native);
+
+    let reopened = cli("capacity-reopen-market", "market", "2");
+    assert!(reopened.status.success(), "{reopened:?}");
+    let reopened_bytes = fs::read(&path).unwrap();
+    let replayed = cli("capacity-close-market", "market", "0");
+    assert!(replayed.status.success(), "{replayed:?}");
+    assert_eq!(
+        std::str::from_utf8(&replayed.stdout).unwrap(),
+        closed_text.replace("applied", "replayed")
+    );
+    let conflict = cli("capacity-close-market", "market", "1");
+    assert!(!conflict.status.success());
+    assert!(conflict.stdout.is_empty());
+    assert_eq!(fs::read(&path).unwrap(), reopened_bytes);
+    let native = NavigationSession::open_historical(&path, layout).unwrap();
+    assert_eq!(
+        native.admission_snapshot(0.0).unwrap().buildings[market]
+            .load
+            .capacity,
+        2
+    );
+
+    let mut forged = decode_v2(&reopened_bytes).unwrap();
+    let mut receipts = forged.receipts.snapshot();
+    receipts[0].response[2] ^= 1;
+    forged.receipts.restore(receipts).unwrap();
+    let forged = encode_v2(&forged).unwrap();
+    assert!(native.preview_checkpoint(&forged).is_err());
+    let forged_file = dir.join("forged.bin");
+    fs::write(&forged_file, &forged).unwrap();
+    assert!(NavigationSession::open_historical(&forged_file, layout).is_err());
+    assert_eq!(fs::read(&path).unwrap(), reopened_bytes);
+}

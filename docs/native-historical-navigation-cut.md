@@ -60,3 +60,17 @@ Un v3 sans ce marqueur ne peut pas être traité comme Est ; un v3
 Est n'est pas accepté comme Base. Les mods et les suspensions ne
 sont pas transposés. Le binaire rouvre l'état publié seulement
 s'il correspond exactement à l'une de ces deux géométries natives.
+
+## Fermer ou rouvrir une admission dans le checkpoint natif
+
+`admission-capacity base navigation.bin capacity-close-0001 market 0`
+ferme uniquement l'admission du lieu et vide sa file, sans téléporter ses
+occupants, faire progresser l'horloge ni importer de règle économique. Un
+plafond non nul avec une nouvelle clé rouvre l'admission dans la limite de la
+place disponible. Le résultat et la capacité sont écrits ensemble. Rejouer
+la clé de fermeture après réouverture renvoie le reçu d'origine sans refermer
+le lieu. Réutiliser la clé avec un plafond différent est refusé.
+
+Le reçu et son lien au lieu et au plafond sont contrôlés à la réouverture
+du checkpoint natif. L'ancien transport HTTP, ses jetons et le journal JS
+ne sont pas portés par cette commande locale.

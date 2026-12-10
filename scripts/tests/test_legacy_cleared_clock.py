@@ -110,6 +110,20 @@ class VerifiedCut(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout), (2, b""))
         self.assertNotEqual(received.read_bytes(), expected)
 
+    def test_plan_repeats_byte_for_byte_and_creates_nothing(self):
+        self.assertEqual(self.invoke("--plan-fresh-clock").returncode, 2)
+        self.journal.write_bytes(b"")
+        frozen = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        first = self.invoke("--plan-fresh-clock")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(first.stdout, self.invoke("--plan-fresh-clock").stdout)
+        plan = json.loads(first.stdout)
+        self.assertEqual(plan["schema"], "simumonde-cleared-fresh-clock-plan-v1")
+        self.assertEqual(plan["successor_sha256"], sha(self.base.read_bytes()))
+        self.assertEqual(plan["preclear_handoff_sha256"], self.pin)
+        self.assertEqual(plan["native_checkpoint_sha256"], sha(POLICY["ORIGIN"]["fresh_clock"]()))
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, frozen)
+
     def test_explicit_fresh_clock_materialization_never_overwrites_or_repairs(self):
         self.journal.write_bytes(b"")
         target = self.root / "new-neutral-clock"

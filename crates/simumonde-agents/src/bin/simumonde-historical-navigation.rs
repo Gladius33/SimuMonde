@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | admission-report base|east FILE THRESHOLD_SECONDS | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -55,6 +55,23 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             return writeln!(out,
                 r#"{{"scope":"historical-navigation-native-preflight-v1","geometry":"{}","population":{},"ticks":{},"closed_roads":{},"waiting_requests":{},"published":false}}"#,
                 layout_label(projected.layout), plan.population, plan.ticks, plan.closed_roads, plan.waiting_requests,
+            ).map_err(fail);
+        }
+        [operation, file] if operation == "verify-seed" => {
+            let projected = parse(input)?;
+            let ticks = projected.cut.tick;
+            let population = projected.cut.agents.len();
+            let bytes = NavigationSession::verify_projected_seed(
+                Path::new(file),
+                &projected.setup,
+                projected.cut,
+                projected.speed,
+                projected.weather,
+            )
+            .map_err(fail)?;
+            return writeln!(out,
+                r#"{{"scope":"historical-navigation-native-seed-verification-v1","geometry":"{}","population":{population},"ticks":{ticks},"checkpoint_bytes":{bytes},"exact":true,"written":false}}"#,
+                layout_label(projected.layout)
             ).map_err(fail);
         }
         [operation, file] if operation == "seed" => {

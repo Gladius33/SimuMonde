@@ -105,3 +105,42 @@ fn historical_navigation_cut_creates_one_native_owner_without_implicit_state() {
         assert_eq!(fs::read(path).unwrap(), bytes);
     }
 }
+
+#[test]
+fn historical_seed_verification_refuses_same_tick_control_and_receipt_drift() {
+    let dir = std::env::temp_dir().join(format!(
+        "simumonde-historical-seed-verify-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let setup = NavigationSetup::historical(layout, 3, 73);
+    let cut = world.navigation_checkpoint();
+    let seed = dir.join("seed");
+    let mut native = NavigationSession::create_from_cut(
+        &seed,
+        setup.clone(),
+        cut.clone(),
+        NavigationSpeed::Normal,
+        Weather::Clear,
+    )
+    .unwrap();
+    let initial = fs::read(&seed).unwrap();
+    let verify = |speed| {
+        NavigationSession::verify_projected_seed(&seed, &setup, cut.clone(), speed, Weather::Clear)
+    };
+    assert_eq!(verify(NavigationSpeed::Normal).unwrap(), initial.len());
+    assert!(verify(NavigationSpeed::Double).is_err());
+    native.advance("exact-seed-zero-receipt", 0).unwrap();
+    let changed = fs::read(&seed).unwrap();
+    assert_ne!(changed, initial);
+    assert_eq!(native.navigation_cut().unwrap().tick, cut.tick);
+    assert!(verify(NavigationSpeed::Normal).is_err());
+    assert_eq!(fs::read(&seed).unwrap(), changed);
+}

@@ -148,3 +148,32 @@ fn exact_validated_backup_reopens_with_debt_and_replays_without_clobbering() {
     assert_eq!(std::fs::read(&live).unwrap(), bytes);
     assert_eq!(std::fs::read(&backup).unwrap(), bytes);
 }
+
+#[test]
+fn export_snapshot_refuses_stale_owner_and_preserves_receipted_bytes() {
+    let dir = Scratch::new();
+    let live = dir.0.join("export-source");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let stale = ClockedExtensionCheckpoint::open(&live, &SPECS, PHASE, &PROCESSORS).unwrap();
+    owner.submit(REQUEST).unwrap();
+    let bytes = owner.export_snapshot().unwrap();
+    assert_eq!(bytes, std::fs::read(&live).unwrap());
+    assert_eq!(read_published_v2(&live).unwrap().1.receipts.len(), 1);
+    assert!(matches!(
+        stale.export_snapshot(),
+        Err(ClockedExtensionError::StaleOwner)
+    ));
+    assert_eq!(std::fs::read(&live).unwrap(), bytes);
+}

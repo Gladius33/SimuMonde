@@ -387,6 +387,13 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         })
     }
 
+    /// Export the exact published V2 snapshot of this owner, with its ordered
+    /// receipt window. Refuse a stale owner instead of exporting its cached state.
+    /// This is a read of one publication, not a lease on future changes.
+    pub fn export_snapshot(&self) -> Result<Vec<u8>, ClockedExtensionError<E>> {
+        self.current_publication()
+    }
+
     /// Inspect a caller-owned V2 snapshot without opening a session or running a processor.
     /// The callback sees only the validated revision, clock and extension sections.
     pub fn inspect_snapshot<R>(

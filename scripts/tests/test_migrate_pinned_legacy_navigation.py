@@ -79,6 +79,31 @@ class NativeNavigationHandoff(unittest.TestCase):
         binary = self.binary()
         return project(source, "--publish", destination, "--native-bin", binary, "--native-sha256", pin(binary))
 
+    def test_pinned_verifier_recognizes_seed_without_a_write_and_rejects_drift(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "native"
+            source.write_text(json.dumps(fixture()))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            binary = self.binary()
+            args = ("--native-bin", binary, "--native-sha256", pin(binary))
+            plan = project(source, "--preflight", *args)
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            expected = hashlib.sha256(plan.stdout).hexdigest()
+            before = native.read_bytes()
+            good = project(source, "--verify-existing", native, *args, "--expect-plan-sha256", expected)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertEqual(json.loads(good.stdout)["checkpoint_bytes"], len(before))
+            self.assertFalse(json.loads(good.stdout)["written"])
+            for wrong in ("0" * 64, expected.upper()):
+                denied = project(source, "--verify-existing", native, *args, "--expect-plan-sha256", wrong)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(native.read_bytes(), before)
+            missing = folder / "missing"
+            denied = project(source, "--verify-existing", missing, *args)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertFalse(missing.exists())
+
     def test_native_navigation_publishes_all_or_none_and_stays_receipted(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

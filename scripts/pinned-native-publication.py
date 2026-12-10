@@ -79,6 +79,31 @@ def preflight_navigation(projection, native_bin, native_sha, *, profile):
         return navigation_preflight_result(run, projection, profile, native_sha)
 
 
+def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None):
+    geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)
+    if geometry is None:
+        raise ValueError("unsupported exact navigation seed verification")
+    with verified_linux_runner(native_bin, native_sha) as run:
+        if plan_sha is not None:
+            planned = navigation_preflight_result(run, projection, profile, native_sha)
+            if hashlib.sha256(planned).hexdigest() != plan_sha:
+                raise ValueError("typed navigation plan does not match the reviewed bytes")
+        checked = run("verify-seed", Path(os.path.abspath(checkpoint)), input_bytes=projection)
+    if checked.returncode != 0 or checked.stderr or len(checked.stdout) > 1024:
+        raise ValueError("native navigation seed did not match the pinned projection")
+    body = json.loads(checked.stdout.decode("ascii"))
+    bound = {"population": (1, 1024), "ticks": (0, (1 << 53) - 1),
+             "checkpoint_bytes": (1, 16 * 1024 * 1024)}
+    if (type(body) is not dict or set(body) != set(bound) | {"scope", "geometry", "exact", "written"}
+            or body["scope"] != "historical-navigation-native-seed-verification-v1"
+            or body["geometry"] != geometry or body["exact"] is not True or body["written"] is not False
+            or any(type(body[key]) is not int or not low <= body[key] <= high
+                   for key, (low, high) in bound.items())):
+        raise ValueError("unexpected exact navigation seed verification report")
+    body.update(projection_sha256=hashlib.sha256(projection).hexdigest(), native_sha256=native_sha)
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
 def admission_preflight_result(run, projection, profile, native_sha):
     scopes = {
         "neutral-admission-venue": ("neutral-admission-venue-preflight-v1", 1),

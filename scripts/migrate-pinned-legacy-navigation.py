@@ -128,15 +128,17 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--publish", type=Path)
     mode.add_argument("--preflight", action="store_true")
+    mode.add_argument("--verify-existing", type=Path,
+                      help="verify an existing, unchanged seed without publishing or advancing it")
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--native-sha256")
     parser.add_argument("--expect-plan-sha256")
     args = parser.parse_args()
     try:
-        if args.expect_plan_sha256 is not None and args.publish is None:
-            raise ValueError("an expected navigation plan requires a publication destination")
+        if args.expect_plan_sha256 is not None and args.publish is None and args.verify_existing is None:
+            raise ValueError("an expected navigation plan requires publication or verification")
         native_options = (args.native_bin is not None, args.native_sha256 is not None)
-        need_native = args.preflight or args.publish is not None
+        need_native = args.preflight or args.publish is not None or args.verify_existing is not None
         if native_options != (need_native, need_native):
             raise ValueError("native preflight and publication require an exact executable pin")
         output = project(args.source, args.source_sha256, args.legacy_journal, args.capture_pins,
@@ -147,6 +149,10 @@ def main():
             if args.preflight:
                 output = publication["preflight_navigation"](output, args.native_bin, args.native_sha256,
                                                              profile=profile)
+            elif args.verify_existing is not None:
+                output = publication["verify_navigation_seed"](
+                    output, args.native_bin, args.native_sha256, args.verify_existing,
+                    profile=profile, plan_sha=args.expect_plan_sha256)
             else:
                 output = publication["publish_projection"](output, args.native_bin, args.native_sha256,
                                                            args.publish, profile=profile,

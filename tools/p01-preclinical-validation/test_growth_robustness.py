@@ -25,3 +25,19 @@ class Robustness(unittest.TestCase):
         with self.assertRaises(ValueError):
             pairwise_agreement([row("a", (1, 2), (0.,), (1., 1.), (0., 0.))])
         self.assertEqual(pairwise_agreement([])["status"], "no-observed-pairs")
+
+    def test_removing_an_experiment_can_reverse_but_never_refits(self):
+        from growth_robustness import omission_envelope
+        rows = [row("a", (1,), (2.,), (0.,), (0.,)),
+                row("a", (2,), (2.,), (0.,), (0.,)),
+                row("b", (1,), (0.,), (3.,), (0.,))]
+        report = omission_envelope(rows)
+        first = report["pairs"][0]
+        self.assertEqual(first["one_experiment_removed"],
+                         {"cases": 2, "minimum": -2., "maximum": 3.,
+                          "positive": 1, "negative": 1, "ties": 0})
+        self.assertEqual(first["one_animal_removed"],
+                         {"cases": 3, "minimum": -2., "maximum": .5,
+                          "positive": 2, "negative": 1, "ties": 0})
+        self.assertEqual(omission_envelope(rows[:2])["pairs"][0]["one_experiment_removed"],
+                         {"cases": 0, "status": "no-observed-complement"})

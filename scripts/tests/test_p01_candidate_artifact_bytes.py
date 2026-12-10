@@ -1,0 +1,45 @@
+"""Candidate archive checks use deliberate non-executable fixtures."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+import runpy
+
+SCRIPTS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SCRIPTS))
+import p01_candidate_artifact_bytes as audit
+from test_p01_standalone_sbom import REV, TARGET, PROGRAM, fixture, sha
+
+
+class CandidateArtifactBytes(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        raw, outer, inner = fixture()
+        self.kit = self.root / "kit.zip"
+        self.kit.write_bytes(raw)
+        self.entry = {"target": TARGET, "kit_sha256": sha(raw), "runtime_sha256": sha(outer["runtime.tar"]),
+                      "binary_sha256": sha(inner[PROGRAM])}
+        self.matrix = self.root / "matrix.json"
+        targets = [dict(self.entry, target=k) for k in audit.TARGETS]
+        self.matrix.write_bytes(audit.MATRIX["canonical"]({"schema": audit.MATRIX["CANDIDATE_SCHEMA"],
+             "revision": REV, "scope": audit.MATRIX["SCOPE"], "publication_status": audit.MATRIX["PUBLICATION"],
+             "targets": targets}))
+        self.pin = sha(self.matrix.read_bytes())
+
+    def test_candidate_pin_checks_exact_bytes_before_opening_any_kit(self):
+        self.assertEqual(len(audit.check_matrix(self.matrix, self.pin, REV)["targets"]), 3)
+        self.matrix.write_bytes(self.matrix.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "matrix SHA-256 mismatch"):
+            audit.check_matrix(self.matrix, self.pin, REV)
+
+    def test_candidate_entry_checks_real_inner_and_binary_digests_without_execution(self):
+        good = audit.verify_entry(self.kit, self.entry, REV)
+        self.assertGreater(good["binary_size"], 0)
+        self.assertEqual(good["binary_sha256"], self.entry["binary_sha256"])
+        for field in ("runtime_sha256", "binary_sha256"):
+            with self.assertRaisesRegex(ValueError, "disagrees with candidate evidence"):
+                audit.verify_entry(self.kit, self.entry | {field: "3" * 64}, REV)
+        with self.assertRaisesRegex(ValueError, "kit SHA-256 mismatch"):
+            audit.verify_entry(self.kit, self.entry | {"kit_sha256": "3" * 64}, REV)

@@ -315,3 +315,11 @@ même révision et les mêmes arguments, rend le résultat initial sans
 refermer le lieu. Le reçu indique uniquement sa révision et son tick ;
 relire `clock-status` pour voir l’état actuel. Une version antérieure
 peut refuser un checkpoint contenant ces nouveaux reçus.
+
+`clock-cancel FILE KEY REV SLOT` retire, au même instant, les demandes
+d’un seul résident de toutes les files, sans modifier les autres demandes.
+Les commandes `clock-cancel-receipt` et `clock-limit-receipt` prennent
+exactement les arguments d’origine et lisent la publication sans entrer
+dans le chemin d’exécution. Elles distinguent un reçu correspondant,
+une clé utilisée avec d’autres arguments et un résultat inconnu ou évincé.
+Un reçu confirme la révision et le tick d’origine, pas l’état actuel des files.

@@ -1,4 +1,7 @@
 //! Native backend utility; no links to the UI or domain-specific rules.
+use simumonde_agents::admission::venue::map::clocked::{
+    ClockedAdmissionEdit, ClockedAdmissionEditQuery,
+};
 use simumonde_agents::{
     admission::{
         Request,
@@ -13,6 +16,7 @@ use simumonde_agents::{
     occupancy::{CapacityChange, Rectangle},
     place_registry::{self, MAX_REGISTRY_BYTES, PlaceRegistry},
 };
+use simumonde_core::extension_checkpoint::ClockedSectionEditCheck;
 use simumonde_core::{
     command_checkpoint::TypedRecoveryFile,
     command_transaction::CommandOutcome,
@@ -30,7 +34,7 @@ mod admission_named;
 #[path = "support/registry_observation_http.rs"]
 mod registry_observation_http;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -274,21 +278,31 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         [operation, file] if operation == "clock-receipts" => {
             return describe_receipts(Path::new(file), input, &mut output);
         }
-        [operation, file, key, revision, place, value] if operation == "clock-limit" => {
-            let mut map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
+        [operation, file, key, revision, place, value]
+            if operation == "clock-limit" || operation == "clock-limit-receipt" =>
+        {
+            let key = key.to_str().ok_or("invalid key")?;
+            let revision = os_value(revision)?;
+            let place = os_value(place)?;
             let limit = if value == "reset" {
                 None
             } else {
                 Some(os_value(value)?)
             };
-            let receipt = map
-                .edit_limit(
-                    key.to_str().ok_or("invalid key")?,
-                    os_value(revision)?,
-                    os_value(place)?,
-                    limit,
-                )
-                .map_err(debug)?;
+            let file = Path::new(file);
+            if operation == "clock-limit-receipt" {
+                return describe_edit_lookup(
+                    file,
+                    ClockedAdmissionEditQuery {
+                        key,
+                        expected_revision: revision,
+                        edit: ClockedAdmissionEdit::Limit { place, limit },
+                    },
+                    &mut output,
+                );
+            }
+            let mut map = ClockedAdmissionMap::open(file).map_err(debug)?;
+            let receipt = map.edit_limit(key, revision, place, limit).map_err(debug)?;
             let (action, receipt) = match receipt {
                 CommandOutcome::Applied(receipt) => ("applied", receipt),
                 CommandOutcome::Replayed(receipt) => ("replayed", receipt),
@@ -296,6 +310,37 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             return writeln!(
                 output,
                 "limit-receipt\t{action}\t{}\t{}",
+                receipt.revision, receipt.clock_ticks
+            )
+            .map_err(debug);
+        }
+        [operation, file, key, revision, slot]
+            if operation == "clock-cancel" || operation == "clock-cancel-receipt" =>
+        {
+            let key = key.to_str().ok_or("invalid key")?;
+            let revision = os_value(revision)?;
+            let slot = os_value(slot)?;
+            let file = Path::new(file);
+            if operation == "clock-cancel-receipt" {
+                return describe_edit_lookup(
+                    file,
+                    ClockedAdmissionEditQuery {
+                        key,
+                        expected_revision: revision,
+                        edit: ClockedAdmissionEdit::Cancel { slot },
+                    },
+                    &mut output,
+                );
+            }
+            let mut map = ClockedAdmissionMap::open(file).map_err(debug)?;
+            let receipt = map.cancel_waits(key, revision, slot).map_err(debug)?;
+            let (action, receipt) = match receipt {
+                CommandOutcome::Applied(receipt) => ("applied", receipt),
+                CommandOutcome::Replayed(receipt) => ("replayed", receipt),
+            };
+            return writeln!(
+                output,
+                "cancel-receipt\t{action}\t{}\t{}",
                 receipt.revision, receipt.clock_ticks
             )
             .map_err(debug);
@@ -534,6 +579,30 @@ fn describe_receipts(file: &Path, input: impl Read, out: &mut impl Write) -> Res
         .map_err(debug)?;
     }
     Ok(())
+}
+
+fn describe_edit_lookup(
+    file: &Path,
+    query: ClockedAdmissionEditQuery<'_>,
+    out: &mut impl Write,
+) -> Result<(), String> {
+    let report = ClockedAdmissionMap::check_edits(file, &[query]).map_err(debug)?;
+    writeln!(
+        out,
+        "SM-NEUTRAL-CLOCK-EDIT-RECEIPT-V1\t{}\t{}",
+        report.published_revision, report.clock_ticks
+    )
+    .map_err(debug)?;
+    match report.checks[0] {
+        ClockedSectionEditCheck::Matched(receipt) => writeln!(
+            out,
+            "matched\t{}\t{}",
+            receipt.revision, receipt.clock_ticks
+        ),
+        ClockedSectionEditCheck::Conflict => writeln!(out, "conflict"),
+        ClockedSectionEditCheck::UnknownOrEvicted => writeln!(out, "unknown-or-evicted"),
+    }
+    .map_err(debug)
 }
 
 const MAX_LIMIT_PLAN_BYTES: usize = 1024;

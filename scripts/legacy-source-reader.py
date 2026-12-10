@@ -354,6 +354,28 @@ def neutral_projection_blockers(document):
     return blockers
 
 
+def stationary_early_navigation_blockers(document, version):
+    """Fixed scope labels for the narrow early-navigation handoff."""
+    if type(document.get("v")) is not int or document["v"] != version or version not in (1, 2):
+        return ["version-mismatch"]
+    known_world_shape(document, version)
+    arrays = document["arrays"]
+    expected = CLASSIC_COLUMNS | (SOCIAL_COLUMNS if version == 2 else set())
+    labels = neutral_projection_blockers(document)
+    if "commandReceipts" in document:
+        labels.append("backend-receipt-envelope")
+    if arrays.keys() != expected:
+        labels.append("ambiguous-resident-columns")
+    if any(state != 0 or x != gx or y != gy for state, x, y, gx, gy in zip(
+            arrays["state"], arrays["x"], arrays["y"], arrays["goalX"], arrays["goalY"], strict=True)):
+        labels.append("nonstationary-resident")
+    if (document.get("extraMarketAccounts", []) != []
+            or any(document.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
+            or any(key in document for key in ("places", "occupancyPlaces", "layout", "layoutId"))):
+        labels.append("unsupported-base-geometry")
+    return labels
+
+
 def observed_compaction_marker(info):
     if len(info) > 1024:
         raise LegacySourceClassificationError("legacy compaction marker exceeds its shape bound")
@@ -475,8 +497,23 @@ def classify_historical(source, browser_slot_value=False):
                         result(kind, "pending_compaction", "the classifier never repairs or selects a compaction owner",
                                raw_base_matches=base_relation, raw_journal_matches=journal_relation)
                     elif version < 3:
-                        result(kind, "archived_reader_only",
-                               "recognized historical reader version; no native legacy importer for this version")
+                        blockers = stationary_early_navigation_blockers(document, version)
+                        if browser_slot_value:
+                            blockers.append("declared-browser-slot")
+                        if sidecar_exists(journal):
+                            blockers.append("sibling-journal-present")
+                        if blockers:
+                            result(kind, "archived_reader_only",
+                                   "outside the supported stationary early-navigation check",
+                                   early_navigation_blockers=blockers,
+                                   full_world_import=False)
+                        else:
+                            result(kind, "candidate_stationary_navigation_check",
+                                   "only an exact-source native preflight can verify this narrow projection",
+                                   early_navigation_version=version,
+                                   next_check="exact-source-preflight",
+                                   full_world_import=False)
+                            code = 0
                     elif sidecar_exists(journal):
                         result(kind, "requires_verified_replay",
                                "the selected base alone is not authoritative with a sibling journal")

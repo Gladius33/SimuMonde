@@ -90,6 +90,57 @@ class VerifiedCut(unittest.TestCase):
         refused = self.invoke()
         self.assertEqual((refused.returncode,refused.stdout),(2,b""))
 
+    def test_receiving_check_requires_both_exact_clock_and_the_cleared_cut(self):
+        received = self.root / "received-clock"
+        expected = POLICY["ORIGIN"]["fresh_clock"]()
+        received.write_bytes(expected)
+        self.assertEqual(self.invoke("--verify-fresh-clock", received).returncode, 2)
+        self.journal.write_bytes(b"")
+        frozen = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        result = self.invoke("--verify-fresh-clock", received)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIs(report["receiving_clock_checked"], True)
+        self.assertEqual(report["native_checkpoint_sha256"], sha(expected))
+        self.assertIs(report["new_fresh_clock_published"], False)
+        self.assertIs(report["native_clock_started_or_advanced"], False)
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, frozen)
+        received.write_bytes(expected[:-1] + bytes([expected[-1] ^ 1]))
+        result = self.invoke("--verify-fresh-clock", received)
+        self.assertEqual((result.returncode, result.stdout), (2, b""))
+        self.assertNotEqual(received.read_bytes(), expected)
+
+    def test_plan_repeats_byte_for_byte_and_creates_nothing(self):
+        self.assertEqual(self.invoke("--plan-fresh-clock").returncode, 2)
+        self.journal.write_bytes(b"")
+        frozen = {p.name: p.read_bytes() for p in self.root.iterdir()}
+        first = self.invoke("--plan-fresh-clock")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertEqual(first.stdout, self.invoke("--plan-fresh-clock").stdout)
+        plan = json.loads(first.stdout)
+        self.assertEqual(plan["schema"], "simumonde-cleared-fresh-clock-plan-v1")
+        self.assertEqual(plan["successor_sha256"], sha(self.base.read_bytes()))
+        self.assertEqual(plan["preclear_handoff_sha256"], self.pin)
+        self.assertEqual(plan["native_checkpoint_sha256"], sha(POLICY["ORIGIN"]["fresh_clock"]()))
+        self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, frozen)
+
+    def test_plan_pinned_publication_checks_receipt_before_touching_destination(self):
+        target = self.root / "reviewed-fresh-clock"
+        self.journal.write_bytes(b"")
+        reviewed = self.invoke("--plan-fresh-clock")
+        self.assertEqual(reviewed.returncode, 0, reviewed.stderr)
+        args = "--materialize-fresh-clock", target, "--expect-plan-sha256"
+        for pin in ("0" * 64, self.pin, "not-a-pin"):
+            result = self.invoke(*args, pin)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+            self.assertFalse(target.exists())
+        self.assertEqual(self.invoke("--expect-plan-sha256", sha(reviewed.stdout)).returncode, 2)
+        result = self.invoke(*args, sha(reviewed.stdout))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sha(target.read_bytes()), json.loads(reviewed.stdout)["native_checkpoint_sha256"])
+        self.assertEqual(self.invoke(*args, sha(reviewed.stdout)).returncode, 2)
+        self.assertEqual(self.invoke("--verify-fresh-clock", target).returncode, 0)
+
     def test_explicit_fresh_clock_materialization_never_overwrites_or_repairs(self):
         self.journal.write_bytes(b"")
         target = self.root / "new-neutral-clock"

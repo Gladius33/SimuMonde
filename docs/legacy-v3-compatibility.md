@@ -775,6 +775,16 @@ previously checked fresh native clock in a separate path without
 overwriting. Its counters start at zero; legacy tick and time are separate
 metadata. The operator must trust the separately retained evidence.
 
+For a reviewed transfer, use the same inputs with `--plan-fresh-clock`.
+This prints a deterministic receipt naming the exact source, pre-clear
+handoff and expected checkpoint bytes, without creating a file. Hash the
+exact receipt stdout. On a separate invocation, supply that hash as
+`--expect-plan-sha256` together with `--materialize-fresh-clock NEW`. A changed
+receipt is refused before publication; the receipt does not reserve the
+destination or certify its filesystem. The receiver can use the same
+historical evidence with `--verify-fresh-clock RECEIVED` to check the exact
+bytes without writes. An already advanced clock is not the fresh image.
+
 ### Examiner une reprise de trajet sans publier la simulation
 
 Une fois une coupe native produite et vérifiée, un opérateur peut vérifier

@@ -79,19 +79,54 @@ def verify_cut(base, handoff, pin, pins):
     }, clock
 
 
+def fresh_clock_plan(record, clock):
+    """Stable pre-publication receipt; not a reservation or signature."""
+    return ORIGIN["canonical"]({
+        "schema": "simumonde-cleared-fresh-clock-plan-v1",
+        "scope": SCOPE,
+        "successor_sha256": record["successor_sha256"],
+        "preclear_handoff_sha256": record["preclear_handoff_sha256"],
+        "native_checkpoint_sha256": sha(clock),
+        "native_checkpoint_bytes": len(clock),
+    })
+
+
+def verify_received_clock(path, expected):
+    received, ident = SOURCE["regular_input"](path, "received neutral clock", limit=len(expected))
+    require(received == expected and SOURCE["file_identity"](path.lstat()) == ident,
+            "the receiving copy is not the exact fresh checkpoint")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("--preclear-handoff", type=Path, required=True)
     parser.add_argument("--preclear-handoff-sha256", required=True)
     parser.add_argument("--capture-pins", type=Path, required=True)
-    parser.add_argument("--materialize-fresh-clock", type=Path)
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument("--materialize-fresh-clock", type=Path)
+    outputs.add_argument("--verify-fresh-clock", type=Path)
+    outputs.add_argument("--plan-fresh-clock", action="store_true")
+    parser.add_argument("--expect-plan-sha256")
     args = parser.parse_args()
+    if args.expect_plan_sha256 is not None and args.materialize_fresh_clock is None:
+        parser.error("--expect-plan-sha256 requires --materialize-fresh-clock")
     try:
         record, clock = verify_cut(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
                                    args.capture_pins)
+        if args.plan_fresh_clock:
+            sys.stdout.buffer.write(fresh_clock_plan(record, clock))
+            return
+        if args.verify_fresh_clock is not None:
+            verify_received_clock(args.verify_fresh_clock, clock)
+            record["receiving_clock_checked"] = True
+            record["native_checkpoint_sha256"] = sha(clock)
         target = args.materialize_fresh_clock
         if target is not None:
+            if args.expect_plan_sha256 is not None:
+                require(DIGEST.fullmatch(args.expect_plan_sha256)
+                        and sha(fresh_clock_plan(record, clock)) == args.expect_plan_sha256,
+                        "the reviewed fresh-clock plan did not match")
             require(target.resolve() not in {p.resolve() for p in (args.base, args.preclear_handoff, args.capture_pins)},
                     "the output may not alias trusted evidence")
             ROTATION["publish"](target, clock)

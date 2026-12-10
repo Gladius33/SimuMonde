@@ -111,6 +111,19 @@ class ClassificationGuard(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertEqual(report["early_navigation_blockers"], ["declared-historical-mod"])
                 self.assertNotIn("PRIVATE-TEST", str(report))
+                if version == 2:
+                    moving = doc | {"closedRoads": [], "capacityOverrides": [], "admissionWaiting": [],
+                                    "arrays": arrays | {"state": [1, 0, 0],
+                                    "goalX": [arrays["x"][0] + 1, *arrays["x"][1:]]}}
+                    source.write_text(json.dumps(moving))
+                    code, report = classify(source)
+                    self.assertEqual(code, 0)
+                    self.assertEqual(report["disposition"], "candidate_v2_reader_motion_check")
+                    self.assertFalse(report["full_world_import"])
+                    source.write_text(json.dumps(moving | {"closedRoads": [1]}))
+                    code, report = classify(source)
+                    self.assertEqual(code, 2)
+                    self.assertEqual(report["disposition"], "archived_reader_only")
 
     def test_refuses_unpublished_input_and_unknown_shape(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -204,9 +217,13 @@ class ArchivedSourceClassification(unittest.TestCase):
                 self.assertEqual(code, 0)
                 self.assertEqual(report["disposition"], "candidate_typed_compatibility_check")
             else:
-                self.assertEqual(code, 2)
-                self.assertEqual(report["disposition"], "archived_reader_only")
-                self.assertIn("nonstationary-resident", report["early_navigation_blockers"])
+                if version == 2:
+                    self.assertEqual(code, 0)
+                    self.assertEqual(report["disposition"], "candidate_v2_reader_motion_check")
+                else:
+                    self.assertEqual(code, 2)
+                    self.assertEqual(report["disposition"], "archived_reader_only")
+                    self.assertIn("nonstationary-resident", report["early_navigation_blockers"])
                 same = self.reference / f"stationary-v{version}.json"
                 observed_code, observed = classify(same)
                 self.assertEqual(observed_code, 0)

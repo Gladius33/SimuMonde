@@ -89,11 +89,19 @@ fn parse(bytes: &[u8]) -> Result<Program, &'static str> {
     }
     let model = ArterialReservoir::new(reference, compliance, resistance, initial)
         .map_err(|_| "synthetic ramp model could not initialize")?;
-    Ok(Program { model, inlet: initial_inlet, phases })
+    Ok(Program {
+        model,
+        inlet: initial_inlet,
+        phases,
+    })
 }
 
 pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
-    let Program { mut model, mut inlet, phases } = parse(bytes)?;
+    let Program {
+        mut model,
+        mut inlet,
+        phases,
+    } = parse(bytes)?;
     let computation = "synthetic ramp model could not advance";
     let mut report = String::from(
         "simumonde-synthetic-reservoir-ramp-trace-v1\nelapsed_ms\tinlet_start_ml_s\tinlet_end_ml_s\tentered_ml\texited_ml\tstored_ml\toutlet_end_ml_s\n",
@@ -122,8 +130,15 @@ pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
 /// Sample the exact solution on a bounded, strictly increasing grid. Interior
 /// samples advance a copy of the preceding phase boundary, not the live model.
 pub fn observe(bytes: &[u8], times_ms: &[u64]) -> Result<String, &'static str> {
-    let Program { mut model, mut inlet, phases } = parse(bytes)?;
-    let end_ms: u64 = phases.iter().map(|(duration, _)| duration.as_millis()).sum();
+    let Program {
+        mut model,
+        mut inlet,
+        phases,
+    } = parse(bytes)?;
+    let end_ms: u64 = phases
+        .iter()
+        .map(|(duration, _)| duration.as_millis())
+        .sum();
     let grid = "invalid bounded synthetic observation grid";
     if times_ms.is_empty()
         || times_ms.len() > 128
@@ -150,12 +165,19 @@ pub fn observe(bytes: &[u8], times_ms: &[u64]) -> Result<String, &'static str> {
             let partial = FlowMlPerS::new(inlet.get() * (1.0 - fraction) + target.get() * fraction)
                 .map_err(|_| bad)?;
             let mut observed = model;
-            observed.advance_linear_inlet(StepMs::from_millis(since_start).ok_or(grid)?, inlet, partial)
+            observed
+                .advance_linear_inlet(
+                    StepMs::from_millis(since_start).ok_or(grid)?,
+                    inlet,
+                    partial,
+                )
                 .map_err(|_| bad)?;
             observation(&mut report, observed, partial);
             samples.next();
         }
-        model.advance_linear_inlet(duration, inlet, target).map_err(|_| bad)?;
+        model
+            .advance_linear_inlet(duration, inlet, target)
+            .map_err(|_| bad)?;
         inlet = target;
         if samples.peek() == Some(&finish) {
             observation(&mut report, model, inlet);
@@ -167,6 +189,13 @@ pub fn observe(bytes: &[u8], times_ms: &[u64]) -> Result<String, &'static str> {
 
 fn observation(out: &mut String, model: ArterialReservoir, inlet: FlowMlPerS) {
     let state = model.state();
-    writeln!(out, "{}\t{}\t{}\t{}", state.elapsed.as_millis(), inlet.get(),
-             state.excess_volume.get(), state.outflow.get()).expect("write to string");
+    writeln!(
+        out,
+        "{}\t{}\t{}\t{}",
+        state.elapsed.as_millis(),
+        inlet.get(),
+        state.excess_volume.get(),
+        state.outflow.get()
+    )
+    .expect("write to string");
 }

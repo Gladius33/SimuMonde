@@ -3,8 +3,12 @@ use std::{
     process::{Command, Stdio},
 };
 fn invoke(program: &str) -> std::process::Output {
+    invoke_args(program, &["synthetic-reservoir-ramp"])
+}
+
+fn invoke_args(program: &str, args: &[&str]) -> std::process::Output {
     let mut c = Command::new(env!("CARGO_BIN_EXE_simumonde-medical"))
-        .arg("synthetic-reservoir-ramp")
+        .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -60,4 +64,76 @@ fn late_malformed_synthetic_ramp_refuses_the_whole_program() {
     let result = invoke(&invalid);
     assert!(!result.status.success());
     assert!(result.stdout.is_empty());
+}
+
+#[test]
+fn continuous_observation_keeps_phase_endpoints_and_matches_an_independent_solution() {
+    let output = invoke_args(
+        EXAMPLE,
+        &[
+            "synthetic-reservoir-ramp-observe",
+            "0,250,500,700,1000,1250,2000",
+        ],
+    );
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let samples = String::from_utf8(output.stdout).unwrap();
+    let rows: Vec<_> = samples
+        .lines()
+        .skip(2)
+        .map(|row| {
+            row.split('\t')
+                .map(|x| x.parse::<f64>().unwrap())
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert_eq!(rows.len(), 7);
+    // For dV/dt + V/2 = q0 + kt, V(t) = 2(q0 + kt - 2k)
+    // + (V0 - 2(q0 - 2k)) exp(-t/2).
+    let exact = |v, q, k, t: f64| {
+        2.0 * (q + k * t - 2.0 * k) + (v - 2.0 * (q - 2.0 * k)) * (-t / 2.0).exp()
+    };
+    let v500 = exact(2.0, 0.0, 4.0, 0.5);
+    let v1000 = exact(v500, 2.0, 4.0, 0.5);
+    for (row, (time, inlet, volume)) in rows.iter().zip([
+        (0.0, 0.0, 2.0),
+        (250.0, 1.0, exact(2.0, 0.0, 4.0, 0.25)),
+        (500.0, 2.0, v500),
+        (700.0, 2.8, exact(v500, 2.0, 4.0, 0.2)),
+        (1000.0, 4.0, v1000),
+        (1250.0, 3.0, exact(v1000, 4.0, -4.0, 0.25)),
+        (2000.0, 0.0, exact(v1000, 4.0, -4.0, 1.0)),
+    ]) {
+        assert_eq!(row[0], time);
+        assert!((row[1] - inlet).abs() < 1e-12);
+        assert!((row[2] - volume).abs() < 1e-12);
+        assert!((row[3] - volume / 2.0).abs() < 1e-12);
+    }
+    let trace = String::from_utf8(invoke(EXAMPLE).stdout).unwrap();
+    let endpoint_only = String::from_utf8(
+        invoke_args(
+            EXAMPLE,
+            &["synthetic-reservoir-ramp-observe", "500,1000,2000"],
+        )
+        .stdout,
+    )
+    .unwrap();
+    for (trace_row, observed) in trace.lines().skip(2).zip(endpoint_only.lines().skip(2)) {
+        let t: Vec<_> = trace_row.split('\t').collect();
+        let o: Vec<_> = observed.split('\t').collect();
+        assert_eq!(o, [t[0], t[2], t[5], t[6]]);
+        assert!(samples.lines().any(|row| row == observed));
+    }
+}
+
+#[test]
+fn invalid_observation_grid_refuses_the_whole_report() {
+    for grid in ["", "0,0", "999,100", "500,2001", "+0", "00", "0,"] {
+        let result = invoke_args(EXAMPLE, &["synthetic-reservoir-ramp-observe", grid]);
+        assert!(!result.status.success(), "accepted {grid:?}");
+        assert!(result.stdout.is_empty());
+    }
 }

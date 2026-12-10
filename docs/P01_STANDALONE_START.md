@@ -172,3 +172,12 @@ sortant instantané final. Un programme incomplet ou invalide n’émet
 aucune trame. Le calcul est celui d’un circuit fictif passif et isolé ;
 les chiffres sont des valeurs de test, pas des paramètres humains, un
 traitement, une dose, ou une calibration clinique.
+
+Pour observer le même circuit synthétique entre deux changements de débit,
+utiliser `simumonde-medical synthetic-reservoir-ramp-observe 0,250,500 < program.tsv`.
+La grille est en millisecondes entières, strictement croissante et limitée
+à 128 valeurs comprises dans la durée du programme. Chaque ligne restitue
+le débit entrant, le volume en réserve et le débit sortant au temps demandé.
+Les observations intermédiaires sont calculées sur une copie de l'état de
+début de phase : elles ne modifient pas le résultat des phases suivantes.
+Ce circuit est un calcul fictif, pas un modèle de patient ou de traitement.

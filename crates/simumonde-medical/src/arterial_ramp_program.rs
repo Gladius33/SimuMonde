@@ -118,3 +118,55 @@ pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
     }
     Ok(report)
 }
+
+/// Sample the exact solution on a bounded, strictly increasing grid. Interior
+/// samples advance a copy of the preceding phase boundary, not the live model.
+pub fn observe(bytes: &[u8], times_ms: &[u64]) -> Result<String, &'static str> {
+    let Program { mut model, mut inlet, phases } = parse(bytes)?;
+    let end_ms: u64 = phases.iter().map(|(duration, _)| duration.as_millis()).sum();
+    let grid = "invalid bounded synthetic observation grid";
+    if times_ms.is_empty()
+        || times_ms.len() > 128
+        || times_ms.windows(2).any(|pair| pair[0] >= pair[1])
+        || times_ms[times_ms.len() - 1] > end_ms
+    {
+        return Err(grid);
+    }
+    let bad = "synthetic ramp observation failed";
+    let mut report = String::from(
+        "simumonde-synthetic-reservoir-ramp-observations-v1\nelapsed_ms\tinlet_ml_s\tstored_ml\toutlet_ml_s\n",
+    );
+    let mut samples = times_ms.iter().copied().peekable();
+    if samples.peek() == Some(&0) {
+        observation(&mut report, model, inlet);
+        samples.next();
+    }
+    for (duration, target) in phases {
+        let start = model.state().elapsed.as_millis();
+        let finish = start + duration.as_millis();
+        while let Some(time) = samples.peek().copied().filter(|time| *time < finish) {
+            let since_start = time - start;
+            let fraction = since_start as f64 / duration.as_millis() as f64;
+            let partial = FlowMlPerS::new(inlet.get() * (1.0 - fraction) + target.get() * fraction)
+                .map_err(|_| bad)?;
+            let mut observed = model;
+            observed.advance_linear_inlet(StepMs::from_millis(since_start).ok_or(grid)?, inlet, partial)
+                .map_err(|_| bad)?;
+            observation(&mut report, observed, partial);
+            samples.next();
+        }
+        model.advance_linear_inlet(duration, inlet, target).map_err(|_| bad)?;
+        inlet = target;
+        if samples.peek() == Some(&finish) {
+            observation(&mut report, model, inlet);
+            samples.next();
+        }
+    }
+    Ok(report)
+}
+
+fn observation(out: &mut String, model: ArterialReservoir, inlet: FlowMlPerS) {
+    let state = model.state();
+    writeln!(out, "{}\t{}\t{}\t{}", state.elapsed.as_millis(), inlet.get(),
+             state.excess_volume.get(), state.outflow.get()).expect("write to string");
+}

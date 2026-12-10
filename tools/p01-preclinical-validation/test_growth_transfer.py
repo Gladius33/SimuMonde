@@ -93,5 +93,30 @@ class MatchedHorizonAuditTests(unittest.TestCase):
         self.assertNotIn("models", none)
 
 
+class GroupedHorizonAuditTests(unittest.TestCase):
+    def test_grouped_horizon_audit_exposes_overlap_and_refuses_unpinned_sources(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        from audit_growth_horizons import cohort
+        from growth_transfer import SubjectErrors
+        from audit_ebos import MODELS
+        def row(group, observations):
+            return SubjectErrors(group, observations, {model: (0.25,) * len(observations) for model in MODELS})
+        report = cohort([row("two-days", (1, 2)), row("one-day", (1,))], "doi", "pin")
+        self.assertEqual(report["eligible_animals"], 2)
+        self.assertEqual(report["pooled"][0]["animals_with_both_days"], 1)
+        self.assertEqual(report["by_experiment"]["one-day"][0]["status"], "no-observed-pairs")
+        with tempfile.TemporaryDirectory() as work:
+            bad = Path(work) / "wrong"
+            bad.write_bytes(b"not an author-published dataset")
+            cli = Path(__file__).with_name("audit_growth_horizons.py")
+            run = subprocess.run((sys.executable, "-B", cli, "--llc", bad, "--ebos", bad),
+                                 capture_output=True, check=False, timeout=10)
+            self.assertEqual((run.returncode, run.stdout), (2, b""))
+            self.assertNotIn(str(bad).encode(), run.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -512,6 +512,62 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual((denied.returncode, denied.stdout), (1, b""))
             self.assertEqual(native.read_bytes(), before)
 
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_case28_wait_reports_match_for_initial_and_populated_queues(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = archive["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {createSimulationBackend} from './outils/backend.mjs';
+                import {World,PLACES} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
+                const b=await createSimulationBackend({count:10,startClock:false});
+                const reports=[];
+                try {
+                    const state=b.world().serialize();
+                    const r=await fetch(b.url+'/api/v1/admissions?threshold=0');
+                    assert.equal(r.status,200);
+                    const accepted=await r.json();
+                    assert.deepEqual(accepted.buildings,b.world().admissionDiagnostics(0));
+                    for(const value of ['-1','NaN','Infinity','']){
+                        assert.equal((await fetch(b.url+'/api/v1/admissions?threshold='+value)).status,400);
+                    }
+                    assert.deepEqual(b.world().serialize(),state);
+                    await writeFile('initial.json',JSON.stringify(state));
+                    reports.push([accepted]);
+                } finally {await b.close();}
+                const w=new World(3,73), place=PLACES.find(v=>v.id==='market');
+                const inside=[place.x+1,place.y+1], outside=[place.x-1,place.y+1];
+                [w.x[0],w.y[0]]=inside;[w.x[1],w.y[1]]=outside;[w.x[2],w.y[2]]=outside;
+                w.setBuildingCapacity('market',1);
+                const o=w._occupancy=new Occupancy(w.occupancyPlaces());
+                o.moved(...outside,...inside);
+                assert.equal(o.admit(1,...outside,...inside,w.time-2),false);
+                assert.equal(o.admit(2,...outside,...inside,w.time-1),false);
+                const before=w.serialize();
+                reports.push([0,1,1.5,2,2.1,1].map(threshold=>({threshold,buildings:w.admissionDiagnostics(threshold)})));
+                assert.deepEqual(w.serialize(),before);
+                await writeFile('queued.json',JSON.stringify(before));console.log(JSON.stringify(reports));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            for name, thresholds, original in zip(("initial", "queued"), (b"0\n", b"0\n1\n1.5\n2\n2.1\n1\n"),
+                                                  json.loads(made.stdout), strict=True):
+                source, native = ref / (name + ".json"), folder / name
+                frozen = source.read_bytes()
+                result = self.published(source, native)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                before = native.read_bytes()
+                got = subprocess.run((self.binary(),"admission-report-batch","base",native),
+                                     input=thresholds,check=False,capture_output=True,timeout=15)
+                self.assertEqual(got.returncode, 0, got.stderr)
+                self.assertEqual(json.loads(got.stdout)["reports"],
+                                 [{k:r[k] for k in ("threshold","buildings")} for r in original])
+                self.assertEqual(native.read_bytes(), before)
+                self.assertEqual(source.read_bytes(), frozen)
+
     def test_restored_load_and_admission_preview_use_real_occupancy_and_fifo(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

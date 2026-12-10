@@ -246,3 +246,17 @@ rouvre son monde de 20 résidents après 100 pas. Seule sa coupe de navigation
 est transformée et vérifiée côté Rust, puis avancée d'un pas dans un nouveau
 processus. Cela ne reprend ni le monde v3 complet, ni les comportements ou
 la comptabilité ; le résultat est une couverture partielle.
+
+### Diagnostics d'admission à plusieurs seuils
+
+`simumonde-historical-navigation admission-report-batch base|east CHECKPOINT`
+lit jusqu'à 16 seuils en secondes, un par ligne sur l'entrée standard. Tous
+sont évalués sur le même état Rust arrêté, dans l'ordre demandé. Un seuil
+invalide refuse tout le rapport ; rien n'est écrit dans la sauvegarde et
+aucune attente n'expire lors de cette lecture. Un arrivant dont l'attente
+égale le seuil compte comme en retard.
+
+Le test de référence compare la réponse historique du cas 28 et un scénario
+avec deux demandes en attente aux lignes produites par le Rust natif. La
+correspondance des résultats ne porte pas sur le transport HTTP ou sa
+compatibilité avec un client historique.

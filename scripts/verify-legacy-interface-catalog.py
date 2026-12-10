@@ -171,6 +171,16 @@ try {
   const bare = world.serialize();
   assert(!Object.hasOwn(bare, 'commandReceipts'));
   observeShape('world-v3-bare', bare);
+  const larger = new world.constructor(7, 7341).serialize();
+  const widths = shapeSample => Object.keys(shapeSample.arrays).sort().map(key => {
+    const cells = shapeSample.arrays[key], residents = shapeSample.capacity;
+    assert(Number.isSafeInteger(residents) && residents > 0);
+    assert(cells.length > 0 && cells.length % residents === 0);
+    assert(cells.every(Number.isFinite));
+    return key + ':number-x' + (cells.length / residents);
+  }).join(',');
+  assert.equal(widths(bare), widths(larger));
+  formats.push(['world-v3-column-widths', widths(bare)]);
   collect('world_v3_field', Object.keys(bare));
   collect('world_v3_column', Object.keys(bare.arrays));
   assert(Object.values(bare.arrays).every(column =>
@@ -200,6 +210,9 @@ try {
   const entry = JSON.parse(journal);
   assert.equal(entry.seq, 1);
   assert.equal(entry.delta.fields.paused, true);
+  observeShape('journal-entry', entry);
+  observeShape('journal-pause-delta', entry.delta);
+  observeShape('journal-pause-fields', entry.delta.fields);
   collect('journal_entry_field', Object.keys(entry));
   collect('journal_delta_field', Object.keys(entry.delta));
 } finally {

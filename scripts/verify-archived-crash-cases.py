@@ -88,13 +88,50 @@ def verify(archive, *, save_lock=False):
     }
 
 
+NATIVE_LOCK_CASE = "killed_lease_holder_preserves_exact_reviewed_backup_and_receipt"
+
+
+def observed_native_lock(raw):
+    """Require the single exact Rust witness and its complete success summary."""
+    if not 0 < len(raw) <= BOUND:
+        raise ValueError("native lock output outside its bound")
+    lines = raw.decode("utf-8").splitlines()
+    verdicts = [x for x in lines if x.startswith(("test ", "running "))]
+    if (verdicts[:2] != ["running 1 test", f"test {NATIVE_LOCK_CASE} ... ok"]
+            or len(verdicts) != 3
+            or not re.fullmatch(r"test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; [0-9]+ filtered out; finished in [0-9.]+s", verdicts[-1])):
+        raise ValueError("native lock witness was not run and passed exactly once")
+
+
+def add_native_lock_witness(result, cargo):
+    run = subprocess.run(
+        [str(cargo), "test", "--offline", "--locked", "-p", "simumonde-core",
+         "--test", "persistent_clock_writer_lease", NATIVE_LOCK_CASE, "--", "--exact"],
+        cwd=HERE.parent, timeout=100, capture_output=True, check=True,
+    )
+    observed_native_lock(run.stdout)
+    return result | {
+        "native_witness": NATIVE_LOCK_CASE,
+        "native_overlaps": {
+            "243": "cooperating-writer exclusion",
+            "245": "forced process termination, lease release and exact Rust continuation",
+        },
+        "native_byte_threshold_compaction_tested": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--save-lock", action="store_true", help="run original save/lock cases 243–245 instead")
+    parser.add_argument("--native-cargo", type=Path, help="with --save-lock, run the exact Rust witness using this trusted Cargo executable")
     args = parser.parse_args()
+    if args.native_cargo and not args.save_lock:
+        parser.error("--native-cargo requires --save-lock")
     try:
         result = verify(args.archive, save_lock=args.save_lock)
+        if args.native_cargo:
+            result = add_native_lock_witness(result, args.native_cargo.resolve(strict=True))
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
         parser.exit(2, "cannot verify the exact historical crash reference\n")
     print(json.dumps(result, sort_keys=True, separators=(",", ":")))

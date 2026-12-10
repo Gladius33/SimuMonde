@@ -43,3 +43,25 @@ can then continue like an uninterrupted native run. The API does not discover
 or promote staging files, overwrite a publication, simulate power loss, or
 migrate an arbitrary historical JavaScript World. A well-formed envelope by
 itself is not proof that its source was ever committed.
+
+## Archive save-lock suite and the bounded native overlap
+
+Run cases 243–245 against the pinned archive, with Node.js 24 on Unix.
+Optionally supply the locally trusted Cargo executable to run the separate
+native witness from the current checkout:
+
+```sh
+python3 scripts/verify-archived-crash-cases.py /path/to/SimuMonde-v0.4.126.zip \
+  --save-lock --native-cargo /path/to/cargo
+```
+
+The native CLI refuses a competing write while a child owns the lease,
+then reopens the committed clock after forced termination. The
+`backup-reviewed` operation binds the copy to the exact reviewed V2
+publication, including the receipt window, and never overwrites an
+existing destination. In the native witness, source and backup replay
+the previous receipt without advancing, then continue to identical bytes
+on the next command. This is native clock authority, not a reconstruction
+of the old World. Case 244 tests the old writer's byte-triggered journal
+compaction only; the Rust clock does not implement that journal. These
+checks do not qualify power-loss behavior or close a migration criterion.

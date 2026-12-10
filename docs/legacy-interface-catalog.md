@@ -230,3 +230,19 @@ SIMUMONDE_REFERENCE_ZIP=/path/to/SimuMonde-v0.4.126.zip \
 SIMUMONDE_REFERENCE_BROWSER=/path/to/chromium \
   python3 -m unittest discover -s scripts/tests -p test_classify_legacy_source.py
 ```
+
+### Vérifier une publication initiale de navigation
+
+Si l'accusé de publication manque, `migrate-pinned-legacy-navigation.py` accepte
+`--verify-existing CHEMIN` avec les mêmes pins de source et de binaire que le
+mode de publication Linux. `--expect-plan-sha256` est également utilisable.
+Le binaire reconstruit en mémoire le checkpoint initial V2 et compare tous
+ses octets, y compris les reçus natifs vides. Un fichier avancé ou doté d'un
+nouveau reçu ne correspond plus, même si sa géométrie n'a pas changé. Le
+contrôle ne réécrit pas le fichier et ne publie pas une cible absente.
+
+Le cas historique 25 est rejoué séparément : le backend v3 sauvegarde puis
+rouvre son monde de 20 résidents après 100 pas. Seule sa coupe de navigation
+est transformée et vérifiée côté Rust, puis avancée d'un pas dans un nouveau
+processus. Cela ne reprend ni le monde v3 complet, ni les comportements ou
+la comptabilité ; le résultat est une couverture partielle.

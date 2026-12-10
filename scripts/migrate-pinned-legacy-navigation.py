@@ -169,8 +169,9 @@ def main():
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
         if expected is not None and args.publish is None and args.verify_existing is None:
             raise ValueError("an expected navigation plan requires publication or verification")
-        if args.early_route_free_version is not None and not args.preflight_exact_source:
-            raise ValueError("an early navigation cut requires exact-source preflight")
+        if args.early_route_free_version is not None and not (args.preflight_exact_source or (
+                args.expect_source_plan_sha256 is not None and (args.publish is not None or args.verify_existing is not None))):
+            raise ValueError("an early navigation cut requires an explicitly approved exact-source plan")
         native_options = (args.native_bin is not None, args.native_sha256 is not None)
         preflight = args.preflight or args.preflight_exact_source
         need_native = preflight or args.publish is not None or args.verify_existing is not None
@@ -185,7 +186,7 @@ def main():
             publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
             profile = f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut"
             if args.early_route_free_version is not None:
-                profile = f"legacy-v{args.early_route_free_version}-stationary-base-navigation-cut"
+                source_evidence["stationary_early_world_version"] = args.early_route_free_version
             if preflight:
                 output = publication["preflight_navigation"](
                     output, args.native_bin, args.native_sha256, profile=profile, source_evidence=source_evidence)

@@ -42,6 +42,30 @@ def project(path, *args, trusted=None, layout="v0.4.126-base"):
 
 
 class NavigationProjection(unittest.TestCase):
+    def test_early_stationary_projection_is_explicit_and_never_drops_ambiguous_columns(self):
+        reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
+        normalize = runpy.run_path(str(SCRIPT))["route_free_arrays"]
+        for version in (1, 2):
+            doc = fixture()
+            doc["v"] = version
+            fields = reader["CLASSIC_COLUMNS"] | (reader["SOCIAL_COLUMNS"] if version == 2 else set())
+            arrays = {key: value for key, value in doc["arrays"].items() if key in fields}
+            arrays.update(goalX=list(arrays["x"]), goalY=list(arrays["y"]), state=[0, 0, 0])
+            doc["arrays"] = arrays
+            normalized = normalize(doc, reader, version)
+            self.assertEqual(normalized["routeNodes"], [0] * 36)
+            self.assertEqual(normalized["lastUpdate"],
+                             [doc["time"]] * 3 if version == 1 else arrays["lastUpdate"])
+            for invalid in (
+                doc | {"v": 3},
+                doc | {"commandReceipts": []},
+                doc | {"arrays": arrays | {"routeCount": [0, 0, 0]}},
+                doc | {"arrays": arrays | {"state": [1, 0, 0]}},
+                doc | {"arrays": arrays | {"goalX": [arrays["x"][0] + 1, *arrays["x"][1:]]}},
+            ):
+                with self.assertRaises(ValueError):
+                    normalize(invalid, reader, version)
+
     def test_base_navigation_projection_refuses_ambiguous_routes_and_profiles(self):
         with tempfile.TemporaryDirectory() as work:
             source = Path(work) / "frozen.json"
@@ -154,6 +178,70 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertNotEqual(backup.read_bytes(), advanced)
             self.assertEqual(native.read_bytes(), advanced)
             self.assertEqual(source.read_bytes(), original)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_early_reader_to_exact_stationary_native_seed(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = support["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World} from './src/core.mjs';
+                const w=new World(4,73);
+                w.step();
+                const current=w.serialize();
+                for(let i=0;i<4;i++){
+                    current.arrays.goalX[i]=current.arrays.x[i];
+                    current.arrays.goalY[i]=current.arrays.y[i];
+                    current.arrays.state[i]=0;
+                    current.arrays.lastUpdate[i]=current.time-1;
+                }
+                for(const version of [1,2]){
+                    const early=structuredClone(current);
+                    early.v=version;
+                    for(const k of ['routeCount','routeCursor','routeNodes','workSeconds']) delete early.arrays[k];
+                    if(version===1)for(const k of ['homeX','homeY','social','activity','nextDecision',
+                        'lastUpdate','employer','hungerAcc','energyAcc','socialAcc'])delete early.arrays[k];
+                    const upgraded=World.deserialize(early).serialize();
+                    assert(upgraded.arrays.routeCount.every(v=>v===0));
+                    assert(upgraded.arrays.lastUpdate.every(v=>v===(version===1?current.time:current.time-1)));
+                    await writeFile('early'+version+'.json',JSON.stringify(early));
+                    await writeFile('upgraded'+version+'.json',JSON.stringify(upgraded));
+                }
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            binary = self.binary()
+            for version in (1, 2):
+                with self.subTest(version=version):
+                    source, upgraded = ref / f"early{version}.json", ref / f"upgraded{version}.json"
+                    original = source.read_bytes()
+                    native, expected = folder / f"early{version}.bin", folder / f"upgraded{version}.bin"
+                    options = ("--early-route-free-version", str(version), "--native-bin", binary,
+                               "--native-sha256", pin(binary))
+                    self.assertEqual(project(source).returncode, 2)
+                    self.assertEqual(project(source, *options, "--publish", native).returncode, 2)
+                    self.assertFalse(native.exists())
+                    review = project(source, *options, "--preflight-exact-source")
+                    self.assertEqual(review.returncode, 0, review.stderr)
+                    reviewed = ("--expect-source-plan-sha256", hashlib.sha256(review.stdout).hexdigest())
+                    published = project(source, *options, *reviewed, "--publish", native)
+                    self.assertEqual(published.returncode, 0, published.stderr)
+                    self.assertEqual(self.published(upgraded, expected).returncode, 0)
+                    self.assertEqual(native.read_bytes(), expected.read_bytes())
+                    before = native.read_bytes()
+                    verified = project(source, *options, *reviewed, "--verify-existing", native)
+                    self.assertEqual(verified.returncode, 0, verified.stderr)
+                    self.assertEqual(native.read_bytes(), before)
+                    alternate = folder / f"alternative{version}.json"
+                    alternate.write_bytes(original + b"\n")
+                    self.assertEqual(project(alternate, *options, *reviewed, "--verify-existing", native).returncode, 2)
+                    changed = json.loads(original)
+                    changed["arrays"]["goalX"][0] += 1
+                    alternate.write_text(json.dumps(changed))
+                    self.assertEqual(project(alternate, *options, "--preflight-exact-source").returncode, 2)
+                    self.assertEqual(source.read_bytes(), original)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_v3_route_closure_and_wait_survive_one_native_cut(self):

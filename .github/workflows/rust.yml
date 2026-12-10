@@ -191,6 +191,7 @@ jobs:
           "$py" -B -m unittest -v \
             scripts.tests.test_classify_legacy_source.ClassificationGuard.test_neutral_blocker_labels_never_export_active_mod_contents \
             scripts.tests.test_migrate_pinned_legacy_navigation.NavigationProjection.test_base_navigation_projection_refuses_ambiguous_routes_and_profiles \
+            scripts.tests.test_migrate_pinned_legacy_navigation.NavigationProjection.test_early_stationary_projection_is_explicit_and_never_drops_ambiguous_columns \
             scripts.tests.test_export_legacy_neutral_admission.PublicNeutralProjection.test_explicit_and_scalar_only_mods_cannot_enter_either_neutral_admission_projection
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_clock_origin.py -v
           node -e 'if (+process.versions.node.split(".")[0] < 20) process.exit(1)'

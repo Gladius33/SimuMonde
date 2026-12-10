@@ -29,3 +29,24 @@ class ArchivedCrashCases(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     PROOF["verify"](source)
                 run.assert_not_called()
+
+    def test_selected_saved_lock_cases_cannot_be_substituted_by_compaction_cases(self):
+        names = PROOF["LOCK_NAMES"]
+        lock_tap = TAP
+        for old, new in zip(PROOF["NAMES"], names):
+            lock_tap = lock_tap.replace(old.encode(), new.encode())
+        self.assertEqual(PROOF["parse_tap"](lock_tap, save_lock=True), PROOF["SAVE_LOCK_CASES"])
+        for bad in (TAP, lock_tap.replace(names[1].encode(), b"different saved state"),
+                    lock_tap.replace(b"# skipped 0", b"# skipped 1")):
+            with self.assertRaises(ValueError):
+                PROOF["parse_tap"](bad, save_lock=True)
+
+    def test_native_lock_witness_requires_one_exact_success(self):
+        name = PROOF["NATIVE_LOCK_CASE"].encode()
+        raw = (b"\nrunning 1 test\ntest " + name + b" ... ok\n\n"
+               b"test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.02s\n\n")
+        PROOF["observed_native_lock"](raw)
+        for bad in (raw.replace(name, b"other_test"), raw.replace(b"1 passed", b"0 passed"),
+                    raw.replace(b"... ok", b"... ignored"), raw + b"test extra ... ok\n"):
+            with self.assertRaises(ValueError):
+                PROOF["observed_native_lock"](bad)

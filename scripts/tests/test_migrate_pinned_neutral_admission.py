@@ -451,6 +451,39 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
             self.assertEqual((source.read_bytes(), out.read_bytes(), receipt.read_bytes()), (raw, original, altered))
 
+    def test_clock_source_review_refuses_a_re_pinned_equivalent_source(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out, refused = (folder / name for name in ("source.json", "map.bin", "rejected.bin"))
+            raw = dump(fixture())
+            variant = raw + b"\n"
+            source.write_bytes(raw)
+
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, *options,
+                              "--source-sha256", pin(source), "--clock-ttl", "30", cwd=folder)
+            first = command("--clock-source-preflight")
+            self.assertEqual(first.returncode, 0, first.stderr)
+            typed_only = command("--clock-preflight")
+            self.assertEqual(typed_only.returncode, 0, typed_only.stderr)
+            review = ("--expect-clock-source-plan-sha256", hashlib.sha256(first.stdout).hexdigest())
+            self.assertEqual(command(out, *review).returncode, 0)
+            original = out.read_bytes()
+            source.write_bytes(variant)
+            other = command("--clock-source-preflight")
+            self.assertEqual(other.returncode, 0, other.stderr)
+            self.assertNotEqual(other.stdout, first.stdout)
+            self.assertEqual(command("--clock-preflight").stdout, typed_only.stdout)
+            self.assertEqual(command(refused, *review).returncode, 2)
+            self.assertEqual(command(out, "--verify-clock-seed", *review).returncode, 2)
+            self.assertEqual(command(out, "--verify-clock-seed", "--expect-clock-plan-sha256", review[1]).returncode, 2)
+            self.assertFalse(refused.exists())
+            self.assertEqual(out.read_bytes(), original)
+            self.assertEqual(source.read_bytes(), variant)
+            source.write_bytes(raw)
+            self.assertEqual(command(out, "--verify-clock-seed", *review).returncode, 0)
+
     def test_exact_reviewed_map_plan_refuses_clock_and_reopens_unclocked_cut(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:

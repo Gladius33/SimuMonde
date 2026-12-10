@@ -70,7 +70,7 @@ without changing the other queue. It is not a full World conversion.
 
 ### Publication directe avec une horloge neuve
 
-Pour la variante à deux lieux uniquement, ajouter `--clock-ttl 3600`
+Pour une variante complète à deux ou à cinq lieux, ajouter `--clock-ttl 3600`
 à la commande de remise. Le kit convertit le plan, relit les deux
 files, construit un fichier conjoint avec l'horloge du socle, le
 rouvre dans un processus distinct, puis publie uniquement ce dernier
@@ -103,3 +103,20 @@ registry and map agree on all five admitted slots. The operations are
 separate and cannot overwrite existing files; they are not a two-file
 transaction. The stable identifiers, kinds, rectangles and limits are
 retained here, not the historical display strings, services or HTTP route.
+
+### Relecture d'un plan et d'un fichier reçu
+
+Avec la même sélection complète et le même TTL, `--clock-preflight`
+produit le plan sans publier. Passer le SHA-256 de cette sortie à
+`--expect-clock-plan-sha256` avec une destination neuve. Pour lier aussi
+la décision aux octets vérifiés du World et, en mode journal, à ses
+compagnons, préférer `--clock-source-preflight` puis
+`--expect-clock-source-plan-sha256`. Le plan plus large refuse une autre
+capture même lorsqu'elle donne la même projection native.
+
+Pour un fichier déjà reçu, ajouter `--verify-clock-seed` avec le plan
+approuvé et ce fichier en position de destination. La vérification
+reconstruit localement la graine exacte dans un répertoire temporaire,
+sans recréer ni changer le fichier reçu. Un fichier qui a déjà reçu une
+commande, même à temps simulé inchangé, n'est plus cette graine. Aucune
+parité du World ni signature des données historiques n'est établie.

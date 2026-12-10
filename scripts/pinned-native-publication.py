@@ -142,7 +142,7 @@ def preflight_admission(projection, native_bin, native_sha, *, profile):
         return admission_preflight_result(run, projection, profile, native_sha)
 
 
-def clock_admission_preflight_result(run, projection, native_sha, ttl, places):
+def clock_admission_preflight_result(run, projection, native_sha, ttl, places, source_evidence=None):
     if type(ttl) is not int or not 0 <= ttl <= 86_400:
         raise ValueError("clocked admission requires an explicit bounded TTL")
     if type(places) is not int or places not in (2, 5):
@@ -163,23 +163,28 @@ def clock_admission_preflight_result(run, projection, native_sha, ttl, places):
         raise ValueError("unexpected typed clocked admission preflight")
     body.update(projection_sha256=hashlib.sha256(projection).hexdigest(),
                 native_sha256=native_sha)
+    if source_evidence is not None:
+        if not source_evidence:
+            raise ValueError("reviewed clock source evidence must not be empty")
+        body.update(plan_schema="simumonde-source-bound-clocked-admission-v1", source=source_evidence)
     return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
 
-def preflight_clock_admission(projection, native_bin, native_sha, ttl, *, places):
+def preflight_clock_admission(projection, native_bin, native_sha, ttl, *, places, source_evidence=None):
     with verified_linux_runner(native_bin, native_sha) as run:
-        return clock_admission_preflight_result(run, projection, native_sha, ttl, places)
+        return clock_admission_preflight_result(run, projection, native_sha, ttl, places, source_evidence)
 
 
 def verify_clock_admission_seed(projection, native_bin, native_sha, checkpoint, *, ttl, places,
-                                plan_sha):
+                                plan_sha, source_evidence=None):
     importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     limit = 16 * 1024 * 1024
     received, identity = importer["regular_input"](checkpoint, "received native clocked map", limit=limit)
     with tempfile.TemporaryDirectory(prefix="simumonde-clocked-exact-review-") as directory:
         expected = Path(directory) / "expected.bin"
         publish_projection(projection, native_bin, native_sha, expected, profile="neutral-admission-map",
-                           clock_ttl=ttl, clock_places=places, clock_plan_sha256=plan_sha)
+                           clock_ttl=ttl, clock_places=places, clock_plan_sha256=plan_sha,
+                           clock_source_evidence=source_evidence)
         reference, _ = importer["regular_input"](expected, "locally generated exact clocked map", limit=limit)
     if reference != received or importer["file_identity"](checkpoint.lstat()) != identity:
         raise ValueError("the receiving bytes are not the reviewed initial clocked map")
@@ -191,9 +196,11 @@ def verify_clock_admission_seed(projection, native_bin, native_sha, checkpoint, 
 
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
                        navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None,
-                       navigation_source_evidence=None, clock_places=None):
+                       navigation_source_evidence=None, clock_places=None, clock_source_evidence=None):
     if navigation_source_evidence is not None and navigation_plan_sha256 is None:
         raise ValueError("source evidence must be used with a reviewed navigation plan")
+    if clock_source_evidence is not None and clock_plan_sha256 is None:
+        raise ValueError("clock source evidence requires a reviewed clock plan")
     if profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
@@ -237,7 +244,8 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
             if not importer["digest"](clock_plan_sha256):
                 raise ValueError("invalid expected clocked admission plan SHA-256")
-            planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl, clock_places)
+            planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl,
+                                                       clock_places, clock_source_evidence)
             if hashlib.sha256(planned).hexdigest() != clock_plan_sha256:
                 raise ValueError("typed clocked admission plan does not match the reviewed bytes")
 

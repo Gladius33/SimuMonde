@@ -103,8 +103,9 @@ def export_capture(source, journal, capture_pins, *, layout, place,
 
 
 def export_map(source, expected_sha256, *, layout, places, journal=None, capture_pins=None,
-               compaction=None, predecessor=None, registry_manifest=False):
-    raw, tools = verified_bytes(source, expected_sha256, journal, capture_pins, compaction, predecessor)
+               compaction=None, predecessor=None, registry_manifest=False, evidence_out=None):
+    raw, tools = verified_bytes(source, expected_sha256, journal, capture_pins, compaction, predecessor,
+                                evidence_out=evidence_out)
     projected = project_map(raw, tools, layout=layout, places=places)
     if not registry_manifest:
         return projected

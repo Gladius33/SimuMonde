@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Read the retained audit window of a pinned v0.4.126 World, without replay."""
+import argparse
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import runpy
+import sys
+
+HERE = Path(__file__).resolve().parent
+WINDOW = 128
+MAX_SAFE = (1 << 53) - 1
+CAUSAL_FIELDS = ("causalSeq", "causalEvents", "supplyCause")
+EVENT_FIELDS = {"id", "t", "kind", "parent", "value"}
+KINDS = {"road.closed", "road.opened", "supply.blocked", "supply.delivered", "price.changed"}
+
+
+@dataclass(frozen=True)
+class Event:
+    id: int
+    second: int
+    kind: str
+    parent: int
+    value: int
+
+    def report(self, first):
+        return {
+            "id": self.id, "second": self.second, "kind": self.kind, "value": self.value,
+            "parent": self.parent or None,
+            "parent_scope": "root" if not self.parent else "evicted" if self.parent < first else "retained",
+        }
+
+
+@dataclass(frozen=True)
+class Window:
+    capacity: int
+    seed: int
+    ticks: int
+    second: int
+    sequence: int
+    events: tuple[Event, ...]
+    legacy_default: bool
+
+    @property
+    def first(self):
+        return self.sequence - len(self.events) + 1
+
+
+def integer(value, low=0, high=MAX_SAFE):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError("outside supported integral bounds")
+    return value
+
+
+def read_window(source, sha256):
+    helper = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
+    raw, reader = helper["verified_bytes"](source, sha256, None, None, None, None)
+    root = json.loads(raw.decode("utf-8"), parse_int=helper["json_integer"],
+                      object_pairs_hook=reader["unique_object"], parse_constant=reader["nonstandard_constant"])
+    if type(root) is not dict or integer(root["v"], 3, 3) != 3:
+        raise ValueError("expected bounded World v3")
+    reader["known_world_shape"](root, 3)
+    capacity = integer(root["capacity"], 1)
+    seed = integer(root["seed"], 0, (1 << 32) - 1)
+    tick = integer(root["tickCount"])
+    observed = root["time"]
+    if type(observed) not in (int, float) or not 0 <= observed <= MAX_SAFE:
+        raise ValueError("invalid historical observation time")
+    second = int(observed)
+    present = tuple(name in root for name in CAUSAL_FIELDS)
+    if not any(present):
+        return Window(capacity, seed, tick, second, 0, (), True)
+    if not all(present):
+        raise ValueError("partial causal window")
+    sequence = integer(root["causalSeq"])
+    # The archived reader validates the pointer, but it is domain state and is
+    # never published or used to trigger a native effect.
+    integer(root["supplyCause"], 0, sequence)
+    rows = root["causalEvents"]
+    if type(rows) is not list or len(rows) != min(sequence, WINDOW):
+        raise ValueError("incorrect causal retention window")
+    events = []
+    for expected, row in enumerate(rows, sequence - len(rows) + 1):
+        if type(row) is not dict or set(row) != EVENT_FIELDS or row["kind"] not in KINDS:
+            raise ValueError("unknown causal event shape or kind")
+        events.append(Event(integer(row["id"], expected, expected), integer(row["t"], 0, second),
+                            row["kind"], integer(row["parent"], 0, expected - 1), integer(row["value"])))
+    return Window(capacity, seed, tick, second, sequence, tuple(events), False)

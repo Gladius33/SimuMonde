@@ -187,6 +187,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_audit_merged_iterations.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_resumed_clock.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_inspect_legacy_world_clock.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_review_legacy_causal_window.py -v
           "$py" -B -m unittest -v \
             scripts.tests.test_classify_legacy_source.ClassificationGuard.test_neutral_blocker_labels_never_export_active_mod_contents \
             scripts.tests.test_migrate_pinned_legacy_navigation.NavigationProjection.test_base_navigation_projection_refuses_ambiguous_routes_and_profiles \

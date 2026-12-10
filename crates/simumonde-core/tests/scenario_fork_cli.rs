@@ -360,3 +360,116 @@ fn reviewed_fork_recovery_reconstructs_exactly_and_refuses_same_tick_drift() {
     denied(verify());
     assert_eq!(fs::read(&branch).unwrap(), changed);
 }
+
+fn planned(op: &str, paths: &[&Path]) -> Output {
+    let mut args = vec![word(op)];
+    args.extend(paths.iter().map(|p| p.as_os_str()));
+    invoke(&args)
+}
+
+#[test]
+fn reviewed_fork_plan_detects_replaced_workload_and_noncanonical_receipts() {
+    let d = Scratch::new();
+    let source = d.0.join("authority.bin");
+    let reference = d.0.join("reviewed.bin");
+    let work = d.0.join("work.txt");
+    let plan = d.0.join("preview.json");
+    init(&source);
+    ok(fork(&source, &reference));
+    let before = fs::read(&source).unwrap();
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    fs::write(&plan, &preview).unwrap();
+    let check = || {
+        planned(
+            "check-reviewed-fork-plan",
+            &[&source, &reference, &work, &plan],
+        )
+    };
+    assert!(ok(check()).contains(r#""exact_plan_match":true"#));
+    fs::write(&work, "reviewed-replaced-job 50\n").unwrap();
+    denied(check()); // The final state is identical, the selected receipt is not.
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    fs::write(&plan, format!("{preview}\n")).unwrap();
+    denied(check());
+    assert_eq!(fs::read(&source).unwrap(), before);
+}
+
+#[test]
+fn reviewed_plan_binding_precedes_any_branch_publication() {
+    let d = Scratch::new();
+    let source = d.0.join("source");
+    let reference = d.0.join("reference");
+    let work = d.0.join("work");
+    let plan = d.0.join("preview");
+    let branch = d.0.join("branch");
+    init(&source);
+    ok(fork(&source, &reference));
+    let before = fs::read(&source).unwrap();
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    fs::write(&plan, &preview).unwrap();
+    let publish = || {
+        planned(
+            "fork-reviewed-plan",
+            &[&source, &reference, &work, &plan, &branch],
+        )
+    };
+    fs::write(&work, "reviewed-replaced-job 50\n").unwrap();
+    denied(publish());
+    assert!(!branch.exists());
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    assert!(ok(publish()).contains(r#""published":true"#));
+    let saved = fs::read(&branch).unwrap();
+    denied(publish());
+    assert_eq!(fs::read(&branch).unwrap(), saved);
+    assert_eq!(fs::read(&source).unwrap(), before);
+    assert_eq!(fs::read(&plan).unwrap(), preview.as_bytes());
+}
+
+#[test]
+fn reviewed_plan_recovery_needs_both_original_preview_and_exact_branch() {
+    let d = Scratch::new();
+    let source = d.0.join("source");
+    let reference = d.0.join("reference");
+    let work = d.0.join("work");
+    let plan = d.0.join("preview");
+    let branch = d.0.join("branch");
+    init(&source);
+    ok(fork(&source, &reference));
+    fs::write(&work, "reviewed-original-job 50\n").unwrap();
+    let preview = ok(reviewed(
+        "preview-reviewed-fork",
+        &source,
+        &reference,
+        &work,
+        None,
+    ));
+    fs::write(&plan, &preview).unwrap();
+    ok(planned(
+        "fork-reviewed-plan",
+        &[&source, &reference, &work, &plan, &branch],
+    ));
+    let saved = fs::read(&branch).unwrap();
+    let verify = || planned("verify-reviewed-plan", &[&reference, &work, &plan, &branch]);
+    ok(advance(&source, "a-separate-direction", "100"));
+    assert!(ok(verify()).contains(r#""exact_branch_match":true"#));
+    fs::write(&plan, "{}\n").unwrap();
+    denied(verify());
+    assert_eq!(fs::read(&branch).unwrap(), saved);
+    fs::write(&plan, &preview).unwrap();
+    ok(advance(&branch, "a-branch-new-receipt", "0"));
+    denied(verify());
+}

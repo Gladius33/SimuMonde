@@ -153,3 +153,27 @@ without rewriting, or refuses any other state, even a later receipt
 that did not advance simulated time. It does not roll back or prove who
 made an identical earlier publication. The original strict commit
 commands still refuse retrying against an already changed checkpoint.
+
+### Bifurquer depuis un aperçu relu
+
+Sur une sauvegarde arrêtée dans un répertoire privé, conserver d'abord une
+copie exacte avec `fork`. Préparer une liste de commandes fraîches (clé de reçu
+et durée en millisecondes par ligne). Garder la copie et le fichier de revue
+inchangés :
+
+```sh
+simumonde-scenario fork source.sim source-revue.sim
+simumonde-scenario preview-reviewed-fork source.sim source-revue.sim variante.txt > apercu.json
+# Relire apercu.json avant de créer la variante.
+simumonde-scenario check-reviewed-fork-plan source.sim source-revue.sim variante.txt apercu.json
+simumonde-scenario fork-reviewed-plan source.sim source-revue.sim variante.txt apercu.json variante.sim
+simumonde-scenario verify-reviewed-plan source-revue.sim variante.txt apercu.json variante.sim
+```
+
+La création refuse une source modifiée, une commande qui ne reproduit pas
+l'aperçu, ou une destination existante. Si l'accusé de création manque,
+la vérification reconstitue la branche et ne modifie aucun fichier. Elle
+n'a pas besoin de la source vivante : elle utilise la copie relue. Conserver
+la sortie originale en octets, sans réécriture de l'éditeur ni changement de
+fin de ligne. L'aperçu engage l'ordre et le résultat des commandes, pas les
+commentaires du fichier ni l'identité de la personne qui l'a relu.

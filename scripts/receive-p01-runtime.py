@@ -19,6 +19,7 @@ import re
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 
@@ -68,7 +69,53 @@ def ensure_absent(path):
     raise FileExistsError("output must be a new directory")
 
 
-def receive(archive, directory, digest, revision, expected=None):
+def executable_name(target):
+    return "simumonde-medical.exe" if target.endswith("-windows-msvc") else "simumonde-medical"
+
+
+def installed_executable_digest(directory, target):
+    require(stat.S_ISDIR(directory.lstat().st_mode), "installation is not a real directory")
+    path = directory / executable_name(target)
+    require(stat.S_ISREG(path.lstat().st_mode), "installed executable must be a regular file")
+    flags = (os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+             | getattr(os, "O_BINARY", 0))
+    limit = 32 * 1024 * 1024
+    with os.fdopen(os.open(path, flags), "rb") as f:
+        info = os.fstat(f.fileno())
+        require(stat.S_ISREG(info.st_mode) and 0 < info.st_size <= limit,
+                "installed executable size is outside bounds")
+        raw = f.read(limit + 1)
+    require(len(raw) == info.st_size, "installed executable size changed during inspection")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def executable_digest(runtime, target):
+    # The outer ZIP already bounds this byte string and fixes its digest.
+    # Inspect only the four ordinary USTAR headers, without extracting files
+    # or letting extension metadata expand the parser's work.
+    program = executable_name(target)
+    missing = {"README.txt", "RUNTIME.json", "SHA256SUMS", program}
+    executable = None
+    offset = 0
+    for _ in range(4):
+        begin = offset + tarfile.BLOCKSIZE
+        require(begin <= len(runtime), "incomplete runtime header")
+        header = runtime[offset:begin]
+        require(header[156:157] == tarfile.REGTYPE and header[257:265] == b"ustar\x0000",
+                "expected ordinary USTAR runtime members")
+        member = tarfile.TarInfo.frombuf(header, encoding="ascii", errors="strict")
+        end = begin + member.size
+        require(member.name in missing and 0 < member.size and end <= len(runtime),
+                "unknown, duplicate or unbounded runtime member")
+        missing.remove(member.name)
+        if member.name == program:
+            executable = hashlib.sha256(memoryview(runtime)[begin:end]).hexdigest()
+        offset = begin + ((member.size + 511) // 512) * 512
+    require(executable is not None, "missing runtime executable member")
+    return executable
+
+
+def receive(archive, directory, digest, revision, expected=None, *, installer_pin=None):
     # Keep path lookup, execution and output in order. Never execute embedded
     # bytes until the complete outer archive and all member digests pass.
     directory = directory.absolute()
@@ -76,9 +123,18 @@ def receive(archive, directory, digest, revision, expected=None):
     kit = load_unpacker()
     manifest, files = kit.verify_kit(archive, digest, revision)
     runtime_digest = manifest["runtime_sha256"]
+    if installer_pin is not None:
+        require(re.fullmatch(r"[a-f0-9]{64}", installer_pin),
+                "expected an installer SHA-256 in lowercase hex")
+        require(hmac.compare_digest(manifest["installer_sha256"], installer_pin),
+                "kit installer disagrees with independently pinned installer")
+    target = manifest["target"]
+    binary_digest = executable_digest(files["runtime.tar"], target)
     if expected is not None:
-        require(manifest["target"] == expected["target"] and runtime_digest == expected["runtime_sha256"],
+        require(target == expected["target"] and runtime_digest == expected["runtime_sha256"],
                 "native kit disagrees with pinned candidate evidence")
+        require(hmac.compare_digest(binary_digest, expected["binary_sha256"]),
+                "archive executable disagrees with pinned candidate evidence")
     trust = ("--expect-sha256", runtime_digest, "--expect-revision", revision)
 
     with tempfile.TemporaryDirectory(prefix="simumonde-p01-receive-") as root:
@@ -111,9 +167,9 @@ def receive(archive, directory, digest, revision, expected=None):
         staged = run("install", runtime, "--install-dir", trial, *trust)
         require(staged.get("installed") is True and staged.get("executed") is False,
                 "disposable installation did not complete as expected")
-        if expected is not None:
-            require(staged.get("executable_sha256") == expected["binary_sha256"],
-                    "staged executable disagrees with pinned candidate evidence")
+        require(staged.get("executable_sha256") == binary_digest
+                and hmac.compare_digest(installed_executable_digest(trial, target), binary_digest),
+                "disposable executable disagrees with archived bytes")
         proof = run("smoke", "--install-dir", trial, *trust)
         require(
             proof.get("executed") is True
@@ -127,7 +183,9 @@ def receive(archive, directory, digest, revision, expected=None):
         # passes. The installer enforces exclusive creation again.
         final = run("install", runtime, "--install-dir", directory, *trust)
 
-    require(final == staged, "final installation disagrees with the smoke-tested payload")
+    require(final == staged
+            and hmac.compare_digest(installed_executable_digest(directory, target), binary_digest),
+            "final installation disagrees with the smoke-tested payload")
     return {
         "schema": "simumonde-p01-recipient-receipt-v1",
         "revision": revision,
@@ -152,6 +210,8 @@ def main():
     trust.add_argument("--candidate-evidence", type=Path, help="Local matrix of exact same-revision receipts")
     parser.add_argument("--expect-evidence-sha256", help="detached digest of the matrix from a trusted source")
     parser.add_argument("--expect-revision", required=True)
+    parser.add_argument("--expect-installer-sha256",
+                        help="independently trusted digest of the exact embedded installer")
     args = parser.parse_args()
     if bool(args.candidate_evidence) != bool(args.expect_evidence_sha256):
         parser.error("--candidate-evidence and --expect-evidence-sha256 must be used together")
@@ -159,11 +219,12 @@ def main():
         if args.candidate_evidence:
             expected = select_native_evidence(args.candidate_evidence, args.expect_evidence_sha256,
                                               args.expect_revision)
-            result = receive(args.archive, args.install_dir, expected["kit_sha256"], args.expect_revision, expected)
+            result = receive(args.archive, args.install_dir, expected["kit_sha256"], args.expect_revision, expected, installer_pin=args.expect_installer_sha256)
             result["candidate_evidence_sha256"] = args.expect_evidence_sha256
         else:
-            result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision)
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+            result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision,
+                             installer_pin=args.expect_installer_sha256)
+    except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 recipient acceptance failed: {error}\n")
     print(json.dumps(result, sort_keys=True))
 

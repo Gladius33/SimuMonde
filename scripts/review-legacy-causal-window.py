@@ -107,3 +107,40 @@ def continue_window(previous, current, after):
         raise ValueError("changed historical overlap")
     unseen = current.events[after + 1 - current.first:]
     return left, right, unseen
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--source-sha256", required=True)
+    parser.add_argument("--previous", type=Path)
+    parser.add_argument("--previous-sha256")
+    parser.add_argument("--after", type=int)
+    args = parser.parse_args()
+    pair = (args.previous is not None, args.previous_sha256 is not None, args.after is not None)
+    if any(pair) and not all(pair):
+        parser.error("comparison requires the previous source, pin and cursor")
+    try:
+        current = read_window(args.source, args.source_sha256)
+        overlap = None
+        rows = current.events
+        if all(pair):
+            previous = read_window(args.previous, args.previous_sha256)
+            first, last, rows = continue_window(previous, current, args.after)
+            overlap = [first, last]
+        report = {"scope": "legacy-v3-causal-observations-v1", "retained": len(current.events),
+                  "sequence": current.sequence, "first_retained": current.first if current.events else None,
+                  "legacy_default": current.legacy_default, "verified_overlap": overlap,
+                  "after": args.after, "source_sha256": args.source_sha256,
+                  "previous_sha256": args.previous_sha256, "side_effects_replayed": False,
+                  "events": [row.report(current.first) for row in rows]}
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError):
+        print("historical causal observations refused: source, retention or continuation did not verify",
+              file=sys.stderr)
+        return 2
+    print(json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

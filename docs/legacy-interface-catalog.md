@@ -260,3 +260,27 @@ Le test de référence compare la réponse historique du cas 28 et un scénario
 avec deux demandes en attente aux lignes produites par le Rust natif. La
 correspondance des résultats ne porte pas sur le transport HTTP ou sa
 compatibilité avec un client historique.
+
+## Consulter la fenêtre causale d'une sauvegarde v3 figée
+
+```sh
+python3 scripts/review-legacy-causal-window.py current.json --source-sha256 CURRENT_PIN
+python3 scripts/review-legacy-causal-window.py current.json --source-sha256 CURRENT_PIN \
+  --previous previous.json --previous-sha256 PREVIOUS_PIN --after LAST_CONSUMED_ID
+```
+
+Le diagnostic porte sur les observations, pas sur l'état du moteur. Il vérifie
+la fenêtre de 128 lignes du format v0.4.126 et distingue un parent absent, encore
+visible ou sorti de la fenêtre. Une sauvegarde ancienne sans aucun des trois
+champs causaux n'a pas d'historique disponible. Une présence partielle, un
+parent futur, un saut d'identifiant ou un type de ligne inconnu sont refusés.
+
+La comparaison exige deux captures indépendamment épinglées que l'opérateur
+identifie comme appartenant à la même simulation. Elle compare toutes les
+observations conservées en commun, y compris les lignes déjà consommées,
+et n'émet que les lignes postérieures au curseur. L'absence de recouvrement,
+un trou avant le curseur ou une modification dans le recouvrement bloquent
+la reprise. La concordance ne prouve pas une parenté au-delà du recouvrement.
+Aucune ligne n'est importée dans un checkpoint et aucun événement, prix,
+transport ou effet de domaine n'est rejoué. Les captures n'ont pas de journal
+adjacent non résolu. Cela ne porte pas la causalité du World v3.

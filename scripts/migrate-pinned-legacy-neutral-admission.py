@@ -17,7 +17,7 @@ class QuietParser(argparse.ArgumentParser):
 def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, place=None,
             map_places=None, journal=None, capture_pins=None, compaction=None, predecessor=None,
             clock_ttl=None, preflight=False, expect_plan=None, clock_preflight=False,
-            expect_clock_plan=None):
+            expect_clock_plan=None, verify_clock_seed=False):
     if (place is None) == (map_places is None):
         raise ValueError("select exactly one admission profile")
     if clock_ttl is not None and (map_places is None
@@ -31,6 +31,8 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
         raise ValueError("a reviewed plan requires an unclocked publication destination")
     if expect_clock_plan is not None and (destination is None or clock_ttl is None or expect_plan is not None):
         raise ValueError("a reviewed clock plan needs a clocked destination")
+    if verify_clock_seed and (destination is None or expect_clock_plan is None or clock_ttl is None):
+        raise ValueError("exact readback requires a receiving clocked checkpoint and a reviewed plan")
     exporter = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     if map_places is not None:
         projection = exporter["export_map"](
@@ -57,6 +59,11 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
                                                       places=clock_places)
     if preflight:
         return publication["preflight_admission"](projection, native_bin, native_sha, profile=profile)
+    if verify_clock_seed:
+        return publication["verify_clock_admission_seed"](
+            projection, native_bin, native_sha, destination, ttl=clock_ttl, places=clock_places,
+            plan_sha=expect_clock_plan,
+        )
     return publication["publish_projection"](projection, native_bin, native_sha, destination,
                                                profile=profile, clock_ttl=clock_ttl,
                                                admission_plan_sha256=expect_plan,
@@ -71,6 +78,8 @@ def main():
     mode.add_argument("--preflight", action="store_true", help="validate a native seed without a published file or clock")
     mode.add_argument("--clock-preflight", action="store_true",
                       help="validate the clocked map phase at an explicit TTL without any publication or advancement")
+    mode.add_argument("--verify-clock-seed", action="store_true",
+                      help="read an already published checkpoint and require the exact reviewed fresh clocked map")
     parser.add_argument("--expect-plan-sha256", metavar="REVIEWED_PREFLIGHT_SHA256",
                         help="require the exact typed plan before publishing an unclocked seed")
     parser.add_argument("--expect-clock-plan-sha256", metavar="REVIEWED_CLOCK_PREFLIGHT_SHA256",
@@ -98,7 +107,7 @@ def main():
             capture_pins=args.capture_pins, compaction=args.legacy_compaction_intent,
             predecessor=args.legacy_compaction_predecessor, clock_ttl=args.clock_ttl,
             preflight=args.preflight, expect_plan=args.expect_plan_sha256, clock_preflight=args.clock_preflight,
-            expect_clock_plan=args.expect_clock_plan_sha256,
+            expect_clock_plan=args.expect_clock_plan_sha256, verify_clock_seed=args.verify_clock_seed,
         )
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("admission handoff refused: trusted inputs or exclusive publication did not verify",

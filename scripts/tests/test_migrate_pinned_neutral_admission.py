@@ -419,6 +419,38 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual(sum(row.startswith(b"place\t") for row in catalogue.stdout.splitlines()), 5)
             self.assertEqual(source.read_bytes(), original)
 
+    def test_received_clock_seed_refuses_same_tick_but_altered_receipts(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out, receipt = (folder / name for name in ("source.json", "untouched.bin", "receipted.bin"))
+            raw = dump(fixture())
+            source.write_bytes(raw)
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, *options,
+                              "--source-sha256", pin(source), "--clock-ttl", "30", cwd=folder)
+            check = command("--clock-preflight")
+            self.assertEqual(check.returncode, 0, check.stderr)
+            review = ("--expect-clock-plan-sha256", hashlib.sha256(check.stdout).hexdigest())
+            self.assertEqual(command(out, "--verify-clock-seed", *review).returncode, 2)
+            self.assertFalse(out.exists())
+            self.assertEqual(command(out, *review).returncode, 0)
+            good = command(out, "--verify-clock-seed", *review)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            report = json.loads(good.stdout)
+            self.assertTrue(report["exact"])
+            self.assertFalse(report["written"])
+            self.assertEqual(report["checkpoint_sha256"], pin(out))
+            original = out.read_bytes()
+            receipt.write_bytes(original)
+            changed = invoke(binary, "clock-advance", receipt, "clock-zero-elapsed-receipt", "0", "0", "paused")
+            self.assertEqual(changed.returncode, 0, changed.stderr)
+            altered = receipt.read_bytes()
+            self.assertNotEqual(altered, original)
+            rejected = command(receipt, "--verify-clock-seed", *review)
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            self.assertEqual((source.read_bytes(), out.read_bytes(), receipt.read_bytes()), (raw, original, altered))
+
     def test_exact_reviewed_map_plan_refuses_clock_and_reopens_unclocked_cut(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:

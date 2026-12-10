@@ -171,6 +171,24 @@ def preflight_clock_admission(projection, native_bin, native_sha, ttl, *, places
         return clock_admission_preflight_result(run, projection, native_sha, ttl, places)
 
 
+def verify_clock_admission_seed(projection, native_bin, native_sha, checkpoint, *, ttl, places,
+                                plan_sha):
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    limit = 16 * 1024 * 1024
+    received, identity = importer["regular_input"](checkpoint, "received native clocked map", limit=limit)
+    with tempfile.TemporaryDirectory(prefix="simumonde-clocked-exact-review-") as directory:
+        expected = Path(directory) / "expected.bin"
+        publish_projection(projection, native_bin, native_sha, expected, profile="neutral-admission-map",
+                           clock_ttl=ttl, clock_places=places, clock_plan_sha256=plan_sha)
+        reference, _ = importer["regular_input"](expected, "locally generated exact clocked map", limit=limit)
+    if reference != received or importer["file_identity"](checkpoint.lstat()) != identity:
+        raise ValueError("the receiving bytes are not the reviewed initial clocked map")
+    body = {"schema": "simumonde-exact-clocked-admission-seed-v1", "exact": True,
+            "written": False, "checkpoint_sha256": hashlib.sha256(received).hexdigest(),
+            "clock_plan_sha256": plan_sha, "places": places, "ttl_seconds": ttl}
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
                        navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None,
                        navigation_source_evidence=None, clock_places=None):

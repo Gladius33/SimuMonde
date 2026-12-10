@@ -374,6 +374,23 @@ class NativeNavigationHandoff(unittest.TestCase):
                     options = [sys.executable, SCRIPT, base, "--known-layout", "v0.4.126-base",
                                "--capture-pins", pins, *legacy, *native_options]
                     self.assertEqual(invoke(*options, "--preflight").stdout, initial_plan.stdout)
+                    exact = invoke(*options, "--preflight-exact-source")
+                    self.assertEqual(exact.returncode, 0, exact.stderr)
+                    source = json.loads(exact.stdout)["source"]
+                    self.assertEqual(source, captured["pins"])
+                    bare_exact = project(expected, "--preflight-exact-source", *native_options)
+                    self.assertEqual(bare_exact.returncode, 0, bare_exact.stderr)
+                    self.assertEqual(json.loads(bare_exact.stdout)["projection_sha256"],
+                                     json.loads(exact.stdout)["projection_sha256"])
+                    refused = invoke(*options, "--publish", target, "--expect-source-plan-sha256",
+                                     hashlib.sha256(bare_exact.stdout).hexdigest())
+                    self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+                    self.assertFalse(target.exists())
+                    exact_target = directory / "source-bound.bin"
+                    exact_accepted = invoke(*options, "--publish", exact_target, "--expect-source-plan-sha256",
+                                            hashlib.sha256(exact.stdout).hexdigest())
+                    self.assertEqual(exact_accepted.returncode, 0, exact_accepted.stderr)
+                    self.assertEqual(exact_target.read_bytes(), native_reference.read_bytes())
                     accepted = invoke(*options, "--publish", target, "--expect-plan-sha256", trusted_plan)
                     self.assertEqual(accepted.returncode, 0, accepted.stderr)
                     self.assertEqual(target.read_bytes(), native_reference.read_bytes())
@@ -405,6 +422,44 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertEqual(native.read_bytes(), original)
             no_dest = project(source, "--preflight", *options, "--expect-plan-sha256", expected)
             self.assertEqual((no_dest.returncode, no_dest.stdout), (2, b""))
+
+    def test_source_bound_navigation_plan_refuses_equal_projection_from_changed_source(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "navigation.bin"
+            doc = fixture()
+            initial = json.dumps(doc).encode()
+            source.write_bytes(initial)
+            options = ("--native-bin", self.binary(), "--native-sha256", pin(self.binary()))
+            generic = project(source, "--preflight", *options)
+            first = project(source, "--preflight-exact-source", *options)
+            self.assertEqual(first.returncode, 0, first.stderr)
+            binding = json.loads(first.stdout)
+            self.assertEqual(binding["plan_schema"], "simumonde-source-bound-navigation-plan-v1")
+            self.assertEqual(binding["source"]["sha256"], {"base": pin(source), "materialized": pin(source)})
+            expected = hashlib.sha256(first.stdout).hexdigest()
+
+            source.write_text(json.dumps(doc | {"food": 91}), encoding="utf-8")
+            self.assertEqual(project(source, "--preflight", *options).stdout, generic.stdout)
+            altered = project(source, "--preflight-exact-source", *options)
+            self.assertEqual(altered.returncode, 0, altered.stderr)
+            self.assertNotEqual(altered.stdout, first.stdout)
+            self.assertEqual(json.loads(altered.stdout)["projection_sha256"], binding["projection_sha256"])
+            refusal = project(source, "--publish", native, *options, "--expect-source-plan-sha256", expected)
+            self.assertEqual((refusal.returncode, refusal.stdout), (2, b""))
+            self.assertEqual(set(folder.iterdir()), {source})
+
+            source.write_bytes(initial)
+            good = project(source, "--publish", native, *options, "--expect-source-plan-sha256", expected)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            original = native.read_bytes()
+            test = project(source, "--verify-existing", native, *options, "--expect-source-plan-sha256", expected)
+            self.assertEqual(test.returncode, 0, test.stderr)
+            self.assertFalse(json.loads(test.stdout)["written"])
+            source.write_text(json.dumps(doc | {"food": 91}), encoding="utf-8")
+            rejected = project(source, "--verify-existing", native, *options, "--expect-source-plan-sha256", expected)
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            self.assertEqual(native.read_bytes(), original)
 
     def test_renderer_trace_matches_separate_published_frames_without_partial_output(self):
         with tempfile.TemporaryDirectory() as work:

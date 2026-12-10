@@ -77,7 +77,7 @@ def selected_rows(document, field, selected):
     return result
 
 
-def verified_bytes(source, bare_sha, journal, capture_pins, compaction, predecessor):
+def verified_bytes(source, bare_sha, journal, capture_pins, compaction, predecessor, *, evidence_out=None):
     if bare_sha is None and (journal is None or capture_pins is None):
         raise ValueError("a frozen pair requires its exact sibling and trusted pins")
     if predecessor is not None and compaction is None:
@@ -85,6 +85,7 @@ def verified_bytes(source, bare_sha, journal, capture_pins, compaction, predeces
     tools = runpy.run_path(str(READER))
     raw, _ = tools["captured_native_source"](
         source, journal, compaction, predecessor, base_pin=bare_sha, capture_pins=capture_pins,
+        evidence_out=evidence_out,
     )
     return raw, tools
 

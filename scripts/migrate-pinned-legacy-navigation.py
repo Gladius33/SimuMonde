@@ -43,9 +43,10 @@ def layout_projection(document, selected):
     return label, places
 
 
-def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout):
+def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None):
     helpers = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
-    raw, reader = helpers["verified_bytes"](source, bare_sha, journal, capture_pins, compaction, predecessor)
+    raw, reader = helpers["verified_bytes"](source, bare_sha, journal, capture_pins, compaction, predecessor,
+                                            evidence_out=evidence_out)
     parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=reader["unique_object"],
                         parse_int=helpers["json_integer"], parse_constant=reader["nonstandard_constant"])
     if type(parsed) is not dict or type(parsed.get("v")) is not int or parsed["v"] != 3:
@@ -128,35 +129,43 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--publish", type=Path)
     mode.add_argument("--preflight", action="store_true")
+    mode.add_argument("--preflight-exact-source", action="store_true",
+                      help="bind the reviewed plan to the verified original source and any journal")
     mode.add_argument("--verify-existing", type=Path,
                       help="verify an existing, unchanged seed without publishing or advancing it")
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--native-sha256")
-    parser.add_argument("--expect-plan-sha256")
+    expectations = parser.add_mutually_exclusive_group()
+    expectations.add_argument("--expect-plan-sha256")
+    expectations.add_argument("--expect-source-plan-sha256")
     args = parser.parse_args()
     try:
-        if args.expect_plan_sha256 is not None and args.publish is None and args.verify_existing is None:
+        expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
+        if expected is not None and args.publish is None and args.verify_existing is None:
             raise ValueError("an expected navigation plan requires publication or verification")
         native_options = (args.native_bin is not None, args.native_sha256 is not None)
-        need_native = args.preflight or args.publish is not None or args.verify_existing is not None
+        preflight = args.preflight or args.preflight_exact_source
+        need_native = preflight or args.publish is not None or args.verify_existing is not None
+        source_evidence = {} if args.preflight_exact_source or args.expect_source_plan_sha256 is not None else None
         if native_options != (need_native, need_native):
             raise ValueError("native preflight and publication require an exact executable pin")
         output = project(args.source, args.source_sha256, args.legacy_journal, args.capture_pins,
-                         args.legacy_compaction_intent, args.legacy_compaction_predecessor, layout=args.known_layout)
+                         args.legacy_compaction_intent, args.legacy_compaction_predecessor,
+                         layout=args.known_layout, evidence_out=source_evidence)
         if need_native:
             publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
             profile = f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut"
-            if args.preflight:
-                output = publication["preflight_navigation"](output, args.native_bin, args.native_sha256,
-                                                             profile=profile)
+            if preflight:
+                output = publication["preflight_navigation"](
+                    output, args.native_bin, args.native_sha256, profile=profile, source_evidence=source_evidence)
             elif args.verify_existing is not None:
                 output = publication["verify_navigation_seed"](
                     output, args.native_bin, args.native_sha256, args.verify_existing,
-                    profile=profile, plan_sha=args.expect_plan_sha256)
+                    profile=profile, plan_sha=expected, source_evidence=source_evidence)
             else:
                 output = publication["publish_projection"](output, args.native_bin, args.native_sha256,
                                                            args.publish, profile=profile,
-                                                           navigation_plan_sha256=args.expect_plan_sha256)
+                                                           navigation_plan_sha256=expected, navigation_source_evidence=source_evidence)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         print("navigation handoff refused: source or trusted publication did not verify", file=sys.stderr)
         return 2

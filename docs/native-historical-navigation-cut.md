@@ -88,3 +88,19 @@ explicitement refusée dans cette projection, même si l'ancien serveur
 l'accepte. Le transport HTTP et le monde historique complet ne sont pas
 reproduits. Les anciennes vitesses entières gardent leur encodage natif ;
 un ancien lecteur peut refuser les nouveaux codes.
+
+## Lier la revue de migration aux octets historiques
+
+`--preflight-exact-source` produit le plan normal et les empreintes des
+octets historiques vérifiés, sans publier. Une source isolée fournit
+l'empreinte du fichier. Une capture gelée fournit les empreintes du
+checkpoint, du journal, du résultat matérialisé et des preuves de compaction
+effectivement requises. Aucun chemin ou contenu du monde n'est imprimé.
+
+Après revue, passer le SHA-256 exact de ce rapport avec
+`--expect-source-plan-sha256` à `--publish` ou `--verify-existing`. Une autre
+capture n'est pas acceptée, même si sa projection de navigation est
+identique et ses empreintes sont légitimes. Les options non liées
+`--preflight` et `--expect-plan-sha256` gardent leur portée d'origine :
+elles ne vérifient que l'équivalence de projection et du récepteur.
+Cela ne signe pas la source et ne prouve pas sa filiation.

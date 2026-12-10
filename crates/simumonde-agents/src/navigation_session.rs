@@ -434,6 +434,36 @@ impl NavigationSession {
         threshold: f64,
     ) -> Result<NavigationAdmissionSnapshot, NavigationSessionError> {
         let (world, counters, _) = decode(&self.setup, self.session.state())?;
+        Self::admission_snapshot_at(&world, counters.ticks, threshold)
+    }
+
+    /// Compare a bounded list of thresholds on one restored native frontier,
+    /// not a series of independently reopened states. Reject the entire list
+    /// before returning a report if any threshold is invalid.
+    pub fn admission_snapshot_batch(
+        &self,
+        thresholds: &[f64],
+    ) -> Result<Vec<NavigationAdmissionSnapshot>, NavigationSessionError> {
+        if thresholds.is_empty()
+            || thresholds.len() > 16
+            || thresholds
+                .iter()
+                .any(|value| !value.is_finite() || *value < 0.0)
+        {
+            return Err(NavigationSessionError::InvalidState);
+        }
+        let (world, counters, _) = decode(&self.setup, self.session.state())?;
+        thresholds
+            .iter()
+            .map(|&threshold| Self::admission_snapshot_at(&world, counters.ticks, threshold))
+            .collect()
+    }
+
+    fn admission_snapshot_at(
+        world: &MobilityWorld,
+        ticks: u64,
+        threshold: f64,
+    ) -> Result<NavigationAdmissionSnapshot, NavigationSessionError> {
         let occupancy = world.mobility().occupancy();
         let buildings = world
             .admission_diagnostics(threshold)
@@ -451,7 +481,7 @@ impl NavigationSession {
             })
             .collect::<Result<Vec<_>, NavigationSessionError>>()?;
         Ok(NavigationAdmissionSnapshot {
-            ticks: counters.ticks,
+            ticks,
             time: world.time(),
             buildings,
         })

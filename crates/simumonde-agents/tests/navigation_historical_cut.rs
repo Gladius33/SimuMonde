@@ -144,3 +144,45 @@ fn historical_seed_verification_refuses_same_tick_control_and_receipt_drift() {
     assert!(verify(NavigationSpeed::Normal).is_err());
     assert_eq!(fs::read(&seed).unwrap(), changed);
 }
+
+#[test]
+fn historical_admission_batch_shares_one_frontier_and_rejects_an_invalid_tail() {
+    let dir = std::env::temp_dir().join(format!(
+        "simumonde-historical-admission-batch-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let setup = NavigationSetup::historical(layout, 3, 73);
+    let path = dir.join("seed");
+    let session = NavigationSession::create_from_cut(
+        &path,
+        setup,
+        world.navigation_checkpoint(),
+        NavigationSpeed::Normal,
+        Weather::Clear,
+    )
+    .unwrap();
+    let before = fs::read(&path).unwrap();
+    let thresholds = [1.0, 0.0, 1.0, 1.25];
+    let actual = session.admission_snapshot_batch(&thresholds).unwrap();
+    assert_eq!(
+        actual,
+        thresholds.map(|t| session.admission_snapshot(t).unwrap())
+    );
+    assert!(session.admission_snapshot_batch(&[]).is_err());
+    assert!(session.admission_snapshot_batch(&[0.0; 17]).is_err());
+    assert!(
+        session
+            .admission_snapshot_batch(&[0.0, f64::INFINITY])
+            .is_err()
+    );
+    assert!(session.admission_snapshot_batch(&[0.0, -0.5]).is_err());
+    assert_eq!(fs::read(path).unwrap(), before);
+}

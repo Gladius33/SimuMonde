@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project and optionally publish one pinned v3 navigation cut, never a full World."""
+"""Project and optionally publish one pinned navigation cut, never a full World."""
 import argparse
 import json
 from pathlib import Path
@@ -65,14 +65,17 @@ def route_free_arrays(document, reader, version):
     return projected
 
 
-def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None):
+def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None):
+    if early_version is not None and (layout != "v0.4.126-base" or bare_sha is None
+            or any(value is not None for value in (journal, capture_pins, compaction, predecessor))):
+        raise ValueError("early navigation is limited to a separately pinned bare base save")
     helpers = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     raw, reader = helpers["verified_bytes"](source, bare_sha, journal, capture_pins, compaction, predecessor,
                                             evidence_out=evidence_out)
     parsed = json.loads(raw.decode("utf-8"), object_pairs_hook=reader["unique_object"],
                         parse_int=helpers["json_integer"], parse_constant=reader["nonstandard_constant"])
-    if type(parsed) is not dict or type(parsed.get("v")) is not int or parsed["v"] != 3:
-        raise ValueError("expected a v3 source")
+    if type(parsed) is not dict or type(parsed.get("v")) is not int or parsed["v"] != (early_version or 3):
+        raise ValueError("source version does not match the selected navigation profile")
     if reader["neutral_projection_blockers"](parsed):
         raise ValueError("historical domain effects cannot transfer into the neutral navigation cut")
     if (any(parsed.get(key, False) is not False for key in ("centralSuspended", "eastSuspended"))
@@ -80,7 +83,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
         raise ValueError("layout effects not supported by this projection")
     label, places = layout_projection(parsed, layout)
     n = bounded_int(parsed["capacity"], 1, 1024)
-    if reader["known_world_shape"](parsed, 3):
+    if early_version is None and reader["known_world_shape"](parsed, 3):
         raise ValueError("historical command receipts are not transferable")
     axes, precise, decimal = (helpers[key] for key in ("axis", "precise_number", "decimal"))
     max_safe = reader["MAX_SAFE"]
@@ -95,7 +98,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
         raise ValueError("unsupported explicit historical controls")
     ox, oy = [decimal(precise(parsed[k], 0, max_axis)) for k, max_axis in (("playerX", 2400), ("playerY", 1600))]
     lines = [HEADER, f"cut\t{label}\t{n}\t{seed}\t{decimal(now)}\t{tick}\t{int(paused)}\t{decimal(float(speed))}\t{weather}\t{ox}\t{oy}"]
-    arrays = parsed["arrays"]
+    arrays = parsed["arrays"] if early_version is None else route_free_arrays(parsed, reader, early_version)
     for index in range(n):
         resident = bounded_int(arrays["agentIds"][index], index + 1, index + 1)
         coords = [decimal(precise(axes(arrays[k][index]), 0, ceiling))
@@ -142,6 +145,7 @@ def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--known-layout", choices=LAYOUTS, required=True)
+    parser.add_argument("--early-route-free-version", type=int, choices=(1, 2))
     evidence = parser.add_mutually_exclusive_group(required=True)
     evidence.add_argument("--source-sha256")
     evidence.add_argument("--capture-pins", type=Path)
@@ -165,6 +169,8 @@ def main():
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
         if expected is not None and args.publish is None and args.verify_existing is None:
             raise ValueError("an expected navigation plan requires publication or verification")
+        if args.early_route_free_version is not None and not args.preflight_exact_source:
+            raise ValueError("an early navigation cut requires exact-source preflight")
         native_options = (args.native_bin is not None, args.native_sha256 is not None)
         preflight = args.preflight or args.preflight_exact_source
         need_native = preflight or args.publish is not None or args.verify_existing is not None
@@ -173,10 +179,13 @@ def main():
             raise ValueError("native preflight and publication require an exact executable pin")
         output = project(args.source, args.source_sha256, args.legacy_journal, args.capture_pins,
                          args.legacy_compaction_intent, args.legacy_compaction_predecessor,
-                         layout=args.known_layout, evidence_out=source_evidence)
+                         layout=args.known_layout, evidence_out=source_evidence,
+                         early_version=args.early_route_free_version)
         if need_native:
             publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
             profile = f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut"
+            if args.early_route_free_version is not None:
+                profile = f"legacy-v{args.early_route_free_version}-stationary-base-navigation-cut"
             if preflight:
                 output = publication["preflight_navigation"](
                     output, args.native_bin, args.native_sha256, profile=profile, source_evidence=source_evidence)

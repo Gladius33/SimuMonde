@@ -41,6 +41,18 @@ def project(path, *args, trusted=None, layout="v0.4.126-base"):
                   "--source-sha256", trusted or pin(path), *args)
 
 
+def v2_road_fixture():
+    doc = fixture()
+    doc.update(v=2, capacityOverrides=[], admissionWaiting=[])
+    arrays = doc["arrays"]
+    for column in ("routeCount", "routeCursor", "routeNodes", "workSeconds"):
+        arrays.pop(column, None)
+    arrays.update(goalX=list(arrays["x"]), goalY=list(arrays["y"]), state=[0, 0, 0])
+    arrays["goalX"][0] += 20
+    arrays["state"][0] = 1
+    return doc
+
+
 class NavigationProjection(unittest.TestCase):
     def test_early_stationary_projection_is_explicit_and_never_drops_ambiguous_columns(self):
         reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
@@ -65,6 +77,19 @@ class NavigationProjection(unittest.TestCase):
             ):
                 with self.assertRaises(ValueError):
                     normalize(invalid, reader, version)
+
+        closed = v2_road_fixture()
+        self.assertEqual(reader["navigation_closure_pairs"](closed["closedRoads"]), [(0, 1)])
+        self.assertEqual(reader["stationary_early_navigation_blockers"](closed, 2, reader_road_cut=True), [])
+        with self.assertRaises(ValueError):
+            normalize(closed, reader, 2, reader_motion=True)
+        for changed in (
+            {"closedRoads": []}, {"closedRoads": [1, 1]}, {"closedRoads": [2]},
+            {"closedRoads": [True]}, {"capacityOverrides": [["farm", 1]]},
+            {"admissionWaiting": [["market", [[1, 28800]]]]},
+        ):
+            with self.assertRaises(ValueError):
+                normalize(closed | changed, reader, 2, reader_road_cut=True)
 
     def test_base_navigation_projection_refuses_ambiguous_routes_and_profiles(self):
         with tempfile.TemporaryDirectory() as work:
@@ -107,6 +132,49 @@ class NativeNavigationHandoff(unittest.TestCase):
     def published(self, source, destination):
         binary = self.binary()
         return project(source, "--publish", destination, "--native-bin", binary, "--native-sha256", pin(binary))
+
+    def test_v2_road_cut_requires_its_own_exact_review_before_publication(self):
+        reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "moving-road-v2", folder / "native"
+            doc = v2_road_fixture()
+            raw = json.dumps(doc).encode()
+            source.write_bytes(raw)
+            binary = self.binary()
+            args = ("--native-bin", binary, "--native-sha256", pin(binary))
+            scope = ("--early-v2-reader-road-cut", *args)
+            report = invoke(sys.executable, SCRIPTS / "import-legacy-economy.py", source,
+                            "--classify-legacy-source")
+            self.assertEqual(report.returncode, 0, report.stderr)
+            self.assertIn(b"candidate_v2_reader_road_cut", report.stdout)
+            self.assertEqual(project(source, "--early-v2-reader-motion", *args,
+                                     "--preflight-exact-source").returncode, 2)
+            review = project(source, *scope, "--preflight-exact-source")
+            self.assertEqual(review.returncode, 0, review.stderr)
+            described = json.loads(review.stdout)
+            self.assertIs(described["source"]["closed_roads_from_v2_reader"], True)
+            self.assertEqual(described["closed_roads"], 1)
+            trust = ("--expect-source-plan-sha256", hashlib.sha256(review.stdout).hexdigest())
+            self.assertEqual(project(source, *scope, "--publish", native).returncode, 2)
+            self.assertFalse(native.exists())
+            exact = project(source, *scope, *trust, "--publish", native)
+            self.assertEqual(exact.returncode, 0, exact.stderr)
+            self.assertIn(b"closed\t0\t1\n", exact.stdout)
+            saved = native.read_bytes()
+            self.assertEqual(project(source, *scope, *trust, "--verify-existing", native).returncode, 0)
+            source.write_bytes(raw + bytes([10]))
+            self.assertEqual(project(source, *scope, *trust, "--verify-existing", native).returncode, 2)
+            self.assertEqual(native.read_bytes(), saved)
+            source.write_bytes(raw)
+            self.assertEqual(project(source, *scope, *trust, "--publish", native).returncode, 2)
+            newer = folder / "equivalent-v3"
+            v3 = doc | {"v": 3, "arrays": runpy.run_path(str(SCRIPT))["route_free_arrays"](
+                doc, reader, 2, reader_road_cut=True)}
+            newer.write_text(json.dumps(v3))
+            second = folder / "second"
+            self.assertEqual(self.published(newer, second).returncode, 0)
+            self.assertEqual(second.read_bytes(), saved)
 
     def test_pinned_verifier_recognizes_seed_without_a_write_and_rejects_drift(self):
         with tempfile.TemporaryDirectory() as work:

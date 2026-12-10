@@ -157,8 +157,6 @@ def main():
     args = parser.parse_args()
     try:
         early_version = 2 if (args.early_v2_reader_motion or args.early_v2_reader_road_cut) else args.early_route_free_version
-        if args.early_v2_reader_road_cut and not args.preflight_exact_source:
-            raise ValueError("an early road cut requires its exact-source review")
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
         if expected is not None and args.publish is None and args.verify_existing is None:
             raise ValueError("an expected navigation plan requires publication or verification")

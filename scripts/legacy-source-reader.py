@@ -505,11 +505,14 @@ def classify_historical(source, browser_slot_value=False):
                         if blockers:
                             result(kind, "archived_reader_only",
                                    "outside the supported stationary early-navigation check",
-                                   early_navigation_blockers=blockers)
+                                   early_navigation_blockers=blockers,
+                                   full_world_import=False)
                         else:
                             result(kind, "candidate_stationary_navigation_check",
                                    "only an exact-source native preflight can verify this narrow projection",
-                                   early_navigation_version=version)
+                                   early_navigation_version=version,
+                                   next_check="exact-source-preflight",
+                                   full_world_import=False)
                             code = 0
                     elif sidecar_exists(journal):
                         result(kind, "requires_verified_replay",

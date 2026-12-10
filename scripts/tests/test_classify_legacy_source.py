@@ -78,6 +78,40 @@ class ClassificationGuard(unittest.TestCase):
         self.assertEqual(blockers({"farmYield": 1.5, "activeMod": {"x": "private"}}),
                          ["declared-historical-mod", "nondefault-historical-domain-effect"])
 
+    def test_stationary_early_classifier_reports_only_the_narrow_next_check(self):
+        reader = runpy.run_path(str(SCRIPTS / "legacy-source-reader.py"))
+        fixture = runpy.run_path(str(SCRIPTS / "tests/test_migrate_pinned_legacy_navigation.py"))["fixture"]
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source = folder / "old.json"
+            for version in (1, 2):
+                doc = fixture()
+                columns = reader["CLASSIC_COLUMNS"] | (reader["SOCIAL_COLUMNS"] if version == 2 else set())
+                arrays = {key: value for key, value in doc["arrays"].items() if key in columns}
+                arrays.update(goalX=list(arrays["x"]), goalY=list(arrays["y"]), state=[0, 0, 0])
+                doc.update(v=version, arrays=arrays)
+                source.write_text(json.dumps(doc))
+                original = source.read_bytes()
+                code, report = classify(source)
+                self.assertEqual(code, 0)
+                self.assertEqual(report["disposition"], "candidate_stationary_navigation_check")
+                self.assertEqual(report["early_navigation_version"], version)
+                self.assertFalse(report["full_world_import"])
+                self.assertEqual(report["next_check"], "exact-source-preflight")
+                self.assertEqual(classify(source, "--browser-slot-value")[1]["early_navigation_blockers"],
+                                 ["declared-browser-slot"])
+                journal = source.with_suffix(".json.journal")
+                journal.write_bytes(b"")
+                self.assertEqual(classify(source)[1]["early_navigation_blockers"], ["sibling-journal-present"])
+                self.assertEqual(journal.read_bytes(), b"")
+                journal.unlink()
+                self.assertEqual(source.read_bytes(), original)
+                source.write_text(json.dumps(doc | {"activeMod": {"label": "PRIVATE-TEST"}}))
+                code, report = classify(source)
+                self.assertEqual(code, 2)
+                self.assertEqual(report["early_navigation_blockers"], ["declared-historical-mod"])
+                self.assertNotIn("PRIVATE-TEST", str(report))
+
     def test_refuses_unpublished_input_and_unknown_shape(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -136,6 +170,14 @@ class ArchivedSourceClassification(unittest.TestCase):
                 assert.throws(()=>World.deserialize({...v1,arrays:{...v1.arrays,jobs:[]}}));
                 await writeFile('sample-v1.json',JSON.stringify(v1));
                 await writeFile('sample-v2.json',JSON.stringify(v2));
+                for(const early of [v1,v2]){
+                  const stationary=structuredClone(early);
+                  stationary.arrays.goalX=stationary.arrays.x.slice();
+                  stationary.arrays.goalY=stationary.arrays.y.slice();
+                  stationary.arrays.state.fill(0);
+                  assert(World.deserialize(stationary).routeCount.every(n=>n===0));
+                  await writeFile('stationary-v'+early.v+'.json',JSON.stringify(stationary));
+                }
                 await writeFile('sample-v3.json',JSON.stringify(current));
 
                 for(const phase of ['intent-synced','checkpoint-synced']) {
@@ -164,6 +206,12 @@ class ArchivedSourceClassification(unittest.TestCase):
             else:
                 self.assertEqual(code, 2)
                 self.assertEqual(report["disposition"], "archived_reader_only")
+                self.assertIn("nonstationary-resident", report["early_navigation_blockers"])
+                same = self.reference / f"stationary-v{version}.json"
+                observed_code, observed = classify(same)
+                self.assertEqual(observed_code, 0)
+                self.assertEqual(observed["disposition"], "candidate_stationary_navigation_check")
+                self.assertFalse(observed["full_world_import"])
             self.assertEqual(source.read_bytes(), before)
         for phase, relation in (("intent-synced", "previous"), ("checkpoint-synced", "next")):
             source = self.reference / f"{phase}.json"

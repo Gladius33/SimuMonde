@@ -364,3 +364,14 @@ résultat inclut les formes vérifiées. Toute différence signale le profil
 concerné sans produire de rapport de succès. Les décisions de portage
 restent dans le catalogue et la matrice HTTP ; un type observé n’établit
 ni la sémantique interne, ni la prise en charge d’un autre scénario.
+
+Les profils `reader-v1-*` et `reader-v2-*` décrivent seulement des coupes
+construites puis réellement relues par v0.4.126. Le v1 reconstruit deux
+horloges lues ; le v2 conserve ses colonnes sociales et ne retrouve
+pas un trajet v3 absent du fichier. Ce n'est pas une preuve de provenance
+d'anciens producteurs. Pour le journal, le collecteur fait émettre deux
+variantes natives à l'ancien serveur, une paire clairsemée et un tableau
+remplacé en entier, avec contrôle d'ordre et de liens adjacents. La vérification
+affiche les noms et types, jamais les valeurs ou les empreintes des entrées.
+Le collecteur ne rejoue pas le journal et n'établit pas l'autorité d'un
+checkpoint.

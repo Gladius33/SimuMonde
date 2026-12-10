@@ -245,6 +245,20 @@ try {
   observeShape('journal-pause-fields', entry.delta.fields);
   collect('journal_entry_field', Object.keys(entry));
   collect('journal_delta_field', Object.keys(entry.delta));
+  const syntheticColumn = world.hunger;
+  syntheticColumn[1] = syntheticColumn[1] === 68 ? 67 : 68;
+  assert.equal((await service.save()).mode, 'delta');
+  // An all-resident update selects the complete-array variant rather than pairs.
+  world.wallet.fill(77);
+  assert.equal((await service.save()).mode, 'delta');
+  const records = (await readFile('synthetic.json.journal', 'utf8')).trimEnd().split('\n').map(JSON.parse);
+  assert.deepEqual(records.map(record => record.seq), [1, 2, 3]);
+  assert.equal(records[1].prev, records[0].hash);
+  assert.equal(records[2].prev, records[1].hash);
+  assert.deepEqual(records[1].delta.arrays.hunger, {changes:[1, syntheticColumn[1]]});
+  assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
+  observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
+  observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
 } finally {
   await service.close();
 }

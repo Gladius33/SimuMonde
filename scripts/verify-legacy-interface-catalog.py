@@ -182,6 +182,19 @@ try {
   }).join(',');
   assert.equal(widths(bare), widths(larger));
   formats.push(['world-v3-column-widths', widths(bare)]);
+  const oldest = {...bare, v:1, arrays:Object.fromEntries(
+    'x y goalX goalY health energy hunger jobs state agentIds wallet'.split(' ').map(key => [key, bare.arrays[key]])
+  )};
+  const restoredOldest = world.constructor.deserialize(oldest).serialize();
+  assert.equal(restoredOldest.v, 3);
+  assert.deepEqual(restoredOldest.arrays.agentIds, oldest.arrays.agentIds);
+  assert(restoredOldest.arrays.lastUpdate.every(clock => clock === oldest.time));
+  assert(restoredOldest.arrays.nextDecision.every(clock => clock === oldest.time));
+  const incompleteOldest = {...oldest, arrays:{...oldest.arrays}};
+  delete incompleteOldest.arrays.wallet;
+  assert.throws(() => world.constructor.deserialize(incompleteOldest));
+  observeShape('reader-v1-bounded-input', oldest);
+  formats.push(['reader-v1-column-widths', widths(oldest)]);
   collect('world_v3_field', Object.keys(bare));
   collect('world_v3_column', Object.keys(bare.arrays));
   assert(Object.values(bare.arrays).every(column =>
@@ -286,7 +299,7 @@ def format_matrix(path):
             key, sep, kind = field.partition(":")
             if (not sep or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,80}", key)
                     or not re.fullmatch(
-                        r"number-x(?:[1-9]|[1-9][0-9])" if profile == "world-v3-column-widths"
+                        r"number-x(?:[1-9]|[1-9][0-9])" if profile.endswith("-column-widths")
                         else r"array|boolean|null|number|object|string", kind)):
                 raise ValueError(f"invalid legacy format row {reader.line_num}")
             names.append(key)

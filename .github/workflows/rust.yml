@@ -435,6 +435,24 @@ jobs:
           rustc = out("rustup", "which", "rustc")
           tool = (sys.executable, "scripts/package-p01-runtime.py")
           options = ("--expect-revision", rev, "--cargo", cargo, "--rustc", rustc)
+          local_gnu_inputs = None
+          if sys.platform == "linux":
+              inspect = (*tool, "inspect-linux-build-inputs", "--cargo", cargo, "--rustc", rustc)
+              local_gnu_inputs = json.loads(out(*inspect))
+              pin = local_gnu_inputs["inputs_sha256"]
+              assert len(pin) == 64 and local_gnu_inputs["inputs"]["complete_build_environment"] is False
+              assert local_gnu_inputs["inputs"]["host"] == "x86_64-unknown-linux-gnu"
+              options += ("--expect-linux-build-inputs-sha256", pin)
+              with tempfile.TemporaryDirectory(prefix="p01-input-refusal-") as directory:
+                  refused = pathlib.Path(directory, "must-not-exist")
+                  bad_pin = ("0" if pin[0] != "0" else "1") + pin[1:]
+                  invalid = subprocess.run(
+                      [*tool, "export", "--expect-revision", rev, "--cargo", cargo, "--rustc", rustc,
+                       "--expect-linux-build-inputs-sha256", bad_pin, "--output-dir", str(refused)],
+                      capture_output=True, check=False, timeout=60,
+                  )
+                  assert invalid.returncode and not invalid.stdout and not refused.exists()
+                  assert b"local GNU build inputs differ from the expected pin" in invalid.stderr
           binary = pathlib.Path("target", "release", "simumonde-medical.exe" if os.name == "nt" else "simumonde-medical")
           print(out(sys.executable, "scripts/verify-p01-analytic.py", "--binary", binary))
           print(out(sys.executable, "scripts/verify-p01-coupled.py", "--binary", binary))
@@ -449,7 +467,17 @@ jobs:
               assert name == two["archive"] and one["sha256"] == two["sha256"]
               for file in (name, name + ".sha256"):
                   assert (first / file).read_bytes() == (second / file).read_bytes()
-              print(out(*tool, "verify", *options, first / name))
+              verified_runtime = json.loads(out(*tool, "verify", *options, first / name))
+              if local_gnu_inputs is not None:
+                  assert one["linux_build_inputs"] == two["linux_build_inputs"] == local_gnu_inputs
+                  assert verified_runtime["linux_build_inputs"] == local_gnu_inputs
+                  print(json.dumps({"schema":"simumonde-p01-linux-build-input-witness-v1",
+                                    "revision":rev, "runtime_sha256":one["sha256"],
+                                    "binary_sha256":one["executable_sha256"],
+                                    "observed":local_gnu_inputs,
+                                    "two_exports_identical":True,
+                                    "mismatched_pin_refused_before_output":True}, sort_keys=True))
+              print(json.dumps(verified_runtime, sort_keys=True))
               recipient = (sys.executable, "scripts/install-p01-runtime.py")
               installed = pathlib.Path(temp, "recipient")
               trust = ("--expect-revision", rev, "--expect-sha256", one["sha256"], "--install-dir", installed)

@@ -640,3 +640,29 @@ input, removes that input, and checks restart, non-mutating receipt replay
 and the final model hash against the producer evidence. It does not install
 the host permanently, verify a signature, authorize distribution, validate
 a medical model or demonstrate compatibility with every OS/library version.
+
+### Isoler les écarts de reconstruction Linux GNU
+
+Le producteur peut relever les entrées visibles du build sans compiler ni
+créer de paquet. Depuis le checkout de confiance :
+
+```sh
+python3 scripts/package-p01-runtime.py inspect-linux-build-inputs \
+  --cargo "$(rustup which cargo)" --rustc "$(rustup which rustc)"
+```
+
+Conserver `inputs_sha256` séparément et l'exiger dans `export` et
+`verify` avec `--expect-linux-build-inputs-sha256`. Un écart bloque la
+construction avant toute publication du paquet. Sur succès, le rapport
+rattache l'inventaire au paquet exact et la reconstruction compare toujours
+les octets complets. La CI Linux relève et recontrôle ces entrées pour ses
+deux constructions natives et sa vérification, sans joindre les exécutables
+au journal.
+
+Les empreintes couvrent Cargo, rustc, les candidats cc et ld du PATH et,
+lorsqu'il est présent, rust-lld du toolchain. La version glibc observée
+décrit l'hôte, pas le minimum ABI du binaire. Les empreintes ne disent pas
+quel éditeur de liens a effectivement tourné. Elles ne couvrent pas toutes
+les bibliothèques, le sysroot ou l'environnement. Une égalité entre profils
+ne suffit donc pas à établir une reconstruction identique. Ce contrôle
+n'est ni une signature, ni une autorisation de diffusion.

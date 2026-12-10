@@ -1,6 +1,6 @@
 //! Native backend utility; no links to the UI or domain-specific rules.
 use simumonde_agents::admission::venue::map::clocked::{
-    ClockedAdmissionEdit, ClockedAdmissionEditQuery,
+    ClockedAdmissionEdit, ClockedAdmissionEditQuery, ClockedAdmissionTarget,
 };
 use simumonde_agents::{
     admission::{
@@ -34,7 +34,7 @@ mod admission_named;
 #[path = "support/registry_observation_http.rs"]
 mod registry_observation_http;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-attempt FILE KEY REV SLOT X Y | clock-attempt-receipt FILE KEY REV SLOT X Y | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -345,6 +345,42 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             )
             .map_err(debug);
         }
+        [operation, file, key, revision, slot, x, y]
+            if operation == "clock-attempt" || operation == "clock-attempt-receipt" =>
+        {
+            let key = key.to_str().ok_or("invalid key")?;
+            let revision = os_value(revision)?;
+            let slot = os_value(slot)?;
+            let target = ClockedAdmissionTarget::from_eighths(
+                coordinate_eighths(x.to_str().ok_or("invalid X")?)?,
+                coordinate_eighths(y.to_str().ok_or("invalid Y")?)?,
+            )
+            .map_err(debug)?;
+            let file = Path::new(file);
+            if operation == "clock-attempt-receipt" {
+                return describe_edit_lookup(
+                    file,
+                    ClockedAdmissionEditQuery {
+                        key,
+                        expected_revision: revision,
+                        edit: ClockedAdmissionEdit::Attempt { slot, target },
+                    },
+                    &mut output,
+                );
+            }
+            let mut map = ClockedAdmissionMap::open(file).map_err(debug)?;
+            let receipt = map.attempt(key, revision, slot, target).map_err(debug)?;
+            let (action, receipt) = match receipt {
+                CommandOutcome::Applied(receipt) => ("applied", receipt),
+                CommandOutcome::Replayed(receipt) => ("replayed", receipt),
+            };
+            return writeln!(
+                output,
+                "attempt-receipt\t{action}\t{}\t{}",
+                receipt.revision, receipt.clock_ticks
+            )
+            .map_err(debug);
+        }
         [operation, file, key, revision, elapsed, mode]
             if operation == "clock-advance" || operation == "clock-preview" =>
         {
@@ -644,6 +680,35 @@ fn read_limit_plan(input: impl Read) -> Result<Vec<CapacityChange>, String> {
         return Err("empty limit plan".into());
     }
     Ok(plan)
+}
+
+fn coordinate_eighths(text: &str) -> Result<i32, String> {
+    let (negative, text) = text
+        .strip_prefix('-')
+        .map_or((false, text), |value| (true, value));
+    let (integer, fraction) = text
+        .split_once('.')
+        .map_or((text, None), |(a, b)| (a, Some(b)));
+    let whole = canonical_unsigned::<i32>(integer)?;
+    let part = match fraction {
+        None => 0,
+        Some("125") => 1,
+        Some("25") => 2,
+        Some("375") => 3,
+        Some("5") => 4,
+        Some("625") => 5,
+        Some("75") => 6,
+        Some("875") => 7,
+        _ => return Err("target must be a canonical multiple of one eighth".into()),
+    };
+    let value = whole
+        .checked_mul(8)
+        .and_then(|n| n.checked_add(part))
+        .ok_or("coordinate too large")?;
+    if negative && value == 0 {
+        return Err("negative zero is not a canonical target".into());
+    }
+    Ok(if negative { -value } else { value })
 }
 
 fn canonical_unsigned<T: FromStr>(text: &str) -> Result<T, String> {

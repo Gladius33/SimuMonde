@@ -5,9 +5,10 @@ use crate::{
         ArterialReservoir, ComplianceMlPerMmhg, FlowMlPerS, PressureMmhg, ResistanceMmhgSPerMl,
         VolumeMl,
     },
-    units::StepMs,
+    checkpoint_file::{read_bounded_regular, write_new_record},
+    units::{ElapsedMs, StepMs},
 };
-use std::fmt::Write;
+use std::{fmt::Write, path::Path};
 
 pub const MAX_INPUT: usize = 4096;
 const MAX_PHASE_MS: u64 = 10_000;
@@ -151,6 +152,63 @@ pub fn run_split(bytes: &[u8], completed: usize) -> Result<(String, String), &'s
     let prefix = program.advance_to(completed)?;
     let suffix = program.advance_to(program.phases.len())?;
     Ok((prefix, suffix))
+}
+
+const RECORD_MAGIC: &[u8; 8] = b"SMRAMP01";
+const RECORD_HEADER: usize = 26;
+const MAX_RECORD: usize = RECORD_HEADER + MAX_INPUT;
+
+/// Writes the exact phase boundary only after the remaining bounded phases
+/// also run successfully. A fresh path is required.
+pub fn save(bytes: &[u8], completed: usize, path: &Path) -> Result<String, &'static str> {
+    let mut program = parse(bytes)?;
+    if completed == 0 || completed >= program.phases.len() {
+        return Err("invalid synthetic ramp phase frontier");
+    }
+    let prefix = program.advance_to(completed)?;
+    let state = program.model.state();
+    program.advance_to(program.phases.len())?;
+    let mut record = Vec::with_capacity(RECORD_HEADER + bytes.len());
+    record.extend_from_slice(RECORD_MAGIC);
+    record.extend_from_slice(&(completed as u16).to_le_bytes());
+    record.extend_from_slice(&state.elapsed.as_millis().to_le_bytes());
+    record.extend_from_slice(&state.excess_volume.get().to_bits().to_le_bytes());
+    record.extend_from_slice(bytes);
+    write_new_record(path, &record).map_err(|_| "could not save synthetic ramp checkpoint")?;
+    Ok(prefix)
+}
+
+/// Verify the stored phase and volume by recomputing the bounded prefix
+/// privately. Only the continued suffix is returned, and the checkpoint is
+/// not rewritten. This is a consistency check, not an authenticated record.
+pub fn resume(bytes: &[u8], path: &Path) -> Result<String, &'static str> {
+    let mut program = parse(bytes)?;
+    let bad = "invalid synthetic ramp checkpoint";
+    let record = read_bounded_regular(path, MAX_RECORD).map_err(|_| bad)?;
+    if record.get(..8) != Some(RECORD_MAGIC) || record.get(RECORD_HEADER..) != Some(bytes) {
+        return Err(bad);
+    }
+    let completed = usize::from(u16::from_le_bytes(
+        record[8..10].try_into().map_err(|_| bad)?,
+    ));
+    if completed == 0 || completed >= program.phases.len() {
+        return Err(bad);
+    }
+    let elapsed = u64::from_le_bytes(record[10..18].try_into().map_err(|_| bad)?);
+    let volume_bits = u64::from_le_bytes(record[18..26].try_into().map_err(|_| bad)?);
+    let (reference, compliance, resistance) = program.model.checkpoint_configuration();
+    program.advance_to(completed)?;
+    let expected = program.model.state();
+    if expected.elapsed.as_millis() != elapsed
+        || expected.excess_volume.get().to_bits() != volume_bits
+    {
+        return Err(bad);
+    }
+    let volume = VolumeMl::new(f64::from_bits(volume_bits)).map_err(|_| bad)?;
+    program.model = ArterialReservoir::new(reference, compliance, resistance, volume)
+        .map_err(|_| bad)?
+        .with_checkpoint_elapsed(ElapsedMs::from_millis(elapsed));
+    program.advance_to(program.phases.len())
 }
 
 /// Sample the exact solution on a bounded, strictly increasing grid. Interior

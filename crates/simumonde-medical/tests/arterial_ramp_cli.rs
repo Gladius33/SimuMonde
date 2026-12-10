@@ -155,3 +155,31 @@ fn ramp_phase_splits_are_exact_and_do_not_repeat_prior_rows() {
         assert!(run_split(EXAMPLE.as_bytes(), bad).is_err());
     }
 }
+
+#[test]
+fn ramp_checkpoint_requires_original_source_and_exact_boundary() {
+    use simumonde_medical::arterial_ramp_program::{resume, run_split, save};
+    let root = std::env::temp_dir().join(format!("simumonde-ramp-api-{}", std::process::id()));
+    std::fs::create_dir(&root).unwrap();
+    let path = root.join("ramp.bin");
+    let source = EXAMPLE.as_bytes();
+    let (prefix, suffix) = run_split(source, 1).unwrap();
+    assert!(save(source, 0, &path).is_err());
+    assert!(!path.exists());
+    assert_eq!(save(source, 1, &path).unwrap(), prefix);
+    let bytes = std::fs::read(&path).unwrap();
+    assert!(save(source, 2, &path).is_err());
+    assert_eq!(resume(source, &path).unwrap(), suffix);
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    let equivalent = EXAMPLE.replace("phase\t500\t2", "phase\t500\t2.0");
+    assert!(resume(equivalent.as_bytes(), &path).is_err());
+    for offset in [0, 8, 10, 18, bytes.len() - 1] {
+        let mut corrupted = bytes.clone();
+        corrupted[offset] ^= 1;
+        std::fs::write(&path, corrupted).unwrap();
+        assert!(resume(source, &path).is_err(), "offset {offset}");
+    }
+    std::fs::write(&path, &bytes[..bytes.len() - 1]).unwrap();
+    assert!(resume(source, &path).is_err());
+    std::fs::remove_dir_all(&root).unwrap();
+}

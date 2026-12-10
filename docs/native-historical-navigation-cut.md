@@ -29,7 +29,7 @@ seulement après réouverture et vérification, avec le binaire Linux
 Le profil refuse les layouts non déclarés, les effets de mods ou
 suspensions reconnues, les identifiants non consécutifs, les reçus
 historiques, les routes invalides et les vitesses autres que
-1, 2, 4 ou 8. La pause et le libellé de météo sont conservés dans
+0,25, 0,5, 1, 2, 4 ou 8. La pause et le libellé de météo sont conservés dans
 le contrat natif ; la météo n'est pas une règle de déplacement.
 La dette murale démarre à zéro, pas le compteur historique des pas.
 Les ordres natifs utilisent leurs propres reçus. Une relance avec
@@ -74,3 +74,17 @@ le lieu. Réutiliser la clé avec un plafond différent est refusé.
 Le reçu et son lien au lieu et au plafond sont contrôlés à la réouverture
 du checkpoint natif. L'ancien transport HTTP, ses jetons et le journal JS
 ne sont pas portés par cette commande locale.
+
+## Conserver une vitesse historique lente
+
+Les captures v3 épinglées à 0,25× et 0,5× conservent leur rythme sans
+arrondi au démarrage ou à la reprise. La commande locale
+`speed base navigation.bin navigation-speed-0001 0.5` change le multiplicateur
+et sauvegarde son reçu sans faire avancer le moteur. Pour une entrée de
+100 ms à partir d'une dette nulle, la mobilité exécute un pas de 0,3 s ou
+0,6 s simulée, selon le rythme actif. Rejouer le reçu d'un ancien changement
+ne remet pas cette ancienne vitesse. Une autre valeur fractionnaire est
+explicitement refusée dans cette projection, même si l'ancien serveur
+l'accepte. Le transport HTTP et le monde historique complet ne sont pas
+reproduits. Les anciennes vitesses entières gardent leur encodage natif ;
+un ancien lecteur peut refuser les nouveaux codes.

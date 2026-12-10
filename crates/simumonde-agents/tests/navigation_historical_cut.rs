@@ -306,3 +306,98 @@ fn historical_native_capacity_is_atomic_replayable_and_validated_after_restart()
     assert!(NavigationSession::open_historical(&forged_file, layout).is_err());
     assert_eq!(fs::read(&path).unwrap(), reopened_bytes);
 }
+
+#[test]
+fn historical_slow_rate_controls_persist_exact_simulation_time_without_replaying() {
+    use simumonde_core::command_transaction::CommandOutcome;
+    use std::{process::Command, time::SystemTime};
+
+    let dir = std::env::temp_dir().join(format!(
+        "sim-slow-nav-{}-{}",
+        std::process::id(),
+        SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let _scratch = Scratch(dir.clone());
+    let path = dir.join("navigation.bin");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let cut = world.navigation_checkpoint();
+    drop(
+        NavigationSession::create_from_cut(
+            &path,
+            NavigationSetup::historical(layout, 3, 73),
+            cut.clone(),
+            NavigationSpeed::Normal,
+            Weather::Clear,
+        )
+        .unwrap(),
+    );
+    let cli = |key: &str, speed: &str| {
+        Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+            .args(["speed", "base"])
+            .arg(&path)
+            .args([key, speed])
+            .output()
+            .unwrap()
+    };
+    let initial = fs::read(&path).unwrap();
+    for invalid in ["NaN", "inf", "0.75", "0", "9", "10", "0.249999999999"] {
+        let rejected = cli("slow-quarter-0001", invalid);
+        assert!(!rejected.status.success());
+        assert!(rejected.stdout.is_empty());
+    }
+    assert_eq!(fs::read(&path).unwrap(), initial);
+    let first = cli("slow-quarter-0001", "0.25");
+    assert!(first.status.success(), "{first:?}");
+    assert!(
+        std::str::from_utf8(&first.stdout)
+            .unwrap()
+            .contains(r#""speed":0.25}"#)
+    );
+    {
+        let mut native = NavigationSession::open_historical(&path, layout).unwrap();
+        assert_eq!(native.navigation_cut().unwrap().time, cut.time);
+        assert!(
+            native
+                .advance_exact_step("slow-exact-step-0001", cut.tick, NavigationSpeed::Half)
+                .is_err()
+        );
+        assert!(matches!(
+            native
+                .advance_exact_step("slow-exact-step-0001", cut.tick, NavigationSpeed::Quarter)
+                .unwrap(),
+            CommandOutcome::Applied(_)
+        ));
+    }
+    let half = cli("slow-half-00000001", "0.5");
+    assert!(half.status.success(), "{half:?}");
+    let before_replay = fs::read(&path).unwrap();
+    let replayed = cli("slow-quarter-0001", "0.25");
+    assert!(replayed.status.success(), "{replayed:?}");
+    assert!(
+        std::str::from_utf8(&replayed.stdout)
+            .unwrap()
+            .contains(r#""outcome":"replayed""#)
+    );
+    assert!(!cli("slow-quarter-0001", "0.5").status.success());
+    assert_eq!(fs::read(&path).unwrap(), before_replay);
+    let mut native = NavigationSession::open_historical(&path, layout).unwrap();
+    assert_eq!(native.status().unwrap().speed, NavigationSpeed::Half);
+    assert_eq!(native.navigation_cut().unwrap().time, cut.time + 0.3);
+    assert!(matches!(
+        native
+            .advance_exact_step("slow-exact-step-0001", cut.tick, NavigationSpeed::Quarter)
+            .unwrap(),
+        CommandOutcome::Replayed(_)
+    ));
+    assert_eq!(fs::read(&path).unwrap(), before_replay);
+    native.advance("slow-half-step-00001", 100).unwrap();
+    assert_eq!(
+        native.navigation_cut().unwrap().time,
+        (cut.time + 0.3) + 0.6
+    );
+}

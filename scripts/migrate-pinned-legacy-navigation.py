@@ -71,7 +71,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
             or weather not in ("clair", "nuageux", "pluie")):
         raise ValueError("unsupported explicit historical controls")
     ox, oy = [decimal(precise(parsed[k], 0, max_axis)) for k, max_axis in (("playerX", 2400), ("playerY", 1600))]
-    lines = [HEADER, f"cut\t{label}\t{n}\t{seed}\t{decimal(now)}\t{tick}\t{int(paused)}\t{decimal(speed)}\t{weather}\t{ox}\t{oy}"]
+    lines = [HEADER, f"cut\t{label}\t{n}\t{seed}\t{decimal(now)}\t{tick}\t{int(paused)}\t{decimal(float(speed))}\t{weather}\t{ox}\t{oy}"]
     arrays = parsed["arrays"]
     for index in range(n):
         resident = bounded_int(arrays["agentIds"][index], index + 1, index + 1)

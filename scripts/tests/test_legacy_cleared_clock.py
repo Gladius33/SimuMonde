@@ -124,6 +124,23 @@ class VerifiedCut(unittest.TestCase):
         self.assertEqual(plan["native_checkpoint_sha256"], sha(POLICY["ORIGIN"]["fresh_clock"]()))
         self.assertEqual({p.name: p.read_bytes() for p in self.root.iterdir()}, frozen)
 
+    def test_plan_pinned_publication_checks_receipt_before_touching_destination(self):
+        target = self.root / "reviewed-fresh-clock"
+        self.journal.write_bytes(b"")
+        reviewed = self.invoke("--plan-fresh-clock")
+        self.assertEqual(reviewed.returncode, 0, reviewed.stderr)
+        args = "--materialize-fresh-clock", target, "--expect-plan-sha256"
+        for pin in ("0" * 64, self.pin, "not-a-pin"):
+            result = self.invoke(*args, pin)
+            self.assertEqual((result.returncode, result.stdout), (2, b""))
+            self.assertFalse(target.exists())
+        self.assertEqual(self.invoke("--expect-plan-sha256", sha(reviewed.stdout)).returncode, 2)
+        result = self.invoke(*args, sha(reviewed.stdout))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(sha(target.read_bytes()), json.loads(reviewed.stdout)["native_checkpoint_sha256"])
+        self.assertEqual(self.invoke(*args, sha(reviewed.stdout)).returncode, 2)
+        self.assertEqual(self.invoke("--verify-fresh-clock", target).returncode, 0)
+
     def test_explicit_fresh_clock_materialization_never_overwrites_or_repairs(self):
         self.journal.write_bytes(b"")
         target = self.root / "new-neutral-clock"

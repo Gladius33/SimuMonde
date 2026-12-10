@@ -107,7 +107,10 @@ def main():
     outputs.add_argument("--materialize-fresh-clock", type=Path)
     outputs.add_argument("--verify-fresh-clock", type=Path)
     outputs.add_argument("--plan-fresh-clock", action="store_true")
+    parser.add_argument("--expect-plan-sha256")
     args = parser.parse_args()
+    if args.expect_plan_sha256 is not None and args.materialize_fresh_clock is None:
+        parser.error("--expect-plan-sha256 requires --materialize-fresh-clock")
     try:
         record, clock = verify_cut(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
                                    args.capture_pins)
@@ -120,6 +123,10 @@ def main():
             record["native_checkpoint_sha256"] = sha(clock)
         target = args.materialize_fresh_clock
         if target is not None:
+            if args.expect_plan_sha256 is not None:
+                require(DIGEST.fullmatch(args.expect_plan_sha256)
+                        and sha(fresh_clock_plan(record, clock)) == args.expect_plan_sha256,
+                        "the reviewed fresh-clock plan did not match")
             require(target.resolve() not in {p.resolve() for p in (args.base, args.preclear_handoff, args.capture_pins)},
                     "the output may not alias trusted evidence")
             ROTATION["publish"](target, clock)

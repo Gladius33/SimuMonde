@@ -40,6 +40,7 @@ const routes = [...new Set([...source.matchAll(/url\.pathname===['"](\/api\/v1\/
 const posts = ['/api/v1/save', '/api/v1/command'];
 const rows = [];
 const contracts = [];
+const formats = [];
 const suffix = name => '/api/v1/' + name;
 const safeReads = {
   admissions: ['?threshold=12', '?threshold=-1', 'buildings'],
@@ -90,6 +91,8 @@ const json = async (response, status) => {
   return data;
 };
 const collect = (category, keys) => keys.forEach(key => rows.push([category, key]));
+const observeShape = (profile, object) => formats.push([profile, shape(object)]);
+
 try {
   assert.deepEqual([...Object.keys(safeReads).map(suffix), ...posts].sort(), routes);
   for (const [name, [query, badQuery, nested]] of Object.entries(safeReads)) {
@@ -167,12 +170,15 @@ try {
   const world = service.world();
   const bare = world.serialize();
   assert(!Object.hasOwn(bare, 'commandReceipts'));
+  observeShape('world-v3-bare', bare);
   collect('world_v3_field', Object.keys(bare));
   collect('world_v3_column', Object.keys(bare.arrays));
   assert(Object.values(bare.arrays).every(column =>
     Array.isArray(column) && column.length >= 4 && column.every(Number.isFinite)));
   world.openMarketAccount('market-east');
   const regional = world.serialize();
+  observeShape('world-v3-regional', regional);
+  observeShape('backend-v3-checkpoint', central);
   assert(Object.hasOwn(regional, 'extraMarketAccounts'));
   collect('world_v3_field', Object.keys(regional).filter(key => !Object.hasOwn(bare, key)));
   collect('backend_checkpoint_field', Object.keys(central).filter(key => !Object.hasOwn(bare, key)));
@@ -199,7 +205,7 @@ try {
 } finally {
   await service.close();
 }
-process.stdout.write(JSON.stringify({ rows, contracts }));
+process.stdout.write(JSON.stringify({ rows, contracts, formats }));
 """
 
 
@@ -284,7 +290,7 @@ def observe(path, node):
         rows = [tuple(row) for row in report["rows"]]
         if len(set(rows)) != len(rows):
             raise ValueError("historical runtime reported duplicate inventory keys")
-        return set(rows), report["contracts"]
+        return set(rows), report["contracts"], report["formats"]
 
 
 def main():
@@ -292,12 +298,14 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--contracts", type=Path, default=CONTRACTS)
+    parser.add_argument("--observe-format-shapes", action="store_true",
+                        help="include historical format names and types, never values")
     parser.add_argument("--node", default="node", help="Node.js 24 executable")
     args = parser.parse_args()
     try:
         expected = catalog(args.catalog)
         matrix = contract_matrix(args.contracts)
-        observed, contracts = observe(args.archive, args.node)
+        observed, contracts, formats = observe(args.archive, args.node)
         missing = sorted(observed - expected.keys())
         extra = sorted(expected.keys() - observed)
         if missing or extra:
@@ -318,11 +326,14 @@ def main():
                   for category in sorted({c for c, _ in observed})}
         live_commands = sum(1 for (category, _), details in live.items()
                             if category == "command" and details[-1] == "live-synthetic")
-        print(json.dumps({"status": "catalog_matches", "reference": "v0.4.126",
+        report = {"status": "catalog_matches", "reference": "v0.4.126",
                           "counts": counts,
                           "contracts": {"http": counts["http"], "commands": counts["command"],
                                         "live_commands": live_commands},
-                          "rust_behavior_verified": False}, sort_keys=True))
+                          "rust_behavior_verified": False}
+        if args.observe_format_shapes:
+            report["observed_format_shapes"] = dict(formats)
+        print(json.dumps(report, sort_keys=True))
         return 0
     except (OSError, ValueError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:
         print(f"legacy interface audit: {error}", file=sys.stderr)

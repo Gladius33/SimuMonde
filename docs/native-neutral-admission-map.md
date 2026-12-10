@@ -323,3 +323,11 @@ exactement les arguments d’origine et lisent la publication sans entrer
 dans le chemin d’exécution. Elles distinguent un reçu correspondant,
 une clé utilisée avec d’autres arguments et un résultat inconnu ou évincé.
 Un reçu confirme la révision et le tick d’origine, pas l’état actuel des files.
+
+`clock-attempt FILE KEY REV SLOT X Y` tente un déplacement au temps
+commis. La destination est donnée en unités de la carte, sur la grille
+exacte de 1/8 (par exemple `15.125`), sans arrondi implicite. Si le
+franchissement est refusé, la demande rejoint la file et le résident ne
+bouge pas. Le reçu certifie que la tentative a été enregistrée, pas que
+le passage a réussi ; relire `clock-status` pour voir la position et la
+file. `clock-attempt-receipt` vérifie les arguments d’origine sans retenter.

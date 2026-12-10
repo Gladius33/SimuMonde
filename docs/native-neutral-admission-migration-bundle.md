@@ -135,3 +135,25 @@ privé de l'utilisateur ordinaire, jamais en remplacement. Le noyau Linux
 et son système de fichiers doivent accepter la publication sans remplacement.
 `--verify-install EXISTING_DIRECTORY` compare ensuite les fichiers,
 leurs modes et l'inventaire au paquet exact, sans rien lancer ni corriger.
+
+### Remise atomique de l'horloge et du registre complet
+
+Pour le profil complet seulement, ajoutez `--clock-bundle` à la commande
+de revue `--clock-source-preflight`, en gardant la sélection des cinq
+lieux, l'origine de confiance, l'exécutable épinglé et le TTL. Le plan
+identifie désormais les octets du registre en plus de la source et du
+plan d'admission. Le plan de l'horloge seule n'est pas interchangeable.
+
+Pour la remise, remplacez `--clock-source-preflight` par un chemin neuf
+et `--expect-clock-source-plan-sha256` avec l'empreinte du plan de bundle
+revu ; gardez `--clock-bundle`. Le résultat est un unique fichier natif
+lisible via `bundle-catalogue`. Les fichiers intermédiaires ne sont pas
+livrés : le kit vérifie le catalogue et la restauration exacte de
+l'horloge avant de rendre le bundle visible. Sans sortie intermédiaire,
+un échec ou une destination déjà présente ne remplace rien.
+
+Pour vérifier un bundle reçu, ajoutez `--verify-clock-bundle` à la
+même commande épinglée. Les octets sont comparés à un bundle reconstruit
+en privé depuis la source approuvée ; le bundle existant n'est pas
+réécrit. Cette vérification ne permet pas de substituer une source
+réencodée ni de certifier la provenance du fichier.

@@ -5,9 +5,10 @@ use crate::{
         ArterialReservoir, ComplianceMlPerMmhg, FlowMlPerS, PressureMmhg, ResistanceMmhgSPerMl,
         VolumeMl,
     },
-    units::StepMs,
+    checkpoint_file::{read_bounded_regular, write_new_record},
+    units::{ElapsedMs, StepMs},
 };
-use std::fmt::Write;
+use std::{fmt::Write, path::Path};
 
 pub const MAX_INPUT: usize = 4096;
 const MAX_PHASE_MS: u64 = 10_000;
@@ -36,6 +37,7 @@ struct Program {
     model: ArterialReservoir,
     inlet: FlowMlPerS,
     phases: Vec<(StepMs, FlowMlPerS)>,
+    completed: usize,
 }
 
 fn parse(bytes: &[u8]) -> Result<Program, &'static str> {
@@ -93,38 +95,120 @@ fn parse(bytes: &[u8]) -> Result<Program, &'static str> {
         model,
         inlet: initial_inlet,
         phases,
+        completed: 0,
     })
 }
 
+const TRACE_HEADER: &str = "simumonde-synthetic-reservoir-ramp-trace-v1\nelapsed_ms\tinlet_start_ml_s\tinlet_end_ml_s\tentered_ml\texited_ml\tstored_ml\toutlet_end_ml_s\n";
+
 pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
-    let Program {
-        mut model,
-        mut inlet,
-        phases,
-    } = parse(bytes)?;
-    let computation = "synthetic ramp model could not advance";
-    let mut report = String::from(
-        "simumonde-synthetic-reservoir-ramp-trace-v1\nelapsed_ms\tinlet_start_ml_s\tinlet_end_ml_s\tentered_ml\texited_ml\tstored_ml\toutlet_end_ml_s\n",
-    );
-    for (duration, target) in phases {
-        let step = model
-            .advance_linear_inlet(duration, inlet, target)
+    let mut program = parse(bytes)?;
+    program.advance_to(program.phases.len())
+}
+
+impl Program {
+    fn advance_to(&mut self, completed: usize) -> Result<String, &'static str> {
+        let start = self.completed;
+        let phases = self
+            .phases
+            .get(start..completed)
+            .ok_or("invalid synthetic ramp phase frontier")?;
+        let mut report = String::from(TRACE_HEADER);
+        let mut model = self.model;
+        let mut inlet = self.inlet;
+        let computation = "synthetic ramp model could not advance";
+        for &(duration, target) in phases {
+            let step = model
+                .advance_linear_inlet(duration, inlet, target)
+                .map_err(|_| computation)?;
+            writeln!(
+                report,
+                "{}\t{}\t{}\t{}\t{}\t{}\t{}",
+                step.end.elapsed.as_millis(),
+                inlet.get(),
+                target.get(),
+                step.entered.get(),
+                step.exited.get(),
+                step.end.excess_volume.get(),
+                step.end.outflow.get()
+            )
             .map_err(|_| computation)?;
-        writeln!(
-            report,
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
-            step.end.elapsed.as_millis(),
-            inlet.get(),
-            target.get(),
-            step.entered.get(),
-            step.exited.get(),
-            step.end.excess_volume.get(),
-            step.end.outflow.get()
-        )
-        .map_err(|_| computation)?;
-        inlet = target;
+            inlet = target;
+        }
+        self.model = model;
+        self.inlet = inlet;
+        self.completed = completed;
+        Ok(report)
     }
-    Ok(report)
+}
+
+/// Run the authored ramp to a proper phase boundary, then continue from
+/// the same state. The suffix contains only newly computed trace rows.
+pub fn run_split(bytes: &[u8], completed: usize) -> Result<(String, String), &'static str> {
+    let mut program = parse(bytes)?;
+    if completed == 0 || completed >= program.phases.len() {
+        return Err("invalid synthetic ramp phase frontier");
+    }
+    let prefix = program.advance_to(completed)?;
+    let suffix = program.advance_to(program.phases.len())?;
+    Ok((prefix, suffix))
+}
+
+const RECORD_MAGIC: &[u8; 8] = b"SMRAMP01";
+const RECORD_HEADER: usize = 26;
+const MAX_RECORD: usize = RECORD_HEADER + MAX_INPUT;
+
+/// Writes the exact phase boundary only after the remaining bounded phases
+/// also run successfully. A fresh path is required.
+pub fn save(bytes: &[u8], completed: usize, path: &Path) -> Result<String, &'static str> {
+    let mut program = parse(bytes)?;
+    if completed == 0 || completed >= program.phases.len() {
+        return Err("invalid synthetic ramp phase frontier");
+    }
+    let prefix = program.advance_to(completed)?;
+    let state = program.model.state();
+    program.advance_to(program.phases.len())?;
+    let mut record = Vec::with_capacity(RECORD_HEADER + bytes.len());
+    record.extend_from_slice(RECORD_MAGIC);
+    record.extend_from_slice(&(completed as u16).to_le_bytes());
+    record.extend_from_slice(&state.elapsed.as_millis().to_le_bytes());
+    record.extend_from_slice(&state.excess_volume.get().to_bits().to_le_bytes());
+    record.extend_from_slice(bytes);
+    write_new_record(path, &record).map_err(|_| "could not save synthetic ramp checkpoint")?;
+    Ok(prefix)
+}
+
+/// Verify the stored phase and volume by recomputing the bounded prefix
+/// privately. Only the continued suffix is returned, and the checkpoint is
+/// not rewritten. This is a consistency check, not an authenticated record.
+pub fn resume(bytes: &[u8], path: &Path) -> Result<String, &'static str> {
+    let mut program = parse(bytes)?;
+    let bad = "invalid synthetic ramp checkpoint";
+    let record = read_bounded_regular(path, MAX_RECORD).map_err(|_| bad)?;
+    if record.get(..8) != Some(RECORD_MAGIC) || record.get(RECORD_HEADER..) != Some(bytes) {
+        return Err(bad);
+    }
+    let completed = usize::from(u16::from_le_bytes(
+        record[8..10].try_into().map_err(|_| bad)?,
+    ));
+    if completed == 0 || completed >= program.phases.len() {
+        return Err(bad);
+    }
+    let elapsed = u64::from_le_bytes(record[10..18].try_into().map_err(|_| bad)?);
+    let volume_bits = u64::from_le_bytes(record[18..26].try_into().map_err(|_| bad)?);
+    let (reference, compliance, resistance) = program.model.checkpoint_configuration();
+    program.advance_to(completed)?;
+    let expected = program.model.state();
+    if expected.elapsed.as_millis() != elapsed
+        || expected.excess_volume.get().to_bits() != volume_bits
+    {
+        return Err(bad);
+    }
+    let volume = VolumeMl::new(f64::from_bits(volume_bits)).map_err(|_| bad)?;
+    program.model = ArterialReservoir::new(reference, compliance, resistance, volume)
+        .map_err(|_| bad)?
+        .with_checkpoint_elapsed(ElapsedMs::from_millis(elapsed));
+    program.advance_to(program.phases.len())
 }
 
 /// Sample the exact solution on a bounded, strictly increasing grid. Interior
@@ -134,6 +218,7 @@ pub fn observe(bytes: &[u8], times_ms: &[u64]) -> Result<String, &'static str> {
         mut model,
         mut inlet,
         phases,
+        ..
     } = parse(bytes)?;
     let end_ms: u64 = phases
         .iter()

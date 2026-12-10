@@ -175,6 +175,19 @@ traitement, une dose, ou une calibration clinique.
 
 Pour observer le même circuit synthétique entre deux changements de débit,
 utiliser `simumonde-medical synthetic-reservoir-ramp-observe 0,250,500 < program.tsv`.
+La reprise d'un circuit fictif à une fin de phase s'effectue dans deux
+processus distincts, avec le même programme exact :
+
+```sh
+simumonde-medical synthetic-reservoir-ramp-save 1 ramp.bin < program.tsv
+simumonde-medical synthetic-reservoir-ramp-resume ramp.bin < program.tsv
+```
+
+La première commande exige un nouveau chemin et une phase intérieure.
+La seconde vérifie la cohérence du préfixe et ne publie que les lignes
+postérieures à la sauvegarde, sans modifier le fichier. Le fichier ne
+constitue ni une signature ni un modèle médical validé.
+
 La grille est en millisecondes entières, strictement croissante et limitée
 à 128 valeurs comprises dans la durée du programme. Chaque ligne restitue
 le débit entrant, le volume en réserve et le débit sortant au temps demandé.

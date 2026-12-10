@@ -372,6 +372,7 @@ mod server {
     #[derive(Clone, Copy)]
     enum Problem {
         Invalid,
+        CommandTooLarge,
         Missing,
         Conflict,
         WriterBusy,
@@ -641,9 +642,7 @@ mod server {
             {
                 return Err(Problem::Invalid);
             }
-            let length = length
-                .filter(|n| (1..=BODY_LIMIT).contains(n))
-                .ok_or(Problem::Invalid)?;
+            let length = command_length(length)?;
             let mut request = vec![0; length];
             io.read_exact(&mut request).map_err(|_| Problem::Invalid)?;
             let request = std::str::from_utf8(&request).map_err(|_| Problem::Invalid)?;
@@ -705,9 +704,7 @@ mod server {
                 }
                 return Err(problem);
             }
-            let length = length
-                .filter(|n| (1..=BODY_LIMIT).contains(n))
-                .ok_or(Problem::Invalid)?;
+            let length = command_length(length)?;
             let mut request = vec![0; length];
             io.read_exact(&mut request).map_err(|_| Problem::Invalid)?;
             let request = std::str::from_utf8(&request).map_err(|_| Problem::Invalid)?;
@@ -1050,9 +1047,7 @@ mod server {
                 if headers.get("content-type") != Some(&media) {
                     return Err(Problem::Invalid);
                 }
-                let length = length
-                    .filter(|n| (1..=BODY_LIMIT).contains(n))
-                    .ok_or(Problem::Invalid)?;
+                let length = command_length(length)?;
                 let mut body = [0; BODY_LIMIT];
                 io.read_exact(&mut body[..length])
                     .map_err(|_| Problem::Invalid)?;
@@ -1347,6 +1342,14 @@ mod server {
         }
     }
 
+    fn command_length(length: Option<usize>) -> Result<usize, Problem> {
+        match length {
+            Some(n @ 1..=BODY_LIMIT) => Ok(n),
+            Some(n) if n > BODY_LIMIT => Err(Problem::CommandTooLarge),
+            _ => Err(Problem::Invalid),
+        }
+    }
+
     fn navigation_rate(token: &str) -> Result<NavigationSpeed, Problem> {
         match token {
             "0.25" => Ok(NavigationSpeed::Quarter),
@@ -1505,6 +1508,11 @@ mod server {
                 "500 Internal Server Error",
                 "application/json",
                 br#"{"error":"navigation operation failed"}"#,
+            ),
+            Err(Problem::CommandTooLarge) => (
+                "413 Content Too Large",
+                "application/json",
+                br#"{"error":"too_large"}"#,
             ),
             Err(Problem::Preview(error)) => match error {
                 NavigationCheckpointPreviewError::TooLarge => (

@@ -2280,6 +2280,55 @@ fn guarded_slow_step_receipt_remains_read_only_after_live_rate_changes() {
     assert_eq!(fs::read(path).unwrap(), published);
 }
 
+#[test]
+fn bounded_headless_commands_reject_oversized_declarations_before_reading() {
+    fn post(server: &Server, route: &str, media: &str, n: usize, body: &str) -> (u16, Vec<u8>) {
+        let address = server.address;
+        let mut io = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        io.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
+        write!(io, "POST /{route} HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/vnd.simumonde.{media}\r\nContent-Length: {n}\r\n\r\n{body}").unwrap();
+        let (head, bytes) = Server::response(io);
+        (
+            head.split_ascii_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse()
+                .unwrap(),
+            bytes,
+        )
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("bounded-commands");
+    let status = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "{status:?}");
+    let server = Server::start_with(&path, &["--operator-console"]);
+    let initial = fs::read(&path).unwrap();
+    for (route, media) in [
+        ("speed", "speed-command"),
+        ("exact-step", "exact-step-command"),
+        ("exact-step-receipt", "exact-step-receipt"),
+    ] {
+        assert_eq!(
+            post(&server, route, media, 257, ""),
+            (413, br#"{"error":"too_large"}"#.to_vec())
+        );
+        assert_eq!(post(&server, route, media, 0, "").0, 400);
+    }
+    assert_eq!(fs::read(&path).unwrap(), initial);
+    let command = format!("{:<256}", "bounded-speed-01 0.25");
+    assert_eq!(command.len(), 256);
+    assert_eq!(
+        post(&server, "speed", "speed-command", 256, &command),
+        (200, br#"{"speed":0.25}"#.to_vec())
+    );
+    assert_eq!(server.frame().tick, 0);
+}
+
 #[cfg(feature = "economy")]
 #[test]
 fn farm_mod_preview_uses_native_population_without_installing_or_writing() {

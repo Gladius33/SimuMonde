@@ -79,17 +79,29 @@ def verify_cut(base, handoff, pin, pins):
     }, clock
 
 
+def verify_received_clock(path, expected):
+    received, ident = SOURCE["regular_input"](path, "received neutral clock", limit=len(expected))
+    require(received == expected and SOURCE["file_identity"](path.lstat()) == ident,
+            "the receiving copy is not the exact fresh checkpoint")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", type=Path)
     parser.add_argument("--preclear-handoff", type=Path, required=True)
     parser.add_argument("--preclear-handoff-sha256", required=True)
     parser.add_argument("--capture-pins", type=Path, required=True)
-    parser.add_argument("--materialize-fresh-clock", type=Path)
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument("--materialize-fresh-clock", type=Path)
+    outputs.add_argument("--verify-fresh-clock", type=Path)
     args = parser.parse_args()
     try:
         record, clock = verify_cut(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
                                    args.capture_pins)
+        if args.verify_fresh_clock is not None:
+            verify_received_clock(args.verify_fresh_clock, clock)
+            record["receiving_clock_checked"] = True
+            record["native_checkpoint_sha256"] = sha(clock)
         target = args.materialize_fresh_clock
         if target is not None:
             require(target.resolve() not in {p.resolve() for p in (args.base, args.preclear_handoff, args.capture_pins)},

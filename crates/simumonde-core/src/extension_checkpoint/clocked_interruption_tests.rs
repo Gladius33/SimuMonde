@@ -270,3 +270,89 @@ fn killed_native_writer_leaves_only_previous_clock_extensions_and_receipt_author
     assert_eq!(fs::read(&source).unwrap(), expected);
     assert_eq!(fs::read(&stage).unwrap(), staged);
 }
+
+#[test]
+fn same_tick_section_edit_preserves_clock_and_distinguishes_retained_receipts() {
+    let dir = Temp::new();
+    let path = dir.0.join("fixed-frontier.bin");
+    let processors = processors();
+    let specs = specs();
+    let config = Config {
+        tick_ms: 100.0,
+        max_catch_up: 2,
+        max_gap_ms: 1000.0,
+        max_debt_ms: 1000.0,
+    };
+    let mut owner =
+        ClockedExtensionCheckpoint::create(&path, &specs, &seed(), PHASE, &processors, config)
+            .unwrap();
+    owner.submit(PRIME).unwrap();
+    let frontier = owner.clock_status().unwrap();
+    let untouched = owner.get(SIGNAL).unwrap().to_vec();
+    let edit = ClockedSectionEdit {
+        key: "neutral-section-edit-01",
+        phase_id: PHASE,
+        expected_revision: 1,
+        schema: COUNTER,
+        operation: std::num::NonZeroU16::MIN,
+        argument: 44,
+    };
+    let baseline = fs::read(&path).unwrap();
+    assert!(owner.edit_section(edit, |_| Ok(vec![0])).is_err());
+    assert_eq!(fs::read(&path).unwrap(), baseline);
+    let expected = ClockedSectionEditReceipt {
+        revision: 2,
+        clock_ticks: 2,
+    };
+    assert_eq!(
+        owner
+            .edit_section(edit, |_| Ok(44u16.to_le_bytes().to_vec()))
+            .unwrap(),
+        CommandOutcome::Applied(expected)
+    );
+    let publication = fs::read(&path).unwrap();
+    let mut reopened = ClockedExtensionCheckpoint::open(&path, &specs, PHASE, &processors).unwrap();
+    assert_eq!(reopened.clock_status().unwrap().counters, frontier.counters);
+    assert_eq!(reopened.get(SIGNAL), Some(untouched.as_slice()));
+    assert_eq!(reopened.get(COUNTER), Some(44u16.to_le_bytes().as_slice()));
+    assert_eq!(
+        reopened
+            .edit_section(edit, |_| panic!("retained edit was run again"))
+            .unwrap(),
+        CommandOutcome::Replayed(expected)
+    );
+    assert!(matches!(
+        reopened.edit_section(
+            ClockedSectionEdit {
+                argument: 45,
+                ..edit
+            },
+            |_| unreachable!()
+        ),
+        Err(ClockedExtensionError::Receipt(
+            ReceiptError::ConflictingPayload
+        ))
+    ));
+    assert!(matches!(
+        reopened.submit(ClockedExtensionCommand {
+            key: edit.key,
+            ..INTERRUPT
+        }),
+        Err(ClockedExtensionError::Receipt(
+            ReceiptError::ConflictingPayload
+        ))
+    ));
+    assert_eq!(fs::read(&path).unwrap(), publication);
+    reopened
+        .submit(ClockedExtensionCommand {
+            expected_revision: 2,
+            ..INTERRUPT
+        })
+        .unwrap();
+    assert_eq!(
+        ClockedExtensionCheckpoint::open(&path, &specs, PHASE, &processors)
+            .unwrap()
+            .revision(),
+        3
+    );
+}

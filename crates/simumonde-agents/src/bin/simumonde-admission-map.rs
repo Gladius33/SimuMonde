@@ -30,7 +30,7 @@ mod admission_named;
 #[path = "support/registry_observation_http.rs"]
 mod registry_observation_http;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -273,6 +273,32 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         }
         [operation, file] if operation == "clock-receipts" => {
             return describe_receipts(Path::new(file), input, &mut output);
+        }
+        [operation, file, key, revision, place, value] if operation == "clock-limit" => {
+            let mut map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
+            let limit = if value == "reset" {
+                None
+            } else {
+                Some(os_value(value)?)
+            };
+            let receipt = map
+                .edit_limit(
+                    key.to_str().ok_or("invalid key")?,
+                    os_value(revision)?,
+                    os_value(place)?,
+                    limit,
+                )
+                .map_err(debug)?;
+            let (action, receipt) = match receipt {
+                CommandOutcome::Applied(receipt) => ("applied", receipt),
+                CommandOutcome::Replayed(receipt) => ("replayed", receipt),
+            };
+            return writeln!(
+                output,
+                "limit-receipt\t{action}\t{}\t{}",
+                receipt.revision, receipt.clock_ticks
+            )
+            .map_err(debug);
         }
         [operation, file, key, revision, elapsed, mode]
             if operation == "clock-advance" || operation == "clock-preview" =>

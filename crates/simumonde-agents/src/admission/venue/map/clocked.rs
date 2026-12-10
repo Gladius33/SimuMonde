@@ -1,7 +1,10 @@
 //! Native fixed-step expiry phase for one neutral map section.
 //! The core never imports or activates this consumer itself.
 use super::{AdmissionMap, storage};
-use crate::admission::venue::{VenueError, storage::VenueFileError};
+use crate::{
+    admission::venue::{VenueError, storage::VenueFileError},
+    occupancy::CapacityChange,
+};
 use simumonde_core::extension_checkpoint::{
     ExtensionCheckpointError, ExtensionDraft, ExtensionProcessor, ExtensionSchema,
     ExtensionSnapshot, ExtensionSpec, MAX_SECTION_BYTES,
@@ -163,7 +166,8 @@ use simumonde_core::{
     extension_checkpoint::{
         ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
         ClockedExtensionReceipt, ClockedExtensionReceiptBatch, ClockedPublicationComparison,
-        ExtensionSection, MAX_CLOCKED_RECEIPT_QUERIES,
+        ClockedSectionEdit, ClockedSectionEditReceipt, ExtensionSection,
+        MAX_CLOCKED_RECEIPT_QUERIES,
     },
     scheduler::{Config, SchedulerSnapshot},
     scheduler_checkpoint::ClockError,
@@ -449,6 +453,43 @@ impl ClockedAdmissionMap {
         })
     }
 
+    /// Change one admission limit at the current clock frontier. Closing
+    /// clears only that queue; both the edit and its receipt are durable.
+    pub fn edit_limit(
+        &mut self,
+        key: &str,
+        expected_revision: u64,
+        place: u32,
+        limit: Option<u32>,
+    ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
+        let operation = std::num::NonZeroU16::new(if limit.is_some() { 1 } else { 2 })
+            .expect("fixed nonzero operation");
+        let argument = (u64::from(place) << 32) | u64::from(limit.unwrap_or(0));
+        let place = usize::try_from(place).map_err(|_| ClockedAdmissionError::Contract)?;
+        let change = match limit {
+            Some(limit) => CapacityChange::Set { place, limit },
+            None => CapacityChange::Reset { place },
+        };
+        Ok(self.owner.edit_section(
+            ClockedSectionEdit {
+                key,
+                phase_id: CLOCKED_MAP_PHASE,
+                expected_revision,
+                schema: SCHEMA,
+                operation,
+                argument,
+            },
+            |bytes| {
+                let edit = || -> Result<Vec<u8>, ClockedMapPhaseError> {
+                    let mut state = PhaseState::decode(bytes)?;
+                    state.map.change_limits(&[change])?;
+                    state.encode()
+                };
+                edit().map_err(|_| ClockedExtensionError::RejectedApplicationState)
+            },
+        )?)
+    }
+
     /// Repeating the same retained key verifies and returns its original
     /// receipt. It does not advance the clock or repeat a map expiry.
     pub fn submit(
@@ -559,4 +600,77 @@ mod tests {
         assert_eq!(reopened.map.snapshot().positions[1], [0.0, 15.0]);
         assert_eq!(reopened.map.now, 12.0);
     }
+}
+
+#[cfg(test)]
+#[test]
+fn same_tick_clocked_capacity_closure_leaves_other_queue_and_schedule_intact() {
+    use crate::admission::venue::map::tests::initial;
+    use std::{
+        fs,
+        sync::atomic::{AtomicU64, Ordering},
+    };
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let work = loop {
+        let path = std::env::temp_dir().join(format!(
+            "simumonde-clock-limits-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        match fs::create_dir(&path) {
+            Ok(()) => break path,
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => panic!("test directory: {error}"),
+        }
+    };
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+    let cleanup = Cleanup(work);
+    let bare = cleanup.0.join("bare.bin");
+    let timed = cleanup.0.join("clocked.bin");
+    AdmissionMap::from_snapshot(&initial())
+        .unwrap()
+        .create_file(&bare)
+        .unwrap();
+    let mut live = ClockedAdmissionMap::from_publication(&bare, &timed, 30).unwrap();
+    live.submit("clocked-before-close", 0, 1300, false).unwrap();
+    let old = live.status().unwrap();
+    let close = "clocked-limit-close-01";
+    let baseline = fs::read(&timed).unwrap();
+    assert!(live.edit_limit(close, 1, 99, Some(0)).is_err());
+    assert_eq!(fs::read(&timed).unwrap(), baseline);
+    let receipt = ClockedSectionEditReceipt {
+        revision: 2,
+        clock_ticks: 1,
+    };
+    assert_eq!(
+        live.edit_limit(close, 1, 0, Some(0)).unwrap(),
+        CommandOutcome::Applied(receipt)
+    );
+    let mut reopened = ClockedAdmissionMap::open(&timed).unwrap();
+    let closed = reopened.status().unwrap();
+    assert_eq!((closed.ticks, closed.debt_ms), (old.ticks, old.debt_ms));
+    assert_eq!(closed.map.load(0).unwrap().capacity, 0);
+    assert_eq!(closed.map.load(1), old.map.load(1));
+    assert_eq!(
+        closed.map.snapshot().positions,
+        old.map.snapshot().positions
+    );
+    reopened
+        .edit_limit("clocked-limit-reset-01", 2, 0, None)
+        .unwrap();
+    let newest = fs::read(&timed).unwrap();
+    assert_eq!(
+        reopened.edit_limit(close, 1, 0, Some(0)).unwrap(),
+        CommandOutcome::Replayed(receipt)
+    );
+    assert_eq!(fs::read(&timed).unwrap(), newest);
+    assert_eq!(
+        reopened.status().unwrap().map.load(0).unwrap().capacity,
+        old.map.load(0).unwrap().capacity
+    );
 }

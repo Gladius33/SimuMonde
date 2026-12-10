@@ -148,3 +148,184 @@ fn exact_validated_backup_reopens_with_debt_and_replays_without_clobbering() {
     assert_eq!(std::fs::read(&live).unwrap(), bytes);
     assert_eq!(std::fs::read(&backup).unwrap(), bytes);
 }
+
+#[test]
+fn export_snapshot_refuses_stale_owner_and_preserves_receipted_bytes() {
+    let dir = Scratch::new();
+    let live = dir.0.join("export-source");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let stale = ClockedExtensionCheckpoint::open(&live, &SPECS, PHASE, &PROCESSORS).unwrap();
+    owner.submit(REQUEST).unwrap();
+    let bytes = owner.export_snapshot().unwrap();
+    assert_eq!(bytes, std::fs::read(&live).unwrap());
+    assert_eq!(read_published_v2(&live).unwrap().1.receipts.len(), 1);
+    assert!(matches!(
+        stale.export_snapshot(),
+        Err(ClockedExtensionError::StaleOwner)
+    ));
+    assert_eq!(std::fs::read(&live).unwrap(), bytes);
+}
+
+#[test]
+fn receive_exact_snapshot_without_source_and_resume_to_identical_bytes() {
+    let dir = Scratch::new();
+    let live = dir.0.join("sender");
+    let recipient = dir.0.join("receiver");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut sender = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    sender.submit(REQUEST).unwrap();
+    let bytes = sender.export_snapshot().unwrap();
+    let next = ClockedExtensionCommand {
+        key: "neutral-transfer-next-0002",
+        expected_revision: 1,
+        elapsed_ms: 50.0,
+        ..REQUEST
+    };
+    let expected = sender.submit(next).unwrap();
+    let expected_bytes = sender.export_snapshot().unwrap();
+    drop(sender);
+    std::fs::remove_file(&live).unwrap();
+
+    let mut malformed = bytes.clone();
+    *malformed.last_mut().unwrap() ^= 1;
+    assert!(
+        ClockedExtensionCheckpoint::receive_snapshot(
+            &recipient,
+            &malformed,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+        )
+        .is_err()
+    );
+    assert!(matches!(
+        ClockedExtensionCheckpoint::receive_snapshot(
+            &recipient,
+            &bytes,
+            &SPECS,
+            PHASE + 1,
+            &PROCESSORS,
+        ),
+        Err(ClockedExtensionError::WrongPhase)
+    ));
+    assert!(!recipient.exists());
+    let owner = ClockedExtensionCheckpoint::receive_snapshot(
+        &recipient,
+        &bytes,
+        &SPECS,
+        PHASE,
+        &PROCESSORS,
+    )
+    .unwrap();
+    assert_eq!(owner.export_snapshot().unwrap(), bytes);
+    drop(owner);
+    let mut resumed =
+        ClockedExtensionCheckpoint::open(&recipient, &SPECS, PHASE, &PROCESSORS).unwrap();
+    assert_eq!(
+        resumed.submit(REQUEST).unwrap(),
+        CommandOutcome::Replayed(RECEIPT)
+    );
+    assert_eq!(resumed.export_snapshot().unwrap(), bytes);
+    assert_eq!(resumed.submit(next).unwrap(), expected);
+    assert_eq!(resumed.export_snapshot().unwrap(), expected_bytes);
+    assert!(
+        ClockedExtensionCheckpoint::receive_snapshot(
+            &recipient,
+            &bytes,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+        )
+        .is_err()
+    );
+    assert_eq!(std::fs::read(&recipient).unwrap(), expected_bytes);
+}
+
+#[test]
+fn receive_checked_rejects_valid_older_snapshot_and_wrong_host_state() {
+    let dir = Scratch::new();
+    let live = dir.0.join("checked-source");
+    let recipient = dir.0.join("checked-target");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut sender = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let old = sender.export_snapshot().unwrap();
+    sender.submit(REQUEST).unwrap();
+    let now = sender.export_snapshot().unwrap();
+    let expected =
+        |revision,
+         clock: simumonde_core::scheduler::SchedulerSnapshot,
+         extensions: simumonde_core::extension_checkpoint::ExtensionSnapshot<'_>| {
+            revision == 1
+                && clock.counters.ticks == 4
+                && clock.counters.debt_ms == 250.0
+                && extensions.get(SCHEMA) == Some(&[7][..])
+                && extensions.step().is_none()
+        };
+    assert!(matches!(
+        ClockedExtensionCheckpoint::receive_snapshot_checked(
+            &recipient,
+            &old,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+            expected,
+        ),
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert!(matches!(
+        ClockedExtensionCheckpoint::receive_snapshot_checked(
+            &recipient,
+            &now,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+            |_, _, view| view.get(SCHEMA) == Some(&[8][..]),
+        ),
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert!(!recipient.exists());
+    let owner = ClockedExtensionCheckpoint::receive_snapshot_checked(
+        &recipient,
+        &now,
+        &SPECS,
+        PHASE,
+        &PROCESSORS,
+        expected,
+    )
+    .unwrap();
+    assert_eq!(owner.export_snapshot().unwrap(), now);
+}

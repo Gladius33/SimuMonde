@@ -22,3 +22,24 @@ CI checks the audit's receipt parser without shipping the private archive.
 
 These observations do not verify native compaction equivalence or close
 M01-04, M06-02 or M07-01. No test category is removed.
+
+## Exact native-to-native handoff
+
+For a neutral clock with extensions already running natively,
+`ClockedExtensionCheckpoint::export_snapshot` reads one current, committed
+publication including retained receipts. A stale sender is refused. The
+recipient can install those exact bytes in a fresh path with
+`receive_snapshot_checked` using the same trusted phase and schemas. Supply
+the expected revision and application invariants from outside the incoming
+snapshot. For example, require the intended revision, tick, remaining debt
+and exact value in a host-owned section. Never infer the expected revision
+from the bytes being received. Use an authenticated channel to bind the
+selected bytes and source identity; this API does not authenticate either.
+
+Reopening the recipient preserves the same bounded receipt window: retrying
+an exact retained command returns its original result, does not run its
+processors again, and leaves the snapshot unchanged. The next fresh command
+can then continue like an uninterrupted native run. The API does not discover
+or promote staging files, overwrite a publication, simulate power loss, or
+migrate an arbitrary historical JavaScript World. A well-formed envelope by
+itself is not proof that its source was ever committed.

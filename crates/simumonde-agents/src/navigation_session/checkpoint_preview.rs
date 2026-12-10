@@ -142,7 +142,7 @@ pub(super) fn valid_receipts(
                 };
                 let expected =
                     u64::from_le_bytes(args[..8].try_into().expect("fixed command digest"));
-                if NavigationSpeed::from_multiplier(args[8]).is_none()
+                if NavigationSpeed::from_wire_code(args[8]).is_none()
                     || reply.ticks != 1
                     || expected.checked_add(1) != Some(reply.world_tick)
                 {
@@ -152,7 +152,7 @@ pub(super) fn valid_receipts(
             }
             SPEED_COMMAND
                 if zero_suffix(1)
-                    && NavigationSpeed::from_multiplier(args[0]).is_some()
+                    && NavigationSpeed::from_wire_code(args[0]).is_some()
                     && response == [args[0]] =>
             {
                 None

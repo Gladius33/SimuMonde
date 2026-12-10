@@ -519,3 +519,126 @@ fn travel_preview_paused_preserves_debt_and_refuses_invalid_entire_series() {
     assert!(owner.preview_travel(4, &[100]).is_err());
     assert_eq!(fs::read(&path).unwrap(), before);
 }
+
+#[test]
+fn projected_cut_preview_matches_a_real_fresh_session_without_publishing() {
+    let dir = travel_preview_scratch("projected-api");
+    let path = dir.0.join("candidate");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let setup = NavigationSetup::historical(layout, 3, 73);
+    let mut cut = world.navigation_checkpoint();
+    cut.agents[0].position = [700.0, 0.0];
+    cut.agents[0].goal = [900.0, 0.0];
+    cut.agents[0].moving = true;
+    cut.observer = [700.0, 0.0];
+    let elapsed = [25, 75, 100];
+    let preview = NavigationSession::preview_projected_cut(
+        &setup,
+        cut.clone(),
+        NavigationSpeed::Half,
+        Weather::Clear,
+        1,
+        &elapsed,
+    )
+    .unwrap();
+    assert!(fs::read_dir(&dir.0).unwrap().next().is_none());
+    assert_eq!(preview.points[1].debt_ms, 25.0);
+    assert_eq!(preview.points[3].tick, 2);
+    let mut owner = NavigationSession::create_from_cut(
+        &path,
+        setup,
+        cut,
+        NavigationSpeed::Half,
+        Weather::Clear,
+    )
+    .unwrap();
+    for (i, time) in elapsed.into_iter().enumerate() {
+        owner
+            .advance(&format!("projected-cut-trial-{i}"), time)
+            .unwrap();
+    }
+    assert!(owner.matches_travel_preview(&preview));
+}
+
+#[test]
+fn projected_travel_stdin_verifier_checks_complete_candidate_without_writes() {
+    use std::{
+        ffi::OsStr,
+        io::Write,
+        process::{Command, Stdio},
+    };
+    let dir = travel_preview_scratch("projected-cli");
+    let file = dir.0.join("candidate");
+    let mut projection = "SM-LEGACY-NAVIGATION-V1\ncut\tbase\t1\t73\t28800\t0\t0\t0.5\tclair\t700\t0\nresident\t1\t700\t0\t900\t0\t28800\t1\t0\t0".to_owned();
+    for _ in 0..12 {
+        projection.push_str("\t0");
+    }
+    projection.push_str("\nclosed\t0\t1\n");
+    let command = |name, args: &[&OsStr], input: Option<&str>| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+            .arg(name)
+            .args(args)
+            .stdin(if input.is_some() {
+                Stdio::piped()
+            } else {
+                Stdio::null()
+            })
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .current_dir(&dir.0)
+            .spawn()
+            .unwrap();
+        if let Some(input) = input {
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(input.as_bytes())
+                .unwrap();
+        }
+        child.wait_with_output().unwrap()
+    };
+    let id = OsStr::new("1");
+    let series = OsStr::new("25,75,100");
+    let planned = command("preview-projected-travel", &[id, series], Some(&projection));
+    assert!(planned.status.success(), "{:?}", planned.stderr);
+    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 0);
+    let rejected = command(
+        "preview-projected-travel",
+        &[id, OsStr::new("25,1001")],
+        Some(&projection),
+    );
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert!(
+        command("seed", &[file.as_os_str()], Some(&projection))
+            .status
+            .success()
+    );
+    let direct = command(
+        "preview-travel",
+        &[OsStr::new("base"), file.as_os_str(), id, series],
+        None,
+    );
+    assert!(direct.status.success());
+    assert_eq!(planned.stdout, direct.stdout);
+    let mut owner = NavigationSession::open_historical(&file, HistoricalLayout::Base).unwrap();
+    for (i, time) in [25, 75, 100].into_iter().enumerate() {
+        owner
+            .advance(&format!("projected-cli-trial-{i}"), time)
+            .unwrap();
+    }
+    let args = [id, series, file.as_os_str()];
+    let before = fs::read(&file).unwrap();
+    let verified = command("verify-projected-travel", &args, Some(&projection));
+    assert!(verified.status.success(), "{:?}", verified.stderr);
+    assert!(verified.stdout.ends_with(b"\tmatched\n"));
+    assert_eq!(fs::read(&file).unwrap(), before);
+    owner.advance("projected-cli-debt-extra", 25).unwrap();
+    let changed = fs::read(&file).unwrap();
+    let rejected = command("verify-projected-travel", &args, Some(&projection));
+    assert!(!rejected.status.success());
+    assert!(rejected.stdout.is_empty());
+    assert_eq!(fs::read(&file).unwrap(), changed);
+}

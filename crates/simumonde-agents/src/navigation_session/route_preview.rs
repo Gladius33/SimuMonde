@@ -2,9 +2,10 @@
 //! in-memory fork of a checked navigation checkpoint.
 
 use super::{
-    MAX_ELAPSED_MS, NavigationSession, NavigationSessionError, decode, encode, restored_scheduler,
+    MAX_ELAPSED_MS, NavigationSession, NavigationSessionError, NavigationSetup, NavigationSpeed,
+    decode, encode, restored_scheduler,
 };
-use crate::mobility::{MobilityWorld, NavigationRow};
+use crate::mobility::{MobilityWorld, NavigationCheckpoint, NavigationRow, Weather};
 use simumonde_core::scheduler::{Config, Counters};
 
 pub const MAX_TRAVEL_PREVIEW_INPUTS: usize = 64;
@@ -34,6 +35,33 @@ impl NavigationSession {
         resident_id: u32,
         elapsed_inputs: &[u16],
     ) -> Result<NavigationTravelPreview, NavigationSessionError> {
+        Self::preview_encoded(
+            &self.setup,
+            self.session.state(),
+            resident_id,
+            elapsed_inputs,
+        )
+    }
+
+    /// Preview a typed projected cut before any checkpoint or receipt exists.
+    pub fn preview_projected_cut(
+        setup: &NavigationSetup,
+        cut: NavigationCheckpoint,
+        speed: NavigationSpeed,
+        weather: Weather,
+        resident_id: u32,
+        elapsed_inputs: &[u16],
+    ) -> Result<NavigationTravelPreview, NavigationSessionError> {
+        let state = Self::prepare_projected_cut(setup, cut, speed, weather)?;
+        Self::preview_encoded(setup, &state, resident_id, elapsed_inputs)
+    }
+
+    fn preview_encoded(
+        setup: &NavigationSetup,
+        source: &[u8],
+        resident_id: u32,
+        elapsed_inputs: &[u16],
+    ) -> Result<NavigationTravelPreview, NavigationSessionError> {
         if elapsed_inputs.is_empty()
             || elapsed_inputs.len() > MAX_TRAVEL_PREVIEW_INPUTS
             || elapsed_inputs.iter().any(|&v| v > MAX_ELAPSED_MS)
@@ -41,8 +69,7 @@ impl NavigationSession {
         {
             return Err(NavigationSessionError::InvalidElapsed);
         }
-        let source = self.session.state();
-        let (mut world, mut clock, controls) = decode(&self.setup, source)?;
+        let (mut world, mut clock, controls) = decode(setup, source)?;
         let mut points = Vec::with_capacity(elapsed_inputs.len() + 1);
         let snapshot = |world: &MobilityWorld, clock: Counters| {
             let resident = world
@@ -82,7 +109,7 @@ impl NavigationSession {
         let final_state = if controls.paused {
             source.to_vec()
         } else {
-            encode(&self.setup, &world, clock, controls)?
+            encode(setup, &world, clock, controls)?
         };
         Ok(NavigationTravelPreview {
             paused: controls.paused,

@@ -92,6 +92,11 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertNotIn("commandReceipts:", shapes["world-v3-bare"])
         self.assertIn("commandReceipts:", shapes["backend-v3-checkpoint"])
         self.assertIn("paused:boolean", shapes["journal-pause-fields"])
+        self.assertIn("lastUpdate:number-x1", shapes["reader-v2-column-widths"])
+        self.assertNotIn("lastUpdate:", shapes["reader-v1-column-widths"])
+        self.assertNotIn("routeNodes:", shapes["reader-v2-column-widths"])
+        self.assertEqual(shapes["journal-sparse-array-representation"], "changes:array")
+        self.assertEqual(shapes["journal-full-array-representation"], "full:array")
         with tempfile.TemporaryDirectory() as directory:
             altered = Path(directory, "altered.tsv")
             altered.write_text(FORMATS.read_text(encoding="ascii").replace(
@@ -99,6 +104,14 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             rejected = audit(archive, "--formats", altered)
         self.assertEqual((rejected.returncode, rejected.stdout), (2, ""))
         self.assertEqual(json.loads(rejected.stderr), {"format_drift": ["world-v3-column-widths"]})
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            altered.write_text(FORMATS.read_text(encoding="ascii").replace(
+                "journal-full-array-representation\tfull:array",
+                "journal-full-array-representation\tchanges:array", 1), encoding="ascii")
+            rejected = audit(archive, "--formats", altered)
+        self.assertEqual((rejected.returncode, rejected.stdout), (2, ""))
+        self.assertEqual(json.loads(rejected.stderr), {"format_drift": ["journal-full-array-representation"]})
 
 
         with tempfile.TemporaryDirectory() as directory:

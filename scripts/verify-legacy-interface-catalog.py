@@ -182,6 +182,35 @@ try {
   }).join(',');
   assert.equal(widths(bare), widths(larger));
   formats.push(['world-v3-column-widths', widths(bare)]);
+  const oldest = {...bare, v:1, arrays:Object.fromEntries(
+    'x y goalX goalY health energy hunger jobs state agentIds wallet'.split(' ').map(key => [key, bare.arrays[key]])
+  )};
+  const restoredOldest = world.constructor.deserialize(oldest).serialize();
+  assert.equal(restoredOldest.v, 3);
+  assert.deepEqual(restoredOldest.arrays.agentIds, oldest.arrays.agentIds);
+  assert(restoredOldest.arrays.lastUpdate.every(clock => clock === oldest.time));
+  assert(restoredOldest.arrays.nextDecision.every(clock => clock === oldest.time));
+  const incompleteOldest = {...oldest, arrays:{...oldest.arrays}};
+  delete incompleteOldest.arrays.wallet;
+  assert.throws(() => world.constructor.deserialize(incompleteOldest));
+  observeShape('reader-v1-bounded-input', oldest);
+  formats.push(['reader-v1-column-widths', widths(oldest)]);
+  const earlySocial = {...oldest, v:2, arrays:{...oldest.arrays}};
+  for (const key of 'homeX homeY social activity nextDecision lastUpdate employer hungerAcc energyAcc socialAcc'.split(' ')) {
+    earlySocial.arrays[key] = [...bare.arrays[key]];
+  }
+  earlySocial.arrays.homeX[0] = 217;
+  earlySocial.arrays.lastUpdate[0] = earlySocial.time - 1;
+  const restoredSocial = world.constructor.deserialize(earlySocial).serialize();
+  assert.equal(restoredSocial.v, 3);
+  assert.deepEqual(restoredSocial.arrays.homeX, earlySocial.arrays.homeX);
+  assert.deepEqual(restoredSocial.arrays.lastUpdate, earlySocial.arrays.lastUpdate);
+  assert(restoredSocial.arrays.routeCount.every(value => value === 0));
+  const incompleteSocial = {...earlySocial, arrays:{...earlySocial.arrays}};
+  delete incompleteSocial.arrays.employer;
+  assert.throws(() => world.constructor.deserialize(incompleteSocial));
+  observeShape('reader-v2-bounded-input', earlySocial);
+  formats.push(['reader-v2-column-widths', widths(earlySocial)]);
   collect('world_v3_field', Object.keys(bare));
   collect('world_v3_column', Object.keys(bare.arrays));
   assert(Object.values(bare.arrays).every(column =>
@@ -216,6 +245,20 @@ try {
   observeShape('journal-pause-fields', entry.delta.fields);
   collect('journal_entry_field', Object.keys(entry));
   collect('journal_delta_field', Object.keys(entry.delta));
+  const syntheticColumn = world.hunger;
+  syntheticColumn[1] = syntheticColumn[1] === 68 ? 67 : 68;
+  assert.equal((await service.save()).mode, 'delta');
+  // An all-resident update selects the complete-array variant rather than pairs.
+  world.wallet.fill(77);
+  assert.equal((await service.save()).mode, 'delta');
+  const records = (await readFile('synthetic.json.journal', 'utf8')).trimEnd().split('\n').map(JSON.parse);
+  assert.deepEqual(records.map(record => record.seq), [1, 2, 3]);
+  assert.equal(records[1].prev, records[0].hash);
+  assert.equal(records[2].prev, records[1].hash);
+  assert.deepEqual(records[1].delta.arrays.hunger, {changes:[1, syntheticColumn[1]]});
+  assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
+  observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
+  observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
 } finally {
   await service.close();
 }
@@ -286,7 +329,7 @@ def format_matrix(path):
             key, sep, kind = field.partition(":")
             if (not sep or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,80}", key)
                     or not re.fullmatch(
-                        r"number-x(?:[1-9]|[1-9][0-9])" if profile == "world-v3-column-widths"
+                        r"number-x(?:[1-9]|[1-9][0-9])" if profile.endswith("-column-widths")
                         else r"array|boolean|null|number|object|string", kind)):
                 raise ValueError(f"invalid legacy format row {reader.line_num}")
             names.append(key)

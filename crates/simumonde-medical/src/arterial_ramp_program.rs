@@ -32,7 +32,13 @@ fn scalar(input: &str, minimum: f64) -> Result<f64, &'static str> {
 /// One header, initial circuit and inlet, then ordered positive durations
 /// with explicit endpoint flows. Each phase starts at the preceding end.
 /// Output is assembled only after every phase succeeds.
-pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
+struct Program {
+    model: ArterialReservoir,
+    inlet: FlowMlPerS,
+    phases: Vec<(StepMs, FlowMlPerS)>,
+}
+
+fn parse(bytes: &[u8]) -> Result<Program, &'static str> {
     let grammar = "invalid fictional ramp program grammar";
     if bytes.is_empty() || bytes.len() > MAX_INPUT || !bytes.is_ascii() {
         return Err(grammar);
@@ -81,10 +87,14 @@ pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
     if phases.is_empty() {
         return Err(grammar);
     }
+    let model = ArterialReservoir::new(reference, compliance, resistance, initial)
+        .map_err(|_| "synthetic ramp model could not initialize")?;
+    Ok(Program { model, inlet: initial_inlet, phases })
+}
+
+pub fn run(bytes: &[u8]) -> Result<String, &'static str> {
+    let Program { mut model, mut inlet, phases } = parse(bytes)?;
     let computation = "synthetic ramp model could not advance";
-    let mut model = ArterialReservoir::new(reference, compliance, resistance, initial)
-        .map_err(|_| computation)?;
-    let mut inlet = initial_inlet;
     let mut report = String::from(
         "simumonde-synthetic-reservoir-ramp-trace-v1\nelapsed_ms\tinlet_start_ml_s\tinlet_end_ml_s\tentered_ml\texited_ml\tstored_ml\toutlet_end_ml_s\n",
     );

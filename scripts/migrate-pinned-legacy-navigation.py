@@ -43,6 +43,28 @@ def layout_projection(document, selected):
     return label, places
 
 
+def route_free_arrays(document, reader, version):
+    """Project only a stationary old reader state, never infer a pending route."""
+    if type(document.get("v")) is not int or document["v"] != version or version not in (1, 2):
+        raise ValueError("the explicitly declared early save version does not match")
+    if reader["known_world_shape"](document, version) or "commandReceipts" in document:
+        raise ValueError("early projection excludes backend receipt envelopes")
+    arrays = document["arrays"]
+    expected = reader["CLASSIC_COLUMNS"] | (reader["SOCIAL_COLUMNS"] if version == 2 else set())
+    if arrays.keys() != expected or any(
+        state != 0 or x != gx or y != gy
+        for state, x, y, gx, gy in zip(arrays["state"], arrays["x"], arrays["y"],
+                                      arrays["goalX"], arrays["goalY"], strict=True)
+    ):
+        raise ValueError("early source must have exact columns and stationary destinations")
+    count = document["capacity"]
+    projected = dict(arrays, routeCount=[0] * count, routeCursor=[0] * count,
+                     routeNodes=[0] * (12 * count), workSeconds=[0] * count)
+    if version == 1:
+        projected["lastUpdate"] = [document["time"]] * count
+    return projected
+
+
 def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None):
     helpers = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
     raw, reader = helpers["verified_bytes"](source, bare_sha, journal, capture_pins, compaction, predecessor,

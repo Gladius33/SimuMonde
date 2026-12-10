@@ -195,6 +195,22 @@ try {
   assert.throws(() => world.constructor.deserialize(incompleteOldest));
   observeShape('reader-v1-bounded-input', oldest);
   formats.push(['reader-v1-column-widths', widths(oldest)]);
+  const earlySocial = {...oldest, v:2, arrays:{...oldest.arrays}};
+  for (const key of 'homeX homeY social activity nextDecision lastUpdate employer hungerAcc energyAcc socialAcc'.split(' ')) {
+    earlySocial.arrays[key] = [...bare.arrays[key]];
+  }
+  earlySocial.arrays.homeX[0] = 217;
+  earlySocial.arrays.lastUpdate[0] = earlySocial.time - 1;
+  const restoredSocial = world.constructor.deserialize(earlySocial).serialize();
+  assert.equal(restoredSocial.v, 3);
+  assert.deepEqual(restoredSocial.arrays.homeX, earlySocial.arrays.homeX);
+  assert.deepEqual(restoredSocial.arrays.lastUpdate, earlySocial.arrays.lastUpdate);
+  assert(restoredSocial.arrays.routeCount.every(value => value === 0));
+  const incompleteSocial = {...earlySocial, arrays:{...earlySocial.arrays}};
+  delete incompleteSocial.arrays.employer;
+  assert.throws(() => world.constructor.deserialize(incompleteSocial));
+  observeShape('reader-v2-bounded-input', earlySocial);
+  formats.push(['reader-v2-column-widths', widths(earlySocial)]);
   collect('world_v3_field', Object.keys(bare));
   collect('world_v3_column', Object.keys(bare.arrays));
   assert(Object.values(bare.arrays).every(column =>

@@ -29,3 +29,14 @@ class ArchivedCrashCases(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     PROOF["verify"](source)
                 run.assert_not_called()
+
+    def test_selected_saved_lock_cases_cannot_be_substituted_by_compaction_cases(self):
+        names = PROOF["LOCK_NAMES"]
+        lock_tap = TAP
+        for old, new in zip(PROOF["NAMES"], names):
+            lock_tap = lock_tap.replace(old.encode(), new.encode())
+        self.assertEqual(PROOF["parse_tap"](lock_tap, save_lock=True), PROOF["SAVE_LOCK_CASES"])
+        for bad in (TAP, lock_tap.replace(names[1].encode(), b"different saved state"),
+                    lock_tap.replace(b"# skipped 0", b"# skipped 1")):
+            with self.assertRaises(ValueError):
+                PROOF["parse_tap"](bad, save_lock=True)

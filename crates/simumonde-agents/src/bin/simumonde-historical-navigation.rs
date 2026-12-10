@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -182,6 +182,11 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
                 "scope\tneutral-historical-travel-preview-verification-v1\tmatched"
             )
             .map_err(fail);
+        }
+        [operation, resident, elapsed] if operation == "preview-projected-travel" => {
+            let projected = parse(input)?;
+            let preview = projected_travel_preview(projected, resident, elapsed)?;
+            return describe_travel_preview(&mut out, &preview);
         }
         [operation, geometry, file, resident, elapsed] if operation == "preview-travel" => {
             let layout = known_layout(geometry.to_str())?;
@@ -524,6 +529,29 @@ fn travel_preview(
     resident: &OsString,
     elapsed: &OsString,
 ) -> Result<NavigationTravelPreview, String> {
+    let (resident, elapsed) = travel_inputs(resident, elapsed)?;
+    let owner = NavigationSession::open_historical(Path::new(source), layout).map_err(fail)?;
+    owner.preview_travel(resident, &elapsed).map_err(fail)
+}
+
+fn projected_travel_preview(
+    projection: ProjectedCut,
+    resident: &OsString,
+    elapsed: &OsString,
+) -> Result<NavigationTravelPreview, String> {
+    let (resident, elapsed) = travel_inputs(resident, elapsed)?;
+    NavigationSession::preview_projected_cut(
+        &projection.setup,
+        projection.cut,
+        projection.speed,
+        projection.weather,
+        resident,
+        &elapsed,
+    )
+    .map_err(fail)
+}
+
+fn travel_inputs(resident: &OsString, elapsed: &OsString) -> Result<(u32, Vec<u16>), String> {
     let resident = value(resident.to_str().ok_or("invalid resident ID")?)?;
     let elapsed = elapsed
         .to_str()
@@ -539,8 +567,7 @@ fn travel_preview(
             Ok(n)
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let owner = NavigationSession::open_historical(Path::new(source), layout).map_err(fail)?;
-    owner.preview_travel(resident, &elapsed).map_err(fail)
+    Ok((resident, elapsed))
 }
 
 fn describe_travel_preview(

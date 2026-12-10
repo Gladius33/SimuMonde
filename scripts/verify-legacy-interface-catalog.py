@@ -292,6 +292,17 @@ try {
   assert(firstCut.rawJournal.length > 0);
   assert.equal(hashBytes(firstCut.rawJournal), firstCut.intent.journal);
   observeShape('compaction-intent-before-checkpoint', firstCut.intent);
+
+  const publishedCut = await interruptedCompaction(world.constructor, 'checkpoint-synced');
+  assert.equal(hashBytes(publishedCut.rawBase), publishedCut.intent.next);
+  assert.equal(hashBytes(publishedCut.rawJournal), publishedCut.intent.journal);
+  assert(publishedCut.rawJournal.length > 0);
+  observeShape('compaction-intent-after-checkpoint', publishedCut.intent);
+  const clearedCut = await interruptedCompaction(world.constructor, 'journal-cleared');
+  assert.equal(hashBytes(clearedCut.rawBase), clearedCut.intent.next);
+  assert.equal(clearedCut.rawJournal.length, 0);
+  assert.notEqual(hashBytes(clearedCut.rawJournal), clearedCut.intent.journal);
+  observeShape('compaction-intent-after-journal-clear', clearedCut.intent);
 } finally {
   await service.close();
 }

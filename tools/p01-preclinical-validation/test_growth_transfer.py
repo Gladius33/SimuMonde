@@ -72,5 +72,26 @@ class OfflineGrowthTransfer(unittest.TestCase):
         self.assertEqual(rows[0].horizons, (2,))
 
 
+class MatchedHorizonAuditTests(unittest.TestCase):
+    def test_matched_horizons_does_not_confuse_different_animals_for_longitudinal_change(self):
+        from growth_horizons import matched_horizons
+        from growth_transfer import SubjectErrors
+        from audit_ebos import MODELS
+        def row(h, v):
+            return SubjectErrors("experiment", h, {model: v for model in MODELS})
+        rows = [row((1, 5), (1., 3.)), row((1,), (9.,)), row((5,), (20.,)),
+                row((1, 5), (2., 1.))]
+        d = next(r for r in matched_horizons(rows) if (r["near_day"], r["far_day"]) == (1, 5))
+        self.assertEqual(d["animals_with_both_days"], 2)
+        for values in d["models"].values():
+            self.assertEqual(values["near_mean_absolute_log_error"], 1.5)
+            self.assertEqual(values["far_mean_absolute_log_error"], 2.0)
+            self.assertEqual(values["mean_within_animal_error_change"], .5)
+            self.assertEqual(values["animals_with_increased_error"], 1)
+        none = next(r for r in matched_horizons(rows) if (r["near_day"], r["far_day"]) == (2, 4))
+        self.assertEqual(none["status"], "no-observed-pairs")
+        self.assertNotIn("models", none)
+
+
 if __name__ == "__main__":
     unittest.main()

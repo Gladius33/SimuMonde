@@ -1230,3 +1230,71 @@ fn native_clock_cancel_and_receipt_lookup_keep_other_residents_and_never_repeat_
     );
     assert_eq!(fs::read(&timed).unwrap(), committed);
 }
+
+#[test]
+fn same_clock_admission_attempt_is_fifo_and_never_uses_an_old_receipt_to_move_again() {
+    let dir = Scratch::new();
+    let bare = dir.0.join("original.bin");
+    let timed = dir.0.join("native.bin");
+    seed(&bare, 10, "");
+    run("clock-seed", &bare, &[timed.to_str().unwrap(), "30"], b"");
+    run(
+        "clock-advance",
+        &timed,
+        &["native-attempt-clock-prime", "0", "1250", "running"],
+        b"",
+    );
+    let first = ["native-clock-attempt-first", "1", "1", "15.125", "15"];
+    let rejected = ["native-clock-attempt-first", "1", "1", "15.126", "15"];
+    let original = fs::read(&timed).unwrap();
+    let invalid = cli("clock-attempt", &timed, &rejected, b"");
+    assert!(!invalid.status.success() && invalid.stdout.is_empty());
+    assert_eq!(fs::read(&timed).unwrap(), original);
+    assert_eq!(
+        run("clock-attempt", &timed, &first, b""),
+        "attempt-receipt\tapplied\t2\t1\n"
+    );
+    let wait = run("clock-status", &timed, &[], b"");
+    assert!(wait.contains("wait\t0\t1\t11\t11\n"));
+    assert!(wait.contains("resident\t1\t0\t15\n"));
+    run(
+        "clock-limit",
+        &timed,
+        &["native-attempt-capacity", "2", "0", "2"],
+        b"",
+    );
+    run(
+        "clock-attempt",
+        &timed,
+        &["native-attempt-second-other", "3", "3", "15.125", "15"],
+        b"",
+    );
+    let waiting = run("clock-status", &timed, &[], b"");
+    assert!(waiting.contains("resident\t3\t0\t25\n"));
+    run(
+        "clock-attempt",
+        &timed,
+        &["native-attempt-new-first", "4", "1", "15.125", "15"],
+        b"",
+    );
+    let snapshot = run("clock-status", &timed, &[], b"");
+    assert!(snapshot.contains("clock\t5\t1\t250\t30\n"));
+    assert!(snapshot.contains("resident\t1\t15.125\t15\n"));
+    assert!(snapshot.contains("wait\t0\t3\t11\t11\n"));
+    let committed = fs::read(&timed).unwrap();
+    assert!(run("clock-attempt-receipt", &timed, &first, b"").ends_with("matched\t2\t1\n"));
+    assert!(
+        run(
+            "clock-attempt-receipt",
+            &timed,
+            &["native-clock-attempt-first", "1", "1", "15.25", "15"],
+            b""
+        )
+        .ends_with("conflict\n")
+    );
+    assert_eq!(
+        run("clock-attempt", &timed, &first, b""),
+        "attempt-receipt\treplayed\t2\t1\n"
+    );
+    assert_eq!(fs::read(&timed).unwrap(), committed);
+}

@@ -18,7 +18,7 @@ use std::process::ExitCode;
 #[path = "support/clock_absolute.rs"]
 mod clock_absolute;
 
-const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic|script-atomic-preview <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock script-reviewed-preview|script-reviewed-resume <checkpoint> <pre-script-origin> <applied-prefix>  # reads the original ordered rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
+const USAGE: &str = "Usage:\n  simumonde-clock init <checkpoint>\n  simumonde-clock status <checkpoint>\n  simumonde-clock recovery-check <checkpoint> <explicit-staging-file>\n  simumonde-clock recovery-verify <checkpoint> <explicit-staging-file>\n  simumonde-clock receipt-check <published-checkpoint> <advance|pause> <receipt-key> <elapsed-ms>\n  simumonde-clock receipt-check-list <published-checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock backup <published-checkpoint> <unused-output>\n  simumonde-clock backup-reviewed <published-checkpoint> <reviewed-checkpoint> <unused-output>\n  simumonde-clock compare <published-left> <published-right>\n  simumonde-clock advance <checkpoint> <receipt-key> <elapsed-ms>\n  simumonde-clock script|script-atomic|script-atomic-preview <checkpoint>  # reads advance|pause <receipt-key> <elapsed-ms> rows from stdin\n  simumonde-clock script-reviewed-preview|script-reviewed-resume <checkpoint> <pre-script-origin> <applied-prefix>  # reads the original ordered rows from stdin\n  simumonde-clock inspect-absolute <tick-ms> <max-catch-up> <max-gap-ms> <max-debt-ms>  # read-only synthetic TSV from stdin";
 const SCRIPT_BYTE_LIMIT: usize = 256 * 1024;
 
 fn main() -> ExitCode {
@@ -90,6 +90,15 @@ fn run(args: &[OsString]) -> Result<String, String> {
             PersistentClock::backup(Path::new(source), Path::new(destination))
                 .map_err(|error| format!("cannot back up clock: {error:?}"))?;
             Ok(r#"{"outcome":"backed-up","scope":"published-clock-v2"}"#.to_owned())
+        }
+        [command, source, reviewed, destination] if command == "backup-reviewed" => {
+            PersistentClock::backup_reviewed(
+                Path::new(source),
+                Path::new(reviewed),
+                Path::new(destination),
+            )
+            .map_err(|error| format!("cannot back up exact reviewed clock: {error:?}"))?;
+            Ok(r#"{"outcome":"backed-up","scope":"reviewed-published-clock-v2"}"#.to_owned())
         }
         [command, path, staging] if command == "recovery-check" => {
             let inspection = inspect_recovery(Path::new(path), Path::new(staging))

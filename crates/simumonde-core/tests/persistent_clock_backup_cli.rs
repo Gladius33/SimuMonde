@@ -84,3 +84,55 @@ fn exact_backup_continues_commits_and_refuses_unpublished_or_invalid_sources() {
     assert_eq!(std::fs::read(&stage).unwrap(), before);
     assert!(!missing.exists());
 }
+
+#[test]
+fn reviewed_backup_rejects_even_receipt_only_drift_at_same_clock_state() {
+    let dir = Fixture(std::env::temp_dir().join(format!(
+        "simumonde-clock-reviewed-backup-{}",
+        std::process::id()
+    )));
+    std::fs::create_dir(&dir.0).unwrap();
+    let live = dir.0.join("live");
+    let reviewed = dir.0.join("reviewed");
+    let dest = dir.0.join("accepted");
+    let rejected = dir.0.join("rejected");
+    for path in [&live, &reviewed] {
+        assert!(clock("init", &[path], &[]).status.success());
+    }
+    assert!(
+        clock("advance", &[&live], &["clock-review-key-one", "300"])
+            .status
+            .success()
+    );
+    assert!(
+        clock("advance", &[&reviewed], &["clock-review-key-two", "300"])
+            .status
+            .success()
+    );
+    let before = std::fs::read(&live).unwrap();
+    let different = std::fs::read(&reviewed).unwrap();
+    assert_ne!(before, different);
+    assert_eq!(
+        clock("status", &[&live], &[]).stdout,
+        clock("status", &[&reviewed], &[]).stdout
+    );
+    let fail = clock("backup-reviewed", &[&live, &reviewed, &rejected], &[]);
+    assert!(!fail.status.success() && fail.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&fail.stderr).contains("StalePublication"));
+    assert!(!rejected.exists());
+    assert_eq!(std::fs::read(&live).unwrap(), before);
+    assert_eq!(std::fs::read(&reviewed).unwrap(), different);
+    std::fs::write(&reviewed, &before).unwrap();
+    assert!(
+        clock("backup-reviewed", &[&live, &reviewed, &dest], &[])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&dest).unwrap(), before);
+    assert!(
+        !clock("backup-reviewed", &[&live, &reviewed, &dest], &[])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(&dest).unwrap(), before);
+}

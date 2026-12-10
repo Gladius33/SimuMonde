@@ -243,6 +243,29 @@ impl PersistentClock {
         })
     }
 
+    /// Publish an exact backup only if a verified source read matches an
+    /// independently selected reviewed V2 publication, including receipts.
+    /// No source is reopened for publication. The destination must be unused.
+    /// This does not authenticate the reviewer or freeze future mutations.
+    ///
+    /// # Errors
+    /// Refuses invalid clocks, a differing exact reference, or failed publication.
+    pub fn backup_reviewed(
+        source: &Path,
+        reviewed: &Path,
+        destination: &Path,
+    ) -> Result<(), ClockError> {
+        let (expected, reference) = read_published_v2(reviewed)?;
+        validate_backup_clock(&reference)?;
+        let (observed, checkpoint) = read_published_v2(source)?;
+        validate_backup_clock(&checkpoint)?;
+        if expected != observed {
+            return Err(CheckpointError::StalePublication.into());
+        }
+        CommandSession::create_from_v2(destination, &observed)?;
+        Ok(())
+    }
+
     /// Compare two operator-selected published V2 clocks without modifying
     /// either. Uses the same path/envelope/application checks as backup.
     /// Receipt counts compare payload and response for shared receipt keys;

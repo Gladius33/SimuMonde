@@ -57,6 +57,19 @@ pub struct ClockedExtensionReceipt {
     pub batch: u32,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ClockedSectionEditCheck {
+    Matched(ClockedSectionEditReceipt),
+    Conflict,
+    UnknownOrEvicted,
+}
+
+pub struct ClockedSectionEditBatch {
+    pub published_revision: u64,
+    pub clock_ticks: u64,
+    pub checks: Vec<ClockedSectionEditCheck>,
+}
+
 /// Result of an exact query against the typed retained command history.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ClockedExtensionReceiptCheck {
@@ -455,7 +468,6 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         commands: &[ClockedExtensionCommand<'_>],
         validate: impl FnOnce(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
     ) -> Result<ClockedExtensionReceiptBatch, ClockedExtensionError<E>> {
-        use ClockedExtensionReceiptCheck::{Conflict, Matched, UnknownOrEvicted};
         if !(1..=MAX_CLOCKED_RECEIPT_QUERIES).contains(&commands.len()) {
             return Err(ClockedExtensionError::InvalidReceiptQuery);
         }
@@ -463,15 +475,71 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
             .iter()
             .map(|&command| Ok((command.key, command_request(phase, command)?.1)))
             .collect::<Result<_, ClockedExtensionError<E>>>()?;
-        let path = published_path(path)?;
         let specs = manifest(specs)?;
-        let mask = participant_mask(phase, &plan_processors(&specs, processors)?)?;
+        Self::check_requests(path, &specs, phase, processors, requests, validate)
+    }
+
+    /// Check same-clock edit receipts on one validated publication without
+    /// entering a writer or calling either the scheduler or an edit closure.
+    pub fn check_edits_checked(
+        path: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        commands: &[ClockedSectionEdit<'_>],
+        validate: impl FnOnce(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<ClockedSectionEditBatch, ClockedExtensionError<E>> {
+        if !(1..=MAX_CLOCKED_RECEIPT_QUERIES).contains(&commands.len()) {
+            return Err(ClockedExtensionError::InvalidReceiptQuery);
+        }
+        let specs = manifest(specs)?;
+        let requests = commands
+            .iter()
+            .map(|&command| {
+                let (_, digest) = exact_edit_request(&specs, phase, command)?;
+                Ok((command.key, digest))
+            })
+            .collect::<Result<_, ClockedExtensionError<E>>>()?;
+        let batch = Self::check_requests(path, &specs, phase, processors, requests, validate)?;
+        Ok(ClockedSectionEditBatch {
+            published_revision: batch.published_revision,
+            clock_ticks: batch.clock_ticks,
+            checks: batch
+                .checks
+                .into_iter()
+                .map(|item| match item {
+                    ClockedExtensionReceiptCheck::Matched(receipt) => {
+                        ClockedSectionEditCheck::Matched(ClockedSectionEditReceipt {
+                            revision: receipt.revision,
+                            clock_ticks: receipt.clock_ticks,
+                        })
+                    }
+                    ClockedExtensionReceiptCheck::Conflict => ClockedSectionEditCheck::Conflict,
+                    ClockedExtensionReceiptCheck::UnknownOrEvicted => {
+                        ClockedSectionEditCheck::UnknownOrEvicted
+                    }
+                })
+                .collect(),
+        })
+    }
+
+    fn check_requests(
+        path: &Path,
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        requests: Vec<(&str, CommandDigest)>,
+        validate: impl FnOnce(SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<ClockedExtensionReceiptBatch, ClockedExtensionError<E>> {
+        use ClockedExtensionReceiptCheck::{Conflict, Matched, UnknownOrEvicted};
+        let path = published_path(path)?;
+        let mask = participant_mask(phase, &plan_processors(specs, processors)?)?;
         let (_, record) = command_checkpoint::read_published_v2(&path)?;
-        let decoded = decode_clocked_record::<E>(&record, &specs, phase, mask)?;
+        let decoded = decode_clocked_record::<E>(&record, specs, phase, mask)?;
         if !validate(
             decoded.snapshot,
             ExtensionSnapshot {
-                specs: &specs,
+                specs,
                 sections: &decoded.sections,
                 step: None,
             },
@@ -846,21 +914,7 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         update: impl FnOnce(&[u8]) -> Result<Vec<u8>, ClockedExtensionError<E>>,
     ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedExtensionError<E>> {
         use ClockedExtensionError as Failure;
-        if command.phase_id != self.phase {
-            return Err(Failure::WrongPhase);
-        }
-        let index = locate(&self.specs, command.schema.namespace)?;
-        if self.specs[index].schema != command.schema {
-            return Err(Failure::RejectedApplicationState);
-        }
-        let index_code = u16::try_from(index).expect("registered section count is bounded");
-        let digest = edit_request(
-            self.phase,
-            command.expected_revision,
-            index_code,
-            command.operation.get(),
-            command.argument,
-        );
+        let (index, digest) = exact_edit_request(&self.specs, self.phase, command)?;
         let _lease = CheckpointWriter::acquire(self.session.path())?;
         self.ensure_current()?;
         let clock = self.clock_status()?;
@@ -1093,6 +1147,31 @@ fn request(phase: u32, revision: u64, duration: f64, paused: bool) -> CommandDig
     bytes[20..28].copy_from_slice(&duration.to_le_bytes());
     bytes[28] = u8::from(paused);
     bytes
+}
+
+fn exact_edit_request<E>(
+    specs: &[ExtensionSpec],
+    phase: u32,
+    command: ClockedSectionEdit<'_>,
+) -> Result<(usize, CommandDigest), ClockedExtensionError<E>> {
+    if command.phase_id != phase {
+        return Err(ClockedExtensionError::WrongPhase);
+    }
+    let index = locate(specs, command.schema.namespace)?;
+    if specs[index].schema != command.schema {
+        return Err(ClockedExtensionError::RejectedApplicationState);
+    }
+    let index_code = u16::try_from(index).expect("registered section count is bounded");
+    Ok((
+        index,
+        edit_request(
+            phase,
+            command.expected_revision,
+            index_code,
+            command.operation.get(),
+            command.argument,
+        ),
+    ))
 }
 
 fn edit_request(

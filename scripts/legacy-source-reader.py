@@ -354,11 +354,27 @@ def neutral_projection_blockers(document):
     return blockers
 
 
-def stationary_early_navigation_blockers(document, version, *, reader_motion=False):
+NAVIGATION_ROAD_NODES = 14
+NAVIGATION_ROAD_EDGES = frozenset(((0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7),
+                                   (7, 8), (8, 9), (1, 6), (2, 7), (3, 8),
+                                   (1, 10), (6, 11), (3, 12), (8, 13)))
+
+
+def navigation_closure_pairs(raw):
+    if (type(raw) is not list or len(raw) > len(NAVIGATION_ROAD_EDGES)
+            or any(type(key) is not int or not 0 <= key < NAVIGATION_ROAD_NODES**2 for key in raw)):
+        raise ValueError("invalid bounded closure list")
+    pairs = [divmod(key, NAVIGATION_ROAD_NODES) for key in raw]
+    if len(set(pairs)) != len(pairs) or any(pair not in NAVIGATION_ROAD_EDGES for pair in pairs):
+        raise ValueError("unsupported closed road")
+    return sorted(pairs)
+
+
+def stationary_early_navigation_blockers(document, version, *, reader_motion=False, reader_road_cut=False):
     """Fixed scope labels for the narrow early-navigation handoff."""
     if type(document.get("v")) is not int or document["v"] != version or version not in (1, 2):
         return ["version-mismatch"]
-    if reader_motion and version != 2:
+    if (reader_motion or reader_road_cut) and version != 2:
         return ["motion-requires-v2-reader"]
     known_world_shape(document, version)
     arrays = document["arrays"]
@@ -369,7 +385,8 @@ def stationary_early_navigation_blockers(document, version, *, reader_motion=Fal
     if arrays.keys() != expected:
         labels.append("ambiguous-resident-columns")
     if any((state != 0 or x != gx or y != gy) and not (
-            reader_motion and state == 1 and (x != gx or y != gy)) for state, x, y, gx, gy in zip(
+            (reader_motion or reader_road_cut) and state == 1 and (x != gx or y != gy))
+            for state, x, y, gx, gy in zip(
             arrays["state"], arrays["x"], arrays["y"], arrays["goalX"], arrays["goalY"], strict=True)):
         labels.append("nonstationary-resident")
     if (document.get("extraMarketAccounts", []) != []
@@ -379,6 +396,16 @@ def stationary_early_navigation_blockers(document, version, *, reader_motion=Fal
     if reader_motion and any(document.get(key, []) != [] for key in (
             "closedRoads", "capacityOverrides", "admissionWaiting")):
         labels.append("alternate-topology-or-admission")
+    if reader_road_cut:
+        if not any(state == 1 for state in arrays["state"]):
+            labels.append("missing-moving-resident")
+        if any(document.get(key, []) != [] for key in ("capacityOverrides", "admissionWaiting")):
+            labels.append("unsupported-admission-state")
+        try:
+            if not navigation_closure_pairs(document.get("closedRoads", [])):
+                labels.append("missing-closed-road")
+        except ValueError:
+            labels.append("unsupported-closed-road")
     return labels
 
 
@@ -512,6 +539,13 @@ def classify_historical(source, browser_slot_value=False):
                                 and not stationary_early_navigation_blockers(document, version, reader_motion=True)):
                             result(kind, "candidate_v2_reader_motion_check",
                                    "only an exact-source native preflight can verify this narrow projection",
+                                   early_navigation_version=2, next_check="exact-source-preflight",
+                                   full_world_import=False)
+                            code = 0
+                        elif (blockers == ["nonstationary-resident"] and version == 2
+                              and not stationary_early_navigation_blockers(document, version, reader_road_cut=True)):
+                            result(kind, "candidate_v2_reader_road_cut",
+                                   "only an exact-source native preflight can verify the retained closure cut",
                                    early_navigation_version=2, next_check="exact-source-preflight",
                                    full_world_import=False)
                             code = 0

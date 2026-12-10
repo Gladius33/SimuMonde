@@ -1,2 +1,6 @@
 /target/
 /reference/javascript/
+
+# Local Python bytecode
+__pycache__/
+*.py[cod]

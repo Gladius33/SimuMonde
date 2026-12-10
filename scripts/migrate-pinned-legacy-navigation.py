@@ -11,8 +11,6 @@ HERE = Path(__file__).resolve().parent
 PLACES = ("farm", "clinic", "market", "homes", "depot")
 LAYOUTS = {"v0.4.126-base": ("base", PLACES), "v0.4.126-east": ("east", PLACES + ("market-east",))}
 ROAD_NODES = 14
-EDGES = frozenset(((0, 1), (1, 2), (2, 3), (3, 4), (5, 6), (6, 7), (7, 8), (8, 9),
-                   (1, 6), (2, 7), (3, 8), (1, 10), (6, 11), (3, 12), (8, 13)))
 HEADER = "SM-LEGACY-NAVIGATION-V1"
 MAX_INPUT = 2 * 1024 * 1024
 
@@ -43,9 +41,9 @@ def layout_projection(document, selected):
     return label, places
 
 
-def route_free_arrays(document, reader, version, *, reader_motion=False):
-    """Project only a stationary old reader state, never infer a pending route."""
-    if reader["stationary_early_navigation_blockers"](document, version, reader_motion=reader_motion):
+def route_free_arrays(document, reader, version, *, reader_motion=False, reader_road_cut=False):
+    """Project eligible old reader state without inferring any pending route."""
+    if reader["stationary_early_navigation_blockers"](document, version, reader_motion=reader_motion, reader_road_cut=reader_road_cut):
         raise ValueError("outside the stationary early-navigation profile")
     arrays = document["arrays"]
     count = document["capacity"]
@@ -56,8 +54,8 @@ def route_free_arrays(document, reader, version, *, reader_motion=False):
     return projected
 
 
-def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False):
-    if reader_motion and early_version != 2:
+def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *, layout, evidence_out=None, early_version=None, reader_motion=False, reader_road_cut=False):
+    if (reader_motion or reader_road_cut) and early_version != 2:
         raise ValueError("the motion profile requires v2")
     if early_version is not None and (layout != "v0.4.126-base" or bare_sha is None
             or any(value is not None for value in (journal, capture_pins, compaction, predecessor))):
@@ -92,7 +90,7 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
     ox, oy = [decimal(precise(parsed[k], 0, max_axis)) for k, max_axis in (("playerX", 2400), ("playerY", 1600))]
     lines = [HEADER, f"cut\t{label}\t{n}\t{seed}\t{decimal(now)}\t{tick}\t{int(paused)}\t{decimal(float(speed))}\t{weather}\t{ox}\t{oy}"]
     arrays = parsed["arrays"] if early_version is None else route_free_arrays(
-        parsed, reader, early_version, reader_motion=reader_motion)
+        parsed, reader, early_version, reader_motion=reader_motion, reader_road_cut=reader_road_cut)
     for index in range(n):
         resident = bounded_int(arrays["agentIds"][index], index + 1, index + 1)
         coords = [decimal(precise(axes(arrays[k][index]), 0, ceiling))
@@ -106,13 +104,8 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
                 or any(node >= ROAD_NODES for node in nodes[:count])))):
             raise ValueError("unsupported cursor or count in route")
         lines.append("\t".join(map(str, ["resident", resident, *coords, last, moving, count, cursor, *nodes])))
-    closed = parsed.get("closedRoads", [])
-    if type(closed) is not list or len(closed) > len(EDGES):
-        raise ValueError("invalid bounded closure list")
-    pairs = [divmod(bounded_int(key, 0, ROAD_NODES**2 - 1), ROAD_NODES) for key in closed]
-    if len(set(pairs)) != len(pairs) or any(pair not in EDGES for pair in pairs):
-        raise ValueError("unsupported closed road")
-    lines.extend(f"closed\t{a}\t{b}" for a, b in sorted(pairs))
+    pairs = reader["navigation_closure_pairs"](parsed.get("closedRoads", []))
+    lines.extend(f"closed\t{a}\t{b}" for a, b in pairs)
     limits = helpers["selected_rows"](parsed, "capacityOverrides", places)
     queues = helpers["selected_rows"](parsed, "admissionWaiting", places)
     lines.extend(f"limit\t{name}\t{bounded_int(limits[name], 0, (1 << 32) - 1)}"
@@ -142,6 +135,7 @@ def main():
     early = parser.add_mutually_exclusive_group()
     early.add_argument("--early-route-free-version", type=int, choices=(1, 2))
     early.add_argument("--early-v2-reader-motion", action="store_true")
+    early.add_argument("--early-v2-reader-road-cut", action="store_true")
     evidence = parser.add_mutually_exclusive_group(required=True)
     evidence.add_argument("--source-sha256")
     evidence.add_argument("--capture-pins", type=Path)
@@ -162,7 +156,7 @@ def main():
     expectations.add_argument("--expect-source-plan-sha256")
     args = parser.parse_args()
     try:
-        early_version = 2 if args.early_v2_reader_motion else args.early_route_free_version
+        early_version = 2 if (args.early_v2_reader_motion or args.early_v2_reader_road_cut) else args.early_route_free_version
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
         if expected is not None and args.publish is None and args.verify_existing is None:
             raise ValueError("an expected navigation plan requires publication or verification")
@@ -178,11 +172,14 @@ def main():
         output = project(args.source, args.source_sha256, args.legacy_journal, args.capture_pins,
                          args.legacy_compaction_intent, args.legacy_compaction_predecessor,
                          layout=args.known_layout, evidence_out=source_evidence,
-                         early_version=early_version, reader_motion=args.early_v2_reader_motion)
+                         early_version=early_version, reader_motion=args.early_v2_reader_motion,
+                         reader_road_cut=args.early_v2_reader_road_cut)
         if need_native:
             publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
             profile = f"legacy-{LAYOUTS[args.known_layout][0]}-navigation-cut"
-            if args.early_v2_reader_motion:
+            if args.early_v2_reader_road_cut:
+                source_evidence["closed_roads_from_v2_reader"] = True
+            elif args.early_v2_reader_motion:
                 source_evidence["motion_from_v2_reader"] = True
             elif early_version is not None:
                 source_evidence["stationary_early_world_version"] = early_version

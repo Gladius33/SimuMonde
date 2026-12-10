@@ -263,3 +263,69 @@ fn receive_exact_snapshot_without_source_and_resume_to_identical_bytes() {
     );
     assert_eq!(std::fs::read(&recipient).unwrap(), expected_bytes);
 }
+
+#[test]
+fn receive_checked_rejects_valid_older_snapshot_and_wrong_host_state() {
+    let dir = Scratch::new();
+    let live = dir.0.join("checked-source");
+    let recipient = dir.0.join("checked-target");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut sender = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let old = sender.export_snapshot().unwrap();
+    sender.submit(REQUEST).unwrap();
+    let now = sender.export_snapshot().unwrap();
+    let expected =
+        |revision,
+         clock: simumonde_core::scheduler::SchedulerSnapshot,
+         extensions: simumonde_core::extension_checkpoint::ExtensionSnapshot<'_>| {
+            revision == 1
+                && clock.counters.ticks == 4
+                && clock.counters.debt_ms == 250.0
+                && extensions.get(SCHEMA) == Some(&[7][..])
+                && extensions.step().is_none()
+        };
+    assert!(matches!(
+        ClockedExtensionCheckpoint::receive_snapshot_checked(
+            &recipient,
+            &old,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+            expected,
+        ),
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert!(matches!(
+        ClockedExtensionCheckpoint::receive_snapshot_checked(
+            &recipient,
+            &now,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+            |_, _, view| view.get(SCHEMA) == Some(&[8][..]),
+        ),
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert!(!recipient.exists());
+    let owner = ClockedExtensionCheckpoint::receive_snapshot_checked(
+        &recipient,
+        &now,
+        &SPECS,
+        PHASE,
+        &PROCESSORS,
+        expected,
+    )
+    .unwrap();
+    assert_eq!(owner.export_snapshot().unwrap(), now);
+}

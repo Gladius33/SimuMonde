@@ -408,12 +408,37 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
         phase: u32,
         processors: &'a [ExtensionProcessor<E>],
     ) -> Result<Self, ClockedExtensionError<E>> {
+        Self::receive_snapshot_checked(destination, bytes, specs, phase, processors, |_, _, _| true)
+    }
+
+    /// Enforce the caller's authority frontier and host invariants on the same
+    /// immutable snapshot to be installed. The callback sees only validated
+    /// data; a rejection does not publish or alter any checkpoint.
+    pub fn receive_snapshot_checked(
+        destination: &Path,
+        bytes: &[u8],
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &'a [ExtensionProcessor<E>],
+        accept: impl FnOnce(u64, SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<Self, ClockedExtensionError<E>> {
         let path = published_path(destination)?;
         let specs = manifest(specs)?;
         let plan = plan_processors(&specs, processors)?;
         let mask = participant_mask(phase, &plan)?;
         let record = command_checkpoint::decode_v2(bytes)?;
         let decoded = decode_clocked_record(&record, &specs, phase, mask)?;
+        if !accept(
+            decoded.revision,
+            decoded.snapshot,
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &decoded.sections,
+                step: None,
+            },
+        ) {
+            return Err(ClockedExtensionError::RejectedApplicationState);
+        }
         let session = CommandSession::create_from_v2(&path, bytes)?;
         Ok(Self {
             session,

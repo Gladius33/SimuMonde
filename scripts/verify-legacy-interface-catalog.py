@@ -22,7 +22,9 @@ CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 NODE = r"""
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { openPersistence } from './outils/persistence.mjs';
 const source = await readFile('outils/backend.mjs', 'utf8');
 const { createSimulationBackend } = await import('./outils/backend.mjs');
 const service = await createSimulationBackend({
@@ -93,6 +95,31 @@ const json = async (response, status) => {
 };
 const collect = (category, keys) => keys.forEach(key => rows.push([category, key]));
 const observeShape = (profile, object) => formats.push([profile, shape(object)]);
+
+const hashBytes = bytes => createHash('sha256').update(bytes).digest('hex');
+const interruptedCompaction = async (worldClass, phase) => {
+  const subject = new worldClass(4, 7341);
+  const former = subject.serialize();
+  subject.setPlayer(123,456);
+  const later = subject.serialize();
+  const basePath = phase + '.json';
+  const store = await openPersistence(basePath, {
+    compactAfter:1,
+    onPhase: observed => { if (observed === phase) throw Error('catalog synthetic interruption'); },
+  });
+  assert.equal((await store.save(former)).mode, 'checkpoint');
+  await assert.rejects(store.save(later), /catalog synthetic interruption/);
+  const rawBase = await readFile(basePath);
+  const rawJournal = await readFile(basePath + '.journal');
+  const rawIntent = await readFile(basePath + '.compact');
+  const intent = JSON.parse(rawIntent);
+  assert.match(intent.journal, /^[a-f0-9]{64}$/);
+  assert.equal(intent.previous, hashBytes(JSON.stringify(former)));
+  assert.equal(intent.next, hashBytes(JSON.stringify(later)));
+  assert.notEqual(intent.previous, intent.next);
+  return {basePath, rawBase, rawJournal, rawIntent, intent, later};
+};
+
 
 try {
   assert.deepEqual([...Object.keys(safeReads).map(suffix), ...posts].sort(), routes);
@@ -259,6 +286,50 @@ try {
   assert.deepEqual(records[2].delta.arrays.wallet, {full:[77, 77, 77, 77]});
   observeShape('journal-sparse-array-representation', records[1].delta.arrays.hunger);
   observeShape('journal-full-array-representation', records[2].delta.arrays.wallet);
+
+  const firstCut = await interruptedCompaction(world.constructor, 'intent-synced');
+  assert.equal(hashBytes(firstCut.rawBase), firstCut.intent.previous);
+  assert(firstCut.rawJournal.length > 0);
+  assert.equal(hashBytes(firstCut.rawJournal), firstCut.intent.journal);
+  observeShape('compaction-intent-before-checkpoint', firstCut.intent);
+
+  const publishedCut = await interruptedCompaction(world.constructor, 'checkpoint-synced');
+  assert.equal(hashBytes(publishedCut.rawBase), publishedCut.intent.next);
+  assert.equal(hashBytes(publishedCut.rawJournal), publishedCut.intent.journal);
+  assert(publishedCut.rawJournal.length > 0);
+  observeShape('compaction-intent-after-checkpoint', publishedCut.intent);
+  const clearedCut = await interruptedCompaction(world.constructor, 'journal-cleared');
+  assert.equal(hashBytes(clearedCut.rawBase), clearedCut.intent.next);
+  assert.equal(clearedCut.rawJournal.length, 0);
+  assert.notEqual(hashBytes(clearedCut.rawJournal), clearedCut.intent.journal);
+  observeShape('compaction-intent-after-journal-clear', clearedCut.intent);
+
+  const materialize = async (path, cut, journalOverride) => {
+    await writeFile(path, cut.rawBase, {flag:'wx'});
+    await writeFile(path + '.journal', journalOverride ?? cut.rawJournal, {flag:'wx'});
+    await writeFile(path + '.compact', cut.rawIntent, {flag:'wx'});
+  };
+  for (const cut of [firstCut, publishedCut, clearedCut]) {
+    const copy = 'restore-copy-' + cut.basePath;
+    await materialize(copy, cut);
+    const reopened = await openPersistence(copy);
+    assert.deepEqual(reopened.state, cut.later);
+    await assert.rejects(readFile(copy + '.compact'), {code:'ENOENT'});
+    const survivingJournal = await readFile(copy + '.journal');
+    assert.deepEqual(survivingJournal, cut === firstCut ? firstCut.rawJournal : Buffer.alloc(0));
+    assert.deepEqual(await readFile(cut.basePath), cut.rawBase);
+    assert.deepEqual(await readFile(cut.basePath + '.journal'), cut.rawJournal);
+    assert.deepEqual(await readFile(cut.basePath + '.compact'), cut.rawIntent);
+  }
+  const rejectedCopy = 'restore-copy-invalid.json';
+  const corrupt = Buffer.concat([firstCut.rawJournal, Buffer.from('\n')]);
+  await materialize(rejectedCopy, firstCut, corrupt);
+  await assert.rejects(openPersistence(rejectedCopy), /Compaction incohérente/);
+  assert.deepEqual(await readFile(rejectedCopy + '.journal'), corrupt);
+  assert.deepEqual(await readFile(rejectedCopy + '.compact'), firstCut.rawIntent);
+  observeShape('archived-compaction-copy-recovery', {
+    originalsUnchanged: true, threeCopyStatesEqual: true, wrongJournalRefused: true,
+  });
 } finally {
   await service.close();
 }

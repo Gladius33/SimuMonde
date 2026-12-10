@@ -97,6 +97,11 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
         self.assertNotIn("routeNodes:", shapes["reader-v2-column-widths"])
         self.assertEqual(shapes["journal-sparse-array-representation"], "changes:array")
         self.assertEqual(shapes["journal-full-array-representation"], "full:array")
+        phases = ("before-checkpoint", "after-checkpoint", "after-journal-clear")
+        for phase in phases:
+            self.assertEqual(shapes["compaction-intent-" + phase], "journal:string,next:string,previous:string")
+        self.assertEqual(shapes["archived-compaction-copy-recovery"],
+                         "originalsUnchanged:boolean,threeCopyStatesEqual:boolean,wrongJournalRefused:boolean")
         with tempfile.TemporaryDirectory() as directory:
             altered = Path(directory, "altered.tsv")
             altered.write_text(FORMATS.read_text(encoding="ascii").replace(
@@ -112,6 +117,15 @@ class HistoricalInterfaceCatalog(unittest.TestCase):
             rejected = audit(archive, "--formats", altered)
         self.assertEqual((rejected.returncode, rejected.stdout), (2, ""))
         self.assertEqual(json.loads(rejected.stderr), {"format_drift": ["journal-full-array-representation"]})
+        with tempfile.TemporaryDirectory() as directory:
+            altered = Path(directory, "altered.tsv")
+            table = FORMATS.read_text(encoding="ascii")
+            altered.write_text("\n".join(line for line in table.splitlines()
+                               if not line.startswith("compaction-intent-after-journal-clear\t")) + "\n",
+                               encoding="ascii")
+            rejected = audit(archive, "--formats", altered)
+        self.assertEqual((rejected.returncode, rejected.stdout), (2, ""))
+        self.assertEqual(json.loads(rejected.stderr), {"format_drift": ["compaction-intent-after-journal-clear"]})
 
 
         with tempfile.TemporaryDirectory() as directory:

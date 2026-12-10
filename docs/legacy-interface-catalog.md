@@ -339,3 +339,16 @@ existant avec `--verify-existing`, en gardant cette même option et en
 fournissant l'empreinte approuvée avec `--expect-source-plan-sha256`.
 Le mode de mouvement à topologie intacte ne prend pas implicitement
 en charge une fermeture. Aucun format ancien complet n'est qualifié.
+
+### Prévoir une continuation sans publier de sauvegarde
+
+Après `--preflight-exact-source`, repassez le SHA-256 du résultat à
+`--expect-source-plan-sha256`, avec les mêmes pins de source et de binaire.
+`--preview-travel --resident-id 1 --elapsed-ms 25,975` rend les observations
+natives sans créer de sauvegarde ; `--review-travel` rend un document qui lie
+la trace et toute la séquence à la source déjà approuvée. Pour vérifier une
+sauvegarde effectivement avancée par ailleurs, ajoutez `--verify-travel FILE`
+et `--expect-travel-review-sha256` avec le SHA-256 du document de revue.
+L'état natif entier est comparé en lecture seule, hors reçus de commande.
+Une même durée découpée différemment n'est pas la même revue. Les sorties ne
+prouvent pas la reprise intégrale du moteur historique.

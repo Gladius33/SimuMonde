@@ -83,6 +83,91 @@ def preflight_navigation(projection, native_bin, native_sha, *, profile, source_
         return navigation_preflight_result(run, projection, profile, native_sha, source_evidence=source_evidence)
 
 
+def reviewed_navigation_travel(run, projection, profile, native_sha, *, plan_sha,
+                               source_evidence, resident, elapsed):
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    if not importer["digest"](plan_sha) or not source_evidence:
+        raise ValueError("reviewed travel requires an exact source plan")
+    if (type(resident) is not int or not 1 <= resident <= 1024
+            or not 1 <= len(elapsed) <= 64
+            or any(type(ms) is not int or not 0 <= ms <= 1000 for ms in elapsed)
+            or sum(elapsed) > 16000):
+        raise ValueError("unsupported travel inputs")
+    planned = navigation_preflight_result(run, projection, profile, native_sha,
+                                         source_evidence=source_evidence)
+    if hashlib.sha256(planned).hexdigest() != plan_sha:
+        raise ValueError("typed navigation plan does not match the reviewed bytes")
+    args = (str(resident), ",".join(map(str, elapsed)))
+    result = run("preview-projected-travel", *args, input_bytes=projection)
+    if result.returncode or result.stderr or not 0 < len(result.stdout) <= 32768:
+        raise ValueError("typed projected travel refused")
+    return result.stdout, args
+
+
+def preview_reviewed_navigation(projection, native_bin, native_sha, *, profile, plan_sha,
+                                source_evidence, resident, elapsed):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result, _ = reviewed_navigation_travel(
+            run, projection, profile, native_sha, plan_sha=plan_sha,
+            source_evidence=source_evidence, resident=resident, elapsed=elapsed,
+        )
+        return result
+
+
+def navigation_travel_review_bytes(trace, resident, elapsed, profile, plan_sha, native_sha):
+    lines = trace.decode("ascii").splitlines()
+    if (len(lines) != len(elapsed) + 2 or not trace.endswith(b"\n")
+            or lines[0] not in ("scope\tneutral-historical-travel-preview-v1\tpaused\t0",
+                                "scope\tneutral-historical-travel-preview-v1\tpaused\t1")):
+        raise ValueError("unexpected projected travel preview shape")
+    for index, line in enumerate(lines[1:]):
+        fields = line.split("\t")
+        if (len(fields) != 26 or fields[:2] != ["sample", str(index)]
+                or fields[5] != str(resident)):
+            raise ValueError("unexpected projected travel preview identity")
+    body = {"schema": "simumonde-source-bound-navigation-travel-review-v1",
+            "source_plan_sha256": plan_sha, "native_sha256": native_sha,
+            "profile": profile, "resident_id": resident, "elapsed_ms": list(elapsed),
+            "samples": len(lines) - 1, "preview_sha256": hashlib.sha256(trace).hexdigest(),
+            "published": False}
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
+def review_projected_navigation(projection, native_bin, native_sha, *, profile, plan_sha,
+                                source_evidence, resident, elapsed):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result, _ = reviewed_navigation_travel(
+            run, projection, profile, native_sha, plan_sha=plan_sha,
+            source_evidence=source_evidence, resident=resident, elapsed=elapsed,
+        )
+        return navigation_travel_review_bytes(result, resident, elapsed, profile, plan_sha, native_sha)
+
+
+def verify_reviewed_navigation_travel(projection, native_bin, native_sha, candidate, *,
+                                      profile, plan_sha, source_evidence, resident, elapsed,
+                                      travel_sha):
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    if not importer["digest"](travel_sha):
+        raise ValueError("expected an exact travel review")
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result, args = reviewed_navigation_travel(
+            run, projection, profile, native_sha, plan_sha=plan_sha,
+            source_evidence=source_evidence, resident=resident, elapsed=elapsed,
+        )
+        review = navigation_travel_review_bytes(result, resident, elapsed, profile, plan_sha, native_sha)
+        if hashlib.sha256(review).hexdigest() != travel_sha:
+            raise ValueError("travel preview does not match the reviewed bytes")
+        checked = run("verify-projected-travel", *args, Path(os.path.abspath(candidate)),
+                      input_bytes=projection)
+    if (checked.returncode or checked.stderr or
+            checked.stdout != b"scope\tneutral-historical-travel-preview-verification-v1\tmatched\n"):
+        raise ValueError("candidate navigation state differs from the reviewed travel")
+    body = {"schema": "simumonde-source-bound-navigation-travel-verification-v1",
+            "travel_review_sha256": travel_sha, "source_plan_sha256": plan_sha,
+            "matched": True, "written": False}
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
 def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None,
                            source_evidence=None):
     geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)

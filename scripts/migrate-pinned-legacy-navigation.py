@@ -128,6 +128,16 @@ def project(source, bare_sha, journal, capture_pins, compaction, predecessor, *,
     return helpers["bounded_ascii"](lines, MAX_INPUT)
 
 
+def travel_values(resident, elapsed_csv):
+    if (not resident or not elapsed_csv or len(resident) > 4 or len(elapsed_csv) > 319):
+        raise ValueError("bounded resident ID and elapsed inputs required")
+    elapsed = tuple(int(part) for part in elapsed_csv.split(","))
+    selected = int(resident)
+    if str(selected) != resident or ",".join(map(str, elapsed)) != elapsed_csv:
+        raise ValueError("travel inputs must be canonical")
+    return selected, elapsed
+
+
 def main():
     parser = QuietParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -149,6 +159,15 @@ def main():
                       help="bind the reviewed plan to the verified original source and any journal")
     mode.add_argument("--verify-existing", type=Path,
                       help="verify an existing, unchanged seed without publishing or advancing it")
+    mode.add_argument("--preview-travel", action="store_true",
+                      help="preview a pinned reviewed historical cut without publishing")
+    mode.add_argument("--review-travel", action="store_true",
+                      help="bind a travel preview to its source, binary and elapsed sequence")
+    mode.add_argument("--verify-travel", type=Path,
+                      help="verify a published checkpoint against an approved travel review")
+    parser.add_argument("--expect-travel-review-sha256")
+    parser.add_argument("--resident-id")
+    parser.add_argument("--elapsed-ms")
     parser.add_argument("--native-bin", type=Path)
     parser.add_argument("--native-sha256")
     expectations = parser.add_mutually_exclusive_group()
@@ -158,14 +177,20 @@ def main():
     try:
         early_version = 2 if (args.early_v2_reader_motion or args.early_v2_reader_road_cut) else args.early_route_free_version
         expected = args.expect_source_plan_sha256 if args.expect_source_plan_sha256 is not None else args.expect_plan_sha256
-        if expected is not None and args.publish is None and args.verify_existing is None:
+        travel = args.preview_travel or args.review_travel or args.verify_travel is not None
+        if (args.expect_travel_review_sha256 is not None) != (args.verify_travel is not None):
+            raise ValueError("exact travel approval is required only for verification")
+        have_travel_args = args.resident_id is not None or args.elapsed_ms is not None
+        if travel != have_travel_args or (travel and args.expect_source_plan_sha256 is None):
+            raise ValueError("travel requires a resident, explicit elapsed inputs and reviewed source plan")
+        if expected is not None and not travel and args.publish is None and args.verify_existing is None:
             raise ValueError("an expected navigation plan requires publication or verification")
         if early_version is not None and not (args.preflight_exact_source or (
-                args.expect_source_plan_sha256 is not None and (args.publish is not None or args.verify_existing is not None))):
+                args.expect_source_plan_sha256 is not None and (args.publish is not None or args.verify_existing is not None or travel))):
             raise ValueError("an early navigation cut requires an explicitly approved exact-source plan")
         native_options = (args.native_bin is not None, args.native_sha256 is not None)
         preflight = args.preflight or args.preflight_exact_source
-        need_native = preflight or args.publish is not None or args.verify_existing is not None
+        need_native = preflight or travel or args.publish is not None or args.verify_existing is not None
         source_evidence = {} if args.preflight_exact_source or args.expect_source_plan_sha256 is not None else None
         if native_options != (need_native, need_native):
             raise ValueError("native preflight and publication require an exact executable pin")
@@ -183,7 +208,18 @@ def main():
                 source_evidence["motion_from_v2_reader"] = True
             elif early_version is not None:
                 source_evidence["stationary_early_world_version"] = early_version
-            if preflight:
+            if travel:
+                resident, elapsed = travel_values(args.resident_id, args.elapsed_ms)
+                binding = dict(profile=profile, plan_sha=expected, source_evidence=source_evidence,
+                               resident=resident, elapsed=elapsed)
+                if args.verify_travel is not None:
+                    output = publication["verify_reviewed_navigation_travel"](
+                        output, args.native_bin, args.native_sha256, args.verify_travel,
+                        travel_sha=args.expect_travel_review_sha256, **binding)
+                else:
+                    operation = "review_projected_navigation" if args.review_travel else "preview_reviewed_navigation"
+                    output = publication[operation](output, args.native_bin, args.native_sha256, **binding)
+            elif preflight:
                 output = publication["preflight_navigation"](
                     output, args.native_bin, args.native_sha256, profile=profile, source_evidence=source_evidence)
             elif args.verify_existing is not None:

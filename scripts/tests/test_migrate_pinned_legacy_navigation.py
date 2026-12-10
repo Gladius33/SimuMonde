@@ -176,6 +176,58 @@ class NativeNavigationHandoff(unittest.TestCase):
             self.assertEqual(self.published(newer, second).returncode, 0)
             self.assertEqual(second.read_bytes(), saved)
 
+    def test_travel_review_binds_exact_source_schedule_and_candidate_without_writes(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "moving-road-v2", folder / "candidate"
+            original = json.dumps(v2_road_fixture()).encode()
+            source.write_bytes(original)
+            binary = self.binary()
+            args = ("--early-v2-reader-road-cut", "--native-bin", binary, "--native-sha256", pin(binary))
+            plan = project(source, *args, "--preflight-exact-source")
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            binding = (*args, "--expect-source-plan-sha256", hashlib.sha256(plan.stdout).hexdigest(),
+                       "--resident-id", "1")
+            elapsed = ("--elapsed-ms", "25,975")
+            trace = project(source, *binding, *elapsed, "--preview-travel")
+            self.assertEqual(trace.returncode, 0, trace.stderr)
+            report = project(source, *binding, *elapsed, "--review-travel")
+            self.assertEqual(report.returncode, 0, report.stderr)
+            summary = json.loads(report.stdout)
+            self.assertEqual(summary["elapsed_ms"], [25, 975])
+            self.assertEqual(summary["samples"], 3)
+            self.assertEqual(summary["preview_sha256"], hashlib.sha256(trace.stdout).hexdigest())
+            self.assertIs(summary["published"], False)
+            self.assertEqual(set(folder.iterdir()), {source})
+            for bad in [("--elapsed-ms", "025,975"), ("--elapsed-ms", "25,1001")]:
+                denied = project(source, *binding, *bad, "--review-travel")
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            signoff = ("--verify-travel", native, "--expect-travel-review-sha256",
+                       hashlib.sha256(report.stdout).hexdigest())
+            self.assertEqual(project(source, *binding, *elapsed, *signoff).returncode, 2)
+            pub = project(source, *binding[:-2], "--publish", native)
+            self.assertEqual(pub.returncode, 0, pub.stderr)
+            for i, t in enumerate(("25", "975")):
+                moved = invoke(binary, "advance", native, f"source-travel-test-{i}", t)
+                self.assertEqual(moved.returncode, 0, moved.stderr)
+            expected = native.read_bytes()
+            good = project(source, *binding, *elapsed, *signoff)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertIs(json.loads(good.stdout)["written"], False)
+            for changed in [("--elapsed-ms", "1000"), ("--elapsed-ms", "25,975,0")]:
+                denied = project(source, *binding, *changed, *signoff)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            source.write_bytes(original + b"\n")
+            self.assertEqual(project(source, *binding, *elapsed, *signoff).returncode, 2)
+            self.assertEqual(native.read_bytes(), expected)
+            source.write_bytes(original)
+            self.assertEqual(invoke(binary, "advance", native, "source-travel-extra-debt", "25").returncode, 0)
+            drift = native.read_bytes()
+            denied = project(source, *binding, *elapsed, *signoff)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(native.read_bytes(), drift)
+            self.assertEqual(source.read_bytes(), original)
+
     def test_pinned_verifier_recognizes_seed_without_a_write_and_rejects_drift(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)

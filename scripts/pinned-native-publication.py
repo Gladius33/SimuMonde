@@ -83,6 +83,37 @@ def preflight_navigation(projection, native_bin, native_sha, *, profile, source_
         return navigation_preflight_result(run, projection, profile, native_sha, source_evidence=source_evidence)
 
 
+def reviewed_navigation_travel(run, projection, profile, native_sha, *, plan_sha,
+                               source_evidence, resident, elapsed):
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    if not importer["digest"](plan_sha) or not source_evidence:
+        raise ValueError("reviewed travel requires an exact source plan")
+    if (type(resident) is not int or not 1 <= resident <= 1024
+            or not 1 <= len(elapsed) <= 64
+            or any(type(ms) is not int or not 0 <= ms <= 1000 for ms in elapsed)
+            or sum(elapsed) > 16000):
+        raise ValueError("unsupported travel inputs")
+    planned = navigation_preflight_result(run, projection, profile, native_sha,
+                                         source_evidence=source_evidence)
+    if hashlib.sha256(planned).hexdigest() != plan_sha:
+        raise ValueError("typed navigation plan does not match the reviewed bytes")
+    args = (str(resident), ",".join(map(str, elapsed)))
+    result = run("preview-projected-travel", *args, input_bytes=projection)
+    if result.returncode or result.stderr or not 0 < len(result.stdout) <= 32768:
+        raise ValueError("typed projected travel refused")
+    return result.stdout, args
+
+
+def preview_reviewed_navigation(projection, native_bin, native_sha, *, profile, plan_sha,
+                                source_evidence, resident, elapsed):
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result, _ = reviewed_navigation_travel(
+            run, projection, profile, native_sha, plan_sha=plan_sha,
+            source_evidence=source_evidence, resident=resident, elapsed=elapsed,
+        )
+        return result
+
+
 def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None,
                            source_evidence=None):
     geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)

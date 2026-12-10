@@ -390,6 +390,35 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual(command(*args).returncode,2)
             self.assertEqual((source.read_bytes(),out.read_bytes()),(original,saved))
 
+    def test_full_geometry_clock_plan_retains_all_five_venues_after_publication(self):
+        binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, out = folder / "source.json", folder / "full.clocked"
+            original = dump(fixture())
+            source.write_bytes(original)
+            options = ["--known-layout", "v0.4.126-base-full"]
+            for place in ("market", "clinic", "farm", "homes", "depot"):
+                options.extend(["--map-place", place])
+            def command(*args):
+                return invoke(sys.executable, SCRIPT, source, *args, *options,
+                              "--source-sha256", pin(source), "--native-bin", binary,
+                              "--native-sha256", pin(binary), "--clock-ttl", "30", cwd=folder)
+            check = command("--clock-preflight")
+            self.assertEqual(check.returncode, 0, check.stderr)
+            report = json.loads(check.stdout)
+            self.assertEqual((report["origin_seconds"], report["places"], report["waiting"]), (28801, 5, 2))
+            self.assertEqual(set(folder.iterdir()), {source})
+            result = command(out, "--expect-clock-plan-sha256", hashlib.sha256(check.stdout).hexdigest())
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, invoke(binary, "clock-status", out).stdout)
+            active = invoke(binary, "clock-advance", out, "full-geometry-clock-step-01", "0", "1000", "running")
+            self.assertEqual(active.returncode, 0, active.stderr)
+            catalogue = invoke(binary, "clock-catalogue", out)
+            self.assertEqual(catalogue.returncode, 0, catalogue.stderr)
+            self.assertEqual(sum(row.startswith(b"place\t") for row in catalogue.stdout.splitlines()), 5)
+            self.assertEqual(source.read_bytes(), original)
+
     def test_exact_reviewed_map_plan_refuses_clock_and_reopens_unclocked_cut(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:

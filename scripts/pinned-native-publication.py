@@ -142,42 +142,45 @@ def preflight_admission(projection, native_bin, native_sha, *, profile):
         return admission_preflight_result(run, projection, profile, native_sha)
 
 
-def clock_admission_preflight_result(run, projection, native_sha, ttl):
+def clock_admission_preflight_result(run, projection, native_sha, ttl, places):
     if type(ttl) is not int or not 0 <= ttl <= 86_400:
         raise ValueError("clocked admission requires an explicit bounded TTL")
+    if type(places) is not int or places not in (2, 5):
+        raise ValueError("clocked admission requires a declared complete profile")
     result = run("clock-preflight", str(ttl), input_bytes=projection)
     if result.returncode != 0 or result.stderr or len(result.stdout) > 1024:
         raise ValueError("typed clocked admission preflight refused")
     body = json.loads(result.stdout.decode("ascii"))
     counts = {"origin_seconds": (0, (1 << 53) - 1), "ttl_seconds": (ttl, ttl),
-              "residents": (1, 4096), "places": (2, 2), "waiting": (0, 8192),
+              "residents": (1, 4096), "places": (places, places), "waiting": (0, 4096 * places),
               "phase_payload_bytes": (1, 2 * 1024 * 1024)}
     if (type(body) is not dict or set(body) != set(counts) | {"scope", "advanced", "published"}
             or body["scope"] != "neutral-clocked-admission-preflight-v1"
             or body["advanced"] is not False or body["published"] is not False
             or any(type(body[key]) is not int or not low <= body[key] <= high
                    for key, (low, high) in counts.items())
-            or body["waiting"] > 2 * body["residents"]):
+            or body["waiting"] > places * body["residents"]):
         raise ValueError("unexpected typed clocked admission preflight")
     body.update(projection_sha256=hashlib.sha256(projection).hexdigest(),
                 native_sha256=native_sha)
     return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
 
 
-def preflight_clock_admission(projection, native_bin, native_sha, ttl):
+def preflight_clock_admission(projection, native_bin, native_sha, ttl, *, places):
     with verified_linux_runner(native_bin, native_sha) as run:
-        return clock_admission_preflight_result(run, projection, native_sha, ttl)
+        return clock_admission_preflight_result(run, projection, native_sha, ttl, places)
 
 
 def publish_projection(projection, native_bin, native_sha, destination, *, profile, clock_ttl=None,
                        navigation_plan_sha256=None, admission_plan_sha256=None, clock_plan_sha256=None,
-                       navigation_source_evidence=None):
+                       navigation_source_evidence=None, clock_places=None):
     if navigation_source_evidence is not None and navigation_plan_sha256 is None:
         raise ValueError("source evidence must be used with a reviewed navigation plan")
     if profile not in _PROFILES:
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
-                                  or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400):
+                                  or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400
+                                  or type(clock_places) is not int or clock_places not in (2, 5)):
         raise ValueError("the clock continuation requires a supported admission map and integer TTL")
     if admission_plan_sha256 is not None and (
             profile not in ("neutral-admission-venue", "neutral-admission-map")
@@ -216,7 +219,7 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
             if not importer["digest"](clock_plan_sha256):
                 raise ValueError("invalid expected clocked admission plan SHA-256")
-            planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl)
+            planned = clock_admission_preflight_result(checked_run, projection, native_sha, clock_ttl, clock_places)
             if hashlib.sha256(planned).hexdigest() != clock_plan_sha256:
                 raise ValueError("typed clocked admission plan does not match the reviewed bytes")
 

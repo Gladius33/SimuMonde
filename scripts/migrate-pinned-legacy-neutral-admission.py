@@ -51,14 +51,16 @@ def handoff(source, source_sha, native_bin, native_sha, destination, *, layout, 
             )
         profile = "neutral-admission-venue"
     publication = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    clock_places = len(map_places) if clock_ttl is not None else None
     if clock_preflight:
-        return publication["preflight_clock_admission"](projection, native_bin, native_sha, clock_ttl)
+        return publication["preflight_clock_admission"](projection, native_bin, native_sha, clock_ttl,
+                                                      places=clock_places)
     if preflight:
         return publication["preflight_admission"](projection, native_bin, native_sha, profile=profile)
     return publication["publish_projection"](projection, native_bin, native_sha, destination,
                                                profile=profile, clock_ttl=clock_ttl,
                                                admission_plan_sha256=expect_plan,
-                                               clock_plan_sha256=expect_clock_plan)
+                                               clock_plan_sha256=expect_clock_plan, clock_places=clock_places)
 
 
 def main():

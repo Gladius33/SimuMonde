@@ -130,3 +130,21 @@ to day 3 in the second cohort, the mean change within the 5 matched animals
 was 0.1732 log-volume units, versus 0.0297 from comparing the two unmatched
 day means. These are sample summaries, not evidence that the underlying
 growth process changed by that amount or that one model transfers.
+
+## Check whether the ranking depends on how repeated observations are counted
+
+```sh
+python3 -B tools/p01-preclinical-validation/audit_growth_robustness.py \
+  --llc /path/to/LLC_sc_CCSB.txt --ebos /path/to/ebos_data_breast.xlsx
+```
+
+The two models in each comparison use the very same held-out observations
+for each animal. A negative comparison-minus-baseline error means the
+comparison had lower error on that sample. The report shows equal weights
+per animal and per measured point, then the range after omitting one animal
+or one entire experiment, without fitting again. The omission range is a
+sensitivity check, not a confidence interval. It is absent when an omission
+leaves no animals. Exact shared schedules are reported separately for each
+cohort; a subset is not a match and an unobserved day is not inferred.
+No model is selected, and the audit reads no intervention results or
+patient data.

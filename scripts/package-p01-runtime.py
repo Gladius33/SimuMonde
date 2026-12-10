@@ -26,6 +26,14 @@ _sdk_spec = importlib.util.spec_from_file_location(
 SDK = importlib.util.module_from_spec(_sdk_spec)
 _sdk_spec.loader.exec_module(SDK)
 
+def linux_build_inputs(cargo, rustc, expected=None):
+    spec = importlib.util.spec_from_file_location(
+        "_p01_linux_build_inputs", Path(__file__).with_name("p01-linux-build-inputs.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.observe(cargo, rustc, expected)
+
+
 BIN = "simumonde-medical"
 LIMIT = 32 * 1024 * 1024
 HOST_OS = {
@@ -197,18 +205,31 @@ def main():
     export.add_argument("--output-dir", required=True, type=Path)
     verify = modes.add_parser("verify")
     verify.add_argument("archive", type=Path)
-    for mode in (export, verify):
-        mode.add_argument("--expect-revision", required=True)
+    inspect = modes.add_parser("inspect-linux-build-inputs")
+    for mode in (export, verify, inspect):
+        if mode is not inspect:
+            mode.add_argument("--expect-revision", required=True)
+        mode.add_argument("--expect-linux-build-inputs-sha256",
+                          help="refuse differing observed GNU build inputs before any build")
         mode.add_argument("--cargo", required=True, type=Path, help="trusted installed cargo executable")
         mode.add_argument("--rustc", required=True, type=Path, help="trusted installed rustc executable")
     args = parser.parse_args()
     try:
+        if args.operation == "inspect-linux-build-inputs":
+            print(json.dumps(linux_build_inputs(args.cargo, args.rustc, args.expect_linux_build_inputs_sha256),
+                             sort_keys=True))
+            return
+        expected = args.expect_linux_build_inputs_sha256
+        if expected is not None:
+            linux_build_inputs(args.cargo, args.rustc, expected)
         if args.operation == "export" and os.path.lexists(args.output_dir):
             raise FileExistsError("choose a fresh runtime output directory")
         with tempfile.TemporaryDirectory(prefix="simumonde-p01-runtime-") as directory:
             work = Path(directory)
             name, raw, files, manifest = runtime_archive(args.expect_revision, work, args.cargo, args.rustc)
             report = {"archive": name, "bytes": len(raw), "sha256": SDK.sha256(raw), **manifest}
+            if expected is not None:
+                report["linux_build_inputs"] = linux_build_inputs(args.cargo, args.rustc, expected)
             if args.operation == "export":
                 SDK.publish_new(args.output_dir, {name: raw, name + ".sha256": SDK.sidecar(raw, name)})
             else:

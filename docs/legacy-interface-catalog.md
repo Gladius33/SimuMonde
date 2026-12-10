@@ -352,3 +352,15 @@ et `--expect-travel-review-sha256` avec le SHA-256 du document de revue.
 L'état natif entier est comparé en lecture seule, hors reçus de commande.
 Une même durée découpée différemment n'est pas la même revue. Les sorties ne
 prouvent pas la reprise intégrale du moteur historique.
+
+### Contrats de forme enregistrés séparément
+
+La [matrice de formes](legacy-format-shapes.tsv) vérifie les noms et types
+du World v3 nu, de sa variante régionale et du checkpoint du serveur. Elle
+vérifie la largeur relative des 25 colonnes avec deux populations distinctes
+et la forme réellement émise pour l'entrée de journal de pause. La sonde
+n'exporte aucune valeur de sauvegarde. Avec `--observe-format-shapes`, son
+résultat inclut les formes vérifiées. Toute différence signale le profil
+concerné sans produire de rapport de succès. Les décisions de portage
+restent dans le catalogue et la matrice HTTP ; un type observé n’établit
+ni la sémantique interne, ni la prise en charge d’un autre scénario.

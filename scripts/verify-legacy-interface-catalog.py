@@ -19,6 +19,7 @@ MAX_ARCHIVE_BYTES = 2 * 1024 * 1024
 PREFIX = "SimuMonde-v0.4.126/"
 CATALOG = Path(__file__).resolve().parents[1] / "docs" / "legacy-interface-catalog.tsv"
 CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
+FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 NODE = r"""
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -40,6 +41,7 @@ const routes = [...new Set([...source.matchAll(/url\.pathname===['"](\/api\/v1\/
 const posts = ['/api/v1/save', '/api/v1/command'];
 const rows = [];
 const contracts = [];
+const formats = [];
 const suffix = name => '/api/v1/' + name;
 const safeReads = {
   admissions: ['?threshold=12', '?threshold=-1', 'buildings'],
@@ -90,6 +92,8 @@ const json = async (response, status) => {
   return data;
 };
 const collect = (category, keys) => keys.forEach(key => rows.push([category, key]));
+const observeShape = (profile, object) => formats.push([profile, shape(object)]);
+
 try {
   assert.deepEqual([...Object.keys(safeReads).map(suffix), ...posts].sort(), routes);
   for (const [name, [query, badQuery, nested]] of Object.entries(safeReads)) {
@@ -167,12 +171,25 @@ try {
   const world = service.world();
   const bare = world.serialize();
   assert(!Object.hasOwn(bare, 'commandReceipts'));
+  observeShape('world-v3-bare', bare);
+  const larger = new world.constructor(7, 7341).serialize();
+  const widths = shapeSample => Object.keys(shapeSample.arrays).sort().map(key => {
+    const cells = shapeSample.arrays[key], residents = shapeSample.capacity;
+    assert(Number.isSafeInteger(residents) && residents > 0);
+    assert(cells.length > 0 && cells.length % residents === 0);
+    assert(cells.every(Number.isFinite));
+    return key + ':number-x' + (cells.length / residents);
+  }).join(',');
+  assert.equal(widths(bare), widths(larger));
+  formats.push(['world-v3-column-widths', widths(bare)]);
   collect('world_v3_field', Object.keys(bare));
   collect('world_v3_column', Object.keys(bare.arrays));
   assert(Object.values(bare.arrays).every(column =>
     Array.isArray(column) && column.length >= 4 && column.every(Number.isFinite)));
   world.openMarketAccount('market-east');
   const regional = world.serialize();
+  observeShape('world-v3-regional', regional);
+  observeShape('backend-v3-checkpoint', central);
   assert(Object.hasOwn(regional, 'extraMarketAccounts'));
   collect('world_v3_field', Object.keys(regional).filter(key => !Object.hasOwn(bare, key)));
   collect('backend_checkpoint_field', Object.keys(central).filter(key => !Object.hasOwn(bare, key)));
@@ -194,12 +211,15 @@ try {
   const entry = JSON.parse(journal);
   assert.equal(entry.seq, 1);
   assert.equal(entry.delta.fields.paused, true);
+  observeShape('journal-entry', entry);
+  observeShape('journal-pause-delta', entry.delta);
+  observeShape('journal-pause-fields', entry.delta.fields);
   collect('journal_entry_field', Object.keys(entry));
   collect('journal_delta_field', Object.keys(entry.delta));
 } finally {
   await service.close();
 }
-process.stdout.write(JSON.stringify({ rows, contracts }));
+process.stdout.write(JSON.stringify({ rows, contracts, formats }));
 """
 
 
@@ -248,6 +268,35 @@ def contract_matrix(path):
         return rows
 
 
+def format_matrix(path):
+    with path.open(encoding="ascii", newline="") as stream:
+        text = stream.read(16385)
+    if len(text) > 16384:
+        raise ValueError("legacy format matrix exceeds its read bound")
+    reader = csv.reader(io.StringIO(text, newline=""), delimiter="\t")
+    if next(reader, None) != ["profile", "members"]:
+        raise ValueError("invalid legacy format matrix header")
+    rows = {}
+    for row in reader:
+        if len(row) != 2:
+            raise ValueError(f"invalid legacy format row {reader.line_num}")
+        profile, members = row
+        names = []
+        for field in members.split(","):
+            key, sep, kind = field.partition(":")
+            if (not sep or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,80}", key)
+                    or not re.fullmatch(
+                        r"number-x(?:[1-9]|[1-9][0-9])" if profile == "world-v3-column-widths"
+                        else r"array|boolean|null|number|object|string", kind)):
+                raise ValueError(f"invalid legacy format row {reader.line_num}")
+            names.append(key)
+        if (names != sorted(set(names)) or profile in rows
+                or not re.fullmatch(r"[a-z][a-z0-9-]{0,60}", profile)):
+            raise ValueError(f"invalid legacy format row {reader.line_num}")
+        rows[profile] = members
+    return rows
+
+
 def observe(path, node):
     with path.open("rb") as stream:
         data = stream.read(MAX_ARCHIVE_BYTES + 1)
@@ -284,7 +333,7 @@ def observe(path, node):
         rows = [tuple(row) for row in report["rows"]]
         if len(set(rows)) != len(rows):
             raise ValueError("historical runtime reported duplicate inventory keys")
-        return set(rows), report["contracts"]
+        return set(rows), report["contracts"], report["formats"]
 
 
 def main():
@@ -292,12 +341,16 @@ def main():
     parser.add_argument("archive", type=Path)
     parser.add_argument("--catalog", type=Path, default=CATALOG)
     parser.add_argument("--contracts", type=Path, default=CONTRACTS)
+    parser.add_argument("--formats", type=Path, default=FORMATS)
+    parser.add_argument("--observe-format-shapes", action="store_true",
+                        help="include historical format names and types, never values")
     parser.add_argument("--node", default="node", help="Node.js 24 executable")
     args = parser.parse_args()
     try:
         expected = catalog(args.catalog)
         matrix = contract_matrix(args.contracts)
-        observed, contracts = observe(args.archive, args.node)
+        format_expectation = format_matrix(args.formats)
+        observed, contracts, formats = observe(args.archive, args.node)
         missing = sorted(observed - expected.keys())
         extra = sorted(expected.keys() - observed)
         if missing or extra:
@@ -314,15 +367,26 @@ def main():
         if contract_drift:
             print(json.dumps({"contract_drift": contract_drift}), file=sys.stderr)
             return 2
+        live_formats = dict(formats)
+        if len(live_formats) != len(formats):
+            raise ValueError("historical runtime probe has duplicate format evidence")
+        changed_formats = sorted(key for key in format_expectation.keys() | live_formats.keys()
+                                 if format_expectation.get(key) != live_formats.get(key))
+        if changed_formats:
+            print(json.dumps({"format_drift": changed_formats}), file=sys.stderr)
+            return 2
         counts = {category: sum(1 for c, _ in observed if c == category)
                   for category in sorted({c for c, _ in observed})}
         live_commands = sum(1 for (category, _), details in live.items()
                             if category == "command" and details[-1] == "live-synthetic")
-        print(json.dumps({"status": "catalog_matches", "reference": "v0.4.126",
+        report = {"status": "catalog_matches", "reference": "v0.4.126",
                           "counts": counts,
                           "contracts": {"http": counts["http"], "commands": counts["command"],
                                         "live_commands": live_commands},
-                          "rust_behavior_verified": False}, sort_keys=True))
+                          "rust_behavior_verified": False}
+        if args.observe_format_shapes:
+            report["observed_format_shapes"] = live_formats
+        print(json.dumps(report, sort_keys=True))
         return 0
     except (OSError, ValueError, subprocess.TimeoutExpired, zipfile.BadZipFile) as error:
         print(f"legacy interface audit: {error}", file=sys.stderr)

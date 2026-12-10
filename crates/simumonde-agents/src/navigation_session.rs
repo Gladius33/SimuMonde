@@ -55,7 +55,7 @@ struct NavigationControls {
     maintenance_restore: Option<u32>,
 }
 
-/// The four choices exposed by the historical speed selector.
+/// Native playback rates, including two bounded historical slow rates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[repr(u8)]
 pub enum NavigationSpeed {
@@ -64,6 +64,8 @@ pub enum NavigationSpeed {
     Double = 2,
     Quadruple = 4,
     Octuple = 8,
+    Quarter = 9,
+    Half = 10,
 }
 
 impl NavigationSpeed {
@@ -77,8 +79,37 @@ impl NavigationSpeed {
         }
     }
 
-    pub const fn multiplier(self) -> u8 {
+    /// Factor used for simulation time, never an encoded receipt byte.
+    pub const fn multiplier(self) -> f64 {
+        match self {
+            Self::Quarter => 0.25,
+            Self::Half => 0.5,
+            other => other as u8 as f64,
+        }
+    }
+
+    pub fn from_factor(value: f64) -> Option<Self> {
+        match value {
+            0.25 => Some(Self::Quarter),
+            0.5 => Some(Self::Half),
+            1.0 => Some(Self::Normal),
+            2.0 => Some(Self::Double),
+            4.0 => Some(Self::Quadruple),
+            8.0 => Some(Self::Octuple),
+            _ => None,
+        }
+    }
+
+    const fn wire_code(self) -> u8 {
         self as u8
+    }
+
+    fn from_wire_code(value: u8) -> Option<Self> {
+        match value {
+            9 => Some(Self::Quarter),
+            10 => Some(Self::Half),
+            _ => Self::from_multiplier(value),
+        }
     }
 }
 /// Largest population supported by an authoritative navigation session.
@@ -684,10 +715,7 @@ impl NavigationSession {
             for _ in 0..forecast.batch {
                 let begin = Instant::now();
                 world
-                    .step(
-                        config.tick_ms / 1000.0,
-                        f64::from(controls.speed.multiplier()),
-                    )
+                    .step(config.tick_ms / 1000.0, controls.speed.multiplier())
                     .map_err(NavigationSessionError::World)?;
                 measured.push(begin.elapsed());
             }
@@ -718,7 +746,7 @@ impl NavigationSession {
         key: &str,
         new_speed: NavigationSpeed,
     ) -> Result<CommandOutcome<NavigationSpeed>, AdvanceError> {
-        let multiplier = new_speed.multiplier();
+        let multiplier = new_speed.wire_code();
         let mut digest = [0; 32];
         digest[..8].copy_from_slice(SPEED_COMMAND);
         digest[8] = multiplier;
@@ -732,7 +760,7 @@ impl NavigationSession {
             let [value] = bytes else {
                 return Err(CommandError::Apply(NavigationSessionError::InvalidState));
             };
-            NavigationSpeed::from_multiplier(*value)
+            NavigationSpeed::from_wire_code(*value)
                 .ok_or(CommandError::Apply(NavigationSessionError::InvalidState))
         }
         match result {
@@ -814,7 +842,7 @@ fn exact_step_digest(tick: u64, speed: NavigationSpeed) -> [u8; 32] {
     let mut digest = [0; 32];
     digest[..8].copy_from_slice(EXACT_STEP_COMMAND);
     digest[8..16].copy_from_slice(&tick.to_le_bytes());
-    digest[16] = speed.multiplier();
+    digest[16] = speed.wire_code();
     digest
 }
 
@@ -878,7 +906,7 @@ fn encode(
     let state = world
         .navigation_state_bytes()
         .map_err(NavigationSessionError::Navigation)?;
-    let multiplier = [controls.speed.multiplier()];
+    let multiplier = [controls.speed.wire_code()];
     let weather = world.weather();
     let weather_controls = [
         multiplier[0],
@@ -958,7 +986,7 @@ fn decode(
         if let Some(mut payload) = bytes.strip_prefix(MAINTENANCE_STATE_MAGIC) {
             let [rate, paused, weather] = field(&mut payload)?;
             let restore = u32::from_le_bytes(field(&mut payload)?);
-            let speed = NavigationSpeed::from_multiplier(rate)
+            let speed = NavigationSpeed::from_wire_code(rate)
                 .ok_or(NavigationSessionError::InvalidState)?;
             let weather = read_weather(weather)?;
             if paused > 1 || restore == 0 {
@@ -975,7 +1003,7 @@ fn decode(
             )
         } else if let Some(mut payload) = bytes.strip_prefix(WEATHER_STATE_MAGIC) {
             let [rate, paused, weather] = field(&mut payload)?;
-            let speed = NavigationSpeed::from_multiplier(rate)
+            let speed = NavigationSpeed::from_wire_code(rate)
                 .ok_or(NavigationSessionError::InvalidState)?;
             let weather = read_weather(weather)?;
             if paused > 1 || weather == Weather::Clear {
@@ -984,12 +1012,12 @@ fn decode(
             (payload, speed, paused != 0, weather, None)
         } else if let Some(mut payload) = bytes.strip_prefix(PAUSED_STATE_MAGIC) {
             let [rate] = field(&mut payload)?;
-            let speed = NavigationSpeed::from_multiplier(rate)
+            let speed = NavigationSpeed::from_wire_code(rate)
                 .ok_or(NavigationSessionError::InvalidState)?;
             (payload, speed, true, Weather::Clear, None)
         } else if let Some(mut payload) = bytes.strip_prefix(SPEED_STATE_MAGIC) {
             let [rate] = field(&mut payload)?;
-            let speed = NavigationSpeed::from_multiplier(rate)
+            let speed = NavigationSpeed::from_wire_code(rate)
                 .filter(|value| *value != NavigationSpeed::Normal)
                 .ok_or(NavigationSessionError::InvalidState)?;
             (payload, speed, false, Weather::Clear, None)

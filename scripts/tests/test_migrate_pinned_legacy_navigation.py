@@ -52,8 +52,13 @@ class NavigationProjection(unittest.TestCase):
             self.assertIn(b"cut\tbase\t3\t73\t28801\t3\t0\t2\tnuageux", positive.stdout)
             self.assertIn(b"closed\t0\t1\nlimit\tmarket\t1\n", positive.stdout)
             self.assertIn(b"wait\tmarket\t2\t28800\t28800\nwait\tmarket\t1\t28800.5\t28801\n", positive.stdout)
+            for speed in (0.25, 0.5):
+                source.write_text(json.dumps(doc | {"speed": speed}))
+                slow = project(source)
+                self.assertEqual(slow.returncode, 0, slow.stderr)
+                self.assertIn(f"cut\tbase\t3\t73\t28801\t3\t0\t{speed}\tnuageux\t0\t0\n".encode(), slow.stdout)
             for changed in (
-                {"speed": 0.25}, {"speed": True}, {"centralSuspended": True},
+                {"speed": 0.75}, {"speed": 9}, {"speed": True}, {"centralSuspended": True},
                 {"activeMod": {"name": "unknown"}}, {"extraMarketAccounts": [{}]},
                 {"activeMod": None, "modName": "", "farmYield": 1.5},
                 {"activeMod": None, "modName": "legacy shorthand", "farmYield": 1},

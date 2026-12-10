@@ -120,3 +120,18 @@ reconstruit localement la graine exacte dans un répertoire temporaire,
 sans recréer ni changer le fichier reçu. Un fichier qui a déjà reçu une
 commande, même à temps simulé inchangé, n'est plus cette graine. Aucune
 parité du World ni signature des données historiques n'est établie.
+
+### Installer ou vérifier une copie reçue sans exécuter le kit
+
+Depuis une copie de confiance des outils SimuMonde, utiliser
+`scripts/install-native-neutral-admission-migration.py KIT.tar` avec
+`--archive-sha256`, `--native-sha256` et `--target`. Obtenir les deux
+empreintes séparément du kit ; son fichier de sommes ne suffit pas.
+Ajouter `--admission-map` pour la variante carte. Sans autre option,
+le script inspecte le paquet sans l'installer ni l'exécuter.
+
+`--install NEW_DIRECTORY` installe sous un nouveau nom, dans un répertoire
+privé de l'utilisateur ordinaire, jamais en remplacement. Le noyau Linux
+et son système de fichiers doivent accepter la publication sans remplacement.
+`--verify-install EXISTING_DIRECTORY` compare ensuite les fichiers,
+leurs modes et l'inventaire au paquet exact, sans rien lancer ni corriger.

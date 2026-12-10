@@ -375,3 +375,13 @@ remplacé en entier, avec contrôle d'ordre et de liens adjacents. La vérificat
 affiche les noms et types, jamais les valeurs ou les empreintes des entrées.
 Le collecteur ne rejoue pas le journal et n'établit pas l'autorité d'un
 checkpoint.
+
+Pour la compaction, la sonde arrête le producteur archivé dans trois phases
+sur des jeux synthétiques : intention publiée avant remplacement, nouveau
+checkpoint publié avec l'ancien journal, puis journal vidé alors que
+l'intention existe toujours. Elle vérifie les relations des octets observés
+sans publier leurs empreintes. L'ancien lecteur doit reconstruire le même
+état en rouvrant trois copies temporaires, et refuser le journal modifié.
+Les fichiers témoins ne sont pas réparés. Ce résultat porte uniquement sur
+la reprise de l'ancien lecteur, pas sur l'autorité d'une capture reçue ni
+sur la reprise Rust.

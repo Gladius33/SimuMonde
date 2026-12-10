@@ -22,7 +22,7 @@ CONTRACTS = CATALOG.with_name("legacy-http-contracts.tsv")
 FORMATS = CATALOG.with_name("legacy-format-shapes.tsv")
 NODE = r"""
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { openPersistence } from './outils/persistence.mjs';
 const source = await readFile('outils/backend.mjs', 'utf8');
@@ -303,6 +303,33 @@ try {
   assert.equal(clearedCut.rawJournal.length, 0);
   assert.notEqual(hashBytes(clearedCut.rawJournal), clearedCut.intent.journal);
   observeShape('compaction-intent-after-journal-clear', clearedCut.intent);
+
+  const materialize = async (path, cut, journalOverride) => {
+    await writeFile(path, cut.rawBase, {flag:'wx'});
+    await writeFile(path + '.journal', journalOverride ?? cut.rawJournal, {flag:'wx'});
+    await writeFile(path + '.compact', cut.rawIntent, {flag:'wx'});
+  };
+  for (const cut of [firstCut, publishedCut, clearedCut]) {
+    const copy = 'restore-copy-' + cut.basePath;
+    await materialize(copy, cut);
+    const reopened = await openPersistence(copy);
+    assert.deepEqual(reopened.state, cut.later);
+    await assert.rejects(readFile(copy + '.compact'), {code:'ENOENT'});
+    const survivingJournal = await readFile(copy + '.journal');
+    assert.deepEqual(survivingJournal, cut === firstCut ? firstCut.rawJournal : Buffer.alloc(0));
+    assert.deepEqual(await readFile(cut.basePath), cut.rawBase);
+    assert.deepEqual(await readFile(cut.basePath + '.journal'), cut.rawJournal);
+    assert.deepEqual(await readFile(cut.basePath + '.compact'), cut.rawIntent);
+  }
+  const rejectedCopy = 'restore-copy-invalid.json';
+  const corrupt = Buffer.concat([firstCut.rawJournal, Buffer.from('\n')]);
+  await materialize(rejectedCopy, firstCut, corrupt);
+  await assert.rejects(openPersistence(rejectedCopy), /Compaction incohérente/);
+  assert.deepEqual(await readFile(rejectedCopy + '.journal'), corrupt);
+  assert.deepEqual(await readFile(rejectedCopy + '.compact'), firstCut.rawIntent);
+  observeShape('archived-compaction-copy-recovery', {
+    originalsUnchanged: true, threeCopyStatesEqual: true, wrongJournalRefused: true,
+  });
 } finally {
   await service.close();
 }

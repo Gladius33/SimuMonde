@@ -95,6 +95,34 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
             require(result.returncode != 0 and not result.stdout, "invalid extracted request was not refused")
         return result.stdout
 
+    recipient = [sys.executable, HERE / "install-native-neutral-admission-migration.py", first_dir / name,
+                 "--archive-sha256", first["sha256"], "--native-sha256", native_sha256, "--target", target]
+    if admission_map:
+        recipient.append("--admission-map")
+    inspection = json.loads(process(recipient))
+    require(inspection["installed"] is False and inspection["executed"] is False, "inspection executed or wrote")
+    recipient_dir = work / "recipient"
+    installed = json.loads(process([*recipient, "--install", recipient_dir]))
+    actual = recipient_dir / logical_bin
+    require(installed["installed"] is True and installed["executed"] is False
+            and actual.read_bytes() == contents[logical_bin], "recipient install does not match the reviewed kit")
+    verified = json.loads(process([*recipient, "--verify-install", recipient_dir]))
+    require(verified["existing_install_verified"] is True and verified["executed"] is False,
+            "existing installation did not verify read-only")
+    process([*recipient, "--install", recipient_dir], success=False)
+    wrong = work / "untrusted-recipient"
+    wrong_pin = recipient.copy()
+    wrong_pin[wrong_pin.index("--archive-sha256") + 1] = "0" * 64
+    process([*wrong_pin, "--install", wrong], success=False)
+    require(not wrong.exists() and actual.read_bytes() == contents[logical_bin], "refused install modified output")
+    retained = recipient_dir / "QUICKSTART.md"
+    original_doc = retained.read_bytes()
+    retained.write_bytes(original_doc + b"\n")
+    process([*recipient, "--verify-install", recipient_dir], success=False)
+    require(retained.read_bytes() == original_doc + b"\n", "readback modified the installation")
+    retained.write_bytes(original_doc)
+    binary, extracted = actual, recipient_dir
+
     base = work / "frozen.json"
     frozen = synthetic_base(admission_map)
     base.write_bytes(frozen)
@@ -177,7 +205,13 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
     if admission_map:
         direct = work / "direct-clocked.bin"
         direct_args = paired_handoff[:3] + [direct] + paired_handoff[4:] + ["--clock-ttl", "1"]
-        direct_status = process(direct_args, tool_path=node_path)
+        plan = process(direct_args[:3] + direct_args[4:] + ["--clock-source-preflight"], tool_path=node_path)
+        reviewed = direct_args + ["--expect-clock-source-plan-sha256", digest(plan)]
+        direct_status = process(reviewed, tool_path=node_path)
+        received = json.loads(process([*reviewed, "--verify-clock-seed"], tool_path=node_path))
+        require(received["exact"] is True and received["written"] is False
+                and received["checkpoint_sha256"] == digest(direct.read_bytes()),
+                "the recipient did not verify the exact initial clocked map")
     paired_native.unlink()
     process(paired_handoff, success=False)
     require(not paired_native.exists(), "pair migration ran without the selected decoder runtime")
@@ -230,7 +264,7 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
     return first | {"schema": schema,
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
-                    "path_empty": True, "no_clobber": True, "waiting_rows": 2,
+                    "path_empty": True, "no_clobber": True, "recipient_install_exact": True, "source_bound_clock_seed_verified": admission_map, "waiting_rows": 2,
                     "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map, "verified_clock_preview": admission_map, "verified_direct_clock_migration": admission_map}
 
 

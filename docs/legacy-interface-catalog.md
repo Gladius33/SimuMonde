@@ -322,3 +322,20 @@ de mouvement. Un cas relu par v0.4.126 et réexporté en v3 donne le même
 checkpoint initial et le même pas Rust après reprise, avec départ du
 résident vers sa destination. Ni l'équivalence de la trajectoire à
 l'ancien moteur, ni la migration d'une sauvegarde v1 mobile ne sont promises.
+
+### Reprendre une coupe v2 mobile avec routes fermées
+
+`--early-v2-reader-road-cut` est une option séparée : gardez le profil de
+géométrie de base, une source v2 nue et épinglée, un mouvement explicite,
+et au moins une fermeture issue des routes connues. Les files d'admission,
+capacités dérogatoires et itinéraires ambigus restent exclus. Ce mode
+préserve les fermetures ; il ne reconstitue pas les itinéraires absents
+des colonnes v2.
+
+Utilisez d'abord `--preflight-exact-source` avec l'option ci-dessus et
+le binaire natif épinglé. Le plan distingue cette coupe et lie les octets
+de la source. Publiez sous un nouveau nom, ou vérifiez un checkpoint
+existant avec `--verify-existing`, en gardant cette même option et en
+fournissant l'empreinte approuvée avec `--expect-source-plan-sha256`.
+Le mode de mouvement à topologie intacte ne prend pas implicitement
+en charge une fermeture. Aucun format ancien complet n'est qualifié.

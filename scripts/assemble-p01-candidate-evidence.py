@@ -51,7 +51,7 @@ def decode_record(raw):
     return record
 
 
-def read_record(path):
+def read_record_bytes(path):
     path = Path(path)
     require(stat.S_ISREG(path.lstat().st_mode), "record must be a regular file")
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
@@ -61,7 +61,11 @@ def read_record(path):
                 "record is empty, oversized, or not regular")
         raw = source.read(MAX_RECORD + 1)
     require(len(raw) == observed.st_size, "record changed size while reading")
-    return decode_record(raw)
+    return raw
+
+
+def read_record(path):
+    return decode_record(read_record_bytes(path))
 
 
 def check_header(record, keys, schema, revision):

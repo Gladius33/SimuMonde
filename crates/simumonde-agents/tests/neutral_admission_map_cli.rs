@@ -1128,3 +1128,52 @@ fn clocked_positions_export_and_sample_without_mutating_sources() {
     assert_eq!(fs::read(&left).unwrap(), frame0.stdout);
     assert_eq!(fs::read(&right).unwrap(), frame1.stdout);
 }
+
+#[test]
+fn native_clock_limit_replays_after_reset_without_reclosing_or_moving_residents() {
+    let dir = Scratch::new();
+    let bare = dir.0.join("original.bin");
+    let timed = dir.0.join("native.bin");
+    seed(&bare, 10, "wait\t0\t1\t10\t10\nwait\t1\t1\t10\t10\n");
+    let original = fs::read(&bare).unwrap();
+    run("clock-seed", &bare, &[timed.to_str().unwrap(), "30"], b"");
+    run(
+        "clock-advance",
+        &timed,
+        &["native-clock-first-tick", "0", "1250", "running"],
+        b"",
+    );
+    let close = ["native-clock-close-venue", "1", "0", "0"];
+    let result = run("clock-limit", &timed, &close, b"");
+    assert_eq!(result, "limit-receipt\tapplied\t2\t1\n");
+    let snapshot = run("clock-status", &timed, &[], b"");
+    assert!(snapshot.contains("clock\t2\t1\t250\t30\n"));
+    assert!(snapshot.contains("load\t0\t0\t1\t1\t0\n"));
+    assert!(snapshot.contains("wait\t1\t1\t10\t10\n"));
+    assert!(!snapshot.contains("wait\t0\t"));
+    assert!(snapshot.contains("resident\t0\t15\t15\n"));
+    run(
+        "clock-limit",
+        &timed,
+        &["native-clock-reset-venue", "2", "0", "reset"],
+        b"",
+    );
+    let reopened = fs::read(&timed).unwrap();
+    assert_eq!(
+        run("clock-limit", &timed, &close, b""),
+        "limit-receipt\treplayed\t2\t1\n"
+    );
+    let conflict = cli(
+        "clock-limit",
+        &timed,
+        &["native-clock-close-venue", "1", "0", "reset"],
+        b"",
+    );
+    assert!(!conflict.status.success() && conflict.stdout.is_empty());
+    assert_eq!(fs::read(&timed).unwrap(), reopened);
+    assert_eq!(fs::read(&bare).unwrap(), original);
+    let status = run("clock-status", &timed, &[], b"");
+    assert!(status.contains("clock\t3\t1\t250\t30\n"));
+    assert!(status.contains("load\t0\t1\t1\t0\t0\n"));
+    assert!(status.contains("wait\t1\t1\t10\t10\n"));
+}

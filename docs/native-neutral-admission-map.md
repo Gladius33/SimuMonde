@@ -303,3 +303,15 @@ accès distant et ne livre ni reçu, ni file d'attente, ni donnée métier.
 Le JSON conserve notamment `capacity: null` pour une place sans jauge et
 `capacity: 0` pour une place fermée. Il ne restitue pas les libellés
 d'affichage anciens ni l'API historique complète.
+
+### Modifier un plafond sans avancer l’horloge
+
+`clock-limit FILE KEY REV PLACE LIMIT` modifie un seul lieu dans le
+checkpoint couplé. Le plafond zéro vide cette file sans déplacer les
+occupants, sans avancer le temps et sans effacer la dette de l’horloge.
+`reset` rétablit le plafond par défaut sans recréer la file vidée.
+Le reçu et l’état sont publiés ensemble. Rejouer la même clé, avec la
+même révision et les mêmes arguments, rend le résultat initial sans
+refermer le lieu. Le reçu indique uniquement sa révision et son tick ;
+relire `clock-status` pour voir l’état actuel. Une version antérieure
+peut refuser un checkpoint contenant ces nouveaux reçus.

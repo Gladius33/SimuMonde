@@ -24,12 +24,12 @@ id	status	evidence	title
 23	partial	crates/simumonde-agents/tests/reference_road.rs#historical_road_routes	pure route query agrees with destination planner at isolated junction
 24	unassessed	-	backend autoritaire : santé, jeton, règles, snapshots et registre comptable
 25	partial	crates/simumonde-agents/tests/navigation_historical_cut.rs#historical_seed_verification_refuses_same_tick_control_and_receipt_drift	backend : sauvegarde atomique et reprise à état identique
-26	unassessed	-	backend : limite corps HTTP et changements de vitesse validés
+26	partial	crates/simumonde-agents/tests/navigation_historical_cut.rs#historical_slow_rate_controls_persist_exact_simulation_time_without_replaying	backend : limite corps HTTP et changements de vitesse validés
 27	partial	crates/simumonde-agents/tests/navigation_historical_cut.rs#historical_native_capacity_is_atomic_replayable_and_validated_after_restart	authenticated capacity command validates and persists through journal replay
 28	partial	crates/simumonde-agents/tests/navigation_historical_cut.rs#historical_admission_batch_shares_one_frontier_and_rejects_an_invalid_tail	admission diagnostics HTTP endpoint is read-only and validates threshold
 29	unassessed	-	collecteur HTTP réel : authentification, 17 scénarios, cohérence et publication unique
 30	unassessed	-	journal causal : fermeture, blocage, prix et restauration
-31	unassessed	-	rétention bornée, séquence et migration
+31	partial	scripts/tests/test_review_legacy_causal_window.py#test_comparison_requires_exact_shared_rows_and_a_gap_free_cursor	rétention bornée, séquence et migration
 32	unassessed	-	central market grace persists and protects essential jobs
 33	unassessed	-	central recruitment and closure reset; old saves and invalid counters
 34	unassessed	-	central suspension closes work, persists and respects administrative closure

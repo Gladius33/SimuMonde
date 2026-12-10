@@ -19,6 +19,7 @@ import re
 import stat
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 
@@ -68,6 +69,32 @@ def ensure_absent(path):
     raise FileExistsError("output must be a new directory")
 
 
+def executable_digest(runtime, target):
+    # The outer ZIP already bounds this byte string and fixes its digest.
+    # Inspect only the four ordinary USTAR headers, without extracting files
+    # or letting extension metadata expand the parser's work.
+    program = "simumonde-medical.exe" if target.endswith("-windows-msvc") else "simumonde-medical"
+    missing = {"README.txt", "RUNTIME.json", "SHA256SUMS", program}
+    executable = None
+    offset = 0
+    for _ in range(4):
+        begin = offset + tarfile.BLOCKSIZE
+        require(begin <= len(runtime), "incomplete runtime header")
+        header = runtime[offset:begin]
+        require(header[156:157] == tarfile.REGTYPE and header[257:265] == b"ustar\x0000",
+                "expected ordinary USTAR runtime members")
+        member = tarfile.TarInfo.frombuf(header, encoding="ascii", errors="strict")
+        end = begin + member.size
+        require(member.name in missing and 0 < member.size and end <= len(runtime),
+                "unknown, duplicate or unbounded runtime member")
+        missing.remove(member.name)
+        if member.name == program:
+            executable = hashlib.sha256(memoryview(runtime)[begin:end]).hexdigest()
+        offset = begin + ((member.size + 511) // 512) * 512
+    require(executable is not None, "missing runtime executable member")
+    return executable
+
+
 def receive(archive, directory, digest, revision, expected=None):
     # Keep path lookup, execution and output in order. Never execute embedded
     # bytes until the complete outer archive and all member digests pass.
@@ -79,6 +106,9 @@ def receive(archive, directory, digest, revision, expected=None):
     if expected is not None:
         require(manifest["target"] == expected["target"] and runtime_digest == expected["runtime_sha256"],
                 "native kit disagrees with pinned candidate evidence")
+        require(hmac.compare_digest(executable_digest(files["runtime.tar"], manifest["target"]),
+                                    expected["binary_sha256"]),
+                "archive executable disagrees with pinned candidate evidence")
     trust = ("--expect-sha256", runtime_digest, "--expect-revision", revision)
 
     with tempfile.TemporaryDirectory(prefix="simumonde-p01-receive-") as root:
@@ -163,7 +193,7 @@ def main():
             result["candidate_evidence_sha256"] = args.expect_evidence_sha256
         else:
             result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision)
-    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
+    except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 recipient acceptance failed: {error}\n")
     print(json.dumps(result, sort_keys=True))
 

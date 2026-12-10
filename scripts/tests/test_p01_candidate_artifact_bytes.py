@@ -43,3 +43,30 @@ class CandidateArtifactBytes(unittest.TestCase):
                 audit.verify_entry(self.kit, self.entry | {field: "3" * 64}, REV)
         with self.assertRaisesRegex(ValueError, "kit SHA-256 mismatch"):
             audit.verify_entry(self.kit, self.entry | {"kit_sha256": "3" * 64}, REV)
+
+    def test_candidate_cli_requires_explicit_partial_scope_and_avoids_partial_stdout(self):
+        import json
+        import subprocess
+        cli = [sys.executable, "-B", str(SCRIPTS / "verify-p01-candidate-artifacts.py"),
+               str(self.matrix), "--expect-matrix-sha256", self.pin, "--expect-revision", REV,
+               "--kit", f"{TARGET}={self.kit}"]
+        def run(*options):
+            return subprocess.run(cli + list(options), check=False, capture_output=True, timeout=15)
+
+        refused = run()
+        self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+        self.assertIn(b"all three exact target kits", refused.stderr)
+        allowed = run("--allow-partial")
+        self.assertEqual(allowed.returncode, 0, allowed.stderr)
+        report = json.loads(allowed.stdout)
+        self.assertFalse(report["all_artifact_bytes_verified"])
+        self.assertFalse(report["did_execute_packaged_content"])
+        self.assertFalse(report["clinical_validation"])
+        self.assertEqual(report["missing_targets"], [x for x in audit.TARGETS if x != TARGET])
+        self.assertEqual([x["target"] for x in report["verified_targets"]], [TARGET])
+        self.assertEqual(report["publication_status"], audit.MATRIX["PUBLICATION"])
+        for args in (("--kit", f"{TARGET}={self.kit}"),
+                     ("--kit", "unknown=missing"),
+                     ("--kit", f"x86_64-unknown-linux-gnu={self.kit}")):
+            refused = run("--allow-partial", *args)
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))

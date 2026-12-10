@@ -21,6 +21,7 @@ use std::path::Path;
 const MAGIC: &[u8; 8] = b"SMEXCT01";
 const MIGRATED: &[u8; 8] = b"SMEXCM01";
 const REQUEST: &[u8; 8] = b"SMEXCQ01";
+const EDIT_REQUEST: &[u8; 8] = b"SMEXCE01";
 
 #[derive(Clone, Copy, Debug)]
 pub struct ClockedExtensionCommand<'a> {
@@ -29,6 +30,24 @@ pub struct ClockedExtensionCommand<'a> {
     pub expected_revision: u64,
     pub elapsed_ms: f64,
     pub paused: bool,
+}
+
+/// A host-defined edit to one registered neutral section at a fixed clock frontier.
+/// Operation and argument must identify the complete behavior of the trusted edit.
+#[derive(Clone, Copy, Debug)]
+pub struct ClockedSectionEdit<'a> {
+    pub key: &'a str,
+    pub phase_id: u32,
+    pub expected_revision: u64,
+    pub schema: ExtensionSchema,
+    pub operation: std::num::NonZeroU16,
+    pub argument: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClockedSectionEditReceipt {
+    pub revision: u64,
+    pub clock_ticks: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -817,6 +836,89 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
             )),
         }
     }
+
+    /// Publish an exact edit and its receipt under the same writer lease.
+    /// No scheduler step, debt adjustment or unrelated section is performed.
+    /// The caller is trusted host code, not an extension supplied by the file.
+    pub fn edit_section(
+        &mut self,
+        command: ClockedSectionEdit<'_>,
+        update: impl FnOnce(&[u8]) -> Result<Vec<u8>, ClockedExtensionError<E>>,
+    ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedExtensionError<E>> {
+        use ClockedExtensionError as Failure;
+        if command.phase_id != self.phase {
+            return Err(Failure::WrongPhase);
+        }
+        let index = locate(&self.specs, command.schema.namespace)?;
+        if self.specs[index].schema != command.schema {
+            return Err(Failure::RejectedApplicationState);
+        }
+        let index_code = u16::try_from(index).expect("registered section count is bounded");
+        let digest = edit_request(
+            self.phase,
+            command.expected_revision,
+            index_code,
+            command.operation.get(),
+            command.argument,
+        );
+        let _lease = CheckpointWriter::acquire(self.session.path())?;
+        self.ensure_current()?;
+        let clock = self.clock_status()?;
+        let mut next = None;
+        let result = self
+            .session
+            .submit(command.key, digest, |candidate| {
+                if command.expected_revision != self.revision {
+                    return Err(Failure::StaleRevision);
+                }
+                let revision = self
+                    .revision
+                    .checked_add(1)
+                    .ok_or(Failure::RevisionExhausted)?;
+                let mut sections = self.sections.clone();
+                sections[index] = update(&sections[index])?;
+                super::validate_payload(
+                    self.specs[index],
+                    command.schema.version,
+                    &sections[index],
+                )?;
+                *candidate = pack(
+                    self.phase,
+                    self.mask,
+                    revision,
+                    &self.clock,
+                    self.origin_clock.as_deref(),
+                    encode(&self.specs, &sections)?,
+                );
+                next = Some(sections);
+                Ok(reply_bytes(ClockedExtensionReceipt {
+                    revision,
+                    clock_ticks: clock.counters.ticks,
+                    batch: clock.counters.last_batch,
+                }))
+            })
+            .map_err(|error| match error {
+                CommandError::Receipt(error) => Failure::Receipt(error),
+                CommandError::Apply(error) => error,
+                CommandError::Persist(error) => error.into(),
+            })?;
+        let read_edit = |bytes: &[u8]| -> Result<_, ClockedExtensionError<E>> {
+            let record = read_reply(bytes).ok_or(Failure::InvalidReceipt)?;
+            Ok(ClockedSectionEditReceipt {
+                revision: record.revision,
+                clock_ticks: record.clock_ticks,
+            })
+        };
+        match result {
+            CommandOutcome::Applied(bytes) => {
+                let receipt = read_edit(&bytes)?;
+                self.sections = next.expect("a new edit includes its staged sections");
+                self.revision = receipt.revision;
+                Ok(CommandOutcome::Applied(receipt))
+            }
+            CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read_edit(&bytes)?)),
+        }
+    }
 }
 
 struct StagedInterval {
@@ -929,7 +1031,14 @@ fn decode_clocked_record<'a, E>(
         Counters::default()
     };
     let sections = decode(specs, data)?;
-    validate_history(phase, revision, snapshot, origin, &candidate.receipts)?;
+    validate_history(
+        phase,
+        revision,
+        snapshot,
+        origin,
+        &candidate.receipts,
+        specs.len(),
+    )?;
     Ok(DecodedClockedRecord {
         revision,
         clock,
@@ -983,6 +1092,23 @@ fn request(phase: u32, revision: u64, duration: f64, paused: bool) -> CommandDig
     bytes[12..20].copy_from_slice(&revision.to_le_bytes());
     bytes[20..28].copy_from_slice(&duration.to_le_bytes());
     bytes[28] = u8::from(paused);
+    bytes
+}
+
+fn edit_request(
+    phase: u32,
+    revision: u64,
+    section: u16,
+    operation: u16,
+    argument: u64,
+) -> CommandDigest {
+    let mut bytes = [0; 32];
+    bytes[..8].copy_from_slice(EDIT_REQUEST);
+    bytes[8..12].copy_from_slice(&phase.to_le_bytes());
+    bytes[12..20].copy_from_slice(&revision.to_le_bytes());
+    bytes[20..22].copy_from_slice(&section.to_le_bytes());
+    bytes[22..24].copy_from_slice(&operation.to_le_bytes());
+    bytes[24..32].copy_from_slice(&argument.to_le_bytes());
     bytes
 }
 
@@ -1042,6 +1168,7 @@ fn validate_history<E>(
     clock: SchedulerSnapshot,
     origin: Counters,
     receipts: &CommandReceipts<Vec<u8>>,
+    spec_count: usize,
 ) -> Result<(), ClockedExtensionError<E>> {
     use ClockedExtensionError::InvalidReceipt;
     let retained = revision.min(RECEIPT_LIMIT as u64);
@@ -1052,12 +1179,39 @@ fn validate_history<E>(
         return Err(InvalidReceipt);
     }
     let mut last_ticks = (revision == retained).then_some(origin.ticks);
-    let mut last_batch = origin.last_batch;
+    let mut last_batch = (revision == retained).then_some(origin.last_batch);
     for (row, old_revision) in receipts
         .snapshot()
         .iter()
         .zip(revision - retained..revision)
     {
+        let reply = read_reply(&row.response).ok_or(InvalidReceipt)?;
+        if row.digest.starts_with(EDIT_REQUEST) {
+            let header = edit_request(phase, old_revision, 0, 0, 0);
+            let section =
+                u16::from_le_bytes(row.digest[20..22].try_into().expect("fixed request bytes"));
+            let operation =
+                u16::from_le_bytes(row.digest[22..24].try_into().expect("fixed request bytes"));
+            if row.digest[..20] != header[..20]
+                || usize::from(section) >= spec_count
+                || operation == 0
+                || reply.revision != old_revision + 1
+                || reply.clock_ticks < origin.ticks
+                || reply.batch > clock.config.max_catch_up
+                || reply
+                    .clock_ticks
+                    .saturating_sub(origin.ticks)
+                    .saturating_add(u64::from(origin.last_batch))
+                    < u64::from(reply.batch)
+                || last_ticks.is_some_and(|ticks| ticks != reply.clock_ticks)
+                || last_batch.is_some_and(|batch| batch != reply.batch)
+            {
+                return Err(InvalidReceipt);
+            }
+            last_ticks = Some(reply.clock_ticks);
+            last_batch = Some(reply.batch);
+            continue;
+        }
         let duration =
             f64::from_le_bytes(row.digest[20..28].try_into().expect("fixed request bytes"));
         let duration = canonical_duration(duration).ok_or(InvalidReceipt)?;
@@ -1066,7 +1220,6 @@ fn validate_history<E>(
             1 => true,
             _ => return Err(InvalidReceipt),
         };
-        let reply = read_reply(&row.response).ok_or(InvalidReceipt)?;
         if row.digest != request(phase, old_revision, duration, paused)
             || reply.revision != old_revision + 1
             || reply.batch > clock.config.max_catch_up
@@ -1080,9 +1233,9 @@ fn validate_history<E>(
             return Err(InvalidReceipt);
         }
         last_ticks = Some(reply.clock_ticks);
-        last_batch = reply.batch;
+        last_batch = Some(reply.batch);
     }
-    if last_ticks != Some(clock.counters.ticks) || last_batch != clock.counters.last_batch {
+    if last_ticks != Some(clock.counters.ticks) || last_batch != Some(clock.counters.last_batch) {
         return Err(InvalidReceipt);
     }
     Ok(())

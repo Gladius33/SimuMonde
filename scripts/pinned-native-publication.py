@@ -143,6 +143,31 @@ def review_projected_navigation(projection, native_bin, native_sha, *, profile, 
         return navigation_travel_review_bytes(result, resident, elapsed, profile, plan_sha, native_sha)
 
 
+def verify_reviewed_navigation_travel(projection, native_bin, native_sha, candidate, *,
+                                      profile, plan_sha, source_evidence, resident, elapsed,
+                                      travel_sha):
+    importer = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    if not importer["digest"](travel_sha):
+        raise ValueError("expected an exact travel review")
+    with verified_linux_runner(native_bin, native_sha) as run:
+        result, args = reviewed_navigation_travel(
+            run, projection, profile, native_sha, plan_sha=plan_sha,
+            source_evidence=source_evidence, resident=resident, elapsed=elapsed,
+        )
+        review = navigation_travel_review_bytes(result, resident, elapsed, profile, plan_sha, native_sha)
+        if hashlib.sha256(review).hexdigest() != travel_sha:
+            raise ValueError("travel preview does not match the reviewed bytes")
+        checked = run("verify-projected-travel", *args, Path(os.path.abspath(candidate)),
+                      input_bytes=projection)
+    if (checked.returncode or checked.stderr or
+            checked.stdout != b"scope\tneutral-historical-travel-preview-verification-v1\tmatched\n"):
+        raise ValueError("candidate navigation state differs from the reviewed travel")
+    body = {"schema": "simumonde-source-bound-navigation-travel-verification-v1",
+            "travel_review_sha256": travel_sha, "source_plan_sha256": plan_sha,
+            "matched": True, "written": False}
+    return (json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+
+
 def verify_navigation_seed(projection, native_bin, native_sha, checkpoint, *, profile, plan_sha=None,
                            source_evidence=None):
     geometry = {"legacy-base-navigation-cut": "base", "legacy-east-navigation-cut": "east"}.get(profile)

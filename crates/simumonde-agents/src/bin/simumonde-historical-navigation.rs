@@ -7,8 +7,8 @@ use simumonde_agents::{
         geography::HistoricalLayout,
     },
     navigation_session::{
-        HistoricalAdvanceReceipt, MAX_POPULATION, NavigationSession, NavigationSetup,
-        NavigationSpeed,
+        HistoricalAdvanceReceipt, MAX_POPULATION, MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession,
+        NavigationSetup, NavigationSpeed, NavigationTravelPreview,
     },
     occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
@@ -25,7 +25,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -166,6 +166,27 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             let owner =
                 NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
             return describe_admission(&mut out, &owner, layout, threshold);
+        }
+        [operation, geometry, source, resident, elapsed, candidate]
+            if operation == "verify-travel-preview" =>
+        {
+            let layout = known_layout(geometry.to_str())?;
+            let preview = travel_preview(layout, source, resident, elapsed)?;
+            let candidate =
+                NavigationSession::open_historical(Path::new(candidate), layout).map_err(fail)?;
+            if !candidate.matches_travel_preview(&preview) {
+                return Err("published navigation state does not match preview".into());
+            }
+            return writeln!(
+                out,
+                "scope\tneutral-historical-travel-preview-verification-v1\tmatched"
+            )
+            .map_err(fail);
+        }
+        [operation, geometry, file, resident, elapsed] if operation == "preview-travel" => {
+            let layout = known_layout(geometry.to_str())?;
+            let preview = travel_preview(layout, file, resident, elapsed)?;
+            return describe_travel_preview(&mut out, &preview);
         }
         [operation, geometry] if operation == "observe-travel" => {
             let layout = known_layout(geometry.to_str())?;
@@ -495,6 +516,69 @@ fn describe_admission_batch(
     }
     response.extend_from_slice(b"]}\n");
     out.write_all(&response).map_err(fail)
+}
+
+fn travel_preview(
+    layout: HistoricalLayout,
+    source: &OsString,
+    resident: &OsString,
+    elapsed: &OsString,
+) -> Result<NavigationTravelPreview, String> {
+    let resident = value(resident.to_str().ok_or("invalid resident ID")?)?;
+    let elapsed = elapsed
+        .to_str()
+        .filter(|s| s.len() <= 5 * MAX_TRAVEL_PREVIEW_INPUTS)
+        .ok_or("invalid elapsed series")?;
+    let elapsed = elapsed
+        .split(',')
+        .map(|term| {
+            let n: u16 = value(term)?;
+            if n.to_string() != term {
+                return Err("invalid elapsed series".to_string());
+            }
+            Ok(n)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let owner = NavigationSession::open_historical(Path::new(source), layout).map_err(fail)?;
+    owner.preview_travel(resident, &elapsed).map_err(fail)
+}
+
+fn describe_travel_preview(
+    out: &mut impl Write,
+    preview: &NavigationTravelPreview,
+) -> Result<(), String> {
+    let mut buffer = Vec::new();
+    writeln!(
+        buffer,
+        "scope\tneutral-historical-travel-preview-v1\tpaused\t{}",
+        u8::from(preview.paused)
+    )
+    .map_err(fail)?;
+    for (index, point) in preview.points.iter().enumerate() {
+        let row = &point.resident;
+        write!(
+            buffer,
+            "sample\t{index}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            point.tick,
+            point.time,
+            point.debt_ms,
+            row.id,
+            row.position[0],
+            row.position[1],
+            row.goal[0],
+            row.goal[1],
+            row.last_update,
+            u8::from(row.moving),
+            row.route_count,
+            row.route_cursor,
+        )
+        .map_err(fail)?;
+        for node in row.route_nodes {
+            write!(buffer, "\t{node}").map_err(fail)?;
+        }
+        buffer.push(b'\n');
+    }
+    out.write_all(&buffer).map_err(fail)
 }
 
 fn observe_travel(

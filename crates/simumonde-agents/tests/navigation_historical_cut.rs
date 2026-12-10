@@ -401,3 +401,121 @@ fn historical_slow_rate_controls_persist_exact_simulation_time_without_replaying
         (cut.time + 0.3) + 0.6
     );
 }
+
+fn travel_preview_scratch(label: &str) -> Scratch {
+    let dir = std::env::temp_dir().join(format!(
+        "simumonde-travel-preview-{label}-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    Scratch(dir)
+}
+
+#[test]
+fn travel_preview_matches_published_state_but_refuses_same_tick_control_change() {
+    let dir = travel_preview_scratch("verify");
+    let source = dir.0.join("source");
+    let candidate = dir.0.join("candidate");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let setup = NavigationSetup::historical(layout, 3, 73);
+    let mut cut = world.navigation_checkpoint();
+    cut.agents[0].position = [700.0, 0.0];
+    cut.agents[0].goal = [900.0, 0.0];
+    cut.agents[0].moving = true;
+    cut.observer = [700.0, 0.0];
+    let mut owner = NavigationSession::create_from_cut(
+        &source,
+        setup,
+        cut,
+        NavigationSpeed::Half,
+        Weather::Clear,
+    )
+    .unwrap();
+    owner.advance("debt-before-preview", 25).unwrap();
+    let original = fs::read(&source).unwrap();
+    fs::write(&candidate, &original).unwrap();
+    let command = |name, args: &[&std::ffi::OsStr]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_simumonde-historical-navigation"))
+            .arg(name)
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let args = [
+        std::ffi::OsStr::new("base"),
+        source.as_os_str(),
+        std::ffi::OsStr::new("1"),
+        std::ffi::OsStr::new("75,100"),
+    ];
+    let inspected = command("preview-travel", &args);
+    assert!(inspected.status.success(), "{:?}", inspected.stderr);
+    let text = String::from_utf8(inspected.stdout).unwrap();
+    let ticks: Vec<_> = text
+        .lines()
+        .skip(1)
+        .map(|r| r.split('\t').nth(2).unwrap())
+        .collect();
+    assert_eq!(ticks, ["0", "1", "2"]);
+    assert_eq!(fs::read(&source).unwrap(), original);
+    let mut actual = NavigationSession::open_historical(&candidate, layout).unwrap();
+    actual.advance("travel-preview-trial-1", 75).unwrap();
+    drop(actual);
+    let mut actual = NavigationSession::open_historical(&candidate, layout).unwrap();
+    actual.advance("travel-preview-trial-2", 100).unwrap();
+    let actual_bytes = fs::read(&candidate).unwrap();
+    let mut args = args.to_vec();
+    args.push(candidate.as_os_str());
+    let matched = command("verify-travel-preview", &args);
+    assert!(matched.status.success(), "{:?}", matched.stderr);
+    assert!(matched.stdout.ends_with(b"\tmatched\n"));
+    assert_eq!(fs::read(&candidate).unwrap(), actual_bytes);
+    actual
+        .set_speed("unplanned-control", NavigationSpeed::Normal)
+        .unwrap();
+    let altered = fs::read(&candidate).unwrap();
+    let denied = command("verify-travel-preview", &args);
+    assert!(!denied.status.success());
+    assert!(denied.stdout.is_empty());
+    assert_eq!(fs::read(&candidate).unwrap(), altered);
+    assert_eq!(fs::read(&source).unwrap(), original);
+}
+
+#[test]
+fn travel_preview_paused_preserves_debt_and_refuses_invalid_entire_series() {
+    let dir = travel_preview_scratch("paused");
+    let path = dir.0.join("paused");
+    let layout = HistoricalLayout::Base;
+    let world = layout.create_world(3, 73).unwrap();
+    let cut = world.navigation_checkpoint();
+    let mut owner = NavigationSession::create_from_cut(
+        &path,
+        NavigationSetup::historical(layout, 3, 73),
+        cut,
+        NavigationSpeed::Normal,
+        Weather::Clear,
+    )
+    .unwrap();
+    owner.advance("paused-travel-debt", 25).unwrap();
+    owner.set_paused("pause-travel-preview", true).unwrap();
+    let before = fs::read(&path).unwrap();
+    let preview = owner.preview_travel(1, &[100, 1000, 25]).unwrap();
+    assert!(preview.paused);
+    assert_eq!(preview.points.len(), 4);
+    assert!(
+        preview
+            .points
+            .iter()
+            .all(|p| p.tick == 0 && p.debt_ms == 25.0)
+    );
+    assert!(owner.matches_travel_preview(&preview));
+    for elapsed in [&[][..], &[10, 1001], &[1000; 17], &[1; 65]] {
+        assert!(owner.preview_travel(1, elapsed).is_err());
+    }
+    assert!(owner.preview_travel(4, &[100]).is_err());
+    assert_eq!(fs::read(&path).unwrap(), before);
+}

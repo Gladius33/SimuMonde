@@ -774,3 +774,24 @@ World state. An optional `--materialize-fresh-clock NEW` creates the
 previously checked fresh native clock in a separate path without
 overwriting. Its counters start at zero; legacy tick and time are separate
 metadata. The operator must trust the separately retained evidence.
+
+### Examiner une reprise de trajet sans publier la simulation
+
+Une fois une coupe native produite et vérifiée, un opérateur peut vérifier
+sur une copie les frontières exactes auxquelles un résident bougerait.
+Les durées d'entrée sont les millisecondes d'horloge de l'ordonnanceur
+(mêmes unités qu'`advance`), pas des secondes simulées.
+
+```sh
+simumonde-historical-navigation preview-travel base avant.bin 1 25,75,100
+simumonde-historical-navigation verify-travel-preview base avant.bin 1 25,75,100 apres.bin
+```
+
+La prévisualisation cite le point initial, puis chaque point de la série :
+index, tick, temps simulé, dette, résident, position, destination, dernière
+mise à jour, mouvement, nombre de nœuds, curseur et emplacements de route.
+Le parcours reprend l'horloge, la vitesse, les horaires de déplacement et
+la géométrie du fichier enregistré. Il ne crée ni sauvegarde, ni reçu, ni
+commande. Le contrôle final exige les mêmes octets d'état de navigation
+et d'ordonnanceur, sans comparer les reçus de commande. Il ne prouve ni
+l'origine de ces commandes ni la parité générale avec l'ancien World.

@@ -1177,3 +1177,56 @@ fn native_clock_limit_replays_after_reset_without_reclosing_or_moving_residents(
     assert!(status.contains("load\t0\t1\t1\t0\t0\n"));
     assert!(status.contains("wait\t1\t1\t10\t10\n"));
 }
+
+#[test]
+fn native_clock_cancel_and_receipt_lookup_keep_other_residents_and_never_repeat_the_edit() {
+    let dir = Scratch::new();
+    let bare = dir.0.join("original.bin");
+    let timed = dir.0.join("native.bin");
+    seed(
+        &bare,
+        10,
+        "wait\t0\t1\t10\t10\nwait\t0\t3\t10\t10\nwait\t1\t1\t10\t10\n",
+    );
+    run("clock-seed", &bare, &[timed.to_str().unwrap(), "30"], b"");
+    run(
+        "clock-advance",
+        &timed,
+        &["native-clock-cancel-prime", "0", "1250", "running"],
+        b"",
+    );
+    let baseline = fs::read(&timed).unwrap();
+    let identifier = "native-clock-cancel-one";
+    let args = [identifier, "1", "1"];
+    let unknown = run("clock-cancel-receipt", &timed, &args, b"");
+    assert!(unknown.ends_with("unknown-or-evicted\n"));
+    assert_eq!(fs::read(&timed).unwrap(), baseline);
+    assert_eq!(
+        run("clock-cancel", &timed, &args, b""),
+        "cancel-receipt\tapplied\t2\t1\n"
+    );
+    let status = run("clock-status", &timed, &[], b"");
+    assert!(status.contains("clock\t2\t1\t250\t30\n"));
+    assert!(status.contains("wait\t0\t3\t10\t10\n"));
+    assert!(!status.contains("wait\t0\t1\t10\t10\n"));
+    assert!(!status.contains("wait\t1\t1\t10\t10\n"));
+    let committed = fs::read(&timed).unwrap();
+    assert_eq!(
+        run("clock-cancel-receipt", &timed, &args, b""),
+        "SM-NEUTRAL-CLOCK-EDIT-RECEIPT-V1\t2\t1\nmatched\t2\t1\n"
+    );
+    assert!(
+        run(
+            "clock-limit-receipt",
+            &timed,
+            &[identifier, "1", "0", "reset"],
+            b""
+        )
+        .ends_with("conflict\n")
+    );
+    assert_eq!(
+        run("clock-cancel", &timed, &args, b""),
+        "cancel-receipt\treplayed\t2\t1\n"
+    );
+    assert_eq!(fs::read(&timed).unwrap(), committed);
+}

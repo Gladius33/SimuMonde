@@ -166,7 +166,7 @@ use simumonde_core::{
     extension_checkpoint::{
         ClockedExtensionCheckpoint, ClockedExtensionCommand, ClockedExtensionError,
         ClockedExtensionReceipt, ClockedExtensionReceiptBatch, ClockedPublicationComparison,
-        ClockedSectionEdit, ClockedSectionEditReceipt, ExtensionSection,
+        ClockedSectionEdit, ClockedSectionEditBatch, ClockedSectionEditReceipt, ExtensionSection,
         MAX_CLOCKED_RECEIPT_QUERIES,
     },
     scheduler::{Config, SchedulerSnapshot},
@@ -223,6 +223,39 @@ pub struct ClockedAdmissionQuery<'a> {
     pub expected_revision: u64,
     pub elapsed_ms: u32,
     pub paused: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum ClockedAdmissionEdit {
+    Limit { place: u32, limit: Option<u32> },
+    Cancel { slot: u32 },
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ClockedAdmissionEditQuery<'a> {
+    pub key: &'a str,
+    pub expected_revision: u64,
+    pub edit: ClockedAdmissionEdit,
+}
+
+impl<'a> ClockedAdmissionEditQuery<'a> {
+    fn command(self) -> ClockedSectionEdit<'a> {
+        let (operation, argument) = match self.edit {
+            ClockedAdmissionEdit::Limit { place, limit } => (
+                if limit.is_some() { 1 } else { 2 },
+                (u64::from(place) << 32) | u64::from(limit.unwrap_or(0)),
+            ),
+            ClockedAdmissionEdit::Cancel { slot } => (3, u64::from(slot)),
+        };
+        ClockedSectionEdit {
+            key: self.key,
+            phase_id: CLOCKED_MAP_PHASE,
+            expected_revision: self.expected_revision,
+            schema: SCHEMA,
+            operation: std::num::NonZeroU16::new(operation).expect("fixed operation"),
+            argument,
+        }
+    }
 }
 
 pub struct ClockedAdmissionComparison {
@@ -462,32 +495,74 @@ impl ClockedAdmissionMap {
         place: u32,
         limit: Option<u32>,
     ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
-        let operation = std::num::NonZeroU16::new(if limit.is_some() { 1 } else { 2 })
-            .expect("fixed nonzero operation");
-        let argument = (u64::from(place) << 32) | u64::from(limit.unwrap_or(0));
-        let place = usize::try_from(place).map_err(|_| ClockedAdmissionError::Contract)?;
-        let change = match limit {
-            Some(limit) => CapacityChange::Set { place, limit },
-            None => CapacityChange::Reset { place },
-        };
-        Ok(self.owner.edit_section(
-            ClockedSectionEdit {
-                key,
-                phase_id: CLOCKED_MAP_PHASE,
-                expected_revision,
-                schema: SCHEMA,
-                operation,
-                argument,
-            },
-            |bytes| {
-                let edit = || -> Result<Vec<u8>, ClockedMapPhaseError> {
-                    let mut state = PhaseState::decode(bytes)?;
-                    state.map.change_limits(&[change])?;
-                    state.encode()
-                };
-                edit().map_err(|_| ClockedExtensionError::RejectedApplicationState)
-            },
+        self.edit(ClockedAdmissionEditQuery {
+            key,
+            expected_revision,
+            edit: ClockedAdmissionEdit::Limit { place, limit },
+        })
+    }
+
+    /// Cancel one resident's existing requests without advancing the owner.
+    /// The receipt means this edit was committed, not that any queue was nonempty.
+    pub fn cancel_waits(
+        &mut self,
+        key: &str,
+        expected_revision: u64,
+        slot: u32,
+    ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
+        self.edit(ClockedAdmissionEditQuery {
+            key,
+            expected_revision,
+            edit: ClockedAdmissionEdit::Cancel { slot },
+        })
+    }
+
+    pub fn check_edits(
+        path: &Path,
+        queries: &[ClockedAdmissionEditQuery<'_>],
+    ) -> Result<ClockedSectionEditBatch, ClockedAdmissionError> {
+        if !(1..=MAX_CLOCKED_RECEIPT_QUERIES).contains(&queries.len()) {
+            return Err(ClockedAdmissionError::Contract);
+        }
+        let commands = queries
+            .iter()
+            .map(|query| query.command())
+            .collect::<Vec<_>>();
+        Ok(ClockedExtensionCheckpoint::check_edits_checked(
+            path,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            &commands,
+            section_matches_clock,
         )?)
+    }
+
+    fn edit(
+        &mut self,
+        query: ClockedAdmissionEditQuery<'_>,
+    ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
+        Ok(self.owner.edit_section(query.command(), |bytes| {
+            let change = || -> Result<Vec<u8>, ClockedMapPhaseError> {
+                let mut state = PhaseState::decode(bytes)?;
+                match query.edit {
+                    ClockedAdmissionEdit::Limit { place, limit } => {
+                        let place =
+                            usize::try_from(place).map_err(|_| ClockedMapPhaseError::BadState)?;
+                        let change = match limit {
+                            Some(limit) => CapacityChange::Set { place, limit },
+                            None => CapacityChange::Reset { place },
+                        };
+                        state.map.change_limits(&[change])?;
+                    }
+                    ClockedAdmissionEdit::Cancel { slot } => {
+                        state.map.cancel_waits(slot, state.map.now)?;
+                    }
+                }
+                state.encode()
+            };
+            change().map_err(|_| ClockedExtensionError::RejectedApplicationState)
+        })?)
     }
 
     /// Repeating the same retained key verifies and returns its original

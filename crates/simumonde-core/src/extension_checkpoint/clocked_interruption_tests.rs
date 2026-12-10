@@ -356,3 +356,63 @@ fn same_tick_section_edit_preserves_clock_and_distinguishes_retained_receipts() 
         3
     );
 }
+
+#[test]
+fn same_clock_edit_lookup_is_read_only_even_during_writer_contention() {
+    let dir = Temp::new();
+    let path = dir.0.join("edit-lookups.bin");
+    let processors = processors();
+    let specs = specs();
+    let config = Config {
+        tick_ms: 100.0,
+        max_catch_up: 2,
+        max_gap_ms: 1000.0,
+        max_debt_ms: 1000.0,
+    };
+    let mut owner =
+        ClockedExtensionCheckpoint::create(&path, &specs, &seed(), PHASE, &processors, config)
+            .unwrap();
+    let edit = ClockedSectionEdit {
+        key: "neutral-section-lookup-01",
+        phase_id: PHASE,
+        expected_revision: 0,
+        schema: COUNTER,
+        operation: std::num::NonZeroU16::MIN,
+        argument: 5,
+    };
+    owner.edit_section(edit, |raw| Ok(raw.to_vec())).unwrap();
+    let baseline = fs::read(&path).unwrap();
+    let _writer = CheckpointWriter::acquire(&path).unwrap();
+    let lookup = ClockedExtensionCheckpoint::check_edits_checked(
+        &path,
+        &specs,
+        PHASE,
+        &processors,
+        &[
+            edit,
+            ClockedSectionEdit {
+                argument: 6,
+                ..edit
+            },
+            ClockedSectionEdit {
+                key: "neutral-section-lookup-02",
+                ..edit
+            },
+        ],
+        |clock, view| clock.counters.ticks == 0 && view.get(COUNTER) == Some(&[5, 0]),
+    )
+    .unwrap();
+    assert_eq!((lookup.published_revision, lookup.clock_ticks), (1, 0));
+    assert_eq!(
+        lookup.checks,
+        vec![
+            ClockedSectionEditCheck::Matched(ClockedSectionEditReceipt {
+                revision: 1,
+                clock_ticks: 0
+            }),
+            ClockedSectionEditCheck::Conflict,
+            ClockedSectionEditCheck::UnknownOrEvicted,
+        ]
+    );
+    assert_eq!(fs::read(&path).unwrap(), baseline);
+}

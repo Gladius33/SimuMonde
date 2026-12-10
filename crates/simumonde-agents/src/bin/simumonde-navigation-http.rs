@@ -723,14 +723,7 @@ mod server {
                 .then(|| tick.parse::<u64>().ok())
                 .flatten()
                 .ok_or(Problem::Invalid)?;
-            let multiplier = match speed {
-                "1" => 1,
-                "2" => 2,
-                "4" => 4,
-                "8" => 8,
-                _ => return Err(Problem::Invalid),
-            };
-            let speed = NavigationSpeed::from_multiplier(multiplier).ok_or(Problem::Invalid)?;
+            let speed = navigation_rate(speed)?;
             if receipt_only {
                 return match session.published_exact_step_receipt(key, tick, speed) {
                     Ok(Some(info)) => Ok((

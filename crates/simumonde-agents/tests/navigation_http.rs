@@ -2213,6 +2213,73 @@ fn exact_step_receipt_confirms_published_original_after_restart_without_executin
     assert_eq!(fs::read(path).unwrap(), b"not a published checkpoint");
 }
 
+#[test]
+fn guarded_slow_step_receipt_remains_read_only_after_live_rate_changes() {
+    fn request(server: &Server, lookup: bool, body: &str) -> (u16, Vec<u8>) {
+        let address = server.address;
+        let (route, media) = if lookup {
+            ("exact-step-receipt", "exact-step-receipt")
+        } else {
+            ("exact-step", "exact-step-command")
+        };
+        let mut io = TcpStream::connect_timeout(&address, TEST_IO_TIMEOUT).unwrap();
+        io.set_read_timeout(Some(TEST_IO_TIMEOUT)).unwrap();
+        write!(io, "POST /{route} HTTP/1.1\r\nHost: {address}\r\nOrigin: http://{address}\r\nContent-Type: application/vnd.simumonde.{media}\r\nContent-Length: {}\r\n\r\n{body}",body.len()).unwrap();
+        let (head, bytes) = Server::response(io);
+        (
+            head.split_ascii_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse()
+                .unwrap(),
+            bytes,
+        )
+    }
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("slow-published-step");
+    let status = Command::new(env!("CARGO_BIN_EXE_simumonde-mobility"))
+        .arg("session-init")
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "{status:?}");
+    const STEP: &str = "native-slow-step-01 0 0.25";
+    let original;
+    {
+        let server = Server::start_with(&path, &["--operator-console"]);
+        let origin = format!("http://{}", server.address);
+        assert_eq!(
+            server
+                .road("/speed", Some("native-slow-setting-01 0.25"), &origin)
+                .0,
+            200
+        );
+        let before = fs::read(&path).unwrap();
+        assert_eq!(request(&server, false, "native-slow-step-01 0 0.5").0, 409);
+        assert_eq!(request(&server, true, STEP).0, 404);
+        assert_eq!(fs::read(&path).unwrap(), before);
+        original = request(&server, false, STEP);
+        assert_eq!(original, (200, br#"{"ticks":1,"world_tick":1}"#.to_vec()));
+        assert!((server.frame().time_seconds - 28_800.3).abs() < 1e-8);
+        assert_eq!(
+            server
+                .road("/speed", Some("native-slow-setting-02 0.5"), &origin)
+                .0,
+            200
+        );
+    }
+    let published = fs::read(&path).unwrap();
+    let restarted = Server::start_with(&path, &["--operator-console"]);
+    assert_eq!(request(&restarted, true, STEP), original);
+    assert_eq!(
+        request(&restarted, true, "native-slow-step-01 0 0.5").0,
+        409
+    );
+    assert_eq!(restarted.frame().tick, 1);
+    assert_eq!(fs::read(path).unwrap(), published);
+}
+
 #[cfg(feature = "economy")]
 #[test]
 fn farm_mod_preview_uses_native_population_without_installing_or_writing() {

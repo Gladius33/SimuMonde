@@ -262,6 +262,29 @@ impl NavigationSession {
         })
     }
 
+    /// Reconstruct the initial V2 seed using precisely the publication encoder.
+    /// No receipt, scheduler debt, or independently advanced state may be present.
+    pub fn verify_projected_seed(
+        path: &Path,
+        setup: &NavigationSetup,
+        cut: NavigationCheckpoint,
+        speed: NavigationSpeed,
+        weather: Weather,
+    ) -> Result<usize, NavigationSessionError> {
+        let state = Self::prepare_projected_cut(setup, cut, speed, weather)?;
+        let expected = command_checkpoint::encode_v2(&CommandCheckpoint {
+            state,
+            receipts: Default::default(),
+        })
+        .map_err(NavigationSessionError::Checkpoint)?;
+        let (actual, _) = command_checkpoint::read_published_v2(path)
+            .map_err(NavigationSessionError::Checkpoint)?;
+        if actual != expected {
+            return Err(NavigationSessionError::InvalidState);
+        }
+        Ok(actual.len())
+    }
+
     fn prepare_projected_cut(
         setup: &NavigationSetup,
         mut cut: NavigationCheckpoint,

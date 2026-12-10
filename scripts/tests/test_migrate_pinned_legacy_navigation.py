@@ -79,6 +79,31 @@ class NativeNavigationHandoff(unittest.TestCase):
         binary = self.binary()
         return project(source, "--publish", destination, "--native-bin", binary, "--native-sha256", pin(binary))
 
+    def test_pinned_verifier_recognizes_seed_without_a_write_and_rejects_drift(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, native = folder / "frozen.json", folder / "native"
+            source.write_text(json.dumps(fixture()))
+            self.assertEqual(self.published(source, native).returncode, 0)
+            binary = self.binary()
+            args = ("--native-bin", binary, "--native-sha256", pin(binary))
+            plan = project(source, "--preflight", *args)
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            expected = hashlib.sha256(plan.stdout).hexdigest()
+            before = native.read_bytes()
+            good = project(source, "--verify-existing", native, *args, "--expect-plan-sha256", expected)
+            self.assertEqual(good.returncode, 0, good.stderr)
+            self.assertEqual(json.loads(good.stdout)["checkpoint_bytes"], len(before))
+            self.assertFalse(json.loads(good.stdout)["written"])
+            for wrong in ("0" * 64, expected.upper()):
+                denied = project(source, "--verify-existing", native, *args, "--expect-plan-sha256", wrong)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(native.read_bytes(), before)
+            missing = folder / "missing"
+            denied = project(source, "--verify-existing", missing, *args)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertFalse(missing.exists())
+
     def test_native_navigation_publishes_all_or_none_and_stays_receipted(self):
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -193,6 +218,57 @@ class NativeNavigationHandoff(unittest.TestCase):
                 self.assertIn(b"receipt\tapplied\t10\t1\n", advanced.stdout)
             self.assertEqual(paired.read_bytes(), control.read_bytes())
             self.assertEqual(originals, {path: path.read_bytes() for path in originals})
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_original_case25_saved_navigation_can_be_verified_after_receiver_restart(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            archive = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))
+            ref = archive["extract_reference"](Path(os.environ["SIMUMONDE_REFERENCE_ZIP"]), folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {createSimulationBackend} from './outils/backend.mjs';
+                const savePath='backend.json';
+                const a=await createSimulationBackend({count:20,seed:9,startClock:false,savePath});
+                a.step(100);
+                const state=a.world().serialize();
+                try { assert.equal((await a.save()).persisted,true); } finally { await a.close(); }
+                const b=await createSimulationBackend({count:20,startClock:false,savePath});
+                try { assert.deepEqual(b.world().serialize(),state); } finally { await b.close(); }
+                console.log(JSON.stringify({version:state.v,tick:state.tickCount,population:state.capacity}));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            historic = json.loads(made.stdout)
+            self.assertEqual(historic, {"version":3,"tick":100,"population":20})
+            saved = ref / "backend.json"
+            for sidecar in (ref / "backend.json.journal", ref / "backend.json.compact"):
+                self.assertFalse(sidecar.exists())
+            source = folder / "frozen-case25.json"
+            original = saved.read_bytes()
+            source.write_bytes(original)
+            native, second = folder / "native", folder / "second"
+            binary = self.binary()
+            args = ("--native-bin", binary, "--native-sha256", pin(binary))
+            review = project(source, "--preflight", *args)
+            self.assertEqual(review.returncode, 0, review.stderr)
+            expected = hashlib.sha256(review.stdout).hexdigest()
+            for target in (native, second):
+                result = project(source, "--publish", target, *args, "--expect-plan-sha256", expected)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            checked = project(source, "--verify-existing", native, *args, "--expect-plan-sha256", expected)
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertEqual((json.loads(checked.stdout)["population"], json.loads(checked.stdout)["ticks"]),
+                             (historic["population"], historic["tick"]))
+            self.assertEqual(native.read_bytes(), second.read_bytes())
+            stepped = invoke(binary, "advance", native, "case25-native-followup", "100")
+            self.assertEqual(stepped.returncode, 0, stepped.stderr)
+            self.assertIn(b"receipt\tapplied\t101\t1\n", stepped.stdout)
+            later = native.read_bytes()
+            denied = project(source, "--verify-existing", native, *args, "--expect-plan-sha256", expected)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            self.assertEqual(native.read_bytes(), later)
+            self.assertEqual(saved.read_bytes(), original)
+            self.assertEqual(source.read_bytes(), original)
 
     def test_advance_receipt_recovers_without_resubmitting_the_command(self):
         with tempfile.TemporaryDirectory() as work:

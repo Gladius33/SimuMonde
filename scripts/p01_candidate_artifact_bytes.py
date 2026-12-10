@@ -38,8 +38,10 @@ def verify_entry(path, entry, revision):
             "installer_sha256": inventory["kit_members"]["install-p01-runtime.py"]["sha256"]}
 
 
-def verify_candidate(matrix_path, pin, revision, kit_specs, *, allow_partial=False):
+def verify_candidate(matrix_path, pin, revision, kit_specs, *, allow_partial=False, expected_installer=None):
     """Require one exact kit per target by default; never print partial success."""
+    require(expected_installer is None or MATRIX["digest"](expected_installer),
+            "expected a lowercase installer SHA-256")
     matrix = check_matrix(matrix_path, pin, revision)
     candidates = {}
     for spec in kit_specs:
@@ -52,8 +54,15 @@ def verify_candidate(matrix_path, pin, revision, kit_specs, *, allow_partial=Fal
     by_target = {entry["target"]: entry for entry in matrix["targets"]}
     rows = [verify_entry(candidates[target], by_target[target], revision)
             for target in TARGETS if target in candidates]
+    installers = {row["installer_sha256"] for row in rows}
+    require(len(installers) == 1, "same-revision kits have different installers")
+    installer = next(iter(installers))
+    require(expected_installer is None or hmac.compare_digest(installer, expected_installer),
+            "actual installer disagrees with independently pinned installer")
     missing = [target for target in TARGETS if target not in candidates]
     return {"schema": SCHEMA, "revision": revision, "candidate_evidence_sha256": pin,
             "verified_targets": rows, "missing_targets": missing, "all_artifact_bytes_verified": not missing,
+            "same_installer_in_all_three_kits": not missing,
+            "installer_independently_pinned": expected_installer is not None,
             "did_execute_packaged_content": False, "publication_status": MATRIX["PUBLICATION"],
             "clinical_validation": False}

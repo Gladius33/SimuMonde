@@ -70,3 +70,33 @@ class CandidateArtifactBytes(unittest.TestCase):
                      ("--kit", f"x86_64-unknown-linux-gnu={self.kit}")):
             refused = run("--allow-partial", *args)
             self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+
+    def test_candidate_all_targets_reject_split_installers_and_require_exact_installer_pin(self):
+        def set_all(*, split=False):
+            specs, entries = [], []
+            for i, t in enumerate(audit.TARGETS):
+                install = b"raise RuntimeError('different installer')\n" if split and not i else installer
+                raw, outer, inner = fixture(target=t, installer=install)
+                path = self.root / f"{t}.zip"
+                path.write_bytes(raw)
+                program = "simumonde-medical.exe" if t.endswith("-windows-msvc") else "simumonde-medical"
+                entries.append({"target": t, "kit_sha256": sha(raw), "runtime_sha256": sha(outer["runtime.tar"]),
+                                "binary_sha256": sha(inner[program])})
+                specs.append(f"{t}={path}")
+            doc = audit.check_matrix(self.matrix, self.pin, REV)
+            raw = audit.MATRIX["canonical"](doc | {"targets": entries})
+            path = self.root / "all-targets.json"
+            path.write_bytes(raw)
+            return path, sha(raw), REV, specs
+
+        installer = b"raise AssertionError('no execution')\n"
+        args = set_all()
+        result = audit.verify_candidate(*args, expected_installer=sha(installer))
+        self.assertTrue(result["all_artifact_bytes_verified"])
+        self.assertTrue(result["same_installer_in_all_three_kits"])
+        self.assertTrue(result["installer_independently_pinned"])
+        self.assertEqual([x["target"] for x in result["verified_targets"]], list(audit.TARGETS))
+        with self.assertRaisesRegex(ValueError, "independently pinned installer"):
+            audit.verify_candidate(*args, expected_installer="1" * 64)
+        with self.assertRaisesRegex(ValueError, "different installers"):
+            audit.verify_candidate(*set_all(split=True))

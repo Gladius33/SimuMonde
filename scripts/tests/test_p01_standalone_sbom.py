@@ -23,20 +23,21 @@ def encode(manifest):
     return (json.dumps(manifest, separators=(",", ":"), sort_keys=True) + "\n").encode("ascii")
 
 
-def fixture(broken=False):
+def fixture(broken=False, *, target=TARGET, installer=b"raise RuntimeError('must never be run')\n"):
+    program = "simumonde-medical.exe" if target.endswith("-windows-msvc") else "simumonde-medical"
     inner = {"README.txt": b"offline test fixture",
-             PROGRAM: b"not an executable; must never be loaded"}
+             program: b"not an executable; must never be loaded"}
     inner["RUNTIME.json"] = encode({"schema": 1, "package": "simumonde-p01-runtime", "revision": REV,
-                                   "target": TARGET, "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
-                                   "profile": "release", "executable": PROGRAM,
-                                   "executable_size": len(inner[PROGRAM]), "executable_sha256": sha(inner[PROGRAM]),
+                                   "target": target, "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+                                   "profile": "release", "executable": program,
+                                   "executable_size": len(inner[program]), "executable_sha256": sha(inner[program]),
                                    "intended_use": "fictional-simulation"})
     inner["SHA256SUMS"] = "".join(f"{sha(data)}  {name}\n" for name, data in sorted(inner.items())).encode()
     if broken:
-        inner[PROGRAM] += b"tampered but outer package correctly rehashed"
-    outer = {"INSTALL.txt": b"offline README", "runtime.tar": INNER["canonical_archive"](inner, PROGRAM),
-             "install-p01-runtime.py": b"raise RuntimeError('must never be run')\n"}
-    outer["KIT.json"] = encode({"schema": OUTER["SCHEMA"], "revision": REV, "target": TARGET,
+        inner[program] += b"tampered but outer package correctly rehashed"
+    outer = {"INSTALL.txt": b"offline README", "runtime.tar": INNER["canonical_archive"](inner, program),
+             "install-p01-runtime.py": installer}
+    outer["KIT.json"] = encode({"schema": OUTER["SCHEMA"], "revision": REV, "target": target,
                                **{field: sha(outer[name]) for name, field in OUTER["DIGESTS"].items()}})
     return OUTER["canonical_zip"](outer), outer, inner
 

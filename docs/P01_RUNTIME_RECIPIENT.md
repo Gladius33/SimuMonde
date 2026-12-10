@@ -666,3 +666,27 @@ quel éditeur de liens a effectivement tourné. Elles ne couvrent pas toutes
 les bibliothèques, le sysroot ou l'environnement. Une égalité entre profils
 ne suffit donc pas à établir une reconstruction identique. Ce contrôle
 n'est ni une signature, ni une autorisation de diffusion.
+
+### Vérifier qu'un candidat contient effectivement les trois archives prévues
+
+Avant toute remise, on peut comparer les ZIP réels à la matrice épinglée,
+sans décompresser sur disque, installer ou exécuter leur contenu :
+
+```sh
+python3 scripts/verify-p01-candidate-artifacts.py p01-preuves.json \
+  --expect-revision REVISION --expect-matrix-sha256 SHA_MATRICE \
+  --expect-installer-sha256 SHA_INSTALLATEUR \
+  --kit x86_64-unknown-linux-gnu=p01-linux.zip \
+  --kit x86_64-pc-windows-msvc=p01-windows.zip \
+  --kit aarch64-apple-darwin=p01-macos.zip
+```
+
+Obtenir les empreintes par une source séparément approuvée. La seconde
+empreinte, facultative, doit correspondre aux octets de l'installateur de
+la révision revue, pas à un installateur extrait d'un ZIP à vérifier.
+Les ZIP, TAR, exécutables et installateurs sont vérifiés séparément.
+Un installateur différent entre deux ZIP de la même révision est refusé.
+`--allow-partial` nomme explicitement les plateformes manquantes et ne peut
+pas déclarer une vérification des trois archives. Ce contrôle n'authentifie
+pas la CI ni l'émetteur, ne remplace pas l'essai natif et n'autorise pas une
+publication ou un usage clinique.

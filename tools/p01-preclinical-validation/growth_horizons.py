@@ -23,7 +23,10 @@ def matched_horizons(rows):
     report = []
     for near, far in combinations(range(1, MAX_FUTURE_DAYS + 1), 2):
         pairs = [(r[near], r[far]) for r in packed if near in r and far in r]
-        base = {"near_day": near, "far_day": far, "animals_with_both_days": len(pairs)}
+        near_observed = [r[near] for r in packed if near in r]
+        far_observed = [r[far] for r in packed if far in r]
+        base = {"near_day": near, "far_day": far, "animals_with_both_days": len(pairs),
+                "animals_with_near_day": len(near_observed), "animals_with_far_day": len(far_observed)}
         if not pairs:
             report.append(base | {"status": "no-observed-pairs"})
             continue
@@ -36,6 +39,9 @@ def matched_horizons(rows):
                 "near_mean_absolute_log_error": mean(before),
                 "far_mean_absolute_log_error": mean(after),
                 "mean_within_animal_error_change": mean(drift),
+                "unmatched_difference_of_means": (
+                    mean([x[i] for x in far_observed]) - mean([x[i] for x in near_observed])
+                ),
                 "animals_with_increased_error": sum(x > 0 for x in drift),
             }
         report.append(base | {"status": "retrospective-observations-only", "models": model_report})

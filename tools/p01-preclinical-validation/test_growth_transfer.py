@@ -83,10 +83,12 @@ class MatchedHorizonAuditTests(unittest.TestCase):
                 row((1, 5), (2., 1.))]
         d = next(r for r in matched_horizons(rows) if (r["near_day"], r["far_day"]) == (1, 5))
         self.assertEqual(d["animals_with_both_days"], 2)
+        self.assertEqual((d["animals_with_near_day"], d["animals_with_far_day"]), (3, 3))
         for values in d["models"].values():
             self.assertEqual(values["near_mean_absolute_log_error"], 1.5)
             self.assertEqual(values["far_mean_absolute_log_error"], 2.0)
             self.assertEqual(values["mean_within_animal_error_change"], .5)
+            self.assertAlmostEqual(values["unmatched_difference_of_means"], 4.)
             self.assertEqual(values["animals_with_increased_error"], 1)
         none = next(r for r in matched_horizons(rows) if (r["near_day"], r["far_day"]) == (2, 4))
         self.assertEqual(none["status"], "no-observed-pairs")

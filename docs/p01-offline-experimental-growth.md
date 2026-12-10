@@ -104,3 +104,29 @@ The high coverage in one direction uses much wider radii. In the other
 direction every comparator covers fewer than 18 of 20 animals. Neither
 result supports using a cohort-independent default or giving the observed
 90%-rank rule a clinical interpretation.
+
+## Do the same animals support the difference across followup days?
+
+```sh
+python3 -B tools/p01-preclinical-validation/audit_growth_horizons.py \
+  --llc /path/to/LLC_sc_CCSB.txt --ebos /path/to/ebos_data_breast.xlsx
+```
+
+The previous transfer audit examines each recorded day on its available sample.
+This separate audit checks each pair of days one to five after the fitting
+prefix, using only animals observed on both days for within-animal changes.
+The unmatched difference of day means is shown next to the matched change.
+The two can differ because observation schedules change who contributes.
+Unobserved days are never filled. Pairs with no common animals carry no error
+estimate. Every comparison is retrospective and descriptive, including the
+strata by experiment. No model is selected, no intervention is evaluated, and
+none of these results supports a patient-facing claim.
+
+Local run on the two pinned datasets: in the first cohort, 7 animals had both
+day 1 and day 5 (16 and 10 observed on those days separately). In the second
+cohort, no animal had both (17 and 21 separately), so no within-animal
+day-1-to-day-5 comparison is available there. For Gompertz grid from day 1
+to day 3 in the second cohort, the mean change within the 5 matched animals
+was 0.1732 log-volume units, versus 0.0297 from comparing the two unmatched
+day means. These are sample summaries, not evidence that the underlying
+growth process changed by that amount or that one model transfers.

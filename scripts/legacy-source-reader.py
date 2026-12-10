@@ -497,8 +497,20 @@ def classify_historical(source, browser_slot_value=False):
                         result(kind, "pending_compaction", "the classifier never repairs or selects a compaction owner",
                                raw_base_matches=base_relation, raw_journal_matches=journal_relation)
                     elif version < 3:
-                        result(kind, "archived_reader_only",
-                               "recognized historical reader version; no native legacy importer for this version")
+                        blockers = stationary_early_navigation_blockers(document, version)
+                        if browser_slot_value:
+                            blockers.append("declared-browser-slot")
+                        if sidecar_exists(journal):
+                            blockers.append("sibling-journal-present")
+                        if blockers:
+                            result(kind, "archived_reader_only",
+                                   "outside the supported stationary early-navigation check",
+                                   early_navigation_blockers=blockers)
+                        else:
+                            result(kind, "candidate_stationary_navigation_check",
+                                   "only an exact-source native preflight can verify this narrow projection",
+                                   early_navigation_version=version)
+                            code = 0
                     elif sidecar_exists(journal):
                         result(kind, "requires_verified_replay",
                                "the selected base alone is not authoritative with a sibling journal")

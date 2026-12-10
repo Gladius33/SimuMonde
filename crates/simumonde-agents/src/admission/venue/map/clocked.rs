@@ -259,8 +259,17 @@ impl ClockedAdmissionTarget {
 
 #[derive(Clone, Copy, Debug)]
 pub enum ClockedAdmissionEdit {
-    Limit { place: u32, limit: Option<u32> },
-    Cancel { slot: u32 },
+    Limit {
+        place: u32,
+        limit: Option<u32>,
+    },
+    Cancel {
+        slot: u32,
+    },
+    Attempt {
+        slot: u32,
+        target: ClockedAdmissionTarget,
+    },
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -271,22 +280,23 @@ pub struct ClockedAdmissionEditQuery<'a> {
 }
 
 impl<'a> ClockedAdmissionEditQuery<'a> {
-    fn command(self) -> ClockedSectionEdit<'a> {
+    fn command(self) -> Result<ClockedSectionEdit<'a>, ClockedAdmissionError> {
         let (operation, argument) = match self.edit {
             ClockedAdmissionEdit::Limit { place, limit } => (
                 if limit.is_some() { 1 } else { 2 },
                 (u64::from(place) << 32) | u64::from(limit.unwrap_or(0)),
             ),
             ClockedAdmissionEdit::Cancel { slot } => (3, u64::from(slot)),
+            ClockedAdmissionEdit::Attempt { slot, target } => (4, target.argument(slot)?),
         };
-        ClockedSectionEdit {
+        Ok(ClockedSectionEdit {
             key: self.key,
             phase_id: CLOCKED_MAP_PHASE,
             expected_revision: self.expected_revision,
             schema: SCHEMA,
             operation: std::num::NonZeroU16::new(operation).expect("fixed operation"),
             argument,
-        }
+        })
     }
 }
 
@@ -549,6 +559,23 @@ impl ClockedAdmissionMap {
         })
     }
 
+    /// Attempt exactly one crossing at the committed simulation time. The
+    /// receipt confirms the attempt, not a successful admission: if blocked,
+    /// the request is queued and coordinates remain unmodified.
+    pub fn attempt(
+        &mut self,
+        key: &str,
+        expected_revision: u64,
+        slot: u32,
+        target: ClockedAdmissionTarget,
+    ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
+        self.edit(ClockedAdmissionEditQuery {
+            key,
+            expected_revision,
+            edit: ClockedAdmissionEdit::Attempt { slot, target },
+        })
+    }
+
     pub fn check_edits(
         path: &Path,
         queries: &[ClockedAdmissionEditQuery<'_>],
@@ -559,7 +586,7 @@ impl ClockedAdmissionMap {
         let commands = queries
             .iter()
             .map(|query| query.command())
-            .collect::<Vec<_>>();
+            .collect::<Result<Vec<_>, _>>()?;
         Ok(ClockedExtensionCheckpoint::check_edits_checked(
             path,
             &SPEC,
@@ -574,7 +601,7 @@ impl ClockedAdmissionMap {
         &mut self,
         query: ClockedAdmissionEditQuery<'_>,
     ) -> Result<CommandOutcome<ClockedSectionEditReceipt>, ClockedAdmissionError> {
-        Ok(self.owner.edit_section(query.command(), |bytes| {
+        Ok(self.owner.edit_section(query.command()?, |bytes| {
             let change = || -> Result<Vec<u8>, ClockedMapPhaseError> {
                 let mut state = PhaseState::decode(bytes)?;
                 match query.edit {
@@ -589,6 +616,9 @@ impl ClockedAdmissionMap {
                     }
                     ClockedAdmissionEdit::Cancel { slot } => {
                         state.map.cancel_waits(slot, state.map.now)?;
+                    }
+                    ClockedAdmissionEdit::Attempt { slot, target } => {
+                        state.map.attempt(slot, target.position(), state.map.now)?;
                     }
                 }
                 state.encode()

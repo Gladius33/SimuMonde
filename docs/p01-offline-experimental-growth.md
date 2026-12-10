@@ -148,3 +148,30 @@ leaves no animals. Exact shared schedules are reported separately for each
 cohort; a subset is not a match and an unobserved day is not inferred.
 No model is selected, and the audit reads no intervention results or
 patient data.
+
+## Freeze one source-cohort curvature before measuring the other cohort
+
+```sh
+python3 -B tools/p01-preclinical-validation/audit_growth_frozen_decay.py \
+  --llc /path/to/LLC_sc_CCSB.txt --ebos /path/to/ebos_data_breast.xlsx
+```
+
+This retrospective check selects one curvature from the same 81-point grid
+using only the source cohort's observed followup. The score weighs animals
+equally. The selected curvature is then frozen; each target animal still
+fits its own intercept and slope from its first five measurements. The
+target followup is used only to score. The three comparators use exactly
+the same observed target points; a missing day has no error estimate.
+
+| Source → target | Source curvature / day | Animals / target measurements | Fixed source | Exponential | Per-animal grid |
+|---|---:|---:|---:|---:|---:|
+| LLC → Ebos vehicle | 0.065 | 56 / 116 | 0.1869 | 0.2643 | 0.2120 |
+| Ebos vehicle → LLC | 0.080 | 20 / 54 | 0.2572 | 0.3567 | 0.3384 |
+
+Errors are mean absolute log-volume errors with equal weight per animal,
+from the two pinned original files. The reduced flexibility improved the
+retrospective scores in both directions, for these measurements only.
+Both cohorts were already examined in this project; neither is a new,
+prospectively held-out study. The decision to try shared curvature is
+itself retrospective. The results select no API model, do not fetch or
+bundle a study, and do not evaluate treatments or human disease.

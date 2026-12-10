@@ -56,5 +56,20 @@ class FrozenGrowthDecay(unittest.TestCase):
         self.assertEqual(transfer(b, a)["target_diagnostics"]["fixed_minus_exponential_per_animal"], 0)
 
 
+    def test_cli_rejects_unpinned_sources_without_partial_forecast(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        tool = Path(__file__).with_name("audit_growth_frozen_decay.py")
+        with tempfile.TemporaryDirectory() as work:
+            bad = Path(work) / "not-the-published-file"
+            bad.write_bytes(b"synthetic contents")
+            result = subprocess.run([sys.executable, "-B", str(tool), "--llc", str(bad), "--ebos", str(bad)],
+                                    capture_output=True, timeout=10)
+        self.assertEqual((result.returncode, result.stdout), (2, b""))
+        self.assertIn(b"both exact pinned sources are required", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 //! Single-writer native navigation owner. Each receipt, scheduler state and
 //! actual MobilityWorld state share one checkpoint. Omits services, economy,
 //! social/behaviour, rendering/UI and legacy World compatibility.
+mod capacity_command;
 mod checkpoint_preview;
 mod maintenance_command;
 mod observer_command;
@@ -16,6 +17,7 @@ use crate::mobility_observation::{
 };
 use crate::occupancy::{BuildingLoad, EntryBlock, Rectangle};
 use crate::road::RoadNetwork;
+pub use capacity_command::CapacityCommandReply;
 pub use checkpoint_preview::{
     MAX_PREVIEW_BYTES, NavigationCheckpointPreview, NavigationCheckpointPreviewError,
     PreparedNavigationFork,
@@ -937,7 +939,12 @@ fn historical_candidate_setup(
     let seed = u32::from_le_bytes(field(&mut header)?);
     let setup = NavigationSetup::historical(layout, population, seed);
     let (world, _, _) = decode(&setup, &candidate.state)?;
-    if !checkpoint_preview::valid_receipts(candidate, world.tick(), setup.population) {
+    if !checkpoint_preview::valid_receipts(
+        candidate,
+        world.tick(),
+        setup.population,
+        setup.places.len(),
+    ) {
         return Err(NavigationSessionError::InvalidState);
     }
     Ok(setup)

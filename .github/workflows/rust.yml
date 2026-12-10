@@ -420,6 +420,7 @@ jobs:
           "$py" -B tools/p01-preclinical-validation/test_external_growth_audit.py -v
           "$py" -B tools/p01-preclinical-validation/test_growth_transfer.py -v
           "$py" -B tools/p01-preclinical-validation/test_growth_robustness.py -v
+          "$py" -B tools/p01-preclinical-validation/test_growth_frozen_decay.py -v
           "$py" -B tools/osp-evaluation/test_independent_transport.py -v
           "$py" -B tools/physicell-evaluation/test_fixture.py -v
           "$py" -B tools/physicell-evaluation/test_authored_tissue.py -v

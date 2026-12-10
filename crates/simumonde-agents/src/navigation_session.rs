@@ -6,6 +6,7 @@ mod checkpoint_preview;
 mod maintenance_command;
 mod observer_command;
 mod road_command;
+mod route_preview;
 mod timing;
 use crate::admission::WaitingStats;
 use crate::mobility::{
@@ -25,6 +26,9 @@ pub use checkpoint_preview::{
 pub use maintenance_command::MaintenanceStatus;
 pub use observer_command::{ObserverDirection, ObserverPosition};
 pub use road_command::{RoadCommandReply, RoadObservation};
+pub use route_preview::{
+    MAX_TRAVEL_PREVIEW_INPUTS, NavigationTravelPoint, NavigationTravelPreview,
+};
 use simumonde_core::command_checkpoint::{
     self, CheckpointError, CommandCheckpoint, CommandSession, TypedRecoveryInspection,
 };

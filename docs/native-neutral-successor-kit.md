@@ -21,3 +21,13 @@ three installed binaries from `bin/` and the pin of the inspection output.
 No repository, build tools or Node are required on the recipient PATH for
 that frozen overlay/successor workflow. The binaries must match the reviewed
 operator pins and be runnable on the receiving Linux system.
+
+For a recipient without the repository, build with
+`--recipient-installer setup.py` and deliver exactly the tar and that
+separate installer. Obtain the two exact displayed digests independently
+of the delivery. Compare both before running the installer, then run
+`python3 -I setup.py KIT.tar --sha256 TRUSTED_KIT_SHA256 --target x86_64-unknown-linux-gnu`
+for inspection (add `--destination NEW_DIRECTORY` to install). The
+installer has no project imports and does not execute the kit. This
+procedure does not authenticate a sender if both the package and its
+supposed pins arrive through the same untrusted channel.

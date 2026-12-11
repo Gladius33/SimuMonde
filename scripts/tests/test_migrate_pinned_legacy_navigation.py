@@ -244,35 +244,57 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 pins = {role: pin(path) for role, path in original.items()}
                 raw = kit["build"](target, original, pins)
                 self.assertEqual(raw, kit["build"](target, original, pins))
-                archive = d / "recipient.tar"
-                archive.write_bytes(raw)
-                install = [sys.executable, SCRIPTS / "install-native-neutral-successor.py", archive,
-                           "--target", target, "--sha256", pin(archive)]
+                inbox = d / "isolated-inbox"
+                inbox.mkdir()
+                archive, setup = inbox / "recipient.tar", inbox / "setup.py"
+                package = [sys.executable, SCRIPTS / "package-native-neutral-successor.py",
+                           "--target", target, "--out", archive, "--recipient-installer", setup]
+                for role, original_path in original.items():
+                    package.extend([f"--{role}-bin", original_path, f"--{role}-sha256", pins[role]])
+                result = invoke(*package)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                summary = json.loads(result.stdout)
+                self.assertEqual(summary["installer_sha256"], pin(setup))
+                self.assertEqual(summary["sha256"], pin(archive))
+                self.assertEqual(archive.read_bytes(), raw)
+                collision = package.copy()
+                collision[collision.index("--out") + 1] = inbox / "must-not-remain.tar"
+                self.assertEqual(invoke(*collision).returncode, 2)
+                self.assertFalse((inbox / "must-not-remain.tar").exists())
+                self.assertEqual(summary["installer_sha256"], pin(setup))
                 path = d / "installed"
-                inspect = invoke(*install)
+                env = {"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}
+                def standalone(*args):
+                    return subprocess.run(list(map(str, args)), cwd=inbox, env=env,
+                                          capture_output=True, timeout=30, check=False)
+
+                install = [sys.executable, "-I", setup, archive,
+                           "--target", target, "--sha256", pin(archive)]
+                self.assertEqual(sorted(x.name for x in inbox.iterdir()), ["recipient.tar", "setup.py"])
+                inspect = standalone(*install)
                 self.assertEqual(inspect.returncode, 0, inspect.stderr)
                 summary = json.loads(inspect.stdout)
                 self.assertFalse(summary["installed"] or path.exists())
                 self.assertEqual(summary["operators"], pins)
-                self.assertEqual(invoke(*install, "--sha256", "0" * 64, "--destination", path).returncode, 2)
+                self.assertEqual(standalone(*install, "--sha256", "0" * 64, "--destination", path).returncode, 2)
                 self.assertFalse(path.exists())
                 malformed = d / "wrong-but-pinned.tar"
                 # Tar readers may ignore trailing bytes; the exact canonical
                 # recipient check must not ignore any of them, even with a new pin.
                 malformed.write_bytes(raw + b"unreviewed append")
-                rejected = invoke(sys.executable, SCRIPTS / "install-native-neutral-successor.py",
+                rejected = standalone(sys.executable, "-I", setup,
                                   malformed, "--target", target, "--sha256", pin(malformed),
                                   "--destination", path)
                 self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
                 self.assertFalse(path.exists())
-                published = invoke(*install, "--destination", path)
+                published = standalone(*install, "--destination", path)
                 self.assertEqual(published.returncode, 0, published.stderr)
-                self.assertEqual(invoke(*install, "--destination", path).returncode, 2)
+                self.assertEqual(standalone(*install, "--destination", path).returncode, 2)
                 nav, adm, scenario = (path / installer["BINARIES"][k]
                                       for k in ("navigation", "admission", "scenario"))
                 operators = ["--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", scenario]
                 recipient_scripts = path / "scripts"
-                recipient_env = {"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}
+                recipient_env = env
             base = [sys.executable, recipient_scripts / "receive-neutral-rng-successor.py", overlay,
                     "--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
                     "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]

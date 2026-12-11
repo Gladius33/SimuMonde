@@ -35,3 +35,28 @@ class SourceOmission(unittest.TestCase):
         self.assertEqual(source_omission_policies(source), source_omission_policies(source[::-1]))
         with self.assertRaises(ValueError):
             source_omission_policies(source[:2])
+
+
+class TargetPolicyEnvelope(unittest.TestCase):
+    def test_target_outcome_changes_scores_not_policy_or_case_count(self):
+        from growth_policy_influence import target_policy_envelope
+
+        policy = {"source_animals": 3, "retained_source_decays": ((0.0, 1), (0.12, 2))}
+        a = target_policy_envelope(fixture((0.05, 0.06, 0.07)), policy)
+        b = target_policy_envelope(fixture((0.02, 0.03, 0.04)), policy)
+        self.assertNotEqual(a["error_delta_ranges"], b["error_delta_ranges"])
+        for report in (a, b):
+            self.assertEqual((report["target_animals"], report["target_observations"]), (3, 9))
+            self.assertFalse(report["target_outcomes_used_to_tune_source_policy"])
+            self.assertEqual([(r["decay_per_day"], r["source_omissions"]) for r in report["policies"]],
+                             [(0, 1), (0.12, 2)])
+            self.assertFalse(report["error_delta_ranges"]["fixed_minus_exponential"]
+                             ["all_omitted_source_variants_improve"])
+
+    def test_duplicated_or_missing_source_omissions_are_refused(self):
+        from growth_policy_influence import target_policy_envelope
+
+        for counts in (((0.12, 1), (0.12, 2)), ((0.12, 2),), ((0.1234, 3),)):
+            with self.assertRaises(ValueError):
+                target_policy_envelope(fixture((0.08, 0.09)),
+                                       {"source_animals": 3, "retained_source_decays": counts})

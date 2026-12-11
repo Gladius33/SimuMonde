@@ -1,5 +1,8 @@
 """Provider-pair local contract; native runs require separately pinned operators."""
 import importlib.util
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -64,6 +67,24 @@ class ProviderStudy(unittest.TestCase):
         with patch.object(DOC, "preflight_batch", side_effect=bad):
             with self.assertRaises(ValueError):
                 STUDY.review(args, raw, lanes)
+
+    def test_paired_audit_cli_requires_pinned_inputs_and_does_not_accept_provider_options(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            data = [DOC.canonical_batch(fixture()), b"{}\n", b"{}\n"]
+            paths = [folder / name for name in ("document", "plan", "result")]
+            for path, body in zip(paths, data, strict=True):
+                path.write_bytes(body)
+            args = [sys.executable, "-B", SCRIPT, "audit", paths[0], "--plan", paths[1], "--result", paths[2],
+                    "--document-sha256", DOC.digest(data[0]), "--plan-sha256", DOC.digest(data[1]),
+                    "--result-sha256", DOC.digest(data[2])]
+            for extra in ([], ["--pulse-provider-runtime", str(folder / "bad")]):
+                denied = subprocess.run(args + extra, capture_output=True, timeout=10)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            with patch.object(DOC, "load_router", side_effect=AssertionError("runtime loaded")), \
+                 patch.object(DOC, "execute_batch", side_effect=AssertionError("runtime launched")):
+                with self.assertRaisesRegex(ValueError, "invalid paired review"):
+                    STUDY.audit(*data)
 
 
 if __name__ == "__main__":

@@ -163,7 +163,27 @@ def audit(raw, reviewed, recorded):
 
 
 
+def audit_command(argv):
+    parser = argparse.ArgumentParser(description="Review two stored simulation lanes without executing a provider.")
+    parser.add_argument("document", type=Path)
+    parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--result", type=Path, required=True)
+    for name in ("document", "plan", "result"):
+        parser.add_argument(f"--{name}-sha256", required=True)
+    args = parser.parse_args(argv)
+    try:
+        blobs = [DOC.read_pinned_batch_file(getattr(args, name), getattr(args, name + "_sha256"), limit)
+                 for name, limit in (("document", DOC.LIMIT), ("plan", 132096), ("result", 557056))]
+        result = audit(*blobs)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        parser.exit(2, "paired fictional provider audit refused\n")
+    sys.stdout.buffer.write(DOC.canonical_batch(result))
+
+
+
 def main():
+    if sys.argv[1:2] == ["audit"]:
+        return audit_command(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("check", "run"))
     parser.add_argument("document", type=Path)

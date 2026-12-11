@@ -36,7 +36,7 @@ def reconstruct(args, review, root_plan, root_bodies, initial, count):
             require(len(last) <= JOINT["MAX"])
             parent, rng_pin = sha(last), sha(rng)
             pair_plan = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
-                                         root_plan["operators"])
+                                         root_plan["operators"], getattr(args, "same_elapsed", False))
     return last
 
 
@@ -44,6 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("overlay", type=Path)
     parser.add_argument("parent", type=Path)
+    parser.add_argument("--same-elapsed", action="store_true")
     parser.add_argument("--component", choices=KINDS, required=True)
     for name in ("overlay-sha256", "review-sha256", "parent-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)

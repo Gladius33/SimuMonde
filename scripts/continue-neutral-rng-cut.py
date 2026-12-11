@@ -35,7 +35,8 @@ def root_state(args):
     review, starting_pair, initial_rng = RNG["decode"](origin_raw, args.overlay_sha256, args.review_sha256)
     operators = {k: getattr(args, k + "_sha256") for k in TWO["KINDS"]}
     arguments = SimpleNamespace(original_review_sha256=review["cut_review_sha256"],
-                                parent_sha256=sha(starting_pair))
+                                parent_sha256=sha(starting_pair),
+                                same_elapsed=getattr(args, "same_elapsed", False))
     root_plan, root_bodies = TWO["initial"](arguments, starting_pair, operators)
     return review, root_plan, root_bodies, initial_rng
 
@@ -56,6 +57,7 @@ def last_cut(args, review, root_plan, initial_rng):
             and RNG["SOURCE"]["digest"](prev["parent_sha256"]))
     pair_plan, bodies, evidence = TWO["decode_successor"](pair, review["cut_review_sha256"], root_plan["operators"])
     require(pair_plan["generation"] == generation
+            and pair_plan["elapsed_input_ms_per_operator"] == root_plan["elapsed_input_ms_per_operator"]
             and prev == operation(args, prev["parent_sha256"], pair_plan, prev["rng_input_sha256"], review)
             and RNG["SOURCE"]["digest"](prev["rng_input_sha256"])
             and type(record["rng_state"]) is int and 0 < record["rng_state"] <= 0xffffffff
@@ -74,15 +76,19 @@ def frontier(args):
     prev, pair, pair_plan, bodies, evidence, checkpoint, state, _ = last_cut(args, review, root_plan, initial_rng)
     generation = prev["generation"]
     require(generation < MAX_GENERATION)
-    next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies, pair_plan["operators"])
+    next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
+                                 pair_plan["operators"], getattr(args, "same_elapsed", False))
     return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256, state
 
 def operation(args, parent, pair_plan, rng_input_sha256, review):
+    clock = ({"equal_elapsed_input_ms": RNG["STEP_MS"]}
+             if pair_plan["elapsed_input_ms_per_operator"] == TWO["SHARED_ELAPSED"] else {})
     return {"schema": "simumonde-neutral-rng-cut-step-plan-v1", "generation": pair_plan["generation"],
             "root_overlay_sha256": args.overlay_sha256, "overlay_review_sha256": args.review_sha256,
             "parent_sha256": parent, "pair_plan_sha256": sha(wire(pair_plan)),
             "rng_input_sha256": rng_input_sha256, "scenario_sha256": review["scenario_sha256"],
-            "rng_step_ms": RNG["STEP_MS"], "shared_live_state": False, "world_state_migrated": False}
+            "rng_step_ms": RNG["STEP_MS"], "shared_live_state": False, "world_state_migrated": False,
+            **clock}
 
 
 def step_rng(run, path, tick):
@@ -116,6 +122,8 @@ def advance_pair(args, review, pair_plan, bodies, prior):
         for name, counter in (("navigation", "tick"), ("admission", "tick"), ("admission", "revision")):
             require(prior[name]["to_" + counter] == evidence[name]["from_" + counter])
         require(prior["navigation"]["population"] == evidence["navigation"]["population"])
+        if pair_plan["elapsed_input_ms_per_operator"] == TWO["SHARED_ELAPSED"]:
+            require(prior["admission"]["to_debt_ms"] == evidence["admission"]["from_debt_ms"])
     pair = TWO["encode"](pair_plan, visible, evidence)
     require(TWO["decode_successor"](pair, review["cut_review_sha256"], pair_plan["operators"])
             == (pair_plan, visible, evidence))
@@ -138,6 +146,7 @@ def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, paren
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("overlay", type=Path)
+    parser.add_argument("--same-elapsed", action="store_true")
     parser.add_argument("--parent", type=Path)
     for name in ("overlay-sha256", "review-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)

@@ -189,6 +189,7 @@ def decode_successor(raw, origin, operators):
             and plan["operators"] == operators and plan["schema"] == PLAN
             and plan["world_state_migrated"] is False and plan["shared_live_state"] is False
             and plan["elapsed_input_ms_per_operator"] in (ELAPSED, SHARED_ELAPSED)
+            and all(type(v) is int for v in plan["elapsed_input_ms_per_operator"].values())
             and set(plan["members"]) == set(KINDS))
     for k in KINDS:
         row = plan["members"][k]

@@ -1,5 +1,8 @@
 """Provider-pair local contract; native runs require separately pinned operators."""
 import importlib.util
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 import unittest
@@ -64,6 +67,74 @@ class ProviderStudy(unittest.TestCase):
         with patch.object(DOC, "preflight_batch", side_effect=bad):
             with self.assertRaises(ValueError):
                 STUDY.review(args, raw, lanes)
+
+    def test_paired_audit_rederives_ordered_bindings_and_refuses_a_rehashed_summary(self):
+        raw = DOC.canonical_batch(fixture())
+        flags = {"state_coupling": False, "clinical_validation": False, "delivery_authorized": False}
+        installed = {"revision": "a"*40, **{k: "b"*64 for k in DOC.BATCH_INSTALLATION[1:]}}
+        plan = dict(flags, schema=STUDY.PLAN, native_executed=False, document_sha256=DOC.digest(raw), lanes=[])
+        receipts, summary = {}, {}
+        for provider, lane in STUDY.provider_batches(raw).items():
+            _, jobs = DOC.batch_jobs(lane)
+            base = dict(flags, engine=provider, installation=installed, document_sha256=DOC.digest(lane))
+            cases, observations = [], []
+            for label, body, request, model in jobs:
+                route = "fictional-example"
+                wire = f"simumonde-fictional-study-route-v1\t{provider}\t{route}\tnative-result\tno-fallback-no-coupling\nfictional\t{label}\n"
+                pin = DOC.digest(wire.encode("ascii"))
+                common = dict(label=label, model=model, route=route, input_sha256=DOC.digest(body),
+                              request_sha256=DOC.digest(request))
+                cases.append(common | {"preflight_output_sha256": "c"*64})
+                identity = {"scope": "entrypoint-and-explicit-assets-not-transitive-runtime",
+                            "entrypoint_sha256": "d"*64}
+                if provider == STUDY.PROVIDERS[0]:
+                    identity["technical_asset_manifest_sha256"] = "e"*64
+                receipt = dict(installed | flags, schema="simumonde-local-study-kit-receipt-v2",
+                               selected_engine=provider, native_executed=True, provider_identity=identity,
+                               includes_vendor_assets=False, rendered_output=wire, output_sha256=pin,
+                               request_sha256=common["request_sha256"])
+                observations.append(common | {"receipt": receipt})
+                row = summary.setdefault(label, dict(label=label, model=model, route=route, output_sha256={}))
+                row["output_sha256"][provider] = pin
+            plan_lane = dict(base, schema=DOC.BATCH_PLAN, native_executed=False, cases=cases)
+            plan["lanes"].append(plan_lane)
+            receipts[provider] = dict(base, schema="simumonde-fictional-experiment-batch-result-v1",
+                                      native_executed=True, review_sha256=DOC.digest(DOC.canonical_batch(plan_lane)),
+                                      cases=observations)
+        reviewed = DOC.canonical_batch(plan)
+        result = dict(flags, schema="simumonde-fictional-provider-study-result-v1", native_executed=True,
+                      provider_fallback=False, numerical_equivalence_established=False,
+                      document_sha256=DOC.digest(raw), plan_sha256=DOC.digest(reviewed),
+                      lanes=receipts, cases=list(summary.values()))
+        with patch.object(DOC, "load_router", side_effect=AssertionError("runtime loaded")):
+            audit = STUDY.audit(raw, reviewed, DOC.canonical_batch(result))
+            self.assertTrue(audit["bytes_match_review"])
+            self.assertFalse(audit["authenticity_established"])
+            self.assertEqual(audit["cases"], list(summary.values()))
+            changed = result | {"cases": result["cases"][::-1]}
+            with self.assertRaisesRegex(ValueError, "summary does not match"):
+                STUDY.audit(raw, reviewed, DOC.canonical_batch(changed))
+            swapped = result | {"lanes": dict(zip(receipts, reversed(tuple(receipts.values())), strict=True))}
+            with self.assertRaises(ValueError):
+                STUDY.audit(raw, reviewed, DOC.canonical_batch(swapped))
+
+    def test_paired_audit_cli_requires_pinned_inputs_and_does_not_accept_provider_options(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            data = [DOC.canonical_batch(fixture()), b"{}\n", b"{}\n"]
+            paths = [folder / name for name in ("document", "plan", "result")]
+            for path, body in zip(paths, data, strict=True):
+                path.write_bytes(body)
+            args = [sys.executable, "-B", SCRIPT, "audit", paths[0], "--plan", paths[1], "--result", paths[2],
+                    "--document-sha256", DOC.digest(data[0]), "--plan-sha256", DOC.digest(data[1]),
+                    "--result-sha256", DOC.digest(data[2])]
+            for extra in ([], ["--pulse-provider-runtime", str(folder / "bad")]):
+                denied = subprocess.run(args + extra, capture_output=True, timeout=10)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+            with patch.object(DOC, "load_router", side_effect=AssertionError("runtime loaded")), \
+                 patch.object(DOC, "execute_batch", side_effect=AssertionError("runtime launched")):
+                with self.assertRaisesRegex(ValueError, "invalid paired review"):
+                    STUDY.audit(*data)
 
 
 if __name__ == "__main__":

@@ -220,3 +220,23 @@ Pas de fournisseur inclus dans le kit. Pas de partage d'état, de synthèse
 numérique entre moteurs ni de conclusion clinique. Une différence de
 trace entre moteurs n'établit ni erreur ni supériorité. Ce parcours n'est
 pas un moteur de simulation patient ou un comparateur de traitements.
+
+Pour transmettre le client sans le dépôt, construire le kit routeur avec
+`--with-study-router --with-provider-study`, puis le vérifier et l'extraire
+avec `--with-study-router` et une empreinte obtenue séparément. Cette option
+ajoute seulement le script source, ni bibliothèque ni données tierces. Les
+kits routeurs antérieurs restent lisibles.
+
+Depuis le dossier extrait, le destinataire peut contrôler une exécution
+enregistrée sans kit ZIP, sans moteur et sans accès réseau :
+
+```sh
+python3 -B scripts/compare-local-study-providers.py audit input.json \
+  --document-sha256 EMPREINTE_INPUT \
+  --plan plan.json --plan-sha256 EMPREINTE_PLAN \
+  --result result.json --result-sha256 EMPREINTE_RESULT
+```
+
+Le contrôle recalcule les associations cas, route et trace des deux jeux
+de reçus. Il ne prouve ni l'identité de l'émetteur, ni que les moteurs
+ont réellement tourné, ni la validité médicale des résultats.

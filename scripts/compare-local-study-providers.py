@@ -108,13 +108,7 @@ def run(args, raw, lanes, plan):
                     "native output did not use the staged provider identity")
         results[provider] = json.loads(result)
         audits[provider] = audit
-    left, right = (audits[provider]["cases"] for provider in PROVIDERS)
-    aligned = []
-    for a, b in zip(left, right, strict=True):
-        DOC.require((a["label"], a["model"], a["route"]) == (b["label"], b["model"], b["route"]),
-                    "providers did not return the same authored case ordering")
-        aligned.append({"label": a["label"], "model": a["model"], "route": a["route"],
-                        "output_sha256": dict(zip(PROVIDERS, (a["output_sha256"], b["output_sha256"]), strict=True))})
+    aligned = align_cases(audits)
     return {"schema": "simumonde-fictional-provider-study-result-v1",
             "plan_sha256": approved, "document_sha256": DOC.digest(raw),
             "cases": aligned, "lanes": results, "native_executed": True,
@@ -122,7 +116,74 @@ def run(args, raw, lanes, plan):
             "numerical_equivalence_established": False, "delivery_authorized": False}
 
 
+def align_cases(audits):
+    left, right = (audits[provider]["cases"] for provider in PROVIDERS)
+    aligned = []
+    for a, b in zip(left, right, strict=True):
+        DOC.require((a["label"], a["model"], a["route"]) == (b["label"], b["model"], b["route"]),
+                    "providers did not return the same authored case ordering")
+        aligned.append({"label": a["label"], "model": a["model"], "route": a["route"],
+                        "output_sha256": dict(zip(PROVIDERS, (a["output_sha256"], b["output_sha256"]), strict=True))})
+    return aligned
+
+
+def audit(raw, reviewed, recorded):
+    """Audit the stored pair without the kit, binaries, or provider state."""
+    lanes = provider_batches(raw)
+    plan = DOC.bounded_batch_record(reviewed, 132096)
+    result = DOC.bounded_batch_record(recorded, 557056)
+    flags = {"state_coupling": False, "native_executed": False,
+             "clinical_validation": False, "delivery_authorized": False}
+    document_sha256 = DOC.digest(raw)
+    DOC.require(type(plan.get("lanes")) is list and len(plan["lanes"]) == len(PROVIDERS)
+                and set(plan) == {"schema", "document_sha256", "lanes", *flags}
+                and plan["schema"] == PLAN and plan["document_sha256"] == document_sha256
+                and all(plan[k] is v for k, v in flags.items()), "invalid paired review")
+    record_flags = flags | {"native_executed": True, "provider_fallback": False,
+                            "numerical_equivalence_established": False}
+    plan_sha256 = DOC.digest(reviewed)
+    DOC.require(type(result.get("lanes")) is dict and set(result["lanes"]) == set(PROVIDERS)
+                and set(result) == {"schema", "plan_sha256", "document_sha256", "cases", "lanes", *record_flags}
+                and result["schema"] == "simumonde-fictional-provider-study-result-v1"
+                and result["plan_sha256"] == plan_sha256 and result["document_sha256"] == document_sha256
+                and all(result[k] is v for k, v in record_flags.items()), "invalid paired result")
+    audits = {provider: DOC.audit_batch_receipts(lanes[provider], DOC.canonical_batch(lane),
+               DOC.canonical_batch(result["lanes"][provider]))
+              for provider, lane in zip(PROVIDERS, plan["lanes"], strict=True)}
+    first, second = (audits[provider] for provider in PROVIDERS)
+    DOC.require(first["installation"] == second["installation"], "paired receipts refer to different kits")
+    aligned = align_cases(audits)
+    DOC.require(result["cases"] == aligned, "summary does not match the paired lane receipts")
+    return {"schema": "simumonde-fictional-provider-study-audit-v1",
+            "document_sha256": document_sha256, "plan_sha256": plan_sha256,
+            "result_sha256": DOC.digest(recorded), "installation": first["installation"], "cases": aligned,
+            "provider_identities": {name: audits[name]["provider_identity"] for name in PROVIDERS},
+            "bytes_match_review": True, "executed_by_auditor": False, "authenticity_established": False,
+            "clinical_validation": False, "numerical_equivalence_established": False}
+
+
+
+def audit_command(argv):
+    parser = argparse.ArgumentParser(description="Review two stored simulation lanes without executing a provider.")
+    parser.add_argument("document", type=Path)
+    parser.add_argument("--plan", type=Path, required=True)
+    parser.add_argument("--result", type=Path, required=True)
+    for name in ("document", "plan", "result"):
+        parser.add_argument(f"--{name}-sha256", required=True)
+    args = parser.parse_args(argv)
+    try:
+        blobs = [DOC.read_pinned_batch_file(getattr(args, name), getattr(args, name + "_sha256"), limit)
+                 for name, limit in (("document", DOC.LIMIT), ("plan", 132096), ("result", 557056))]
+        result = audit(*blobs)
+    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+        parser.exit(2, "paired fictional provider audit refused\n")
+    sys.stdout.buffer.write(DOC.canonical_batch(result))
+
+
+
 def main():
+    if sys.argv[1:2] == ["audit"]:
+        return audit_command(sys.argv[2:])
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("check", "run"))
     parser.add_argument("document", type=Path)

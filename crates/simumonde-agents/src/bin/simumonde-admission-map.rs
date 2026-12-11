@@ -34,7 +34,7 @@ mod admission_named;
 #[path = "support/registry_observation_http.rs"]
 mod registry_observation_http;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-attempt FILE KEY REV SLOT X Y | clock-attempt-receipt FILE KEY REV SLOT X Y | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-origin FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-attempt FILE KEY REV SLOT X Y | clock-attempt-receipt FILE KEY REV SLOT X Y | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -219,9 +219,17 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             let map = AdmissionMap::from_snapshot(&saved).map_err(debug)?;
             let (origin, payload) =
                 ClockedAdmissionMap::preflight_phase(map, ttl).map_err(debug)?;
+            let (version, exact_origin) = if origin.fract() == 0.0 {
+                (1, String::new())
+            } else {
+                (
+                    2,
+                    format!(r#","origin_seconds_f64_be":"{:016x}""#, origin.to_bits()),
+                )
+            };
             return writeln!(
                 output,
-                r#"{{"scope":"neutral-clocked-admission-preflight-v1","origin_seconds":{origin},"ttl_seconds":{ttl},"residents":{},"places":{},"waiting":{},"phase_payload_bytes":{payload},"advanced":false,"published":false}}"#,
+                r#"{{"scope":"neutral-clocked-admission-preflight-v{version}","origin_seconds":{origin}{exact_origin},"ttl_seconds":{ttl},"residents":{},"places":{},"waiting":{},"phase_payload_bytes":{payload},"advanced":false,"published":false}}"#,
                 saved.positions.len(),
                 saved.places.len(),
                 saved.places.iter().map(|place| place.waiting.len()).sum::<usize>(),
@@ -248,6 +256,21 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         [operation, file] if operation == "clock-status" => {
             let map = ClockedAdmissionMap::open(Path::new(file)).map_err(debug)?;
             return describe_clocked(&mut output, &map);
+        }
+        [operation, file] if operation == "clock-origin" => {
+            let status = ClockedAdmissionMap::open(Path::new(file))
+                .map_err(debug)?
+                .status()
+                .map_err(debug)?;
+            return writeln!(
+                output,
+                r#"{{"scope":"neutral-admission-clock-origin-v1","origin_seconds_f64_be":"{:016x}","committed_seconds_f64_be":"{:016x}","native_ticks":{},"revision":{}}}"#,
+                status.origin_seconds.to_bits(),
+                status.committed_seconds.to_bits(),
+                status.ticks,
+                status.revision,
+            )
+            .map_err(debug);
         }
         [operation, file, limit] if operation == "clock-observation" => {
             let limit = os_value::<usize>(limit)?;

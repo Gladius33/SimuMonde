@@ -11,12 +11,16 @@ use simumonde_core::extension_checkpoint::{
 };
 use simumonde_core::render_frame::{ClockedObservation, ObservedAgent};
 
-const MAGIC: &[u8; 8] = b"SMADCT01";
-const HEADER: usize = MAGIC.len() + 8 + 8 + 4;
+const INTEGER_MAGIC: &[u8; 8] = b"SMADCT01";
+const FRACTIONAL_MAGIC: &[u8; 8] = b"SMADCT02";
+const HEADER: usize = INTEGER_MAGIC.len() + 8 + 8 + 4;
 pub const MAX_CLOCKED_TTL_SECONDS: u32 = 86_400;
 /// Maximum number of positions explicitly exported by one observation.
 pub const MAX_CLOCKED_OBSERVED_RESIDENTS: usize = 500;
 const MAX_EXACT_SECOND: u64 = 9_007_199_254_740_991;
+// Limit fractional clock arithmetic to a domain with sub-millisecond
+// binary64 resolution, independently of the integer-only format.
+const MAX_FRACTIONAL_SECOND: f64 = (1_u64 << 40) as f64;
 
 pub const CLOCKED_MAP_PHASE: u32 = 7411;
 const SCHEMA: ExtensionSchema = ExtensionSchema {
@@ -59,7 +63,7 @@ impl From<ExtensionCheckpointError> for ClockedMapPhaseError {
 }
 
 struct PhaseState {
-    origin: u64,
+    origin: f64,
     tick: u64,
     ttl: u32,
     map: AdmissionMap,
@@ -68,20 +72,15 @@ struct PhaseState {
 impl PhaseState {
     fn validate(&self) -> Result<(), ClockedMapPhaseError> {
         let expected = second(self.origin, self.tick)?;
-        if self.ttl > MAX_CLOCKED_TTL_SECONDS || self.map.now != expected {
+        if self.ttl > MAX_CLOCKED_TTL_SECONDS || self.map.now.to_bits() != expected.to_bits() {
             return Err(ClockedMapPhaseError::BadState);
         }
         Ok(())
     }
 
     fn from_map(map: AdmissionMap, ttl: u32) -> Result<Self, ClockedMapPhaseError> {
-        let initial = map.now;
-        let origin = initial as u64;
-        if origin as f64 != initial {
-            return Err(ClockedMapPhaseError::BadState);
-        }
         let state = Self {
-            origin,
+            origin: map.now,
             tick: 0,
             ttl,
             map,
@@ -97,8 +96,13 @@ impl PhaseState {
             return Err(ClockedMapPhaseError::BadState);
         }
         let mut bytes = Vec::with_capacity(HEADER + body.len());
-        bytes.extend_from_slice(MAGIC);
-        bytes.extend_from_slice(&self.origin.to_le_bytes());
+        if self.origin.fract() == 0.0 {
+            bytes.extend_from_slice(INTEGER_MAGIC);
+            bytes.extend_from_slice(&(self.origin as u64).to_le_bytes());
+        } else {
+            bytes.extend_from_slice(FRACTIONAL_MAGIC);
+            bytes.extend_from_slice(&self.origin.to_le_bytes());
+        }
         bytes.extend_from_slice(&self.tick.to_le_bytes());
         bytes.extend_from_slice(&self.ttl.to_le_bytes());
         bytes.extend_from_slice(&body);
@@ -106,11 +110,22 @@ impl PhaseState {
     }
 
     fn decode(bytes: &[u8]) -> Result<Self, ClockedMapPhaseError> {
-        if !(HEADER..=MAX_SECTION_BYTES).contains(&bytes.len()) || !bytes.starts_with(MAGIC) {
+        if !(HEADER..=MAX_SECTION_BYTES).contains(&bytes.len()) {
             return Err(ClockedMapPhaseError::BadState);
         }
         let read_u64 = |part: &[u8]| u64::from_le_bytes(part.try_into().expect("fixed field"));
-        let origin = read_u64(&bytes[8..16]);
+        let origin_word = read_u64(&bytes[8..16]);
+        let origin = if bytes.starts_with(INTEGER_MAGIC) && origin_word <= MAX_EXACT_SECOND {
+            origin_word as f64
+        } else if bytes.starts_with(FRACTIONAL_MAGIC) {
+            let origin = f64::from_bits(origin_word);
+            if origin.fract() == 0.0 {
+                return Err(ClockedMapPhaseError::BadState);
+            }
+            origin
+        } else {
+            return Err(ClockedMapPhaseError::BadState);
+        };
         let tick = read_u64(&bytes[16..24]);
         let ttl = u32::from_le_bytes(bytes[24..28].try_into().expect("fixed field"));
         let map = storage::decode(&bytes[HEADER..])?;
@@ -138,12 +153,28 @@ impl PhaseState {
     }
 }
 
-fn second(origin: u64, ticks: u64) -> Result<f64, ClockedMapPhaseError> {
-    let second = origin
-        .checked_add(ticks)
-        .filter(|&value| value <= MAX_EXACT_SECOND)
-        .ok_or(ClockedMapPhaseError::BadState)?;
-    Ok(second as f64)
+fn second(origin: f64, ticks: u64) -> Result<f64, ClockedMapPhaseError> {
+    let bad = ClockedMapPhaseError::BadState;
+    if !origin.is_finite() || origin.is_sign_negative() || origin > MAX_EXACT_SECOND as f64 {
+        return Err(bad);
+    }
+    if origin.fract() == 0.0 {
+        return (origin as u64)
+            .checked_add(ticks)
+            .filter(|&value| value <= MAX_EXACT_SECOND)
+            .map(|value| value as f64)
+            .ok_or(bad);
+    }
+    if ticks > MAX_FRACTIONAL_SECOND as u64 {
+        return Err(bad);
+    }
+    // Compute from the original saved bit pattern, not the result of the
+    // preceding tick. Split runs therefore cannot accumulate extra rounding.
+    let time = origin + ticks as f64;
+    if time > MAX_FRACTIONAL_SECOND {
+        return Err(bad);
+    }
+    Ok(time)
 }
 
 fn validate(bytes: &[u8]) -> bool {
@@ -212,6 +243,10 @@ impl From<ClockError> for ClockedAdmissionError {
 pub struct ClockedAdmissionStatus {
     pub revision: u64,
     pub ticks: u64,
+    /// Exact time of the original neutral cut, not native elapsed time.
+    pub origin_seconds: f64,
+    /// Exact time of the committed map after the last native tick.
+    pub committed_seconds: f64,
     pub ttl_seconds: u32,
     pub debt_ms: f64,
     pub map: AdmissionMap,
@@ -326,7 +361,7 @@ impl ClockedAdmissionMap {
     pub fn preflight_phase(
         map: AdmissionMap,
         ttl_seconds: u32,
-    ) -> Result<(u64, usize), ClockedMapPhaseError> {
+    ) -> Result<(f64, usize), ClockedMapPhaseError> {
         let phase = PhaseState::from_map(map, ttl_seconds)?;
         let payload = phase.encode()?;
         let reopened = PhaseState::decode(&payload)?;
@@ -672,6 +707,8 @@ fn typed_status(
     Ok(ClockedAdmissionStatus {
         revision,
         ticks: state.tick,
+        origin_seconds: state.origin,
+        committed_seconds: state.map.now,
         ttl_seconds: state.ttl,
         debt_ms: clock.counters.debt_ms,
         map: state.map,

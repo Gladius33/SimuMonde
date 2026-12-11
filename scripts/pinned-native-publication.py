@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import runpy
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -237,12 +238,27 @@ def clock_admission_preflight_result(run, projection, native_sha, ttl, places, s
     if result.returncode != 0 or result.stderr or len(result.stdout) > 1024:
         raise ValueError("typed clocked admission preflight refused")
     body = json.loads(result.stdout.decode("ascii"))
-    counts = {"origin_seconds": (0, (1 << 53) - 1), "ttl_seconds": (ttl, ttl),
-              "residents": (1, 4096), "places": (places, places), "waiting": (0, 4096 * places),
-              "phase_payload_bytes": (1, 2 * 1024 * 1024)}
-    if (type(body) is not dict or set(body) != set(counts) | {"scope", "advanced", "published"}
-            or body["scope"] != "neutral-clocked-admission-preflight-v1"
-            or body["advanced"] is not False or body["published"] is not False
+    if type(body) is not dict:
+        raise ValueError("unexpected typed clocked admission preflight")
+    counts = {"ttl_seconds": (ttl, ttl), "residents": (1, 4096), "places": (places, places),
+              "waiting": (0, 4096 * places), "phase_payload_bytes": (1, 2 * 1024 * 1024)}
+    header = projection.split(b"\n", 2)
+    if (len(header) != 3 or header[0] != b"SM-NEUTRAL-ADMISSION-MAP-V1"
+            or not header[1].startswith(b"time\t")):
+        raise ValueError("invalid clock projection header")
+    expected = float(header[1][5:])
+    keys = set(counts) | {"scope", "advanced", "published", "origin_seconds"}
+    origin = body.get("origin_seconds")
+    if expected.is_integer():
+        exact = (body.get("scope") == "neutral-clocked-admission-preflight-v1"
+                 and type(origin) is int and origin == expected and 0 <= origin < (1 << 53))
+    else:
+        keys.add("origin_seconds_f64_be")
+        bits = struct.pack(">d", expected).hex()
+        exact = (body.get("scope") == "neutral-clocked-admission-preflight-v2"
+                 and type(origin) is float and 0 < origin < (1 << 40)
+                 and struct.pack(">d", origin).hex() == bits == body.get("origin_seconds_f64_be"))
+    if (set(body) != keys or not exact or body["advanced"] is not False or body["published"] is not False
             or any(type(body[key]) is not int or not low <= body[key] <= high
                    for key, (low, high) in counts.items())
             or body["waiting"] > places * body["residents"]):

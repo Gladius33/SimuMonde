@@ -78,10 +78,20 @@ fichier sous un nom neuf. Aucune sauvegarde de plan intermédiaire
 ne reste dans le dossier utilisateur. Le plan et son horloge
 partagent leur état et une seule publication.
 
-Ce mode exige un temps source en secondes entières et un TTL explicite
-entre 0 et 86 400 secondes. Il démarre une nouvelle phase à partir
-de ce temps : ni la vitesse, ni la pause, ni les anciens reçus du
-World ne sont transposés. Si le plan initial ne peut pas être couplé,
+Ce mode exige un TTL explicite entre 0 et 86 400 secondes. Il conserve
+l'instant source exact, y compris les secondes fractionnaires de la
+sauvegarde v3. Les origines fractionnaires utilisent un nouveau format
+et un temps absolu borné à 2^40 secondes pour conserver une résolution
+inférieure à une milliseconde. Le format entier reste inchangé. Chaque
+pas d'une seconde est calculé depuis l'origine et le nombre de pas,
+sans accumuler les arrondis des pas précédents.
+
+`simumonde-admission-map clock-origin CHECKPOINT` affiche, en lecture
+seule, les bits binary64 de l'origine et du temps actuellement validé,
+ainsi que la révision et le nombre de pas natifs. Pour une origine
+fractionnaire, le plan de revue indique aussi les bits exacts. La
+phase ne transpose ni la vitesse, ni la pause, ni les anciens reçus
+du World. Si le plan initial ne peut pas être couplé,
 si les empreintes sont fausses ou si la destination existe, rien
 n'est publié. Les modes source nue et paire vérifiée restent distincts.
 

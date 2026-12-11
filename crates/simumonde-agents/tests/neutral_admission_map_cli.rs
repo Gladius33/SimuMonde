@@ -362,6 +362,18 @@ fn fractional_origin_survives_clock_restart_and_expires_at_the_exact_boundary() 
     );
     assert!(two.contains("time\t28803.5\n"));
     assert!(!two.contains("wait\t0\t1\t"));
+    let before = fs::read(&timed).unwrap();
+    let observed = run("clock-origin", &timed, &[], b"");
+    assert!(observed.contains(&format!(
+        r#""origin_seconds_f64_be":"{:016x}""#,
+        28801.5_f64.to_bits()
+    )));
+    assert!(observed.contains(&format!(
+        r#""committed_seconds_f64_be":"{:016x}""#,
+        28803.5_f64.to_bits()
+    )));
+    assert!(observed.contains(r#""native_ticks":2,"revision":2"#));
+    assert_eq!(fs::read(&timed).unwrap(), before);
     for (key, rev) in [("fraction-clock-001", "0"), ("fraction-clock-002", "1")] {
         run("clock-advance", &other, &[key, rev, "1000", "running"], b"");
     }

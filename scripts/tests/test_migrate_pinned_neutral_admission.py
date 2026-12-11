@@ -699,6 +699,65 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertEqual(source.read_bytes(), raw)
 
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
+    def test_archived_first_tick_keeps_exact_admission_origin_across_native_reopens(self):
+        binary, options = self.arguments()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            support = runpy.run_path(str(HERE.parent / "verify-reference-browser.py"))
+            archive = Path(os.environ["SIMUMONDE_REFERENCE_ZIP"])
+            self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = support["extract_reference"](archive, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import assert from 'node:assert/strict';
+                import {writeFile} from 'node:fs/promises';
+                import {World,PLACES} from './src/core.mjs';
+                import {Occupancy} from './src/occupancy.mjs';
+                const world = new World(4,91);
+                world.step();
+                assert.equal(world.tickCount, 1);
+                assert.equal(world.time, 28801.2);
+                const places = ['market','clinic'].map(id => PLACES.find(p=>p.id===id));
+                const occupancy = world._occupancy = new Occupancy(world.occupancyPlaces());
+                for(const [index,venue] of places.entries()) {
+                  const inside = [venue.x+1,venue.y+1], outside = [venue.x-1,venue.y+1];
+                  [world.x[2*index],world.y[2*index]] = inside;
+                  [world.x[2*index+1],world.y[2*index+1]] = outside;
+                  world.setBuildingCapacity(venue.id,1);
+                  occupancy.moved(...outside,...inside);
+                  assert.equal(occupancy.admit(2*index+1,...outside,...inside,world.time),false);
+                }
+                const saved = world.serialize();
+                assert.deepEqual(Object.fromEntries(World.deserialize(saved).serialize().admissionWaiting),
+                                 {market:[[1,28801.2]],clinic:[[3,28801.2]]});
+                await writeFile('fractional-cut.json', JSON.stringify(saved));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            source, out = ref / "fractional-cut.json", folder / "fractional.native"
+            original = source.read_bytes()
+            args = (*options, "--source-sha256", pin(source), "--clock-ttl", "1")
+            review = invoke(sys.executable, SCRIPT, source, *args, "--clock-source-preflight")
+            self.assertEqual(review.returncode, 0, review.stderr)
+            bits = lambda seconds: struct.pack(">d", seconds).hex()
+            self.assertEqual(json.loads(review.stdout)["origin_seconds_f64_be"], bits(28801.2))
+            plan = hashlib.sha256(review.stdout).hexdigest()
+            result = invoke(sys.executable, SCRIPT, source, out, *args, "--expect-clock-source-plan-sha256", plan)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for tick in range(3):
+                raw = out.read_bytes()
+                observed = invoke(binary, "clock-origin", out)
+                self.assertEqual(observed.returncode, 0, observed.stderr)
+                self.assertEqual(json.loads(observed.stdout), {
+                    "scope": "neutral-admission-clock-origin-v1", "origin_seconds_f64_be": bits(28801.2),
+                    "committed_seconds_f64_be": bits(28801.2 + tick), "native_ticks": tick, "revision": tick,
+                })
+                self.assertEqual(out.read_bytes(), raw)
+                if tick < 2:
+                    advance = invoke(binary, "clock-advance", out, f"archived-fraction-{tick}", str(tick), "1000", "running")
+                    self.assertEqual(advance.returncode, 0, advance.stderr)
+                    self.assertEqual(advance.stdout.count(b"wait\t"), 2 if tick == 0 else 0)
+            self.assertEqual(source.read_bytes(), original)
+
+    @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_actual_archived_two_venue_pair_matches_materialized_native_map(self):
         binary, options = self.arguments()
         with tempfile.TemporaryDirectory() as work:

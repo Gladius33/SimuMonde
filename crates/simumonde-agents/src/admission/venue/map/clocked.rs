@@ -243,6 +243,10 @@ impl From<ClockError> for ClockedAdmissionError {
 pub struct ClockedAdmissionStatus {
     pub revision: u64,
     pub ticks: u64,
+    /// Exact time of the original neutral cut, not native elapsed time.
+    pub origin_seconds: f64,
+    /// Exact time of the committed map after the last native tick.
+    pub committed_seconds: f64,
     pub ttl_seconds: u32,
     pub debt_ms: f64,
     pub map: AdmissionMap,
@@ -703,6 +707,8 @@ fn typed_status(
     Ok(ClockedAdmissionStatus {
         revision,
         ticks: state.tick,
+        origin_seconds: state.origin,
+        committed_seconds: state.map.now,
         ttl_seconds: state.ttl,
         debt_ms: clock.counters.debt_ms,
         map: state.map,

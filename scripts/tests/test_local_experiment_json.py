@@ -394,3 +394,39 @@ class FictionalTimingJson(unittest.TestCase):
                     good.rsplit("\n",2)[0]+"\n"):
             with self.subTest(bad=bad[-200:]),self.assertRaises(ValueError):
                 check(bad)
+
+
+def batch_document():
+    a=scenario()
+    b=deepcopy(a)
+    b["profile"]["age_years"]="52"
+    return {"schema":client.BATCH_SCHEMA,"engine":a["engine"],"cases":[
+        {"label":"juniper","experiment":a},{"label":"sage","experiment":b},
+    ]}
+
+
+class FictionalBatch(unittest.TestCase):
+    def test_batch_compiles_independent_profiles_and_binds_each_request(self):
+        doc=batch_document()
+        engine,rows=client.batch_jobs(raw(doc))
+        self.assertEqual(engine,"pulse-4.4.0")
+        manifest=json.loads(client.compile_batch(raw(doc)))
+        self.assertEqual([x["label"] for x in manifest["cases"]],["juniper","sage"])
+        self.assertFalse(manifest["native_executed"])
+        for row,(_,body,wire,_) in zip(manifest["cases"],rows,strict=True):
+            self.assertEqual(row["request_sha256"],client.digest(wire))
+            self.assertEqual(row["input_sha256"],client.digest(body))
+        self.assertNotEqual(*[row["request_sha256"] for row in manifest["cases"]])
+
+    def test_batch_refuses_mixed_providers_and_duplicate_effective_cases(self):
+        mutations=(
+            lambda doc:doc["cases"][1]["experiment"].update(engine="biogears-8.2.0"),
+            lambda doc:doc["cases"][1]["experiment"]["profile"].update(age_years="43.0"),
+            lambda doc:doc["cases"][1]["experiment"].update(patient_name="not accepted"),
+            lambda doc:doc["cases"][1].update(label=doc["cases"][0]["label"]),
+        )
+        for alter in mutations:
+            doc=batch_document()
+            alter(doc)
+            with self.assertRaises((ValueError,TypeError)):
+                client.batch_jobs(raw(doc))

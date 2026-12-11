@@ -23,6 +23,8 @@ COMPARISON_SCHEMA="simumonde-fictional-conditioned-comparison-json-v1"
 CONDITIONED_PANEL_SCHEMA="simumonde-fictional-conditioned-panel-json-v1"
 COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 TIMING_SCHEMA="simumonde-fictional-copd-timing-pair-json-v1"
+BATCH_SCHEMA="simumonde-fictional-experiment-batch-json-v1"
+BATCH_MANIFEST="simumonde-fictional-experiment-batch-compilation-v1"
 TIMING_WIRE="simumonde-fictional-copd-timing-pair-v1"
 TIMING_POLICY="paired-fictional-withdrawal-timing-not-clinical"
 
@@ -269,6 +271,52 @@ def compile_request(raw):
     return ("\n".join(lines)+"\n").encode("ascii")
 
 
+def batch_jobs(raw):
+    """Compile independent fictional cases, each retaining its exact input."""
+    require(type(raw) is bytes and 0<len(raw)<=LIMIT and raw.isascii(),
+            "expected one bounded ASCII batch")
+    batch=json.loads(raw,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    require(type(batch) is dict and set(batch)=={"schema","engine","cases"}
+            and batch["schema"]==BATCH_SCHEMA and batch["engine"] in ENGINES,
+            "unsupported fictional batch schema or provider")
+    cases=batch["cases"]
+    require(type(cases) is list and 2<=len(cases)<=4,"expected two to four independent cases")
+    seen=set()
+    jobs=[]
+    for case in cases:
+        require(type(case) is dict and set(case)=={"label","experiment"},"invalid labelled case")
+        label=case["label"]
+        doc=case["experiment"]
+        require(type(label) is str and PANEL_LABEL.fullmatch(label) and label not in {j[0] for j in jobs},
+                "invalid or duplicate batch label")
+        require(type(doc) is dict and doc.get("schema")==SCHEMA and doc.get("engine")==batch["engine"],
+                "each case must select the exact batch provider and the experiment schema")
+        body=canonical_batch(doc)
+        compiled=compile_request(body)
+        fields=doc["profile"]
+        semantic=(doc["model"],fields["sex_model"],*(Decimal(fields[k]) for k in PROFILE[1:]),
+                  tuple((k,Decimal(v)) for k,v in sorted(doc["parameters"].items())),
+                  tuple(sorted(doc.get("observe",[]))),doc.get("posture"),tuple(doc["sample_ms"]))
+        require(semantic not in seen,"duplicate effective fictional case")
+        seen.add(semantic)
+        jobs.append((label,body,compiled,doc["model"]))
+    return batch["engine"],jobs
+
+
+def canonical_batch(value):
+    return (json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False)
+            +"\n").encode("ascii")
+
+
+def compile_batch(raw):
+    engine,jobs=batch_jobs(raw)
+    return canonical_batch({"schema":BATCH_MANIFEST,"document_sha256":digest(raw),"engine":engine,
+                            "cases":[{"label":label,"model":model,"input_sha256":digest(body),
+                                      "request_sha256":digest(request)}
+                                     for label,body,request,model in jobs],
+                            "native_executed":False,"clinical_validation":False})
+
+
 def describe_contract(raw, requested=None):
     require(type(raw) is bytes and 0<len(raw)<=32768 and raw.isascii() and raw.endswith(b"\n"),
             "invalid bounded provider declaration")
@@ -420,7 +468,7 @@ def inspect_args(args):
         return
     require(getattr(args,"model",None) is None and args.document is not None,
             "a document is required; model filter is only for describe")
-    if args.action=="compile":
+    if args.action in ("compile","compile-batch"):
         require(not any(chosen) and not any(has_kit),"compile accepts no execution or kit arguments")
     else:
         require(all(has_kit) and args.document_sha256 is not None,
@@ -602,7 +650,7 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","check","run",
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check","run",
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
@@ -620,6 +668,8 @@ def main():
     try:
         if args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
+        elif args.action=="compile-batch":
+            result=compile_batch(read_authored(args))
         elif args.action in ("check-conditioned-panel","run-conditioned-panel"):
             result=dispatch_conditioned_panel(args,read_authored(args))
         else:

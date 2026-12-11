@@ -124,6 +124,26 @@ impl Pulse440 {
     ) -> Result<TimingPanelResult, WindowFailure> {
         panel.execute(|plan| self.run_copd_support_classified(plan))
     }
+
+    /// Opt-in Linux operator mode. At most three independent native arms
+    /// execute together; the four studies still finish in authored order.
+    /// No serial fallback, data-root substitution, or partial results.
+    pub fn run_fictional_withdrawal_timing_panel_parallel(
+        binary: &std::path::Path,
+        roots: [&std::path::Path; 3],
+        panel: &TimingPanel,
+    ) -> Result<TimingPanelResult, WindowFailure> {
+        if !cfg!(target_os = "linux") {
+            return Err(SimulationError::UnsupportedAction.into());
+        }
+        let roots = crate::case_parallel_data::exact_copies(roots)
+            .map_err(|_| WindowFailure::InvalidParallelRoots)?;
+        let paths = roots.each_ref().map(std::path::PathBuf::as_path);
+        let result = panel.execute(|plan| Self::run_copd_support_parallel(binary, paths, plan))?;
+        crate::case_parallel_data::exact_copies(paths)
+            .map_err(|_| WindowFailure::InvalidParallelRoots)?;
+        Ok(result)
+    }
 }
 
 #[cfg(test)]

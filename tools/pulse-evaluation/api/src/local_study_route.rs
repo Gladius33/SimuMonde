@@ -216,7 +216,10 @@ fn examine_routed(
     if checking && !args.is_empty() {
         return Err("preflight-takes-no-native-paths");
     }
-    if !checking && args.len() != request.engine.operator_arguments() {
+    let separate_timing_roots = request.engine == Engine::Pulse
+        && simumonde_pulse_api_probe::copd_timing_panel::is_panel_document(request.payload)
+        && args.len() == 4;
+    if !checking && !separate_timing_roots && args.len() != request.engine.operator_arguments() {
         return Err("wrong-runtime-arguments-for-selected-engine");
     }
     let engine = request.engine;
@@ -386,16 +389,30 @@ fn timing_panel(args: &[OsString], checking: bool, bytes: &[u8]) -> Result<Strin
             panel.sample_count()
         ));
     }
-    let [binary, root] = args else {
-        return Err("expected-two-operator-paths");
-    };
-    let binary = trusted_path(binary, false)?;
-    let root = trusted_path(root, true)?;
-    let provider =
-        Pulse440::from_local_install(&binary, &root).map_err(|_| "provider-unavailable")?;
-    let result = provider
-        .run_fictional_withdrawal_timing_panel(&panel)
-        .map_err(|e| e.code())?;
+    let result = match args {
+        [binary, root] => {
+            let binary = trusted_path(binary, false)?;
+            let root = trusted_path(root, true)?;
+            let provider =
+                Pulse440::from_local_install(&binary, &root).map_err(|_| "provider-unavailable")?;
+            provider.run_fictional_withdrawal_timing_panel(&panel)
+        }
+        [binary, first, second, third] => {
+            let binary = trusted_path(binary, false)?;
+            let [first, second, third] = [
+                trusted_path(first, true)?,
+                trusted_path(second, true)?,
+                trusted_path(third, true)?,
+            ];
+            Pulse440::run_fictional_withdrawal_timing_panel_parallel(
+                &binary,
+                [&first, &second, &third],
+                &panel,
+            )
+        }
+        _ => return Err("expected-two-or-four-operator-paths"),
+    }
+    .map_err(|e| e.code())?;
     let mut text = format!(
         "simumonde-api-fictional-copd-timing-panel-v1\tpulse-4.4.0\t{}\t{}\t{early}\t{late}\t{}\tno-ranking\tclinical-use-unsupported\n",
         result.revision,

@@ -3,6 +3,7 @@ pub mod airway_transition;
 pub mod ambient_course;
 pub mod asthma_grid;
 pub mod cardio_renal_pulmonary;
+mod case_parallel_data;
 pub mod cellml_feedforward;
 pub mod cellml_feedforward_audit;
 pub mod cellml_passive;

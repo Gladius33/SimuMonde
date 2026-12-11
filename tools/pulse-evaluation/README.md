@@ -2230,3 +2230,12 @@ If any arm fails or the native revision, grid or phase differs, no rows
 are returned. This verifies model execution for fictional engineering
 inputs, not clinical disease progression, drug efficacy or a preferred
 intervention. Do not send patient data.
+
+For this panel only, a Linux operator can opt into bounded parallel arms
+with `local-study-run-stdin /absolute/probe /absolute/copy-a /absolute/copy-b
+/absolute/copy-c` and the same request on stdin. The three folders must
+contain independent, byte-identical copies of the verified technical
+data, not links or nested folders. Every study starts from its own native
+initial state; a maximum of three arms execute together. The normal
+one-folder serial invocation is unchanged. No alternate provider,
+automatic fallback, result format change, or clinical claim.

@@ -91,3 +91,11 @@ independent RNG overlay requires the very same source evidence. A bare
 checkpoint with identical bytes is not a substitute for the reviewed
 journal. Operators still reopen each member separately; no shared running
 clock, clinical engine or full historical World is claimed.
+
+Use `--same-elapsed` on both the triple successor producer and recipient
+to send a 100 ms input to each of the three isolated native owners. This
+is a common **input interval**, not a shared clock or equal world time.
+Admission keeps each 100 ms remainder across restarts and commits its own
+one-second tick on the tenth interval. The older execution mode remains
+unchanged and cannot consume an equal-input successor. A recipient still
+replays from genesis before releasing an individual checkpoint.

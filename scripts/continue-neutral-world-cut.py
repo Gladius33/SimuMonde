@@ -24,6 +24,7 @@ MAX = TOOLS["MAX_BUNDLE"]
 PLAN = "simumonde-neutral-world-cut-step-plan-v1"
 SCHEMA = "simumonde-neutral-world-cut-successor-v1"
 ELAPSED = {"navigation": 100, "admission": 1000}
+SHARED_ELAPSED = {"navigation": 100, "admission": 100}
 
 
 def read_bounded(path, limit=MAX):
@@ -34,7 +35,7 @@ def member_receipts(bodies):
     return {k: {"size_bytes": len(bodies[k]), "sha256": sha(bodies[k])} for k in KINDS}
 
 
-def next_plan(parent, origin, generation, bodies, operators):
+def next_plan(parent, origin, generation, bodies, operators, shared=False):
     """Describe the exact intended input, without loading a native runner."""
     require(type(generation) is int and 0 <= generation < 65535)
     return {
@@ -44,7 +45,7 @@ def next_plan(parent, origin, generation, bodies, operators):
         "generation": generation + 1,
         "members": member_receipts(bodies),
         "operators": operators,
-        "elapsed_input_ms_per_operator": ELAPSED,
+        "elapsed_input_ms_per_operator": SHARED_ELAPSED if shared else ELAPSED,
         "shared_live_state": False,
         "world_state_migrated": False,
     }
@@ -53,7 +54,8 @@ def next_plan(parent, origin, generation, bodies, operators):
 def initial(args, raw, operators):
     review, bodies = RECEIVE["decode"](raw, args.parent_sha256, args.original_review_sha256)
     require(all(operators[k] == review[k]["native_sha256"] for k in KINDS))
-    return next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators), bodies
+    return next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators,
+                     getattr(args, "same_elapsed", False)), bodies
 
 
 def checked(result):
@@ -89,17 +91,42 @@ def stage_navigation(run, root, body, key):
     return published, {"population": target[0], "from_tick": old[2], "to_tick": target[2]}
 
 
-def stage_admission(run, root, body, key):
+def debt_for(count):
+    return count // 10, (count % 10) * 100
+
+
+def inspect_admission_clock(run, bundle, path, revision, tick, debt):
+    restored = run("bundle-restore-clock", bundle, path)
+    require(not restored.returncode and not restored.stderr and not restored.stdout)
+    rows = checked(run("clock-status", path)).decode("ascii").splitlines()
+    require(len(rows) > 2 and rows[0] == "scope\tneutral-clocked-admission-map")
+    fields = rows[1].split("\t")
+    require(len(fields) == 5 and fields[:4] == ["clock", str(revision), str(tick), str(debt)])
+
+
+def stage_admission(run, root, body, key, generation=None):
     path, destination = root / "admission.bundle", root / "admission.next"
     path.write_bytes(body)
     old = json.loads(checked(run("bundle-catalogue-json", path)))
     require(old["schema"] == "simumonde-neutral-clocked-place-catalogue-json-v1"
             and len(old["places"]) == 6 and type(old["revision"]) is int and type(old["ticks"]) is int
             and min(old["revision"], old["ticks"]) >= 0)
-    arguments = (key, str(old["revision"]), str(ELAPSED["admission"]), "running")
+    debt = {}
+    batch = 1
+    elapsed = ELAPSED["admission"]
+    if generation is not None:
+        elapsed = SHARED_ELAPSED["admission"]
+        prior_tick, prior_debt = debt_for(generation - 1)
+        next_tick, next_debt = debt_for(generation)
+        require(old["revision"] == generation - 1 and old["ticks"] == prior_tick)
+        inspect_admission_clock(run, path, root / "admission.before.clock",
+                                old["revision"], prior_tick, prior_debt)
+        debt = {"from_debt_ms": prior_debt, "to_debt_ms": next_debt}
+        batch = next_tick - prior_tick
+    arguments = (key, str(old["revision"]), str(elapsed), "running")
     forecast = json.loads(checked(run("bundle-preview-advance", path, *arguments)))
-    counters = {"receipt_revision": old["revision"] + 1, "receipt_ticks": old["ticks"] + 1,
-                "receipt_batch": 1}
+    counters = {"receipt_revision": old["revision"] + 1, "receipt_ticks": old["ticks"] + batch,
+                "receipt_batch": batch}
     require(forecast["scope"] == "neutral-registry-bundle-preview-v1"
             and forecast["outcome"] == "would-apply" and forecast["published"] is False
             and forecast["source_revision"] == old["revision"]
@@ -114,18 +141,24 @@ def stage_admission(run, root, body, key):
             and target["ticks"] == counters["receipt_ticks"] and len(target["places"]) == 6
             and read_bounded(path, TOOLS["MAX_PART"]) == body
             and read_bounded(destination, TOOLS["MAX_PART"]) == published and published != body)
+    if generation is not None:
+        inspect_admission_clock(run, destination, root / "admission.after.clock",
+                                target["revision"], target["ticks"], debt["to_debt_ms"])
     return published, {"from_tick": old["ticks"], "to_tick": target["ticks"],
-                       "from_revision": old["revision"], "to_revision": target["revision"]}
+                       "from_revision": old["revision"], "to_revision": target["revision"], **debt}
 
 
 def stage(args, plan, bodies):
     key = "cut-" + sha(wire(plan))[:32]
+    elapsed = plan["elapsed_input_ms_per_operator"]
+    require(elapsed in (ELAPSED, SHARED_ELAPSED))
+    generation = plan["generation"] if elapsed == SHARED_ELAPSED else None
     out, evidence = {}, {}
     with tempfile.TemporaryDirectory(prefix="simumonde-neutral-step-") as work, \
             NATIVE["verified_linux_runner"](args.navigation_bin, plan["operators"]["navigation"]) as nav, \
             NATIVE["verified_linux_runner"](args.admission_bin, plan["operators"]["admission"]) as adm:
         out["navigation"], evidence["navigation"] = stage_navigation(nav, Path(work), bodies["navigation"], key)
-        out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key)
+        out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key, generation)
     return out, evidence
 
 
@@ -155,7 +188,8 @@ def decode_successor(raw, origin, operators):
     require(set(plan) == plan_keys and plan["original_review_sha256"] == origin
             and plan["operators"] == operators and plan["schema"] == PLAN
             and plan["world_state_migrated"] is False and plan["shared_live_state"] is False
-            and plan["elapsed_input_ms_per_operator"] == ELAPSED
+            and plan["elapsed_input_ms_per_operator"] in (ELAPSED, SHARED_ELAPSED)
+            and all(type(v) is int for v in plan["elapsed_input_ms_per_operator"].values())
             and set(plan["members"]) == set(KINDS))
     for k in KINDS:
         row = plan["members"][k]
@@ -163,12 +197,23 @@ def decode_successor(raw, origin, operators):
                 and type(row["size_bytes"]) is int and 0 < row["size_bytes"] <= TOOLS["MAX_PART"])
     evidence = header["independent_step_receipts"]
     require(set(evidence) == set(KINDS))
-    for k, counters in (("navigation", ("tick",)), ("admission", ("tick", "revision"))):
-        row = evidence[k]
-        required = {f"{edge}_{c}" for edge in ("from", "to") for c in counters}
-        require(set(row) == (required | {"population"} if k == "navigation" else required)
-                and all(type(v) is int and 0 <= v < (1 << 53) for v in row.values())
-                and all(row[f"to_{c}"] == row[f"from_{c}"] + 1 for c in counters))
+    nav, admission = evidence["navigation"], evidence["admission"]
+    require(set(nav) == {"population", "from_tick", "to_tick"}
+            and all(type(v) is int and 0 <= v < (1 << 53) for v in nav.values())
+            and nav["to_tick"] == nav["from_tick"] + 1)
+    if plan["elapsed_input_ms_per_operator"] == SHARED_ELAPSED:
+        generation = plan["generation"]
+        prior_tick, prior_debt = debt_for(generation - 1)
+        next_tick, next_debt = debt_for(generation)
+        expected = {"from_tick": prior_tick, "to_tick": next_tick,
+                    "from_revision": generation - 1, "to_revision": generation,
+                    "from_debt_ms": prior_debt, "to_debt_ms": next_debt}
+        require(all(type(v) is int for v in admission.values()) and admission == expected)
+    else:
+        require(set(admission) == {"from_tick", "to_tick", "from_revision", "to_revision"}
+                and all(type(v) is int and 0 <= v < (1 << 53) for v in admission.values())
+                and admission["to_tick"] == admission["from_tick"] + 1
+                and admission["to_revision"] == admission["from_revision"] + 1)
     require(0 < evidence["navigation"]["population"] <= 1024
             and encode(plan, bodies, evidence) == raw)
     return plan, bodies, evidence
@@ -184,8 +229,10 @@ def load_parent(args):
         plan, bodies = initial(args, raw, operators)
         return plan, bodies, None
     plan, bodies, prior = decode_successor(raw, args.original_review_sha256, operators)
-    return (next_plan(args.parent_sha256, args.original_review_sha256, plan["generation"], bodies, operators),
-            bodies, prior)
+    elapsed = SHARED_ELAPSED if args.same_elapsed else ELAPSED
+    require(plan["elapsed_input_ms_per_operator"] == elapsed)
+    return (next_plan(args.parent_sha256, args.original_review_sha256, plan["generation"], bodies,
+                      operators, args.same_elapsed), bodies, prior)
 
 
 def main():
@@ -197,6 +244,7 @@ def main():
         parser.add_argument(f"--{k}-sha256", required=True)
         parser.add_argument(f"--{k}-bin", type=Path)
     parser.add_argument("--expect-plan-sha256")
+    parser.add_argument("--same-elapsed", action="store_true")
     parser.add_argument("--publish", type=Path)
     args = parser.parse_args()
     try:

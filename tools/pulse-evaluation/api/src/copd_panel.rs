@@ -30,7 +30,7 @@ pub struct Panel {
     window: bool,
 }
 
-fn subject(row: &str) -> Option<(&str, &str)> {
+pub(crate) fn subject(row: &str) -> Option<(&str, &str)> {
     let (label, profile) = row.strip_prefix("subject\t")?.split_once('\t')?;
     if !(1..=24).contains(&label.len())
         || !label.as_bytes().first()?.is_ascii_lowercase()

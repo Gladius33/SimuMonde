@@ -1399,6 +1399,23 @@ fn immutable_registry_bundle_fork_matches_the_regular_clock_and_keeps_source() {
     open(&successor).restore_clock(&restored).unwrap();
     run("clock-advance", &clock, &[key, "0", "2000", "running"], b"");
     assert_eq!(fs::read(&restored).unwrap(), fs::read(&clock).unwrap());
+    let cli_copy = dir.0.join("cli-successor");
+    let got = run(
+        "bundle-fork-advance",
+        &bundle,
+        &[&p(&cli_copy), key, "0", "2000", "running"],
+        b"",
+    );
+    assert!(got.contains(r#""outcome":"applied","published":true"#));
+    assert_eq!(fs::read(&successor).unwrap(), fs::read(&cli_copy).unwrap());
+    let again = run(
+        "bundle-fork-advance",
+        &cli_copy,
+        &[&p(&refused), key, "0", "2000", "running"],
+        b"",
+    );
+    assert!(again.contains(r#""outcome":"replayed","published":false"#));
+    assert!(!refused.exists());
     assert_eq!(open(&successor).catalogue().unwrap().ticks, 2);
     assert!(
         open(&successor)

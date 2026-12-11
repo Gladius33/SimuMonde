@@ -34,7 +34,7 @@ mod admission_named;
 #[path = "support/registry_observation_http.rs"]
 mod registry_observation_http;
 
-const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-origin FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-attempt FILE KEY REV SLOT X Y | clock-attempt-receipt FILE KEY REV SLOT X Y | clock-preview FILE KEY REV ELAPSED_MS running|paused";
+const USAGE: &str = "Neutral admission map: preflight | seed FILE | status FILE | catalogue FILE | catalogue-named FILE | registry-create MAP NEW-REGISTRY | registry-compose MAP NEW-REGISTRY LEFT RIGHT | registry-catalogue REGISTRY MAP [KIND] | preview-limits REFERENCE | apply-limits LIVE REFERENCE | set-limit FILE PLACE LIMIT|reset | attempt FILE SLOT X Y TIME | cancel FILE SLOT TIME | prune FILE TIME TTL | recovery-check FILE STAGE | backup FILE DESTINATION | compare LEFT RIGHT | report FILE THRESHOLD | age FILE PLACE SLOT | clock-report FILE THRESHOLD | clock-preflight TTL | clock-seed SOURCE DEST TTL | clock-status FILE | clock-origin FILE | clock-observation FILE LIMIT | clock-compare LEFT RIGHT | clock-receipts FILE | clock-catalogue FILE | clock-catalogue-named FILE | clock-registry-catalogue REGISTRY FILE REV [KIND] | registry-backup REGISTRY CLOCK REV NEW-BUNDLE | bundle-catalogue BUNDLE [KIND] | bundle-catalogue-json BUNDLE | bundle-catalogue-http BUNDLE PORT | bundle-restore-clock BUNDLE NEW-CLOCK | bundle-fork-advance BUNDLE NEW-BUNDLE KEY REV ELAPSED_MS running|paused | clock-recovery-check FILE STAGE | clock-backup FILE DEST | clock-advance FILE KEY REV ELAPSED_MS running|paused | clock-limit FILE KEY REV PLACE LIMIT|reset | clock-limit-receipt FILE KEY REV PLACE LIMIT|reset | clock-cancel FILE KEY REV SLOT | clock-cancel-receipt FILE KEY REV SLOT | clock-attempt FILE KEY REV SLOT X Y | clock-attempt-receipt FILE KEY REV SLOT X Y | clock-preview FILE KEY REV ELAPSED_MS running|paused";
 const MAX_INPUT: usize = 2 * 1024 * 1024;
 
 #[derive(Default)]
@@ -145,6 +145,31 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
         [operation, file, destination] if operation == "bundle-restore-clock" => {
             let bundle = place_registry::ClockedRegistryBundle::open(Path::new(file))?;
             return bundle.restore_clock(Path::new(destination));
+        }
+        [operation, file, target, key, revision, elapsed, mode]
+            if operation == "bundle-fork-advance" =>
+        {
+            let paused = match mode.to_str() {
+                Some("paused") => true,
+                Some("running") => false,
+                _ => return Err("select running or paused".into()),
+            };
+            let bundle = place_registry::ClockedRegistryBundle::open(Path::new(file))?;
+            let result = bundle.fork_advance(
+                Path::new(target),
+                key.to_str().ok_or("invalid command key")?,
+                os_value(revision)?,
+                os_value(elapsed)?,
+                paused,
+            )?;
+            let (label, receipt, published) = match result {
+                CommandOutcome::Applied(receipt) => ("applied", receipt, true),
+                CommandOutcome::Replayed(receipt) => ("replayed", receipt, false),
+            };
+            return writeln!(output,
+                r#"{{"scope":"neutral-registry-bundle-fork-v1","outcome":"{label}","published":{published},"receipt_revision":{},"receipt_ticks":{},"receipt_batch":{}}}"#,
+                receipt.revision, receipt.clock_ticks, receipt.batch
+            ).map_err(debug);
         }
         [operation, registry, map, rest @ ..] if operation == "registry-catalogue" => {
             let kind = optional_registry_kind(rest)?;

@@ -167,3 +167,22 @@ même commande épinglée. Les octets sont comparés à un bundle reconstruit
 en privé depuis la source approuvée ; le bundle existant n'est pas
 réécrit. Cette vérification ne permet pas de substituer une source
 réencodée ni de certifier la provenance du fichier.
+
+### Continuer une copie reçue sans toucher à l'original
+
+Une remise complète validée peut servir de point de départ à une
+nouvelle branche d'exécution :
+
+```text
+simumonde-admission-map bundle-fork-advance RECU NOUVEAU CLE REVISION 1000 running
+```
+
+La commande vérifie la révision, le registre et les reçus natifs,
+avance l'horloge et les files, puis publie un seul fichier portant le
+registre, les files et les reçus. Il n'y a pas de restauration
+intermédiaire du fichier d'horloge. Une clé déjà enregistrée avec les
+mêmes arguments renvoie son reçu, sans créer de fichier. Une ancienne
+révision avec une nouvelle clé, une clé réutilisée avec d'autres
+arguments et une destination existante sont refusées. Le fichier reçu
+reste immuable. Cette opération ne réconcilie pas deux branches
+indépendantes et ne transforme pas le registre neutre en World historique.

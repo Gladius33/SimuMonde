@@ -209,6 +209,30 @@ class NeutralEastCut(unittest.TestCase):
         self.assertEqual(repeat.read_bytes(), raw)
         conflict = call(sys.executable, "-B", *release)
         self.assertEqual((conflict.returncode, conflict.stdout, carrier.read_bytes()), (2, b"", raw))
+        verify = (SCRIPTS / "receive-neutral-rng-successor.py", "--inspect-carrier")
+        expected = ("--expected-successor-sha256", pin(destination))
+        carrier_args = (*verify, carrier, "--archive-sha256", pin(carrier), *expected)
+        _, offline = self.checked(*carrier_args)
+        self.assertFalse(offline["genesis_replayed_locally"] or offline["extracted"])
+        self.assertEqual(offline["members"], overview["members"])
+        nav_offline = folder / "east-offline-navigation"
+        _, offline = self.checked(*carrier_args, "--component", "navigation", "--destination", nav_offline)
+        self.assertTrue(offline["extracted"])
+        self.assertEqual(nav_offline.read_bytes(), reopened.read_bytes())
+        self.assertEqual(call(nav, "status", nav_offline, check=True).stdout, native)
+        bad = folder / "noncanonical-carrier.tar"
+        bad.write_bytes(raw + bytes(512))
+        corrupt = call(sys.executable, "-B", *verify, bad, "--archive-sha256", pin(bad), *expected)
+        wrong = call(sys.executable, "-B", *verify, carrier, "--archive-sha256", pin(carrier),
+                     "--expected-successor-sha256", "0" * 64)
+        link = folder / "symlink-carrier.tar"
+        link.symlink_to(carrier)
+        linked = call(sys.executable, "-B", *verify, link, "--archive-sha256", pin(carrier), *expected)
+        overwrite = call(sys.executable, "-B", *carrier_args, "--component", "navigation",
+                         "--destination", nav_offline)
+        for rejected in (corrupt, wrong, linked, overwrite):
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+        self.assertEqual(nav_offline.read_bytes(), reopened.read_bytes())
         self.assertEqual(overlay.read_bytes(), root_bytes)
 
 

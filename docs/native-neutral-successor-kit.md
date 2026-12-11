@@ -46,3 +46,20 @@ rejeu depuis la genèse reproduit le successeur exact.
 fichiers. Les trois fichiers restent des points de reprise indépendants
 et peuvent être ouverts par leurs opérateurs respectifs. Le tar n’est
 pas un état de monde intégré et ne synchronise pas une horloge en direct.
+
+Pour inspecter ce tar sur un ordinateur qui ne possède ni archive
+historique ni moteurs, utiliser :
+
+```sh
+python3 scripts/receive-neutral-rng-successor.py --inspect-carrier \
+  checkpoints.tar --archive-sha256 "$CARRIER_SHA" \
+  --expected-successor-sha256 "$SUCCESSOR_SHA"
+```
+
+Obtenir les deux empreintes du producteur par un canal de confiance ;
+les recalculer depuis un fichier reçu ne prouve pas sa provenance.
+Ajouter `--component navigation --destination navigation.bin` (ou
+`admission` ou `rng-scenario`) pour remettre un membre à son opérateur.
+Le mode hors ligne vérifie les bornes, le format canonique et toutes les
+empreintes, mais ne rejoue pas la genèse. Pour établir la preuve de rejeu,
+utiliser le mode producteur avec les trois opérateurs épinglés.

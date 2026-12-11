@@ -94,3 +94,55 @@ fn fictional_timing_uses_explicit_owner_on_the_shared_headless_route() {
     assert!(result.contains("\tcontract-only-not-executed\tno-fallback-no-coupling\n"));
     assert!(result.ends_with("simumonde-fictional-copd-timing-preflight-v1\tpulse-4.4.0\t4000\t6000\t6\tno-model-executed\n"));
 }
+
+#[test]
+fn fictional_timing_panel_uses_only_the_explicit_headless_owner() {
+    use simumonde_pulse_api_probe::local_study_router::{RouteError, declared_catalog, parse};
+    let route = |owner: &str, body: &str| {
+        format!("simumonde-fictional-study-router-v1\nengine\t{owner}\n\n{body}")
+    };
+    let payload = include_str!("../../../../fixtures/p01/fictional-native-timing-panel.tsv");
+    let (_, request) = payload.split_once("\n\n").unwrap();
+    assert_eq!(
+        parse(payload.as_bytes()).unwrap().payload,
+        request.as_bytes()
+    );
+    assert!(matches!(
+        parse(route("biogears-8.2.0", request).as_bytes()),
+        Err(RouteError::UnsupportedPayload)
+    ));
+    assert!(matches!(
+        parse(payload.replace("sample\t6000\n", "").as_bytes()),
+        Err(RouteError::InvalidPayload)
+    ));
+    assert!(declared_catalog().lines().any(|r| {
+        r.starts_with("input-family\tpulse-4.4.0\tsimumonde-fictional-copd-timing-panel-v1\t")
+    }));
+    let invoke = |command: &str, args: &[&str], body: &str| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_simumonde-pulse-api-probe"))
+            .arg(command)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(body.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let pre = invoke("local-study-check-stdin", &[], payload);
+    assert!(pre.status.success() && pre.stderr.is_empty());
+    assert!(String::from_utf8(pre.stdout).unwrap().ends_with(
+        "simumonde-fictional-copd-timing-panel-preflight-v1\tpulse-4.4.0\t2\t4000\t6000\t6\tno-model-executed\n"
+    ));
+    for body in [payload.to_owned(), route("biogears-8.2.0", request)] {
+        let out = invoke("local-study-run-stdin", &[], &body);
+        assert!(!out.status.success());
+        assert!(out.stdout.is_empty());
+    }
+}

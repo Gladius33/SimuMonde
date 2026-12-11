@@ -1,7 +1,7 @@
 //! Explicit fictional routes. No model switching, silent transfer or blended state.
 use crate::{
     BioGears820, Pulse440, cellml_feedforward, cellml_passive, cellml_reviewed_series, copd_panel,
-    copd_timing, cross_provider_volume, exercise_panel,
+    copd_timing, copd_timing_panel, cross_provider_volume, exercise_panel,
     experiment::SCHEMA as NEUTRAL_SCHEMA,
     osp_adult_profile, osp_gim_author_paired, osp_gim_profile_events, osp_paired_reference,
     osp_pkml_reference, osp_profile_projection, osp_transport_reference, pbpk_reference,
@@ -353,6 +353,13 @@ pub fn declared_catalog() -> String {
         copd_timing::SCHEMA,
     )
     .unwrap();
+    writeln!(
+        body,
+        "input-family\t{}\t{}\tfour-separated-fictional-timing-studies-not-clinical",
+        Engine::Pulse.id(),
+        copd_timing_panel::SCHEMA,
+    )
+    .unwrap();
     if Pulse440::declared_capabilities().conditioned_program {
         writeln!(
             body,
@@ -477,6 +484,17 @@ pub fn parse(raw: &[u8]) -> Result<Routed<'_>, RouteError> {
         }
         let bytes = payload.as_bytes();
         copd_panel::Panel::parse(bytes).map_err(|_| InvalidPayload)?;
+        return Ok(Routed {
+            engine,
+            payload: bytes,
+        });
+    }
+    if copd_timing_panel::is_panel_document(payload.as_bytes()) {
+        if engine != Engine::Pulse {
+            return Err(UnsupportedPayload);
+        }
+        let bytes = payload.as_bytes();
+        copd_timing_panel::TimingPanel::parse(bytes).map_err(|_| InvalidPayload)?;
         return Ok(Routed {
             engine,
             payload: bytes,

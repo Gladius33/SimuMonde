@@ -5,3 +5,6 @@ tools/pulse-evaluation/api/tests/data/topp-validated-fictional-observations.tsv 
 
 # The P01 receiver compares the distributed installer with exact Git bytes.
 scripts/install-p01-runtime.py text eol=lf
+
+# The headless P01 study contract is ASCII/LF, independently of Git checkout defaults.
+fixtures/p01/fictional-native-timing-panel.tsv text eol=lf

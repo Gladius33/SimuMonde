@@ -1,0 +1,15 @@
+simumonde-fictional-study-router-v1
+engine	pulse-4.4.0
+
+simumonde-fictional-copd-timing-panel-v1
+subject	alpha	female	43	1.68	65
+subject	beta	male	39	1.76	72
+initial-shape	0.1	0.08	0.06
+exacerbation	1000	0.35	0.22	0.18
+withdrawal-pair	2000	4000	6000
+sample	0
+sample	1000
+sample	2000
+sample	4000
+sample	6000
+sample	10000

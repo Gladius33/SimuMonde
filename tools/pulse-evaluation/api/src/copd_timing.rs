@@ -213,6 +213,29 @@ impl TimingPair {
     }
 }
 
+pub(crate) struct TimedRun {
+    pub(crate) revision: String,
+    pub(crate) step_ms: u32,
+    pub(crate) contrasts: Vec<TimingContrast>,
+}
+
+impl TimingPair {
+    pub(crate) fn execute(
+        &self,
+        mut run: impl FnMut(&Plan) -> Result<Study, WindowFailure>,
+    ) -> Result<TimedRun, WindowFailure> {
+        let [early, late] = self.plans();
+        let early = run(early)?;
+        let late = run(late)?;
+        let contrasts = self.compare(&early, &late)?;
+        Ok(TimedRun {
+            revision: early.revision,
+            step_ms: early.step_ms,
+            contrasts,
+        })
+    }
+}
+
 impl Pulse440 {
     /// Each run has separate native roots and an untreated reference.
     /// No contrast is returned unless references and prefixes match exactly.
@@ -220,10 +243,9 @@ impl Pulse440 {
         &self,
         authored: &TimingPair,
     ) -> Result<Vec<TimingContrast>, WindowFailure> {
-        let [early, late] = authored.plans();
-        let early = self.run_copd_support_classified(early)?;
-        let late = self.run_copd_support_classified(late)?;
-        authored.compare(&early, &late).map_err(Into::into)
+        Ok(authored
+            .execute(|plan| self.run_copd_support_classified(plan))?
+            .contrasts)
     }
 }
 

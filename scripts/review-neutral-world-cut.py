@@ -62,7 +62,7 @@ def source_options(args):
 def require_cut_source(review):
     proof = review["navigation"]["source"]
     pin = review["source_sha256"]
-    require(proof == review["admission"]["source"] and type(pin) is str
+    require(type(proof) is dict and proof == review["admission"]["source"] and type(pin) is str
             and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin))
     if proof.get("schema") == "simumonde-legacy-bare-source-v1":
         require(proof == {"schema": "simumonde-legacy-bare-source-v1", "evidence": "verified_bare",

@@ -146,3 +146,40 @@ fn fictional_timing_panel_uses_only_the_explicit_headless_owner() {
         assert!(out.stdout.is_empty());
     }
 }
+
+#[test]
+fn fictional_parallel_timing_refuses_root_reuse_or_a_different_study_before_execution() {
+    let program = env!("CARGO_BIN_EXE_simumonde-pulse-api-probe");
+    let root = std::env::temp_dir();
+    let roots = [root.as_os_str(); 3];
+    let invoke = |body: &str| {
+        let mut child = Command::new(program)
+            .arg("local-study-run-stdin")
+            .arg(program)
+            .args(roots)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(body.as_bytes())
+            .unwrap();
+        child.wait_with_output().unwrap()
+    };
+    let other = format!("simumonde-fictional-study-router-v1\nengine\tpulse-4.4.0\n\n{REQUEST}");
+    let out = invoke(&other);
+    assert_eq!(out.status.code(), Some(2));
+    assert!(out.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("wrong-runtime-arguments"));
+    if cfg!(target_os = "linux") {
+        let payload = include_str!("../../../../fixtures/p01/fictional-native-timing-panel.tsv");
+        let out = invoke(payload);
+        assert_eq!(out.status.code(), Some(2));
+        assert!(out.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&out.stderr).contains("native-window-parallel-roots"));
+    }
+}

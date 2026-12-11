@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Extract a canonical RNG state from an explicitly pinned frozen World."""
+import argparse
+from pathlib import Path
+import runpy
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+
+
+def read_state(base, *, base_pin=None, journal=None, pins=None):
+    if (base_pin is None) == (pins is None) or (journal is None) != (pins is None):
+        raise ValueError("choose a pinned bare checkpoint or pinned v3 journal")
+    reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    raw, _ = reader["captured_native_source"](
+        base, journal, None, None, base_pin=base_pin, capture_pins=pins,
+    )
+    document = reader["parse_save"](raw)
+    version = document.get("v")
+    if type(version) is not int or version not in (1, 2, 3) or (pins is not None and version != 3):
+        raise ValueError("unsupported checkpoint")
+    reader["known_world_shape"](document, version)
+    state = document.get("seed")
+    if type(state) is not int or not 1 <= state <= 0xffffffff:
+        raise ValueError("persisted RNG state must be canonical and nonzero")
+    return state
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("base", type=Path)
+    pinned = parser.add_mutually_exclusive_group(required=True)
+    pinned.add_argument("--base-sha256")
+    pinned.add_argument("--capture-pins", type=Path)
+    parser.add_argument("--journal", type=Path)
+    args = parser.parse_args()
+    try:
+        state = read_state(args.base, base_pin=args.base_sha256, journal=args.journal,
+                           pins=args.capture_pins)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        parser.exit(2, "frozen RNG state refused\n")
+    print(state)
+
+
+if __name__ == "__main__":
+    main()

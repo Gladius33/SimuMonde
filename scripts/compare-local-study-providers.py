@@ -65,3 +65,60 @@ def review(args, raw, lanes):
 
 def kit_settings(args):
     return {k: getattr(args,k) for k in ("kit","kit_sha256","expect_revision")}
+
+
+def operator_paths(args):
+    opts = {
+        provider: {k: getattr(args, prefix + "_" + k, None) for k in DOC.OPERATORS}
+        for provider, prefix in zip(PROVIDERS, ("pulse", "biogears"), strict=True)
+    }
+    opts[PROVIDERS[1]]["biogears_libdir"] = args.biogears_libdir
+    return opts
+
+
+def check_operators(args, opts):
+    """Check both providers' pinned bytes before invoking either provider."""
+    router = DOC.load_router()
+    _, blobs = router.KIT.check_kit(args.kit, args.kit_sha256, args.expect_revision, with_router=True)
+    identities = {}
+    with tempfile.TemporaryDirectory(prefix="simumonde-paired-operator-check-") as work:
+        root = Path(work)
+        kit = root / "kit"
+        router.KIT.extract_fresh(kit, blobs)
+        for i, provider in enumerate(PROVIDERS):
+            runner = root / str(i)
+            runner.mkdir(mode=0o700)
+            _, identities[provider] = router.runtime_args(provider, SimpleNamespace(**opts[provider]), kit, runner)
+    return identities
+
+
+def run(args, raw, lanes, plan):
+    approved = DOC.digest(DOC.canonical_batch(plan))
+    DOC.require(type(args.expect_plan_sha256) is str and DOC.DIGEST.fullmatch(args.expect_plan_sha256)
+                and hmac.compare_digest(approved, args.expect_plan_sha256),
+                "two-provider execution requires the reviewed plan pin")
+    opts = operator_paths(args)
+    identities = check_operators(args, opts)
+    results, audits = {}, {}
+    for provider, review_lane in zip(PROVIDERS, plan["lanes"], strict=True):
+        encoded = DOC.canonical_batch(review_lane)
+        inner = SimpleNamespace(expect_batch_plan_sha256=DOC.digest(encoded), **kit_settings(args),
+                                **opts[provider])
+        result = DOC.execute_batch(inner, lanes[provider])
+        audit = DOC.audit_batch_receipts(lanes[provider], encoded, result)
+        DOC.require(audit["provider_identity"] == identities[provider],
+                    "native output did not use the staged provider identity")
+        results[provider] = json.loads(result)
+        audits[provider] = audit
+    left, right = (audits[provider]["cases"] for provider in PROVIDERS)
+    aligned = []
+    for a, b in zip(left, right, strict=True):
+        DOC.require((a["label"], a["model"], a["route"]) == (b["label"], b["model"], b["route"]),
+                    "providers did not return the same authored case ordering")
+        aligned.append({"label": a["label"], "model": a["model"], "route": a["route"],
+                        "output_sha256": dict(zip(PROVIDERS, (a["output_sha256"], b["output_sha256"]), strict=True))})
+    return {"schema": "simumonde-fictional-provider-study-result-v1",
+            "plan_sha256": approved, "document_sha256": DOC.digest(raw),
+            "cases": aligned, "lanes": results, "native_executed": True,
+            "state_coupling": False, "provider_fallback": False, "clinical_validation": False,
+            "numerical_equivalence_established": False, "delivery_authorized": False}

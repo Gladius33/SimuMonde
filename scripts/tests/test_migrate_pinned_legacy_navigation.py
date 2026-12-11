@@ -62,13 +62,13 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_neutral_cut_carries_a_separately_resumable_rng_frontier(self):
         self.check_initial_rng_overlay()
 
-    def check_initial_rng_overlay(self, joint=False, receiving=False, installed=False):
+    def check_initial_rng_overlay(self, joint=False, receiving=False, installed=False, same_elapsed=False):
         if NODE is None:
             self.skipTest("Node required for the independent archive witness")
         archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
         if not archive:
             body = json.dumps(fixture()).encode("ascii")
-            self.check_rng_overlay(body, joint=joint, receiving=receiving, installed=installed)
+            self.check_rng_overlay(body, joint=joint, receiving=receiving, installed=installed, same_elapsed=same_elapsed)
             return
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -83,14 +83,16 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 assert.equal(world.time,28801.2);
                 const save=world.serialize();
                 const draws=[];
-                for(let i=0;i<8;i++){world.rand();draws.push(world.seed);}
+                for(let i=0;i<12;i++){world.rand();draws.push(world.seed);}
                 process.stdout.write(JSON.stringify({save,draws}));
             """, cwd=ref)
             self.assertEqual(made.returncode, 0, made.stderr)
             archived = json.loads(made.stdout)
-            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"], joint=joint, receiving=receiving, installed=installed)
+            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"],
+                                   joint=joint, receiving=receiving, installed=installed, same_elapsed=same_elapsed)
 
-    def check_rng_overlay(self, raw, expected_draws=None, joint=False, receiving=False, installed=False):
+    def check_rng_overlay(self, raw, expected_draws=None, joint=False, receiving=False, installed=False,
+                          same_elapsed=False):
         nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
@@ -140,7 +142,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 self.assertEqual((data["outcome"],data["result"]["state"]["tick"]), ("applied",i+1))
                 found.append(data["result"]["state"]["rng_state"])
             if expected_draws is not None:
-                self.assertEqual(found, expected_draws)
+                self.assertEqual(found, expected_draws[:8])
             self.assertEqual(invoke(*take, "rng-scenario", rng, "--scenario-bin", scenario).returncode,2)
             self.assertEqual(overlay.read_bytes(), before)
             self.assertEqual(source.read_bytes(), raw)
@@ -169,6 +171,8 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertFalse((d/"wrong-program").exists())
             if joint:
                 self.check_joint_rng_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving, installed)
+            if same_elapsed:
+                self.check_same_elapsed_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws)
 
     def test_three_neutral_members_advance_together_without_sharing_a_clock(self):
         self.check_initial_rng_overlay(joint=True)
@@ -178,6 +182,65 @@ class NeutralWorldCutDelivery(unittest.TestCase):
 
     def test_receive_neutral_successor_from_verified_installed_kit(self):
         self.check_initial_rng_overlay(joint=True, receiving=True, installed=True)
+
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_NEUTRAL_SCENARIO_BIN"), "isolated Rust scenario required")
+    def test_equal_elapsed_keeps_admission_debt_across_native_reopens_and_receiver_replay(self):
+        self.check_initial_rng_overlay(same_elapsed=True)
+
+    def check_same_elapsed_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws):
+        pins = ["--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
+                "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
+        operators = ["--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", scenario]
+        source = [sys.executable, SCRIPTS / "continue-neutral-rng-cut.py", overlay, *pins]
+        saved = overlay.read_bytes()
+        parent = []
+        prior_nav = None
+        for n in range(1, 12):
+            plan = invoke(*source, *parent, "--same-elapsed")
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            model = json.loads(plan.stdout)
+            self.assertEqual((model["generation"], model["equal_elapsed_input_ms"]), (n, 100))
+            result = d / f"elapsed-{n}"
+            reply = invoke(*source, *parent, "--same-elapsed", *operators, "--destination", result,
+                           "--expect-plan-sha256", hashlib.sha256(plan.stdout).hexdigest())
+            self.assertEqual(reply.returncode, 0, reply.stderr)
+            proof = json.loads(reply.stdout)
+            a, b = proof["admission"], proof["navigation"]
+            self.assertEqual(a, {"from_tick": (n-1)//10, "to_tick": n//10,
+                                 "from_revision": n-1, "to_revision": n,
+                                 "from_debt_ms": ((n-1)%10)*100, "to_debt_ms": (n%10)*100})
+            self.assertEqual(b["to_tick"], b["from_tick"] + 1)
+            if prior_nav is not None:
+                self.assertEqual(b["from_tick"], prior_nav)
+            prior_nav = b["to_tick"]
+            self.assertEqual(proof["rng"]["tick"], n)
+            self.assertFalse(proof["shared_live_state"] or proof["world_state_migrated"])
+            if expected_draws is not None:
+                self.assertEqual(proof["rng"]["state"], expected_draws[n-1])
+            parent = ["--parent", result, "--parent-sha256", pin(result)]
+            if n == 1:
+                wrong = invoke(*source, *parent)
+                self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
+        take = [sys.executable, SCRIPTS / "receive-neutral-rng-successor.py", overlay,
+                result, *pins, "--parent-sha256", pin(result), "--component", "admission"]
+        wrong = invoke(*take)
+        self.assertEqual((wrong.returncode, wrong.stdout), (2, b""))
+        inspected = invoke(*take, "--same-elapsed")
+        self.assertEqual(inspected.returncode, 0, inspected.stderr)
+        receipt = json.loads(inspected.stdout)
+        self.assertFalse(receipt["verified_against_genesis"] or receipt["extracted"])
+        received = d / "admission-received"
+        copied = invoke(*take, "--same-elapsed", *operators, "--destination", received,
+                        "--expect-inspection-sha256", hashlib.sha256(inspected.stdout).hexdigest())
+        self.assertEqual(copied.returncode, 0, copied.stderr)
+        self.assertTrue(json.loads(copied.stdout)["verified_against_genesis"])
+        atom = d / "admission-clock"
+        opened = invoke(adm, "bundle-restore-clock", received, atom)
+        self.assertEqual(opened.returncode, 0, opened.stderr)
+        status = invoke(adm, "clock-status", atom)
+        self.assertEqual(status.returncode, 0, status.stderr)
+        self.assertEqual(status.stdout.splitlines()[1].split(b"\t")[:4], [b"clock",b"11",b"1",b"100"])
+        self.assertEqual(overlay.read_bytes(), saved)
 
     def check_joint_rng_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving, installed):
         prepare = [sys.executable, SCRIPTS / "continue-neutral-rng-cut.py", overlay,

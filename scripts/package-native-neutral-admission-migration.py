@@ -26,6 +26,7 @@ SCRIPTS = (
 )
 LAYOUT = {"QUICKSTART.md": (0o644, 32 * 1024), BINARY: (0o755, 64 * 1024**2)}
 LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})
+MAP_CONTINUATION = "scripts/fork-pinned-neutral-admission-bundle.py"
 MAX_ARCHIVE_BYTES = 66 * 1024**2
 _SHARED = runpy.run_path(str(HERE / "package-native-legacy-service-migration.py"))
 require, digest, read_regular, check_native = (
@@ -36,7 +37,7 @@ require, digest, read_regular, check_native = (
 def layout_for(admission_map):
     if not admission_map:
         return LAYOUT
-    return {path: mode for path, mode in LAYOUT.items() if path != BINARY} | {MAP_BINARY: LAYOUT[BINARY]}
+    return {path: mode for path, mode in LAYOUT.items() if path != BINARY} | {MAP_BINARY: LAYOUT[BINARY], MAP_CONTINUATION: (0o644, 128 * 1024)}
 
 
 def canonical_archive(files, admission_map=False):
@@ -71,6 +72,8 @@ def package(native_bin, native_sha256, target, output_dir, admission_map=False):
     for name in SCRIPTS:
         logical = f"scripts/{name}"
         files[logical] = read_regular(HERE / name, layout[logical][1])
+    if admission_map:
+        files[MAP_CONTINUATION] = read_regular(HERE / Path(MAP_CONTINUATION).name, layout[MAP_CONTINUATION][1])
     files["QUICKSTART.md"] = read_regular(
         HERE.parent / "docs/native-neutral-admission-migration-bundle.md", layout["QUICKSTART.md"][1],
     )

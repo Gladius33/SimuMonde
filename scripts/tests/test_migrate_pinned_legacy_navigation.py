@@ -61,6 +61,68 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_exact_common_cut_delivers_independent_typed_members(self):
         self.check_cut(json.dumps(fixture()).encode("ascii"))
 
+    def test_two_native_members_resume_twice_from_successive_joint_publications(self):
+        self.check_successors(json.dumps(fixture()).encode("ascii"))
+
+    def check_successors(self, raw):
+        nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
+        adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            source, root, first, second = [folder / x for x in ("source", "root", "first", "second")]
+            source.write_bytes(raw)
+            bin_args = ["--navigation-bin", nav, "--admission-bin", adm]
+            pins = ["--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
+            review = [sys.executable, SCRIPTS / "review-neutral-world-cut.py", source,
+                      "--source-sha256", pin(source), *bin_args, *pins, "--ttl-seconds", "1"]
+            reviewed = invoke(*review)
+            self.assertEqual(reviewed.returncode, 0, reviewed.stderr)
+            review_pin = hashlib.sha256(reviewed.stdout).hexdigest()
+            published = invoke(*review, "--publish", root, "--expect-review-sha256", review_pin)
+            self.assertEqual(published.returncode, 0, published.stderr)
+            original = root.read_bytes()
+            last = None
+            for generation, parent, out in ((1, root, first), (2, first, second)):
+                before = parent.read_bytes()
+                args = [sys.executable, SCRIPTS / "continue-neutral-world-cut.py", parent,
+                        "--parent-sha256", pin(parent), "--original-review-sha256", review_pin, *pins]
+                prepared = invoke(*args)
+                self.assertEqual(prepared.returncode, 0, prepared.stderr)
+                plan = json.loads(prepared.stdout)
+                self.assertEqual((plan["generation"], plan["parent_sha256"]), (generation, pin(parent)))
+                wanted = hashlib.sha256(prepared.stdout).hexdigest()
+                denied = invoke(*args, *bin_args, "--publish", out, "--expect-plan-sha256", "9" * 64)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                self.assertFalse(out.exists())
+                denied = invoke(*args, "--navigation-bin", nav, "--admission-bin", nav, "--publish", out,
+                                "--expect-plan-sha256", wanted)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                self.assertFalse(out.exists())
+                resumed = invoke(*args, *bin_args, "--publish", out, "--expect-plan-sha256", wanted)
+                self.assertEqual(resumed.returncode, 0, resumed.stderr)
+                result = json.loads(resumed.stdout)
+                self.assertEqual(result["successor_sha256"], pin(out))
+                receipts = result["independent_step_receipts"]
+                self.assertEqual(receipts["navigation"]["to_tick"] - receipts["navigation"]["from_tick"], 1)
+                self.assertEqual(receipts["admission"]["to_tick"], generation)
+                self.assertEqual(receipts["admission"]["to_revision"], generation)
+                self.assertFalse(result["shared_live_state"])
+                copy = out.read_bytes()
+                self.assertEqual(invoke(*args, *bin_args, "--publish", out,
+                                        "--expect-plan-sha256", wanted).returncode, 2)
+                self.assertEqual(out.read_bytes(), copy)
+                self.assertEqual(parent.read_bytes(), before)
+                last = result
+            corrupt = folder / "corrupt"
+            raw_second = second.read_bytes()
+            corrupt.write_bytes(raw_second[:-1] + bytes([raw_second[-1] ^ 1]))
+            stale = invoke(sys.executable, SCRIPTS / "continue-neutral-world-cut.py", corrupt,
+                           "--parent-sha256", pin(corrupt), "--original-review-sha256", review_pin, *pins)
+            self.assertEqual((stale.returncode, stale.stdout), (2, b""))
+            self.assertEqual(root.read_bytes(), original)
+            self.assertEqual(source.read_bytes(), raw)
+            return last
+
     @unittest.skipUnless(NODE and os.environ.get("SIMUMONDE_REFERENCE_ZIP"), "pinned private archive required")
     def test_archived_first_tick_delivers_independent_typed_members(self):
         with tempfile.TemporaryDirectory() as work:
@@ -79,6 +141,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             """,cwd=ref)
             self.assertEqual(saved.returncode,0,saved.stderr)
             self.check_cut(saved.stdout)
+            proof = self.check_successors(saved.stdout)
+            self.assertEqual(proof["generation"], 2)
+            self.assertEqual(proof["independent_step_receipts"]["navigation"]["to_tick"], 3)
 
     def check_cut(self,raw):
         navigation=Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()

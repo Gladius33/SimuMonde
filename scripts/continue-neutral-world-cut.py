@@ -127,3 +127,114 @@ def stage(args, plan, bodies):
         out["navigation"], evidence["navigation"] = stage_navigation(nav, Path(work), bodies["navigation"], key)
         out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key)
     return out, evidence
+
+
+def encode(plan, bodies, evidence):
+    header = wire({"schema": SCHEMA, "plan": plan, "plan_sha256": sha(wire(plan)),
+                   "members": member_receipts(bodies), "independent_step_receipts": evidence})
+    lengths = [len(bodies[k]) for k in KINDS]
+    require(0 < len(header) <= TOOLS["MAX_HEADER"]
+            and all(0 < v <= TOOLS["MAX_PART"] for v in lengths))
+    return MAGIC + PATTERN.pack(len(header), *lengths) + header + b"".join(bodies[k] for k in KINDS)
+
+
+def decode_successor(raw, origin, operators):
+    offset = len(MAGIC) + PATTERN.size
+    require(offset <= len(raw) <= MAX and raw.startswith(MAGIC))
+    h, n, a = PATTERN.unpack_from(raw, len(MAGIC))
+    require(0 < h <= TOOLS["MAX_HEADER"] and all(0 < size <= TOOLS["MAX_PART"] for size in (n, a))
+            and offset + h + n + a == len(raw))
+    raw_header = raw[offset:offset+h]
+    header = json.loads(raw_header.decode("ascii"))
+    at = offset + h
+    bodies = {"navigation": raw[at:at+n], "admission": raw[at+n:]}
+    plan = header["plan"]
+    require(type(plan["generation"]) is int and 1 <= plan["generation"] <= 65535
+            and READER["digest"](plan["parent_sha256"]))
+    plan_keys = set(next_plan(plan["parent_sha256"], origin, 0, bodies, operators))
+    require(set(plan) == plan_keys and plan["original_review_sha256"] == origin
+            and plan["operators"] == operators and plan["schema"] == PLAN
+            and plan["world_state_migrated"] is False and plan["shared_live_state"] is False
+            and plan["elapsed_input_ms_per_operator"] == ELAPSED
+            and set(plan["members"]) == set(KINDS))
+    for k in KINDS:
+        row = plan["members"][k]
+        require(set(row) == {"size_bytes", "sha256"} and READER["digest"](row["sha256"])
+                and type(row["size_bytes"]) is int and 0 < row["size_bytes"] <= TOOLS["MAX_PART"])
+    evidence = header["independent_step_receipts"]
+    require(set(evidence) == set(KINDS))
+    for k, counters in (("navigation", ("tick",)), ("admission", ("tick", "revision"))):
+        row = evidence[k]
+        required = {f"{edge}_{c}" for edge in ("from", "to") for c in counters}
+        require(set(row) == (required | {"population"} if k == "navigation" else required)
+                and all(type(v) is int and 0 <= v < (1 << 53) for v in row.values())
+                and all(row[f"to_{c}"] == row[f"from_{c}"] + 1 for c in counters))
+    require(0 < evidence["navigation"]["population"] <= 1024
+            and encode(plan, bodies, evidence) == raw)
+    return plan, bodies, evidence
+
+
+def load_parent(args):
+    raw = read_bounded(args.parent)
+    require(hmac.compare_digest(sha(raw), args.parent_sha256))
+    operators = {k: getattr(args, k + "_sha256") for k in KINDS}
+    require(all(READER["digest"](pin) for pin in
+                (args.parent_sha256, args.original_review_sha256, *operators.values())))
+    if not raw.startswith(MAGIC):
+        plan, bodies = initial(args, raw, operators)
+        return plan, bodies, None
+    plan, bodies, prior = decode_successor(raw, args.original_review_sha256, operators)
+    return (next_plan(args.parent_sha256, args.original_review_sha256, plan["generation"], bodies, operators),
+            bodies, prior)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parent", type=Path)
+    parser.add_argument("--parent-sha256", required=True)
+    parser.add_argument("--original-review-sha256", required=True)
+    for k in KINDS:
+        parser.add_argument(f"--{k}-sha256", required=True)
+        parser.add_argument(f"--{k}-bin", type=Path)
+    parser.add_argument("--expect-plan-sha256")
+    parser.add_argument("--publish", type=Path)
+    args = parser.parse_args()
+    try:
+        if args.publish is None:
+            require(args.expect_plan_sha256 is None and all(getattr(args, k + "_bin") is None for k in KINDS))
+        else:
+            require(READER["digest"](args.expect_plan_sha256)
+                    and all(getattr(args, k + "_bin") is not None for k in KINDS)
+                    and not os.path.lexists(args.publish))
+        plan, bodies, prior = load_parent(args)
+        result = plan
+        if args.publish is not None:
+            require(hmac.compare_digest(sha(wire(plan)), args.expect_plan_sha256))
+            out, evidence = stage(args, plan, bodies)
+            if prior is not None:
+                for k, counter in (("navigation", "tick"), ("admission", "tick"),
+                                   ("admission", "revision")):
+                    require(prior[k]["to_" + counter] == evidence[k]["from_" + counter])
+                require(prior["navigation"]["population"] == evidence["navigation"]["population"])
+            wrap = encode(plan, out, evidence)
+            require(decode_successor(wrap, plan["original_review_sha256"], plan["operators"]) == (plan, out, evidence))
+            destination = args.publish.absolute()
+            with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
+                staged = Path(temp) / "complete"
+                with staged.open("xb") as f:
+                    os.fchmod(f.fileno(), 0o600)
+                    f.write(wrap)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.link(staged, destination)
+            result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(wrap),
+                      "plan_sha256": args.expect_plan_sha256, "generation": plan["generation"],
+                      "independent_step_receipts": evidence, "shared_live_state": False,
+                      "world_state_migrated": False}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
+        parser.exit(2, "neutral cut step refused\n")
+    sys.stdout.buffer.write(wire(result))
+
+
+if __name__ == "__main__":
+    main()

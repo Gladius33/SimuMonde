@@ -406,3 +406,19 @@ Les deux composantes peuvent continuer séparément ; le conteneur
 ne les transforme pas en une simulation synchronisée ni en un World
 historique complet. Les modes journal et reprise de compaction restent
 traités par leurs outils séparés.
+
+Après réception de la coupure commune, `continue-neutral-world-cut.py`
+prépare un plan sans lancer de programme externe, puis avance les deux
+composants avec les binaires explicitement épinglés. Le mode de publication
+exige l'empreinte du plan et produit un seul fichier neuf, en 0600 sous
+Linux, seulement si les deux états se rouvrent et si leurs reçus concordent.
+Une publication peut servir d'entrée à une nouvelle continuation. Une
+branche différente ou un outil substitué ne peut pas réutiliser le plan.
+Le navigateur, le module économie et le moteur JS ne sont pas requis.
+
+Chaque composant effectue **son propre pas** : 100 ms d'entrée pour le
+scheduler de navigation et 1 000 ms d'entrée pour le scheduler d'admission.
+Le fichier contient deux résultats indépendants, pas des horloges
+synchronisées ni une interaction entre composants. L'original ne change
+pas. Les empreintes attendues doivent provenir d'un canal de confiance ;
+cette vérification ne signe pas le contenu et ne reconstitue pas le World.

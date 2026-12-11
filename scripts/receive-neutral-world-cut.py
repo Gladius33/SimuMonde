@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Verify a pinned neutral World cut and optionally receive just one member."""
+import argparse
+import hmac
+import json
+import os
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+TOOLS = runpy.run_path(str(HERE / "review-neutral-world-cut.py"))
+sha, wire, require = (TOOLS[k] for k in ("sha", "wire", "require"))
+
+
+def decode(raw, expected_bundle, expected_review):
+    require(hmac.compare_digest(sha(raw), expected_bundle))
+    prefix = len(TOOLS["MAGIC"])
+    offset = prefix + 12
+    require(offset <= len(raw) <= TOOLS["MAX_BUNDLE"] and raw.startswith(TOOLS["MAGIC"]))
+    hlen, nlen, alen = struct.unpack_from("<III", raw, prefix)
+    require(0 < hlen <= TOOLS["MAX_HEADER"] and all(0 < n <= TOOLS["MAX_PART"] for n in (nlen,alen))
+            and offset + hlen + nlen + alen == len(raw))
+    raw_header = raw[offset:offset+hlen]
+    header = json.loads(raw_header.decode("ascii"))
+    review = header["review"]
+    require(wire(header) == raw_header and set(header) == {"schema","review","review_sha256","members"}
+            and header["schema"] == "simumonde-neutral-world-cut-bundle-v1"
+            and header["review_sha256"] == expected_review == sha(wire(review))
+            and review["schema"] == TOOLS["SCHEMA"] and review["world_state_migrated"] is False
+            and review["shared_live_state"] is False and review["published"] is False
+            and type(review["population"]) is int and 0 < review["population"] <= 1024)
+    offset += hlen
+    bodies = {"navigation":raw[offset:offset+nlen], "admission":raw[offset+nlen:]}
+    expected = {name:{"size_bytes":len(body),"sha256":sha(body)} for name,body in bodies.items()}
+    require(header["members"] == expected)
+    return review, bodies
+
+
+def receive(args):
+    reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    for value in (args.bundle_sha256,args.expect_review_sha256,args.native_sha256):
+        require(reader["digest"](value))
+    raw,_ = reader["regular_input"](args.bundle,"received neutral cut",limit=TOOLS["MAX_BUNDLE"])
+    review,bodies = decode(raw,args.bundle_sha256,args.expect_review_sha256)
+    body = bodies[args.component]
+    require(review[args.component]["native_sha256"] == args.native_sha256)
+    native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    with native["verified_linux_runner"](args.native_bin,args.native_sha256) as run, tempfile.TemporaryDirectory(
+            prefix="simumonde-neutral-cut-receiver-") as work:
+        stage = Path(work)/"component"
+        stage.write_bytes(body)
+        status = run("status" if args.component=="navigation" else "bundle-catalogue-json",stage)
+        require(not status.returncode and not status.stderr and 0 < len(status.stdout) <= 1024*1024
+                and stage.read_bytes()==body)
+        if args.component=="navigation":
+            rows=status.stdout.split(b"\n")
+            require(rows[0]==b"scope\tlegacy-base-navigation-cut"
+                    and rows[1].split(b"\t")[2:3] == [str(review["population"]).encode("ascii")])
+        else:
+            catalogue=json.loads(status.stdout)
+            require(type(catalogue) is dict and catalogue.get("revision")==0 and catalogue.get("ticks")==0
+                    and catalogue["schema"]=="simumonde-neutral-clocked-place-catalogue-json-v1"
+                    and len(catalogue["places"])==6)
+    if args.publish is not None:
+        destination=args.publish.absolute()
+        require(not os.path.lexists(destination))
+        TOOLS["publish_new"](destination,body)
+    return {"schema":"simumonde-neutral-world-cut-receipt-v1", "component":args.component,
+            "source_sha256":review["source_sha256"],"bundle_sha256":args.bundle_sha256,
+            "component_sha256":sha(body),"typed_readback_verified":True,
+            "published":args.publish is not None,"shared_live_state":False,
+            "world_state_migrated":False}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("bundle",type=Path)
+    parser.add_argument("--bundle-sha256",required=True)
+    parser.add_argument("--expect-review-sha256",required=True)
+    parser.add_argument("--component",choices=TOOLS["MEMBERS"],required=True)
+    parser.add_argument("--native-bin",type=Path,required=True)
+    parser.add_argument("--native-sha256",required=True)
+    parser.add_argument("--publish",type=Path)
+    args=parser.parse_args()
+    try:
+        reply=receive(args)
+    except (OSError,ValueError,TypeError,KeyError,RecursionError,subprocess.SubprocessError):
+        parser.exit(2,"neutral cut receipt refused\n")
+    sys.stdout.buffer.write(wire(reply))
+
+
+if __name__=="__main__":
+    main()

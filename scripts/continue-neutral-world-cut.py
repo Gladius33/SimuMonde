@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Stage two independent neutral checkpoint steps and commit them together."""
+import argparse
+import hmac
+import json
+import os
+from pathlib import Path
+import runpy
+import struct
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+RECEIVE = runpy.run_path(str(HERE / "receive-neutral-world-cut.py"))
+TOOLS = RECEIVE["TOOLS"]
+sha, wire, require = (TOOLS[k] for k in ("sha", "wire", "require"))
+KINDS = TOOLS["MEMBERS"]
+NATIVE = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+READER = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+MAGIC = b"SMCUTNX1"
+PATTERN = struct.Struct("<III")
+MAX = TOOLS["MAX_BUNDLE"]
+PLAN = "simumonde-neutral-world-cut-step-plan-v1"
+SCHEMA = "simumonde-neutral-world-cut-successor-v1"
+ELAPSED = {"navigation": 100, "admission": 1000}
+
+
+def read_bounded(path, limit=MAX):
+    return READER["regular_input"](path, "neutral cut step", limit=limit)[0]
+
+
+def member_receipts(bodies):
+    return {k: {"size_bytes": len(bodies[k]), "sha256": sha(bodies[k])} for k in KINDS}
+
+
+def next_plan(parent, origin, generation, bodies, operators):
+    """Describe the exact intended input, without loading a native runner."""
+    require(type(generation) is int and 0 <= generation < 65535)
+    return {
+        "schema": PLAN,
+        "parent_sha256": parent,
+        "original_review_sha256": origin,
+        "generation": generation + 1,
+        "members": member_receipts(bodies),
+        "operators": operators,
+        "elapsed_input_ms_per_operator": ELAPSED,
+        "shared_live_state": False,
+        "world_state_migrated": False,
+    }
+
+
+def initial(args, raw, operators):
+    review, bodies = RECEIVE["decode"](raw, args.parent_sha256, args.original_review_sha256)
+    require(all(operators[k] == review[k]["native_sha256"] for k in KINDS))
+    return next_plan(args.parent_sha256, args.original_review_sha256, 0, bodies, operators), bodies
+
+
+def checked(result):
+    require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 1024 * 1024)
+    return result.stdout
+
+
+def nav_status(raw):
+    lines = raw.decode("ascii").splitlines()
+    require(len(lines) > 2 and lines[0] == "scope\tlegacy-base-navigation-cut")
+    row = lines[1].split("\t")
+    require(len(row) == 11 and row[:2] == ["cut", "base"] and row[6] == "0")
+    count, tick = int(row[2]), int(row[5])
+    require(0 < count <= 1024 and 0 <= tick < (1 << 53))
+    return count, row[3], tick
+
+
+def stage_navigation(run, root, body, key):
+    path = root / "navigation.seed"
+    path.write_bytes(body)
+    old = nav_status(checked(run("status", path)))
+    require(read_bounded(path, TOOLS["MAX_PART"]) == body)
+    receipt, rest = checked(run("advance", path, key, str(ELAPSED["navigation"]))).split(b"\n", 1)
+    target = nav_status(rest)
+    require(target == (*old[:2], old[2] + 1)
+            and receipt == f"receipt\tapplied\t{target[2]}\t1".encode("ascii"))
+    published = read_bounded(path, TOOLS["MAX_PART"])
+    require(published != body and checked(run("status", path)) == rest)
+    inspected = json.loads(checked(run("receipt-check", "base", path, key, str(ELAPSED["navigation"]))))
+    require(inspected == {"scope": "historical-navigation-advance-receipt-v2",
+                          "outcome": "matched", "world_tick": target[2], "ticks": 1}
+            and read_bounded(path, TOOLS["MAX_PART"]) == published)
+    return published, {"population": target[0], "from_tick": old[2], "to_tick": target[2]}
+
+
+def stage_admission(run, root, body, key):
+    path, destination = root / "admission.bundle", root / "admission.next"
+    path.write_bytes(body)
+    old = json.loads(checked(run("bundle-catalogue-json", path)))
+    require(old["schema"] == "simumonde-neutral-clocked-place-catalogue-json-v1"
+            and len(old["places"]) == 6 and type(old["revision"]) is int and type(old["ticks"]) is int
+            and min(old["revision"], old["ticks"]) >= 0)
+    arguments = (key, str(old["revision"]), str(ELAPSED["admission"]), "running")
+    forecast = json.loads(checked(run("bundle-preview-advance", path, *arguments)))
+    counters = {"receipt_revision": old["revision"] + 1, "receipt_ticks": old["ticks"] + 1,
+                "receipt_batch": 1}
+    require(forecast["scope"] == "neutral-registry-bundle-preview-v1"
+            and forecast["outcome"] == "would-apply" and forecast["published"] is False
+            and forecast["source_revision"] == old["revision"]
+            and all(forecast[k] == v for k, v in counters.items()))
+    observed = json.loads(checked(run("bundle-fork-advance", path, destination, *arguments)))
+    require(observed == {"scope": "neutral-registry-bundle-fork-v1",
+                         "outcome": "applied", "published": True, **counters})
+    published = read_bounded(destination, TOOLS["MAX_PART"])
+    target = json.loads(checked(run("bundle-catalogue-json", destination)))
+    require(target == forecast["catalogue"] and target["schema"] == old["schema"]
+            and target["revision"] == counters["receipt_revision"]
+            and target["ticks"] == counters["receipt_ticks"] and len(target["places"]) == 6
+            and read_bounded(path, TOOLS["MAX_PART"]) == body
+            and read_bounded(destination, TOOLS["MAX_PART"]) == published and published != body)
+    return published, {"from_tick": old["ticks"], "to_tick": target["ticks"],
+                       "from_revision": old["revision"], "to_revision": target["revision"]}
+
+
+def stage(args, plan, bodies):
+    key = "cut-" + sha(wire(plan))[:32]
+    out, evidence = {}, {}
+    with tempfile.TemporaryDirectory(prefix="simumonde-neutral-step-") as work, \
+            NATIVE["verified_linux_runner"](args.navigation_bin, plan["operators"]["navigation"]) as nav, \
+            NATIVE["verified_linux_runner"](args.admission_bin, plan["operators"]["admission"]) as adm:
+        out["navigation"], evidence["navigation"] = stage_navigation(nav, Path(work), bodies["navigation"], key)
+        out["admission"], evidence["admission"] = stage_admission(adm, Path(work), bodies["admission"], key)
+    return out, evidence
+
+
+def encode(plan, bodies, evidence):
+    header = wire({"schema": SCHEMA, "plan": plan, "plan_sha256": sha(wire(plan)),
+                   "members": member_receipts(bodies), "independent_step_receipts": evidence})
+    lengths = [len(bodies[k]) for k in KINDS]
+    require(0 < len(header) <= TOOLS["MAX_HEADER"]
+            and all(0 < v <= TOOLS["MAX_PART"] for v in lengths))
+    return MAGIC + PATTERN.pack(len(header), *lengths) + header + b"".join(bodies[k] for k in KINDS)
+
+
+def decode_successor(raw, origin, operators):
+    offset = len(MAGIC) + PATTERN.size
+    require(offset <= len(raw) <= MAX and raw.startswith(MAGIC))
+    h, n, a = PATTERN.unpack_from(raw, len(MAGIC))
+    require(0 < h <= TOOLS["MAX_HEADER"] and all(0 < size <= TOOLS["MAX_PART"] for size in (n, a))
+            and offset + h + n + a == len(raw))
+    raw_header = raw[offset:offset+h]
+    header = json.loads(raw_header.decode("ascii"))
+    at = offset + h
+    bodies = {"navigation": raw[at:at+n], "admission": raw[at+n:]}
+    plan = header["plan"]
+    require(type(plan["generation"]) is int and 1 <= plan["generation"] <= 65535
+            and READER["digest"](plan["parent_sha256"]))
+    plan_keys = set(next_plan(plan["parent_sha256"], origin, 0, bodies, operators))
+    require(set(plan) == plan_keys and plan["original_review_sha256"] == origin
+            and plan["operators"] == operators and plan["schema"] == PLAN
+            and plan["world_state_migrated"] is False and plan["shared_live_state"] is False
+            and plan["elapsed_input_ms_per_operator"] == ELAPSED
+            and set(plan["members"]) == set(KINDS))
+    for k in KINDS:
+        row = plan["members"][k]
+        require(set(row) == {"size_bytes", "sha256"} and READER["digest"](row["sha256"])
+                and type(row["size_bytes"]) is int and 0 < row["size_bytes"] <= TOOLS["MAX_PART"])
+    evidence = header["independent_step_receipts"]
+    require(set(evidence) == set(KINDS))
+    for k, counters in (("navigation", ("tick",)), ("admission", ("tick", "revision"))):
+        row = evidence[k]
+        required = {f"{edge}_{c}" for edge in ("from", "to") for c in counters}
+        require(set(row) == (required | {"population"} if k == "navigation" else required)
+                and all(type(v) is int and 0 <= v < (1 << 53) for v in row.values())
+                and all(row[f"to_{c}"] == row[f"from_{c}"] + 1 for c in counters))
+    require(0 < evidence["navigation"]["population"] <= 1024
+            and encode(plan, bodies, evidence) == raw)
+    return plan, bodies, evidence
+
+
+def load_parent(args):
+    raw = read_bounded(args.parent)
+    require(hmac.compare_digest(sha(raw), args.parent_sha256))
+    operators = {k: getattr(args, k + "_sha256") for k in KINDS}
+    require(all(READER["digest"](pin) for pin in
+                (args.parent_sha256, args.original_review_sha256, *operators.values())))
+    if not raw.startswith(MAGIC):
+        plan, bodies = initial(args, raw, operators)
+        return plan, bodies, None
+    plan, bodies, prior = decode_successor(raw, args.original_review_sha256, operators)
+    return (next_plan(args.parent_sha256, args.original_review_sha256, plan["generation"], bodies, operators),
+            bodies, prior)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("parent", type=Path)
+    parser.add_argument("--parent-sha256", required=True)
+    parser.add_argument("--original-review-sha256", required=True)
+    for k in KINDS:
+        parser.add_argument(f"--{k}-sha256", required=True)
+        parser.add_argument(f"--{k}-bin", type=Path)
+    parser.add_argument("--expect-plan-sha256")
+    parser.add_argument("--publish", type=Path)
+    args = parser.parse_args()
+    try:
+        if args.publish is None:
+            require(args.expect_plan_sha256 is None and all(getattr(args, k + "_bin") is None for k in KINDS))
+        else:
+            require(READER["digest"](args.expect_plan_sha256)
+                    and all(getattr(args, k + "_bin") is not None for k in KINDS)
+                    and not os.path.lexists(args.publish))
+        plan, bodies, prior = load_parent(args)
+        result = plan
+        if args.publish is not None:
+            require(hmac.compare_digest(sha(wire(plan)), args.expect_plan_sha256))
+            out, evidence = stage(args, plan, bodies)
+            if prior is not None:
+                for k, counter in (("navigation", "tick"), ("admission", "tick"),
+                                   ("admission", "revision")):
+                    require(prior[k]["to_" + counter] == evidence[k]["from_" + counter])
+                require(prior["navigation"]["population"] == evidence["navigation"]["population"])
+            wrap = encode(plan, out, evidence)
+            require(decode_successor(wrap, plan["original_review_sha256"], plan["operators"]) == (plan, out, evidence))
+            destination = args.publish.absolute()
+            with tempfile.TemporaryDirectory(prefix=".neutral-cut-step-", dir=destination.parent) as temp:
+                staged = Path(temp) / "complete"
+                with staged.open("xb") as f:
+                    os.fchmod(f.fileno(), 0o600)
+                    f.write(wrap)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.link(staged, destination)
+            result = {"schema": SCHEMA, "published": True, "successor_sha256": sha(wrap),
+                      "plan_sha256": args.expect_plan_sha256, "generation": plan["generation"],
+                      "independent_step_receipts": evidence, "shared_live_state": False,
+                      "world_state_migrated": False}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError, subprocess.SubprocessError):
+        parser.exit(2, "neutral cut step refused\n")
+    sys.stdout.buffer.write(wire(result))
+
+
+if __name__ == "__main__":
+    main()

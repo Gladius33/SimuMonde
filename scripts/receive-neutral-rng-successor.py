@@ -36,7 +36,8 @@ def reconstruct(args, review, root_plan, root_bodies, initial, count):
             require(len(last) <= JOINT["MAX"])
             parent, rng_pin = sha(last), sha(rng)
             pair_plan = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
-                                         root_plan["operators"], getattr(args, "same_elapsed", False))
+                                         root_plan["operators"], getattr(args, "same_elapsed", False),
+                                         root_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
     return last
 
 

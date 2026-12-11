@@ -58,6 +58,7 @@ def last_cut(args, review, root_plan, initial_rng):
     pair_plan, bodies, evidence = TWO["decode_successor"](pair, review["cut_review_sha256"], root_plan["operators"])
     require(pair_plan["generation"] == generation
             and pair_plan["elapsed_input_ms_per_operator"] == root_plan["elapsed_input_ms_per_operator"]
+            and pair_plan.get("regional_layout") == root_plan.get("regional_layout")
             and prev == operation(args, prev["parent_sha256"], pair_plan, prev["rng_input_sha256"], review)
             and RNG["SOURCE"]["digest"](prev["rng_input_sha256"])
             and type(record["rng_state"]) is int and 0 < record["rng_state"] <= 0xffffffff
@@ -77,18 +78,20 @@ def frontier(args):
     generation = prev["generation"]
     require(generation < MAX_GENERATION)
     next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
-                                 pair_plan["operators"], getattr(args, "same_elapsed", False))
+                                 pair_plan["operators"], getattr(args, "same_elapsed", False),
+                                 pair_plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]))
     return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256, state
 
 def operation(args, parent, pair_plan, rng_input_sha256, review):
     clock = ({"equal_elapsed_input_ms": RNG["STEP_MS"]}
              if pair_plan["elapsed_input_ms_per_operator"] == TWO["SHARED_ELAPSED"] else {})
+    regional = {"regional_layout": pair_plan["regional_layout"]} if "regional_layout" in pair_plan else {}
     return {"schema": "simumonde-neutral-rng-cut-step-plan-v1", "generation": pair_plan["generation"],
             "root_overlay_sha256": args.overlay_sha256, "overlay_review_sha256": args.review_sha256,
             "parent_sha256": parent, "pair_plan_sha256": sha(wire(pair_plan)),
             "rng_input_sha256": rng_input_sha256, "scenario_sha256": review["scenario_sha256"],
             "rng_step_ms": RNG["STEP_MS"], "shared_live_state": False, "world_state_migrated": False,
-            **clock}
+            **clock, **regional}
 
 
 def step_rng(run, path, tick):

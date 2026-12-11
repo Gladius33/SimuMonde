@@ -99,8 +99,13 @@ def main():
                          help="publish a chain-bound neutral transfer to a new file")
     origins.add_argument("--verify-clock-transfer", type=Path,
                          help="compare a chain-bound transfer against independently pinned evidence")
+    parser.add_argument("--materialize-verified-clock", type=Path,
+                        help="after verifying a transfer, create a fresh native clock at an unused path")
     args = parser.parse_args()
     try:
+        require(args.materialize_verified_clock is None or
+                (args.verify_clock_transfer is not None and is_origin_path(args.materialize_verified_clock)),
+                "native clock publication requires an exact transfer and ordinary output path")
         record, origin, evidence = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
                                        args.before_pins, args.after_pins)
         if args.export_clock_origin is not None:
@@ -130,6 +135,10 @@ def main():
             require(SOURCE["file_identity"](args.verify_clock_transfer.lstat()) == identity,
                     "received transfer changed during verification")
             record["verified_transfer_sha256"] = hashlib.sha256(received).hexdigest()
+            if args.materialize_verified_clock is not None:
+                clock = ORIGIN["fresh_clock"]()
+                ORIGIN["publish_new"](args.materialize_verified_clock, clock)
+                record["native_fresh_checkpoint_sha256"] = hashlib.sha256(clock).hexdigest()
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
             subprocess.TimeoutExpired):

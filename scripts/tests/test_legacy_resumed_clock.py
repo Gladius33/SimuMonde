@@ -191,6 +191,29 @@ class ResumedCut(unittest.TestCase):
         denied = call(*args, "--verify-clock-transfer", oversize)
         self.assertEqual((denied.returncode, denied.stdout, oversize.stat().st_size), (2, b"", 16385))
 
+    def test_materializes_only_after_chain_verification_and_never_overwrites(self):
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        transfer = self.root / "transfer"
+        clock = self.root / "native"
+        denied = call(*args, "--materialize-verified-clock", clock)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual(call(*args, "--export-clock-transfer", transfer).returncode, 0)
+        original = transfer.read_bytes()
+        transfer.write_bytes(original + bytes([10]))
+        verify = ("--verify-clock-transfer", transfer, "--materialize-verified-clock", clock)
+        denied = call(*args, *verify)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertFalse(clock.exists())
+        transfer.write_bytes(original)
+        received = call(*args, *verify)
+        self.assertEqual(received.returncode, 0, received.stderr)
+        self.assertEqual(clock.read_bytes(), ORIGIN["fresh_clock"]())
+        self.assertEqual(json.loads(received.stdout)["world_tick"], 8)
+        denied = call(*args, *verify)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual(clock.read_bytes(), ORIGIN["fresh_clock"]())
+        self.assertEqual(transfer.read_bytes(), original)
+
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()
         self.intent.write_bytes(b"pending another rotation")

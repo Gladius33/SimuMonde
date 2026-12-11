@@ -43,3 +43,16 @@ not sufficient: another accepted chain can reach the same tick and time
 with different materialized bytes. The earlier origin tool can extract
 the fresh native clock from an independently trusted handoff digest.
 Neither command proves power-loss durability or whole-World compatibility.
+
+Use `--export-clock-transfer NEW` to bind a transfer to the exact resumed
+chain, not just its materialized origin. This envelope commits to the
+journal, base, retained pre-clear handoff and both pin documents, without
+embedding those inputs. Two journals that materialize the same bytes
+produce the same bare origin but distinct chain-bound transfers.
+
+The receiver with the same independently pinned inputs can use
+`--verify-clock-transfer RECEIVED`. Optional
+`--materialize-verified-clock NEW_CLOCK` publishes a fresh neutral checkpoint
+only after byte-for-byte verification and only to a new destination.
+Historical time and receipts are not loaded into the native clock.
+The transfer does not authenticate whoever supplied the trusted evidence.

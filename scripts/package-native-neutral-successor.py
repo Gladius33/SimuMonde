@@ -8,43 +8,13 @@ import sys
 import tarfile
 
 HERE = Path(__file__).resolve().parent
-SHARED = runpy.run_path(str(HERE / "package-native-legacy-service-migration.py"))
+INSTALL = runpy.run_path(str(HERE / "install-native-neutral-successor.py"))
 require, digest, read_regular, check_native = (
-    SHARED[key] for key in ("require", "digest", "read_regular", "check_native")
+    INSTALL[key] for key in ("require", "digest", "read_regular", "check_native")
 )
-MAX = SHARED["MAX_ARCHIVE_BYTES"]
-BINARIES = {
-    "navigation": "bin/simumonde-historical-navigation",
-    "admission": "bin/simumonde-admission-map",
-    "scenario": "bin/simumonde-scenario",
-}
-SCRIPTS = (
-    "continue-neutral-rng-cut.py",
-    "continue-neutral-world-cut.py",
-    "export-legacy-neutral-admission.py",
-    "export-legacy-rng-state.py",
-    "extend-neutral-cut-rng.py",
-    "legacy-journal-pins.py",
-    "legacy-source-reader.py",
-    "migrate-pinned-legacy-navigation.py",
-    "pinned-native-publication.py",
-    "receive-neutral-rng-successor.py",
-    "receive-neutral-world-cut.py",
-    "replay-legacy-v3-journal.mjs",
-    "review-neutral-world-cut.py",
-    "seed-scenario-from-legacy-rng.py",
+MAX, BINARIES, SCRIPTS, LAYOUT, canonical_archive = (
+    INSTALL[key] for key in ("MAX", "BINARIES", "SCRIPTS", "LAYOUT", "canonical_archive")
 )
-LAYOUT = {name: (0o755, 24 * 1024**2) for name in BINARIES.values()}
-LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})
-LAYOUT["QUICKSTART.md"] = (0o644, 32 * 1024)
-
-
-def canonical_archive(files):
-    return SHARED["canonical_archive_for"](files, LAYOUT)
-
-
-def binary_pins(files):
-    return {role: digest(files[name]) for role, name in BINARIES.items()}
 
 
 def build(target, binaries, pins):
@@ -68,6 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--recipient-installer", type=Path, help="copy the independent installer beside the kit")
     for role in BINARIES:
         parser.add_argument(f"--{role}-bin", type=Path, required=True)
         parser.add_argument(f"--{role}-sha256", required=True)
@@ -76,16 +47,26 @@ def main():
     pins = {role: getattr(args, f"{role}_sha256") for role in BINARIES}
     try:
         raw = build(args.target, binaries, pins)
-        with args.out.open("xb") as file:
-            try:
-                file.write(raw)
-                file.flush()
-            except BaseException:
-                args.out.unlink(missing_ok=True)
-                raise
+        installer = None if args.recipient_installer is None else read_regular(
+            HERE / "install-native-neutral-successor.py", 32 * 1024)
+        outputs = [(args.out, raw)]
+        if installer is not None:
+            outputs.append((args.recipient_installer, installer))
+        created = []
+        try:
+            for path, body in outputs:
+                with path.open("xb") as file:
+                    created.append(path)
+                    file.write(body)
+                    file.flush()
+        except BaseException:
+            for path in reversed(created):
+                path.unlink(missing_ok=True)
+            raise
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral successor packaging refused\n")
-    print(json.dumps({"sha256": digest(raw), "operators": pins, "contains_reference_data": False},
+    print(json.dumps({"sha256": digest(raw), "operators": pins, "contains_reference_data": False,
+                      "installer_sha256": None if installer is None else digest(installer)},
                      sort_keys=True))
 
 

@@ -7,8 +7,9 @@ use simumonde_agents::{
         geography::HistoricalLayout,
     },
     navigation_session::{
-        HistoricalAdvanceReceipt, MAX_POPULATION, MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession,
-        NavigationSetup, NavigationSpeed, NavigationTravelPreview,
+        HistoricalAdvanceReceipt, HistoricalPauseReceipt, MAX_POPULATION,
+        MAX_TRAVEL_PREVIEW_INPUTS, NavigationSession, NavigationSetup, NavigationSpeed,
+        NavigationTravelPreview,
     },
     occupancy::{AdmissionCheckpoint, EntryBlockReason},
     road::{ROAD_CLOSURE_VERSION, ROAD_EDGES, RoadClosureCheckpoint},
@@ -25,7 +26,7 @@ use std::str::FromStr;
 
 const LIMIT: usize = 2 * 1024 * 1024;
 const MAX_WAIT_ROWS: usize = 6 * MAX_POPULATION as usize;
-const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
+const USAGE: &str = "Known historical navigation: preflight [projection on stdin] | seed FILE [projection on stdin] | verify-seed FILE [projection on stdin] | status FILE | backup FILE DESTINATION | advance FILE KEY ELAPSED_MS | recovery-verify base|east FILE EXPLICIT_STAGE | receipt-check base|east FILE KEY ELAPSED_MS | receipt-check-list base|east FILE [KEY<TAB>ELAPSED_MS per line on stdin] | observe-travel base|east [FILE<TAB>ID[,ID...] or FILE<TAB>- per line on stdin] | speed base|east FILE KEY RATE | set-paused base|east FILE KEY pause|resume | pause-receipt base|east FILE KEY pause|resume | admission-capacity base|east FILE KEY PLACE LIMIT | admission-report base|east FILE THRESHOLD_SECONDS | admission-report-batch base|east FILE [thresholds on stdin] | admission-preview base|east FILE RESIDENT_ID X Y | preview-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] [projection on stdin] | verify-projected-travel RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE [projection on stdin] | preview-travel base|east FILE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] | verify-travel-preview base|east SOURCE RESIDENT_ID ELAPSED_MS[,ELAPSED_MS...] CANDIDATE | render-frame base|east FILE all|LIMIT | render-frame-verify base|east FILE all|LIMIT [binary on stdin] | render-trace base|east all|LIMIT [one FILE per line on stdin]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).take(7).collect();
@@ -135,6 +136,39 @@ fn exec(args: &[OsString], input: impl Read, mut out: impl Write) -> Result<(), 
             return writeln!(out,
                 r#"{{"scope":"historical-navigation-speed-v1","outcome":"{outcome}","geometry":"{}","speed":{}}}"#,
                 layout_label(layout), speed.multiplier()
+            ).map_err(fail);
+        }
+        [operation, geometry, file, key, requested] if operation == "pause-receipt" => {
+            let layout = known_layout(geometry.to_str())?;
+            let result = NavigationSession::check_historical_pause_receipt(
+                Path::new(file),
+                layout,
+                key.to_str().ok_or("invalid receipt")?,
+                pause_action(requested)?,
+            )
+            .map_err(fail)?;
+            return match result {
+                HistoricalPauseReceipt::Matched { recorded_paused } => writeln!(out,
+                    r#"{{"scope":"historical-navigation-pause-receipt-v1","outcome":"matched","recorded_paused":{recorded_paused}}}"#),
+                HistoricalPauseReceipt::Conflict => writeln!(out,
+                    r#"{{"scope":"historical-navigation-pause-receipt-v1","outcome":"conflict"}}"#),
+                HistoricalPauseReceipt::UnknownOrEvicted => writeln!(out,
+                    r#"{{"scope":"historical-navigation-pause-receipt-v1","outcome":"unknown-or-evicted"}}"#),
+            }.map_err(fail);
+        }
+        [operation, geometry, file, key, requested] if operation == "set-paused" => {
+            let layout = known_layout(geometry.to_str())?;
+            let desired = pause_action(requested)?;
+            let key = key.to_str().ok_or("invalid receipt")?;
+            let mut session =
+                NavigationSession::open_historical(Path::new(file), layout).map_err(fail)?;
+            let (outcome, recorded) = match session.set_paused(key, desired).map_err(fail)? {
+                CommandOutcome::Applied(value) => ("applied", value),
+                CommandOutcome::Replayed(value) => ("replayed", value),
+            };
+            let current = session.status().map_err(fail)?.paused;
+            return writeln!(out,
+                r#"{{"scope":"historical-navigation-pause-command-v1","outcome":"{outcome}","recorded_paused":{recorded},"current_paused":{current}}}"#
             ).map_err(fail);
         }
         [operation, geometry, file, key, place, limit] if operation == "admission-capacity" => {
@@ -886,6 +920,14 @@ fn write_receipt_queries(
         }.map_err(fail)?;
     }
     writeln!(out, "]}}").map_err(fail)
+}
+
+fn pause_action(requested: &OsString) -> Result<bool, String> {
+    match requested.to_str() {
+        Some("pause") => Ok(true),
+        Some("resume") => Ok(false),
+        _ => Err("expected explicit pause or resume".into()),
+    }
 }
 
 fn known_layout(token: Option<&str>) -> Result<HistoricalLayout, String> {

@@ -3,6 +3,7 @@ import json
 import runpy
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,15 +27,13 @@ class ReceiverPreflight(unittest.TestCase):
                          "runtime_sha256": sha(self.outer["runtime.tar"]),
                          "binary_sha256": sha(self.inner[PROGRAM])}
 
-    def test_receive_checks_pinned_archive_executable_before_any_subprocess(self):
+    def test_receive_refuses_embedded_installer_different_from_trusted_local_copy(self):
         self.assertEqual(TOOL["executable_digest"](self.outer["runtime.tar"],
                                                    self.manifest["target"]), self.expected["binary_sha256"])
-        bad = self.expected | {"binary_sha256": "0" * 64}
-        # Use the controlled fixture target even when the test host differs.
         with patch.dict(TOOL["receive"].__globals__, {"load_unpacker": self.fixture_unpacker}), \
                 patch("subprocess.run") as run:
-            with self.assertRaisesRegex(ValueError, "archive executable disagrees"):
-                TOOL["receive"](self.kit, self.destination, self.pin, REV, bad)
+            with self.assertRaisesRegex(ValueError, "differs from the trusted local installer"):
+                TOOL["receive"](self.kit, self.destination, self.pin, REV)
             run.assert_not_called()
         self.assertFalse(self.destination.exists())
 
@@ -53,20 +52,16 @@ class ReceiverPreflight(unittest.TestCase):
         self.assertFalse(self.destination.exists())
 
     def test_receive_checks_disposable_executable_bytes_before_smoke(self):
-        from types import SimpleNamespace
-        def wrong_install(argv, **kwargs):
-            self.assertEqual(argv[3], "install")
-            trial = Path(argv[argv.index("--install-dir") + 1])
+        def wrong_install(trial, members, program):
             trial.mkdir()
-            (trial / PROGRAM).write_bytes(b"not the archived bytes")
-            row = self.expected | {"revision": REV, "archive_sha256": self.expected["runtime_sha256"],
-                "intended_use": "fictional-simulation", "installed": True, "executed": False,
-                "executable_sha256": self.expected["binary_sha256"]}
-            return SimpleNamespace(returncode=0, stdout=json.dumps(row).encode("ascii"))
+            (trial / program).write_bytes(b"not the archived bytes")
 
-        with patch.dict(TOOL["receive"].__globals__, {"load_unpacker": self.fixture_unpacker}), \
-                patch("subprocess.run", side_effect=wrong_install) as run:
+        installer = SimpleNamespace(
+            write_members=wrong_install, require_linux_host=lambda *args: None,
+            smoke=lambda *args: self.fail("must not smoke mismatched staging bytes"),
+        )
+        with patch.dict(TOOL["receive"].__globals__, {
+                "inspect": lambda *args, **kwargs: (self.expected, installer, PROGRAM, self.inner)}):
             with self.assertRaisesRegex(ValueError, "disposable executable disagrees"):
                 TOOL["receive"](self.kit, self.destination, self.pin, REV)
-            self.assertEqual(run.call_count, 1)
         self.assertFalse(self.destination.exists())

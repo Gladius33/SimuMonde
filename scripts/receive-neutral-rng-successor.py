@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Replay a bounded neutral successor and release one independently usable member."""
 import argparse
+import io
 import os
 from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -13,6 +15,37 @@ JOINT = runpy.run_path(str(HERE / "continue-neutral-rng-cut.py"))
 RNG, TWO = JOINT["RNG"], JOINT["TWO"]
 sha, wire, require = (JOINT[k] for k in ("sha", "wire", "require"))
 KINDS = (*TWO["KINDS"], "rng-scenario")
+
+
+
+SET_FILES = {kind: kind + ".bin" for kind in KINDS}
+
+
+def member_set_archive(parts, lineage):
+    # Fixed paths, sorted members, normalized metadata and no executable files.
+    # This is a carrier for three checkpoint bytes, not a joined World.
+    require(set(parts) == set(KINDS))
+    data = {}
+    manifest = {}
+    for kind in sorted(KINDS):
+        part = parts[kind]
+        require(type(part) is bytes and 0 < len(part) <= RNG["TOOLS"]["MAX_PART"])
+        filename = SET_FILES[kind]
+        manifest[kind] = {"filename": filename, "bytes": len(part), "sha256": sha(part)}
+        data[filename] = part
+    data["RECEIPT.json"] = wire({"schema": "simumonde-neutral-successor-member-set-v1",
+                                 "lineage": lineage, "members": manifest,
+                                 "shared_live_state": False, "world_state_migrated": False})
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for filename, raw in sorted(data.items()):
+            entry = tarfile.TarInfo(filename)
+            entry.size = len(raw)
+            entry.mode = 0o600
+            archive.addfile(entry, io.BytesIO(raw))
+    raw = buffer.getvalue()
+    require(len(raw) <= 3 * RNG["TOOLS"]["MAX_PART"] + 32 * 1024)
+    return raw, manifest
 
 
 def reconstruct(args, review, root_plan, root_bodies, initial, count):

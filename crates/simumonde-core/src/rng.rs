@@ -37,3 +37,29 @@ impl LegacyRng {
         f64::from(self.next_u32()) / 4_294_967_296.0
     }
 }
+
+impl LegacyRng {
+    /// Restore a canonical nonzero state from a frozen historical World.
+    /// A zero state's historical implicit repair is deliberately not applied.
+    pub const fn from_persisted_state(state: std::num::NonZeroU32) -> Self {
+        Self::from_state(state.get())
+    }
+}
+
+#[cfg(test)]
+mod persisted_tests {
+    use super::*;
+    use std::num::NonZeroU32;
+
+    #[test]
+    fn exact_nonzero_legacy_stream_survives_split_reopen() {
+        let mut a = LegacyRng::from_persisted_state(NonZeroU32::new(0xf012_3131).unwrap());
+        for _ in 0..79 {
+            a.next_u32();
+        }
+        let mut b = LegacyRng::from_persisted_state(NonZeroU32::new(a.state()).unwrap());
+        for _ in 0..131 {
+            assert_eq!(a.next_f64().to_bits(), b.next_f64().to_bits());
+        }
+    }
+}

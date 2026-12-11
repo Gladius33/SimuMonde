@@ -353,6 +353,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_local_replay_audit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_reproduce_local_study_receipt.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_local_experiment_json.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_compare_local_study_providers.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_verify_local_conditioned_receipt.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_local_panel_readout.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_topp_reference_json.py -v

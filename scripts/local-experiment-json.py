@@ -25,6 +25,8 @@ COMPARISON_WIRE="simumonde-synthetic-conditioned-comparison-v1"
 TIMING_SCHEMA="simumonde-fictional-copd-timing-pair-json-v1"
 BATCH_SCHEMA="simumonde-fictional-experiment-batch-json-v1"
 BATCH_MANIFEST="simumonde-fictional-experiment-batch-compilation-v1"
+BATCH_PLAN="simumonde-fictional-experiment-batch-plan-v1"
+BATCH_INSTALLATION=("revision","kit_sha256","runtime_sha256","program_sha256")
 TIMING_WIRE="simumonde-fictional-copd-timing-pair-v1"
 TIMING_POLICY="paired-fictional-withdrawal-timing-not-clinical"
 
@@ -587,6 +589,44 @@ def dispatch(args,raw,compiled):
         "document_sha256":digest(raw),"compiled_request_sha256":digest(compiled),"receipt":receipt})
 
 
+def route_batch_case(args, job, execute):
+    label,body,compiled,model=job
+    provider={key:getattr(args,key) if execute else None for key in OPERATORS}
+    inner=SimpleNamespace(action="run" if execute else "check",kit=args.kit,
+        kit_sha256=args.kit_sha256,expect_revision=args.expect_revision,panel_workers=None,**provider)
+    article=json.loads(dispatch(inner,body,compiled))
+    receipt=article["receipt"]
+    output=receipt["rendered_output"]
+    require(type(output) is str and output.isascii() and output.endswith("\n")
+            and 0<len(output)<=32768 and digest(output.encode("ascii"))==receipt["output_sha256"],
+            "batch receipt does not match the recorded output")
+    header=output.split("\n",1)[0].split("\t")
+    require(len(header)==5 and header[0]=="simumonde-fictional-study-route-v1"
+            and header[1]==receipt["selected_engine"] and header[4]=="no-fallback-no-coupling"
+            and header[3]==("native-result" if execute else "contract-only-not-executed"),
+            "unexpected batch route contract")
+    require(receipt["revision"]==args.expect_revision and receipt["kit_sha256"]==args.kit_sha256
+            and all(type(receipt[k]) is str and DIGEST.fullmatch(receipt[k]) for k in BATCH_INSTALLATION[1:])
+            and (receipt["provider_identity"] is not None if execute else receipt["provider_identity"] is None),
+            "batch receipt did not match the pinned installed runtime")
+    return {"label":label,"model":model,"route":header[2],"input_sha256":digest(body),
+            "request_sha256":digest(compiled),"receipt":receipt}
+
+
+def preflight_batch(args, raw, *, compiled=None):
+    engine,jobs=batch_jobs(raw) if compiled is None else compiled
+    cases=[route_batch_case(args,job,False) for job in jobs]
+    install={k:cases[0]["receipt"][k] for k in BATCH_INSTALLATION}
+    require(all(row["receipt"]["selected_engine"]==engine
+                and all(row["receipt"][k]==install[k] for k in BATCH_INSTALLATION) for row in cases),
+            "batch preflight must use one exact installed runtime and provider")
+    return {"schema":BATCH_PLAN,"document_sha256":digest(raw),"engine":engine,
+            "installation":install,"native_executed":False,"state_coupling":False,
+            "clinical_validation":False,"delivery_authorized":False,
+            "cases":[{k:row[k] for k in ("label","model","route","input_sha256","request_sha256")} |
+                     {"preflight_output_sha256": row["receipt"]["output_sha256"]} for row in cases]}
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 
@@ -650,7 +690,7 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check","run",
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","check","run",
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
@@ -670,6 +710,8 @@ def main():
             result=describe_installed(args)
         elif args.action=="compile-batch":
             result=compile_batch(read_authored(args))
+        elif args.action=="check-batch":
+            result=canonical_batch(preflight_batch(args,read_authored(args)))
         elif args.action in ("check-conditioned-panel","run-conditioned-panel"):
             result=dispatch_conditioned_panel(args,read_authored(args))
         else:

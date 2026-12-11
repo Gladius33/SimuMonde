@@ -418,6 +418,30 @@ class FictionalBatch(unittest.TestCase):
             self.assertEqual(row["input_sha256"],client.digest(body))
         self.assertNotEqual(*[row["request_sha256"] for row in manifest["cases"]])
 
+    def test_batch_preflight_binds_all_cases_to_one_installed_runtime(self):
+        args=SimpleNamespace(kit=Path("fixture"),kit_sha256="b"*64,expect_revision="a"*40)
+        doc=batch_document()
+        calls=[]
+        def fixture_dispatch(inner,body,wire):
+            calls.append(inner.action)
+            output="simumonde-fictional-study-route-v1\tpulse-4.4.0\tprobe\tcontract-only-not-executed\tno-fallback-no-coupling\n"
+            receipt=dict(revision=inner.expect_revision,kit_sha256=inner.kit_sha256,
+                         runtime_sha256="c"*64,program_sha256="d"*64,
+                         rendered_output=output,output_sha256=client.digest(output.encode()),
+                         selected_engine="pulse-4.4.0",provider_identity=None)
+            if args.kit==Path("wrong") and len(calls)%2==0:
+                receipt["program_sha256"]="e"*64
+            return client.canonical_batch({"receipt":receipt})
+        with patch.object(client,"dispatch",side_effect=fixture_dispatch):
+            plan=client.preflight_batch(args,raw(doc))
+            self.assertEqual(calls,["check","check"])
+            self.assertFalse(plan["native_executed"])
+            self.assertEqual(plan["installation"]["program_sha256"],"d"*64)
+            self.assertEqual(len(plan["cases"]),2)
+            args.kit=Path("wrong")
+            with self.assertRaisesRegex(ValueError,"one exact installed runtime"):
+                client.preflight_batch(args,raw(doc))
+
     def test_batch_refuses_mixed_providers_and_duplicate_effective_cases(self):
         mutations=(
             lambda doc:doc["cases"][1]["experiment"].update(engine="biogears-8.2.0"),

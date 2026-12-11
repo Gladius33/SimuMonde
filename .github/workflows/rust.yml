@@ -148,7 +148,8 @@ jobs:
           admission_map_binary=target/profile-navigation/release/simumonde-admission-map
           python3 scripts/verify-native-neutral-admission-migration-bundle.py --admission-map --native-bin "$admission_map_binary" --native-sha256 "$(sha256sum "$admission_map_binary" | cut -d' ' -f1)" --target x86_64-unknown-linux-gnu
           cargo +1.100.1 build --locked --release -p simumonde-agents --no-default-features --features navigation --bin simumonde-historical-navigation --target-dir target/profile-navigation
-          SIMUMONDE_HISTORICAL_NAVIGATION_BIN=target/profile-navigation/release/simumonde-historical-navigation SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN=target/profile-navigation/release/simumonde-admission-map python3 -B -m unittest scripts/tests/test_migrate_pinned_legacy_navigation.py -v
+          cargo +1.100.1 build --locked --release -p simumonde-core --no-default-features --bin simumonde-scenario --target-dir target/profile-neutral-overlay-core
+          SIMUMONDE_HISTORICAL_NAVIGATION_BIN=target/profile-navigation/release/simumonde-historical-navigation SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN=target/profile-navigation/release/simumonde-admission-map SIMUMONDE_NEUTRAL_SCENARIO_BIN=target/profile-neutral-overlay-core/release/simumonde-scenario python3 -B -m unittest scripts/tests/test_migrate_pinned_legacy_navigation.py -v
           historical_navigation=target/profile-navigation/release/simumonde-historical-navigation
           python3 scripts/verify-native-historical-navigation-kit.py --native-bin "$historical_navigation" --native-sha256 "$(sha256sum "$historical_navigation" | cut -d' ' -f1)" --target x86_64-unknown-linux-gnu
           migration_binary=target/profile-service-queue/release/simumonde-legacy-service-queue

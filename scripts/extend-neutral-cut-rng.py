@@ -60,11 +60,19 @@ def reviewed_inputs(args, work):
 
 
 def verify_rng(run, path, report, expected_bytes):
-    result = run("verify", path)
+    with tempfile.TemporaryDirectory(prefix="simumonde-rng-reconstruct-") as work:
+        root = Path(work)
+        commands, reference = root / "exact.plan", root / "exact.checkpoint"
+        commands.write_bytes(PLAN)
+        initialized = run("init-rng-state", reference, str(STEP_MS),
+                          str(report["seed_plan"]["projection"]["state"]), commands)
+        require(initialized.returncode == 0 and not initialized.stderr)
+        result = run("verify", path, reference)
     require(result.returncode == 0 and not result.stderr and 0 < len(result.stdout) <= 4096)
     checked = json.loads(result.stdout)
     require(checked["verified"] is True and checked["complete_clock_history"] is True
-            and checked["retained_receipts"] == 0 and checked["checkpoint_bytes"] == len(expected_bytes)
+            and checked["retained_receipts"] == 0 and checked["exact_reference_match"] is True
+            and checked["checkpoint_bytes"] == len(expected_bytes)
             and checked["state"] == {"tick_ms": STEP_MS, "tick": 0, "plan_length": 1, "next_instruction": 0,
                                      "registers": ["0"] * 4, "rng_state": report["seed_plan"]["projection"]["state"],
                                      "debt_ms": 0, "dropped_ms": 0}
@@ -125,3 +133,75 @@ def decode(raw, envelope_pin, report_pin):
             and type(src["state"]) is int and 0 < src["state"] <= 0xffffffff
             and bundle(report, base, checkpoint) == raw)
     return report, base, checkpoint
+
+
+def emit(path, body):
+    path = path.absolute()
+    require(not os.path.lexists(path))
+    with tempfile.TemporaryDirectory(prefix=".neutral-cut-rng-", dir=path.parent) as tmp:
+        staged = Path(tmp) / "complete"
+        with staged.open("xb") as file:
+            os.fchmod(file.fileno(), 0o600)
+            file.write(body)
+            file.flush()
+            os.fsync(file.fileno())
+        os.link(staged, path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+    for name in ("check", "publish"):
+        p = sub.add_parser(name)
+        p.add_argument("source", type=Path)
+        p.add_argument("cut", type=Path)
+        for option in ("source-sha256", "cut-sha256", "cut-review-sha256", "scenario-sha256"):
+            p.add_argument("--" + option, required=True)
+        if name == "publish":
+            p.add_argument("--scenario-bin", required=True, type=Path)
+            p.add_argument("--expect-overlay-plan-sha256", required=True)
+            p.add_argument("destination", type=Path)
+    p = sub.add_parser("receive")
+    p.add_argument("overlay", type=Path)
+    p.add_argument("--overlay-sha256", required=True)
+    p.add_argument("--expect-overlay-plan-sha256", required=True)
+    p.add_argument("--component", choices=("neutral-cut", "rng-scenario"), required=True)
+    p.add_argument("--scenario-bin", type=Path)
+    p.add_argument("destination", type=Path)
+    args = parser.parse_args()
+    try:
+        if args.action != "check":
+            require(not os.path.lexists(args.destination))
+        with tempfile.TemporaryDirectory(prefix="simumonde-cut-rng-work-") as temp:
+            work = Path(temp)
+            if args.action != "receive":
+                report, cut, seed = reviewed_inputs(args, work)
+                output = report
+                if args.action == "publish":
+                    exact_pin(wire(report), args.expect_overlay_plan_sha256)
+                    raw = stage(args, work, report, cut, seed)
+                    decode(raw, sha(raw), args.expect_overlay_plan_sha256)
+                    emit(args.destination, raw)
+                    output = {"schema": SCHEMA, "overlay_sha256": sha(raw),
+                              "overlay_plan_sha256": args.expect_overlay_plan_sha256,
+                              "published": True, "shared_live_state": False, "world_state_migrated": False}
+            else:
+                report, cut, rng = decode(read(args.overlay, MAX), args.overlay_sha256,
+                                          args.expect_overlay_plan_sha256)
+                chosen = cut if args.component == "neutral-cut" else rng
+                require((args.scenario_bin is None) == (args.component == "neutral-cut"))
+                if args.scenario_bin is not None:
+                    staged = work / "exact.scenario"
+                    staged.write_bytes(chosen)
+                    with NATIVE["verified_linux_runner"](args.scenario_bin, report["scenario_sha256"]) as run:
+                        verify_rng(run, staged, report, chosen)
+                emit(args.destination, chosen)
+                output = {"schema": SCHEMA, "component": args.component, "component_sha256": sha(chosen),
+                          "published": True, "shared_live_state": False, "world_state_migrated": False}
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        parser.exit(2, "neutral cut RNG overlay refused\n")
+    sys.stdout.buffer.write(wire(output))
+
+
+if __name__ == "__main__":
+    main()

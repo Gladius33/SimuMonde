@@ -58,6 +58,113 @@ def v2_road_fixture():
                                                      "SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN")),
                      "two pinned native Linux operators are required")
 class NeutralWorldCutDelivery(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("SIMUMONDE_NEUTRAL_SCENARIO_BIN"), "isolated Rust scenario required")
+    def test_neutral_cut_carries_a_separately_resumable_rng_frontier(self):
+        if NODE is None:
+            self.skipTest("Node required for the independent archive witness")
+        archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
+        if not archive:
+            body = json.dumps(fixture()).encode("ascii")
+            self.check_rng_overlay(body)
+            return
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            ar = Path(archive)
+            self.assertEqual(pin(ar), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+            ref = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](ar, folder)
+            made = invoke(NODE, "--input-type=module", "-e", """
+                import {World} from './src/core.mjs';
+                import assert from 'node:assert/strict';
+                const world = new World(4,79);
+                world.step();
+                assert.equal(world.time,28801.2);
+                const save=world.serialize();
+                const draws=[];
+                for(let i=0;i<8;i++){world.rand();draws.push(world.seed);}
+                process.stdout.write(JSON.stringify({save,draws}));
+            """, cwd=ref)
+            self.assertEqual(made.returncode, 0, made.stderr)
+            archived = json.loads(made.stdout)
+            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"])
+
+    def check_rng_overlay(self, raw, expected_draws=None):
+        nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
+        adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
+        scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
+        with tempfile.TemporaryDirectory() as work:
+            d = Path(work)
+            source, cut, overlay, copy, rng = [d / x for x in ("source", "cut", "overlay", "copy", "rng")]
+            source.write_bytes(raw)
+            review = [sys.executable,SCRIPTS/"review-neutral-world-cut.py",source,"--source-sha256",pin(source),
+                      "--navigation-bin",nav,"--navigation-sha256",pin(nav),"--admission-bin",adm,
+                      "--admission-sha256",pin(adm),"--ttl-seconds","1"]
+            root = invoke(*review)
+            self.assertEqual(root.returncode, 0, root.stderr)
+            root_pin = hashlib.sha256(root.stdout).hexdigest()
+            self.assertEqual(invoke(*review,"--publish",cut,"--expect-review-sha256",root_pin).returncode,0)
+            cut_raw = cut.read_bytes()
+            script = [sys.executable, SCRIPTS / "extend-neutral-cut-rng.py"]
+            args = [source, cut, "--source-sha256", pin(source), "--cut-sha256", pin(cut),
+                    "--cut-review-sha256", root_pin, "--scenario-sha256", pin(scenario)]
+            plan = invoke(*script, "check", *args)
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            overlay_plan = hashlib.sha256(plan.stdout).hexdigest()
+            self.assertEqual(json.loads(plan.stdout)["seed_plan"]["projection"]["state"], json.loads(raw)["seed"])
+            changed = json.loads(raw)
+            changed["seed"] = changed["seed"] + 1 if changed["seed"] < 4294967295 else 1
+            alt = d / "wrong-source"
+            alt.write_text(json.dumps(changed), encoding="ascii")
+            rejected = invoke(*script, "check", alt, cut, "--source-sha256", pin(alt),
+                              "--cut-sha256", pin(cut), "--cut-review-sha256", root_pin,
+                              "--scenario-sha256", pin(scenario))
+            self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+            start = invoke(*script, "publish", *args, overlay, "--scenario-bin", scenario,
+                           "--expect-overlay-plan-sha256", overlay_plan)
+            self.assertEqual(start.returncode, 0, start.stderr)
+            self.assertEqual(json.loads(start.stdout)["overlay_sha256"], pin(overlay))
+            before = overlay.read_bytes()
+            take = [*script, "receive", overlay, "--overlay-sha256", pin(overlay),
+                    "--expect-overlay-plan-sha256", overlay_plan, "--component"]
+            self.assertEqual(invoke(*take, "neutral-cut", copy).returncode, 0)
+            self.assertEqual(copy.read_bytes(), cut_raw)
+            fork = invoke(*take, "rng-scenario", rng, "--scenario-bin", scenario)
+            self.assertEqual(fork.returncode, 0, fork.stderr)
+            found = []
+            for i in range(8):
+                advance = invoke(scenario, "advance-guarded", rng, f"neutral-overlay-draw-{i:02}", "100")
+                self.assertEqual(advance.returncode, 0, advance.stderr)
+                data = json.loads(advance.stdout)
+                self.assertEqual((data["outcome"],data["result"]["state"]["tick"]), ("applied",i+1))
+                found.append(data["result"]["state"]["rng_state"])
+            if expected_draws is not None:
+                self.assertEqual(found, expected_draws)
+            self.assertEqual(invoke(*take, "rng-scenario", rng, "--scenario-bin", scenario).returncode,2)
+            self.assertEqual(overlay.read_bytes(), before)
+            self.assertEqual(source.read_bytes(), raw)
+            corrupt = d / "corrupt"
+            corrupt.write_bytes(before[:-1] + bytes([before[-1]^1]))
+            take[3] = corrupt
+            take[5] = pin(corrupt)
+            rejected = invoke(*take, "neutral-cut", d/"never")
+            self.assertEqual((rejected.returncode,rejected.stdout), (2,b""))
+            self.assertFalse((d/"never").exists())
+
+            # A different valid one-instruction program can have that same
+            # tick-zero status. A newly wrapped and pinned substitute must
+            # still match the exact reviewed draw program bytes.
+            harness = runpy.run_path(str(SCRIPTS/"extend-neutral-cut-rng.py"))
+            report, saved_cut, _ = harness["decode"](before, pin(overlay), overlay_plan)
+            plan_other, checkpoint_other, forged = (d/name for name in ("other-plan","other-state","forged"))
+            plan_other.write_bytes(b"add 0 1\n")
+            seed = report["seed_plan"]["projection"]["state"]
+            initialized = invoke(scenario,"init-rng-state",checkpoint_other,"100",str(seed),plan_other)
+            self.assertEqual(initialized.returncode,0,initialized.stderr)
+            forged.write_bytes(harness["bundle"](report,saved_cut,checkpoint_other.read_bytes()))
+            denied = invoke(*script,"receive",forged,"--overlay-sha256",pin(forged),"--expect-overlay-plan-sha256",
+                            overlay_plan,"--component","rng-scenario",d/"wrong-program","--scenario-bin",scenario)
+            self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+            self.assertFalse((d/"wrong-program").exists())
+
     def test_exact_common_cut_delivers_independent_typed_members(self):
         self.check_cut(json.dumps(fixture()).encode("ascii"))
 

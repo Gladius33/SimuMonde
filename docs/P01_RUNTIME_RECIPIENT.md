@@ -284,7 +284,8 @@ Le rapport du producteur donne l’empreinte du ZIP à transmettre par le
 canal de confiance. La construction seule ne lance pas l’exécutable.
 
 Le destinataire obtient le ZIP, les deux scripts de réception
-`unpack-p01-recipient-kit.py` et `receive-p01-runtime.py` depuis une
+`unpack-p01-recipient-kit.py`, `install-p01-runtime.py` et
+`receive-p01-runtime.py` depuis une
 source de confiance, ainsi que l’empreinte **du ZIP** et la révision
 complète par un canal fiable séparé. Il n’a besoin ni du dépôt, ni de
 Rust, ni d’un navigateur, ni d’une connexion pendant l’installation.
@@ -702,3 +703,13 @@ installed executable before returning a successful receipt. A failure at
 the final measurement means the destination is unverified and must not be
 used; it is not automatically deleted. These are byte-identity and
 technical smoke checks, not a signature, publication or clinical claim.
+
+Le mode `--inspect-only` à la place de `--install-dir` vérifie les deux
+archives et leurs empreintes sans écrire d'installation ni exécuter de
+programme du kit. Le récepteur utilise l'installateur local de la même
+révision, obtenu avec les deux autres scripts de confiance. Lors de
+l'installation, seul le runtime vérifié est essayé dans un dossier jetable.
+Cette vérification ne confère ni approbation de publication ni qualification médicale.
+
+Conserver les octets Git de l’installateur local (fins de ligne LF), y compris
+sous Windows. Le récepteur n’accepte pas une copie convertie en CRLF.

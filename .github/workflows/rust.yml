@@ -519,8 +519,9 @@ jobs:
               print(json.dumps(bom_proof, sort_keys=True))
               trusted_tools = pathlib.Path(temp, "trusted-tools")
               trusted_tools.mkdir()
-              for script in ("receive-p01-runtime.py", "unpack-p01-recipient-kit.py"):
-                  (trusted_tools / script).write_bytes(pathlib.Path("scripts", script).read_bytes())
+              for script in ("receive-p01-runtime.py", "unpack-p01-recipient-kit.py", "install-p01-runtime.py"):
+                  blob = subprocess.check_output(["git", "show", f"{rev}:scripts/{script}"], timeout=15)
+                  (trusted_tools / script).write_bytes(blob)
               received = pathlib.Path(temp, "received")
               trust_kit = ("--expect-revision", rev, "--expect-sha256", kit_one["kit_sha256"])
               inspected = pathlib.Path(temp, "inspected")
@@ -537,6 +538,14 @@ jobs:
                   text=True, capture_output=True, timeout=60, env=recipient_env,
               )
               assert rejected.returncode and not received.exists()
+              inspected_only = json.loads(without_tools(
+                  sys.executable, trusted_tools / "receive-p01-runtime.py", kit_first,
+                  "--inspect-only", *trust_kit,
+              ))
+              assert inspected_only["installed"] is inspected_only["executed"] is False
+              assert inspected_only["binary_sha256"] == installed_result["executable_sha256"]
+              assert not received.exists()
+              print("p01-recipient-static-first: ok")
               receipt = json.loads(without_tools(*receiver, *trust_kit))
               assert receipt == {
                   "schema": "simumonde-p01-recipient-receipt-v1", "revision": rev,

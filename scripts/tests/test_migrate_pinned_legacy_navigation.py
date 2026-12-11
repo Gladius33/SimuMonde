@@ -60,12 +60,15 @@ def v2_road_fixture():
 class NeutralWorldCutDelivery(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("SIMUMONDE_NEUTRAL_SCENARIO_BIN"), "isolated Rust scenario required")
     def test_neutral_cut_carries_a_separately_resumable_rng_frontier(self):
+        self.check_initial_rng_overlay()
+
+    def check_initial_rng_overlay(self, joint=False):
         if NODE is None:
             self.skipTest("Node required for the independent archive witness")
         archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
         if not archive:
             body = json.dumps(fixture()).encode("ascii")
-            self.check_rng_overlay(body)
+            self.check_rng_overlay(body, joint=joint)
             return
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -85,9 +88,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             """, cwd=ref)
             self.assertEqual(made.returncode, 0, made.stderr)
             archived = json.loads(made.stdout)
-            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"])
+            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"], joint=joint)
 
-    def check_rng_overlay(self, raw, expected_draws=None):
+    def check_rng_overlay(self, raw, expected_draws=None, joint=False):
         nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
@@ -164,6 +167,63 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                             overlay_plan,"--component","rng-scenario",d/"wrong-program","--scenario-bin",scenario)
             self.assertEqual((denied.returncode,denied.stdout),(2,b""))
             self.assertFalse((d/"wrong-program").exists())
+            if joint:
+                self.check_joint_rng_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws)
+
+    def test_three_neutral_members_advance_together_without_sharing_a_clock(self):
+        self.check_initial_rng_overlay(joint=True)
+
+    def check_joint_rng_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws):
+        prepare = [sys.executable, SCRIPTS / "continue-neutral-rng-cut.py", overlay,
+                   "--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
+                   "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
+        before = overlay.read_bytes()
+        operators = ["--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", scenario]
+        source = prepare
+        history = []
+        for tick in (1, 2):
+            destination = d / f"joint-{tick}"
+            plan = invoke(*source)
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            key = hashlib.sha256(plan.stdout).hexdigest()
+            if tick == 1:  # Fail in the admittance lane after private staging; publish nothing.
+                denied = invoke(*source, "--destination", destination, "--expect-plan-sha256", key,
+                                "--navigation-bin", nav, "--admission-bin", nav, "--scenario-bin", scenario)
+                self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+                self.assertFalse(destination.exists())
+            step = invoke(*source, "--destination", destination, "--expect-plan-sha256", key, *operators)
+            self.assertEqual(step.returncode, 0, step.stderr)
+            receipt = json.loads(step.stdout)
+            self.assertEqual(receipt["successor_sha256"], pin(destination))
+            self.assertEqual((receipt["generation"], receipt["rng"]["tick"], receipt["admission"]["to_tick"]),
+                             (tick, tick, tick))
+            self.assertFalse(receipt["shared_live_state"] or receipt["world_state_migrated"])
+            if expected_draws is not None:
+                self.assertEqual(receipt["rng"]["state"], expected_draws[tick - 1])
+            history.append((destination, receipt))
+            source = [*prepare, "--parent", destination, "--parent-sha256", pin(destination)]
+        self.assertEqual(history[1][1]["navigation"]["from_tick"], history[0][1]["navigation"]["to_tick"])
+        self.assertEqual(overlay.read_bytes(), before)
+
+        # A re-pinned envelope can still carry an unrelated valid RNG file.
+        # It must reproduce the archived initial frontier and exact retained keys.
+        code = runpy.run_path(str(SCRIPTS / "continue-neutral-rng-cut.py"))
+        earlier, first_receipt = history[0]
+        raw = earlier.read_bytes()
+        offset = len(code["MAGIC"]) + code["LENGTHS"].size
+        h, n, _ = code["LENGTHS"].unpack_from(raw, len(code["MAGIC"]))
+        header = json.loads(raw[offset:offset+h])
+        pair = raw[offset+h:offset+h+n]
+        valid_initial = code["RNG"]["decode"](before, pin(overlay), overlay_plan)[2]
+        replaced = d / "wrong-but-pinned-joint-cut"
+        replaced.write_bytes(code["encode"](header["operation"], pair, valid_initial, first_receipt["rng"]["state"]))
+        source = [*prepare, "--parent", replaced, "--parent-sha256", pin(replaced)]
+        plan = invoke(*source)
+        self.assertEqual(plan.returncode, 0, plan.stderr)
+        denied = invoke(*source, "--destination", d / "not-committed", "--expect-plan-sha256",
+                        hashlib.sha256(plan.stdout).hexdigest(), *operators)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertFalse((d / "not-committed").exists())
 
     def test_exact_common_cut_delivers_independent_typed_members(self):
         self.check_cut(json.dumps(fixture()).encode("ascii"))

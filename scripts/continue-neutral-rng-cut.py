@@ -117,3 +117,37 @@ def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, paren
             "navigation": evidence["navigation"], "admission": evidence["admission"],
             "rng": {"tick": plan["generation"], "state": state, "checkpoint_sha256": sha(rng)},
             "published": True, "shared_live_state": False, "world_state_migrated": False}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("overlay", type=Path)
+    parser.add_argument("--parent", type=Path)
+    for name in ("overlay-sha256", "review-sha256", "navigation-sha256", "admission-sha256"):
+        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--parent-sha256")
+    parser.add_argument("--expect-plan-sha256")
+    parser.add_argument("--destination", type=Path)
+    for name in ("navigation", "admission", "scenario"):
+        parser.add_argument(f"--{name}-bin", type=Path)
+    args = parser.parse_args()
+    try:
+        bins = [args.navigation_bin, args.admission_bin, args.scenario_bin]
+        if args.destination is None:
+            require(args.expect_plan_sha256 is None and not any(bins))
+        else:
+            require(all(bins) and not os.path.lexists(args.destination))
+        review, pair, bodies, prior, rng, initial, parent, state = frontier(args)
+        plan = operation(args, parent, pair, sha(rng), review)
+        result = plan
+        if args.destination is not None:
+            exact_pin(wire(plan), args.expect_plan_sha256)
+            with tempfile.TemporaryDirectory(prefix="simumonde-triple-cut-") as work:
+                result = apply(args, Path(work), plan, review, pair, bodies, prior, initial, rng, state)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        parser.exit(2, "neutral three-member successor refused\n")
+    sys.stdout.buffer.write(wire(result))
+
+
+if __name__ == "__main__":
+    main()

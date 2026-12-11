@@ -62,13 +62,13 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_neutral_cut_carries_a_separately_resumable_rng_frontier(self):
         self.check_initial_rng_overlay()
 
-    def check_initial_rng_overlay(self, joint=False):
+    def check_initial_rng_overlay(self, joint=False, receiving=False):
         if NODE is None:
             self.skipTest("Node required for the independent archive witness")
         archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
         if not archive:
             body = json.dumps(fixture()).encode("ascii")
-            self.check_rng_overlay(body, joint=joint)
+            self.check_rng_overlay(body, joint=joint, receiving=receiving)
             return
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -88,9 +88,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             """, cwd=ref)
             self.assertEqual(made.returncode, 0, made.stderr)
             archived = json.loads(made.stdout)
-            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"], joint=joint)
+            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"], joint=joint, receiving=receiving)
 
-    def check_rng_overlay(self, raw, expected_draws=None, joint=False):
+    def check_rng_overlay(self, raw, expected_draws=None, joint=False, receiving=False):
         nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
@@ -168,12 +168,15 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual((denied.returncode,denied.stdout),(2,b""))
             self.assertFalse((d/"wrong-program").exists())
             if joint:
-                self.check_joint_rng_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws)
+                self.check_joint_rng_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving)
 
     def test_three_neutral_members_advance_together_without_sharing_a_clock(self):
         self.check_initial_rng_overlay(joint=True)
 
-    def check_joint_rng_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws):
+    def test_receive_three_neutral_successor_members_after_exact_reconstruction(self):
+        self.check_initial_rng_overlay(joint=True, receiving=True)
+
+    def check_joint_rng_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving):
         prepare = [sys.executable, SCRIPTS / "continue-neutral-rng-cut.py", overlay,
                    "--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
                    "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
@@ -224,6 +227,47 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                         hashlib.sha256(plan.stdout).hexdigest(), *operators)
         self.assertEqual((denied.returncode, denied.stdout), (2, b""))
         self.assertFalse((d / "not-committed").exists())
+        if receiving:
+            last, receipt = history[-1]
+            last_bytes = last.read_bytes()
+            base = [sys.executable, SCRIPTS / "receive-neutral-rng-successor.py", overlay,
+                    "--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
+                    "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
+            def receive(source, member, publish, good=True):
+                cmd = [*base, source, "--parent-sha256", pin(source), "--component", member]
+                plan = invoke(*cmd)
+                self.assertEqual(plan.returncode, 0, plan.stderr)
+                planned = json.loads(plan.stdout)
+                self.assertFalse(planned["verified_against_genesis"] or planned["extracted"])
+                received = invoke(*cmd, "--destination", publish, "--expect-inspection-sha256",
+                                  hashlib.sha256(plan.stdout).hexdigest(), *operators)
+                if good:
+                    self.assertEqual(received.returncode, 0, received.stderr)
+                    verified = json.loads(received.stdout)
+                    self.assertTrue(verified["verified_against_genesis"] and verified["extracted"])
+                    self.assertEqual(verified["generation"], 2)
+                    self.assertEqual(verified["component_sha256"], pin(publish))
+                else:
+                    self.assertEqual((received.returncode, received.stdout), (2, b""))
+                    self.assertFalse(publish.exists())
+                return publish
+            files = {k: receive(last, k, d / f"received-{k}")
+                     for k in ("navigation", "admission", "rng-scenario")}
+            inspection = invoke(nav, "status", files["navigation"])
+            self.assertEqual(inspection.returncode, 0, inspection.stderr)
+            self.assertEqual(int(inspection.stdout.splitlines()[1].split(b"\t")[5]),
+                             receipt["navigation"]["to_tick"])
+            registry = invoke(adm, "bundle-catalogue-json", files["admission"])
+            self.assertEqual(registry.returncode, 0, registry.stderr)
+            self.assertEqual(json.loads(registry.stdout)["revision"], receipt["admission"]["to_revision"])
+            stepped = invoke(scenario, "advance-guarded", files["rng-scenario"], "recipient-independent", "100")
+            self.assertEqual(stepped.returncode, 0, stepped.stderr)
+            if expected_draws is not None:
+                self.assertEqual(json.loads(stepped.stdout)["result"]["state"]["rng_state"], expected_draws[2])
+            receive(replaced, "navigation", d / "no-navigation", good=False)
+            self.assertEqual(last.read_bytes(), last_bytes)
+            self.assertEqual(overlay.read_bytes(), before)
+
 
     def test_exact_common_cut_delivers_independent_typed_members(self):
         self.check_cut(json.dumps(fixture()).encode("ascii"))

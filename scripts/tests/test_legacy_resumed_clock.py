@@ -128,6 +128,30 @@ class ResumedCut(unittest.TestCase):
         self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()},
                          original | {target.name:data})
 
+    def test_received_origin_checks_exact_history_not_just_tick_and_time(self):
+        target = self.root / "received-origin.bin"
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        result = call(*args, "--export-clock-origin", target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        original = target.read_bytes()
+        verify = call(*args, "--verify-clock-origin", target)
+        self.assertEqual(verify.returncode, 0, verify.stderr)
+        self.assertEqual(json.loads(verify.stdout)["verified_origin_sha256"],
+                         hashlib.sha256(original).hexdigest())
+        self.set_after_records([{"tickCount":8, "time":28800.26666666666, "temperature":18}])
+        alternate = self.root / "alternate-origin.bin"
+        self.assertEqual(call(*args, "--export-clock-origin", alternate).returncode, 0)
+        self.assertNotEqual(alternate.read_bytes(), original)
+        denied = call(*args, "--verify-clock-origin", target)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual(target.read_bytes(), original)
+        prior = alternate.read_bytes()
+        corrupt = prior[:-1] + bytes([prior[-1] ^ 1])
+        alternate.write_bytes(corrupt)
+        denied = call(*args, "--verify-clock-origin", alternate)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertEqual(alternate.read_bytes(), corrupt)
+
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()
         self.intent.write_bytes(b"pending another rotation")

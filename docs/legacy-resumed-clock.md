@@ -29,3 +29,17 @@ stationary entry is allowed, but both measurements must increase over the
 whole chain. This does not infer what happened between persisted entries. It produces only a clock lineage report. It neither recovers
 an incomplete journal nor grants support for data or receipts outside that
 scope. It does not advance, initialize, or modify any Rust runtime.
+
+You can add `--export-clock-origin NEW` to save a neutral clock handoff
+after the entire resumed chain passes. It records the exact materialized
+origin and includes the same fresh, zero-counter checkpoint as
+`legacy-clock-origin.py`. It does not initialize a clock at the historical
+tick, move original files, or export World state. It refuses to overwrite.
+
+A receiver with the same independently pinned inputs can use
+`--verify-clock-origin RECEIVED` instead. This recomputes the handoff and
+checks the entire file without writing. Matching clock readings alone are
+not sufficient: another accepted chain can reach the same tick and time
+with different materialized bytes. The earlier origin tool can extract
+the fresh native clock from an independently trusted handoff digest.
+Neither command proves power-loss durability or whole-World compatibility.

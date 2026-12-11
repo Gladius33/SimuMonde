@@ -78,8 +78,11 @@ def main():
     parser.add_argument("--preclear-handoff-sha256", required=True)
     parser.add_argument("--before-pins", required=True, type=Path)
     parser.add_argument("--after-pins", required=True, type=Path)
-    parser.add_argument("--export-clock-origin", type=Path,
-                        help="write the verified origin and fresh clock to an unused path")
+    origins = parser.add_mutually_exclusive_group()
+    origins.add_argument("--export-clock-origin", type=Path,
+                         help="write the verified origin and fresh clock to an unused path")
+    origins.add_argument("--verify-clock-origin", type=Path,
+                         help="compare a received origin to the pinned resumed history without writing")
     args = parser.parse_args()
     try:
         record, origin = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
@@ -89,6 +92,14 @@ def main():
             package = ORIGIN["encode"](origin)
             ORIGIN["publish_new"](args.export_clock_origin, package)
             record["exported_origin_sha256"] = hashlib.sha256(package).hexdigest()
+        if args.verify_clock_origin is not None:
+            require(is_origin_path(args.verify_clock_origin), "expected an ordinary origin input path")
+            received, identity = SOURCE["regular_input"](
+                args.verify_clock_origin, "received neutral origin", limit=ORIGIN["PACKAGE_LIMIT"])
+            require(received == ORIGIN["encode"](origin), "received origin does not match the reviewed history")
+            require(SOURCE["file_identity"](args.verify_clock_origin.lstat()) == identity,
+                    "received origin changed during verification")
+            record["verified_origin_sha256"] = hashlib.sha256(received).hexdigest()
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
             subprocess.TimeoutExpired):

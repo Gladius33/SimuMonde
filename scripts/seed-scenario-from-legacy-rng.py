@@ -17,7 +17,8 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def prepared(source, *, base_pin, journal, pins, plan, plan_pin, tick):
+def prepared(source, *, base_pin, journal, pins, plan, plan_pin, tick,
+             compaction=None, predecessor=None):
     if type(tick) is not int or not 1 <= tick <= 1000:
         raise ValueError("invalid native tick duration")
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
@@ -27,7 +28,8 @@ def prepared(source, *, base_pin, journal, pins, plan, plan_pin, tick):
     if not hmac.compare_digest(sha(plan_bytes), plan_pin):
         raise ValueError("reviewed plan SHA-256 disagrees")
     rng = runpy.run_path(str(HERE / "export-legacy-rng-state.py"))
-    report = rng["verified_projection"](source, base_pin=base_pin, journal=journal, pins=pins)
+    report = rng["verified_projection"](source, base_pin=base_pin, journal=journal, pins=pins,
+                                        compaction=compaction, predecessor=predecessor)
     return {
         "schema": "simumonde-scenario-rng-seed-plan-v1",
         "scope": "fresh-neutral-scenario-rng-only",
@@ -74,6 +76,8 @@ def main():
     p.add_argument("--base-sha256")
     p.add_argument("--capture-pins", type=Path)
     parser.add_argument("--journal", type=Path)
+    parser.add_argument("--legacy-compaction-intent", type=Path)
+    parser.add_argument("--legacy-compaction-predecessor", type=Path)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--plan-sha256", required=True)
     parser.add_argument("--tick-ms", type=int, required=True)
@@ -88,7 +92,8 @@ def main():
     try:
         report, plan = prepared(args.source, base_pin=args.base_sha256, journal=args.journal,
                                 pins=args.capture_pins, plan=args.plan, plan_pin=args.plan_sha256,
-                                tick=args.tick_ms)
+                                tick=args.tick_ms, compaction=args.legacy_compaction_intent,
+                                predecessor=args.legacy_compaction_predecessor)
         if args.destination is not None:
             report = publish(report, plan, args.native, args.native_sha256, args.destination,
                              args.reviewed_seed_plan_sha256)

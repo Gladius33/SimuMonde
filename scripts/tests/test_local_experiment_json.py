@@ -371,6 +371,56 @@ class FictionalTimingJson(unittest.TestCase):
             with self.subTest(changed=changed), self.assertRaises(ValueError):
                 client.compile_request(raw({**doc,**changed}))
 
+    def panel(self):
+        doc=self.timing()
+        first=doc.pop("profile")
+        return {**doc,"schema":client.TIMING_PANEL_SCHEMA,"subjects":[
+            {"label":"alpha",**first},
+            {"label":"beta","sex_model":"male","age_years":"39","height_m":"1.76","mass_kg":"72"},
+        ]}
+
+    def test_timing_panel_json_matches_the_existing_native_route_and_refuses_duplicate_profiles(self):
+        doc=self.panel()
+        fixture=Path(__file__).resolve().parents[2]/"fixtures/p01/fictional-native-timing-panel.tsv"
+        self.assertEqual(client.compile_request(raw(doc)),fixture.read_bytes())
+        self.assertEqual(client.compile_request(raw(dict(reversed(list(doc.items()))))),fixture.read_bytes())
+        for changed in (
+            {**doc,"patient_id":"123"},
+            {**doc,"engine":"biogears-8.2.0"},
+            {**doc,"withdrawal_ms":[4000,6100]},
+            {**doc,"subjects":[doc["subjects"][0]]},
+            {**doc,"subjects":[doc["subjects"][0],{**doc["subjects"][0],"label":"other","age_years":"43.0"}]},
+            {**doc,"subjects":[doc["subjects"][0],{**doc["subjects"][1],"label":"alpha"}]},
+        ):
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                client.compile_request(raw(changed))
+
+    def test_timing_panel_receipt_binds_each_profile_and_rejects_rehashed_corruption(self):
+        doc=raw(self.panel())
+        route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"
+               "native-result\tno-fallback-no-coupling\n")
+        body=("simumonde-api-fictional-copd-timing-panel-v1\tpulse-4.4.0\t4.4.0\t20\t4000\t6000\t6\tno-ranking\tclinical-use-unsupported\n"
+              "columns\tsubject\tpreset\toffset-ms\tobservation-phase\toxygen-fraction-late-minus-early\n")
+        for label in ("alpha","beta"):
+            for arm in ("pulse-default-virtual-support-v1","pulse-alternate-virtual-support-v1"):
+                body+=f"contrast\t{label}\t{arm}\t6000\tearly-withdrawn-only\t0.125\n"
+                body+=f"contrast\t{label}\t{arm}\t10000\tboth-withdrawn\t-0.125\n"
+        def check(output,executed=True):
+            client.check_timing_panel_output(doc,{"rendered_output":output,
+                "output_sha256":client.digest(output.encode("ascii"))},executed)
+        good=route+body
+        check(good)
+        pre=route.replace("native-result","contract-only-not-executed")
+        pre+="simumonde-fictional-copd-timing-panel-preflight-v1\tpulse-4.4.0\t2\t4000\t6000\t6\tno-model-executed\n"
+        check(pre,False)
+        for bad in (good.replace("contrast\tbeta","contrast\talpha"),
+                    good.replace("6000\tearly-withdrawn-only","6000\tboth-withdrawn"),
+                    good.replace("4.4.0\t20\t4000","4.4.0\t17\t4000"),
+                    good.replace("0.125","1.1"),
+                    good.rsplit("\n",2)[0]+"\n"):
+            with self.subTest(bad=bad[-200:]),self.assertRaises(ValueError):
+                check(bad)
+
     def test_timing_receipt_rejects_rehashed_wrong_boundary_phase_or_incomplete_rows(self):
         doc=raw(self.timing())
         route=("simumonde-fictional-study-route-v1\tpulse-4.4.0\tdeclared\t"

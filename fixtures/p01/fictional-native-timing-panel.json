@@ -1,0 +1,44 @@
+{
+  "schema": "simumonde-fictional-copd-timing-panel-json-v1",
+  "engine": "pulse-4.4.0",
+  "subjects": [
+    {
+      "label": "alpha",
+      "sex_model": "female",
+      "age_years": "43",
+      "height_m": "1.68",
+      "mass_kg": "65"
+    },
+    {
+      "label": "beta",
+      "sex_model": "male",
+      "age_years": "39",
+      "height_m": "1.76",
+      "mass_kg": "72"
+    }
+  ],
+  "initial_shape": [
+    "0.1",
+    "0.08",
+    "0.06"
+  ],
+  "perturbed_shape": [
+    "0.35",
+    "0.22",
+    "0.18"
+  ],
+  "event_ms": 1000,
+  "selection_start_ms": 2000,
+  "withdrawal_ms": [
+    4000,
+    6000
+  ],
+  "sample_ms": [
+    0,
+    1000,
+    2000,
+    4000,
+    6000,
+    10000
+  ]
+}

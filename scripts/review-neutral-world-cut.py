@@ -4,8 +4,10 @@ import argparse
 import hashlib
 import hmac
 import json
+import os
 from pathlib import Path
 import runpy
+import struct
 import subprocess
 import sys
 import tempfile
@@ -16,6 +18,11 @@ LAYOUT = "v0.4.126-base"
 NAVIGATION = "legacy-base-navigation-cut"
 MAP_LAYOUT = "v0.4.126-base-full"
 PLACES = ("market", "clinic", "farm", "homes", "depot")
+MAGIC = b"SMCUT001"
+MAX_PART = 4 * 1024 * 1024
+MAX_HEADER = 32768
+MAX_BUNDLE = len(MAGIC) + 12 + MAX_HEADER + 2 * MAX_PART
+MEMBERS = ("navigation", "admission")
 
 
 def sha(raw):
@@ -76,7 +83,46 @@ def prepare(args, work):
               "navigation_review_sha256": artifacts["navigation_review"],
               "admission_review_sha256": artifacts["admission_review"],
               "published": False, "shared_live_state": False, "world_state_migrated": False}
+    artifacts["source_evidence"] = evidence
     return report, artifacts
+
+
+def materialize(args, work, report, artifacts):
+    native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
+    reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    nav_path, adm_path = work / "navigation.seed", work / "admission.bundle"
+    proof = artifacts["source_evidence"]
+    native["publish_projection"](
+        artifacts["navigation"], args.navigation_bin, args.navigation_sha256, nav_path,
+        profile=NAVIGATION, navigation_plan_sha256=artifacts["navigation_review"],
+        navigation_source_evidence=proof,
+    )
+    native["publish_projection"](
+        artifacts["admission"], args.admission_bin, args.admission_sha256, adm_path,
+        profile="neutral-admission-map", clock_ttl=args.ttl_seconds, clock_places=5,
+        clock_plan_sha256=artifacts["admission_review"], clock_source_evidence=proof,
+        clock_registry=artifacts["registry"],
+    )
+    raw = {name:reader["regular_input"](path, "typed native member", limit=MAX_PART)[0]
+           for name,path in zip(MEMBERS,(nav_path,adm_path),strict=True)}
+    header = {"schema": "simumonde-neutral-world-cut-bundle-v1",
+              "review_sha256": sha(wire(report)), "review": report,
+              "members": {key:{"size_bytes": len(body), "sha256": sha(body)} for key,body in raw.items()}}
+    encoded = wire(header)
+    require(0 < len(encoded) <= MAX_HEADER)
+    return (MAGIC + struct.pack("<III", len(encoded), *(len(raw[k]) for k in MEMBERS))
+            + encoded + b"".join(raw[k] for k in MEMBERS))
+
+
+def publish_new(destination, payload):
+    """Exclusive publication, not authority to replace any live checkpoint."""
+    with tempfile.TemporaryDirectory(prefix=".simumonde-neutral-cut-", dir=destination.parent) as temp:
+        stage = Path(temp) / "complete.bundle"
+        with stage.open("xb") as out:
+            out.write(payload)
+            out.flush()
+            os.fsync(out.fileno())
+        os.link(stage, destination)
 
 
 def main():
@@ -87,10 +133,26 @@ def main():
         parser.add_argument(f"--{name}-bin", type=Path, required=True)
         parser.add_argument(f"--{name}-sha256", required=True)
     parser.add_argument("--ttl-seconds", type=int, required=True)
+    parser.add_argument("--publish", type=Path)
+    parser.add_argument("--expect-review-sha256")
     args = parser.parse_args()
     try:
+        require((args.publish is None) == (args.expect_review_sha256 is None))
+        if args.publish is not None:
+            args.publish = args.publish.absolute()
+            require(not os.path.lexists(args.publish)
+                    and len(args.expect_review_sha256) == 64)
         with tempfile.TemporaryDirectory(prefix="simumonde-reviewed-cut-") as directory:
-            report, _ = prepare(args, Path(directory))
+            work = Path(directory)
+            report, artifacts = prepare(args, work)
+            if args.publish is not None:
+                approved = sha(wire(report))
+                require(hmac.compare_digest(approved, args.expect_review_sha256))
+                wrapped = materialize(args, work, report, artifacts)
+                publish_new(args.publish, wrapped)
+                report = {"schema":"simumonde-neutral-world-cut-publication-v1", "bundle_sha256":sha(wrapped),
+                          "review_sha256":approved,"published":True,"world_state_migrated":False,
+                          "shared_live_state":False}
     except (OSError, ValueError, KeyError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
         parser.exit(2, "joint neutral cut refused\n")
     sys.stdout.buffer.write(wire(report))

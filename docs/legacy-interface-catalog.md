@@ -422,3 +422,22 @@ Le fichier contient deux résultats indépendants, pas des horloges
 synchronisées ni une interaction entre composants. L'original ne change
 pas. Les empreintes attendues doivent provenir d'un canal de confiance ;
 cette vérification ne signe pas le contenu et ne reconstitue pas le World.
+
+#### Scénario RNG autonome livré à côté de la coupure
+
+`extend-neutral-cut-rng.py check` lie la coupure neutre et son empreinte
+de revue au même JSON v3 épinglé, puis décrit un scénario Rust qui tire
+une valeur par pas de 100 ms. `publish` exige le SHA-256 de ce plan et
+crée un nouveau fichier privé ; le paquet neutre déjà produit est
+encapsulé **octet pour octet**, sans changer son format ou son exécution.
+Au choix, `receive` ressort le paquet original ou le scénario RNG
+indépendant. La réception RNG reconstruit le checkpoint exact à partir
+du plan pour refuser un scénario différent qui affiche pourtant le
+même état initial.
+
+Essai Linux avec le premier pas d'une vraie sauvegarde v0.4.126 : huit
+tirages de suite correspondent aux valeurs du moteur JavaScript
+historique initialisé au même état. Il s'agit du seul flux de tirages
+livré dans ce membre. La navigation, les admissions et le RNG ne se
+partagent pas un état vivant ; avancer le RNG ne rejoue aucun pas du
+World et le paquet original reste inchangé.

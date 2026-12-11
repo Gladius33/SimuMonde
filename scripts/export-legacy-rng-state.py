@@ -8,12 +8,13 @@ import subprocess
 HERE = Path(__file__).resolve().parent
 
 
-def read_state(base, *, base_pin=None, journal=None, pins=None):
+def verified_projection(base, *, base_pin=None, journal=None, pins=None):
     if (base_pin is None) == (pins is None) or (journal is None) != (pins is None):
         raise ValueError("choose a pinned bare checkpoint or pinned v3 journal")
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
+    evidence = {}
     raw, _ = reader["captured_native_source"](
-        base, journal, None, None, base_pin=base_pin, capture_pins=pins,
+        base, journal, None, None, base_pin=base_pin, capture_pins=pins, evidence_out=evidence,
     )
     document = reader["parse_save"](raw)
     version = document.get("v")
@@ -23,7 +24,12 @@ def read_state(base, *, base_pin=None, journal=None, pins=None):
     state = document.get("seed")
     if type(state) is not int or not 1 <= state <= 0xffffffff:
         raise ValueError("persisted RNG state must be canonical and nonzero")
-    return state
+    return {"schema": "simumonde-legacy-rng-source-v1", "state": state,
+            "legacy_version": version, "source": evidence}
+
+
+def read_state(base, *, base_pin=None, journal=None, pins=None):
+    return verified_projection(base, base_pin=base_pin, journal=journal, pins=pins)["state"]
 
 
 def main():

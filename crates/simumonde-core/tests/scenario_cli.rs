@@ -689,3 +689,25 @@ fn headless_scenario_producer_and_observer_reopen_without_changing_checkpoint() 
     assert_eq!(frame.time_seconds.to_bits(), 0.15_f64.to_bits());
     assert_eq!(obs(&["resume", "final"]), bytes);
 }
+
+#[test]
+fn persisted_rng_state_initializes_only_a_fresh_neutral_checkpoint() {
+    let dir = Temp::new();
+    let plan = dir.0.join("draw.plan");
+    let checkpoint = dir.0.join("candidate");
+    fs::write(&plan, "draw 1 4294967295\n").unwrap();
+    let plan = plan.to_str().unwrap();
+    for state in ["0", "01", "4294967296"] {
+        reject("init-rng-state", &checkpoint, &["25", state, plan]);
+        assert!(!checkpoint.exists());
+    }
+    let fresh = run("init-rng-state", &checkpoint, &["25", "4294967295", plan]);
+    assert!(fresh.contains(r#""tick":0,"debt_ms":0,"#));
+    assert!(fresh.contains(r#""rng_state":4294967295"#));
+    let bytes = fs::read(&checkpoint).unwrap();
+    reject("init-rng-state", &checkpoint, &["25", "1", plan]);
+    assert_eq!(fs::read(&checkpoint).unwrap(), bytes);
+    let status = run("advance", &checkpoint, &["persisted-rng-first", "25"]);
+    let mut expected = simumonde_core::rng::LegacyRng::from_state(u32::MAX);
+    assert!(status.contains(&format!(r#""rng_state":{}"#, expected.next_u32())));
+}

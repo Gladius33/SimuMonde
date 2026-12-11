@@ -99,3 +99,11 @@ Admission keeps each 100 ms remainder across restarts and commits its own
 one-second tick on the tenth interval. The older execution mode remains
 unchanged and cannot consume an equal-input successor. A recipient still
 replays from genesis before releasing an individual checkpoint.
+
+The original East geometry can be selected explicitly with
+`review-neutral-world-cut.py --known-layout v0.4.126-east`. The joint
+cut binds the separate East admission slot to native navigation and can
+carry a separate RNG seed. No account balances, trading or other
+business rules are imported. The receiver verifies the declared geometry
+when reopening components. The base-only joint continuation scheduler
+still refuses East; this is a reviewed import and independent reopen.

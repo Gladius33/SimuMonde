@@ -146,3 +146,86 @@ fn invalid_command_or_setup_keeps_committed_bytes_and_key_retryable() {
         })
     );
 }
+
+#[test]
+fn historical_fractional_navigation_rate_and_receipts_survive_reopen() {
+    use simumonde_agents::navigation_session::NavigationSpeed;
+
+    let tmp = Scratch::new();
+    let path = tmp.0.join("historical-rate");
+    let setup = NavigationSetup {
+        population: 4,
+        seed: 79,
+        places: vec![],
+    };
+    let authored = f64::from_bits(2.75_f64.to_bits() + 1);
+    let factor = NavigationSpeed::from_historical_factor(authored).unwrap();
+    let neighbor = NavigationSpeed::from_historical_factor(2.75).unwrap();
+    assert!(NavigationSpeed::from_factor(authored).is_none());
+    for bad in [f64::NAN, f64::INFINITY, 0.249, 8.001] {
+        assert!(NavigationSpeed::from_historical_factor(bad).is_none());
+    }
+    let mut session = NavigationSession::create(&path, setup.clone(), [0., 0.], &[]).unwrap();
+    assert_eq!(
+        session
+            .set_speed("navigation-exact-rate-v2", factor)
+            .unwrap(),
+        CommandOutcome::Applied(factor)
+    );
+    let before = fs::read(&path).unwrap();
+    assert!(
+        session
+            .advance_exact_step("navigation-exact-step-v2", 0, neighbor)
+            .is_err()
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let reply = AdvanceReply {
+        ticks: 1,
+        world_tick: 1,
+    };
+    assert_eq!(
+        session
+            .advance_exact_step("navigation-exact-step-v2", 0, factor)
+            .unwrap(),
+        CommandOutcome::Applied(reply)
+    );
+    let bytes = fs::read(&path).unwrap();
+    drop(session);
+
+    let mut session = NavigationSession::open(&path, setup).unwrap();
+    assert_eq!(
+        session.status().unwrap().speed.multiplier().to_bits(),
+        authored.to_bits()
+    );
+    assert_eq!(
+        session.status().unwrap().frame.time_seconds.to_bits(),
+        (28_800.0 + 0.1 * authored * 12.0).to_bits()
+    );
+    let preview = session.preview_checkpoint(&bytes).unwrap();
+    assert!(preview.matches_current && preview.speed == factor);
+    assert_eq!(
+        session
+            .published_exact_step_receipt("navigation-exact-step-v2", 0, factor)
+            .unwrap()
+            .unwrap()
+            .world_tick,
+        1
+    );
+    assert!(
+        session
+            .published_exact_step_receipt("navigation-exact-step-v2", 0, neighbor)
+            .is_err()
+    );
+    assert_eq!(
+        session
+            .set_speed("navigation-exact-rate-v2", factor)
+            .unwrap(),
+        CommandOutcome::Replayed(factor)
+    );
+    assert!(
+        session
+            .set_speed("navigation-exact-rate-v2", neighbor)
+            .is_err()
+    );
+    assert_eq!(fs::read(&path).unwrap(), bytes);
+}

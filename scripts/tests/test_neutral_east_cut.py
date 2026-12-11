@@ -66,8 +66,9 @@ class NeutralEastCut(unittest.TestCase):
                 assert.deepEqual(World.deserialize(save).serialize().admissionWaiting,
                                  [['market-east',[[1,28800]]]]);
                 await writeFile('east.json',JSON.stringify(save));
-                world.rand();
-                process.stdout.write(JSON.stringify({next:world.seed}));
+                const draws=[];
+                for(let i=0;i<2;i++){world.rand();draws.push(world.seed);}
+                process.stdout.write(JSON.stringify({draws}));
             """, cwd=ref, env={k: v for k, v in os.environ.items() if not k.upper().startswith("NODE_")})
             self.assertEqual(made.returncode, 0, made.stderr)
             archived = json.loads(made.stdout)
@@ -113,8 +114,55 @@ class NeutralEastCut(unittest.TestCase):
                          "rng-scenario", "--scenario-bin", rng, restored)
             call(rng, "advance-guarded", restored, "east-original-first-draw", 100, check=True)
             after = json.loads(call(rng, "status", restored, check=True).stdout)
-            self.assertEqual((after["tick"], after["rng_state"]), (1, archived["next"]))
+            self.assertEqual((after["tick"], after["rng_state"]), (1, archived["draws"][0]))
+            self.check_east_successor(folder, overlay, digest(reviewed), nav, adm, rng, archived["draws"])
             self.assertEqual(source.read_bytes(), original)
+
+    def check_east_successor(self, folder, overlay, review, nav, adm, rng, draws):
+        pins = ("--overlay-sha256", pin(overlay), "--review-sha256", review,
+                "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm))
+        executables = ("--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", rng)
+        producer = (SCRIPTS / "continue-neutral-rng-cut.py", overlay, *pins, "--same-elapsed")
+        root_bytes = overlay.read_bytes()
+        from_parent = ()
+        for tick in (1, 2):
+            receipt, plan = self.checked(*producer, *from_parent)
+            self.assertEqual((plan["regional_layout"], plan["generation"], plan["equal_elapsed_input_ms"]),
+                             ("v0.4.126-east", tick, 100))
+            destination = folder / f"next-east-{tick}"
+            _, result = self.checked(*producer, *from_parent, *executables, "--destination", destination,
+                                     "--expect-plan-sha256", digest(receipt))
+            self.assertEqual((result["rng"]["state"], result["admission"]["to_tick"],
+                              result["admission"]["to_debt_ms"]), (draws[tick-1], 0, tick*100))
+            self.assertEqual(result["navigation"]["to_tick"], result["navigation"]["from_tick"] + 1)
+            from_parent = ("--parent", destination, "--parent-sha256", pin(destination))
+        # A re-pinned outer record must not switch regions or lose its attached
+        # reviewed layout even if it still contains a valid East checkpoint.
+        code = runpy.run_path(str(SCRIPTS / "continue-neutral-rng-cut.py"))
+        saved = destination.read_bytes()
+        off = len(code["MAGIC"]) + code["LENGTHS"].size
+        h, n, _ = code["LENGTHS"].unpack_from(saved, len(code["MAGIC"]))
+        header = json.loads(saved[off:off+h])
+        changed = header["operation"].copy()
+        del changed["regional_layout"]
+        tampered = folder / "wrong-region"
+        tampered.write_bytes(code["encode"](changed, saved[off+h:off+h+n],
+                                            saved[off+h+n:], header["rng_state"]))
+        invalid = call(sys.executable, "-B", *producer, "--parent", tampered,
+                       "--parent-sha256", pin(tampered))
+        self.assertEqual((invalid.returncode, invalid.stdout), (2, b""))
+        take = (SCRIPTS / "receive-neutral-rng-successor.py", overlay, destination, *pins, "--same-elapsed",
+                "--parent-sha256", pin(destination), "--component", "navigation")
+        checked, report = self.checked(*take)
+        reopened = folder / "east-replayed-navigation"
+        _, released = self.checked(*take, *executables, "--destination", reopened,
+                                   "--expect-inspection-sha256", digest(checked))
+        self.assertFalse(report["verified_against_genesis"])
+        self.assertTrue(released["verified_against_genesis"] and released["extracted"])
+        native = call(nav, "status", reopened, check=True).stdout
+        self.assertIn(b"scope\tlegacy-east-navigation-cut\n", native)
+        self.assertIn(b"closed\t0\t1\n", native)
+        self.assertEqual(overlay.read_bytes(), root_bytes)
 
 
 if __name__ == "__main__":

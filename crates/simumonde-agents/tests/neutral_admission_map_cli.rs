@@ -1338,3 +1338,74 @@ fn same_clock_admission_attempt_is_fifo_and_never_uses_an_old_receipt_to_move_ag
     );
     assert_eq!(fs::read(&timed).unwrap(), committed);
 }
+
+#[test]
+fn immutable_registry_bundle_fork_matches_the_regular_clock_and_keeps_source() {
+    use simumonde_agents::place_registry::ClockedRegistryBundle;
+    use simumonde_core::command_transaction::CommandOutcome;
+    let dir = Scratch::new();
+    let map = dir.0.join("map");
+    let clock = dir.0.join("clock");
+    let registry = dir.0.join("registry");
+    let bundle = dir.0.join("bundle");
+    let successor = dir.0.join("successor");
+    let refused = dir.0.join("refused");
+    let restored = dir.0.join("restored");
+    let p = |path: &Path| path.to_str().unwrap().to_owned();
+    seed(&map, 25, "wait\t0\t1\t25\t25\n");
+    run(
+        "registry-create",
+        &map,
+        &[&p(&registry)],
+        concat!(
+            "SM-NEUTRAL-PLACE-REGISTRY-V1\nbounds\t100\t100\n",
+            "place\tupper-gate\taccess\t10\t10\t10\t10\tmetered\t0\t1\n",
+            "place\tviewpoint\tlandmark\t75\t25\t5\t5\tunmetered\n",
+            "place\twest-gate\taccess\t40\t10\t10\t10\tmetered\t1\t1\n",
+        )
+        .as_bytes(),
+    );
+    run("clock-seed", &map, &[&p(&clock), "1"], b"");
+    run(
+        "registry-backup",
+        &registry,
+        &[&p(&clock), "0", &p(&bundle)],
+        b"",
+    );
+    let source = fs::read(&bundle).unwrap();
+    let key = "immutable-bundle-key-01";
+    let open = |path: &Path| ClockedRegistryBundle::open(path).unwrap();
+    assert!(
+        open(&bundle)
+            .fork_advance(&refused, key, 1, 2000, false)
+            .is_err()
+    );
+    assert!(!refused.exists());
+    let applied = open(&bundle)
+        .fork_advance(&successor, key, 0, 2000, false)
+        .unwrap();
+    assert!(matches!(applied, CommandOutcome::Applied(_)));
+    assert!(
+        open(&bundle)
+            .fork_advance(&successor, key, 0, 2000, false)
+            .is_err()
+    );
+    let replayed = open(&successor)
+        .fork_advance(&refused, key, 0, 2000, false)
+        .unwrap();
+    assert!(matches!(replayed, CommandOutcome::Replayed(_)));
+    assert!(!refused.exists());
+    assert_eq!(fs::read(&bundle).unwrap(), source);
+    open(&successor).restore_clock(&restored).unwrap();
+    run("clock-advance", &clock, &[key, "0", "2000", "running"], b"");
+    assert_eq!(fs::read(&restored).unwrap(), fs::read(&clock).unwrap());
+    assert_eq!(open(&successor).catalogue().unwrap().ticks, 2);
+    assert!(
+        open(&successor)
+            .catalogue()
+            .unwrap()
+            .to_json()
+            .unwrap()
+            .contains("viewpoint")
+    );
+}

@@ -2,6 +2,9 @@
 use crate::admission::venue::map::clocked::{ClockedAdmissionMap, ClockedAdmissionStatus};
 use crate::admission::venue::map::{AdmissionMap, MAX_ADMISSION_PLACES, PlaceCatalogueEntry};
 use simumonde_core::command_checkpoint::{CommandSession, STATE_LIMIT, read_published_v2};
+use simumonde_core::{
+    command_transaction::CommandOutcome, extension_checkpoint::ClockedExtensionReceipt,
+};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -130,6 +133,31 @@ impl ClockedRegistryBundle {
 
     pub fn catalogue(&self) -> Result<ClockedPlaceCatalogue<'_>, &'static str> {
         self.registry.clocked_catalogue(&self.status)
+    }
+
+    /// Advance the immutable bundle into a new one, carrying the named
+    /// registry, clocked queues and ordered receipts in a single publication.
+    /// No source is overwritten; a retained-key replay produces no new file.
+    pub fn fork_advance(
+        self,
+        destination: &Path,
+        key: &str,
+        expected_revision: u64,
+        elapsed_ms: u32,
+        paused: bool,
+    ) -> Result<CommandOutcome<ClockedExtensionReceipt>, String> {
+        let successor = ClockedAdmissionMap::derive_snapshot(
+            &self.clock,
+            key,
+            expected_revision,
+            elapsed_ms,
+            paused,
+        )
+        .map_err(|error| format!("{error:?}"))?;
+        if matches!(&successor.outcome, CommandOutcome::Applied(_)) {
+            Self::validated(self.registry, successor.bytes)?.publish(destination)?;
+        }
+        Ok(successor.outcome)
     }
 
     /// Restore the exact nested clock, including retained receipts, into a new path only.

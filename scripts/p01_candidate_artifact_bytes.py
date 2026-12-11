@@ -22,23 +22,27 @@ def check_matrix(path, pin, revision):
     return MATRIX["validate_matrix"](raw, revision)
 
 
-def verify_entry(path, entry, revision):
+def verify_entry(path, entry, revision, *, native_header=False):
     """Match the actual kit, inner archive, and binary without executing them."""
     target = entry["target"]
     require(target in TARGETS, "unsupported matrix target")
-    inventory = inspect(path, entry["kit_sha256"], revision, target)
+    inventory = inspect(path, entry["kit_sha256"], revision, target, native_header=native_header)
     actual_runtime = inventory["kit_members"]["runtime.tar"]["sha256"]
     program = inventory["runtime_members"][inventory["runtime_program"]]
     require(hmac.compare_digest(actual_runtime, entry["runtime_sha256"]),
             "actual runtime archive disagrees with candidate evidence")
     require(hmac.compare_digest(program["sha256"], entry["binary_sha256"]),
             "actual executable disagrees with candidate evidence")
-    return {"target": target, "kit_sha256": inventory["kit_sha256"], "runtime_sha256": actual_runtime,
-            "binary_sha256": program["sha256"], "binary_size": program["size_bytes"],
-            "installer_sha256": inventory["kit_members"]["install-p01-runtime.py"]["sha256"]}
+    result = {"target": target, "kit_sha256": inventory["kit_sha256"], "runtime_sha256": actual_runtime,
+              "binary_sha256": program["sha256"], "binary_size": program["size_bytes"],
+              "installer_sha256": inventory["kit_members"]["install-p01-runtime.py"]["sha256"]}
+    if native_header:
+        result["native_header"] = inventory["native_header"]
+    return result
 
 
-def verify_candidate(matrix_path, pin, revision, kit_specs, *, allow_partial=False, expected_installer=None):
+def verify_candidate(matrix_path, pin, revision, kit_specs, *, allow_partial=False,
+                     expected_installer=None, native_headers=False):
     """Require one exact kit per target by default; never print partial success."""
     require(expected_installer is None or MATRIX["digest"](expected_installer),
             "expected a lowercase installer SHA-256")
@@ -52,7 +56,7 @@ def verify_candidate(matrix_path, pin, revision, kit_specs, *, allow_partial=Fal
     require(candidates and (allow_partial or set(candidates) == set(TARGETS)),
             "all three exact target kits are required unless --allow-partial is specified")
     by_target = {entry["target"]: entry for entry in matrix["targets"]}
-    rows = [verify_entry(candidates[target], by_target[target], revision)
+    rows = [verify_entry(candidates[target], by_target[target], revision, native_header=native_headers)
             for target in TARGETS if target in candidates]
     installers = {row["installer_sha256"] for row in rows}
     require(len(installers) == 1, "same-revision kits have different installers")

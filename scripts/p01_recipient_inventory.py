@@ -3,11 +3,13 @@
 from pathlib import Path
 import runpy
 
+from p01_native_header import verify_header
+
 
 SCRIPTS = Path(__file__).resolve().parent
 
 
-def inspect(path, pin, revision, target):
+def inspect(path, pin, revision, target, *, native_header=False):
     """Match both archive layers before using any metadata; never run members."""
     outer = runpy.run_path(str(SCRIPTS / "unpack-p01-recipient-kit.py"))
     inner = runpy.run_path(str(SCRIPTS / "install-p01-runtime.py"))
@@ -22,7 +24,10 @@ def inspect(path, pin, revision, target):
                   for name, data in sorted(files.items())}
     inner_rows = {name: {"sha256": inner["sha256"](data), "size_bytes": len(data)}
                   for name, data in sorted(members.items())}
-    return {"schema": "simumonde-p01-kit-byte-inventory-v1", "kit_sha256": pin,
+    report = {"schema": "simumonde-p01-kit-byte-inventory-v1", "kit_sha256": pin,
             "target": manifest["target"], "revision": revision, "compiler": runtime_manifest["compiler"],
             "kit_members": outer_rows, "runtime_members": inner_rows, "runtime_program": program,
             "did_execute_packaged_content": False}
+    if native_header:
+        report["native_header"] = verify_header(members[program], target)
+    return report

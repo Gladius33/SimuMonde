@@ -3,6 +3,7 @@
 import argparse
 from decimal import Decimal
 import hashlib
+import hmac
 import importlib.util
 import json
 from pathlib import Path
@@ -459,6 +460,10 @@ def inspect_args(args):
     chosen=[getattr(args,key) is not None for key in OPERATORS]
     has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
     workers=getattr(args,"panel_workers",None)
+    batch_pin=getattr(args,"expect_batch_plan_sha256",None)
+    require((args.action=="run-batch")== (batch_pin is not None)
+            and (batch_pin is None or DIGEST.fullmatch(batch_pin)),
+            "run-batch requires an exact reviewed preflight SHA-256")
     require(workers is None or (type(workers) is int and workers in (2,4) and args.action=="run"),
             "panel workers require explicit run")
     if args.action in ("describe","describe-schemas"):
@@ -475,7 +480,7 @@ def inspect_args(args):
     else:
         require(all(has_kit) and args.document_sha256 is not None,
                 "check or run requires exact kit and document digests")
-        require(any(chosen)==(args.action in ("run","run-conditioned-panel")),
+        require(any(chosen)==(args.action in ("run","run-conditioned-panel","run-batch")),
                 "check cannot accept native inputs; run needs an explicit provider setup")
 
 
@@ -627,6 +632,39 @@ def preflight_batch(args, raw, *, compiled=None):
                      {"preflight_output_sha256": row["receipt"]["output_sha256"]} for row in cases]}
 
 
+def execute_batch(args, raw):
+    compiled=batch_jobs(raw)
+    plan=preflight_batch(args,raw,compiled=compiled)
+    approved=digest(canonical_batch(plan))
+    require(DIGEST.fullmatch(args.expect_batch_plan_sha256)
+            and hmac.compare_digest(approved,args.expect_batch_plan_sha256),
+            "batch no longer matches the reviewed installed preflight")
+    completed=[]
+    identity=None
+    for job,expected in zip(compiled[1],plan["cases"],strict=True):
+        # Each router call executes in an independent working directory with
+        # its own provider instance. No branch lends a state to another.
+        res=route_batch_case(args,job,True)
+        receipt=res["receipt"]
+        require(all(res[k]==expected[k] for k in ("label","model","route","input_sha256","request_sha256"))
+                and receipt["selected_engine"]==plan["engine"]
+                and all(receipt[k]==plan["installation"][k] for k in BATCH_INSTALLATION),
+                "batch route or installed runtime changed after preflight")
+        if identity is None:
+            identity=receipt["provider_identity"]
+        require(type(identity) is dict and identity==receipt["provider_identity"],
+                "batch used different native provider identities")
+        completed.append(res)
+    # No result is published until all receipts agree. This does not undo
+    # already completed isolated computations if a later case fails.
+    return canonical_batch({"schema":"simumonde-fictional-experiment-batch-result-v1",
+                            "review_sha256":approved,"document_sha256":plan["document_sha256"],
+                            "installation":plan["installation"],"engine":plan["engine"],
+                            "cases":completed,"native_executed":True,
+                            "state_coupling":False,"clinical_validation":False,
+                            "delivery_authorized":False})
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 
@@ -690,13 +728,14 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","check","run",
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","run-batch","check","run",
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
     parser.add_argument("--panel-workers",type=int,choices=(2,4),
                         help="opt in to isolated workers for an explicitly run fictional Pulse panel")
     parser.add_argument("--document-sha256")
+    parser.add_argument("--expect-batch-plan-sha256")
     parser.add_argument("--kit",type=Path)
     parser.add_argument("--kit-sha256")
     parser.add_argument("--expect-revision")
@@ -712,6 +751,8 @@ def main():
             result=compile_batch(read_authored(args))
         elif args.action=="check-batch":
             result=canonical_batch(preflight_batch(args,read_authored(args)))
+        elif args.action=="run-batch":
+            result=execute_batch(args,read_authored(args))
         elif args.action in ("check-conditioned-panel","run-conditioned-panel"):
             result=dispatch_conditioned_panel(args,read_authored(args))
         else:

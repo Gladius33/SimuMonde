@@ -6,8 +6,10 @@ import hashlib
 import hmac
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
+import stat
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -28,6 +30,8 @@ BATCH_SCHEMA="simumonde-fictional-experiment-batch-json-v1"
 BATCH_MANIFEST="simumonde-fictional-experiment-batch-compilation-v1"
 BATCH_PLAN="simumonde-fictional-experiment-batch-plan-v1"
 BATCH_INSTALLATION=("revision","kit_sha256","runtime_sha256","program_sha256")
+BATCH_AUDIT_INPUTS=("batch_plan","batch_plan_sha256","batch_receipt","batch_receipt_sha256",
+                    "batch_repeat","batch_repeat_sha256")
 TIMING_WIRE="simumonde-fictional-copd-timing-pair-v1"
 TIMING_POLICY="paired-fictional-withdrawal-timing-not-clinical"
 
@@ -457,6 +461,8 @@ def load_router():
 
 
 def inspect_args(args):
+    require(not any(getattr(args,key,None) is not None for key in BATCH_AUDIT_INPUTS),
+            "receipt paths are for offline batch audit only")
     chosen=[getattr(args,key) is not None for key in OPERATORS]
     has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
     workers=getattr(args,"panel_workers",None)
@@ -665,6 +671,122 @@ def execute_batch(args, raw):
                             "delivery_authorized":False})
 
 
+def bounded_batch_record(body, size):
+    require(type(body) is bytes and 0<len(body)<=size and body.isascii(),"invalid bounded batch record")
+    record=json.loads(body,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    require(type(record) is dict and canonical_batch(record)==body,"noncanonical batch record")
+    return record
+
+
+def audit_batch_receipts(document_bytes, plan_bytes, result_bytes):
+    """Match recorded bytes to a reviewed set of fictional requests, without running a provider."""
+    engine,jobs=batch_jobs(document_bytes)
+    plan=bounded_batch_record(plan_bytes,65536)
+    result=bounded_batch_record(result_bytes,262144)
+    installation=plan.get("installation")
+    require(type(installation) is dict and set(installation)==set(BATCH_INSTALLATION)
+            and type(installation["revision"]) is str and re.fullmatch(r"[a-f0-9]{40}",installation["revision"])
+            and all(type(installation[k]) is str and DIGEST.fullmatch(installation[k]) for k in BATCH_INSTALLATION[1:]),
+            "invalid installed identity in batch plan")
+    both={"document_sha256":digest(document_bytes),"engine":engine,"installation":installation,
+          "state_coupling":False,"clinical_validation":False,"delivery_authorized":False}
+    require(set(plan)==set(both)|{"schema","native_executed","cases"}
+            and all(plan[k] is False if v is False else plan[k]==v for k,v in both.items())
+            and plan["schema"]==BATCH_PLAN and plan["native_executed"] is False,
+            "batch plan does not match the authored document")
+    require(set(result)==set(both)|{"schema","native_executed","review_sha256","cases"}
+            and all(result[k] is False if v is False else result[k]==v for k,v in both.items())
+            and result["schema"]=="simumonde-fictional-experiment-batch-result-v1"
+            and result["native_executed"] is True and result["review_sha256"]==digest(plan_bytes),
+            "batch result does not match the exact preflight")
+    require(type(plan["cases"]) is list and type(result["cases"]) is list
+            and len(plan["cases"])==len(result["cases"])==len(jobs),"batch must have exactly the authored cases")
+    companion=Path(__file__).with_name("compare-local-study-receipts.py")
+    spec=importlib.util.spec_from_file_location("_p01_batch_receipt_comparison",companion)
+    compare=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(compare)
+    first_identity=None
+    verified=[]
+    for job,preflight,row in zip(jobs,plan["cases"],result["cases"],strict=True):
+        label,body,request,model=job
+        bound={"label":label,"model":model,"input_sha256":digest(body),"request_sha256":digest(request)}
+        require(type(preflight) is dict and set(preflight)==set(bound)|{"route","preflight_output_sha256"}
+                and all(preflight[k]==v for k,v in bound.items())
+                and type(preflight["preflight_output_sha256"]) is str
+                and DIGEST.fullmatch(preflight["preflight_output_sha256"]),
+                "batch case does not match its planned request")
+        require(type(row) is dict and set(row)==set(bound)|{"route","receipt"}
+                and all(row[k]==v for k,v in bound.items()) and row["route"]==preflight["route"],
+                "batch case receipt was omitted or substituted")
+        receipt=compare.checked(canonical_batch(row["receipt"]))
+        route=receipt["rendered_output"].split("\n",1)[0].split("\t")[2]
+        require(receipt["selected_engine"]==engine and receipt["request_sha256"]==bound["request_sha256"]
+                and route==row["route"] and all(receipt[k]==installation[k] for k in BATCH_INSTALLATION),
+                "case output is not bound to the reviewed installed route")
+        if first_identity is None:
+            first_identity=receipt["provider_identity"]
+        require(first_identity==receipt["provider_identity"],"batch receipts contain different provider identities")
+        verified.append(bound|{"route":route,"output_sha256":receipt["output_sha256"]})
+    return {"schema":"simumonde-fictional-experiment-batch-audit-v1","document_sha256":both["document_sha256"],
+            "review_sha256":digest(plan_bytes),"result_sha256":digest(result_bytes),
+            "engine":engine,"installation":installation,"provider_identity":first_identity,"cases":verified,
+            "bytes_match_review":True,"executed_by_auditor":False,"authenticity_established":False,
+            "independent_execution_established":False,"clinical_validation":False}
+
+
+def compare_batch_receipts(document_bytes, plan_bytes, left, right):
+    a=audit_batch_receipts(document_bytes,plan_bytes,left)
+    b=audit_batch_receipts(document_bytes,plan_bytes,right)
+    require(a["provider_identity"]==b["provider_identity"],
+            "the two batch receipts used different provider identities")
+    rows=[]
+    for aa,bb in zip(a["cases"],b["cases"],strict=True):
+        rows.append({"label":aa["label"],"model":aa["model"],
+                     "request_sha256":aa["request_sha256"],
+                     "output_sha256":[aa["output_sha256"],bb["output_sha256"]],
+                     "exact_output_match":aa["output_sha256"]==bb["output_sha256"]})
+    return {"schema":"simumonde-fictional-experiment-batch-repeat-v1",
+            "review_sha256":a["review_sha256"],"engine":a["engine"],
+            "provider_identity":a["provider_identity"],"cases":rows,
+            "result_sha256":[a["result_sha256"],b["result_sha256"]],
+            "exact_output_match":all(r["exact_output_match"] for r in rows),
+            "same_record_bytes":left==right,"authenticity_established":False,
+            "independent_execution_established":False,"clinical_validation":False}
+
+
+def read_pinned_batch_file(path, expected, limit):
+    require(path is not None and type(expected) is str and DIGEST.fullmatch(expected),
+            "offline batch audit requires independently obtained SHA-256 values")
+    before=path.lstat()
+    require(stat.S_ISREG(before.st_mode),"offline batch audit requires regular files")
+    flags=os.O_RDONLY | getattr(os,"O_NOFOLLOW",0) | getattr(os,"O_NONBLOCK",0) | getattr(os,"O_BINARY",0)
+    with os.fdopen(os.open(path,flags),"rb") as stream:
+        opened=os.fstat(stream.fileno())
+        require(stat.S_ISREG(opened.st_mode) and os.path.samestat(before,opened)
+                and 0<opened.st_size<=limit,"batch audit file is unavailable or unbounded")
+        raw=stream.read(limit+1)
+    require(len(raw)==opened.st_size and hmac.compare_digest(digest(raw),expected),
+            "batch audit file does not match the caller's expected digest")
+    return raw
+
+
+def offline_batch_audit(args):
+    repeat=args.action=="compare-batch"
+    require(args.model is args.panel_workers is args.expect_batch_plan_sha256 is None
+            and args.kit is args.kit_sha256 is args.expect_revision is None
+            and not any(getattr(args,k) is not None for k in OPERATORS)
+            and (args.batch_repeat is not None)==(args.batch_repeat_sha256 is not None)==repeat,
+            "offline batch audit does not accept a kit, provider or run parameters")
+    authored=read_pinned_batch_file(args.document,args.document_sha256,LIMIT)
+    plan=read_pinned_batch_file(args.batch_plan,args.batch_plan_sha256,65536)
+    receipt=read_pinned_batch_file(args.batch_receipt,args.batch_receipt_sha256,262144)
+    if repeat:
+        right=read_pinned_batch_file(args.batch_repeat,args.batch_repeat_sha256,262144)
+        report=compare_batch_receipts(authored,plan,receipt,right)
+        return report,0 if report["exact_output_match"] else 1
+    return audit_batch_receipts(authored,plan,receipt),0
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 
@@ -728,7 +850,7 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","run-batch","check","run",
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","run-batch","audit-batch","compare-batch","check","run",
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
@@ -736,6 +858,9 @@ def main():
                         help="opt in to isolated workers for an explicitly run fictional Pulse panel")
     parser.add_argument("--document-sha256")
     parser.add_argument("--expect-batch-plan-sha256")
+    for key in ("batch-plan","batch-receipt","batch-repeat"):
+        parser.add_argument("--"+key,type=Path)
+        parser.add_argument("--"+key+"-sha256")
     parser.add_argument("--kit",type=Path)
     parser.add_argument("--kit-sha256")
     parser.add_argument("--expect-revision")
@@ -744,8 +869,12 @@ def main():
     for option in ("provider-runtime-sha256","provider-data-sha256"):
         parser.add_argument("--"+option)
     args=parser.parse_args()
+    status=0
     try:
-        if args.action in ("describe","describe-schemas"):
+        if args.action in ("audit-batch","compare-batch"):
+            report,status=offline_batch_audit(args)
+            result=canonical_batch(report)
+        elif args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
         elif args.action=="compile-batch":
             result=compile_batch(read_authored(args))
@@ -761,7 +890,8 @@ def main():
     except (OSError,ValueError,TypeError,KeyError,RecursionError,subprocess.SubprocessError,zipfile.BadZipFile) as error:
         parser.exit(2,f"local structured experiment refused: {error}\n")
     sys.stdout.buffer.write(result)
+    return status
 
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())

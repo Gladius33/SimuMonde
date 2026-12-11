@@ -500,3 +500,101 @@ class FictionalBatch(unittest.TestCase):
             alter(doc)
             with self.assertRaises((ValueError,TypeError)):
                 client.batch_jobs(raw(doc))
+
+
+def batch_receipt_fixture():
+    document=raw(batch_document())
+    engine,jobs=client.batch_jobs(document)
+    installed={"revision":"a"*40,"kit_sha256":"b"*64,"runtime_sha256":"c"*64,"program_sha256":"d"*64}
+    flags={"state_coupling":False,"clinical_validation":False,"delivery_authorized":False}
+    base={"document_sha256":client.digest(document),"engine":engine,"installation":installed,**flags}
+    scope="fictional-provider-owned-physiology-only"
+    rows,proof=[],[]
+    for label,request,compiled,model in jobs:
+        common={"label":label,"model":model,"route":scope,
+                "input_sha256":client.digest(request),"request_sha256":client.digest(compiled)}
+        output=f"simumonde-fictional-study-route-v1\t{engine}\t{scope}\tnative-result\tno-fallback-no-coupling\nfictional\t{label}\n"
+        rows.append(common|{"receipt":installed|flags|{
+            "schema":"simumonde-local-study-kit-receipt-v2","selected_engine":engine,"native_executed":True,
+            "provider_identity":{"scope":"entrypoint-and-explicit-assets-not-transitive-runtime",
+                                 "entrypoint_sha256":"e"*64,"technical_asset_manifest_sha256":"f"*64},
+            "includes_vendor_assets":False,"request_sha256":common["request_sha256"],
+            "rendered_output":output,"output_sha256":client.digest(output.encode("ascii")),
+        }})
+        proof.append(common|{"preflight_output_sha256":"0"*64})
+    review=client.canonical_batch(base|{"schema":client.BATCH_PLAN,"native_executed":False,"cases":proof})
+    return document,review,base|{"schema":"simumonde-fictional-experiment-batch-result-v1",
+                                 "native_executed":True,"review_sha256":client.digest(review),"cases":rows}
+
+
+class BatchReceiptAudit(unittest.TestCase):
+    def test_batch_audit_checks_order_pinned_routes_and_provider_identity(self):
+        document,review,result=batch_receipt_fixture()
+        report=client.audit_batch_receipts(document,review,client.canonical_batch(result))
+        self.assertTrue(report["bytes_match_review"])
+        self.assertFalse(report["authenticity_established"])
+        self.assertFalse(report["executed_by_auditor"])
+        self.assertFalse(report["clinical_validation"])
+        for alter in (
+            lambda r:r["cases"].reverse(),
+            lambda r:r["cases"][1]["receipt"]["provider_identity"].update(entrypoint_sha256="7"*64),
+            lambda r:r["cases"][1]["receipt"].update(request_sha256=r["cases"][0]["request_sha256"]),
+            lambda r:r["cases"][0]["receipt"].update(rendered_output="changed\n"),
+            lambda r:r.update(clinical_validation=True),
+        ):
+            changed=deepcopy(result)
+            alter(changed)
+            with self.assertRaises((ValueError,TypeError)):
+                client.audit_batch_receipts(document,review,client.canonical_batch(changed))
+
+    def test_batch_repeat_preserves_case_differences_and_does_not_infer_independence(self):
+        document,review,first=batch_receipt_fixture()
+        left=client.canonical_batch(first)
+        same=client.compare_batch_receipts(document,review,left,left)
+        self.assertTrue(same["exact_output_match"] and same["same_record_bytes"])
+        self.assertFalse(same["independent_execution_established"])
+        second=deepcopy(first)
+        case=second["cases"][1]["receipt"]
+        case["rendered_output"]+="different-fictional-observation\n"
+        case["output_sha256"]=client.digest(case["rendered_output"].encode("ascii"))
+        changed=client.compare_batch_receipts(document,review,left,client.canonical_batch(second))
+        self.assertFalse(changed["exact_output_match"])
+        self.assertEqual([x["exact_output_match"] for x in changed["cases"]],[True,False])
+        for r in second["cases"]:
+            r["receipt"]["provider_identity"]["entrypoint_sha256"]="6"*64
+        with self.assertRaisesRegex(ValueError,"different provider identities"):
+            client.compare_batch_receipts(document,review,left,client.canonical_batch(second))
+
+    def test_batch_audit_cli_checks_independent_pins_and_never_uses_a_provider(self):
+        import subprocess
+        import sys
+        document,review,first=batch_receipt_fixture()
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            files=[folder/key for key in ("document.json","plan.json","left.json","right.json")]
+            def write(path,body):
+                path.write_bytes(body)
+                return client.digest(body)
+            pins=[write(p,b) for p,b in zip(files[:3],(document,review,client.canonical_batch(first)),strict=True)]
+            args=[files[0],"--document-sha256",pins[0],"--batch-plan",files[1],"--batch-plan-sha256",pins[1],
+                  "--batch-receipt",files[2],"--batch-receipt-sha256",pins[2]]
+            def call(mode,*extra):
+                return subprocess.run([sys.executable,"-B",SCRIPT,mode,*args,*extra],
+                                      capture_output=True,check=False,timeout=10)
+            checked=call("audit-batch")
+            self.assertEqual(checked.returncode,0,checked.stderr)
+            self.assertTrue(json.loads(checked.stdout)["bytes_match_review"])
+            denied=call("audit-batch","--provider-runtime",folder/"unusable")
+            self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+            files[2].write_bytes(files[2].read_bytes()+b" ")
+            denied=call("audit-batch")
+            self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+            write(files[2],client.canonical_batch(first))
+            second=deepcopy(first)
+            r=second["cases"][1]["receipt"]
+            r["rendered_output"]+="different-fictional-observation\n"
+            r["output_sha256"]=client.digest(r["rendered_output"].encode("ascii"))
+            pin=write(files[3],client.canonical_batch(second))
+            diff=call("compare-batch","--batch-repeat",files[3],"--batch-repeat-sha256",pin)
+            self.assertEqual(diff.returncode,1,diff.stderr)
+            self.assertFalse(json.loads(diff.stdout)["exact_output_match"])

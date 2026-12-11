@@ -546,3 +546,21 @@ class BatchReceiptAudit(unittest.TestCase):
             alter(changed)
             with self.assertRaises((ValueError,TypeError)):
                 client.audit_batch_receipts(document,review,client.canonical_batch(changed))
+
+    def test_batch_repeat_preserves_case_differences_and_does_not_infer_independence(self):
+        document,review,first=batch_receipt_fixture()
+        left=client.canonical_batch(first)
+        same=client.compare_batch_receipts(document,review,left,left)
+        self.assertTrue(same["exact_output_match"] and same["same_record_bytes"])
+        self.assertFalse(same["independent_execution_established"])
+        second=deepcopy(first)
+        case=second["cases"][1]["receipt"]
+        case["rendered_output"]+="different-fictional-observation\n"
+        case["output_sha256"]=client.digest(case["rendered_output"].encode("ascii"))
+        changed=client.compare_batch_receipts(document,review,left,client.canonical_batch(second))
+        self.assertFalse(changed["exact_output_match"])
+        self.assertEqual([x["exact_output_match"] for x in changed["cases"]],[True,False])
+        for r in second["cases"]:
+            r["receipt"]["provider_identity"]["entrypoint_sha256"]="6"*64
+        with self.assertRaisesRegex(ValueError,"different provider identities"):
+            client.compare_batch_receipts(document,review,left,client.canonical_batch(second))

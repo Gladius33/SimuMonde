@@ -728,6 +728,26 @@ def audit_batch_receipts(document_bytes, plan_bytes, result_bytes):
             "independent_execution_established":False,"clinical_validation":False}
 
 
+def compare_batch_receipts(document_bytes, plan_bytes, left, right):
+    a=audit_batch_receipts(document_bytes,plan_bytes,left)
+    b=audit_batch_receipts(document_bytes,plan_bytes,right)
+    require(a["provider_identity"]==b["provider_identity"],
+            "the two batch receipts used different provider identities")
+    rows=[]
+    for aa,bb in zip(a["cases"],b["cases"],strict=True):
+        rows.append({"label":aa["label"],"model":aa["model"],
+                     "request_sha256":aa["request_sha256"],
+                     "output_sha256":[aa["output_sha256"],bb["output_sha256"]],
+                     "exact_output_match":aa["output_sha256"]==bb["output_sha256"]})
+    return {"schema":"simumonde-fictional-experiment-batch-repeat-v1",
+            "review_sha256":a["review_sha256"],"engine":a["engine"],
+            "provider_identity":a["provider_identity"],"cases":rows,
+            "result_sha256":[a["result_sha256"],b["result_sha256"]],
+            "exact_output_match":all(r["exact_output_match"] for r in rows),
+            "same_record_bytes":left==right,"authenticity_established":False,
+            "independent_execution_established":False,"clinical_validation":False}
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 

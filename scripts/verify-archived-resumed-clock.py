@@ -114,7 +114,7 @@ def write_pins(path, mode, measures, count):
     path.write_text(json.dumps(payload, sort_keys=True), encoding="ascii")
 
 
-def audit(archive, node):
+def audit(archive, node, native_clock=None):
     version = checked(Path.cwd(), [node, "--version"]).decode("ascii").strip()
     if not re.fullmatch(r"v24\.\d+\.\d+", version):
         raise ValueError("Node.js 24 required for archived evidence")
@@ -172,22 +172,43 @@ def audit(archive, node):
         wrong = run(root, alt_args + ["--verify-clock-transfer", first])
         if (wrong.returncode, wrong.stdout) != (2, b""):
             raise ValueError("same-state archived branch substitution was not refused")
+        native = None
+        if native_clock is not None:
+            sources = [base, journal, predecessor, before, after, handoff, snapshot, first,
+                       alternate, alt_journal, alt_pins, alternate_snapshot]
+            before_hashes = [digest(path) for path in sources]
+            output = root / "native-clock"
+            result = json.loads(checked(root, args + ["--verify-clock-transfer", first,
+                                                    "--materialize-verified-clock", output]))
+            if result["native_fresh_checkpoint_sha256"] != digest(output):
+                raise ValueError("published native checkpoint differs from the verified result")
+            status = json.loads(checked(root, [native_clock, "status", output]))
+            if status["counters"]["ticks"] != 0:
+                raise ValueError("fresh clock unexpectedly inherited archived ticks")
+            checked(root, [native_clock, "advance", output, "archived-resumed-audit", "100"])
+            if json.loads(checked(root, [native_clock, "status", output]))["counters"]["ticks"] != 1:
+                raise ValueError("native clock did not advance exactly one neutral step")
+            if before_hashes != [digest(path) for path in sources]:
+                raise ValueError("a source capture was modified by verification")
+            native = {"fresh_tick": 0, "advanced_tick": 1, "source_captures_unchanged": True}
         return {"schema": "simumonde-archived-resumed-clock-witness-v1",
                 "archive_sha256": ARCHIVE_SHA256, "node": version,
                 "archived_ticks": [7, 9, 12], "resumed_records": 2,
                 "archived_writer_and_reopen_used": True, "materialized_matches_writer": True,
                 "same_bytes_different_archived_chain_refused": True,
-                "world_state_migrated": False, "native_clock_started_or_advanced": False}
+                "world_state_migrated": False, "native_clock_started_or_advanced": native is not None,
+                "native_check": native}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--node", default="node")
+    parser.add_argument("--native-clock", type=Path, help="trusted locally built neutral Rust clock")
     args = parser.parse_args()
     node = str(Path(args.node).resolve()) if "/" in args.node else args.node
     try:
-        result = audit(args.archive.resolve(), node)
+        result = audit(args.archive.resolve(), node, args.native_clock.resolve() if args.native_clock else None)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.TimeoutExpired) as exc:
         parser.exit(2, f"archived clock witness refused: {exc}\n")
     print(json.dumps(result, sort_keys=True))

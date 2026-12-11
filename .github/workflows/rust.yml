@@ -187,6 +187,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_audit_merged_iterations.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_verify_legacy_interface_catalog.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_legacy_resumed_clock.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_verify_archived_resumed_clock.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_inspect_legacy_world_clock.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_review_legacy_causal_window.py -v
           "$py" -B -m unittest -v \

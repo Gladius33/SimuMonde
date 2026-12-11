@@ -2,3 +2,6 @@ fixtures/legacy-neutral-admission-case-175-v0.4.126.tsv text eol=lf
 tools/pulse-evaluation/fixtures/copd-private-replay-fictional.tsv text eol=lf
 
 tools/pulse-evaluation/api/tests/data/topp-validated-fictional-observations.tsv text eol=lf
+
+# The P01 receiver compares the distributed installer with exact Git bytes.
+scripts/install-p01-runtime.py text eol=lf

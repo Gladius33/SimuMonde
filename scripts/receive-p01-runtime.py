@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Verify, smoke-test, then install a trusted native P01 recipient kit offline.
 
-Requires Python and the companion unpack-p01-recipient-kit.py, not a checkout,
-Rust, Cargo or Git. This command deliberately runs the authenticated kit's
-installer and a disposable copy of its fictional simulation executable.
+Requires Python and both trusted local companions (the unpacker and installer),
+not a checkout, Rust, Cargo or Git. Inspection runs no kit member. Receiving
+uses the trusted local installer and runs only a disposable verified runtime.
 Obtain the expected digest and revision from a separately trusted channel.
 A successful receipt is not a signature, publication or clinical qualification.
 """
@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from types import SimpleNamespace
 
 
 def require(condition, message):
@@ -115,84 +116,86 @@ def executable_digest(runtime, target):
     return executable
 
 
-def receive(archive, directory, digest, revision, expected=None, *, installer_pin=None):
-    # Keep path lookup, execution and output in order. Never execute embedded
-    # bytes until the complete outer archive and all member digests pass.
-    directory = directory.absolute()
-    ensure_absent(directory)
+def inspect(archive, digest, revision, expected=None, *, installer_pin=None):
+    """Verify both layers in memory. An archive cannot supply executable Python."""
     kit = load_unpacker()
     manifest, files = kit.verify_kit(archive, digest, revision)
     runtime_digest = manifest["runtime_sha256"]
+    if expected is not None:
+        require(digest == expected["kit_sha256"] and manifest["target"] == expected["target"]
+                and runtime_digest == expected["runtime_sha256"],
+                "native kit disagrees with pinned candidate evidence")
     if installer_pin is not None:
         require(re.fullmatch(r"[a-f0-9]{64}", installer_pin),
                 "expected an installer SHA-256 in lowercase hex")
         require(hmac.compare_digest(manifest["installer_sha256"], installer_pin),
                 "kit installer disagrees with independently pinned installer")
-    target = manifest["target"]
-    binary_digest = executable_digest(files["runtime.tar"], target)
+    installer_name = "install-p01-runtime.py"
+    local = Path(__file__).with_name(installer_name)
+    require(stat.S_ISREG(local.lstat().st_mode) and local.stat().st_size <= 64 * 1024,
+            "trusted local installer must be a bounded regular file")
+    with local.open("rb") as stream:
+        trusted_code = stream.read(64 * 1024 + 1)
+    require(hmac.compare_digest(trusted_code, files[installer_name]),
+            "kit installer differs from the trusted local installer")
+    # Compile only the already verified, independently obtained local bytes.
+    namespace = {"__name__": "_p01_verified_runtime_installer", "__file__": str(local)}
+    exec(compile(trusted_code, str(local), "exec"), namespace)
+    installer = SimpleNamespace(**namespace)
+    target, program = installer.native()
+    require(target == manifest["target"], "runtime target disagrees with the verified kit")
+    runtime, members = installer.verified_bytes(files["runtime.tar"], runtime_digest, revision,
+                                                target, program)
     if expected is not None:
-        require(target == expected["target"] and runtime_digest == expected["runtime_sha256"],
-                "native kit disagrees with pinned candidate evidence")
-        require(hmac.compare_digest(binary_digest, expected["binary_sha256"]),
+        require(hmac.compare_digest(runtime["executable_sha256"], expected["binary_sha256"]),
                 "archive executable disagrees with pinned candidate evidence")
-    trust = ("--expect-sha256", runtime_digest, "--expect-revision", revision)
+    report = {
+        "schema": "simumonde-p01-recipient-inspection-v1",
+        "scope": "fictional-runtime-qualification",
+        "revision": revision,
+        "target": target,
+        "kit_sha256": digest,
+        "runtime_sha256": runtime_digest,
+        "binary_sha256": runtime["executable_sha256"],
+        "installed": False,
+        "executed": False,
+    }
+    return report, installer, program, members
 
+
+def receive(archive, directory, digest, revision, expected=None, *, installer_pin=None):
+    directory = directory.absolute()
+    ensure_absent(directory)
+    report, installer, program, members = inspect(
+        archive, digest, revision, expected, installer_pin=installer_pin,
+    )
+    installer.require_linux_host(members, program, report["target"])
     with tempfile.TemporaryDirectory(prefix="simumonde-p01-receive-") as root:
-        work = Path(root)
-        contents = work / "kit"
-        kit.write_members(contents, files)
-        installer = contents / "install-p01-runtime.py"
-        runtime = contents / "runtime.tar"
-        trial = work / "trial"
-
-        def run(*args):
-            result = subprocess.run(
-                [sys.executable, "-I", installer, *args], cwd=work,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60, check=False,
-            )
-            if result.returncode:
-                error = result.stderr.decode("utf-8", errors="replace").strip()
-                raise ValueError(error or "the trusted native installer failed")
-            row = json.loads(result.stdout)
-            require(isinstance(row, dict), "expected an installer receipt")
-            require(
-                row.get("revision") == revision
-                and row.get("archive_sha256") == runtime_digest
-                and row.get("target") == manifest["target"]
-                and row.get("intended_use") == "fictional-simulation",
-                "installer receipt disagrees with the verified kit",
-            )
-            return row
-
-        staged = run("install", runtime, "--install-dir", trial, *trust)
-        require(staged.get("installed") is True and staged.get("executed") is False,
-                "disposable installation did not complete as expected")
-        require(staged.get("executable_sha256") == binary_digest
-                and hmac.compare_digest(installed_executable_digest(trial, target), binary_digest),
+        trial = Path(root) / "trial"
+        installer.write_members(trial, members, program)
+        require(hmac.compare_digest(installed_executable_digest(trial, report["target"]),
+                                    report["binary_sha256"]),
                 "disposable executable disagrees with archived bytes")
-        proof = run("smoke", "--install-dir", trial, *trust)
+        proof = installer.smoke(trial, report["runtime_sha256"], revision, report["target"], program)
         require(
             proof.get("executed") is True
-            and proof.get("executable_sha256") == staged.get("executable_sha256")
+            and proof.get("executable_sha256") == report["binary_sha256"]
             and proof.get("calculated_signed_nmol") == [0, 4, -4]
             and proof.get("exact_restart_suffix_steps") == [1, 2],
             "disposable runtime did not pass the fictional simulation and exact restarts",
         )
-
-        # The user-chosen destination is not touched until the smoke check
-        # passes. The installer enforces exclusive creation again.
-        final = run("install", runtime, "--install-dir", directory, *trust)
-
-    require(final == staged
-            and hmac.compare_digest(installed_executable_digest(directory, target), binary_digest),
-            "final installation disagrees with the smoke-tested payload")
+    # Publish only the already checked in-memory bytes, never bytes from
+    # a directory that the executable could have changed during smoke.
+    installer.write_members(directory, members, program)
+    require(hmac.compare_digest(installed_executable_digest(directory, report["target"]),
+                                report["binary_sha256"]), "final executable disagrees")
     return {
         "schema": "simumonde-p01-recipient-receipt-v1",
         "revision": revision,
-        "target": manifest["target"],
+        "target": report["target"],
         "kit_sha256": digest,
-        "runtime_sha256": runtime_digest,
-        "binary_sha256": final["executable_sha256"],
+        "runtime_sha256": report["runtime_sha256"],
+        "binary_sha256": report["binary_sha256"],
         "accepted": True,
         "installed": True,
         "calculated_signed_nmol": proof["calculated_signed_nmol"],
@@ -204,7 +207,9 @@ def receive(archive, directory, digest, revision, expected=None, *, installer_pi
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    parser.add_argument("--install-dir", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--install-dir", type=Path)
+    mode.add_argument("--inspect-only", action="store_true", help="authenticate without installing or running")
     trust = parser.add_mutually_exclusive_group(required=True)
     trust.add_argument("--expect-sha256", help="trusted digest of the specific native ZIP")
     trust.add_argument("--candidate-evidence", type=Path, help="Local matrix of exact same-revision receipts")
@@ -216,14 +221,19 @@ def main():
     if bool(args.candidate_evidence) != bool(args.expect_evidence_sha256):
         parser.error("--candidate-evidence and --expect-evidence-sha256 must be used together")
     try:
+        expected = None
+        digest = args.expect_sha256
         if args.candidate_evidence:
             expected = select_native_evidence(args.candidate_evidence, args.expect_evidence_sha256,
                                               args.expect_revision)
-            result = receive(args.archive, args.install_dir, expected["kit_sha256"], args.expect_revision, expected, installer_pin=args.expect_installer_sha256)
-            result["candidate_evidence_sha256"] = args.expect_evidence_sha256
+            digest = expected["kit_sha256"]
+        options = {"installer_pin": args.expect_installer_sha256}
+        if args.inspect_only:
+            result = inspect(args.archive, digest, args.expect_revision, expected, **options)[0]
         else:
-            result = receive(args.archive, args.install_dir, args.expect_sha256, args.expect_revision,
-                             installer_pin=args.expect_installer_sha256)
+            result = receive(args.archive, args.install_dir, digest, args.expect_revision, expected, **options)
+        if expected is not None:
+            result["candidate_evidence_sha256"] = args.expect_evidence_sha256
     except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, subprocess.SubprocessError) as error:
         parser.exit(1, f"P01 recipient acceptance failed: {error}\n")
     print(json.dumps(result, sort_keys=True))

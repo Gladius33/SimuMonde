@@ -39,7 +39,7 @@ def frontier(args):
     root_plan, root_bodies = TWO["initial"](arguments, starting_pair, operators)
     if args.parent is None:
         require(args.parent_sha256 is None)
-        return review, root_plan, root_bodies, None, initial_rng, initial_rng, args.overlay_sha256
+        return review, root_plan, root_bodies, None, initial_rng, initial_rng, args.overlay_sha256, review["seed_plan"]["projection"]["state"]
     raw = read(args.parent, MAX)
     exact_pin(raw, args.parent_sha256)
     offset = len(MAGIC) + LENGTHS.size
@@ -63,7 +63,7 @@ def frontier(args):
         require(pair_plan == root_plan and prev["parent_sha256"] == args.overlay_sha256
                 and prev["rng_input_sha256"] == sha(initial_rng))
     next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies, operators)
-    return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256
+    return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256, record["rng_state"]
 
 
 def operation(args, parent, pair_plan, rng_input_sha256, review):
@@ -72,3 +72,48 @@ def operation(args, parent, pair_plan, rng_input_sha256, review):
             "parent_sha256": parent, "pair_plan_sha256": sha(wire(pair_plan)),
             "rng_input_sha256": rng_input_sha256, "scenario_sha256": review["scenario_sha256"],
             "rng_step_ms": RNG["STEP_MS"], "shared_live_state": False, "world_state_migrated": False}
+
+
+def step_rng(run, path, tick):
+    applied = json.loads(TWO["checked"](run(
+        "advance-guarded", path, f"neutral-rng-joint-step-{tick:02}", str(RNG["STEP_MS"]))))
+    observed = json.loads(TWO["checked"](run("status", path)))
+    require(applied["outcome"] == "applied" and applied["result"]["state"] == observed
+            and observed["tick"] == tick and observed["tick_ms"] == RNG["STEP_MS"]
+            and observed["plan_length"] == 1 and observed["debt_ms"] == observed["dropped_ms"] == 0
+            and type(observed["rng_state"]) is int and 0 < observed["rng_state"] <= 0xffffffff)
+    return observed["rng_state"]
+
+
+def stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state):
+    origin, parent = work / "rng.initial", work / "rng.parent"
+    origin.write_bytes(initial_rng)
+    parent.write_bytes(parent_rng)
+    start = review["seed_plan"]["projection"]["state"]
+    with RNG["NATIVE"]["verified_linux_runner"](args.scenario_bin, review["scenario_sha256"]) as run:
+        RNG["verify_rng"](run, origin, review, initial_rng)
+        for tick in range(1, plan["generation"]):
+            start = step_rng(run, origin, tick)
+        require(start == parent_state and read(origin, RNG["TOOLS"]["MAX_PART"]) == parent_rng)
+        state = step_rng(run, parent, plan["generation"])
+        return read(parent, RNG["TOOLS"]["MAX_PART"]), state
+
+
+def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, parent_rng, parent_state):
+    rng, state = stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state)
+    visible, evidence = TWO["stage"](args, pair_plan, bodies)
+    if prior is not None:
+        for name, counter in (("navigation", "tick"), ("admission", "tick"), ("admission", "revision")):
+            require(prior[name]["to_" + counter] == evidence[name]["from_" + counter])
+        require(prior["navigation"]["population"] == evidence["navigation"]["population"])
+    pair = TWO["encode"](pair_plan, visible, evidence)
+    require(TWO["decode_successor"](pair, review["cut_review_sha256"], pair_plan["operators"])
+            == (pair_plan, visible, evidence))
+    successor = encode(plan, pair, rng, state)
+    require(len(successor) <= MAX)
+    RNG["emit"](args.destination, successor)
+    return {"schema": "simumonde-neutral-rng-cut-successor-v1", "generation": plan["generation"],
+            "successor_sha256": sha(successor), "plan_sha256": args.expect_plan_sha256,
+            "navigation": evidence["navigation"], "admission": evidence["admission"],
+            "rng": {"tick": plan["generation"], "state": state, "checkpoint_sha256": sha(rng)},
+            "published": True, "shared_live_state": False, "world_state_migrated": False}

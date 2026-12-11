@@ -60,3 +60,23 @@ class TargetPolicyEnvelope(unittest.TestCase):
             with self.assertRaises(ValueError):
                 target_policy_envelope(fixture((0.08, 0.09)),
                                        {"source_animals": 3, "retained_source_decays": counts})
+
+
+class AuditInterface(unittest.TestCase):
+    def test_policy_influence_cli_rejects_untrusted_inputs_without_partial_result(self):
+        from pathlib import Path
+        import subprocess
+        import sys
+        import tempfile
+
+        tool = Path(__file__).with_name("audit_growth_policy_influence.py")
+        with tempfile.TemporaryDirectory() as root:
+            data = Path(root) / "not-the-pinned-input"
+            data.write_bytes(b"synthetic")
+            run = subprocess.run([sys.executable, "-B", tool, "--llc", data, "--ebos", data],
+                                 capture_output=True, timeout=15)
+            self.assertEqual((run.returncode, run.stdout, data.read_bytes()), (2, b"", b"synthetic"))
+
+
+if __name__ == "__main__":
+    unittest.main()

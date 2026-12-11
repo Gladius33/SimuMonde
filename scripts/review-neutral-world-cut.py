@@ -39,30 +39,61 @@ def require(ok):
         raise ValueError("the two neutral continuations did not verify")
 
 
+def add_source_options(parser):
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--source-sha256")
+    source.add_argument("--capture-pins", type=Path)
+    parser.add_argument("--legacy-journal", type=Path)
+    parser.add_argument("--legacy-compaction-intent", type=Path)
+    parser.add_argument("--legacy-compaction-predecessor", type=Path)
+
+
+def source_options(args):
+    opts = {"base_pin": args.source_sha256, "capture_pins": args.capture_pins,
+            "journal": args.legacy_journal, "compaction": args.legacy_compaction_intent,
+            "predecessor": args.legacy_compaction_predecessor}
+    require((opts["base_pin"] is None) != (opts["capture_pins"] is None)
+            and (opts["journal"] is None) == (opts["capture_pins"] is None)
+            and (opts["compaction"] is None or opts["journal"] is not None)
+            and (opts["predecessor"] is None or opts["compaction"] is not None))
+    return opts
+
+
+def require_cut_source(review):
+    proof = review["navigation"]["source"]
+    pin = review["source_sha256"]
+    require(proof == review["admission"]["source"] and type(pin) is str
+            and len(pin) == 64 and all(c in "0123456789abcdef" for c in pin))
+    if proof.get("schema") == "simumonde-legacy-bare-source-v1":
+        require(proof == {"schema": "simumonde-legacy-bare-source-v1", "evidence": "verified_bare",
+                          "sha256": {"base": pin, "materialized": pin}})
+    else:
+        pins = runpy.run_path(str(HERE / "legacy-journal-pins.py"))
+        require(pins["valid_pin"](proof) and proof["sha256"]["materialized"] == pin)
+
+
 def prepare(args, work):
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
-    require(all(reader["digest"](pin) for pin in
-                (args.source_sha256, args.navigation_sha256, args.admission_sha256)))
+    require(all(reader["digest"](pin) for pin in (args.navigation_sha256, args.admission_sha256)))
     require(0 <= args.ttl_seconds <= 86400)
-    source, retained_records = reader["captured_native_source"](
-        args.source, None, None, None, base_pin=args.source_sha256,
+    evidence = {}
+    source, _ = reader["captured_native_source"](
+        args.source, **source_options(args), evidence_out=evidence,
     )
-    require(retained_records is None and hmac.compare_digest(sha(source), args.source_sha256))
+    materialized = evidence["sha256"]["materialized"]
+    require(hmac.compare_digest(sha(source), materialized))
     snapshot = work / "frozen.json"
-    # Both component adapters read copies of precisely these bytes, not two
-    # captures of a mutable filesystem path or a detached journal.
+    # Both component adapters read exactly the same materialized buffer.
+    # Preserve the original journal/intent provenance in both native plans.
     snapshot.write_bytes(source)
     artifacts = {}
-    evidence = {}
     nav = runpy.run_path(str(HERE / "migrate-pinned-legacy-navigation.py"))
-    artifacts["navigation"] = nav["project"](snapshot, args.source_sha256, None, None, None, None,
-                                               layout=LAYOUT, evidence_out=evidence)
-    mapev = {}
+    artifacts["navigation"] = nav["project"](snapshot, materialized, None, None, None, None,
+                                               layout=LAYOUT)
     adm = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
-    artifacts["admission"] = adm["export_map"](snapshot, args.source_sha256, layout=MAP_LAYOUT,
-                                               places=PLACES, evidence_out=mapev)
+    artifacts["admission"] = adm["export_map"](snapshot, materialized, layout=MAP_LAYOUT,
+                                               places=PLACES)
     artifacts["registry"] = adm["full_registry_manifest"]()
-    require(evidence == mapev and evidence.get("evidence") == "verified_bare")
     native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
     nav_plan = native["preflight_navigation"](
         artifacts["navigation"], args.navigation_bin, args.navigation_sha256,
@@ -70,19 +101,20 @@ def prepare(args, work):
     )
     adm_plan = native["preflight_clock_admission"](
         artifacts["admission"], args.admission_bin, args.admission_sha256, args.ttl_seconds,
-        places=5, source_evidence=mapev, clock_registry=artifacts["registry"],
+        places=5, source_evidence=evidence, clock_registry=artifacts["registry"],
     )
     n, a = json.loads(nav_plan), json.loads(adm_plan)
     require(n["source"] == a["source"] == evidence and n["population"] == a["residents"])
     require(n["native_sha256"] == args.navigation_sha256 and a["native_sha256"] == args.admission_sha256)
-    require(hmac.compare_digest(sha(snapshot.read_bytes()), args.source_sha256))
+    require(hmac.compare_digest(sha(snapshot.read_bytes()), materialized))
     artifacts["navigation_review"] = sha(nav_plan)
     artifacts["admission_review"] = sha(adm_plan)
-    report = {"schema": SCHEMA, "source_sha256": args.source_sha256,
+    report = {"schema": SCHEMA, "source_sha256": materialized,
               "population": n["population"], "navigation": n, "admission": a,
               "navigation_review_sha256": artifacts["navigation_review"],
               "admission_review_sha256": artifacts["admission_review"],
               "published": False, "shared_live_state": False, "world_state_migrated": False}
+    require_cut_source(report)
     artifacts["source_evidence"] = evidence
     return report, artifacts
 
@@ -128,7 +160,7 @@ def publish_new(destination, payload):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--source-sha256", required=True)
+    add_source_options(parser)
     for name in ("navigation", "admission"):
         parser.add_argument(f"--{name}-bin", type=Path, required=True)
         parser.add_argument(f"--{name}-sha256", required=True)

@@ -97,6 +97,8 @@ def main():
                          help="compare a received origin to the pinned resumed history without writing")
     origins.add_argument("--export-clock-transfer", type=Path,
                          help="publish a chain-bound neutral transfer to a new file")
+    origins.add_argument("--verify-clock-transfer", type=Path,
+                         help="compare a chain-bound transfer against independently pinned evidence")
     args = parser.parse_args()
     try:
         record, origin, evidence = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
@@ -119,6 +121,15 @@ def main():
             transfer = encode_transfer(record, origin, evidence)
             ORIGIN["publish_new"](args.export_clock_transfer, transfer)
             record["exported_transfer_sha256"] = hashlib.sha256(transfer).hexdigest()
+        if args.verify_clock_transfer is not None:
+            require(is_origin_path(args.verify_clock_transfer), "expected an ordinary transfer input path")
+            received, identity = SOURCE["regular_input"](
+                args.verify_clock_transfer, "received neutral transfer", limit=TRANSFER_LIMIT)
+            require(received == encode_transfer(record, origin, evidence),
+                    "received transfer does not match the reviewed chain")
+            require(SOURCE["file_identity"](args.verify_clock_transfer.lstat()) == identity,
+                    "received transfer changed during verification")
+            record["verified_transfer_sha256"] = hashlib.sha256(received).hexdigest()
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
             subprocess.TimeoutExpired):

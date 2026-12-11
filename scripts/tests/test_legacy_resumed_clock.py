@@ -174,6 +174,23 @@ class ResumedCut(unittest.TestCase):
         denied = call(*args, "--export-clock-transfer", second)
         self.assertEqual((denied.returncode, denied.stdout), (2, b""))
 
+    def test_received_transfer_rejects_replayed_different_chain_with_equal_frontier(self):
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        target = self.root / "transfer"
+        self.assertEqual(call(*args, "--export-clock-transfer", target).returncode, 0)
+        data = target.read_bytes()
+        verified = call(*args, "--verify-clock-transfer", target)
+        self.assertEqual(verified.returncode, 0, verified.stderr)
+        self.assertEqual(json.loads(verified.stdout)["verified_transfer_sha256"],
+                         hashlib.sha256(data).hexdigest())
+        self.set_after_records([{}, {"tickCount":8, "time":28800.26666666666}])
+        denied = call(*args, "--verify-clock-transfer", target)
+        self.assertEqual((denied.returncode, denied.stdout, target.read_bytes()), (2, b"", data))
+        oversize = self.root / "oversize-transfer"
+        oversize.write_bytes(b"X" * 16385)
+        denied = call(*args, "--verify-clock-transfer", oversize)
+        self.assertEqual((denied.returncode, denied.stdout, oversize.stat().st_size), (2, b"", 16385))
+
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()
         self.intent.write_bytes(b"pending another rotation")

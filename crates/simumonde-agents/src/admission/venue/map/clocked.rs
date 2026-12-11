@@ -425,6 +425,27 @@ impl ClockedAdmissionMap {
         )?)
     }
 
+    /// Compute an admission successor without reopening a live publication.
+    pub(crate) fn derive_snapshot(
+        bytes: &[u8],
+        key: &str,
+        expected_revision: u64,
+        elapsed_ms: u32,
+        paused: bool,
+    ) -> Result<
+        simumonde_core::extension_checkpoint::ClockedSnapshotDerivation,
+        ClockedAdmissionError,
+    > {
+        Ok(ClockedExtensionCheckpoint::derive_snapshot_checked(
+            bytes,
+            &SPEC,
+            CLOCKED_MAP_PHASE,
+            &PROCESSORS,
+            command(key, expected_revision, elapsed_ms, paused)?,
+            |_, clock, view| section_matches_clock(clock, view),
+        )?)
+    }
+
     /// Read the same typed status from portable checkpoint bytes.
     pub fn inspect_snapshot(bytes: &[u8]) -> Result<ClockedAdmissionStatus, ClockedAdmissionError> {
         ClockedExtensionCheckpoint::inspect_snapshot(

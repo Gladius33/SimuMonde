@@ -341,3 +341,67 @@ fn receive_checked_rejects_valid_older_snapshot_and_wrong_host_state() {
     .unwrap();
     assert_eq!(owner.export_snapshot().unwrap(), now);
 }
+
+#[test]
+fn immutable_snapshot_derivation_matches_live_commit_and_preserves_receipt_replay() {
+    let dir = Scratch::new();
+    let live = dir.0.join("live");
+    let seed = [ExtensionSection {
+        schema: SCHEMA,
+        payload: &[3],
+    }];
+    let mut owner = ClockedExtensionCheckpoint::create(
+        &live,
+        &SPECS,
+        &seed,
+        PHASE,
+        &PROCESSORS,
+        Config::default(),
+    )
+    .unwrap();
+    let before = owner.export_snapshot().unwrap();
+    let derive = |bytes: &[u8], command, cap| {
+        ClockedExtensionCheckpoint::derive_snapshot_checked(
+            bytes,
+            &SPECS,
+            PHASE,
+            &PROCESSORS,
+            command,
+            |_, _, view| view.get(SCHEMA).is_some_and(|values| values[0] <= cap),
+        )
+    };
+    assert!(matches!(
+        derive(&before, REQUEST, 6),
+        Err(ClockedExtensionError::RejectedApplicationState)
+    ));
+    assert!(matches!(
+        derive(
+            &before,
+            ClockedExtensionCommand {
+                expected_revision: 1,
+                ..REQUEST
+            },
+            7
+        ),
+        Err(ClockedExtensionError::StaleRevision)
+    ));
+    let next = derive(&before, REQUEST, 7).unwrap();
+    assert_eq!(next.outcome, CommandOutcome::Applied(RECEIPT));
+    assert_eq!(owner.export_snapshot().unwrap(), before);
+    assert_eq!(owner.submit(REQUEST).unwrap(), next.outcome);
+    assert_eq!(owner.export_snapshot().unwrap(), next.bytes);
+    let replay = derive(&next.bytes, REQUEST, 7).unwrap();
+    assert_eq!(replay.outcome, CommandOutcome::Replayed(RECEIPT));
+    assert_eq!(replay.bytes, next.bytes);
+    assert!(matches!(
+        derive(
+            &next.bytes,
+            ClockedExtensionCommand {
+                elapsed_ms: 651.0,
+                ..REQUEST
+            },
+            7
+        ),
+        Err(ClockedExtensionError::Receipt(_))
+    ));
+}

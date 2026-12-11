@@ -32,6 +32,12 @@ pub struct ClockedExtensionCommand<'a> {
     pub paused: bool,
 }
 
+/// A validated prospective checkpoint and its native receipt result.
+pub struct ClockedSnapshotDerivation {
+    pub bytes: Vec<u8>,
+    pub outcome: CommandOutcome<ClockedExtensionReceipt>,
+}
+
 /// A host-defined edit to one registered neutral section at a fixed clock frontier.
 /// Operation and argument must identify the complete behavior of the trusted edit.
 #[derive(Clone, Copy, Debug)]
@@ -475,6 +481,90 @@ impl<'a, E> ClockedExtensionCheckpoint<'a, E> {
                 step: None,
             },
         ))
+    }
+
+    /// Derive a receipted V2 successor from immutable checkpoint bytes.
+    /// The caller validates both frontiers and chooses how to publish.
+    /// No filesystem operation takes place here.
+    pub fn derive_snapshot_checked(
+        bytes: &[u8],
+        specs: &[ExtensionSpec],
+        phase: u32,
+        processors: &[ExtensionProcessor<E>],
+        command: ClockedExtensionCommand<'_>,
+        accept: impl Fn(u64, SchedulerSnapshot, ExtensionSnapshot<'_>) -> bool,
+    ) -> Result<ClockedSnapshotDerivation, ClockedExtensionError<E>> {
+        let specs = manifest(specs)?;
+        let plan = plan_processors(&specs, processors)?;
+        let mask = participant_mask(phase, &plan)?;
+        let (duration, digest) = command_request(phase, command)?;
+        let mut record = command_checkpoint::decode_v2(bytes)?;
+        let decoded = decode_clocked_record(&record, &specs, phase, mask)?;
+        if !accept(
+            decoded.revision,
+            decoded.snapshot,
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &decoded.sections,
+                step: None,
+            },
+        ) {
+            return Err(ClockedExtensionError::RejectedApplicationState);
+        }
+        let retained = record
+            .receipts
+            .lookup(command.key, digest)
+            .map_err(ClockedExtensionError::Receipt)?;
+        if let Some(raw) = retained {
+            let receipt = read_reply(raw).ok_or(ClockedExtensionError::InvalidReceipt)?;
+            return Ok(ClockedSnapshotDerivation {
+                bytes: bytes.to_vec(),
+                outcome: CommandOutcome::Replayed(receipt),
+            });
+        }
+        if command.expected_revision != decoded.revision {
+            return Err(ClockedExtensionError::StaleRevision);
+        }
+        let revision = decoded
+            .revision
+            .checked_add(1)
+            .ok_or(ClockedExtensionError::RevisionExhausted)?;
+        let staged = stage_interval(
+            decoded.clock,
+            &decoded.sections,
+            &specs,
+            &plan,
+            duration,
+            command.paused,
+            revision,
+        )?;
+        if !accept(
+            revision,
+            staged.clock.snapshot(),
+            ExtensionSnapshot {
+                specs: &specs,
+                sections: &staged.sections,
+                step: None,
+            },
+        ) {
+            return Err(ClockedExtensionError::RejectedApplicationState);
+        }
+        record.state = pack(
+            phase,
+            mask,
+            revision,
+            &scheduler_checkpoint::encode(&staged.clock),
+            decoded.origin_clock,
+            encode(&specs, &staged.sections)?,
+        );
+        record
+            .receipts
+            .record_success(command.key, digest, reply_bytes(staged.receipt))
+            .map_err(ClockedExtensionError::Receipt)?;
+        Ok(ClockedSnapshotDerivation {
+            bytes: command_checkpoint::encode_v2(&record)?,
+            outcome: CommandOutcome::Applied(staged.receipt),
+        })
     }
 
     /// Project rows from a validated, caller-owned checkpoint, with no live

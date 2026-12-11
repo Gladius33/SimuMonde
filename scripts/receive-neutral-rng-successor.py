@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Replay a bounded neutral successor and release one independently usable member."""
 import argparse
+import io
 import os
 from pathlib import Path
 import runpy
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -13,6 +15,37 @@ JOINT = runpy.run_path(str(HERE / "continue-neutral-rng-cut.py"))
 RNG, TWO = JOINT["RNG"], JOINT["TWO"]
 sha, wire, require = (JOINT[k] for k in ("sha", "wire", "require"))
 KINDS = (*TWO["KINDS"], "rng-scenario")
+
+
+
+SET_FILES = {kind: kind + ".bin" for kind in KINDS}
+
+
+def member_set_archive(parts, lineage):
+    # Fixed paths, sorted members, normalized metadata and no executable files.
+    # This is a carrier for three checkpoint bytes, not a joined World.
+    require(set(parts) == set(KINDS))
+    data = {}
+    manifest = {}
+    for kind in sorted(KINDS):
+        part = parts[kind]
+        require(type(part) is bytes and 0 < len(part) <= RNG["TOOLS"]["MAX_PART"])
+        filename = SET_FILES[kind]
+        manifest[kind] = {"filename": filename, "bytes": len(part), "sha256": sha(part)}
+        data[filename] = part
+    data["RECEIPT.json"] = wire({"schema": "simumonde-neutral-successor-member-set-v1",
+                                 "lineage": lineage, "members": manifest,
+                                 "shared_live_state": False, "world_state_migrated": False})
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+        for filename, raw in sorted(data.items()):
+            entry = tarfile.TarInfo(filename)
+            entry.size = len(raw)
+            entry.mode = 0o600
+            archive.addfile(entry, io.BytesIO(raw))
+    raw = buffer.getvalue()
+    require(len(raw) <= 3 * RNG["TOOLS"]["MAX_PART"] + 32 * 1024)
+    return raw, manifest
 
 
 def reconstruct(args, review, root_plan, root_bodies, initial, count):
@@ -46,7 +79,7 @@ def main():
     parser.add_argument("overlay", type=Path)
     parser.add_argument("parent", type=Path)
     parser.add_argument("--same-elapsed", action="store_true")
-    parser.add_argument("--component", choices=KINDS, required=True)
+    parser.add_argument("--component", choices=(*KINDS, "all"), required=True)
     for name in ("overlay-sha256", "review-sha256", "parent-sha256", "navigation-sha256", "admission-sha256"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--destination", type=Path)
@@ -62,12 +95,21 @@ def main():
             require(all(bins) and not os.path.lexists(args.destination))
         review, root_plan, root_bodies, initial = JOINT["root_state"](args)
         plan, _, _, bodies, _, scenario, _, captured = JOINT["last_cut"](args, review, root_plan, initial)
-        chosen = (bodies | {"rng-scenario": scenario})[args.component]
-        result = {"schema": "simumonde-reviewed-neutral-successor-member-v1", "component": args.component,
-                  "component_sha256": sha(chosen), "generation": plan["generation"],
-                  "root_overlay_sha256": args.overlay_sha256, "overlay_review_sha256": args.review_sha256,
-                  "successor_sha256": args.parent_sha256, "bytes": len(chosen),
-                  "verified_against_genesis": False, "extracted": False, "world_state_migrated": False}
+        parts = bodies | {"rng-scenario": scenario}
+        lineage = {"generation": plan["generation"], "root_overlay_sha256": args.overlay_sha256,
+                   "overlay_review_sha256": args.review_sha256, "successor_sha256": args.parent_sha256}
+        if args.component == "all":
+            lineage.update(regional_layout=plan.get("regional_layout", TWO["TOOLS"]["LAYOUT"]),
+                           equal_elapsed_input_ms=plan.get("equal_elapsed_input_ms"))
+            chosen, manifest = member_set_archive(parts, lineage)
+            result = {"schema": "simumonde-reviewed-neutral-successor-member-set-v1",
+                      "component": "all", "members": manifest, "archive_sha256": sha(chosen)}
+        else:
+            chosen = parts[args.component]
+            result = {"schema": "simumonde-reviewed-neutral-successor-member-v1",
+                      "component": args.component, "component_sha256": sha(chosen)}
+        result.update(lineage, bytes=len(chosen), verified_against_genesis=False,
+                      extracted=False, world_state_migrated=False)
         if args.destination is not None:
             JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
             require(reconstruct(args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)

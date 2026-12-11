@@ -31,3 +31,18 @@ for inspection (add `--destination NEW_DIRECTORY` to install). The
 installer has no project imports and does not execute the kit. This
 procedure does not authenticate a sender if both the package and its
 supposed pins arrive through the same untrusted channel.
+
+### Recevoir les trois composants après un seul rejeu
+
+Dans la commande du receveur, remplacer la sélection individuelle par
+`--component all` pour inspecter les trois empreintes et l’empreinte du
+fichier tar déterministe. Après revue, reprendre les mêmes paramètres et
+ajouter les trois opérateurs épinglés, une destination tar absente et
+`--expect-inspection-sha256` calculé sur la sortie exacte de l’inspection.
+L’archive est publiée sans écraser un fichier existant, seulement si le
+rejeu depuis la genèse reproduit le successeur exact.
+
+`RECEIPT.json` fixe la lignée, les trois noms, tailles et empreintes des
+fichiers. Les trois fichiers restent des points de reprise indépendants
+et peuvent être ouverts par leurs opérateurs respectifs. Le tar n’est
+pas un état de monde intégré et ne synchronise pas une horloge en direct.

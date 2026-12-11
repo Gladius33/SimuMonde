@@ -500,3 +500,49 @@ class FictionalBatch(unittest.TestCase):
             alter(doc)
             with self.assertRaises((ValueError,TypeError)):
                 client.batch_jobs(raw(doc))
+
+
+def batch_receipt_fixture():
+    document=raw(batch_document())
+    engine,jobs=client.batch_jobs(document)
+    installed={"revision":"a"*40,"kit_sha256":"b"*64,"runtime_sha256":"c"*64,"program_sha256":"d"*64}
+    flags={"state_coupling":False,"clinical_validation":False,"delivery_authorized":False}
+    base={"document_sha256":client.digest(document),"engine":engine,"installation":installed,**flags}
+    scope="fictional-provider-owned-physiology-only"
+    rows,proof=[],[]
+    for label,request,compiled,model in jobs:
+        common={"label":label,"model":model,"route":scope,
+                "input_sha256":client.digest(request),"request_sha256":client.digest(compiled)}
+        output=f"simumonde-fictional-study-route-v1\t{engine}\t{scope}\tnative-result\tno-fallback-no-coupling\nfictional\t{label}\n"
+        rows.append(common|{"receipt":installed|flags|{
+            "schema":"simumonde-local-study-kit-receipt-v2","selected_engine":engine,"native_executed":True,
+            "provider_identity":{"scope":"entrypoint-and-explicit-assets-not-transitive-runtime",
+                                 "entrypoint_sha256":"e"*64,"technical_asset_manifest_sha256":"f"*64},
+            "includes_vendor_assets":False,"request_sha256":common["request_sha256"],
+            "rendered_output":output,"output_sha256":client.digest(output.encode("ascii")),
+        }})
+        proof.append(common|{"preflight_output_sha256":"0"*64})
+    review=client.canonical_batch(base|{"schema":client.BATCH_PLAN,"native_executed":False,"cases":proof})
+    return document,review,base|{"schema":"simumonde-fictional-experiment-batch-result-v1",
+                                 "native_executed":True,"review_sha256":client.digest(review),"cases":rows}
+
+
+class BatchReceiptAudit(unittest.TestCase):
+    def test_batch_audit_checks_order_pinned_routes_and_provider_identity(self):
+        document,review,result=batch_receipt_fixture()
+        report=client.audit_batch_receipts(document,review,client.canonical_batch(result))
+        self.assertTrue(report["bytes_match_review"])
+        self.assertFalse(report["authenticity_established"])
+        self.assertFalse(report["executed_by_auditor"])
+        self.assertFalse(report["clinical_validation"])
+        for alter in (
+            lambda r:r["cases"].reverse(),
+            lambda r:r["cases"][1]["receipt"]["provider_identity"].update(entrypoint_sha256="7"*64),
+            lambda r:r["cases"][1]["receipt"].update(request_sha256=r["cases"][0]["request_sha256"]),
+            lambda r:r["cases"][0]["receipt"].update(rendered_output="changed\n"),
+            lambda r:r.update(clinical_validation=True),
+        ):
+            changed=deepcopy(result)
+            alter(changed)
+            with self.assertRaises((ValueError,TypeError)):
+                client.audit_batch_receipts(document,review,client.canonical_batch(changed))

@@ -665,6 +665,69 @@ def execute_batch(args, raw):
                             "delivery_authorized":False})
 
 
+def bounded_batch_record(body, size):
+    require(type(body) is bytes and 0<len(body)<=size and body.isascii(),"invalid bounded batch record")
+    record=json.loads(body,object_pairs_hook=unique,parse_constant=nonstandard_number)
+    require(type(record) is dict and canonical_batch(record)==body,"noncanonical batch record")
+    return record
+
+
+def audit_batch_receipts(document_bytes, plan_bytes, result_bytes):
+    """Match recorded bytes to a reviewed set of fictional requests, without running a provider."""
+    engine,jobs=batch_jobs(document_bytes)
+    plan=bounded_batch_record(plan_bytes,65536)
+    result=bounded_batch_record(result_bytes,262144)
+    installation=plan.get("installation")
+    require(type(installation) is dict and set(installation)==set(BATCH_INSTALLATION)
+            and type(installation["revision"]) is str and re.fullmatch(r"[a-f0-9]{40}",installation["revision"])
+            and all(type(installation[k]) is str and DIGEST.fullmatch(installation[k]) for k in BATCH_INSTALLATION[1:]),
+            "invalid installed identity in batch plan")
+    both={"document_sha256":digest(document_bytes),"engine":engine,"installation":installation,
+          "state_coupling":False,"clinical_validation":False,"delivery_authorized":False}
+    require(set(plan)==set(both)|{"schema","native_executed","cases"}
+            and all(plan[k] is False if v is False else plan[k]==v for k,v in both.items())
+            and plan["schema"]==BATCH_PLAN and plan["native_executed"] is False,
+            "batch plan does not match the authored document")
+    require(set(result)==set(both)|{"schema","native_executed","review_sha256","cases"}
+            and all(result[k] is False if v is False else result[k]==v for k,v in both.items())
+            and result["schema"]=="simumonde-fictional-experiment-batch-result-v1"
+            and result["native_executed"] is True and result["review_sha256"]==digest(plan_bytes),
+            "batch result does not match the exact preflight")
+    require(type(plan["cases"]) is list and type(result["cases"]) is list
+            and len(plan["cases"])==len(result["cases"])==len(jobs),"batch must have exactly the authored cases")
+    companion=Path(__file__).with_name("compare-local-study-receipts.py")
+    spec=importlib.util.spec_from_file_location("_p01_batch_receipt_comparison",companion)
+    compare=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(compare)
+    first_identity=None
+    verified=[]
+    for job,preflight,row in zip(jobs,plan["cases"],result["cases"],strict=True):
+        label,body,request,model=job
+        bound={"label":label,"model":model,"input_sha256":digest(body),"request_sha256":digest(request)}
+        require(type(preflight) is dict and set(preflight)==set(bound)|{"route","preflight_output_sha256"}
+                and all(preflight[k]==v for k,v in bound.items())
+                and type(preflight["preflight_output_sha256"]) is str
+                and DIGEST.fullmatch(preflight["preflight_output_sha256"]),
+                "batch case does not match its planned request")
+        require(type(row) is dict and set(row)==set(bound)|{"route","receipt"}
+                and all(row[k]==v for k,v in bound.items()) and row["route"]==preflight["route"],
+                "batch case receipt was omitted or substituted")
+        receipt=compare.checked(canonical_batch(row["receipt"]))
+        route=receipt["rendered_output"].split("\n",1)[0].split("\t")[2]
+        require(receipt["selected_engine"]==engine and receipt["request_sha256"]==bound["request_sha256"]
+                and route==row["route"] and all(receipt[k]==installation[k] for k in BATCH_INSTALLATION),
+                "case output is not bound to the reviewed installed route")
+        if first_identity is None:
+            first_identity=receipt["provider_identity"]
+        require(first_identity==receipt["provider_identity"],"batch receipts contain different provider identities")
+        verified.append(bound|{"route":route,"output_sha256":receipt["output_sha256"]})
+    return {"schema":"simumonde-fictional-experiment-batch-audit-v1","document_sha256":both["document_sha256"],
+            "review_sha256":digest(plan_bytes),"result_sha256":digest(result_bytes),
+            "engine":engine,"installation":installation,"provider_identity":first_identity,"cases":verified,
+            "bytes_match_review":True,"executed_by_auditor":False,"authenticity_established":False,
+            "independent_execution_established":False,"clinical_validation":False}
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 

@@ -219,9 +219,17 @@ fn run(args: &[OsString], input: impl Read, mut output: impl Write) -> Result<()
             let map = AdmissionMap::from_snapshot(&saved).map_err(debug)?;
             let (origin, payload) =
                 ClockedAdmissionMap::preflight_phase(map, ttl).map_err(debug)?;
+            let (version, exact_origin) = if origin.fract() == 0.0 {
+                (1, String::new())
+            } else {
+                (
+                    2,
+                    format!(r#","origin_seconds_f64_be":"{:016x}""#, origin.to_bits()),
+                )
+            };
             return writeln!(
                 output,
-                r#"{{"scope":"neutral-clocked-admission-preflight-v1","origin_seconds":{origin},"ttl_seconds":{ttl},"residents":{},"places":{},"waiting":{},"phase_payload_bytes":{payload},"advanced":false,"published":false}}"#,
+                r#"{{"scope":"neutral-clocked-admission-preflight-v{version}","origin_seconds":{origin}{exact_origin},"ttl_seconds":{ttl},"residents":{},"places":{},"waiting":{},"phase_payload_bytes":{payload},"advanced":false,"published":false}}"#,
                 saved.positions.len(),
                 saved.places.len(),
                 saved.places.iter().map(|place| place.waiting.len()).sum::<usize>(),

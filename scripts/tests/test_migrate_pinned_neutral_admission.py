@@ -7,6 +7,7 @@ import runpy
 import shutil
 import signal
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -330,7 +331,7 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             self.assertIn(b"place\t0\tnorth-gate\t830\t850\t190\t120\t5700\t2\n", reread.stdout)
             self.assertEqual((out.read_bytes(), timed.read_bytes()), (update, clock))
 
-    def test_clock_phase_preflight_requires_integral_origin_and_never_publishes(self):
+    def test_clock_phase_preflight_preserves_both_origin_formats_and_never_publishes(self):
         binary = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -356,9 +357,24 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
             altered = dump(original | {"time": 28801.5})
             source.write_bytes(altered)
             self.assertEqual(command("--preflight").returncode, 0)
-            refused = command("--clock-preflight", "--clock-ttl", "30")
-            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            preflight = command("--clock-source-preflight", "--clock-ttl", "30")
+            self.assertEqual(preflight.returncode, 0, preflight.stderr)
+            typed = json.loads(preflight.stdout)
+            self.assertEqual(typed["scope"], "neutral-clocked-admission-preflight-v2")
+            self.assertEqual(typed["origin_seconds"], 28801.5)
+            self.assertEqual(typed["origin_seconds_f64_be"], struct.pack(">d", 28801.5).hex())
             self.assertEqual(list(folder.iterdir()), [source])
+            self.assertEqual(source.read_bytes(), altered)
+            out = folder / "fraction.bin"
+            plan = hashlib.sha256(preflight.stdout).hexdigest()
+            source.write_bytes(dump(original | {"time": 28801.25}))
+            refused = command(out, "--expect-clock-source-plan-sha256", plan, "--clock-ttl", "30")
+            self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+            self.assertFalse(out.exists())
+            source.write_bytes(altered)
+            published = command(out, "--expect-clock-source-plan-sha256", plan, "--clock-ttl", "30")
+            self.assertEqual(published.returncode, 0, published.stderr)
+            self.assertIn(b"time\t28801.5\n", published.stdout)
             self.assertEqual(source.read_bytes(), altered)
 
     def test_reviewed_clock_plan_binds_ttl_and_reopens_exact_clocked_map(self):
@@ -656,7 +672,7 @@ class MigratePinnedAdmissionMap(unittest.TestCase):
                 return invoke(sys.executable, SCRIPT, source, out, *argv,
                               "--source-sha256", pin(source), "--clock-ttl", clock_ttl)
 
-            fraction = dump(doc | {"time": 28801.5})
+            fraction = dump(doc | {"time": (1 << 40) + 0.5})
             source.write_bytes(fraction)
             late = migrate("1")
             self.assertEqual((late.returncode, late.stdout), (2, b""))

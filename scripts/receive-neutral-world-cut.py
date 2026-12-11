@@ -33,6 +33,7 @@ def decode(raw, expected_bundle, expected_review):
             and review["schema"] == TOOLS["SCHEMA"] and review["world_state_migrated"] is False
             and review["shared_live_state"] is False and review["published"] is False
             and type(review["population"]) is int and 0 < review["population"] <= 1024)
+    TOOLS["require_cut_source"](review)
     offset += hlen
     bodies = {"navigation":raw[offset:offset+nlen], "admission":raw[offset+nlen:]}
     expected = {name:{"size_bytes":len(body),"sha256":sha(body)} for name,body in bodies.items()}

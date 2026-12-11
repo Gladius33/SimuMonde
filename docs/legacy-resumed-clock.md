@@ -84,3 +84,10 @@ remain distinct evidence; their review hashes cannot be substituted even
 if the derived native state is identical. A cleared journal, absent retained
 predecessor, stale intent or mismatched digest cannot be treated as a proved
 frontier. This does not transfer historical clock, entities or pending actions.
+
+A joint neutral cut can now be reviewed from one pinned journal capture.
+Navigation and admission use the same materialized bytes, and the optional
+independent RNG overlay requires the very same source evidence. A bare
+checkpoint with identical bytes is not a substitute for the reviewed
+journal. Operators still reopen each member separately; no shared running
+clock, clinical engine or full historical World is claimed.

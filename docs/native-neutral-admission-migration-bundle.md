@@ -186,3 +186,22 @@ révision avec une nouvelle clé, une clé réutilisée avec d'autres
 arguments et une destination existante sont refusées. Le fichier reçu
 reste immuable. Cette opération ne réconcilie pas deux branches
 indépendantes et ne transforme pas le registre neutre en World historique.
+
+Pour une remise entre deux machines Linux, le kit carte contient aussi
+`scripts/fork-pinned-neutral-admission-bundle.py`. Avec la même commande :
+
+1. Donner le bundle source et son SHA-256 obtenu séparément, le binaire
+   natif et son SHA-256, puis `--key`, `--revision`, `--elapsed-ms`
+   et `--mode`. Sans option de sortie, le script ne publie rien et
+   retourne les effets proposés avec les empreintes des entrées.
+2. Examiner cette sortie et passer son SHA-256 avec
+   `--expect-review-sha256`, puis `--publish NOUVEAU`. L'état candidat
+   est relu avant une publication exclusive ; une clé rejouée ne crée
+   aucun fichier.
+3. Remplacer `--publish` par `--verify-existing REÇU` pour comparer
+   les octets à ceux recalculés. Une autre clé peut donner le même
+   catalogue affiché : elle est tout de même refusée à la vérification.
+
+Les empreintes n'établissent ni une signature ni un droit de modifier une
+source. Utiliser un dossier local privé. Aucun accès réseau, historique de
+World original ou service de domaine n'est nécessaire à cette continuation.

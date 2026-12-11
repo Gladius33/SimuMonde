@@ -259,13 +259,44 @@ def verify(native_bin, native_sha256, target, root, admission_map=False):
         require(waiting_a not in closed and waiting_b in closed
                 and b"load\t0\t0\t1\t1\t0\n" in closed,
                 "closing one native place unexpectedly changed another queue")
+        frozen_bundle, successor, altered = [work / name for name in ("seed.bundle", "successor.bundle", "altered.bundle")]
+        full_args = [sys.executable, scripts / "migrate-pinned-legacy-neutral-admission.py", base,
+                     "--known-layout", "v0.4.126-base-full", "--clock-bundle", "--clock-ttl", "1",
+                     "--source-sha256", source_pin, "--native-bin", binary, "--native-sha256", native_sha256]
+        for place in ("market", "clinic", "farm", "homes", "depot"):
+            full_args += ["--map-place", place]
+        full_plan = process([*full_args, "--clock-source-preflight"])
+        process([*full_args[:3], frozen_bundle, *full_args[3:],
+                 "--expect-clock-source-plan-sha256", digest(full_plan)])
+        frozen_pin = digest(frozen_bundle.read_bytes())
+        key = "extracted-fork-001"
+        fork_args = [sys.executable, scripts / "fork-pinned-neutral-admission-bundle.py", frozen_bundle,
+                     "--source-sha256", frozen_pin, "--native-bin", binary, "--native-sha256", native_sha256,
+                     "--key", key, "--revision", "0", "--elapsed-ms", "1000", "--mode", "running"]
+        draft = process(fork_args)
+        reviewed = [*fork_args, "--expect-review-sha256", digest(draft)]
+        require(not successor.exists() and json.loads(draft)["preview"]["published"] is False,
+                "bundle preview published a state")
+        process([*fork_args, "--expect-review-sha256", "0" * 64, "--publish", successor], success=False)
+        require(not successor.exists(), "wrong review pin published a bundle")
+        result = json.loads(process([*reviewed, "--publish", successor]))
+        readback = json.loads(process([*reviewed, "--verify-existing", successor]))
+        require(result["published"] is True and readback["verified_existing"] is True
+                and readback["published"] is False and result["successor_sha256"] == digest(successor.read_bytes()),
+                "extracted bundle continuation did not verify")
+        process([binary, "bundle-fork-advance", frozen_bundle, altered, "extracted-fork-alt", "0", "1000", "running"])
+        require(process([binary, "bundle-catalogue-json", altered]) == process([binary, "bundle-catalogue-json", successor]),
+                "alternate trial did not have the same visible frontier")
+        process([*reviewed, "--verify-existing", altered], success=False)
+        require(digest(frozen_bundle.read_bytes()) == frozen_pin, "recipient changed the pinned input bundle")
     schema = ("simumonde-native-neutral-admission-map-migration-proof-v1" if admission_map
               else "simumonde-native-neutral-admission-migration-proof-v1")
     return first | {"schema": schema,
                     "rebuild_byte_exact": True, "verified_bare_migrated": True,
                     "verified_pair_migrated": True, "pair_node_only_path": True,
                     "path_empty": True, "no_clobber": True, "recipient_install_exact": True, "source_bound_clock_seed_verified": admission_map, "waiting_rows": 2,
-                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map, "verified_clock_preview": admission_map, "verified_direct_clock_migration": admission_map}
+                    "places": 2 if admission_map else 1, "verified_clocked_map_restart": admission_map, "verified_waiting_report": admission_map, "verified_clock_preview": admission_map, "verified_direct_clock_migration": admission_map,
+                    "verified_reviewed_bundle_successor": admission_map}
 
 
 def main():

@@ -152,6 +152,28 @@ class ResumedCut(unittest.TestCase):
         self.assertEqual((denied.returncode, denied.stdout), (2, b""))
         self.assertEqual(alternate.read_bytes(), corrupt)
 
+    def test_clock_transfer_distinguishes_chains_with_identical_materialized_world(self):
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        first = self.root / "first-transfer"
+        first_origin = self.root / "first-origin"
+        self.assertEqual(call(*args, "--export-clock-transfer", first).returncode, 0)
+        self.assertEqual(call(*args, "--export-clock-origin", first_origin).returncode, 0)
+        self.set_after_records([{}, {"tickCount":8, "time":28800.26666666666}])
+        second = self.root / "second-transfer"
+        second_origin = self.root / "second-origin"
+        self.assertEqual(call(*args, "--export-clock-transfer", second).returncode, 0)
+        self.assertEqual(call(*args, "--export-clock-origin", second_origin).returncode, 0)
+        self.assertEqual(first_origin.read_bytes(), second_origin.read_bytes())
+        self.assertNotEqual(first.read_bytes(), second.read_bytes())
+        a, b = map(lambda x: json.loads(x.read_bytes()), (first, second))
+        self.assertNotEqual(a["frontier"]["resumed_journal_sha256"],
+                            b["frontier"]["resumed_journal_sha256"])
+        self.assertNotEqual(a["evidence"]["resumed_pins_sha256"],
+                            b["evidence"]["resumed_pins_sha256"])
+        self.assertEqual(a["clock_origin_hex"], b["clock_origin_hex"])
+        denied = call(*args, "--export-clock-transfer", second)
+        self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()
         self.intent.write_bytes(b"pending another rotation")

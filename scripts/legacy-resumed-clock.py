@@ -17,6 +17,8 @@ ORIGIN = ROTATION["ORIGIN"]
 PINS = ROTATION["PINS"]
 require = ORIGIN["require"]
 SCOPE = "legacy-finalized-rotation-with-independently-pinned-resumed-branch-v1"
+TRANSFER_SCHEMA = "simumonde-resumed-legacy-clock-transfer-v1"
+TRANSFER_LIMIT = 16384
 
 
 def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
@@ -64,7 +66,17 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
         "world_state_migrated": False,
         "native_clock_started_or_advanced": False,
     }
-    return report, after
+    evidence = {"preclear_handoff_sha256": hashlib.sha256(image).hexdigest(),
+                "preclear_pins_sha256": hashlib.sha256(prior).hexdigest(),
+                "resumed_pins_sha256": hashlib.sha256(later).hexdigest()}
+    return report, after, evidence
+
+
+def encode_transfer(report, origin, evidence):
+    package = ORIGIN["canonical"]({"schema": TRANSFER_SCHEMA, "evidence": evidence,
+                                  "frontier": report, "clock_origin_hex": ORIGIN["encode"](origin).hex()})
+    require(len(package) <= TRANSFER_LIMIT, "resumed clock transfer exceeds its bound")
+    return package
 
 
 def is_origin_path(path):
@@ -83,9 +95,11 @@ def main():
                          help="write the verified origin and fresh clock to an unused path")
     origins.add_argument("--verify-clock-origin", type=Path,
                          help="compare a received origin to the pinned resumed history without writing")
+    origins.add_argument("--export-clock-transfer", type=Path,
+                         help="publish a chain-bound neutral transfer to a new file")
     args = parser.parse_args()
     try:
-        record, origin = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
+        record, origin, evidence = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
                                        args.before_pins, args.after_pins)
         if args.export_clock_origin is not None:
             require(is_origin_path(args.export_clock_origin), "expected an ordinary origin output path")
@@ -100,6 +114,11 @@ def main():
             require(SOURCE["file_identity"](args.verify_clock_origin.lstat()) == identity,
                     "received origin changed during verification")
             record["verified_origin_sha256"] = hashlib.sha256(received).hexdigest()
+        if args.export_clock_transfer is not None:
+            require(is_origin_path(args.export_clock_transfer), "expected an ordinary transfer output path")
+            transfer = encode_transfer(record, origin, evidence)
+            ORIGIN["publish_new"](args.export_clock_transfer, transfer)
+            record["exported_transfer_sha256"] = hashlib.sha256(transfer).hexdigest()
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
             subprocess.TimeoutExpired):

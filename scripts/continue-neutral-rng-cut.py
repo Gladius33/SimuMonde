@@ -30,16 +30,17 @@ def encode(plan, two, rng, state):
     return MAGIC + LENGTHS.pack(len(header), len(two), len(rng)) + header + two + rng
 
 
-def frontier(args):
+def root_state(args):
     origin_raw = read(args.overlay, MAX)
     review, starting_pair, initial_rng = RNG["decode"](origin_raw, args.overlay_sha256, args.review_sha256)
     operators = {k: getattr(args, k + "_sha256") for k in TWO["KINDS"]}
     arguments = SimpleNamespace(original_review_sha256=review["cut_review_sha256"],
                                 parent_sha256=sha(starting_pair))
     root_plan, root_bodies = TWO["initial"](arguments, starting_pair, operators)
-    if args.parent is None:
-        require(args.parent_sha256 is None)
-        return review, root_plan, root_bodies, None, initial_rng, initial_rng, args.overlay_sha256, review["seed_plan"]["projection"]["state"]
+    return review, root_plan, root_bodies, initial_rng
+
+
+def last_cut(args, review, root_plan, initial_rng):
     raw = read(args.parent, MAX)
     exact_pin(raw, args.parent_sha256)
     offset = len(MAGIC) + LENGTHS.size
@@ -51,9 +52,9 @@ def frontier(args):
     pair, checkpoint = raw[offset+h:offset+h+n], raw[offset+h+n:]
     prev = record["operation"]
     generation = prev["generation"]
-    require(type(generation) is int and 1 <= generation < MAX_GENERATION
+    require(type(generation) is int and 1 <= generation <= MAX_GENERATION
             and RNG["SOURCE"]["digest"](prev["parent_sha256"]))
-    pair_plan, bodies, evidence = TWO["decode_successor"](pair, review["cut_review_sha256"], operators)
+    pair_plan, bodies, evidence = TWO["decode_successor"](pair, review["cut_review_sha256"], root_plan["operators"])
     require(pair_plan["generation"] == generation
             and prev == operation(args, prev["parent_sha256"], pair_plan, prev["rng_input_sha256"], review)
             and RNG["SOURCE"]["digest"](prev["rng_input_sha256"])
@@ -62,9 +63,19 @@ def frontier(args):
     if generation == 1:
         require(pair_plan == root_plan and prev["parent_sha256"] == args.overlay_sha256
                 and prev["rng_input_sha256"] == sha(initial_rng))
-    next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies, operators)
-    return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256, record["rng_state"]
+    return prev, pair, pair_plan, bodies, evidence, checkpoint, record["rng_state"], raw
 
+
+def frontier(args):
+    review, root_plan, root_bodies, initial_rng = root_state(args)
+    if args.parent is None:
+        require(args.parent_sha256 is None)
+        return review, root_plan, root_bodies, None, initial_rng, initial_rng, args.overlay_sha256, review["seed_plan"]["projection"]["state"]
+    prev, pair, pair_plan, bodies, evidence, checkpoint, state, _ = last_cut(args, review, root_plan, initial_rng)
+    generation = prev["generation"]
+    require(generation < MAX_GENERATION)
+    next_pair = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies, pair_plan["operators"])
+    return review, next_pair, bodies, evidence, checkpoint, initial_rng, args.parent_sha256, state
 
 def operation(args, parent, pair_plan, rng_input_sha256, review):
     return {"schema": "simumonde-neutral-rng-cut-step-plan-v1", "generation": pair_plan["generation"],
@@ -99,8 +110,7 @@ def stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state):
         return read(parent, RNG["TOOLS"]["MAX_PART"]), state
 
 
-def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, parent_rng, parent_state):
-    rng, state = stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state)
+def advance_pair(args, review, pair_plan, bodies, prior):
     visible, evidence = TWO["stage"](args, pair_plan, bodies)
     if prior is not None:
         for name, counter in (("navigation", "tick"), ("admission", "tick"), ("admission", "revision")):
@@ -109,6 +119,12 @@ def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, paren
     pair = TWO["encode"](pair_plan, visible, evidence)
     require(TWO["decode_successor"](pair, review["cut_review_sha256"], pair_plan["operators"])
             == (pair_plan, visible, evidence))
+    return pair, visible, evidence
+
+
+def apply(args, work, plan, review, pair_plan, bodies, prior, initial_rng, parent_rng, parent_state):
+    rng, state = stage_draw(args, work, review, plan, initial_rng, parent_rng, parent_state)
+    pair, _, evidence = advance_pair(args, review, pair_plan, bodies, prior)
     successor = encode(plan, pair, rng, state)
     require(len(successor) <= MAX)
     RNG["emit"](args.destination, successor)

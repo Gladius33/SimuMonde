@@ -17,6 +17,7 @@ KINDS = (*TWO["KINDS"], "rng-scenario")
 
 def reconstruct(args, review, root_plan, root_bodies, initial, count):
     """Derive exact bytes from the root, never by promoting a recorded receipt."""
+    require(type(count) is int and 1 <= count <= JOINT["MAX_GENERATION"])
     bodies, pair_plan, prior = root_bodies, root_plan, None
     parent = args.overlay_sha256
     rng_pin = sha(initial)

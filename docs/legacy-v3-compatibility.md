@@ -817,3 +817,14 @@ The RNG member is verified against a bounded reconstruction from genesis
 before each new draw. A failed stage leaves all input bytes unchanged and
 does not publish even a partial successor. This is a joint publication,
 not a shared simulation timestep or a full historical World restoration.
+
+Use `scripts/receive-neutral-rng-successor.py` to open a single navigation,
+admission or RNG member in its native executable. Inspection alone states
+the exact bytes claimed by the received, pinned successor. Extraction
+requires that inspection's pin and all three reviewed operators. The
+recipient reconstructs every step from the original overlay, compares the
+entire successor bit for bit and publishes only the chosen member to a new
+file. This replays into temporary copies and does not advance or rewrite
+the delivered source. A valid but substituted member in another lane also
+blocks extraction. No integrated World, shared clock or power-loss
+durability is asserted.

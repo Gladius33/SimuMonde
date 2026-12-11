@@ -56,3 +56,19 @@ The receiver with the same independently pinned inputs can use
 only after byte-for-byte verification and only to a new destination.
 Historical time and receipts are not loaded into the native clock.
 The transfer does not authenticate whoever supplied the trusted evidence.
+
+### Witness with the original archived writer
+
+On Linux with Node.js 24 and `flock`, run
+`python3 scripts/verify-archived-resumed-clock.py ORIGINAL_ARCHIVE`. Only the
+pinned archive is accepted. Its real writer stops at the post-checkpoint
+boundary and reopens, then emits two journals that reach the same complete
+state in different numbers of saves. The replay must match the writer's
+bytes and the alternate journal must not pass the first transfer's check.
+
+Adding `--native-clock /path/to/locally-built/simumonde-clock` verifies that
+a transfer from the real writer produces a neutral clock at tick 0 and
+that it advances once, without touching any captured inputs. The archived
+runs use disposable generated Worlds, no real save, no external service,
+and no copied simulation code in the repository. This is not a migration
+of World state or historical receipts.

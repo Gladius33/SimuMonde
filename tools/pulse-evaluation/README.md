@@ -2212,3 +2212,21 @@ The two labelled groups preserve the native study order and outputs,
 including a separate reference per profile. No output is published if either
 run fails. This entry point adds no progression model or treatment settings
 and cannot rank treatments or estimate an actual patient's response.
+
+### One timed experiment on two fictional profiles
+
+`fixtures/p01/fictional-native-timing-panel.tsv` is a fully authored
+request for the same headless API and the explicit Pulse 4.4.0 owner.
+Use `local-study-check-stdin` to validate it without a model, or
+`local-study-run-stdin /absolute/probe /absolute/data-root` to execute it
+with the locally verified native probe, sending the file on standard input.
+No fallback to BioGears occurs; this study is not implemented there.
+
+The profiles share the sample grid and symbolic support selection. Early
+and late withdrawal are run independently for each profile, with separate
+native initial state and reference. The output retains the case label,
+native revision, clock step and within-profile late-minus-early numbers.
+If any arm fails or the native revision, grid or phase differs, no rows
+are returned. This verifies model execution for fictional engineering
+inputs, not clinical disease progression, drug efficacy or a preferred
+intervention. Do not send patient data.

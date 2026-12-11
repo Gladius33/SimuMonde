@@ -269,6 +269,11 @@ fn examine_routed(
             }
         }
         Engine::Pulse
+            if simumonde_pulse_api_probe::copd_timing_panel::is_panel_document(request.payload) =>
+        {
+            timing_panel(args, checking, request.payload)
+        }
+        Engine::Pulse
             if simumonde_pulse_api_probe::copd_timing::is_timing_document(request.payload) =>
         {
             if checking {
@@ -368,4 +373,52 @@ fn panel(args: &[OsString], checking: bool, input: &[u8]) -> Result<String, &'st
         }
     };
     run.map_err(|_| "selected-native-panel-rejected")
+}
+
+fn timing_panel(args: &[OsString], checking: bool, bytes: &[u8]) -> Result<String, &'static str> {
+    use simumonde_pulse_api_probe::copd_timing_panel::TimingPanel;
+    use std::fmt::Write as _;
+    let panel = TimingPanel::parse(bytes).map_err(|_| "invalid-timing-panel")?;
+    let [early, late] = panel.boundaries_ms();
+    if checking {
+        return Ok(format!(
+            "simumonde-fictional-copd-timing-panel-preflight-v1\tpulse-4.4.0\t2\t{early}\t{late}\t{}\tno-model-executed\n",
+            panel.sample_count()
+        ));
+    }
+    let [binary, root] = args else {
+        return Err("expected-two-operator-paths");
+    };
+    let binary = trusted_path(binary, false)?;
+    let root = trusted_path(root, true)?;
+    let provider =
+        Pulse440::from_local_install(&binary, &root).map_err(|_| "provider-unavailable")?;
+    let result = provider
+        .run_fictional_withdrawal_timing_panel(&panel)
+        .map_err(|e| e.code())?;
+    let mut text = format!(
+        "simumonde-api-fictional-copd-timing-panel-v1\tpulse-4.4.0\t{}\t{}\t{early}\t{late}\t{}\tno-ranking\tclinical-use-unsupported\n",
+        result.revision,
+        result.step_ms,
+        panel.sample_count()
+    );
+    text.push_str(
+        "columns\tsubject\tpreset\toffset-ms\tobservation-phase\toxygen-fraction-late-minus-early\n",
+    );
+    for (subject, group) in panel.labels().into_iter().zip(result.contrasts) {
+        for row in group {
+            let phase = if row.late_still_selected {
+                "early-withdrawn-only"
+            } else {
+                "both-withdrawn"
+            };
+            writeln!(
+                text,
+                "contrast\t{subject}\t{}\t{}\t{phase}\t{}",
+                row.preset, row.offset_ms, row.oxygen_fraction_late_minus_early
+            )
+            .unwrap();
+        }
+    }
+    Ok(text)
 }

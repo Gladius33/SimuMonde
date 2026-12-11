@@ -207,6 +207,14 @@ pub enum HistoricalAdvanceReceipt {
     UnknownOrEvicted,
 }
 
+/// Result of a read-only reconciliation of one exact pause/resume command.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HistoricalPauseReceipt {
+    Matched { recorded_paused: bool },
+    Conflict,
+    UnknownOrEvicted,
+}
+
 #[derive(Debug)]
 pub enum NavigationSessionError {
     Checkpoint(CheckpointError),
@@ -504,6 +512,33 @@ impl NavigationSession {
                 }
             })
             .collect()
+    }
+
+    /// Reconcile a lost pause/resume response. Read one typed committed
+    /// checkpoint and never register a command, replay a write or start time.
+    pub fn check_historical_pause_receipt(
+        path: &Path,
+        layout: HistoricalLayout,
+        key: &str,
+        paused: bool,
+    ) -> Result<HistoricalPauseReceipt, AdvanceError> {
+        let (_, candidate) =
+            command_checkpoint::read_published_v2(path).map_err(CommandError::Persist)?;
+        historical_candidate_setup(&candidate, layout).map_err(CommandError::Apply)?;
+        match candidate.receipts.lookup(key, pause_digest(paused)) {
+            Ok(Some(bytes)) => match bytes.as_slice() {
+                [0] if !paused => Ok(HistoricalPauseReceipt::Matched {
+                    recorded_paused: false,
+                }),
+                [1] if paused => Ok(HistoricalPauseReceipt::Matched {
+                    recorded_paused: true,
+                }),
+                _ => Err(CommandError::Apply(NavigationSessionError::InvalidState)),
+            },
+            Ok(None) => Ok(HistoricalPauseReceipt::UnknownOrEvicted),
+            Err(ReceiptError::ConflictingPayload) => Ok(HistoricalPauseReceipt::Conflict),
+            Err(error) => Err(CommandError::Receipt(error)),
+        }
     }
 
     /// Read load and waiting statistics from the same authoritative restored
@@ -826,15 +861,14 @@ impl NavigationSession {
         key: &str,
         paused: bool,
     ) -> Result<CommandOutcome<bool>, AdvanceError> {
-        let mut digest = [0; 32];
-        digest[..8].copy_from_slice(PAUSE_COMMAND);
-        digest[8] = u8::from(paused);
-        let result = self.session.submit_cooperative(key, digest, |bytes| {
-            let (world, counters, mut controls) = decode(&self.setup, bytes)?;
-            controls.paused = paused;
-            *bytes = encode(&self.setup, &world, counters, controls)?;
-            Ok(vec![u8::from(paused)])
-        })?;
+        let result = self
+            .session
+            .submit_cooperative(key, pause_digest(paused), |bytes| {
+                let (world, counters, mut controls) = decode(&self.setup, bytes)?;
+                controls.paused = paused;
+                *bytes = encode(&self.setup, &world, counters, controls)?;
+                Ok(vec![u8::from(paused)])
+            })?;
         fn read(bytes: &[u8]) -> Result<bool, AdvanceError> {
             match bytes {
                 [0] => Ok(false),
@@ -876,6 +910,13 @@ impl NavigationSession {
             CommandOutcome::Replayed(bytes) => Ok(CommandOutcome::Replayed(read(&bytes)?)),
         }
     }
+}
+
+fn pause_digest(paused: bool) -> [u8; 32] {
+    let mut digest = [0; 32];
+    digest[..8].copy_from_slice(PAUSE_COMMAND);
+    digest[8] = u8::from(paused);
+    digest
 }
 
 fn elapsed_advance_digest(elapsed_ms: u16) -> Result<[u8; 32], AdvanceError> {

@@ -72,3 +72,15 @@ that it advances once, without touching any captured inputs. The archived
 runs use disposable generated Worlds, no real save, no external service,
 and no copied simulation code in the repository. This is not a migration
 of World state or historical receipts.
+
+### Independent RNG frontier from a retained compaction
+
+The RNG-only projection and Linux seeding tool also accept
+`--legacy-compaction-intent` and, for an already published successor,
+`--legacy-compaction-predecessor`. This requires the exact sibling journal
+and an independently reviewed audit pin file. Old sources stay read-only.
+Pending and already-published captures can recover the same RNG state but
+remain distinct evidence; their review hashes cannot be substituted even
+if the derived native state is identical. A cleared journal, absent retained
+predecessor, stale intent or mismatched digest cannot be treated as a proved
+frontier. This does not transfer historical clock, entities or pending actions.

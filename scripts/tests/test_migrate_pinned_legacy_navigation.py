@@ -19,8 +19,8 @@ SCRIPT = SCRIPTS / "migrate-pinned-legacy-navigation.py"
 NODE = shutil.which("node")
 
 
-def invoke(*args, cwd=None):
-    return subprocess.run(args, cwd=cwd, capture_output=True, check=False, timeout=30)
+def invoke(*args, cwd=None, input=None):
+    return subprocess.run(args, cwd=cwd, input=input, capture_output=True, check=False, timeout=30)
 
 
 def pin(path):
@@ -268,6 +268,56 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual(last.read_bytes(), last_bytes)
             self.assertEqual(overlay.read_bytes(), before)
 
+
+    def test_historical_fractional_rate_is_kept_on_each_native_navigation_reopen(self):
+        nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
+        source_archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
+        if NODE is None:
+            self.skipTest("Node required for archive witness")
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            if source_archive:
+                archive = Path(source_archive)
+                self.assertEqual(pin(archive), "0374af4cd519e4f7ca418e4195db2d2531a28514716848392260219ad1cf23ab")
+                extracted = runpy.run_path(str(SCRIPTS / "verify-reference-browser.py"))["extract_reference"](archive, folder)
+                x = invoke(NODE, "--input-type=module", "-e", """
+                    import {World} from './src/core.mjs';
+                    const source = new World(25,79);
+                    for(let i=0;i<12;i++) source.step();
+                    const imported = source.serialize();
+                    imported.speed=2.75;
+                    const world=World.deserialize(imported);
+                    const save=world.serialize(),times=[];
+                    for(let i=0;i<2;i++){world.step(0.1);times.push(world.time);}
+                    process.stdout.write(JSON.stringify({save,times}));
+                """, cwd=extracted)
+                self.assertEqual(x.returncode,0,x.stderr)
+                archived=json.loads(x.stdout)
+                document, times=archived["save"], archived["times"]
+            else:
+                document=fixture()
+                document["speed"]=2.75
+                times=[document["time"] + 0.1*2.75*12]
+                times.append(times[-1] + 0.1*2.75*12)
+            source, state = folder/"saved.json", folder/"native"
+            raw=json.dumps(document).encode("ascii")
+            source.write_bytes(raw)
+            projection=runpy.run_path(str(SCRIPTS/"migrate-pinned-legacy-navigation.py"))["project"]
+            wire=projection(source,pin(source),None,None,None,None,layout="v0.4.126-base")
+            accepted=invoke(nav,"seed",state,input=wire)
+            self.assertEqual(accepted.returncode,0,accepted.stderr)
+            for i,expected in enumerate(times,1):
+                advanced=invoke(nav,"advance",state,f"historical-fractional-step-{i}","100")
+                self.assertEqual(advanced.returncode,0,advanced.stderr)
+                status=invoke(nav,"status",state)
+                self.assertEqual(status.returncode,0,status.stderr)
+                frame=status.stdout.splitlines()[1].split(b"\t")
+                self.assertEqual(float(frame[4]),expected)
+                self.assertEqual(float(frame[7]),2.75)
+            prior=state.read_bytes()
+            refused=invoke(nav,"speed","base",state,"unexpected-preset-change","2.75")
+            self.assertNotEqual(refused.returncode,0)
+            self.assertEqual((state.read_bytes(),source.read_bytes()),(prior,raw))
 
     def test_exact_common_cut_delivers_independent_typed_members(self):
         self.check_cut(json.dumps(fixture()).encode("ascii"))

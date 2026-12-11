@@ -62,13 +62,13 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_neutral_cut_carries_a_separately_resumable_rng_frontier(self):
         self.check_initial_rng_overlay()
 
-    def check_initial_rng_overlay(self, joint=False, receiving=False):
+    def check_initial_rng_overlay(self, joint=False, receiving=False, installed=False):
         if NODE is None:
             self.skipTest("Node required for the independent archive witness")
         archive = os.environ.get("SIMUMONDE_REFERENCE_ZIP")
         if not archive:
             body = json.dumps(fixture()).encode("ascii")
-            self.check_rng_overlay(body, joint=joint, receiving=receiving)
+            self.check_rng_overlay(body, joint=joint, receiving=receiving, installed=installed)
             return
         with tempfile.TemporaryDirectory() as work:
             folder = Path(work)
@@ -88,9 +88,9 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             """, cwd=ref)
             self.assertEqual(made.returncode, 0, made.stderr)
             archived = json.loads(made.stdout)
-            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"], joint=joint, receiving=receiving)
+            self.check_rng_overlay(json.dumps(archived["save"]).encode("ascii"), archived["draws"], joint=joint, receiving=receiving, installed=installed)
 
-    def check_rng_overlay(self, raw, expected_draws=None, joint=False, receiving=False):
+    def check_rng_overlay(self, raw, expected_draws=None, joint=False, receiving=False, installed=False):
         nav = Path(os.environ["SIMUMONDE_HISTORICAL_NAVIGATION_BIN"]).resolve()
         adm = Path(os.environ["SIMUMONDE_NEUTRAL_ADMISSION_MAP_BIN"]).resolve()
         scenario = Path(os.environ["SIMUMONDE_NEUTRAL_SCENARIO_BIN"]).resolve()
@@ -168,7 +168,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
             self.assertEqual((denied.returncode,denied.stdout),(2,b""))
             self.assertFalse((d/"wrong-program").exists())
             if joint:
-                self.check_joint_rng_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving)
+                self.check_joint_rng_cut(d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving, installed)
 
     def test_three_neutral_members_advance_together_without_sharing_a_clock(self):
         self.check_initial_rng_overlay(joint=True)
@@ -176,7 +176,10 @@ class NeutralWorldCutDelivery(unittest.TestCase):
     def test_receive_three_neutral_successor_members_after_exact_reconstruction(self):
         self.check_initial_rng_overlay(joint=True, receiving=True)
 
-    def check_joint_rng_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving):
+    def test_receive_neutral_successor_from_verified_installed_kit(self):
+        self.check_initial_rng_overlay(joint=True, receiving=True, installed=True)
+
+    def check_joint_rng_cut(self, d, overlay, overlay_plan, nav, adm, scenario, expected_draws, receiving, installed):
         prepare = [sys.executable, SCRIPTS / "continue-neutral-rng-cut.py", overlay,
                    "--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
                    "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
@@ -230,16 +233,62 @@ class NeutralWorldCutDelivery(unittest.TestCase):
         if receiving:
             last, receipt = history[-1]
             last_bytes = last.read_bytes()
-            base = [sys.executable, SCRIPTS / "receive-neutral-rng-successor.py", overlay,
+            recipient_scripts = SCRIPTS
+            recipient_env = None
+            if installed:
+                import platform
+                kit = runpy.run_path(str(SCRIPTS / "package-native-neutral-successor.py"))
+                installer = runpy.run_path(str(SCRIPTS / "install-native-neutral-successor.py"))
+                target = f"{platform.machine()}-unknown-linux-gnu"
+                original = {"navigation": nav, "admission": adm, "scenario": scenario}
+                pins = {role: pin(path) for role, path in original.items()}
+                raw = kit["build"](target, original, pins)
+                self.assertEqual(raw, kit["build"](target, original, pins))
+                archive = d / "recipient.tar"
+                archive.write_bytes(raw)
+                install = [sys.executable, SCRIPTS / "install-native-neutral-successor.py", archive,
+                           "--target", target, "--sha256", pin(archive)]
+                path = d / "installed"
+                inspect = invoke(*install)
+                self.assertEqual(inspect.returncode, 0, inspect.stderr)
+                summary = json.loads(inspect.stdout)
+                self.assertFalse(summary["installed"] or path.exists())
+                self.assertEqual(summary["operators"], pins)
+                self.assertEqual(invoke(*install, "--sha256", "0" * 64, "--destination", path).returncode, 2)
+                self.assertFalse(path.exists())
+                malformed = d / "wrong-but-pinned.tar"
+                # Tar readers may ignore trailing bytes; the exact canonical
+                # recipient check must not ignore any of them, even with a new pin.
+                malformed.write_bytes(raw + b"unreviewed append")
+                rejected = invoke(sys.executable, SCRIPTS / "install-native-neutral-successor.py",
+                                  malformed, "--target", target, "--sha256", pin(malformed),
+                                  "--destination", path)
+                self.assertEqual((rejected.returncode, rejected.stdout), (2, b""))
+                self.assertFalse(path.exists())
+                published = invoke(*install, "--destination", path)
+                self.assertEqual(published.returncode, 0, published.stderr)
+                self.assertEqual(invoke(*install, "--destination", path).returncode, 2)
+                nav, adm, scenario = (path / installer["PACK"]["BINARIES"][k]
+                                      for k in ("navigation", "admission", "scenario"))
+                operators = ["--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", scenario]
+                recipient_scripts = path / "scripts"
+                recipient_env = {"PATH": "", "PYTHONDONTWRITEBYTECODE": "1"}
+            base = [sys.executable, recipient_scripts / "receive-neutral-rng-successor.py", overlay,
                     "--overlay-sha256", pin(overlay), "--review-sha256", overlay_plan,
                     "--navigation-sha256", pin(nav), "--admission-sha256", pin(adm)]
             def receive(source, member, publish, good=True):
                 cmd = [*base, source, "--parent-sha256", pin(source), "--component", member]
-                plan = invoke(*cmd)
+                def run_recipient(*args):
+                    if recipient_env is None:
+                        return invoke(*args)
+                    return subprocess.run(list(map(str, args)), cwd=d, env=recipient_env,
+                                          capture_output=True, timeout=30, check=False)
+
+                plan = run_recipient(*cmd)
                 self.assertEqual(plan.returncode, 0, plan.stderr)
                 planned = json.loads(plan.stdout)
                 self.assertFalse(planned["verified_against_genesis"] or planned["extracted"])
-                received = invoke(*cmd, "--destination", publish, "--expect-inspection-sha256",
+                received = run_recipient(*cmd, "--destination", publish, "--expect-inspection-sha256",
                                   hashlib.sha256(plan.stdout).hexdigest(), *operators)
                 if good:
                     self.assertEqual(received.returncode, 0, received.stderr)

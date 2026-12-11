@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import runpy
+import shutil
 import sys
 import tarfile
 
@@ -26,14 +27,35 @@ def inspect(archive, expected, target):
                    "target": target, "operators": pins, "members": len(files)}
 
 
+def install(files, destination):
+    # Exclusive publication root. A pre-existing path must not be touched;
+    # all names and bytes were already validated before any file is created.
+    destination.mkdir(mode=0o700, exist_ok=False)
+    try:
+        for directory in ("bin", "scripts"):
+            (destination / directory).mkdir(mode=0o700)
+        for relative, data in files.items():
+            path = destination / relative
+            with path.open("xb") as file:
+                file.write(data)
+            path.chmod(PACK["LAYOUT"][relative][0])
+    except BaseException:
+        shutil.rmtree(destination)
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--target", required=True)
+    parser.add_argument("--destination", type=Path)
     args = parser.parse_args()
     try:
-        _, receipt = inspect(args.archive, args.sha256, args.target)
+        files, receipt = inspect(args.archive, args.sha256, args.target)
+        if args.destination is not None:
+            install(files, args.destination)
+        receipt["installed"] = args.destination is not None
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral successor kit refused\n")
     print(json.dumps(receipt, sort_keys=True))

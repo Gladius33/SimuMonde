@@ -232,7 +232,7 @@ def clock_admission_preflight_result(run, projection, native_sha, ttl, places, s
                                      clock_registry=None):
     if type(ttl) is not int or not 0 <= ttl <= 86_400:
         raise ValueError("clocked admission requires an explicit bounded TTL")
-    if type(places) is not int or places not in (2, 5):
+    if type(places) is not int or places not in (2, 5, 6) or (places == 6 and clock_registry is None):
         raise ValueError("clocked admission requires a declared complete profile")
     result = run("clock-preflight", str(ttl), input_bytes=projection)
     if result.returncode != 0 or result.stderr or len(result.stdout) > 1024:
@@ -270,7 +270,7 @@ def clock_admission_preflight_result(run, projection, native_sha, ttl, places, s
             raise ValueError("reviewed clock source evidence must not be empty")
         body.update(plan_schema="simumonde-source-bound-clocked-admission-v1", source=source_evidence)
     if clock_registry is not None:
-        if places != 5 or source_evidence is None or not 1 <= len(clock_registry) <= 16_384:
+        if places not in (5, 6) or source_evidence is None or not 1 <= len(clock_registry) <= 16_384:
             raise ValueError("reviewed registry requires the full source-bound clock profile")
         body.update(plan_schema="simumonde-source-bound-clocked-admission-registry-v1",
                     registry_sha256=hashlib.sha256(clock_registry).hexdigest())
@@ -319,7 +319,7 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
         raise ValueError("the verified native publication expects a supported Linux profile")
     if clock_ttl is not None and (profile != "neutral-admission-map"
                                   or type(clock_ttl) is not int or not 0 <= clock_ttl <= 86_400
-                                  or type(clock_places) is not int or clock_places not in (2, 5)):
+                                  or type(clock_places) is not int or clock_places not in (2, 5, 6)):
         raise ValueError("the clock continuation requires a supported admission map and integer TTL")
     if admission_plan_sha256 is not None and (
             profile not in ("neutral-admission-venue", "neutral-admission-map")
@@ -329,8 +329,9 @@ def publish_projection(projection, native_bin, native_sha, destination, *, profi
             profile != "neutral-admission-map" or clock_ttl is None
             or admission_plan_sha256 is not None or navigation_plan_sha256 is not None):
         raise ValueError("reviewed clock plan requires a clocked neutral admission publication")
-    if clock_registry is not None and (clock_plan_sha256 is None or clock_source_evidence is None
-                                       or clock_places != 5):
+    if ((clock_places == 6 and clock_registry is None)
+            or (clock_registry is not None and (clock_plan_sha256 is None or clock_source_evidence is None
+                                                 or clock_places not in (5, 6)))):
         raise ValueError("registry bundle requires the reviewed full clocked map")
     seed_command = _PROFILES[profile]
     scope_line = f"scope\t{profile}\n".encode("ascii")

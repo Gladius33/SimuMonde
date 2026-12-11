@@ -18,6 +18,11 @@ LAYOUT = "v0.4.126-base"
 NAVIGATION = "legacy-base-navigation-cut"
 MAP_LAYOUT = "v0.4.126-base-full"
 PLACES = ("market", "clinic", "farm", "homes", "depot")
+EAST_LAYOUT = "v0.4.126-east"
+PROFILES = {
+    LAYOUT: (NAVIGATION, MAP_LAYOUT, PLACES),
+    EAST_LAYOUT: ("legacy-east-navigation-cut", "v0.4.126-east-full", (*PLACES, "market-east")),
+}
 MAGIC = b"SMCUT001"
 MAX_PART = 4 * 1024 * 1024
 MAX_HEADER = 32768
@@ -72,10 +77,24 @@ def require_cut_source(review):
         require(pins["valid_pin"](proof) and proof["sha256"]["materialized"] == pin)
 
 
+def require_cut_layout(review):
+    layout = review.get("layout", LAYOUT)
+    require(layout in PROFILES and ("layout" not in review or layout == EAST_LAYOUT))
+    profile, _, places = PROFILES[layout]
+    geometry = profile.split("-")[1]
+    require(review["navigation"]["geometry"] == geometry
+            and review["navigation"]["population"] == review["admission"]["residents"] == review["population"]
+            and type(review["admission"]["places"]) is int
+            and review["admission"]["places"] == len(places))
+    return profile, places
+
+
 def prepare(args, work):
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     require(all(reader["digest"](pin) for pin in (args.navigation_sha256, args.admission_sha256)))
     require(0 <= args.ttl_seconds <= 86400)
+    layout = getattr(args, "known_layout", LAYOUT)
+    profile, map_layout, places = PROFILES[layout]
     evidence = {}
     source, _ = reader["captured_native_source"](
         args.source, **source_options(args), evidence_out=evidence,
@@ -89,19 +108,19 @@ def prepare(args, work):
     artifacts = {}
     nav = runpy.run_path(str(HERE / "migrate-pinned-legacy-navigation.py"))
     artifacts["navigation"] = nav["project"](snapshot, materialized, None, None, None, None,
-                                               layout=LAYOUT)
+                                               layout=layout)
     adm = runpy.run_path(str(HERE / "export-legacy-neutral-admission.py"))
-    artifacts["admission"] = adm["export_map"](snapshot, materialized, layout=MAP_LAYOUT,
-                                               places=PLACES)
-    artifacts["registry"] = adm["full_registry_manifest"]()
+    artifacts["admission"] = adm["export_map"](snapshot, materialized, layout=map_layout,
+                                               places=places)
+    artifacts["registry"] = adm["full_registry_manifest"](map_layout)
     native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
     nav_plan = native["preflight_navigation"](
         artifacts["navigation"], args.navigation_bin, args.navigation_sha256,
-        profile=NAVIGATION, source_evidence=evidence,
+        profile=profile, source_evidence=evidence,
     )
     adm_plan = native["preflight_clock_admission"](
         artifacts["admission"], args.admission_bin, args.admission_sha256, args.ttl_seconds,
-        places=5, source_evidence=evidence, clock_registry=artifacts["registry"],
+        places=len(places), source_evidence=evidence, clock_registry=artifacts["registry"],
     )
     n, a = json.loads(nav_plan), json.loads(adm_plan)
     require(n["source"] == a["source"] == evidence and n["population"] == a["residents"])
@@ -114,7 +133,10 @@ def prepare(args, work):
               "navigation_review_sha256": artifacts["navigation_review"],
               "admission_review_sha256": artifacts["admission_review"],
               "published": False, "shared_live_state": False, "world_state_migrated": False}
+    if layout != LAYOUT:
+        report["layout"] = layout
     require_cut_source(report)
+    require_cut_layout(report)
     artifacts["source_evidence"] = evidence
     return report, artifacts
 
@@ -124,14 +146,15 @@ def materialize(args, work, report, artifacts):
     reader = runpy.run_path(str(HERE / "legacy-source-reader.py"))
     nav_path, adm_path = work / "navigation.seed", work / "admission.bundle"
     proof = artifacts["source_evidence"]
+    profile, places = require_cut_layout(report)
     native["publish_projection"](
         artifacts["navigation"], args.navigation_bin, args.navigation_sha256, nav_path,
-        profile=NAVIGATION, navigation_plan_sha256=artifacts["navigation_review"],
+        profile=profile, navigation_plan_sha256=artifacts["navigation_review"],
         navigation_source_evidence=proof,
     )
     native["publish_projection"](
         artifacts["admission"], args.admission_bin, args.admission_sha256, adm_path,
-        profile="neutral-admission-map", clock_ttl=args.ttl_seconds, clock_places=5,
+        profile="neutral-admission-map", clock_ttl=args.ttl_seconds, clock_places=len(places),
         clock_plan_sha256=artifacts["admission_review"], clock_source_evidence=proof,
         clock_registry=artifacts["registry"],
     )
@@ -161,6 +184,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     add_source_options(parser)
+    parser.add_argument("--known-layout", choices=PROFILES, default=LAYOUT)
     for name in ("navigation", "admission"):
         parser.add_argument(f"--{name}-bin", type=Path, required=True)
         parser.add_argument(f"--{name}-sha256", required=True)

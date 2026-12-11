@@ -34,6 +34,7 @@ def decode(raw, expected_bundle, expected_review):
             and review["shared_live_state"] is False and review["published"] is False
             and type(review["population"]) is int and 0 < review["population"] <= 1024)
     TOOLS["require_cut_source"](review)
+    TOOLS["require_cut_layout"](review)
     offset += hlen
     bodies = {"navigation":raw[offset:offset+nlen], "admission":raw[offset+nlen:]}
     expected = {name:{"size_bytes":len(body),"sha256":sha(body)} for name,body in bodies.items()}
@@ -48,6 +49,7 @@ def receive(args):
     raw,_ = reader["regular_input"](args.bundle,"received neutral cut",limit=TOOLS["MAX_BUNDLE"])
     review,bodies = decode(raw,args.bundle_sha256,args.expect_review_sha256)
     body = bodies[args.component]
+    profile, places = TOOLS["require_cut_layout"](review)
     require(review[args.component]["native_sha256"] == args.native_sha256)
     native = runpy.run_path(str(HERE / "pinned-native-publication.py"))
     with native["verified_linux_runner"](args.native_bin,args.native_sha256) as run, tempfile.TemporaryDirectory(
@@ -59,13 +61,15 @@ def receive(args):
                 and stage.read_bytes()==body)
         if args.component=="navigation":
             rows=status.stdout.split(b"\n")
-            require(rows[0]==b"scope\tlegacy-base-navigation-cut"
-                    and rows[1].split(b"\t")[2:3] == [str(review["population"]).encode("ascii")])
+            require(rows[0]==f"scope\t{profile}".encode("ascii")
+                    and rows[1].split(b"\t")[:3]
+                    == [b"cut", review["navigation"]["geometry"].encode("ascii"),
+                        str(review["population"]).encode("ascii")])
         else:
             catalogue=json.loads(status.stdout)
             require(type(catalogue) is dict and catalogue.get("revision")==0 and catalogue.get("ticks")==0
                     and catalogue["schema"]=="simumonde-neutral-clocked-place-catalogue-json-v1"
-                    and len(catalogue["places"])==6)
+                    and [row["id"] for row in catalogue["places"]] == sorted((*places, "park")))
     if args.publish is not None:
         destination=args.publish.absolute()
         require(not os.path.lexists(destination))

@@ -24,6 +24,10 @@ FULL_VENUES = {
     "depot": (1790, 1180, 215, 125, 1791),
 }
 
+EAST_LAYOUT = "v0.4.126-east-full"
+EAST_VENUES = {**FULL_VENUES, "market-east": (1800, 780, 190, 120, 5700)}
+MAP_LAYOUTS = {LAYOUT: VENUES, FULL_LAYOUT: FULL_VENUES, EAST_LAYOUT: EAST_VENUES}
+
 MAX_CAPACITY = 4096
 MAX_AXIS = 1_000_000
 MAX_TIME = 9_007_199_254_740_991
@@ -109,9 +113,7 @@ def export_map(source, expected_sha256, *, layout, places, journal=None, capture
     projected = project_map(raw, tools, layout=layout, places=places)
     if not registry_manifest:
         return projected
-    if layout != FULL_LAYOUT:
-        raise ValueError("the complete base profile is required for a geometry registry")
-    return full_registry_manifest()
+    return full_registry_manifest(layout)
 
 
 def documented_state(raw, tools):
@@ -187,10 +189,17 @@ def project(raw, tools, *, layout, place):
 
 
 def project_map(raw, tools, *, layout, places):
-    venues = {LAYOUT: VENUES, FULL_LAYOUT: FULL_VENUES}.get(layout)
+    venues = MAP_LAYOUTS.get(layout)
     if venues is None or len(places) != len(venues) or set(places) != set(venues):
         raise ValueError("explicitly select the complete declared venue set with no duplicates")
     document, now, positions = documented_state(raw, tools)
+    extra = document.get("extraMarketAccounts", [])
+    east = (type(extra) is list and len(extra) == 1 and type(extra[0]) is dict
+            and extra[0].get("id") == "market-east")
+    if (layout == EAST_LAYOUT and not east) or (layout != EAST_LAYOUT and extra != []):
+        raise ValueError("the historical regional identity does not match the admission layout")
+    if any(document.get(flag, False) is not False for flag in ("centralSuspended", "eastSuspended")):
+        raise ValueError("suspended historical domain state is outside neutral admission")
     ordered = tuple(venues)
     overrides = selected_rows(document, "capacityOverrides", ordered)
     queues = selected_rows(document, "admissionWaiting", ordered)
@@ -202,9 +211,11 @@ def project_map(raw, tools, *, layout, places):
     return bounded_ascii([*lines, *residents(positions), *waiting], MAX_MAP_PROJECTION)
 
 
-def full_registry_manifest():
+def full_registry_manifest(layout=FULL_LAYOUT):
+    if layout not in (FULL_LAYOUT, EAST_LAYOUT):
+        raise ValueError("the complete declared profile is required for a geometry registry")
     records = {name: (*geometry[:4], ("metered", slot, geometry[4]))
-               for slot, (name, geometry) in enumerate(FULL_VENUES.items())}
+               for slot, (name, geometry) in enumerate(MAP_LAYOUTS[layout].items())}
     records["park"] = (950, 265, 205, 160, ("unmetered",))
     lines = ["SM-NEUTRAL-PLACE-REGISTRY-V1", "bounds\t2400\t1600"]
     for name in sorted(records):
@@ -222,12 +233,12 @@ def main():
     parser.add_argument("--legacy-journal", type=Path, metavar="BASE.journal")
     parser.add_argument("--legacy-compaction-intent", type=Path, metavar="BASE.compact")
     parser.add_argument("--legacy-compaction-predecessor", type=Path, metavar="COPIED_BASE")
-    parser.add_argument("--known-layout", choices=(LAYOUT,FULL_LAYOUT), required=True)
+    parser.add_argument("--known-layout", choices=MAP_LAYOUTS, required=True)
     profile = parser.add_mutually_exclusive_group(required=True)
     profile.add_argument("--place", choices=VENUES)
-    profile.add_argument("--map-place", choices=FULL_VENUES, action="append")
+    profile.add_argument("--map-place", choices=EAST_VENUES, action="append")
     parser.add_argument("--emit-registry-manifest", action="store_true",
-                        help="emit frozen geometry after verifying the same full base cut")
+                        help="emit frozen geometry after verifying the same full regional cut")
     args = parser.parse_args()
     try:
         if args.emit_registry_manifest and args.map_place is None:

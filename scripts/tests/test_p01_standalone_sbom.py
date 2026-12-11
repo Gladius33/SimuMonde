@@ -23,10 +23,10 @@ def encode(manifest):
     return (json.dumps(manifest, separators=(",", ":"), sort_keys=True) + "\n").encode("ascii")
 
 
-def fixture(broken=False, *, target=TARGET, installer=b"raise RuntimeError('must never be run')\n"):
+def fixture(broken=False, *, target=TARGET, installer=b"raise RuntimeError('must never be run')\n",
+            image=b"not an executable; must never be loaded"):
     program = "simumonde-medical.exe" if target.endswith("-windows-msvc") else "simumonde-medical"
-    inner = {"README.txt": b"offline test fixture",
-             program: b"not an executable; must never be loaded"}
+    inner = {"README.txt": b"offline test fixture", program: image}
     inner["RUNTIME.json"] = encode({"schema": 1, "package": "simumonde-p01-runtime", "revision": REV,
                                    "target": target, "compiler": "rustc 1.100.1 (20ddd0171 2026-11-25)",
                                    "profile": "release", "executable": program,

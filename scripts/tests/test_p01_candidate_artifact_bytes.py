@@ -9,6 +9,7 @@ SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 import p01_candidate_artifact_bytes as audit
 from test_p01_standalone_sbom import REV, TARGET, PROGRAM, fixture, sha
+from test_p01_native_header import fixture as image_fixture
 
 
 class CandidateArtifactBytes(unittest.TestCase):
@@ -70,6 +71,34 @@ class CandidateArtifactBytes(unittest.TestCase):
                      ("--kit", f"x86_64-unknown-linux-gnu={self.kit}")):
             refused = run("--allow-partial", *args)
             self.assertEqual((refused.returncode, refused.stdout), (2, b""))
+
+    def test_native_candidate_header_refuses_rehashed_wrong_architecture(self):
+        for target in audit.TARGETS:
+            arch, suffix = target.split("-", 1)
+            other = "aarch64" if arch == "x86_64" else "x86_64"
+            good = image_fixture(target)
+            bad = image_fixture(f"{other}-{suffix}")
+            for image, matches in ((good, True), (bad, False)):
+                raw, outer, inner = fixture(target=target, image=image)
+                program = "simumonde-medical.exe" if suffix == "pc-windows-msvc" else "simumonde-medical"
+                self.kit.write_bytes(raw)
+                entry = {"target": target, "kit_sha256": sha(raw), "runtime_sha256": sha(outer["runtime.tar"]),
+                         "binary_sha256": sha(inner[program])}
+                doc = audit.MATRIX["canonical"](audit.check_matrix(self.matrix, self.pin, REV) | {
+                    "targets": [dict(entry, target=t) for t in audit.TARGETS],
+                })
+                candidate = self.root / "check-matrix.json"
+                candidate.write_bytes(doc)
+                args = (candidate, sha(doc), REV, [f"{target}={self.kit}"])
+                without_headers = audit.verify_candidate(*args, allow_partial=True)
+                self.assertNotIn("native_header", without_headers["verified_targets"][0])
+                if matches:
+                    checked = audit.verify_candidate(*args, allow_partial=True, native_headers=True)
+                    self.assertEqual(checked["verified_targets"][0]["native_header"]["architecture"], arch)
+                    self.assertFalse(checked["did_execute_packaged_content"])
+                else:
+                    with self.assertRaisesRegex(ValueError, "architecture"):
+                        audit.verify_candidate(*args, allow_partial=True, native_headers=True)
 
     def test_candidate_all_targets_reject_split_installers_and_require_exact_installer_pin(self):
         def set_all(*, split=False):

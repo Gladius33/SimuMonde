@@ -329,6 +329,7 @@ jobs:
           "$py" -B -m unittest discover -s scripts/tests -p test_unpack_p01_recipient_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_evidence.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_candidate_artifact_bytes.py -v
+          "$py" -B -m unittest discover -s scripts/tests -p test_p01_native_header.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_receiver_preflight.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_offline_kit.py -v
           "$py" -B -m unittest discover -s scripts/tests -p test_p01_standalone_sbom.py -v
@@ -504,6 +505,22 @@ jobs:
               assert kit_one == kit_two and kit_first.read_bytes() == kit_second.read_bytes()
               assert kit_one["revision"] == rev and kit_one["target"] == installed_result["target"]
               assert kit_one["runtime_sha256"] == one["sha256"]
+              native = json.loads(without_tools(
+                  sys.executable, "-B", "scripts/verify-p01-native-kit.py", kit_first,
+                  "--kit-sha256", kit_one["kit_sha256"], "--expect-revision", rev,
+                  "--expect-target", kit_one["target"],
+              ))
+              native_isa, native_suffix = kit_one["target"].split("-", 1)
+              assert native["native_header"] == {
+                  "architecture": native_isa, "format": {
+                      "unknown-linux-gnu": "elf64", "apple-darwin": "mach-o64",
+                      "pc-windows-msvc": "pe32-plus",
+                  }[native_suffix],
+              }
+              assert native["binary_sha256"] == one["executable_sha256"]
+              assert native["runtime_sha256"] == one["sha256"]
+              assert native["executed"] is native["host_abi_qualified"] is False
+              print(json.dumps(native, sort_keys=True))
               inventory = (sys.executable, "-B", "scripts/p01-standalone-sbom.py")
               bom_trust = ("--kit-sha256", kit_one["kit_sha256"], "--expect-revision", rev,
                            "--expect-target", kit_one["target"])

@@ -19,11 +19,14 @@ def main():
     parser.add_argument("--kit", metavar="TARGET=ZIP", required=True, action="append")
     parser.add_argument("--allow-partial", action="store_true")
     parser.add_argument("--expect-installer-sha256")
+    parser.add_argument("--verify-native-headers", action="store_true",
+                        help="also check actual executable format and architecture without running it")
     args = parser.parse_args()
     try:
         report = verify_candidate(args.matrix, args.expect_matrix_sha256, args.expect_revision,
                                   args.kit, allow_partial=args.allow_partial,
-                                  expected_installer=args.expect_installer_sha256)
+                                  expected_installer=args.expect_installer_sha256,
+                                  native_headers=args.verify_native_headers)
     except (OSError, ValueError, TypeError, KeyError, tarfile.TarError, zipfile.BadZipFile) as error:
         parser.exit(2, f"P01 candidate artifact bytes rejected: {error}\n")
     sys.stdout.buffer.write((json.dumps(report, sort_keys=True, separators=(",", ":"), ensure_ascii=True)

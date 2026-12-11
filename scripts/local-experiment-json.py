@@ -6,8 +6,10 @@ import hashlib
 import hmac
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
+import stat
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -28,6 +30,8 @@ BATCH_SCHEMA="simumonde-fictional-experiment-batch-json-v1"
 BATCH_MANIFEST="simumonde-fictional-experiment-batch-compilation-v1"
 BATCH_PLAN="simumonde-fictional-experiment-batch-plan-v1"
 BATCH_INSTALLATION=("revision","kit_sha256","runtime_sha256","program_sha256")
+BATCH_AUDIT_INPUTS=("batch_plan","batch_plan_sha256","batch_receipt","batch_receipt_sha256",
+                    "batch_repeat","batch_repeat_sha256")
 TIMING_WIRE="simumonde-fictional-copd-timing-pair-v1"
 TIMING_POLICY="paired-fictional-withdrawal-timing-not-clinical"
 
@@ -457,6 +461,8 @@ def load_router():
 
 
 def inspect_args(args):
+    require(not any(getattr(args,key,None) is not None for key in BATCH_AUDIT_INPUTS),
+            "receipt paths are for offline batch audit only")
     chosen=[getattr(args,key) is not None for key in OPERATORS]
     has_kit=(args.kit is not None,args.kit_sha256 is not None,args.expect_revision is not None)
     workers=getattr(args,"panel_workers",None)
@@ -748,6 +754,39 @@ def compare_batch_receipts(document_bytes, plan_bytes, left, right):
             "independent_execution_established":False,"clinical_validation":False}
 
 
+def read_pinned_batch_file(path, expected, limit):
+    require(path is not None and type(expected) is str and DIGEST.fullmatch(expected),
+            "offline batch audit requires independently obtained SHA-256 values")
+    before=path.lstat()
+    require(stat.S_ISREG(before.st_mode),"offline batch audit requires regular files")
+    flags=os.O_RDONLY | getattr(os,"O_NOFOLLOW",0) | getattr(os,"O_NONBLOCK",0) | getattr(os,"O_BINARY",0)
+    with os.fdopen(os.open(path,flags),"rb") as stream:
+        opened=os.fstat(stream.fileno())
+        require(stat.S_ISREG(opened.st_mode) and os.path.samestat(before,opened)
+                and 0<opened.st_size<=limit,"batch audit file is unavailable or unbounded")
+        raw=stream.read(limit+1)
+    require(len(raw)==opened.st_size and hmac.compare_digest(digest(raw),expected),
+            "batch audit file does not match the caller's expected digest")
+    return raw
+
+
+def offline_batch_audit(args):
+    repeat=args.action=="compare-batch"
+    require(args.model is args.panel_workers is args.expect_batch_plan_sha256 is None
+            and args.kit is args.kit_sha256 is args.expect_revision is None
+            and not any(getattr(args,k) is not None for k in OPERATORS)
+            and (args.batch_repeat is not None)==(args.batch_repeat_sha256 is not None)==repeat,
+            "offline batch audit does not accept a kit, provider or run parameters")
+    authored=read_pinned_batch_file(args.document,args.document_sha256,LIMIT)
+    plan=read_pinned_batch_file(args.batch_plan,args.batch_plan_sha256,65536)
+    receipt=read_pinned_batch_file(args.batch_receipt,args.batch_receipt_sha256,262144)
+    if repeat:
+        right=read_pinned_batch_file(args.batch_repeat,args.batch_repeat_sha256,262144)
+        report=compare_batch_receipts(authored,plan,receipt,right)
+        return report,0 if report["exact_output_match"] else 1
+    return audit_batch_receipts(authored,plan,receipt),0
+
+
 def dispatch_conditioned_panel(args,raw):
     from concurrent.futures import ThreadPoolExecutor
 
@@ -811,7 +850,7 @@ def describe_installed(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","run-batch","check","run",
+    parser.add_argument("action",choices=("describe","describe-schemas","compile","compile-batch","check-batch","run-batch","audit-batch","compare-batch","check","run",
                                          "check-conditioned-panel","run-conditioned-panel"))
     parser.add_argument("document",type=Path,nargs="?")
     parser.add_argument("--model")
@@ -819,6 +858,9 @@ def main():
                         help="opt in to isolated workers for an explicitly run fictional Pulse panel")
     parser.add_argument("--document-sha256")
     parser.add_argument("--expect-batch-plan-sha256")
+    for key in ("batch-plan","batch-receipt","batch-repeat"):
+        parser.add_argument("--"+key,type=Path)
+        parser.add_argument("--"+key+"-sha256")
     parser.add_argument("--kit",type=Path)
     parser.add_argument("--kit-sha256")
     parser.add_argument("--expect-revision")
@@ -827,8 +869,12 @@ def main():
     for option in ("provider-runtime-sha256","provider-data-sha256"):
         parser.add_argument("--"+option)
     args=parser.parse_args()
+    status=0
     try:
-        if args.action in ("describe","describe-schemas"):
+        if args.action in ("audit-batch","compare-batch"):
+            report,status=offline_batch_audit(args)
+            result=canonical_batch(report)
+        elif args.action in ("describe","describe-schemas"):
             result=describe_installed(args)
         elif args.action=="compile-batch":
             result=compile_batch(read_authored(args))
@@ -844,7 +890,8 @@ def main():
     except (OSError,ValueError,TypeError,KeyError,RecursionError,subprocess.SubprocessError,zipfile.BadZipFile) as error:
         parser.exit(2,f"local structured experiment refused: {error}\n")
     sys.stdout.buffer.write(result)
+    return status
 
 
 if __name__=="__main__":
-    main()
+    raise SystemExit(main())

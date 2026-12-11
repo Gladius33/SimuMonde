@@ -564,3 +564,37 @@ class BatchReceiptAudit(unittest.TestCase):
             r["receipt"]["provider_identity"]["entrypoint_sha256"]="6"*64
         with self.assertRaisesRegex(ValueError,"different provider identities"):
             client.compare_batch_receipts(document,review,left,client.canonical_batch(second))
+
+    def test_batch_audit_cli_checks_independent_pins_and_never_uses_a_provider(self):
+        import subprocess
+        import sys
+        document,review,first=batch_receipt_fixture()
+        with tempfile.TemporaryDirectory() as work:
+            folder=Path(work)
+            files=[folder/key for key in ("document.json","plan.json","left.json","right.json")]
+            def write(path,body):
+                path.write_bytes(body)
+                return client.digest(body)
+            pins=[write(p,b) for p,b in zip(files[:3],(document,review,client.canonical_batch(first)),strict=True)]
+            args=[files[0],"--document-sha256",pins[0],"--batch-plan",files[1],"--batch-plan-sha256",pins[1],
+                  "--batch-receipt",files[2],"--batch-receipt-sha256",pins[2]]
+            def call(mode,*extra):
+                return subprocess.run([sys.executable,"-B",SCRIPT,mode,*args,*extra],
+                                      capture_output=True,check=False,timeout=10)
+            checked=call("audit-batch")
+            self.assertEqual(checked.returncode,0,checked.stderr)
+            self.assertTrue(json.loads(checked.stdout)["bytes_match_review"])
+            denied=call("audit-batch","--provider-runtime",folder/"unusable")
+            self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+            files[2].write_bytes(files[2].read_bytes()+b" ")
+            denied=call("audit-batch")
+            self.assertEqual((denied.returncode,denied.stdout),(2,b""))
+            write(files[2],client.canonical_batch(first))
+            second=deepcopy(first)
+            r=second["cases"][1]["receipt"]
+            r["rendered_output"]+="different-fictional-observation\n"
+            r["output_sha256"]=client.digest(r["rendered_output"].encode("ascii"))
+            pin=write(files[3],client.canonical_batch(second))
+            diff=call("compare-batch","--batch-repeat",files[3],"--batch-repeat-sha256",pin)
+            self.assertEqual(diff.returncode,1,diff.stderr)
+            self.assertFalse(json.loads(diff.stdout)["exact_output_match"])

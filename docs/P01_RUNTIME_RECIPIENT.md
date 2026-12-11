@@ -734,3 +734,15 @@ calculs réussissent avec le même fournisseur épinglé.
 Cela ne classe pas les profils ou les effets, ne rapproche pas les
 moteurs et ne valide aucune prédiction de traitement. N'utiliser
 que des données fictives et des modèles pris en charge.
+
+Pour vérifier un reçu de lot hors ligne, utiliser `audit-batch` avec
+le document et `--document-sha256`, le plan de prévol
+(`--batch-plan` et `--batch-plan-sha256`) et le résultat
+(`--batch-receipt` et `--batch-receipt-sha256`). Pour comparer un second
+reçu sous le même plan, utiliser `compare-batch` et ajouter
+`--batch-repeat` avec `--batch-repeat-sha256`.
+Les empreintes doivent provenir d'une source de confiance séparée.
+Ces commandes ne chargent ni kit ni moteur. Une différence de sortie
+est rapportée par cas (statut 1) ; un reçu invalide est refusé (statut 2).
+Deux reçus identiques n'attestent pas deux exécutions indépendantes,
+la validité des modèles ou une comparaison clinique.

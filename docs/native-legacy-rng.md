@@ -11,3 +11,14 @@ pas l'état. Aucune sauvegarde historique n'est écrite.
 capture non conforme ou empreinte modifiée : pas de projection. Le résultat
 n'est ni une reprise du Monde, ni une reprise de la séquence de décisions qui
 consommaient les tirages, ni un mécanisme cryptographique.
+
+Pour reprendre les tirages dans un **scénario neuf** sous Linux avec
+`seed-scenario-from-legacy-rng.py`, fournir la capture épinglée, un plan
+explicite et son SHA-256, ainsi que le pas choisi. Sans destination, la
+commande affiche un plan canonique et ne lance pas le moteur. Après revue,
+fournir son empreinte brute via `--reviewed-seed-plan-sha256`, une destination
+neuve et les octets épinglés de `simumonde-scenario` via `--native` et
+`--native-sha256`. Le moteur contrôle le plan et relit le point zéro avant
+publication sans écrasement. Cette opération continue le flux aléatoire,
+pas le temps, les registres, le Monde ni les décisions de la simulation
+ancienne.

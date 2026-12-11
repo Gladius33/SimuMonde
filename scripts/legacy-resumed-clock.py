@@ -50,7 +50,7 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
         return struct.unpack(">d", bytes.fromhex(record["world_time_seconds_f64_be"]))[0]
     require(after["world_tick"] > before["world_tick"] and clock_time(after) > clock_time(before),
             "this clock transition requires forward tick and time movement")
-    return {
+    report = {
         "scope": SCOPE,
         "successor_sha256": digests["base"],
         "resumed_journal_sha256": digests["journal"],
@@ -64,6 +64,11 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
         "world_state_migrated": False,
         "native_clock_started_or_advanced": False,
     }
+    return report, after
+
+
+def is_origin_path(path):
+    return not re.search(r"\.(?:journal|compact|lock|new-[0-9]+)$", path.name, re.IGNORECASE)
 
 
 def main():
@@ -73,10 +78,17 @@ def main():
     parser.add_argument("--preclear-handoff-sha256", required=True)
     parser.add_argument("--before-pins", required=True, type=Path)
     parser.add_argument("--after-pins", required=True, type=Path)
+    parser.add_argument("--export-clock-origin", type=Path,
+                        help="write the verified origin and fresh clock to an unused path")
     args = parser.parse_args()
     try:
-        record = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
-                               args.before_pins, args.after_pins)
+        record, origin = check_resumed(args.base, args.preclear_handoff, args.preclear_handoff_sha256,
+                                       args.before_pins, args.after_pins)
+        if args.export_clock_origin is not None:
+            require(is_origin_path(args.export_clock_origin), "expected an ordinary origin output path")
+            package = ORIGIN["encode"](origin)
+            ORIGIN["publish_new"](args.export_clock_origin, package)
+            record["exported_origin_sha256"] = hashlib.sha256(package).hexdigest()
         result = ORIGIN["canonical"](record)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, struct.error,
             subprocess.TimeoutExpired):

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import runpy
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,12 +14,13 @@ import test_audit_legacy_journal as audit
 import test_legacy_clock_rotation as rotation
 
 TOOL = Path(__file__).resolve().parents[1] / "legacy-resumed-clock.py"
+ORIGIN = runpy.run_path(str(TOOL.with_name("legacy-clock-origin.py")))
 
 
-def call(base, handoff, digest, before, after):
+def call(base, handoff, digest, before, after, *options):
     return subprocess.run([sys.executable, TOOL, base, "--preclear-handoff", handoff,
                            "--preclear-handoff-sha256", digest, "--before-pins", before,
-                           "--after-pins", after], capture_output=True, timeout=25)
+                           "--after-pins", after, *options], capture_output=True, timeout=25)
 
 
 class PortableRefusal(unittest.TestCase):
@@ -101,6 +103,30 @@ class ResumedCut(unittest.TestCase):
                 result = self.result()
                 self.assertEqual((result.returncode, result.stdout), (2, b""))
                 self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()}, before)
+
+    def test_export_uses_exact_resumed_frontier_without_clobbering_files(self):
+        target = self.root / "resumed-clock-origin.bin"
+        refused = self.root / "other.lock"
+        original = {p.name:p.read_bytes() for p in self.root.iterdir()}
+        args = (self.base, self.handoff, self.digest, self.before, self.after)
+        result = call(*args, "--export-clock-origin", target)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        data = target.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        self.assertEqual(report["exported_origin_sha256"], digest)
+        origin, clock = ORIGIN["verify"](
+            data, digest, report["resumed_materialized_sha256"])
+        self.assertEqual(origin["world_tick"], 8)
+        self.assertEqual(origin["world_time_seconds_f64_be"], report["world_time_seconds_f64_be"])
+        self.assertEqual(clock, ORIGIN["fresh_clock"]())
+        self.assertFalse(report["world_state_migrated"])
+        for path in (target, refused, self.base, self.handoff):
+            denied = call(*args, "--export-clock-origin", path)
+            self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+        self.assertFalse(refused.exists())
+        self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()},
+                         original | {target.name:data})
 
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()

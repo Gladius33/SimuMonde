@@ -128,7 +128,8 @@ a signature, and does not support a clocked seed or overwrite a destination.
 For the explicitly clocked form, choose both venues with
 `--clock-preflight --clock-ttl SECONDS` instead of a destination. The
 pinned native owner validates and reopens the initial phase payload without
-creating a checkpoint or advancing time. This requires an integral origin.
+creating a checkpoint or advancing time. Integral origins use the original
+format; bounded fractional origins keep the original binary64 bits.
 To bind a subsequent clocked publication to that exact plan, pass the
 report SHA-256 as `--expect-clock-plan-sha256` with the same TTL and
 projection. The separate `--expect-plan-sha256` still binds only unclocked

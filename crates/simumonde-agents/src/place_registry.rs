@@ -69,6 +69,13 @@ pub struct PlaceRegistry {
 
 const BUNDLE_HEADER: &[u8; 8] = b"SMREGCT1";
 
+/// A preview of the same bundle transition that a fork would publish.
+pub struct BundleAdvancePreview {
+    pub source_revision: u64,
+    pub resulting_catalogue: String,
+    pub outcome: CommandOutcome<ClockedExtensionReceipt>,
+}
+
 /// One immutable publication holding the exact committed clock and its checked registry.
 pub struct ClockedRegistryBundle {
     registry: PlaceRegistry,
@@ -133,6 +140,38 @@ impl ClockedRegistryBundle {
 
     pub fn catalogue(&self) -> Result<ClockedPlaceCatalogue<'_>, &'static str> {
         self.registry.clocked_catalogue(&self.status)
+    }
+
+    /// Compute one prospective transition without reserving the key or
+    /// writing a destination. Preview and fork use the same checked owner.
+    pub fn preview_advance(
+        &self,
+        key: &str,
+        expected_revision: u64,
+        elapsed_ms: u32,
+        paused: bool,
+    ) -> Result<BundleAdvancePreview, String> {
+        let successor = ClockedAdmissionMap::derive_snapshot(
+            &self.clock,
+            key,
+            expected_revision,
+            elapsed_ms,
+            paused,
+        )
+        .map_err(|error| format!("{error:?}"))?;
+        let status = ClockedAdmissionMap::inspect_snapshot(&successor.bytes)
+            .map_err(|error| format!("{error:?}"))?;
+        let catalogue = self
+            .registry
+            .clocked_catalogue(&status)
+            .map_err(str::to_owned)?
+            .to_json()
+            .map_err(str::to_owned)?;
+        Ok(BundleAdvancePreview {
+            source_revision: self.status.revision,
+            resulting_catalogue: catalogue,
+            outcome: successor.outcome,
+        })
     }
 
     /// Advance the immutable bundle into a new one, carrying the named

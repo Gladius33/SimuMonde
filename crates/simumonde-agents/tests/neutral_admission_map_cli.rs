@@ -1381,6 +1381,16 @@ fn immutable_registry_bundle_fork_matches_the_regular_clock_and_keeps_source() {
             .is_err()
     );
     assert!(!refused.exists());
+    let preview = run(
+        "bundle-preview-advance",
+        &bundle,
+        &[key, "0", "2000", "running"],
+        b"",
+    );
+    assert!(preview.contains(r#""outcome":"would-apply","published":false"#));
+    assert!(preview.contains(r#""source_revision":0,"receipt_revision":1"#));
+    assert_eq!(fs::read(&bundle).unwrap(), source);
+    assert!(!successor.exists());
     let applied = open(&bundle)
         .fork_advance(&successor, key, 0, 2000, false)
         .unwrap();
@@ -1416,6 +1426,16 @@ fn immutable_registry_bundle_fork_matches_the_regular_clock_and_keeps_source() {
     );
     assert!(again.contains(r#""outcome":"replayed","published":false"#));
     assert!(!refused.exists());
+    let catalogue = open(&successor).catalogue().unwrap().to_json().unwrap();
+    assert!(preview.contains(&format!(r#""catalogue":{}"#, catalogue.trim_end())));
+    let replay_preview = run(
+        "bundle-preview-advance",
+        &successor,
+        &[key, "0", "2000", "running"],
+        b"",
+    );
+    assert!(replay_preview.contains(r#""outcome":"replayed","published":false"#));
+    assert!(replay_preview.contains(r#""source_revision":1,"receipt_revision":1"#));
     assert_eq!(open(&successor).catalogue().unwrap().ticks, 2);
     assert!(
         open(&successor)

@@ -8,43 +8,13 @@ import sys
 import tarfile
 
 HERE = Path(__file__).resolve().parent
-SHARED = runpy.run_path(str(HERE / "package-native-legacy-service-migration.py"))
+INSTALL = runpy.run_path(str(HERE / "install-native-neutral-successor.py"))
 require, digest, read_regular, check_native = (
-    SHARED[key] for key in ("require", "digest", "read_regular", "check_native")
+    INSTALL[key] for key in ("require", "digest", "read_regular", "check_native")
 )
-MAX = SHARED["MAX_ARCHIVE_BYTES"]
-BINARIES = {
-    "navigation": "bin/simumonde-historical-navigation",
-    "admission": "bin/simumonde-admission-map",
-    "scenario": "bin/simumonde-scenario",
-}
-SCRIPTS = (
-    "continue-neutral-rng-cut.py",
-    "continue-neutral-world-cut.py",
-    "export-legacy-neutral-admission.py",
-    "export-legacy-rng-state.py",
-    "extend-neutral-cut-rng.py",
-    "legacy-journal-pins.py",
-    "legacy-source-reader.py",
-    "migrate-pinned-legacy-navigation.py",
-    "pinned-native-publication.py",
-    "receive-neutral-rng-successor.py",
-    "receive-neutral-world-cut.py",
-    "replay-legacy-v3-journal.mjs",
-    "review-neutral-world-cut.py",
-    "seed-scenario-from-legacy-rng.py",
+MAX, BINARIES, SCRIPTS, LAYOUT, canonical_archive = (
+    INSTALL[key] for key in ("MAX", "BINARIES", "SCRIPTS", "LAYOUT", "canonical_archive")
 )
-LAYOUT = {name: (0o755, 24 * 1024**2) for name in BINARIES.values()}
-LAYOUT.update({f"scripts/{name}": (0o644, 128 * 1024) for name in SCRIPTS})
-LAYOUT["QUICKSTART.md"] = (0o644, 32 * 1024)
-
-
-def canonical_archive(files):
-    return SHARED["canonical_archive_for"](files, LAYOUT)
-
-
-def binary_pins(files):
-    return {role: digest(files[name]) for role, name in BINARIES.items()}
 
 
 def build(target, binaries, pins):

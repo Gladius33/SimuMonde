@@ -268,7 +268,7 @@ class NeutralWorldCutDelivery(unittest.TestCase):
                 published = invoke(*install, "--destination", path)
                 self.assertEqual(published.returncode, 0, published.stderr)
                 self.assertEqual(invoke(*install, "--destination", path).returncode, 2)
-                nav, adm, scenario = (path / installer["PACK"]["BINARIES"][k]
+                nav, adm, scenario = (path / installer["BINARIES"][k]
                                       for k in ("navigation", "admission", "scenario"))
                 operators = ["--navigation-bin", nav, "--admission-bin", adm, "--scenario-bin", scenario]
                 recipient_scripts = path / "scripts"

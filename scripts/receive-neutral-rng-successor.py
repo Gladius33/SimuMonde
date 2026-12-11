@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Replay a bounded neutral successor and release one independently usable member."""
+import argparse
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+JOINT = runpy.run_path(str(HERE / "continue-neutral-rng-cut.py"))
+RNG, TWO = JOINT["RNG"], JOINT["TWO"]
+sha, wire, require = (JOINT[k] for k in ("sha", "wire", "require"))
+KINDS = (*TWO["KINDS"], "rng-scenario")
+
+
+def reconstruct(args, review, root_plan, root_bodies, initial, count):
+    """Derive exact bytes from the root, never by promoting a recorded receipt."""
+    bodies, pair_plan, prior = root_bodies, root_plan, None
+    parent = args.overlay_sha256
+    rng_pin = sha(initial)
+    with tempfile.TemporaryDirectory(prefix="simumonde-only-replay-") as folder, \
+         RNG["NATIVE"]["verified_linux_runner"](args.scenario_bin, review["scenario_sha256"]) as run:
+        scenario = Path(folder) / "scenario"
+        scenario.write_bytes(initial)
+        RNG["verify_rng"](run, scenario, review, initial)
+        for generation in range(1, count + 1):
+            plan = JOINT["operation"](args, parent, pair_plan, rng_pin, review)
+            require(plan["generation"] == generation)
+            state = JOINT["step_rng"](run, scenario, generation)
+            rng = JOINT["read"](scenario, RNG["TOOLS"]["MAX_PART"])
+            pair, bodies, prior = JOINT["advance_pair"](args, review, pair_plan, bodies, prior)
+            last = JOINT["encode"](plan, pair, rng, state)
+            require(len(last) <= JOINT["MAX"])
+            parent, rng_pin = sha(last), sha(rng)
+            pair_plan = TWO["next_plan"](sha(pair), review["cut_review_sha256"], generation, bodies,
+                                         root_plan["operators"])
+    return last
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("overlay", type=Path)
+    parser.add_argument("parent", type=Path)
+    parser.add_argument("--component", choices=KINDS, required=True)
+    for name in ("overlay-sha256", "review-sha256", "parent-sha256", "navigation-sha256", "admission-sha256"):
+        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--destination", type=Path)
+    parser.add_argument("--expect-inspection-sha256")
+    for name in ("navigation", "admission", "scenario"):
+        parser.add_argument("--" + name + "-bin", type=Path)
+    args = parser.parse_args()
+    try:
+        bins = [getattr(args, name + "_bin") for name in ("navigation", "admission", "scenario")]
+        if args.destination is None:
+            require(args.expect_inspection_sha256 is None and not any(bins))
+        else:
+            require(all(bins) and not os.path.lexists(args.destination))
+        review, root_plan, root_bodies, initial = JOINT["root_state"](args)
+        plan, _, _, bodies, _, scenario, _, captured = JOINT["last_cut"](args, review, root_plan, initial)
+        chosen = (bodies | {"rng-scenario": scenario})[args.component]
+        result = {"schema": "simumonde-reviewed-neutral-successor-member-v1", "component": args.component,
+                  "component_sha256": sha(chosen), "generation": plan["generation"],
+                  "root_overlay_sha256": args.overlay_sha256, "overlay_review_sha256": args.review_sha256,
+                  "successor_sha256": args.parent_sha256, "bytes": len(chosen),
+                  "verified_against_genesis": False, "extracted": False, "world_state_migrated": False}
+        if args.destination is not None:
+            JOINT["exact_pin"](wire(result), args.expect_inspection_sha256)
+            require(reconstruct(args, review, root_plan, root_bodies, initial, plan["generation"]) == captured)
+            RNG["emit"](args.destination, chosen)
+            result.update(verified_against_genesis=True, extracted=True)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
+        parser.exit(2, "neutral successor member refused\n")
+    sys.stdout.buffer.write(wire(result))
+
+
+if __name__ == "__main__":
+    main()

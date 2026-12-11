@@ -293,13 +293,18 @@ def write_members(directory, files, program):
         raise
 
 
-def verified_archive(archive, trust_sha, revision, target, program):
-    raw = read_regular(archive, LIMIT)
+def verified_bytes(raw, trust_sha, revision, target, program):
+    """Authenticate in memory without executing or writing a package member."""
+    require(0 < len(raw) <= LIMIT, "runtime archive is outside bounds")
     require(hmac.compare_digest(sha256(raw), trust_sha), "archive does not match the trusted SHA-256")
     files = archive_members(raw, program)
     manifest = validate(files, revision, target, program)
     require(raw == canonical_archive(files, program), "archive is not in canonical runtime format")
     return manifest, files
+
+
+def verified_archive(archive, trust_sha, revision, target, program):
+    return verified_bytes(read_regular(archive, LIMIT), trust_sha, revision, target, program)
 
 
 def require_linux_host(files, program, target):

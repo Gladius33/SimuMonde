@@ -21,6 +21,34 @@ def members():
 
 
 class OfflineKit(unittest.TestCase):
+    def test_paired_study_kit_pins_one_source_helper_without_native_assets(self):
+        for receipt in (False, True):
+            with tempfile.TemporaryDirectory() as work:
+                kit_path = Path(work) / "paired.zip"
+                opts = dict(with_router=True, with_receipt=receipt)
+                def package(with_study):
+                    kw = opts | {"with_provider_study": with_study}
+                    files = {path: b"source, never imported" for path in kit.helper_paths(False, **kw)}
+                    files[kit.ARCHIVE] = b"stub archive"
+                    files[kit.MANIFEST] = kit.canonical(kit.metadata(files, REV, **kw))
+                    return files
+                for with_study in (False, True):
+                    files = package(with_study)
+                    payload = kit.encode(files)
+                    kit_path.write_bytes(payload)
+                    manifest, parsed = kit.check_kit(kit_path, kit.sha(payload), REV, with_router=True)
+                    self.assertEqual(parsed, files)
+                    self.assertFalse(manifest["includes_native_provider"])
+                    self.assertEqual("paired_provider_study_helper" in manifest, with_study)
+                files = package(True)
+                for other in ({"libbiogears.so": b"forbidden"}, {kit.PROVIDER_STUDY: b"substituted source"}):
+                    payload = kit.encode(files | other)
+                    kit_path.write_bytes(payload)
+                    with self.assertRaises(ValueError):
+                        kit.check_kit(kit_path, kit.sha(payload), REV, with_router=True)
+                with self.assertRaises(ValueError):
+                    kit.helper_paths(False, with_provider_study=True)
+
     def test_pbpk_kit_is_source_only_and_rejects_all_unlisted_vendor_assets(self):
         with tempfile.TemporaryDirectory() as work:
             path = Path(work) / "optional.zip"

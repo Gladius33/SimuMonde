@@ -158,7 +158,9 @@ def historical_source(source, journal=None, compaction=None, predecessor=None, *
         return capture_legacy_pair(source, journal, compaction, predecessor, verify_lock, evidence=evidence)
 
 
-def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock, *, evidence=None):
+def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock, *, evidence=None, forward_clock=False):
+    if forward_clock and (journal is None or compaction is not None or predecessor is not None):
+        raise LegacyJournalError("forward clock verification requires a finalized journal pair")
     sidecar = source.with_name(source.name + ".journal")
     compact = source.with_name(source.name + ".compact")
 
@@ -225,6 +227,8 @@ def capture_legacy_pair(source, journal, compaction, predecessor, verify_lock, *
     command = ["node", "--max-old-space-size=256", str(decoder)]
     if marker is not None:
         command.append("--compaction-predecessor-record-limit")
+    elif forward_clock:
+        command.append("--resumed-forward-clock")
     decoded = subprocess.run(
         command,
         input=struct.pack("<I", len(replay_base)) + replay_base + raw,

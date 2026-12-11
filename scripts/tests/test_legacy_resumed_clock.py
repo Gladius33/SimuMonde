@@ -51,19 +51,27 @@ class ResumedCut(unittest.TestCase):
         self.set_after(8, 28800.26666666666)
 
     def set_after(self, tick, time):
+        self.set_after_records([{"tickCount":tick, "time":time}])
+
+    def set_after_records(self, changes):
         base_raw = self.base.read_bytes()
         sha = lambda data: hashlib.sha256(data).hexdigest()
-        start = sha(base_raw)
-        fields = {"tickCount":tick, "time":time}
-        delta = {"fields":fields,"arrays":{}}
-        journal = audit.dump({"seq":1,"prev":start,"delta":delta,
-                              "hash":sha(audit.dump([1,start,delta]))}) + b"\n"
+        start = previous = sha(base_raw)
+        state = json.loads(base_raw)
+        rows = []
+        for sequence, fields in enumerate(changes, start=1):
+            delta = {"fields":fields,"arrays":{}}
+            digest = sha(audit.dump([sequence,previous,delta]))
+            rows.append(audit.dump({"seq":sequence,"prev":previous,"delta":delta,
+                                   "hash":digest}) + b"\n")
+            state.update(fields)
+            previous = digest
+        journal = b"".join(rows)
         self.journal.write_bytes(journal)
-        expected = audit.dump(json.loads(base_raw) | fields)
         self.after.write_bytes(audit.dump({"schema":"simumonde-legacy-journal-pins-v1",
-                                           "evidence":"verified_frozen_pair","records":1,
+                                           "evidence":"verified_frozen_pair","records":len(rows),
                                            "sha256":{"base":start,"journal":sha(journal),
-                                                     "materialized":sha(expected)}}))
+                                                     "materialized":sha(audit.dump(state))}}))
 
     def result(self):
         return call(self.base, self.handoff, self.digest, self.before, self.after)
@@ -77,6 +85,22 @@ class ResumedCut(unittest.TestCase):
         self.assertFalse(payload["world_state_migrated"])
         self.assertFalse(payload["native_clock_started_or_advanced"])
         self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()},before)
+
+    def test_resumed_clock_allows_stationary_receipt_boundaries_in_forward_chain(self):
+        self.set_after_records([{}, {"tickCount":8, "time":28800.26666666666}, {}])
+        result = self.result()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["resumed_records"], 3)
+
+    def test_resumed_clock_refuses_intermediate_regressions_and_mode_excursions(self):
+        final = {"tickCount":10, "time":28801, "speed":1, "paused":False}
+        for fields in ({"tickCount":6}, {"time":28800}, {"paused":True}, {"speed":2}):
+            with self.subTest(fields=fields):
+                self.set_after_records([fields, final])
+                before = {p.name:p.read_bytes() for p in self.root.iterdir()}
+                result = self.result()
+                self.assertEqual((result.returncode, result.stdout), (2, b""))
+                self.assertEqual({p.name:p.read_bytes() for p in self.root.iterdir()}, before)
 
     def test_refuses_pending_marker_recycled_chain_and_correctly_pinned_time_rewind(self):
         original = self.journal.read_bytes()

@@ -33,7 +33,8 @@ def check_resumed(base, handoff, handoff_sha, before_pins, after_pins):
     lock = base.with_name(base.name + ".lock")
     observed = {}
     with SOURCE["frozen_legacy_marker"](lock, require_lease=True) as verify_lock:
-        raw, count = SOURCE["capture_legacy_pair"](base, journal, None, None, verify_lock, evidence=observed)
+        raw, count = SOURCE["capture_legacy_pair"](
+            base, journal, None, None, verify_lock, evidence=observed, forward_clock=True)
         digests = observed["sha256"]
         require(count > 0 and PINS["match_pins"](later, observed), "expected a pinned nonempty resumed journal")
         require(digests["base"] == expected["materialized"] and digests["journal"] != expected["journal"],

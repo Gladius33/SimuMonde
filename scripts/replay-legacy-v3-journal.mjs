@@ -154,11 +154,23 @@ function apply(state, delta) {
   }
 }
 
+function forwardClock(state, previous) {
+  const { tickCount: tick, time } = state;
+  assert(Number.isSafeInteger(tick) && tick >= 0 && Number.isFinite(time) &&
+    time >= 0 && time <= Number.MAX_SAFE_INTEGER && state.speed === 1 &&
+    state.paused === false, 'legacy journal clock requires bounded unpaused 1x states');
+  assert(previous === undefined || (tick >= previous.tick && time >= previous.time),
+    'legacy journal clock regresses at an intermediate published boundary');
+  return { tick, time };
+}
+
 async function replay() {
   const options = process.argv.slice(2);
-  assert(options.length === 0 || (options.length === 1 &&
-    options[0] === '--compaction-predecessor-record-limit'), 'legacy journal decoder option is invalid');
-  const maxRecords = MAX_RECORDS + (options.length ? 1 : 0);
+  const compaction = options[0] === '--compaction-predecessor-record-limit';
+  const strictClock = options[0] === '--resumed-forward-clock';
+  assert(options.length === 0 || (options.length === 1 && (compaction || strictClock)),
+    'legacy journal decoder option is invalid');
+  const maxRecords = MAX_RECORDS + (compaction ? 1 : 0);
   const chunks = [];
   let length = 0;
   for await (const chunk of process.stdin) {
@@ -179,6 +191,7 @@ async function replay() {
   const records = journal === '' ? [] : journal.slice(0, -1).split('\n');
   assert(records.length <= maxRecords, 'legacy journal has too many uncompacted records');
 
+  let clock = strictClock ? forwardClock(state) : undefined;
   let previous = hash(state);
   let serialized;
   for (const [index, line] of records.entries()) {
@@ -189,6 +202,7 @@ async function replay() {
       'legacy journal sequence or predecessor mismatch');
     assert(record.hash === hash([record.seq, record.prev, record.delta]), 'legacy journal digest mismatch');
     apply(state, record.delta);
+    if (strictClock) clock = forwardClock(state, clock);
     serialized = JSON.stringify(state);
     assert(Buffer.byteLength(serialized, 'utf8') <= LIMIT, 'legacy journal creates an oversized checkpoint');
     previous = record.hash;

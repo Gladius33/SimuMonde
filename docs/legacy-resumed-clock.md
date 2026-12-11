@@ -23,7 +23,9 @@ a pending intent, and an unavailable shared lease cause refusal. Matching
 pins are evidence of that exact capture, not authentication if the same
 source supplied both the data and the trusted pins.
 
-This deliberately refuses paused, non-1x, rewound or tick-stationary
-histories. It produces only a clock lineage report. It neither recovers
+At the published base and after each verified journal entry, the clock
+must be at 1x and unpaused; neither tick nor time may move backwards. A
+stationary entry is allowed, but both measurements must increase over the
+whole chain. This does not infer what happened between persisted entries. It produces only a clock lineage report. It neither recovers
 an incomplete journal nor grants support for data or receipts outside that
 scope. It does not advance, initialize, or modify any Rust runtime.

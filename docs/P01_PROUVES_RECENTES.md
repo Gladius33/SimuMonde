@@ -38,3 +38,14 @@ kit et du fournisseur que `run` et exécute deux comparaisons séparées.
 Chaque profil a son propre reçu ; le résultat n’agrège pas leurs valeurs
 et ne sort pas si l’une des comparaisons échoue. Cette commande n'accepte
 ni données nominatives ni traitement médical.
+
+### Sensibilité de la courbure au choix des animaux source
+
+`audit_growth_policy_influence.py --llc LLC_sc_CCSB.txt --ebos ebos_data_breast.xlsx`
+répète le choix de courbure en excluant à chaque fois un animal source
+entier. Il mesure ensuite l'erreur chez l'animal écarté et applique chaque
+courbure retenue à la même cohorte cible, sans choisir la courbure d'après
+les résultats cibles. Les écarts mesurent la sensibilité à ces omissions ;
+ils ne constituent pas des intervalles de confiance. Les deux cohortes
+animales témoins ont déjà été analysées. Aucun traitement, usage clinique,
+choix de modèle dans l'API ni validation prospective n'en découle.

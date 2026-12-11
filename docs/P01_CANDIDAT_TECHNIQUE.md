@@ -55,3 +55,24 @@ est déclarée incomplète : ni les bibliothèques système, ni l'ensemble de
 la chaîne de compilation, ni les fournisseurs médicaux optionnels ne
 sont inventoriés. Pas d'affirmation de licence, d'approbation de remise,
 de signature ou de qualification clinique.
+
+### Vérifier le format et l'architecture avant installation
+
+Le format natif et la machine déclarée se vérifient sur l'exécutable
+contenu dans le TAR intérieur, après comparaison des deux archives :
+
+```sh
+python3 -B scripts/verify-p01-native-kit.py KIT.zip \
+  --kit-sha256 SHA_ZIP --expect-revision COMMIT --expect-target CIBLE
+```
+
+La commande ne crée aucun fichier et n'exécute ni le binaire ni
+l'installateur du ZIP. Elle contrôle un en-tête ELF64, Mach-O64 mince
+ou PE32+ selon la cible et refuse une architecture différente, même
+si les manifestes et empreintes ont été recalculés. Avec une matrice
+épinglée, `verify-p01-candidate-artifacts.py --verify-native-headers`
+fait le même contrôle pour chaque kit fourni.
+
+Le rapport ne prouve ni la compatibilité des bibliothèques sur la machine
+du destinataire, ni l'installation ou l'exécution sur cette machine.
+Il ne donne aucun droit de publication et ne valide aucun usage médical.

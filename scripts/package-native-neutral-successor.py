@@ -38,6 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--recipient-installer", type=Path, help="copy the independent installer beside the kit")
     for role in BINARIES:
         parser.add_argument(f"--{role}-bin", type=Path, required=True)
         parser.add_argument(f"--{role}-sha256", required=True)
@@ -46,16 +47,26 @@ def main():
     pins = {role: getattr(args, f"{role}_sha256") for role in BINARIES}
     try:
         raw = build(args.target, binaries, pins)
-        with args.out.open("xb") as file:
-            try:
-                file.write(raw)
-                file.flush()
-            except BaseException:
-                args.out.unlink(missing_ok=True)
-                raise
+        installer = None if args.recipient_installer is None else read_regular(
+            HERE / "install-native-neutral-successor.py", 32 * 1024)
+        outputs = [(args.out, raw)]
+        if installer is not None:
+            outputs.append((args.recipient_installer, installer))
+        created = []
+        try:
+            for path, body in outputs:
+                with path.open("xb") as file:
+                    created.append(path)
+                    file.write(body)
+                    file.flush()
+        except BaseException:
+            for path in reversed(created):
+                path.unlink(missing_ok=True)
+            raise
     except (OSError, ValueError, tarfile.TarError):
         parser.exit(2, "neutral successor packaging refused\n")
-    print(json.dumps({"sha256": digest(raw), "operators": pins, "contains_reference_data": False},
+    print(json.dumps({"sha256": digest(raw), "operators": pins, "contains_reference_data": False,
+                      "installer_sha256": None if installer is None else digest(installer)},
                      sort_keys=True))
 
 
